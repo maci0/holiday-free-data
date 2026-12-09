@@ -16,10 +16,31 @@ PLAYER_COLORS = {
 }
 
 
+def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bool) -> None:
+    left, top, right, bottom = box
+    draw.rectangle(box, fill="#286768" if pressed else "#3c5663", outline="#657e89")
+    draw.line((left + 1, top + 1, right - 1, top + 1), fill=INK if pressed else HIGHLIGHT)
+    draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#57908a" if pressed else INK)
+
+
 def control(size: tuple[int,int], name: str) -> Image.Image:
     w,h = size
     image = Image.new("RGB",size,INK)
     d = ImageDraw.Draw(image)
+    if name == "SABUPR":
+        bevel(d, (0, 0, 75, 15), pressed=True)
+        return image
+    if name == "SAMENU":
+        # Boxes follow SabotageControlBounds in src/data/SCHIRM.INC, whose right and bottom edges are exclusive.
+        d.rectangle((0, 0, 410, 216), fill="#233945", outline="#697f87")
+        d.rectangle((1, 1, 409, 15), fill="#182c36")
+        d.line((16, 15, 409, 15), fill="#a58c5d")
+        image.paste(native_icon("close", (15, 15), False), (0, 0))
+        for box in ((8, 43, 111, 188), (114, 45, 240, 171), (242, 43, 402, 188)):
+            d.rectangle(box, fill="#1c333e", outline="#3b5260")
+        for left in (244, 325):
+            bevel(d, (left, 191, left + 75, 206), pressed=False)
+        return image
     if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
         d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
         if name == "AUKTLEIS":

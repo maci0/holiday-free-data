@@ -3,7 +3,7 @@ from PIL import Image, ImageDraw
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
-from control_art import HIGHLIGHT, INK
+from control_art import bevel
 from main_toolbar import native_icon
 
 MODE_CHOICES = (
@@ -93,11 +93,8 @@ def build_menu_bitmap(size: tuple[int,int]) -> Image.Image:
 def construction_button(size: tuple[int, int], name: str) -> Image.Image:
     width, height = size
     pressed = name.endswith(("PR", "PRES"))
-    image = Image.new("RGB", size, "#286768" if pressed else "#3c5663")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, width-1, height-1), outline="#657e89")
-    draw.line((1, 1, width-2, 1), fill=INK if pressed else HIGHLIGHT)
-    draw.line((1, height-2, width-2, height-2), fill="#57908a" if pressed else INK)
+    image = Image.new("RGB", size)
+    bevel(ImageDraw.Draw(image), (0, 0, width-1, height-1), pressed)
     symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
                "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
     symbol = symbols.get(name)

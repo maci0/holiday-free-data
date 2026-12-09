@@ -406,6 +406,10 @@ def check_render_tables(directory: Path) -> None:
     for index, message in enumerate(messages, 1):
         assert message.startswith(f"{index:2d} ".encode("ascii")), message
         assert sum(glyph_advances[byte] for byte in message[3:]) <= 200, message
+    # The sabotage list column is 99 pixels wide (SabotageControlBounds in src/data/SCHIRM.INC).
+    sabotage = (directory.parent / "TEXTE" / "SABOTAGE.TXT").read_bytes().splitlines()
+    for name in sabotage[2::6]:
+        assert sum(glyph_advances[byte] for byte in name) <= 99, name
 
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]

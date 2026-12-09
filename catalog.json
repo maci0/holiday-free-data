@@ -3023,7 +3023,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SABUPR.png",
     "file": "pack/GRAFIK/SABUPR.BMP",
-    "sha256": "bd5a3df7ceb88b75c7a5cb8a38bf23129f38b26f48932a96a13f41302000bd78"
+    "sha256": "0a689f2f2127a88040d92ecfcb6bdd915d93c115a2eecf052ce8726ac498e7e4"
   },
   {
     "path": "GRAFIK/SADOWNPR.BMP",
@@ -3127,7 +3127,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAMENU.png",
     "file": "pack/GRAFIK/SAMENU.BMP",
-    "sha256": "d9fd9117b9f66f609471f670fa19e46d163eaa8e6698ffe24cd4558420a8b1f9"
+    "sha256": "1d3f7cd3746a22b9afc7f898ce8d1d6fe534c3fda1fd526acf3d7a2fc8cf5959"
   },
   {
     "path": "GRAFIK/SAOELAUF.BMP",
@@ -8099,7 +8099,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SABOTAGE.TXT",
-    "sha256": "68adf3e1d93bdc047806b5e152fc7f90b2f6062b66f7cd6798d27541e7e6f0ca"
+    "sha256": "0cc6174e1d64a5ffed597312fe2f7cbffdbd7dea105bfa59c84d5a24f669c1d3"
   },
   {
     "path": "TEXTE/SABOTEXT.TXT",
@@ -11588,7 +11588,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SABOTAGE.TXT",
-    "sha256": "2f4531e6484d5b5401b5bd43758889f5ec8c20d85c8bfb165e18332cc8cb9dfb"
+    "sha256": "4ea9d3fbfd6f2aad3d89822d4fc838a7e6532e1b38796720e3d4195682931876"
   },
   {
     "path": "TEXTE/SABOTEXT.TXT",

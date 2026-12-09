@@ -142,14 +142,14 @@ CAPTIONS.update({
 
 actions = (
     ("Close pool","The lifeguard has reported a problem."),
-    ("Spoil reputation","A false notice is up at the pier."),
+    ("Spread rumors","A false notice is up at the pier."),
     ("Block harbor","A delivery is blocking the entrance."),
-    ("Inspect stockroom","An inspection is under way in the storeroom."),
-    ("Halt construction","The planning office has put the work on hold."),
-    ("Raise warning flag","The lookout has called swimmers back to shore."),
+    ("Stock check","An inspection is under way in the storeroom."),
+    ("Stop building","The planning office has put the work on hold."),
+    ("Warning flag","The lookout has called swimmers back to shore."),
     ("Close beach","A cleaning crew is working along the shore."),
     ("Block access","The path to the landing is closed."),
-    ("Suspend business","Staff are investigating an outage."),
+    ("Cause outage","Staff are investigating an outage."),
 )
 CAPTIONS["SABOTAGE"] = ["Target", "Cost"] + [
     line for i,((title, description),(_,image,_)) in enumerate(zip(actions,ACTIONS,strict=True))

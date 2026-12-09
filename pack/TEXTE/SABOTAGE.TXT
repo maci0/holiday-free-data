@@ -12,7 +12,7 @@ Am Kai hängt ein falsches Flugblatt.
 Der Auftrag kostet Geld.
 1150
     2    3   -1   -1   -1   -1
-Hafen blockieren
+Kai blockieren
 SASTRASS.BMP
 Eine Lieferung versperrt die Zufahrt.
 Der Auftrag kostet Geld.
@@ -24,7 +24,7 @@ Im Vorratsraum beginnt eine Kontrolle.
 Der Auftrag kostet Geld.
 1650
     4    5   -1   -1   -1   -1
-Baustelle sperren
+Bau stoppen
 SASPRENG.BMP
 Das Bauamt hält die Arbeit an.
 Der Auftrag kostet Geld.
@@ -42,13 +42,13 @@ Am Ufer läuft eine Reinigung.
 Der Auftrag kostet Geld.
 2400
     7    8   -1   -1   -1   -1
-Zugang sperren
+Weg sperren
 SASTURM.BMP
 Der Weg zum Anleger ist gesperrt.
 Der Auftrag kostet Geld.
 2650
     8    9   -1   -1   -1   -1
-Betrieb anhalten
+Betrieb stören
 SASTINK.BMP
 Der Hausdienst untersucht eine Störung.
 Der Auftrag kostet Geld.

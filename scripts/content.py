@@ -196,13 +196,13 @@ CAPTIONS.update({
 ACTIONS = (
     ("Pool sperren","SAPIRANH.BMP","Der Bademeister meldet ein Problem."),
     ("Ruf stören","SARUF.BMP","Am Kai hängt ein falsches Flugblatt."),
-    ("Hafen blockieren","SASTRASS.BMP","Eine Lieferung versperrt die Zufahrt."),
+    ("Kai blockieren","SASTRASS.BMP","Eine Lieferung versperrt die Zufahrt."),
     ("Lager prüfen","SARATTE.BMP","Im Vorratsraum beginnt eine Kontrolle."),
-    ("Baustelle sperren","SASPRENG.BMP","Das Bauamt hält die Arbeit an."),
+    ("Bau stoppen","SASPRENG.BMP","Das Bauamt hält die Arbeit an."),
     ("Warnflagge","SAHAITAU.BMP","Die Wache ruft alle Badenden ans Ufer."),
     ("Bad schließen","SAOELAUF.BMP","Am Ufer läuft eine Reinigung."),
-    ("Zugang sperren","SASTURM.BMP","Der Weg zum Anleger ist gesperrt."),
-    ("Betrieb anhalten","SASTINK.BMP","Der Hausdienst untersucht eine Störung."),
+    ("Weg sperren","SASTURM.BMP","Der Weg zum Anleger ist gesperrt."),
+    ("Betrieb stören","SASTINK.BMP","Der Hausdienst untersucht eine Störung."),
 )
 CAPTIONS["SABOTAGE"] = ["Ziel", "Aufwand"] + [
     line for i,(title,image,description) in enumerate(ACTIONS)
