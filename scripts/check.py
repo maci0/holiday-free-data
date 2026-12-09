@@ -166,6 +166,21 @@ def check_render_tables(directory: Path) -> None:
             return [[int(line[i:i+cell_width]) for i in range(0,width,cell_width)] for line in lines]
         return [list(map(int,line.split())) for line in lines]
 
+    glyph_columns = list(map(int, (directory / "FONTDAT1.DAT").read_text().split()))
+    with Image.open(ROOT / "pack" / "GRAFIK" / "FONT.BMP") as font:
+        glyph_strip = font.convert("RGB").crop((0, 0, font.width, 14))
+
+    def glyph_pixels(char: str) -> set[tuple[int, int]]:
+        left = glyph_columns[char.encode("cp1252")[0]] * 12
+        glyph = glyph_strip.crop((left, 0, left + 12, 14))
+        return {(index % 12, index // 12) for index, pixel in enumerate(glyph.get_flattened_data())
+                if pixel == (0, 0, 0)}
+
+    for base, marked in zip("aouAOU", "äöüÄÖÜ", strict=True):
+        pixels = glyph_pixels(base)
+        dots = glyph_pixels(marked) - pixels
+        assert len(dots) == 2 and all(y < min(row for _, row in pixels) for _, y in dots), marked
+
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]
     for line in statements[1:-1]:

@@ -20,6 +20,12 @@ async function details(row) {
   download.hidden = !downloadable;
   if (downloadable) download.href = url(downloadable);
   download.textContent = row.file ? "Download native file" : "Download terrain design";
+  const master = byId("master");
+  master.hidden = !row.source;
+  if (row.source) {
+    master.href = url(row.source);
+    master.textContent = row.kind === "wav" ? "Open lossless audio" : "View full-resolution artwork";
+  }
   media.replaceChildren();
   dialog.showModal();
   if (row.design) {

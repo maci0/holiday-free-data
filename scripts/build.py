@@ -120,33 +120,55 @@ SYMBOLS = {
 }
 
 
-def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont) -> Image.Image:
-    mask = Image.new("1", (12, 14))
+def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, scale: int) -> Image.Image:
+    mask = Image.new("L", (12 * scale, 14 * scale))
     draw = ImageDraw.Draw(mask)
     if char in SYMBOLS:
         top, rows = SYMBOLS[char]
         for y, row in enumerate(rows, top):
             for x, pixel in enumerate(row, 1):
                 if pixel == "1":
-                    draw.point((x, y), fill=1)
+                    draw.rectangle((x * scale, y * scale, (x + 1) * scale - 1, (y + 1) * scale - 1), fill=255)
         return mask
     base, *marks = unicodedata.normalize("NFD", char)
-    draw.text((1, 0), base, font=font, fill=1)
+    draw.text((scale, 0), base, font=font, fill=255)
     if marks:
         bounds = mask.getbbox()
         assert bounds is not None
         left, top, right, _ = bounds
-        middle = (left + right - 1) // 2
-        accent = max(0, top - 2)
+        middle = ((left + right) // (2 * scale)) * scale
+        accent = max(0, top // scale - 2) * scale
         if marks[0] == "\u0308":
-            draw.point(((middle - 2, accent), (middle + 2, accent)), fill=1)
+            for x in (middle - 2 * scale, middle + 2 * scale):
+                draw.ellipse((x, accent, x + scale - 1, accent + scale - 1), fill=255)
         elif marks[0] == "\u0327":
-            draw.line((middle, 11, middle + 1, 12, middle, 13), fill=1)
+            draw.line((middle, 11 * scale, middle + scale, 12 * scale, middle, 13 * scale), fill=255, width=scale)
         elif marks[0] == "\u0301":
-            draw.line((middle - 1, accent + 1, middle + 1, accent), fill=1)
+            draw.line((middle - scale, accent + scale, middle + scale, accent), fill=255, width=scale)
         else:
-            draw.line((middle - 1, accent, middle + 1, accent + 1), fill=1)
+            draw.line((middle - scale, accent, middle + scale, accent + scale), fill=255, width=scale)
     return mask
+
+
+def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
+    scale = 4
+    native = Image.new("RGB", size)
+    master = Image.new("RGB", (size[0] * scale, size[1] * scale))
+    ImageDraw.Draw(native).rectangle((0, 0, size[0] - 1, 13), fill="white")
+    ImageDraw.Draw(master).rectangle((0, 0, master.width - 1, 14 * scale - 1), fill="white")
+    font = ImageFont.load_default(size=12 * scale)
+    for index, glyph in enumerate(GLYPHS):
+        coverage = glyph_mask(glyph, font, scale)
+        # Win16 combines the bitmap with a binary AND mask and an XOR color pass.
+        silhouette = coverage.resize((12, 14), Image.Resampling.LANCZOS).point(
+            lambda value: 255 if value >= 106 else 0
+        )
+        for band in range(12):
+            shade = ("black" if band == 0 else "#efa08a" if band == 11 else
+                     (SAND, FOAM, "#ffffff", INK)[band % 4])
+            native.paste(shade, (index * 12, band * 14), silhouette)
+            master.paste(shade, (index * 12 * scale, band * 14 * scale), coverage)
+    return native, master
 
 
 def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
@@ -157,18 +179,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return construction_button(size, name)
     if name in {"UEBIGMEN","UESMAMEN","UEMENPRE"}:
         return map_menu_bitmap(size, name=="UEMENPRE")
-    if name == "FONT":
-        im = Image.new("RGB", size)
-        ImageDraw.Draw(im).rectangle((0,0,w-1,13), fill="white")
-        font = ImageFont.load_default(size=12)
-        for index,glyph in enumerate(GLYPHS):
-            mask = glyph_mask(glyph, font)
-            for band in range(12):
-                shade = ("black" if band == 0 else "#efa08a" if band == 11 else (SAND,FOAM,"#ffffff",INK)[band%4])
-                im.paste(shade,(index*12,band*14),mask)
-        return im
     if name.startswith("GFXGROU"):
-        return ground_atlas(size,key)
+        return ground_atlas(size, ART / "terrain-materials.webp")
     if name == "GFXPALM2":
         return palm_sheet(size, ART / "island-services.webp")
     if name.startswith("GFXHAUS"):
@@ -331,20 +343,28 @@ def build(entry: Entry) -> dict[str, object]:
     if kind == "bmp":
         w,h = entry["size"]
         painted = painting(name.upper(), (w,h), ART)
-        if painted is not None:
+        if name == "font":
+            im, master = font_atlases((w, h))
+            master.save(ART / "font-atlas.webp", lossless=True)
+            row["source"] = "art/font-atlas.webp"
+            row["method"] = "Supersampled type with binary Win16 text masks"
+        elif painted is not None:
             im, source = painted
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Original coastal painting, cropped to native canvas"
         else:
             im = bitmap((w,h), name.upper(), key)
             row["method"] = "Procedural coastal art, native canvas size"
-            if name == "gfxpalm2":
+            if name.startswith("gfxgrou"):
+                row["source"] = "art/terrain-materials.webp"
+                row["method"] = "Lanczos-resampled terrain with per-tile dithering and binary masks"
+            elif name == "gfxpalm2":
                 row["source"] = "art/island-services.webp"
                 row["method"] = "Painted palms with native sprite masks"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
-        indexed = im.quantize(colors=256)
+        indexed = im if im.mode == "P" else im.quantize(colors=256)
         indexed.save(path)
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()

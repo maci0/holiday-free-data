@@ -62,7 +62,8 @@ h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
 #media img, video { display: block; max-height: 55vh; max-width: 100%; margin-inline: auto; image-rendering: pixelated; }
 audio { width: 100%; }
 pre { max-height: 50vh; overflow: auto; background: #e7eee8; padding: .75rem; }
-#download { color: var(--accent); }
+.asset-links { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; }
+.asset-links a { color: var(--accent); }
 @media (max-width: 42rem) {
   h1 { font-size: 2.2rem; }
   #filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }

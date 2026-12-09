@@ -10,7 +10,7 @@ Run from the repository root.
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open the [published asset browser](https://maci0.github.io/holiday-free-data/). Filter by edition or format, then open a row to preview or download the asset. For a local checkout, open [the local browser](http://127.0.0.1:8000/browser/) after starting the server above.
+Open the [published asset browser](https://maci0.github.io/holiday-free-data/). Filter by edition or format and open a row to preview or download the asset. Rows with artwork or audio masters link to the full-resolution image or lossless audio. For a local checkout, open [the local browser](http://127.0.0.1:8000/browser/) after starting the server above.
 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.

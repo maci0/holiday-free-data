@@ -1,25 +1,21 @@
 """Draw terrain textures and their paired Win16 mask rectangles."""
 from collections.abc import Iterable
-import random
+from math import ceil, floor
+from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
 WIDTH = 64
 HEIGHT = 32
 SLOPES = 19
-PALETTES = (
-    ("#eac987", "#b99760", "#f8dfaa"),
-    ("#85a65b", "#587646", "#a3bf74"),
-    ("#478ea4", "#327287", "#8dc8bf"),
-    ("#b8b572", "#7d8953", "#e4cd88"),
-    ("#347788", "#1a4f59", "#a6cfc2"),
-)
+MATERIAL_COLORS = ("#e4bf81", "#829e54", "#55a4aa", "#8a8752", "#2f657f")
+
 
 
 def frames() -> list[tuple[int, int, int, int]]:
     rows = []
     first = 0
-    for terrain in range(len(PALETTES)):
+    for terrain in range(len(MATERIAL_COLORS)):
         for slope in range(SLOPES):
             count = 1
             if terrain < 2:
@@ -38,13 +34,13 @@ SLOPE_CORNERS = (
     (7,7,14), (25,7,32), (16,16,41), (16,25,32), (7,7,23),
     (25,16,32), (16,16,32), (25,25,32), (7,7,32),
 )
-GROUND_TILES = len(PALETTES) * SLOPES
+GROUND_TILES = len(MATERIAL_COLORS) * SLOPES
 ROUTE_TILES = 30
 INDICATORS = GROUND_TILES + ROUTE_TILES
 
 
 def layout() -> dict[int, tuple[int, int, int, int, int, int]]:
-    heights = [bottom for _, _, bottom in SLOPE_CORNERS] * len(PALETTES)
+    heights = [bottom for _, _, bottom in SLOPE_CORNERS] * len(MATERIAL_COLORS)
     heights.extend([HEIGHT] * ROUTE_TILES + [10] * 19)
     tops = [0] * 7
     result = {}
@@ -145,38 +141,68 @@ def terrain_tables() -> dict[str, list[str]]:
     }
 
 
-def ground_atlas(size: tuple[int, int], seed: int) -> Image.Image:
-    sheet = Image.new("RGB",size)
-    rng = random.Random(seed)
+def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
+    sheet = Image.new("RGB", size)
+    with Image.open(master_path) as master:
+        band_width = master.width / len(MATERIAL_COLORS)
+        materials = [
+            master.crop((round(index * band_width) + 9, 0,
+                         round((index + 1) * band_width) - 9, master.height)).convert("RGB")
+            for index in range(len(MATERIAL_COLORS))
+        ]
+    tiles = []
     for tile in range(INDICATORS):
         height, x, y, _, mx, my = RECTANGLES[tile]
-        terrain = tile//SLOPES if tile < GROUND_TILES else 1
-        top,shadow,shine = PALETTES[terrain]
-        shape = Image.new("1",(WIDTH,height))
-        color = Image.new("RGB",shape.size)
-        left, right, bottom = SLOPE_CORNERS[tile % SLOPES if tile < GROUND_TILES else 16]
-        corners = ((0,left),(31,0),(63,right),(31,bottom-1))
-        ImageDraw.Draw(shape).polygon(corners,fill=1)
-        art = ImageDraw.Draw(color)
-        art.polygon(corners,fill=top)
-        art.line((0,left,31,bottom-1,63,right),fill=shadow)
-        for _ in range(35):
-            u,v = rng.randrange(1,63),rng.randrange(1,height-1)
-            if shape.getpixel((u,v)):
-                art.point((u,v),fill=rng.choice((shadow,shine)))
+        terrain = tile // SLOPES if tile < GROUND_TILES else 1
+        slope = tile % SLOPES if tile < GROUND_TILES else 16
+        left, right, bottom = SLOPE_CORNERS[slope]
+        shape = Image.new("L", (WIDTH, height))
+        outline = ImageDraw.Draw(shape)
+        for row in range(height):
+            # Cover the shared edge even when adjacent slopes round it differently.
+            sample = row + .5
+            left_inset = 32 * ((left - sample) / left if sample < left else (sample - left) / (bottom - left))
+            right_inset = 32 * ((right - sample) / right if sample < right else (sample - right) / (bottom - right))
+            outline.line((max(0, floor(left_inset) - 1), row,
+                          min(WIDTH - 1, ceil(WIDTH - right_inset)), row), fill=255)
+
+        source = ImageOps.fit(materials[terrain], (WIDTH, height), Image.Resampling.LANCZOS)
+        edge_color = ImageColor.getrgb(MATERIAL_COLORS[terrain])
+        material_mean = ImageStat.Stat(source).mean
+        texture = Image.merge("RGB", [
+            band.point([round(tint + .62 * (value - mean)) for value in range(256)])
+            for band, tint, mean in zip(source.split(), edge_color, material_mean, strict=True)
+        ])
+        texture = ImageEnhance.Brightness(texture).enhance(1 + (left - right) / 340)
+        interior = shape.filter(ImageFilter.MinFilter(3))
+        color = Image.composite(texture, Image.new("RGB", shape.size, edge_color), interior)
+
         if tile >= GROUND_TILES:
-            # Join the selected diamond edges to the center for route segments.
-            edges = ((15,8),(47,8),(47,24),(15,24))
-            route = (tile-GROUND_TILES)%15 + 1
-            surface = "#64645c" if tile < GROUND_TILES + 15 else "#327287"
-            for i,edge in enumerate(edges):
-                if route & (1<<i):
-                    art.line((edge,(31,16)),fill=surface,width=7 if tile < GROUND_TILES + 15 else 10)
-                    art.line((edge,(31,16)),fill="#dedbbb" if tile < GROUND_TILES + 15 else "#61aaa9")
-            color.paste("black",mask=shape.point(lambda i:255-i))
-        mask = Image.new("RGB",shape.size,"white")
-        mask.paste("black",mask=shape)
-        sheet.paste(color,(x,y))
-        sheet.paste(mask,(mx,my))
+            interior = shape
+            art = ImageDraw.Draw(color)
+            edges = ((15, 8), (47, 8), (47, 24), (15, 24))
+            route = (tile - GROUND_TILES) % 15 + 1
+            road = tile < GROUND_TILES + 15
+            for i, edge in enumerate(edges):
+                if route & (1 << i):
+                    art.line((edge, (31, 16)), fill="#6c6456" if road else "#327287", width=7 if road else 10)
+                    art.line((edge, (31, 16)), fill="#d3c4a2" if road else "#61aaa9")
+        sheet.paste(color, (x, y), shape)
+        tiles.append((color, shape, interior, terrain, x, y, mx, my))
+
     draw_indicators(sheet)
-    return sheet
+    palette = sheet.quantize(colors=249)
+    colors = palette.getpalette()
+    assert colors is not None
+    edges = [channel for tint in MATERIAL_COLORS for channel in ImageColor.getrgb(tint)]
+    palette.putpalette(colors[:249 * 3] + edges + [0, 0, 0, 255, 255, 255])
+    indexed = sheet.quantize(palette=palette, dither=Image.Dither.NONE)
+    for color, shape, interior, terrain, x, y, mx, my in tiles:
+        # Dither colors within each tile and write the Win16 AND mask as exact bytes.
+        bounds = (x, y, x + color.width, y + color.height)
+        indexed.paste(254, bounds)
+        indexed.paste(249 + terrain, bounds, shape)
+        indexed.paste(color.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG), (x, y), interior)
+        indexed.paste(255, (mx, my, mx + color.width, my + color.height))
+        indexed.paste(254, (mx, my, mx + color.width, my + color.height), shape)
+    return indexed
