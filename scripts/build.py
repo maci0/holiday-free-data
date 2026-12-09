@@ -17,6 +17,7 @@ from collections.abc import Sequence
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from animation_art import SHEETS, actor_sheet
+from auction_art import auction_art
 from building_art import building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import control, ending_window, file_menu, map_loader_bitmap
@@ -225,7 +226,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
             pixels.append(tuple(channel + shade for channel in base))
         texture.putdata(pixels)
         return texture.resize(size, Image.Resampling.BICUBIC)
-    if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH", "AUKTBILD")):
+    if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH")):
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
         return finance_menu_bitmap(size, name)
@@ -498,7 +499,15 @@ def build(entry: Entry) -> dict[str, object]:
     if kind == "bmp":
         w,h = entry["size"]
         painted = painting(name.upper(), (w,h), ART)
-        if name in {"button", "buttoff"}:
+        if name in {"auktbild", "auktanim", "aukthand"}:
+            source = ART / "harbor-auction.webp"
+            im = auction_art(name.upper(), (w, h), source)
+            if name != "aukthand":
+                row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = {"auktbild": "Painted harbor auction room",
+                             "auktanim": "Palette-matched auction animation frames",
+                             "aukthand": "Bidder paddles and native transparency mask"}[name]
+        elif name in {"button", "buttoff"}:
             high_res = toolbar((w, h), name == "button", ART / "demolition-dozer.webp")
             im = high_res.resize((w, h), Image.Resampling.LANCZOS)
             source = ART / f"toolbar-{name}.webp"

@@ -917,21 +917,23 @@
     "path": "GRAFIK/AUKTANIM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Palette-matched auction animation frames",
     "edition": "Shared",
+    "source": "art/harbor-auction.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
-    "sha256": "ca70b13567394c78fe6baaed91d3e0483b77bf102ec6efac65f78990ffe8f0e6"
+    "sha256": "c4cdbb91da70e55e12f39ffb8ad57dc5ed2993faa74ca7505a9f1b29e006221d"
   },
   {
     "path": "GRAFIK/AUKTBILD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Painted harbor auction room",
     "edition": "Shared",
+    "source": "art/harbor-auction.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
-    "sha256": "d5a5800037de9999326340fafccd235d26eef1b4d84df13a39c172a7e2e1e376"
+    "sha256": "8f66359bc206ddaf5d89def332cee4e33d0b1217566fe0f3f1a0de677365b9c8"
   },
   {
     "path": "GRAFIK/AUKTFENS.BMP",
@@ -941,17 +943,17 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "14f25db7e53a42d740968e9e802577ac276157ee6fe7c4033daa183043869fa0"
+    "sha256": "61c4a79e972eec8060b0a21b43e30417eebbdb56252d959e28af2181d2384e5b"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Bidder paddles and native transparency mask",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTHAND.png",
     "file": "pack/GRAFIK/AUKTHAND.BMP",
-    "sha256": "ed92e53d76022b3cb807be737f22229223ee6d67ec09dc853d284f42a1321684"
+    "sha256": "8c148f4b8d75f6dce5fcee1f7a87fb41b5d0577d40b4ec9f7d22f68a423b4853"
   },
   {
     "path": "GRAFIK/AUKTION1.BMP",
@@ -981,7 +983,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTKNOP.png",
     "file": "pack/GRAFIK/AUKTKNOP.BMP",
-    "sha256": "f344b54beb30c738d4d29662817076a1758145d33f73355019cf0dc2540500db"
+    "sha256": "880de134cd6f2964f11f5fae48043211507e9f49841689294c4eac8773587d5b"
   },
   {
     "path": "GRAFIK/AUKTLEIS.BMP",
@@ -991,7 +993,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTLEIS.png",
     "file": "pack/GRAFIK/AUKTLEIS.BMP",
-    "sha256": "2ae7d4415c7bccfff6a491a882f6d1eecacf21a0befca0f3a92a361f0a357f11"
+    "sha256": "1567402a800732cabe15833e00b546edbd3b4331dc55a395386c505fe722f7ee"
   },
   {
     "path": "GRAFIK/AUTO.BMP",

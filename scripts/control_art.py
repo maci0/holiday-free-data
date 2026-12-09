@@ -18,6 +18,17 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     w,h = size
     image = Image.new("RGB",size,INK)
     d = ImageDraw.Draw(image)
+    if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
+        d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        if name == "AUKTLEIS":
+            d.line((0, h - 2, w - 1, h - 2), fill="#a58c5d")
+        elif name == "AUKTFENS":
+            d.rectangle((15, 6, 181, 59), fill="#182c36", outline="#3b5260")
+            for top in (7, 35):
+                d.rectangle((197, top, 299, top + 25), fill="#344f5c", outline="#697f87")
+        else:
+            d.rectangle((1, 1, w - 2, h - 2), fill="#226064", outline="#8da6a2")
+        return image
     if name == "OPTIONEN":
         # OPTIONEN draws within a 342 by 377 client area.
         d.rectangle((0, 0, 341, 376), fill="#233945", outline="#697f87")

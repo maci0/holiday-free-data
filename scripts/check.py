@@ -12,6 +12,7 @@ import wave
 from PIL import IcoImagePlugin, Image
 
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
+from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import HARBOR_KINDS
 from island_layout import native_heights
 from terrain_art import RIVERS, SLOPES
@@ -173,6 +174,24 @@ def main() -> None:
                 assert set(references) - {"kein"} <= names, (overlay, folder, table_name)
             if table_name == "FILENAME":
                 assert "kein" not in references
+
+    graphics = ROOT / "pack" / "GRAFIK"
+    with Image.open(graphics / "AUKTBILD.BMP") as scene, Image.open(graphics / "AUKTANIM.BMP") as frames:
+        for (x, y, width, height), positions in zip(PATCHES, FRAME_POSITIONS, strict=True):
+            left, top = positions[0]
+            scene_patch = scene.crop((x, y, x + width, y + height)).convert("RGB")
+            initial = frames.crop((left, top, left + width, top + height)).convert("RGB")
+            assert scene_patch.tobytes() == initial.tobytes(), (x, y)
+            assert any(frames.crop((u, v, u + width, v + height)).convert("RGB").tobytes()
+                       != initial.tobytes() for u, v in positions[1:]), (x, y)
+    with Image.open(graphics / "AUKTHAND.BMP") as sheet:
+        mask = sheet.crop((0, 0, 24, 68)).convert("RGB")
+        assert set(mask.get_flattened_data()) == {(0, 0, 0), (255, 255, 255)}
+        for seat in range(1, 9):
+            paddle = sheet.crop((seat * 24, 0, (seat + 1) * 24, 68)).convert("RGB")
+            assert all(pixel == (0, 0, 0) for pixel, alpha in
+                       zip(paddle.get_flattened_data(), mask.get_flattened_data(), strict=True)
+                       if alpha == (255, 255, 255)), seat
 
     with Image.open(ROOT / "art" / "harbor-fleet.webp") as fleet:
         side = 20 * HARBOR_SCALE
