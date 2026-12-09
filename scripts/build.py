@@ -21,7 +21,7 @@ from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SEC
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
-from control_art import control, ending_window, file_menu, map_loader_bitmap
+from control_art import SCROLL_ART, control, ending_window, file_menu, map_loader_bitmap, scrollbar_art
 from construction_menu import BACKGROUND_COLORS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
@@ -53,10 +53,10 @@ MENU_ICON_PANELS = {
     "GELDCHPR", "GELDFIN", "GELDMENU", "GELDMEPR", "IBBLNK", "IBBLNKPR", "IBBRTS",
     "IBBRTSPR", "KOMPKN", "KOMPKNPR", "KAMERA2", "KAMERA2A", "KAMERA2B", "KOMPNO", "KOMPNOPR", "KOMPOS",
     "KOMPOSPR", "KOMPSU", "KOMPSUPR", "KOMPWE", "KOMPWEPR", "MENUEXIT", "MENUEXPR",
-    "MENUSCD", "MENUSCDP", "MENUSCLI", "MENUSCU", "MENUSCUP", "MINIMIZE", "MINIMIZP", "OPTCH", "OPTCHPR", "OPTLI",
-    "OPTLIPR", "OPTSCROL", "OPTRA", "OPTRAPR", "OPTRE", "OPTREPR", "SADOWNPR", "SADOWNUN",
-    "SAUPPR", "SAUPUN", "SCRBUTNO", "SCRBUTOS", "SCRBUTSU", "SCRBUTWE", "SCRLI",
-    "SCRLIPR", "SCROLLI", "SCRRE", "SCRREPR", "TVBILD", "TVKNOPF", "TVLEIS", "UEBIGMEN", "UEBIGNS",
+    "MINIMIZE", "MINIMIZP", "OPTCH", "OPTCHPR",
+    "OPTRA", "OPTRAPR", "SADOWNPR", "SADOWNUN",
+    "SAUPPR", "SAUPUN",
+    "TVBILD", "TVKNOPF", "TVLEIS", "UEBIGMEN", "UEBIGNS",
     "UEBIGUEB", "UEBIGPRE", "UEMENPRE", "UESMAMEN", "UESMANS", "UESMAUEB", "UESMAPRE",
     "STRAKN", "STRAKNPR", "STRAKN2", "STRAKN2P",
 }
@@ -521,6 +521,13 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = ("Painted harbor auction room" if name == "auktbild"
                              else "Palette-matched auction animation frames")
+        elif name.upper() in SCROLL_ART:
+            master = scrollbar_art((w, h), name.upper())
+            source = ART / f"{name}-scrollbar.webp"
+            master.save(source, lossless=True)
+            im = master.resize((w, h), Image.Resampling.LANCZOS)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Supersampled scrollbar artwork with native control bounds"
         elif name in {"button", "buttoff"}:
             high_res = toolbar((w, h), name == "button")
             im = high_res.resize((w, h), Image.Resampling.LANCZOS)

@@ -1,7 +1,7 @@
 """Draw period-appropriate beveled controls at their native dimensions."""
 from PIL import Image, ImageDraw
 
-from main_toolbar import native_icon, paint_symbol
+from main_toolbar import icon_tile, native_icon, paint_symbol
 
 INK = "#343d47"
 RIM = "#66717b"
@@ -14,6 +14,50 @@ PLAYER_COLORS = {
     "BLAU":"#264da7", "CYAN":"#2799a7", "GELB":"#e7bb52", "GRUE":"#56804d",
     "LILA":"#7a5e94", "ORAN":"#d48a46", "ROSA":"#c37698", "ROT":"#b74b3e",
 }
+
+
+MAP_SCROLL_TRACKS = {
+    "SCRONOSU": (True, 404, "up", "down"),
+    "SCROWEOS": (False, 405, "left", "right"),
+}
+SCROLL_ARROWS = {
+    "SCRBUTNO": ("up", True), "SCRBUTSU": ("down", True),
+    "SCRBUTWE": ("left", True), "SCRBUTOS": ("right", True),
+    **{name + suffix: (direction, bool(suffix))
+       for name, direction in (("SCRLI", "left"), ("SCRRE", "right"),
+                               ("OPTLI", "left"), ("OPTRE", "right"))
+       for suffix in ("", "PR")},
+    "MENUSCU": ("up", False), "MENUSCUP": ("up", True),
+    "MENUSCD": ("down", False), "MENUSCDP": ("down", True),
+}
+SCROLL_THUMBS = {"SCROLLI", "OPTSCROL", "MENUSCLI"}
+SCROLL_ART = set(MAP_SCROLL_TRACKS) | set(SCROLL_ARROWS) | SCROLL_THUMBS | {"SCRPANEL", "OPTPANEL", "MENUSCRL"}
+SCROLL_SCALE = 8
+
+
+def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
+    scale = SCROLL_SCALE
+    if name in SCROLL_ARROWS:
+        direction, pressed = SCROLL_ARROWS[name]
+        return icon_tile(direction, size, pressed, scale)
+    if name in SCROLL_THUMBS:
+        return icon_tile("grip", size, False, scale)
+    w, h = (value * scale for value in size)
+    track = Image.new("RGB", (w, h), "#192e36")
+    draw = ImageDraw.Draw(track)
+    vertical = size[0] < size[1]
+    if vertical:
+        draw.rectangle((scale, 0, w - scale - 1, h - 1), fill="#28424e")
+        draw.rectangle((5 * scale, 0, 11 * scale - 1, h - 1), fill="#203742")
+    else:
+        draw.rectangle((0, scale, w - 1, h - scale - 1), fill="#28424e")
+        draw.rectangle((0, 5 * scale, w - 1, 11 * scale - 1), fill="#203742")
+    if name in MAP_SCROLL_TRACKS:
+        vertical, extent, start, end = MAP_SCROLL_TRACKS[name]
+        offset = (extent - 16) * scale
+        track.paste(icon_tile(start, (16, 16), scale=scale), (0, 0))
+        track.paste(icon_tile(end, (16, 16), scale=scale), (0, offset) if vertical else (offset, 0))
+    return track
 
 
 def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bool) -> None:
@@ -124,7 +168,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         ):
             d.rectangle((left, top, right, bottom), fill="#1c333e", outline="#3b5260")
         return image
-    pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"SCROLLI", "UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP", "MENUSCDP", "MENUSCUP"}
+    pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP"}
     if name.startswith(("STRAKN", "OPTCH")):
         return native_icon("checked" if pressed else "unchecked", size, pressed)
     if name.startswith("OPTRA"):
@@ -142,8 +186,6 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         return image
     if name in {"KOMPKN", "KOMPKNPR"}:
         return native_icon("compass", size, pressed)
-    if name in {"MENUSCLI", "OPTSCROL", "SCROLLI"}:
-        return native_icon("grip", size, pressed)
     if name in {"UEBIGPRE", "UESMAPRE"}:
         return native_icon("minimize", size, pressed)
     face = PRESSED_FACE if pressed else FACE
@@ -182,10 +224,10 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         paint_symbol(d, "camera", x - radius, y - radius, radius * 2)
     else:
         directions = {
-            ("DOWN","DOW","KOMPSU","SCRBUTSU","SCROS","MENUSCD"): 0,
-            ("UP","KOMPNO","SCRBUTNO","MENUSCU"): 2,
-            ("LINK","KOMPWE","SCRLI","SCRBUTWE","OPTLI","IBBLNK"): 1,
-            ("RECH","KOMPOS","SCRRE","SCRBUTOS","OPTRE","IBBRTS"): 3,
+            ("DOWN","DOW","KOMPSU","SCROS"): 0,
+            ("UP","KOMPNO"): 2,
+            ("LINK","KOMPWE","IBBLNK"): 1,
+            ("RECH","KOMPOS","IBBRTS"): 3,
         }
         direction = next((turn for tokens,turn in directions.items() if any(t in name for t in tokens)),None)
         if direction is not None:
