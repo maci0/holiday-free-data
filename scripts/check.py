@@ -15,6 +15,7 @@ from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, 
 from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from construction_menu import BACKGROUND_COLORS, BACKGROUND_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
 from island_layout import native_heights
 from island_sounds import ISLAND_DURATIONS
@@ -125,6 +126,12 @@ def main() -> None:
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
                                 assert image.convert("RGB").tobytes() == preview.convert("RGB").tobytes(), path
+                        if path.stem.upper() in BACKGROUND_COLORS:
+                            with Image.open(ROOT / row["source"]) as master:
+                                assert master.size == (image.width * BACKGROUND_SCALE, image.height * BACKGROUND_SCALE)
+                                game_size = master.resize(image.size, Image.Resampling.LANCZOS)
+                                expected = game_size.quantize(palette=game_size.quantize(), dither=Image.Dither.FLOYDSTEINBERG)
+                                assert expected.convert("RGB").tobytes() == image.convert("RGB").tobytes(), path
             case "score":
                 assert raw == bytes(10 * 7 * (3 * 21 + 4)), path
             case "wav":

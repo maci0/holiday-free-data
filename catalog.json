@@ -1012,21 +1012,23 @@
     "path": "GRAFIK/BACKGRAS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled terrain backdrop for the construction preview",
     "edition": "Shared",
+    "source": "art/construction-grass.webp",
     "preview": "browser/previews/de/GRAFIK/BACKGRAS.png",
     "file": "pack/GRAFIK/BACKGRAS.BMP",
-    "sha256": "dba3dc54c04268d4d7d9290df01109ed5d4f3561ba02fbe15c25426d26745c82"
+    "sha256": "86532ad827c4699e2e396f3db956426a1013cd701067422aa1747b1bad8ccfca"
   },
   {
     "path": "GRAFIK/BACKSAND.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled terrain backdrop for the construction preview",
     "edition": "Shared",
+    "source": "art/construction-sand.webp",
     "preview": "browser/previews/de/GRAFIK/BACKSAND.png",
     "file": "pack/GRAFIK/BACKSAND.BMP",
-    "sha256": "8e6f874e1fa33e276368d0febddb21e7d32e577e7842ca2982a3d3b590ca9fc1"
+    "sha256": "6fd1a8be9e762249de81603393a6b185b44833fbdb712048eb15b78f49eb3b15"
   },
   {
     "path": "GRAFIK/BAUWIN1.BMP",

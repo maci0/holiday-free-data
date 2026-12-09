@@ -1,5 +1,7 @@
 """Build menu choices and the geometry shared with its button and panel art."""
-from PIL import Image, ImageDraw
+from random import Random
+
+from PIL import Image, ImageDraw, ImageOps
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
@@ -88,6 +90,38 @@ def build_menu_bitmap(size: tuple[int,int]) -> Image.Image:
         menu.paste(image,(x,y))
     return menu
 
+
+
+BACKGROUND_SCALE = 8
+BACKGROUND_COLORS = {
+    "BACKGRAS": ("#4c5d3d", "#728659", "#8fa674", "#a3b782"),
+    "BACKSAND": ("#806649", "#b29670", "#c8ac85", "#d7bd94"),
+}
+
+
+def construction_background(size: tuple[int, int], name: str, seed: int) -> Image.Image:
+    width, height = (value * BACKGROUND_SCALE for value in size)
+    rng = Random(seed)
+    color_low, color_mid, color_high, fleck = BACKGROUND_COLORS[name]
+
+    def noise_layer(columns: int, rows: int) -> Image.Image:
+        noise = Image.frombytes("L", (columns, rows), rng.randbytes(columns * rows))
+        return noise.resize((width, height), Image.Resampling.BICUBIC)
+
+    broad = noise_layer(12, 10)
+    grain = noise_layer(width, height)
+    illumination = ImageOps.invert(Image.radial_gradient("L")).resize((width, height), Image.Resampling.BICUBIC)
+    texture = Image.blend(Image.blend(broad, grain, .68), illumination, .32)
+    canvas = ImageOps.colorize(texture, color_low, color_high, color_mid, midpoint=117)
+    draw = ImageDraw.Draw(canvas)
+    for _ in range(1350):
+        x, y = rng.randrange(width), rng.randrange(height)
+        length = rng.randrange(2, 8)
+        if name == "BACKGRAS":
+            draw.line((x, y, x + length // 3, y - length), fill=fleck, width=1)
+        else:
+            draw.line((x, y, x + length, y - 1), fill=fleck, width=2)
+    return canvas
 
 
 def construction_button(size: tuple[int, int], name: str) -> Image.Image:

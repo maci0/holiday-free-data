@@ -22,7 +22,7 @@ from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import control, ending_window, file_menu, map_loader_bitmap
-from construction_menu import build_menu_bitmap, construction_button
+from construction_menu import BACKGROUND_COLORS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
 from island_layout import design
@@ -281,16 +281,6 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return actor_sheet(name, ART)
     if name.startswith("GFX"):
         return atlas(size, key)
-    if name in {"BACKGRAS", "BACKSAND"}:
-        rng = random.Random(key)
-        base = (88, 109, 75) if name == "BACKGRAS" else (168, 141, 97)
-        texture = Image.new("RGB", (18, 14))
-        pixels = []
-        for _ in range(texture.width * texture.height):
-            shade = rng.randrange(-7, 8)
-            pixels.append(tuple(channel + shade for channel in base))
-        texture.putdata(pixels)
-        return texture.resize(size, Image.Resampling.BICUBIC)
     if name.startswith(("START", "SCHLUSS", "NH")):
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
@@ -558,6 +548,14 @@ def build(entry: Entry) -> dict[str, object]:
             im = master.resize((w, h), Image.Resampling.LANCZOS)
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Supersampled overview control for slope or relief mode"
+        elif name.upper() in BACKGROUND_COLORS:
+            master = construction_background((w, h), name.upper(), key)
+            surface = "grass" if name == "backgras" else "sand"
+            source = ART / f"construction-{surface}.webp"
+            master.save(source, lossless=True)
+            im = master.resize((w, h), Image.Resampling.LANCZOS)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Supersampled terrain backdrop for the construction preview"
         elif name == "font":
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)
@@ -610,7 +608,9 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = "art/menu-symbols.webp"
             row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
         indexed = im if im.mode == "P" else im.quantize(colors=256)
-        if painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS):
+        if name.upper() in BACKGROUND_COLORS or (
+            painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS)
+        ):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)
         if name in {"auto", "groundan"}:
