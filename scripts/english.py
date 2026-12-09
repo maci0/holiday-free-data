@@ -107,7 +107,8 @@ CAPTIONS.update({
                  "Read reports", "Speech level", "Game speed", "News", "Business",
                  "Competition", "Weather", "Events", "Map view", "Ownership", "Damage",
                  "Clear overlay", "Automation", "Monthly report", "Auction prompts",
-                 "Context hints", "Animations", "Link difficulty", "Done", "Records", "Credits"],
+                 "Context hints", "Animations", "Link difficulty", "Done", "Records", "Credits",
+                 "Morning Ferry", "Last Boat", "Glasswater", "Strand Samba", "On the Cape", "Market Steps", "Cast Off"],
 })
 
 

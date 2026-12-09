@@ -7994,7 +7994,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/OPTIONEN.TXT",
-    "sha256": "7e81a6ccb0c5e547111b782e7d32ba4e32d7e9a44b51fee5bdc10eee3742692b"
+    "sha256": "42b19741e0f34ec4c3a2a667f6335bcae42384ffba20e889dd0a8064ac993865"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",
@@ -11483,7 +11483,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/OPTIONEN.TXT",
-    "sha256": "a55783ad51e7cd193831d58034bcbe7e7a99b269de9a5ea583225d57320f3323"
+    "sha256": "e18f4718e4a988961a0e24a1e3bf2e0577cdb75d1414a7b73f8fba764a0a04c9"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",

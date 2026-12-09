@@ -178,7 +178,8 @@ CAPTIONS.update({
                  "Wettbewerb", "Wetter", "Veranstaltungen", "Kartenansicht", "Besitz",
                  "Schäden", "Ohne Markierung", "Automatik", "Monatsbilanz",
                  "Auktion melden", "Hinweise", "Bewegte Figuren", "Stufen koppeln",
-                 "Fertig", "Rekorde", "Team"],
+                 "Fertig", "Rekorde", "Team", "Morgenfähre", "Letzte Fähre", "Glaswasser",
+                 "Strandsamba", "Am Kap", "Markttanz", "Auslaufen"],
 })
 
 ACTIONS = (
