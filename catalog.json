@@ -999,13 +999,13 @@
     "path": "GRAFIK/AUTO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Aircraft, helicopters, road traffic, harbor vessels, and construction effects in native frames",
+    "method": "Aircraft, road traffic, harbor vessels, windsurfers, and construction effects in native frames",
     "edition": "Shared",
     "source": "art/vehicle-effects.webp",
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "cacf9cfb06288c9c044e2bb11465f7352ab2a632a7e064e936f52e71d046e4b8"
+    "sha256": "aa63dfec0c1b4a5ce7873340460ee386316c1001817b48f16cf20358ec869718"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",

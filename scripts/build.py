@@ -602,7 +602,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Tennis, shark, and whale motion in native animation frames"
             elif name == "auto":
                 row["source"] = "art/vehicle-effects.webp"
-                row["method"] = "Aircraft, helicopters, road traffic, harbor vessels, and construction effects in native frames"
+                row["method"] = "Aircraft, road traffic, harbor vessels, windsurfers, and construction effects in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Leisure buildings, lodging, piers, rentals, river and sea bridges, and construction sites"

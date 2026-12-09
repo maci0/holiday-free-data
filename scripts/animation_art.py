@@ -14,6 +14,7 @@ ACTIVITY_SEQUENCES = (range(24, 34), range(35, 47), range(48, 60))
 AIRCRAFT_FRAMES = range(107, 155)
 ROAD_FRAMES = range(155, 203)
 HELICOPTER_FRAMES = range(408, 432)
+WINDSURF_FRAMES = range(291, 307)
 HARBOR_FRAMES = range(307, 331)
 DEMOLITION_FRAMES = range(331, 339)
 BULLDOZER_FRAMES = range(60, 68)
@@ -22,6 +23,7 @@ VEHICLE_SEQUENCES = (
     DEMOLITION_FRAMES, BULLDOZER_FRAMES,
     *(range(start, start + 8) for start in range(AIRCRAFT_FRAMES.start, ROAD_FRAMES.stop, 8)),
     *(range(start, start + 8) for start in range(HELICOPTER_FRAMES.start, HELICOPTER_FRAMES.stop, 8)),
+    *(range(start, start + 8) for start in range(WINDSURF_FRAMES.start, WINDSURF_FRAMES.stop, 8)),
 )
 HARBOR_SCALE = 4
 COLORS = ("#d0a059","#608aa1","#b1554a","#73a075","#9e76a1","#ddd2ad")
@@ -99,15 +101,6 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
         for x in (5,14):
             outline.ellipse((x-2,13,x+1,16),fill=1)
             pixels.ellipse((x-2,13,x+1,16),fill="#292d31",outline="#798792")
-    elif 291 <= frame < 307:
-        hull = [(2,11),(5,15),(14,16),(18,12),(14,11),(8,11)]
-        if frame%4 in (2,3):
-            hull = [(side-1-x,y) for x,y in hull]
-        outline.polygon(hull,fill=1)
-        pixels.polygon(hull,fill=tint)
-        sail = [(8,11),(8,2),(15,10)]
-        outline.polygon(sail,fill=1)
-        pixels.polygon(sail,fill="#f6ebc9")
     else:
         # Small guests, workers, and activity markers keep a sharp cutout.
         x,y = side//2,side//2
@@ -325,6 +318,43 @@ def helicopter_frame(frame: int, side: int) -> Image.Image:
     return image
 
 
+def windsurf_frame(frame: int, side: int) -> Image.Image:
+    rider, direction = divmod(frame - WINDSURF_FRAMES.start, 8)
+    forward_x, forward_y = sprite_axes(direction)
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+    sail, panel = (("#f2c163", "#cb6c50"), ("#b6dfc8", "#5e7eab"))[rider]
+
+    def point(along: float, across: float = 0, lift: float = 0) -> tuple[int, int]:
+        return (round((side / 2 + along * forward_x - across * forward_y) * scale),
+                round((side / 2 + 2.5 + (along * forward_y + across * forward_x) * 0.72 - lift) * scale))
+
+    for offset in (-2.3, 2.3):
+        draw.line((point(-7.5, offset), point(-4.8, offset * 0.6), point(-2)),
+                  fill="#b1d7cd", width=round(scale * 0.7))
+    draw.polygon((point(-5.4), point(-4.3, -1.3), point(4, -0.9), point(5.8),
+                  point(4, 0.9), point(-4.3, 1.3)), fill="#e9e4ce")
+    draw.line((point(-3.5), point(3.4)), fill=panel, width=scale)
+    sail_foot = point(1.5)
+    sail_head = point(0.6, -0.7, 8.5)
+    sail_edge = point(-4.4, -0.8, 1.4)
+    draw.polygon((sail_foot, sail_head, sail_edge), fill=sail)
+    draw.polygon((point(0.8, -0.5, 4.6), point(-2.6, -0.8, 4.0), sail_edge, sail_foot),
+                 fill=panel)
+    draw.line((sail_foot, sail_head), fill="#3d5664", width=round(scale * 0.65))
+    feet = point(-0.9, 0.6)
+    hip = point(-1.8, 1.1, 2)
+    shoulder = point(-2.1, 1.35, 4.1)
+    head_x, head_y = point(-2.2, 1.2, 5)
+    radius = round(scale * 0.8)
+    draw.line((feet, hip, shoulder), fill="#354a58", width=round(scale * 1.25))
+    draw.line((shoulder, point(0.8, -0.4, 3.8)), fill="#e3b084", width=scale)
+    draw.ellipse((head_x - radius, head_y - radius, head_x + radius, head_y + radius),
+                 fill="#e9bf91", outline="#514a41")
+    return image
+
+
 def activity_frame(sequence: int, frame: int, side: int) -> Image.Image:
     scale = HARBOR_SCALE
     image = Image.new("RGBA", (side * scale, side * scale))
@@ -424,6 +454,11 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
             master = helicopter_frame(frame, height)
             row, direction = divmod(frame - HELICOPTER_FRAMES.start, 8)
             effects_master.paste(master, (direction * side, (17 + row) * side))
+            color, mask = native_sprite(master, height)
+        elif frame in WINDSURF_FRAMES:
+            master = windsurf_frame(frame, height)
+            row, direction = divmod(frame - WINDSURF_FRAMES.start, 8)
+            effects_master.paste(master, (direction * side, (20 + row) * side))
             color, mask = native_sprite(master, height)
         elif frame in HARBOR_FRAMES:
             master = harbor_frame(frame, height)
