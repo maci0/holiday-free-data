@@ -1610,9 +1610,9 @@
     "path": "GRAFIK/GELD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/island-accounts.webp",
     "preview": "browser/previews/de/GRAFIK/GELD.png",
     "file": "pack/GRAFIK/GELD.BMP",
     "sha256": "0788fc7f6ebad6a7fd761b2b85680691cdfc31c165c578c07837cefef8078e05"
