@@ -13,7 +13,7 @@ from PIL import IcoImagePlugin, Image
 
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
-from building_art import DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from music import SCORES, arrange, midi
 from overview_menu import VIEWPORT_OUTLINES
@@ -408,6 +408,11 @@ def check_render_tables(directory: Path) -> None:
     assert buildings[DUNE_CAMPSITE][:4] == [4, 4, 1, DUNE_CAMPSITE_CAPACITY]
     assert buildings[DUNE_CAMPSITE][5:9] == [0, 0, 1, 0]
     assert prices[DUNE_CAMPSITE] == [1100, 95, 22]
+    for kind, (duration, capacity, cost, upkeep, rate) in AIRFIELD_RULES.items():
+        for facing in (kind, footprints[kind][1]):
+            assert buildings[facing][:4] == [duration, duration, 1, capacity], facing
+            assert buildings[facing][5:9] == [9, buildings[kind][6], 1, 0], facing
+            assert prices[facing] == [cost, upkeep, rate], facing
     assert footprints[DUNE_CAMPSITE][-2:] == [3, 9]
     assert buildings[SURF_RENTAL][3] == SURF_RENTAL_CAPACITY
     assert buildings[SURF_RENTAL][5:9] == [4, 0, 0, 0]

@@ -51,6 +51,18 @@ ROTATED_BASE_KIND = {
     **{turned: base for base, turned in QUARTER_TURN_PAIRS},
     **dict.fromkeys(HARBOR_KINDS[1:], HARBOR_KINDS[0]),
 }
+# Aircraft capacity limits how many guests accounting can allocate on each island.
+AIRFIELD_RULES = {
+    40: (24, 650, 85_000, 1_900, 2_700),
+    42: (48, 1150, 175_000, 4_600, 6_500),
+    44: (75, 1700, 340_000, 9_200, 13_000),
+    46: (105, 2400, 525_000, 18_000, 24_000),
+    48: (200, 3600, 780_000, 38_000, 52_000),
+    50: (280, 6500, 1_340_000, 98_000, 136_000),
+    81: (24, 650, 85_000, 1_900, 2_700),
+    83: (75, 1700, 340_000, 9_200, 13_000),
+    85: (200, 3600, 780_000, 38_000, 52_000),
+}
 ANIMATED_FRAMES = {DUNE_CAMPSITE:3, 11:4, PALM_KIND:10, 21:2, CONSTRUCTION_KIND:3, 36:10, 52:6, 59:2}
 
 
@@ -122,6 +134,8 @@ def attributes() -> list[str]:
         elif kind == SURF_RENTAL:
             capacity = SURF_RENTAL_CAPACITY
             duration = 12
+        elif base_kind in AIRFIELD_RULES:
+            duration, capacity, *_ = AIRFIELD_RULES[base_kind]
         score = 8+area*4+base_kind%5 if class_id >= 0 else 0
         row = (duration, duration, 1, capacity, score, class_id, exclusion, terrain, slope, 100)
         rows.append(" ".join(str(value) for value in row))

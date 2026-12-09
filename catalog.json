@@ -240,7 +240,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSDATA.DAT",
-    "sha256": "321509d00c1e87d12a5a397ede1189ab7876b705c016ba24128f58f090b79ad9"
+    "sha256": "b3b1efd6b89eaf46695ff492fac57f17c7ad660f067c3ecfa858ec4d3300d468"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -267,7 +267,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPREI.DAT",
-    "sha256": "4fd0cc85fbd88ab898d4f0e731d6c6b9ce3b14a97a61dd0cda25be45b2691997"
+    "sha256": "6be9f0f99e1d488cddd8e69342c35e2f1d49e393fce6695853cb05598fa07d7b"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -7931,7 +7931,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "175dbdf68f00948738ba3f8a17fd1b3d6bb21f616474583286277d51043ccd79"
+    "sha256": "9a703e95cb1577d59b863f90177b5998742437d4e6b238d094e09f3b8886ff39"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8318,7 +8318,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSDATA.DAT",
-    "sha256": "321509d00c1e87d12a5a397ede1189ab7876b705c016ba24128f58f090b79ad9"
+    "sha256": "b3b1efd6b89eaf46695ff492fac57f17c7ad660f067c3ecfa858ec4d3300d468"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -8345,7 +8345,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPREI.DAT",
-    "sha256": "4fd0cc85fbd88ab898d4f0e731d6c6b9ce3b14a97a61dd0cda25be45b2691997"
+    "sha256": "6be9f0f99e1d488cddd8e69342c35e2f1d49e393fce6695853cb05598fa07d7b"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -11420,7 +11420,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "7652f543d706f1966707fbccccdf8cdbaadedaafa451098243be9ace11e0a25b"
+    "sha256": "62a829cf8dee296fd7a3f1ec91880063b3e58796e88ac642bbc60470e663fb8b"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -11713,7 +11713,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/hausprei.dat",
-    "sha256": "4fd0cc85fbd88ab898d4f0e731d6c6b9ce3b14a97a61dd0cda25be45b2691997"
+    "sha256": "6be9f0f99e1d488cddd8e69342c35e2f1d49e393fce6695853cb05598fa07d7b"
   },
   {
     "path": "UPGRADE/highsco2.bmp",

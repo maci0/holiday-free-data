@@ -57,6 +57,7 @@ buildings = [f"{name} {area}" for area in
 buildings[:17] = ["Dune campsite", "Bay cabin", "Reef bungalow", "Ice cream kiosk", "Grill stall", "Pavilion café", "Tennis court", "Outdoor pool", "Grill pavilion", "Sports pavilion", "Marina hut", "Building plot", "Dune palm", "Harbor bungalow", "Harbor bungalow", "Garden cabin", "Garden cabin"]
 buildings[TERRACE_HOTEL] = "Terrace hotel"
 buildings[SURF_RENTAL] = "Surf rental"
+buildings[40:44] = ["Island runway", "Island runway", "Coastal airfield", "Coastal airfield"]
 for kind in HARBOR_KINDS:
     buildings[kind] = "Ferry pier"
 CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [

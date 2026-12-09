@@ -3,7 +3,7 @@ from main_toolbar import GERMAN_HINTS
 
 from animation_art import animation_tables
 from construction_menu import build_menu_table
-from building_art import DUNE_CAMPSITE, HARBOR_KINDS, ROTATED_BASE_KIND, SURF_RENTAL, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
+from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, HARBOR_KINDS, ROTATED_BASE_KIND, SURF_RENTAL, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
 from info_box import info_box_table
@@ -20,6 +20,7 @@ BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
 BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
 BUILDINGS[SURF_RENTAL] = "Surfverleih"
+BUILDINGS[40:44] = ["Inselpiste", "Inselpiste", "Küstenflugplatz", "Küstenflugplatz"]
 for kind in HARBOR_KINDS:
     BUILDINGS[kind] = "Fähranleger"
 # FEHLER rows follow MAP.Status* and the renderer's numbered message table.
@@ -111,6 +112,7 @@ TABLES: dict[str, list[str]] = {
                 "1 2 4 6 9 12", "Verschleiss", "1 3 6", "Kategorien",
                 "70 95 125 155 195 232 278 320"],
     "HAUSPREI": [
+        " ".join(map(str, AIRFIELD_RULES[i][2:])) if i in AIRFIELD_RULES else
         {DUNE_CAMPSITE: "1100 95 22", SURF_RENTAL: "5600 165 265"}.get(
             i, f"{3200+170*i} {450+24*i} {90+7*i}"
         )

@@ -38,10 +38,10 @@ Tour Office North
 Reef Pool North
 Boat House North
 Sun Court North
-Market Hall North
-Bay Terrace North
-Water Works North
-Glasshouse North
+Island runway
+Island runway
+Coastal airfield
+Coastal airfield
 North Pier North
 Lighthouse North
 Island Yard North
@@ -166,10 +166,10 @@ Tour Office North
 Reef Pool North
 Boat House North
 Sun Court North
-Market Hall North
-Bay Terrace North
-Water Works North
-Glasshouse North
+Island runway
+Island runway
+Coastal airfield
+Coastal airfield
 North Pier North
 Lighthouse North
 Island Yard North

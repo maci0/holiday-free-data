@@ -38,10 +38,10 @@ Fahrtenbüro Nord
 Riffbad Nord
 Bootshaus Nord
 Sonnenhof Nord
-Markthalle Nord
-Buchtterrasse Nord
-Wasserstation Nord
-Gartenhalle Nord
+Inselpiste
+Inselpiste
+Küstenflugplatz
+Küstenflugplatz
 Nordpier Nord
 Leuchtturm Nord
 Inselwerft Nord
@@ -166,10 +166,10 @@ Fahrtenbüro Nord
 Riffbad Nord
 Bootshaus Nord
 Sonnenhof Nord
-Markthalle Nord
-Buchtterrasse Nord
-Wasserstation Nord
-Gartenhalle Nord
+Inselpiste
+Inselpiste
+Küstenflugplatz
+Küstenflugplatz
 Nordpier Nord
 Leuchtturm Nord
 Inselwerft Nord
