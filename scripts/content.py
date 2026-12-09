@@ -25,6 +25,7 @@ BUILDINGS[58], BUILDINGS[64], BUILDINGS[65] = ('Strandplatz', 'Hotelpool', 'Spor
 BUILDINGS[19], BUILDINGS[20], BUILDINGS[25], BUILDINGS[61], BUILDINGS[71] = ('Dünencafé', 'Fischbude', 'Buchtterrasse', 'Glasbistro', 'Feinkostladen')
 BUILDINGS[21], BUILDINGS[22], BUILDINGS[57], BUILDINGS[59], BUILDINGS[63] = ('Souvenirkiosk', 'Bäckerei', 'Strandmode', 'Obststand', 'Markthalle')
 BUILDINGS[23], BUILDINGS[24], BUILDINGS[34], BUILDINGS[72], BUILDINGS[73], BUILDINGS[74], BUILDINGS[75] = ('Gartenpavillon', 'Strandspielplatz', 'Strandbühne', 'Botanischer Garten', 'Strandkarussell', 'Amphitheater', 'Schifffahrtsmuseum')
+BUILDINGS[76], BUILDINGS[77], BUILDINGS[78], BUILDINGS[79], BUILDINGS[80], BUILDINGS[87] = ('Blumenbeet', 'Brunnenplatz', 'Palmenhain', 'Blütenpark', 'Teichgarten', 'Aussichtsdeck')
 for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Inselpiste', 'Küstenflugplatz', 'Hangarflugplatz', 'Regionalflughafen', 'Inselflughafen', 'Fernflughafen'), strict=True):
     for kind in kinds:
         BUILDINGS[kind] = label

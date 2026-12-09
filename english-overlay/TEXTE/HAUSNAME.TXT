@@ -74,18 +74,18 @@ Botanical garden
 Seaside carousel
 Amphitheatre
 Maritime museum
-North Pier Port
-Lighthouse Port
-Island Yard Port
-Canal House Port
-Beach House Reef
+Flowerbed
+Fountain court
+Palm grove
+Flower park
+Pond garden
 Island runway
 Island runway
 Hangar airfield
 Hangar airfield
 Island airport hub
 Island airport hub
-Sun Court Reef
+Lookout deck
 Ferry pier
 Ferry pier
 Ferry pier
@@ -202,18 +202,18 @@ Botanical garden
 Seaside carousel
 Amphitheatre
 Maritime museum
-North Pier Port
-Lighthouse Port
-Island Yard Port
-Canal House Port
-Beach House Reef
+Flowerbed
+Fountain court
+Palm grove
+Flower park
+Pond garden
 Island runway
 Island runway
 Hangar airfield
 Hangar airfield
 Island airport hub
 Island airport hub
-Sun Court Reef
+Lookout deck
 Ferry pier
 Ferry pier
 Ferry pier

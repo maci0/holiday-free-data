@@ -18,7 +18,8 @@ from building_art import LEISURE_ATLAS_HEIGHT, LEISURE_LARGE, LEISURE_SLOTS, AIR
 from island_layout import native_heights
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
-from sports_art import SPORTS_ATLAS_HEIGHT, SPORTS_SLOTS
+from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
+from sports_art import SPORTS_SLOTS
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, ROADS, SLOPES
 
@@ -92,7 +93,7 @@ def main() -> None:
                             expected = [expected[0], AIRFIELD_ATLAS_HEIGHT]
                         elif path.stem.upper() == "GFXHAUS6":
                             assert expected is not None
-                            expected = [expected[0], SPORTS_ATLAS_HEIGHT]
+                            expected = [expected[0], LANDSCAPE_ATLAS_HEIGHT]
                         elif path.stem.upper() == "GFXHAUS1":
                             assert expected is not None
                             expected = [expected[0], COMMERCIAL_ATLAS_HEIGHT]
@@ -186,9 +187,9 @@ def main() -> None:
                     for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
-                    surface_frames: set[bytes] = set()
+                    surface_frames: set[tuple[int, bytes]] = set()
                     expected_count = 0
-                    for expected_bank, kinds in ((4, AIRFIELD_SPRITES), (2, SPORTS_SLOTS)):
+                    for expected_bank, kinds in ((4, AIRFIELD_SPRITES), (2, SPORTS_SLOTS | PARK_SLOTS)):
                         for kind in kinds:
                             _, _, first, columns, height, _, count, bank = (
                                 int(footprints[kind][i:i+5]) for i in range(0, 40, 5)
@@ -197,7 +198,7 @@ def main() -> None:
                             frames = lines[first:first+count]
                             assert all(int(line[:5]) == SURFACE_TILE_HEIGHT and
                                        int(line[30:35]) == SURFACE_LIFT for line in frames)
-                            surface_frames.update(frames)
+                            surface_frames.update((bank, line) for line in frames)
                             expected_count += count
                     assert len(surface_frames) == expected_count
                     commercial_frames: set[bytes] = set()
@@ -217,16 +218,24 @@ def main() -> None:
                         assert bank == 9 and count == (4 if kind in LEISURE_LARGE else 1)
                         leisure_frames.update(lines[first:first+count])
                     assert len(leisure_frames) == 19
+                    landscape_frames: set[bytes] = set()
+                    for kind in LANDSCAPE_CUTOUTS:
+                        first = int(footprints[kind][10:15])
+                        count = int(footprints[kind][30:35])
+                        bank = int(footprints[kind][35:40])
+                        assert bank == 2 and count == (4 if kind in LANDSCAPE_SQUARES else 1)
+                        landscape_frames.update(lines[first:first+count])
+                    assert len(landscape_frames) == 10
                     for bank, sheet in bank_names.items():
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
                             for line in sprites_by_bank[bank]:
                                 height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))
-                                assert roof == 0 and ground == int(line not in surface_frames), path
+                                assert roof == 0 and ground == int((bank, line) not in surface_frames), path
                                 assert mx == x+width and y == my
                                 assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
-                                if line in surface_frames:
+                                if (bank, line) in surface_frames:
                                     for row in range(width // 2):
                                         inset = abs(2*row + 1 - width // 2)
                                         diamond = mask.crop((inset, SURFACE_LIFT + row,

@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "29b5c4e0c4cf203143ff10fb5796667ae05f948260bbd427084cc49c060c4305"
+    "sha256": "4de8cd5f8f67a97b13178716a4b782c70c0d1daecb0293f29f1674eb9d7c6386"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "fcb04090c813bfcc79758026d8cd9fd0320bcfb840a0741806189eb0f9185988"
+    "sha256": "ddb10fd040f46ef66fe161db43f4a2ba8af06e48ca9848127fcda04cf8889727"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "c9b5fef22c8af64108a036f2756fe2ab680a79ec0ec8f017b0da76d2c1e94dd8"
+    "sha256": "890da0bcf764887dfbd202a5d2c86c3429aa5d3037e518f51f9b5a433f856977"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1810,12 +1810,13 @@
     "path": "GRAFIK/GFXHAUS6.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Six isometric courts, pools, and pavilions with native masks",
+    "method": "Sports facilities, park layouts, and landscape ornaments with native masks",
     "edition": "Shared",
-    "source": "art/sports-facilities.webp",
+    "source": "art/sports-landscaping.webp",
+    "detailSource": "art/landscape-features.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "b5c3919a43d459e890949e8c2cfb2b88322864be814582c74d00a8cbe88641c7"
+    "sha256": "bd805c1e244da7b89c879146f5ebf01c395c3e984f717522110ce3718292964e"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -7935,7 +7936,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "3b40b73e8aaa63775114a1169900f640b3e09ab219ae6e23b917d32555f55f0b"
+    "sha256": "4fbffb4fae1bf90631452dd87463a64cd8f71b6257183f04d21a469f7d238b0e"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8142,7 +8143,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "1e82113dbec20b16cd5231bdc39c659e7fbd6cc7014250f75766207e03cfce90"
+    "sha256": "3cb8834b6e98200da65b7f137085dec4ad6ded8ff3b2dd91501e95c7e7f826b9"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8331,7 +8332,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "fcb04090c813bfcc79758026d8cd9fd0320bcfb840a0741806189eb0f9185988"
+    "sha256": "ddb10fd040f46ef66fe161db43f4a2ba8af06e48ca9848127fcda04cf8889727"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8340,7 +8341,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "c9b5fef22c8af64108a036f2756fe2ab680a79ec0ec8f017b0da76d2c1e94dd8"
+    "sha256": "890da0bcf764887dfbd202a5d2c86c3429aa5d3037e518f51f9b5a433f856977"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -11424,7 +11425,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "6972d2f78a278709ef9804756d62b1a36a17d82ea1ae3f8caa8cf99e29ad132f"
+    "sha256": "b5fe0f4656bdedf7d3ef77eb07988c25de73028719be94f5146685e6492ac8cc"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",

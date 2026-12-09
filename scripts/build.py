@@ -33,7 +33,7 @@ from overview_menu import map_atlas, map_menu_bitmap, map_thumb, map_window_bitm
 from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
 from terrain_art import ground_atlas
-from sports_art import SPORTS_ATLAS_HEIGHT
+from landscape_art import LANDSCAPE_ATLAS_HEIGHT
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -496,7 +496,7 @@ def build(entry: Entry) -> dict[str, object]:
         if name == "gfxhaus5":
             h = AIRFIELD_ATLAS_HEIGHT
         elif name == "gfxhaus6":
-            h = SPORTS_ATLAS_HEIGHT
+            h = LANDSCAPE_ATLAS_HEIGHT
         elif name == "gfxhaus1":
             h = COMMERCIAL_ATLAS_HEIGHT
         elif name == "gfxhaus9":
@@ -549,8 +549,9 @@ def build(entry: Entry) -> dict[str, object]:
                 row["detailSource"] = "art/airport-terminals.webp"
                 row["method"] = "Six isometric airport tiers with dedicated runways and terminals"
             elif name == "gfxhaus6":
-                row["source"] = "art/sports-facilities.webp"
-                row["method"] = "Six isometric courts, pools, and pavilions with native masks"
+                row["source"] = "art/sports-landscaping.webp"
+                row["method"] = "Sports facilities, park layouts, and landscape ornaments with native masks"
+                row["detailSource"] = "art/landscape-features.webp"
             elif name == "gfxhaus1":
                 row["source"] = "art/commercial-buildings.webp"
                 row["detailSource"] = "art/resort-buildings.webp"

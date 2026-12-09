@@ -7,6 +7,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, sized_cutouts
+from landscape_art import LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS, landscape_artwork, landscape_position
 from sports_art import SPORTS_SLOTS, sports_position, sports_tiles
 
 WIDTH = 64
@@ -92,7 +93,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
         sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS, SURF_RENTAL, DUNE_CAMPSITE) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
         if kind in AIRFIELD_SPRITES:
             sheet = 4
-        elif kind in SPORTS_SLOTS:
+        elif kind in SPORTS_SLOTS or kind in LANDSCAPE_CUTOUTS or kind in PARK_SLOTS:
             sheet = 2
         elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
             sheet = 1
@@ -377,6 +378,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
     if bank == "GFXHAUS6":
         for x, y, tile in sports_tiles(art):
             paste_masked_tile(sheet, tile, x, y)
+        ornaments, parks = landscape_artwork(art)
+        for x, y, tile in parks:
+            paste_masked_tile(sheet, tile, x, y)
+        for kind, sprite in ornaments.items():
+            tiles = square_building_tiles(sprite) if kind in LANDSCAPE_SQUARES else [sprite]
+            for frame, tile in enumerate(tiles):
+                x, y = landscape_position(kind, frame)
+                paste_masked_tile(sheet, tile, x, y)
     if bank == "GFXHAUS9":
         with Image.open(art / "leisure-facilities.webp") as artwork:
             leisure_master = artwork.convert("RGBA")
@@ -482,6 +491,13 @@ def positions() -> list[str]:
                 if kind in (*DINING_TERRACES, 63):
                     height = HOTEL_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
+            elif kind in LANDSCAPE_CUTOUTS or kind in PARK_SLOTS:
+                x, y = landscape_position(kind, frame)
+                if kind in PARK_SLOTS:
+                    height, lift = SURFACE_TILE_HEIGHT, SURFACE_LIFT
+                elif kind in LANDSCAPE_SQUARES:
+                    height = HOTEL_HEIGHT
+                    lift += 16 * (frame % 2 + frame // 2)
             elif kind in LEISURE_SLOTS:
                 x, y = leisure_position(kind, frame)
                 if kind in LEISURE_LARGE:
@@ -491,7 +507,7 @@ def positions() -> list[str]:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)
                 x, y = HOTEL_X, frame * height
-            ground = int(kind not in AIRFIELD_SPRITES and kind not in SPORTS_SLOTS)
+            ground = int(kind not in AIRFIELD_SPRITES and kind not in SPORTS_SLOTS and kind not in PARK_SLOTS)
             fields = (height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, ground, 0)
             rows.append("".join(f"{value:5d}" for value in fields))
     return rows + [rows[0]] * (673 - len(rows))
