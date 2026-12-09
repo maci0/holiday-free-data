@@ -94,7 +94,7 @@ def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
 def finance_menu_bitmap(size: tuple[int, int], name: str) -> Image.Image:
     pressed = name == "GELDMEPR"
     image = finance_panel(size, name)
-    symbols = ("coins", "ledger", "growth", "bars", "guests", "value")
+    symbols = ("coins", "ledger", "growth", "bars", "guests", "appeal")
     for symbol, (left, top, right, bottom) in zip(symbols, TABS, strict=True):
         tab = native_icon(symbol, (right - left + 1, bottom - top + 1), pressed)
         image.paste(tab, (left - TABS[0][0], 0) if pressed else (left, top))

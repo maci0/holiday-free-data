@@ -1731,7 +1731,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
-    "sha256": "d1d94805983e0fce32996c0ee731dc642a68dd6a907f47da5a58a2d2f54a8d50"
+    "sha256": "c6b3c553c556bcd5f8ea82bf6e46ba12029d3bf19e23d8cbab859f681c615637"
   },
   {
     "path": "GRAFIK/GELDMEPR.BMP",
@@ -1742,7 +1742,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
-    "sha256": "b2048b90d72cbe3d635068307787a52eec46085c16cc3517aeed71cec26ddf59"
+    "sha256": "1bd44cd37394f27b28fb154728f5ba03d88e42dbcdbcd10aa1ddb6c15f1818c6"
   },
   {
     "path": "GRAFIK/GELDSTAT.BMP",
