@@ -175,13 +175,26 @@ def main() -> None:
                 assert raw.count(menu_record) == 1, path
                 selectable = raw.index(menu_record) + len(menu_record) + 2 + 24
                 assert raw[selectable:selectable + 24] == struct.pack("<12h", *counts), path
-                if scenario == 6:
+                starting_rivals = {1: 1, 2: 3}
+                if scenario in starting_rivals or scenario == 6:
                     start = terrain_start
                     structures = raw[start + 2 * cells:start + 3 * cells]
+                    variants = raw[start + 4 * cells:start + 5 * cells]
                     owners = raw[start + 5 * cells:start + 6 * cells]
-                    player_buildings = Counter(kind for owner, kind in zip(owners, structures, strict=True)
-                                               if owner == 1)
-                    assert player_buildings[DUNE_CAMPSITE] == 8 and player_buildings[80] > 0, path
+                    starts = Counter((owner, kind) for owner, kind, variant in
+                                     zip(owners, structures, variants, strict=True)
+                                     if 1 <= owner <= 8 and (variant == 0 or kind == DUNE_CAMPSITE))
+                    expected_owners = (1,) if scenario == 6 else range(2, starting_rivals[scenario] + 2)
+                    lodging = DUNE_CAMPSITE if scenario == 6 else 53
+                    assert {owner for owner, kind in starts if kind == lodging} == set(expected_owners), path
+                    for owner in expected_owners:
+                        assert starts[owner, lodging] >= (8 if scenario == 6 else 5), (path, owner)
+                        assert sum(starts[owner, kind] for kind in AIRFIELD_SPRITES) >= 1, (path, owner)
+                        if scenario == 5:
+                            assert starts[owner, SURF_RENTAL] >= 1, (path, owner)
+                    if scenario == 6:
+                        assert starts[1, 80] >= 1, path
+                if scenario in (1, 2, 6):
                     loan_terms = struct.pack("<3i", 2_000_000, 6, 1_000_000)
                     assert raw[SCENARIO_OFFSET:720_000].count(loan_terms) == 1, path
                 if scenario in (8, 13):

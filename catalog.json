@@ -7907,12 +7907,12 @@
     "path": "SZENARIO/GELD.HIS",
     "kind": "his",
     "status": "draft",
-    "method": "Original island initialized and saved by the German build",
+    "method": "Original island with rival resorts placed and saved by the game",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/GELD.png",
     "design": "terrain/de/SZENARIO/GELD.json",
     "file": "pack/SZENARIO/GELD.HIS",
-    "sha256": "dba4999c5a6d180822898a83bf71889141d416023766ee1649f6354153d995de"
+    "sha256": "861212cf14a027891aea787d36063205855f0fcd881b91ba636d9958133b6e7f"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -7962,12 +7962,12 @@
     "path": "SZENARIO/URLAUBER.HIS",
     "kind": "his",
     "status": "draft",
-    "method": "Original island initialized and saved by the German build",
+    "method": "Original island with rival resorts placed and saved by the game",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/URLAUBER.png",
     "design": "terrain/de/SZENARIO/URLAUBER.json",
     "file": "pack/SZENARIO/URLAUBER.HIS",
-    "sha256": "729b04aa9b5fb243a448c90deb8b55725072ffb5c9e0416c6ce77a933969e009"
+    "sha256": "ceda9c037ed339ac4724f8a6eaf333ad458471e02103ce007fb7584893ef1f41"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -11396,12 +11396,12 @@
     "path": "SZENARIO/GELD.HIS",
     "kind": "his",
     "status": "draft",
-    "method": "Original island initialized and saved by the English build",
+    "method": "Original island with rival resorts placed and saved by the game",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/GELD.png",
     "design": "terrain/en/SZENARIO/GELD.json",
     "file": "english-overlay/SZENARIO/GELD.HIS",
-    "sha256": "fe3c21793efdda94dc6b660d72a82930c49849956111578d08b2b9ddc6ae3015"
+    "sha256": "220b8e419431677c3bee7a231ee120417499799cd1c993c0a531a675596d33ac"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -11451,12 +11451,12 @@
     "path": "SZENARIO/URLAUBER.HIS",
     "kind": "his",
     "status": "draft",
-    "method": "Original island initialized and saved by the English build",
+    "method": "Original island with rival resorts placed and saved by the game",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/URLAUBER.png",
     "design": "terrain/en/SZENARIO/URLAUBER.json",
     "file": "english-overlay/SZENARIO/URLAUBER.HIS",
-    "sha256": "879081a10c074f9c740d82cb7bc4e5f462d99d3fb09e0f1c9f13b1d7dcf9e744"
+    "sha256": "47fb2be1702df011ddd0a9855cadcf727e6cfb1a5427a018ee7089393a0ae9cb"
   },
   {
     "path": "TEXTE/AUKTION.TXT",

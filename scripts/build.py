@@ -723,6 +723,8 @@ def build(entry: Entry) -> dict[str, object]:
         if path.is_file():
             if name == "oeko":
                 row["method"] = "Original island with a starter campground and parks placed and saved by the game"
+            elif name in {"geld", "urlauber"}:
+                row["method"] = "Original island with rival resorts placed and saved by the game"
             else:
                 row["method"] = "Original island initialized and saved by the English build" if en else "Original island initialized and saved by the German build"
         else:
