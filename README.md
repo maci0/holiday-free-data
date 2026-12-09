@@ -39,6 +39,8 @@ Each catalog entry has a replacement file. The tutorial and the in-game save and
 
 Pier Trade reached victory and saved a score of 31 in both editions at the January 1999 review. Net worth reached 53,699,776 DM in German and £53,670,060 in English. [German results](screenshots/pier-trade-de.png) · [English results](screenshots/pier-trade-en.png).
 
+Pier Café saved a score of 24 at the January 2021 review with £94,078,643 in net worth. [English results](screenshots/pier-cafe-victory.png).
+
 Other challenge endings and individual assets still need in-game verification.
 
 ## Running a source build
