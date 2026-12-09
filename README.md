@@ -41,9 +41,9 @@ Pier Trade reached victory and saved a score of 31 in both editions at the Janua
 
 Pier Café saved a score of 24 at the January 2021 review with £94,078,643 in net worth. [English results](screenshots/pier-cafe-victory.png).
 
-Island Crown saved a score of 24 and recorded £79,528,861 in net worth in the English edition. [English results](screenshots/island-crown-en-victory.png).
+Island Crown saved a score of 54 on Hard in the German edition with 76,730,247 DM in net worth. The English edition saved a score of 24 with £79,528,861 in net worth. [German results](screenshots/island-crown-de-victory.png) · [English results](screenshots/island-crown-en-victory.png).
 
-The German Island Crown victory and individual assets still need in-game verification.
+Individual assets still need in-game verification.
 
 ## Running a source build
 
