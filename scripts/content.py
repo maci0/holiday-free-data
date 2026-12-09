@@ -21,6 +21,7 @@ BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
 BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
 BUILDINGS[SURF_RENTAL] = "Surfverleih"
+BUILDINGS[58], BUILDINGS[64], BUILDINGS[65] = ('Strandplatz', 'Hotelpool', 'Sportanlage')
 for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Inselpiste', 'Küstenflugplatz', 'Hangarflugplatz', 'Regionalflughafen', 'Inselflughafen', 'Fernflughafen'), strict=True):
     for kind in kinds:
         BUILDINGS[kind] = label

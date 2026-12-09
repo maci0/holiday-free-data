@@ -12,8 +12,8 @@ AIRFIELD_TIERS = (
     (7, 5, (50, 51)),
 )
 AIRFIELD_SPRITES = tuple(kind for _, _, kinds in AIRFIELD_TIERS for kind in kinds)
-AIRFIELD_TILE_HEIGHT = 48
-AIRFIELD_LIFT = 16
+SURFACE_TILE_HEIGHT = 48
+SURFACE_LIFT = 16
 STARTER_SLOTS = {40: 0, 41: 6, 42: 12, 43: 24, 81: 36, 82: 42}
 AIRFIELD_FIRST_SLOT = {}
 frame_count = 48
@@ -21,7 +21,7 @@ for columns, rows, kinds in AIRFIELD_TIERS[2:]:
     for kind in kinds:
         AIRFIELD_FIRST_SLOT[kind] = frame_count
         frame_count += columns * rows
-AIRFIELD_ATLAS_HEIGHT = 624 + (frame_count - 48 + 4) // 5 * AIRFIELD_TILE_HEIGHT
+AIRFIELD_ATLAS_HEIGHT = 624 + (frame_count - 48 + 4) // 5 * SURFACE_TILE_HEIGHT
 SCALE = 8
 CELL = 32 * SCALE
 
@@ -29,12 +29,12 @@ CELL = 32 * SCALE
 def airfield_atlas_position(kind: int, frame: int) -> tuple[int, int]:
     if kind in AIRFIELD_FIRST_SLOT:
         slot = AIRFIELD_FIRST_SLOT[kind] + frame - 48
-        return slot % 5 * 128, 624 + slot // 5 * AIRFIELD_TILE_HEIGHT
+        return slot % 5 * 128, 624 + slot // 5 * SURFACE_TILE_HEIGHT
     slot = STARTER_SLOTS[kind] + frame
     if slot < 36:
-        return 256 + slot % 3 * 128, slot // 3 * AIRFIELD_TILE_HEIGHT
+        return 256 + slot % 3 * 128, slot // 3 * SURFACE_TILE_HEIGHT
     slot -= 36
-    return slot % 2 * 128, 320 + slot // 2 * AIRFIELD_TILE_HEIGHT
+    return slot % 2 * 128, 320 + slot // 2 * SURFACE_TILE_HEIGHT
 
 
 def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image.Image:
@@ -84,6 +84,26 @@ def terminal_sprite(cutout: Image.Image, width: int = 45, height: int = 26) -> I
     return ImageOps.contain(cutout.crop(bounds), (width * SCALE, height * SCALE), Image.Resampling.LANCZOS)
 
 
+def surface_mask() -> Image.Image:
+    ground_mask = Image.new("L", (64 * SCALE, CELL))
+    ImageDraw.Draw(ground_mask).polygon(
+        ((32*SCALE, 0), (64*SCALE-1, 16*SCALE), (32*SCALE, 32*SCALE-1), (0, 16*SCALE)), fill=255
+    )
+    return ground_mask
+
+
+def surface_tile(plan: Image.Image, col: int, row: int, ground_mask: Image.Image) -> Image.Image:
+    tile = Image.new("RGBA", (64*SCALE, SURFACE_TILE_HEIGHT*SCALE))
+    ground = plan.transform(
+        ground_mask.size, Image.Transform.AFFINE,
+        (.5, 1., (col-.5)*CELL, -.5, 1., (row+.5)*CELL),
+        Image.Resampling.BICUBIC,
+    )
+    ground.putalpha(ground_mask)
+    tile.alpha_composite(ground, (0, SURFACE_LIFT*SCALE))
+    return tile
+
+
 def airport_tiles(art: Path) -> list[tuple[int, int, Image.Image]]:
     with Image.open(art / "terrain-materials.webp") as source:
         band = source.width / 5
@@ -100,11 +120,8 @@ def airport_tiles(art: Path) -> list[tuple[int, int, Image.Image]]:
             terminals.append(terminal_sprite(
                 source.crop((x, y, x+cell_width, y+cell_height)).convert("RGBA"), width, height
             ))
+    ground_mask = surface_mask()
     rotations = (None, Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)
-    ground_mask = Image.new("L", (64 * SCALE, CELL))
-    ImageDraw.Draw(ground_mask).polygon(
-        ((32*SCALE, 0), (64*SCALE-1, 16*SCALE), (32*SCALE, 32*SCALE-1), (0, 16*SCALE)), fill=255
-    )
     tiles = []
     previews = []
     layouts = [
@@ -126,22 +143,15 @@ def airport_tiles(art: Path) -> list[tuple[int, int, Image.Image]]:
         if turn % 2:
             terminal = ImageOps.mirror(terminal)
         width, rows = plan.width // CELL, plan.height // CELL
-        preview = Image.new("RGBA", ((width+rows)*CELL, (width+rows)*CELL//2 + AIRFIELD_LIFT*SCALE))
+        preview = Image.new("RGBA", ((width+rows)*CELL, (width+rows)*CELL//2 + SURFACE_LIFT*SCALE))
         for row in range(rows):
             for col in range(width):
-                tile = Image.new("RGBA", (64*SCALE, AIRFIELD_TILE_HEIGHT*SCALE))
-                ground = plan.transform(
-                    ground_mask.size, Image.Transform.AFFINE,
-                    (.5, 1., (col-.5)*CELL, -.5, 1., (row+.5)*CELL),
-                    Image.Resampling.BICUBIC,
-                )
-                ground.putalpha(ground_mask)
-                tile.alpha_composite(ground, (0, AIRFIELD_LIFT*SCALE))
+                tile = surface_tile(plan, col, row, ground_mask)
                 if (col, row) == stand:
                     tile.alpha_composite(terminal, ((tile.width-terminal.width)//2, 38*SCALE-terminal.height))
                 preview.alpha_composite(tile, ((rows-1-row+col)*CELL, (row+col)*CELL//2))
                 x, y = airfield_atlas_position(kind, row*width+col)
-                tiles.append((x, y, tile.resize((64, AIRFIELD_TILE_HEIGHT), Image.Resampling.LANCZOS)))
+                tiles.append((x, y, tile.resize((64, SURFACE_TILE_HEIGHT), Image.Resampling.LANCZOS)))
         previews.append(preview)
     width = max(image.width for image in previews)
     height = sum(max(previews[i].height, previews[i+1].height) for i in range(0, len(previews), 2))

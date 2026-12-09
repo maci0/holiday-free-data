@@ -11,12 +11,13 @@ import wave
 
 from PIL import IcoImagePlugin, Image
 
-from airfield_art import AIRFIELD_ATLAS_HEIGHT, AIRFIELD_LIFT, AIRFIELD_TIERS, AIRFIELD_TILE_HEIGHT
+from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from music import SCORES, arrange, midi
+from sports_art import SPORTS_ATLAS_HEIGHT, SPORTS_SLOTS
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, ROADS, SLOPES
 
@@ -88,6 +89,9 @@ def main() -> None:
                         if path.stem.upper() == "GFXHAUS5":
                             assert expected is not None
                             expected = [expected[0], AIRFIELD_ATLAS_HEIGHT]
+                        elif path.stem.upper() == "GFXHAUS6":
+                            assert expected is not None
+                            expected = [expected[0], SPORTS_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
@@ -175,32 +179,34 @@ def main() -> None:
                     for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
-                    airfield_frames: set[bytes] = set()
-                    airfield_kinds = {kind: width*height for width, height, kinds in AIRFIELD_TIERS for kind in kinds}
-                    for kind, tile_count in airfield_kinds.items():
-                        _, _, first, columns, height, _, count, bank = (
-                            int(footprints[kind][i:i+5]) for i in range(0, 40, 5)
-                        )
-                        assert bank == 4 and columns*height == count == tile_count
-                        frames = lines[first:first+count]
-                        assert all(int(line[:5]) == AIRFIELD_TILE_HEIGHT and
-                                   int(line[30:35]) == AIRFIELD_LIFT for line in frames)
-                        airfield_frames.update(frames)
-                    assert len(airfield_frames) == sum(airfield_kinds.values())
+                    surface_frames: set[bytes] = set()
+                    expected_count = 0
+                    for expected_bank, kinds in ((4, AIRFIELD_SPRITES), (2, SPORTS_SLOTS)):
+                        for kind in kinds:
+                            _, _, first, columns, height, _, count, bank = (
+                                int(footprints[kind][i:i+5]) for i in range(0, 40, 5)
+                            )
+                            assert bank == expected_bank and columns*height == count
+                            frames = lines[first:first+count]
+                            assert all(int(line[:5]) == SURFACE_TILE_HEIGHT and
+                                       int(line[30:35]) == SURFACE_LIFT for line in frames)
+                            surface_frames.update(frames)
+                            expected_count += count
+                    assert len(surface_frames) == expected_count
                     for bank, sheet in bank_names.items():
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
                             for line in sprites_by_bank[bank]:
                                 height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))
-                                assert roof == 0 and ground == int(line not in airfield_frames), path
+                                assert roof == 0 and ground == int(line not in surface_frames), path
                                 assert mx == x+width and y == my
                                 assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
-                                if line in airfield_frames:
+                                if line in surface_frames:
                                     for row in range(width // 2):
                                         inset = abs(2*row + 1 - width // 2)
-                                        diamond = mask.crop((inset, AIRFIELD_LIFT + row,
-                                                             width-inset, AIRFIELD_LIFT + row + 1))
+                                        diamond = mask.crop((inset, SURFACE_LIFT + row,
+                                                             width-inset, SURFACE_LIFT + row + 1))
                                         assert diamond.getbbox() is None, (path, x, y, row)
                 if path.stem.upper().startswith("EREIGN"):
                     lines = raw.splitlines()

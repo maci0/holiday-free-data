@@ -56,14 +56,14 @@ Boat House West
 Sun Court West
 Market Hall West
 Bay Terrace West
-Water Works West
+Beach court
 Glasshouse West
 North Pier West
 Lighthouse West
 Island Yard West
 Canal House West
-Beach House Port
-Pier Kiosk Port
+Resort pool
+Sports complex
 Garden Inn Port
 Dune Cafe Port
 Tour Office Port
@@ -184,14 +184,14 @@ Boat House West
 Sun Court West
 Market Hall West
 Bay Terrace West
-Water Works West
+Beach court
 Glasshouse West
 North Pier West
 Lighthouse West
 Island Yard West
 Canal House West
-Beach House Port
-Pier Kiosk Port
+Resort pool
+Sports complex
 Garden Inn Port
 Dune Cafe Port
 Tour Office Port

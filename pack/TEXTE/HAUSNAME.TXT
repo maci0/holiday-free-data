@@ -56,14 +56,14 @@ Bootshaus West
 Sonnenhof West
 Markthalle West
 Buchtterrasse West
-Wasserstation West
+Strandplatz
 Gartenhalle West
 Nordpier West
 Leuchtturm West
 Inselwerft West
 Kanalhaus West
-Strandhaus Hafen
-Hafenkiosk Hafen
+Hotelpool
+Sportanlage
 Gartenpension Hafen
 Dünencafé Hafen
 Fahrtenbüro Hafen
@@ -184,14 +184,14 @@ Bootshaus West
 Sonnenhof West
 Markthalle West
 Buchtterrasse West
-Wasserstation West
+Strandplatz
 Gartenhalle West
 Nordpier West
 Leuchtturm West
 Inselwerft West
 Kanalhaus West
-Strandhaus Hafen
-Hafenkiosk Hafen
+Hotelpool
+Sportanlage
 Gartenpension Hafen
 Dünencafé Hafen
 Fahrtenbüro Hafen

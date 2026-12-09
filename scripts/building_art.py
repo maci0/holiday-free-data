@@ -4,7 +4,9 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
-from airfield_art import AIRFIELD_LIFT, AIRFIELD_SPRITES, AIRFIELD_TILE_HEIGHT, airfield_atlas_position, airport_tiles
+from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
+
+from sports_art import SPORTS_SLOTS, sports_position, sports_tiles
 
 WIDTH = 64
 HEIGHT = 32
@@ -79,6 +81,8 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
         sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS, SURF_RENTAL, DUNE_CAMPSITE) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
         if kind in AIRFIELD_SPRITES:
             sheet = 4
+        elif kind in SPORTS_SLOTS:
+            sheet = 2
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
     assert first <= 673
@@ -334,6 +338,9 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
     if bank == "GFXHAUS5":
         for x, y, tile in airport_tiles(art):
             paste_masked_tile(sheet, tile, x, y)
+    if bank == "GFXHAUS6":
+        for x, y, tile in sports_tiles(art):
+            paste_masked_tile(sheet, tile, x, y)
     if bank == "GFXHAUS9":
         master = Image.new("RGBA", (WIDTH * 4 * 3, HEIGHT * 4))
         for variant in range(3):
@@ -421,14 +428,16 @@ def positions() -> list[str]:
             elif kind == SURF_RENTAL:
                 x, y = SITE_X, SURF_RENTAL_Y
             elif kind in AIRFIELD_SPRITES:
-                height, lift = AIRFIELD_TILE_HEIGHT, AIRFIELD_LIFT
+                height, lift = SURFACE_TILE_HEIGHT, SURFACE_LIFT
                 x, y = airfield_atlas_position(kind, frame)
+            elif kind in SPORTS_SLOTS:
+                height, lift = SURFACE_TILE_HEIGHT, SURFACE_LIFT
+                x, y = sports_position(kind, frame)
             elif kind == TERRACE_HOTEL:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)
                 x, y = HOTEL_X, frame * height
-            # Airfield sprites already include the whole ground diamond.
-            ground = int(kind not in AIRFIELD_SPRITES)
+            ground = int(kind not in AIRFIELD_SPRITES and kind not in SPORTS_SLOTS)
             fields = (height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, ground, 0)
             rows.append("".join(f"{value:5d}" for value in fields))
     return rows + [rows[0]] * (673 - len(rows))
