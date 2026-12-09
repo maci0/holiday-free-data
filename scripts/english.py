@@ -64,7 +64,7 @@ CAPTIONS = {
         "The far shore", "On every island, host over half its lodging capacity before 2026.",
     ],
     "UEBERMAP": ["Map", "Island overview"],
-    "UMENU": ["Business directory","Name","Occupancy","Condition","Return","Sort",
+    "UMENU": ["Business directory","Name","Booked","Condition","Profit","Sort",
               "Rate","£","Show","Repair","Locate"],
     "WASNUN": ["Open map", "Create island", "Prepare game", "Survey coast"],
 }

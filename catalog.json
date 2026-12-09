@@ -8162,7 +8162,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/UMENU.TXT",
-    "sha256": "ae8236217adb357554cc9f32ded78f41faede94d0c45126be68d8df5a3b62d6b"
+    "sha256": "18df8aad48106f43f3c07bf75bbbc2e6c464dda96ea1a49c9968c9b5a0afc064"
   },
   {
     "path": "TEXTE/WASNUN.TXT",
@@ -11651,7 +11651,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/UMENU.TXT",
-    "sha256": "5a672c1fb968b2564432699ca9fc3aaa604c3318a3340b54a386656b4f4fa481"
+    "sha256": "22033c0f43bfcfb38c2ff014ad378ebf9c17b9d8dca90677e40d01601597dfd9"
   },
   {
     "path": "TEXTE/WASNUN.TXT",

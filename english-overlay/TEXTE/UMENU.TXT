@@ -1,8 +1,8 @@
 Business directory
 Name
-Occupancy
+Booked
 Condition
-Return
+Profit
 Sort
 Rate
 £

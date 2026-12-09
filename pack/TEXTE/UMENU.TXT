@@ -2,7 +2,7 @@ Betriebsliste
 Name
 Belegung
 Zustand
-Ertrag
+Erlös
 Sortieren
 Miete
 DM

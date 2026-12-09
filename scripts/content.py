@@ -100,7 +100,7 @@ CAPTIONS = {
         "Inselaufgaben",
     ],
     "UEBERMAP": ["Karte", "Inselübersicht"],
-    "UMENU": ["Betriebsliste","Name","Belegung","Zustand","Ertrag","Sortieren",
+    "UMENU": ["Betriebsliste","Name","Belegung","Zustand","Erlös","Sortieren",
               "Miete","DM","Anzeigen","Reparieren","Zeigen"],
     "WASNUN": ["Karte öffnen", "Insel anlegen", "Spiel vorbereiten", "Küste vermessen"],
 }

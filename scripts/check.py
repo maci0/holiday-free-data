@@ -427,6 +427,11 @@ def check_render_tables(directory: Path) -> None:
     menu = (directory.parent / "TEXTE" / "UMENU.TXT").read_bytes().splitlines()
     for caption, width in ((menu[9], 76), (menu[10], 76), (menu[6] + b"_" + menu[7], 103)):
         assert sum(glyph_advances[byte] for byte in caption) <= width, caption
+    # Column headers (UBERMENU.PAS:484-486) start at x 80 and 170, the last ends right-aligned at
+    # x 305; keep 8 px between neighbours.
+    booked, condition, profit = (sum(glyph_advances[byte] for byte in header)
+                                 for header in (menu[2] + b"_%", menu[3] + b"_%", menu[4] + b"_" + menu[7]))
+    assert 80 + booked + 8 <= 170 and 170 + condition + 8 <= 305 - profit, menu[2:5]
     # The free-data build reads seven track labels after the 26 settings captions; each runs
     # from x 44 to the radio button at x 146 in the settings window.
     tracks = (directory.parent / "TEXTE" / "OPTIONEN.TXT").read_bytes().splitlines()[26:]
