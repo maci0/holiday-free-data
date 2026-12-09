@@ -23,7 +23,7 @@ from construction_menu import build_menu_bitmap, construction_button
 import english
 from island_layout import design
 from main_toolbar import map_strip, toolbar
-from painted_art import painting
+from painted_art import NEWS_SCENES, painting
 from overview_menu import map_menu_bitmap
 from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
@@ -378,7 +378,7 @@ def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
                    input=input_data, check=True)
 
 
-def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str) -> None:
+def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str) -> Path | None:
     # Cinepak's 4x4 blocks require whole dimensions.
     w,h = (max(4,(n+3)//4*4) for n in size)
     frames: list[bytes] = []
@@ -386,9 +386,18 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     intro = path.stem.lower() in {"sunflow","titel"}
     fps = (15 if path.stem.lower()=="sunflow" else (12 if path.parent.name=="FILMLO" else 25)) if intro else 16
     duration = 6 if intro else 3
-    background = None
+    scene_name = {
+        "haitauch": "HAI",
+        "oel": "OELPEST",
+        "piranhas": "SAPIRANH",
+        "ratten": "SARATTE",
+        "tennis": "TENNIS",
+    }.get(path.stem.lower())
+    scene = painting(scene_name, (w * 2, h * 2), ART) if scene_name else None
+    background, master = scene if scene else (None, None)
     if intro:
-        with Image.open(ART / "airstrip.webp") as source:
+        master = ART / "airstrip.webp"
+        with Image.open(master) as source:
             background = ImageOps.fit(source.convert("RGB"),(w*2,h*2),Image.Resampling.LANCZOS)
     for i in range(fps*duration):
         if background is None:
@@ -398,9 +407,10 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
             view_w,view_h = round(w*2/zoom),round(h*2/zoom)
             x,y = (w*2-view_w)//2,(h*2-view_h)//2
             im = background.crop((x,y,x+view_w,y+view_h)).resize((w,h),Image.Resampling.LANCZOS)
-        d = ImageDraw.Draw(im)
-        d.rectangle((0,h*.84,w,h), fill=INK)
-        d.text((w/2,h*.915), title, font=font, anchor="mm", fill=SAND)
+        if scene is None:
+            d = ImageDraw.Draw(im)
+            d.rectangle((0,h*.84,w,h), fill=INK)
+            d.text((w/2,h*.915), title, font=font, anchor="mm", fill=SAND)
         if i == fps:
             poster = im.copy()
             poster.thumbnail((320,220))
@@ -423,6 +433,7 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     else:
         ffmpeg(*args,*video,str(path),input_data=raw)
         ffmpeg(*args,*web,str(preview.with_suffix(".webm")),input_data=raw)
+    return master
 
 
 def lines(path: Path, rows: Sequence[str]) -> None:
@@ -487,6 +498,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
         indexed = im if im.mode == "P" else im.quantize(colors=256)
+        if painted is not None and name.upper() in NEWS_SCENES:
+            indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
@@ -529,12 +542,15 @@ def build(entry: Entry) -> dict[str, object]:
         row["method"] = "New melody and bass arrangement"
     elif kind == "avi":
         w,h = entry["size"]
-        movie(path,preview,(w,h),key,(english.CLIPS if en else CLIPS)[name])
+        master = movie(path,preview,(w,h),key,(english.CLIPS if en else CLIPS)[name])
+        if master is not None:
+            row["source"] = master.relative_to(ROOT).as_posix()
         row["preview"] = preview.with_suffix(".webm").relative_to(ROOT).as_posix()
         row["poster"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
         if name in {"sunflow","titel"}:
-            row["source"] = (ART / "airstrip.webp").relative_to(ROOT).as_posix()
             row["method"] = "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM"
+        elif master is not None:
+            row["method"] = "Original news illustration with animated camera, Cinepak"
         else:
             row["method"] = "Original animated coastal scene, Cinepak"
     elif kind in {"map", "his"}:

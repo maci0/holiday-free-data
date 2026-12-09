@@ -168,7 +168,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FILMNAME.DAT",
-    "sha256": "7fd11f98b36f5951fa984e085e4cb52566d4d6f23287be2d8dff550240b8c570"
+    "sha256": "e0e02a5bfb61027989d781e237387d10a591e6eaa1042aaf4e606c941738b76a"
   },
   {
     "path": "DATA/FLUSSPOS.DAT",
@@ -453,12 +453,13 @@
     "path": "FILMHI/Haitauch.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/shark-sighting.webp",
     "preview": "browser/previews/de/FILMHI/Haitauch.webm",
     "poster": "browser/previews/de/FILMHI/Haitauch.png",
     "file": "pack/FILMHI/Haitauch.avi",
-    "sha256": "07b3f9a651d9eb17ca16d7e2086b3edff13e02c67ebeaa4df63e9643ac2588c3"
+    "sha256": "0cfd2b2cd0b00522acc359401b6155c48ce2c2120873241e442541de9421c8ff"
   },
   {
     "path": "FILMHI/Miss.avi",
@@ -475,23 +476,25 @@
     "path": "FILMHI/Oel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/oil-spill.webp",
     "preview": "browser/previews/de/FILMHI/Oel.webm",
     "poster": "browser/previews/de/FILMHI/Oel.png",
     "file": "pack/FILMHI/Oel.avi",
-    "sha256": "263aaa104cf0fb670777e7d0313935290e8b4a0a27b5dc0a141e5db0223c9522"
+    "sha256": "7fbf50533e6513de7c93f2ac6a3d83f3fe722b0cab0088c9a2bd6f1486115513"
   },
   {
     "path": "FILMHI/Piranhas.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/lagoon-piranhas.webp",
     "preview": "browser/previews/de/FILMHI/Piranhas.webm",
     "poster": "browser/previews/de/FILMHI/Piranhas.png",
     "file": "pack/FILMHI/Piranhas.avi",
-    "sha256": "12d280f5c799e0f8c78c0aec3bdbfca8a8606643f920b2ee2bea35d42e153793"
+    "sha256": "3cf31a4ee15d01b387362699c75d7d003e35c5e61d989251503b131490fce97a"
   },
   {
     "path": "FILMHI/Pleite.avi",
@@ -508,12 +511,13 @@
     "path": "FILMHI/Ratten.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/resort-rats.webp",
     "preview": "browser/previews/de/FILMHI/Ratten.webm",
     "poster": "browser/previews/de/FILMHI/Ratten.png",
     "file": "pack/FILMHI/Ratten.avi",
-    "sha256": "4ee7006b13204e3ff9299d33d146a2e9c6f05da89b69c39b12563ca0594ef914"
+    "sha256": "b78312ad8d118a6e95c3acf12c332c0bc3c774746308dd44c29ae0467ebe52f5"
   },
   {
     "path": "FILMHI/Saufbier.avi",
@@ -575,12 +579,13 @@
     "path": "FILMHI/TENNIS.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/tennis-final.webp",
     "preview": "browser/previews/de/FILMHI/TENNIS.webm",
     "poster": "browser/previews/de/FILMHI/TENNIS.png",
     "file": "pack/FILMHI/TENNIS.AVI",
-    "sha256": "14843ada593b628a4b509bd8172b65c18425a777a2ff1dd980044647d4b38937"
+    "sha256": "61efa5966db3804b18002e9216dabf5f2beabf1c7a636188ae0abc004da3b6ef"
   },
   {
     "path": "FILMHI/Titel.avi",
@@ -708,12 +713,13 @@
     "path": "FILMLO/Haitauch.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/shark-sighting.webp",
     "preview": "browser/previews/de/FILMLO/Haitauch.webm",
     "poster": "browser/previews/de/FILMLO/Haitauch.png",
     "file": "pack/FILMLO/Haitauch.avi",
-    "sha256": "07b3f9a651d9eb17ca16d7e2086b3edff13e02c67ebeaa4df63e9643ac2588c3"
+    "sha256": "0cfd2b2cd0b00522acc359401b6155c48ce2c2120873241e442541de9421c8ff"
   },
   {
     "path": "FILMLO/Miss.avi",
@@ -730,23 +736,25 @@
     "path": "FILMLO/Oel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/oil-spill.webp",
     "preview": "browser/previews/de/FILMLO/Oel.webm",
     "poster": "browser/previews/de/FILMLO/Oel.png",
     "file": "pack/FILMLO/Oel.avi",
-    "sha256": "263aaa104cf0fb670777e7d0313935290e8b4a0a27b5dc0a141e5db0223c9522"
+    "sha256": "7fbf50533e6513de7c93f2ac6a3d83f3fe722b0cab0088c9a2bd6f1486115513"
   },
   {
     "path": "FILMLO/Piranhas.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/lagoon-piranhas.webp",
     "preview": "browser/previews/de/FILMLO/Piranhas.webm",
     "poster": "browser/previews/de/FILMLO/Piranhas.png",
     "file": "pack/FILMLO/Piranhas.avi",
-    "sha256": "12d280f5c799e0f8c78c0aec3bdbfca8a8606643f920b2ee2bea35d42e153793"
+    "sha256": "3cf31a4ee15d01b387362699c75d7d003e35c5e61d989251503b131490fce97a"
   },
   {
     "path": "FILMLO/Pleite.avi",
@@ -763,12 +771,13 @@
     "path": "FILMLO/Ratten.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/resort-rats.webp",
     "preview": "browser/previews/de/FILMLO/Ratten.webm",
     "poster": "browser/previews/de/FILMLO/Ratten.png",
     "file": "pack/FILMLO/Ratten.avi",
-    "sha256": "4ee7006b13204e3ff9299d33d146a2e9c6f05da89b69c39b12563ca0594ef914"
+    "sha256": "b78312ad8d118a6e95c3acf12c332c0bc3c774746308dd44c29ae0467ebe52f5"
   },
   {
     "path": "FILMLO/Saufbier.avi",
@@ -830,12 +839,13 @@
     "path": "FILMLO/TENNIS.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/tennis-final.webp",
     "preview": "browser/previews/de/FILMLO/TENNIS.webm",
     "poster": "browser/previews/de/FILMLO/TENNIS.png",
     "file": "pack/FILMLO/TENNIS.AVI",
-    "sha256": "14843ada593b628a4b509bd8172b65c18425a777a2ff1dd980044647d4b38937"
+    "sha256": "61efa5966db3804b18002e9216dabf5f2beabf1c7a636188ae0abc004da3b6ef"
   },
   {
     "path": "FILMLO/Titel.avi",
@@ -1453,11 +1463,12 @@
     "path": "GRAFIK/ERDBEBEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/earthquake.webp",
     "preview": "browser/previews/de/GRAFIK/ERDBEBEN.png",
     "file": "pack/GRAFIK/ERDBEBEN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "31c452e1837cec3e21be3e5226f92ea8aeaed090e8837f524ba964f7a55acd5b"
   },
   {
     "path": "GRAFIK/EXITBUPR.BMP",
@@ -1803,11 +1814,12 @@
     "path": "GRAFIK/HAI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/shark-sighting.webp",
     "preview": "browser/previews/de/GRAFIK/HAI.png",
     "file": "pack/GRAFIK/HAI.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "7f989c43daf326b002f401b48564032a20cfcc223f0de0cb49467199b9af468b"
   },
   {
     "path": "GRAFIK/HELP.BMP",
@@ -2472,11 +2484,12 @@
     "path": "GRAFIK/OELPEST.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/oil-spill.webp",
     "preview": "browser/previews/de/GRAFIK/OELPEST.png",
     "file": "pack/GRAFIK/OELPEST.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "61a9fb4ab11b33d8cb8f704626298e4d5dad10b55b2f233eb1944e6babd45622"
   },
   {
     "path": "GRAFIK/OPTCH.BMP",
@@ -2942,11 +2955,12 @@
     "path": "GRAFIK/SAHAI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/closed-shark-beach.webp",
     "preview": "browser/previews/de/GRAFIK/SAHAI.png",
     "file": "pack/GRAFIK/SAHAI.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "f3df305d11dd20cb9ede27942843aba7a55352e04592a6815bc37a58bca245ca"
   },
   {
     "path": "GRAFIK/SAHAIGW.BMP",
@@ -2992,11 +3006,12 @@
     "path": "GRAFIK/SAOELAUF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/marina-oil-slick.webp",
     "preview": "browser/previews/de/GRAFIK/SAOELAUF.png",
     "file": "pack/GRAFIK/SAOELAUF.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "9800cc2425980ac37d12c5ae943ae040ec9504ce10a18e859855d7b932b7aaf3"
   },
   {
     "path": "GRAFIK/SAPIRAGW.BMP",
@@ -3012,11 +3027,12 @@
     "path": "GRAFIK/SAPIRANH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/lagoon-piranhas.webp",
     "preview": "browser/previews/de/GRAFIK/SAPIRANH.png",
     "file": "pack/GRAFIK/SAPIRANH.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "cee3d4bd34dc7594b66a32a3686bd0efbb57a7258338770d204e3ede30870894"
   },
   {
     "path": "GRAFIK/SAPIRASZ.BMP",
@@ -3032,11 +3048,12 @@
     "path": "GRAFIK/SARATTE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/resort-rats.webp",
     "preview": "browser/previews/de/GRAFIK/SARATTE.png",
     "file": "pack/GRAFIK/SARATTE.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "4715a4e4811c97825597ec85c941ede67b48de619ef64e444d23637563676ecf"
   },
   {
     "path": "GRAFIK/SARUF.BMP",
@@ -3152,11 +3169,12 @@
     "path": "GRAFIK/SCFLUGAB.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/airport-landslide.webp",
     "preview": "browser/previews/de/GRAFIK/SCFLUGAB.png",
     "file": "pack/GRAFIK/SCFLUGAB.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "8b0c8c75ceb0a8b4223510beac63a28c0c89b73c0e7533e906a4ccacf2684c6d"
   },
   {
     "path": "GRAFIK/SCFREI.BMP",
@@ -3824,11 +3842,12 @@
     "path": "GRAFIK/STURM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/coastal-storm.webp",
     "preview": "browser/previews/de/GRAFIK/STURM.png",
     "file": "pack/GRAFIK/STURM.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "3c3a5a25d87f4f64fe730e482e25a0a4fa131c5784ff0649620958f49c07c6e5"
   },
   {
     "path": "GRAFIK/SURFWM.BMP",
@@ -3845,11 +3864,12 @@
     "path": "GRAFIK/TENNIS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/tennis-final.webp",
     "preview": "browser/previews/de/GRAFIK/TENNIS.png",
     "file": "pack/GRAFIK/TENNIS.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "1357d688202e7dc40ac3274b3bc01c2ec0f4be7d45b9fd7ed0ee378e581bb032"
   },
   {
     "path": "GRAFIK/TIT10X76.BMP",
@@ -8137,7 +8157,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FILMNAME.DAT",
-    "sha256": "7fd11f98b36f5951fa984e085e4cb52566d4d6f23287be2d8dff550240b8c570"
+    "sha256": "e0e02a5bfb61027989d781e237387d10a591e6eaa1042aaf4e606c941738b76a"
   },
   {
     "path": "DATA/FLUSSPOS.DAT",

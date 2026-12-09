@@ -16,7 +16,7 @@ nhhafen2 msbikini msbikini surfwm tennis msbikini
 VIDEOS = {
     4: "haitauch", 22: "pleite", 23: "spreng", 24: "saufbier", 25: "tuschel",
     27: "piranhas", 29: "spreng", 30: "saufbier", 31: "tuschel", 32: "haitauch",
-    33: "piranhas", 47: "stink", 48: "ratten", 49: "oel",
+    33: "piranhas", 47: "stink", 48: "ratten",
     62: "stink", 63: "ratten", 64: "oel", 87: "surfwm", 88: "tennis", 89: "miss",
 }
 

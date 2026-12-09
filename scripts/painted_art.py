@@ -31,6 +31,20 @@ SCENES: dict[str, tuple[str, float, float]] = {
 }
 
 
+NEWS_SCENES = {
+    "HAI": ("shark-sighting", .56, .58),
+    "SAHAI": ("closed-shark-beach", .5, .55),
+    "SARATTE": ("resort-rats", .52, .62),
+    "SCFLUGAB": ("airport-landslide", .51, .58),
+    "SAPIRANH": ("lagoon-piranhas", .51, .55),
+    "STURM": ("coastal-storm", .5, .55),
+    "OELPEST": ("oil-spill", .53, .60),
+    "SAOELAUF": ("marina-oil-slick", .58, .56),
+    "ERDBEBEN": ("earthquake", .52, .57),
+    "TENNIS": ("tennis-final", .5, .56),
+}
+SCENES.update(NEWS_SCENES)
+
 START_BACKDROPS = {"START1", "STARTSZE", "STARTSZ1"}
 
 QUADRANTS = {"iso-hotel":(0,0), "iso-harbor":(1,0), "iso-airfield":(0,1), "iso-villas":(1,1)}
