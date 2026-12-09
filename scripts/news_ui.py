@@ -1,59 +1,129 @@
-"""Draw the news window and its native animation and button strips."""
-from PIL import Image, ImageDraw
+"""Render the news desk and the monitor's two independently animated face regions."""
 
-from main_toolbar import native_icon
+from pathlib import Path
 
+from PIL import Image, ImageDraw, ImageFilter
+
+from main_toolbar import icon_tile
+
+NEWS_ART = {
+    "TVBILD": "news-desk", "TVANIM": "news-presenter-frames",
+    "TVKNOPF": "news-buttons", "TVLEIS": "news-title", "TVRAHMEN": "news-frame",
+}
+NEWS_SCALE = 8
 PANEL = "#233945"
 INSET = "#182c36"
 EDGE = "#68818a"
-PAPER = "#e3ecd9"
 GOLD = "#ad9058"
-BUTTONS = ("locate", "previous", "next", "close")
+STUDIO = (203, 58)
+STUDIO_SIZE = 120
+# The engine selects the mouth and eyelid phases independently.
+FACE_REGIONS = ((242, 117, 40, 16), (243, 91, 40, 20))
+BUTTONS = ("locate", "left", "right", "close")
 
 
-def button(icon: str, pressed: bool, size: int = 32) -> Image.Image:
-    symbol = {"previous": "left", "next": "right"}.get(icon, icon)
-    return native_icon(symbol, (size, size), pressed)
+def box(coords: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
+    left, top, right, bottom = coords
+    return (left * NEWS_SCALE, top * NEWS_SCALE, right * NEWS_SCALE - 1, bottom * NEWS_SCALE - 1)
 
 
-def animation(size: tuple[int, int]) -> Image.Image:
-    image = Image.new("RGB", size, INSET)
-    draw = ImageDraw.Draw(image)
-    for frame in range(5):
-        offset = frame * 40
-        for bar in range(7):
-            height = 3 if frame == 0 else 3 + (bar * 5 + frame * 7) % 10
-            x = offset + 3 + bar * 5
-            draw.rectangle((x, 14 - height, x + 2, 13), fill=EDGE if frame == 0 else GOLD)
-        draw.line((offset + 6, 26, offset + 13, 26), fill=PAPER, width=5)
-        draw.polygon(((offset + 13, 24), (offset + 20, 20), (offset + 20, 34),
-                      (offset + 13, 30)), fill=PAPER)
-        draw.arc((offset + 16, 19, offset + 32 + frame, 35), -60, 60, fill=GOLD, width=2)
+def paste(base: Image.Image, overlay: Image.Image, x: int, y: int) -> None:
+    base.paste(overlay, (x * NEWS_SCALE, y * NEWS_SCALE))
+
+
+def panel(size: tuple[int, int]) -> Image.Image:
+    w, h = size
+    return Image.new("RGB", (w * NEWS_SCALE, h * NEWS_SCALE), PANEL)
+
+
+def studio_pose(still: Image.Image, phase: int) -> Image.Image:
+    if phase == 0:
+        return still
+    s = NEWS_SCALE
+    overlay = Image.new("RGBA", still.size)
+    draw = ImageDraw.Draw(overlay)
+    lid = (1.2, 2.3, 3.0, 1.7)[phase - 1]
+    for x, skin in ((48.8, "#ad6840"), (70.1, "#a56542")):
+        y = 43.5
+        draw.ellipse(tuple(round(v * s) for v in (x-5.2,y-lid,x+5.5,y+lid)), fill=skin)
+        draw.arc(tuple(round(v * s) for v in (x-5.1,y-1.2,x+5.3,y+lid)), 9, 175,
+                 fill="#673621", width=s // 2)
+    x, y = 59.3, 66.0
+    half_width, opening = ((7.8, 1.4), (7.1, 2.6), (5.2, 3.3), (8.2, 1.9))[phase - 1]
+    draw.ellipse(tuple(round(v * s) for v in (x-half_width, y-opening-1, x+half_width, y+opening+1)),
+                 fill="#a05036")
+    draw.ellipse(tuple(round(v * s) for v in (x-half_width+.7, y-opening, x+half_width-.7, y+opening)),
+                 fill="#542c26")
+    if opening >= 1.9:
+        draw.ellipse(tuple(round(v * s) for v in (x-half_width*.68,y-opening+.4,x+half_width*.68,y-.25)),
+                     fill="#ddaf90")
+    softened = overlay.filter(ImageFilter.GaussianBlur(.26 * s))
+    return Image.alpha_composite(still.convert("RGBA"), softened).convert("RGB")
+
+
+def animation(poses: list[Image.Image], scale: int) -> Image.Image:
+    image = Image.new("RGB", (200 * scale, 36 * scale), INSET)
+    for phase, pose in enumerate(poses):
+        for (x, y, width, height), offset in zip(FACE_REGIONS, (0, 16), strict=True):
+            x -= STUDIO[0]
+            y -= STUDIO[1]
+            crop = pose.crop((x * scale, y * scale, (x + width) * scale, (y + height) * scale))
+            image.paste(crop, (phase * 40 * scale, offset * scale))
     return image
 
 
-def monitor(size: tuple[int, int], name: str) -> Image.Image:
-    if name == "TVANIM":
-        return animation(size)
-    image = Image.new("RGB", size, PANEL)
+def monitor_background(studio: Image.Image) -> Image.Image:
+    image = panel((352, 319))
     draw = ImageDraw.Draw(image)
+    for coords, fill, outline in (
+        ((0, 0, 352, 319), PANEL, EDGE),
+        ((15, 22, 337, 208), "#20343f", "#405b66"),
+        ((48, 66, 185, 203), INSET, EDGE),
+        ((194, 31, 327, 52), INSET, "#405b66"),
+        ((198, 53, 328, 183), INSET, EDGE),
+        ((16, 209, 336, 273), "#1a2f39", "#324b57"),
+        ((16, 274, 336, 314), "#1c303a", "#405b66"),
+    ):
+        draw.rectangle(box(coords), fill=fill, outline=outline, width=NEWS_SCALE)
+    draw.rectangle(box((54, 57, 179, 58)), fill=GOLD)
+    draw.rectangle(box((203, 185, 323, 187)), fill=GOLD)
+    paste(image, studio, *STUDIO)
+    draw.rectangle(box((107, 278, 139, 310)), fill=INSET, outline="#304550", width=NEWS_SCALE)
+    for index, icon in enumerate(BUTTONS[1:], 1):
+        paste(image, icon_tile(icon, (32, 32), scale=NEWS_SCALE), 107 + index * 36, 278)
+    return image
+
+
+def monitor(size: tuple[int, int], name: str, art: Path) -> tuple[Image.Image, Image.Image]:
+    if name in {"TVBILD", "TVANIM"}:
+        with Image.open(art / "news-presenter.webp") as portrait:
+            side = STUDIO_SIZE * NEWS_SCALE
+            studio = portrait.resize((side, side), Image.Resampling.LANCZOS)
+        poses = [studio_pose(studio, phase) for phase in range(5)]
+        background = monitor_background(studio)
+        native_poses = [pose.resize((STUDIO_SIZE, STUDIO_SIZE), Image.Resampling.LANCZOS) for pose in poses]
+        indexed = Image.new("RGB", (352, 355))
+        indexed.paste(background.resize((352, 319), Image.Resampling.LANCZOS))
+        indexed.paste(native_poses[0], STUDIO)
+        indexed.paste(animation(native_poses, 1), (0, 319))
+        # A shared palette keeps the independently blitted face crops matched to the surrounding portrait.
+        indexed = indexed.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+        if name == "TVBILD":
+            return background, indexed.crop((0, 0, 352, 319))
+        return animation(poses, NEWS_SCALE), indexed.crop((0, 319, 200, 355))
+
+    image = panel(size)
     width, height = size
+    draw = ImageDraw.Draw(image)
     if name == "TVKNOPF":
         for index, icon in enumerate(BUTTONS):
-            image.paste(button(icon, True), (index * 36, 0))
-        return image
-    draw.rectangle((0, 0, width - 1, height - 1), outline=EDGE)
-    if name == "TVLEIS":
-        image.paste(button("close", False, 16), (0, 0))
-        draw.line((17, 15, width - 2, 15), fill=GOLD)
+            paste(image, icon_tile(icon, (32, 32), pressed=True, scale=NEWS_SCALE), index * 36, 0)
+    elif name == "TVLEIS":
+        draw.rectangle(box((0, 0, width, height)), fill=INSET, outline=EDGE, width=NEWS_SCALE)
+        draw.rectangle(box((17, 15, width - 1, 16)), fill=GOLD)
+        paste(image, icon_tile("close", (16, 16), scale=NEWS_SCALE), 0, 0)
     else:
-        draw.rectangle((48, 66, 184, 202), fill=INSET, outline=EDGE)
-        draw.rectangle((221, 71, 303, 155), fill=INSET, outline=EDGE)
-        draw.line((24, 204, 327, 204), fill=GOLD)
-        draw.line((24, 267, 327, 267), fill=EDGE)
-        strip = animation((200, 36))
-        image.paste(strip.crop((0, 16, 40, 36)), (243, 91))
-        image.paste(strip.crop((0, 0, 40, 16)), (242, 117))
-        for index, icon in enumerate(BUTTONS[1:], 1):
-            image.paste(button(icon, False), (107 + 36 * index, 278))
-    return image
+        draw.rectangle(box((0, 0, width, height)), outline=EDGE, width=NEWS_SCALE)
+        draw.rectangle(box((7, 7, width - 7, height - 7)), fill=INSET, outline="#405b66", width=NEWS_SCALE)
+        draw.rectangle(box((15, height - 13, width - 15, height - 12)), fill=GOLD)
+    return image, image.resize(size, Image.Resampling.LANCZOS)

@@ -26,8 +26,8 @@ SCENES: dict[str, tuple[str, float, float]] = {
 
 
 NEWS_SCENES = {
-    "NHWASSER": ("island-waterworks", .5, .5),
-    "NHGOURME": ("island-restaurant", .5, .5),
+    "NHWASSER": ("news-harbor-boathouse", .5, .5),
+    "NHGOURME": ("news-west-shipyard", .5, .5),
     "NHCASINO": ("island-casino", .5, .5),
     "NHBIGSTO": ("island-warehouse", .5, .5),
     "NHZOO": ("island-zoo", .5, .5),

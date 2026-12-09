@@ -13,6 +13,7 @@ from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from control_art import SCROLL_ART, SCROLL_SCALE
+from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
@@ -132,6 +133,9 @@ def main() -> None:
                             assert expected is not None
                             expected = [expected[0], FIELD_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
+                        if path.stem.upper() in NEWS_ART:
+                            with Image.open(ROOT / row["source"]) as master:
+                                assert master.size == (image.width * NEWS_SCALE, image.height * NEWS_SCALE)
                         if path.stem.upper() in SCROLL_ART:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * SCROLL_SCALE, image.height * SCROLL_SCALE)
@@ -502,12 +506,29 @@ def main() -> None:
             assert isinstance(background, tuple) and len(background) == 3
             assert (luminance(foreground) + .05) / (luminance(background) + .05) >= 7, point
 
+    check_news_frames()
     check_render_tables(ROOT / "pack" / "DATA")
     check_render_tables(ROOT / "english-overlay" / "DATA")
     if "--decode-video" in sys.argv:
         with ThreadPoolExecutor(max_workers=6) as pool:
             list(pool.map(decode, media))
     print(f"Checked {len(rows)} catalog entries")
+
+
+def check_news_frames() -> None:
+    graphics = ROOT / "pack" / "GRAFIK"
+    with Image.open(graphics / "TVBILD.BMP") as panel, Image.open(graphics / "TVANIM.BMP") as strip:
+        assert panel.getpalette() == strip.getpalette()
+        for (x, y, width, height), top in zip(FACE_REGIONS, (0, 16), strict=True):
+            idle = panel.crop((x, y, x + width, y + height))
+            phases = [strip.crop((phase * width, top, (phase + 1) * width, top + height))
+                      for phase in range(5)]
+            assert phases[0].tobytes() == idle.tobytes()
+            assert len({phase.tobytes() for phase in phases}) == 5
+            for phase in phases[1:]:
+                for edge in ((0, 0, width, 1), (0, height - 1, width, height),
+                             (0, 0, 1, height), (width - 1, 0, width, height)):
+                    assert phase.crop(edge).tobytes() == idle.crop(edge).tobytes(), edge
 
 
 def check_render_tables(directory: Path) -> None:

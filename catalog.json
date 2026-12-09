@@ -2478,10 +2478,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/island-restaurant.webp",
+    "source": "art/news-west-shipyard.webp",
     "preview": "browser/previews/de/GRAFIK/NHGOURME.png",
     "file": "pack/GRAFIK/NHGOURME.BMP",
-    "sha256": "1f3535987484b951f8fd24f20f4ae8a382f253152d387a5238bc2ccf23b369f4"
+    "sha256": "10061e86864cb60224fb5602ffa89d68b6341c109670062de572ff8ee1c330a7"
   },
   {
     "path": "GRAFIK/NHHAFEN1.BMP",
@@ -2577,10 +2577,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/island-waterworks.webp",
+    "source": "art/news-harbor-boathouse.webp",
     "preview": "browser/previews/de/GRAFIK/NHWASSER.png",
     "file": "pack/GRAFIK/NHWASSER.BMP",
-    "sha256": "23adf348a17a7451594d1a175461e2563a26ffe382ed1b6b465eae5234bd2c15"
+    "sha256": "cfe9144a2186e879b9650875ca6259404983b82cb25e3c4ad8800b4855413cd4"
   },
   {
     "path": "GRAFIK/NHZOO.BMP",
@@ -4101,54 +4101,58 @@
     "path": "GRAFIK/TVANIM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
+    "source": "art/news-presenter-frames.webp",
+    "detailSource": "art/news-presenter.webp",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
-    "sha256": "62bdf1ba18a3c2766806bd53b99fa0d4958de3ab49fd675239895f995fd7d03f"
+    "sha256": "d95927278b32baba67846a1945ba5d5f1375e83590560ceb7fede39ea7b3330a"
   },
   {
     "path": "GRAFIK/TVBILD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/news-desk.webp",
+    "detailSource": "art/news-presenter.webp",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "0685e174748f195718a53cca26ef73dfdf913c433f467e72df1ff2ff1cfbf61c"
+    "sha256": "1416f2ed0357e8758688cd5ffcf9cf5ea76e752be757472ced10cc8ecbcaa56c"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/news-buttons.webp",
     "preview": "browser/previews/de/GRAFIK/TVKNOPF.png",
     "file": "pack/GRAFIK/TVKNOPF.BMP",
-    "sha256": "d66757a30459bcdff99879e47cfdc1f9c7fe88916eb080b82c1cf129a915eacd"
+    "sha256": "4c8cce2547729484e6a69873b3c9ed1d9b03ccb4372ad2b5b313c489b55e1cea"
   },
   {
     "path": "GRAFIK/TVLEIS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/news-title.webp",
     "preview": "browser/previews/de/GRAFIK/TVLEIS.png",
     "file": "pack/GRAFIK/TVLEIS.BMP",
-    "sha256": "8dc74eca9c54cf3d4c0fd09aa3b018bdc12ad104bd0c9a883117a4e06ba94b27"
+    "sha256": "46b0efdacafab95f76c45213508ecb49c4557a22d6717c60caa74116f4fbedaa"
   },
   {
     "path": "GRAFIK/TVRAHMEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
+    "source": "art/news-frame.webp",
     "preview": "browser/previews/de/GRAFIK/TVRAHMEN.png",
     "file": "pack/GRAFIK/TVRAHMEN.BMP",
-    "sha256": "ffea87cdc87fabeb008dc0582afe5aab1a0c36c7ef12d9da5ecf24aa306c30bc"
+    "sha256": "4d2f4ffdc6a27e775c7ed696149708e0719bed378daea21901c3c5ddbe4ed777"
   },
   {
     "path": "GRAFIK/UEBERMA2.BMP",
