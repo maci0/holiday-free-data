@@ -1772,11 +1772,12 @@
     "path": "GRAFIK/GFXFLUG.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Native airfield and harbor frames with a full-resolution atlas",
     "edition": "Shared",
+    "source": "art/flight-harbor-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "bf59ac2a2ae7c29452694758dd421a7cda6e33a9a47a3cbf6554ef5a4149e633"
+    "sha256": "6996c3afac8789e7379f50b4874fc6444d761c4d10b8d61bcacaf4f20ae45259"
   },
   {
     "path": "GRAFIK/GFXGROU2.BMP",

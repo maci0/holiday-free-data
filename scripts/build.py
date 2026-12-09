@@ -32,6 +32,7 @@ from news_ui import monitor
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
 from finance_menu import finance_menu_bitmap, finance_panel
+from flight_art import flight_sheets
 from info_box import info_box_bitmap
 from interface_sounds import CUES, SAMPLE_RATE, render_cue
 from terrain_art import ground_atlas
@@ -64,7 +65,6 @@ INK = "#182e39"
 FOAM = "#b7dfcb"
 SAND = "#efc891"
 WATER = "#377a8a"
-LEAF = "#417368"
 GLYPHS = " " + "".join(chr(i) for i in range(33,127)) + "äöüÄÖÜßéèàç°£"
 ROOFS = ("#bd5d4d", "#405f7e", "#ac793c", "#655885")
 CLIPS = {
@@ -149,23 +149,6 @@ def credits_card(size: tuple[int, int], key: int, english: bool) -> Image.Image:
     for row, line in enumerate(lines):
         draw.text((w // 2, 84 + 20 * row), line, font=body, fill="#e3efe9", anchor="mm")
     return image
-
-
-def atlas(size: tuple[int, int], key: int) -> Image.Image:
-    w, h = size
-    im = Image.new("RGB", size, "#ff00ff")
-    d = ImageDraw.Draw(im)
-    rng = random.Random(key)
-    for y in range(0, h-16, 32):
-        for x in range(0, w-22, 44):
-            color = ROOFS[rng.randrange(len(ROOFS))]
-            lawn = LEAF if rng.randrange(3) else SAND
-            d.polygon([(x,y+21),(x+21,y+12),(x+42,y+21),(x+21,y+31)], fill=lawn)
-            d.line((x+5,y+21,x+21,y+14,x+37,y+21), fill=FOAM)
-            for _ in range(7):
-                dx = rng.randrange(-7, 8)
-                d.point((x+21+dx,y+rng.randrange(18,25)), fill=color)
-    return im
 
 
 # Hand-tuned masks distinguish similar characters and fill out the Latin-1 glyphs.
@@ -279,8 +262,6 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return building_sheet(size, key, ART, name)
     if name in SHEETS.values():
         return actor_sheet(name, ART)
-    if name.startswith("GFX"):
-        return atlas(size, key)
     if name.startswith(("START", "SCHLUSS", "NH")):
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
@@ -556,6 +537,12 @@ def build(entry: Entry) -> dict[str, object]:
             im = master.resize((w, h), Image.Resampling.LANCZOS)
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Supersampled terrain backdrop for the construction preview"
+        elif name == "gfxflug":
+            im, master = flight_sheets(ART, (w,h))
+            source = ART / "flight-harbor-atlas.webp"
+            master.save(source, lossless=True)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Native airfield and harbor frames with a full-resolution atlas"
         elif name == "font":
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)

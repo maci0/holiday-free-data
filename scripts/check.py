@@ -16,6 +16,7 @@ from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES,
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from construction_menu import BACKGROUND_COLORS, BACKGROUND_SCALE
+from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
 from island_layout import native_heights
 from island_sounds import ISLAND_DURATIONS
@@ -351,6 +352,20 @@ def main() -> None:
             assert scene_patch.tobytes() == initial.tobytes(), (x, y)
             assert any(frames.crop((u, v, u + width, v + height)).convert("RGB").tobytes()
                        != initial.tobytes() for u, v in positions[1:]), (x, y)
+    with (Image.open(graphics / "GFXFLUG.BMP") as sheet,
+          Image.open(ROOT / "art" / "flight-harbor-atlas.webp") as master):
+        assert master.size == (sheet.width * FLIGHT_SCALE, sheet.height * FLIGHT_SCALE)
+        occupied: set[tuple[int, int, int, int]] = set()
+        for h,w,x,y,mx,my,_,_ in FLIGHT_LAYOUT:
+            colors = sheet.crop((x,y,x+w,y+h)).convert("RGB")
+            mask = sheet.crop((mx,my,mx+w,my+h)).convert("L")
+            assert mask.getextrema() == (0, 255)
+            assert len(colors.getcolors(maxcolors=256) or ()) >= 3
+            assert all(color == (0,0,0) for color, outside in zip(
+                colors.get_flattened_data(), mask.get_flattened_data(), strict=True) if outside)
+            occupied.add((x,y,w,h))
+        assert len(occupied) == len(FLIGHT_LAYOUT) == 63
+
     with Image.open(graphics / "AUKTHAND.BMP") as sheet:
         with Image.open(ROOT / "art" / "auction-paddles.webp") as master:
             assert master.size == (sheet.width * PADDLE_SCALE, sheet.height * PADDLE_SCALE)

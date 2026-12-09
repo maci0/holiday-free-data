@@ -104,7 +104,7 @@ def surface_tile(plan: Image.Image, col: int, row: int, ground_mask: Image.Image
     return tile
 
 
-def airport_tiles(art: Path) -> list[tuple[int, int, Image.Image]]:
+def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, int, Image.Image]]:
     with Image.open(art / "terrain-materials.webp") as source:
         band = source.width / 5
         turf = source.crop((round(band) + 9, 0, round(2 * band)-9, source.height)).convert("RGB")
@@ -143,16 +143,23 @@ def airport_tiles(art: Path) -> list[tuple[int, int, Image.Image]]:
         if turn % 2:
             terminal = ImageOps.mirror(terminal)
         width, rows = plan.width // CELL, plan.height // CELL
-        preview = Image.new("RGBA", ((width+rows)*CELL, (width+rows)*CELL//2 + SURFACE_LIFT*SCALE))
+        preview_size = ((width+rows)*CELL, (width+rows)*CELL//2 + SURFACE_LIFT*SCALE)
+        preview = None if master_tiles else Image.new("RGBA", preview_size)
         for row in range(rows):
             for col in range(width):
                 tile = surface_tile(plan, col, row, ground_mask)
                 if (col, row) == stand:
                     tile.alpha_composite(terminal, ((tile.width-terminal.width)//2, 38*SCALE-terminal.height))
-                preview.alpha_composite(tile, ((rows-1-row+col)*CELL, (row+col)*CELL//2))
                 x, y = airfield_atlas_position(kind, row*width+col)
-                tiles.append((x, y, tile.resize((64, SURFACE_TILE_HEIGHT), Image.Resampling.LANCZOS)))
-        previews.append(preview)
+                if preview is None:
+                    tiles.append((x, y, tile))
+                else:
+                    preview.alpha_composite(tile, ((rows-1-row+col)*CELL, (row+col)*CELL//2))
+                    tiles.append((x, y, tile.resize((64, SURFACE_TILE_HEIGHT), Image.Resampling.LANCZOS)))
+        if preview is not None:
+            previews.append(preview)
+    if master_tiles:
+        return tiles
     width = max(image.width for image in previews)
     height = sum(max(previews[i].height, previews[i+1].height) for i in range(0, len(previews), 2))
     gallery = Image.new("RGBA", (2*width, height))
