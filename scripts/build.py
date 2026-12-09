@@ -584,6 +584,17 @@ def build(entry: Entry) -> dict[str, object]:
             master = (SPEECH_MASTERS / relative).with_suffix(".flac")
             ffmpeg("-i",str(master),"-af","highpass=f=75,loudnorm=I=-18:TP=-2:LRA=6",
                    "-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path))
+            with wave.open(str(path), "rb") as audio:
+                params = audio.getparams()
+                samples = audio.readframes(params.nframes)
+            if samples.startswith(b"\x80" * (rate * 55 // 100)):
+                onset = len(samples) - len(samples.lstrip(b"\x80"))
+                if onset < len(samples):
+                    shift = onset - rate // 10
+                    # Preserve the monitor's playback duration and every audible sample.
+                    with wave.open(str(path), "wb") as audio:
+                        audio.setparams(params)
+                        audio.writeframes(samples[shift:] + b"\x80" * shift)
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
         elif name in {"brandung", "moew2"} or name in CONSTRUCTION_EFFECTS:
