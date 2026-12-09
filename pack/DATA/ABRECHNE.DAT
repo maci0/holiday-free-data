@@ -1,0 +1,84 @@
+Lodging condition
+1 3 0 245
+Lodging access
+1 4 0 185
+Lodging site
+1 5 0 245
+Island appeal
+1 3 0 100
+Island rating
+1 4 0 100
+Lodging reputation
+1 5 5 180
+Lodging publicity
+1 3 -8 8
+Lodging demand
+1 4 0 245
+Rent level
+1 5 0 100
+Lodging surroundings
+1 3 0 100
+Business condition
+1 4 0 245
+Business access
+1 5 0 185
+Business site
+1 3 0 245
+Visitor pressure
+1 4 -90 90
+Category pressure
+1 5 -90 90
+Category reputation
+1 3 5 180
+Category publicity
+1 4 -8 8
+Category demand
+1 5 0 245
+General visitor pressure
+1 3 -90 90
+General reputation
+1 4 5 180
+General publicity
+1 5 -8 8
+General demand
+1 3 0 245
+Business prices
+1 4 0 100
+Business surroundings
+1 5 0 100
+Green space
+1 3 0 100
+Local prices
+1 4 0 100
+Leisure capacity
+1 5 0 100
+Sports capacity
+1 3 0 100
+Nature capacity
+1 4 0 100
+Power capacity
+1 5 0 185
+Water capacity
+1 3 0 185
+Waste capacity
+1 4 0 185
+Category pricing
+1 5 0 100
+Food service
+1 3 0 100
+Retail service
+1 4 0 100
+Rental service
+1 5 0 100
+Actor pricing
+1 12 0 100
+Actor capacity
+1 12 0 100
+Lodging minimum
+0
+Lodging maximum
+680
+Prices minimum
+0 0 0 0 0 0 0 0 0 0
+Prices maximum
+1570 950 870 620 830 120 250 11 11 11

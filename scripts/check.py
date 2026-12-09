@@ -71,10 +71,65 @@ def main() -> None:
                     assert len(lines) == 271 and all(line.endswith(b"*") for line in lines[1:]), path
                 assert not raw.replace(b"\r\n",b"").count(b"\n"), path
 
+    check_render_tables(ROOT / "pack" / "DATA")
+    check_render_tables(ROOT / "english-overlay" / "DATA")
     if "--decode-video" in sys.argv:
         with ThreadPoolExecutor(max_workers=6) as pool:
             list(pool.map(decode, movies))
     print(f"Checked {len(rows)} catalog entries")
+
+
+def check_render_tables(directory: Path) -> None:
+    def table(name: str, count: int, width: int = 0) -> list[list[int]]:
+        lines = (directory / (name+".DAT")).read_bytes().splitlines()
+        assert len(lines) == count
+        if width:
+            assert all(len(line) == width for line in lines)
+            return [[int(line[i:i+5]) for i in range(0,width,5)] for line in lines]
+        return [list(map(int,line.split())) for line in lines]
+
+    footprints = table("HAUSNR",127,40)
+    for kind,(variants,turn,first,width,height,span,period,sheet) in enumerate(footprints):
+        assert 1 <= variants <= period and first+period <= 673
+        assert width*height == span and span > 0 and period >= span
+        assert 0 <= turn < 127 and footprints[turn][1] == kind
+        assert footprints[turn][3:5] == [height,width] or turn == kind
+        assert sheet in {1,2,4,9}
+
+    ground = table("GROUNDNR",95,10)
+    for count,first in ground:
+        assert count > 0 and first+count <= 141
+    with Image.open(ROOT / "pack" / "GRAFIK" / "GFXGROUN.BMP") as image:
+        for name,count in (("GROUNPOS",141),("STRASPOS",45),("FLUSSPOS",40)):
+            for height,x,y,width,mx,my in table(name,count,30):
+                assert mx == x+width and y == my
+                assert mx+width <= image.width and y+height <= image.height
+                mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
+                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+        for height,y,x,width,my,mx in table("GFXPOS",133,30):
+            assert mx == x+width and y == my
+            assert mx+width <= image.width and y+height <= image.height
+
+    buildings = table("HAUSDATA",127)
+    assert all(len(row) == 10 and -1 <= row[5] <= 11 and 0 <= row[7] <= 7 for row in buildings)
+    rules = table("COMPBAU",13)
+    for score,class1,class2,*choices in rules[:11]:
+        eligible = [kind for kind,row in enumerate(buildings)
+                    if row[6] == 0 and score in (-1,row[4]) and (-1 in (class1,class2) or row[5] in (class1,class2))
+                    and (-1 in choices or kind in choices)]
+        assert 0 < len(eligible) <= 40, (score,class1,class2,choices)
+
+
+    accounting = (directory / "ABRECHNE.DAT").read_bytes().splitlines()
+    assert len(accounting) == 84
+    for line in accounting[1:76:2]:
+        lower,upper,percent_lower,percent_upper = map(int,line.split())
+        assert 0 <= lower <= upper and upper > 0 and percent_lower < percent_upper
+    base_lower,base_upper = (int(accounting[i]) for i in (77,79))
+    assert base_lower < base_upper
+    categories = [list(map(int,accounting[i].split())) for i in (81,83)]
+    assert all(len(values) == 10 for values in categories)
+    assert all(low < high for low,high in zip(*categories,strict=True))
 
 
 def decode(path: Path) -> None:

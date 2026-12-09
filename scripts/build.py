@@ -16,6 +16,7 @@ from building_art import building_sheet
 from content import CAPTIONS, TABLES
 import english
 from island_layout import design
+from terrain_art import ground_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pack"
@@ -113,6 +114,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
                 shade = ("black" if band == 0 else (SAND,FOAM,"#ffffff",INK)[band%4])
                 d.text((index*12+1,14*band), glyph, font=font, fill=shade)
         return im
+    if name.startswith("GFXGROU"):
+        return ground_atlas(size,key)
     if name.startswith("GFXHAUS"):
         return building_sheet(size,key)
     if name.startswith(("GFX", "GROUND", "GRANIM")):

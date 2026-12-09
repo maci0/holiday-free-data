@@ -7,6 +7,113 @@ WIDTH = 64
 HEIGHT = 32
 COLORS = ("#bd5d4d", "#405f7e", "#ac793c", "#655885")
 VARIANT_COUNT = 20
+PALM_KIND = 12
+# Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
+FOOTPRINTS = (
+    (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
+    (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (2, 1), (1, 2), (2, 1),
+    (1, 2), (2, 2), (2, 2), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
+    (1, 1), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (1, 1),
+    (2, 2), (2, 2), (1, 1), (2, 2), (1, 1), (2, 2), (3, 3), (3, 3),
+    (3, 2), (2, 3), (4, 3), (3, 4), (4, 2), (2, 4), (6, 3), (3, 6),
+    (5, 3), (3, 5), (7, 5), (5, 7), (1, 1), (2, 2), (2, 2), (3, 3),
+    (4, 4), (1, 1), (1, 1), (1, 1), (3, 3), (2, 2), (2, 2), (2, 2),
+    (2, 2), (2, 2), (3, 3), (3, 3), (3, 3), (3, 3), (3, 3), (1, 1),
+    (2, 2), (2, 2), (2, 2), (2, 2), (1, 1), (2, 2), (2, 2), (3, 3),
+    (3, 3), (3, 2), (2, 3), (4, 2), (2, 4), (5, 3), (3, 5), (1, 1),
+    (2, 1), (1, 2), (2, 1), (1, 2), (2, 1), (1, 2), (2, 1), (1, 2),
+    (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2),
+    (2, 3), (3, 2), (2, 3), (3, 2), (3, 3), (1, 1), (1, 1), (3, 3),
+    (3, 3), (1, 3), (3, 1), (1, 3), (3, 1), (1, 3), (3, 1), (1, 3),
+    (3, 1), (1, 2), (2, 1), (1, 2), (2, 1), (2, 2), (2, 2),
+)
+QUARTER_TURN_PAIRS = (
+    (13,14), (15,16), (40,41), (42,43), (44,45), (46,47), (48,49), (50,51),
+    (81,82), (83,84), (85,86), (121,122), (123,124),
+)
+ANIMATED_FRAMES = {0:3, 11:4, PALM_KIND:10, 21:2, 31:3, 36:10, 52:6, 59:2}
+
+
+def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
+    rotations = {source:target for a,b in QUARTER_TURN_PAIRS for source,target in ((a,b),(b,a))}
+    first = 0
+    rows = []
+    for kind,(width,height) in enumerate(FOOTPRINTS):
+        span = width*height
+        frame_count = ANIMATED_FRAMES.get(kind, span)
+        variant_count = ANIMATED_FRAMES.get(kind, 1)
+        sheet = 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
+        rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
+        first += frame_count
+    assert first <= 673
+    return rows
+
+
+# Category and placement codes index dispatch tables in GFX, BAUEN and DATEN.
+# They stay attached to native kind IDs while the economy is authored separately.
+KIND_CODES = (
+    (1, 0, 0, 1, 0), (3, 0, 0, 2, 1), (3, 0, 0, 2, 1), (2, 2, 0, 0, 0),
+    (2, 2, 0, 0, 0), (4, 2, 0, 0, 1), (1, 4, 0, 2, 0), (1, 4, 0, 2, 0),
+    (1, 6, 3, 2, 0), (3, 4, 0, 2, 0), (1, 8, 0, 2, 1), (0, -1, 0, 0, 0),
+    (1, -1, 0, 2, 8), (5, 0, 0, 2, 1), (5, 0, 0, 2, 1), (5, 0, 0, 2, 1),
+    (5, 0, 0, 2, 1), (5, 0, 2, 2, 1), (5, 0, 2, 2, 1), (4, 2, 0, 2, 1),
+    (4, 2, 0, 2, 1), (2, 3, 0, 2, 0), (4, 3, 0, 2, 1), (1, 5, 0, 2, 1),
+    (1, 5, 0, 0, 0), (5, 2, 0, 2, 1), (3, 8, 0, 2, 1), (3, 8, 0, 2, 1),
+    (5, 11, 0, 2, 1), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0), (0, -1, 3, 2, 1),
+    (5, 11, 0, 2, 1), (5, 11, 0, 2, 1), (1, 5, 0, 0, 0), (0, 5, 1, 2, 0),
+    (1, -1, 3, 0, 0), (0, 5, 1, 2, 0), (5, 1, 2, 2, 1), (5, 1, 2, 2, 1),
+    (4, 9, 0, 1, 0), (4, 9, 0, 1, 0), (5, 9, 0, 1, 0), (5, 9, 0, 1, 0),
+    (5, 9, 2, 1, 0), (5, 9, 2, 1, 0), (5, 9, 2, 1, 0), (5, 9, 2, 1, 0),
+    (5, 9, 2, 1, 0), (5, 9, 2, 1, 0), (6, 9, 2, 1, 0), (6, 9, 2, 1, 0),
+    (0, -1, 0, 0, 0), (5, 1, 0, 2, 1), (5, 1, 0, 2, 1), (5, 1, 2, 2, 1),
+    (5, 1, 2, 2, 1), (4, 3, 0, 2, 1), (1, 4, 0, 0, 0), (0, 3, 0, 2, 0),
+    (0, 5, 1, 2, 0), (5, 2, 0, 2, 1), (5, 2, 2, 2, 1), (5, 3, 0, 2, 1),
+    (5, 4, 0, 2, 1), (5, 4, 0, 2, 1), (5, 1, 2, 2, 1), (5, 1, 2, 2, 1),
+    (5, 3, 2, 2, 1), (5, 5, 2, 2, 1), (5, 4, 2, 2, 1), (4, 2, 0, 2, 1),
+    (5, 5, 0, 2, 1), (5, 5, 0, 2, 1), (5, 5, 0, 2, 1), (5, 5, 0, 2, 1),
+    (1, 6, 0, 2, 0), (3, 6, 0, 2, 0), (3, 6, 0, 2, 0), (3, 6, 0, 2, 0),
+    (3, 6, 0, 2, 0), (4, 9, 3, 1, 0), (4, 9, 3, 1, 0), (5, 9, 3, 1, 0),
+    (5, 9, 3, 1, 0), (5, 9, 3, 1, 0), (5, 9, 3, 1, 0), (1, 6, 0, 2, 0),
+    (3, 10, 0, 4, 4), (3, 10, 0, 5, 5), (3, 10, 0, 6, 6), (3, 10, 0, 7, 7),
+    (3, 10, 0, 4, 4), (3, 10, 0, 5, 5), (3, 10, 0, 6, 6), (3, 10, 0, 7, 7),
+    (3, 10, 0, 4, 4), (3, 10, 0, 5, 5), (3, 10, 0, 6, 6), (3, 10, 0, 7, 7),
+    (3, 10, 2, 4, 4), (3, 10, 2, 5, 5), (3, 10, 2, 6, 6), (3, 10, 2, 7, 7),
+    (5, 10, 2, 4, 4), (5, 10, 2, 5, 5), (5, 10, 2, 6, 6), (5, 10, 2, 7, 7),
+    (0, 5, 1, 2, 0), (3, 4, 0, 0, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0),
+    (0, 5, 1, 2, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0),
+    (0, 5, 1, 0, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0),
+    (0, 5, 1, 0, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0),
+    (0, 5, 1, 2, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0),
+)
+
+
+def attributes() -> list[str]:
+    rows = []
+    for kind, ((width,height),(category,class_id,exclusion,terrain,slope)) in enumerate(
+        zip(FOOTPRINTS, KIND_CODES, strict=True)
+    ):
+        area = width*height
+        capacity = area*(8+kind%6) if class_id >= 0 else 0
+        duration = 2+area//2 if class_id >= 0 else 0
+        score = 8+area*4+kind%5 if class_id >= 0 else 0
+        row = (duration*3,duration,category,capacity,score,class_id,exclusion,terrain,slope,100)
+        rows.append(" ".join(str(value) for value in row))
+    return rows
+
+
+def ai_rules() -> list[str]:
+    # Bucket order follows SelectActorBuildingChoice. The last two rows are
+    # alternate lodging rules used by the native table format.
+    choices = ((9,10),(32,),(33,),(28,),(6,),(5,),(3,),(4,),(2,),(8,),(0,1),(0,1),(0,1))
+    rows = []
+    for ix, choice in enumerate(choices):
+        if ix in (1,2,3):
+            row = (-1,-1,-1,*(choice*4))
+        else:
+            class1,class2 = choice if len(choice)==2 else choice*2
+            row = (-1,class1,class2,-1,-1,-1,-1)
+        rows.append(" ".join(str(value) for value in row))
+    return rows
 
 
 def coordinates(frame: int) -> tuple[int, int]:
@@ -39,10 +146,18 @@ def building_sheet(size: tuple[int, int], seed: int) -> Image.Image:
             ([peak,outer_left,wall_top], COLORS[roof_style]),
             ([peak,wall_top,outer_right], COLORS[(roof_style+1)%len(COLORS)]),
         )
+        if index < 10:
+            trunk = [(30,29),(34,29),(37,9),(32,12)]
+            fronds = [
+                [(35,10),(24,5),(14,8),(27,9),(20,14)],
+                [(35,10),(29,3),(36,1),(38,7),(47,3)],
+                [(35,10),(44,4),(57,7),(48,9),(51,15)],
+            ]
+            faces = [(trunk, "#bd8950"), *[(frond, "#579063") for frond in fronds]]
         for polygon, tint in faces:
             art.polygon(polygon, fill=tint)
             silhouette.polygon(polygon, fill=1)
-        for window_x in range(left+5,apex-2,7):
+        for window_x in range(left+5,apex-2,7) if index >= 10 else ():
             window_y = 22-wall_height + (window_x-left)*6//(apex-left) + 3
             for dx in range(3):
                 for dy in range(3):
@@ -57,8 +172,14 @@ def building_sheet(size: tuple[int, int], seed: int) -> Image.Image:
 
 def positions() -> list[str]:
     rows = []
+    first_palm = footprints()[PALM_KIND][2]
     for frame in range(673):
-        x,y = coordinates(frame)
+        index = frame-first_palm if first_palm <= frame < first_palm+10 else 10+frame%10
+        x,y = coordinates(index)
         fields = (HEIGHT,WIDTH,x,y,x+WIDTH,y,7,0,0,1,0,0)
         rows.append("".join(f"{value:5d}" for value in fields))
     return rows
+
+
+def footprint_rows() -> list[str]:
+    return ["".join(f"{value:5d}" for value in row) for row in footprints()]

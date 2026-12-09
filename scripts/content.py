@@ -1,6 +1,7 @@
 """German strings and tuning values written for the replacement pack."""
 
-from building_art import positions
+from building_art import ai_rules, attributes, footprint_rows, positions
+from terrain_art import terrain_tables
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -180,8 +181,11 @@ CAPTIONS["SCHLUSS"] = [
      "Weitere Saison","Schliessen","Zurueck","Insel wechseln","Ende"]
 
 TABLES["HAUSPOS"] = positions()
+TABLES["HAUSNR"] = footprint_rows()
+TABLES.update(terrain_tables())
 TABLES["SOUNDDAT"] = ["brandung", "moew2", "hupe"]
-TABLES["COMPBAU"] = [" ".join(str(1+(row*7+i)%120) for i in range(5))+" -1 -1" for row in range(13)]
+TABLES["COMPBAU"] = ai_rules()
+TABLES["HAUSDATA"] = attributes()
 
 
 def event_schedule(scenario: int) -> list[str]:
@@ -230,3 +234,39 @@ def event_schedule(scenario: int) -> list[str]:
 
 TABLES["EREIGNIS"] = event_schedule(0)
 TABLES.update({f"EREIGN{scenario}":event_schedule(scenario) for scenario in range(1,13)})
+
+
+def accounting_table() -> list[str]:
+    metrics = (
+        "Lodging condition", "Lodging access", "Lodging site", "Island appeal", "Island rating",
+        "Lodging reputation", "Lodging publicity", "Lodging demand", "Rent level",
+        "Lodging surroundings", "Business condition", "Business access", "Business site",
+        "Visitor pressure", "Category pressure", "Category reputation", "Category publicity",
+        "Category demand", "General visitor pressure", "General reputation", "General publicity",
+        "General demand", "Business prices", "Business surroundings", "Green space",
+        "Local prices", "Leisure capacity", "Sports capacity", "Nature capacity",
+        "Power capacity", "Water capacity", "Waste capacity", "Category pricing",
+        "Food service", "Retail service", "Rental service", "Actor pricing", "Actor capacity",
+    )
+    rows = []
+    for index,metric in enumerate(metrics):
+        low,high = 0,100
+        if index in (0,2,7,10,12,17,21):
+            high = 245
+        elif index in (1,11,29,30,31):
+            high = 185
+        elif index in (5,15,19):
+            low,high = 5,180
+        elif index in (6,16,20):
+            low,high = -8,8
+        elif index in (13,14,18):
+            low,high = -90,90
+        response = 12 if index in (36,37) else 3 + index%3
+        rows.extend((metric,f"1 {response} {low} {high}"))
+    rows.extend(("Lodging minimum", "0", "Lodging maximum", "680",
+                 "Prices minimum", "0 0 0 0 0 0 0 0 0 0",
+                 "Prices maximum", "1570 950 870 620 830 120 250 11 11 11"))
+    return rows
+
+
+TABLES["ABRECHNE"] = accounting_table()

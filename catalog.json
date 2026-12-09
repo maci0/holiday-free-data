@@ -2,9 +2,11 @@
   {
     "path": "DATA/ABRECHNE.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/ABRECHNE.DAT",
+    "sha256": "fda761eb67a2411503e20a26231639982e0cc2f2f9a1565a9985a026c60c33f0"
   },
   {
     "path": "DATA/ANIMDAT1.DAT",
@@ -62,7 +64,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/COMPBAU.DAT",
-    "sha256": "4cbfe26c638a3806ad9baf9b2fe302d14ae56c0c1df761f9406243fe6114e2f3"
+    "sha256": "2fe512f631912b0d502fb2a90b4c118dcf3b6c2c505644765ffeea4209ae6947"
   },
   {
     "path": "DATA/DARSTELL.DAT",
@@ -155,9 +157,11 @@
   {
     "path": "DATA/FLUSSPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/FLUSSPOS.DAT",
+    "sha256": "ee58c02fb0aa572ece51aaa1c4cdc8c55a3d3ec61ba055c1ade6a5bbf2f9593f"
   },
   {
     "path": "DATA/FONTDAT1.DAT",
@@ -187,37 +191,47 @@
   {
     "path": "DATA/GFXPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/GFXPOS.DAT",
+    "sha256": "8a0eb97821be425d8a2c98234e69184d8762af74ccac1dc70eb82723fe627828"
   },
   {
     "path": "DATA/GROUNDNR.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/GROUNDNR.DAT",
+    "sha256": "37182fc71bf86f04c19317ccc484c3157412d9e44ebda7cfce6440c9e8e530d4"
   },
   {
     "path": "DATA/GROUNPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/GROUNPOS.DAT",
+    "sha256": "58ec8cea547f8a22ad95347ba284aca61dac664bd9a2512a27a1d2d09a970167"
   },
   {
     "path": "DATA/HAUSDATA.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/HAUSDATA.DAT",
+    "sha256": "a15ecc30159a145c73f8b2df34599d0a59b6dd5d3ac40962bb8eb15eea5c6760"
   },
   {
     "path": "DATA/HAUSNR.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/HAUSNR.DAT",
+    "sha256": "cc9efc38dd26183b7a4e35499c255e6b90ec952dbc2f170e8065dba1912db467"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -226,7 +240,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "1f683baf47bf8f0d5823932539b65e9e305ceb27284f8d8a6fc562360a19d49e"
+    "sha256": "008742c02aa4b1d085e1583bd28e5017c2c73b5299ad7be435896aec0e70cccf"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -297,9 +311,11 @@
   {
     "path": "DATA/STRASPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/STRASPOS.DAT",
+    "sha256": "de55e95182526d2cb9c61fcec46de6e15e6d415455246a22e6cd0605357836b9"
   },
   {
     "path": "DATA/UEBERMAP.DAT",
@@ -1642,7 +1658,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "c4867e78d542cff17033259393c8375097bb7817db43e9b39deb9963e9ec1faa"
+    "sha256": "198beb1fe4294ef1ed0d9b35ea60cde0f1206266f6c93262ccd2e9541bf67487"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1652,7 +1668,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "18a5fa12f013367871a82d0bf0ace77b1cb948760d0e8c631efbb65fc38a8067"
+    "sha256": "b8785d3f1b3c4fcb4a2a6ab571da5aae3502f9daf952d78ab7c18f856501b75b"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1662,7 +1678,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "61feac81dd3e9c1304f16d2ad4572c437168d846e5082027726d9fbb2a03b4e1"
+    "sha256": "d7324f7b9dc0a9bd3d3ed67334f594e7dddfdafcb321a069ee0c0c6913f0811c"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -1672,7 +1688,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "63d83e338098be4565c34cff83f44b3f751e96fd4e4f842258fe53d539ec636b"
+    "sha256": "17f47ee418b327d7a1e811618d33d044b74d7db1d38d08bed0d255bff7866356"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1682,7 +1698,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "731df975a8be473e6c15880585e53a0c9c5f601aaa854f4cb6bf8c28a4150895"
+    "sha256": "005c01c1abb0d2269f44c1c1f2b84324cb17179d4c9672f1fc89056b17fd4409"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -1692,7 +1708,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "4674f8209515d330894605119a80cab678e7b2e33fc95aac74e610fade801095"
+    "sha256": "61cdf1327d92b38a4aa5b04e18478115b9e79bc4ffbd74ce3e5ecbf9d37b8ae6"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -1702,7 +1718,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "86cc8882b4f6858d0eb34935b8ae50178e68d03121a728fad3801813f4b1ff63"
+    "sha256": "3b594762b007a0af8fc9b9327bc710fe5849554c07826d5e058ba2c7821a651f"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -7575,9 +7591,11 @@
   {
     "path": "DATA/ABRECHNE.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/ABRECHNE.DAT",
+    "sha256": "fda761eb67a2411503e20a26231639982e0cc2f2f9a1565a9985a026c60c33f0"
   },
   {
     "path": "DATA/ANIMDAT1.DAT",
@@ -7635,7 +7653,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/COMPBAU.DAT",
-    "sha256": "4cbfe26c638a3806ad9baf9b2fe302d14ae56c0c1df761f9406243fe6114e2f3"
+    "sha256": "2fe512f631912b0d502fb2a90b4c118dcf3b6c2c505644765ffeea4209ae6947"
   },
   {
     "path": "DATA/DARSTELL.DAT",
@@ -7728,9 +7746,11 @@
   {
     "path": "DATA/FLUSSPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/FLUSSPOS.DAT",
+    "sha256": "ee58c02fb0aa572ece51aaa1c4cdc8c55a3d3ec61ba055c1ade6a5bbf2f9593f"
   },
   {
     "path": "DATA/FONTDAT1.DAT",
@@ -7760,37 +7780,47 @@
   {
     "path": "DATA/GFXPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/GFXPOS.DAT",
+    "sha256": "8a0eb97821be425d8a2c98234e69184d8762af74ccac1dc70eb82723fe627828"
   },
   {
     "path": "DATA/GROUNDNR.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/GROUNDNR.DAT",
+    "sha256": "37182fc71bf86f04c19317ccc484c3157412d9e44ebda7cfce6440c9e8e530d4"
   },
   {
     "path": "DATA/GROUNPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/GROUNPOS.DAT",
+    "sha256": "58ec8cea547f8a22ad95347ba284aca61dac664bd9a2512a27a1d2d09a970167"
   },
   {
     "path": "DATA/HAUSDATA.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/HAUSDATA.DAT",
+    "sha256": "a15ecc30159a145c73f8b2df34599d0a59b6dd5d3ac40962bb8eb15eea5c6760"
   },
   {
     "path": "DATA/HAUSNR.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/HAUSNR.DAT",
+    "sha256": "cc9efc38dd26183b7a4e35499c255e6b90ec952dbc2f170e8065dba1912db467"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -7799,7 +7829,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "1f683baf47bf8f0d5823932539b65e9e305ceb27284f8d8a6fc562360a19d49e"
+    "sha256": "008742c02aa4b1d085e1583bd28e5017c2c73b5299ad7be435896aec0e70cccf"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -7870,9 +7900,11 @@
   {
     "path": "DATA/STRASPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/STRASPOS.DAT",
+    "sha256": "de55e95182526d2cb9c61fcec46de6e15e6d415455246a22e6cd0605357836b9"
   },
   {
     "path": "DATA/UEBERMAP.DAT",
