@@ -21,7 +21,7 @@ from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SEC
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
-from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, control, control_panel, ending_window, file_menu, map_loader_bitmap, sabotage_art, scrollbar_art
+from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUND_COLORS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
@@ -34,7 +34,7 @@ from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheets
-from info_box import info_box_bitmap
+from info_box import INFO_BOX_ART, info_box_bitmap
 from interface_sounds import CUES, SAMPLE_RATE, render_cue
 from terrain_art import ground_atlas
 from transport_sounds import TRANSPORT_DURATIONS, transport_sound
@@ -229,15 +229,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     # HELP backs the toolbar hover hint, so it stays plain for the light caption text.
     if name in {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}:
         return map_strip(size, name in {"MENULEI3", "HELP"})
-    if name in {"DATLISTE", "DATWIN2A"}:
-        return map_loader_bitmap(size, name)
-    if name in {"DATWIN1C", "DATWIN1D"}:
-        return file_menu(size, name == "DATWIN1D")
-    if name == "INFOBOX" or name.startswith(("IBBUT", "IBBLNK", "IBBRTS")):
-        return info_box_bitmap(size, name)
-    if name in {"SCHLUSS", "SCHLRAHM"}:
-        return ending_window(size, frame=name == "SCHLRAHM")
-    if name in {"SCHLKN", "SCHLKNPR"}:
+    if name in INFO_BOX_ART:
         return info_box_bitmap(size, name)
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
@@ -527,10 +519,11 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "News studio artwork fitted to the native window and animation regions"
             if name in {"tvbild", "tvanim"}:
                 row["detailSource"] = "art/news-presenter.webp"
-        elif name.upper() in CONTROL_PANELS:
+        elif name.upper() in CONTROL_PANELS | INFO_BOX_ART:
+            renderer = info_box_bitmap if name.upper() in INFO_BOX_ART else control_panel
             source = ART / f"control-{name}.webp"
-            control_panel((w, h), name.upper(), PANEL_SCALE).save(source, lossless=True)
-            im = control_panel((w, h), name.upper())
+            renderer((w, h), name.upper(), PANEL_SCALE).save(source, lossless=True)
+            im = renderer((w, h), name.upper())
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Full-resolution panel artwork fitted to the native control layout"
         elif name.upper() in SABOTAGE_ART:
@@ -639,7 +632,7 @@ def build(entry: Entry) -> dict[str, object]:
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
-        if name.upper() in MENU_ICON_PANELS - FINANCE_ART:
+        if name.upper() in MENU_ICON_PANELS and "source" not in row:
             row["source"] = "art/menu-symbols.webp"
             row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
         indexed = im if im.mode == "P" else im.quantize(colors=256)

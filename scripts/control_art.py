@@ -83,6 +83,7 @@ PANEL_SCALE = 8
 CONTROL_PANELS = {
     "EXITFORM", "BILBUTPR", "WASNUN", "PROZENT", "PROZENTP", "MENU", "MENUAUS",
     "MENUBU", "MENUBUPR", "AUKTLEIS", "AUKTFENS", "AUKTKNOP", "HIGHSCOR", "HIGHSCO2",
+    "DATLISTE", "DATWIN1C", "DATWIN1D", "DATWIN2A", "SCHLRAHM", "SCHLUSS",
 }
 
 
@@ -95,10 +96,15 @@ def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
 
 def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     w, h = size
-    image = Image.new("RGB", (w * scale, h * scale), INK)
+    background = {
+        "DATLISTE": "#182c36", "DATWIN1C": "#233945", "DATWIN1D": "#233945",
+        "DATWIN2A": "#233945", "SCHLRAHM": "#233945", "SCHLUSS": "#233945",
+    }
+    image = Image.new("RGB", (w * scale, h * scale), background.get(name, INK))
     d = ImageDraw.Draw(image)
 
-    def rectangle(box: tuple[int, int, int, int], *, fill: str, outline: str | None = None) -> None:
+    def rectangle(box: tuple[int, int, int, int], *, fill: str | None = None,
+                  outline: str | None = None) -> None:
         d.rectangle(scaled_bounds(box, scale), fill=fill, outline=outline, width=scale)
 
     if name == "EXITFORM":
@@ -172,6 +178,41 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         for x in (128, 256, 384, 512):
             rectangle((x, 30, x, 207), fill="#45606b")
         rectangle((1, 208, w - 2, 208), fill="#697f87")
+        return image
+    if name == "DATLISTE":
+        rectangle((0, 0, 95, 107), outline="#627984")
+        return image
+    if name == "DATWIN2A":
+        rectangle((0, 0, 145, 209), outline="#697f87")
+        rectangle((16, 1, 144, 15), fill="#182c36")
+        rectangle((16, 15, 144, 15), fill="#a58c5d")
+        return image
+    if name in {"DATWIN1C", "DATWIN1D"}:
+        # DATMENU uses a 202 by 210 client area within the 208-pixel bitmap.
+        rectangle((0, 0, 201, 209), outline="#697f87")
+        rectangle((16, 1, 200, 15), fill="#182c36")
+        rectangle((16, 15, 200, 15), fill="#a58c5d")
+        rectangle((96, 44, 193, 155), fill="#182c36", outline="#627984")
+        rectangle((7, 89, 89, 109), fill="#142832", outline="#627984")
+        image.paste(close_icon((16, 16), scale), (0, 0))
+        rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
+        buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
+        for left, top, right, bottom in buttons:
+            rectangle((left, top, right, bottom), fill="#38535e", outline="#697f87")
+            rectangle((left + 1, bottom - 1, right - 1, bottom - 1), fill="#192d37")
+        return image
+    if name in {"SCHLRAHM", "SCHLUSS"}:
+        rectangle((0, 0, w - 1, h - 1), outline="#68818a")
+        if name == "SCHLRAHM":
+            rectangle((4, 4, 437, 325), fill="#182c36", outline=BRASS)
+        else:
+            # SCHLUSS draws labels in fixed rows and buttons at y=294.
+            rectangle((1, 1, w - 2, 16), fill="#182c36")
+            rectangle((1, 16, w - 2, 16), fill=BRASS)
+            for top in (27, 69, 111, 153, 195):
+                rectangle((11, top, w - 12, top + 38), fill="#1c313d", outline="#405c68")
+            rectangle((11, 234, w - 12, 234), fill=BRASS)
+            rectangle((11, 288, w - 12, 288), fill="#68818a")
         return image
     raise ValueError(name)
 
@@ -275,53 +316,3 @@ def panel(draw: ImageDraw.ImageDraw, width: int, height: int) -> None:
     draw.rectangle((0, 0, width - 1, height - 1), fill="#233945", outline="#697f87")
     draw.rectangle((1, 1, width - 2, 16), fill="#182c36")
     draw.line((16, 16, width - 2, 16), fill="#a58c5d")
-
-
-def file_menu(size: tuple[int, int], english: bool) -> Image.Image:
-    image = Image.new("RGB", size, "#233945")
-    draw = ImageDraw.Draw(image)
-    # DATMENU draws into a 202 by 210 client area within the 208-pixel bitmap.
-    draw.rectangle((0, 0, 201, 209), outline="#697f87")
-    draw.rectangle((16, 1, 200, 15), fill="#182c36")
-    draw.line((16, 15, 200, 15), fill="#a58c5d")
-    draw.rectangle((96, 44, 193, 155), fill="#182c36", outline="#627984")
-    draw.rectangle((7, 89, 89, 109), fill="#142832", outline="#627984")
-    image.paste(native_icon("close", (16, 16)), (0, 0))
-
-    rows = (49, 71, 114, 136, 158, 186) if english else (49, 71, 114, 136, 186)
-    buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
-    for left, top, right, bottom in buttons:
-        draw.rectangle((left, top, right, bottom), fill="#38535e", outline="#697f87")
-        draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#192d37")
-    return image
-
-
-def map_loader_bitmap(size: tuple[int, int], name: str) -> Image.Image:
-    if name == "DATLISTE":
-        image = Image.new("RGB", size, "#182c36")
-        ImageDraw.Draw(image).rectangle((0, 0, 95, 107), outline="#627984")
-        return image
-    image = Image.new("RGB", size, "#233945")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, 145, 209), outline="#697f87")
-    draw.rectangle((16, 1, 144, 15), fill="#182c36")
-    draw.line((16, 15, 144, 15), fill="#a58c5d")
-    return image
-
-
-def ending_window(size: tuple[int, int], frame: bool) -> Image.Image:
-    width, height = size
-    image = Image.new("RGB", size, "#233945")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, width - 1, height - 1), outline="#68818a")
-    if frame:
-        draw.rectangle((4, 4, 437, 325), fill="#182c36", outline=BRASS)
-    else:
-        # SCHLUSS draws the title at the top, labels in fixed rows, and buttons at y=294.
-        draw.rectangle((1, 1, width - 2, 16), fill="#182c36")
-        draw.line((1, 16, width - 2, 16), fill=BRASS)
-        for top in (27, 69, 111, 153, 195):
-            draw.rectangle((11, top, width - 12, top + 38), fill="#1c313d", outline="#405c68")
-        draw.line((11, 234, width - 12, 234), fill=BRASS)
-        draw.line((11, 288, width - 12, 288), fill="#68818a")
-    return image

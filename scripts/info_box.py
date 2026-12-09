@@ -2,7 +2,8 @@
 
 from PIL import Image, ImageDraw
 
-from main_toolbar import native_icon
+from control_art import PANEL_SCALE, scaled_bounds
+from main_toolbar import icon_tile
 
 PANEL = "#233945"
 HEADER = "#192e36"
@@ -12,30 +13,42 @@ PRESSED = "#286768"
 TEXT = "#dce9da"
 
 
-def info_box_bitmap(size: tuple[int, int], name: str) -> Image.Image:
-    width, height = size
-    if name == "INFOBOX":
-        image = Image.new("RGB", size, PANEL)
-        draw = ImageDraw.Draw(image)
-        draw.rectangle((1, 1, width - 1, 16), fill=HEADER)
-        draw.line((1, 17, width - 1, 17), fill="#a88b53")
-        # The native panel copies its closing edges from x=283 and y=203.
-        draw.line((285, 1, 285, height - 1), fill=RULE)
-        draw.line((286, 1, 286, height - 1), fill=HEADER)
-        draw.line((1, 204, width - 2, 204), fill=RULE)
-        draw.line((1, 205, width - 1, 205), fill=HEADER)
-        draw.line((0, 0, width - 1, 0), fill=RULE)
-        draw.line((0, 0, 0, height - 1), fill=RULE)
-        return image
+INFO_BOX_ART = {
+    "INFOBOX", "IBBUTTON", "IBBUTPRE", "IBBLNK", "IBBLNKPR", "IBBRTS", "IBBRTSPR",
+    "SCHLKN", "SCHLKNPR",
+}
 
+
+def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
+    width, height = size
+    scaled_size = (width * scale, height * scale)
     pressed = name.endswith("PR") or name == "IBBUTPRE"
-    image = Image.new("RGB", size, PRESSED if pressed else FACE)
+    if name != "INFOBOX" and width == 16:
+        icon = icon_tile("right" if name.startswith("IBBRTS") else "left", size, pressed, PANEL_SCALE)
+        return icon if scale == PANEL_SCALE else icon.resize(scaled_size, Image.Resampling.LANCZOS)
+
+    fill = PANEL if name == "INFOBOX" else PRESSED if pressed else FACE
+    image = Image.new("RGB", scaled_size, fill)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, width - 1, height - 1), outline=RULE)
-    draw.line((1, 1, width - 2, 1), fill=HEADER if pressed else "#91a9ae")
-    draw.line((1, height - 2, width - 2, height - 2), fill="#57908a" if pressed else HEADER)
-    if width == 16:
-        return native_icon("right" if name.startswith("IBBRTS") else "left", size, pressed)
+
+    def rectangle(bounds: tuple[int, int, int, int], *, fill: str | None = None,
+                  outline: str | None = None) -> None:
+        draw.rectangle(scaled_bounds(bounds, scale), fill=fill, outline=outline, width=scale)
+
+    if name == "INFOBOX":
+        rectangle((1, 1, width - 1, 16), fill=HEADER)
+        rectangle((1, 17, width - 1, 17), fill="#a88b53")
+        # The native panel copies its closing edges from x=283 and y=203.
+        rectangle((285, 1, 285, height - 1), fill=RULE)
+        rectangle((286, 1, 286, height - 1), fill=HEADER)
+        rectangle((1, 204, width - 2, 204), fill=RULE)
+        rectangle((1, 205, width - 1, 205), fill=HEADER)
+        rectangle((0, 0, width - 1, 0), fill=RULE)
+        rectangle((0, 0, 0, height - 1), fill=RULE)
+    else:
+        rectangle((0, 0, width - 1, height - 1), outline=RULE)
+        rectangle((1, 1, width - 2, 1), fill=HEADER if pressed else "#91a9ae")
+        rectangle((1, height - 2, width - 2, height - 2), fill="#57908a" if pressed else HEADER)
     return image
 
 

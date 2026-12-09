@@ -1435,11 +1435,12 @@
     "path": "GRAFIK/DATLISTE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATLISTE.png",
     "file": "pack/GRAFIK/DATLISTE.BMP",
-    "sha256": "08a4d734d27e6b462c1f8a4b3d981daf03dd8b31f7e59559ae514084c573613d"
+    "sha256": "08a4d734d27e6b462c1f8a4b3d981daf03dd8b31f7e59559ae514084c573613d",
+    "source": "art/control-datliste.webp"
   },
   {
     "path": "GRAFIK/DATUP.BMP",
@@ -1477,9 +1478,9 @@
     "path": "GRAFIK/DATWIN1C.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/control-datwin1c.webp",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
     "sha256": "0c3727ef60536f4610eea6d5f5c392147bcbea9b1c543f801efea7699805f7b5"
@@ -1488,11 +1489,12 @@
     "path": "GRAFIK/DATWIN2A.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATWIN2A.png",
     "file": "pack/GRAFIK/DATWIN2A.BMP",
-    "sha256": "aed38a56587311b31e61273fbb498e7af1d74f8b655016e72e0453ed2927cfd6"
+    "sha256": "aed38a56587311b31e61273fbb498e7af1d74f8b655016e72e0453ed2927cfd6",
+    "source": "art/control-datwin2a.webp"
   },
   {
     "path": "GRAFIK/EIFEL.BMP",
@@ -1963,9 +1965,9 @@
     "path": "GRAFIK/IBBLNK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/control-ibblnk.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNK.png",
     "file": "pack/GRAFIK/IBBLNK.BMP",
     "sha256": "a88a6aae0230efb128bd92939f9c5908a5a7865ddaa49b660b457c4b698959b1"
@@ -1974,9 +1976,9 @@
     "path": "GRAFIK/IBBLNKPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/control-ibblnkpr.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNKPR.png",
     "file": "pack/GRAFIK/IBBLNKPR.BMP",
     "sha256": "0bc99926c223055cf611491e51e441482f4ad97f8d409e25b1fda46bab4968af"
@@ -1985,9 +1987,9 @@
     "path": "GRAFIK/IBBRTS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/control-ibbrts.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTS.png",
     "file": "pack/GRAFIK/IBBRTS.BMP",
     "sha256": "9c47f04508736a01d3f1a48adec45e51bcf3c02c7f6c6ce0294b825cedcc1699"
@@ -1996,9 +1998,9 @@
     "path": "GRAFIK/IBBRTSPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/control-ibbrtspr.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTSPR.png",
     "file": "pack/GRAFIK/IBBRTSPR.BMP",
     "sha256": "6d84c9161d527567d5cbf032474ab2701d5715dbcecb71f56b175e6705ea60c8"
@@ -2007,21 +2009,23 @@
     "path": "GRAFIK/IBBUTPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "High-contrast business details and native controls",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBUTPRE.png",
     "file": "pack/GRAFIK/IBBUTPRE.BMP",
-    "sha256": "67ad3f57dcdbd3f8acfa0faa907796eef7abf88a815497bc89be373ce9557f1b"
+    "sha256": "67ad3f57dcdbd3f8acfa0faa907796eef7abf88a815497bc89be373ce9557f1b",
+    "source": "art/control-ibbutpre.webp"
   },
   {
     "path": "GRAFIK/IBBUTTON.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "High-contrast business details and native controls",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBUTTON.png",
     "file": "pack/GRAFIK/IBBUTTON.BMP",
-    "sha256": "912dcc3665d21ca29015f4c3debb303a3888432b0345a9400280a24f514a4454"
+    "sha256": "912dcc3665d21ca29015f4c3debb303a3888432b0345a9400280a24f514a4454",
+    "source": "art/control-ibbutton.webp"
   },
   {
     "path": "GRAFIK/ICON.BMP",
@@ -2037,11 +2041,12 @@
     "path": "GRAFIK/INFOBOX.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "High-contrast business details and native controls",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/INFOBOX.png",
     "file": "pack/GRAFIK/INFOBOX.BMP",
-    "sha256": "f9fcc2e6f6c8470bf62a9dcf6a33c85d621559770ee69732804701e5b0e89cd0"
+    "sha256": "f9fcc2e6f6c8470bf62a9dcf6a33c85d621559770ee69732804701e5b0e89cd0",
+    "source": "art/control-infobox.webp"
   },
   {
     "path": "GRAFIK/INFOLEI.BMP",
@@ -3413,41 +3418,45 @@
     "path": "GRAFIK/SCHLKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLKN.png",
     "file": "pack/GRAFIK/SCHLKN.BMP",
-    "sha256": "a1fdf0984c665debea6b6f1883cb8caac87ff993f20614b4db4fc0861f41e2f7"
+    "sha256": "a1fdf0984c665debea6b6f1883cb8caac87ff993f20614b4db4fc0861f41e2f7",
+    "source": "art/control-schlkn.webp"
   },
   {
     "path": "GRAFIK/SCHLKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLKNPR.png",
     "file": "pack/GRAFIK/SCHLKNPR.BMP",
-    "sha256": "a8fac242e7a1f7a54b72986301ed57b46c743a13f5fc9c5ad1c7266a7653b726"
+    "sha256": "a8fac242e7a1f7a54b72986301ed57b46c743a13f5fc9c5ad1c7266a7653b726",
+    "source": "art/control-schlknpr.webp"
   },
   {
     "path": "GRAFIK/SCHLRAHM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLRAHM.png",
     "file": "pack/GRAFIK/SCHLRAHM.BMP",
-    "sha256": "42dc514df3c27c3bb0d9475fec5d07de658183ae681c7d28a283b50bb2bd18c4"
+    "sha256": "42dc514df3c27c3bb0d9475fec5d07de658183ae681c7d28a283b50bb2bd18c4",
+    "source": "art/control-schlrahm.webp"
   },
   {
     "path": "GRAFIK/SCHLUSS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLUSS.png",
     "file": "pack/GRAFIK/SCHLUSS.BMP",
-    "sha256": "c21ab580983f4058433bdd06991c05af18d72dd17a2a29f658e244c455fdb1a4"
+    "sha256": "c21ab580983f4058433bdd06991c05af18d72dd17a2a29f658e244c455fdb1a4",
+    "source": "art/control-schluss.webp"
   },
   {
     "path": "GRAFIK/SCPIRANH.BMP",
@@ -11847,9 +11856,9 @@
     "path": "UPGRADE/datwin1d.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "English",
-    "source": "art/menu-symbols.webp",
+    "source": "art/control-datwin1d.webp",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
     "sha256": "dc09e1575cc7b4426fbd2e09521efeafc8bb42aedac02125c59d4b65729b3b84"
