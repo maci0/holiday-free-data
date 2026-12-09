@@ -1,13 +1,13 @@
 Inselrundschau
-Lagebericht 01.*
-Meldung aus der Bucht 01.*
-Nachrichten vom Kai 01.*
-Lagebericht 02.*
-Meldung aus der Bucht 02.*
-Nachrichten vom Kai 02.*
-Lagebericht 03.*
-Meldung aus der Bucht 03.*
-Nachrichten vom Kai 03.*
+Versteigerung angekündigt: Moai-Statuen.*
+Versteigerung angekündigt: Moai-Statuen.*
+Versteigerung angekündigt: Moai-Statuen.*
+Die Auktion beginnt. Angebot: Moai-Statuen.*
+Die Auktion beginnt. Angebot: Moai-Statuen.*
+Die Auktion beginnt. Angebot: Moai-Statuen.*
+&1 erhält den Zuschlag für Moai-Statuen.*
+&1 erhält den Zuschlag für Moai-Statuen.*
+&1 erhält den Zuschlag für Moai-Statuen.*
 Lagebericht 04.*
 Meldung aus der Bucht 04.*
 Nachrichten vom Kai 04.*
@@ -26,42 +26,42 @@ Nachrichten vom Kai 08.*
 Lagebericht 09.*
 Meldung aus der Bucht 09.*
 Nachrichten vom Kai 09.*
-Lagebericht 10.*
-Meldung aus der Bucht 10.*
-Nachrichten vom Kai 10.*
-Lagebericht 11.*
-Meldung aus der Bucht 11.*
-Nachrichten vom Kai 11.*
-Lagebericht 12.*
-Meldung aus der Bucht 12.*
-Nachrichten vom Kai 12.*
-Lagebericht 13.*
-Meldung aus der Bucht 13.*
-Nachrichten vom Kai 13.*
-Lagebericht 14.*
-Meldung aus der Bucht 14.*
-Nachrichten vom Kai 14.*
-Lagebericht 15.*
-Meldung aus der Bucht 15.*
-Nachrichten vom Kai 15.*
-Lagebericht 16.*
-Meldung aus der Bucht 16.*
-Nachrichten vom Kai 16.*
-Lagebericht 17.*
-Meldung aus der Bucht 17.*
-Nachrichten vom Kai 17.*
-Lagebericht 18.*
-Meldung aus der Bucht 18.*
-Nachrichten vom Kai 18.*
-Lagebericht 19.*
-Meldung aus der Bucht 19.*
-Nachrichten vom Kai 19.*
-Lagebericht 20.*
-Meldung aus der Bucht 20.*
-Nachrichten vom Kai 20.*
-Lagebericht 21.*
-Meldung aus der Bucht 21.*
-Nachrichten vom Kai 21.*
+Versteigerung angekündigt: Stonehenge.*
+Versteigerung angekündigt: Stonehenge.*
+Versteigerung angekündigt: Stonehenge.*
+Die Auktion beginnt. Angebot: Stonehenge.*
+Die Auktion beginnt. Angebot: Stonehenge.*
+Die Auktion beginnt. Angebot: Stonehenge.*
+&1 erhält den Zuschlag für Stonehenge.*
+&1 erhält den Zuschlag für Stonehenge.*
+&1 erhält den Zuschlag für Stonehenge.*
+Versteigerung angekündigt: Eiffelturm.*
+Versteigerung angekündigt: Eiffelturm.*
+Versteigerung angekündigt: Eiffelturm.*
+Die Auktion beginnt. Angebot: Eiffelturm.*
+Die Auktion beginnt. Angebot: Eiffelturm.*
+Die Auktion beginnt. Angebot: Eiffelturm.*
+&1 erhält den Zuschlag für Eiffelturm.*
+&1 erhält den Zuschlag für Eiffelturm.*
+&1 erhält den Zuschlag für Eiffelturm.*
+Versteigerung angekündigt: Freiheitsstatue.*
+Versteigerung angekündigt: Freiheitsstatue.*
+Versteigerung angekündigt: Freiheitsstatue.*
+Die Auktion beginnt. Angebot: Freiheitsstatue.*
+Die Auktion beginnt. Angebot: Freiheitsstatue.*
+Die Auktion beginnt. Angebot: Freiheitsstatue.*
+&1 erhält den Zuschlag für Freiheitsstatue.*
+&1 erhält den Zuschlag für Freiheitsstatue.*
+&1 erhält den Zuschlag für Freiheitsstatue.*
+Versteigerung angekündigt: Schiefer Turm.*
+Versteigerung angekündigt: Schiefer Turm.*
+Versteigerung angekündigt: Schiefer Turm.*
+Die Auktion beginnt. Angebot: Schiefer Turm.*
+Die Auktion beginnt. Angebot: Schiefer Turm.*
+Die Auktion beginnt. Angebot: Schiefer Turm.*
+&1 erhält den Zuschlag für Schiefer Turm.*
+&1 erhält den Zuschlag für Schiefer Turm.*
+&1 erhält den Zuschlag für Schiefer Turm.*
 Lagebericht 22.*
 Meldung aus der Bucht 22.*
 Nachrichten vom Kai 22.*
@@ -149,42 +149,42 @@ Nachrichten vom Kai 49.*
 Lagebericht 50.*
 Meldung aus der Bucht 50.*
 Nachrichten vom Kai 50.*
-Lagebericht 51.*
-Meldung aus der Bucht 51.*
-Nachrichten vom Kai 51.*
-Lagebericht 52.*
-Meldung aus der Bucht 52.*
-Nachrichten vom Kai 52.*
-Lagebericht 53.*
-Meldung aus der Bucht 53.*
-Nachrichten vom Kai 53.*
-Lagebericht 54.*
-Meldung aus der Bucht 54.*
-Nachrichten vom Kai 54.*
-Lagebericht 55.*
-Meldung aus der Bucht 55.*
-Nachrichten vom Kai 55.*
-Lagebericht 56.*
-Meldung aus der Bucht 56.*
-Nachrichten vom Kai 56.*
-Lagebericht 57.*
-Meldung aus der Bucht 57.*
-Nachrichten vom Kai 57.*
-Lagebericht 58.*
-Meldung aus der Bucht 58.*
-Nachrichten vom Kai 58.*
-Lagebericht 59.*
-Meldung aus der Bucht 59.*
-Nachrichten vom Kai 59.*
-Lagebericht 60.*
-Meldung aus der Bucht 60.*
-Nachrichten vom Kai 60.*
-Lagebericht 61.*
-Meldung aus der Bucht 61.*
-Nachrichten vom Kai 61.*
-Lagebericht 62.*
-Meldung aus der Bucht 62.*
-Nachrichten vom Kai 62.*
+Versteigerung angekündigt: Sphinx.*
+Versteigerung angekündigt: Sphinx.*
+Versteigerung angekündigt: Sphinx.*
+Die Auktion beginnt. Angebot: Sphinx.*
+Die Auktion beginnt. Angebot: Sphinx.*
+Die Auktion beginnt. Angebot: Sphinx.*
+&1 erhält den Zuschlag für Sphinx.*
+&1 erhält den Zuschlag für Sphinx.*
+&1 erhält den Zuschlag für Sphinx.*
+Versteigerung angekündigt: Pyramide.*
+Versteigerung angekündigt: Pyramide.*
+Versteigerung angekündigt: Pyramide.*
+Die Auktion beginnt. Angebot: Pyramide.*
+Die Auktion beginnt. Angebot: Pyramide.*
+Die Auktion beginnt. Angebot: Pyramide.*
+&1 erhält den Zuschlag für Pyramide.*
+&1 erhält den Zuschlag für Pyramide.*
+&1 erhält den Zuschlag für Pyramide.*
+Versteigerung angekündigt: Brandenburger Tor.*
+Versteigerung angekündigt: Brandenburger Tor.*
+Versteigerung angekündigt: Brandenburger Tor.*
+Die Auktion beginnt. Angebot: Brandenburger Tor.*
+Die Auktion beginnt. Angebot: Brandenburger Tor.*
+Die Auktion beginnt. Angebot: Brandenburger Tor.*
+&1 erhält den Zuschlag für Brandenburger Tor.*
+&1 erhält den Zuschlag für Brandenburger Tor.*
+&1 erhält den Zuschlag für Brandenburger Tor.*
+Versteigerung angekündigt: Big Ben.*
+Versteigerung angekündigt: Big Ben.*
+Versteigerung angekündigt: Big Ben.*
+Die Auktion beginnt. Angebot: Big Ben.*
+Die Auktion beginnt. Angebot: Big Ben.*
+Die Auktion beginnt. Angebot: Big Ben.*
+&1 erhält den Zuschlag für Big Ben.*
+&1 erhält den Zuschlag für Big Ben.*
+&1 erhält den Zuschlag für Big Ben.*
 Lagebericht 63.*
 Meldung aus der Bucht 63.*
 Nachrichten vom Kai 63.*

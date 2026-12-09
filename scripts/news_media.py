@@ -37,3 +37,31 @@ NEWS_MEDIA: dict[str, list[str]] = {
     "FILMNAME": [VIDEOS[i] + ".avi" if i in VIDEOS else "kein" for i in range(90)],
     "SOUNNAME": [name + ".wav" if name != "-" else "kein" for name in SPEECH],
 }
+
+
+def headlines(english: bool) -> list[str]:
+    title, *categories = (("Island Dispatch", "Situation update", "Report from the bay", "News from the pier")
+                          if english else ("Inselrundschau", "Lagebericht", "Meldung aus der Bucht", "Nachrichten vom Kai"))
+    messages = [f"{category} {i + 1:02d}.*" for i in range(90) for category in categories]
+    landmarks = {
+        0: ("Moai-Statuen", "Moai statues"),
+        9: ("Stonehenge", "Stonehenge"),
+        12: ("Eiffelturm", "Eiffel Tower"),
+        15: ("Freiheitsstatue", "Statue of Liberty"),
+        18: ("Schiefer Turm", "Leaning Tower"),
+        50: ("Sphinx", "Sphinx"),
+        53: ("Pyramide", "Pyramid"),
+        56: ("Brandenburger Tor", "Brandenburg Gate"),
+        59: ("Big Ben", "Big Ben"),
+    }
+    for index, (german_name, english_name) in landmarks.items():
+        name = english_name if english else german_name
+        notices = (
+            (f"{name} is coming up for auction.", f"Auction now open for {name}.",
+             f"&1 placed the winning bid for {name}.")
+            if english else
+            (f"Versteigerung angekündigt: {name}.", f"Die Auktion beginnt. Angebot: {name}.",
+             f"&1 erhält den Zuschlag für {name}.")
+        )
+        messages[index * 3:index * 3 + 9] = [f"{notice}*" for notice in notices for _ in range(3)]
+    return [title, *messages]

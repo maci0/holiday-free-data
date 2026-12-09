@@ -43,6 +43,23 @@ NEWS_SCENES = {
     "ERDBEBEN": ("earthquake", .52, .57),
     "TENNIS": ("tennis-final", .5, .56),
 }
+# The source panels show the announcement model, rigging, and finished landmark.
+LANDMARKS = {
+    "OSTER": "moai",
+    "STONE": "stone-circle",
+    "EIFEL": "lattice-tower",
+    "FREI": "liberty-statue",
+    "SCHIEF": "leaning-tower",
+    "SPHINX": "sphinx",
+    "PYRAMI": "pyramid",
+    "BRANDEN": "brandenburg-gate",
+    "BIGBEN": "clock-tower",
+}
+LANDMARK_PANELS = {
+    stem + suffix: (filename, panel)
+    for stem, filename in LANDMARKS.items()
+    for suffix, panel in (("V", 0), ("", 2), ("N", 1))
+}
 SCENES.update(NEWS_SCENES)
 
 START_BACKDROPS = {"START1", "STARTSZE", "STARTSZ1"}
@@ -77,6 +94,16 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
         path = art / "resort-bay.webp"
         with Image.open(path) as source:
             return start_backdrop(size, source.convert("RGB")), path
+    landmark = LANDMARK_PANELS.get(name)
+    if landmark is not None:
+        filename, panel = landmark
+        path = art / (filename + ".webp")
+        with Image.open(path) as source:
+            left = round(source.width * panel / 3) + 3
+            right = round(source.width * (panel + 1) / 3) - 3
+            tile = source.crop((left, 0, right, source.height)).convert("RGB")
+        return ImageOps.fit(tile, size, Image.Resampling.LANCZOS), path
+
     scene = SCENES.get(name)
     if name.startswith(("BCK","TIT")):
         scene = ("airstrip", .55, .43)

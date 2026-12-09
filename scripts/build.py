@@ -23,7 +23,8 @@ from construction_menu import build_menu_bitmap, construction_button
 import english
 from island_layout import design
 from main_toolbar import map_strip, toolbar
-from painted_art import NEWS_SCENES, painting
+from news_ui import monitor
+from painted_art import LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import map_menu_bitmap
 from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
@@ -185,6 +186,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
     if name in {"MENULEI3", "INFOLEI", "STATUSLE"}:
         return map_strip(size, name == "MENULEI3")
+    if name in {"TVBILD", "TVANIM", "TVKNOPF", "TVLEIS"}:
+        return monitor(size, name)
     if name in {"DATLISTE", "DATWIN2A"}:
         return map_loader_bitmap(size, name)
     if name in {"DATWIN1C", "DATWIN1D"}:
@@ -498,7 +501,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
         indexed = im if im.mode == "P" else im.quantize(colors=256)
-        if painted is not None and name.upper() in NEWS_SCENES:
+        if painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))

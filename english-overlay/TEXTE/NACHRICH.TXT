@@ -1,13 +1,13 @@
 Island Dispatch
-Situation update 01.*
-Report from the bay 01.*
-News from the pier 01.*
-Situation update 02.*
-Report from the bay 02.*
-News from the pier 02.*
-Situation update 03.*
-Report from the bay 03.*
-News from the pier 03.*
+Moai statues is coming up for auction.*
+Moai statues is coming up for auction.*
+Moai statues is coming up for auction.*
+Auction now open for Moai statues.*
+Auction now open for Moai statues.*
+Auction now open for Moai statues.*
+&1 placed the winning bid for Moai statues.*
+&1 placed the winning bid for Moai statues.*
+&1 placed the winning bid for Moai statues.*
 Situation update 04.*
 Report from the bay 04.*
 News from the pier 04.*
@@ -26,42 +26,42 @@ News from the pier 08.*
 Situation update 09.*
 Report from the bay 09.*
 News from the pier 09.*
-Situation update 10.*
-Report from the bay 10.*
-News from the pier 10.*
-Situation update 11.*
-Report from the bay 11.*
-News from the pier 11.*
-Situation update 12.*
-Report from the bay 12.*
-News from the pier 12.*
-Situation update 13.*
-Report from the bay 13.*
-News from the pier 13.*
-Situation update 14.*
-Report from the bay 14.*
-News from the pier 14.*
-Situation update 15.*
-Report from the bay 15.*
-News from the pier 15.*
-Situation update 16.*
-Report from the bay 16.*
-News from the pier 16.*
-Situation update 17.*
-Report from the bay 17.*
-News from the pier 17.*
-Situation update 18.*
-Report from the bay 18.*
-News from the pier 18.*
-Situation update 19.*
-Report from the bay 19.*
-News from the pier 19.*
-Situation update 20.*
-Report from the bay 20.*
-News from the pier 20.*
-Situation update 21.*
-Report from the bay 21.*
-News from the pier 21.*
+Stonehenge is coming up for auction.*
+Stonehenge is coming up for auction.*
+Stonehenge is coming up for auction.*
+Auction now open for Stonehenge.*
+Auction now open for Stonehenge.*
+Auction now open for Stonehenge.*
+&1 placed the winning bid for Stonehenge.*
+&1 placed the winning bid for Stonehenge.*
+&1 placed the winning bid for Stonehenge.*
+Eiffel Tower is coming up for auction.*
+Eiffel Tower is coming up for auction.*
+Eiffel Tower is coming up for auction.*
+Auction now open for Eiffel Tower.*
+Auction now open for Eiffel Tower.*
+Auction now open for Eiffel Tower.*
+&1 placed the winning bid for Eiffel Tower.*
+&1 placed the winning bid for Eiffel Tower.*
+&1 placed the winning bid for Eiffel Tower.*
+Statue of Liberty is coming up for auction.*
+Statue of Liberty is coming up for auction.*
+Statue of Liberty is coming up for auction.*
+Auction now open for Statue of Liberty.*
+Auction now open for Statue of Liberty.*
+Auction now open for Statue of Liberty.*
+&1 placed the winning bid for Statue of Liberty.*
+&1 placed the winning bid for Statue of Liberty.*
+&1 placed the winning bid for Statue of Liberty.*
+Leaning Tower is coming up for auction.*
+Leaning Tower is coming up for auction.*
+Leaning Tower is coming up for auction.*
+Auction now open for Leaning Tower.*
+Auction now open for Leaning Tower.*
+Auction now open for Leaning Tower.*
+&1 placed the winning bid for Leaning Tower.*
+&1 placed the winning bid for Leaning Tower.*
+&1 placed the winning bid for Leaning Tower.*
 Situation update 22.*
 Report from the bay 22.*
 News from the pier 22.*
@@ -149,42 +149,42 @@ News from the pier 49.*
 Situation update 50.*
 Report from the bay 50.*
 News from the pier 50.*
-Situation update 51.*
-Report from the bay 51.*
-News from the pier 51.*
-Situation update 52.*
-Report from the bay 52.*
-News from the pier 52.*
-Situation update 53.*
-Report from the bay 53.*
-News from the pier 53.*
-Situation update 54.*
-Report from the bay 54.*
-News from the pier 54.*
-Situation update 55.*
-Report from the bay 55.*
-News from the pier 55.*
-Situation update 56.*
-Report from the bay 56.*
-News from the pier 56.*
-Situation update 57.*
-Report from the bay 57.*
-News from the pier 57.*
-Situation update 58.*
-Report from the bay 58.*
-News from the pier 58.*
-Situation update 59.*
-Report from the bay 59.*
-News from the pier 59.*
-Situation update 60.*
-Report from the bay 60.*
-News from the pier 60.*
-Situation update 61.*
-Report from the bay 61.*
-News from the pier 61.*
-Situation update 62.*
-Report from the bay 62.*
-News from the pier 62.*
+Sphinx is coming up for auction.*
+Sphinx is coming up for auction.*
+Sphinx is coming up for auction.*
+Auction now open for Sphinx.*
+Auction now open for Sphinx.*
+Auction now open for Sphinx.*
+&1 placed the winning bid for Sphinx.*
+&1 placed the winning bid for Sphinx.*
+&1 placed the winning bid for Sphinx.*
+Pyramid is coming up for auction.*
+Pyramid is coming up for auction.*
+Pyramid is coming up for auction.*
+Auction now open for Pyramid.*
+Auction now open for Pyramid.*
+Auction now open for Pyramid.*
+&1 placed the winning bid for Pyramid.*
+&1 placed the winning bid for Pyramid.*
+&1 placed the winning bid for Pyramid.*
+Brandenburg Gate is coming up for auction.*
+Brandenburg Gate is coming up for auction.*
+Brandenburg Gate is coming up for auction.*
+Auction now open for Brandenburg Gate.*
+Auction now open for Brandenburg Gate.*
+Auction now open for Brandenburg Gate.*
+&1 placed the winning bid for Brandenburg Gate.*
+&1 placed the winning bid for Brandenburg Gate.*
+&1 placed the winning bid for Brandenburg Gate.*
+Big Ben is coming up for auction.*
+Big Ben is coming up for auction.*
+Big Ben is coming up for auction.*
+Auction now open for Big Ben.*
+Auction now open for Big Ben.*
+Auction now open for Big Ben.*
+&1 placed the winning bid for Big Ben.*
+&1 placed the winning bid for Big Ben.*
+&1 placed the winning bid for Big Ben.*
 Situation update 63.*
 Report from the bay 63.*
 News from the pier 63.*

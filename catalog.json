@@ -1071,31 +1071,34 @@
     "path": "GRAFIK/BIGBEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/clock-tower.webp",
     "preview": "browser/previews/de/GRAFIK/BIGBEN.png",
     "file": "pack/GRAFIK/BIGBEN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "87d4e286c3af214064596fb1793cfccce09ae00f63566be975ce7acf1a4ed2ae"
   },
   {
     "path": "GRAFIK/BIGBENN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/clock-tower.webp",
     "preview": "browser/previews/de/GRAFIK/BIGBENN.png",
     "file": "pack/GRAFIK/BIGBENN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "0ddcee0476e321841512b546c0cc391beb31d87df1abf5d4adafb0884beb4551"
   },
   {
     "path": "GRAFIK/BIGBENV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/clock-tower.webp",
     "preview": "browser/previews/de/GRAFIK/BIGBENV.png",
     "file": "pack/GRAFIK/BIGBENV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "e8f3aa8b4c897acf86551f85e3442e97bb603bb86dbe33429d582d8a83397a58"
   },
   {
     "path": "GRAFIK/BILANZ3.BMP",
@@ -1251,31 +1254,34 @@
     "path": "GRAFIK/BRANDEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/brandenburg-gate.webp",
     "preview": "browser/previews/de/GRAFIK/BRANDEN.png",
     "file": "pack/GRAFIK/BRANDEN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "c899d989842e858271b2255011c7af02f07ef6fd3cd1d4d1b777ae1279f4a910"
   },
   {
     "path": "GRAFIK/BRANDENN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/brandenburg-gate.webp",
     "preview": "browser/previews/de/GRAFIK/BRANDENN.png",
     "file": "pack/GRAFIK/BRANDENN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "e0d2c1fb19ddefc2ed2202778649f485085c21676505ce7fa882cdb18d45f5ad"
   },
   {
     "path": "GRAFIK/BRANDENV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/brandenburg-gate.webp",
     "preview": "browser/previews/de/GRAFIK/BRANDENV.png",
     "file": "pack/GRAFIK/BRANDENV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "191a855f5ca0da5005303d87131156a91a4946c25bced3c21a799c539c9e409d"
   },
   {
     "path": "GRAFIK/BUTTOFF.BMP",
@@ -1433,31 +1439,34 @@
     "path": "GRAFIK/EIFEL.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/lattice-tower.webp",
     "preview": "browser/previews/de/GRAFIK/EIFEL.png",
     "file": "pack/GRAFIK/EIFEL.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "33db22aaa2610eef70fe9964a7665e8d7afd0dccaa898ce42473c9f28748944d"
   },
   {
     "path": "GRAFIK/EIFELN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/lattice-tower.webp",
     "preview": "browser/previews/de/GRAFIK/EIFELN.png",
     "file": "pack/GRAFIK/EIFELN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "cf682602cc685c8d51f3d5370a1eece5e846041e608e2451512d60655ec9ffc6"
   },
   {
     "path": "GRAFIK/EIFELV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/lattice-tower.webp",
     "preview": "browser/previews/de/GRAFIK/EIFELV.png",
     "file": "pack/GRAFIK/EIFELV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "af472de5d991fc3e75febeccc99afe6cf874da6b745795aa4537b96b6c621f00"
   },
   {
     "path": "GRAFIK/ERDBEBEN.BMP",
@@ -1516,31 +1525,34 @@
     "path": "GRAFIK/FREI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/liberty-statue.webp",
     "preview": "browser/previews/de/GRAFIK/FREI.png",
     "file": "pack/GRAFIK/FREI.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "8878f93828b1e21f9726fec30c82367bca7c64bee082491c25c986404c41b3f7"
   },
   {
     "path": "GRAFIK/FREIN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/liberty-statue.webp",
     "preview": "browser/previews/de/GRAFIK/FREIN.png",
     "file": "pack/GRAFIK/FREIN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "48783c03ed383baa26aeae980e64e557c6c16ee81d7910a74f59e0b67d003976"
   },
   {
     "path": "GRAFIK/FREIV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/liberty-statue.webp",
     "preview": "browser/previews/de/GRAFIK/FREIV.png",
     "file": "pack/GRAFIK/FREIV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "cf08b904a10f05e6025dd0a72cf068f91ab9dee9dc8c0b02f436cd63f8ba34c4"
   },
   {
     "path": "GRAFIK/GELD.BMP",
@@ -2645,31 +2657,34 @@
     "path": "GRAFIK/OSTER.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/moai.webp",
     "preview": "browser/previews/de/GRAFIK/OSTER.png",
     "file": "pack/GRAFIK/OSTER.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "b436f77b612f70f541c19a8ad11296eda843bd4e6d4c5a87b45f3e8b8b739056"
   },
   {
     "path": "GRAFIK/OSTERN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/moai.webp",
     "preview": "browser/previews/de/GRAFIK/OSTERN.png",
     "file": "pack/GRAFIK/OSTERN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "8cffd7a109ac2d027af1513fe58f6c949681addd16541fa0b2ed73c2f3f330a7"
   },
   {
     "path": "GRAFIK/OSTERV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/moai.webp",
     "preview": "browser/previews/de/GRAFIK/OSTERV.png",
     "file": "pack/GRAFIK/OSTERV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "b8943d4d81b4efcdbf808ea2f75c6e7f4ef0b8132f2652c9cf801be7a7349acd"
   },
   {
     "path": "GRAFIK/PAUSE1.BMP",
@@ -2775,31 +2790,34 @@
     "path": "GRAFIK/PYRAMI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/pyramid.webp",
     "preview": "browser/previews/de/GRAFIK/PYRAMI.png",
     "file": "pack/GRAFIK/PYRAMI.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "a9a96e2259c16172274cd137b8ed6bf744d253b3b48864848565207ec4726548"
   },
   {
     "path": "GRAFIK/PYRAMIN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/pyramid.webp",
     "preview": "browser/previews/de/GRAFIK/PYRAMIN.png",
     "file": "pack/GRAFIK/PYRAMIN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "89a61787849d8c0855821474e75da959bd1998c6b5fcc12604654845950c49f4"
   },
   {
     "path": "GRAFIK/PYRAMIV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/pyramid.webp",
     "preview": "browser/previews/de/GRAFIK/PYRAMIV.png",
     "file": "pack/GRAFIK/PYRAMIV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "37657b749f2efd1a3f9d4a3a93f09817b905751ef0838c18e4a4a738c910e689"
   },
   {
     "path": "GRAFIK/RECHTECK.BMP",
@@ -3210,31 +3228,34 @@
     "path": "GRAFIK/SCHIEF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/leaning-tower.webp",
     "preview": "browser/previews/de/GRAFIK/SCHIEF.png",
     "file": "pack/GRAFIK/SCHIEF.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "f48c244a6592a42025b6be27b092d35536a3783697c4fd639c5627405f08f55b"
   },
   {
     "path": "GRAFIK/SCHIEFN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/leaning-tower.webp",
     "preview": "browser/previews/de/GRAFIK/SCHIEFN.png",
     "file": "pack/GRAFIK/SCHIEFN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "395ddb0cabbc2449ec5a60a63bb0c5427c4c70f7e7182c1248e17813361063a2"
   },
   {
     "path": "GRAFIK/SCHIEFV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/leaning-tower.webp",
     "preview": "browser/previews/de/GRAFIK/SCHIEFV.png",
     "file": "pack/GRAFIK/SCHIEFV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "04de254a19706f9a372118ae5fa57dc3bc2f0a829063fc080ddf9760956123c6"
   },
   {
     "path": "GRAFIK/SCHLKN.BMP",
@@ -3480,31 +3501,34 @@
     "path": "GRAFIK/SPHINX.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/sphinx.webp",
     "preview": "browser/previews/de/GRAFIK/SPHINX.png",
     "file": "pack/GRAFIK/SPHINX.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "b6eee80f715e121b8bbfcb27b3ddc2a1b663ac03a5ad77cc55e6c736414b84c2"
   },
   {
     "path": "GRAFIK/SPHINXN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/sphinx.webp",
     "preview": "browser/previews/de/GRAFIK/SPHINXN.png",
     "file": "pack/GRAFIK/SPHINXN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "7e999be4449ab7f873604ab1e650c770488fdeb178b2a5d7195983b308757170"
   },
   {
     "path": "GRAFIK/SPHINXV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/sphinx.webp",
     "preview": "browser/previews/de/GRAFIK/SPHINXV.png",
     "file": "pack/GRAFIK/SPHINXV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "c615ef1f5762fa7a04863c7dc17ef7210c85f9ff33b8fdb47607fe40b2b511b1"
   },
   {
     "path": "GRAFIK/SPIELER.BMP",
@@ -3702,31 +3726,34 @@
     "path": "GRAFIK/STONE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/stone-circle.webp",
     "preview": "browser/previews/de/GRAFIK/STONE.png",
     "file": "pack/GRAFIK/STONE.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "864016b920725439ad226819ac3c2e11be8c38fedf6f84ae503c999dc8b6a24f"
   },
   {
     "path": "GRAFIK/STONEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/stone-circle.webp",
     "preview": "browser/previews/de/GRAFIK/STONEN.png",
     "file": "pack/GRAFIK/STONEN.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "018f4eb6430d50a73bb68cdb019818f6423d7f4f02aeebb1b0a997150bd685a1"
   },
   {
     "path": "GRAFIK/STONEV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/stone-circle.webp",
     "preview": "browser/previews/de/GRAFIK/STONEV.png",
     "file": "pack/GRAFIK/STONEV.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "71a1396634da2bfeb9243f80dd2c5612d56d5ea0a4938e3af98d3c52ab8d2a55"
   },
   {
     "path": "GRAFIK/STORAN.BMP",
@@ -3934,7 +3961,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
-    "sha256": "0e8d652d603d38a8404c0368477d933eaaab1bd22657b2f5996d76423c57abfd"
+    "sha256": "62bdf1ba18a3c2766806bd53b99fa0d4958de3ab49fd675239895f995fd7d03f"
   },
   {
     "path": "GRAFIK/TVBILD.BMP",
@@ -3944,7 +3971,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "15d430346caf7e59c7e3df82329ebefe476235528fbd1025a31abe6dec820f74"
+    "sha256": "fb7a51c295a8cfc91d62d42e47b57456850e28ff3e256ad30b71c4b861816a48"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
@@ -3954,7 +3981,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/TVKNOPF.png",
     "file": "pack/GRAFIK/TVKNOPF.BMP",
-    "sha256": "00acfb1d38b2d58aacd10d7d8988b3af6b14e43d41efcb1d1e0ce3319c460a97"
+    "sha256": "3a299fb85b271848f5c9846b3647493a4b8dbdc3dd3c0190be54f8968c6eb523"
   },
   {
     "path": "GRAFIK/TVLEIS.BMP",
@@ -3964,7 +3991,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/TVLEIS.png",
     "file": "pack/GRAFIK/TVLEIS.BMP",
-    "sha256": "415946b7fb0058997883c7ff4d6bdcfcd464d6df0151a0c4edd7e662250c0dc4"
+    "sha256": "eb8920824158751544488e8660e80152e795c7866cb284829c677d2ed72adc4c"
   },
   {
     "path": "GRAFIK/TVRAHMEN.BMP",
@@ -7887,7 +7914,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/NACHRICH.TXT",
-    "sha256": "b3afe0d11a479614d30425dbfc4c3f2ec639f8088ccf4ea906ac63f76ff41863"
+    "sha256": "b40ed7c794c2c6b6e8ad1cfb45174e931c72f8e568a8cb782b78fe6f077e85ef"
   },
   {
     "path": "TEXTE/NAMEN.TXT",
@@ -11364,7 +11391,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/NACHRICH.TXT",
-    "sha256": "59408d048bea6baa455f5cc202ac7ddee65e9d6edafe3311604e5d38b76dc75d"
+    "sha256": "f34d16516761600f1e244359fbde77c7f7089a15f26445f1d042edc8febb21ea"
   },
   {
     "path": "TEXTE/NAMEN.TXT",

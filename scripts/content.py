@@ -9,7 +9,7 @@ from overview_menu import overview_table
 from info_box import info_box_table
 from finance_menu import finance_table, statement_table
 
-from news_media import NEWS_MEDIA
+from news_media import NEWS_MEDIA, headlines
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Dünencafé", "Fahrtenbüro",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -68,10 +68,7 @@ CAPTIONS = {
                 "Hafenfest","Reisemesse","Buchtmagazin","Wartung","Ohne Termin",
                 "Bei Stillstand","Jede Saison","Jedes Halbjahr","Jedes Jahr","Sofort"],
     "MONATE": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(),
-    "NACHRICH": ["Inselrundschau"] + [
-        f"{headline} {i+1:02d}.*" for i in range(90)
-        for headline in ("Lagebericht", "Meldung aus der Bucht", "Nachrichten vom Kai")
-    ],
+    "NACHRICH": headlines(False),
     "NAMEN": ["Freies Land", "Mein Betrieb", "Amrum", "Birk", "Caleta", "Dorn",
               "Ebbe", "Fink", "Grote", "Havel", "Ines", "Jaro", "Klint", "Lenz",
               "Moor", "Nebel", "Ostsee", "Priel", "Rabe", "Sande", "Tiden",

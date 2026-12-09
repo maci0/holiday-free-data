@@ -1,5 +1,6 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
+from news_media import headlines
 from building_art import HARBOR_KINDS, TERRACE_HOTEL
 from content import ACTIONS, CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES
 
@@ -20,10 +21,7 @@ CAPTIONS = {
                 "Pier festival","Travel fair","Bay magazine","Maintenance","No schedule","When idle",
                 "Every season","Every six months","Every year","Immediately"],
     "MONATE": "January February March April May June July August September October November December".split(),
-    "NACHRICH": ["Island Dispatch"] + [
-        f"{headline} {i+1:02d}.*" for i in range(90)
-        for headline in ("Situation update", "Report from the bay", "News from the pier")
-    ],
+    "NACHRICH": headlines(True),
     "NAMEN": ["Vacant land", "My business", "Alder", "Banks", "Cove", "Dune", "Ember",
               "Finch", "Gale", "Haven", "Ives", "Jade", "Keel", "Lane", "Marsh", "North",
               "Orchard", "Pike", "Reed", "Shale", "Tide", "Vale", "Wren", ""],
