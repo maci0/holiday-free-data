@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
-from animation_art import SHEETS, actor_preview, actor_sheet
+from animation_art import SHEETS, UTILITY_ATLAS_HEIGHT, actor_preview, actor_sheet
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
@@ -502,6 +502,8 @@ def build(entry: Entry) -> dict[str, object]:
             h = COMMERCIAL_ATLAS_HEIGHT
         elif name == "gfxhaus9":
             h = DETAIL_ATLAS_HEIGHT
+        elif name == "granim2":
+            h = UTILITY_ATLAS_HEIGHT
         painted = painting(name.upper(), (w,h), ART)
         if name == "aukthand":
             im, master = auction_paddles((w, h))
@@ -566,6 +568,9 @@ def build(entry: Entry) -> dict[str, object]:
             elif name == "gfxpalm2":
                 row["source"] = "art/island-services.webp"
                 row["method"] = "Painted palms with native sprite masks"
+            elif name == "granim2":
+                row["source"] = "art/utility-wildlife-animations.webp"
+                row["method"] = "Animated power, water treatment and wildlife frames at native dimensions"
             elif name == "groundan":
                 row["source"] = "art/island-activities.webp"
                 row["method"] = "Tennis, shark, and whale motion in native animation frames"
@@ -600,7 +605,7 @@ def build(entry: Entry) -> dict[str, object]:
         ):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)
-        if name in {"auto", "groundan"}:
+        if name in {"auto", "groundan", "granim2"}:
             comparison = preview.with_suffix(".comparison.png")
             actor_preview(name.upper(), indexed).save(comparison)
             row["comparisonPreview"] = comparison.relative_to(ROOT).as_posix()

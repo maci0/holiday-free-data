@@ -7,8 +7,33 @@ from typing import TypedDict
 
 from PIL import Image, ImageDraw
 
+from utility_animation import (
+    FRAME_SIZES as UTILITY_FRAME_SIZES, GALLERY_SIZE as UTILITY_GALLERY_SIZE,
+    SCALE as UTILITY_SCALE, SEQUENCES as UTILITY_SEQUENCES,
+    gallery_position as utility_position, utility_frame,
+)
+
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
-EXTENTS = {3:(632,610),5:(632,612),11:(560,354)}
+LEGACY_UTILITY_EXTENT = (632, 610)
+
+
+def utility_metrics() -> dict[int, tuple[int, ...]]:
+    width, y = LEGACY_UTILITY_EXTENT
+    x = row_height = 0
+    rows = {}
+    for frame, (sprite_width, height) in sorted(UTILITY_FRAME_SIZES.items(),
+                                                 key=lambda item: -item[1][1]):
+        if x + 2 * sprite_width > width:
+            x, y, row_height = 0, y + row_height, 0
+        rows[frame] = (height, sprite_width, x, y, x + sprite_width, y, 0, 0, 0, 0, 3)
+        x += 2 * sprite_width
+        row_height = max(height, row_height)
+    return rows
+
+
+UTILITY_METRICS = utility_metrics()
+UTILITY_ATLAS_HEIGHT = max(row[3] + row[0] for row in UTILITY_METRICS.values())
+EXTENTS = {3:(632,UTILITY_ATLAS_HEIGHT),5:(632,612),11:(560,354)}
 PRICE_BACKGROUND = (28, 112)
 ACTIVITY_SEQUENCES = (range(24, 34), range(35, 47), range(48, 60))
 AIRCRAFT_FRAMES = range(107, 155)
@@ -58,6 +83,8 @@ def metrics() -> list[tuple[int,...]]:
     y = EXTENTS[bank][1] - height
     assert all(row[3] + row[0] <= y for row in rows if row[-1] == bank)
     rows[0] = (height, width, 0, y, width, y, 0, 0, 0, 0, bank)
+    for frame, row in UTILITY_METRICS.items():
+        rows[frame] = row
     assert len(rows) == 683 and all(y+h <= EXTENTS[bank][1] for h,_,_,y,*_,bank in rows)
     return rows
 
@@ -409,8 +436,10 @@ def activity_frame(sequence: int, frame: int, side: int) -> Image.Image:
     return image
 
 
-def native_sprite(master: Image.Image, side: int) -> tuple[Image.Image, Image.Image]:
-    native = master.resize((side, side), Image.Resampling.LANCZOS)
+def native_sprite(master: Image.Image, size: int | tuple[int, int]) -> tuple[Image.Image, Image.Image]:
+    if isinstance(size, int):
+        size = (size, size)
+    native = master.resize(size, Image.Resampling.LANCZOS)
     silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
     color = Image.new("RGB", native.size)
     color.paste(native.convert("RGB"), mask=silhouette)
@@ -432,10 +461,22 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
         for row, sequence in enumerate(ACTIVITY_SEQUENCES)
         for column, frame in enumerate(sequence)
     }
-    for frame,(height,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
+    utility_frames = {frame: (sequence, phase) for sequence, group in enumerate(UTILITY_SEQUENCES)
+                      for phase, frame in enumerate(group)}
+    gallery_width, gallery_height = UTILITY_GALLERY_SIZE
+    utility_master = None
+    if bank == 3:
+        utility_master = Image.new("RGBA", (gallery_width * UTILITY_SCALE, gallery_height * UTILITY_SCALE))
+    for frame,(height,width,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or bank != row_bank:
             continue
-        if frame in activity_frames:
+        if utility_master is not None and frame in utility_frames:
+            sequence, phase = utility_frames[frame]
+            master = utility_frame(sequence, phase)
+            gallery_x, gallery_y = utility_position(sequence, phase)
+            utility_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
+            color, mask = native_sprite(master, (width, height))
+        elif frame in activity_frames:
             row, column = activity_frames[frame]
             master = activity_frame(row, column, height)
             activity_master.paste(master, (column * activity_side, row * activity_side))
@@ -483,14 +524,17 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
         effects_master.save(art / "vehicle-effects.webp", lossless=True)
     if bank == 11:
         activity_master.save(art / "island-activities.webp", lossless=True)
+    if utility_master is not None:
+        utility_master.save(art / "utility-wildlife-animations.webp", lossless=True)
     return sheet
 
 
 def actor_preview(name: str, sheet: Image.Image) -> Image.Image:
-    sequences = ACTIVITY_SEQUENCES if name == "GROUNDAN" else VEHICLE_SEQUENCES
+    sequences = {"GROUNDAN": ACTIVITY_SEQUENCES, "AUTO": VEHICLE_SEQUENCES, "GRANIM2": UTILITY_SEQUENCES}[name]
     frames = metrics()
     side = frames[sequences[0].start][0]
-    preview = Image.new("RGBA", (side * max(map(len, sequences)), side * len(sequences)))
+    size = UTILITY_GALLERY_SIZE if name == "GRANIM2" else (side * max(map(len, sequences)), side * len(sequences))
+    preview = Image.new("RGBA", size)
     rgb = sheet.convert("RGB")
     for row, sequence in enumerate(sequences):
         for column, frame in enumerate(sequence):
@@ -498,7 +542,8 @@ def actor_preview(name: str, sheet: Image.Image) -> Image.Image:
             color = rgb.crop((x, y, x + width, y + height)).convert("RGBA")
             mask = rgb.crop((mask_x, mask_y, mask_x + width, mask_y + height))
             color.putalpha(mask.convert("L").point(lambda value: 255 - value))
-            preview.paste(color, (column * side, row * side))
+            position = utility_position(row, column) if name == "GRANIM2" else (column * side, row * side)
+            preview.paste(color, position)
     return preview
 
 
