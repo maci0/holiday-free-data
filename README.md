@@ -25,7 +25,20 @@ The German catalog covers the 799 native asset paths in the local German extract
 
 Draft coverage means a newly made file exists. Many bitmaps use procedural art families, speech uses new announcement text, and movies use short animated postcards. Sprite-sheet crops, event semantics, UI copy placement, and legacy playback still need in-game review. Every catalog row has a replacement file. Both editions include original starter saves for the tutorial slot and every listed challenge. The construction weights, statement layout, and standalone palm table follow the shipped file layouts. Runtime use of those three tables is unverified.
 
-The current draft cannot serve as a standalone playable data pack. The game binaries and runtime dependencies are distributed separately from this project.
+## Running a source build
+
+Copy `pack/` into a fresh game directory. For the English build, copy
+`english-overlay/` over it. Place the matching source-built executable in that directory.
+
+With the `rebrew/delphi:1.0-win16` compiler image available, run `runtime/build.sh`
+to build the replacement `WAVEMIX.DLL`. Copy `runtime/build/WAVEMIX.DLL` beside
+the executable. In the fresh game directory, run
+`printf '%s\r\n' '.\' 0 0 H H > setup.dat` to enable local graphics, speech,
+high-quality video and wave audio.
+
+The replacement WaveMix library plays one effect at a time through Windows
+multimedia. A new effect interrupts the current one. Speech announcements,
+MIDI and movie audio use the game's existing playback paths.
 
 ## Build
 
