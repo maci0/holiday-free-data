@@ -2,7 +2,7 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageChops, ImageEnhance, ImageOps
 
 WIDTH = 64
 HEIGHT = 32
@@ -121,7 +121,9 @@ def coordinates(frame: int) -> tuple[int, int]:
     return index % 2 * WIDTH * 2, index // 2 * HEIGHT
 
 
-def painted_sprite(master: Image.Image, cell: int, columns: int) -> tuple[Image.Image, Image.Image]:
+def painted_sprite(
+    master: Image.Image, cell: int, columns: int, size: tuple[int, int] = (60, HEIGHT - 1),
+) -> tuple[Image.Image, Image.Image]:
     column, row = cell % columns, cell // columns
     width, height = master.width // columns, master.height // columns
     crop = master.crop((column * width, row * height,
@@ -134,7 +136,7 @@ def painted_sprite(master: Image.Image, cell: int, columns: int) -> tuple[Image.
     crop.putalpha(alpha)
     trim = alpha.getbbox()
     assert trim is not None, cell
-    sprite = ImageOps.contain(crop.crop(trim), (60, HEIGHT - 1), Image.Resampling.LANCZOS)
+    sprite = ImageOps.contain(crop.crop(trim), size, Image.Resampling.LANCZOS)
     silhouette = sprite.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
     return sprite.convert("RGB"), silhouette
 
@@ -213,26 +215,20 @@ def palm_positions() -> list[tuple[int, int, int, int, int, int, int, int, int]]
     return rows
 
 
-def palm_sheet(size: tuple[int, int]) -> Image.Image:
+def palm_sheet(size: tuple[int, int], master_path: Path) -> Image.Image:
     sheet = Image.new("RGB", size)
-    for index, (height, width, x, y, mx, my, *_) in enumerate(palm_positions()):
-        color = Image.new("RGB", (width, height))
-        shape = Image.new("1", color.size)
-        art, silhouette = ImageDraw.Draw(color), ImageDraw.Draw(shape)
-        center = width // 2
-        crown = 7 + index % 3
-        trunk = [(center-3,height-2),(center,height-1),(center+2,crown),(center-1,crown)]
-        fronds = (
-            [(center+1,crown),(width-1,crown-5),(width-2,crown-1),(width-4,crown+5)],
-            [(center+1,crown),(center-3,1),(center+2,2),(center+5,crown-2)],
-            [(center+1,crown),(2,crown-4),(0,crown+1),(5,crown)],
-            [(center+1,crown),(5,crown+2),(2,crown+7),(9,crown+5)],
-        )
-        for polygon, tint in zip((trunk, *fronds), ("#af7f4a", "#568b53", "#70aa64", "#44805d", "#36734a"), strict=True):
-            art.polygon(polygon, fill=tint)
-            silhouette.polygon(polygon, fill=1)
-        mask = Image.new("RGB", color.size, "white")
-        mask.paste("black", mask=shape)
-        sheet.paste(mask, (mx, my))
-        sheet.paste(color, (x, y))
+    with Image.open(master_path) as master:
+        for index, (height, width, x, y, mx, my, *_) in enumerate(palm_positions()):
+            palm, silhouette = painted_sprite(master, 0, 2, (width, height))
+            if index % 2:
+                palm = ImageOps.mirror(palm)
+                silhouette = ImageOps.mirror(silhouette)
+            position = ((width - palm.width) // 2, height - palm.height)
+            color = Image.new("RGB", (width, height))
+            mask = Image.new("RGB", color.size, "white")
+            tint = ImageEnhance.Color(palm).enhance(0.84 + 0.04 * index)
+            color.paste(tint, position, silhouette)
+            mask.paste(Image.new("RGB", palm.size), position, silhouette)
+            sheet.paste(mask, (mx, my))
+            sheet.paste(color, (x, y))
     return sheet

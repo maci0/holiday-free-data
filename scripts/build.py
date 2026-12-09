@@ -134,7 +134,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     if name.startswith("GFXGROU"):
         return ground_atlas(size,key)
     if name == "GFXPALM2":
-        return palm_sheet(size)
+        return palm_sheet(size, ART / "island-services.webp")
     if name.startswith("GFXHAUS"):
         return building_sheet(size, key, ART)
     if name in SHEETS.values():
@@ -307,7 +307,10 @@ def build(entry: Entry) -> dict[str, object]:
         else:
             im = bitmap((w,h), name.upper(), key)
             row["method"] = "Procedural coastal art, native canvas size"
-            if name.startswith("gfxhaus"):
+            if name == "gfxpalm2":
+                row["source"] = "art/island-services.webp"
+                row["method"] = "Painted palms with native sprite masks"
+            elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
         indexed = im.quantize(colors=256)

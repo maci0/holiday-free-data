@@ -1763,11 +1763,12 @@
     "path": "GRAFIK/GFXPALM2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Painted palms with native sprite masks",
     "edition": "Shared",
+    "source": "art/island-services.webp",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "8a5a6e191ec07a64ce6c9cffddf5d6e55302f3d3ede82c56345161ccdc2fedd6"
+    "sha256": "15453e6233bb0f196830ccc548cd3f859577e2fca3a09a22d27bae0f7d6203fa"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
