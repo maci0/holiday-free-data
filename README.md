@@ -27,13 +27,20 @@ Draft coverage means a newly made file exists. Many bitmaps use procedural art f
 
 ## Running a source build
 
-On Linux with Docker and the `rebrew/delphi:1.0-win16` compiler image, pass the
-matching source-built executable and a new directory under an existing parent.
+On Linux with Docker, uv, and the `rebrew/delphi:1.0-win16` compiler
+image, use a local `holidaydecomp` checkout that includes the free-data build
+support (source commit `01c94d4c`). Run these commands from the asset pack
+checkout, with the source checkout next to it.
 
 ```sh
-./install.sh german ../holidaydecomp/dist/HOLIDAY.EXE ./game-de
-./install.sh english ../holidaydecomp/dist/HOLIDAYE.EXE ./game-en
+../holidaydecomp/build.sh main --free-data
+../holidaydecomp/build.sh english --free-data
+./install.sh german ../holidaydecomp/dist/free-data/main/HOLIDAY.EXE ./game-de
+./install.sh english ../holidaydecomp/dist/free-data/english/HOLIDAY.EXE ./game-en
 ```
+
+Both builds work without a reference game executable or original media.
+Choose a new installation directory under an existing parent.
 
 The installer copies the pack, applies the English overlay for that edition,
 builds the replacement `WAVEMIX.DLL`, and writes `setup.dat` for local assets and
