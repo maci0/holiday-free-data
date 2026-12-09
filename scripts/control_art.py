@@ -30,6 +30,9 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     if name == "SABUPR":
         bevel(d, (0, 0, 75, 15), pressed=True)
         return image
+    if name in {"MENUBU", "MENUBUPR"}:
+        bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR")
+        return image
     if name == "SAMENU":
         # Boxes follow SabotageControlBounds in src/data/SCHIRM.INC, whose right and bottom edges are exclusive.
         d.rectangle((0, 0, 410, 216), fill="#233945", outline="#697f87")
@@ -40,6 +43,18 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             d.rectangle(box, fill="#1c333e", outline="#3b5260")
         for left in (244, 325):
             bevel(d, (left, 191, left + 75, 206), pressed=False)
+        return image
+    if name == "MENU":
+        # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
+        d.rectangle((0, 0, 319, 319), fill="#233945", outline="#697f87")
+        d.rectangle((1, 1, 318, 16), fill="#182c36")
+        d.line((16, 16, 318, 16), fill="#a58c5d")
+        d.rectangle((4, 29, 315, 45), fill="#182c36")
+        d.rectangle((4, 47, 297, 246), fill="#1c333e", outline="#3b5260")
+        for top in range(64, 246, 32):
+            d.rectangle((5, top, 296, min(top + 15, 245)), fill="#294550")
+        d.rectangle((178, 247, 286, 282), fill="#1c333e", outline="#3b5260")
+        d.line((4, 284, 315, 284), fill="#3b5260")
         return image
     if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
         d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")

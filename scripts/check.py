@@ -410,6 +410,10 @@ def check_render_tables(directory: Path) -> None:
     sabotage = (directory.parent / "TEXTE" / "SABOTAGE.TXT").read_bytes().splitlines()
     for name in sabotage[2::6]:
         assert sum(glyph_advances[byte] for byte in name) <= 99, name
+    # UBERMENU.PAS draws captions 9 and 10 on 80 pixel buttons and "6_7" in a 103 pixel label.
+    menu = (directory.parent / "TEXTE" / "UMENU.TXT").read_bytes().splitlines()
+    for caption, width in ((menu[9], 76), (menu[10], 76), (menu[6] + b"_" + menu[7], 103)):
+        assert sum(glyph_advances[byte] for byte in caption) <= width, caption
 
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]

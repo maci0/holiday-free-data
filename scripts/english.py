@@ -65,7 +65,7 @@ CAPTIONS = {
     ],
     "UEBERMAP": ["Map", "Island overview"],
     "UMENU": ["Business directory","Name","Occupancy","Condition","Return","Sort",
-              "Previous page","Next page","Show","All businesses","Close"],
+              "Rate","£","Show","Repair","Locate"],
     "WASNUN": ["Open map", "Create island", "Prepare game", "Survey coast"],
 }
 names = ("Beach House","Pier Kiosk","Garden Inn","Dune Cafe","Tour Office","Reef Pool",

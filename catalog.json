@@ -2212,7 +2212,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENU.png",
     "file": "pack/GRAFIK/MENU.BMP",
-    "sha256": "594f398bec8e18fe2d4ce2fdf6b4e0000f1863af8d227971871bc923010cff10"
+    "sha256": "62fbf8782ae1a59f25916bd4ab9d96ab83dfc2bbe95425359c04c0fc6f80bbd6"
   },
   {
     "path": "GRAFIK/MENUAUS.BMP",
@@ -2232,7 +2232,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENUBU.png",
     "file": "pack/GRAFIK/MENUBU.BMP",
-    "sha256": "6528b2108ce1bee5a13094bc5fe6a42c0526fe54c24bcf6c9ff302d1ce99f3b3"
+    "sha256": "24d9dc94bd52e07d9d7ab1aa59324533f2f428b12e6ba4fcb211b9332e61b3bd"
   },
   {
     "path": "GRAFIK/MENUBUPR.BMP",
@@ -2242,7 +2242,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENUBUPR.png",
     "file": "pack/GRAFIK/MENUBUPR.BMP",
-    "sha256": "62fc81ee7482a748b2be79deb80b0288a0ec6a64f510ee988f51fb2d221f748e"
+    "sha256": "f6149ca19c3f4ca8f8d2ee9d5ec4ee7349d6dc73628611e70d3a56f2904123bf"
   },
   {
     "path": "GRAFIK/MENUEXIT.BMP",
@@ -8162,7 +8162,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/UMENU.TXT",
-    "sha256": "2f354d3dfc0a448003cf25ceaec617b780b54c644dd2b5a1f3f7a8fb561da718"
+    "sha256": "ae8236217adb357554cc9f32ded78f41faede94d0c45126be68d8df5a3b62d6b"
   },
   {
     "path": "TEXTE/WASNUN.TXT",
@@ -11651,7 +11651,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/UMENU.TXT",
-    "sha256": "7ace9382cc490ca961ebb56bcc0363d91632ae69eb6116377895b46b5e292fd3"
+    "sha256": "5a672c1fb968b2564432699ca9fc3aaa604c3318a3340b54a386656b4f4fa481"
   },
   {
     "path": "TEXTE/WASNUN.TXT",

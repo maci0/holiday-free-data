@@ -101,7 +101,7 @@ CAPTIONS = {
     ],
     "UEBERMAP": ["Karte", "Inselübersicht"],
     "UMENU": ["Betriebsliste","Name","Belegung","Zustand","Ertrag","Sortieren",
-              "Vorherige Seite","Nächste Seite","Anzeigen","Alle Betriebe","Schließen"],
+              "Miete","DM","Anzeigen","Reparieren","Zeigen"],
     "WASNUN": ["Karte öffnen", "Insel anlegen", "Spiel vorbereiten", "Küste vermessen"],
 }
 

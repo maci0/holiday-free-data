@@ -4,8 +4,8 @@ Occupancy
 Condition
 Return
 Sort
-Previous page
-Next page
+Rate
+£
 Show
-All businesses
-Close
+Repair
+Locate
