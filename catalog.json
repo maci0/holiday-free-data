@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "123338fe569a6df1e34b1d85a9a3485181845ec956595abc3016ace4b30c12a5"
+    "sha256": "fda7de6e6f77ac0507beda172e8322c0a69992e47b10372e3c135c44b7318d75"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -8432,7 +8432,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "123338fe569a6df1e34b1d85a9a3485181845ec956595abc3016ace4b30c12a5"
+    "sha256": "fda7de6e6f77ac0507beda172e8322c0a69992e47b10372e3c135c44b7318d75"
   },
   {
     "path": "DATA/HAUSPREI.DAT",

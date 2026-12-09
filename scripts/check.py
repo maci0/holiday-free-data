@@ -234,7 +234,7 @@ def main() -> None:
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
                             for line in sprites_by_bank[bank]:
                                 height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))
-                                assert roof == 0 and ground == int((bank, line) not in surface_frames), path
+                                assert roof == 0 and ground == 1, path
                                 assert mx == x+width and y == my
                                 assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")

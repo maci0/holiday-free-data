@@ -577,8 +577,8 @@ def positions() -> list[str]:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)
                 x, y = HOTEL_X, frame * height
-            ground = int(kind not in AIRFIELD_SPRITES and kind not in SPORTS_SLOTS and kind not in PARK_SLOTS)
-            fields = (height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, ground, 0)
+            # Preserve terrain under the transparent edges of surface sprites.
+            fields = (height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, 1, 0)
             rows.append("".join(f"{value:5d}" for value in fields))
     return rows + [rows[0]] * (673 - len(rows))
 
