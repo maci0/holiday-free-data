@@ -32,7 +32,7 @@ from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
-from finance_menu import finance_menu_bitmap, finance_panel
+from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheets
 from info_box import info_box_bitmap
 from interface_sounds import CUES, SAMPLE_RATE, render_cue
@@ -265,8 +265,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
         return finance_menu_bitmap(size, name)
-    if name in {"GELDFIN", "GELDBIL", "GELDSTAT", "GELDUEB",
-                "GELDB1PR", "GELDB2PR", "GELDB3PR", "GELDB7PR", "GELDB5", "GELDB5PR"}:
+    if name in FINANCE_PANELS:
         return finance_panel(size, name)
     return control(size, name)
 
@@ -528,6 +527,13 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "News studio artwork fitted to the native window and animation regions"
             if name in {"tvbild", "tvanim"}:
                 row["detailSource"] = "art/news-presenter.webp"
+        elif name.upper() in FINANCE_ART:
+            renderer = finance_panel if name.upper() in FINANCE_PANELS else finance_menu_bitmap
+            source = ART / f"finance-{name}.webp"
+            renderer((w, h), name.upper(), FINANCE_SCALE).save(source, lossless=True)
+            im = renderer((w, h), name.upper())
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Full-resolution finance artwork and native ledger layout"
         elif name.upper() in SETTINGS_ART:
             master = settings_art((w, h), name.upper())
             source = ART / f"settings-{name}.webp"
@@ -621,7 +627,7 @@ def build(entry: Entry) -> dict[str, object]:
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
-        if name.upper() in MENU_ICON_PANELS:
+        if name.upper() in MENU_ICON_PANELS - FINANCE_ART:
             row["source"] = "art/menu-symbols.webp"
             row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
         indexed = im if im.mode == "P" else im.quantize(colors=256)

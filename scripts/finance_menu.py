@@ -2,7 +2,7 @@
 
 from PIL import Image, ImageDraw
 from control_art import HIGHLIGHT, INK
-from main_toolbar import native_icon
+from main_toolbar import icon_tile, native_icon
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
@@ -10,6 +10,18 @@ FACE = "#243a45"
 FIELD = "#1c2e38"
 RULE = "#57727d"
 GOLD = "#c9a76a"
+FINANCE_SCALE = 8
+FINANCE_PANELS = {
+    "GELDFIN", "GELDBIL", "GELDSTAT", "GELDUEB", "GELDB1PR", "GELDB2PR",
+    "GELDB3PR", "GELDB7PR", "GELDB5", "GELDB5PR",
+}
+FINANCE_ART = FINANCE_PANELS | {"GELDMENU", "GELDMEPR"}
+
+
+def finance_icon(symbol: str, size: tuple[int, int], pressed: bool, scale: int) -> Image.Image:
+    if scale == 1:
+        return native_icon(symbol, size, pressed)
+    return icon_tile(symbol, size, pressed, scale)
 
 
 
@@ -47,65 +59,73 @@ def finance_table() -> list[str]:
     return ["Finance window bounds", *[" ".join(map(str, rect)) for rect in finance_rectangles()]]
 
 
-def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
+def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     width, height = size
     pressed = name.endswith("PR")
-    image = Image.new("RGB", size, FIELD if pressed else FACE)
+    image = Image.new("RGB", (width * scale, height * scale), FIELD if pressed else FACE)
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, width - 1, height - 1), outline=RULE)
-    draw.line((1, 1, width - 2, 1), fill=INK if pressed else "#92acb6")
-    draw.line((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
+
+    def rectangle(bounds: tuple[int, int, int, int], *, fill: str | None = None,
+                  outline: str | None = None) -> None:
+        left, top, right, bottom = bounds
+        draw.rectangle((left * scale, top * scale, (right + 1) * scale - 1,
+                        (bottom + 1) * scale - 1), fill=fill, outline=outline, width=scale)
+
+    rectangle((0, 0, width - 1, height - 1), outline=RULE)
+    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#92acb6")
+    rectangle((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
 
     if name == "TABPR":
-        draw.line((2, height - 3, width - 3, height - 3), fill=GOLD)
+        rectangle((2, height - 3, width - 3, height - 3), fill=GOLD)
     if name == "GELDUEB":
         # The heading text is drawn from y 2 and reaches row 13; keep the rule below it.
-        draw.line((2, height - 2, width - 3, height - 2), fill=GOLD)
+        rectangle((2, height - 2, width - 3, height - 2), fill=GOLD)
     if name in {"GELDB2PR", "GELDB7PR"}:
-        return native_icon("plus" if name == "GELDB2PR" else "minus", size, pressed)
+        return finance_icon("plus" if name == "GELDB2PR" else "minus", size, pressed, scale)
 
     if name in {"GELDFIN", "GELDBIL", "GELDSTAT"}:
         rows = finance_rectangles()
         if name == "GELDFIN":
             for index in (18, 19, 20, 21, 23, 24):
                 left, top, right, bottom = rows[index]
-                draw.rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
+                rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
                 if index <= 21:
-                    icon = native_icon("plus" if index in (19, 21) else "minus",
-                                       (right - left + 1, bottom - top + 1))
-                    image.paste(icon, (left, top))
-            draw.line((10, 113, width - 11, 113), fill=RULE)
+                    icon = finance_icon("plus" if index in (19, 21) else "minus",
+                                        (right - left + 1, bottom - top + 1), False, scale)
+                    image.paste(icon, (left * scale, top * scale))
+            rectangle((10, 113, width - 11, 113), fill=RULE)
         elif name == "GELDBIL":
-            draw.rectangle((145, 8, 442, 30), fill=FIELD, outline=RULE)
+            rectangle((145, 8, 442, 30), fill=FIELD, outline=RULE)
             for _, top, _, bottom in rows[82:95:2]:
-                draw.rectangle((8, top - 1, 441, bottom), fill=FIELD)
-            draw.line((294, 9, 294, rows[94][3]), fill=RULE)
+                rectangle((8, top - 1, 441, bottom), fill=FIELD)
+            rectangle((294, 9, 294, rows[94][3]), fill=RULE)
         else:
             left, top, right, bottom = rows[111]
-            draw.rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
+            rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
             for division in range(1, 6):
                 x = left + (right - left) * division // 6
                 y = top + (bottom - top) * division // 6
-                draw.line((x, top, x, bottom), fill=FACE)
-                draw.line((left, y, right, y), fill=FACE)
+                rectangle((x, top, x, bottom), fill=FACE)
+                rectangle((left, y, right, y), fill=FACE)
         if name != "GELDSTAT":
             # Balance, loan and change rows: items 51, 52 and 81.
             first, middle, last = rows[51][1], rows[52][3], rows[81]
-            draw.rectangle((8, first - 4, 232, last[3] + 4), fill=FIELD, outline=RULE)
-            draw.line((10, (middle + last[1]) // 2, 230, (middle + last[1]) // 2), fill=RULE)
+            rectangle((8, first - 4, 232, last[3] + 4), fill=FIELD, outline=RULE)
+            rectangle((10, (middle + last[1]) // 2, 230, (middle + last[1]) // 2), fill=RULE)
     return image
 
 
-def finance_menu_bitmap(size: tuple[int, int], name: str) -> Image.Image:
+def finance_menu_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     pressed = name == "GELDMEPR"
-    image = finance_panel(size, name)
+    image = finance_panel(size, name, scale)
     symbols = ("coins", "ledger", "growth", "bars", "guests", "appeal")
     for symbol, (left, top, right, bottom) in zip(symbols, TABS, strict=True):
-        tab = native_icon(symbol, (right - left + 1, bottom - top + 1), pressed)
-        image.paste(tab, (left - TABS[0][0], 0) if pressed else (left, top))
+        tab = finance_icon(symbol, (right - left + 1, bottom - top + 1), pressed, scale)
+        x, y = (left - TABS[0][0], 0) if pressed else (left, top)
+        image.paste(tab, (x * scale, y * scale))
     if not pressed:
-        image.paste(finance_panel((96, 32), "CLOSE"), CLOSE[:2])
-        ImageDraw.Draw(image).line((0, 41, 447, 41), fill=HIGHLIGHT)
+        image.paste(finance_panel((96, 32), "CLOSE", scale), (CLOSE[0] * scale, CLOSE[1] * scale))
+        ImageDraw.Draw(image).rectangle((0, 41 * scale, 448 * scale - 1, 42 * scale - 1), fill=HIGHLIGHT)
     return image
 
 
