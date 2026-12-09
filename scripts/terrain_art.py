@@ -239,7 +239,13 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
     colors = palette.getpalette()
     assert colors is not None
     edges = [channel for tint in MATERIAL_COLORS for channel in ImageColor.getrgb(tint)]
-    palette.putpalette(colors[:249 * 3] + edges + [0, 0, 0, 255, 255, 255])
+    # Pure black and white belong to indices 254 and 255 only, so dithering cannot punch mask-white pixels into tiles.
+    reserved = ((0, 0, 0), (255, 255, 255))
+    triples = (tuple(colors[3 * index:3 * index + 3]) for index in range(249))
+    shared = [channel for rgb in triples for channel in (edges[:3] if rgb in reserved else rgb)]
+    palette.putpalette(shared + edges + [0, 0, 0, 255, 255, 255])
+    tile_palette = Image.new("P", (1, 1))
+    tile_palette.putpalette(shared + edges)
     indexed = sheet.quantize(palette=palette, dither=Image.Dither.NONE)
     for color, shape, interior, terrain, slope, x, y, mx, my, write_mask in tiles:
         # Dither colors within each tile and write the Win16 AND mask as exact bytes.
@@ -247,7 +253,7 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
         indexed.paste(254, bounds)
         if slope == 16:
             indexed.paste(249 + terrain, bounds, shape)
-        indexed.paste(color.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG),
+        indexed.paste(color.quantize(palette=tile_palette, dither=Image.Dither.FLOYDSTEINBERG),
                       (x, y), interior if slope == 16 else shape)
         if write_mask:
             indexed.paste(255, (mx, my, mx + color.width, my + color.height))

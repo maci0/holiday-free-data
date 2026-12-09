@@ -465,6 +465,9 @@ def check_render_tables(directory: Path) -> None:
                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
                 sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
                 assert ImageChops.multiply(sprite, mask).getbbox() is None, (name, x, y)
+                # Pure white inside a shape shows as a hole in the game; only masks may use it.
+                assert not any(pixel == (255,255,255) and keep == (0,0,0) for pixel, keep in
+                               zip(sprite.get_flattened_data(), mask.get_flattened_data())), (name, x, y)
         graphics = table("GFXPOS",133,30)
         # The off-map sea blits row 54 unmasked, so it must be the flat sea tile itself.
         assert graphics[54] == group_positions[ground[2 * SLOPES + 16][1]], graphics[54]

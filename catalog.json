@@ -1783,7 +1783,7 @@
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "a1e82383acf786a15665ec357e723a3f0d5908c4b5f6dbb6fde73e469c7b6149"
+    "sha256": "5dc460df7571e8489e1a4d2aae76e9fc4522b81edd323ffde7d6807864b61845"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1794,7 +1794,7 @@
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "a1e82383acf786a15665ec357e723a3f0d5908c4b5f6dbb6fde73e469c7b6149"
+    "sha256": "5dc460df7571e8489e1a4d2aae76e9fc4522b81edd323ffde7d6807864b61845"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1805,7 +1805,7 @@
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "a1e82383acf786a15665ec357e723a3f0d5908c4b5f6dbb6fde73e469c7b6149"
+    "sha256": "5dc460df7571e8489e1a4d2aae76e9fc4522b81edd323ffde7d6807864b61845"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
