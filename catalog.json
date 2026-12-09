@@ -943,7 +943,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "61c4a79e972eec8060b0a21b43e30417eebbdb56252d959e28af2181d2384e5b"
+    "sha256": "e5d8d796333b4efa7b1eb21a102ead815cf26da38da136520c22ec54e8658865"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
@@ -983,7 +983,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTKNOP.png",
     "file": "pack/GRAFIK/AUKTKNOP.BMP",
-    "sha256": "880de134cd6f2964f11f5fae48043211507e9f49841689294c4eac8773587d5b"
+    "sha256": "13d09caf3b01084d2a4648b9c9bc826dbf4090a266361c237323abf4ada48568"
   },
   {
     "path": "GRAFIK/AUKTLEIS.BMP",

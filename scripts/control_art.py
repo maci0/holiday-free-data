@@ -95,10 +95,11 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             d.line((0, h - 2, w - 1, h - 2), fill="#a58c5d")
         elif name == "AUKTFENS":
             d.rectangle((15, 6, 181, 59), fill="#182c36", outline="#3b5260")
+            # Bid and back buttons, auction regions 3 and 4; AUKTKNOP is blitted over them 102 by 26.
             for top in (7, 35):
-                d.rectangle((197, top, 299, top + 25), fill="#344f5c", outline="#697f87")
+                bevel(d, (197, top, 298, top + 25), False)
         else:
-            d.rectangle((1, 1, w - 2, h - 2), fill="#226064", outline="#8da6a2")
+            bevel(d, (0, 0, 101, 25), True)
         return image
     if name in {"HIGHSCOR", "HIGHSCO2"}:
         d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
