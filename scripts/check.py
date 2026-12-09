@@ -11,7 +11,7 @@ import wave
 
 from PIL import Image
 
-from animation_art import LAYOUT, PRICE_BACKGROUND, SHEETS
+from animation_art import HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from building_art import HARBOR_KINDS
 
 SCENARIO_IDS = {
@@ -164,6 +164,18 @@ def main() -> None:
                 assert set(references) - {"kein"} <= names, (overlay, folder, table_name)
             if table_name == "FILENAME":
                 assert "kein" not in references
+
+    with Image.open(ROOT / "art" / "harbor-fleet.webp") as fleet:
+        side = 20 * HARBOR_SCALE
+        assert fleet.size == (side * 8, side * 3)
+        drawings = set()
+        for frame in range(len(HARBOR_FRAMES)):
+            row, column = divmod(frame, 8)
+            tile = fleet.crop((column * side, row * side, (column + 1) * side, (row + 1) * side))
+            bounds = tile.getchannel("A").getbbox()
+            assert bounds is not None and min(bounds[:2]) > 0 and max(bounds[2:]) < side, frame
+            drawings.add(tile.tobytes())
+        assert len(drawings) == len(HARBOR_FRAMES)
 
     check_render_tables(ROOT / "pack" / "DATA")
     check_render_tables(ROOT / "english-overlay" / "DATA")
@@ -324,8 +336,17 @@ def check_render_tables(directory: Path) -> None:
         assert all(0 <= row[2] <= 7 and 0 <= row[3] <= 13 for row in road_rows[offset:offset+count-1])
         offset += count
     assert offset == len(road_rows) and len(LAYOUT["roads"]) == 40
-    assert all(0 <= row[-1] <= 7 for row in table("ANIMDAT3",188,15))
-    assert all(0 <= row[-1] <= 7 for row in table("ANIMDAT4",128,15))
+    for table_name, groups, count in (("ANIMDAT3", LAYOUT["rail"], 188), ("ANIMDAT4", LAYOUT["compact"], 128)):
+        motion = table(table_name, count, 15)
+        offset = 0
+        for group in groups:
+            length = sum(run[0] for run in group)
+            rows = motion[offset:offset+length]
+            assert all(0 <= row[-1] <= 7 for row in rows)
+            if length == 16:
+                assert sum(row[:2] == [31, 15] for row in rows) == 1, (table_name, offset)
+            offset += length
+        assert offset == count
     assert all(0 <= value < 40 for row in table("NEINTRAG",101,12,3) for value in row)
 
     menu = (directory / "BAUMENU.DAT").read_text().splitlines()

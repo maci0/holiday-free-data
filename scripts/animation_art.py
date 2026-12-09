@@ -1,6 +1,7 @@
 """Author the actor sheets and expand the motion controls used by the game."""
 from collections import Counter
 import json
+import math
 from pathlib import Path
 from typing import TypedDict
 
@@ -9,6 +10,8 @@ from PIL import Image, ImageDraw
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
 EXTENTS = {3:(632,610),5:(632,612),11:(560,354)}
 PRICE_BACKGROUND = (28, 112)
+HARBOR_FRAMES = range(307, 331)
+HARBOR_SCALE = 4
 COLORS = ("#d0a059","#608aa1","#b1554a","#73a075","#9e76a1","#ddd2ad")
 
 
@@ -92,7 +95,7 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
             plane = [(side-1-x,y) for x,y in plane]
         outline.polygon(plane,fill=1)
         pixels.polygon(plane,fill="#dbe4df",outline="#547483")
-    elif 291 <= frame < 332 or 408 <= frame < 432:
+    elif 291 <= frame < 307 or 408 <= frame < 432:
         hull = [(2,11),(5,15),(14,16),(18,12),(14,11),(8,11)]
         if frame%4 in (2,3):
             hull = [(side-1-x,y) for x,y in hull]
@@ -125,15 +128,63 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
     return color,mask
 
 
-def actor_sheet(name: str) -> Image.Image:
+def harbor_frame(frame: int, side: int) -> Image.Image:
+    vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
+    _, _, start, end = LAYOUT["compact"][direction][0]
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length = math.hypot(dx, dy)
+    forward_x, forward_y = dx / length, dy / length
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+
+    def point(forward: float, across: float, lift: float = 0) -> tuple[int, int]:
+        x = side / 2 + forward * forward_x - across * forward_y
+        y = side / 2 + 1.25 + forward * forward_y + across * forward_x - lift
+        return round(x * scale), round(y * scale)
+
+    def shape(points: tuple[tuple[float, float], ...], color: str, lift: float = 0) -> None:
+        draw.polygon([point(x, y, lift) for x, y in points], fill=color)
+
+    hull = ((-5, -2.6), (3, -2.6), (6.5, 0), (3, 2.6), (-5, 2.6), (-6, 1.6), (-6, -1.6))
+    draw.line((point(-7.25, -3.2), point(-3, -1.8), point(-7.25, 3.2)), fill="#c3dfdc", width=scale)
+    shape(hull, ("#35576a", "#8e573e", "#49786f")[vessel])
+    shape(hull, ("#e4dfc7", "#deb181", "#f0d39c")[vessel], 1.3)
+    if vessel == 2:
+        draw.polygon((point(-2, 0, 2), point(3, 0, 2), point(-2, 0, 8.5)), fill="#faf1dc")
+        draw.line((point(-2, 0, 1.5), point(-2, 0, 8.5)), fill="#67544c", width=scale)
+    else:
+        shape(((-3, -1.7), (1.7, -1.7), (1.7, 1.7), (-3, 1.7)), "#557688", 2)
+        roof = ((-3, -1.5), (1.6, -1.5), (1.6, 1.5), (-3, 1.5))
+        shape(roof, "#e8e7dd" if vessel == 0 else "#678d88", 3.8)
+        if vessel == 0:
+            draw.line((point(-2, 0, 3.8), point(-2, 0, 5.5)), fill="#9d614c", width=2 * scale)
+    return image
+
+
+def actor_sheet(name: str, art: Path) -> Image.Image:
     bank = next(index for index,filename in SHEETS.items() if filename==name)
     sheet = Image.new("RGB",EXTENTS[bank])
-    for frame,(h,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
+    harbor_master = Image.new("RGBA", (8 * 20 * HARBOR_SCALE, 3 * 20 * HARBOR_SCALE))
+    for frame,(height,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or bank != row_bank:
             continue
-        color,mask = draw_actor(frame,h)
+        if frame in HARBOR_FRAMES:
+            master = harbor_frame(frame, height)
+            vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
+            harbor_master.paste(master, (direction * master.width, vessel * master.height))
+            native = master.resize((height, height), Image.Resampling.LANCZOS)
+            silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+            color = Image.new("RGB", native.size)
+            color.paste(native.convert("RGB"), mask=silhouette)
+            mask = Image.new("RGB", native.size, "white")
+            mask.paste("black", mask=silhouette)
+        else:
+            color,mask = draw_actor(frame,height)
         sheet.paste(color,(x,y))
         sheet.paste(mask,(mx,my))
+    if bank == 5:
+        harbor_master.save(art / "harbor-fleet.webp", lossless=True)
     return sheet
 
 
@@ -157,11 +208,20 @@ def motion_rows(
     return rows
 
 
+def centered_motion_rows(group: list[tuple[int, int, tuple[int, int], tuple[int, int]]]) -> list[str]:
+    rows = motion_rows(group)
+    if len(rows) == 16 and group[0][1] in (3, 7):
+        direction = group[0][1]
+        # The transport update checks these coordinates exactly before turning or docking.
+        rows[8 if direction == 3 else 7] = fields((31, 15, direction), 5)
+    return rows
+
+
 def animation_tables() -> dict[str,list[str]]:
     return {
         "ANIMDAT1": [fields(row,5) for row in metrics()],
         "ANIMDAT2": [line for group in LAYOUT["roads"] for line in motion_rows(group)],
-        "ANIMDAT3": [line for group in LAYOUT["rail"] for line in motion_rows(group)],
-        "ANIMDAT4": [line for group in LAYOUT["compact"] for line in motion_rows(group)],
+        "ANIMDAT3": [line for group in LAYOUT["rail"] for line in centered_motion_rows(group)],
+        "ANIMDAT4": [line for group in LAYOUT["compact"] for line in centered_motion_rows(group)],
         "NEINTRAG": [fields(row,3) for row in LAYOUT["route_states"]],
     }
