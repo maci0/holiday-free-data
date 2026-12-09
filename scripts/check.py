@@ -378,6 +378,17 @@ def check_render_tables(directory: Path) -> None:
         masks = [frozenset(glyph_pixels(char)) for char in similar]
         assert all(masks) and len(set(masks)) == len(similar), similar
 
+    with Image.open(ROOT / "art" / "font-atlas.webp") as master:
+        assert master.width == glyph_strip.width * 4
+        assert len(master.convert("L").crop((0, 0, master.width, 56)).getcolors(256) or []) > 2
+
+    for edition in ("pack", "english-overlay"):
+        for path in (ROOT / edition / "TEXTE").glob("*.TXT"):
+            # Underscore is a narrow blank in the native currency format.
+            visible = set(path.read_bytes()) - set(b" \t\r\n_")
+            for byte in visible:
+                assert glyph_pixels(bytes([byte]).decode("cp1252")), (path.name, byte)
+
     glyph_advances = list(map(int, (directory / "FONTDAT2.DAT").read_text().split()))
     messages = (directory.parent / "TEXTE" / "FEHLER.TXT").read_bytes().splitlines()
     assert len(messages) == 31
