@@ -4,6 +4,7 @@ from animation_art import animation_tables
 from construction_menu import build_menu_table
 from building_art import ai_rules, attributes, footprint_rows, positions
 from terrain_art import terrain_tables
+from overview_menu import overview_table
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -278,3 +279,4 @@ TABLES["ABRECHNE"] = accounting_table()
 
 TABLES.update(animation_tables())
 TABLES["BAUMENU"] = build_menu_table()
+TABLES["UEBERMAP"] = overview_table()

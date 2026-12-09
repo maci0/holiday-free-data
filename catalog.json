@@ -332,9 +332,11 @@
   {
     "path": "DATA/UEBERMAP.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/UEBERMAP.DAT",
+    "sha256": "0bdccf263568d9ab6188b7003014a00b205aaa9e81eb6f4a03c8a5d689173725"
   },
   {
     "path": "FILMHI/ABRENTE.AVI",
@@ -3946,7 +3948,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEBIGMEN.png",
     "file": "pack/GRAFIK/UEBIGMEN.BMP",
-    "sha256": "12dcc20ad65672ee3b227819b83f609be7364337b177708e6f0b5813b32bafd0"
+    "sha256": "42c48ab41d17b3cf8bfaf1bbd4b0f690e2404b82cb4976f4f69e1fabab32f0e6"
   },
   {
     "path": "GRAFIK/UEBIGNS.BMP",
@@ -4006,7 +4008,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEMENPRE.png",
     "file": "pack/GRAFIK/UEMENPRE.BMP",
-    "sha256": "df8125300c7e009d4b50efc150b8bbc33c9a4e577173a04c141261364f9aa44d"
+    "sha256": "b83fb5fe566a1ed4e3dfe3fe0b5690252b48a809c257886fd98da3957ae4c196"
   },
   {
     "path": "GRAFIK/UERECHT.BMP",
@@ -4046,7 +4048,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UESMAMEN.png",
     "file": "pack/GRAFIK/UESMAMEN.BMP",
-    "sha256": "782a4e80ec78bb6213d640b1d9b326c93a0d23aa302c8ca5fc5d7f0cd400f96b"
+    "sha256": "af7c0e856fd7c0334e239458bff6ae1fbf709f6438582c297780e5964858d5d5"
   },
   {
     "path": "GRAFIK/UESMANS.BMP",
@@ -8241,9 +8243,11 @@
   {
     "path": "DATA/UEBERMAP.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/UEBERMAP.DAT",
+    "sha256": "0bdccf263568d9ab6188b7003014a00b205aaa9e81eb6f4a03c8a5d689173725"
   },
   {
     "path": "FILMHI/ABBBonly.avi",

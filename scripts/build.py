@@ -21,6 +21,7 @@ from construction_menu import build_menu_bitmap
 import english
 from island_layout import design
 from painted_art import painting
+from overview_menu import map_menu_bitmap
 from terrain_art import ground_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -114,6 +115,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
+    if name in {"UEBIGMEN","UESMAMEN","UEMENPRE"}:
+        return map_menu_bitmap(size, name=="UEMENPRE")
     if name == "FONT":
         im = Image.new("RGB", size)
         ImageDraw.Draw(im).rectangle((0,0,w-1,13), fill="white")
