@@ -15,9 +15,9 @@ DM
 Text 7
 Wind
 Text 8
-Kasse
+Laden
 Text 9
-Kredit
+Speichern
 Text 10
 Zustand
 Text 11

@@ -15,9 +15,9 @@ Label 6
 Label 7
 Wind
 Label 8
-Cash
+Load
 Label 9
-Credit
+Save
 Label 10
 Condition
 Label 11

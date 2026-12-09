@@ -109,7 +109,7 @@ CAPTIONS["BAUMENU"] = [
 CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     line for i,label in enumerate((
         "Inselbetrieb", "Spiel verlassen?", "Rueckkehr zum Hafen", "Beenden", "Weiterspielen",
-        "DM", "Wind", "Kasse", "Kredit", "Zustand", "Betriebe", "Inselkarte", "Optionen", "Speichern",
+        "DM", "Wind", "Laden", "Speichern", "Zustand", "Betriebe", "Inselkarte", "Optionen", "Speichern",
         "Laden", "Neues Spiel", "Bauen", "Drehen", "Finanzen", "Nachrichten", "Hilfe",
         "Freies Feld", "Aufgaben", "Pause"
     )) for line in (f"Text {i+1}", label)

@@ -73,7 +73,8 @@ def main() -> None:
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
                 movies.extend((path, ROOT / row["preview"]))
             case "map":
-                assert raw[:6] == b"\x051.000", path
+                version = b"\x051.100" if row["edition"] == "English" else b"\x051.000"
+                assert raw[:6] == version, path
                 source = json.loads((ROOT / row["design"]).read_text())
                 n = 251
                 heights = raw[4423:4423+n*n]

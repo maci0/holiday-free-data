@@ -7871,7 +7871,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "4ec4579f11bb0b6e2ec0f0e7da517b621f4e998ebf35549cf43f0ec686e8d9f7"
+    "sha256": "3a2a9d16b4983c0baf06ba69d244c956aca4fa8cb99c8ee259c6d58938c7c1ac"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -8398,11 +8398,13 @@
   {
     "path": "MAPS/TUTORIAL.MAP",
     "kind": "map",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/MAPS/TUTORIAL.png",
-    "design": "terrain/en/MAPS/TUTORIAL.json"
+    "design": "terrain/en/MAPS/TUTORIAL.json",
+    "file": "english-overlay/MAPS/TUTORIAL.MAP",
+    "sha256": "145914e875d2ee028f0ad5393a33d0839d82c5f19f653d177b4ed6147848634d"
   },
   {
     "path": "SPRACHE1/FLUGAB.WAV",
@@ -11328,7 +11330,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SONSTIGE.TXT",
-    "sha256": "945d677ae8127e9b95849f544ae35037a716d5d9bc216e9a015ece31d864ede5"
+    "sha256": "753c087fbc69c3d94d098dd391fb9acd0b59d200a10d3e3318b1db7251b23bfd"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11547,7 +11549,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/sonstige.txt",
-    "sha256": "945d677ae8127e9b95849f544ae35037a716d5d9bc216e9a015ece31d864ede5"
+    "sha256": "753c087fbc69c3d94d098dd391fb9acd0b59d200a10d3e3318b1db7251b23bfd"
   },
   {
     "path": "UPGRADE/startsz1.bmp",

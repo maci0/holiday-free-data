@@ -337,8 +337,8 @@ def build(entry: Entry) -> dict[str, object]:
         design(source, key + int(en), image)
         row["preview"] = image.relative_to(ROOT).as_posix()
         row["design"] = source.relative_to(ROOT).as_posix()
-        if relative.as_posix() == "MAPS/TUTORIAL.MAP" and not en:
-            row["method"] = "Original island initialized and saved by the German build"
+        if relative.as_posix() == "MAPS/TUTORIAL.MAP":
+            row["method"] = "Original island initialized and saved by the English build" if en else "Original island initialized and saved by the German build"
         else:
             row["method"] = "Original terrain design. Native save serialization pending."
             return row
