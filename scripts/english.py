@@ -32,7 +32,7 @@ CAPTIONS = {
                 "Every season","Every six months","Every year","Immediately"],
     "MONATE": "January February March April May June July August September October November December".split(),
     "NACHRICH": ["Island Dispatch"] + [
-        f"{headline} {i+1:02d}#" for i in range(90)
+        f"{headline} {i+1:02d}.*" for i in range(90)
         for headline in ("Situation update", "Report from the bay", "News from the pier")
     ],
     "NAMEN": ["Vacant land", "My business", "Alder", "Banks", "Cove", "Dune", "Ember",

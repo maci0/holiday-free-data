@@ -1,271 +1,271 @@
 Island Dispatch
-Situation update 01#
-Report from the bay 01#
-News from the pier 01#
-Situation update 02#
-Report from the bay 02#
-News from the pier 02#
-Situation update 03#
-Report from the bay 03#
-News from the pier 03#
-Situation update 04#
-Report from the bay 04#
-News from the pier 04#
-Situation update 05#
-Report from the bay 05#
-News from the pier 05#
-Situation update 06#
-Report from the bay 06#
-News from the pier 06#
-Situation update 07#
-Report from the bay 07#
-News from the pier 07#
-Situation update 08#
-Report from the bay 08#
-News from the pier 08#
-Situation update 09#
-Report from the bay 09#
-News from the pier 09#
-Situation update 10#
-Report from the bay 10#
-News from the pier 10#
-Situation update 11#
-Report from the bay 11#
-News from the pier 11#
-Situation update 12#
-Report from the bay 12#
-News from the pier 12#
-Situation update 13#
-Report from the bay 13#
-News from the pier 13#
-Situation update 14#
-Report from the bay 14#
-News from the pier 14#
-Situation update 15#
-Report from the bay 15#
-News from the pier 15#
-Situation update 16#
-Report from the bay 16#
-News from the pier 16#
-Situation update 17#
-Report from the bay 17#
-News from the pier 17#
-Situation update 18#
-Report from the bay 18#
-News from the pier 18#
-Situation update 19#
-Report from the bay 19#
-News from the pier 19#
-Situation update 20#
-Report from the bay 20#
-News from the pier 20#
-Situation update 21#
-Report from the bay 21#
-News from the pier 21#
-Situation update 22#
-Report from the bay 22#
-News from the pier 22#
-Situation update 23#
-Report from the bay 23#
-News from the pier 23#
-Situation update 24#
-Report from the bay 24#
-News from the pier 24#
-Situation update 25#
-Report from the bay 25#
-News from the pier 25#
-Situation update 26#
-Report from the bay 26#
-News from the pier 26#
-Situation update 27#
-Report from the bay 27#
-News from the pier 27#
-Situation update 28#
-Report from the bay 28#
-News from the pier 28#
-Situation update 29#
-Report from the bay 29#
-News from the pier 29#
-Situation update 30#
-Report from the bay 30#
-News from the pier 30#
-Situation update 31#
-Report from the bay 31#
-News from the pier 31#
-Situation update 32#
-Report from the bay 32#
-News from the pier 32#
-Situation update 33#
-Report from the bay 33#
-News from the pier 33#
-Situation update 34#
-Report from the bay 34#
-News from the pier 34#
-Situation update 35#
-Report from the bay 35#
-News from the pier 35#
-Situation update 36#
-Report from the bay 36#
-News from the pier 36#
-Situation update 37#
-Report from the bay 37#
-News from the pier 37#
-Situation update 38#
-Report from the bay 38#
-News from the pier 38#
-Situation update 39#
-Report from the bay 39#
-News from the pier 39#
-Situation update 40#
-Report from the bay 40#
-News from the pier 40#
-Situation update 41#
-Report from the bay 41#
-News from the pier 41#
-Situation update 42#
-Report from the bay 42#
-News from the pier 42#
-Situation update 43#
-Report from the bay 43#
-News from the pier 43#
-Situation update 44#
-Report from the bay 44#
-News from the pier 44#
-Situation update 45#
-Report from the bay 45#
-News from the pier 45#
-Situation update 46#
-Report from the bay 46#
-News from the pier 46#
-Situation update 47#
-Report from the bay 47#
-News from the pier 47#
-Situation update 48#
-Report from the bay 48#
-News from the pier 48#
-Situation update 49#
-Report from the bay 49#
-News from the pier 49#
-Situation update 50#
-Report from the bay 50#
-News from the pier 50#
-Situation update 51#
-Report from the bay 51#
-News from the pier 51#
-Situation update 52#
-Report from the bay 52#
-News from the pier 52#
-Situation update 53#
-Report from the bay 53#
-News from the pier 53#
-Situation update 54#
-Report from the bay 54#
-News from the pier 54#
-Situation update 55#
-Report from the bay 55#
-News from the pier 55#
-Situation update 56#
-Report from the bay 56#
-News from the pier 56#
-Situation update 57#
-Report from the bay 57#
-News from the pier 57#
-Situation update 58#
-Report from the bay 58#
-News from the pier 58#
-Situation update 59#
-Report from the bay 59#
-News from the pier 59#
-Situation update 60#
-Report from the bay 60#
-News from the pier 60#
-Situation update 61#
-Report from the bay 61#
-News from the pier 61#
-Situation update 62#
-Report from the bay 62#
-News from the pier 62#
-Situation update 63#
-Report from the bay 63#
-News from the pier 63#
-Situation update 64#
-Report from the bay 64#
-News from the pier 64#
-Situation update 65#
-Report from the bay 65#
-News from the pier 65#
-Situation update 66#
-Report from the bay 66#
-News from the pier 66#
-Situation update 67#
-Report from the bay 67#
-News from the pier 67#
-Situation update 68#
-Report from the bay 68#
-News from the pier 68#
-Situation update 69#
-Report from the bay 69#
-News from the pier 69#
-Situation update 70#
-Report from the bay 70#
-News from the pier 70#
-Situation update 71#
-Report from the bay 71#
-News from the pier 71#
-Situation update 72#
-Report from the bay 72#
-News from the pier 72#
-Situation update 73#
-Report from the bay 73#
-News from the pier 73#
-Situation update 74#
-Report from the bay 74#
-News from the pier 74#
-Situation update 75#
-Report from the bay 75#
-News from the pier 75#
-Situation update 76#
-Report from the bay 76#
-News from the pier 76#
-Situation update 77#
-Report from the bay 77#
-News from the pier 77#
-Situation update 78#
-Report from the bay 78#
-News from the pier 78#
-Situation update 79#
-Report from the bay 79#
-News from the pier 79#
-Situation update 80#
-Report from the bay 80#
-News from the pier 80#
-Situation update 81#
-Report from the bay 81#
-News from the pier 81#
-Situation update 82#
-Report from the bay 82#
-News from the pier 82#
-Situation update 83#
-Report from the bay 83#
-News from the pier 83#
-Situation update 84#
-Report from the bay 84#
-News from the pier 84#
-Situation update 85#
-Report from the bay 85#
-News from the pier 85#
-Situation update 86#
-Report from the bay 86#
-News from the pier 86#
-Situation update 87#
-Report from the bay 87#
-News from the pier 87#
-Situation update 88#
-Report from the bay 88#
-News from the pier 88#
-Situation update 89#
-Report from the bay 89#
-News from the pier 89#
-Situation update 90#
-Report from the bay 90#
-News from the pier 90#
+Situation update 01.*
+Report from the bay 01.*
+News from the pier 01.*
+Situation update 02.*
+Report from the bay 02.*
+News from the pier 02.*
+Situation update 03.*
+Report from the bay 03.*
+News from the pier 03.*
+Situation update 04.*
+Report from the bay 04.*
+News from the pier 04.*
+Situation update 05.*
+Report from the bay 05.*
+News from the pier 05.*
+Situation update 06.*
+Report from the bay 06.*
+News from the pier 06.*
+Situation update 07.*
+Report from the bay 07.*
+News from the pier 07.*
+Situation update 08.*
+Report from the bay 08.*
+News from the pier 08.*
+Situation update 09.*
+Report from the bay 09.*
+News from the pier 09.*
+Situation update 10.*
+Report from the bay 10.*
+News from the pier 10.*
+Situation update 11.*
+Report from the bay 11.*
+News from the pier 11.*
+Situation update 12.*
+Report from the bay 12.*
+News from the pier 12.*
+Situation update 13.*
+Report from the bay 13.*
+News from the pier 13.*
+Situation update 14.*
+Report from the bay 14.*
+News from the pier 14.*
+Situation update 15.*
+Report from the bay 15.*
+News from the pier 15.*
+Situation update 16.*
+Report from the bay 16.*
+News from the pier 16.*
+Situation update 17.*
+Report from the bay 17.*
+News from the pier 17.*
+Situation update 18.*
+Report from the bay 18.*
+News from the pier 18.*
+Situation update 19.*
+Report from the bay 19.*
+News from the pier 19.*
+Situation update 20.*
+Report from the bay 20.*
+News from the pier 20.*
+Situation update 21.*
+Report from the bay 21.*
+News from the pier 21.*
+Situation update 22.*
+Report from the bay 22.*
+News from the pier 22.*
+Situation update 23.*
+Report from the bay 23.*
+News from the pier 23.*
+Situation update 24.*
+Report from the bay 24.*
+News from the pier 24.*
+Situation update 25.*
+Report from the bay 25.*
+News from the pier 25.*
+Situation update 26.*
+Report from the bay 26.*
+News from the pier 26.*
+Situation update 27.*
+Report from the bay 27.*
+News from the pier 27.*
+Situation update 28.*
+Report from the bay 28.*
+News from the pier 28.*
+Situation update 29.*
+Report from the bay 29.*
+News from the pier 29.*
+Situation update 30.*
+Report from the bay 30.*
+News from the pier 30.*
+Situation update 31.*
+Report from the bay 31.*
+News from the pier 31.*
+Situation update 32.*
+Report from the bay 32.*
+News from the pier 32.*
+Situation update 33.*
+Report from the bay 33.*
+News from the pier 33.*
+Situation update 34.*
+Report from the bay 34.*
+News from the pier 34.*
+Situation update 35.*
+Report from the bay 35.*
+News from the pier 35.*
+Situation update 36.*
+Report from the bay 36.*
+News from the pier 36.*
+Situation update 37.*
+Report from the bay 37.*
+News from the pier 37.*
+Situation update 38.*
+Report from the bay 38.*
+News from the pier 38.*
+Situation update 39.*
+Report from the bay 39.*
+News from the pier 39.*
+Situation update 40.*
+Report from the bay 40.*
+News from the pier 40.*
+Situation update 41.*
+Report from the bay 41.*
+News from the pier 41.*
+Situation update 42.*
+Report from the bay 42.*
+News from the pier 42.*
+Situation update 43.*
+Report from the bay 43.*
+News from the pier 43.*
+Situation update 44.*
+Report from the bay 44.*
+News from the pier 44.*
+Situation update 45.*
+Report from the bay 45.*
+News from the pier 45.*
+Situation update 46.*
+Report from the bay 46.*
+News from the pier 46.*
+Situation update 47.*
+Report from the bay 47.*
+News from the pier 47.*
+Situation update 48.*
+Report from the bay 48.*
+News from the pier 48.*
+Situation update 49.*
+Report from the bay 49.*
+News from the pier 49.*
+Situation update 50.*
+Report from the bay 50.*
+News from the pier 50.*
+Situation update 51.*
+Report from the bay 51.*
+News from the pier 51.*
+Situation update 52.*
+Report from the bay 52.*
+News from the pier 52.*
+Situation update 53.*
+Report from the bay 53.*
+News from the pier 53.*
+Situation update 54.*
+Report from the bay 54.*
+News from the pier 54.*
+Situation update 55.*
+Report from the bay 55.*
+News from the pier 55.*
+Situation update 56.*
+Report from the bay 56.*
+News from the pier 56.*
+Situation update 57.*
+Report from the bay 57.*
+News from the pier 57.*
+Situation update 58.*
+Report from the bay 58.*
+News from the pier 58.*
+Situation update 59.*
+Report from the bay 59.*
+News from the pier 59.*
+Situation update 60.*
+Report from the bay 60.*
+News from the pier 60.*
+Situation update 61.*
+Report from the bay 61.*
+News from the pier 61.*
+Situation update 62.*
+Report from the bay 62.*
+News from the pier 62.*
+Situation update 63.*
+Report from the bay 63.*
+News from the pier 63.*
+Situation update 64.*
+Report from the bay 64.*
+News from the pier 64.*
+Situation update 65.*
+Report from the bay 65.*
+News from the pier 65.*
+Situation update 66.*
+Report from the bay 66.*
+News from the pier 66.*
+Situation update 67.*
+Report from the bay 67.*
+News from the pier 67.*
+Situation update 68.*
+Report from the bay 68.*
+News from the pier 68.*
+Situation update 69.*
+Report from the bay 69.*
+News from the pier 69.*
+Situation update 70.*
+Report from the bay 70.*
+News from the pier 70.*
+Situation update 71.*
+Report from the bay 71.*
+News from the pier 71.*
+Situation update 72.*
+Report from the bay 72.*
+News from the pier 72.*
+Situation update 73.*
+Report from the bay 73.*
+News from the pier 73.*
+Situation update 74.*
+Report from the bay 74.*
+News from the pier 74.*
+Situation update 75.*
+Report from the bay 75.*
+News from the pier 75.*
+Situation update 76.*
+Report from the bay 76.*
+News from the pier 76.*
+Situation update 77.*
+Report from the bay 77.*
+News from the pier 77.*
+Situation update 78.*
+Report from the bay 78.*
+News from the pier 78.*
+Situation update 79.*
+Report from the bay 79.*
+News from the pier 79.*
+Situation update 80.*
+Report from the bay 80.*
+News from the pier 80.*
+Situation update 81.*
+Report from the bay 81.*
+News from the pier 81.*
+Situation update 82.*
+Report from the bay 82.*
+News from the pier 82.*
+Situation update 83.*
+Report from the bay 83.*
+News from the pier 83.*
+Situation update 84.*
+Report from the bay 84.*
+News from the pier 84.*
+Situation update 85.*
+Report from the bay 85.*
+News from the pier 85.*
+Situation update 86.*
+Report from the bay 86.*
+News from the pier 86.*
+Situation update 87.*
+Report from the bay 87.*
+News from the pier 87.*
+Situation update 88.*
+Report from the bay 88.*
+News from the pier 88.*
+Situation update 89.*
+Report from the bay 89.*
+News from the pier 89.*
+Situation update 90.*
+Report from the bay 90.*
+News from the pier 90.*

@@ -74,51 +74,65 @@
   {
     "path": "DATA/EREIGN1.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/EREIGN1.DAT",
+    "sha256": "d8e0e9ce5db95f423cb691c4d44ebf757b312e51711d114d8e2e9757df571aae"
   },
   {
     "path": "DATA/EREIGN2.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/EREIGN2.DAT",
+    "sha256": "844b33120edbedfed0f9e9c7f0095415e1003a5afbe5fe4592ba58a231579aa0"
   },
   {
     "path": "DATA/EREIGN3.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/EREIGN3.DAT",
+    "sha256": "3e7f974fd3c608edf9ecd3a3847128f11a48286bb19c647ea6e43742d3bc66a6"
   },
   {
     "path": "DATA/EREIGN4.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/EREIGN4.DAT",
+    "sha256": "472b0b737bc5c72e2e6658d1de700ec152c9c8dfd749f9ef61569c3905f3a6ac"
   },
   {
     "path": "DATA/EREIGN5.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/EREIGN5.DAT",
+    "sha256": "ea7330c31dc3aae83741669164e2c7815887f69d79d8ecae1d5f47cb6b582f0b"
   },
   {
     "path": "DATA/EREIGN6.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/EREIGN6.DAT",
+    "sha256": "64aef21950efb3c9fce18caf90aa3344f3f78e7bbb8b932679d2ae04bf03ee9a"
   },
   {
     "path": "DATA/EREIGNIS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/EREIGNIS.DAT",
+    "sha256": "f753c52ac730311cc12be546845aba4a456d345a4926949903a76e68cb4da1a7"
   },
   {
     "path": "DATA/FILENAME.DAT",
@@ -7455,7 +7469,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/NACHRICH.TXT",
-    "sha256": "322bf4e6242d4de7f484005338d16c45b93ed2bb98168f62c40b495fc1a1d81a"
+    "sha256": "b3afe0d11a479614d30425dbfc4c3f2ec639f8088ccf4ea906ac63f76ff41863"
   },
   {
     "path": "TEXTE/NAMEN.TXT",
@@ -7631,51 +7645,65 @@
   {
     "path": "DATA/EREIGN1.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/EREIGN1.DAT",
+    "sha256": "d8e0e9ce5db95f423cb691c4d44ebf757b312e51711d114d8e2e9757df571aae"
   },
   {
     "path": "DATA/EREIGN2.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/EREIGN2.DAT",
+    "sha256": "844b33120edbedfed0f9e9c7f0095415e1003a5afbe5fe4592ba58a231579aa0"
   },
   {
     "path": "DATA/EREIGN3.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/EREIGN3.DAT",
+    "sha256": "3e7f974fd3c608edf9ecd3a3847128f11a48286bb19c647ea6e43742d3bc66a6"
   },
   {
     "path": "DATA/EREIGN4.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/EREIGN4.DAT",
+    "sha256": "472b0b737bc5c72e2e6658d1de700ec152c9c8dfd749f9ef61569c3905f3a6ac"
   },
   {
     "path": "DATA/EREIGN5.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/EREIGN5.DAT",
+    "sha256": "ea7330c31dc3aae83741669164e2c7815887f69d79d8ecae1d5f47cb6b582f0b"
   },
   {
     "path": "DATA/EREIGN6.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/EREIGN6.DAT",
+    "sha256": "64aef21950efb3c9fce18caf90aa3344f3f78e7bbb8b932679d2ae04bf03ee9a"
   },
   {
     "path": "DATA/EREIGNIS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/EREIGNIS.DAT",
+    "sha256": "f753c52ac730311cc12be546845aba4a456d345a4926949903a76e68cb4da1a7"
   },
   {
     "path": "DATA/FILENAME.DAT",
@@ -10589,7 +10617,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/NACHRICH.TXT",
-    "sha256": "f36f7eb90ec52e11b8ee99eb8642a4cb6388bca6b3f8b3c84b2da70b7952f06b"
+    "sha256": "59408d048bea6baa455f5cc202ac7ddee65e9d6edafe3311604e5d38b76dc75d"
   },
   {
     "path": "TEXTE/NAMEN.TXT",
@@ -10767,44 +10795,56 @@
   {
     "path": "UPGRADE/ereign10.dat",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/UPGRADE/ereign10.dat",
+    "sha256": "133f878c487e7f627781626d1b0365449aa080d57e08c440b346b400129ba968"
   },
   {
     "path": "UPGRADE/ereign11.dat",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/UPGRADE/ereign11.dat",
+    "sha256": "a73d52e339be3181c9ccd0086c2a40f57b99b35ce1010f87333cb3fa83268817"
   },
   {
     "path": "UPGRADE/ereign12.dat",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/UPGRADE/ereign12.dat",
+    "sha256": "0ddf3586b8636bf5cda710ef91c6b7c40b67e1762455196dead63aaea6f6cd58"
   },
   {
     "path": "UPGRADE/ereign7.dat",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/UPGRADE/ereign7.dat",
+    "sha256": "0cc7ec0770ef50d28d0e4fafa42bcecdf6d7e5ad0f9005395f9bbf2a53db545d"
   },
   {
     "path": "UPGRADE/ereign8.dat",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/UPGRADE/ereign8.dat",
+    "sha256": "048bb2c1c74404c51f17c81fb8e67af082fd3e1c810aad44e6a45ba53e986c14"
   },
   {
     "path": "UPGRADE/ereign9.dat",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/UPGRADE/ereign9.dat",
+    "sha256": "3bfca62c1458fe12e20cfe457cd434515d3447aaba5bcd18e0180daa5c26a1f8"
   },
   {
     "path": "UPGRADE/hausprei.dat",

@@ -49,6 +49,15 @@ def main() -> None:
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
                 movies.extend((path, ROOT / row["preview"]))
             case "dat" | "txt":
+                if path.stem.upper().startswith("EREIGN"):
+                    lines = raw.splitlines()
+                    assert len(lines) == 41 and all(len(line) == 120 for line in lines), path
+                    events = [[int(line[i:i+10]) for i in range(0,120,10)] for line in lines]
+                    assert events[9][10] == 5 and events[10][10] == 3, path
+                    assert all(0 <= values[6] < 90 and values[1] <= values[2] for values in events), path
+                if path.stem.upper() == "NACHRICH":
+                    lines = raw.splitlines()
+                    assert len(lines) == 271 and all(line.endswith(b"*") for line in lines[1:]), path
                 assert not raw.replace(b"\r\n",b"").count(b"\n"), path
 
     if "--decode-video" in sys.argv:

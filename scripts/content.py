@@ -36,7 +36,7 @@ CAPTIONS = {
                 "Bei Stillstand","Jede Saison","Jedes Halbjahr","Jedes Jahr","Sofort"],
     "MONATE": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(),
     "NACHRICH": ["Inselrundschau"] + [
-        f"{headline} {i+1:02d}#" for i in range(90)
+        f"{headline} {i+1:02d}.*" for i in range(90)
         for headline in ("Lagebericht", "Meldung aus der Bucht", "Nachrichten vom Kai")
     ],
     "NAMEN": ["Freies Land", "Mein Betrieb", "Amrum", "Birk", "Caleta", "Dorn",
@@ -179,3 +179,51 @@ CAPTIONS["SCHLUSS"] = [
 
 TABLES["SOUNDDAT"] = ["brandung", "moew2", "hupe"]
 TABLES["COMPBAU"] = [" ".join(str(1+(row*7+i)%120) for i in range(5))+" -1 -1" for row in range(13)]
+
+
+def event_schedule(scenario: int) -> list[str]:
+    """Build the 41 native TIMEEVNT rows with a new timetable for each scenario."""
+    # These row IDs, message selectors and construction kinds are engine dispatch keys.
+    auctions = {
+        0: (7,0,0), 1: (9,10,11), 2: (0,1,2), 5: (8,0,0),
+        6: (12,13,14), 7: (15,16,17), 8: (18,19,20), 14: (59,60,61),
+        15: (50,51,52), 38: (53,54,55), 39: (56,57,58), 40: (85,0,0),
+    }
+    building_kinds = (17,18,38,39,55,56,66,67,68,62,69,70,44,46,48,50,100,104)
+    rows = []
+    for slot in range(41):
+        first = 260 + slot*310 + scenario*(23+slot%7)
+        threshold = 65001
+        last = first + 18
+        elapsed = completion = cash = building = end = unresolved = 0
+        kind = 4
+        message = 45 if slot%2 == 0 else 46
+        if slot in auctions:
+            message,end,unresolved = auctions[slot]
+            kind = int(end != 0)
+            completion = 24 if kind else 0
+            cash = 50_000 + (slot+1)*19_000 + scenario*6_000
+        elif slot in (3,4,11):
+            message,end = {3:(5,38),4:(6,39),11:(43,44)}[slot]
+            kind = 2
+            completion = 12 + scenario%6
+            threshold = (580,820,460)[slot%3]
+            last = first + 80
+        elif slot in (9,10):
+            # ArmTimedEvent supplies the owner, amount and position at runtime.
+            threshold,first,last,completion = 0,0,2_000_000,7
+            kind,message,end = (5,21,41) if slot == 9 else (3,22,42)
+        elif 20 <= slot < 38:
+            kind = 6
+            message = 67 + slot-20
+            building = building_kinds[slot-20]
+        else:
+            # Accounting arms the balance milestone rows during play.
+            threshold,first,last = 0,0,2_000_000
+        values = (threshold,first,last,elapsed,completion,cash,message,end,unresolved,building,kind,0)
+        rows.append("".join(f"{value:10d}" for value in values))
+    return rows
+
+
+TABLES["EREIGNIS"] = event_schedule(0)
+TABLES.update({f"EREIGN{scenario}":event_schedule(scenario) for scenario in range(1,13)})
