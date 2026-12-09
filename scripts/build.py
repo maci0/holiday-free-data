@@ -205,8 +205,9 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
 
 def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
-    if name in {"MENULEI3", "INFOLEI", "STATUSLE"}:
-        return map_strip(size, name == "MENULEI3")
+    # HELP backs the toolbar hover hint, so it stays plain for the light caption text.
+    if name in {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}:
+        return map_strip(size, name in {"MENULEI3", "HELP"})
     if name in {"TVBILD", "TVANIM", "TVKNOPF", "TVLEIS"}:
         return monitor(size, name)
     if name in {"DATLISTE", "DATWIN2A"}:
@@ -253,7 +254,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
             pixels.append(tuple(channel + shade for channel in base))
         texture.putdata(pixels)
         return texture.resize(size, Image.Resampling.BICUBIC)
-    if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH")):
+    if name.startswith(("START", "CREDITS", "SCHLUSS", "NH")):
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
         return finance_menu_bitmap(size, name)
