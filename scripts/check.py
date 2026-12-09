@@ -776,8 +776,9 @@ def check_render_tables(directory: Path) -> None:
         assert sum(glyph_advances[byte] for byte in names[kind]) <= 125, (directory, kind)
     if directory.parent.name == "english-overlay":
         briefing = (directory.parent / "UPGRADE" / "szenario.txt").read_bytes().splitlines()
-        assert briefing[19] == b"Word travels"
-        assert sum(glyph_advances[byte] for byte in briefing[20]) <= 468, directory
+        for index, title in ((19, b"Word travels"), (23, b"The far shore")):
+            assert briefing[index] == title, directory
+            assert sum(glyph_advances[byte] for byte in briefing[index + 1]) <= 468, title
     for kind, (_, turned, *_) in enumerate(footprints):
         if turned == kind:
             continue

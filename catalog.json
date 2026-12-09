@@ -11826,7 +11826,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "f5d5e266521f63b7eac5fd3e520e62662f4cd4b00a6c7fc33b5cb013cbb0c1af"
+    "sha256": "ef0a73c7ee7ef21c2ac8c6c7294ac8f7dbcec0bea2322e096db1f376ff4b35da"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -12093,7 +12093,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "f5d5e266521f63b7eac5fd3e520e62662f4cd4b00a6c7fc33b5cb013cbb0c1af"
+    "sha256": "ef0a73c7ee7ef21c2ac8c6c7294ac8f7dbcec0bea2322e096db1f376ff4b35da"
   },
   {
     "path": "FILMHI/Sunflow.avi",
