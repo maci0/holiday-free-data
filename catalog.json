@@ -7940,12 +7940,12 @@
     "path": "SZENARIO/OEKO.HIS",
     "kind": "his",
     "status": "draft",
-    "method": "Original island initialized and saved by the German build",
+    "method": "Original island with a starter campground and parks placed and saved by the game",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/OEKO.png",
     "design": "terrain/de/SZENARIO/OEKO.json",
     "file": "pack/SZENARIO/OEKO.HIS",
-    "sha256": "e41fd727df913241419b6b10d0492dc1216acb06e3a4271698562f0e2996df88"
+    "sha256": "5a87dc89dcd348e557a1652447a5adf610243f1cf6899c17e0a3410f87bd8281"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -11429,12 +11429,12 @@
     "path": "SZENARIO/OEKO.HIS",
     "kind": "his",
     "status": "draft",
-    "method": "Original island initialized and saved by the English build",
+    "method": "Original island with a starter campground and parks placed and saved by the game",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/OEKO.png",
     "design": "terrain/en/SZENARIO/OEKO.json",
     "file": "english-overlay/SZENARIO/OEKO.HIS",
-    "sha256": "d7912958812ca3c17ccaea4213a7e9da751295e908fccd171a5ab56310cc296a"
+    "sha256": "b13533c5dd30ab5ccace9d7b657d8d06fd94a5562deb55bf32d4cc04582695af"
   },
   {
     "path": "SZENARIO/SURFER.HIS",

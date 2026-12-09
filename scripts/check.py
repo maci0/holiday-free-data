@@ -175,6 +175,15 @@ def main() -> None:
                 assert raw.count(menu_record) == 1, path
                 selectable = raw.index(menu_record) + len(menu_record) + 2 + 24
                 assert raw[selectable:selectable + 24] == struct.pack("<12h", *counts), path
+                if scenario == 6:
+                    start = terrain_start
+                    structures = raw[start + 2 * cells:start + 3 * cells]
+                    owners = raw[start + 5 * cells:start + 6 * cells]
+                    player_buildings = Counter(kind for owner, kind in zip(owners, structures, strict=True)
+                                               if owner == 1)
+                    assert player_buildings[DUNE_CAMPSITE] == 8 and player_buildings[80] > 0, path
+                    loan_terms = struct.pack("<3i", 2_000_000, 6, 1_000_000)
+                    assert raw[SCENARIO_OFFSET:720_000].count(loan_terms) == 1, path
                 if scenario in (8, 13):
                     first_region = 4423 + 9*n*n + 126*126
                     region_grid = raw[first_region:first_region + 2*126*n]

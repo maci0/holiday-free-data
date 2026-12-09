@@ -721,7 +721,10 @@ def build(entry: Entry) -> dict[str, object]:
         row["preview"] = image.relative_to(ROOT).as_posix()
         row["design"] = source.relative_to(ROOT).as_posix()
         if path.is_file():
-            row["method"] = "Original island initialized and saved by the English build" if en else "Original island initialized and saved by the German build"
+            if name == "oeko":
+                row["method"] = "Original island with a starter campground and parks placed and saved by the game"
+            else:
+                row["method"] = "Original island initialized and saved by the English build" if en else "Original island initialized and saved by the German build"
         else:
             row["method"] = "Original terrain design. Native save serialization pending."
             return row
