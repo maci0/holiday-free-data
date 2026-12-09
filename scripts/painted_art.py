@@ -78,6 +78,26 @@ LANDMARK_PANELS = {
 }
 SCENES.update(NEWS_SCENES)
 
+# SCHLUSS selects a separate movie for each challenge and game outcome.
+ENDING_SCENES = {
+    "abende": "closing-ferry",
+    "abrente": "harbor-retirement",
+    "abgeld": "pier-trade",
+    "ableute": "guest-book",
+    "abking": "island-crown",
+    "abluxus": "reef-view",
+    "aboeko": "still-lagoon",
+    "absurfer": "west-wind",
+    "abpleite": "resort-bankruptcy",
+    "abfries": "headland-light",
+    "abcamper": "dune-camp",
+    "abbbonly": "pier-cafe",
+    "abprwund": "word-travels",
+    "abhurry": "turning-tide",
+    "abchalle": "far-shore",
+}
+SCENES.update({name.upper(): (filename, .5, .55) for name, filename in ENDING_SCENES.items()})
+
 START_BACKDROPS = {"START1", "STARTSZE", "STARTSZ1"}
 
 QUADRANTS = {"iso-hotel":(0,0), "iso-harbor":(1,0), "iso-airfield":(0,1), "iso-villas":(1,1)}

@@ -210,8 +210,8 @@ CAPTIONS["SCHLUSS"] = [
     "Wertung ausgesetzt.",
 ] + [f"{name}: Ziel erfüllt." for name in ("Freies Spiel","Tutorial",*CHALLENGES)] + [
     f"{name}: Saison geschlossen." for name in ("Freies Spiel","Tutorial",*CHALLENGES)
-] + ["Ertrag","Kasse","Besucher","Wertung","Bericht","Auswertung",
-     "Weitere Saison","Schließen","Zurück","Insel wechseln","Ende"]
+] + ["Nettovermögen:", "DM", "Gäste:", "in 12 Monaten", "Wertung:", "",
+     "Ergebnis gespeichert.", "Weiter", "Bestenliste", "Ende", "Startmenü"]
 
 TABLES["HAUSPOS"] = positions()
 TABLES["HAUSNR"] = footprint_rows()

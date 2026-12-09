@@ -5,40 +5,40 @@ The objective remains open.
 Score suspended.
 Free play: objective met.
 Tutorial: objective met.
-Trade at the mole: objective met.
-Full guest book: objective met.
+Pier trade: objective met.
+Guest book: objective met.
 Island crown: objective met.
 Reef view: objective met.
 West wind: objective met.
 Still lagoon: objective met.
-Light on the headland: objective met.
-Tents in the dunes: objective met.
-Breakfast at the pier: objective met.
+Headland light: objective met.
+Dune camp: objective met.
+Pier café: objective met.
 Word travels: objective met.
-Before the tide turns: objective met.
+Turning tide: objective met.
 The far shore: objective met.
 Free play: season closed.
 Tutorial: season closed.
-Trade at the mole: season closed.
-Full guest book: season closed.
+Pier trade: season closed.
+Guest book: season closed.
 Island crown: season closed.
 Reef view: season closed.
 West wind: season closed.
 Still lagoon: season closed.
-Light on the headland: season closed.
-Tents in the dunes: season closed.
-Breakfast at the pier: season closed.
+Headland light: season closed.
+Dune camp: season closed.
+Pier café: season closed.
 Word travels: season closed.
-Before the tide turns: season closed.
+Turning tide: season closed.
 The far shore: season closed.
-Return
-Cash
-Visitors
-Score
-Report
-Review
-Next season
-Close
-Back
-Change island
-End
+Net worth:
+£
+Guests:
+in 12 months
+Score:
+
+Score saved.
+Continue
+Records
+Quit
+Main menu

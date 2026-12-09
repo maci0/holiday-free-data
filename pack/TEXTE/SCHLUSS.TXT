@@ -19,14 +19,14 @@ Inselkrone: Saison geschlossen.
 Riffblick: Saison geschlossen.
 Westwind: Saison geschlossen.
 Stille Lagune: Saison geschlossen.
-Ertrag
-Kasse
-Besucher
-Wertung
-Bericht
-Auswertung
-Weitere Saison
-Schließen
-Zurück
-Insel wechseln
+Nettovermögen:
+DM
+Gäste:
+in 12 Monaten
+Wertung:
+
+Ergebnis gespeichert.
+Weiter
+Bestenliste
 Ende
+Startmenü

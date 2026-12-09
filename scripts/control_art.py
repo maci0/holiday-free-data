@@ -122,3 +122,21 @@ def map_loader_bitmap(size: tuple[int, int], name: str) -> Image.Image:
     draw.rectangle((16, 1, 144, 15), fill="#182c36")
     draw.line((16, 15, 144, 15), fill="#a58c5d")
     return image
+
+
+def ending_window(size: tuple[int, int], frame: bool) -> Image.Image:
+    width, height = size
+    image = Image.new("RGB", size, "#233945")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, width - 1, height - 1), outline="#68818a")
+    if frame:
+        draw.rectangle((4, 4, 437, 325), fill="#182c36", outline=BRASS)
+    else:
+        # SCHLUSS draws the title at the top, labels in fixed rows, and buttons at y=294.
+        draw.rectangle((1, 1, width - 2, 16), fill="#182c36")
+        draw.line((1, 16, width - 2, 16), fill=BRASS)
+        for top in (27, 69, 111, 153, 195):
+            draw.rectangle((11, top, width - 12, top + 38), fill="#1c313d", outline="#405c68")
+        draw.line((11, 234, width - 12, 234), fill=BRASS)
+        draw.line((11, 288, width - 12, 288), fill="#68818a")
+    return image

@@ -18,13 +18,13 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from animation_art import SHEETS, actor_sheet
 from building_art import building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
-from control_art import control, file_menu, map_loader_bitmap
+from control_art import control, ending_window, file_menu, map_loader_bitmap
 from construction_menu import build_menu_bitmap, construction_button
 import english
 from island_layout import design
 from main_toolbar import map_strip, toolbar
 from news_ui import monitor
-from painted_art import LANDMARK_PANELS, NEWS_SCENES, painting
+from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import map_menu_bitmap
 from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
@@ -193,6 +193,10 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     if name in {"DATWIN1C", "DATWIN1D"}:
         return file_menu(size, name == "DATWIN1D")
     if name == "INFOBOX" or name.startswith(("IBBUT", "IBBLNK", "IBBRTS")):
+        return info_box_bitmap(size, name)
+    if name in {"SCHLUSS", "SCHLRAHM"}:
+        return ending_window(size, frame=name == "SCHLRAHM")
+    if name in {"SCHLKN", "SCHLKNPR"}:
         return info_box_bitmap(size, name)
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
@@ -386,7 +390,8 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     w,h = (max(4,(n+3)//4*4) for n in size)
     frames: list[bytes] = []
     font = ImageFont.load_default(size=max(11,h//15))
-    intro = path.stem.lower() in {"sunflow","titel"}
+    name = path.stem.lower()
+    intro = name in {"sunflow", "titel"}
     fps = (15 if path.stem.lower()=="sunflow" else (12 if path.parent.name=="FILMLO" else 25)) if intro else 16
     duration = 6 if intro else 3
     scene_name = {
@@ -402,7 +407,9 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
         "surfwm": "SURFWM",
         "tennis": "TENNIS",
         "tuschel": "SARUF",
-    }.get(path.stem.lower())
+    }.get(name)
+    if name in ENDING_SCENES:
+        scene_name = name.upper()
     scene = painting(scene_name, (w * 2, h * 2), ART) if scene_name else None
     background, master = scene if scene else (None, None)
     if intro:
@@ -559,6 +566,8 @@ def build(entry: Entry) -> dict[str, object]:
         row["poster"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
         if name in {"sunflow","titel"}:
             row["method"] = "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM"
+        elif name in ENDING_SCENES:
+            row["method"] = "Original ending illustration with animated camera, Cinepak"
         elif master is not None:
             row["method"] = "Original news illustration with animated camera, Cinepak"
         else:

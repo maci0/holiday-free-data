@@ -144,5 +144,5 @@ CAPTIONS["SCHLUSS"] = [
     "Score suspended.",
 ] + [f"{name}: objective met." for name in endings] + [
     f"{name}: season closed." for name in endings
-] + ["Return","Cash","Visitors","Score","Report","Review","Next season","Close",
-     "Back","Change island","End"]
+] + ["Net worth:", "£", "Guests:", "in 12 months", "Score:", "",
+     "Score saved.", "Continue", "Records", "Quit", "Main menu"]

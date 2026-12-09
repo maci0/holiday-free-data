@@ -354,100 +354,109 @@
     "path": "FILMHI/ABRENTE.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/harbor-retirement.webp",
     "preview": "browser/previews/de/FILMHI/ABRENTE.webm",
     "poster": "browser/previews/de/FILMHI/ABRENTE.png",
     "file": "pack/FILMHI/ABRENTE.AVI",
-    "sha256": "c55621fb872d5eacedcc6d82d774477213ff3108bf748e487efb276456baa8ba"
+    "sha256": "753bdccb685824afa2d3822f1a7d8a5eacad3f227f690050271d419c862092d9"
   },
   {
     "path": "FILMHI/Abende.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/closing-ferry.webp",
     "preview": "browser/previews/de/FILMHI/Abende.webm",
     "poster": "browser/previews/de/FILMHI/Abende.png",
     "file": "pack/FILMHI/Abende.avi",
-    "sha256": "d47b9ac774f0c0b96e0daa75bf164cd8cb3595f3eebc19b25e306d839cce4c0f"
+    "sha256": "b91c84772c3b711ca4c5c7711a2a815c92c6012b0cc894222939f8d6ec2a7eb7"
   },
   {
     "path": "FILMHI/Abgeld.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/pier-trade.webp",
     "preview": "browser/previews/de/FILMHI/Abgeld.webm",
     "poster": "browser/previews/de/FILMHI/Abgeld.png",
     "file": "pack/FILMHI/Abgeld.avi",
-    "sha256": "e5e89b0aa8b08533d59e2401190e5e3c5a8e299ff1f53591349003ea74cc4728"
+    "sha256": "d34e2f42356c8724b06ad0f919908a0f33a01b0c11ac59f183eaf0b34204ba26"
   },
   {
     "path": "FILMHI/Abking.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/island-crown.webp",
     "preview": "browser/previews/de/FILMHI/Abking.webm",
     "poster": "browser/previews/de/FILMHI/Abking.png",
     "file": "pack/FILMHI/Abking.avi",
-    "sha256": "eed42f0727003ac43dbd51a4f793fd234e656c52e01ba4c290206d7955719506"
+    "sha256": "7e5a54c0f9e4e49a0c291a5350e9eaaa538a0521199b07959a8a7c12b463b5e1"
   },
   {
     "path": "FILMHI/Ableute.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/guest-book.webp",
     "preview": "browser/previews/de/FILMHI/Ableute.webm",
     "poster": "browser/previews/de/FILMHI/Ableute.png",
     "file": "pack/FILMHI/Ableute.avi",
-    "sha256": "1d56ef819fcd29abef32d46415ab7f7c7825226574be4522a0d9caa9446b6123"
+    "sha256": "913d61d4d3b7b6487de056671e77464cb9a44413c55858726cf705fd3b02e6aa"
   },
   {
     "path": "FILMHI/Abluxus.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/reef-view.webp",
     "preview": "browser/previews/de/FILMHI/Abluxus.webm",
     "poster": "browser/previews/de/FILMHI/Abluxus.png",
     "file": "pack/FILMHI/Abluxus.avi",
-    "sha256": "6444d8ea34d18f44d15395ad910b69d827ced88ad96dd943d856fcddebca2d49"
+    "sha256": "c104d8f494629a51aae47cdee45e6a3e372bc965db2e8c3976840eb604c6f46d"
   },
   {
     "path": "FILMHI/Aboeko.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMHI/Aboeko.webm",
     "poster": "browser/previews/de/FILMHI/Aboeko.png",
     "file": "pack/FILMHI/Aboeko.avi",
-    "sha256": "35a82c90395a79d7a5956238134059bd3e47681b946fc043555ccccfb4945b84"
+    "sha256": "680d38f76b9552ec0043c100902d264912e4c630f31d4006a9de19278f0adae3"
   },
   {
     "path": "FILMHI/Abpleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/resort-bankruptcy.webp",
     "preview": "browser/previews/de/FILMHI/Abpleite.webm",
     "poster": "browser/previews/de/FILMHI/Abpleite.png",
     "file": "pack/FILMHI/Abpleite.avi",
-    "sha256": "40d4e4b4dfb75e0348d7d0b8c833414476ce48bb38de5fff4d9ba4c32118e6b2"
+    "sha256": "e65ad2886b0ca503e7e03c6e9ef757efd96a7bf43110272017ca0b788c396ce7"
   },
   {
     "path": "FILMHI/Absurfer.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/west-wind.webp",
     "preview": "browser/previews/de/FILMHI/Absurfer.webm",
     "poster": "browser/previews/de/FILMHI/Absurfer.png",
     "file": "pack/FILMHI/Absurfer.avi",
-    "sha256": "85993d65e113315c9df985d9e41c39ff90a096936a9cb43a9db22ec8e59238b7"
+    "sha256": "265aaf567dbcfc273e863f2861109e7d8865a1c7b9772fb05661a6618a13f559"
   },
   {
     "path": "FILMHI/Haitauch.avi",
@@ -621,100 +630,109 @@
     "path": "FILMLO/ABRENTE.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/harbor-retirement.webp",
     "preview": "browser/previews/de/FILMLO/ABRENTE.webm",
     "poster": "browser/previews/de/FILMLO/ABRENTE.png",
     "file": "pack/FILMLO/ABRENTE.AVI",
-    "sha256": "c55621fb872d5eacedcc6d82d774477213ff3108bf748e487efb276456baa8ba"
+    "sha256": "753bdccb685824afa2d3822f1a7d8a5eacad3f227f690050271d419c862092d9"
   },
   {
     "path": "FILMLO/Abende.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/closing-ferry.webp",
     "preview": "browser/previews/de/FILMLO/Abende.webm",
     "poster": "browser/previews/de/FILMLO/Abende.png",
     "file": "pack/FILMLO/Abende.avi",
-    "sha256": "d47b9ac774f0c0b96e0daa75bf164cd8cb3595f3eebc19b25e306d839cce4c0f"
+    "sha256": "b91c84772c3b711ca4c5c7711a2a815c92c6012b0cc894222939f8d6ec2a7eb7"
   },
   {
     "path": "FILMLO/Abgeld.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/pier-trade.webp",
     "preview": "browser/previews/de/FILMLO/Abgeld.webm",
     "poster": "browser/previews/de/FILMLO/Abgeld.png",
     "file": "pack/FILMLO/Abgeld.avi",
-    "sha256": "e5e89b0aa8b08533d59e2401190e5e3c5a8e299ff1f53591349003ea74cc4728"
+    "sha256": "d34e2f42356c8724b06ad0f919908a0f33a01b0c11ac59f183eaf0b34204ba26"
   },
   {
     "path": "FILMLO/Abking.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/island-crown.webp",
     "preview": "browser/previews/de/FILMLO/Abking.webm",
     "poster": "browser/previews/de/FILMLO/Abking.png",
     "file": "pack/FILMLO/Abking.avi",
-    "sha256": "eed42f0727003ac43dbd51a4f793fd234e656c52e01ba4c290206d7955719506"
+    "sha256": "7e5a54c0f9e4e49a0c291a5350e9eaaa538a0521199b07959a8a7c12b463b5e1"
   },
   {
     "path": "FILMLO/Ableute.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/guest-book.webp",
     "preview": "browser/previews/de/FILMLO/Ableute.webm",
     "poster": "browser/previews/de/FILMLO/Ableute.png",
     "file": "pack/FILMLO/Ableute.avi",
-    "sha256": "1d56ef819fcd29abef32d46415ab7f7c7825226574be4522a0d9caa9446b6123"
+    "sha256": "913d61d4d3b7b6487de056671e77464cb9a44413c55858726cf705fd3b02e6aa"
   },
   {
     "path": "FILMLO/Abluxus.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/reef-view.webp",
     "preview": "browser/previews/de/FILMLO/Abluxus.webm",
     "poster": "browser/previews/de/FILMLO/Abluxus.png",
     "file": "pack/FILMLO/Abluxus.avi",
-    "sha256": "6444d8ea34d18f44d15395ad910b69d827ced88ad96dd943d856fcddebca2d49"
+    "sha256": "c104d8f494629a51aae47cdee45e6a3e372bc965db2e8c3976840eb604c6f46d"
   },
   {
     "path": "FILMLO/Aboeko.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMLO/Aboeko.webm",
     "poster": "browser/previews/de/FILMLO/Aboeko.png",
     "file": "pack/FILMLO/Aboeko.avi",
-    "sha256": "35a82c90395a79d7a5956238134059bd3e47681b946fc043555ccccfb4945b84"
+    "sha256": "680d38f76b9552ec0043c100902d264912e4c630f31d4006a9de19278f0adae3"
   },
   {
     "path": "FILMLO/Abpleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/resort-bankruptcy.webp",
     "preview": "browser/previews/de/FILMLO/Abpleite.webm",
     "poster": "browser/previews/de/FILMLO/Abpleite.png",
     "file": "pack/FILMLO/Abpleite.avi",
-    "sha256": "40d4e4b4dfb75e0348d7d0b8c833414476ce48bb38de5fff4d9ba4c32118e6b2"
+    "sha256": "e65ad2886b0ca503e7e03c6e9ef757efd96a7bf43110272017ca0b788c396ce7"
   },
   {
     "path": "FILMLO/Absurfer.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "Shared",
+    "source": "art/west-wind.webp",
     "preview": "browser/previews/de/FILMLO/Absurfer.webm",
     "poster": "browser/previews/de/FILMLO/Absurfer.png",
     "file": "pack/FILMLO/Absurfer.avi",
-    "sha256": "85993d65e113315c9df985d9e41c39ff90a096936a9cb43a9db22ec8e59238b7"
+    "sha256": "265aaf567dbcfc273e863f2861109e7d8865a1c7b9772fb05661a6618a13f559"
   },
   {
     "path": "FILMLO/Haitauch.avi",
@@ -3291,7 +3309,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLKN.png",
     "file": "pack/GRAFIK/SCHLKN.BMP",
-    "sha256": "431f3902178e7784fbe30e9f7e7d63e04b601dbe47836149af144fd331f29913"
+    "sha256": "a1fdf0984c665debea6b6f1883cb8caac87ff993f20614b4db4fc0861f41e2f7"
   },
   {
     "path": "GRAFIK/SCHLKNPR.BMP",
@@ -3301,7 +3319,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLKNPR.png",
     "file": "pack/GRAFIK/SCHLKNPR.BMP",
-    "sha256": "e245ec0981b878001c3b5d9cdbe6d04a60b006654087407c43f745dfc303920f"
+    "sha256": "a8fac242e7a1f7a54b72986301ed57b46c743a13f5fc9c5ad1c7266a7653b726"
   },
   {
     "path": "GRAFIK/SCHLRAHM.BMP",
@@ -3311,7 +3329,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLRAHM.png",
     "file": "pack/GRAFIK/SCHLRAHM.BMP",
-    "sha256": "df8380bde5560c64e6a025b13efd513a36648410948e68b06f87a4188f87ea5f"
+    "sha256": "42dc514df3c27c3bb0d9475fec5d07de658183ae681c7d28a283b50bb2bd18c4"
   },
   {
     "path": "GRAFIK/SCHLUSS.BMP",
@@ -3321,7 +3339,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHLUSS.png",
     "file": "pack/GRAFIK/SCHLUSS.BMP",
-    "sha256": "03e4615a99abf0d200612d66ca2de582e9670d7ef796e86b35ea9b73c19bb6d6"
+    "sha256": "c21ab580983f4058433bdd06991c05af18d72dd17a2a29f658e244c455fdb1a4"
   },
   {
     "path": "GRAFIK/SCPIRANH.BMP",
@@ -7989,7 +8007,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SCHLUSS.TXT",
-    "sha256": "369485d8c1b30f6a748cefb72188e3d664ff734c6cb72027e4fbfef7ef34fb10"
+    "sha256": "44e7c42f9855123693324d9f46403924b5f928d5e93d5ed26ad9269ed40f6897"
   },
   {
     "path": "TEXTE/SONSTIGE.TXT",
@@ -8400,133 +8418,145 @@
     "path": "FILMHI/ABBBonly.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/pier-cafe.webp",
     "preview": "browser/previews/en/FILMHI/ABBBonly.webm",
     "poster": "browser/previews/en/FILMHI/ABBBonly.png",
     "file": "english-overlay/FILMHI/ABBBonly.avi",
-    "sha256": "cd026f70eee7b67401fbfbddb86d974afc2d248ba0ddea944757000880e761cb"
+    "sha256": "3dfde1d14c21338e33947bb5709bb8391a7b223f03ff198d55794f6452e2b5b6"
   },
   {
     "path": "FILMHI/ABCamper.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/dune-camp.webp",
     "preview": "browser/previews/en/FILMHI/ABCamper.webm",
     "poster": "browser/previews/en/FILMHI/ABCamper.png",
     "file": "english-overlay/FILMHI/ABCamper.avi",
-    "sha256": "54be519131e409623ad3d5b526ef3e0a283accf9e1df57b3619738fdcdbdbbea"
+    "sha256": "c2df50a3798d2dbd8ab507a6ee9d1c5eb63cec0d85207eeda8556c2e15977905"
   },
   {
     "path": "FILMHI/ABChalle.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/far-shore.webp",
     "preview": "browser/previews/en/FILMHI/ABChalle.webm",
     "poster": "browser/previews/en/FILMHI/ABChalle.png",
     "file": "english-overlay/FILMHI/ABChalle.avi",
-    "sha256": "19241b44480145acc5d7a054e97320170f7223302c966d1c2bc1cd20ccfa2ba5"
+    "sha256": "35f3bed8f5a6fbda6cfaaf81fab1dd1713c76a34a5525e237d18b114a5b565f8"
   },
   {
     "path": "FILMHI/ABFries.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/headland-light.webp",
     "preview": "browser/previews/en/FILMHI/ABFries.webm",
     "poster": "browser/previews/en/FILMHI/ABFries.png",
     "file": "english-overlay/FILMHI/ABFries.avi",
-    "sha256": "d139687f2a9530933ca735497688698bf7e509e7c9d508e45e706b3749ba761f"
+    "sha256": "a0935620a9c205e0e66cbe8e1a2af8b1321050a026c4dcc4c2389c566756a380"
   },
   {
     "path": "FILMHI/ABHurry.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/turning-tide.webp",
     "preview": "browser/previews/en/FILMHI/ABHurry.webm",
     "poster": "browser/previews/en/FILMHI/ABHurry.png",
     "file": "english-overlay/FILMHI/ABHurry.avi",
-    "sha256": "0f60b7e0d37b6db3a7cdb77a8fb412e0050f3ef0fabe421332eda4abf2060c4f"
+    "sha256": "2298f23bef74e16292582571b08a8e3290d5277b41982ab4a96a2ed4104d442f"
   },
   {
     "path": "FILMHI/ABPRWund.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/word-travels.webp",
     "preview": "browser/previews/en/FILMHI/ABPRWund.webm",
     "poster": "browser/previews/en/FILMHI/ABPRWund.png",
     "file": "english-overlay/FILMHI/ABPRWund.avi",
-    "sha256": "8ee5e461bfb71305c323f946ab8cab7237ad11aee2daf4eba2e30ecd918106b3"
+    "sha256": "0df0fa9e6e2f829084a9f8784d623fbefd0fc135315ae01185eb54f4291af146"
   },
   {
     "path": "FILMLO/ABBBonly.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/pier-cafe.webp",
     "preview": "browser/previews/en/FILMLO/ABBBonly.webm",
     "poster": "browser/previews/en/FILMLO/ABBBonly.png",
     "file": "english-overlay/FILMLO/ABBBonly.avi",
-    "sha256": "cd026f70eee7b67401fbfbddb86d974afc2d248ba0ddea944757000880e761cb"
+    "sha256": "3dfde1d14c21338e33947bb5709bb8391a7b223f03ff198d55794f6452e2b5b6"
   },
   {
     "path": "FILMLO/ABCamper.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/dune-camp.webp",
     "preview": "browser/previews/en/FILMLO/ABCamper.webm",
     "poster": "browser/previews/en/FILMLO/ABCamper.png",
     "file": "english-overlay/FILMLO/ABCamper.avi",
-    "sha256": "54be519131e409623ad3d5b526ef3e0a283accf9e1df57b3619738fdcdbdbbea"
+    "sha256": "c2df50a3798d2dbd8ab507a6ee9d1c5eb63cec0d85207eeda8556c2e15977905"
   },
   {
     "path": "FILMLO/ABChalle.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/far-shore.webp",
     "preview": "browser/previews/en/FILMLO/ABChalle.webm",
     "poster": "browser/previews/en/FILMLO/ABChalle.png",
     "file": "english-overlay/FILMLO/ABChalle.avi",
-    "sha256": "19241b44480145acc5d7a054e97320170f7223302c966d1c2bc1cd20ccfa2ba5"
+    "sha256": "35f3bed8f5a6fbda6cfaaf81fab1dd1713c76a34a5525e237d18b114a5b565f8"
   },
   {
     "path": "FILMLO/ABFries.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/headland-light.webp",
     "preview": "browser/previews/en/FILMLO/ABFries.webm",
     "poster": "browser/previews/en/FILMLO/ABFries.png",
     "file": "english-overlay/FILMLO/ABFries.avi",
-    "sha256": "d139687f2a9530933ca735497688698bf7e509e7c9d508e45e706b3749ba761f"
+    "sha256": "a0935620a9c205e0e66cbe8e1a2af8b1321050a026c4dcc4c2389c566756a380"
   },
   {
     "path": "FILMLO/ABHurry.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/turning-tide.webp",
     "preview": "browser/previews/en/FILMLO/ABHurry.webm",
     "poster": "browser/previews/en/FILMLO/ABHurry.png",
     "file": "english-overlay/FILMLO/ABHurry.avi",
-    "sha256": "0f60b7e0d37b6db3a7cdb77a8fb412e0050f3ef0fabe421332eda4abf2060c4f"
+    "sha256": "2298f23bef74e16292582571b08a8e3290d5277b41982ab4a96a2ed4104d442f"
   },
   {
     "path": "FILMLO/ABPRWund.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original ending illustration with animated camera, Cinepak",
     "edition": "English",
+    "source": "art/word-travels.webp",
     "preview": "browser/previews/en/FILMLO/ABPRWund.webm",
     "poster": "browser/previews/en/FILMLO/ABPRWund.png",
     "file": "english-overlay/FILMLO/ABPRWund.avi",
-    "sha256": "8ee5e461bfb71305c323f946ab8cab7237ad11aee2daf4eba2e30ecd918106b3"
+    "sha256": "0df0fa9e6e2f829084a9f8784d623fbefd0fc135315ae01185eb54f4291af146"
   },
   {
     "path": "MAPS/TUTORIAL.MAP",
@@ -11466,7 +11496,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SCHLUSS.TXT",
-    "sha256": "7a34d94b086b6d4ad90b64d06969cd9f2787332b4492b4153604f17762256d7c"
+    "sha256": "94e0a4831874c5c1e01e50c11aa616a4ffda9a6db0be5029ef0dcd6d9dc4ce8f"
   },
   {
     "path": "TEXTE/SONSTIGE.TXT",
@@ -11706,7 +11736,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/schluss.txt",
-    "sha256": "7a34d94b086b6d4ad90b64d06969cd9f2787332b4492b4153604f17762256d7c"
+    "sha256": "94e0a4831874c5c1e01e50c11aa616a4ffda9a6db0be5029ef0dcd6d9dc4ce8f"
   },
   {
     "path": "UPGRADE/sonstige.txt",
