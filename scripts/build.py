@@ -10,7 +10,7 @@ import wave
 from typing import TypedDict, NotRequired
 from collections.abc import Sequence
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from building_art import building_sheet
 from content import CAPTIONS, TABLES
@@ -21,6 +21,12 @@ from terrain_art import ground_atlas
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pack"
 PREVIEWS = ROOT / "browser/previews"
+ART = ROOT / "art"
+BACKDROPS = {
+    "TIT10X76": "title.png", "TIT11X87": "title.png", "TIT12X10": "title.png",
+    "TIT64X48": "title.png", "TIT80X60": "title.png",
+    "START1": "start.png",
+}
 TAU = math.tau
 INK = "#182e39"
 FOAM = "#b7dfcb"
@@ -333,11 +339,19 @@ def build(entry: Entry) -> dict[str, object]:
     preview.parent.mkdir(parents=True, exist_ok=True)
     if kind == "bmp":
         w,h = entry["size"]
-        im = bitmap((w,h), name.upper(), key)
-        im.quantize(colors=256).save(path)
-        im.save(preview.with_suffix(".png"))
+        artwork = BACKDROPS.get(name.upper())
+        if artwork:
+            with Image.open(ART / artwork) as original:
+                im = ImageOps.fit(original.convert("RGB"), (w,h), Image.Resampling.LANCZOS)
+            row["source"] = (ART / artwork).relative_to(ROOT).as_posix()
+            row["method"] = "Original coastal illustration, cropped to native canvas"
+        else:
+            im = bitmap((w,h), name.upper(), key)
+            row["method"] = "Procedural coastal art, native canvas size"
+        indexed = im.quantize(colors=256)
+        indexed.save(path)
+        (indexed.convert("RGB") if artwork else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
-        row["method"] = "Procedural coastal art, native canvas size"
     elif kind == "ico":
         postcard((64,64), key).save(path, sizes=[(16,16),(32,32),(48,48)], bitmap_format="bmp")
         row["method"] = "Original coastal illustration"

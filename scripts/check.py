@@ -19,9 +19,11 @@ def main() -> None:
     assert len(rows) == len(german) + len(english)
     assert {row["path"] for row in rows if row["edition"] != "English"} == {row["path"] for row in german}
     assert {row["path"] for row in rows if row["edition"] == "English"} == {row["path"] for row in english}
+    dimensions = {(item.get("edition") == "English",item["path"]):item.get("size")
+                  for item in german + english}
     movies = []
     for row in rows:
-        for key in ("preview","poster","design"):
+        for key in ("preview","poster","design","source"):
             if key in row:
                 assert (ROOT / row[key]).stat().st_size > 0, row
         if row["status"] == "missing":
@@ -37,6 +39,11 @@ def main() -> None:
                     assert image.format == row["kind"].upper(), path
                     if row["kind"] == "bmp":
                         assert image.mode == "P", path
+                        expected = dimensions[(row["edition"] == "English",row["path"])]
+                        assert list(image.size) == expected, path
+                        if "source" in row:
+                            with Image.open(ROOT / row["preview"]) as preview:
+                                assert image.convert("RGB").tobytes() == preview.convert("RGB").tobytes(), path
             case "wav":
                 with wave.open(str(path)) as audio:
                     assert audio.getnchannels() == audio.getsampwidth() == 1

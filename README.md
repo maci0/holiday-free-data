@@ -15,7 +15,8 @@ Open [the asset browser](http://127.0.0.1:8000/browser/). Filter by edition, for
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `catalog.json` records status, provenance by method, preview paths, and native file hashes.
+- `art/` contains the reviewed title and setup illustrations used to build the native backdrops.
+- `catalog.json` records status, method, source and preview paths, and native file hashes.
 
 ## Coverage and compatibility
 
@@ -30,6 +31,8 @@ The current draft cannot serve as a standalone playable data pack. The game bina
 Use Python 3.11 or newer, Pillow 12 or newer, FFmpeg with Cinepak and VP9 support, and eSpeak NG. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. It needs no copy of the game.
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
+The title and setup illustrations use the pack's own coastal drawings as composition guides.
+The build crops the reviewed art to the game's canvas sizes and writes indexed BMPs.
 
 ## License
 

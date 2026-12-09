@@ -3454,11 +3454,12 @@
     "path": "GRAFIK/START1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal illustration, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/start.png",
     "preview": "browser/previews/de/GRAFIK/START1.png",
     "file": "pack/GRAFIK/START1.BMP",
-    "sha256": "1e8416c1d8e97770a13bda6edf3f61946ee0aafea98e6d5881b1ff4d5991c1c7"
+    "sha256": "0f1f8da23e7ebad26955b8704cd6ea2335aaa711d931d75ac2a03f8309e1fac1"
   },
   {
     "path": "GRAFIK/STARTSZE.BMP",
@@ -3784,51 +3785,56 @@
     "path": "GRAFIK/TIT10X76.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal illustration, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/title.png",
     "preview": "browser/previews/de/GRAFIK/TIT10X76.png",
     "file": "pack/GRAFIK/TIT10X76.BMP",
-    "sha256": "7dcb5b1d149ef110e36f27bd6389409f86d0fc75fd9c03da06b3eb52ab31b468"
+    "sha256": "cbfa924632dd2c2cdedca633e7571a6b2725ddcdfebf8397a20ef634a802fa59"
   },
   {
     "path": "GRAFIK/TIT11X87.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal illustration, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/title.png",
     "preview": "browser/previews/de/GRAFIK/TIT11X87.png",
     "file": "pack/GRAFIK/TIT11X87.BMP",
-    "sha256": "078e18d0904c22c9f20eee150e244f81f1c0308d3c3c6b8abe11933fb1acd44f"
+    "sha256": "ec47c4aae71739e626a5aefe06c8274c8fc27b8050d93e1978a0f7001532acd0"
   },
   {
     "path": "GRAFIK/TIT12X10.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal illustration, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/title.png",
     "preview": "browser/previews/de/GRAFIK/TIT12X10.png",
     "file": "pack/GRAFIK/TIT12X10.BMP",
-    "sha256": "4dd539c27575cf01ca97474e6dbd7e639c04ed8eca1acae3763d9f2019ff77ce"
+    "sha256": "acf8b70a6a5950c69999a8317a70cd4f20450cd460bb50c70939a21268412269"
   },
   {
     "path": "GRAFIK/TIT64X48.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal illustration, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/title.png",
     "preview": "browser/previews/de/GRAFIK/TIT64X48.png",
     "file": "pack/GRAFIK/TIT64X48.BMP",
-    "sha256": "955063a22516e1556db770348f5303ba070fc0630307457fae3857cfae06b9e2"
+    "sha256": "924c0397aaf3c9dbbdb2e133b274c67949af377dc6bd95b780d5d6c09a31bc5e"
   },
   {
     "path": "GRAFIK/TIT80X60.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal illustration, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/title.png",
     "preview": "browser/previews/de/GRAFIK/TIT80X60.png",
     "file": "pack/GRAFIK/TIT80X60.BMP",
-    "sha256": "40197e614924889723637e79fefcd1dcee41f06568df5827551974a2a6116866"
+    "sha256": "fca5951c0eeb8d9380052ba636f9a966b5ff8bc68ff4d3857bd108ce9e227606"
   },
   {
     "path": "GRAFIK/TVANIM.BMP",
