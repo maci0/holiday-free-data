@@ -1558,11 +1558,12 @@
     "path": "GRAFIK/GELD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/island-accounts.webp",
     "preview": "browser/previews/de/GRAFIK/GELD.png",
     "file": "pack/GRAFIK/GELD.BMP",
-    "sha256": "137789d945d85f80c09405bb9a5575ff9f168f20688d9f93052d21eb9574d1db"
+    "sha256": "0788fc7f6ebad6a7fd761b2b85680691cdfc31c165c578c07837cefef8078e05"
   },
   {
     "path": "GRAFIK/GELDB1PR.BMP",
@@ -2277,11 +2278,12 @@
     "path": "GRAFIK/MSBIKINI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/seaside-pageant.webp",
     "preview": "browser/previews/de/GRAFIK/MSBIKINI.png",
     "file": "pack/GRAFIK/MSBIKINI.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "b020dc15bb50e966cd7d36cbdf77ced5a60d7be42200f7904920145ff5849259"
   },
   {
     "path": "GRAFIK/NHBIGSTO.BMP",
@@ -2730,11 +2732,12 @@
     "path": "GRAFIK/POOLUNF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/pool-emergency.webp",
     "preview": "browser/previews/de/GRAFIK/POOLUNF.png",
     "file": "pack/GRAFIK/POOLUNF.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "6b771a66e867fe5bf75eda8d800a112f54f82037c6d761c82602818ca0cb3b32"
   },
   {
     "path": "GRAFIK/PROZENT.BMP",
@@ -2833,21 +2836,23 @@
     "path": "GRAFIK/RUFDOOF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/resort-criticism.webp",
     "preview": "browser/previews/de/GRAFIK/RUFDOOF.png",
     "file": "pack/GRAFIK/RUFDOOF.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "104d7ee98d1ff5a6eaf2888f7bcd1d5a69b0eedf29980f40692e0fd54645ebcb"
   },
   {
     "path": "GRAFIK/SABAU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/construction-bribery.webp",
     "preview": "browser/previews/de/GRAFIK/SABAU.png",
     "file": "pack/GRAFIK/SABAU.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "dfc1595bb9d48ece7952267cc714e601ef4076ff2aaf53b77014ce5f8575b5fe"
   },
   {
     "path": "GRAFIK/SABAUGW.BMP",
@@ -2863,21 +2868,23 @@
     "path": "GRAFIK/SABAUSZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/construction-stoppage.webp",
     "preview": "browser/previews/de/GRAFIK/SABAUSZ.png",
     "file": "pack/GRAFIK/SABAUSZ.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "014b9d0e177542363f5ef3a179071234a5f6441f470b91a96b4a289fa0275040"
   },
   {
     "path": "GRAFIK/SABOMB.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/security-cordon.webp",
     "preview": "browser/previews/de/GRAFIK/SABOMB.png",
     "file": "pack/GRAFIK/SABOMB.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "ad41bcca4ea7a87fcbc93c83be82f85f27691b7f1c65a3235b17ab52dc4f442a"
   },
   {
     "path": "GRAFIK/SABOMBGW.BMP",
@@ -2963,11 +2970,12 @@
     "path": "GRAFIK/SAGELDWE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/departing-suspect.webp",
     "preview": "browser/previews/de/GRAFIK/SAGELDWE.png",
     "file": "pack/GRAFIK/SAGELDWE.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "e083149772dff6555dce5de6a0463121e607a7471dc31a5d5c19ba944aa465c2"
   },
   {
     "path": "GRAFIK/SAHAI.BMP",
@@ -3077,21 +3085,23 @@
     "path": "GRAFIK/SARUF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/hotel-investigation.webp",
     "preview": "browser/previews/de/GRAFIK/SARUF.png",
     "file": "pack/GRAFIK/SARUF.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "2264a69d6c420a048bddacb4c95a9fe44a34f6f069907554432c4d5b866e070b"
   },
   {
     "path": "GRAFIK/SARUFGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/public-statement.webp",
     "preview": "browser/previews/de/GRAFIK/SARUFGW.png",
     "file": "pack/GRAFIK/SARUFGW.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "48740c72eb9a9ab8ee43ca0dd0a79f7767770853c32a5112781b4a1a952a6252"
   },
   {
     "path": "GRAFIK/SARUFSZ.BMP",
@@ -3127,21 +3137,23 @@
     "path": "GRAFIK/SASTINK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/hotel-cleanup.webp",
     "preview": "browser/previews/de/GRAFIK/SASTINK.png",
     "file": "pack/GRAFIK/SASTINK.BMP",
-    "sha256": "86c1501d99f5180a79892d0ddfb88b56dd6ee68c8d9c5028ae719ffb13542dd5"
+    "sha256": "b9f177dc8e1ffb4bb232d8af59ca21c0f904e8a1b918b45c5f5a43eb9f148c4f"
   },
   {
     "path": "GRAFIK/SASTRASS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/road-reopening.webp",
     "preview": "browser/previews/de/GRAFIK/SASTRASS.png",
     "file": "pack/GRAFIK/SASTRASS.BMP",
-    "sha256": "86c1501d99f5180a79892d0ddfb88b56dd6ee68c8d9c5028ae719ffb13542dd5"
+    "sha256": "00b76a3c1bb445411cade3a72cef2ecf6ad3417a560d06dc5f85a961cb73fd6e"
   },
   {
     "path": "GRAFIK/SASTURM.BMP",
@@ -3544,21 +3556,23 @@
     "path": "GRAFIK/SPPLEI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/resort-closure.webp",
     "preview": "browser/previews/de/GRAFIK/SPPLEI.png",
     "file": "pack/GRAFIK/SPPLEI.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "20b8c30d9c425164def4b346d14db815f7a65724a59e461c51c18bf34f13160a"
   },
   {
     "path": "GRAFIK/SPVERK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/resort-sale.webp",
     "preview": "browser/previews/de/GRAFIK/SPVERK.png",
     "file": "pack/GRAFIK/SPVERK.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "c84efea116fa1b598ecd0cf59ccb800f6274dfa0e35c274a3805cdb9ee090d27"
   },
   {
     "path": "GRAFIK/START1.BMP",
@@ -3676,11 +3690,12 @@
     "path": "GRAFIK/STINK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/hotel-disturbance.webp",
     "preview": "browser/previews/de/GRAFIK/STINK.png",
     "file": "pack/GRAFIK/STINK.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "9581204d4f83cac67ad864654d2b0c1d556fa51f5b34cf0516f368ff18706300"
   },
   {
     "path": "GRAFIK/STKN.BMP",
@@ -3799,11 +3814,12 @@
     "path": "GRAFIK/STRKAPUT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/damaged-footbridge.webp",
     "preview": "browser/previews/de/GRAFIK/STRKAPUT.png",
     "file": "pack/GRAFIK/STRKAPUT.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "56e550204c3a068029e33b8b570891fa3ad771518a6ed56fd229ac393b276f06"
   },
   {
     "path": "GRAFIK/STROSA.BMP",
@@ -7914,7 +7930,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/NACHRICH.TXT",
-    "sha256": "b40ed7c794c2c6b6e8ad1cfb45174e931c72f8e568a8cb782b78fe6f077e85ef"
+    "sha256": "b8a8ccacb587bf9e1c53da8caf15121181dc09f3129d65b9083bcdf4efdda00f"
   },
   {
     "path": "TEXTE/NAMEN.TXT",
@@ -11391,7 +11407,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/NACHRICH.TXT",
-    "sha256": "f34d16516761600f1e244359fbde77c7f7089a15f26445f1d042edc8febb21ea"
+    "sha256": "5db194fb4b6cf7748a89907ed3c0c99bd5bd910dbbeb31a1643aa436d8b19e3f"
   },
   {
     "path": "TEXTE/NAMEN.TXT",

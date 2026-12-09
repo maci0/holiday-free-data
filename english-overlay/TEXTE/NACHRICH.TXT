@@ -62,45 +62,45 @@ Auction now open for Leaning Tower.*
 &1 placed the winning bid for Leaning Tower.*
 &1 placed the winning bid for Leaning Tower.*
 &1 placed the winning bid for Leaning Tower.*
-Situation update 22.*
-Report from the bay 22.*
-News from the pier 22.*
-Situation update 23.*
-Report from the bay 23.*
-News from the pier 23.*
+Resort offered for sale.*
+Resort offered for sale.*
+Resort offered for sale.*
+Resort faces a takeover.*
+Resort faces a takeover.*
+Resort faces a takeover.*
 Situation update 24.*
 Report from the bay 24.*
 News from the pier 24.*
 Situation update 25.*
 Report from the bay 25.*
 News from the pier 25.*
-Situation update 26.*
-Report from the bay 26.*
-News from the pier 26.*
+Resort management faces criticism.*
+Resort management faces criticism.*
+Resort management faces criticism.*
 Situation update 27.*
 Report from the bay 27.*
 News from the pier 27.*
 Situation update 28.*
 Report from the bay 28.*
 News from the pier 28.*
-Situation update 29.*
-Report from the bay 29.*
-News from the pier 29.*
-Situation update 30.*
-Report from the bay 30.*
-News from the pier 30.*
-Situation update 31.*
-Report from the bay 31.*
-News from the pier 31.*
-Situation update 32.*
-Report from the bay 32.*
-News from the pier 32.*
+Suspect has left the island.*
+Suspect has left the island.*
+Suspect has left the island.*
+Resort security has foiled an attack.*
+Resort security has foiled an attack.*
+Resort security has foiled an attack.*
+Construction bribery uncovered.*
+Construction bribery uncovered.*
+Construction bribery uncovered.*
+Resort management faces an investigation.*
+Resort management faces an investigation.*
+Resort management faces an investigation.*
 Situation update 33.*
 Report from the bay 33.*
 News from the pier 33.*
-Situation update 34.*
-Report from the bay 34.*
-News from the pier 34.*
+Pool closed after an accident.*
+Pool closed after an accident.*
+Pool closed after an accident.*
 Situation update 35.*
 Report from the bay 35.*
 News from the pier 35.*
@@ -122,12 +122,12 @@ News from the pier 40.*
 Situation update 41.*
 Report from the bay 41.*
 News from the pier 41.*
-Situation update 42.*
-Report from the bay 42.*
-News from the pier 42.*
-Situation update 43.*
-Report from the bay 43.*
-News from the pier 43.*
+Resort changes hands.*
+Resort changes hands.*
+Resort changes hands.*
+Resort takeover completed.*
+Resort takeover completed.*
+Resort takeover completed.*
 Situation update 44.*
 Report from the bay 44.*
 News from the pier 44.*
@@ -140,9 +140,9 @@ News from the pier 46.*
 Situation update 47.*
 Report from the bay 47.*
 News from the pier 47.*
-Situation update 48.*
-Report from the bay 48.*
-News from the pier 48.*
+A foul smell disrupts the resort.*
+A foul smell disrupts the resort.*
+A foul smell disrupts the resort.*
 Situation update 49.*
 Report from the bay 49.*
 News from the pier 49.*
@@ -185,18 +185,18 @@ Auction now open for Big Ben.*
 &1 placed the winning bid for Big Ben.*
 &1 placed the winning bid for Big Ben.*
 &1 placed the winning bid for Big Ben.*
-Situation update 63.*
-Report from the bay 63.*
-News from the pier 63.*
+Resort cleanup clears the air.*
+Resort cleanup clears the air.*
+Resort cleanup clears the air.*
 Situation update 64.*
 Report from the bay 64.*
 News from the pier 64.*
 Situation update 65.*
 Report from the bay 65.*
 News from the pier 65.*
-Situation update 66.*
-Report from the bay 66.*
-News from the pier 66.*
+Coastal road reopens.*
+Coastal road reopens.*
+Coastal road reopens.*
 Situation update 67.*
 Report from the bay 67.*
 News from the pier 67.*
@@ -254,18 +254,18 @@ News from the pier 84.*
 Situation update 85.*
 Report from the bay 85.*
 News from the pier 85.*
-Situation update 86.*
-Report from the bay 86.*
-News from the pier 86.*
-Situation update 87.*
-Report from the bay 87.*
-News from the pier 87.*
+Miss Holiday seeks a sponsor.*
+Miss Holiday seeks a sponsor.*
+Miss Holiday seeks a sponsor.*
+Beach contest finds a sponsor.*
+Beach contest finds a sponsor.*
+Beach contest finds a sponsor.*
 Situation update 88.*
 Report from the bay 88.*
 News from the pier 88.*
 Situation update 89.*
 Report from the bay 89.*
 News from the pier 89.*
-Situation update 90.*
-Report from the bay 90.*
-News from the pier 90.*
+Miss Holiday opens at the beach.*
+Miss Holiday opens at the beach.*
+Miss Holiday opens at the beach.*

@@ -62,45 +62,45 @@ Die Auktion beginnt. Angebot: Schiefer Turm.*
 &1 erhält den Zuschlag für Schiefer Turm.*
 &1 erhält den Zuschlag für Schiefer Turm.*
 &1 erhält den Zuschlag für Schiefer Turm.*
-Lagebericht 22.*
-Meldung aus der Bucht 22.*
-Nachrichten vom Kai 22.*
-Lagebericht 23.*
-Meldung aus der Bucht 23.*
-Nachrichten vom Kai 23.*
+Ferienanlage steht zum Verkauf.*
+Ferienanlage steht zum Verkauf.*
+Ferienanlage steht zum Verkauf.*
+Ferienbetrieb vor der Übernahme.*
+Ferienbetrieb vor der Übernahme.*
+Ferienbetrieb vor der Übernahme.*
 Lagebericht 24.*
 Meldung aus der Bucht 24.*
 Nachrichten vom Kai 24.*
 Lagebericht 25.*
 Meldung aus der Bucht 25.*
 Nachrichten vom Kai 25.*
-Lagebericht 26.*
-Meldung aus der Bucht 26.*
-Nachrichten vom Kai 26.*
+Die Hotelleitung steht in der Kritik.*
+Die Hotelleitung steht in der Kritik.*
+Die Hotelleitung steht in der Kritik.*
 Lagebericht 27.*
 Meldung aus der Bucht 27.*
 Nachrichten vom Kai 27.*
 Lagebericht 28.*
 Meldung aus der Bucht 28.*
 Nachrichten vom Kai 28.*
-Lagebericht 29.*
-Meldung aus der Bucht 29.*
-Nachrichten vom Kai 29.*
-Lagebericht 30.*
-Meldung aus der Bucht 30.*
-Nachrichten vom Kai 30.*
-Lagebericht 31.*
-Meldung aus der Bucht 31.*
-Nachrichten vom Kai 31.*
-Lagebericht 32.*
-Meldung aus der Bucht 32.*
-Nachrichten vom Kai 32.*
+Verdächtige Person hat die Insel verlassen.*
+Verdächtige Person hat die Insel verlassen.*
+Verdächtige Person hat die Insel verlassen.*
+Anschlag auf eine Ferienanlage vereitelt.*
+Anschlag auf eine Ferienanlage vereitelt.*
+Anschlag auf eine Ferienanlage vereitelt.*
+Bestechung auf der Baustelle aufgedeckt.*
+Bestechung auf der Baustelle aufgedeckt.*
+Bestechung auf der Baustelle aufgedeckt.*
+Ermittlungen gegen die Hotelleitung.*
+Ermittlungen gegen die Hotelleitung.*
+Ermittlungen gegen die Hotelleitung.*
 Lagebericht 33.*
 Meldung aus der Bucht 33.*
 Nachrichten vom Kai 33.*
-Lagebericht 34.*
-Meldung aus der Bucht 34.*
-Nachrichten vom Kai 34.*
+Badebetrieb nach einem Unfall unterbrochen.*
+Badebetrieb nach einem Unfall unterbrochen.*
+Badebetrieb nach einem Unfall unterbrochen.*
 Lagebericht 35.*
 Meldung aus der Bucht 35.*
 Nachrichten vom Kai 35.*
@@ -122,12 +122,12 @@ Nachrichten vom Kai 40.*
 Lagebericht 41.*
 Meldung aus der Bucht 41.*
 Nachrichten vom Kai 41.*
-Lagebericht 42.*
-Meldung aus der Bucht 42.*
-Nachrichten vom Kai 42.*
-Lagebericht 43.*
-Meldung aus der Bucht 43.*
-Nachrichten vom Kai 43.*
+Die Ferienanlage hat einen neuen Eigentümer.*
+Die Ferienanlage hat einen neuen Eigentümer.*
+Die Ferienanlage hat einen neuen Eigentümer.*
+Die Übernahme des Ferienbetriebs ist abgeschlossen.*
+Die Übernahme des Ferienbetriebs ist abgeschlossen.*
+Die Übernahme des Ferienbetriebs ist abgeschlossen.*
 Lagebericht 44.*
 Meldung aus der Bucht 44.*
 Nachrichten vom Kai 44.*
@@ -140,9 +140,9 @@ Nachrichten vom Kai 46.*
 Lagebericht 47.*
 Meldung aus der Bucht 47.*
 Nachrichten vom Kai 47.*
-Lagebericht 48.*
-Meldung aus der Bucht 48.*
-Nachrichten vom Kai 48.*
+Starker Geruch stört den Hotelbetrieb.*
+Starker Geruch stört den Hotelbetrieb.*
+Starker Geruch stört den Hotelbetrieb.*
 Lagebericht 49.*
 Meldung aus der Bucht 49.*
 Nachrichten vom Kai 49.*
@@ -185,18 +185,18 @@ Die Auktion beginnt. Angebot: Big Ben.*
 &1 erhält den Zuschlag für Big Ben.*
 &1 erhält den Zuschlag für Big Ben.*
 &1 erhält den Zuschlag für Big Ben.*
-Lagebericht 63.*
-Meldung aus der Bucht 63.*
-Nachrichten vom Kai 63.*
+Die belästigenden Gerüche sind beseitigt.*
+Die belästigenden Gerüche sind beseitigt.*
+Die belästigenden Gerüche sind beseitigt.*
 Lagebericht 64.*
 Meldung aus der Bucht 64.*
 Nachrichten vom Kai 64.*
 Lagebericht 65.*
 Meldung aus der Bucht 65.*
 Nachrichten vom Kai 65.*
-Lagebericht 66.*
-Meldung aus der Bucht 66.*
-Nachrichten vom Kai 66.*
+Die Inselstraße ist wieder frei.*
+Die Inselstraße ist wieder frei.*
+Die Inselstraße ist wieder frei.*
 Lagebericht 67.*
 Meldung aus der Bucht 67.*
 Nachrichten vom Kai 67.*
@@ -254,18 +254,18 @@ Nachrichten vom Kai 84.*
 Lagebericht 85.*
 Meldung aus der Bucht 85.*
 Nachrichten vom Kai 85.*
-Lagebericht 86.*
-Meldung aus der Bucht 86.*
-Nachrichten vom Kai 86.*
-Lagebericht 87.*
-Meldung aus der Bucht 87.*
-Nachrichten vom Kai 87.*
+Gesucht wird ein Sponsor für Miss Holiday.*
+Gesucht wird ein Sponsor für Miss Holiday.*
+Gesucht wird ein Sponsor für Miss Holiday.*
+Der Strandwettbewerb hat einen Sponsor.*
+Der Strandwettbewerb hat einen Sponsor.*
+Der Strandwettbewerb hat einen Sponsor.*
 Lagebericht 88.*
 Meldung aus der Bucht 88.*
 Nachrichten vom Kai 88.*
 Lagebericht 89.*
 Meldung aus der Bucht 89.*
 Nachrichten vom Kai 89.*
-Lagebericht 90.*
-Meldung aus der Bucht 90.*
-Nachrichten vom Kai 90.*
+Miss Holiday beginnt am Strand.*
+Miss Holiday beginnt am Strand.*
+Miss Holiday beginnt am Strand.*

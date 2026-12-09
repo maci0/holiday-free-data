@@ -64,4 +64,24 @@ def headlines(english: bool) -> list[str]:
              f"&1 erhält den Zuschlag für {name}.")
         )
         messages[index * 3:index * 3 + 9] = [f"{notice}*" for notice in notices for _ in range(3)]
+    incidents = {
+        21: ("Ferienanlage steht zum Verkauf.", "Resort offered for sale."),
+        22: ("Ferienbetrieb vor der Übernahme.", "Resort faces a takeover."),
+        25: ("Die Hotelleitung steht in der Kritik.", "Resort management faces criticism."),
+        28: ("Verdächtige Person hat die Insel verlassen.", "Suspect has left the island."),
+        29: ("Anschlag auf eine Ferienanlage vereitelt.", "Resort security has foiled an attack."),
+        30: ("Bestechung auf der Baustelle aufgedeckt.", "Construction bribery uncovered."),
+        31: ("Ermittlungen gegen die Hotelleitung.", "Resort management faces an investigation."),
+        33: ("Badebetrieb nach einem Unfall unterbrochen.", "Pool closed after an accident."),
+        41: ("Die Ferienanlage hat einen neuen Eigentümer.", "Resort changes hands."),
+        42: ("Die Übernahme des Ferienbetriebs ist abgeschlossen.", "Resort takeover completed."),
+        47: ("Starker Geruch stört den Hotelbetrieb.", "A foul smell disrupts the resort."),
+        62: ("Die belästigenden Gerüche sind beseitigt.", "Resort cleanup clears the air."),
+        65: ("Die Inselstraße ist wieder frei.", "Coastal road reopens."),
+        85: ("Gesucht wird ein Sponsor für Miss Holiday.", "Miss Holiday seeks a sponsor."),
+        86: ("Der Strandwettbewerb hat einen Sponsor.", "Beach contest finds a sponsor."),
+        89: ("Miss Holiday beginnt am Strand.", "Miss Holiday opens at the beach."),
+    }
+    for index, (german, translated) in incidents.items():
+        messages[index * 3:index * 3 + 3] = [f"{translated if english else german}*"] * 3
     return [title, *messages]

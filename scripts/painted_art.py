@@ -32,6 +32,22 @@ SCENES: dict[str, tuple[str, float, float]] = {
 
 
 NEWS_SCENES = {
+    "GELD": ("island-accounts", .5, .6),
+    "MSBIKINI": ("seaside-pageant", .5, .55),
+    "POOLUNF": ("pool-emergency", .5, .55),
+    "RUFDOOF": ("resort-criticism", .5, .54),
+    "SABAU": ("construction-bribery", .5, .55),
+    "SABAUSZ": ("construction-stoppage", .5, .55),
+    "SABOMB": ("security-cordon", .5, .55),
+    "SAGELDWE": ("departing-suspect", .5, .55),
+    "SARUF": ("hotel-investigation", .5, .55),
+    "SARUFGW": ("public-statement", .5, .55),
+    "SASTINK": ("hotel-cleanup", .5, .55),
+    "SASTRASS": ("road-reopening", .5, .58),
+    "SPPLEI": ("resort-closure", .5, .55),
+    "SPVERK": ("resort-sale", .5, .60),
+    "STINK": ("hotel-disturbance", .5, .55),
+    "STRKAPUT": ("damaged-footbridge", .5, .57),
     "HAI": ("shark-sighting", .56, .58),
     "SAHAI": ("closed-shark-beach", .5, .55),
     "SARATTE": ("resort-rats", .52, .62),
