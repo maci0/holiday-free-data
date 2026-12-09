@@ -56,6 +56,13 @@ def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
     draw.rectangle((49, 37, 183, 171), fill="#1f2725", outline=GOLD, width=2)
     draw.rectangle((52, 40, 180, 168), outline="#626c55")
     draw.rectangle((0, 0, 339, 234), outline="#684d37")
+    # Bid board hung from the roof beam behind the three lamp patches, and a lectern from the
+    # gavel's base down to the counter top at y 177, so neither floats over the sea view.
+    for x in (238, 262):
+        draw.line((x, 18, x, 33), fill="#3a2414", width=2)
+    draw.rectangle((230, 33, 270, 99), fill="#4a2e1c", outline=DARK_GOLD)
+    draw.rectangle((210, 156, 234, 177), fill="#5a3820", outline="#3a2414")
+    draw.rectangle((205, 153, 239, 157), fill="#6d4426", outline=DARK_GOLD)
     base = picture.copy()
     for kind, (x, y, w, h) in enumerate(PATCHES):
         tile = base.crop((x, y, x + w, y + h))

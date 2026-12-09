@@ -922,7 +922,7 @@
     "source": "art/harbor-auction.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
-    "sha256": "c4cdbb91da70e55e12f39ffb8ad57dc5ed2993faa74ca7505a9f1b29e006221d"
+    "sha256": "b51edebded0c35051a87095d6293eba32895ebae73b3c4b06c4cd356b853cdca"
   },
   {
     "path": "GRAFIK/AUKTBILD.BMP",
@@ -933,7 +933,7 @@
     "source": "art/harbor-auction.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
-    "sha256": "8f66359bc206ddaf5d89def332cee4e33d0b1217566fe0f3f1a0de677365b9c8"
+    "sha256": "19242a04a1a47f2da0e911b461ce3cbe167d9647bfe84e2733daa4879633fa78"
   },
   {
     "path": "GRAFIK/AUKTFENS.BMP",
@@ -7973,7 +7973,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/AUKTION.TXT",
-    "sha256": "a7ea509841464412cbd44a08b19114be3c0453d91c39ac7a8b42aab8cae0bd1a"
+    "sha256": "f5781aae72d021a30864ddb562c8e372e491450c8950e36b37fb42621c354777"
   },
   {
     "path": "TEXTE/AUSWAHL.TXT",
@@ -11462,7 +11462,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/AUKTION.TXT",
-    "sha256": "648f3376c03f21518c60bf439f9e607b857989e1b94a5761160568b845723342"
+    "sha256": "98a29aaa36af3c775577bbe6009f84f429bb03f7e4ec9ec529e65eb37feba6e9"
   },
   {
     "path": "TEXTE/AUSWAHL.TXT",

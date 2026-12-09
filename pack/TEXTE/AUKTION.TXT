@@ -1,6 +1,6 @@
-Versteigerung
+Auktion
 Zurück
-Gebot abgeben
+Bieten
 Höchstgebot
 Geboten von
 Nächste Runde
@@ -9,4 +9,4 @@ Grundstück
 Zuschlag
 Kein Gebot
 Kauf bestätigen
-Auktion geschlossen
+Geschlossen

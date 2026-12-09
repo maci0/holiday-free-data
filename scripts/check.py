@@ -433,6 +433,11 @@ def check_render_tables(directory: Path) -> None:
     assert len(tracks) == 7, tracks
     for track in tracks:
         assert sum(glyph_advances[byte] for byte in track) <= 100, track
+    # Auction button captions are centred 100 px wide on the 102 px AUKTFENS buttons; keep
+    # 4 px clear of each edge. Status lines get 128 px beside the scene.
+    auction = (directory.parent / "TEXTE" / "AUKTION.TXT").read_bytes().splitlines()
+    for index, width in ((0, 92), (1, 92), (2, 92), (11, 92), (3, 128), (5, 128), (6, 128), (7, 128), (8, 128)):
+        assert sum(glyph_advances[byte] for byte in auction[index]) <= width, auction[index]
 
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]

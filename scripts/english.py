@@ -33,7 +33,7 @@ CAPTIONS = {
                "Browse the replacement assets at",
                "https://maci0.github.io/holiday-free-data/"],
     "AUKTION": ["Auction", "Back", "Place bid", "Leading bid", "Bidder", "Next round", "For sale",
-                "Plot", "Sold", "No bid", "Confirm purchase", "Bidding closed"],
+                "Plot", "Sold", "No bid", "Confirm purchase", "Bids closed"],
     "AUSWAHL": ["Build time", "Day", "Days", "Week", "Weeks", "Month", "Months", "Year", "Years"],
     "FEHLER": [f"{i:2d} {english}" for i, (_, english) in enumerate(STATUS_MESSAGES, 1)],
     "MODATYP": ["Advertising","Harbor signs","Travel leaflet","Posters","Radio spot","Island post",

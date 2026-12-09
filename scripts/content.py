@@ -68,9 +68,9 @@ STATUS_MESSAGES = (
 )
 
 CAPTIONS = {
-    "AUKTION": ["Versteigerung", "Zurück", "Gebot abgeben", "Höchstgebot", "Geboten von",
+    "AUKTION": ["Auktion", "Zurück", "Bieten", "Höchstgebot", "Geboten von",
                 "Nächste Runde", "Zum Verkauf", "Grundstück", "Zuschlag", "Kein Gebot",
-                "Kauf bestätigen", "Auktion geschlossen"],
+                "Kauf bestätigen", "Geschlossen"],
     "AUSWAHL": ["Bauzeit", "Tag", "Tage", "Woche", "Wochen", "Monat", "Monate", "Jahr", "Jahre"],
     "FEHLER": [f"{i:2d} {german}" for i, (german, _) in enumerate(STATUS_MESSAGES, 1)],
     "HAUSNAME": [name[:20] for name in BUILDINGS] + ["***"] +

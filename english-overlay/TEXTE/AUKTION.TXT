@@ -9,4 +9,4 @@ Plot
 Sold
 No bid
 Confirm purchase
-Bidding closed
+Bids closed
