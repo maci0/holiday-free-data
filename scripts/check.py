@@ -18,6 +18,14 @@ from island_layout import native_heights
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, SLOPES
 
+# Saved slopes index corner heights before the renderer rotates them.
+SAVED_SLOPE_DELTAS = (
+    (0, 1, 1), (-1, -1, 0), (0, -1, -1), (1, 1, 0), (0, 1, 0),
+    (0, 0, 1), (-1, -1, -1), (1, 0, 0), (1, 2, 1), (-1, 0, 1),
+    (-1, -2, -1), (1, 0, -1), (1, 1, 1), (-1, 0, 0), (0, -1, 0),
+    (0, 0, -1), (0, 0, 0), (-1, 0, -1), (1, 0, 1),
+)
+
 SCENARIO_IDS = {
     "GELD": 1, "URLAUBER": 2, "KOENIG": 3, "LUXUS": 4, "SURFER": 5, "OEKO": 6,
     "WELTWUND": 8, "CAMPER": 9, "BBONLY": 10, "PRWUNDER": 11, "HURRYUP": 12, "CHALLENG": 13,
@@ -115,6 +123,13 @@ def main() -> None:
                 slopes = raw[terrain_start + 3 * cells:terrain_start + 4 * cells]
                 assert len(heights) == len(slopes) == cells and len(raw) > 750_000, path
                 assert max(slopes) < SLOPES, path
+                assert max(heights) <= 35, path
+                for x in range(1, n - 1):
+                    for y in range(1, n - 1):
+                        tile = x * n + y
+                        height = heights[tile]
+                        corners = (heights[tile - 1], heights[tile - n - 1], heights[tile - n])
+                        assert tuple(corner - height for corner in corners) == SAVED_SLOPE_DELTAS[slopes[tile]], (path, x, y)
                 expected, _ = native_heights(ROOT / row["design"])
                 samples = (2 * x * n + 2 * y for x in range(126) for y in range(126))
                 assert sum(abs(heights[i] - expected[i]) > 1 for i in samples) < 126**2 // 200, path
