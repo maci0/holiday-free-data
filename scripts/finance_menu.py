@@ -60,3 +60,27 @@ def finance_menu_bitmap(size: tuple[int, int], name: str) -> Image.Image:
         image.paste(control((96, 32), "BUTT"), CLOSE[:2])
         ImageDraw.Draw(image).line((0, 41, 447, 41), fill=HIGHLIGHT)
     return image
+
+
+def statement_table() -> list[str]:
+    """Layout for the standalone 448-by-345 statement canvas."""
+    rows = [
+        (0, 0, 447, 344), (0, 0, 15, 15),
+        (242, 286, 329, 307), (242, 313, 329, 334), (349, 313, 436, 334),
+        (244, 288, 327, 305), (244, 315, 327, 332), (351, 315, 434, 332),
+        (247, 290, 324, 304), (247, 317, 324, 331), (354, 317, 431, 331),
+        (18, 1, 438, 15), (146, 26, 290, 41), (297, 26, 437, 41),
+    ]
+    ledger_tops = [47 + i * 17 + (6 if i >= 4 else 0) for i in range(13)]
+    totals = [284, 303, 323]
+
+    def cells(left: int, right: int, tops: list[int]) -> list[tuple[int, int, int, int]]:
+        return [(left, top, right, top + 15) for top in tops]
+
+    rows.extend([
+        (12, 29, 139, 43), *cells(12, 140, ledger_tops[:4]), (12, 117, 140, 131),
+        *cells(12, 140, ledger_tops[4:]), *cells(12, 80, totals[:2]),
+        *cells(255, 290, ledger_tops), *cells(403, 437, ledger_tops), *cells(190, 229, totals),
+        *cells(146, 250, ledger_tops), *cells(297, 398, ledger_tops), *cells(85, 185, totals),
+    ])
+    return ["Statement bounds", *["".join(f"{value:5d}" for value in rect) for rect in rows], ""]

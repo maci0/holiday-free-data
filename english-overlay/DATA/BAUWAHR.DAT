@@ -1,0 +1,260 @@
+    2    7    8    9   10   11   12 Beach House South         0
+    3    7    8    9   10   11   12 Pier Kiosk South          1
+    4    7    8    9   10   11   12 Garden Inn South          2
+    5    7    8    9   10   11   12 Dune Cafe South           3
+    6    7    8    9   10   11   12 Tour Office South         4
+    7    7    8    9   10   11   12 Reef Pool South           5
+    8    7    8    9   10   11   12 Boat House South          6
+    2    7    8    9   10   11   12 Sun Court South           7
+    3    7    8    9   10   11   12 Market Hall South         8
+    4    7    8    9   10   11   12 Bay Terrace South         9
+    5    7    8    9   10   11   12 Water Works South        10
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+   10    6    7    8    9   10   11 Lighthouse South         13
+    4    6    7    8    9   10   11 Island Yard South        14
+    5    6    7    8    9   10   11 Canal House South        15
+    6    6    7    8    9   10   11 Beach House East         16
+   11    4    5    6    7    8    9 Pier Kiosk East          17
+   12    4    5    6    7    8    9 Garden Inn East          18
+    7    7    8    9   10   11   12 Dune Cafe East           19
+    8    7    8    9   10   11   12 Tour Office East         20
+    2    7    8    9   10   11   12 Reef Pool East           21
+    3    7    8    9   10   11   12 Boat House East          22
+    4    7    8    9   10   11   12 Sun Court East           23
+    5    7    8    9   10   11   12 Market Hall East         24
+   12    4    5    6    7    8    9 Bay Terrace East         25
+   13    4    5    6    7    8    9 Water Works East         26
+   14    4    5    6    7    8    9 Glasshouse East          27
+    8    4    5    6    7    8    9 North Pier East          28
+    9    4    5    6    7    8    9 Lighthouse East          29
+   10    4    5    6    7    8    9 Island Yard East         30
+    0    0    0    0    0    0    0
+   12    4    5    6    7    8    9 Beach House North        32
+   13    4    5    6    7    8    9 Pier Kiosk North         33
+    8    7    8    9   10   11   12 Garden Inn North         34
+    8    4    5    6    7    8    9 Dune Cafe North          35
+    0    0    0    0    0    0    0
+   10    4    5    6    7    8    9 Reef Pool North          37
+   21    1    1    1    2    3    4 Boat House North         38
+   22    1    1    1    2    3    4 Sun Court North          39
+   17    2    3    4    5    6    7 Market Hall North        40
+   18    2    3    4    5    6    7 Bay Terrace North        41
+   24    1    1    1    1    1    1 Water Works North        42
+   25    1    1    1    1    1    1 Glasshouse North         43
+   18    1    1    2    3    4    5 North Pier North         44
+   19    1    1    2    3    4    5 Lighthouse North         45
+   40    1    1    1    1    1    1 Island Yard North        46
+   41    1    1    1    1    1    1 Canal House North        47
+   36    1    1    1    1    1    1 Beach House West         48
+   30    1    1    1    1    1    1 Pier Kiosk West          49
+   42    1    1    1    1    1    1 Garden Inn West          50
+   42    1    1    1    1    1    1 Dune Cafe West           51
+    0    0    0    0    0    0    0
+   12    4    5    6    7    8    9 Reef Pool West           53
+   13    4    5    6    7    8    9 Boat House West          54
+   24    1    1    1    2    3    4 Sun Court West           55
+   32    1    1    1    1    1    1 Market Hall West         56
+    3    7    8    9   10   11   12 Bay Terrace West         57
+    4    7    8    9   10   11   12 Water Works West         58
+    5    7    8    9   10   11   12 Glasshouse West          59
+   22    1    1    1    2    3    4 North Pier West          60
+   13    4    5    6    7    8    9 Lighthouse West          61
+   14    4    5    6    7    8    9 Island Yard West         62
+    8    4    5    6    7    8    9 Canal House West         63
+    9    4    5    6    7    8    9 Beach House Port         64
+   10    4    5    6    7    8    9 Pier Kiosk Port          65
+   21    1    1    1    2    3    4 Garden Inn Port          66
+   22    1    1    1    2    3    4 Dune Cafe Port           67
+   23    1    1    1    2    3    4 Tour Office Port         68
+   24    1    1    1    2    3    4 Reef Pool Port           69
+   18    1    1    1    2    3    4 Boat House Port          70
+    3    7    8    9   10   11   12 Sun Court Port           71
+   10    4    5    6    7    8    9 Market Hall Port         72
+   11    4    5    6    7    8    9 Bay Terrace Port         73
+   12    4    5    6    7    8    9 Water Works Port         74
+   13    4    5    6    7    8    9 Glasshouse Port          75
+    8    7    8    9   10   11   12 North Pier Port          76
+    8    4    5    6    7    8    9 Lighthouse Port          77
+    9    4    5    6    7    8    9 Island Yard Port         78
+   20    1    1    1    2    3    4 Canal House Port         79
+   21    1    1    1    2    3    4 Beach House Reef         80
+   16    2    3    4    5    6    7 Pier Kiosk Reef          81
+   17    2    3    4    5    6    7 Garden Inn Reef          82
+   22    1    1    2    3    4    5 Dune Cafe Reef           83
+   16    1    1    2    3    4    5 Tour Office Reef         84
+   31    1    1    1    1    1    1 Reef Pool Reef           85
+   32    1    1    1    1    1    1 Boat House Reef          86
+    5    7    8    9   10   11   12 Sun Court Reef           87
+    8    6    7    8    9   10   11 Market Hall Reef         88
+    9    6    7    8    9   10   11 Bay Terrace Reef         89
+   10    6    7    8    9   10   11 Water Works Reef         90
+    4    6    7    8    9   10   11 Glasshouse Reef          91
+    5    6    7    8    9   10   11 North Pier Reef          92
+    6    6    7    8    9   10   11 Lighthouse Reef          93
+    7    6    7    8    9   10   11 Island Yard Reef         94
+    8    6    7    8    9   10   11 Canal House Reef         95
+   13    4    5    6    7    8    9 Beach House Hill         96
+   14    4    5    6    7    8    9 Pier Kiosk Hill          97
+    8    4    5    6    7    8    9 Garden Inn Hill          98
+    9    4    5    6    7    8    9 Dune Cafe Hill           99
+   10    4    5    6    7    8    9 Tour Office Hill        100
+   11    4    5    6    7    8    9 Reef Pool Hill          101
+   12    4    5    6    7    8    9 Boat House Hill         102
+   13    4    5    6    7    8    9 Sun Court Hill          103
+   18    2    3    4    5    6    7 Market Hall Hill        104
+   12    2    3    4    5    6    7 Bay Terrace Hill        105
+   13    2    3    4    5    6    7 Water Works Hill        106
+   14    2    3    4    5    6    7 Glasshouse Hill         107
+   21    1    1    1    2    3    4 North Pier Hill         108
+    6    7    8    9   10   11   12 Lighthouse Hill         109
+    7    7    8    9   10   11   12 Island Yard Hill        110
+   24    1    1    1    2    3    4 Canal House Hill        111
+   18    1    1    1    2    3    4 Beach House Dunes       112
+    7    5    6    7    8    9   10 Pier Kiosk Dunes        113
+    8    5    6    7    8    9   10 Garden Inn Dunes        114
+    9    5    6    7    8    9   10 Dune Cafe Dunes         115
+   10    5    6    7    8    9   10 Tour Office Dunes       116
+   11    5    6    7    8    9   10 Reef Pool Dunes         117
+   12    5    6    7    8    9   10 Boat House Dunes        118
+    6    5    6    7    8    9   10 Sun Court Dunes         119
+    7    5    6    7    8    9   10 Market Hall Dunes       120
+    6    6    7    8    9   10   11 Bay Terrace Dunes       121
+    7    6    7    8    9   10   11 Water Works Dunes       122
+    8    6    7    8    9   10   11 Glasshouse Dunes        123
+    9    6    7    8    9   10   11 North Pier Dunes        124
+   14    4    5    6    7    8    9 Lighthouse Dunes        125
+    8    4    5    6    7    8    9 Island Yard Dunes       126
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0
+    0    0    0    0    0    0    0                         255
+

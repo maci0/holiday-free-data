@@ -1,5 +1,6 @@
 """Generate paired building masks, color tiles, and native HAUSPOS rows."""
 import random
+from collections.abc import Sequence
 
 from PIL import Image, ImageDraw
 
@@ -184,3 +185,56 @@ def positions() -> list[str]:
 
 def footprint_rows() -> list[str]:
     return ["".join(f"{value:5d}" for value in row) for row in footprints()]
+
+
+def construction_weights(names: Sequence[str]) -> list[str]:
+    rows = []
+    for kind in range(259):
+        if kind < len(FOOTPRINTS) and KIND_CODES[kind][1] >= 0:
+            width, height = FOOTPRINTS[kind]
+            scale = width * height
+            rating = min(42, 2 * scale + kind % 7)
+            fields = (rating, *(max(1, 8 + region - scale) for region in range(6)))
+            label = names[kind][:23]
+        else:
+            fields = (0,) * 7
+            label = ""
+        row = "".join(f"{value:5d}" for value in fields)
+        if label or kind == 258:
+            row += f" {label:23}{min(kind,255):4d}"
+        rows.append(row)
+    return [*rows, ""]
+
+
+def palm_positions() -> list[tuple[int, int, int, int, int, int, int, int, int]]:
+    rows = []
+    x = 0
+    for height, width in ((32,20),(28,21),(27,22),(30,23),(25,18),(26,19),(29,24),(23,17)):
+        rows.append((height, width, x+width, 0, x, 0, height-19, 28-width//2, 0))
+        x += 2*width
+    return rows
+
+
+def palm_sheet(size: tuple[int, int]) -> Image.Image:
+    sheet = Image.new("RGB", size)
+    for index, (height, width, x, y, mx, my, *_) in enumerate(palm_positions()):
+        color = Image.new("RGB", (width, height))
+        shape = Image.new("1", color.size)
+        art, silhouette = ImageDraw.Draw(color), ImageDraw.Draw(shape)
+        center = width // 2
+        crown = 7 + index % 3
+        trunk = [(center-3,height-2),(center,height-1),(center+2,crown),(center-1,crown)]
+        fronds = (
+            [(center+1,crown),(width-1,crown-5),(width-2,crown-1),(width-4,crown+5)],
+            [(center+1,crown),(center-3,1),(center+2,2),(center+5,crown-2)],
+            [(center+1,crown),(2,crown-4),(0,crown+1),(5,crown)],
+            [(center+1,crown),(5,crown+2),(2,crown+7),(9,crown+5)],
+        )
+        for polygon, tint in zip((trunk, *fronds), ("#af7f4a", "#568b53", "#70aa64", "#44805d", "#36734a"), strict=True):
+            art.polygon(polygon, fill=tint)
+            silhouette.polygon(polygon, fill=1)
+        mask = Image.new("RGB", color.size, "white")
+        mask.paste("black", mask=shape)
+        sheet.paste(mask, (mx, my))
+        sheet.paste(color, (x, y))
+    return sheet

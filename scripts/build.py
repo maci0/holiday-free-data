@@ -14,7 +14,7 @@ from collections.abc import Sequence
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from animation_art import SHEETS, actor_sheet
-from building_art import building_sheet
+from building_art import building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import control
 from construction_menu import build_menu_bitmap
@@ -131,6 +131,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return im
     if name.startswith("GFXGROU"):
         return ground_atlas(size,key)
+    if name == "GFXPALM2":
+        return palm_sheet(size)
     if name.startswith("GFXHAUS"):
         return building_sheet(size,key)
     if name in SHEETS.values():
@@ -360,6 +362,8 @@ def build(entry: Entry) -> dict[str, object]:
         if en:
             if name == "modatyp" and kind == "dat":
                 content = english.ECONOMY
+            elif name == "bauwahr" and kind == "dat":
+                content = construction_weights(english.CAPTIONS["HAUSNAME"])
             elif kind == "txt":
                 content = english.CAPTIONS.get(name.upper())
         if content is not None:

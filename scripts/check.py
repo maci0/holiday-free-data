@@ -143,6 +143,27 @@ def check_render_tables(directory: Path) -> None:
             return [[int(line[i:i+cell_width]) for i in range(0,width,cell_width)] for line in lines]
         return [list(map(int,line.split())) for line in lines]
 
+    statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
+    assert len(statements) == 91 and not statements[-1]
+    for line in statements[1:-1]:
+        assert len(line) == 20
+        left, top, right, bottom = (int(line[i:i+5]) for i in range(0,20,5))
+        assert 0 <= left <= right < 448 and 0 <= top <= bottom < 345
+    weights = (directory / "BAUWAHR.DAT").read_bytes().splitlines()
+    assert len(weights) == 260 and not weights[-1]
+    assert all(len(line) in (35, 63) for line in weights[:-1])
+    assert all(int(line[i:i+5]) >= 0 for line in weights[:-1] for i in range(0,35,5))
+    assert int(weights[-2][59:63]) == 255
+    palms = (directory / "PALMEPOS.DAT").read_bytes().splitlines()
+    assert len(palms) == 9 and not palms[-1]
+    with Image.open(ROOT / "pack" / "GRAFIK" / "GFXPALM2.BMP") as atlas:
+        for line in palms[:-1]:
+            assert len(line) == 45
+            height, width, x, y, mx, my, *_ = (int(line[i:i+5]) for i in range(0,45,5))
+            assert x == mx+width and y == my and x+width <= atlas.width and y+height <= atlas.height
+            mask = atlas.crop((mx,my,mx+width,my+height)).convert("RGB")
+            assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+
     footprints = table("HAUSNR",127,40)
     for kind,(variants,turn,first,width,height,span,period,sheet) in enumerate(footprints):
         assert 1 <= variants <= period and first+period <= 673

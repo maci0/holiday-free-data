@@ -2,11 +2,11 @@
 
 from animation_art import animation_tables
 from construction_menu import build_menu_table
-from building_art import ai_rules, attributes, footprint_rows, positions
+from building_art import ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
 from info_box import info_box_table
-from finance_menu import finance_table
+from finance_menu import finance_table, statement_table
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -285,3 +285,6 @@ TABLES["BAUMENU"] = build_menu_table()
 TABLES["UEBERMAP"] = overview_table()
 TABLES["INFOBOX"] = info_box_table()
 TABLES["GELDMENU"] = finance_table()
+TABLES["BILANZ"] = statement_table()
+TABLES["BAUWAHR"] = construction_weights(BUILDINGS)
+TABLES["PALMEPOS"] = ["".join(f"{value:5d}" for value in row) for row in palm_positions()] + [""]

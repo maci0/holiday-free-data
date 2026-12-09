@@ -56,16 +56,20 @@
   {
     "path": "DATA/BAUWAHR.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/BAUWAHR.DAT",
+    "sha256": "085bbab94503b240ccdd90d0a1fe006cef62ee5c80954c881392ed290a1fd630"
   },
   {
     "path": "DATA/BILANZ.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/BILANZ.DAT",
+    "sha256": "b3c838fb80fdb8ecc77085faae9a77460a9a52e9448d54d86ca1f9d627548bb3"
   },
   {
     "path": "DATA/COMPBAU.DAT",
@@ -304,9 +308,11 @@
   {
     "path": "DATA/PALMEPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/PALMEPOS.DAT",
+    "sha256": "dcce4af09a6200cd682318fc6d8b7bee0fd628d41d09a5545933ec0357042b97"
   },
   {
     "path": "DATA/SOUNDDAT.DAT",
@@ -1757,7 +1763,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "256f019f4a8e99fd3d532666359cafae79bbee6a75eb22f593d51bd2490c3911"
+    "sha256": "8a5a6e191ec07a64ce6c9cffddf5d6e55302f3d3ede82c56345161ccdc2fedd6"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -7987,16 +7993,20 @@
   {
     "path": "DATA/BAUWAHR.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/BAUWAHR.DAT",
+    "sha256": "4cb1d0c34792439d802e215301f4fa30387fccb8ea085171c25aa9948f0ad323"
   },
   {
     "path": "DATA/BILANZ.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/BILANZ.DAT",
+    "sha256": "b3c838fb80fdb8ecc77085faae9a77460a9a52e9448d54d86ca1f9d627548bb3"
   },
   {
     "path": "DATA/COMPBAU.DAT",
@@ -8235,9 +8245,11 @@
   {
     "path": "DATA/PALMEPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/PALMEPOS.DAT",
+    "sha256": "dcce4af09a6200cd682318fc6d8b7bee0fd628d41d09a5545933ec0357042b97"
   },
   {
     "path": "DATA/SOUNDDAT.DAT",
