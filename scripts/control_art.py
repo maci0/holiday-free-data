@@ -127,6 +127,10 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"SCROLLI", "UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP", "MENUSCDP", "MENUSCUP"}
     if name.startswith("STRAKN"):
         return native_icon("checked" if pressed else "unchecked", size, pressed)
+    if name in {"GELDCH", "GELDCHPR"}:
+        # The insurance toggle blits only a height-by-height square from the left (UIBASE TBitmapToggle.Draw).
+        image.paste(native_icon("checked" if pressed else "unchecked", (h, h), pressed), (0, 0))
+        return image
     if name in {"KOMPKN", "KOMPKNPR"}:
         return native_icon("compass", size, pressed)
     if name in {"MENUSCLI", "OPTSCROL", "SCROLLI"}:
