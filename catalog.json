@@ -4249,10 +4249,11 @@
     "path": "SOUND/ABRIS18B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/abris18b.flac",
     "file": "pack/SOUND/ABRIS18B.WAV",
-    "sha256": "373b05664525487a8a5390272bdba19fd7742b483405de9b3430fda39b805ada"
+    "sha256": "4e15a9b03686f9ad51f1e0d63c993a41b8c46eee5260c5be7e535b12bcb0ff45"
   },
   {
     "path": "SOUND/AUF8B.WAV",
@@ -4421,10 +4422,11 @@
     "path": "SOUND/HAMMER.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hammer.flac",
     "file": "pack/SOUND/HAMMER.WAV",
-    "sha256": "91e228d0f0d85cbe908bbc364412ad2ae63c434acf1557245c66a08d0d3b5a24"
+    "sha256": "c587024baf7b8cdfed7cb4bb1dbc0236e9e6aed7f9e5e8768d15ad8ae9865025"
   },
   {
     "path": "SOUND/HIGHSCOR.WAV",
@@ -4575,10 +4577,11 @@
     "path": "SOUND/SAEGE.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/saege.flac",
     "file": "pack/SOUND/SAEGE.WAV",
-    "sha256": "fae7cc43c2aa96dc68d867b86c056be201c38754b654710c0b46e25b468c971b"
+    "sha256": "b48c95a96cad1dd62d2ce1bef710be01ea92b8c65630eb9830b87a34cbf7b492"
   },
   {
     "path": "SOUND/STRASB8B.WAV",
@@ -4611,10 +4614,11 @@
     "path": "SOUNDLO/ABRIS18B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/abris18b.flac",
     "file": "pack/SOUNDLO/ABRIS18B.WAV",
-    "sha256": "9f42706f6e7a6cbbe17d6764d4768d5558c7ce50151f249060ff9d2bc7a4e32f"
+    "sha256": "7b85e1ca817933ab81f8e5e612c75b53817d9a4033c780d7d5dba3d32ac5e815"
   },
   {
     "path": "SOUNDLO/AUF8B.WAV",
@@ -4783,10 +4787,11 @@
     "path": "SOUNDLO/HAMMER.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hammer.flac",
     "file": "pack/SOUNDLO/HAMMER.WAV",
-    "sha256": "96df87b6bc68ca4bf4a54997e4599b2c0bc13e3b8efb5db5d8822854d8e523ca"
+    "sha256": "74eb34efd4ed748e8e21dc468283aa38290b3c3f06b7cd195c6d4a0de3b82aab"
   },
   {
     "path": "SOUNDLO/HIGHSCOR.WAV",
@@ -4937,10 +4942,11 @@
     "path": "SOUNDLO/SAEGE.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/saege.flac",
     "file": "pack/SOUNDLO/SAEGE.WAV",
-    "sha256": "122d3d85a1df32e2a2167d57f7830ad45170c9ca8faf881c31444c308881b04a"
+    "sha256": "35e35c31b3b8f5578c4afeaffa14edf3220a15ffe27f7499e2f260a3e274a764"
   },
   {
     "path": "SOUNDLO/STRASB8B.WAV",

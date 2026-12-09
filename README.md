@@ -15,7 +15,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `art/` contains high-resolution artwork and lossless harbor ambience masters.
+- `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
 

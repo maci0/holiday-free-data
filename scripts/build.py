@@ -271,6 +271,42 @@ def harbor_audio(name: str, key: int) -> bytes:
     return bytes(samples)
 
 
+def construction_audio(name: str, key: int) -> bytes:
+    rate = 48000
+    rng = random.Random(key)
+    samples = bytearray()
+    low = mid = 0.0
+    impacts = (.12, .48, .91, 1.43) if name == "hammer" else (.10, .27, .46, .78)
+    for index in range(3 * rate):
+        t = index / rate
+        noise = rng.uniform(-1, 1)
+        low += .028 * (noise - low)
+        mid += .20 * (noise - mid)
+        if name == "saege":
+            stroke = max(0.0, t - .1) % .56
+            stroke_gain = math.sin(math.pi * stroke / .56) ** 2
+            level = min(1.0, t / .16, max(0.0, (2.48 - t) / .24))
+            teeth = .7 + .3 * math.sin(TAU * (49 * t + 1.2 * math.sin(TAU * t / .56)))
+            value = level * stroke_gain * teeth * (.63 * (noise - low) + 1.15 * mid)
+        else:
+            value = 0.0
+            for strike, start in enumerate(impacts):
+                age = t - start
+                if not 0 <= age < .9:
+                    continue
+                gain = (1.0 - .12 * strike) * min(1.0, age / .002)
+                if name == "hammer":
+                    knock = (.50 * math.sin(TAU * 185 * age) + .23 * math.sin(TAU * 510 * age)
+                             + .11 * math.sin(TAU * 1220 * age))
+                    value += gain * (knock * math.exp(-32 * age) + .30 * noise * math.exp(-110 * age))
+                else:
+                    thump = .47 * math.sin(TAU * (78 * age - 30 * age * age))
+                    grit = (.38 * noise + 1.25 * low) * math.exp(-8 * age)
+                    value += gain * (thump * math.exp(-11 * age) + grit)
+        samples.extend(struct.pack("<h", round(24576 * max(-1, min(1, value)))))
+    return bytes(samples)
+
+
 def write_wave(path: Path, samples: bytes, rate: int) -> None:
     with wave.open(str(path), "wb") as wav:
         wav.setparams((1, 1, rate, 0, "NONE", "not compressed"))
@@ -442,16 +478,20 @@ def build(entry: Entry) -> dict[str, object]:
                    "-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path))
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
-        elif name in {"brandung", "moew2"}:
+        elif name in {"brandung", "moew2", "hammer", "saege", "abris18b"}:
             master = ART / f"{name}.flac"
-            samples = harbor_audio(name, key)
+            if name in {"brandung", "moew2"}:
+                samples = harbor_audio(name, key)
+                row["method"] = "Original harbor ambience from a 48 kHz lossless master"
+            else:
+                samples = construction_audio(name, key)
+                row["method"] = "Original construction sound from a 48 kHz lossless master"
             pcm_input = ("-f", "s16le", "-ar", "48000", "-ac", "1", "-i", "pipe:0")
             if relative.parts[0] == "SOUND":
                 ffmpeg(*pcm_input, str(master), input_data=samples)
             ffmpeg(*pcm_input, "-af", f"aresample={rate}:osf=u8:dither_method=triangular",
                    "-c:a", "pcm_u8", str(path), input_data=samples)
             row["source"] = master.relative_to(ROOT).as_posix()
-            row["method"] = "Original harbor ambience from a 48 kHz lossless master"
         else:
             write_wave(path,effect(rate,key,name),rate)
             row["method"] = "Synthesized effects, mono PCM"
