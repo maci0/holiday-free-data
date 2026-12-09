@@ -12,7 +12,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from animation_art import UTILITY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
+from animation_art import SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from construction_menu import BACKGROUND_COLORS, BACKGROUND_SCALE
@@ -28,7 +28,7 @@ from sports_art import SPORTS_SLOTS
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, ROADS, SLOPES
 from transport_sounds import TRANSPORT_DURATIONS
-from utility_animation import FRAME_SIZES, GALLERY_SIZE, SCALE, SEQUENCES
+from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, UTILITY_SCALE
 
 # Saved slopes index corner heights before the renderer rotates them.
 SAVED_SLOPE_DELTAS = (
@@ -121,7 +121,7 @@ def main() -> None:
                             expected = [expected[0], DETAIL_ATLAS_HEIGHT]
                         elif path.stem.upper() == "GRANIM2":
                             assert expected is not None
-                            expected = [expected[0], UTILITY_ATLAS_HEIGHT]
+                            expected = [expected[0], SECONDARY_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
                         if path.stem.upper() in {"AUTO", "GROUNDAN", "GRANIM2"}:
                             with Image.open(ROOT / row["comparisonPreview"]) as comparison:
@@ -732,14 +732,14 @@ def check_render_tables(directory: Path) -> None:
                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
     assert all(row[-1] in SHEETS for row in sprites)
-    with Image.open(ROOT / "art" / "utility-wildlife-animations.webp") as master:
-        assert master.size == (GALLERY_SIZE[0] * SCALE, GALLERY_SIZE[1] * SCALE)
+    with Image.open(ROOT / "art" / "secondary-animations.webp") as master:
+        assert master.size == (SECONDARY_GALLERY_SIZE[0] * UTILITY_SCALE, SECONDARY_GALLERY_SIZE[1] * UTILITY_SCALE)
     with Image.open(ROOT / "pack" / "GRAFIK" / "GRANIM2.BMP") as image:
-        for group in SEQUENCES:
+        for group in SECONDARY_SEQUENCES:
             poses = set()
             for frame in group:
                 h,w,x,y,mx,my,*_,bank = sprites[frame]
-                assert bank == 3 and (w,h) == FRAME_SIZES[frame]
+                assert bank == 3 and (w,h) == SECONDARY_FRAME_SIZES[frame]
                 color = image.crop((x,y,x+w,y+h)).convert("RGB")
                 mask = image.crop((mx,my,mx+w,my+h)).convert("RGB")
                 assert ImageChops.multiply(color, mask).getbbox() is None, frame

@@ -12,16 +12,18 @@ from utility_animation import (
     SCALE as UTILITY_SCALE, SEQUENCES as UTILITY_SEQUENCES,
     gallery_position as utility_position, utility_frame,
 )
+from venue_animation import FRAME_SIZES as VENUE_FRAME_SIZES, SEQUENCES as VENUE_SEQUENCES, venue_frame
+
 
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
 LEGACY_UTILITY_EXTENT = (632, 610)
 
 
-def utility_metrics() -> dict[int, tuple[int, ...]]:
-    width, y = LEGACY_UTILITY_EXTENT
+def pack_secondary_frames(sizes: dict[int, tuple[int, int]], y: int) -> dict[int, tuple[int, ...]]:
+    width = LEGACY_UTILITY_EXTENT[0]
     x = row_height = 0
     rows = {}
-    for frame, (sprite_width, height) in sorted(UTILITY_FRAME_SIZES.items(),
+    for frame, (sprite_width, height) in sorted(sizes.items(),
                                                  key=lambda item: -item[1][1]):
         if x + 2 * sprite_width > width:
             x, y, row_height = 0, y + row_height, 0
@@ -31,9 +33,31 @@ def utility_metrics() -> dict[int, tuple[int, ...]]:
     return rows
 
 
-UTILITY_METRICS = utility_metrics()
-UTILITY_ATLAS_HEIGHT = max(row[3] + row[0] for row in UTILITY_METRICS.values())
-EXTENTS = {3:(632,UTILITY_ATLAS_HEIGHT),5:(632,612),11:(560,354)}
+UTILITY_METRICS = pack_secondary_frames(UTILITY_FRAME_SIZES, LEGACY_UTILITY_EXTENT[1])
+VENUE_METRICS = pack_secondary_frames(VENUE_FRAME_SIZES, max(row[3] + row[0] for row in UTILITY_METRICS.values()))
+SECONDARY_METRICS = UTILITY_METRICS | VENUE_METRICS
+SECONDARY_ATLAS_HEIGHT = max(row[3] + row[0] for row in SECONDARY_METRICS.values())
+EXTENTS = {3:(632,SECONDARY_ATLAS_HEIGHT),5:(632,612),11:(560,354)}
+SECONDARY_SEQUENCES = UTILITY_SEQUENCES + VENUE_SEQUENCES
+SECONDARY_FRAME_SIZES = UTILITY_FRAME_SIZES | VENUE_FRAME_SIZES
+
+
+def secondary_gallery_layout() -> tuple[dict[int, tuple[int, int]], tuple[int, int]]:
+    positions = {frame: utility_position(sequence, phase) for sequence, group in enumerate(UTILITY_SEQUENCES)
+                 for phase, frame in enumerate(group)}
+    gallery_width, top = UTILITY_GALLERY_SIZE
+    for group in VENUE_SEQUENCES:
+        width, height = VENUE_FRAME_SIZES[group.start]
+        columns = min(10, len(group))
+        gallery_width = max(gallery_width, columns * width)
+        for phase, frame in enumerate(group):
+            row, column = divmod(phase, columns)
+            positions[frame] = column * width, top + row * height
+        top += math.ceil(len(group) / columns) * height
+    return positions, (gallery_width, top)
+
+
+SECONDARY_POSITIONS, SECONDARY_GALLERY_SIZE = secondary_gallery_layout()
 PRICE_BACKGROUND = (28, 112)
 ACTIVITY_SEQUENCES = (range(24, 34), range(35, 47), range(48, 60))
 AIRCRAFT_FRAMES = range(107, 155)
@@ -83,7 +107,7 @@ def metrics() -> list[tuple[int,...]]:
     y = EXTENTS[bank][1] - height
     assert all(row[3] + row[0] <= y for row in rows if row[-1] == bank)
     rows[0] = (height, width, 0, y, width, y, 0, 0, 0, 0, bank)
-    for frame, row in UTILITY_METRICS.items():
+    for frame, row in SECONDARY_METRICS.items():
         rows[frame] = row
     assert len(rows) == 683 and all(y+h <= EXTENTS[bank][1] for h,_,_,y,*_,bank in rows)
     return rows
@@ -461,20 +485,23 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
         for row, sequence in enumerate(ACTIVITY_SEQUENCES)
         for column, frame in enumerate(sequence)
     }
-    utility_frames = {frame: (sequence, phase) for sequence, group in enumerate(UTILITY_SEQUENCES)
-                      for phase, frame in enumerate(group)}
-    gallery_width, gallery_height = UTILITY_GALLERY_SIZE
-    utility_master = None
+    secondary_frames = {frame: (sequence, phase) for sequence, group in enumerate(SECONDARY_SEQUENCES)
+                        for phase, frame in enumerate(group)}
+    gallery_width, gallery_height = SECONDARY_GALLERY_SIZE
+    secondary_master = None
     if bank == 3:
-        utility_master = Image.new("RGBA", (gallery_width * UTILITY_SCALE, gallery_height * UTILITY_SCALE))
+        secondary_master = Image.new("RGBA", (gallery_width * UTILITY_SCALE, gallery_height * UTILITY_SCALE))
     for frame,(height,width,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or bank != row_bank:
             continue
-        if utility_master is not None and frame in utility_frames:
-            sequence, phase = utility_frames[frame]
-            master = utility_frame(sequence, phase)
-            gallery_x, gallery_y = utility_position(sequence, phase)
-            utility_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
+        if secondary_master is not None and frame in secondary_frames:
+            sequence, phase = secondary_frames[frame]
+            if sequence < len(UTILITY_SEQUENCES):
+                master = utility_frame(sequence, phase)
+            else:
+                master = venue_frame(sequence - len(UTILITY_SEQUENCES), phase)
+            gallery_x, gallery_y = SECONDARY_POSITIONS[frame]
+            secondary_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
             color, mask = native_sprite(master, (width, height))
         elif frame in activity_frames:
             row, column = activity_frames[frame]
@@ -524,16 +551,16 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
         effects_master.save(art / "vehicle-effects.webp", lossless=True)
     if bank == 11:
         activity_master.save(art / "island-activities.webp", lossless=True)
-    if utility_master is not None:
-        utility_master.save(art / "utility-wildlife-animations.webp", lossless=True)
+    if secondary_master is not None:
+        secondary_master.save(art / "secondary-animations.webp", lossless=True)
     return sheet
 
 
 def actor_preview(name: str, sheet: Image.Image) -> Image.Image:
-    sequences = {"GROUNDAN": ACTIVITY_SEQUENCES, "AUTO": VEHICLE_SEQUENCES, "GRANIM2": UTILITY_SEQUENCES}[name]
+    sequences = {"GROUNDAN": ACTIVITY_SEQUENCES, "AUTO": VEHICLE_SEQUENCES, "GRANIM2": SECONDARY_SEQUENCES}[name]
     frames = metrics()
     side = frames[sequences[0].start][0]
-    size = UTILITY_GALLERY_SIZE if name == "GRANIM2" else (side * max(map(len, sequences)), side * len(sequences))
+    size = SECONDARY_GALLERY_SIZE if name == "GRANIM2" else (side * max(map(len, sequences)), side * len(sequences))
     preview = Image.new("RGBA", size)
     rgb = sheet.convert("RGB")
     for row, sequence in enumerate(sequences):
@@ -542,7 +569,7 @@ def actor_preview(name: str, sheet: Image.Image) -> Image.Image:
             color = rgb.crop((x, y, x + width, y + height)).convert("RGBA")
             mask = rgb.crop((mask_x, mask_y, mask_x + width, mask_y + height))
             color.putalpha(mask.convert("L").point(lambda value: 255 - value))
-            position = utility_position(row, column) if name == "GRANIM2" else (column * side, row * side)
+            position = SECONDARY_POSITIONS[frame] if name == "GRANIM2" else (column * side, row * side)
             preview.paste(color, position)
     return preview
 

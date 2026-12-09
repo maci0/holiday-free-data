@@ -15,7 +15,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT1.DAT",
-    "sha256": "ecd64b578fd3c67502dee4576b80947a4054b128b26cd85aba1e061ffbad5c11"
+    "sha256": "a6bb697c5cbd92798076b01f2cc32694ec4a37028a365161f7cd46325407984e"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
@@ -1875,13 +1875,13 @@
     "path": "GRAFIK/GRANIM2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Animated power, water treatment and wildlife frames at native dimensions",
+    "method": "Utility, wildlife, construction, venue and runway animations at native dimensions",
     "edition": "Shared",
-    "source": "art/utility-wildlife-animations.webp",
+    "source": "art/secondary-animations.webp",
     "comparisonPreview": "browser/previews/de/GRAFIK/GRANIM2.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "468216e143078df6b319ec043b1e45a1065411e20431eb9eae21f606989c7ea7"
+    "sha256": "d8348ac5084231e7ce5c4aa3fa0a1ba6619ab809b94f37260c6975a030da6473"
   },
   {
     "path": "GRAFIK/GROUNDAN.BMP",
@@ -8258,7 +8258,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT1.DAT",
-    "sha256": "ecd64b578fd3c67502dee4576b80947a4054b128b26cd85aba1e061ffbad5c11"
+    "sha256": "a6bb697c5cbd92798076b01f2cc32694ec4a37028a365161f7cd46325407984e"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
