@@ -187,7 +187,7 @@ def main() -> None:
                             int(footprint[i:i+5]) for i in range(0, 40, 5)
                         )
                         sprites_by_bank[bank].update(lines[first:first+count])
-                    for kind, count in ((11, 4), (13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
+                    for kind, count in ((11, 4), (13, 2), (14, 2), (31, 3), (52, 6), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
                     surface_frames: set[tuple[int, bytes]] = set()

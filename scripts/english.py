@@ -56,6 +56,7 @@ names = ("Beach House","Pier Kiosk","Garden Inn","Dune Cafe","Tour Office","Reef
 buildings = [f"{name} {area}" for area in
              ("South","East","North","West","Port","Reef","Hill","Dunes") for name in names][:127]
 buildings[:17] = ["Dune campsite", "Bay cabin", "Reef bungalow", "Ice cream kiosk", "Grill stall", "Pavilion café", "Tennis court", "Outdoor pool", "Grill pavilion", "Sports pavilion", "Marina hut", 'River bridge', "Dune palm", "Harbor bungalow", "Harbor bungalow", "Garden cabin", "Garden cabin"]
+buildings[52] = "Sea bridge"
 buildings[TERRACE_HOTEL] = "Terrace hotel"
 buildings[SURF_RENTAL] = "Surf rental"
 buildings[58], buildings[64], buildings[65] = ('Beach court', 'Resort pool', 'Sports complex')

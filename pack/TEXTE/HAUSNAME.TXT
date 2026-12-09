@@ -50,7 +50,7 @@ Inselflughafen
 Inselflughafen
 Fernflughafen
 Fernflughafen
-Fahrtenbüro West
+Seebrücke
 Terrassenhotel
 Bootshaus West
 Sonnenhof West
@@ -178,7 +178,7 @@ Inselflughafen
 Inselflughafen
 Fernflughafen
 Fernflughafen
-Fahrtenbüro West
+Seebrücke
 Terrassenhotel
 Bootshaus West
 Sonnenhof West

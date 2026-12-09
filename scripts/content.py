@@ -19,6 +19,7 @@ BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Dünencafé", "F
 DISTRICTS = ("Süd", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Dünen")
 BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][:127]
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", 'Flussbrücke', "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
+BUILDINGS[52] = "Seebrücke"
 BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
 BUILDINGS[SURF_RENTAL] = "Surfverleih"
 BUILDINGS[58], BUILDINGS[64], BUILDINGS[65] = ('Strandplatz', 'Hotelpool', 'Sportanlage')

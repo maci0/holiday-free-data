@@ -35,7 +35,10 @@ LEISURE_LARGE = (72, 73, 74, 75)
 RIVER_BRIDGE_KIND = 11
 RIVER_BRIDGE_Y = 736
 RIVER_BRIDGE_HEIGHT = 40
-DETAIL_ATLAS_HEIGHT = RIVER_BRIDGE_Y + RIVER_BRIDGE_HEIGHT
+SEA_BRIDGE_KIND = 52
+SEA_BRIDGE_Y = RIVER_BRIDGE_Y + RIVER_BRIDGE_HEIGHT
+SEA_BRIDGE_HEIGHT = 48
+DETAIL_ATLAS_HEIGHT = SEA_BRIDGE_Y + SEA_BRIDGE_HEIGHT * 2
 
 
 def leisure_position(kind: int, frame: int) -> tuple[int, int]:
@@ -100,7 +103,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
             sheet = 2
         elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
             sheet = 1
-        elif kind in LEISURE_SLOTS:
+        elif kind in LEISURE_SLOTS or kind in (RIVER_BRIDGE_KIND, SEA_BRIDGE_KIND):
             sheet = 9
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
@@ -358,6 +361,29 @@ def river_bridge(frame: int) -> Image.Image:
     return ImageOps.mirror(bridge) if frame % 2 else bridge
 
 
+def sea_bridge(frame: int) -> Image.Image:
+    scale = 8
+    art = Image.new("RGBA", (WIDTH * scale, SEA_BRIDGE_HEIGHT * scale))
+    draw = ImageDraw.Draw(art)
+    start, end = ((0, 9), (9, 0), (9, 0), (0, 9), (0, 0), (0, 0))[frame]
+
+    def point(t: float, across: float, depth: float = 0) -> tuple[int, int]:
+        return (round((16 + 32*t - across*.45)*scale),
+                round((15 + start + (16 + end-start)*t + across*.90 + depth)*scale))
+
+    for t in (.24, .76):
+        draw.polygon((point(t,-2), point(t,2), point(t,2,7), point(t,-2,7)), fill="#646b65")
+    for width, depth, color in ((4, 3, "#576468"), (4, 0, "#9c9585"), (2.8, 0, "#6b685d")):
+        draw.polygon([point(t, a, depth) for t,a in ((0,-width),(1,-width),(1,width),(0,width))],
+                     fill=color)
+    for across in (-3.8, 3.8):
+        draw.line((point(0,across,-2),point(1,across,-2)), fill="#e1d5ab", width=9)
+        for t in (0,.33,.67,1):
+            draw.line((point(t,across,-2),point(t,across,1)), fill="#686f65", width=7)
+    draw.line((point(.07,0), point(.93,0)), fill="#d3c4a2", width=4)
+    return ImageOps.mirror(art) if frame % 2 else art
+
+
 def square_building_tiles(sprite: Image.Image) -> list[Image.Image]:
     # The native footprint paints the back, right, left, then front pieces.
     regions = ((48, 0, 80, 32), (80, 0, 128, 64), (0, 0, 48, 64), (48, 32, 80, 64))
@@ -454,8 +480,8 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             native_sprite.paste(sprite, ((WIDTH - sprite.width) // 2, HEIGHT - sprite.height - 1))
             for frame in range(frames):
                 paste_masked_tile(sheet, native_sprite, SITE_X, sheet_y + frame * HEIGHT)
-        bridge_gallery_height = RIVER_BRIDGE_HEIGHT * 8
-        gallery = Image.new("RGBA", (max(leisure_master.width, details.width, WIDTH * 32),
+        bridge_gallery_height = (RIVER_BRIDGE_HEIGHT + SEA_BRIDGE_HEIGHT) * 8
+        gallery = Image.new("RGBA", (max(leisure_master.width, details.width, WIDTH * 48),
                                      leisure_master.height + details.height + bridge_gallery_height))
         gallery.alpha_composite(leisure_master, ((gallery.width-leisure_master.width)//2, 0))
         gallery.alpha_composite(details, ((gallery.width-details.width)//2, leisure_master.height))
@@ -465,6 +491,11 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             gallery.alpha_composite(bridge, (left, gallery.height-bridge_gallery_height))
             native = bridge.resize((WIDTH,RIVER_BRIDGE_HEIGHT), Image.Resampling.LANCZOS)
             paste_masked_tile(sheet, native, frame*WIDTH*2, RIVER_BRIDGE_Y)
+        for frame in range(6):
+            span = sea_bridge(frame)
+            gallery.alpha_composite(span, (frame * WIDTH * 8, gallery.height - SEA_BRIDGE_HEIGHT * 8))
+            native = span.resize((WIDTH, SEA_BRIDGE_HEIGHT), Image.Resampling.LANCZOS)
+            paste_masked_tile(sheet, native, frame % 3 * WIDTH * 2, SEA_BRIDGE_Y + frame // 3 * SEA_BRIDGE_HEIGHT)
         gallery.save(art / "building-details.webp", lossless=True)
         native = bungalow.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         for orientation, image in enumerate((native, ImageOps.mirror(native))):
@@ -504,6 +535,9 @@ def positions() -> list[str]:
             if kind == RIVER_BRIDGE_KIND:
                 height = RIVER_BRIDGE_HEIGHT
                 x, y = frame * WIDTH * 2, RIVER_BRIDGE_Y
+            elif kind == SEA_BRIDGE_KIND:
+                height = SEA_BRIDGE_HEIGHT
+                x, y = frame % 3 * WIDTH * 2, SEA_BRIDGE_Y + frame // 3 * SEA_BRIDGE_HEIGHT
             elif kind == CONSTRUCTION_KIND:
                 x, y = SITE_X, frame * HEIGHT
             elif kind in BUNGALOW_KINDS:

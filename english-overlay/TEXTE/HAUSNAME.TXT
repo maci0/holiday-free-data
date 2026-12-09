@@ -50,7 +50,7 @@ Island airport hub
 Island airport hub
 Overseas airport
 Overseas airport
-Tour Office West
+Sea bridge
 Terrace hotel
 Boat House West
 Sun Court West
@@ -178,7 +178,7 @@ Island airport hub
 Island airport hub
 Overseas airport
 Overseas airport
-Tour Office West
+Sea bridge
 Terrace hotel
 Boat House West
 Sun Court West
