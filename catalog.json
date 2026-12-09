@@ -1594,7 +1594,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "b4fd5a5a992c0746f6ab878569dbf5649ec4ffe581fc9b4215cf18d89ffcca84"
+    "sha256": "6190d9f36aff3a66adf0d97e8a42a66ca8b4001e6ee3c330dca3e73aa4786c08"
   },
   {
     "path": "GRAFIK/FREI.BMP",
