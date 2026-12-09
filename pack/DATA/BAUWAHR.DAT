@@ -1,20 +1,20 @@
-    2    7    8    9   10   11   12 Strandhaus Sued           0
-    3    7    8    9   10   11   12 Hafenkiosk Sued           1
-    4    7    8    9   10   11   12 Gartenpension Sued        2
-    5    7    8    9   10   11   12 Duenencafe Sued           3
-    6    7    8    9   10   11   12 Fahrtenbuero Sued         4
-    7    7    8    9   10   11   12 Riffbad Sued              5
-    8    7    8    9   10   11   12 Bootshaus Sued            6
-    2    7    8    9   10   11   12 Sonnenhof Sued            7
-    3    7    8    9   10   11   12 Markthalle Sued           8
-    4    7    8    9   10   11   12 Buchtterrasse Sued        9
-    5    7    8    9   10   11   12 Wasserstation Sued       10
+    2    7    8    9   10   11   12 Dünenzeltplatz            0
+    3    7    8    9   10   11   12 Bucht-Hütte               1
+    4    7    8    9   10   11   12 Riffbungalow              2
+    5    7    8    9   10   11   12 Eiskiosk                  3
+    6    7    8    9   10   11   12 Grillstand                4
+    7    7    8    9   10   11   12 Pavilloncafé              5
+    8    7    8    9   10   11   12 Tennisplatz               6
+    2    7    8    9   10   11   12 Freibad                   7
+    3    7    8    9   10   11   12 Grillpavillon             8
+    4    7    8    9   10   11   12 Sportpavillon             9
+    5    7    8    9   10   11   12 Marinahütte              10
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0
-   10    6    7    8    9   10   11 Leuchtturm Sued          13
-    4    6    7    8    9   10   11 Inselwerft Sued          14
-    5    6    7    8    9   10   11 Kanalhaus Sued           15
-    6    6    7    8    9   10   11 Strandhaus Ost           16
+   10    6    7    8    9   10   11 Hafenbungalow            13
+    4    6    7    8    9   10   11 Hafenbungalow            14
+    5    6    7    8    9   10   11 Gartenhütte              15
+    6    6    7    8    9   10   11 Gartenhütte              16
    11    4    5    6    7    8    9 Hafenkiosk Ost           17
    12    4    5    6    7    8    9 Gartenpension Ost        18
     7    7    8    9   10   11   12 Duenencafe Ost           19

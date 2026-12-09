@@ -11,8 +11,7 @@ CLIPS = {
 CAPTIONS = {
     "AUKTION": ["Auction", "Back", "Place bid", "Leading bid", "Bidder", "Next round", "For sale",
                 "Plot", "Sold", "No bid", "Confirm purchase", "Bidding closed"],
-    "AUSWAHL": ["Build categories","Lodging","Dining","Leisure","Harbor","Transport",
-                "Utilities","Landscape","Landmarks"],
+    "AUSWAHL": ["Build time", "Day", "Days", "Week", "Weeks", "Month", "Months", "Year", "Years"],
     "FEHLER": [
         f"{i:2d} {label}" for i,label in enumerate((
             "Choose a building site.", "This tile is occupied.", "The site is too small.",
@@ -68,8 +67,9 @@ names = ("Beach House","Pier Kiosk","Garden Inn","Dune Cafe","Tour Office","Reef
          "North Pier","Lighthouse","Island Yard","Canal House")
 buildings = [f"{name} {area}" for area in
              ("South","East","North","West","Port","Reef","Hill","Dunes") for name in names][:127]
+buildings[:17] = ["Dune campsite", "Bay cabin", "Reef bungalow", "Ice cream kiosk", "Grill stall", "Pavilion café", "Tennis court", "Outdoor pool", "Grill pavilion", "Sports pavilion", "Marina hut", "Building plot", "Dune palm", "Harbor bungalow", "Harbor bungalow", "Garden cabin", "Garden cabin"]
 CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [
-    f"{name} beside the bay" for name in buildings] + ["***"]
+    name for name in buildings] + ["***"]
 ECONOMY = TABLES["MODATYP"].copy()
 ECONOMY[1] = "A"
 del names, buildings
@@ -79,10 +79,10 @@ CAPTIONS["HIGHSCO2"] = CAPTIONS["SZENARIO"][13::2]
 CAPTIONS["HIGHSCOR"] = ["Harbor records", "Close", "Remove entry", "Island challenges", *CHALLENGES,
                        "Rank", "Business", "Result", "Date", "New game", "Back"]
 CAPTIONS["BAUMENU"] = [
-    "Planning office", "Houses", "Hotels", "Dining", "Shops", "Sports", "Leisure",
-    "Nature", "Roads", "Rental", "Airfield", "Harbor", "Utilities",
-    "Details", "Price", "Build time", "Costs", "£", "Capacity",
-    "Beds", "Return", "Revenue", "Cancel", "Select",
+    "Construction categories", "Holiday homes", "Hotels", "Dining", "Shops", "Sports",
+    "Leisure", "Landscaping", "Paths", "Rentals", "Airfields", "Harbors",
+    "Utilities", "Construction controls", "Price", "Build time", "Upkeep", "/ month",
+    "Capacity", "Places", "Room rate", "Revenue", "Close", "Build",
 ]
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((

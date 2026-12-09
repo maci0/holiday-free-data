@@ -16,12 +16,12 @@ BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fa
                   "Kanalhaus")
 DISTRICTS = ("Sued", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Duenen")
 BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][:127]
+BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
 CAPTIONS = {
     "AUKTION": ["Versteigerung", "Zurueck", "Gebot abgeben", "Hoechstgebot", "Geboten von",
                 "Naechste Runde", "Zum Verkauf", "Grundstueck", "Zuschlag", "Kein Gebot",
                 "Kauf bestaetigen", "Auktion geschlossen"],
-    "AUSWAHL": ["Baukategorien","Unterkunft","Gastronomie","Freizeit","Hafen","Verkehr",
-                "Versorgung","Landschaft","Sonderbauten"],
+    "AUSWAHL": ["Bauzeit", "Tag", "Tage", "Woche", "Wochen", "Monat", "Monate", "Jahr", "Jahre"],
     "FEHLER": [
         f"{i:2d} {label}" for i,label in enumerate((
             "Hier ist kein Bauplatz.", "Das Feld ist belegt.", "Der Platz ist zu klein.",
@@ -40,7 +40,7 @@ CAPTIONS = {
         ),1)
     ],
     "HAUSNAME": [name[:20] for name in BUILDINGS] + ["***"] +
-                [f"{name} an der Bucht" for name in BUILDINGS] + ["***"],
+                [name for name in BUILDINGS] + ["***"],
     "MODATYP": ["Werbung","Kaiwerbung","Reiseblatt","Plakate","Funkmeldung","Inselpost",
                 "Hafenfest","Reisemesse","Buchtmagazin","Wartung","Ohne Termin",
                 "Bei Stillstand","Jede Saison","Jedes Halbjahr","Jedes Jahr","Sofort"],
@@ -99,10 +99,10 @@ CHALLENGES = CAPTIONS["SZENARIO"][::2][:6]
 CAPTIONS["HIGHSCOR"] = ["Hafenrekorde", "Schliessen", "Eintrag entfernen", "Inselaufgaben", *CHALLENGES,
                        "Rang", "Betrieb", "Ergebnis", "Datum", "Neues Spiel", "Zurueck"]
 CAPTIONS["BAUMENU"] = [
-    "Bauamt", "Häuser", "Hotels", "Essen", "Läden", "Sport", "Freizeit",
-    "Natur", "Straßen", "Verleih", "Flugplatz", "Hafen", "Versorgung",
-    "Details", "Preis", "Bauzeit", "Kosten", "DM", "Kapazität",
-    "Plätze", "Ertrag", "Umsatz", "Abbruch", "Wählen",
+    "Baukategorien", "Ferienhäuser", "Hotels", "Gastronomie", "Läden", "Sport",
+    "Freizeit", "Grünanlagen", "Wege", "Verleih", "Flugplätze", "Häfen",
+    "Versorgung", "Bauoptionen", "Preis", "Bauzeit", "Unterhalt", "/ Monat",
+    "Kapazität", "Plätze", "Miete", "Umsatz", "Schließen", "Bauen",
 ]
 CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     line for i,label in enumerate((

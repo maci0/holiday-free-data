@@ -1,24 +1,24 @@
-Planning office
-Houses
+Construction categories
+Holiday homes
 Hotels
 Dining
 Shops
 Sports
 Leisure
-Nature
-Roads
-Rental
-Airfield
-Harbor
+Landscaping
+Paths
+Rentals
+Airfields
+Harbors
 Utilities
-Details
+Construction controls
 Price
 Build time
-Costs
-£
+Upkeep
+/ month
 Capacity
-Beds
-Return
+Places
+Room rate
 Revenue
-Cancel
-Select
+Close
+Build

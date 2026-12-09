@@ -1,12 +1,11 @@
 """Generate paired building masks, color tiles, and native HAUSPOS rows."""
-import random
 from collections.abc import Sequence
+from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
 WIDTH = 64
 HEIGHT = 32
-COLORS = ("#bd5d4d", "#405f7e", "#ac793c", "#655885")
 VARIANT_COUNT = 20
 PALM_KIND = 12
 # Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
@@ -122,65 +121,64 @@ def coordinates(frame: int) -> tuple[int, int]:
     return index % 2 * WIDTH * 2, index // 2 * HEIGHT
 
 
-def building_sheet(size: tuple[int, int], seed: int) -> Image.Image:
+def painted_sprite(master: Image.Image, cell: int, columns: int) -> tuple[Image.Image, Image.Image]:
+    column, row = cell % columns, cell // columns
+    width, height = master.width // columns, master.height // columns
+    crop = master.crop((column * width, row * height,
+                        (column + 1) * width, (row + 1) * height)).convert("RGB")
+    # Key the even teal matte before resizing so it does not bleed into the native mask.
+    matte_color = Image.new("RGB", crop.size, (37, 63, 74))
+    red, green, blue = ImageChops.difference(crop, matte_color).split()
+    alpha = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+    alpha = alpha.point(lambda difference: 255 if difference > 25 else 0)
+    crop.putalpha(alpha)
+    trim = alpha.getbbox()
+    assert trim is not None, cell
+    sprite = ImageOps.contain(crop.crop(trim), (60, HEIGHT - 1), Image.Resampling.LANCZOS)
+    silhouette = sprite.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+    return sprite.convert("RGB"), silhouette
+
+
+def building_sheet(size: tuple[int, int], seed: int, art: Path) -> Image.Image:
     sheet = Image.new("RGB", size)
-    rng = random.Random(seed)
-    for index in range(VARIANT_COUNT):
+    with Image.open(art / "resort-buildings.webp") as master:
+        buildings = [painted_sprite(master, cell, 4) for cell in range(16)]
+    with Image.open(art / "island-services.webp") as master:
+        palm, *services = [painted_sprite(master, cell, 2) for cell in range(4)]
+    sprites = [palm, *buildings, *services]
+    assert len(sprites) == VARIANT_COUNT
+    for index, (sprite, silhouette) in enumerate(sprites):
         x, y = coordinates(index)
+        assert x + 2 * WIDTH <= sheet.width and y + HEIGHT <= sheet.height
         color = Image.new("RGB", (WIDTH, HEIGHT))
-        shape = Image.new("1", color.size)
-        art = ImageDraw.Draw(color)
-        silhouette = ImageDraw.Draw(shape)
-        roof_style = index % len(COLORS)
-        wall_height = rng.randrange(7,17)
-        left = rng.randrange(7,16)
-        right = rng.randrange(48,58)
-        apex = rng.randrange(25,38)
-        peak = (apex, 21-wall_height-4)
-        wall_top = (apex, 28-wall_height)
-        lower = (apex, 29)
-        outer_left = (left, 22-wall_height)
-        outer_right = (right, 23-wall_height)
-        faces = (
-            ([outer_left,wall_top,lower,(left,22)], "#efc891"),
-            ([wall_top,outer_right,(right,23),lower], "#ad8566"),
-            ([peak,outer_left,wall_top], COLORS[roof_style]),
-            ([peak,wall_top,outer_right], COLORS[(roof_style+1)%len(COLORS)]),
-        )
-        if index < 10:
-            trunk = [(30,29),(34,29),(37,9),(32,12)]
-            fronds = [
-                [(35,10),(24,5),(14,8),(27,9),(20,14)],
-                [(35,10),(29,3),(36,1),(38,7),(47,3)],
-                [(35,10),(44,4),(57,7),(48,9),(51,15)],
-            ]
-            faces = [(trunk, "#bd8950"), *[(frond, "#579063") for frond in fronds]]
-        for polygon, tint in faces:
-            art.polygon(polygon, fill=tint)
-            silhouette.polygon(polygon, fill=1)
-        for window_x in range(left+5,apex-2,7) if index >= 10 else ():
-            window_y = 22-wall_height + (window_x-left)*6//(apex-left) + 3
-            for dx in range(3):
-                for dy in range(3):
-                    if shape.getpixel((window_x+dx,window_y+dy)):
-                        art.point((window_x+dx,window_y+dy), fill="#254f56")
         mask = Image.new("RGB", color.size, "white")
-        mask.paste("black",mask=shape)
-        sheet.paste(color,(x,y))
-        sheet.paste(mask,(x+WIDTH,y))
+        position = ((WIDTH - sprite.width) // 2, HEIGHT - sprite.height - 1)
+        tint = ImageEnhance.Color(sprite).enhance(0.88 + (seed % 15) / 100)
+        color.paste(tint, position, silhouette)
+        mask.paste("black", (*position, position[0] + sprite.width, position[1] + sprite.height), silhouette)
+        sheet.paste(color, (x, y))
+        sheet.paste(mask, (x + WIDTH, y))
     return sheet
 
 
 def positions() -> list[str]:
     rows = []
-    first_palm = footprints()[PALM_KIND][2]
-    for frame in range(673):
-        index = frame-first_palm if first_palm <= frame < first_palm+10 else 10+frame%10
-        x,y = coordinates(index)
-        # Silhouette-only sprites need the terrain pass and carry no foundation overlay.
-        fields = (HEIGHT, WIDTH, x, y, x+WIDTH, y, 7, 0, 0, 0, 1, 0)
-        rows.append("".join(f"{value:5d}" for value in fields))
-    return rows
+    sprite_by_kind = {
+        0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
+        10: 10, 11: 11, 13: 2, 14: 2, 15: 1, 16: 1, 17: 12, 18: 12,
+        28: 17, 31: 16, 32: 18, 33: 18, 40: 13, 41: 13, 42: 13, 43: 13, 53: 12, 54: 12, 76: 11, 87: 14,
+        88: 14, 89: 14, 90: 14, 91: 14,
+    }
+    class_sprite = {0: 2, 1: 12, 2: 5, 3: 15, 4: 6, 5: 7, 6: 11, 8: 10, 9: 13}
+    for kind, (_, _, first, _, _, _, frame_count, _) in enumerate(footprints()):
+        assert len(rows) == first
+        sprite = sprite_by_kind.get(kind, class_sprite.get(KIND_CODES[kind][1], 1))
+        for _ in range(frame_count):
+            index = 0 if kind == PALM_KIND else 1 + sprite
+            x, y = coordinates(index)
+            fields = (HEIGHT, WIDTH, x, y, x+WIDTH, y, 7, 0, 0, 0, 1, 0)
+            rows.append("".join(f"{value:5d}" for value in fields))
+    return rows + [rows[0]] * (673 - len(rows))
 
 
 def footprint_rows() -> list[str]:

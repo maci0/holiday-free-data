@@ -17,7 +17,7 @@ from animation_art import SHEETS, actor_sheet
 from building_art import building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import control
-from construction_menu import build_menu_bitmap
+from construction_menu import build_menu_bitmap, construction_button
 import english
 from island_layout import design
 from painted_art import painting
@@ -116,6 +116,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
+    if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR"}:
+        return construction_button(size, name)
     if name in {"UEBIGMEN","UESMAMEN","UEMENPRE"}:
         return map_menu_bitmap(size, name=="UEMENPRE")
     if name == "FONT":
@@ -134,19 +136,21 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     if name == "GFXPALM2":
         return palm_sheet(size)
     if name.startswith("GFXHAUS"):
-        return building_sheet(size,key)
+        return building_sheet(size, key, ART)
     if name in SHEETS.values():
         return actor_sheet(name)
     if name.startswith("GFX"):
         return atlas(size, key)
-    if name.startswith("BACK"):
-        im = Image.new("RGB", size, LEAF if name == "BACKGRAS" else SAND)
-        d = ImageDraw.Draw(im)
+    if name in {"BACKGRAS", "BACKSAND"}:
         rng = random.Random(key)
-        for _ in range(w*h//8):
-            x, y = rng.randrange(w), rng.randrange(h)
-            d.line((x,y,x+1,y), fill=rng.choice((FOAM, WATER) if name == "BACKGRAS" else ("#f9dca2", "#c99c75")))
-        return im
+        base = (88, 109, 75) if name == "BACKGRAS" else (168, 141, 97)
+        texture = Image.new("RGB", (18, 14))
+        pixels = []
+        for _ in range(texture.width * texture.height):
+            shade = rng.randrange(-7, 8)
+            pixels.append(tuple(channel + shade for channel in base))
+        texture.putdata(pixels)
+        return texture.resize(size, Image.Resampling.BICUBIC)
     if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH", "AUKTBILD")):
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
@@ -303,6 +307,9 @@ def build(entry: Entry) -> dict[str, object]:
         else:
             im = bitmap((w,h), name.upper(), key)
             row["method"] = "Procedural coastal art, native canvas size"
+            if name.startswith("gfxhaus"):
+                row["source"] = "art/resort-buildings.webp"
+                row["method"] = "Painted buildings with native sprite masks"
         indexed = im.quantize(colors=256)
         indexed.save(path)
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))

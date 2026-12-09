@@ -51,7 +51,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUMENU.DAT",
-    "sha256": "ae5f65815952fffd0467ec03ece46c73a9256c946d6169ef30db611220109fae"
+    "sha256": "9d0bfdc9490f648b328605ba3505b1c9c03277ab37a6b2047dcd340eb740fc65"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "085bbab94503b240ccdd90d0a1fe006cef62ee5c80954c881392ed290a1fd630"
+    "sha256": "35d4b84c0f340ce79d4452555b9956cdda9f458d22f2d7272df23daabb33b317"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "5f803e5bf081c29e1e8202c9e1986aa2d4214cf13bce590c8287652beeef733e"
+    "sha256": "eece2ca1c5e0ba48e2490881a3b007108e3c112a3cd492909f5a600bdb94d23a"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -968,7 +968,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BACKGRAS.png",
     "file": "pack/GRAFIK/BACKGRAS.BMP",
-    "sha256": "67c2c13df143951cb4861066cb946da8cb615b0b601c166d61101376c48c7f3b"
+    "sha256": "dba3dc54c04268d4d7d9290df01109ed5d4f3561ba02fbe15c25426d26745c82"
   },
   {
     "path": "GRAFIK/BACKSAND.BMP",
@@ -978,7 +978,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BACKSAND.png",
     "file": "pack/GRAFIK/BACKSAND.BMP",
-    "sha256": "6499028c3c4a32b81cc9add9936a05fa1f30a6d716d44d79dbbde80cbc38dd82"
+    "sha256": "8e6f874e1fa33e276368d0febddb21e7d32e577e7842ca2982a3d3b590ca9fc1"
   },
   {
     "path": "GRAFIK/BAUWIN1.BMP",
@@ -988,7 +988,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "abb41f0a23dc8e7ada0e85c11b5caef7a229d57875ee8f738adc3db9e6971f9e"
+    "sha256": "5bbb9064f885911412aea2e66c369f1c85ff836c46f9240e2b8c01252c255881"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -998,7 +998,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "be110b0cf49be301c2f242f14d32970acf2baa850f8f4e5f9ca0a3ce0fe7f350"
+    "sha256": "de4c383f104702b27bd9871e6300cf68c8d7d97302ea16da2fcb904262562b77"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1153,7 +1153,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMBUTPRE.png",
     "file": "pack/GRAFIK/BMBUTPRE.BMP",
-    "sha256": "59dbc6d6138622eaf31ae6b7451b3d72f91caed65d17faef5af0cdc9cdf6671e"
+    "sha256": "615d3dc3769e513aa4fcc00584715fc1f33cee44f09595afc8c6d2a47a6137ab"
   },
   {
     "path": "GRAFIK/BMDOWNPR.BMP",
@@ -1163,7 +1163,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMDOWNPR.png",
     "file": "pack/GRAFIK/BMDOWNPR.BMP",
-    "sha256": "918a37fca9b61a3253d62193fc86b4c75c1b71897429226065e7cb116d676b3d"
+    "sha256": "2906a3eb62bcba89a163429ed68968e3c77ddaa5de67012782b75162204699e0"
   },
   {
     "path": "GRAFIK/BMDRBUPR.BMP",
@@ -1173,7 +1173,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMDRBUPR.png",
     "file": "pack/GRAFIK/BMDRBUPR.BMP",
-    "sha256": "c9ab73c38220dd350d0589d115649938220f4c17484607a8ee960ac1e85500d3"
+    "sha256": "22a6f9176fdac2bd096aeac4ae3ac20f8af377548a9076ad0f3272f01dfc0fa0"
   },
   {
     "path": "GRAFIK/BMDREHBU.BMP",
@@ -1183,7 +1183,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMDREHBU.png",
     "file": "pack/GRAFIK/BMDREHBU.BMP",
-    "sha256": "c69aced207c41ba75568d13d7c41320e3dfa566b2c39c4f43377f0c51ebf9d83"
+    "sha256": "dfda343be06ec1dd5396bd70a922a6312872175fd2b657134dc7d766f34e93b6"
   },
   {
     "path": "GRAFIK/BMLINK.BMP",
@@ -1233,7 +1233,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMUPPRES.png",
     "file": "pack/GRAFIK/BMUPPRES.BMP",
-    "sha256": "e63321f728fc9e42ce38594be2637917d210a13c3adac3fe008ebf0d9dfedbac"
+    "sha256": "36828498cacaa832ec5653981c405f2ca499881fc179afa217fc9991acd45927"
   },
   {
     "path": "GRAFIK/BRANDEN.BMP",
@@ -1719,41 +1719,45 @@
     "path": "GRAFIK/GFXHAUS1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Painted buildings with native sprite masks",
     "edition": "Shared",
+    "source": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "17f47ee418b327d7a1e811618d33d044b74d7db1d38d08bed0d255bff7866356"
+    "sha256": "0e7d64a59e90d6e6c91077656a56c8e768c1f09e4b20eec3ebc683c020c75ff1"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Painted buildings with native sprite masks",
     "edition": "Shared",
+    "source": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "005c01c1abb0d2269f44c1c1f2b84324cb17179d4c9672f1fc89056b17fd4409"
+    "sha256": "0307c1a97f4465a103787d225e2d0444fb097e66b927f87da071f1062fc18fce"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Painted buildings with native sprite masks",
     "edition": "Shared",
+    "source": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "61cdf1327d92b38a4aa5b04e18478115b9e79bc4ffbd74ce3e5ecbf9d37b8ae6"
+    "sha256": "6b14e00e689c1bb5582340580bf1d9a585e29c172060434fd10a92d821d54e28"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Painted buildings with native sprite masks",
     "edition": "Shared",
+    "source": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "3b594762b007a0af8fc9b9327bc710fe5849554c07826d5e058ba2c7821a651f"
+    "sha256": "1569e18e75a4ae9f9f9f7c5fdf60c4f2e8aaedc795facdc3f0477e44135b2e8d"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -7745,7 +7749,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/AUSWAHL.TXT",
-    "sha256": "33f6d38abeb2cafab83fe9347125ae55edb5294971a966ba1595d552aed39aaa"
+    "sha256": "7e96d494ba7b26bdebe3669669a29d108b0745d9e0e584f1a44b0c38cbcd93ca"
   },
   {
     "path": "TEXTE/BAUMENU.TXT",
@@ -7754,7 +7758,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/BAUMENU.TXT",
-    "sha256": "3bba87d096519cdfae1c0ab5aeaa487884ca5cb4190690ac7dcb3aeedda3bd82"
+    "sha256": "c725ff2327f73b9b872345099ff00d4452c7638aec2f932d8506ecec750f2824"
   },
   {
     "path": "TEXTE/FEHLER.TXT",
@@ -7790,7 +7794,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "8d7878e66afd991deb97267113a72a2f1d8a9589c4990b72d35fa7ea94236b92"
+    "sha256": "622c27ceedeb344371b0f48beab86b18f69cff1ca3fbad912f1665eb94d41e60"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -7988,7 +7992,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUMENU.DAT",
-    "sha256": "ae5f65815952fffd0467ec03ece46c73a9256c946d6169ef30db611220109fae"
+    "sha256": "9d0bfdc9490f648b328605ba3505b1c9c03277ab37a6b2047dcd340eb740fc65"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
@@ -7997,7 +8001,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "4cb1d0c34792439d802e215301f4fa30387fccb8ea085171c25aa9948f0ad323"
+    "sha256": "8c260ddd8afbcd44d086e3297d0628ed00c905ad5b0117372beb0a76533b2b27"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8195,7 +8199,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "5f803e5bf081c29e1e8202c9e1986aa2d4214cf13bce590c8287652beeef733e"
+    "sha256": "eece2ca1c5e0ba48e2490881a3b007108e3c112a3cd492909f5a600bdb94d23a"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -11222,7 +11226,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/AUSWAHL.TXT",
-    "sha256": "907593ad0bf92946af2e5182a56dc18eea482f41c5dfb504acbaef6eea12f6fb"
+    "sha256": "a4282ed47dcb36d7bdeb21fb7e923fbbfd11f4a939ca796aef962e73b3159b4f"
   },
   {
     "path": "TEXTE/BAUMENU.TXT",
@@ -11231,7 +11235,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/BAUMENU.TXT",
-    "sha256": "b9f1ac1f235df4110145287347466db1bf688358b8810c2a6ecbed70e6af678d"
+    "sha256": "0ac57f88ad590c3ab65424dc5062dc5b45eeda124fab82e2479c7a425a6c51e5"
   },
   {
     "path": "TEXTE/FEHLER.TXT",
@@ -11267,7 +11271,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "62753b9e43076ee76f7325d5e37b984036b90d9569ceb9888a206bcacf50770e"
+    "sha256": "e08d52e6f0c830d85185954e07af55e92e90dc34527a7cb0da79f282dc72d8ac"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",

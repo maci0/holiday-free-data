@@ -1,9 +1,9 @@
-Build categories
-Lodging
-Dining
-Leisure
-Harbor
-Transport
-Utilities
-Landscape
-Landmarks
+Build time
+Day
+Days
+Week
+Weeks
+Month
+Months
+Year
+Years
