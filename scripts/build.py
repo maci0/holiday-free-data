@@ -246,6 +246,21 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     return control(size, name)
 
 
+def island_icon() -> Image.Image:
+    art = Image.new("RGB", (768, 768), "#173745")
+    draw = ImageDraw.Draw(art)
+    draw.rounded_rectangle((44, 44, 724, 724), radius=119, fill="#286970")
+    draw.pieslice((44, 44, 724, 724), 195, 345, fill="#408e91")
+    draw.ellipse((490, 123, 620, 253), fill="#ffcb70")
+    draw.polygon(((180, 561), (295, 540), (386, 559), (563, 538), (648, 552),
+                  (638, 599), (529, 615), (380, 624), (245, 611)), fill="#6bafa0")
+    draw.polygon(((139, 517), (230, 488), (355, 496), (540, 484), (627, 506),
+                  (546, 546), (228, 553)), fill="#163744")
+    draw.polygon(((343, 153), (350, 470), (168, 460)), fill="#fff1cf")
+    draw.polygon(((389, 218), (548, 451), (389, 472)), fill="#f6ad61")
+    return art
+
+
 def write_icon(path: Path, artwork: Image.Image) -> None:
     sizes = (16, 32, 48)
     directory = bytearray(struct.pack("<HHH", 0, 1, len(sizes)))
@@ -535,8 +550,15 @@ def build(entry: Entry) -> dict[str, object]:
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
     elif kind == "ico":
-        write_icon(path, postcard((192, 192), key))
-        row["method"] = "Original coastal illustration"
+        artwork = island_icon()
+        write_icon(path, artwork)
+        master = ART / "island-icon.webp"
+        artwork.save(master, lossless=True)
+        row["source"] = master.relative_to(ROOT).as_posix()
+        preview = preview.with_suffix(".png")
+        artwork.resize((48, 48), Image.Resampling.LANCZOS).save(preview)
+        row["preview"] = preview.relative_to(ROOT).as_posix()
+        row["method"] = "Sailboat icon with Win16 frames and a full-resolution master"
     elif kind == "score":
         path.write_bytes(bytes(10 * 7 * (3 * 21 + 4)))
         row["method"] = "Empty native high-score table"

@@ -4231,10 +4231,12 @@
     "path": "HOLIDA1A.ICO",
     "kind": "ico",
     "status": "draft",
-    "method": "Original coastal illustration",
+    "method": "Sailboat icon with Win16 frames and a full-resolution master",
     "edition": "Shared",
+    "source": "art/island-icon.webp",
+    "preview": "browser/previews/de/HOLIDA1A.png",
     "file": "pack/HOLIDA1A.ICO",
-    "sha256": "5d865b7ed9b90b347ea97f250b25f1a1763eeccec29deeaf3c53c5cd4b9ca423"
+    "sha256": "e0bbb43f8683ad53b95ee2638b503fa0a0fb43bc6124262d644737496af983f0"
   },
   {
     "path": "MAPS/TUTORIAL.MAP",
