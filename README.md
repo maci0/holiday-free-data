@@ -9,6 +9,8 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 | [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Full English game window showing landscaped island parks](screenshots/island-parks.png)](screenshots/island-parks.png) |
 | **English edition · Sports facilities** | **German edition · Island runway** |
 | [![Completed sports facilities in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
+| **German edition · Westwind results** | **English edition · West wind results** |
+| [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
 Terrain is lit from the left and slightly in front, so slopes facing left or toward the viewer brighten, slopes facing right or away darken, and hills read at native scale.
 
@@ -33,7 +35,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 
 The German catalog covers the 799 native asset paths in the local German extraction. The English catalog combines shared paths, path references recovered from the English Pascal source, and candidate filenames for localized assets. An English media extraction is still needed to verify the inventory, especially speech filenames and the dimensions of English-only bitmaps. The installed packs cover the media and data basenames embedded in both executables. This check covers literal filenames. The installer creates `setup.dat`, and the game writes `Last.map`.
 
-All 1,179 catalog rows have replacement files. Source-built installations loaded the tutorial and verified save and reload through the in-game menus in both editions. All 18 challenges loaded their expected saves and event tables. English Turning Tide reached its victory film, results screen, and saved record. Headland Light also completed after paid terrain edits joined its two land regions. [See the Headland Light results](screenshots/headland-victory.png). The remaining challenge endings and individual assets still need in-game verification.
+All 1,179 catalog rows have replacement files. Source-built installations loaded the tutorial and verified save and reload through the in-game menus in both editions. All 18 challenges loaded their expected saves and event tables. English Turning Tide reached its victory film, results screen, and saved record. Headland Light also completed after paid terrain edits joined its two land regions. [See the Headland Light results](screenshots/headland-victory.png). West Wind reached its victory film, results screen, and saved score in both editions. The remaining challenge endings and individual assets still need in-game verification.
 
 ## Running a source build
 
