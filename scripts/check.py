@@ -116,15 +116,26 @@ def main() -> None:
                 if path.stem.upper() == "HAUSPOS":
                     lines = raw.splitlines()
                     assert len(lines) == 673 and all(len(line) == 60 for line in lines), path
-                    for sheet in ("GFXHAUS1","GFXHAUS5","GFXHAUS6","GFXHAUS9"):
+                    footprints = (path.parent / "HAUSNR.DAT").read_text().splitlines()
+                    bank_names = {1: "GFXHAUS1", 2: "GFXHAUS6", 4: "GFXHAUS5", 9: "GFXHAUS9"}
+                    sprites_by_bank: dict[int, set[bytes]] = {bank: set() for bank in bank_names}
+                    for footprint in footprints:
+                        _, _, first, _, _, _, count, bank = (
+                            int(footprint[i:i+5]) for i in range(0, 40, 5)
+                        )
+                        sprites_by_bank[bank].update(lines[first:first+count])
+                    for bank, sheet in bank_names.items():
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
-                            for line in set(lines):
+                            for line in sprites_by_bank[bank]:
                                 height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))
                                 assert (roof, ground) == (0, 1), path
                                 assert mx == x+width and y == my
-                                assert mx+width <= image.width and y+height <= image.height
+                                assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+                    site = footprints[31]
+                    first = int(site[10:15])
+                    assert len(set(lines[first:first+3])) == 3, path
                 if path.stem.upper().startswith("EREIGN"):
                     lines = raw.splitlines()
                     assert len(lines) == 41 and all(len(line) == 120 for line in lines), path

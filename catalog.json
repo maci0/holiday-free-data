@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "eece2ca1c5e0ba48e2490881a3b007108e3c112a3cd492909f5a600bdb94d23a"
+    "sha256": "6fe696e760092684df9d2cdb8864cf26ef3eb227bc27fa8ac14491085c5d6efa"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1758,12 +1758,12 @@
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Painted buildings with native sprite masks",
+    "method": "Supersampled foundations and material stacks with native sprite masks",
     "edition": "Shared",
-    "source": "art/resort-buildings.webp",
+    "source": "art/construction-sites.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "1569e18e75a4ae9f9f9f7c5fdf60c4f2e8aaedc795facdc3f0477e44135b2e8d"
+    "sha256": "01653d4bea024ec309fb337207ae02e020156862e11e4af3f1549a9483b7fb1c"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -8210,7 +8210,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "eece2ca1c5e0ba48e2490881a3b007108e3c112a3cd492909f5a600bdb94d23a"
+    "sha256": "6fe696e760092684df9d2cdb8864cf26ef3eb227bc27fa8ac14491085c5d6efa"
   },
   {
     "path": "DATA/HAUSPREI.DAT",

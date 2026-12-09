@@ -2,12 +2,14 @@
 from collections.abc import Sequence
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageEnhance, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
 WIDTH = 64
 HEIGHT = 32
 VARIANT_COUNT = 20
 PALM_KIND = 12
+CONSTRUCTION_KIND = 31
+SITE_X = 256
 # Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
 FOOTPRINTS = (
     (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
@@ -31,7 +33,7 @@ QUARTER_TURN_PAIRS = (
     (13,14), (15,16), (40,41), (42,43), (44,45), (46,47), (48,49), (50,51),
     (81,82), (83,84), (85,86), (121,122), (123,124),
 )
-ANIMATED_FRAMES = {0:3, 11:4, PALM_KIND:10, 21:2, 31:3, 36:10, 52:6, 59:2}
+ANIMATED_FRAMES = {0:3, 11:4, PALM_KIND:10, 21:2, CONSTRUCTION_KIND:3, 36:10, 52:6, 59:2}
 
 
 def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
@@ -141,7 +143,32 @@ def painted_sprite(
     return sprite.convert("RGB"), silhouette
 
 
-def building_sheet(size: tuple[int, int], seed: int, art: Path) -> Image.Image:
+def construction_site(variant: int) -> Image.Image:
+    scale = 4
+    sprite = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
+    draw = ImageDraw.Draw(sprite)
+
+    def shape(points: tuple[tuple[int, int], ...], fill: str) -> None:
+        draw.polygon([(x * scale, y * scale) for x, y in points], fill=fill)
+
+    shape(((4, 17), (32, 3), (60, 17), (32, 31)), "#aa7953")
+    shape(((8, 17), (32, 5), (56, 17), (32, 29)), "#c79b6c")
+    shape(((17, 17), (32, 10), (47, 17), (32, 24)), "#8d8070")
+    shape(((20, 16), (32, 10), (44, 16), (32, 22)), "#b9b2a1")
+    shape(((20, 16), (32, 22), (32, 24), (20, 18)), "#797567")
+    shape(((32, 22), (44, 16), (44, 18), (32, 24)), "#686454")
+    x = (11, 38, 27)[variant]
+    y = (14, 15, 22)[variant]
+    shape(((x, y), (x + 9, y - 4), (x + 16, y), (x + 7, y + 4)), "#e1b780")
+    shape(((x, y), (x + 7, y + 4), (x + 7, y + 6), (x, y + 2)), "#95653d")
+    shape(((x + 7, y + 4), (x + 16, y), (x + 16, y + 2), (x + 7, y + 6)), "#ad784a")
+    for px, py in ((10, 16), (31, 6), (53, 16), (32, 27)):
+        draw.line((px * scale, (py - 5) * scale, px * scale, py * scale), fill="#6c4d38", width=scale)
+        draw.point((px * scale, (py - 5) * scale), fill="#f4cb78")
+    return sprite
+
+
+def building_sheet(size: tuple[int, int], seed: int, art: Path, include_sites: bool) -> Image.Image:
     sheet = Image.new("RGB", size)
     with Image.open(art / "resort-buildings.webp") as master:
         buildings = [painted_sprite(master, cell, 4) for cell in range(16)]
@@ -160,6 +187,18 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path) -> Image.Image:
         mask.paste("black", (*position, position[0] + sprite.width, position[1] + sprite.height), silhouette)
         sheet.paste(color, (x, y))
         sheet.paste(mask, (x + WIDTH, y))
+    if include_sites:
+        master = Image.new("RGBA", (WIDTH * 4 * 3, HEIGHT * 4))
+        for variant in range(3):
+            artwork = construction_site(variant)
+            master.paste(artwork, (variant * WIDTH * 4, 0))
+            tile = artwork.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+            mask = tile.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+            y = variant * HEIGHT
+            sheet.paste(tile.convert("RGB"), (SITE_X, y), mask)
+            sheet.paste("white", (SITE_X + WIDTH, y, SITE_X + 2 * WIDTH, y + HEIGHT))
+            sheet.paste("black", (SITE_X + WIDTH, y, SITE_X + 2 * WIDTH, y + HEIGHT), mask)
+        master.save(art / "construction-sites.webp", lossless=True)
     return sheet
 
 
@@ -168,16 +207,16 @@ def positions() -> list[str]:
     sprite_by_kind = {
         0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
         10: 10, 11: 11, 13: 2, 14: 2, 15: 1, 16: 1, 17: 12, 18: 12,
-        28: 17, 31: 16, 32: 18, 33: 18, 40: 13, 41: 13, 42: 13, 43: 13, 53: 12, 54: 12, 76: 11, 87: 14,
+        28: 17, 32: 18, 33: 18, 40: 13, 41: 13, 42: 13, 43: 13, 53: 12, 54: 12, 76: 11, 87: 14,
         88: 14, 89: 14, 90: 14, 91: 14,
     }
     class_sprite = {0: 2, 1: 12, 2: 5, 3: 15, 4: 6, 5: 7, 6: 11, 8: 10, 9: 13}
     for kind, (_, _, first, _, _, _, frame_count, _) in enumerate(footprints()):
         assert len(rows) == first
         sprite = sprite_by_kind.get(kind, class_sprite.get(KIND_CODES[kind][1], 1))
-        for _ in range(frame_count):
+        for frame in range(frame_count):
             index = 0 if kind == PALM_KIND else 1 + sprite
-            x, y = coordinates(index)
+            x, y = (SITE_X, frame * HEIGHT) if kind == CONSTRUCTION_KIND else coordinates(index)
             fields = (HEIGHT, WIDTH, x, y, x+WIDTH, y, 7, 0, 0, 0, 1, 0)
             rows.append("".join(f"{value:5d}" for value in fields))
     return rows + [rows[0]] * (673 - len(rows))
