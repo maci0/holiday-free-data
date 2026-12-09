@@ -4490,10 +4490,11 @@
     "path": "SOUND/BIKE38B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/bike38b.flac",
     "file": "pack/SOUND/BIKE38B.WAV",
-    "sha256": "000dd0a5f16921c3d5124f528c767844291ebd4ccd913dcae4f8c16c3fdb4b17"
+    "sha256": "869e05dee6aff8e445f7e4dc8d929f805b1dbd5cc796fe378810c5aea4530a33"
   },
   {
     "path": "SOUND/BRANDUNG.WAV",
@@ -4509,10 +4510,11 @@
     "path": "SOUND/BREMS8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/brems8b.flac",
     "file": "pack/SOUND/BREMS8B.WAV",
-    "sha256": "761b0534803a1c8013f50b34b3a5bb959a7d8d056d6e6a8ad68642941e1307fb"
+    "sha256": "7462301264e27b693edfe2dff4695f4ae31f96587df4262fdcf6e26ae22307e2"
   },
   {
     "path": "SOUND/BUTTHI8B.WAV",
@@ -4632,10 +4634,11 @@
     "path": "SOUND/FLIEGST2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/fliegst2.flac",
     "file": "pack/SOUND/FLIEGST2.WAV",
-    "sha256": "762a24e8d72356566c92b88d7640e00c7f46934d26039341fb73492af9963bd6"
+    "sha256": "b27cefb63de645672ba9602cce3110940be0d68661c670697db235a1a42574a9"
   },
   {
     "path": "SOUND/HAMMER.WAV",
@@ -4669,28 +4672,31 @@
     "path": "SOUND/HUBLOP8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hublop8b.flac",
     "file": "pack/SOUND/HUBLOP8B.WAV",
-    "sha256": "a3b8cb3968689374b95db0991b1fa347360fa1ad382b4dfacd4066f9ba8a28e0"
+    "sha256": "3dafc9f68e077db8b92f9fb798c35a08c12c67670d12ffbb87d4a975258e8558"
   },
   {
     "path": "SOUND/HUPE.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hupe.flac",
     "file": "pack/SOUND/HUPE.WAV",
-    "sha256": "39e5f4a9a4cef2a423ae6666909d20858a1daa4625feb2da24b3df9c35ded6c9"
+    "sha256": "a292af35a60bc7682307a2bd55762296c83f0c00cd82882915ee8847c0fa0381"
   },
   {
     "path": "SOUND/HUPE3.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hupe3.flac",
     "file": "pack/SOUND/HUPE3.WAV",
-    "sha256": "9bcab8e4ccad87c41ebb456d89fafb020c5efc59f1affde910e3c2081afa9664"
+    "sha256": "488a23cb000c7ccaf0f84b93be746f0ae1b7fe5b42bee5318ea3c78cfe96ba5e"
   },
   {
     "path": "SOUND/KLAERKU.WAV",
@@ -4753,10 +4759,11 @@
     "path": "SOUND/NEBEL48B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/nebel48b.flac",
     "file": "pack/SOUND/NEBEL48B.WAV",
-    "sha256": "0a6e1463cda135d61c9f6b104c4d637224dd874fe05b2695d21b3da78aa26dc1"
+    "sha256": "9edb2600be5bf1d77c7c535395e76ff3619a8e2092a5e8e2b7b36e997ce618fd"
   },
   {
     "path": "SOUND/NEWSKURZ.WAV",
@@ -4810,10 +4817,11 @@
     "path": "SOUND/STRASB8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/strasb8b.flac",
     "file": "pack/SOUND/STRASB8B.WAV",
-    "sha256": "dcd2b9f0093a842989183074b4cec3772ba795803d891cc18a6e34abccca6ad7"
+    "sha256": "7cefb667ac767cb5c35fdbdfec3dc412cca1029c9d6c0acfd5b45bf9a8b30903"
   },
   {
     "path": "SOUND/WAAL.WAV",
@@ -4868,10 +4876,11 @@
     "path": "SOUNDLO/BIKE38B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/bike38b.flac",
     "file": "pack/SOUNDLO/BIKE38B.WAV",
-    "sha256": "bd8a1fdde7044c1767a22b546e6f66349555ec8b2c478d5ca2e09bb3bc52e0b1"
+    "sha256": "c52284ab09021ed102ef56bffae1cb765f358566515ca8fb20f1ec1080d274b2"
   },
   {
     "path": "SOUNDLO/BRANDUNG.WAV",
@@ -4887,10 +4896,11 @@
     "path": "SOUNDLO/BREMS8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/brems8b.flac",
     "file": "pack/SOUNDLO/BREMS8B.WAV",
-    "sha256": "d9457a102442b78a161433ebe44f1e458f1a13b8950eede42f05c45896fe2124"
+    "sha256": "4e7f928154b850fcddc56b4b7134f7165708ae48f628c7aa625ae23531b9358f"
   },
   {
     "path": "SOUNDLO/BUTTHI8B.WAV",
@@ -5010,10 +5020,11 @@
     "path": "SOUNDLO/FLIEGST2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/fliegst2.flac",
     "file": "pack/SOUNDLO/FLIEGST2.WAV",
-    "sha256": "7f2f4ad0eb4f859c1bcbfa16c86dae1d51efc366e881b6eadce0e99bd229b520"
+    "sha256": "2b9c0c816abbeb7a171f8e536a946931f2ffbb62fd2fab6f71ed6484a2c01142"
   },
   {
     "path": "SOUNDLO/HAMMER.WAV",
@@ -5047,28 +5058,31 @@
     "path": "SOUNDLO/HUBLOP8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hublop8b.flac",
     "file": "pack/SOUNDLO/HUBLOP8B.WAV",
-    "sha256": "96a188904b16f1236a25ae258c6d29524bf71d701046bdfa9986d793bb08c94f"
+    "sha256": "cc38666f92e9359f092697ba7cf7ad4b3b5208c06caf4098f9c16cd80256de85"
   },
   {
     "path": "SOUNDLO/HUPE.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hupe.flac",
     "file": "pack/SOUNDLO/HUPE.WAV",
-    "sha256": "b6ed47860657ccfab913d4b9068f023cd8e1a47bae9e2e064039789f5deac2fe"
+    "sha256": "1aafe91a855b0e541a066b4211b34b6c8fa9befd45235cca9f73c584986c1644"
   },
   {
     "path": "SOUNDLO/HUPE3.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hupe3.flac",
     "file": "pack/SOUNDLO/HUPE3.WAV",
-    "sha256": "4c55675231202440f1f79174ecfe8350e1d6e1479525b3e8073c6724d7151b72"
+    "sha256": "59b2266acbd5682ee5fb0ba7a34da98a8f27b900f95fa0e04c41b8c94248c223"
   },
   {
     "path": "SOUNDLO/KLAERKU.WAV",
@@ -5131,10 +5145,11 @@
     "path": "SOUNDLO/NEBEL48B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/nebel48b.flac",
     "file": "pack/SOUNDLO/NEBEL48B.WAV",
-    "sha256": "8dca0deee4771c339ce0bcd00de528e7bab2672a06d2bb9e4c0c89a0638a6cd5"
+    "sha256": "f72d6c39c401ee362e398358b4537af8c227e01e32a70a80e3849b021de9ddc0"
   },
   {
     "path": "SOUNDLO/NEWSKURZ.WAV",
@@ -5188,10 +5203,11 @@
     "path": "SOUNDLO/STRASB8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original transport sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/strasb8b.flac",
     "file": "pack/SOUNDLO/STRASB8B.WAV",
-    "sha256": "acd72277cd32e25bd3796fc9ea63a3ee8cce36f0d99f5e47c71dd52cc0a6e4dd"
+    "sha256": "7da521eb8d8ac6c4377e24976641b091549e39c07d1e2351b2ee3a0cf567d5a4"
   },
   {
     "path": "SOUNDLO/WAAL.WAV",

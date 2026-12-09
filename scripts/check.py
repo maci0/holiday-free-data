@@ -24,6 +24,7 @@ from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_S
 from sports_art import SPORTS_SLOTS
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, ROADS, SLOPES
+from transport_sounds import TRANSPORT_DURATIONS
 
 # Saved slopes index corner heights before the renderer rotates them.
 SAVED_SLOPE_DELTAS = (
@@ -137,8 +138,8 @@ def main() -> None:
                         assert max(frames)-min(frames) >= 35, path
                     elif "source" in row:
                         name = path.stem.lower()
-                        if name in CUES:
-                            duration, _ = CUES[name]
+                        if name in CUES or name in TRANSPORT_DURATIONS:
+                            duration = CUES[name][0] if name in CUES else TRANSPORT_DURATIONS[name]
                             assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
                             if audio.getframerate() == 22050:
                                 check_cue_master(ROOT / row["source"], duration)
