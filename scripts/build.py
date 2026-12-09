@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
-from animation_art import SHEETS, actor_sheet
+from animation_art import SHEETS, actor_preview, actor_sheet
 from auction_art import auction_art
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
@@ -629,6 +629,10 @@ def build(entry: Entry) -> dict[str, object]:
         if painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)
+        if name in {"auto", "groundan"}:
+            comparison = preview.with_suffix(".comparison.png")
+            actor_preview(name.upper(), indexed).save(comparison)
+            row["comparisonPreview"] = comparison.relative_to(ROOT).as_posix()
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
     elif kind == "ico":

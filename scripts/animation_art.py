@@ -16,6 +16,11 @@ ROAD_FRAMES = range(155, 203)
 HARBOR_FRAMES = range(307, 331)
 DEMOLITION_FRAMES = range(331, 339)
 BULLDOZER_FRAMES = range(60, 68)
+VEHICLE_SEQUENCES = (
+    *(range(start, start + 8) for start in range(HARBOR_FRAMES.start, HARBOR_FRAMES.stop, 8)),
+    DEMOLITION_FRAMES, BULLDOZER_FRAMES,
+    *(range(start, start + 8) for start in range(AIRCRAFT_FRAMES.start, ROAD_FRAMES.stop, 8)),
+)
 HARBOR_SCALE = 4
 COLORS = ("#d0a059","#608aa1","#b1554a","#73a075","#9e76a1","#ddd2ad")
 
@@ -409,6 +414,22 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
     if bank == 11:
         activity_master.save(art / "island-activities.webp", lossless=True)
     return sheet
+
+
+def actor_preview(name: str, sheet: Image.Image) -> Image.Image:
+    sequences = ACTIVITY_SEQUENCES if name == "GROUNDAN" else VEHICLE_SEQUENCES
+    frames = metrics()
+    side = frames[sequences[0].start][0]
+    preview = Image.new("RGBA", (side * max(map(len, sequences)), side * len(sequences)))
+    rgb = sheet.convert("RGB")
+    for row, sequence in enumerate(sequences):
+        for column, frame in enumerate(sequence):
+            height, width, x, y, mask_x, mask_y, *_ = frames[frame]
+            color = rgb.crop((x, y, x + width, y + height)).convert("RGBA")
+            mask = rgb.crop((mask_x, mask_y, mask_x + width, mask_y + height))
+            color.putalpha(mask.convert("L").point(lambda value: 255 - value))
+            preview.paste(color, (column * side, row * side))
+    return preview
 
 
 def fields(values: tuple[int,...] | list[int], width: int) -> str:

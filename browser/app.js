@@ -64,7 +64,7 @@ async function details(row) {
   if (["bmp", "ico", "avi"].includes(row.kind)) {
     const gamePreview = row.kind === "avi" ?
       create("video", {src: path, poster: url(row.poster), controls: true, preload: "metadata"}) :
-      create("img", {src: path, alt: `Game-size preview of ${row.path}`});
+      create("img", {src: row.comparisonPreview ? url(row.comparisonPreview) : path, alt: `Game-size preview of ${row.path}`});
     if (compareArtwork) {
       const artwork = create("img", {src: url(row.source), alt: `Full-resolution artwork for ${row.path}`});
       const comparison = create("div", {className: "artwork-comparison"});

@@ -1002,6 +1002,7 @@
     "method": "Aircraft, road traffic, harbor vessels, bulldozer cursor, and demolition dust in native frames",
     "edition": "Shared",
     "source": "art/vehicle-effects.webp",
+    "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
     "sha256": "a69202d34087bb4d0eb5e554f42245921fa4dec656bb4bfcafb55336c79072f7"
@@ -1883,6 +1884,7 @@
     "method": "Tennis, shark, and whale motion in native animation frames",
     "edition": "Shared",
     "source": "art/island-activities.webp",
+    "comparisonPreview": "browser/previews/de/GRAFIK/GROUNDAN.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
     "sha256": "61f91eeac4b499415421afda2e40fca1206b629eb188ba8400a7314ff3c20cd5"

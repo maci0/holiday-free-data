@@ -12,7 +12,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS
+from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, actor_preview
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
@@ -102,6 +102,11 @@ def main() -> None:
                             assert expected is not None
                             expected = [expected[0], DETAIL_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
+                        if path.stem.upper() in {"AUTO", "GROUNDAN"}:
+                            with Image.open(ROOT / row["comparisonPreview"]) as comparison:
+                                expected_comparison = actor_preview(path.stem.upper(), image)
+                                assert comparison.size == expected_comparison.size, path
+                                assert comparison.tobytes() == expected_comparison.tobytes(), path
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
                                 assert image.convert("RGB").tobytes() == preview.convert("RGB").tobytes(), path
