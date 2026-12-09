@@ -11499,7 +11499,7 @@
     "preview": "browser/previews/en/SZENARIO/KOENIG.png",
     "design": "terrain/en/SZENARIO/KOENIG.json",
     "file": "english-overlay/SZENARIO/KOENIG.HIS",
-    "sha256": "3483025e18a583d1e6b63ad569e3ca8ce01174bc5a60d631618e51870ff57e33"
+    "sha256": "46943e929fbe59700b8661bfa8092a1875ea53909f5a39ec356f18710d9c3d47"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -11772,7 +11772,7 @@
     "preview": "browser/previews/en/UPGRADE/Camper.png",
     "design": "terrain/en/UPGRADE/Camper.json",
     "file": "english-overlay/UPGRADE/Camper.his",
-    "sha256": "7494edb1818f80279b0688621f482ac669146183bc6970b5e7c8b079959b5256"
+    "sha256": "909f57112612280b5bade546b93aab0d424396d8444a2ce9ca9d7582dc4fcbd9"
   },
   {
     "path": "UPGRADE/Challeng.his",
@@ -11805,7 +11805,7 @@
     "preview": "browser/previews/en/UPGRADE/PRWunder.png",
     "design": "terrain/en/UPGRADE/PRWunder.json",
     "file": "english-overlay/UPGRADE/PRWunder.his",
-    "sha256": "a7cd7245a4c8bd9a48bcfd7eefe71ff7ab96d655100be57fcb9bdd663d62e3dd"
+    "sha256": "a2b74d38ee08315c40f2540b55400615a4cdf29fae1f8e0d90920779bcf00381"
   },
   {
     "path": "UPGRADE/Weltwund.his",
