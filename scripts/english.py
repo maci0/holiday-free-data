@@ -79,10 +79,10 @@ CAPTIONS["HIGHSCO2"] = CAPTIONS["SZENARIO"][13::2]
 CAPTIONS["HIGHSCOR"] = ["Harbor records", "Close", "Remove entry", "Island challenges", *CHALLENGES,
                        "Rank", "Business", "Result", "Date", "New game", "Back"]
 CAPTIONS["BAUMENU"] = [
-    "Planning office", "Guesthouses", "Dining", "Leisure", "Shore", "Harbor", "Transport",
-    "Utilities", "Parks", "Sports", "Water", "Landmarks", "Island services",
-    "Structure", "Rotate", "Previous", "Next", "Site", "Cost", "Build",
-    "Demolish", "Info", "Close", "Selection",
+    "Planning office", "Houses", "Hotels", "Dining", "Shops", "Sports", "Leisure",
+    "Nature", "Roads", "Rental", "Airfield", "Harbor", "Utilities",
+    "Details", "Price", "Build time", "Costs", "£", "Capacity",
+    "Beds", "Return", "Revenue", "Cancel", "Select",
 ]
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((

@@ -1,5 +1,7 @@
 """German strings and tuning values written for the replacement pack."""
 
+from animation_art import animation_tables
+from construction_menu import build_menu_table
 from building_art import ai_rules, attributes, footprint_rows, positions
 from terrain_art import terrain_tables
 
@@ -96,10 +98,10 @@ CHALLENGES = CAPTIONS["SZENARIO"][::2][:6]
 CAPTIONS["HIGHSCOR"] = ["Hafenrekorde", "Schliessen", "Eintrag entfernen", "Inselaufgaben", *CHALLENGES,
                        "Rang", "Betrieb", "Ergebnis", "Datum", "Neues Spiel", "Zurueck"]
 CAPTIONS["BAUMENU"] = [
-    "Bauamt", "Gaestehaeuser", "Gaststaetten", "Vergnuegen", "Strand", "Hafen", "Verkehr",
-    "Versorgung", "Parks", "Sport", "Wasser", "Wahrzeichen", "Inselservice",
-    "Bauwerk", "Drehen", "Zurueck", "Weiter", "Lage", "Kosten", "Bauen",
-    "Abriss", "Info", "Schliessen", "Auswahl",
+    "Bauamt", "Häuser", "Hotels", "Essen", "Läden", "Sport", "Freizeit",
+    "Natur", "Straßen", "Verleih", "Flugplatz", "Hafen", "Versorgung",
+    "Details", "Preis", "Bauzeit", "Kosten", "DM", "Kapazität",
+    "Plätze", "Ertrag", "Umsatz", "Abbruch", "Wählen",
 ]
 CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     line for i,label in enumerate((
@@ -270,3 +272,6 @@ def accounting_table() -> list[str]:
 
 
 TABLES["ABRECHNE"] = accounting_table()
+
+TABLES.update(animation_tables())
+TABLES["BAUMENU"] = build_menu_table()

@@ -9,6 +9,8 @@ import wave
 
 from PIL import Image
 
+from animation_art import LAYOUT, SHEETS
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -102,12 +104,12 @@ def main() -> None:
 
 
 def check_render_tables(directory: Path) -> None:
-    def table(name: str, count: int, width: int = 0) -> list[list[int]]:
+    def table(name: str, count: int, width: int = 0, cell_width: int = 5) -> list[list[int]]:
         lines = (directory / (name+".DAT")).read_bytes().splitlines()
         assert len(lines) == count
         if width:
             assert all(len(line) == width for line in lines)
-            return [[int(line[i:i+5]) for i in range(0,width,5)] for line in lines]
+            return [[int(line[i:i+cell_width]) for i in range(0,width,cell_width)] for line in lines]
         return [list(map(int,line.split())) for line in lines]
 
     footprints = table("HAUSNR",127,40)
@@ -141,6 +143,41 @@ def check_render_tables(directory: Path) -> None:
                     and (-1 in choices or kind in choices)]
         assert 0 < len(eligible) <= 40, (score,class1,class2,choices)
 
+
+    sprites = table("ANIMDAT1",683,55)
+    for bank,sheet in SHEETS.items():
+        with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
+            for height,width,x,y,mx,my,*_,row_bank in sprites:
+                if row_bank != bank:
+                    continue
+                assert x+width == mx and y == my
+                assert mx+width <= image.width and y+height <= image.height
+                mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
+                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+    assert all(row[-1] in SHEETS for row in sprites)
+    road_rows = table("ANIMDAT2",1064,20)
+    offset = 0
+    for group in LAYOUT["roads"]:
+        count = sum(run[0] for run in group)
+        assert 1 <= count <= 47
+        assert road_rows[offset+count-1][-1] == 255
+        assert all(0 <= row[2] <= 7 and 0 <= row[3] <= 13 for row in road_rows[offset:offset+count-1])
+        offset += count
+    assert offset == len(road_rows) and len(LAYOUT["roads"]) == 40
+    assert all(0 <= row[-1] <= 7 for row in table("ANIMDAT3",188,15))
+    assert all(0 <= row[-1] <= 7 for row in table("ANIMDAT4",128,15))
+    assert all(0 <= value < 40 for row in table("NEINTRAG",101,12,3) for value in row)
+
+    menu = (directory / "BAUMENU.DAT").read_text().splitlines()
+    assert len(menu) == 317
+    for mode in range(12):
+        choices = [list(map(int,line.split())) for line in menu[mode*21+1:mode*21+21]]
+        assert all(len(row) == 4 and all(-1 <= n < 127 for n in row) for row in choices)
+        assert choices[0][0] >= 0 or mode == 7
+    for offset,width,height in ((253,424,186),(285,488,252)):
+        for rect in menu[offset:offset+32]:
+            x,y,right,bottom = (int(rect[i:i+5]) for i in range(0,20,5))
+            assert 0 <= x <= right < width and 0 <= y <= bottom < height
 
     accounting = (directory / "ABRECHNE.DAT").read_bytes().splitlines()
     assert len(accounting) == 84

@@ -6,15 +6,18 @@ from pathlib import Path
 import random
 import subprocess
 from concurrent.futures import ThreadPoolExecutor
+from tempfile import TemporaryDirectory
 import wave
 from typing import TypedDict, NotRequired
 from collections.abc import Sequence
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from animation_art import SHEETS, actor_sheet
 from building_art import building_sheet
 from content import CAPTIONS, TABLES
 from control_art import control
+from construction_menu import build_menu_bitmap
 import english
 from island_layout import design
 from painted_art import painting
@@ -109,6 +112,8 @@ def atlas(size: tuple[int, int], key: int) -> Image.Image:
 
 def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
+    if name in {"BAUWIN1","BAUWIN2"}:
+        return build_menu_bitmap(size)
     if name == "FONT":
         im = Image.new("RGB", size)
         ImageDraw.Draw(im).rectangle((0,0,w-1,13), fill="white")
@@ -124,7 +129,9 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return ground_atlas(size,key)
     if name.startswith("GFXHAUS"):
         return building_sheet(size,key)
-    if name.startswith(("GFX", "GROUND", "GRANIM")):
+    if name in SHEETS.values():
+        return actor_sheet(name)
+    if name.startswith("GFX"):
         return atlas(size, key)
     if name.startswith("BACK"):
         im = Image.new("RGB", size, LEAF if name == "BACKGRAS" else SAND)
@@ -133,17 +140,6 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         for _ in range(w*h//8):
             x, y = rng.randrange(w), rng.randrange(h)
             d.line((x,y,x+1,y), fill=rng.choice((FOAM, WATER) if name == "BACKGRAS" else ("#f9dca2", "#c99c75")))
-        return im
-    if name == "AUTO":
-        im = Image.new("RGB", size, "#ff00ff")
-        d = ImageDraw.Draw(im)
-        for y in range(0,h-13,16):
-            for x in range(0,w-23,26):
-                color = ROOFS[(x//26+y//16)%len(ROOFS)]
-                d.rounded_rectangle((x+2,y+5,x+22,y+11), radius=2, fill=color, outline=INK)
-                d.polygon([(x+6,y+5),(x+10,y+1),(x+16,y+1),(x+20,y+5)], fill=FOAM)
-                for axle in (6,18):
-                    d.ellipse((x+axle-2,y+9,x+axle+2,y+13), fill=INK, outline="#9badab")
         return im
     if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH", "AUKTBILD")):
         return postcard(size, key)
@@ -217,21 +213,46 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     w,h = (max(4,(n+3)//4*4) for n in size)
     frames: list[bytes] = []
     font = ImageFont.load_default(size=max(11,h//15))
-    for i in range(48):
-        im = postcard((w,h), key, i)
+    intro = path.stem.lower() in {"sunflow","titel"}
+    fps = (15 if path.stem.lower()=="sunflow" else (12 if path.parent.name=="FILMLO" else 25)) if intro else 16
+    duration = 6 if intro else 3
+    background = None
+    if intro:
+        with Image.open(ART / "airstrip.webp") as source:
+            background = ImageOps.fit(source.convert("RGB"),(w*2,h*2),Image.Resampling.LANCZOS)
+    for i in range(fps*duration):
+        if background is None:
+            im = postcard((w,h), key, i)
+        else:
+            zoom = 1 + .16*i/(fps*duration-1)
+            view_w,view_h = round(w*2/zoom),round(h*2/zoom)
+            x,y = (w*2-view_w)//2,(h*2-view_h)//2
+            im = background.crop((x,y,x+view_w,y+view_h)).resize((w,h),Image.Resampling.LANCZOS)
         d = ImageDraw.Draw(im)
         d.rectangle((0,h*.84,w,h), fill=INK)
         d.text((w/2,h*.915), title, font=font, anchor="mm", fill=SAND)
-        if i == 16:
+        if i == fps:
             poster = im.copy()
             poster.thumbnail((320,220))
             poster.save(preview.with_suffix(".png"))
         frames.append(im.tobytes())
     raw = b"".join(frames)
-    args = ("-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r","16","-i","pipe:0")
-    ffmpeg(*args,"-vcodec","cinepak","-max_strips","2",str(path),input_data=raw)
-    ffmpeg(*args,"-vcodec","libvpx-vp9","-b:v","0","-crf","30","-threads","1",
-           str(preview.with_suffix(".webm")),input_data=raw)
+    args = ("-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r",str(fps),"-i","pipe:0")
+    video = ("-vcodec","cinepak","-max_strips","2")
+    web = ("-vcodec","libvpx-vp9","-b:v","0","-crf","30","-threads","1")
+    if intro:
+        _,samples = music(key)
+        samples = samples[:duration*11025].ljust(duration*11025,b"\x80")
+        with TemporaryDirectory() as temp:
+            soundtrack = Path(temp) / "score.wav"
+            write_wave(soundtrack,samples,11025)
+            ffmpeg(*args,"-i",str(soundtrack),*video,"-ac","1","-ar","22050","-c:a","adpcm_ms",
+                   str(path),input_data=raw)
+            ffmpeg(*args,"-i",str(soundtrack),*web,"-c:a","libopus",
+                   str(preview.with_suffix(".webm")),input_data=raw)
+    else:
+        ffmpeg(*args,*video,str(path),input_data=raw)
+        ffmpeg(*args,*web,str(preview.with_suffix(".webm")),input_data=raw)
 
 
 def lines(path: Path, rows: Sequence[str]) -> None:
@@ -298,7 +319,11 @@ def build(entry: Entry) -> dict[str, object]:
         movie(path,preview,(w,h),key,(english.CLIPS if en else CLIPS)[name])
         row["preview"] = preview.with_suffix(".webm").relative_to(ROOT).as_posix()
         row["poster"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
-        row["method"] = "Original animated coastal scene, Cinepak"
+        if name in {"sunflow","titel"}:
+            row["source"] = (ART / "airstrip.webp").relative_to(ROOT).as_posix()
+            row["method"] = "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM"
+        else:
+            row["method"] = "Original animated coastal scene, Cinepak"
     elif kind in {"map", "his"}:
         source = ROOT / "terrain" / ("en" if en else "de") / relative.with_suffix(".json")
         source.parent.mkdir(parents=True, exist_ok=True)

@@ -11,37 +11,47 @@
   {
     "path": "DATA/ANIMDAT1.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/ANIMDAT1.DAT",
+    "sha256": "50c737de1cf33c10e7965d13e2ee08230babb6e581c1cf72bf0794af2d67ae1f"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/ANIMDAT2.DAT",
+    "sha256": "faa4cdb794aa471e11f85bdcecaa2cb853add122172b07bb9af4937da50b1bc1"
   },
   {
     "path": "DATA/ANIMDAT3.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/ANIMDAT3.DAT",
+    "sha256": "27339dd4d814512e9bd8768f228017af55fddaf0349d2f6b064deac651e516d1"
   },
   {
     "path": "DATA/ANIMDAT4.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/ANIMDAT4.DAT",
+    "sha256": "8677311fac2cf503411f3742f67b49c3e6644418dac47e6d3921c770dfb9f901"
   },
   {
     "path": "DATA/BAUMENU.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/BAUMENU.DAT",
+    "sha256": "ae5f65815952fffd0467ec03ece46c73a9256c946d6169ef30db611220109fae"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
@@ -279,9 +289,11 @@
   {
     "path": "DATA/NEINTRAG.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/NEINTRAG.DAT",
+    "sha256": "8745675f2363d9626a91366b29c21fed6bfa4115d6eeb5d4bd1f92bdda4e597a"
   },
   {
     "path": "DATA/PALMEPOS.DAT",
@@ -526,12 +538,13 @@
     "path": "FILMHI/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "Shared",
     "preview": "browser/previews/de/FILMHI/Sunflow.webm",
     "poster": "browser/previews/de/FILMHI/Sunflow.png",
+    "source": "art/airstrip.webp",
     "file": "pack/FILMHI/Sunflow.avi",
-    "sha256": "0f67b407ea9ee83bea1b09d728f452ebd046463d1cb2cb17c596d59e1f1b1609"
+    "sha256": "1a505c0d8f59c073767b7720a84affaeb089feb990292f0b6f0492dac3415896"
   },
   {
     "path": "FILMHI/Surfwm.avi",
@@ -559,12 +572,13 @@
     "path": "FILMHI/Titel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "Shared",
     "preview": "browser/previews/de/FILMHI/Titel.webm",
     "poster": "browser/previews/de/FILMHI/Titel.png",
+    "source": "art/airstrip.webp",
     "file": "pack/FILMHI/Titel.avi",
-    "sha256": "6be046a1b874bf749c611c10412929719c06a0df4d7674aa4971eb307ebeccf8"
+    "sha256": "17c0e1edb43ef8154a23fdc897d912f799ccc878f678f50ca9622c906b15159b"
   },
   {
     "path": "FILMHI/Tuschel.avi",
@@ -779,12 +793,13 @@
     "path": "FILMLO/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "Shared",
     "preview": "browser/previews/de/FILMLO/Sunflow.webm",
     "poster": "browser/previews/de/FILMLO/Sunflow.png",
+    "source": "art/airstrip.webp",
     "file": "pack/FILMLO/Sunflow.avi",
-    "sha256": "0f67b407ea9ee83bea1b09d728f452ebd046463d1cb2cb17c596d59e1f1b1609"
+    "sha256": "1a505c0d8f59c073767b7720a84affaeb089feb990292f0b6f0492dac3415896"
   },
   {
     "path": "FILMLO/Surfwm.avi",
@@ -812,12 +827,13 @@
     "path": "FILMLO/Titel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated coastal scene, Cinepak",
+    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "Shared",
     "preview": "browser/previews/de/FILMLO/Titel.webm",
     "poster": "browser/previews/de/FILMLO/Titel.png",
+    "source": "art/airstrip.webp",
     "file": "pack/FILMLO/Titel.avi",
-    "sha256": "6be046a1b874bf749c611c10412929719c06a0df4d7674aa4971eb307ebeccf8"
+    "sha256": "d09381384cca8d094912cc0925676d2cad9f0fc506996b5e912426ab07dc4cac"
   },
   {
     "path": "FILMLO/Tuschel.avi",
@@ -928,7 +944,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "61f29b8699333eb8989570824ac0697e2ec9d0bd2559a088971c78fadf16ec0d"
+    "sha256": "257cc4e25868797718412460dfb229315cdd132812f9f51f19d88aa8f05a682d"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -958,7 +974,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "8dbc71bcef0e2db43d02be966378e01793faec5e60b4c102a49b523ac1538332"
+    "sha256": "abb41f0a23dc8e7ada0e85c11b5caef7a229d57875ee8f738adc3db9e6971f9e"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -968,7 +984,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "217df3c74d9e687118fc25b39b6546c6eb0a5b0fb9a2cfb308eb1d18e42ef4e2"
+    "sha256": "be110b0cf49be301c2f242f14d32970acf2baa850f8f4e5f9ca0a3ce0fe7f350"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1743,7 +1759,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "ec8e1eb6a4de1674f85828f8d56ef1cf65e03988f78c7e539c45bfecc6b6495d"
+    "sha256": "dcf881f5260c0b09ea3e6dea23835491dd37086c492c12c39dbd4cbe1de92442"
   },
   {
     "path": "GRAFIK/GROUNDAN.BMP",
@@ -1753,7 +1769,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
-    "sha256": "5c8184e6c827131bfb5e17f629d5bebd8bb632801e28bc3aaf7bf90e1baea583"
+    "sha256": "b7badc843803fbb8cefc25abed28a05fb4a81b9d4bda01cd405fe5fbbc271451"
   },
   {
     "path": "GRAFIK/HAI.BMP",
@@ -7710,7 +7726,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/BAUMENU.TXT",
-    "sha256": "6a6ed7194985cfa153e167bef86f80fc6581a051d5e81dfa03421267de7fb4f5"
+    "sha256": "3bba87d096519cdfae1c0ab5aeaa487884ca5cb4190690ac7dcb3aeedda3bd82"
   },
   {
     "path": "TEXTE/FEHLER.TXT",
@@ -7904,37 +7920,47 @@
   {
     "path": "DATA/ANIMDAT1.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/ANIMDAT1.DAT",
+    "sha256": "50c737de1cf33c10e7965d13e2ee08230babb6e581c1cf72bf0794af2d67ae1f"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/ANIMDAT2.DAT",
+    "sha256": "faa4cdb794aa471e11f85bdcecaa2cb853add122172b07bb9af4937da50b1bc1"
   },
   {
     "path": "DATA/ANIMDAT3.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/ANIMDAT3.DAT",
+    "sha256": "27339dd4d814512e9bd8768f228017af55fddaf0349d2f6b064deac651e516d1"
   },
   {
     "path": "DATA/ANIMDAT4.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/ANIMDAT4.DAT",
+    "sha256": "8677311fac2cf503411f3742f67b49c3e6644418dac47e6d3921c770dfb9f901"
   },
   {
     "path": "DATA/BAUMENU.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/BAUMENU.DAT",
+    "sha256": "ae5f65815952fffd0467ec03ece46c73a9256c946d6169ef30db611220109fae"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
@@ -8172,9 +8198,11 @@
   {
     "path": "DATA/NEINTRAG.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/NEINTRAG.DAT",
+    "sha256": "8745675f2363d9626a91366b29c21fed6bfa4115d6eeb5d4bd1f92bdda4e597a"
   },
   {
     "path": "DATA/PALMEPOS.DAT",
@@ -11147,7 +11175,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/BAUMENU.TXT",
-    "sha256": "c00d7086948532054026b13c50dbcccfef43579621cddf8b1e21adfef6bd51fe"
+    "sha256": "b9f1ac1f235df4110145287347466db1bf688358b8810c2a6ecbed70e6af678d"
   },
   {
     "path": "TEXTE/FEHLER.TXT",

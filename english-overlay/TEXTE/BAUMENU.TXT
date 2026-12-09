@@ -1,24 +1,24 @@
 Planning office
-Guesthouses
+Houses
+Hotels
 Dining
-Leisure
-Shore
-Harbor
-Transport
-Utilities
-Parks
+Shops
 Sports
-Water
-Landmarks
-Island services
-Structure
-Rotate
-Previous
-Next
-Site
-Cost
-Build
-Demolish
-Info
-Close
-Selection
+Leisure
+Nature
+Roads
+Rental
+Airfield
+Harbor
+Utilities
+Details
+Price
+Build time
+Costs
+£
+Capacity
+Beds
+Return
+Revenue
+Cancel
+Select
