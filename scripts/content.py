@@ -3,7 +3,7 @@ from main_toolbar import GERMAN_HINTS
 
 from animation_art import animation_tables
 from construction_menu import build_menu_table
-from building_art import ROTATED_BASE_KIND, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
+from building_art import HARBOR_KINDS, ROTATED_BASE_KIND, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
 from info_box import info_box_table
@@ -19,6 +19,8 @@ DISTRICTS = ("Süd", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Dünen")
 BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][:127]
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
 BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
+for kind in HARBOR_KINDS:
+    BUILDINGS[kind] = "Fähranleger"
 # FEHLER rows follow MAP.Status* and the renderer's numbered message table.
 STATUS_MESSAGES = (
     ("Gebäude blockiert den Platz.", "A building blocks the site."),

@@ -86,10 +86,10 @@ Tour Office Reef
 Reef Pool Reef
 Boat House Reef
 Sun Court Reef
-Market Hall Reef
-Bay Terrace Reef
-Water Works Reef
-Glasshouse Reef
+Ferry pier
+Ferry pier
+Ferry pier
+Ferry pier
 North Pier Reef
 Lighthouse Reef
 Island Yard Reef
@@ -214,10 +214,10 @@ Tour Office Reef
 Reef Pool Reef
 Boat House Reef
 Sun Court Reef
-Market Hall Reef
-Bay Terrace Reef
-Water Works Reef
-Glasshouse Reef
+Ferry pier
+Ferry pier
+Ferry pier
+Ferry pier
 North Pier Reef
 Lighthouse Reef
 Island Yard Reef

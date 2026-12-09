@@ -86,10 +86,10 @@ Fahrtenbüro Riff
 Riffbad Riff
 Bootshaus Riff
 Sonnenhof Riff
-Markthalle Riff
-Buchtterrasse Riff
-Wasserstation Riff
-Gartenhalle Riff
+Fähranleger
+Fähranleger
+Fähranleger
+Fähranleger
 Nordpier Riff
 Leuchtturm Riff
 Inselwerft Riff
@@ -214,10 +214,10 @@ Fahrtenbüro Riff
 Riffbad Riff
 Bootshaus Riff
 Sonnenhof Riff
-Markthalle Riff
-Buchtterrasse Riff
-Wasserstation Riff
-Gartenhalle Riff
+Fähranleger
+Fähranleger
+Fähranleger
+Fähranleger
 Nordpier Riff
 Leuchtturm Riff
 Inselwerft Riff

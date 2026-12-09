@@ -12,6 +12,7 @@ import wave
 from PIL import Image
 
 from animation_art import LAYOUT, PRICE_BACKGROUND, SHEETS
+from building_art import HARBOR_KINDS
 
 SCENARIO_IDS = {
     "GELD": 1, "URLAUBER": 2, "KOENIG": 3, "LUXUS": 4, "SURFER": 5, "OEKO": 6,
@@ -133,7 +134,7 @@ def main() -> None:
                                 assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
-                    for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4)):
+                    for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
                 if path.stem.upper().startswith("EREIGN"):
@@ -282,6 +283,12 @@ def check_render_tables(directory: Path) -> None:
         assert prices[kind] == prices[turned], (directory, kind)
         assert buildings[kind] == buildings[turned], (directory, kind)
         assert weights[kind][:35] == weights[turned][:35], (directory, kind)
+    pier = HARBOR_KINDS[0]
+    for orientation, kind in enumerate(HARBOR_KINDS):
+        assert prices[kind] == prices[pier]
+        assert buildings[kind][:7] == buildings[pier][:7]
+        assert buildings[kind][7:9] == [4 + orientation] * 2
+        assert weights[kind][:35] == weights[pier][:35]
     if directory.parent.name == "english-overlay":
         upgrade_prices = (directory.parent / "UPGRADE" / "hausprei.dat").read_bytes()
         assert upgrade_prices == (directory / "HAUSPREI.DAT").read_bytes()
