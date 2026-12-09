@@ -128,7 +128,9 @@ byId("filters").addEventListener("submit", (event) => event.preventDefault());
 byId("filters").addEventListener("input", () => { page = 0; render(); });
 byId("prev").addEventListener("click", () => { page--; render(); });
 byId("next").addEventListener("click", () => { page++; render(); });
-dialog.addEventListener("close", () => media.replaceChildren());
+dialog.addEventListener("close", () => {
+  if (!dialog.open) media.replaceChildren();
+});
 
 try {
   const response = await fetch("../catalog.json");
