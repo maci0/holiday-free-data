@@ -2,6 +2,12 @@
 
 Replacement asset drafts for the German and English editions of [Holiday Island](https://github.com/maci0/holidaydecomp). The pack uses new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
 
+## In-game screenshots
+
+| English edition · Sports facilities | German edition · Island runway |
+| --- | --- |
+| [![Completed sports facilities in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
+
 ## Browse the catalog
 
 Run from the repository root.
@@ -10,7 +16,7 @@ Run from the repository root.
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open the [published asset browser](https://maci0.github.io/holiday-free-data/). Filter by edition or format and open a row to preview or download the asset. Rows with artwork or audio masters link to the full-resolution image or lossless audio. For a local checkout, open [the local browser](http://127.0.0.1:8000/browser/) after starting the server above.
+Open the [published asset browser](https://maci0.github.io/holiday-free-data/). Filter by edition or format and open a row to preview or download the asset. Artwork previews show the full-resolution master beside the game-size version. Audio rows link to lossless masters where available. For a local checkout, open [the local browser](http://127.0.0.1:8000/browser/) after starting the server above.
 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.

@@ -11,6 +11,28 @@ const labels = {
 let rows = [];
 let page = 0;
 
+function previewPanel(label, asset) {
+  const panel = document.createElement("figure");
+  const caption = create("figcaption", {textContent: label});
+  const size = create("span", {className: "preview-size"});
+  const showSize = () => {
+    const width = asset.naturalWidth || asset.videoWidth;
+    const height = asset.naturalHeight || asset.videoHeight;
+    if (width && height) size.textContent = `${width} × ${height}`;
+  };
+  asset.addEventListener("load", showSize, {once: true});
+  asset.addEventListener("loadedmetadata", showSize, {once: true});
+  asset.addEventListener("error", () => {
+    asset.replaceWith(create("p", {className: "preview-error", textContent: "Preview unavailable."}));
+  }, {once: true});
+  caption.append(size);
+  const frame = create("div", {className: "preview-frame"});
+  frame.append(asset);
+  panel.append(caption, frame);
+  showSize();
+  return panel;
+}
+
 async function details(row) {
   byId("file-title").textContent = row.path;
   byId("file-meta").textContent = `${row.edition} · ${labels[row.kind]} · ${row.status}`;
@@ -30,6 +52,8 @@ async function details(row) {
   detailSource.hidden = !row.detailSource;
   if (row.detailSource) detailSource.href = url(row.detailSource);
   media.replaceChildren();
+  const compareArtwork = Boolean(row.source && row.file && ["bmp", "ico", "avi"].includes(row.kind));
+  dialog.classList.toggle("compare-artwork", compareArtwork);
   dialog.showModal();
   if (row.design) {
     media.append(create("img", {src: url(row.preview), alt: `Terrain design for ${row.path}`}));
@@ -37,12 +61,21 @@ async function details(row) {
   }
   if (!row.file || row.kind === "score") return;
   const path = url(row.preview || row.file);
-  if (["bmp", "ico"].includes(row.kind)) {
-    media.append(create("img", {src: path, alt: `Preview of ${row.path}`}));
+  if (["bmp", "ico", "avi"].includes(row.kind)) {
+    const gamePreview = row.kind === "avi" ?
+      create("video", {src: path, poster: url(row.poster), controls: true, preload: "metadata"}) :
+      create("img", {src: path, alt: `Game-size preview of ${row.path}`});
+    if (compareArtwork) {
+      const artwork = create("img", {src: url(row.source), alt: `Full-resolution artwork for ${row.path}`});
+      const comparison = create("div", {className: "artwork-comparison"});
+      comparison.append(previewPanel("Full-resolution artwork", artwork),
+        previewPanel("Game-size preview", gamePreview));
+      media.append(comparison);
+    } else {
+      media.append(gamePreview);
+    }
   } else if (["mid", "wav"].includes(row.kind)) {
     media.append(create("audio", {src: path, controls: true, preload: "metadata"}));
-  } else if (row.kind === "avi") {
-    media.append(create("video", {src: path, poster: url(row.poster), controls: true, preload: "metadata"}));
   } else {
     const text = create("pre", {textContent: "Loading preview…"});
     media.append(text);
