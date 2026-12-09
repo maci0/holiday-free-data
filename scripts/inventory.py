@@ -1,4 +1,4 @@
-"""Record format metadata from a local German asset extraction."""
+"""Record format metadata from a local asset extraction."""
 import json
 from pathlib import Path
 import subprocess

@@ -1579,7 +1579,7 @@
     "path": "FILMHI/Sunflow.avi",
     "size": [
       432,
-      320
+      324
     ],
     "edition": "English"
   },
@@ -1595,7 +1595,7 @@
     "path": "FILMLO/Sunflow.avi",
     "size": [
       432,
-      320
+      324
     ],
     "edition": "English"
   },
@@ -1605,6 +1605,46 @@
       432,
       320
     ],
+    "edition": "English"
+  },
+  {
+    "path": "README.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/beugeb9.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/strum.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/strumvor.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/rudoof.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/strum.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/strumvor.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/rudoof.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/strum.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/strumvor.wav",
     "edition": "English"
   }
 ]

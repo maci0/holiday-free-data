@@ -1353,5 +1353,50 @@
     "path": "SPRACHE3/ZUM3.WAV",
     "voice": 3,
     "text": "Sold!"
+  },
+  {
+    "path": "SPRACHE1/beugeb9.wav",
+    "voice": 1,
+    "text": "Now open: Tour Office Port."
+  },
+  {
+    "path": "SPRACHE1/strum.wav",
+    "voice": 1,
+    "text": "A storm surge is hitting the coast."
+  },
+  {
+    "path": "SPRACHE1/strumvor.wav",
+    "voice": 1,
+    "text": "The storm surge has passed."
+  },
+  {
+    "path": "SPRACHE2/rudoof.wav",
+    "voice": 2,
+    "text": "Resort management faces criticism."
+  },
+  {
+    "path": "SPRACHE2/strum.wav",
+    "voice": 2,
+    "text": "A storm surge is hitting the coast."
+  },
+  {
+    "path": "SPRACHE2/strumvor.wav",
+    "voice": 2,
+    "text": "The storm surge has passed."
+  },
+  {
+    "path": "SPRACHE3/rudoof.wav",
+    "voice": 3,
+    "text": "Resort management faces criticism."
+  },
+  {
+    "path": "SPRACHE3/strum.wav",
+    "voice": 3,
+    "text": "A storm surge is hitting the coast."
+  },
+  {
+    "path": "SPRACHE3/strumvor.wav",
+    "voice": 3,
+    "text": "The storm surge has passed."
   }
 ]

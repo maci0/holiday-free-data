@@ -606,7 +606,8 @@ def build(entry: Entry) -> dict[str, object]:
     elif kind == "wav":
         rate = 11025 if relative.parts[0] == "SOUNDLO" else 22050
         if relative.parts[0].startswith(("SPRADEU","SPRACHE")):
-            master = (SPEECH_MASTERS / relative).with_suffix(".flac")
+            master_path = english.SPEECH_ALIASES.get(entry["path"], entry["path"])
+            master = (SPEECH_MASTERS / master_path).with_suffix(".flac")
             ffmpeg("-i",str(master),"-af","highpass=f=75,loudnorm=I=-18:TP=-2:LRA=6",
                    "-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path))
             with wave.open(str(path), "rb") as audio:

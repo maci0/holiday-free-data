@@ -33,9 +33,9 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 
 ## Coverage and compatibility
 
-The German catalog covers the 799 native asset paths in the local German extraction. The English catalog combines shared paths, path references recovered from the English Pascal source, and candidate filenames for localized assets. An English media extraction is still needed to verify the inventory, especially speech filenames and the dimensions of English-only bitmaps. The installed packs cover the media and data basenames embedded in both executables. This check covers literal filenames. The installer creates `setup.dat`, and the game writes `Last.map`.
+The German catalog covers 799 paths from the local German extraction. The English installation covers all 841 asset paths found in the local English CD extraction, including alternate speech filenames. Both installations also cover the media and data basenames embedded in their executables. The installer creates `setup.dat`, and the game writes `Last.map`.
 
-All 1,179 catalog rows have replacement files. Source-built installations loaded the tutorial and verified save and reload through the in-game menus in both editions. All 18 challenges loaded their expected saves and event tables. English Turning Tide reached its victory film, results screen, and saved record. Headland Light also completed after paid terrain edits joined its two land regions. [See the Headland Light results](screenshots/headland-victory.png). West Wind reached its victory film, results screen, and saved score in both editions. The remaining challenge endings and individual assets still need in-game verification.
+Each catalog entry has a replacement file. The tutorial and the in-game save and reload menus worked in both source-built editions. All 18 challenge entries loaded their expected saves and event tables. Turning Tide and Dune Camp reached victory and saved scores in English. West Wind, Reef View, and Guest Book reached victory and saved scores in both editions. Guest Book recorded 148,800 guests in twelve months in each edition. Headland Light completed after paid terrain edits joined its two land regions. [See the Headland Light results](screenshots/headland-victory.png). Other challenge endings and individual assets still need in-game verification.
 
 ## Running a source build
 

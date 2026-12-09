@@ -11910,7 +11910,7 @@
     "preview": "browser/previews/en/FILMHI/Sunflow.webm",
     "poster": "browser/previews/en/FILMHI/Sunflow.png",
     "file": "english-overlay/FILMHI/Sunflow.avi",
-    "sha256": "46774990246f8d14ca260a86b77113634aa40394de5679509e2d9013979d9d77"
+    "sha256": "b69018d042dd3943e95c744f915078063f7472b367e3dff1904d715131a20ae3"
   },
   {
     "path": "FILMHI/Titel.avi",
@@ -11934,7 +11934,7 @@
     "preview": "browser/previews/en/FILMLO/Sunflow.webm",
     "poster": "browser/previews/en/FILMLO/Sunflow.png",
     "file": "english-overlay/FILMLO/Sunflow.avi",
-    "sha256": "46774990246f8d14ca260a86b77113634aa40394de5679509e2d9013979d9d77"
+    "sha256": "b69018d042dd3943e95c744f915078063f7472b367e3dff1904d715131a20ae3"
   },
   {
     "path": "FILMLO/Titel.avi",
@@ -11947,5 +11947,104 @@
     "poster": "browser/previews/en/FILMLO/Titel.png",
     "file": "english-overlay/FILMLO/Titel.avi",
     "sha256": "1a349dc695596c064a730f7f4b247fd6df0df7d85b7d1e285b891d19fc32b54a"
+  },
+  {
+    "path": "README.TXT",
+    "kind": "txt",
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/README.TXT",
+    "sha256": "5d43410550870aca77533346b52a02e53c433329f1fc6e4efc67b7aa0d838750"
+  },
+  {
+    "path": "SPRACHE1/beugeb9.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE1/NEUGEB9.flac",
+    "file": "english-overlay/SPRACHE1/beugeb9.wav",
+    "sha256": "75821b3c09a61e1d5b760bfc0bd271bfe897c0020f186aab6727267d5f9bcabe"
+  },
+  {
+    "path": "SPRACHE1/strum.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE1/sturm.flac",
+    "file": "english-overlay/SPRACHE1/strum.wav",
+    "sha256": "17d3fbd23811ab8115b194d6731dec2e3850822f1f1537891ea41c0994a1cf2c"
+  },
+  {
+    "path": "SPRACHE1/strumvor.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE1/sturmvor.flac",
+    "file": "english-overlay/SPRACHE1/strumvor.wav",
+    "sha256": "237d32844c09ae70a9cf261e35e95d7bb21d233e526687cd7ff6a0e0db7e87bb"
+  },
+  {
+    "path": "SPRACHE2/rudoof.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE2/RUFDOOF.flac",
+    "file": "english-overlay/SPRACHE2/rudoof.wav",
+    "sha256": "47b58dd8a365f2d96f345942800f4c55a6e89ec8ff9df0a2ba72bbca4c399ffa"
+  },
+  {
+    "path": "SPRACHE2/strum.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE2/STURM.flac",
+    "file": "english-overlay/SPRACHE2/strum.wav",
+    "sha256": "7ede67e408853eccbb52d0d679aa532a471dfb971907e9217b6cd70818ab9357"
+  },
+  {
+    "path": "SPRACHE2/strumvor.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE2/STURMVOR.flac",
+    "file": "english-overlay/SPRACHE2/strumvor.wav",
+    "sha256": "a1a22f7aed54b717f73564ac0adee6d47ef6308a620b4850661635e91f16cc06"
+  },
+  {
+    "path": "SPRACHE3/rudoof.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE3/RUFDOOF.flac",
+    "file": "english-overlay/SPRACHE3/rudoof.wav",
+    "sha256": "c6aa27a0b5138251655d266003c3fb68123a748738fa25a0233b86591cca7148"
+  },
+  {
+    "path": "SPRACHE3/strum.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE3/STURM.flac",
+    "file": "english-overlay/SPRACHE3/strum.wav",
+    "sha256": "cb1e88c17f291b3319ee9c3137cdb21fcef0e531afd755ec6a66a623a1e5a876"
+  },
+  {
+    "path": "SPRACHE3/strumvor.wav",
+    "kind": "wav",
+    "status": "draft",
+    "method": "Original bulletin, converted from lossless speech master",
+    "edition": "English",
+    "source": "speech/SPRACHE3/STURMVOR.flac",
+    "file": "english-overlay/SPRACHE3/strumvor.wav",
+    "sha256": "b119f3587dc933b4073bf745c13e37177ae958c566a4c12b466cac7470fa54ca"
   }
 ]

@@ -13,7 +13,25 @@ CLIPS = {
     "abchalle": "The far shore",
 }
 
+# The English CD has these spellings alongside the corrected bulletin paths.
+SPEECH_ALIASES = {
+    "SPRACHE1/beugeb9.wav": "SPRACHE1/NEUGEB9.WAV",
+    "SPRACHE1/strum.wav": "SPRACHE1/sturm.wav",
+    "SPRACHE1/strumvor.wav": "SPRACHE1/sturmvor.wav",
+    "SPRACHE2/rudoof.wav": "SPRACHE2/RUFDOOF.WAV",
+    "SPRACHE2/strum.wav": "SPRACHE2/STURM.WAV",
+    "SPRACHE2/strumvor.wav": "SPRACHE2/STURMVOR.WAV",
+    "SPRACHE3/rudoof.wav": "SPRACHE3/RUFDOOF.WAV",
+    "SPRACHE3/strum.wav": "SPRACHE3/STURM.WAV",
+    "SPRACHE3/strumvor.wav": "SPRACHE3/STURMVOR.WAV",
+}
+
 CAPTIONS = {
+    "README": ["Holiday Free Data", "",
+               "Launch HOLIDAYE.EXE from this directory to play the English edition.",
+               "Choose New island for free play, or Challenges for a timed objective.",
+               "Browse the replacement assets at",
+               "https://maci0.github.io/holiday-free-data/"],
     "AUKTION": ["Auction", "Back", "Place bid", "Leading bid", "Bidder", "Next round", "For sale",
                 "Plot", "Sold", "No bid", "Confirm purchase", "Bidding closed"],
     "AUSWAHL": ["Build time", "Day", "Days", "Week", "Weeks", "Month", "Months", "Year", "Years"],
