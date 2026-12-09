@@ -83,7 +83,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/DARSTELL.DAT",
-    "sha256": "b67378bf52fcd5df8b6fd6a2acc13292f53e3bf1d06a7292602e7c5b67cccdef"
+    "sha256": "2cea931ac4619a1816d88f0ef040db4a5c0dba630b62ab0c1bfe85b140211e78"
   },
   {
     "path": "DATA/EREIGN1.DAT",
@@ -173,7 +173,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FLUSSPOS.DAT",
-    "sha256": "ee58c02fb0aa572ece51aaa1c4cdc8c55a3d3ec61ba055c1ade6a5bbf2f9593f"
+    "sha256": "cab803e38cd40519e83830102a78109dd44d49b1758469d2b0c404d106c1d518"
   },
   {
     "path": "DATA/FONTDAT1.DAT",
@@ -209,7 +209,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GFXPOS.DAT",
-    "sha256": "8a0eb97821be425d8a2c98234e69184d8762af74ccac1dc70eb82723fe627828"
+    "sha256": "987c0672ccb87e1cd9dba47fc3d107e5cd45ad99d8075005f19fde24da1aa001"
   },
   {
     "path": "DATA/GROUNDNR.DAT",
@@ -227,7 +227,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GROUNPOS.DAT",
-    "sha256": "58ec8cea547f8a22ad95347ba284aca61dac664bd9a2512a27a1d2d09a970167"
+    "sha256": "433235bce8db78f4fa5ac3b2fdb9873e9413412fb1bd5738e775b183fb096b5a"
   },
   {
     "path": "DATA/HAUSDATA.DAT",
@@ -333,7 +333,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/STRASPOS.DAT",
-    "sha256": "de55e95182526d2cb9c61fcec46de6e15e6d415455246a22e6cd0605357836b9"
+    "sha256": "7619426bec9e0fbe2ba20828c03118568c33cef10b1dd31dbad8924493e2eed2"
   },
   {
     "path": "DATA/UEBERMAP.DAT",
@@ -1687,7 +1687,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "badaf4d1704d56a71f2942280446d96c83e789fc2397b6270ba910501cffe0d2"
+    "sha256": "ebba5fbcb496d1f6b109628275d5f344020b9c2f0b0925a147861566041cf91a"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1697,7 +1697,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "e0f3333859790809d9c437ffaab76555e519c4da6f0247f2d6e126d84a1b9b7a"
+    "sha256": "bec8b4e5d19263e66f6033422fbcd51a629dcb817ac84aaa473db2fbb771d038"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1707,7 +1707,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "eedafc131699d741e87902c787c0e35d88a2e439fbd2e0b5ea01e188ef369271"
+    "sha256": "e0472ddfde32d134c2c0b7970f6323ed50abe2bef7cda58dc7c617512fbf8607"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -8000,7 +8000,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/DARSTELL.DAT",
-    "sha256": "b67378bf52fcd5df8b6fd6a2acc13292f53e3bf1d06a7292602e7c5b67cccdef"
+    "sha256": "2cea931ac4619a1816d88f0ef040db4a5c0dba630b62ab0c1bfe85b140211e78"
   },
   {
     "path": "DATA/EREIGN1.DAT",
@@ -8090,7 +8090,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FLUSSPOS.DAT",
-    "sha256": "ee58c02fb0aa572ece51aaa1c4cdc8c55a3d3ec61ba055c1ade6a5bbf2f9593f"
+    "sha256": "cab803e38cd40519e83830102a78109dd44d49b1758469d2b0c404d106c1d518"
   },
   {
     "path": "DATA/FONTDAT1.DAT",
@@ -8126,7 +8126,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GFXPOS.DAT",
-    "sha256": "8a0eb97821be425d8a2c98234e69184d8762af74ccac1dc70eb82723fe627828"
+    "sha256": "987c0672ccb87e1cd9dba47fc3d107e5cd45ad99d8075005f19fde24da1aa001"
   },
   {
     "path": "DATA/GROUNDNR.DAT",
@@ -8144,7 +8144,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GROUNPOS.DAT",
-    "sha256": "58ec8cea547f8a22ad95347ba284aca61dac664bd9a2512a27a1d2d09a970167"
+    "sha256": "433235bce8db78f4fa5ac3b2fdb9873e9413412fb1bd5738e775b183fb096b5a"
   },
   {
     "path": "DATA/HAUSDATA.DAT",
@@ -8250,7 +8250,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/STRASPOS.DAT",
-    "sha256": "de55e95182526d2cb9c61fcec46de6e15e6d415455246a22e6cd0605357836b9"
+    "sha256": "7619426bec9e0fbe2ba20828c03118568c33cef10b1dd31dbad8924493e2eed2"
   },
   {
     "path": "DATA/UEBERMAP.DAT",

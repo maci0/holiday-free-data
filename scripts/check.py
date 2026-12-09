@@ -124,6 +124,10 @@ def check_render_tables(directory: Path) -> None:
     ground = table("GROUNDNR",95,10)
     for count,first in ground:
         assert count > 0 and first+count <= 141
+    group_positions = table("GROUNPOS", 141, 30)
+    heights = (41, 23, 23, 41, 41, 32, 23, 32, 50, 32, 14, 32, 41, 32, 23, 32, 32, 32, 32)
+    for index, (count, first) in enumerate(ground):
+        assert all(row[0] == heights[index % 19] for row in group_positions[first:first+count])
     with Image.open(ROOT / "pack" / "GRAFIK" / "GFXGROUN.BMP") as image:
         for name,count in (("GROUNPOS",141),("STRASPOS",45),("FLUSSPOS",40)):
             for height,x,y,width,mx,my in table(name,count,30):
@@ -148,7 +152,7 @@ def check_render_tables(directory: Path) -> None:
         elif width == 12:
             with Image.open(ROOT / "pack" / "GRAFIK" / "GFXGROUN.BMP") as atlas:
                 for height, span, x, y, mx, my, *_ in block:
-                    assert (span, height) == (64, 16) and (mx, my) == (x+span, y)
+                    assert (span, height) == (64, 10) and (mx, my) == (x+span, y)
                     assert mx+span <= atlas.width and my+height <= atlas.height
                     mask = atlas.crop((mx, my, mx+span, my+height)).convert("RGB")
                     assert {color for _, color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
