@@ -140,7 +140,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             d.line((2,h-3,2,2,w-3,2), fill=bright, width=border)
             d.line((3,h-3,w-3,h-3,w-3,3), fill=shadow, width=border)
     if w >= 180 and h >= 90:
-        panel(d,w,h,name)
+        panel(d,w,h)
         return image
     if min(size) < 9 or w/h > 5 or h/w > 4:
         return image
@@ -184,15 +184,11 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     return image
 
 
-def panel(draw: ImageDraw.ImageDraw, width: int, height: int, name: str) -> None:
-    # Window captions, hit boxes, and drawing surfaces are owned by the game.
-    draw.rectangle((5,5,width-6,height-6),fill="#a4abb5",outline=HIGHLIGHT,width=2)
-    draw.rectangle((7,7,width-8,24),fill=DEEP)
-    draw.line((8,26,width-9,26),fill=BRASS,width=2)
-    draw.rectangle((7,29,width-8,height-10),fill="#9d9d9f" if name.startswith(("GELD","BAU","DAT")) else "#a5a9a9")
-    for x in (10,width-11):
-        for y in (11,height-12):
-            draw.point((x,y),fill=BRASS)
+def panel(draw: ImageDraw.ImageDraw, width: int, height: int) -> None:
+    # Large backgrounds without their own layout; the game draws captions and controls over them.
+    draw.rectangle((0, 0, width - 1, height - 1), fill="#233945", outline="#697f87")
+    draw.rectangle((1, 1, width - 2, 16), fill="#182c36")
+    draw.line((16, 16, width - 2, 16), fill="#a58c5d")
 
 
 def file_menu(size: tuple[int, int], english: bool) -> Image.Image:
