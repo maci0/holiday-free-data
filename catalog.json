@@ -159,7 +159,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FILENAME.DAT",
-    "sha256": "7016f596a9c51e9429d3f1bf72fcd0430ae472487dbd17e111f5d3bc1373583d"
+    "sha256": "474c81381661ea94386dc78d4bd9dbff87e70d28947aeb88f9ea60603a521a5b"
   },
   {
     "path": "DATA/FILMNAME.DAT",
@@ -168,7 +168,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FILMNAME.DAT",
-    "sha256": "c5094afe9c6198206a808a81d3b6eb0f1f1dd24ffbda98656edaab4ec6497147"
+    "sha256": "7fd11f98b36f5951fa984e085e4cb52566d4d6f23287be2d8dff550240b8c570"
   },
   {
     "path": "DATA/FLUSSPOS.DAT",
@@ -330,7 +330,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/SOUNNAME.DAT",
-    "sha256": "520334f6de4a6b198c65297207c29bec7a8f0e75c39b0a6a2d4ec7fa126f17e0"
+    "sha256": "557710ed57adf7dccd22f2fcc409f2cdecf87777cc004603f3e4020e08813751"
   },
   {
     "path": "DATA/STRASPOS.DAT",
@@ -8096,7 +8096,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FILENAME.DAT",
-    "sha256": "7016f596a9c51e9429d3f1bf72fcd0430ae472487dbd17e111f5d3bc1373583d"
+    "sha256": "474c81381661ea94386dc78d4bd9dbff87e70d28947aeb88f9ea60603a521a5b"
   },
   {
     "path": "DATA/FILMNAME.DAT",
@@ -8105,7 +8105,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FILMNAME.DAT",
-    "sha256": "c5094afe9c6198206a808a81d3b6eb0f1f1dd24ffbda98656edaab4ec6497147"
+    "sha256": "7fd11f98b36f5951fa984e085e4cb52566d4d6f23287be2d8dff550240b8c570"
   },
   {
     "path": "DATA/FLUSSPOS.DAT",
@@ -8267,7 +8267,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/SOUNNAME.DAT",
-    "sha256": "520334f6de4a6b198c65297207c29bec7a8f0e75c39b0a6a2d4ec7fa126f17e0"
+    "sha256": "557710ed57adf7dccd22f2fcc409f2cdecf87777cc004603f3e4020e08813751"
   },
   {
     "path": "DATA/STRASPOS.DAT",

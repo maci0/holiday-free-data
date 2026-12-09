@@ -8,6 +8,8 @@ from overview_menu import overview_table
 from info_box import info_box_table
 from finance_menu import finance_table, statement_table
 
+from news_media import NEWS_MEDIA
+
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
                   "Wasserstation", "Gartenhalle", "Nordpier", "Leuchtturm", "Inselwerft",
@@ -81,21 +83,17 @@ ECONOMY = [
     ("Palmenentfernung",90), ("Ausgleichskosten",120), ("Fixkosten",500),
     ("Statistikteiler",100),
 ]
-TABLES = {
+TABLES: dict[str, list[str]] = {
     "MODATYP": [str(value) for row in ECONOMY for value in row] + ["Statistikmatrix"] +
                [" ".join(str(10 + 3*i + 2*j) for j in range(10)) for i in range(10)] +
                ["Strassenanschluss: Teiler", "12", "Strassenanschluss: Umrechnung",
                 "1 2 4 6 9 12", "Verschleiss", "1 3 6", "Kategorien",
                 "70 95 125 155 195 232 278 320"],
     "HAUSPREI": [f"{3200+170*i} {450+24*i} {90+7*i}" for i in range(127)],
-    "FILENAME": [("TVBILD.BMP", "NHFLUG1.BMP", "NHCLUB1.BMP", "NHHAFEN1.BMP")[i%4]
-                 if i%3 == 0 else "kein" for i in range(90)],
-    "FILMNAME": [("Sunflow.avi", "Surfwm.avi", "TENNIS.AVI", "Haitauch.avi")[i//23]
-                 if i%11 == 0 else "kein" for i in range(90)],
-    "SOUNNAME": [("sturm.wav", "surfwm.wav", "ratte.wav", "bigben.wav")[i//23]
-                 if i%7 == 0 else "kein" for i in range(90)],
 }
 
+
+TABLES.update(NEWS_MEDIA)
 
 CHALLENGES = CAPTIONS["SZENARIO"][::2][:6]
 CAPTIONS["HIGHSCOR"] = ["Hafenrekorde", "Schliessen", "Eintrag entfernen", "Inselaufgaben", *CHALLENGES,

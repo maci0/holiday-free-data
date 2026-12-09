@@ -126,6 +126,23 @@ def main() -> None:
                     assert len(lines) == 271 and all(line.endswith(b"*") for line in lines[1:]), path
                 assert not raw.replace(b"\r\n",b"").count(b"\n"), path
 
+    for english_edition in (False, True):
+        pack = ROOT / "pack"
+        overlay = ROOT / "english-overlay" if english_edition else pack
+        voice_prefix = "SPRACHE" if english_edition else "SPRADEU"
+        for table_name, folders in (
+            ("FILENAME", ("GRAFIK",)),
+            ("FILMNAME", ("FILMHI", "FILMLO")),
+            ("SOUNNAME", tuple(voice_prefix + str(bank) for bank in range(1, 4))),
+        ):
+            references = (overlay / "DATA" / (table_name + ".DAT")).read_text().splitlines()
+            assert len(references) == 90, table_name
+            for folder in folders:
+                names = {entry.name.lower() for source in (pack, overlay) for entry in (source / folder).glob("*")}
+                assert set(references) - {"kein"} <= names, (overlay, folder, table_name)
+            if table_name == "FILENAME":
+                assert "kein" not in references
+
     check_render_tables(ROOT / "pack" / "DATA")
     check_render_tables(ROOT / "english-overlay" / "DATA")
     if "--decode-video" in sys.argv:
