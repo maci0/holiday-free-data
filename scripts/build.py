@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
-from animation_art import ACTIVITY_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
+from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
@@ -506,6 +506,8 @@ def build(entry: Entry) -> dict[str, object]:
             h = SECONDARY_ATLAS_HEIGHT
         elif name == "groundan":
             h = ACTIVITY_ATLAS_HEIGHT
+        elif name == "auto":
+            h = FIELD_ATLAS_HEIGHT
         painted = painting(name.upper(), (w,h), ART)
         if name == "aukthand":
             im, master = auction_paddles((w, h))
@@ -577,8 +579,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/sport-animations.webp"
                 row["method"] = "Tennis players, swimmers and marine wildlife in native animation frames"
             elif name == "auto":
-                row["source"] = "art/vehicle-effects.webp"
-                row["method"] = "Aircraft, road traffic, harbor vessels, windsurfers, and construction effects in native frames"
+                row["source"] = "art/transport-and-map-animations.webp"
+                row["method"] = "Aircraft, harbor vessels, road traffic, terrain arrows, and incident effects in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Leisure buildings, lodging, piers, rentals, river and sea bridges, and construction sites"

@@ -15,7 +15,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT1.DAT",
-    "sha256": "f39e10784e271afdd992b9393307ebb01c36d0981994cfe54d9c5eadbeaf5f2b"
+    "sha256": "61e69e233f7a72647e50f0fa52121d389b370d6c77866480117d2811da37b270"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
@@ -1000,13 +1000,13 @@
     "path": "GRAFIK/AUTO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Aircraft, road traffic, harbor vessels, windsurfers, and construction effects in native frames",
+    "method": "Aircraft, harbor vessels, road traffic, terrain arrows, and incident effects in native frames",
     "edition": "Shared",
-    "source": "art/vehicle-effects.webp",
+    "source": "art/transport-and-map-animations.webp",
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "aa63dfec0c1b4a5ce7873340460ee386316c1001817b48f16cf20358ec869718"
+    "sha256": "87daf9220d45e1c81bbbda429fe11eb0592c617a344810a7ce6e0e7001ae7e65"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -1893,7 +1893,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/GROUNDAN.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
-    "sha256": "eb6776659dbe5d316e57ed6378b9d6ff4b8430e87edfd3b218ec60be70bffd55"
+    "sha256": "fb5fb2cd09c17fea3a36f6ce043387c0016898e437df8849e1c2ff3f0aa6b07d"
   },
   {
     "path": "GRAFIK/HAI.BMP",
@@ -8258,7 +8258,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT1.DAT",
-    "sha256": "f39e10784e271afdd992b9393307ebb01c36d0981994cfe54d9c5eadbeaf5f2b"
+    "sha256": "61e69e233f7a72647e50f0fa52121d389b370d6c77866480117d2811da37b270"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
