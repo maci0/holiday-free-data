@@ -42,22 +42,22 @@
   {
     "path": "SPRADEU1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "Der nördliche Pier ist eröffnet."
+    "text": "Der Hangarflugplatz ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Inselwerft Nord."
+    "text": "Der Regionalflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Strandhaus West."
+    "text": "Der Inselflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Gartenpension West."
+    "text": "Der Fernflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
@@ -587,22 +587,22 @@
   {
     "path": "SPRADEU2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "Der nördliche Pier ist eröffnet."
+    "text": "Der Hangarflugplatz ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Inselwerft Nord."
+    "text": "Der Regionalflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Strandhaus West."
+    "text": "Der Inselflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Gartenpension West."
+    "text": "Der Fernflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
@@ -1042,22 +1042,22 @@
   {
     "path": "SPRADEU3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "Der nördliche Pier ist eröffnet."
+    "text": "Der Hangarflugplatz ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Inselwerft Nord."
+    "text": "Der Regionalflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Strandhaus West."
+    "text": "Der Inselflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Gartenpension West."
+    "text": "Der Fernflughafen ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB17.WAV",

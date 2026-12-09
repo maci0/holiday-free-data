@@ -42,22 +42,22 @@
   {
     "path": "SPRACHE1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "The north pier is now open."
+    "text": "The hangar airfield is now open."
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "Now open: Island Yard North."
+    "text": "The regional airport is now open."
   },
   {
     "path": "SPRACHE1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "Now open: Beach House West."
+    "text": "The island airport hub is now open."
   },
   {
     "path": "SPRACHE1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "Now open: Garden Inn West."
+    "text": "The overseas airport is now open."
   },
   {
     "path": "SPRACHE1/NEUGEB17.WAV",
@@ -587,22 +587,22 @@
   {
     "path": "SPRACHE2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "The north pier is now open."
+    "text": "The hangar airfield is now open."
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "Now open: Island Yard North."
+    "text": "The regional airport is now open."
   },
   {
     "path": "SPRACHE2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "Now open: Beach House West."
+    "text": "The island airport hub is now open."
   },
   {
     "path": "SPRACHE2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "Now open: Garden Inn West."
+    "text": "The overseas airport is now open."
   },
   {
     "path": "SPRACHE2/NEUGEB17.WAV",
@@ -1042,22 +1042,22 @@
   {
     "path": "SPRACHE3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "The north pier is now open."
+    "text": "The hangar airfield is now open."
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "Now open: Island Yard North."
+    "text": "The regional airport is now open."
   },
   {
     "path": "SPRACHE3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "Now open: Beach House West."
+    "text": "The island airport hub is now open."
   },
   {
     "path": "SPRACHE3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "Now open: Garden Inn West."
+    "text": "The overseas airport is now open."
   },
   {
     "path": "SPRACHE3/NEUGEB17.WAV",

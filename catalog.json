@@ -2390,10 +2390,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/island-warehouse.webp",
+    "source": "art/news-tour-office-port.webp",
     "preview": "browser/previews/de/GRAFIK/NHBIGSTO.png",
     "file": "pack/GRAFIK/NHBIGSTO.BMP",
-    "sha256": "3e408f6647ed438749f018b2cbce09242624419b7407f87348c80fb11b6b66fb"
+    "sha256": "75b8c08af5c86026294bf5aeabeb04f4cc779c574125dd5b0bce8fef99b3663a"
   },
   {
     "path": "GRAFIK/NHCASINO.BMP",
@@ -2412,10 +2412,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-garden-inn-port.webp",
     "preview": "browser/previews/de/GRAFIK/NHCLUB1.png",
     "file": "pack/GRAFIK/NHCLUB1.BMP",
-    "sha256": "80a9afc8defc6bf217e832966d0f61312509fb11fa063e90c6d312267e04e09b"
+    "sha256": "261b574ef1027a18d9cdfd5163e052394d2848272d6871954ff7a00baeed83b0"
   },
   {
     "path": "GRAFIK/NHCLUB2.BMP",
@@ -2423,10 +2423,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-dune-cafe-port.webp",
     "preview": "browser/previews/de/GRAFIK/NHCLUB2.png",
     "file": "pack/GRAFIK/NHCLUB2.BMP",
-    "sha256": "9ddc9013142d4b6d42a488b03b9b8a2437d7ca3f9a3bcf0f6c0f7f6febe813dc"
+    "sha256": "df84796d0a1d2ceec9a6d1dd430267965124a553baa7147d675444c451028f08"
   },
   {
     "path": "GRAFIK/NHFLUG1.BMP",
@@ -2434,10 +2434,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-hangar-airfield.webp",
     "preview": "browser/previews/de/GRAFIK/NHFLUG1.png",
     "file": "pack/GRAFIK/NHFLUG1.BMP",
-    "sha256": "ab0b416fcc4831b650eb69a38a884fdfb14970fa573d32c669c2255a0f51b267"
+    "sha256": "6760096e81b1388d5c8541639953f94951c1f466785381e488443b7a04818224"
   },
   {
     "path": "GRAFIK/NHFLUG2.BMP",
@@ -2445,10 +2445,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-regional-airport.webp",
     "preview": "browser/previews/de/GRAFIK/NHFLUG2.png",
     "file": "pack/GRAFIK/NHFLUG2.BMP",
-    "sha256": "e798073745f5adda32be8cb60405df36977e57854995ab19f81b023714428495"
+    "sha256": "567cadbb2f1202505c327a0555a160c5b1bf22bc320cdd5873c28476ea669a4b"
   },
   {
     "path": "GRAFIK/NHFLUG3.BMP",
@@ -2456,10 +2456,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-island-airport-hub.webp",
     "preview": "browser/previews/de/GRAFIK/NHFLUG3.png",
     "file": "pack/GRAFIK/NHFLUG3.BMP",
-    "sha256": "86166a465fdde64918b5bf5fd5f70e45de81f5a0be6bcfddeaa01d8e41ee21f4"
+    "sha256": "112672acb76861a43a36820cf0f1d3adc1df9de14271dcb49c5fd98412eb7015"
   },
   {
     "path": "GRAFIK/NHFLUG4.BMP",
@@ -2467,10 +2467,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-overseas-airport.webp",
     "preview": "browser/previews/de/GRAFIK/NHFLUG4.png",
     "file": "pack/GRAFIK/NHFLUG4.BMP",
-    "sha256": "26657b5535edd030f18f2b0efad59c21ddc947eaa86e6355221a2f852c75c71b"
+    "sha256": "2605f15b4c2c88ce591566fce431d278d887a24756786ca5aed206ce516f3844"
   },
   {
     "path": "GRAFIK/NHGOURME.BMP",
@@ -2489,10 +2489,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-tour-office-hill.webp",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN1.png",
     "file": "pack/GRAFIK/NHHAFEN1.BMP",
-    "sha256": "368a44318e9a7ea4e22cc362a93b785753bd9f1719f5d6491d12bb50cfbbd11e"
+    "sha256": "d070087ea7b8bb824ea3c20a4224b811c4e5af0e891028c3c1361fcacbac7312"
   },
   {
     "path": "GRAFIK/NHHAFEN2.BMP",
@@ -2500,10 +2500,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-market-hall-hill.webp",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN2.png",
     "file": "pack/GRAFIK/NHHAFEN2.BMP",
-    "sha256": "831d6b2228d03a8f61562246d4d507ea292bf306b5739d077705da98fb042ede"
+    "sha256": "100196fcdb09bd2a14278f6941c44f211c42ce9c711bc843b26cbdcf3adb21cf"
   },
   {
     "path": "GRAFIK/NHHOTEL1.BMP",
@@ -2511,10 +2511,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-boat-house-north.webp",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL1.png",
     "file": "pack/GRAFIK/NHHOTEL1.BMP",
-    "sha256": "36f0029da8876b5e9b3318e9c634b0328012c9a50c7aa3d21296d3e694be569f"
+    "sha256": "51292519d5e8f770c1fcecfd4ed5c8e2ea27bb87a805e97bfc2ba5ccef16e260"
   },
   {
     "path": "GRAFIK/NHHOTEL2.BMP",
@@ -2522,10 +2522,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-sun-court-north.webp",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL2.png",
     "file": "pack/GRAFIK/NHHOTEL2.BMP",
-    "sha256": "bfc008bb2a2803246c3e0a1872460147d4889c238d927b848414737df56144df"
+    "sha256": "e3624ce81ab34e54e2631644508508a90d79fa8bae97d7f5503f87030b15ac4c"
   },
   {
     "path": "GRAFIK/NHHOTEL3.BMP",
@@ -2533,10 +2533,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-sun-court-west.webp",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL3.png",
     "file": "pack/GRAFIK/NHHOTEL3.BMP",
-    "sha256": "3f40d688d841afe8f30d532b22eee8fcc87270657fdfb31981a63648bef1a29f"
+    "sha256": "c2d56124066b422e434662d7cb67c6de556fcac24ecfa4d75aac01359f1a0836"
   },
   {
     "path": "GRAFIK/NHHOTEL4.BMP",
@@ -2544,10 +2544,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-market-hall-west.webp",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL4.png",
     "file": "pack/GRAFIK/NHHOTEL4.BMP",
-    "sha256": "3b4da8780defa54c9a5fe28783f50fc97d432a9bd132b2b0c079597742ab806a"
+    "sha256": "87ffbec815c89fb3b0d3c7d6a661a3a643be8f582569cfe48542154729bfe01d"
   },
   {
     "path": "GRAFIK/NHVILLA.BMP",
@@ -2555,10 +2555,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-garden-inn-east.webp",
     "preview": "browser/previews/de/GRAFIK/NHVILLA.png",
     "file": "pack/GRAFIK/NHVILLA.BMP",
-    "sha256": "8cbeef03ca929790e718ed8bfcb961812f0376b2a689a1d946cebf5db5f32d7b"
+    "sha256": "eeda3687224d417a9c4ffcd9d469a3f7beb98895f3de85140799edb8cfacf82d"
   },
   {
     "path": "GRAFIK/NHVILLA1.BMP",
@@ -2566,10 +2566,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/news-pier-kiosk-east.webp",
     "preview": "browser/previews/de/GRAFIK/NHVILLA1.png",
     "file": "pack/GRAFIK/NHVILLA1.BMP",
-    "sha256": "f30a7fd0a3d9f544c56eede6cac88a9f1f16fb8509636bca399ed167d7274307"
+    "sha256": "e85ac242e3e33c612c2fe3561c0ee613e7e9ed2606c293aa67f3a35bae5336ac"
   },
   {
     "path": "GRAFIK/NHWASSER.BMP",
@@ -2588,10 +2588,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/island-zoo.webp",
+    "source": "art/news-reef-pool-port.webp",
     "preview": "browser/previews/de/GRAFIK/NHZOO.png",
     "file": "pack/GRAFIK/NHZOO.BMP",
-    "sha256": "d4d3a35bf3311fe5ea1320ba104c7d1b965bbfaf742d69fc442e9739f73744e4"
+    "sha256": "e4b352039f76e10cb68af6c56dfea802d3a254dfdfbbf8b9ad82918d07937df8"
   },
   {
     "path": "GRAFIK/OELPEST.BMP",
@@ -5356,7 +5356,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB13.flac",
     "file": "pack/SPRADEU1/NEUGEB13.WAV",
-    "sha256": "f74d581eef4c03cd72690cd42ebd77119872efa3b515ca3ebbb9aba6f8f0d448"
+    "sha256": "963a42b679f77178af16e6c2cc1c475500a773255a8ef9750f7be2cec00a3e8e"
   },
   {
     "path": "SPRADEU1/NEUGEB14.WAV",
@@ -5366,7 +5366,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB14.flac",
     "file": "pack/SPRADEU1/NEUGEB14.WAV",
-    "sha256": "27b28b4e88d8c3e0c0cb484bdc7f5accc50a36778bce3c0c8177501611068ba4"
+    "sha256": "6c140ebaf6390d80291313d89537f4dbfca765d38b67d495b65181baa7d1ffaa"
   },
   {
     "path": "SPRADEU1/NEUGEB15.WAV",
@@ -5376,7 +5376,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB15.flac",
     "file": "pack/SPRADEU1/NEUGEB15.WAV",
-    "sha256": "3e44508686b52a6f389ae56aceee929187ae3b4f3085c55b206962c40a384526"
+    "sha256": "acb6bf488b3dd0537cacc49fc3360acd6b143aa2f13640c295119bc659c1e0b1"
   },
   {
     "path": "SPRADEU1/NEUGEB16.WAV",
@@ -5386,7 +5386,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB16.flac",
     "file": "pack/SPRADEU1/NEUGEB16.WAV",
-    "sha256": "633be4c6f28fd06fbfa7f13504c63b8c748a473dc35bb5b3ac700cd637d999a1"
+    "sha256": "de94685be025c93b65a01701bacc868e9b3b2c8c1ca7a4e206904e0680adba11"
   },
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
@@ -6446,7 +6446,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB13.flac",
     "file": "pack/SPRADEU2/NEUGEB13.WAV",
-    "sha256": "dee75ed16a7bf1081960aadf6e3c2a794530fe111336e606eb3459d6e07d7d20"
+    "sha256": "e892885f8392e5c546b5325f4fcbce45f93bf5e1f38c5336d2065bd5d86d6027"
   },
   {
     "path": "SPRADEU2/NEUGEB14.WAV",
@@ -6456,7 +6456,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB14.flac",
     "file": "pack/SPRADEU2/NEUGEB14.WAV",
-    "sha256": "98bd54e808701f12539cf206fc84c17a85320b5f7b880ff80a8e989bb0f5d30b"
+    "sha256": "076cd4398a666458ead7e3079bc9e9c12ac3c019624fdb1a49ca45dbdb4780fd"
   },
   {
     "path": "SPRADEU2/NEUGEB15.WAV",
@@ -6466,7 +6466,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB15.flac",
     "file": "pack/SPRADEU2/NEUGEB15.WAV",
-    "sha256": "6c443523fec7c1d04b463a341aeb9039676f124ef456029ca5c307bf0a54981c"
+    "sha256": "9238beb9d2b536f97dca710044a64764c533a307807739d4598e57b32c736464"
   },
   {
     "path": "SPRADEU2/NEUGEB16.WAV",
@@ -6476,7 +6476,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB16.flac",
     "file": "pack/SPRADEU2/NEUGEB16.WAV",
-    "sha256": "cb66eb27d6a63d686c4a6d3ea8d200d3ef8c0e368e2fb7d0839ba50089bec724"
+    "sha256": "c88ec21a2155da7b4c5bea1951ad82bc504f9f454f0c8cbea829c2885cb7a824"
   },
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
@@ -7356,7 +7356,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB13.flac",
     "file": "pack/SPRADEU3/NEUGEB13.WAV",
-    "sha256": "883169f1d8862fa812623bdf4d43f91078bf65e786f048497aafcf512e638184"
+    "sha256": "9f695ac8c0f4de9e4270eeda51e48832d13b10abae5ff3c4c27ea0300c56c737"
   },
   {
     "path": "SPRADEU3/NEUGEB14.WAV",
@@ -7366,7 +7366,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB14.flac",
     "file": "pack/SPRADEU3/NEUGEB14.WAV",
-    "sha256": "678346d654db99dd1435f712f3f25da0ef3ae7a061772d06c276ddea9fb56e31"
+    "sha256": "7139026fa23aa081ecc1717a2ae6d8201e80b3b40aa9a86c431e7ad4d8fb08cd"
   },
   {
     "path": "SPRADEU3/NEUGEB15.WAV",
@@ -7376,7 +7376,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB15.flac",
     "file": "pack/SPRADEU3/NEUGEB15.WAV",
-    "sha256": "f51529b9efc66a68606f379e704e12ee61f4f37b28da1e4e159183df0b24be7b"
+    "sha256": "6264dfeca86b868bb434599df312ee840dd07ff2c07f083df41e048d73bb7a5a"
   },
   {
     "path": "SPRADEU3/NEUGEB16.WAV",
@@ -7386,7 +7386,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB16.flac",
     "file": "pack/SPRADEU3/NEUGEB16.WAV",
-    "sha256": "824ab9f4f4fb70daaf9ce28d5ab59ba33335a0dc858330cff2c7bab12df4b0a8"
+    "sha256": "5927785e130d68676ae9ace1bd97a76b3e888cbfa3f3950da9f4722e81d0a84a"
   },
   {
     "path": "SPRADEU3/NEUGEB17.WAV",
@@ -8845,7 +8845,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB13.WAV",
-    "sha256": "1a56f550b497353f9d6f2526d6874b1eb8801287a819b9541dd7498226be34a6"
+    "sha256": "9ac0fc59634b055e103757bb10a7a99c80ae0810a49415e91f4f93f7dd4e7b04"
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
@@ -8855,7 +8855,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB14.WAV",
-    "sha256": "6936fe14acd0f20a8c306ded17c7d64c2051c371f1caf988b69c3e8da901e07e"
+    "sha256": "35b457ce4f51e361d0b1802c6b1b6aacf2ad45be5535ebb5217612716bdc5496"
   },
   {
     "path": "SPRACHE1/NEUGEB15.WAV",
@@ -8865,7 +8865,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB15.WAV",
-    "sha256": "c39f726103615fc378ebd6632be498ddb258d298395baffe4b92e4d93cf91662"
+    "sha256": "876b486a8cffc8e6243d00430820ef6fdeeffe0adc577290cfc04155044d1137"
   },
   {
     "path": "SPRACHE1/NEUGEB16.WAV",
@@ -8875,7 +8875,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB16.WAV",
-    "sha256": "b534d3ef6e141e7a436640f66a1f8c4adbab1ff0f893d06065a1217e80b0ec11"
+    "sha256": "6f4fb68fafb9464b4273a1963f6a97df8d98c059122e729224ea48a8ab96effd"
   },
   {
     "path": "SPRACHE1/NEUGEB17.WAV",
@@ -9935,7 +9935,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB13.WAV",
-    "sha256": "5cdd0fa19cb66cf5e1de45b3f358da1e6c64c0c51a403d81399ee7522d69ef6c"
+    "sha256": "1b98c4109ba963f75086781fbaf4e1950d4ab1790404d688c6cd320c485e2732"
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
@@ -9945,7 +9945,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB14.WAV",
-    "sha256": "d1cd577a29abd0ddd5508c6443f3ddc773c05c0ce254a8640587a6f18f44be33"
+    "sha256": "bc942be7770dbeb396cc3a4aae5fbde36a64cf04023ecc4e864762b39da850b6"
   },
   {
     "path": "SPRACHE2/NEUGEB15.WAV",
@@ -9955,7 +9955,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB15.WAV",
-    "sha256": "ace66c5f4193e7eb8935f975343a11cdd3896562c045e64c9dd67db2365897d2"
+    "sha256": "41f296bca52924cd6647e934f174b5a491aec690c7ab07229f36a5f313dcbbbb"
   },
   {
     "path": "SPRACHE2/NEUGEB16.WAV",
@@ -9965,7 +9965,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB16.WAV",
-    "sha256": "08c0d01f4f9c0e32cf1ebf2b8da1ed67f29dd24e175e32ea3c9d0a46aa7f4009"
+    "sha256": "79e3fe9ed73c8afd92755f7cecb06f7f2ef581b5cb556707d796aa9a89916bca"
   },
   {
     "path": "SPRACHE2/NEUGEB17.WAV",
@@ -10845,7 +10845,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB13.WAV",
-    "sha256": "1191cec6759ad013aeee841219653341f8070a4f5f8b0642b1d6e8be15d57b97"
+    "sha256": "a08352de76147a101ebacdc278d3feaf5b8ab9460cd558ddade338b8f4f00255"
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
@@ -10855,7 +10855,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB14.WAV",
-    "sha256": "e4cf9b4a9ff3610768a3bfada887fe1870c6353bc904835d077457c26d2abd56"
+    "sha256": "7f5d5bf657925b210e3e3c70ecb332975938fc2e5bf810b660de412c39541721"
   },
   {
     "path": "SPRACHE3/NEUGEB15.WAV",
@@ -10865,7 +10865,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB15.WAV",
-    "sha256": "ea57645ef1415680d8537c4353a1b13f0ad8e1e115738163e6c758070eebd9da"
+    "sha256": "e64e3f5ac23a6fd851aaf9e4f3d676b6e1aa893288bb2b1b1c87eeb9b9f068ce"
   },
   {
     "path": "SPRACHE3/NEUGEB16.WAV",
@@ -10875,7 +10875,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB16.WAV",
-    "sha256": "713f29dfbbe5b31d0450822af396d8842115bed18d7ad133937bab2031d5a8fe"
+    "sha256": "90cb7929aba9d53e6e8bbb7fe44515e29a834ab4e1c47f642f31a5feb5df5cab"
   },
   {
     "path": "SPRACHE3/NEUGEB17.WAV",
