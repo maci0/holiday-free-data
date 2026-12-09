@@ -42,14 +42,14 @@ Inselpiste
 Inselpiste
 Küstenflugplatz
 Küstenflugplatz
-Nordpier Nord
-Leuchtturm Nord
-Inselwerft Nord
-Kanalhaus Nord
-Strandhaus West
-Hafenkiosk West
-Gartenpension West
-Dünencafé West
+Hangarflugplatz
+Hangarflugplatz
+Regionalflughafen
+Regionalflughafen
+Inselflughafen
+Inselflughafen
+Fernflughafen
+Fernflughafen
 Fahrtenbüro West
 Terrassenhotel
 Bootshaus West
@@ -79,12 +79,12 @@ Leuchtturm Hafen
 Inselwerft Hafen
 Kanalhaus Hafen
 Strandhaus Riff
-Hafenkiosk Riff
-Gartenpension Riff
-Dünencafé Riff
-Fahrtenbüro Riff
-Riffbad Riff
-Bootshaus Riff
+Inselpiste
+Inselpiste
+Hangarflugplatz
+Hangarflugplatz
+Inselflughafen
+Inselflughafen
 Sonnenhof Riff
 Fähranleger
 Fähranleger
@@ -170,14 +170,14 @@ Inselpiste
 Inselpiste
 Küstenflugplatz
 Küstenflugplatz
-Nordpier Nord
-Leuchtturm Nord
-Inselwerft Nord
-Kanalhaus Nord
-Strandhaus West
-Hafenkiosk West
-Gartenpension West
-Dünencafé West
+Hangarflugplatz
+Hangarflugplatz
+Regionalflughafen
+Regionalflughafen
+Inselflughafen
+Inselflughafen
+Fernflughafen
+Fernflughafen
 Fahrtenbüro West
 Terrassenhotel
 Bootshaus West
@@ -207,12 +207,12 @@ Leuchtturm Hafen
 Inselwerft Hafen
 Kanalhaus Hafen
 Strandhaus Riff
-Hafenkiosk Riff
-Gartenpension Riff
-Dünencafé Riff
-Fahrtenbüro Riff
-Riffbad Riff
-Bootshaus Riff
+Inselpiste
+Inselpiste
+Hangarflugplatz
+Hangarflugplatz
+Inselflughafen
+Inselflughafen
 Sonnenhof Riff
 Fähranleger
 Fähranleger

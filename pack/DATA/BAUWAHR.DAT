@@ -38,18 +38,18 @@
    10    4    5    6    7    8    9 Riffbad Nord             37
    21    1    1    1    2    3    4 Bootshaus Nord           38
    22    1    1    1    2    3    4 Sonnenhof Nord           39
-   17    2    3    4    5    6    7 Markthalle Nord          40
-   17    2    3    4    5    6    7 Buchtterrasse Nord       41
-   24    1    1    1    1    1    1 Wasserstation Nord       42
-   24    1    1    1    1    1    1 Gartenhalle Nord         43
-   18    1    1    2    3    4    5 Nordpier Nord            44
-   18    1    1    2    3    4    5 Leuchtturm Nord          45
-   40    1    1    1    1    1    1 Inselwerft Nord          46
-   40    1    1    1    1    1    1 Kanalhaus Nord           47
-   36    1    1    1    1    1    1 Strandhaus West          48
-   36    1    1    1    1    1    1 Hafenkiosk West          49
-   42    1    1    1    1    1    1 Gartenpension West       50
-   42    1    1    1    1    1    1 Dünencafé West           51
+   17    2    3    4    5    6    7 Inselpiste               40
+   17    2    3    4    5    6    7 Inselpiste               41
+   24    1    1    1    1    1    1 Küstenflugplatz          42
+   24    1    1    1    1    1    1 Küstenflugplatz          43
+   18    1    1    2    3    4    5 Hangarflugplatz          44
+   18    1    1    2    3    4    5 Hangarflugplatz          45
+   40    1    1    1    1    1    1 Regionalflughafen        46
+   40    1    1    1    1    1    1 Regionalflughafen        47
+   36    1    1    1    1    1    1 Inselflughafen           48
+   36    1    1    1    1    1    1 Inselflughafen           49
+   42    1    1    1    1    1    1 Fernflughafen            50
+   42    1    1    1    1    1    1 Fernflughafen            51
     0    0    0    0    0    0    0
    12    4    5    6    7    8    9 Terrassenhotel           53
    13    4    5    6    7    8    9 Bootshaus West           54
@@ -79,12 +79,12 @@
     9    4    5    6    7    8    9 Inselwerft Hafen         78
    20    1    1    1    2    3    4 Kanalhaus Hafen          79
    21    1    1    1    2    3    4 Strandhaus Riff          80
-   16    2    3    4    5    6    7 Hafenkiosk Riff          81
-   16    2    3    4    5    6    7 Gartenpension Riff       82
-   22    1    1    2    3    4    5 Dünencafé Riff           83
-   22    1    1    2    3    4    5 Fahrtenbüro Riff         84
-   31    1    1    1    1    1    1 Riffbad Riff             85
-   31    1    1    1    1    1    1 Bootshaus Riff           86
+   16    2    3    4    5    6    7 Inselpiste               81
+   16    2    3    4    5    6    7 Inselpiste               82
+   22    1    1    2    3    4    5 Hangarflugplatz          83
+   22    1    1    2    3    4    5 Hangarflugplatz          84
+   31    1    1    1    1    1    1 Inselflughafen           85
+   31    1    1    1    1    1    1 Inselflughafen           86
     5    7    8    9   10   11   12 Sonnenhof Riff           87
     8    6    7    8    9   10   11 Fähranleger              88
     8    6    7    8    9   10   11 Fähranleger              89

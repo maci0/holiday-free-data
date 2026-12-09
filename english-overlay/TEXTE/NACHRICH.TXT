@@ -236,18 +236,18 @@ Now open: Reef Pool Port.*
 Now open: Boat House Port.*
 Now open: Boat House Port.*
 Now open: Boat House Port.*
-Now open: North Pier North.*
-Now open: North Pier North.*
-Now open: North Pier North.*
-Now open: Island Yard North.*
-Now open: Island Yard North.*
-Now open: Island Yard North.*
-Now open: Beach House West.*
-Now open: Beach House West.*
-Now open: Beach House West.*
-Now open: Garden Inn West.*
-Now open: Garden Inn West.*
-Now open: Garden Inn West.*
+Now open: Hangar airfield.*
+Now open: Hangar airfield.*
+Now open: Hangar airfield.*
+Now open: Regional airport.*
+Now open: Regional airport.*
+Now open: Regional airport.*
+Now open: Island airport hub.*
+Now open: Island airport hub.*
+Now open: Island airport hub.*
+Now open: Overseas airport.*
+Now open: Overseas airport.*
+Now open: Overseas airport.*
 Now open: Tour Office Hill.*
 Now open: Tour Office Hill.*
 Now open: Tour Office Hill.*

@@ -42,14 +42,14 @@ Island runway
 Island runway
 Coastal airfield
 Coastal airfield
-North Pier North
-Lighthouse North
-Island Yard North
-Canal House North
-Beach House West
-Pier Kiosk West
-Garden Inn West
-Dune Cafe West
+Hangar airfield
+Hangar airfield
+Regional airport
+Regional airport
+Island airport hub
+Island airport hub
+Overseas airport
+Overseas airport
 Tour Office West
 Terrace hotel
 Boat House West
@@ -79,12 +79,12 @@ Lighthouse Port
 Island Yard Port
 Canal House Port
 Beach House Reef
-Pier Kiosk Reef
-Garden Inn Reef
-Dune Cafe Reef
-Tour Office Reef
-Reef Pool Reef
-Boat House Reef
+Island runway
+Island runway
+Hangar airfield
+Hangar airfield
+Island airport hub
+Island airport hub
 Sun Court Reef
 Ferry pier
 Ferry pier
@@ -170,14 +170,14 @@ Island runway
 Island runway
 Coastal airfield
 Coastal airfield
-North Pier North
-Lighthouse North
-Island Yard North
-Canal House North
-Beach House West
-Pier Kiosk West
-Garden Inn West
-Dune Cafe West
+Hangar airfield
+Hangar airfield
+Regional airport
+Regional airport
+Island airport hub
+Island airport hub
+Overseas airport
+Overseas airport
 Tour Office West
 Terrace hotel
 Boat House West
@@ -207,12 +207,12 @@ Lighthouse Port
 Island Yard Port
 Canal House Port
 Beach House Reef
-Pier Kiosk Reef
-Garden Inn Reef
-Dune Cafe Reef
-Tour Office Reef
-Reef Pool Reef
-Boat House Reef
+Island runway
+Island runway
+Hangar airfield
+Hangar airfield
+Island airport hub
+Island airport hub
 Sun Court Reef
 Ferry pier
 Ferry pier

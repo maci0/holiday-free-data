@@ -3,23 +3,41 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
-AIRFIELD_SPRITES = (40, 41, 42, 43, 81, 82)
+AIRFIELD_TIERS = (
+    (3, 2, (40, 41, 81, 82)),
+    (4, 3, (42, 43)),
+    (4, 2, (44, 45, 83, 84)),
+    (6, 3, (46, 47)),
+    (5, 3, (48, 49, 85, 86)),
+    (7, 5, (50, 51)),
+)
+AIRFIELD_SPRITES = tuple(kind for _, _, kinds in AIRFIELD_TIERS for kind in kinds)
 AIRFIELD_TILE_HEIGHT = 48
 AIRFIELD_LIFT = 16
-AIRFIELD_FIRST_SLOT = {40: 0, 41: 6, 42: 12, 43: 24, 81: 36, 82: 42}
+STARTER_SLOTS = {40: 0, 41: 6, 42: 12, 43: 24, 81: 36, 82: 42}
+AIRFIELD_FIRST_SLOT = {}
+frame_count = 48
+for columns, rows, kinds in AIRFIELD_TIERS[2:]:
+    for kind in kinds:
+        AIRFIELD_FIRST_SLOT[kind] = frame_count
+        frame_count += columns * rows
+AIRFIELD_ATLAS_HEIGHT = 624 + (frame_count - 48 + 4) // 5 * AIRFIELD_TILE_HEIGHT
 SCALE = 8
 CELL = 32 * SCALE
 
 
 def airfield_atlas_position(kind: int, frame: int) -> tuple[int, int]:
-    slot = AIRFIELD_FIRST_SLOT[kind] + frame
+    if kind in AIRFIELD_FIRST_SLOT:
+        slot = AIRFIELD_FIRST_SLOT[kind] + frame - 48
+        return slot % 5 * 128, 624 + slot // 5 * AIRFIELD_TILE_HEIGHT
+    slot = STARTER_SLOTS[kind] + frame
     if slot < 36:
         return 256 + slot % 3 * 128, slot // 3 * AIRFIELD_TILE_HEIGHT
     slot -= 36
     return slot % 2 * 128, 320 + slot // 2 * AIRFIELD_TILE_HEIGHT
 
 
-def paint_plane(width: int, rows: int, texture: Image.Image) -> Image.Image:
+def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image.Image:
     plane = ImageOps.fit(texture, (width * CELL, rows * CELL), Image.Resampling.LANCZOS).convert("RGBA")
     plane = Image.blend(plane, Image.new("RGBA", plane.size, "#829e54"), .68)
     draw = ImageDraw.Draw(plane)
@@ -27,7 +45,10 @@ def paint_plane(width: int, rows: int, texture: Image.Image) -> Image.Image:
     def rectangle(bounds: tuple[float, float, float, float], fill: str) -> None:
         draw.rectangle(tuple(round(value * CELL) for value in bounds), fill=fill)
 
-    near, far, inset = (.52, 1.60, .30) if rows == 3 else (.18, .98, .17)
+    near, far, inset = (
+        (.18, .98, .17), (.52, 1.60, .30), (.15, .91, .18),
+        (.24, 1.40, .26), (.27, 1.48, .24), (.30, 1.66, .30),
+    )[tier]
     center = (near + far) / 2
     rectangle((inset-.07, near-.06, width-inset+.07, far+.10), "#b09d70")
     rectangle((inset, near, width-inset, far), "#4b5555")
@@ -44,25 +65,41 @@ def paint_plane(width: int, rows: int, texture: Image.Image) -> Image.Image:
     rectangle((stand-.25, far-.06, stand+.25, rows-.29), "#7b7e71")
     rectangle((stand-.71, rows-.86, stand+.47, rows-.16), "#b3a68b")
     rectangle((stand-.022, far+.10, stand+.022, rows-.58), "#e0bb69")
+    if tier >= 3:
+        taxiway = rows - 1.07
+        stand_width = (1.15, 1.4, 1.85)[tier-3]
+        rectangle((inset+.36, taxiway-.14, width-inset-.36, taxiway+.14), "#777c72")
+        for edge in (inset+.51, width-inset-.51):
+            rectangle((edge-.12, far, edge+.12, taxiway), "#777c72")
+        rectangle((stand-stand_width, rows-.90, stand+stand_width, rows-.16), "#b3a68b")
+        for gate in range(-1, 2):
+            offset = stand + gate * .64
+            rectangle((offset-.015, rows-.87, offset+.015, rows-.48), "#f0ca79")
     return plane
 
 
-def terminal_sprite(cutout: Image.Image) -> Image.Image:
+def terminal_sprite(cutout: Image.Image, width: int = 45, height: int = 26) -> Image.Image:
     bounds = cutout.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
     assert bounds is not None
-    return ImageOps.contain(cutout.crop(bounds), (45 * SCALE, 26 * SCALE), Image.Resampling.LANCZOS)
+    return ImageOps.contain(cutout.crop(bounds), (width * SCALE, height * SCALE), Image.Resampling.LANCZOS)
 
 
 def airport_tiles(art: Path) -> list[tuple[int, int, Image.Image]]:
     with Image.open(art / "terrain-materials.webp") as source:
         band = source.width / 5
         turf = source.crop((round(band) + 9, 0, round(2 * band)-9, source.height)).convert("RGB")
-    plans = [paint_plane(3, 2, turf), paint_plane(4, 3, turf)]
+
     with Image.open(art / "airfield-terminals.webp") as source:
         half = source.height // 2
         terminals = [terminal_sprite(source.crop((0, y, source.width, y+half)).convert("RGBA"))
                      for y in (0, half)]
-    facings = (0, 3, 0, 3, 2, 1)
+    with Image.open(art / "airport-terminals.webp") as source:
+        cell_width, cell_height = source.width // 2, source.height // 2
+        for index, (width, height) in enumerate(((48, 26), (54, 30), (58, 32), (60, 36))):
+            x, y = index % 2 * cell_width, index // 2 * cell_height
+            terminals.append(terminal_sprite(
+                source.crop((x, y, x+cell_width, y+cell_height)).convert("RGBA"), width, height
+            ))
     rotations = (None, Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)
     ground_mask = Image.new("L", (64 * SCALE, CELL))
     ImageDraw.Draw(ground_mask).polygon(
@@ -70,11 +107,16 @@ def airport_tiles(art: Path) -> list[tuple[int, int, Image.Image]]:
     )
     tiles = []
     previews = []
-    for kind, turn in zip(AIRFIELD_SPRITES, facings, strict=True):
-        coastal = int(kind in (42, 43))
-        plan = plans[coastal]
-        terminal = terminals[coastal]
-        base_width, base_rows = plan.width // CELL, plan.height // CELL
+    layouts = [
+        (kind, turn, tier, width, rows)
+        for tier, (width, rows, kinds) in enumerate(AIRFIELD_TIERS)
+        for kind, turn in zip(kinds, (0, 3, 2, 1))
+    ]
+    plans = [paint_plane(width, rows, turf, tier)
+             for tier, (width, rows, _) in enumerate(AIRFIELD_TIERS)]
+    for kind, turn, tier, base_width, base_rows in layouts:
+        plan = plans[tier]
+        terminal = terminals[tier]
         stands = ((base_width//2, base_rows-1), (base_rows-1, base_width-1-base_width//2),
                   (base_width-1-base_width//2, 0), (0, base_width//2))
         stand = stands[turn]

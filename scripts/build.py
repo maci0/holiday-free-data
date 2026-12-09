@@ -16,6 +16,7 @@ from collections.abc import Sequence
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import SHEETS, actor_sheet
 from auction_art import auction_art
 from building_art import building_sheet, construction_weights, palm_sheet
@@ -475,6 +476,8 @@ def build(entry: Entry) -> dict[str, object]:
     preview.parent.mkdir(parents=True, exist_ok=True)
     if kind == "bmp":
         w,h = entry["size"]
+        if name == "gfxhaus5":
+            h = AIRFIELD_ATLAS_HEIGHT
         painted = painting(name.upper(), (w,h), ART)
         if name in {"auktbild", "auktanim", "aukthand"}:
             source = ART / "harbor-auction.webp"
@@ -520,8 +523,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["detailSource"] = "art/dune-campsite.webp"
             elif name == "gfxhaus5":
                 row["source"] = "art/airfield-layouts.webp"
-                row["detailSource"] = "art/airfield-terminals.webp"
-                row["method"] = "Isometric starter airfields and native building sprites"
+                row["detailSource"] = "art/airport-terminals.webp"
+                row["method"] = "Six isometric airport tiers with dedicated runways and terminals"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"

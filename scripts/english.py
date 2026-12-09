@@ -1,6 +1,7 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
 from news_media import headlines
+from airfield_art import AIRFIELD_TIERS
 from building_art import HARBOR_KINDS, SURF_RENTAL, TERRACE_HOTEL
 from content import ACTIONS, CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES
 
@@ -57,7 +58,9 @@ buildings = [f"{name} {area}" for area in
 buildings[:17] = ["Dune campsite", "Bay cabin", "Reef bungalow", "Ice cream kiosk", "Grill stall", "Pavilion café", "Tennis court", "Outdoor pool", "Grill pavilion", "Sports pavilion", "Marina hut", "Building plot", "Dune palm", "Harbor bungalow", "Harbor bungalow", "Garden cabin", "Garden cabin"]
 buildings[TERRACE_HOTEL] = "Terrace hotel"
 buildings[SURF_RENTAL] = "Surf rental"
-buildings[40:44] = ["Island runway", "Island runway", "Coastal airfield", "Coastal airfield"]
+for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Island runway', 'Coastal airfield', 'Hangar airfield', 'Regional airport', 'Island airport hub', 'Overseas airport'), strict=True):
+    for kind in kinds:
+        buildings[kind] = label
 for kind in HARBOR_KINDS:
     buildings[kind] = "Ferry pier"
 CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [

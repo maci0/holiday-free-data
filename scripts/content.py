@@ -3,6 +3,7 @@ from main_toolbar import GERMAN_HINTS
 
 from animation_art import animation_tables
 from construction_menu import build_menu_table
+from airfield_art import AIRFIELD_TIERS
 from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, HARBOR_KINDS, ROTATED_BASE_KIND, SURF_RENTAL, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
@@ -20,7 +21,9 @@ BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
 BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
 BUILDINGS[SURF_RENTAL] = "Surfverleih"
-BUILDINGS[40:44] = ["Inselpiste", "Inselpiste", "Küstenflugplatz", "Küstenflugplatz"]
+for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Inselpiste', 'Küstenflugplatz', 'Hangarflugplatz', 'Regionalflughafen', 'Inselflughafen', 'Fernflughafen'), strict=True):
+    for kind in kinds:
+        BUILDINGS[kind] = label
 for kind in HARBOR_KINDS:
     BUILDINGS[kind] = "Fähranleger"
 # FEHLER rows follow MAP.Status* and the renderer's numbered message table.

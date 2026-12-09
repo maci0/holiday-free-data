@@ -236,18 +236,18 @@ Neu eröffnet: Riffbad Hafen.*
 Neu eröffnet: Bootshaus Hafen.*
 Neu eröffnet: Bootshaus Hafen.*
 Neu eröffnet: Bootshaus Hafen.*
-Neu eröffnet: Nordpier Nord.*
-Neu eröffnet: Nordpier Nord.*
-Neu eröffnet: Nordpier Nord.*
-Neu eröffnet: Inselwerft Nord.*
-Neu eröffnet: Inselwerft Nord.*
-Neu eröffnet: Inselwerft Nord.*
-Neu eröffnet: Strandhaus West.*
-Neu eröffnet: Strandhaus West.*
-Neu eröffnet: Strandhaus West.*
-Neu eröffnet: Gartenpension West.*
-Neu eröffnet: Gartenpension West.*
-Neu eröffnet: Gartenpension West.*
+Neu eröffnet: Hangarflugplatz.*
+Neu eröffnet: Hangarflugplatz.*
+Neu eröffnet: Hangarflugplatz.*
+Neu eröffnet: Regionalflughafen.*
+Neu eröffnet: Regionalflughafen.*
+Neu eröffnet: Regionalflughafen.*
+Neu eröffnet: Inselflughafen.*
+Neu eröffnet: Inselflughafen.*
+Neu eröffnet: Inselflughafen.*
+Neu eröffnet: Fernflughafen.*
+Neu eröffnet: Fernflughafen.*
+Neu eröffnet: Fernflughafen.*
 Neu eröffnet: Fahrtenbüro Hang.*
 Neu eröffnet: Fahrtenbüro Hang.*
 Neu eröffnet: Fahrtenbüro Hang.*

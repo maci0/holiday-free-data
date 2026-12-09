@@ -38,18 +38,18 @@
    10    4    5    6    7    8    9 Reef Pool North          37
    21    1    1    1    2    3    4 Boat House North         38
    22    1    1    1    2    3    4 Sun Court North          39
-   17    2    3    4    5    6    7 Market Hall North        40
-   17    2    3    4    5    6    7 Bay Terrace North        41
-   24    1    1    1    1    1    1 Water Works North        42
-   24    1    1    1    1    1    1 Glasshouse North         43
-   18    1    1    2    3    4    5 North Pier North         44
-   18    1    1    2    3    4    5 Lighthouse North         45
-   40    1    1    1    1    1    1 Island Yard North        46
-   40    1    1    1    1    1    1 Canal House North        47
-   36    1    1    1    1    1    1 Beach House West         48
-   36    1    1    1    1    1    1 Pier Kiosk West          49
-   42    1    1    1    1    1    1 Garden Inn West          50
-   42    1    1    1    1    1    1 Dune Cafe West           51
+   17    2    3    4    5    6    7 Island runway            40
+   17    2    3    4    5    6    7 Island runway            41
+   24    1    1    1    1    1    1 Coastal airfield         42
+   24    1    1    1    1    1    1 Coastal airfield         43
+   18    1    1    2    3    4    5 Hangar airfield          44
+   18    1    1    2    3    4    5 Hangar airfield          45
+   40    1    1    1    1    1    1 Regional airport         46
+   40    1    1    1    1    1    1 Regional airport         47
+   36    1    1    1    1    1    1 Island airport hub       48
+   36    1    1    1    1    1    1 Island airport hub       49
+   42    1    1    1    1    1    1 Overseas airport         50
+   42    1    1    1    1    1    1 Overseas airport         51
     0    0    0    0    0    0    0
    12    4    5    6    7    8    9 Terrace hotel            53
    13    4    5    6    7    8    9 Boat House West          54
@@ -79,12 +79,12 @@
     9    4    5    6    7    8    9 Island Yard Port         78
    20    1    1    1    2    3    4 Canal House Port         79
    21    1    1    1    2    3    4 Beach House Reef         80
-   16    2    3    4    5    6    7 Pier Kiosk Reef          81
-   16    2    3    4    5    6    7 Garden Inn Reef          82
-   22    1    1    2    3    4    5 Dune Cafe Reef           83
-   22    1    1    2    3    4    5 Tour Office Reef         84
-   31    1    1    1    1    1    1 Reef Pool Reef           85
-   31    1    1    1    1    1    1 Boat House Reef          86
+   16    2    3    4    5    6    7 Island runway            81
+   16    2    3    4    5    6    7 Island runway            82
+   22    1    1    2    3    4    5 Hangar airfield          83
+   22    1    1    2    3    4    5 Hangar airfield          84
+   31    1    1    1    1    1    1 Island airport hub       85
+   31    1    1    1    1    1    1 Island airport hub       86
     5    7    8    9   10   11   12 Sun Court Reef           87
     8    6    7    8    9   10   11 Ferry pier               88
     8    6    7    8    9   10   11 Ferry pier               89

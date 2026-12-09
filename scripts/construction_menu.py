@@ -1,13 +1,14 @@
 """Build menu choices and the geometry shared with its button and panel art."""
 from PIL import Image, ImageDraw
 
+from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
 from control_art import HIGHLIGHT, INK, PAPER
 
 MODE_CHOICES = (
     (0,1,2,13,15), (53,54), (3,4,5,19,20,25,61,71), (21,22,57,59,63),
     (6,7,9,58,64,65), (23,24,34,72,73,74,75),
-    (12,76,77,78,79,80,87), (), (SURF_RENTAL,10,26,27), (40,42), (88,92,96), (28,32,33),
+    (12,76,77,78,79,80,87), (), (SURF_RENTAL,10,26,27), tuple(kinds[0] for _, _, kinds in AIRFIELD_TIERS), (88,92,96), (28,32,33),
 )
 FOUR_FACINGS = {88,92,96}
 
