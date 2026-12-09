@@ -17,13 +17,13 @@
     5    6    7    8    9   10   11 Gartenhütte              16
    11    4    5    6    7    8    9 Hafenkiosk Ost           17
    12    4    5    6    7    8    9 Gartenpension Ost        18
-    7    7    8    9   10   11   12 Dünencafé Ost            19
-    8    7    8    9   10   11   12 Fahrtenbüro Ost          20
+    7    7    8    9   10   11   12 Dünencafé                19
+    8    7    8    9   10   11   12 Fischbude                20
     2    7    8    9   10   11   12 Riffbad Ost              21
     3    7    8    9   10   11   12 Bootshaus Ost            22
     4    7    8    9   10   11   12 Sonnenhof Ost            23
     5    7    8    9   10   11   12 Markthalle Ost           24
-   12    4    5    6    7    8    9 Buchtterrasse Ost        25
+   12    4    5    6    7    8    9 Buchtterrasse            25
    13    4    5    6    7    8    9 Wasserstation Ost        26
    14    4    5    6    7    8    9 Gartenhalle Ost          27
     8    4    5    6    7    8    9 Nordpier Ost             28
@@ -59,7 +59,7 @@
     4    7    8    9   10   11   12 Strandplatz              58
     5    7    8    9   10   11   12 Gartenhalle West         59
    22    1    1    1    2    3    4 Nordpier West            60
-   13    4    5    6    7    8    9 Leuchtturm West          61
+   13    4    5    6    7    8    9 Glasbistro               61
    14    4    5    6    7    8    9 Inselwerft West          62
     8    4    5    6    7    8    9 Kanalhaus West           63
     9    4    5    6    7    8    9 Hotelpool                64
@@ -69,7 +69,7 @@
    23    1    1    1    2    3    4 Fahrtenbüro Hafen        68
    24    1    1    1    2    3    4 Riffbad Hafen            69
    18    1    1    1    2    3    4 Bootshaus Hafen          70
-    3    7    8    9   10   11   12 Sonnenhof Hafen          71
+    3    7    8    9   10   11   12 Feinkostladen            71
    10    4    5    6    7    8    9 Markthalle Hafen         72
    11    4    5    6    7    8    9 Buchtterrasse Hafen      73
    12    4    5    6    7    8    9 Wasserstation Hafen      74

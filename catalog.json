@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "1c1d46ebc1e6bc9d2978b1c30d3f3dbedbd7e695c01534fdae6d2d56a2b03234"
+    "sha256": "a53629e1b292bf3e8bc43f098a0e230da99d434c0eb9af058f492ac40f46a826"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "8014c1fc80e08c16a93ac96ac58da3b056929ddc223132157754e593d33120b5"
+    "sha256": "cca3d9b8df3e5c2a8fa426b127979750119d0d922260d7acebbf3cdeb3f899ab"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "aa6917821a56ebaf6b144680924eeaf4c738bcf91ec479bac36a5ff8b1007571"
+    "sha256": "811cb0402be89500643665f0bd4a81fd9b3a93a9fe11173864d8c2efa5f9d4fc"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1786,12 +1786,13 @@
     "path": "GRAFIK/GFXHAUS1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Painted buildings with native sprite masks",
+    "method": "Eight distinct dining buildings with native masks",
     "edition": "Shared",
-    "source": "art/resort-buildings.webp",
+    "source": "art/dining-facilities.webp",
+    "detailSource": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "0e7d64a59e90d6e6c91077656a56c8e768c1f09e4b20eec3ebc683c020c75ff1"
+    "sha256": "7cfa29746ae45c8dd48ccb85dbd9aaf5e3ffe63e39821c0995f9030880a5fee9"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -7934,7 +7935,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "b43d3f4bd3752701a177d9ded9f79a3b199b710b8bfe109637fc5666e14c5074"
+    "sha256": "eacaf882fc54e2d492c250175c2a84d98ed2860d7d701813b1e55ac6a92c23c4"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8141,7 +8142,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "56e3716ae726e6fc2ea46d52bf6d2bc5abc94b0eb5e76681b188f4a2c6f710ac"
+    "sha256": "c616293cfb7ff567325635d37051d2996b8963cd35ac1162e97548407aba6ae6"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8330,7 +8331,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "8014c1fc80e08c16a93ac96ac58da3b056929ddc223132157754e593d33120b5"
+    "sha256": "cca3d9b8df3e5c2a8fa426b127979750119d0d922260d7acebbf3cdeb3f899ab"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8339,7 +8340,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "aa6917821a56ebaf6b144680924eeaf4c738bcf91ec479bac36a5ff8b1007571"
+    "sha256": "811cb0402be89500643665f0bd4a81fd9b3a93a9fe11173864d8c2efa5f9d4fc"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -11423,7 +11424,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "6e34ad04f1f42a9ad34477f7ef876c5c2be16295d5ed3d02c74fbcafc341b59a"
+    "sha256": "7ed5cc6f0da839d2bb2490c84a2d4f1fc589529c99f4f908f11476678a9133cd"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",

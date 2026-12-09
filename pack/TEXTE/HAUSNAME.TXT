@@ -17,13 +17,13 @@ Gartenhütte
 Gartenhütte
 Hafenkiosk Ost
 Gartenpension Ost
-Dünencafé Ost
-Fahrtenbüro Ost
+Dünencafé
+Fischbude
 Riffbad Ost
 Bootshaus Ost
 Sonnenhof Ost
 Markthalle Ost
-Buchtterrasse Ost
+Buchtterrasse
 Wasserstation Ost
 Gartenhalle Ost
 Nordpier Ost
@@ -59,7 +59,7 @@ Buchtterrasse West
 Strandplatz
 Gartenhalle West
 Nordpier West
-Leuchtturm West
+Glasbistro
 Inselwerft West
 Kanalhaus West
 Hotelpool
@@ -69,7 +69,7 @@ Dünencafé Hafen
 Fahrtenbüro Hafen
 Riffbad Hafen
 Bootshaus Hafen
-Sonnenhof Hafen
+Feinkostladen
 Markthalle Hafen
 Buchtterrasse Hafen
 Wasserstation Hafen
@@ -145,13 +145,13 @@ Gartenhütte
 Gartenhütte
 Hafenkiosk Ost
 Gartenpension Ost
-Dünencafé Ost
-Fahrtenbüro Ost
+Dünencafé
+Fischbude
 Riffbad Ost
 Bootshaus Ost
 Sonnenhof Ost
 Markthalle Ost
-Buchtterrasse Ost
+Buchtterrasse
 Wasserstation Ost
 Gartenhalle Ost
 Nordpier Ost
@@ -187,7 +187,7 @@ Buchtterrasse West
 Strandplatz
 Gartenhalle West
 Nordpier West
-Leuchtturm West
+Glasbistro
 Inselwerft West
 Kanalhaus West
 Hotelpool
@@ -197,7 +197,7 @@ Dünencafé Hafen
 Fahrtenbüro Hafen
 Riffbad Hafen
 Bootshaus Hafen
-Sonnenhof Hafen
+Feinkostladen
 Markthalle Hafen
 Buchtterrasse Hafen
 Wasserstation Hafen

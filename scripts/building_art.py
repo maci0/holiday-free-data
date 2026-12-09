@@ -6,6 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
+from dining_art import DINING_SLOTS, DINING_TERRACES, dining_artwork, dining_position
 from sports_art import SPORTS_SLOTS, sports_position, sports_tiles
 
 WIDTH = 64
@@ -83,6 +84,8 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
             sheet = 4
         elif kind in SPORTS_SLOTS:
             sheet = 2
+        elif kind in DINING_SLOTS:
+            sheet = 1
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
     assert first <= 673
@@ -316,6 +319,17 @@ def paste_masked_tile(sheet: Image.Image, tile: Image.Image, x: int, y: int) -> 
     sheet.paste("black", bounds, mask)
 
 
+def square_building_tiles(sprite: Image.Image) -> list[Image.Image]:
+    # The native footprint paints the back, right, left, then front pieces.
+    regions = ((48, 0, 80, 32), (80, 0, 128, 64), (0, 0, 48, 64), (48, 32, 80, 64))
+    tiles = []
+    for region, origin in zip(regions, (32, 64, 0, 32), strict=True):
+        tile = Image.new("RGBA", (WIDTH, HOTEL_HEIGHT))
+        tile.paste(sprite.crop(region), (region[0] - origin, region[1]))
+        tiles.append(tile)
+    return tiles
+
+
 def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Image.Image:
     sheet = Image.new("RGB", size)
     with Image.open(art / "resort-buildings.webp") as master:
@@ -335,6 +349,12 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         mask.paste("black", (*position, position[0] + sprite.width, position[1] + sprite.height), silhouette)
         sheet.paste(color, (x, y))
         sheet.paste(mask, (x + WIDTH, y))
+    if bank == "GFXHAUS1":
+        for kind, sprite in dining_artwork(art).items():
+            tiles = square_building_tiles(sprite) if kind in DINING_TERRACES else [sprite]
+            for frame, tile in enumerate(tiles):
+                x, y = dining_position(kind, frame)
+                paste_masked_tile(sheet, tile, x, y)
     if bank == "GFXHAUS5":
         for x, y, tile in airport_tiles(art):
             paste_masked_tile(sheet, tile, x, y)
@@ -385,11 +405,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
                 y = BUNGALOW_Y + (2 * orientation + frame) * BUNGALOW_HEIGHT
                 paste_masked_tile(sheet, tile, SITE_X, y)
         native_hotel = hotel.resize((128, HOTEL_HEIGHT), Image.Resampling.LANCZOS)
-        # Tile slices are listed in the game's row-major footprint order.
-        regions = ((48, 0, 80, 32), (80, 0, 128, 64), (0, 0, 48, 64), (48, 32, 80, 64))
-        for frame, (region, origin) in enumerate(zip(regions, (32, 64, 0, 32), strict=True)):
-            tile = Image.new("RGBA", (WIDTH, HOTEL_HEIGHT))
-            tile.paste(native_hotel.crop(region), (region[0] - origin, region[1]))
+        for frame, tile in enumerate(square_building_tiles(native_hotel)):
             paste_masked_tile(sheet, tile, HOTEL_X, frame * HOTEL_HEIGHT)
         down = pier_down.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         up = pier_up.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
@@ -433,6 +449,11 @@ def positions() -> list[str]:
             elif kind in SPORTS_SLOTS:
                 height, lift = SURFACE_TILE_HEIGHT, SURFACE_LIFT
                 x, y = sports_position(kind, frame)
+            elif kind in DINING_SLOTS:
+                x, y = dining_position(kind, frame)
+                if kind in DINING_TERRACES:
+                    height = HOTEL_HEIGHT
+                    lift += 16 * (frame % 2 + frame // 2)
             elif kind == TERRACE_HOTEL:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)

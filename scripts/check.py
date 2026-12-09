@@ -17,6 +17,7 @@ from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from music import SCORES, arrange, midi
+from dining_art import DINING_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES
 from sports_art import SPORTS_ATLAS_HEIGHT, SPORTS_SLOTS
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, ROADS, SLOPES
@@ -92,6 +93,9 @@ def main() -> None:
                         elif path.stem.upper() == "GFXHAUS6":
                             assert expected is not None
                             expected = [expected[0], SPORTS_ATLAS_HEIGHT]
+                        elif path.stem.upper() == "GFXHAUS1":
+                            assert expected is not None
+                            expected = [expected[0], DINING_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
@@ -193,6 +197,14 @@ def main() -> None:
                             surface_frames.update(frames)
                             expected_count += count
                     assert len(surface_frames) == expected_count
+                    dining_frames: set[bytes] = set()
+                    for kind in DINING_SLOTS:
+                        first = int(footprints[kind][10:15])
+                        count = int(footprints[kind][30:35])
+                        bank = int(footprints[kind][35:40])
+                        assert bank == 1 and count == (4 if kind in DINING_TERRACES else 1)
+                        dining_frames.update(lines[first:first+count])
+                    assert len(dining_frames) == 14
                     for bank, sheet in bank_names.items():
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
                             for line in sprites_by_bank[bank]:

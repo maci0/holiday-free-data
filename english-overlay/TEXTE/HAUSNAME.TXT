@@ -17,13 +17,13 @@ Garden cabin
 Garden cabin
 Pier Kiosk East
 Garden Inn East
-Dune Cafe East
-Tour Office East
+Dune café
+Fish bar
 Reef Pool East
 Boat House East
 Sun Court East
 Market Hall East
-Bay Terrace East
+Bay terrace
 Water Works East
 Glasshouse East
 North Pier East
@@ -59,7 +59,7 @@ Bay Terrace West
 Beach court
 Glasshouse West
 North Pier West
-Lighthouse West
+Glasshouse bistro
 Island Yard West
 Canal House West
 Resort pool
@@ -69,7 +69,7 @@ Dune Cafe Port
 Tour Office Port
 Reef Pool Port
 Boat House Port
-Sun Court Port
+Delicatessen
 Market Hall Port
 Bay Terrace Port
 Water Works Port
@@ -145,13 +145,13 @@ Garden cabin
 Garden cabin
 Pier Kiosk East
 Garden Inn East
-Dune Cafe East
-Tour Office East
+Dune café
+Fish bar
 Reef Pool East
 Boat House East
 Sun Court East
 Market Hall East
-Bay Terrace East
+Bay terrace
 Water Works East
 Glasshouse East
 North Pier East
@@ -187,7 +187,7 @@ Bay Terrace West
 Beach court
 Glasshouse West
 North Pier West
-Lighthouse West
+Glasshouse bistro
 Island Yard West
 Canal House West
 Resort pool
@@ -197,7 +197,7 @@ Dune Cafe Port
 Tour Office Port
 Reef Pool Port
 Boat House Port
-Sun Court Port
+Delicatessen
 Market Hall Port
 Bay Terrace Port
 Water Works Port
