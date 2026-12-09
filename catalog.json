@@ -87,7 +87,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/DARSTELL.DAT",
-    "sha256": "bdcef9055090338682af0b05c339dd5aee8e16f8cb1ecae95e65c50ccc56774a"
+    "sha256": "33b1a2b5083ab47d33b7af8fe575f465e4a50dbfd56ef66caf9c00f3faa70ced"
   },
   {
     "path": "DATA/EREIGN1.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "890da0bcf764887dfbd202a5d2c86c3429aa5d3037e518f51f9b5a433f856977"
+    "sha256": "0fa6a405aa8a3f2f7840cd62c0aebd8f1c263ef5fe85af847535bac13edb8fc4"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1758,7 +1758,7 @@
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "078353ee2b36f2d2d7b8b37085a2b5c4ae8fa8ad28c975b8e7aa0b4ae8a57af8"
+    "sha256": "a1e82383acf786a15665ec357e723a3f0d5908c4b5f6dbb6fde73e469c7b6149"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1769,7 +1769,7 @@
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "078353ee2b36f2d2d7b8b37085a2b5c4ae8fa8ad28c975b8e7aa0b4ae8a57af8"
+    "sha256": "a1e82383acf786a15665ec357e723a3f0d5908c4b5f6dbb6fde73e469c7b6149"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1780,7 +1780,7 @@
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "078353ee2b36f2d2d7b8b37085a2b5c4ae8fa8ad28c975b8e7aa0b4ae8a57af8"
+    "sha256": "a1e82383acf786a15665ec357e723a3f0d5908c4b5f6dbb6fde73e469c7b6149"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -1822,13 +1822,13 @@
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Leisure buildings, lodging, shore piers, rentals, and construction sites",
+    "method": "Leisure buildings, lodging, piers, rentals, river bridges, and construction sites",
     "edition": "Shared",
     "source": "art/building-details.webp",
     "detailSource": "art/dune-campsite.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "9a9e8a971721d6866f741ca36db0c9e2bad6e4e2cfa51b37c5a46f775fc93954"
+    "sha256": "792f6cc0c4962846b38330dc502052a2833e9f606161926f592d10e2e86a3205"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -4253,7 +4253,7 @@
     "preview": "browser/previews/de/MAPS/TUTORIAL.png",
     "design": "terrain/de/MAPS/TUTORIAL.json",
     "file": "pack/MAPS/TUTORIAL.MAP",
-    "sha256": "e0d8e4a2efc86bbdfbef571167cb6271ea6bac709d413f8b0293d8549e189ecb"
+    "sha256": "63e53f3dcbac2ab67d913fc2f3652d191d4b77142254f0b0f1ea113e6e2265f2"
   },
   {
     "path": "MUSIK/ANOTRIAN.MID",
@@ -7822,7 +7822,7 @@
     "preview": "browser/previews/de/SZENARIO/GELD.png",
     "design": "terrain/de/SZENARIO/GELD.json",
     "file": "pack/SZENARIO/GELD.HIS",
-    "sha256": "42d912ecc8001e5f63b004ee8f81f52d9e12958456174ee6f50e130cf0a23456"
+    "sha256": "dba4999c5a6d180822898a83bf71889141d416023766ee1649f6354153d995de"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -7833,7 +7833,7 @@
     "preview": "browser/previews/de/SZENARIO/KOENIG.png",
     "design": "terrain/de/SZENARIO/KOENIG.json",
     "file": "pack/SZENARIO/KOENIG.HIS",
-    "sha256": "25816e9af897628d3d7b303246f6be775d36784cda9f6e80f88f0a8c27d852b8"
+    "sha256": "e4c9bf6ebbb4f75554c35c4ed5fb918361435b08681738939f0b92d81b570eb6"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -7844,7 +7844,7 @@
     "preview": "browser/previews/de/SZENARIO/LUXUS.png",
     "design": "terrain/de/SZENARIO/LUXUS.json",
     "file": "pack/SZENARIO/LUXUS.HIS",
-    "sha256": "8a5941ab8671bc91d9ae820747c2b0bd504b1c71306aaf3005760b60ed811f86"
+    "sha256": "89a1f90ac2b5d3f9ebd148b43e49dea87d68a972650c39063f6748ee01e132b6"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
@@ -7855,7 +7855,7 @@
     "preview": "browser/previews/de/SZENARIO/OEKO.png",
     "design": "terrain/de/SZENARIO/OEKO.json",
     "file": "pack/SZENARIO/OEKO.HIS",
-    "sha256": "af4c91341c0e6f4276689dbe7b2a05eb06b59e4fd8cdef41d35cb00cf8bc88e9"
+    "sha256": "e41fd727df913241419b6b10d0492dc1216acb06e3a4271698562f0e2996df88"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -7866,7 +7866,7 @@
     "preview": "browser/previews/de/SZENARIO/SURFER.png",
     "design": "terrain/de/SZENARIO/SURFER.json",
     "file": "pack/SZENARIO/SURFER.HIS",
-    "sha256": "d170cd861c8412c11c4d41a0a279e04260c572d966c3aa9d77ae65959ff01318"
+    "sha256": "52b6193e42dc93e1546c8645d2a023529f976ae84588ec0d5d34f176a290834c"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
@@ -7877,7 +7877,7 @@
     "preview": "browser/previews/de/SZENARIO/URLAUBER.png",
     "design": "terrain/de/SZENARIO/URLAUBER.json",
     "file": "pack/SZENARIO/URLAUBER.HIS",
-    "sha256": "35727d16426680440b488be76574268c2fb77712c5bade9e6bd4ad7b69b58dc0"
+    "sha256": "729b04aa9b5fb243a448c90deb8b55725072ffb5c9e0416c6ce77a933969e009"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -7940,7 +7940,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "4fbffb4fae1bf90631452dd87463a64cd8f71b6257183f04d21a469f7d238b0e"
+    "sha256": "00ec4784e93a94202deaa12b3ea9f70662d4976a0da78053821336fe748980eb"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8174,7 +8174,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/DARSTELL.DAT",
-    "sha256": "bdcef9055090338682af0b05c339dd5aee8e16f8cb1ecae95e65c50ccc56774a"
+    "sha256": "33b1a2b5083ab47d33b7af8fe575f465e4a50dbfd56ef66caf9c00f3faa70ced"
   },
   {
     "path": "DATA/EREIGN1.DAT",
@@ -8345,7 +8345,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "890da0bcf764887dfbd202a5d2c86c3429aa5d3037e518f51f9b5a433f856977"
+    "sha256": "0fa6a405aa8a3f2f7840cd62c0aebd8f1c263ef5fe85af847535bac13edb8fc4"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -8590,7 +8590,7 @@
     "preview": "browser/previews/en/MAPS/TUTORIAL.png",
     "design": "terrain/en/MAPS/TUTORIAL.json",
     "file": "english-overlay/MAPS/TUTORIAL.MAP",
-    "sha256": "5c30a8f650ebf9cf276c5e8a0e8745f85ebc6c0b2279938c7bf1700f1f287dba"
+    "sha256": "5f5b71504392d6e585a76c705f98d77a6e64f72aa4c159afbad185bf28a3a5e2"
   },
   {
     "path": "SPRACHE1/FLUGAB.WAV",
@@ -11311,7 +11311,7 @@
     "preview": "browser/previews/en/SZENARIO/GELD.png",
     "design": "terrain/en/SZENARIO/GELD.json",
     "file": "english-overlay/SZENARIO/GELD.HIS",
-    "sha256": "748905cf865873d5ebddf9b0223f7a50940695f6faa75a86adb74e4405a2888e"
+    "sha256": "fe3c21793efdda94dc6b660d72a82930c49849956111578d08b2b9ddc6ae3015"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -11322,7 +11322,7 @@
     "preview": "browser/previews/en/SZENARIO/KOENIG.png",
     "design": "terrain/en/SZENARIO/KOENIG.json",
     "file": "english-overlay/SZENARIO/KOENIG.HIS",
-    "sha256": "4916091e1e0fd8185217364406cc6dee5cc27159b6d366ea66ed1b41325a59f8"
+    "sha256": "3483025e18a583d1e6b63ad569e3ca8ce01174bc5a60d631618e51870ff57e33"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -11333,7 +11333,7 @@
     "preview": "browser/previews/en/SZENARIO/LUXUS.png",
     "design": "terrain/en/SZENARIO/LUXUS.json",
     "file": "english-overlay/SZENARIO/LUXUS.HIS",
-    "sha256": "3af359901aee4f20d6725c1c4a5d00febc10a54b52f01cc50cb091db22e356d3"
+    "sha256": "938ebc78fa805b5c7ee4669fa8df455311011524adefc45b27b8146df45f2050"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
@@ -11344,7 +11344,7 @@
     "preview": "browser/previews/en/SZENARIO/OEKO.png",
     "design": "terrain/en/SZENARIO/OEKO.json",
     "file": "english-overlay/SZENARIO/OEKO.HIS",
-    "sha256": "0b0454f2eeff4ae8f279d0ec39440c43929e370358794bf1e5760d34e0c9dc97"
+    "sha256": "d7912958812ca3c17ccaea4213a7e9da751295e908fccd171a5ab56310cc296a"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -11355,7 +11355,7 @@
     "preview": "browser/previews/en/SZENARIO/SURFER.png",
     "design": "terrain/en/SZENARIO/SURFER.json",
     "file": "english-overlay/SZENARIO/SURFER.HIS",
-    "sha256": "8cf2a05bd1295d1d8941201079fa2fd8baa7001c8f421ae85ed5d364bed938a5"
+    "sha256": "585b337fade427d4e9181a1dd85b67adfd92b3341476f6d536fccdc620f9fb2b"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
@@ -11366,7 +11366,7 @@
     "preview": "browser/previews/en/SZENARIO/URLAUBER.png",
     "design": "terrain/en/SZENARIO/URLAUBER.json",
     "file": "english-overlay/SZENARIO/URLAUBER.HIS",
-    "sha256": "fda9cfec3d6c64e8b4e747e66a83a724528b9b1c3a2ca6df1786fe8f05f63862"
+    "sha256": "879081a10c074f9c740d82cb7bc4e5f462d99d3fb09e0f1c9f13b1d7dcf9e744"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -11429,7 +11429,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "b5fe0f4656bdedf7d3ef77eb07988c25de73028719be94f5146685e6492ac8cc"
+    "sha256": "bb58d3f689d09e13ad205c345e972ab54d9c0ab821fbb2c87f2dffcc892a01c3"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -11584,7 +11584,7 @@
     "preview": "browser/previews/en/UPGRADE/BBonly.png",
     "design": "terrain/en/UPGRADE/BBonly.json",
     "file": "english-overlay/UPGRADE/BBonly.his",
-    "sha256": "468490b6b2072e3f17eed1a50b284a6010e48e94fa4e05ed1c2e96b6e74814d4"
+    "sha256": "bb0b3ccc8a5738f052c5c0a07c254cf36620416f5ad062ff2fd50355d420d0b6"
   },
   {
     "path": "UPGRADE/Camper.his",
@@ -11595,7 +11595,7 @@
     "preview": "browser/previews/en/UPGRADE/Camper.png",
     "design": "terrain/en/UPGRADE/Camper.json",
     "file": "english-overlay/UPGRADE/Camper.his",
-    "sha256": "c5b3f769567a4898141129faafa4e5a4d7049e69a820982c54bd567569c47268"
+    "sha256": "7494edb1818f80279b0688621f482ac669146183bc6970b5e7c8b079959b5256"
   },
   {
     "path": "UPGRADE/Challeng.his",
@@ -11606,7 +11606,7 @@
     "preview": "browser/previews/en/UPGRADE/Challeng.png",
     "design": "terrain/en/UPGRADE/Challeng.json",
     "file": "english-overlay/UPGRADE/Challeng.his",
-    "sha256": "f72f5522eac86dc94860e062465a406d2951bb2d08291b28d5ff793295eccdff"
+    "sha256": "cbc77ebefed2d360d90a2a3bf44667632ce07f35fb82d866451e4a0c00efe240"
   },
   {
     "path": "UPGRADE/Hurryup.his",
@@ -11617,7 +11617,7 @@
     "preview": "browser/previews/en/UPGRADE/Hurryup.png",
     "design": "terrain/en/UPGRADE/Hurryup.json",
     "file": "english-overlay/UPGRADE/Hurryup.his",
-    "sha256": "17b9f40ae96aeaafa40da5a6b593c0cf2355de88d90b6a021f4829f25571477d"
+    "sha256": "ad2d472d4798499804bd65b2cd8141840ab5809f5d5a3afce0fde2896926e51f"
   },
   {
     "path": "UPGRADE/PRWunder.his",
@@ -11628,7 +11628,7 @@
     "preview": "browser/previews/en/UPGRADE/PRWunder.png",
     "design": "terrain/en/UPGRADE/PRWunder.json",
     "file": "english-overlay/UPGRADE/PRWunder.his",
-    "sha256": "2b47cf4437362c443f8a3e674c8ca4c06e03a39e4780dcc6cc03ad396fa7f1fc"
+    "sha256": "a7cd7245a4c8bd9a48bcfd7eefe71ff7ab96d655100be57fcb9bdd663d62e3dd"
   },
   {
     "path": "UPGRADE/Weltwund.his",
@@ -11639,7 +11639,7 @@
     "preview": "browser/previews/en/UPGRADE/Weltwund.png",
     "design": "terrain/en/UPGRADE/Weltwund.json",
     "file": "english-overlay/UPGRADE/Weltwund.his",
-    "sha256": "3237834e64fb01569b342da51c5542be026898e789c0e1c0beccb06134394388"
+    "sha256": "109f4057c9ef8e860979bc827d906fe88a61b49e897fde16929ac7ced5abc540"
   },
   {
     "path": "UPGRADE/credits.bmp",

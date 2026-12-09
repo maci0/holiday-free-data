@@ -19,7 +19,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import SHEETS, actor_sheet
 from auction_art import auction_art
-from building_art import LEISURE_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
+from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import control, ending_window, file_menu, map_loader_bitmap
 from construction_menu import build_menu_bitmap, construction_button
@@ -500,7 +500,7 @@ def build(entry: Entry) -> dict[str, object]:
         elif name == "gfxhaus1":
             h = COMMERCIAL_ATLAS_HEIGHT
         elif name == "gfxhaus9":
-            h = LEISURE_ATLAS_HEIGHT
+            h = DETAIL_ATLAS_HEIGHT
         painted = painting(name.upper(), (w,h), ART)
         if name in {"auktbild", "auktanim", "aukthand"}:
             source = ART / "harbor-auction.webp"
@@ -549,7 +549,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Harbor vessels, bulldozer cursor, and demolition dust in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
-                row["method"] = "Leisure buildings, lodging, shore piers, rentals, and construction sites"
+                row["method"] = "Leisure buildings, lodging, piers, rentals, river bridges, and construction sites"
                 row["detailSource"] = "art/dune-campsite.webp"
             elif name == "gfxhaus5":
                 row["source"] = "art/airfield-layouts.webp"

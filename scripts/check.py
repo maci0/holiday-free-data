@@ -14,7 +14,7 @@ from PIL import IcoImagePlugin, Image, ImageChops
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
-from building_art import LEISURE_ATLAS_HEIGHT, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from building_art import DETAIL_ATLAS_HEIGHT, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -99,7 +99,7 @@ def main() -> None:
                             expected = [expected[0], COMMERCIAL_ATLAS_HEIGHT]
                         elif path.stem.upper() == "GFXHAUS9":
                             assert expected is not None
-                            expected = [expected[0], LEISURE_ATLAS_HEIGHT]
+                            expected = [expected[0], DETAIL_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
@@ -139,6 +139,9 @@ def main() -> None:
                 assert raw[:6] == version, path
                 scenario = SCENARIO_IDS[path.stem.upper()] if row["kind"] == "his" else 0
                 assert raw[SCENARIO_OFFSET] == scenario, path
+                river_rows = (path.parents[1] / "DATA" / "DARSTELL.DAT").read_bytes().splitlines()[6:10]
+                river_rotations = bytes(int(cell) for line in river_rows for cell in line.split())
+                assert len(river_rotations) == 160 and raw.count(river_rotations) == 1, path
                 n = 251
                 terrain_start = 4423
                 cells = n * n
@@ -184,7 +187,7 @@ def main() -> None:
                             int(footprint[i:i+5]) for i in range(0, 40, 5)
                         )
                         sprites_by_bank[bank].update(lines[first:first+count])
-                    for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
+                    for kind, count in ((11, 4), (13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
                     surface_frames: set[tuple[int, bytes]] = set()

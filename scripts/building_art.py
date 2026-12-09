@@ -32,7 +32,10 @@ SURF_RENTAL_Y = BUNGALOW_Y + 4 * BUNGALOW_HEIGHT
 DUNE_CAMPSITE_Y = SURF_RENTAL_Y + HEIGHT
 LEISURE_SLOTS = {23: 0, 24: 1, 34: 2, 72: 3, 73: 7, 74: 11, 75: 15}
 LEISURE_LARGE = (72, 73, 74, 75)
-LEISURE_ATLAS_HEIGHT = 736
+RIVER_BRIDGE_KIND = 11
+RIVER_BRIDGE_Y = 736
+RIVER_BRIDGE_HEIGHT = 40
+DETAIL_ATLAS_HEIGHT = RIVER_BRIDGE_Y + RIVER_BRIDGE_HEIGHT
 
 
 def leisure_position(kind: int, frame: int) -> tuple[int, int]:
@@ -332,6 +335,29 @@ def paste_masked_tile(sheet: Image.Image, tile: Image.Image, x: int, y: int) -> 
     sheet.paste("black", bounds, mask)
 
 
+def river_bridge(frame: int) -> Image.Image:
+    scale = 8
+    bridge = Image.new("RGBA", (WIDTH * scale, RIVER_BRIDGE_HEIGHT * scale))
+    draw = ImageDraw.Draw(bridge)
+
+    def point(t: float, across: float, depth: float = 0) -> tuple[int, int]:
+        return round((16 + 32*t - across*.45)*scale), round((15 + 16*t + across*.90 + depth)*scale)
+
+    def deck(width: float, depth: float, fill: str) -> None:
+        draw.polygon([point(t,a,depth) for t,a in ((0,-width),(1,-width),(1,width),(0,width))], fill=fill)
+
+    deck(3.6, 3, "#5f4234")
+    deck(3.6, 0, "#aa8259" if frame < 2 else "#a98d6a")
+    for step in range(1, 8):
+        t = step / 8
+        draw.line((point(t,-3.4),point(t,3.4)), fill="#795c45", width=4)
+    for edge in (-3.5,3.5):
+        draw.line((point(0,edge,-2),point(1,edge,-2)), fill="#ebd2a1", width=9)
+        for t in (0,.33,.67,1):
+            draw.line((point(t,edge,-2),point(t,edge,1)), fill="#654a37", width=7)
+    return ImageOps.mirror(bridge) if frame % 2 else bridge
+
+
 def square_building_tiles(sprite: Image.Image) -> list[Image.Image]:
     # The native footprint paints the back, right, left, then front pieces.
     regions = ((48, 0, 80, 32), (80, 0, 128, 64), (0, 0, 48, 64), (48, 32, 80, 64))
@@ -428,10 +454,17 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             native_sprite.paste(sprite, ((WIDTH - sprite.width) // 2, HEIGHT - sprite.height - 1))
             for frame in range(frames):
                 paste_masked_tile(sheet, native_sprite, SITE_X, sheet_y + frame * HEIGHT)
-        gallery = Image.new("RGBA", (max(leisure_master.width, details.width),
-                                     leisure_master.height + details.height))
+        bridge_gallery_height = RIVER_BRIDGE_HEIGHT * 8
+        gallery = Image.new("RGBA", (max(leisure_master.width, details.width, WIDTH * 32),
+                                     leisure_master.height + details.height + bridge_gallery_height))
         gallery.alpha_composite(leisure_master, ((gallery.width-leisure_master.width)//2, 0))
         gallery.alpha_composite(details, ((gallery.width-details.width)//2, leisure_master.height))
+        for frame in range(4):
+            bridge = river_bridge(frame)
+            left = (gallery.width - WIDTH*32)//2 + frame*WIDTH*8
+            gallery.alpha_composite(bridge, (left, gallery.height-bridge_gallery_height))
+            native = bridge.resize((WIDTH,RIVER_BRIDGE_HEIGHT), Image.Resampling.LANCZOS)
+            paste_masked_tile(sheet, native, frame*WIDTH*2, RIVER_BRIDGE_Y)
         gallery.save(art / "building-details.webp", lossless=True)
         native = bungalow.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         for orientation, image in enumerate((native, ImageOps.mirror(native))):
@@ -468,7 +501,10 @@ def positions() -> list[str]:
             index = 0 if kind == PALM_KIND else 1 + sprite
             height, lift = HEIGHT, 7
             x, y = coordinates(index)
-            if kind == CONSTRUCTION_KIND:
+            if kind == RIVER_BRIDGE_KIND:
+                height = RIVER_BRIDGE_HEIGHT
+                x, y = frame * WIDTH * 2, RIVER_BRIDGE_Y
+            elif kind == CONSTRUCTION_KIND:
                 x, y = SITE_X, frame * HEIGHT
             elif kind in BUNGALOW_KINDS:
                 height, lift = BUNGALOW_HEIGHT, 7 + 16 * frame

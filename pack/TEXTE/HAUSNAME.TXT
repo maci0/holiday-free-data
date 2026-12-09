@@ -9,7 +9,7 @@ Freibad
 Grillpavillon
 Sportpavillon
 Marinahütte
-Baugrund
+Flussbrücke
 Dünenpalme
 Hafenbungalow
 Hafenbungalow
@@ -137,7 +137,7 @@ Freibad
 Grillpavillon
 Sportpavillon
 Marinahütte
-Baugrund
+Flussbrücke
 Dünenpalme
 Hafenbungalow
 Hafenbungalow

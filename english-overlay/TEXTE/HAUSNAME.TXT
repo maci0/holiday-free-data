@@ -9,7 +9,7 @@ Outdoor pool
 Grill pavilion
 Sports pavilion
 Marina hut
-Building plot
+River bridge
 Dune palm
 Harbor bungalow
 Harbor bungalow
@@ -137,7 +137,7 @@ Outdoor pool
 Grill pavilion
 Sports pavilion
 Marina hut
-Building plot
+River bridge
 Dune palm
 Harbor bungalow
 Harbor bungalow
