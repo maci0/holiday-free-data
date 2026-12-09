@@ -13,6 +13,7 @@ from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from control_art import SCROLL_ART, SCROLL_SCALE
+from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
@@ -136,9 +137,10 @@ def main() -> None:
                         if path.stem.upper() in NEWS_ART:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * NEWS_SCALE, image.height * NEWS_SCALE)
-                        if path.stem.upper() in SCROLL_ART:
+                        if path.stem.upper() in SCROLL_ART | SETTINGS_ART:
+                            scale = SETTINGS_SCALE if path.stem.upper() in SETTINGS_ART else SCROLL_SCALE
                             with Image.open(ROOT / row["source"]) as master:
-                                assert master.size == (image.width * SCROLL_SCALE, image.height * SCROLL_SCALE)
+                                assert master.size == (image.width * scale, image.height * scale)
                                 scaled = master.resize(image.size, Image.Resampling.LANCZOS).quantize(colors=256)
                                 assert scaled.convert("RGB").tobytes() == image.convert("RGB").tobytes(), path
                         if path.stem.upper() in {"AUTO", "GROUNDAN", "GRANIM2"}:

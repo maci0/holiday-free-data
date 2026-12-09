@@ -29,6 +29,7 @@ from island_layout import design
 from island_sounds import ISLAND_DURATIONS, island_sound
 from main_toolbar import map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
+from settings_art import SETTINGS_ART, settings_art
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
 from finance_menu import finance_menu_bitmap, finance_panel
@@ -53,8 +54,8 @@ MENU_ICON_PANELS = {
     "GELDCHPR", "GELDFIN", "GELDMENU", "GELDMEPR", "IBBLNK", "IBBLNKPR", "IBBRTS",
     "IBBRTSPR", "KOMPKN", "KOMPKNPR", "KAMERA2", "KAMERA2A", "KAMERA2B", "KOMPNO", "KOMPNOPR", "KOMPOS",
     "KOMPOSPR", "KOMPSU", "KOMPSUPR", "KOMPWE", "KOMPWEPR", "MENUEXIT", "MENUEXPR",
-    "MINIMIZE", "MINIMIZP", "OPTCH", "OPTCHPR",
-    "OPTRA", "OPTRAPR", "SADOWNPR", "SADOWNUN",
+    "MINIMIZE", "MINIMIZP",
+    "SADOWNPR", "SADOWNUN",
     "SAUPPR", "SAUPUN",
     "UEBIGMEN", "UEBIGNS",
     "UEBIGUEB", "UEBIGPRE", "UEMENPRE", "UESMAMEN", "UESMANS", "UESMAUEB", "UESMAPRE",
@@ -527,6 +528,13 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "News studio artwork fitted to the native window and animation regions"
             if name in {"tvbild", "tvanim"}:
                 row["detailSource"] = "art/news-presenter.webp"
+        elif name.upper() in SETTINGS_ART:
+            master = settings_art((w, h), name.upper())
+            source = ART / f"settings-{name}.webp"
+            master.save(source, lossless=True)
+            im = master.resize((w, h), Image.Resampling.LANCZOS)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Supersampled settings artwork fitted to the native control grid"
         elif name.upper() in SCROLL_ART:
             master = scrollbar_art((w, h), name.upper())
             source = ART / f"{name}-scrollbar.webp"

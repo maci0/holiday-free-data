@@ -157,22 +157,9 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             d.line((x, 30, x, 207), fill="#45606b")
         d.line((1, 208, w - 2, 208), fill="#697f87")
         return image
-    if name == "OPTIONEN":
-        # OPTIONEN draws within a 342 by 377 client area.
-        d.rectangle((0, 0, 341, 376), fill="#233945", outline="#697f87")
-        d.rectangle((1, 1, 340, 19), fill="#182c36")
-        d.line((16, 19, 340, 19), fill="#a58c5d")
-        for left, top, right, bottom in (
-            (7, 22, 168, 209), (7, 213, 168, 270), (7, 273, 168, 330), (7, 333, 168, 372),
-            (174, 22, 334, 113), (174, 118, 334, 193), (174, 197, 334, 313),
-        ):
-            d.rectangle((left, top, right, bottom), fill="#1c333e", outline="#3b5260")
-        return image
     pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP"}
-    if name.startswith(("STRAKN", "OPTCH")):
+    if name.startswith("STRAKN"):
         return native_icon("checked" if pressed else "unchecked", size, pressed)
-    if name.startswith("OPTRA"):
-        return native_icon("radio-on" if pressed else "radio", size, pressed)
     if name in {"GELDCH", "GELDCHPR"}:
         # The insurance toggle blits only a height-by-height square from the left (UIBASE TBitmapToggle.Draw).
         image.paste(native_icon("checked" if pressed else "unchecked", (h, h), pressed), (0, 0))
@@ -189,7 +176,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     if name in {"UEBIGPRE", "UESMAPRE"}:
         return native_icon("minimize", size, pressed)
     face = PRESSED_FACE if pressed else FACE
-    if name.startswith(("OPT", "HIGHBU", "STRAKN")):
+    if name.startswith(("HIGHBU", "STRAKN")):
         face = "#226064" if pressed else "#344f5c"
     for hue,color in PLAYER_COLORS.items():
         if name.startswith("ST"+hue):
@@ -206,7 +193,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         return image
     if min(size) < 9 or w/h > 5 or h/w > 4:
         return image
-    if any(name.startswith(prefix) for prefix in ("STKN","STRAKN","OPTKN","BUTT","BMBUT","AUKTKN")):
+    if any(name.startswith(prefix) for prefix in ("STKN","STRAKN","BUTT","BMBUT","AUKTKN")):
         return image
     x,y = w//2,h//2
     radius = min(19, min(size)//3)

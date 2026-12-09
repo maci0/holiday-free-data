@@ -2608,9 +2608,9 @@
     "path": "GRAFIK/OPTCH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/settings-optch.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCH.png",
     "file": "pack/GRAFIK/OPTCH.BMP",
     "sha256": "78469e4d6e1b6b857e2814518da5d32848ebdce5955d3cecf01e9e2ec53785e9"
@@ -2619,9 +2619,9 @@
     "path": "GRAFIK/OPTCHPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/settings-optchpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
     "sha256": "7248344329688fc06634dcd509289790985c6ccece2d2c03247f71da16a34ff2"
@@ -2630,31 +2630,34 @@
     "path": "GRAFIK/OPTIONEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
+    "source": "art/settings-optionen.webp",
     "preview": "browser/previews/de/GRAFIK/OPTIONEN.png",
     "file": "pack/GRAFIK/OPTIONEN.BMP",
-    "sha256": "178ec01260527195f7b8fff82a73c09b6f1d7798a52ca694afd1d2d66b8ba34c"
+    "sha256": "2dc9dd4e03f2e8ef7acf27a7cc3efd67a9debbe1ac78dc8d4d944c02f7617247"
   },
   {
     "path": "GRAFIK/OPTKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
+    "source": "art/settings-optkn.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKN.png",
     "file": "pack/GRAFIK/OPTKN.BMP",
-    "sha256": "176cdfbe0a6078cb4fa800408764b25e076ec2007478f2fe421b5b799ed5fa60"
+    "sha256": "b78defd4cd25abf999ccd452ab666398ec03c9d948bbcbe1086cdba9edbff018"
   },
   {
     "path": "GRAFIK/OPTKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
+    "source": "art/settings-optknpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKNPR.png",
     "file": "pack/GRAFIK/OPTKNPR.BMP",
-    "sha256": "0b5d9379a8751a11e666e43b6f52ed36cfed183c847d4a9fac0bb0411e3f8915"
+    "sha256": "eb3db3320c743d58e23c59d03679fd8cfedc7e8f671cd2b2b2bd02e0eb5bb0fd"
   },
   {
     "path": "GRAFIK/OPTLI.BMP",
@@ -2693,9 +2696,9 @@
     "path": "GRAFIK/OPTRA.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/settings-optra.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRA.png",
     "file": "pack/GRAFIK/OPTRA.BMP",
     "sha256": "370768f2a7690264817cc40d7b536aee40d6a02ea9d1a64663527a829b7e3850"
@@ -2704,9 +2707,9 @@
     "path": "GRAFIK/OPTRAPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original menu icons with high-resolution artwork and native hit areas",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
-    "source": "art/menu-symbols.webp",
+    "source": "art/settings-optrapr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
     "sha256": "ff8174fc16b0c1f7f767cf3e96a57f95a54f1646d50576eb03fe61eeea6aec6c"
@@ -2748,21 +2751,23 @@
     "path": "GRAFIK/OPTTOP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
+    "source": "art/settings-opttop.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOP.png",
     "file": "pack/GRAFIK/OPTTOP.BMP",
-    "sha256": "5da3289adc29accf69430b23304f77c56124a02f8834a6c371881935a937efb3"
+    "sha256": "5bf4b748e5ddc79082adde20b37ca5d042bc026575ef015830f021b3809dad24"
   },
   {
     "path": "GRAFIK/OPTTOPPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
+    "source": "art/settings-opttoppr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOPPR.png",
     "file": "pack/GRAFIK/OPTTOPPR.BMP",
-    "sha256": "8e9ccfa81728a566755cf16d5e3ea959a125b530dbb69d03b55eb7b1ef300e8a"
+    "sha256": "50db4b4fd706aca198f093e1a8da576c092ff892d9a0a2d498a3a325361fa55b"
   },
   {
     "path": "GRAFIK/OSTER.BMP",
