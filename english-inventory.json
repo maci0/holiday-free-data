@@ -1574,5 +1574,37 @@
   {
     "path": "UPGRADE/szenario.txt",
     "edition": "English"
+  },
+  {
+    "path": "FILMHI/Sunflow.avi",
+    "size": [
+      432,
+      320
+    ],
+    "edition": "English"
+  },
+  {
+    "path": "FILMHI/Titel.avi",
+    "size": [
+      432,
+      320
+    ],
+    "edition": "English"
+  },
+  {
+    "path": "FILMLO/Sunflow.avi",
+    "size": [
+      432,
+      320
+    ],
+    "edition": "English"
+  },
+  {
+    "path": "FILMLO/Titel.avi",
+    "size": [
+      432,
+      320
+    ],
+    "edition": "English"
   }
 ]

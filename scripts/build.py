@@ -284,9 +284,10 @@ def build(entry: Entry) -> dict[str, object]:
         kind = "score"
     key = seed(name)
     preview = PREVIEWS / ("en" if en else "de") / relative
+    localized = name in {"sunflow", "titel"} and kind == "avi"
     row: dict[str, object] = {
         "path": entry["path"], "kind": kind, "status": "missing", "method": "",
-        "edition": "English" if en else ("German" if relative.parts[0] in
+        "edition": "English" if en else ("German" if localized or relative.parts[0] in
             {"TEXTE", "SPRADEU1", "SPRADEU2", "SPRADEU3", "DATA", "SZENARIO", "MAPS"} else "Shared"),
     }
     path.parent.mkdir(parents=True, exist_ok=True)

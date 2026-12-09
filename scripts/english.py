@@ -2,6 +2,7 @@
 from content import ACTIONS, CAPTIONS as GERMAN, TABLES
 
 CLIPS = {
+    "titel": "Morning on the Bay", "sunflow": "Sun Over the Reef",
     "abfries": "Light on the headland", "abcamper": "Tents in the dunes",
     "abbbonly": "Breakfast at the pier",
     "abprwund": "Word travels", "abhurry": "Before the tide turns",
