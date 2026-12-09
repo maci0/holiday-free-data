@@ -2606,7 +2606,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCH.png",
     "file": "pack/GRAFIK/OPTCH.BMP",
-    "sha256": "5c6a1f7849161e0818a59ac11a2336e3b6d1fb0ab5d3409c0187720dca93a6bc"
+    "sha256": "78469e4d6e1b6b857e2814518da5d32848ebdce5955d3cecf01e9e2ec53785e9"
   },
   {
     "path": "GRAFIK/OPTCHPR.BMP",
@@ -2617,7 +2617,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
-    "sha256": "b74b51b8cf86763d9523becfa7f44d0f8bd749074cbf83852a991d02bcc7585f"
+    "sha256": "7248344329688fc06634dcd509289790985c6ccece2d2c03247f71da16a34ff2"
   },
   {
     "path": "GRAFIK/OPTIONEN.BMP",
@@ -2690,7 +2690,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRA.png",
     "file": "pack/GRAFIK/OPTRA.BMP",
-    "sha256": "5ba38bbe2cfb9f1ecfe848daa37d0e062a39d2fd52f3849336d7e6b9b589fd88"
+    "sha256": "370768f2a7690264817cc40d7b536aee40d6a02ea9d1a64663527a829b7e3850"
   },
   {
     "path": "GRAFIK/OPTRAPR.BMP",
@@ -2701,7 +2701,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
-    "sha256": "b74b51b8cf86763d9523becfa7f44d0f8bd749074cbf83852a991d02bcc7585f"
+    "sha256": "ff8174fc16b0c1f7f767cf3e96a57f95a54f1646d50576eb03fe61eeea6aec6c"
   },
   {
     "path": "GRAFIK/OPTRE.BMP",

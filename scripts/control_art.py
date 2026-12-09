@@ -125,8 +125,10 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             d.rectangle((left, top, right, bottom), fill="#1c333e", outline="#3b5260")
         return image
     pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"SCROLLI", "UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP", "MENUSCDP", "MENUSCUP"}
-    if name.startswith("STRAKN"):
+    if name.startswith(("STRAKN", "OPTCH")):
         return native_icon("checked" if pressed else "unchecked", size, pressed)
+    if name.startswith("OPTRA"):
+        return native_icon("radio-on" if pressed else "radio", size, pressed)
     if name in {"GELDCH", "GELDCHPR"}:
         # The insurance toggle blits only a height-by-height square from the left (UIBASE TBitmapToggle.Draw).
         image.paste(native_icon("checked" if pressed else "unchecked", (h, h), pressed), (0, 0))
@@ -174,14 +176,6 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     elif any(name.startswith("ST"+hue) for hue in PLAYER_COLORS):
         if pressed:
             d.rectangle((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
-    elif name.startswith(("OPTCH", "OPTRA")):
-        side = 2 * radius
-        if pressed:
-            paint_symbol(d, "condition", x - radius, y - radius, side)
-        elif name.startswith("OPTCH"):
-            d.rectangle((x-radius, y-radius, x+radius, y+radius), outline="#a1c1c4", width=line)
-        else:
-            d.ellipse((x-radius, y-radius, x+radius, y+radius), outline="#a1c1c4", width=line)
     elif name.startswith(("GELD", "BIL")):
         paint_symbol(d, "coins", x - radius, y - radius, radius * 2)
     elif name.startswith(("KAMERA","TVKNOP")):
