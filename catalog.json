@@ -195,7 +195,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FONTDAT2.DAT",
-    "sha256": "1369faf272dbdf39574ab07657295e1924d53c8e0afbec9caa99f8f6e4e3c58d"
+    "sha256": "3471edf19ecbb755b4597fb13ba2f06e8242438e04a898a01b3f2a5ace82553c"
   },
   {
     "path": "DATA/GELDMENU.DAT",
@@ -1491,12 +1491,12 @@
     "path": "GRAFIK/FONT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Supersampled type with binary Win16 text masks",
+    "method": "Grid-fitted Win16 bitmap type with an antialiased master",
     "edition": "Shared",
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "d214a7d701a955748287d0ff3328609a953beb8f1c65381d19b1e605b039c923"
+    "sha256": "d047d549b77170f97ad1da552634f6836a61e32e5cc9d7f9c5c3618daa621c79"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -8143,7 +8143,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FONTDAT2.DAT",
-    "sha256": "1369faf272dbdf39574ab07657295e1924d53c8e0afbec9caa99f8f6e4e3c58d"
+    "sha256": "3471edf19ecbb755b4597fb13ba2f06e8242438e04a898a01b3f2a5ace82553c"
   },
   {
     "path": "DATA/GELDMENU.DAT",

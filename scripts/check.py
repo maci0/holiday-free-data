@@ -181,6 +181,10 @@ def check_render_tables(directory: Path) -> None:
         dots = glyph_pixels(marked) - pixels
         assert len(dots) == 2 and all(y < min(row for _, row in pixels) for _, y in dots), marked
 
+    for similar in ("Il1", "O0"):
+        masks = [frozenset(glyph_pixels(char)) for char in similar]
+        assert all(masks) and len(set(masks)) == len(similar), similar
+
     glyph_advances = list(map(int, (directory / "FONTDAT2.DAT").read_text().split()))
     messages = (directory.parent / "TEXTE" / "FEHLER.TXT").read_bytes().splitlines()
     assert len(messages) == 31

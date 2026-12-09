@@ -113,8 +113,13 @@ def atlas(size: tuple[int, int], key: int) -> Image.Image:
     return im
 
 
-# The default bitmap font lacks several Latin-1 glyphs used by the Win16 text tables.
+# Hand-tuned masks distinguish similar characters and fill out the Latin-1 glyphs.
 SYMBOLS = {
+    "I": (3, ("111", "010", "010", "010", "010", "010", "010", "010", "111")),
+    "l": (3, ("010", "010", "010", "010", "010", "010", "010", "010", "011")),
+    "1": (3, ("001100", "010100", "000100", "000100", "000100", "000100", "000100", "000100", "011110")),
+    "0": (3, ("001100", "010010", "100001", "100001", "101001", "100001", "100001", "010010", "001100")),
+
     "ß": (3, ("0110", "1101", "1101", "1110", "1101", "1101", "1101", "1110", "1100")),
     "°": (3, ("010", "101", "010")),
     "£": (3, ("001110", "011011", "011000", "011000", "111110", "011000", "011000", "011001", "111111")),
@@ -122,7 +127,7 @@ SYMBOLS = {
 
 
 def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, scale: int) -> Image.Image:
-    mask = Image.new("L", (12 * scale, 14 * scale))
+    mask = Image.new("1" if scale == 1 else "L", (12 * scale, 14 * scale))
     draw = ImageDraw.Draw(mask)
     if char in SYMBOLS:
         top, rows = SYMBOLS[char]
@@ -141,7 +146,10 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, sc
         accent = max(0, top // scale - 2) * scale
         if marks[0] == "\u0308":
             for x in (middle - 2 * scale, middle + 2 * scale):
-                draw.ellipse((x, accent, x + scale - 1, accent + scale - 1), fill=255)
+                if scale == 1:
+                    draw.point((x, accent), fill=255)
+                else:
+                    draw.ellipse((x, accent, x + scale - 1, accent + scale - 1), fill=255)
         elif marks[0] == "\u0327":
             draw.line((middle, 11 * scale, middle + scale, 12 * scale, middle, 13 * scale), fill=255, width=scale)
         elif marks[0] == "\u0301":
@@ -158,12 +166,11 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     ImageDraw.Draw(native).rectangle((0, 0, size[0] - 1, 13), fill="white")
     ImageDraw.Draw(master).rectangle((0, 0, master.width - 1, 14 * scale - 1), fill="white")
     font = ImageFont.load_default(size=12 * scale)
+    hinted_font = ImageFont.load_default(size=12)
     for index, glyph in enumerate(GLYPHS):
         coverage = glyph_mask(glyph, font, scale)
-        # Win16 combines the bitmap with a binary AND mask and an XOR color pass.
-        silhouette = coverage.resize((12, 14), Image.Resampling.LANCZOS).point(
-            lambda value: 255 if value >= 106 else 0
-        )
+        # Render directly to the Win16 mask so one-pixel strokes stay aligned.
+        silhouette = glyph_mask(glyph, hinted_font, 1)
         for band in range(12):
             shade = ("black" if band == 0 else "#efa08a" if band == 11 else
                      (SAND, FOAM, "#ffffff", INK)[band % 4])
@@ -361,7 +368,7 @@ def build(entry: Entry) -> dict[str, object]:
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)
             row["source"] = "art/font-atlas.webp"
-            row["method"] = "Supersampled type with binary Win16 text masks"
+            row["method"] = "Grid-fitted Win16 bitmap type with an antialiased master"
         elif painted is not None:
             im, source = painted
             row["source"] = source.relative_to(ROOT).as_posix()
