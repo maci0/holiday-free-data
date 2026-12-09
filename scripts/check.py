@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import wave
 
-from PIL import IcoImagePlugin, Image
+from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
@@ -441,6 +441,8 @@ def check_render_tables(directory: Path) -> None:
                 assert max(x,mx)+width <= image.width and max(y,my)+height <= image.height
                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+                sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
+                assert ImageChops.multiply(sprite, mask).getbbox() is None, (name, x, y)
         for height,y,x,width,my,mx in table("GFXPOS",133,30):
             assert max(x,mx)+width <= image.width and max(y,my)+height <= image.height
 
