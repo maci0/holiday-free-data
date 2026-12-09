@@ -27,14 +27,17 @@ Draft coverage means a newly made file exists. Many bitmaps use procedural art f
 
 ## Running a source build
 
-Copy `pack/` into a fresh game directory. For the English build, copy
-`english-overlay/` over it. Place the matching source-built executable in that directory.
+On Linux with Docker and the `rebrew/delphi:1.0-win16` compiler image, pass the
+matching source-built executable and a new directory under an existing parent.
 
-With the `rebrew/delphi:1.0-win16` compiler image available, run `runtime/build.sh`
-to build the replacement `WAVEMIX.DLL`. Copy `runtime/build/WAVEMIX.DLL` beside
-the executable. In the fresh game directory, run
-`printf '%s\r\n' '.\' 0 0 H H > setup.dat` to enable local graphics, speech,
-high-quality video and wave audio.
+```sh
+./install.sh german ../holidaydecomp/dist/HOLIDAY.EXE ./game-de
+./install.sh english ../holidaydecomp/dist/HOLIDAYE.EXE ./game-en
+```
+
+The installer copies the pack, applies the English overlay for that edition,
+builds the replacement `WAVEMIX.DLL`, and writes `setup.dat` for local assets and
+high-quality media. Launch the installed executable from its game directory.
 
 The replacement WaveMix library plays one effect at a time through Windows
 multimedia. A new effect interrupts the current one. Speech announcements,
