@@ -8,20 +8,20 @@ Free play
 Competition
 Challenges
 Terrain
-Island profile
-Relief
+Profile
+High
 Flat
 Hilly
-Mountainous
-No rivers
-One river
-More rivers
-Island works
+Steep
+None
+One
+More
+Name
 
-Leaderboard
+Records
 Load
 
 Free play
-Harbor office
-First color
-Second color
+Harbor
+Player
+Rivals

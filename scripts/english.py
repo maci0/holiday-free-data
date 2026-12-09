@@ -40,10 +40,9 @@ CAPTIONS = {
               "Orchard", "Pike", "Reed", "Shale", "Tide", "Vale", "Wren", ""],
     "SABOTEXT": ["Title", "Sabotage", "Back", "Cancel", "Job", "Proceed"],
     "START": ["", "New island", "Cast off", "Color", "Rivals", "Count", "Free play",
-              "Competition", "Challenges", "Terrain", "Island profile", "Relief", "Flat",
-              "Hilly", "Mountainous", "No rivers", "One river", "More rivers", "Island works",
-              "", "Leaderboard", "Load", "", "Free play", "Harbor office", "First color",
-              "Second color"],
+              "Competition", "Challenges", "Terrain", "Profile", "High", "Flat",
+              "Hilly", "Steep", "None", "One", "More", "Name", "", "Records",
+              "Load", "", "Free play", "Harbor", "Player", "Rivals"],
     "SZENARIO": [
         "Trade at the mole", "Build reserves for a small trading harbor.",
         "Full guest book", "Fill the rooms beyond the summer season.",

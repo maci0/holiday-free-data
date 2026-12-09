@@ -16,6 +16,7 @@ Open [the asset browser](http://127.0.0.1:8000/browser/). Filter by edition, for
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
 - `art/` contains the reviewed high-resolution masters for backdrops and scene illustrations.
+- `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
 
 ## Coverage and compatibility
@@ -28,11 +29,13 @@ The current draft cannot serve as a standalone playable data pack. The game bina
 
 ## Build
 
-Use Python 3.11 or newer, Pillow 12 or newer, FFmpeg with Cinepak and VP9 support, and eSpeak NG. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. It needs no copy of the game.
+Use Python 3.11 or newer, Pillow 12 or newer, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. It needs no copy of the game.
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
 The build crops the high-resolution masters to the game's canvas sizes and writes
 indexed BMPs. The original control dimensions and playback regions remain in use.
+Lossless dialogue masters are filtered, level-matched, and converted to the
+game's 22,050 Hz mono 8-bit PCM format.
 
 ## License
 

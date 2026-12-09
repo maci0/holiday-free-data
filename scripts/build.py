@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pack"
 PREVIEWS = ROOT / "browser/previews"
 ART = ROOT / "art"
+SPEECH_MASTERS = ROOT / "speech"
 BACKDROPS = {"START1": "start.png", "STARTSZE": "start.png", "STARTSZ1": "start.png"}
 TAU = math.tau
 INK = "#182e39"
@@ -206,48 +207,6 @@ def music(key: int) -> tuple[bytes, bytes]:
     return b"MThd\0\0\0\6\0\0\0\1\0\xc0MTrk" + len(track).to_bytes(4,"big") + track, bytes(samples)
 
 
-def speech(name: str, en: bool) -> str:
-    if en:
-        if name.startswith("neugeb"):
-            return f"Business number {name[6:]} opens on the waterfront today."
-        topics = {
-            "flug": "The airfield reports a clear runway.", "surf": "High waves are breaking by the reef.",
-            "tenn": "Play starts this afternoon.", "oel": "The harbor watch has closed the bay.",
-            "sturm": "All boats should stay in port.", "hai": "The bathing area is temporarily closed.",
-            "ratte": "Harbor staff are checking the stores on the pier.",
-            "geld": "The cash statement is available at the office.",
-        }
-        for prefix, message in topics.items():
-            if prefix in name:
-                return message
-        bulletins = ("Maintenance crews are working along the north shore.",
-                     "The harbor office has posted the new timetable.",
-                     "The promenade has reopened after the morning inspection.",
-                     "The afternoon ferry is on schedule.",
-                     "Small boats can use the east landing again.",
-                     "The lookout reports calm weather over the bay.")
-        return bulletins[seed(name)%len(bulletins)]
-    topics = {
-        "flug": "Das Flugfeld meldet freie Bahn.", "surf": "Heute laufen hohe Wellen am Riff.",
-        "tenn": "Das Turnier beginnt am Nachmittag.", "oel": "Die Hafenwache sperrt die Bucht.",
-        "sturm": "Boote sollen im Hafen bleiben.", "hai": "Die Badezone bleibt vorerst geschlossen.",
-        "ratte": "Am Pier kontrolliert das Hafenamt die Vorratslager.",
-        "geld": "Der Kassenstand liegt am Schalter aus.", "str": "Die Zufahrt wird heute geprueft.",
-        "msho": "Auf der Promenade beginnt das Sommerfest.",
-        "neugeb": "Am Ufer nimmt ein neuer Betrieb Gaeste auf.",
-    }
-    if name.startswith("neugeb"):
-        return "Am Ufer nimmt Betrieb Nummer " + name[6:] + " heute Gaeste auf."
-    for prefix, line in topics.items():
-        if prefix in name:
-            return line
-    subjects = ("Die Hafenwache", "Der Inseldienst", "Die Gemeinde", "Das Strandbuero")
-    reports = ("prueft die Lage am Nordufer", "meldet Betrieb am Anleger", "oeffnet den Weg zur Bucht",
-               "bittet um Geduld auf der Promenade", "haengt den neuen Fahrplan aus", "meldet ruhiges Wetter")
-    key = seed(name)
-    return f"{subjects[key%len(subjects)]} {reports[(key//len(subjects))%len(reports)]}."
-
-
 def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
     subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", *arguments],
                    input=input_data, check=True)
@@ -320,11 +279,11 @@ def build(entry: Entry) -> dict[str, object]:
     elif kind == "wav":
         rate = 11025 if relative.parts[0] == "SOUNDLO" else 22050
         if relative.parts[0].startswith(("SPRADEU","SPRACHE")):
-            voices = ("en-gb+m1","en-gb+f2","en-gb+m3") if en else ("de+m1","de+f2","de+m3")
-            voice = voices[int(relative.parts[0][-1])-1]
-            wav = subprocess.check_output(["espeak-ng","--stdout","-v",voice,"-s","148",speech(name,en)])
-            ffmpeg("-i","pipe:0","-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path),input_data=wav)
-            row["method"] = "New announcement, synthesized speech"
+            master = (SPEECH_MASTERS / relative).with_suffix(".flac")
+            ffmpeg("-i",str(master),"-af","highpass=f=75,loudnorm=I=-18:TP=-2:LRA=6",
+                   "-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path))
+            row["source"] = master.relative_to(ROOT).as_posix()
+            row["method"] = "Original bulletin, converted from lossless speech master"
         else:
             write_wave(path,effect(rate,key,name),rate)
             row["method"] = "Synthesized effects, mono PCM"

@@ -21,6 +21,14 @@ def main() -> None:
     assert {row["path"] for row in rows if row["edition"] == "English"} == {row["path"] for row in english}
     dimensions = {(item.get("edition") == "English",item["path"]):item.get("size")
                   for item in german + english}
+    dialogue = {}
+    for plan in sorted((ROOT / "speech").glob("*.json")):
+        for clip in json.loads(plan.read_text()):
+            assert clip["path"] not in dialogue and clip["text"].strip(), clip
+            dialogue[clip["path"]] = clip["text"]
+    speech_rows = [row for row in rows if row["path"].startswith(("SPRACHE","SPRADEU"))]
+    assert {row["path"] for row in speech_rows} == set(dialogue)
+    assert all(row.get("source","").startswith("speech/") for row in speech_rows)
     movies = []
     for row in rows:
         for key in ("preview","poster","design","source"):
@@ -48,6 +56,13 @@ def main() -> None:
                 with wave.open(str(path)) as audio:
                     assert audio.getnchannels() == audio.getsampwidth() == 1
                     assert audio.getnframes() > 0
+                    if "source" in row:
+                        assert row["path"] in dialogue, path
+                        assert audio.getframerate() == 22050, path
+                        assert .5 <= audio.getnframes()/audio.getframerate() <= 20, path
+                        frames = audio.readframes(audio.getnframes())
+                        assert min(frames) > 0 and max(frames) < 255, path
+                        assert max(frames)-min(frames) >= 35, path
             case "mid":
                 assert raw[:4] == b"MThd" and raw[14:18] == b"MTrk", path
                 assert int.from_bytes(raw[18:22], "big") == len(raw) - 22

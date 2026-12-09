@@ -1,0 +1,1357 @@
+[
+  {
+    "path": "SPRADEU1/FLUGAB.WAV",
+    "voice": 1,
+    "text": "Das Flugfeld meldet freie Bahn."
+  },
+  {
+    "path": "SPRADEU1/MSHONACH.WAV",
+    "voice": 1,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU1/MSHOSTAT.WAV",
+    "voice": 1,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU1/MSHOVOR.WAV",
+    "voice": 1,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB1.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 1 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB10.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 10 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB11.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 11 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB12.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 12 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB13.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 13 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB14.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 14 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB15.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 15 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB16.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 16 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB17.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 17 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB18.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 18 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB2.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 2 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB3.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 3 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB4.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 4 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB5.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 5 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB6.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 6 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB7.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 7 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB8.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 8 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/NEUGEB9.WAV",
+    "voice": 1,
+    "text": "Am Ufer nimmt Betrieb Nummer 9 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU1/SAgeldwe.wav",
+    "voice": 1,
+    "text": "Der Kassenstand liegt am Schalter aus."
+  },
+  {
+    "path": "SPRADEU1/STRASS.WAV",
+    "voice": 1,
+    "text": "Die Zufahrt wird heute geprüft."
+  },
+  {
+    "path": "SPRADEU1/SURFSTAT.WAV",
+    "voice": 1,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU1/TENNSTAT.WAV",
+    "voice": 1,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU1/arbfaul.wav",
+    "voice": 1,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/bigben.wav",
+    "voice": 1,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/bigbenn.wav",
+    "voice": 1,
+    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/bigbenv.wav",
+    "voice": 1,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/branden.wav",
+    "voice": 1,
+    "text": "Der Inseldienst meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/brandenn.wav",
+    "voice": 1,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/brandenv.wav",
+    "voice": 1,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/eifel.wav",
+    "voice": 1,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/eifeln.wav",
+    "voice": 1,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/eifelv.wav",
+    "voice": 1,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/erdbeben.wav",
+    "voice": 1,
+    "text": "Die Gemeinde bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/erdvor.wav",
+    "voice": 1,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/explos.wav",
+    "voice": 1,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/frei.wav",
+    "voice": 1,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/frein.wav",
+    "voice": 1,
+    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/freiv.wav",
+    "voice": 1,
+    "text": "Die Gemeinde prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/geld.wav",
+    "voice": 1,
+    "text": "Der Kassenstand liegt am Schalter aus."
+  },
+  {
+    "path": "SPRADEU1/haie.wav",
+    "voice": 1,
+    "text": "Die Badezone bleibt vorerst geschlossen."
+  },
+  {
+    "path": "SPRADEU1/nachlas.wav",
+    "voice": 1,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/oelpest.wav",
+    "voice": 1,
+    "text": "Die Hafenwache sperrt die Bucht."
+  },
+  {
+    "path": "SPRADEU1/oelvor.wav",
+    "voice": 1,
+    "text": "Die Hafenwache sperrt die Bucht."
+  },
+  {
+    "path": "SPRADEU1/oster.wav",
+    "voice": 1,
+    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/ostern.wav",
+    "voice": 1,
+    "text": "Das Strandbüro prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/osterv.wav",
+    "voice": 1,
+    "text": "Das Strandbüro prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/piraniSZ.wav",
+    "voice": 1,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/poolunf.wav",
+    "voice": 1,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/pyramid.wav",
+    "voice": 1,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/pyramidn.wav",
+    "voice": 1,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/pyramidv.wav",
+    "voice": 1,
+    "text": "Der Inseldienst prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/ratte.wav",
+    "voice": 1,
+    "text": "Am Pier kontrolliert das Hafenamt die Vorratslager."
+  },
+  {
+    "path": "SPRADEU1/rufdoof.wav",
+    "voice": 1,
+    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/rutsch.wav",
+    "voice": 1,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/sabauSZ.wav",
+    "voice": 1,
+    "text": "Die Gemeinde meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/sabent.wav",
+    "voice": 1,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/sabombSZ.wav",
+    "voice": 1,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/sahaitau.wav",
+    "voice": 1,
+    "text": "Die Badezone bleibt vorerst geschlossen."
+  },
+  {
+    "path": "SPRADEU1/sarufSZ.wav",
+    "voice": 1,
+    "text": "Die Gemeinde öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/schief.wav",
+    "voice": 1,
+    "text": "Die Gemeinde meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/schiefn.wav",
+    "voice": 1,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/schiefv.wav",
+    "voice": 1,
+    "text": "Die Gemeinde meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU1/schmier.wav",
+    "voice": 1,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/sphinx.wav",
+    "voice": 1,
+    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/sphinxn.wav",
+    "voice": 1,
+    "text": "Der Inseldienst meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU1/sphinxv.wav",
+    "voice": 1,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/spplei.wav",
+    "voice": 1,
+    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/spverk.wav",
+    "voice": 1,
+    "text": "Die Gemeinde öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/spverk2.wav",
+    "voice": 1,
+    "text": "Der Inseldienst hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU1/stink.wav",
+    "voice": 1,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/stinknic.wav",
+    "voice": 1,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/stone.wav",
+    "voice": 1,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU1/stonen.wav",
+    "voice": 1,
+    "text": "Die Gemeinde prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU1/stonev.wav",
+    "voice": 1,
+    "text": "Der Inseldienst meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU1/strkaput.wav",
+    "voice": 1,
+    "text": "Die Zufahrt wird heute geprüft."
+  },
+  {
+    "path": "SPRADEU1/sturm.wav",
+    "voice": 1,
+    "text": "Boote sollen im Hafen bleiben."
+  },
+  {
+    "path": "SPRADEU1/sturmvor.wav",
+    "voice": 1,
+    "text": "Boote sollen im Hafen bleiben."
+  },
+  {
+    "path": "SPRADEU1/surfver.wav",
+    "voice": 1,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU1/surfwm.wav",
+    "voice": 1,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU1/tennis.wav",
+    "voice": 1,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU1/tennisve.wav",
+    "voice": 1,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU1/urlauber.wav",
+    "voice": 1,
+    "text": "Der Inseldienst meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU1/zum1.wav",
+    "voice": 1,
+    "text": "Das Strandbüro öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/zum2.wav",
+    "voice": 1,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU1/zum3.wav",
+    "voice": 1,
+    "text": "Der Inseldienst prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/ARBFAUL.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/BIGBEN.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/BIGBENN.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/BIGBENV.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/BRANDEN.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/BRANDENN.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/BRANDENV.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/EIFEL.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/EIFELN.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/EIFELV.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/ERDBEBEN.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/ERDVOR.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/EXPLOS.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/FLUGAB.WAV",
+    "voice": 2,
+    "text": "Das Flugfeld meldet freie Bahn."
+  },
+  {
+    "path": "SPRADEU2/FREI.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/FREIN.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/FREIV.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/GELD.WAV",
+    "voice": 2,
+    "text": "Der Kassenstand liegt am Schalter aus."
+  },
+  {
+    "path": "SPRADEU2/HAIE.WAV",
+    "voice": 2,
+    "text": "Die Badezone bleibt vorerst geschlossen."
+  },
+  {
+    "path": "SPRADEU2/MSHONACH.WAV",
+    "voice": 2,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU2/MSHOSTAT.WAV",
+    "voice": 2,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU2/MSHOVOR.WAV",
+    "voice": 2,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU2/NACHLAS.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer  heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB1.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 1 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB10.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 10 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB11.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 11 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB12.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 12 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB13.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 13 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB14.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 14 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB15.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 15 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB16.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 16 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB17.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 17 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB18.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 18 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB2.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 2 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB3.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 3 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB4.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 4 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB5.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 5 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB6.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 6 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB7.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 7 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB8.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 8 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/NEUGEB9.WAV",
+    "voice": 2,
+    "text": "Am Ufer nimmt Betrieb Nummer 9 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU2/OELPEST.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache sperrt die Bucht."
+  },
+  {
+    "path": "SPRADEU2/OELVOR.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache sperrt die Bucht."
+  },
+  {
+    "path": "SPRADEU2/OSTER.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/OSTERN.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/OSTERV.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/PIRANISZ.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/POOLUNF.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/PYARAMID.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU2/PYRAMID.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/PYRAMIDN.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/PYRAMIDV.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/RATTE.WAV",
+    "voice": 2,
+    "text": "Am Pier kontrolliert das Hafenamt die Vorratslager."
+  },
+  {
+    "path": "SPRADEU2/RUFDOOF.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/RUTSCH.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/SABAUSZ.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/SABENT.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/SABOMBSZ.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/SAGELDWE.WAV",
+    "voice": 2,
+    "text": "Der Kassenstand liegt am Schalter aus."
+  },
+  {
+    "path": "SPRADEU2/SAHAITAU.WAV",
+    "voice": 2,
+    "text": "Die Badezone bleibt vorerst geschlossen."
+  },
+  {
+    "path": "SPRADEU2/SARUFSZ.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/SCHIEF.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/SCHIEFN.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/SCHIEFV.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU2/SCHMIER.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/SPHINX.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/SPHINXN.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU2/SPHINXV.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/SPPLEI.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/SPVERK.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/SPVERK2.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU2/STINK.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/STINKNIC.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/STONE.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU2/STONEN.WAV",
+    "voice": 2,
+    "text": "Die Gemeinde prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU2/STONEV.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU2/STRASS.WAV",
+    "voice": 2,
+    "text": "Die Zufahrt wird heute geprüft."
+  },
+  {
+    "path": "SPRADEU2/STRKAPUT.WAV",
+    "voice": 2,
+    "text": "Die Zufahrt wird heute geprüft."
+  },
+  {
+    "path": "SPRADEU2/STURM.WAV",
+    "voice": 2,
+    "text": "Boote sollen im Hafen bleiben."
+  },
+  {
+    "path": "SPRADEU2/STURMVOR.WAV",
+    "voice": 2,
+    "text": "Boote sollen im Hafen bleiben."
+  },
+  {
+    "path": "SPRADEU2/SURFSTAT.WAV",
+    "voice": 2,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU2/SURFVER.WAV",
+    "voice": 2,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU2/SURFWM.WAV",
+    "voice": 2,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU2/TENNIS.WAV",
+    "voice": 2,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU2/TENNISVE.WAV",
+    "voice": 2,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU2/TENNSTAT.WAV",
+    "voice": 2,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU2/URLAUBER.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU2/ZUM1.WAV",
+    "voice": 2,
+    "text": "Das Strandbüro öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/ZUM2.WAV",
+    "voice": 2,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU2/ZUM3.WAV",
+    "voice": 2,
+    "text": "Der Inseldienst prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/ARBFAUL.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/BIGBEN.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/BIGBENN.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/BIGBENV.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/BRANDEN.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/BRANDENN.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/BRANDENV.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/EIFEL.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/EIFELN.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/EIFELV.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/ERDBEBEN.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/ERDVOR.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/EXPLOS.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/FLUGAB.WAV",
+    "voice": 3,
+    "text": "Das Flugfeld meldet freie Bahn."
+  },
+  {
+    "path": "SPRADEU3/FREI.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/FREIN.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/FREIV.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/GELD.WAV",
+    "voice": 3,
+    "text": "Der Kassenstand liegt am Schalter aus."
+  },
+  {
+    "path": "SPRADEU3/HAIE.WAV",
+    "voice": 3,
+    "text": "Die Badezone bleibt vorerst geschlossen."
+  },
+  {
+    "path": "SPRADEU3/MSHONACH.WAV",
+    "voice": 3,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU3/MSHOSTAT.WAV",
+    "voice": 3,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU3/MSHOVOR.WAV",
+    "voice": 3,
+    "text": "Auf der Promenade beginnt das Sommerfest."
+  },
+  {
+    "path": "SPRADEU3/NACHLAS.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer  heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB1.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 1 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB10.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 10 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB11.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 11 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB12.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 12 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB13.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 13 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB14.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 14 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB15.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 15 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB16.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 16 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB17.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 17 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB18.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 18 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB2.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 2 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB3.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 3 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB4.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 4 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB5.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 5 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB6.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 6 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB7.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 7 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB8.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 8 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/NEUGEB9.WAV",
+    "voice": 3,
+    "text": "Am Ufer nimmt Betrieb Nummer 9 heute Gäste auf."
+  },
+  {
+    "path": "SPRADEU3/OELPEST.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache sperrt die Bucht."
+  },
+  {
+    "path": "SPRADEU3/OELVOR.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache sperrt die Bucht."
+  },
+  {
+    "path": "SPRADEU3/OSTER.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/OSTERN.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/OSTERV.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/PIRANISZ.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/POOLUNF.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/PYARAMID.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU3/PYRAMID.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/PYRAMIDN.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/PYRAMIDV.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/RATTE.WAV",
+    "voice": 3,
+    "text": "Am Pier kontrolliert das Hafenamt die Vorratslager."
+  },
+  {
+    "path": "SPRADEU3/RUFDOOF.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/RUTSCH.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/SABAUSZ.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/SABENT.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/SABOMBSZ.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/SAGELDWE.WAV",
+    "voice": 3,
+    "text": "Der Kassenstand liegt am Schalter aus."
+  },
+  {
+    "path": "SPRADEU3/SAHAITAU.WAV",
+    "voice": 3,
+    "text": "Die Badezone bleibt vorerst geschlossen."
+  },
+  {
+    "path": "SPRADEU3/SARUFSZ.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/SCHIEF.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/SCHIEFN.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/SCHIEFV.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU3/SCHMIER.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/SPHINX.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/SPHINXN.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst meldet ruhiges Wetter."
+  },
+  {
+    "path": "SPRADEU3/SPHINXV.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/SPPLEI.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/SPVERK.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/SPVERK2.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst hängt den neuen Fahrplan aus."
+  },
+  {
+    "path": "SPRADEU3/STINK.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/STINKNIC.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/STONE.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+  },
+  {
+    "path": "SPRADEU3/STONEN.WAV",
+    "voice": 3,
+    "text": "Die Gemeinde prüft die Lage am Nordufer."
+  },
+  {
+    "path": "SPRADEU3/STONEV.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU3/STRASS.WAV",
+    "voice": 3,
+    "text": "Die Zufahrt wird heute geprüft."
+  },
+  {
+    "path": "SPRADEU3/STRKAPUT.WAV",
+    "voice": 3,
+    "text": "Die Zufahrt wird heute geprüft."
+  },
+  {
+    "path": "SPRADEU3/STURM.WAV",
+    "voice": 3,
+    "text": "Boote sollen im Hafen bleiben."
+  },
+  {
+    "path": "SPRADEU3/STURMVOR.WAV",
+    "voice": 3,
+    "text": "Boote sollen im Hafen bleiben."
+  },
+  {
+    "path": "SPRADEU3/SURFSTAT.WAV",
+    "voice": 3,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU3/SURFVER.WAV",
+    "voice": 3,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU3/SURFWM.WAV",
+    "voice": 3,
+    "text": "Heute laufen hohe Wellen am Riff."
+  },
+  {
+    "path": "SPRADEU3/TENNIS.WAV",
+    "voice": 3,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU3/TENNISVE.WAV",
+    "voice": 3,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU3/TENNSTAT.WAV",
+    "voice": 3,
+    "text": "Das Turnier beginnt am Nachmittag."
+  },
+  {
+    "path": "SPRADEU3/URLAUBER.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst meldet Betrieb am Anleger."
+  },
+  {
+    "path": "SPRADEU3/ZUM1.WAV",
+    "voice": 3,
+    "text": "Das Strandbüro öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/ZUM2.WAV",
+    "voice": 3,
+    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+  },
+  {
+    "path": "SPRADEU3/ZUM3.WAV",
+    "voice": 3,
+    "text": "Der Inseldienst prüft die Lage am Nordufer."
+  }
+]

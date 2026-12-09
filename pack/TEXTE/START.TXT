@@ -7,21 +7,21 @@ Anzahl
 Freies Spiel
 Wettbewerb
 Aufgaben
-Gelaende
-Inselprofil
 Relief
+Profil
+Hoch
 Flach
-Huegelig
+Hügel
 Bergig
-Keine Fluesse
-Ein Fluss
-Mehrere Fluesse
-Inselbetrieb
+Keine
+Einer
+Mehr
+Name
 
 Bestenliste
 Laden
 
 Freies Spiel
-Hafenmeisterei
-Erste Farbe
-Zweite Farbe
+Hafenamt
+Eigen
+Rivalen
