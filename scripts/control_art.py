@@ -60,11 +60,47 @@ def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
     return track
 
 
-def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bool) -> None:
+def scaled_bounds(box: tuple[int, int, int, int], scale: int) -> tuple[int, int, int, int]:
     left, top, right, bottom = box
-    draw.rectangle(box, fill=PRESSED_FACE if pressed else FACE, outline="#657e89")
-    draw.line((left + 1, top + 1, right - 1, top + 1), fill=INK if pressed else HIGHLIGHT)
-    draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#57908a" if pressed else INK)
+    return left * scale, top * scale, (right + 1) * scale - 1, (bottom + 1) * scale - 1
+
+
+def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bool,
+          scale: int = 1) -> None:
+    left, top, right, bottom = box
+    draw.rectangle(scaled_bounds(box, scale), fill=PRESSED_FACE if pressed else FACE,
+                   outline="#657e89", width=scale)
+    draw.rectangle(scaled_bounds((left + 1, top + 1, right - 1, top + 1), scale),
+                   fill=INK if pressed else HIGHLIGHT)
+    draw.rectangle(scaled_bounds((left + 1, bottom - 1, right - 1, bottom - 1), scale),
+                   fill="#57908a" if pressed else INK)
+
+
+SABOTAGE_ART = {"SAMENU", "SABUPR"}
+SABOTAGE_SCALE = 8
+
+
+def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
+    width, height = size
+    image = Image.new("RGB", (width * scale, height * scale), INK)
+    draw = ImageDraw.Draw(image)
+    if name == "SABUPR":
+        bevel(draw, (0, 0, 75, 15), pressed=True, scale=scale)
+        return image
+
+    # SabotageControlBounds in src/data/SCHIRM.INC has exclusive right and bottom edges.
+    draw.rectangle(scaled_bounds((0, 0, 410, 216), scale), fill="#233945", outline="#697f87", width=scale)
+    draw.rectangle(scaled_bounds((1, 1, 409, 15), scale), fill="#182c36")
+    draw.rectangle(scaled_bounds((16, 15, 409, 15), scale), fill="#a58c5d")
+    icon = icon_tile("close", (15, 15), scale=SABOTAGE_SCALE)
+    if scale != SABOTAGE_SCALE:
+        icon = icon.resize((15 * scale, 15 * scale), Image.Resampling.LANCZOS)
+    image.paste(icon, (0, 0))
+    for box in ((8, 43, 111, 188), (114, 45, 240, 171), (242, 43, 402, 188)):
+        draw.rectangle(scaled_bounds(box, scale), fill="#1c333e", outline="#3b5260", width=scale)
+    for left in (244, 325):
+        bevel(draw, (left, 191, left + 75, 206), pressed=False, scale=scale)
+    return image
 
 
 def control(size: tuple[int,int], name: str) -> Image.Image:
@@ -83,9 +119,6 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         return image
     if name == "BILBUTPR":
         bevel(d, (0, 0, 78, 15), pressed=True)
-        return image
-    if name == "SABUPR":
-        bevel(d, (0, 0, 75, 15), pressed=True)
         return image
     if name == "WASNUN":
         # The message sits at y 21 and the progress bar at (50, 60, 100, 20); see WASNUN.PAS.
@@ -109,17 +142,6 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         return image
     if name in {"MENUBU", "MENUBUPR"}:
         bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR")
-        return image
-    if name == "SAMENU":
-        # Boxes follow SabotageControlBounds in src/data/SCHIRM.INC, whose right and bottom edges are exclusive.
-        d.rectangle((0, 0, 410, 216), fill="#233945", outline="#697f87")
-        d.rectangle((1, 1, 409, 15), fill="#182c36")
-        d.line((16, 15, 409, 15), fill="#a58c5d")
-        image.paste(native_icon("close", (15, 15), False), (0, 0))
-        for box in ((8, 43, 111, 188), (114, 45, 240, 171), (242, 43, 402, 188)):
-            d.rectangle(box, fill="#1c333e", outline="#3b5260")
-        for left in (244, 325):
-            bevel(d, (left, 191, left + 75, 206), pressed=False)
         return image
     if name == "MENU":
         # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.

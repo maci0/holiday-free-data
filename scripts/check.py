@@ -12,7 +12,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from control_art import SCROLL_ART, SCROLL_SCALE
+from control_art import SABOTAGE_ART, SABOTAGE_SCALE, SCROLL_ART, SCROLL_SCALE
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
@@ -138,9 +138,10 @@ def main() -> None:
                         if path.stem.upper() in NEWS_ART:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * NEWS_SCALE, image.height * NEWS_SCALE)
-                        if path.stem.upper() in FINANCE_ART:
+                        if path.stem.upper() in FINANCE_ART | SABOTAGE_ART:
+                            scale = SABOTAGE_SCALE if path.stem.upper() in SABOTAGE_ART else FINANCE_SCALE
                             with Image.open(ROOT / row["source"]) as master:
-                                assert master.size == tuple(side * FINANCE_SCALE for side in image.size), path
+                                assert master.size == tuple(side * scale for side in image.size), path
                         if path.stem.upper() in SCROLL_ART | SETTINGS_ART:
                             scale = SETTINGS_SCALE if path.stem.upper() in SETTINGS_ART else SCROLL_SCALE
                             with Image.open(ROOT / row["source"]) as master:

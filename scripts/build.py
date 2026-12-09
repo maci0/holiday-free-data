@@ -21,7 +21,7 @@ from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SEC
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
-from control_art import SCROLL_ART, control, ending_window, file_menu, map_loader_bitmap, scrollbar_art
+from control_art import SABOTAGE_ART, SABOTAGE_SCALE, SCROLL_ART, control, ending_window, file_menu, map_loader_bitmap, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUND_COLORS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
@@ -527,6 +527,12 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "News studio artwork fitted to the native window and animation regions"
             if name in {"tvbild", "tvanim"}:
                 row["detailSource"] = "art/news-presenter.webp"
+        elif name.upper() in SABOTAGE_ART:
+            source = ART / f"sabotage-{name}.webp"
+            sabotage_art((w, h), name.upper(), SABOTAGE_SCALE).save(source, lossless=True)
+            im = sabotage_art((w, h), name.upper())
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Full-resolution sabotage artwork and native control layout"
         elif name.upper() in FINANCE_ART:
             renderer = finance_panel if name.upper() in FINANCE_PANELS else finance_menu_bitmap
             source = ART / f"finance-{name}.webp"

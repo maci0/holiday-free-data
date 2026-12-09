@@ -3042,11 +3042,12 @@
     "path": "GRAFIK/SABUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution sabotage artwork and native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SABUPR.png",
     "file": "pack/GRAFIK/SABUPR.BMP",
-    "sha256": "0a689f2f2127a88040d92ecfcb6bdd915d93c115a2eecf052ce8726ac498e7e4"
+    "sha256": "0a689f2f2127a88040d92ecfcb6bdd915d93c115a2eecf052ce8726ac498e7e4",
+    "source": "art/sabotage-sabupr.webp"
   },
   {
     "path": "GRAFIK/SADOWNPR.BMP",
@@ -3146,11 +3147,12 @@
     "path": "GRAFIK/SAMENU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution sabotage artwork and native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAMENU.png",
     "file": "pack/GRAFIK/SAMENU.BMP",
-    "sha256": "1d3f7cd3746a22b9afc7f898ce8d1d6fe534c3fda1fd526acf3d7a2fc8cf5959"
+    "sha256": "1d3f7cd3746a22b9afc7f898ce8d1d6fe534c3fda1fd526acf3d7a2fc8cf5959",
+    "source": "art/sabotage-samenu.webp"
   },
   {
     "path": "GRAFIK/SAOELAUF.BMP",
