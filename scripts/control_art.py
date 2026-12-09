@@ -88,3 +88,24 @@ def panel(draw: ImageDraw.ImageDraw, width: int, height: int, name: str) -> None
     for x in (10,width-11):
         for y in (11,height-12):
             draw.point((x,y),fill=BRASS)
+
+
+def file_menu(size: tuple[int, int], english: bool) -> Image.Image:
+    image = Image.new("RGB", size, "#233945")
+    draw = ImageDraw.Draw(image)
+    # DATMENU draws into a 202 by 210 client area within the 208-pixel bitmap.
+    draw.rectangle((0, 0, 201, 209), outline="#697f87")
+    draw.rectangle((16, 1, 200, 15), fill="#182c36")
+    draw.line((16, 15, 200, 15), fill="#a58c5d")
+    draw.rectangle((96, 44, 193, 155), fill="#182c36", outline="#627984")
+    draw.rectangle((7, 89, 89, 109), fill="#142832", outline="#627984")
+    draw.rectangle((0, 0, 15, 15), fill="#3c5663", outline="#6b828d")
+    draw.line((5, 5, 10, 10), fill=PAPER)
+    draw.line((10, 5, 5, 10), fill=PAPER)
+
+    rows = (49, 71, 114, 136, 158, 186) if english else (49, 71, 114, 136, 186)
+    buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
+    for left, top, right, bottom in buttons:
+        draw.rectangle((left, top, right, bottom), fill="#38535e", outline="#697f87")
+        draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#192d37")
+    return image

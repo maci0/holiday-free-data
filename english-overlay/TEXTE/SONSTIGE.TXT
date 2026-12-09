@@ -7,21 +7,21 @@ Leave the game?
 Label 3
 Return to port
 Label 4
-Exit
+OK
 Label 5
-Keep playing
+Cancel
 Label 6
 £
 Label 7
-Wind
+Saved games
 Label 8
 Load
 Label 9
 Save
 Label 10
-Condition
+New game
 Label 11
-Businesses
+Exit
 Label 12
 Island map
 Label 13

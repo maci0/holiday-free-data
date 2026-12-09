@@ -7,21 +7,21 @@ Spiel verlassen?
 Text 3
 Rückkehr zum Hafen
 Text 4
-Beenden
+OK
 Text 5
-Weiterspielen
+Zurück
 Text 6
 DM
 Text 7
-Wind
+Spielstände
 Text 8
 Laden
 Text 9
 Speichern
 Text 10
-Zustand
+Neues Spiel
 Text 11
-Betriebe
+Beenden
 Text 12
 Inselkarte
 Text 13

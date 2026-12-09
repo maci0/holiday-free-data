@@ -88,8 +88,8 @@ CAPTIONS["BAUMENU"] = [
 ]
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((
-        "Island works", "Leave the game?", "Return to port", "Exit", "Keep playing",
-        "£", "Wind", "Load", "Save", "Condition", "Businesses", "Island map", "Options", "Save",
+        "Island works", "Leave the game?", "Return to port", "OK", "Cancel",
+        "£", "Saved games", "Load", "Save", "New game", "Exit", "Island map", "Options", "Save",
         "Finances", "New game", "Build", "Rotate", "Finances", "News", "Help", "Business list",
         "Disaster cover", "Monthly premium", "Delete"
     )) for line in (f"Label {i+1}", label)

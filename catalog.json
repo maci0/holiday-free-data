@@ -1405,7 +1405,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
-    "sha256": "80351a82aacc52a76eca82a7838b033c7750e0e9fd116ae22b505842067fb860"
+    "sha256": "e94a4fb161d0a48a4bf310d76859dae8673197a82596e6dab3bb9eef6d74091b"
   },
   {
     "path": "GRAFIK/DATWIN2A.BMP",
@@ -7900,7 +7900,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "8a39f520e24170b58b35a0891cf81a5efbd5a372dac85093e7928e8fca0d8eae"
+    "sha256": "6eb70797b9fda35996f92a57b8386c735e5b7a7234c5b5fb99f35adb0bbf4d46"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11377,7 +11377,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SONSTIGE.TXT",
-    "sha256": "77e9be1c2d237052cc1af684693995bd3230a442303ce359bb67bd92757c88d2"
+    "sha256": "c17440b3099a1ebfb8aa5a98d3a1e4bf54554d8d8feb4e7baea38f214c15d2ad"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11508,7 +11508,7 @@
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
-    "sha256": "80351a82aacc52a76eca82a7838b033c7750e0e9fd116ae22b505842067fb860"
+    "sha256": "dfa35cec41cce5a6c39c5480048deb750947c2ff434789def2c05104e692e7c7"
   },
   {
     "path": "UPGRADE/ereign10.dat",
@@ -11617,7 +11617,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/sonstige.txt",
-    "sha256": "77e9be1c2d237052cc1af684693995bd3230a442303ce359bb67bd92757c88d2"
+    "sha256": "c17440b3099a1ebfb8aa5a98d3a1e4bf54554d8d8feb4e7baea38f214c15d2ad"
   },
   {
     "path": "UPGRADE/startsz1.bmp",

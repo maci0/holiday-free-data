@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from animation_art import SHEETS, actor_sheet
 from building_art import building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
-from control_art import control
+from control_art import control, file_menu
 from construction_menu import build_menu_bitmap, construction_button
 import english
 from island_layout import design
@@ -174,6 +174,8 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
 
 def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
+    if name in {"DATWIN1C", "DATWIN1D"}:
+        return file_menu(size, name == "DATWIN1D")
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
     if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR", "STKN", "STKNPR"}:
