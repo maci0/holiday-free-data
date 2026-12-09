@@ -294,7 +294,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/MODATYP.DAT",
-    "sha256": "ee717c11c6ad73cd7492cf55cf2465b28c134e996e12d970d0140f20d5193103"
+    "sha256": "5cedeb33cc02cda15f4c3ca99e046354e040a262d77cea4679bab1321f7a6995"
   },
   {
     "path": "DATA/NEINTRAG.DAT",
@@ -8381,7 +8381,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/MODATYP.DAT",
-    "sha256": "9a54850e667b78f7d518b25f58b9786ff191e7444bd9ffd61842ad517192e194"
+    "sha256": "7b66163dc6b18335c8b16efa89d7d4be1228f5cf08771563d749215dcd663a53"
   },
   {
     "path": "DATA/NEINTRAG.DAT",
