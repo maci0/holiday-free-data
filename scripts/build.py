@@ -411,8 +411,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/island-services.webp"
                 row["method"] = "Painted palms with native sprite masks"
             elif name == "gfxhaus9":
-                row["source"] = "art/construction-sites.webp"
-                row["method"] = "Supersampled foundations and material stacks with native sprite masks"
+                row["source"] = "art/building-details.webp"
+                row["method"] = "Supersampled construction sites and two-tile harbor bungalows"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"

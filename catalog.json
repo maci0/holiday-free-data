@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "cc9efc38dd26183b7a4e35499c255e6b90ec952dbc2f170e8065dba1912db467"
+    "sha256": "2d7bc7e71a4f5e99d11d86a3fa6aeb6b3b0133a1c1ddb415d0e399c1847eff8c"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "6fe696e760092684df9d2cdb8864cf26ef3eb227bc27fa8ac14491085c5d6efa"
+    "sha256": "a7da974768122f17f608868bec5d861a1d7aae01bccc0503d7197eb09b28b601"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1758,12 +1758,12 @@
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Supersampled foundations and material stacks with native sprite masks",
+    "method": "Supersampled construction sites and two-tile harbor bungalows",
     "edition": "Shared",
-    "source": "art/construction-sites.webp",
+    "source": "art/building-details.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "01653d4bea024ec309fb337207ae02e020156862e11e4af3f1549a9483b7fb1c"
+    "sha256": "8d4e39d2d2de25cbda0dce2b010b92e3bc0472fdac66ea894d1e202b33390509"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -8201,7 +8201,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "cc9efc38dd26183b7a4e35499c255e6b90ec952dbc2f170e8065dba1912db467"
+    "sha256": "2d7bc7e71a4f5e99d11d86a3fa6aeb6b3b0133a1c1ddb415d0e399c1847eff8c"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8210,7 +8210,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "6fe696e760092684df9d2cdb8864cf26ef3eb227bc27fa8ac14491085c5d6efa"
+    "sha256": "a7da974768122f17f608868bec5d861a1d7aae01bccc0503d7197eb09b28b601"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
