@@ -30,6 +30,8 @@ from main_toolbar import LEFTS, TOOLBAR_STRIPS
 from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
+from landmark_art import EMPTY_LARGE_FRAMES
+from landmark_art import FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
@@ -334,6 +336,25 @@ def main() -> None:
                         assert bank == 9 and count == (4 if kind in LEISURE_LARGE else 1)
                         leisure_frames.update(lines[first:first+count])
                     assert len(leisure_frames) == 19
+                    landmark_frames = set()
+                    empty_landmark_frames = set()
+                    for kind, count in LANDMARK_FRAMES.items():
+                        row = footprints[kind]
+                        first = int(row[10:15])
+                        assert int(row[30:35]) == count and int(row[35:40]) == 9, (path, kind)
+                        frames = lines[first:first+count]
+                        assert all(int(frame[:5]) == LANDMARK_HEIGHT for frame in frames), (path, kind)
+                        landmark_frames.update(frames)
+                        if count == 9:
+                            empty_landmark_frames.update(frames[index] for index in EMPTY_LARGE_FRAMES)
+                    assert len(landmark_frames) == sum(LANDMARK_FRAMES.values()), path
+                    with Image.open(ROOT / "art/building-details.webp") as master:
+                        cell_width, cell_height = 128 * LANDMARK_SCALE, LANDMARK_HEIGHT * LANDMARK_SCALE
+                        left = (master.width - 3 * cell_width) // 2
+                        top = master.height - 3 * cell_height
+                        for i in range(len(LANDMARK_FRAMES)):
+                            x, y = left + i % 3 * cell_width, top + i // 3 * cell_height
+                            assert master.crop((x, y, x + cell_width, y + cell_height)).getchannel("A").getbbox(), i
                     landscape_frames: set[bytes] = set()
                     for kind in LANDSCAPE_CUTOUTS:
                         first = int(footprints[kind][10:15])
@@ -350,7 +371,11 @@ def main() -> None:
                                 assert mx == x+width and y == my
                                 assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
-                                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+                                colors = {color for _, color in (mask.getcolors() or [])}
+                                expected = {(255, 255, 255)} if line in empty_landmark_frames else {
+                                    (0, 0, 0), (255, 255, 255),
+                                }
+                                assert colors == expected, (path, bank, x, y)
                                 if (bank, line) in surface_frames:
                                     for row in range(width // 2):
                                         inset = abs(2*row + 1 - width // 2)

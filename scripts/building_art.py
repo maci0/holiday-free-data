@@ -8,6 +8,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, sized_cutouts
+from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE, atlas_position as landmark_position, landmark, landmark_tiles
 from landscape_art import LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS, landscape_artwork, landscape_position
 from sports_art import SPORTS_SLOTS, sports_position, sports_tiles
 
@@ -39,7 +40,8 @@ RIVER_BRIDGE_HEIGHT = 40
 SEA_BRIDGE_KIND = 52
 SEA_BRIDGE_Y = RIVER_BRIDGE_Y + RIVER_BRIDGE_HEIGHT
 SEA_BRIDGE_HEIGHT = 48
-DETAIL_ATLAS_HEIGHT = SEA_BRIDGE_Y + SEA_BRIDGE_HEIGHT * 2
+DETAIL_ATLAS_HEIGHT = LANDMARK_ATLAS_HEIGHT
+assert SEA_BRIDGE_Y + SEA_BRIDGE_HEIGHT * 2 < DETAIL_ATLAS_HEIGHT
 
 
 def leisure_position(kind: int, frame: int) -> tuple[int, int]:
@@ -82,7 +84,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
             sheet = 2
         elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
             sheet = 1
-        elif kind in LEISURE_SLOTS or kind in (RIVER_BRIDGE_KIND, SEA_BRIDGE_KIND):
+        elif kind in LEISURE_SLOTS or kind in LANDMARK_FRAMES or kind in (RIVER_BRIDGE_KIND, SEA_BRIDGE_KIND):
             sheet = 9
         rows.append((variant_count, turn, first, width, height, span, frame_count, sheet))
         first += frame_count
@@ -426,6 +428,16 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             for frame, tile in enumerate(tiles):
                 x, y = leisure_position(kind, frame)
                 paste_masked_tile(sheet, tile, x, y)
+        cell_width = 128 * LANDMARK_SCALE
+        cell_height = LANDMARK_HEIGHT * LANDMARK_SCALE
+        landmark_gallery = Image.new("RGBA", (3 * cell_width, 3 * cell_height))
+        for index, kind in enumerate(LANDMARK_FRAMES):
+            sprite = landmark(kind)
+            x = (index % 3) * cell_width + (cell_width - sprite.width) // 2
+            landmark_gallery.alpha_composite(sprite, (x, (index // 3) * cell_height))
+            for frame, tile in enumerate(landmark_tiles(sprite, kind)):
+                x, y = landmark_position(kind, frame)
+                paste_masked_tile(sheet, tile, x, y)
         master = Image.new("RGBA", (WIDTH * 4 * 3, HEIGHT * 4))
         for variant in range(3):
             artwork = construction_site(variant)
@@ -460,21 +472,24 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             for frame in range(frames):
                 paste_masked_tile(sheet, native_sprite, SITE_X, sheet_y + frame * HEIGHT)
         bridge_gallery_height = (RIVER_BRIDGE_HEIGHT + SEA_BRIDGE_HEIGHT) * 8
-        gallery = Image.new("RGBA", (max(leisure_master.width, details.width, WIDTH * 48),
-                                     leisure_master.height + details.height + bridge_gallery_height))
+        bridge_y = leisure_master.height + details.height
+        gallery = Image.new("RGBA", (max(leisure_master.width, details.width, landmark_gallery.width),
+                                     bridge_y + bridge_gallery_height + landmark_gallery.height))
         gallery.alpha_composite(leisure_master, ((gallery.width-leisure_master.width)//2, 0))
         gallery.alpha_composite(details, ((gallery.width-details.width)//2, leisure_master.height))
         for frame in range(4):
             bridge = river_bridge(frame)
             left = (gallery.width - WIDTH*32)//2 + frame*WIDTH*8
-            gallery.alpha_composite(bridge, (left, gallery.height-bridge_gallery_height))
+            gallery.alpha_composite(bridge, (left, bridge_y))
             native = bridge.resize((WIDTH,RIVER_BRIDGE_HEIGHT), Image.Resampling.LANCZOS)
             paste_masked_tile(sheet, native, frame*WIDTH*2, RIVER_BRIDGE_Y)
         for frame in range(6):
             span = sea_bridge(frame)
-            gallery.alpha_composite(span, (frame * WIDTH * 8, gallery.height - SEA_BRIDGE_HEIGHT * 8))
+            gallery.alpha_composite(span, (frame * WIDTH * 8, bridge_y + RIVER_BRIDGE_HEIGHT * 8))
             native = span.resize((WIDTH, SEA_BRIDGE_HEIGHT), Image.Resampling.LANCZOS)
             paste_masked_tile(sheet, native, frame % 3 * WIDTH * 2, SEA_BRIDGE_Y + frame // 3 * SEA_BRIDGE_HEIGHT)
+        gallery.alpha_composite(landmark_gallery, ((gallery.width - landmark_gallery.width) // 2,
+                                                   bridge_y + bridge_gallery_height))
         gallery.save(art / "building-details.webp", lossless=True)
         native = bungalow.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         for orientation, image in enumerate((native, ImageOps.mirror(native))):
@@ -547,6 +562,17 @@ def positions() -> list[str]:
                 elif kind in LANDSCAPE_SQUARES:
                     height = HOTEL_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
+            elif kind in LANDMARK_FRAMES:
+                x, y = landmark_position(kind, frame)
+                height = LANDMARK_HEIGHT
+                if frame_count == 1:
+                    lift += height - HEIGHT
+                else:
+                    grid = 3 if frame_count == 9 else 2
+                    row, column = divmod(frame, grid)
+                    lift += height - HOTEL_HEIGHT + 16 * (row + column)
+                    if grid == 3 and (row > 1 or column > 1):
+                        lift = height - HEIGHT + 7
             elif kind in LEISURE_SLOTS:
                 x, y = leisure_position(kind, frame)
                 if kind in LEISURE_LARGE:

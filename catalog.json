@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "13ad04b033dad5748241a9106b3174810ff96313467f4473394018e551ebb49f"
+    "sha256": "6c234ed072934186da8f2120b46d66f624983a52cfe987089ea67a4c482d0e50"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "fda7de6e6f77ac0507beda172e8322c0a69992e47b10372e3c135c44b7318d75"
+    "sha256": "e12b98b6987b51479896145d6004aca2c084b28fe989a046b8be1837bca03203"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1878,13 +1878,13 @@
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Leisure buildings, lodging, piers, rentals, river and sea bridges, and construction sites",
+    "method": "Leisure buildings, lodging, auction landmarks, piers, rentals, bridges, and construction sites",
     "edition": "Shared",
     "source": "art/building-details.webp",
     "detailSource": "art/dune-campsite.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "ba8c7b383142de403ba8497d4120b987d5269fcd589a7087331297bdbb5bfb5b"
+    "sha256": "874e8e39abe3f1d8a4c3d5a1ba0a582dd45f78a8adc72a20b5d3e5e16ae7e341"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -8616,7 +8616,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "13ad04b033dad5748241a9106b3174810ff96313467f4473394018e551ebb49f"
+    "sha256": "6c234ed072934186da8f2120b46d66f624983a52cfe987089ea67a4c482d0e50"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8625,7 +8625,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "fda7de6e6f77ac0507beda172e8322c0a69992e47b10372e3c135c44b7318d75"
+    "sha256": "e12b98b6987b51479896145d6004aca2c084b28fe989a046b8be1837bca03203"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
