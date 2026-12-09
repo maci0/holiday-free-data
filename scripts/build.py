@@ -599,7 +599,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Painted palms with native sprite masks"
             elif name == "auto":
                 row["source"] = "art/vehicle-effects.webp"
-                row["method"] = "Aircraft, harbor vessels, bulldozer cursor, and demolition dust in native frames"
+                row["method"] = "Aircraft, road traffic, harbor vessels, bulldozer cursor, and demolition dust in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Leisure buildings, lodging, piers, rentals, river and sea bridges, and construction sites"

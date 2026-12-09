@@ -11,6 +11,7 @@ SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
 EXTENTS = {3:(632,610),5:(632,612),11:(560,354)}
 PRICE_BACKGROUND = (28, 112)
 AIRCRAFT_FRAMES = range(107, 155)
+ROAD_FRAMES = range(155, 203)
 HARBOR_FRAMES = range(307, 331)
 DEMOLITION_FRAMES = range(331, 339)
 BULLDOZER_FRAMES = range(60, 68)
@@ -78,8 +79,8 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
         outline.polygon(burst,fill=1)
         pixels.polygon(burst,fill="#dc7348")
         pixels.ellipse((center-2,center-2,center+2,center+2),fill="#f6d27b")
-    elif 155 <= frame < 203 or 68 <= frame < 72:
-        # Road vehicles and the maintenance tractor share the same pixel scale.
+    elif 68 <= frame < 72:
+        # Maintenance tractor.
         body = [(2,12),(5,7),(13,6),(18,10),(18,14),(12,17),(4,16)]
         window = [(5,9),(8,7),(13,7),(15,9),(11,11)]
         if frame%4 in (2,3):
@@ -239,6 +240,56 @@ def aircraft_frame(frame: int, side: int) -> Image.Image:
     return image
 
 
+def road_frame(frame: int, side: int) -> Image.Image:
+    vehicle, direction = divmod(frame - ROAD_FRAMES.start, 8)
+    _, _, start, end = LAYOUT["compact"][direction][0]
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length = math.hypot(dx, dy)
+    forward_x, forward_y = dx / length, dy / length
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+    tail, nose, half, roof_start, roof_end, lift, paint = (
+        (-5.2, 5.3, 2.5, -2.8, 1.8, 2.5, "#ba6550"),
+        (-6, 6, 2.8, -3.8, 2.2, 2.7, "#dca64f"),
+        (-7.6, 7.6, 3.1, -6.7, 6.2, 3.5, "#54887c"),
+        (-6.4, 6.1, 2.9, -5.8, 2.2, 3.5, "#d5d1bc"),
+        (-5.8, 6.2, 2.6, -4.7, 2, 2.6, "#5b88a8"),
+        (-6.8, 6.4, 2.8, -1.8, 3.4, 3, "#ae7053"),
+    )[vehicle]
+
+    def corners(back: float, front: float, left: float, right: float, height: float) -> list[tuple[int, int]]:
+        return [
+            (round((side / 2 + along * forward_x - across * forward_y) * scale),
+             round((side / 2 + 1 + along * forward_y + across * forward_x - height) * scale))
+            for along, across in ((back, left), (front, left), (front, right), (back, right))
+        ]
+
+    for axle in (tail + 2.1, nose - 2.1):
+        draw.polygon(corners(axle - 0.9, axle + 0.9, -half - 0.4, half + 0.4, 0), fill="#29363b")
+    low = corners(tail, nose, -half, half, 0)
+    body = corners(tail, nose, -half, half, 1.5)
+    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        draw.polygon((low[a], low[b], body[b], body[a]), fill="#44565c")
+    draw.polygon(body, fill=paint)
+    if vehicle == 5:
+        draw.polygon(corners(tail + 0.7, roof_start, -half + 0.5, half - 0.5, 1.55), fill="#514f47")
+    width = half - 0.5
+    glass = corners(roof_start - 0.55, roof_end + 0.9, -width, width, 1.5)
+    roof = corners(roof_start, roof_end, -width, width, lift)
+    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
+        draw.polygon((glass[a], glass[b], roof[b], roof[a]), fill="#344f61")
+    draw.polygon(roof, fill=paint)
+    if vehicle == 1:
+        draw.polygon(corners(-0.8, 0.8, -0.6, 0.6, lift + 0.5), fill="#f5e8bc")
+    if vehicle == 2:
+        draw.polygon(corners(roof_start + 0.6, roof_end - 0.6, -1.5, 1.5, lift + 0.2), fill="#d2d4bd")
+    for across in (-width, width - 0.6):
+        draw.polygon(corners(nose - 0.8, nose, across, across + 0.6, 1.6), fill="#fff0bf")
+        draw.polygon(corners(tail, tail + 0.6, across, across + 0.6, 1.6), fill="#c63e30")
+    return image
+
+
 def native_sprite(master: Image.Image, side: int) -> tuple[Image.Image, Image.Image]:
     native = master.resize((side, side), Image.Resampling.LANCZOS)
     silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
@@ -254,7 +305,7 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
     sheet = Image.new("RGB",EXTENTS[bank])
     side = 20 * HARBOR_SCALE
     harbor_master = Image.new("RGBA", (8 * side, 3 * side))
-    effects_master = Image.new("RGBA", (8 * side, 11 * side))
+    effects_master = Image.new("RGBA", (8 * side, 17 * side))
     for frame,(height,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or bank != row_bank:
             continue
@@ -262,6 +313,11 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
             master = aircraft_frame(frame, height)
             row, direction = divmod(frame - AIRCRAFT_FRAMES.start, 8)
             effects_master.paste(master, (direction * side, (5 + row) * side))
+            color, mask = native_sprite(master, height)
+        elif frame in ROAD_FRAMES:
+            master = road_frame(frame, height)
+            row, direction = divmod(frame - ROAD_FRAMES.start, 8)
+            effects_master.paste(master, (direction * side, (11 + row) * side))
             color, mask = native_sprite(master, height)
         elif frame in HARBOR_FRAMES:
             master = harbor_frame(frame, height)
