@@ -116,15 +116,18 @@ CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
 ]
 
 grids = [
-    ("Scatter odds", 4, 2), ("Scatter radius", 9, 2), ("Central radius", 28, 4),
-    ("Central odds", 5, 3), ("Offset central odds", 3, 2), ("Primary polygon count", 3, 1),
-    ("Secondary polygon count", 2, 1), ("Primary polygon radius", 17, 2),
-    ("Secondary polygon radius", 8, 1), ("Primary polygon jitter", 3, 1),
-    ("Secondary polygon jitter", 2, 1),
+    ("Scatter odds", 36, -4, 1), ("Scatter radius", 9, 0, 1),
+    ("Central radius", 72, 0, 5), ("Central odds", 132, -11, 3),
+    ("Offset central odds", 73, -6, 2), ("Primary polygon count", 10, -1, 1),
+    ("Secondary polygon count", 4, 1, 0), ("Primary polygon radius", 16, 1, 2),
+    ("Secondary polygon radius", 7, 1, 1), ("Primary polygon jitter", 24, 2, 1),
+    ("Secondary polygon jitter", 19, 1, 2),
 ]
 TABLES["MAPERSTE"] = ["Terrain parameters"]
-for label,base,step in grids:
-    TABLES["MAPERSTE"].extend([" ".join(str(base+step*((x+y)//2)) for x in range(5)) for y in range(5)])
+for label,base,row_step,column_step in grids:
+    TABLES["MAPERSTE"].extend(
+        [" ".join(str(base+row_step*y+column_step*x) for x in range(5)) for y in range(5)]
+    )
     TABLES["MAPERSTE"].append(label)
 del grids
 

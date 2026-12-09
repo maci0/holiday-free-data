@@ -275,7 +275,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/MAPERSTE.DAT",
-    "sha256": "7dc4e860ea98d1f1fba5cf0fe148aa37be66ad8042cd2130c7299942e31b35c2"
+    "sha256": "42d999eb6ddc2a536469a634f2364435fd66afe40d4e9ac701388dcb86bdc8c1"
   },
   {
     "path": "DATA/MODATYP.DAT",
@@ -8184,7 +8184,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/MAPERSTE.DAT",
-    "sha256": "7dc4e860ea98d1f1fba5cf0fe148aa37be66ad8042cd2130c7299942e31b35c2"
+    "sha256": "42d999eb6ddc2a536469a634f2364435fd66afe40d4e9ac701388dcb86bdc8c1"
   },
   {
     "path": "DATA/MODATYP.DAT",
