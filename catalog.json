@@ -264,9 +264,11 @@
   {
     "path": "DATA/INFOBOX.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/INFOBOX.DAT",
+    "sha256": "2c5f68e526c827747cfe98232aedd42d8ea8a98977bbcb24f5adee95a96fb7dc"
   },
   {
     "path": "DATA/MAPERSTE.DAT",
@@ -7782,7 +7784,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/INFOBOX.TXT",
-    "sha256": "da77d15e165f979ac22c8502a62cb128807fce6a5c215c25ec89c1f8c9e73f67"
+    "sha256": "ec6942b7eedc814bfd6f2197280d1c540bbf71521266ee751ff3c8f494674add"
   },
   {
     "path": "TEXTE/MODATYP.TXT",
@@ -8175,9 +8177,11 @@
   {
     "path": "DATA/INFOBOX.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/INFOBOX.DAT",
+    "sha256": "2c5f68e526c827747cfe98232aedd42d8ea8a98977bbcb24f5adee95a96fb7dc"
   },
   {
     "path": "DATA/MAPERSTE.DAT",
@@ -11233,7 +11237,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/INFOBOX.TXT",
-    "sha256": "ad79d4a35049bbf4e2b7706d6767e0995df2e2894615b70495047088bbf4c415"
+    "sha256": "da4f69bb0c8ccf7b8b18a2c8243bf99131a9699ebb6470134117fdee2b07f672"
   },
   {
     "path": "TEXTE/MODATYP.TXT",

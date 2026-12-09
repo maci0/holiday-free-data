@@ -5,6 +5,7 @@ from construction_menu import build_menu_table
 from building_art import ai_rules, attributes, footprint_rows, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
+from info_box import info_box_table
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -166,17 +167,15 @@ CAPTIONS["SABOTAGE"] = ["Ziel", "Aufwand"] + [
                  "".join(f"{v:5d}" for v in (i+1,i+2,-1,-1,-1,-1)))
 ]
 CAPTIONS["INFOBOX"] = ["Daten zum Betrieb"] + [
-    line for title in ("Name","Art","Besitz","Besucher","Belegung","Zustand","Ertrag","Baukosten",
-                       "Kredit","Zufahrt","Wasser","Strom","Pflege","Werbung","Kapazitaet","Hoehe","Region")
-    for line in (title,"")
-] + ["Details"] + [
-    "Unterkunft", "Essen", "Freizeit", "Land", "Wasser", "Verkehr", "Versorgung", "Kultur", "Natur", "Sonstiges",
-    "", "", "",
-    "Resort","Hafen","Wiese","Strand","Insel","Kanal","Riff","Promenade",
-    "", "", "",
-    "Mehr","Weniger","Plan","Markieren","Karte","Kosten","Details","Hilfe","Schliessen",
-    "", "",
-    "Hotel","Cafe","Bad","Kai","Garten","Pension","Tour","Park","Boot","Kiosk",
+    line for label in (
+        "", "", "", "Besitz", "Wert", "Unterhalt", "Belegung", "Auslastung", "Zimmerpreis",
+        "Preis", "Zustand", "", "Höhe", "Region", "Bewertung", "Ertrag", "Landfläche",
+    ) for line in (label, "")
+] + [
+    "", "Wasser", "Untiefe", "Sand", "Gras", "Fels", "Wiese", "Gestrüpp", "Wald", "Hochland", "Küste",
+    "", "", "", "", "Preis", "", "", "", "", "", "",
+    "", "", "", "Kaufen", "-", "+", "Schneller", "Auktion", "", "Schließen", "Markieren", "Menü",
+    "", "", "Hotel", "Café", "Bad", "Kai", "Garten", "Pension", "Tour", "Park", "Boot", "Kiosk",
 ]
 CAPTIONS["SCHLUSS"] = [
     "Saisonende", "Schlussbilanz", "Die Aufgabe ist erfuellt.", "Die Aufgabe bleibt offen.",
@@ -280,3 +279,4 @@ TABLES["ABRECHNE"] = accounting_table()
 TABLES.update(animation_tables())
 TABLES["BAUMENU"] = build_menu_table()
 TABLES["UEBERMAP"] = overview_table()
+TABLES["INFOBOX"] = info_box_table()

@@ -130,17 +130,15 @@ CAPTIONS["SABOTAGE"] = ["Target", "Cost"] + [
                  "".join(f"{v:5d}" for v in (i+1,i+2,-1,-1,-1,-1)))
 ]
 CAPTIONS["INFOBOX"] = ["Business details"] + [
-    line for title in ("Name","Type","Owner","Visitors","Occupancy","Condition","Return","Construction",
-                       "Credit","Access","Water","Power","Service","Advertising","Capacity","Elevation","District")
-    for line in (title,"")
-] + ["Details"] + [
-    "Lodging","Dining","Leisure","Land","Water","Transport","Utilities","Culture","Nature","Other",
-    "", "", "",
-    "Resort","Harbor","Meadow","Beach","Island","Canal","Reef","Promenade",
-    "", "", "",
-    "More","Less","Plan","Mark","Map","Cost","Details","Help","Close",
-    "", "",
-    "Hotel","Cafe","Pool","Pier","Garden","Inn","Tour","Park","Boat","Kiosk",
+    line for label in (
+        "", "", "", "Owner", "Value", "Upkeep", "Occupancy", "Usage", "Room rate",
+        "Price", "Condition", "", "Elevation", "District", "Rating", "Revenue", "Land area",
+    ) for line in (label, "")
+] + [
+    "", "Water", "Shallows", "Sand", "Grass", "Rock", "Meadow", "Scrub", "Woodland", "Uplands", "Coast",
+    "", "", "", "", "Rate", "", "", "", "", "", "",
+    "", "", "", "Buy", "-", "+", "Speed up", "Auction", "", "Close", "Mark", "Menu",
+    "", "", "Hotel", "Cafe", "Pool", "Pier", "Garden", "Inn", "Tour", "Park", "Boat", "Kiosk",
 ]
 assert len(CAPTIONS["INFOBOX"]) == len(GERMAN["INFOBOX"])
 endings = ("Free play","Tutorial",*CHALLENGES,*CAPTIONS["HIGHSCO2"])

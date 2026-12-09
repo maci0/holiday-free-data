@@ -1,76 +1,76 @@
 Daten zum Betrieb
-Name
 
-Art
+
+
+
+
 
 Besitz
 
-Besucher
+Wert
+
+Unterhalt
 
 Belegung
 
+Auslastung
+
+Zimmerpreis
+
+Preis
+
 Zustand
 
-Ertrag
 
-Baukosten
 
-Kredit
-
-Zufahrt
-
-Wasser
-
-Strom
-
-Pflege
-
-Werbung
-
-Kapazitaet
-
-Hoehe
+Höhe
 
 Region
 
-Details
-Unterkunft
-Essen
-Freizeit
-Land
+Bewertung
+
+Ertrag
+
+Landfläche
+
+
 Wasser
-Verkehr
-Versorgung
-Kultur
-Natur
-Sonstiges
-
-
-
-Resort
-Hafen
+Untiefe
+Sand
+Gras
+Fels
 Wiese
-Strand
-Insel
-Kanal
-Riff
-Promenade
+Gestrüpp
+Wald
+Hochland
+Küste
 
 
 
-Mehr
-Weniger
-Plan
+
+Preis
+
+
+
+
+
+
+
+
+
+Kaufen
+-
++
+Schneller
+Auktion
+
+Schließen
 Markieren
-Karte
-Kosten
-Details
-Hilfe
-Schliessen
+Menü
 
 
 Hotel
-Cafe
+Café
 Bad
 Kai
 Garten

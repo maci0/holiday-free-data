@@ -187,6 +187,20 @@ def check_render_tables(directory: Path) -> None:
             x,y,right,bottom = (int(rect[i:i+5]) for i in range(0,20,5))
             assert 0 <= x <= right < width and 0 <= y <= bottom < height
 
+    info = (directory / "INFOBOX.DAT").read_text().splitlines()
+    assert len(info) == 110
+    labels = (directory.parent / "TEXTE" / "INFOBOX.TXT").read_bytes().splitlines()
+    assert len(labels) == 81 and labels[69:71] == [b"", b""]
+    for start, count, width in ((1, 15, 17), (85, 8, 9), (95, 15, 8)):
+        assert all(len(line.split()) == width and set(line.split()) <= {"0", "1"}
+                   for line in info[start:start + count])
+    assert all(len(line) == 45 for line in info[18:35])
+    assert all(len(line) == 18 for line in info[43:60])
+    assert (int(info[37]), int(info[40])) == (288, 206)
+    for line in info[74:83]:
+        left, width, height = map(int, line.split())
+        assert 0 <= left < left + width <= 224 and 0 < height <= 22
+
     accounting = (directory / "ABRECHNE.DAT").read_bytes().splitlines()
     assert len(accounting) == 84
     for line in accounting[1:76:2]:

@@ -1,72 +1,72 @@
 Business details
-Name
 
-Type
+
+
+
+
 
 Owner
 
-Visitors
+Value
+
+Upkeep
 
 Occupancy
 
+Usage
+
+Room rate
+
+Price
+
 Condition
 
-Return
 
-Construction
-
-Credit
-
-Access
-
-Water
-
-Power
-
-Service
-
-Advertising
-
-Capacity
 
 Elevation
 
 District
 
-Details
-Lodging
-Dining
-Leisure
-Land
+Rating
+
+Revenue
+
+Land area
+
+
 Water
-Transport
-Utilities
-Culture
-Nature
-Other
-
-
-
-Resort
-Harbor
+Shallows
+Sand
+Grass
+Rock
 Meadow
-Beach
-Island
-Canal
-Reef
-Promenade
+Scrub
+Woodland
+Uplands
+Coast
 
 
 
-More
-Less
-Plan
-Mark
-Map
-Cost
-Details
-Help
+
+Rate
+
+
+
+
+
+
+
+
+
+Buy
+-
++
+Speed up
+Auction
+
 Close
+Mark
+Menu
 
 
 Hotel
