@@ -954,12 +954,12 @@
     "path": "GRAFIK/AUTO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Harbor vessels resampled to native animation frames",
+    "method": "Harbor vessels, bulldozer cursor, and demolition dust in native frames",
     "edition": "Shared",
-    "source": "art/harbor-fleet.webp",
+    "source": "art/vehicle-effects.webp",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "a6b0d12e558751f8e131edd9ef616cdbb01879dfd18f15005a6bd7645a0dcbd1"
+    "sha256": "b4b9a71a2544c4c53c9a395571ae2fbd286502922bbe852f96eb131dfe25ec66"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -1785,7 +1785,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "dcf881f5260c0b09ea3e6dea23835491dd37086c492c12c39dbd4cbe1de92442"
+    "sha256": "ff31bf248440c7f68e243559a1bb8c9d747c117a1ee4d86dde4af0c33972e26d"
   },
   {
     "path": "GRAFIK/GROUNDAN.BMP",
@@ -4350,10 +4350,11 @@
     "path": "SOUND/CRASHKU1.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/crashku1.flac",
     "file": "pack/SOUND/CRASHKU1.WAV",
-    "sha256": "b397123803b770dae15449af044210a85601635a7d75256cfc44ab7a3030c295"
+    "sha256": "1a5c8f98665a5c31ec380c8e85f6207aab9119eaa5c4ae6bbf0032b2f1661bc1"
   },
   {
     "path": "SOUND/DISCO.WAV",
@@ -4495,19 +4496,21 @@
     "path": "SOUND/KRANKU.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/kranku.flac",
     "file": "pack/SOUND/KRANKU.WAV",
-    "sha256": "8b96ade7adbfc04533b0e1f2230a7b64682d62755a62fc132a2cc79c9f9550f2"
+    "sha256": "09c894eea95c38b595b451880d6f8c87e230a0b273633f620d8bac0cbddb96c0"
   },
   {
     "path": "SOUND/KREISSE.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/kreisse.flac",
     "file": "pack/SOUND/KREISSE.WAV",
-    "sha256": "08a93282cda7330a594ced0b81442ce52f54431e9a02cde401e6c787466908b6"
+    "sha256": "818893f66c6d0a768fd1e6dd143c9aa67e02c97e4a2c183960d0f83fe66a5923"
   },
   {
     "path": "SOUND/LOEWE8B.WAV",
@@ -4559,10 +4562,11 @@
     "path": "SOUND/PRESSL.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/pressl.flac",
     "file": "pack/SOUND/PRESSL.WAV",
-    "sha256": "5083530e9740280a4df18e290558d835324ea451eccd0f9ebf196fd31b5dbd23"
+    "sha256": "571c24552b319bce22128f25ccf7eaa8b3abbbb370f7cef516282e80f235a5d5"
   },
   {
     "path": "SOUND/PUTT.WAV",
@@ -4715,10 +4719,11 @@
     "path": "SOUNDLO/CRASHKU1.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/crashku1.flac",
     "file": "pack/SOUNDLO/CRASHKU1.WAV",
-    "sha256": "a96487ad4a88a1e33b5ddc80a93e5269d628d5f8b3eea3b2bed1b98aff2af014"
+    "sha256": "081a7b8180f5e4bce245aa1f9b03e485eacdab3e0e6408a0c805065afdcdd226"
   },
   {
     "path": "SOUNDLO/DISCO.WAV",
@@ -4860,19 +4865,21 @@
     "path": "SOUNDLO/KRANKU.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/kranku.flac",
     "file": "pack/SOUNDLO/KRANKU.WAV",
-    "sha256": "904fa19a4837250c1e3de54b35cc72842254ca98017e8eb1703ed9eb7f676e49"
+    "sha256": "274ce63ffa78940ab0932c7bc95fd5631c22102b5a5a6424edf35fea22546207"
   },
   {
     "path": "SOUNDLO/KREISSE.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/kreisse.flac",
     "file": "pack/SOUNDLO/KREISSE.WAV",
-    "sha256": "60789b9c7576e827388cd69c1207ca6f203245250fb45532a0a32ff56de8557f"
+    "sha256": "06f449faf1bfbb82c98281bf1cb3e4d39d8933d9646d7507c00d25152680b8aa"
   },
   {
     "path": "SOUNDLO/LOEWE8B.WAV",
@@ -4924,10 +4931,11 @@
     "path": "SOUNDLO/PRESSL.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original construction sound from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/pressl.flac",
     "file": "pack/SOUNDLO/PRESSL.WAV",
-    "sha256": "3673c78eb3507f02df66405f2b1249e685533209f76e62d456dfdc923c65a822"
+    "sha256": "ddf56bff8381a8cf8e84c4435224eebcc6430c9a77ee051cbfda3422cd22dbc5"
   },
   {
     "path": "SOUNDLO/PUTT.WAV",

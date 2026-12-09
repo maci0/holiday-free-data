@@ -11,6 +11,8 @@ SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
 EXTENTS = {3:(632,610),5:(632,612),11:(560,354)}
 PRICE_BACKGROUND = (28, 112)
 HARBOR_FRAMES = range(307, 331)
+DEMOLITION_FRAMES = range(331, 339)
+BULLDOZER_FRAMES = range(60, 68)
 HARBOR_SCALE = 4
 COLORS = ("#d0a059","#608aa1","#b1554a","#73a075","#9e76a1","#ddd2ad")
 
@@ -65,7 +67,7 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
         pixels.ellipse(body,fill="#3c6579")
         outline.polygon(fin,fill=1)
         pixels.polygon(fin,fill="#638c9d")
-    elif 72 <= frame < 96 or 219 <= frame < 232 or 332 <= frame < 342:
+    elif 72 <= frame < 96 or 219 <= frame < 232:
         center = side//2
         radius = 3+frame%8
         burst = [(center,center-radius),(center+radius//3,center-radius//3),
@@ -75,7 +77,7 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
         outline.polygon(burst,fill=1)
         pixels.polygon(burst,fill="#dc7348")
         pixels.ellipse((center-2,center-2,center+2,center+2),fill="#f6d27b")
-    elif 155 <= frame < 203 or 60 <= frame < 72:
+    elif 155 <= frame < 203 or 68 <= frame < 72:
         # Road vehicles and the maintenance tractor share the same pixel scale.
         body = [(2,12),(5,7),(13,6),(18,10),(18,14),(12,17),(4,16)]
         window = [(5,9),(8,7),(13,7),(15,9),(11,11)]
@@ -162,29 +164,90 @@ def harbor_frame(frame: int, side: int) -> Image.Image:
     return image
 
 
+def demolition_frame(frame: int, side: int) -> Image.Image:
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+    stage = (frame - DEMOLITION_FRAMES.start) / (len(DEMOLITION_FRAMES) - 1)
+    spread = math.sin(math.pi * (.18 + stage * .72))
+    for x, y, radius, color in (
+        (10, 14, 5.5, "#9e8166"), (7, 13, 4.8, "#bb9d7c"),
+        (13, 12, 5, "#c5a98b"), (10, 10, 4.8, "#d4b89a"),
+        (7, 10, 3.4, "#dec5a4"), (12, 8, 3.3, "#e1c9a8"),
+    ):
+        x += (x - 10) * stage * .8
+        y -= stage * 4
+        r = radius * (.3 + .7 * spread)
+        draw.ellipse(tuple(round(v * scale) for v in (x-r, y-r*.75, x+r, y+r*.75)), fill=color)
+    for x, y in ((4, 14), (15, 14), (12, 17), (8, 16)):
+        start = round((x + (x - 10) * stage * .45) * scale)
+        top = round((y + stage * 1.2) * scale)
+        draw.rectangle((start, top, start + scale, top + scale // 2), fill="#776354")
+    return image
+
+
+def bulldozer_frame(frame: int, side: int) -> Image.Image:
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+
+    def shape(points: tuple[tuple[int, int], ...], fill: str) -> None:
+        draw.polygon([(x * scale, y * scale) for x, y in points], fill=fill)
+
+    shape(((2, 12), (12, 12), (14, 14), (13, 17), (3, 17), (1, 15)), "#36444a")
+    for i in range(5):
+        x = 3 + 2*i
+        y = 13 + (frame + i) % 3
+        draw.rectangle((x * scale, y * scale, (x + 1) * scale, (y + 1) * scale), fill="#697a79")
+    shape(((2, 10), (14, 10), (14, 13), (2, 13)), "#d5a453")
+    shape(((3, 10), (3, 6), (9, 6), (11, 10)), "#c89547")
+    shape(((4, 7), (8, 7), (9, 10), (4, 10)), "#4c6f76")
+    shape(((12, 11), (17, 13), (17, 15), (12, 13)), "#a9753f")
+    shape(((16, 10), (19, 11), (18, 16), (16, 16)), "#d9b477")
+    shape(((16, 15), (18, 15), (18, 16), (16, 16)), "#ac8752")
+    return image
+
+
+def native_sprite(master: Image.Image, side: int) -> tuple[Image.Image, Image.Image]:
+    native = master.resize((side, side), Image.Resampling.LANCZOS)
+    silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+    color = Image.new("RGB", native.size)
+    color.paste(native.convert("RGB"), mask=silhouette)
+    mask = Image.new("RGB", native.size, "white")
+    mask.paste("black", mask=silhouette)
+    return color, mask
+
+
 def actor_sheet(name: str, art: Path) -> Image.Image:
     bank = next(index for index,filename in SHEETS.items() if filename==name)
     sheet = Image.new("RGB",EXTENTS[bank])
-    harbor_master = Image.new("RGBA", (8 * 20 * HARBOR_SCALE, 3 * 20 * HARBOR_SCALE))
+    side = 20 * HARBOR_SCALE
+    harbor_master = Image.new("RGBA", (8 * side, 3 * side))
+    effects_master = Image.new("RGBA", (8 * side, 5 * side))
     for frame,(height,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or bank != row_bank:
             continue
         if frame in HARBOR_FRAMES:
             master = harbor_frame(frame, height)
             vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
-            harbor_master.paste(master, (direction * master.width, vessel * master.height))
-            native = master.resize((height, height), Image.Resampling.LANCZOS)
-            silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
-            color = Image.new("RGB", native.size)
-            color.paste(native.convert("RGB"), mask=silhouette)
-            mask = Image.new("RGB", native.size, "white")
-            mask.paste("black", mask=silhouette)
+            harbor_master.paste(master, (direction * side, vessel * side))
+            color, mask = native_sprite(master, height)
+        elif frame in DEMOLITION_FRAMES:
+            master = demolition_frame(frame, height)
+            effects_master.paste(master, ((frame - DEMOLITION_FRAMES.start) * side, 3 * side))
+            color, mask = native_sprite(master, height)
+        elif frame in BULLDOZER_FRAMES:
+            master = bulldozer_frame(frame, height)
+            effects_master.paste(master, ((frame - BULLDOZER_FRAMES.start) * side, 4 * side))
+            color, mask = native_sprite(master, height)
         else:
             color,mask = draw_actor(frame,height)
         sheet.paste(color,(x,y))
         sheet.paste(mask,(mx,my))
     if bank == 5:
         harbor_master.save(art / "harbor-fleet.webp", lossless=True)
+        effects_master.paste(harbor_master, (0, 0))
+        effects_master.save(art / "vehicle-effects.webp", lossless=True)
     return sheet
 
 

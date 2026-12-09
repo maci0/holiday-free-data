@@ -271,12 +271,20 @@ def harbor_audio(name: str, key: int) -> bytes:
     return bytes(samples)
 
 
+CONSTRUCTION_EFFECTS = {"hammer", "saege", "abris18b", "kreisse", "pressl", "kranku", "crashku1"}
+
+
 def construction_audio(name: str, key: int) -> bytes:
     rate = 48000
     rng = random.Random(key)
     samples = bytearray()
     low = mid = 0.0
-    impacts = (.12, .48, .91, 1.43) if name == "hammer" else (.10, .27, .46, .78)
+    impacts = {
+        "hammer": (.12, .48, .91, 1.43),
+        "abris18b": (.10, .27, .46, .78),
+        "crashku1": (.12, .16, .42, .67, 1.08),
+    }.get(name, ())
+    phase = 0.0
     for index in range(3 * rate):
         t = index / rate
         noise = rng.uniform(-1, 1)
@@ -288,6 +296,20 @@ def construction_audio(name: str, key: int) -> bytes:
             level = min(1.0, t / .16, max(0.0, (2.48 - t) / .24))
             teeth = .7 + .3 * math.sin(TAU * (49 * t + 1.2 * math.sin(TAU * t / .56)))
             value = level * stroke_gain * teeth * (.63 * (noise - low) + 1.15 * mid)
+        elif name == "kreisse":
+            speed = min(1.0, t / .28, max(0.0, (2.54 - t) / .5))
+            phase += TAU * (90 + 540 * speed) / rate
+            motor = math.sin(phase) + .32 * math.sin(phase * 3.0)
+            value = speed * (.29 * motor + .42 * (noise - low))
+        elif name == "pressl":
+            pulse = math.sin(TAU * 6.5 * t)
+            burst = math.exp(-((t - .55) / .27) ** 2) + .8 * math.exp(-((t - 1.6) / .39) ** 2)
+            value = burst * (.59 * (noise - mid) + .30 * low * pulse)
+        elif name == "kranku":
+            load = min(1.0, t / .26, max(0.0, (2.65 - t) / .38))
+            rotation = TAU * (119 * t + .9 * math.sin(TAU * .65 * t))
+            ratchet = math.sin(TAU * 21 * t) ** 6
+            value = load * (.24 * math.sin(rotation) + .16 * math.sin(2 * rotation) + .35 * mid * ratchet)
         else:
             value = 0.0
             for strike, start in enumerate(impacts):
@@ -299,6 +321,10 @@ def construction_audio(name: str, key: int) -> bytes:
                     knock = (.50 * math.sin(TAU * 185 * age) + .23 * math.sin(TAU * 510 * age)
                              + .11 * math.sin(TAU * 1220 * age))
                     value += gain * (knock * math.exp(-32 * age) + .30 * noise * math.exp(-110 * age))
+                elif name == "crashku1":
+                    snap = .66 * (noise - mid) * math.exp(-50 * age)
+                    rubble = (1.5 * low + .25 * math.sin(TAU * 65 * age)) * math.exp(-7 * age)
+                    value += gain * (snap + rubble)
                 else:
                     thump = .47 * math.sin(TAU * (78 * age - 30 * age * age))
                     grit = (.38 * noise + 1.25 * low) * math.exp(-8 * age)
@@ -452,8 +478,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/island-services.webp"
                 row["method"] = "Painted palms with native sprite masks"
             elif name == "auto":
-                row["source"] = "art/harbor-fleet.webp"
-                row["method"] = "Harbor vessels resampled to native animation frames"
+                row["source"] = "art/vehicle-effects.webp"
+                row["method"] = "Harbor vessels, bulldozer cursor, and demolition dust in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Supersampled construction sites, lodging, and shore piers"
@@ -478,7 +504,7 @@ def build(entry: Entry) -> dict[str, object]:
                    "-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path))
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
-        elif name in {"brandung", "moew2", "hammer", "saege", "abris18b"}:
+        elif name in {"brandung", "moew2"} or name in CONSTRUCTION_EFFECTS:
             master = ART / f"{name}.flac"
             if name in {"brandung", "moew2"}:
                 samples = harbor_audio(name, key)

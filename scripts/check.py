@@ -11,7 +11,7 @@ import wave
 
 from PIL import Image
 
-from animation_art import HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
+from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from building_art import HARBOR_KINDS
 
 SCENARIO_IDS = {
@@ -176,6 +176,17 @@ def main() -> None:
             assert bounds is not None and min(bounds[:2]) > 0 and max(bounds[2:]) < side, frame
             drawings.add(tile.tobytes())
         assert len(drawings) == len(HARBOR_FRAMES)
+        with Image.open(ROOT / "art" / "vehicle-effects.webp") as effects:
+            assert effects.size == (side * 8, side * 5)
+            assert effects.crop((0, 0, side * 8, side * 3)).tobytes() == fleet.tobytes()
+            dust = [effects.crop((column * side, 3 * side, (column + 1) * side, 4 * side))
+                    for column in range(len(DEMOLITION_FRAMES))]
+            assert all(frame.getchannel("A").getbbox() is not None for frame in dust)
+            assert len({frame.tobytes() for frame in dust}) == len(DEMOLITION_FRAMES)
+            for column in range(len(BULLDOZER_FRAMES)):
+                cursor = effects.crop((column * side, 4 * side, (column + 1) * side, 5 * side))
+                assert cursor.getchannel("A").getbbox() is not None, column
+
 
     graphics = ROOT / "pack" / "GRAFIK"
     with Image.open(graphics / "FONT.BMP") as font:
