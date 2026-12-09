@@ -29,7 +29,7 @@ from island_layout import design
 from main_toolbar import map_strip, toolbar
 from news_ui import monitor
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
-from overview_menu import map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
+from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
 from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
 from terrain_art import ground_atlas
@@ -517,6 +517,13 @@ def build(entry: Entry) -> dict[str, object]:
             high_res.save(source, lossless=True)
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Supersampled toolbar icons aligned to native hit rectangles"
+        elif name in {"uehoebut", "uehoepre", "ueschbut", "ueschpre"}:
+            master = height_toggle(name.upper())
+            source = ART / f"{name}.webp"
+            master.save(source, lossless=True)
+            im = master.resize((w, h), Image.Resampling.LANCZOS)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Supersampled overview control for slope or relief mode"
         elif name == "font":
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)

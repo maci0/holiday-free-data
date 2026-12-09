@@ -7,6 +7,27 @@ LAYERS = ("ownership", "structures", "appeal", "building classes", "condition")
 LAYER_COLORS = ("#485b8a", "#4c7762", "#68635a", "#93674a", "#65778f")
 
 
+def height_toggle(name: str) -> Image.Image:
+    scale = 32
+    pressed = name.endswith("PRE")
+    image = Image.new("RGB", (16 * scale, 16 * scale), "#182c36")
+    draw = ImageDraw.Draw(image)
+
+    def points(*coords: tuple[int, int]) -> list[tuple[int, int]]:
+        return [(x * scale, y * scale) for x, y in coords]
+
+    draw.rectangle((scale, scale, 15 * scale - 1, 15 * scale - 1),
+                   fill="#226064" if pressed else "#344f5c", outline="#8da6a2", width=scale // 2)
+    if name.startswith("UEHOE"):
+        draw.polygon(points((3, 12), (8, 4), (13, 12)), fill="#f2d595")
+        draw.polygon(points((8, 4), (13, 12), (8, 12)), fill="#b5844d")
+    else:
+        for y in (5, 8, 11):
+            draw.line(points((3, y + 1), (7, y - 1), (10, y), (13, y - 1)),
+                      fill="#f2d595", width=scale)
+    return image
+
+
 def layer_row(left: int, top: int) -> list[tuple[int,int,int,int]]:
     return [(left+36*i,top,left+36*i+31,top+31) for i in range(len(LAYERS))]
 

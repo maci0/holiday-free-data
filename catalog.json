@@ -4112,21 +4112,23 @@
     "path": "GRAFIK/UEHOEBUT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled overview control for slope or relief mode",
     "edition": "Shared",
+    "source": "art/uehoebut.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEBUT.png",
     "file": "pack/GRAFIK/UEHOEBUT.BMP",
-    "sha256": "c69aced207c41ba75568d13d7c41320e3dfa566b2c39c4f43377f0c51ebf9d83"
+    "sha256": "45a7fc313ab218b729043e77518d845a058ba754ec3b35a3205544a8fe71e444"
   },
   {
     "path": "GRAFIK/UEHOEPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled overview control for slope or relief mode",
     "edition": "Shared",
+    "source": "art/uehoepre.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEPRE.png",
     "file": "pack/GRAFIK/UEHOEPRE.BMP",
-    "sha256": "c69aced207c41ba75568d13d7c41320e3dfa566b2c39c4f43377f0c51ebf9d83"
+    "sha256": "9215a989a52538d39a4b2d70428154a843470cccd7ad6083de7f3ae14fb38504"
   },
   {
     "path": "GRAFIK/UEMENPRE.BMP",
@@ -4152,21 +4154,23 @@
     "path": "GRAFIK/UESCHBUT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled overview control for slope or relief mode",
     "edition": "Shared",
+    "source": "art/ueschbut.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHBUT.png",
     "file": "pack/GRAFIK/UESCHBUT.BMP",
-    "sha256": "c69aced207c41ba75568d13d7c41320e3dfa566b2c39c4f43377f0c51ebf9d83"
+    "sha256": "af6021225ed6e30eabb81473b0656e63dcac132afd7d75cb9c2ff86fbca1dbe4"
   },
   {
     "path": "GRAFIK/UESCHPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled overview control for slope or relief mode",
     "edition": "Shared",
+    "source": "art/ueschpre.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHPRE.png",
     "file": "pack/GRAFIK/UESCHPRE.BMP",
-    "sha256": "c69aced207c41ba75568d13d7c41320e3dfa566b2c39c4f43377f0c51ebf9d83"
+    "sha256": "71f2d8a9a9c114d7038b5a0e79025cad7e77b8cfbca1656c072c509b3f333c6d"
   },
   {
     "path": "GRAFIK/UESMAMEN.BMP",
