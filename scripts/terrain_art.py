@@ -6,7 +6,6 @@ from pathlib import Path
 from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
 WIDTH = 64
-HEIGHT = 32
 SLOPES = 19
 MATERIAL_COLORS = ("#e4bf81", "#829e54", "#55a4aa", "#8a8752", "#2f657f")
 
@@ -35,22 +34,45 @@ SLOPE_CORNERS = (
     (25,16,32), (16,16,32), (25,25,32), (7,7,32),
 )
 GROUND_TILES = len(MATERIAL_COLORS) * SLOPES
-ROUTE_TILES = 30
-INDICATORS = GROUND_TILES + ROUTE_TILES
+ROAD_TILES = 15
+RIVER_START = GROUND_TILES + ROAD_TILES
+# Cardinal order is +Y, +X, -Y, -X. Each row gives a slope, bank material and connected edges.
+RIVERS = (
+    (16, 1, (0, 2)), (16, 1, (1, 3)), (16, 1, (0, 2)), (16, 1, (1, 3)),
+    (16, 0, (0, 2)), (16, 1, (0, 2)), (16, 0, (1, 3)), (16, 1, (1, 3)),
+    (16, 0, (0, 3)), (16, 1, (0, 3)), (16, 0, (2, 3)), (16, 1, (2, 3)),
+    (16, 0, (1, 2)), (16, 1, (1, 2)), (16, 0, (0, 1)), (16, 1, (0, 1)),
+    *((slope, material, edges)
+      for slope, edges in ((0, (1, 3)), (1, (0, 2)), (2, (1, 3)), (3, (0, 2)))
+      for material in (0, 1, 3)),
+    (0, 2, (1, 3)), (1, 2, (0, 2)), (2, 2, (1, 3)), (3, 2, (0, 2)),
+    *((16, 1, edges) for direction in range(4)
+      for edges in ((direction,), (direction, (direction + 2) % 4))),
+)
+INDICATORS = RIVER_START + len(RIVERS)
 
 
 def layout() -> dict[int, tuple[int, int, int, int, int, int]]:
     heights = [bottom for _, _, bottom in SLOPE_CORNERS] * len(MATERIAL_COLORS)
-    heights.extend([HEIGHT] * ROUTE_TILES + [10] * 19)
-    tops = [0] * 7
+    tops = [0] * 14
     result = {}
-    for tile in sorted(range(len(heights)), key=heights.__getitem__, reverse=True):
-        column = tops.index(min(tops))
-        height = heights[tile]
-        x, y = column * WIDTH * 2, tops[column]
+    paired = list(enumerate(heights)) + [(INDICATORS + slot, 10) for slot in range(19)]
+    for tile, height in sorted(paired, key=lambda item: item[1], reverse=True):
+        column = min(range(0, len(tops), 2), key=tops.__getitem__)
+        x, y = column * WIDTH, tops[column]
         result[tile] = (height, x, y, WIDTH, x + WIDTH, y)
         tops[column] += height
-    assert max(tops) <= 610
+        tops[column + 1] += height
+    routes = [(tile, 16) for tile in range(GROUND_TILES, RIVER_START)]
+    routes.extend((RIVER_START + i, slope) for i, (slope, _, _) in enumerate(RIVERS))
+    for tile, slope in sorted(routes, key=lambda item: heights[item[1]], reverse=True):
+        column = tops.index(min(tops))
+        height = heights[slope]
+        x, y = column * WIDTH, tops[column]
+        mx, my = result[slope][4:6]
+        result[tile] = (height, x, y, WIDTH, mx, my)
+        tops[column] += height
+    assert max(tops) <= 610, tops
     return result
 
 
@@ -137,7 +159,7 @@ def terrain_tables() -> dict[str, list[str]]:
         "GROUNDNR": fields((count,first) for _,_,count,first in frames()),
         "GROUNPOS": fields(RECTANGLES[tile] for tile in group_tiles()),
         "STRASPOS": fields(RECTANGLES[GROUND_TILES + (i-1)%15] for i in range(45)),
-        "FLUSSPOS": fields(RECTANGLES[GROUND_TILES + 15 + (i-1)%15] for i in range(40)),
+        "FLUSSPOS": fields(RECTANGLES[RIVER_START + i] for i in range(40)),
     }
 
 
@@ -153,8 +175,12 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
     tiles = []
     for tile in range(INDICATORS):
         height, x, y, _, mx, my = RECTANGLES[tile]
-        terrain = tile // SLOPES if tile < GROUND_TILES else 1
-        slope = tile % SLOPES if tile < GROUND_TILES else 16
+        if tile < GROUND_TILES:
+            terrain, slope = divmod(tile, SLOPES)
+        elif tile < RIVER_START:
+            terrain, slope = 1, 16
+        else:
+            slope, terrain, _ = RIVERS[tile - RIVER_START]
         left, right, bottom = SLOPE_CORNERS[slope]
         shape = Image.new("L", (WIDTH, height))
         outline = ImageDraw.Draw(shape)
@@ -177,18 +203,32 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
         interior = shape.filter(ImageFilter.MinFilter(3))
         color = Image.composite(texture, Image.new("RGB", shape.size, edge_color), interior)
 
-        if tile >= GROUND_TILES:
+        if GROUND_TILES <= tile < RIVER_START:
             interior = shape
             art = ImageDraw.Draw(color)
             edges = ((15, 8), (47, 8), (47, 24), (15, 24))
-            route = (tile - GROUND_TILES) % 15 + 1
-            road = tile < GROUND_TILES + 15
+            route = (tile - GROUND_TILES) + 1
             for i, edge in enumerate(edges):
                 if route & (1 << i):
-                    art.line((edge, (31, 16)), fill="#6c6456" if road else "#327287", width=7 if road else 10)
-                    art.line((edge, (31, 16)), fill="#d3c4a2" if road else "#61aaa9")
+                    art.line((edge, (31, 16)), fill="#6c6456", width=7)
+                    art.line((edge, (31, 16)), fill="#d3c4a2")
+        elif tile >= RIVER_START:
+            interior = shape
+            art = ImageDraw.Draw(color)
+            edges = ((16, (left + bottom) // 2), (48, (right + bottom) // 2),
+                     (48, right // 2), (16, left // 2))
+            center = (31, (left + right + bottom) // 4)
+            _, _, route = RIVERS[tile - RIVER_START]
+            for direction in route:
+                edge = edges[direction]
+                art.line((center, edge), fill="#4c7769", width=12)
+                art.line((center, edge), fill="#368393", width=9)
+                art.line((center, edge), fill="#79bfc0", width=3)
+            if len(route) == 1:
+                cx, cy = center
+                art.ellipse((cx-5, cy-3, cx+5, cy+3), fill="#368393", outline="#79bfc0")
         sheet.paste(color, (x, y), shape)
-        tiles.append((color, shape, interior, terrain, x, y, mx, my))
+        tiles.append((color, shape, interior, terrain, x, y, mx, my, tile < GROUND_TILES))
 
     draw_indicators(sheet)
     palette = sheet.quantize(colors=249)
@@ -197,12 +237,13 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
     edges = [channel for tint in MATERIAL_COLORS for channel in ImageColor.getrgb(tint)]
     palette.putpalette(colors[:249 * 3] + edges + [0, 0, 0, 255, 255, 255])
     indexed = sheet.quantize(palette=palette, dither=Image.Dither.NONE)
-    for color, shape, interior, terrain, x, y, mx, my in tiles:
+    for color, shape, interior, terrain, x, y, mx, my, write_mask in tiles:
         # Dither colors within each tile and write the Win16 AND mask as exact bytes.
         bounds = (x, y, x + color.width, y + color.height)
         indexed.paste(254, bounds)
         indexed.paste(249 + terrain, bounds, shape)
         indexed.paste(color.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG), (x, y), interior)
-        indexed.paste(255, (mx, my, mx + color.width, my + color.height))
-        indexed.paste(254, (mx, my, mx + color.width, my + color.height), shape)
+        if write_mask:
+            indexed.paste(255, (mx, my, mx + color.width, my + color.height))
+            indexed.paste(254, (mx, my, mx + color.width, my + color.height), shape)
     return indexed

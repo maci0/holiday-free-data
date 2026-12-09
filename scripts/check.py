@@ -13,6 +13,7 @@ from PIL import IcoImagePlugin, Image
 
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from building_art import HARBOR_KINDS
+from terrain_art import RIVERS
 
 SCENARIO_IDS = {
     "GELD": 1, "URLAUBER": 2, "KOENIG": 3, "LUXUS": 4, "SURFER": 5, "OEKO": 6,
@@ -292,14 +293,22 @@ def check_render_tables(directory: Path) -> None:
         assert all(row[0] == heights[index % 19] for row in group_positions[first:first+count])
     with Image.open(ROOT / "pack" / "GRAFIK" / "GFXGROUN.BMP") as image:
         for name,count in (("GROUNPOS",141),("STRASPOS",45),("FLUSSPOS",40)):
-            for height,x,y,width,mx,my in table(name,count,30):
-                assert mx == x+width and y == my
-                assert mx+width <= image.width and y+height <= image.height
+            positions = table(name,count,30)
+            if name == "FLUSSPOS":
+                assert [row[0] for row in positions] == [heights[slope] for slope, _, _ in RIVERS]
+                assert len({(x, y) for _, x, y, _, _, _ in positions}) == count
+                for (height, _, _, width, mx, my), (slope, _, _) in zip(positions, RIVERS, strict=True):
+                    _, first = ground[slope]
+                    _, _, _, _, expected_x, expected_y = group_positions[first]
+                    actual = image.crop((mx, my, mx + width, my + height))
+                    expected = image.crop((expected_x, expected_y, expected_x + width, expected_y + height))
+                    assert actual.tobytes() == expected.tobytes(), (slope, mx, my)
+            for height,x,y,width,mx,my in positions:
+                assert max(x,mx)+width <= image.width and max(y,my)+height <= image.height
                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
         for height,y,x,width,my,mx in table("GFXPOS",133,30):
-            assert mx == x+width and y == my
-            assert mx+width <= image.width and y+height <= image.height
+            assert max(x,mx)+width <= image.width and max(y,my)+height <= image.height
 
     render = (directory / "DARSTELL.DAT").read_text().splitlines()
     assert len(render) == 114
