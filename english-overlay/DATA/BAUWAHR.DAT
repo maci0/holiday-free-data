@@ -12,9 +12,9 @@
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0
    10    6    7    8    9   10   11 Harbor bungalow          13
-    4    6    7    8    9   10   11 Harbor bungalow          14
+   10    6    7    8    9   10   11 Harbor bungalow          14
     5    6    7    8    9   10   11 Garden cabin             15
-    6    6    7    8    9   10   11 Garden cabin             16
+    5    6    7    8    9   10   11 Garden cabin             16
    11    4    5    6    7    8    9 Pier Kiosk East          17
    12    4    5    6    7    8    9 Garden Inn East          18
     7    7    8    9   10   11   12 Dune Cafe East           19
@@ -39,15 +39,15 @@
    21    1    1    1    2    3    4 Boat House North         38
    22    1    1    1    2    3    4 Sun Court North          39
    17    2    3    4    5    6    7 Market Hall North        40
-   18    2    3    4    5    6    7 Bay Terrace North        41
+   17    2    3    4    5    6    7 Bay Terrace North        41
    24    1    1    1    1    1    1 Water Works North        42
-   25    1    1    1    1    1    1 Glasshouse North         43
+   24    1    1    1    1    1    1 Glasshouse North         43
    18    1    1    2    3    4    5 North Pier North         44
-   19    1    1    2    3    4    5 Lighthouse North         45
+   18    1    1    2    3    4    5 Lighthouse North         45
    40    1    1    1    1    1    1 Island Yard North        46
-   41    1    1    1    1    1    1 Canal House North        47
+   40    1    1    1    1    1    1 Canal House North        47
    36    1    1    1    1    1    1 Beach House West         48
-   30    1    1    1    1    1    1 Pier Kiosk West          49
+   36    1    1    1    1    1    1 Pier Kiosk West          49
    42    1    1    1    1    1    1 Garden Inn West          50
    42    1    1    1    1    1    1 Dune Cafe West           51
     0    0    0    0    0    0    0
@@ -80,11 +80,11 @@
    20    1    1    1    2    3    4 Canal House Port         79
    21    1    1    1    2    3    4 Beach House Reef         80
    16    2    3    4    5    6    7 Pier Kiosk Reef          81
-   17    2    3    4    5    6    7 Garden Inn Reef          82
+   16    2    3    4    5    6    7 Garden Inn Reef          82
    22    1    1    2    3    4    5 Dune Cafe Reef           83
-   16    1    1    2    3    4    5 Tour Office Reef         84
+   22    1    1    2    3    4    5 Tour Office Reef         84
    31    1    1    1    1    1    1 Reef Pool Reef           85
-   32    1    1    1    1    1    1 Boat House Reef          86
+   31    1    1    1    1    1    1 Boat House Reef          86
     5    7    8    9   10   11   12 Sun Court Reef           87
     8    6    7    8    9   10   11 Market Hall Reef         88
     9    6    7    8    9   10   11 Bay Terrace Reef         89
@@ -120,9 +120,9 @@
     6    5    6    7    8    9   10 Sun Court Dunes         119
     7    5    6    7    8    9   10 Market Hall Dunes       120
     6    6    7    8    9   10   11 Bay Terrace Dunes       121
-    7    6    7    8    9   10   11 Water Works Dunes       122
+    6    6    7    8    9   10   11 Water Works Dunes       122
     8    6    7    8    9   10   11 Glasshouse Dunes        123
-    9    6    7    8    9   10   11 North Pier Dunes        124
+    8    6    7    8    9   10   11 North Pier Dunes        124
    14    4    5    6    7    8    9 Lighthouse Dunes        125
     8    4    5    6    7    8    9 Island Yard Dunes       126
     0    0    0    0    0    0    0

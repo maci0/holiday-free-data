@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "33e5e8e832df400c96c376c19415b1fe7489cae258b9b77d3fae102ebd9cbc27"
+    "sha256": "80c24d029df32aa23e89dcf6d961e43af6332bce42826bdf3eb3bceedd12e83c"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -240,7 +240,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSDATA.DAT",
-    "sha256": "b79abdd39ce0fc67b63c719e255dc25e61505e571550c207c4e403d50a21a466"
+    "sha256": "79bd3fa191e1734d4ef6c2794476e3a5cfea2d049cd18b1657d1c4b0db064542"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -267,7 +267,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPREI.DAT",
-    "sha256": "6f1602ac44595ac862700ce11c8502ca57246c9b9b4d121b42ea7dcb8651d780"
+    "sha256": "c7cd02746e1ec34eb5c591ade17803d33312832b8502b4b0fc7ac76936616ec4"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -8012,7 +8012,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "8c260ddd8afbcd44d086e3297d0628ed00c905ad5b0117372beb0a76533b2b27"
+    "sha256": "88bec1e01a2a6bb62c827b21aebde2a3891a942981780200dc95402f7826ae91"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8192,7 +8192,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSDATA.DAT",
-    "sha256": "b79abdd39ce0fc67b63c719e255dc25e61505e571550c207c4e403d50a21a466"
+    "sha256": "79bd3fa191e1734d4ef6c2794476e3a5cfea2d049cd18b1657d1c4b0db064542"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -8219,7 +8219,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPREI.DAT",
-    "sha256": "6f1602ac44595ac862700ce11c8502ca57246c9b9b4d121b42ea7dcb8651d780"
+    "sha256": "c7cd02746e1ec34eb5c591ade17803d33312832b8502b4b0fc7ac76936616ec4"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -11575,7 +11575,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/hausprei.dat",
-    "sha256": "6f1602ac44595ac862700ce11c8502ca57246c9b9b4d121b42ea7dcb8651d780"
+    "sha256": "c7cd02746e1ec34eb5c591ade17803d33312832b8502b4b0fc7ac76936616ec4"
   },
   {
     "path": "UPGRADE/highsco2.bmp",

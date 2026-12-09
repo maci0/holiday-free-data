@@ -36,6 +36,7 @@ QUARTER_TURN_PAIRS = (
     (13,14), (15,16), (40,41), (42,43), (44,45), (46,47), (48,49), (50,51),
     (81,82), (83,84), (85,86), (121,122), (123,124),
 )
+ROTATED_BASE_KIND = {turned: base for base, turned in QUARTER_TURN_PAIRS}
 ANIMATED_FRAMES = {0:3, 11:4, PALM_KIND:10, 21:2, CONSTRUCTION_KIND:3, 36:10, 52:6, 59:2}
 
 
@@ -98,9 +99,10 @@ def attributes() -> list[str]:
         zip(FOOTPRINTS, KIND_CODES, strict=True)
     ):
         area = width*height
-        capacity = area*(8+kind%6) if class_id >= 0 else 0
+        base_kind = ROTATED_BASE_KIND.get(kind, kind)
+        capacity = area*(8+base_kind%6) if class_id >= 0 else 0
         duration = 3 * (2 + area // 2) if class_id >= 0 else 0
-        score = 8+area*4+kind%5 if class_id >= 0 else 0
+        score = 8+area*4+base_kind%5 if class_id >= 0 else 0
         row = (duration, duration, 1, capacity, score, class_id, exclusion, terrain, slope, 100)
         rows.append(" ".join(str(value) for value in row))
     return rows
@@ -283,7 +285,7 @@ def construction_weights(names: Sequence[str]) -> list[str]:
         if kind < len(FOOTPRINTS) and KIND_CODES[kind][1] >= 0:
             width, height = FOOTPRINTS[kind]
             scale = width * height
-            rating = min(42, 2 * scale + kind % 7)
+            rating = min(42, 2 * scale + ROTATED_BASE_KIND.get(kind, kind) % 7)
             fields = (rating, *(max(1, 8 + region - scale) for region in range(6)))
             label = names[kind][:23]
         else:

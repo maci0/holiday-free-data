@@ -275,6 +275,16 @@ def check_render_tables(directory: Path) -> None:
     assert offset == len(render)
 
     buildings = table("HAUSDATA",127)
+    prices = table("HAUSPREI", 127)
+    for kind, (_, turned, *_) in enumerate(footprints):
+        if turned == kind:
+            continue
+        assert prices[kind] == prices[turned], (directory, kind)
+        assert buildings[kind] == buildings[turned], (directory, kind)
+        assert weights[kind][:35] == weights[turned][:35], (directory, kind)
+    if directory.parent.name == "english-overlay":
+        upgrade_prices = (directory.parent / "UPGRADE" / "hausprei.dat").read_bytes()
+        assert upgrade_prices == (directory / "HAUSPREI.DAT").read_bytes()
     assert all(len(row) == 10 and -1 <= row[5] <= 11 and 0 <= row[7] <= 7 for row in buildings)
     rules = table("COMPBAU",13)
     for score,class1,class2,*choices in rules[:11]:

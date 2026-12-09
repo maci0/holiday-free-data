@@ -3,7 +3,7 @@ from main_toolbar import GERMAN_HINTS
 
 from animation_art import animation_tables
 from construction_menu import build_menu_table
-from building_art import ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
+from building_art import ROTATED_BASE_KIND, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
 from info_box import info_box_table
@@ -109,7 +109,10 @@ TABLES: dict[str, list[str]] = {
                ["Strassenanschluss: Teiler", "12", "Strassenanschluss: Umrechnung",
                 "1 2 4 6 9 12", "Verschleiss", "1 3 6", "Kategorien",
                 "70 95 125 155 195 232 278 320"],
-    "HAUSPREI": [f"{3200+170*i} {450+24*i} {90+7*i}" for i in range(127)],
+    "HAUSPREI": [
+        f"{3200+170*i} {450+24*i} {90+7*i}"
+        for i in (ROTATED_BASE_KIND.get(kind, kind) for kind in range(127))
+    ],
 }
 
 
