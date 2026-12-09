@@ -131,6 +131,13 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         # The insurance toggle blits only a height-by-height square from the left (UIBASE TBitmapToggle.Draw).
         image.paste(native_icon("checked" if pressed else "unchecked", (h, h), pressed), (0, 0))
         return image
+    if name == "KOMP":
+        # The compass window is 60 by 76 (KOMPASS.PAS); the game draws the close and arrow buttons.
+        d.rectangle((0, 0, w - 1, h - 1), fill="#233945")
+        d.rectangle((0, 0, 59, 75), outline="#697f87")
+        d.rectangle((1, 1, 58, 15), fill="#182c36")
+        d.line((16, 15, 58, 15), fill="#a58c5d")
+        return image
     if name in {"KOMPKN", "KOMPKNPR"}:
         return native_icon("compass", size, pressed)
     if name in {"MENUSCLI", "OPTSCROL", "SCROLLI"}:
