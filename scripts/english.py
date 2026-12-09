@@ -56,7 +56,7 @@ CAPTIONS = {
         "West wind", "Serve 4,000 surf-rental customers by the January 2007 review.",
         "Still lagoon", "Reach an island rating above 70 and 12,000 guests across twelve accounting periods before 2017.",
         "Island challenges",
-        "Headland light", "Leave exactly one land region with at least 42 tiles before 2016.",
+        "The headland", "Leave exactly one land region with at least 42 tiles before 2016.",
         "Dune camp", "Host 5,000 campers at the January review by 2011.",
         "Pier café", "Stay solvent until 2021.",
         "Word travels", "Operate nine qualifying businesses at 80% capacity or higher before 2026.",

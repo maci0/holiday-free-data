@@ -473,6 +473,14 @@ def check_render_tables(directory: Path) -> None:
     assert start[5] <= 118 and max(start[6:9]) <= 99, start[5:9]
     for heading, low, high in (start[9:12], start[12:15], start[15:18]):
         assert heading <= 85 and low <= 52 and 170 + heading + 8 <= 312 - low and high <= 60
+    # English records toggles (HIGHSCOR.PAS:768-803) sit in columns at x 3, 129, 265 and 421 with
+    # text from x + 29; keep 8 px before the next column's checkbox.
+    if directory.parent.name == "english-overlay":
+        rows = (directory.parent / "TEXTE" / "HIGHSCOR.TXT").read_bytes().splitlines()
+        extra = (directory.parent / "UPGRADE" / "highsco2.txt").read_bytes().splitlines()
+        for captions, width in ((rows[4:8], 89), (rows[8:10] + extra[0:2], 99), (extra[2:6], 119)):
+            for caption in captions:
+                assert sum(glyph_advances[byte] for byte in caption) <= width, caption
     # Auction button captions are centred 100 px wide on the 102 px AUKTFENS buttons; keep
     # 4 px clear of each edge. Status lines get 128 px beside the scene.
     auction = (directory.parent / "TEXTE" / "AUKTION.TXT").read_bytes().splitlines()

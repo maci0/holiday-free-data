@@ -11,7 +11,7 @@ Island crown: objective met.
 Reef view: objective met.
 West wind: objective met.
 Still lagoon: objective met.
-Headland light: objective met.
+The headland: objective met.
 Dune camp: objective met.
 Pier café: objective met.
 Word travels: objective met.
@@ -25,7 +25,7 @@ Island crown: season closed.
 Reef view: season closed.
 West wind: season closed.
 Still lagoon: season closed.
-Headland light: season closed.
+The headland: season closed.
 Dune camp: season closed.
 Pier café: season closed.
 Word travels: season closed.

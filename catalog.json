@@ -11609,7 +11609,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SCHLUSS.TXT",
-    "sha256": "94e0a4831874c5c1e01e50c11aa616a4ffda9a6db0be5029ef0dcd6d9dc4ce8f"
+    "sha256": "be3e793fc0ef58b9780d72ff35606fcb42b87e9b46cdecff514b297ac9f96a34"
   },
   {
     "path": "TEXTE/SONSTIGE.TXT",
@@ -11636,7 +11636,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "dd5c058083b6ef37986b310f1f1aa403c885232c3229072a5dbdfe0bc016063d"
+    "sha256": "8f1e421017c7b51475da7d6e48cee93c306d3ff1ae321899fbe4b03e71a7b279"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11841,7 +11841,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/highsco2.txt",
-    "sha256": "ddbc5334dc45fb88e58ac861aa0df27c20d9521edec9eb357517ca50100938c5"
+    "sha256": "137e299cb0a44d33162b4fb2df5872b0219aba6a6d087659fffe249159767d79"
   },
   {
     "path": "UPGRADE/schluss.txt",
@@ -11850,7 +11850,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/schluss.txt",
-    "sha256": "94e0a4831874c5c1e01e50c11aa616a4ffda9a6db0be5029ef0dcd6d9dc4ce8f"
+    "sha256": "be3e793fc0ef58b9780d72ff35606fcb42b87e9b46cdecff514b297ac9f96a34"
   },
   {
     "path": "UPGRADE/sonstige.txt",
@@ -11901,7 +11901,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "dd5c058083b6ef37986b310f1f1aa403c885232c3229072a5dbdfe0bc016063d"
+    "sha256": "8f1e421017c7b51475da7d6e48cee93c306d3ff1ae321899fbe4b03e71a7b279"
   },
   {
     "path": "FILMHI/Sunflow.avi",
