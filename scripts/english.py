@@ -1,6 +1,6 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
-from content import ACTIONS, CAPTIONS as GERMAN, TABLES
+from content import ACTIONS, CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES
 
 CLIPS = {
     "titel": "Morning on the Bay", "sunflow": "Sun Over the Reef",
@@ -14,20 +14,7 @@ CAPTIONS = {
     "AUKTION": ["Auction", "Back", "Place bid", "Leading bid", "Bidder", "Next round", "For sale",
                 "Plot", "Sold", "No bid", "Confirm purchase", "Bidding closed"],
     "AUSWAHL": ["Build time", "Day", "Days", "Week", "Weeks", "Month", "Months", "Year", "Years"],
-    "FEHLER": [
-        f"{i:2d} {label}" for i,label in enumerate((
-            "Choose a building site.", "This tile is occupied.", "The site is too small.",
-            "The slope is too steep.", "The bay is too shallow.", "The site needs a road.",
-            "Funds are too low.", "Move closer to shore.", "The site needs a utility connection.",
-            "Ask the planning office.", "This business is closed.", "The site is outside the island.",
-            "Choose a water tile.", "Choose a land tile.", "Limit reached.", "This site is reserved.",
-            "The connection is blocked.", "The ground is uneven.", "Another operator owns this site.",
-            "There is nothing to remove.", "The job is queued.", "A job is already underway.",
-            "This area is closed.", "Choose a different direction.", "This site is already serviced.",
-            "This strip is protected.", "Complete the selection.", "Move away from the edge.",
-            "Permission is pending.", "Choose another site.", "Action cancelled."
-        ),1)
-    ],
+    "FEHLER": [f"{i:2d} {english}" for i, (_, english) in enumerate(STATUS_MESSAGES, 1)],
     "MODATYP": ["Advertising","Harbor signs","Travel leaflet","Posters","Radio spot","Island post",
                 "Pier festival","Travel fair","Bay magazine","Maintenance","No schedule","When idle",
                 "Every season","Every six months","Every year","Immediately"],
@@ -83,7 +70,7 @@ CAPTIONS["HIGHSCOR"] = ["Harbor records", "Close", "Remove entry", "Island chall
 CAPTIONS["BAUMENU"] = [
     "Construction categories", "Holiday homes", "Hotels", "Dining", "Shops", "Sports",
     "Leisure", "Landscaping", "Paths", "Rentals", "Airfields", "Harbors",
-    "Utilities", "Construction controls", "Price", "Build time", "Upkeep", "/ month",
+    "Utilities", "Construction controls", "Price", "Time", "Upkeep", "/ month",
     "Capacity", "Places", "Rate", "Revenue", "Close", "Build",
 ]
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [

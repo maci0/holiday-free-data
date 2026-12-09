@@ -240,7 +240,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSDATA.DAT",
-    "sha256": "a15ecc30159a145c73f8b2df34599d0a59b6dd5d3ac40962bb8eb15eea5c6760"
+    "sha256": "b79abdd39ce0fc67b63c719e255dc25e61505e571550c207c4e403d50a21a466"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -1934,7 +1934,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/INFOLEI.png",
     "file": "pack/GRAFIK/INFOLEI.BMP",
-    "sha256": "93b47042dccf0aedd80c5464c842b965f5d68c6d2ee38ff4018523c7ba0f9dba"
+    "sha256": "54107c03bc41e0b82b4a18974662c26f64cf465b4e468e1e525be77e6ca96989"
   },
   {
     "path": "GRAFIK/KAMERA2.BMP",
@@ -2164,7 +2164,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENULEI3.png",
     "file": "pack/GRAFIK/MENULEI3.BMP",
-    "sha256": "b1eab530bc0d1e49b775d17c3f15436d5e15e9262b80db0e3dd1ff2bea3743b5"
+    "sha256": "c3330afaa5242d0544ffc46ebefa85e756b0ad47ca174d0dfa700ec6c59475d0"
   },
   {
     "path": "GRAFIK/MENUSCD.BMP",
@@ -3545,7 +3545,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STATUSLE.png",
     "file": "pack/GRAFIK/STATUSLE.BMP",
-    "sha256": "b2af8baa188d6c93434f3a196629d3a8f4178da82bb77f8e8ef94a47280f19aa"
+    "sha256": "ecb8a81bbfe7e3522e95311fb88aba3d3a6a936d7eca071751c2e18cb089475f"
   },
   {
     "path": "GRAFIK/STBLAU.BMP",
@@ -7774,7 +7774,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/FEHLER.TXT",
-    "sha256": "2c43674c78881779f29541fe213e950c00b778e4d2a16b26f71ac1b89a9066a8"
+    "sha256": "80f6199a352b96593905c3025a803c7176fbcdb3dd2917e29941fb98b93355cc"
   },
   {
     "path": "TEXTE/GELDMENU.TXT",
@@ -8188,7 +8188,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSDATA.DAT",
-    "sha256": "a15ecc30159a145c73f8b2df34599d0a59b6dd5d3ac40962bb8eb15eea5c6760"
+    "sha256": "b79abdd39ce0fc67b63c719e255dc25e61505e571550c207c4e403d50a21a466"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -11242,7 +11242,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/BAUMENU.TXT",
-    "sha256": "8c6d32d1b17c40946bf42927a8d352b278ed9f59e4773ed1ad6efa28616cdf13"
+    "sha256": "90ed56bbe91cd03162faf40f515be2f74e5684b48deb5c06b7c194f128163132"
   },
   {
     "path": "TEXTE/FEHLER.TXT",
@@ -11251,7 +11251,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/FEHLER.TXT",
-    "sha256": "2980fdb03ea0d64384b13ad1b61244c29d6e993f14b8ce28e2cc38e69b62b2df"
+    "sha256": "38569f06424e3b7f7a82c0af0b5c812846802db5c139907044e596120613bf78"
   },
   {
     "path": "TEXTE/GELDMENU.TXT",

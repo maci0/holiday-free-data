@@ -13,7 +13,7 @@ Harbors
 Utilities
 Construction controls
 Price
-Build time
+Time
 Upkeep
 / month
 Capacity

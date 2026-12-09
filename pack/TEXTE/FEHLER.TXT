@@ -1,31 +1,31 @@
- 1 Hier ist kein Bauplatz.
- 2 Das Feld ist belegt.
- 3 Der Platz ist zu klein.
- 4 Die Fläche ist zu steil.
- 5 Die Bucht ist zu flach.
- 6 Eine Zufahrt fehlt.
- 7 Die Kasse reicht nicht.
- 8 Das Ufer liegt zu weit weg.
- 9 Die Leitung fehlt.
-10 Hier ist das Bauamt zuständig.
-11 Dieser Betrieb ist geschlossen.
-12 Die Fläche liegt außerhalb der Insel.
-13 Nur am Wasser möglich.
-14 Nur an Land möglich.
-15 Grenze erreicht.
-16 Dieser Platz ist reserviert.
-17 Die Verbindung ist unterbrochen.
-18 Das Gelände ist uneben.
-19 Dieser Betrieb gehört jemand anderem.
-20 Hier gibt es nichts abzureißen.
-21 Auftrag wartet.
-22 Ein anderer Auftrag läuft.
-23 Zurzeit gesperrt.
-24 Falsche Richtung.
-25 Das Feld ist bereits erschlossen.
-26 Dieser Abschnitt ist geschützt.
-27 Die Auswahl ist unvollständig.
-28 Der Platz liegt am Kartenrand.
-29 Das Bauamt wartet auf die Freigabe.
-30 Bitte einen neuen Standort wählen.
-31 Vorgang abgebrochen.
+ 1 Gebäude blockiert den Platz.
+ 2 Straße blockiert den Platz.
+ 3 Tiefste Stufe erreicht.
+ 4 Höchste Stufe erreicht.
+ 5 Zu nah am Südostrand.
+ 6 Zu nah am Nordostrand.
+ 7 Zu nah am Nordwestrand.
+ 8 Zu nah am Südwestrand.
+ 9 Kasse reicht nicht.
+10 Gelände ist zu steil.
+11 Bau auf Wasser gesperrt.
+12 Gelände ist zu uneben.
+13 Wasser ist zu tief.
+14 Nicht genug Geld.
+15 Brücke blockiert den Platz.
+16 Fluss blockiert den Platz.
+17 Nur auf Sand baubar.
+18 Nur auf Gras baubar.
+19 Bau nur am Ufer möglich.
+20 Ebener Bauplatz nötig.
+21 Hier ist kein Bau möglich.
+22 Außerhalb der Karte.
+23 Das Land gehört Ihnen nicht.
+24 Aktion hier nicht möglich.
+25 Das Land gehört Ihnen schon.
+26 Sabotage hier nicht möglich.
+27 Hier steht bereits eine Palme.
+28 Etwas bewegt sich im Weg.
+29 Das Publikum protestiert.
+30 blockiert.
+31 Hier ist keine Brücke möglich.

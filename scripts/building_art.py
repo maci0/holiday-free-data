@@ -89,14 +89,14 @@ KIND_CODES = (
 
 def attributes() -> list[str]:
     rows = []
-    for kind, ((width,height),(category,class_id,exclusion,terrain,slope)) in enumerate(
+    for kind, ((width,height),(_,class_id,exclusion,terrain,slope)) in enumerate(
         zip(FOOTPRINTS, KIND_CODES, strict=True)
     ):
         area = width*height
         capacity = area*(8+kind%6) if class_id >= 0 else 0
-        duration = 2+area//2 if class_id >= 0 else 0
+        duration = 3 * (2 + area // 2) if class_id >= 0 else 0
         score = 8+area*4+kind%5 if class_id >= 0 else 0
-        row = (duration*3,duration,category,capacity,score,class_id,exclusion,terrain,slope,100)
+        row = (duration, duration, 1, capacity, score, class_id, exclusion, terrain, slope, 100)
         rows.append(" ".join(str(value) for value in row))
     return rows
 

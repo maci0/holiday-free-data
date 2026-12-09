@@ -1,31 +1,31 @@
- 1 Choose a building site.
- 2 This tile is occupied.
- 3 The site is too small.
- 4 The slope is too steep.
- 5 The bay is too shallow.
- 6 The site needs a road.
- 7 Funds are too low.
- 8 Move closer to shore.
- 9 The site needs a utility connection.
-10 Ask the planning office.
-11 This business is closed.
-12 The site is outside the island.
-13 Choose a water tile.
-14 Choose a land tile.
-15 Limit reached.
-16 This site is reserved.
-17 The connection is blocked.
-18 The ground is uneven.
-19 Another operator owns this site.
-20 There is nothing to remove.
-21 The job is queued.
-22 A job is already underway.
-23 This area is closed.
-24 Choose a different direction.
-25 This site is already serviced.
-26 This strip is protected.
-27 Complete the selection.
-28 Move away from the edge.
-29 Permission is pending.
-30 Choose another site.
-31 Action cancelled.
+ 1 A building blocks the site.
+ 2 A road blocks the site.
+ 3 Lowest terrain level.
+ 4 Highest terrain level.
+ 5 Near the southeast edge.
+ 6 Near the northeast edge.
+ 7 Near the northwest edge.
+ 8 Near the southwest edge.
+ 9 Insufficient funds.
+10 The slope is too steep.
+11 Cannot build on water.
+12 Ground is too uneven.
+13 The water is too deep.
+14 You cannot afford this.
+15 A bridge blocks the site.
+16 A river blocks the site.
+17 Build on sand.
+18 Build on grass.
+19 Build at the shoreline.
+20 Build on level ground.
+21 Cannot build at this site.
+22 Outside the map.
+23 You do not own this land.
+24 Action unavailable here.
+25 You already own this land.
+26 Sabotage unavailable here.
+27 A palm already grows here.
+28 A moving object blocks it.
+29 The spectators protest.
+30 blocks it.
+31 Cannot build a bridge here.

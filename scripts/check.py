@@ -181,6 +181,13 @@ def check_render_tables(directory: Path) -> None:
         dots = glyph_pixels(marked) - pixels
         assert len(dots) == 2 and all(y < min(row for _, row in pixels) for _, y in dots), marked
 
+    glyph_advances = list(map(int, (directory / "FONTDAT2.DAT").read_text().split()))
+    messages = (directory.parent / "TEXTE" / "FEHLER.TXT").read_bytes().splitlines()
+    assert len(messages) == 31
+    for index, message in enumerate(messages, 1):
+        assert message.startswith(f"{index:2d} ".encode("ascii")), message
+        assert sum(glyph_advances[byte] for byte in message[3:]) <= 200, message
+
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]
     for line in statements[1:-1]:

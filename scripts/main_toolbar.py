@@ -70,3 +70,12 @@ def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
             draw.line(points, fill="#fff0bd" if active else "#dce9da",
                       width=round(1.5 * scale), joint="curve")
     return canvas
+
+
+def map_strip(size: tuple[int, int], title: bool) -> Image.Image:
+    width, height = size
+    image = Image.new("RGB", size, "#223944" if title else "#182e38")
+    draw = ImageDraw.Draw(image)
+    draw.line((0, 0, width - 1, 0), fill="#637e89")
+    draw.line((0, height - 1, width - 1, height - 1), fill="#a89059" if title else "#405e6a")
+    return image

@@ -21,7 +21,7 @@ from control_art import control, file_menu, map_loader_bitmap
 from construction_menu import build_menu_bitmap, construction_button
 import english
 from island_layout import design
-from main_toolbar import toolbar
+from main_toolbar import map_strip, toolbar
 from painted_art import painting
 from overview_menu import map_menu_bitmap
 from finance_menu import finance_menu_bitmap, finance_panel
@@ -174,6 +174,8 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
 
 def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
+    if name in {"MENULEI3", "INFOLEI", "STATUSLE"}:
+        return map_strip(size, name == "MENULEI3")
     if name in {"DATLISTE", "DATWIN2A"}:
         return map_loader_bitmap(size, name)
     if name in {"DATWIN1C", "DATWIN1D"}:

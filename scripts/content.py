@@ -18,28 +18,47 @@ BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Dünencafé", "F
 DISTRICTS = ("Süd", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Dünen")
 BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][:127]
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
+# FEHLER rows follow MAP.Status* and the renderer's numbered message table.
+STATUS_MESSAGES = (
+    ("Gebäude blockiert den Platz.", "A building blocks the site."),
+    ("Straße blockiert den Platz.", "A road blocks the site."),
+    ("Tiefste Stufe erreicht.", "Lowest terrain level."),
+    ("Höchste Stufe erreicht.", "Highest terrain level."),
+    ("Zu nah am Südostrand.", "Near the southeast edge."),
+    ("Zu nah am Nordostrand.", "Near the northeast edge."),
+    ("Zu nah am Nordwestrand.", "Near the northwest edge."),
+    ("Zu nah am Südwestrand.", "Near the southwest edge."),
+    ("Kasse reicht nicht.", "Insufficient funds."),
+    ("Gelände ist zu steil.", "The slope is too steep."),
+    ("Bau auf Wasser gesperrt.", "Cannot build on water."),
+    ("Gelände ist zu uneben.", "Ground is too uneven."),
+    ("Wasser ist zu tief.", "The water is too deep."),
+    ("Nicht genug Geld.", "You cannot afford this."),
+    ("Brücke blockiert den Platz.", "A bridge blocks the site."),
+    ("Fluss blockiert den Platz.", "A river blocks the site."),
+    ("Nur auf Sand baubar.", "Build on sand."),
+    ("Nur auf Gras baubar.", "Build on grass."),
+    ("Bau nur am Ufer möglich.", "Build at the shoreline."),
+    ("Ebener Bauplatz nötig.", "Build on level ground."),
+    ("Hier ist kein Bau möglich.", "Cannot build at this site."),
+    ("Außerhalb der Karte.", "Outside the map."),
+    ("Das Land gehört Ihnen nicht.", "You do not own this land."),
+    ("Aktion hier nicht möglich.", "Action unavailable here."),
+    ("Das Land gehört Ihnen schon.", "You already own this land."),
+    ("Sabotage hier nicht möglich.", "Sabotage unavailable here."),
+    ("Hier steht bereits eine Palme.", "A palm already grows here."),
+    ("Etwas bewegt sich im Weg.", "A moving object blocks it."),
+    ("Das Publikum protestiert.", "The spectators protest."),
+    ("blockiert.", "blocks it."),
+    ("Hier ist keine Brücke möglich.", "Cannot build a bridge here."),
+)
+
 CAPTIONS = {
     "AUKTION": ["Versteigerung", "Zurück", "Gebot abgeben", "Höchstgebot", "Geboten von",
                 "Nächste Runde", "Zum Verkauf", "Grundstück", "Zuschlag", "Kein Gebot",
                 "Kauf bestätigen", "Auktion geschlossen"],
     "AUSWAHL": ["Bauzeit", "Tag", "Tage", "Woche", "Wochen", "Monat", "Monate", "Jahr", "Jahre"],
-    "FEHLER": [
-        f"{i:2d} {label}" for i,label in enumerate((
-            "Hier ist kein Bauplatz.", "Das Feld ist belegt.", "Der Platz ist zu klein.",
-            "Die Fläche ist zu steil.", "Die Bucht ist zu flach.", "Eine Zufahrt fehlt.",
-            "Die Kasse reicht nicht.", "Das Ufer liegt zu weit weg.", "Die Leitung fehlt.",
-            "Hier ist das Bauamt zuständig.", "Dieser Betrieb ist geschlossen.",
-            "Die Fläche liegt außerhalb der Insel.", "Nur am Wasser möglich.",
-            "Nur an Land möglich.", "Grenze erreicht.", "Dieser Platz ist reserviert.",
-            "Die Verbindung ist unterbrochen.", "Das Gelände ist uneben.",
-            "Dieser Betrieb gehört jemand anderem.", "Hier gibt es nichts abzureißen.",
-            "Auftrag wartet.", "Ein anderer Auftrag läuft.", "Zurzeit gesperrt.",
-            "Falsche Richtung.", "Das Feld ist bereits erschlossen.",
-            "Dieser Abschnitt ist geschützt.", "Die Auswahl ist unvollständig.",
-            "Der Platz liegt am Kartenrand.", "Das Bauamt wartet auf die Freigabe.",
-            "Bitte einen neuen Standort wählen.", "Vorgang abgebrochen."
-        ),1)
-    ],
+    "FEHLER": [f"{i:2d} {german}" for i, (german, _) in enumerate(STATUS_MESSAGES, 1)],
     "HAUSNAME": [name[:20] for name in BUILDINGS] + ["***"] +
                 [name for name in BUILDINGS] + ["***"],
     "MODATYP": ["Werbung","Kaiwerbung","Reiseblatt","Plakate","Funkmeldung","Inselpost",
