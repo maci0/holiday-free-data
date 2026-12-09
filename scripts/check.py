@@ -202,11 +202,15 @@ def main() -> None:
                 assert raw[:6] == version, path
                 scenario = SCENARIO_IDS[path.stem.upper()] if row["kind"] == "his" else 0
                 assert raw[SCENARIO_OFFSET] == scenario, path
-                if row["edition"] == "English" and scenario in {3, 9, 11}:
-                    # SESSION.WriteWindowStates writes 10 bytes per window and skips index 2.
-                    windows = 655577
-                    assert raw[windows + 2 * 10 + 8] == 0, path  # Leave dialog hidden.
-                    assert raw[windows + 12 * 10 + 9] == 1, path  # Main window enabled.
+                # SCHLUSS.WriteRegionState writes four counted lists after the four scenario bytes.
+                windows = SCENARIO_OFFSET + 4
+                for node_size in (868, 44, 27, 13):
+                    count, = struct.unpack_from("<H", raw, windows)
+                    windows += 2 + count * node_size
+                # The 664-byte economy block precedes the 10-byte window records, which omit index 2.
+                windows += 664
+                assert raw[windows + 2 * 10 + 8] == 0, path  # Leave dialog hidden.
+                assert raw[windows + 12 * 10 + 8:windows + 13 * 10] == bytes((1, 1)), path  # Main visible and enabled.
                 river_rows = (path.parents[1] / "DATA" / "DARSTELL.DAT").read_bytes().splitlines()[6:10]
                 river_rotations = bytes(int(cell) for line in river_rows for cell in line.split())
                 assert len(river_rotations) == 160 and raw.count(river_rotations) == 1, path
