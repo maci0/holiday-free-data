@@ -34,7 +34,7 @@ CAPTIONS = {
                "https://maci0.github.io/holiday-free-data/"],
     "AUKTION": ["Auction", "Leave", "Place bid", "Leading bid", "Bidder", "Going once", "Going twice",
                 "Sold", "Opening bid", "wins the lot", "Auction house", "Start"],
-    "AUSWAHL": ["Build time", "Day", "Days", "Week", "Weeks", "Month", "Months", "Year", "Years"],
+    "AUSWAHL": ["Build time", "day", "days", "week", "weeks", "month", "months", "year", "years"],
     "FEHLER": [f"{i:2d} {english}" for i, (_, english) in enumerate(STATUS_MESSAGES, 1)],
     "MODATYP": ["Advertising","Harbor signs","Travel leaflet","Posters","Radio spot","Island post",
                 "Pier festival","Travel fair","Bay magazine","Maintenance","No schedule","When idle",
@@ -104,7 +104,7 @@ CAPTIONS["BAUMENU"] = [
     "Construction categories", "Holiday homes", "Hotels", "Dining", "Shops", "Sports",
     "Leisure", "Landscaping", "Paths", "Rentals", "Airfields", "Harbors",
     "Utilities", "Construction controls", "Price", "Time", "Upkeep", "/ month",
-    "Capacity", "Places", "Rate", "Revenue", "Close", "Build",
+    "Capacity", "places", "Rate", "Revenue", "Close", "Build",
 ]
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((

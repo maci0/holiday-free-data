@@ -1,9 +1,9 @@
 Build time
-Day
-Days
-Week
-Weeks
-Month
-Months
-Year
-Years
+day
+days
+week
+weeks
+month
+months
+year
+years

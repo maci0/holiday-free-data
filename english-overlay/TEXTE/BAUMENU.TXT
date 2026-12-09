@@ -17,7 +17,7 @@ Time
 Upkeep
 / month
 Capacity
-Places
+places
 Rate
 Revenue
 Close

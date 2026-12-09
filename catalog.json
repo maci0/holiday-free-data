@@ -8319,7 +8319,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "8dd13a9e294443c7451c3ae7f0b8535a966354aa42121de52216f28e56a65586"
+    "sha256": "63a503ba5cb48c798f2a225c4ad59cc154440fba49616292fadec16d9c9b8415"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11664,7 +11664,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/AUSWAHL.TXT",
-    "sha256": "a4282ed47dcb36d7bdeb21fb7e923fbbfd11f4a939ca796aef962e73b3159b4f"
+    "sha256": "f01661e0b5ef9f701f0123cd175d121fe1334b2e9eeaadefd03b78a6a4737a84"
   },
   {
     "path": "TEXTE/BAUMENU.TXT",
@@ -11673,7 +11673,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/BAUMENU.TXT",
-    "sha256": "90ed56bbe91cd03162faf40f515be2f74e5684b48deb5c06b7c194f128163132"
+    "sha256": "7508fd19827d1bf0960ff57a7cf0c63bbae5066aea40c2c3f78350312a6fbba8"
   },
   {
     "path": "TEXTE/FEHLER.TXT",

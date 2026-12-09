@@ -9,7 +9,7 @@ Rückkehr zum Hafen
 Text 4
 OK
 Text 5
-Zurück
+Abbrechen
 Text 6
 DM
 Text 7
