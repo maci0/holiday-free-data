@@ -16,7 +16,7 @@ def info_box_bitmap(size: tuple[int, int], name: str) -> Image.Image:
         image = Image.new("RGB", size, PANEL)
         draw = ImageDraw.Draw(image)
         draw.rectangle((1, 1, width - 1, 16), fill=HEADER)
-        draw.line((1, 17, width - 1, 17), fill=RULE)
+        draw.line((1, 17, width - 1, 17), fill="#a88b53")
         # The native panel copies its closing edges from x=283 and y=203.
         draw.line((285, 1, 285, height - 1), fill=RULE)
         draw.line((286, 1, 286, height - 1), fill=HEADER)
@@ -30,12 +30,14 @@ def info_box_bitmap(size: tuple[int, int], name: str) -> Image.Image:
     image = Image.new("RGB", size, PRESSED if pressed else FACE)
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, width - 1, height - 1), outline=RULE)
+    draw.line((1, 1, width - 2, 1), fill=HEADER if pressed else "#91a9ae")
+    draw.line((1, height - 2, width - 2, height - 2), fill="#57908a" if pressed else HEADER)
     if width == 16:
         points = [(10, 4), (6, 8), (10, 12)]
         if name.startswith("IBBRTS"):
             points = [(15 - x, y) for x, y in points]
         shift = int(pressed)
-        draw.line([(x + shift, y + shift) for x,y in points], fill=TEXT, width=2)
+        draw.line([(x + shift, y + shift) for x, y in points], fill=TEXT, width=2)
     return image
 
 

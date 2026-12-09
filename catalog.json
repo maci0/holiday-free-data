@@ -864,11 +864,12 @@
     "path": "GRAFIK/ARBFAUL.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/work-stoppage.webp",
     "preview": "browser/previews/de/GRAFIK/ARBFAUL.png",
     "file": "pack/GRAFIK/ARBFAUL.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "aa2bdea0fdb1c8230addc2e092980a4d15b6ece204b0d35febfd21ae28d83f3f"
   },
   {
     "path": "GRAFIK/AUKTANIM.BMP",
@@ -989,7 +990,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "5bbb9064f885911412aea2e66c369f1c85ff836c46f9240e2b8c01252c255881"
+    "sha256": "4dde3707c9ca06137095f03bbf185fbcd97b9baa9855ba44852c9e2456ee90ac"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -999,7 +1000,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "de4c383f104702b27bd9871e6300cf68c8d7d97302ea16da2fcb904262562b77"
+    "sha256": "89fb286000ec1c272285d42ca5d9ddccdcdcadc2b633de864f08a830a4215892"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1164,7 +1165,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMDOWNPR.png",
     "file": "pack/GRAFIK/BMDOWNPR.BMP",
-    "sha256": "2906a3eb62bcba89a163429ed68968e3c77ddaa5de67012782b75162204699e0"
+    "sha256": "ae64036b56b9254fa4acb76088ea24b865e9bf5a18490368daf31e8e7789d400"
   },
   {
     "path": "GRAFIK/BMDRBUPR.BMP",
@@ -1174,7 +1175,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMDRBUPR.png",
     "file": "pack/GRAFIK/BMDRBUPR.BMP",
-    "sha256": "22a6f9176fdac2bd096aeac4ae3ac20f8af377548a9076ad0f3272f01dfc0fa0"
+    "sha256": "a7d9caa43ce5d7ca21190909b47c66716e7058f45c36404ca82171330dceb9fb"
   },
   {
     "path": "GRAFIK/BMDREHBU.BMP",
@@ -1234,7 +1235,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMUPPRES.png",
     "file": "pack/GRAFIK/BMUPPRES.BMP",
-    "sha256": "36828498cacaa832ec5653981c405f2ca499881fc179afa217fc9991acd45927"
+    "sha256": "845820fa1eda240e4eb3245b1149d81ab361e0b9ceb19ad38bb7d59d68daba3f"
   },
   {
     "path": "GRAFIK/BRANDEN.BMP",
@@ -1275,7 +1276,7 @@
     "source": "art/toolbar-buttoff.webp",
     "preview": "browser/previews/de/GRAFIK/BUTTOFF.png",
     "file": "pack/GRAFIK/BUTTOFF.BMP",
-    "sha256": "cc2831843a36750982eaa7a0b65b3389e391699a288a7f8a96fc889dbf7d3eee"
+    "sha256": "ee3f9a6ad076e6d1e97b754cc4b5c4cedc87cc822973277231529583094726c7"
   },
   {
     "path": "GRAFIK/BUTTON.BMP",
@@ -1286,7 +1287,7 @@
     "source": "art/toolbar-button.webp",
     "preview": "browser/previews/de/GRAFIK/BUTTON.png",
     "file": "pack/GRAFIK/BUTTON.BMP",
-    "sha256": "9aff35eea580266e080838526b8095b395517bfa292bf2a008eb680beb2338d0"
+    "sha256": "d16262b0e5e676c63b64df9c8d9619e86cc10b44d8082dfb4150cf1093504824"
   },
   {
     "path": "GRAFIK/CLOSE.BMP",
@@ -1482,11 +1483,12 @@
     "path": "GRAFIK/EXPLOS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/gas-explosion.webp",
     "preview": "browser/previews/de/GRAFIK/EXPLOS.png",
     "file": "pack/GRAFIK/EXPLOS.BMP",
-    "sha256": "fca5a10f357550326e0892006c66310ed118a7e8b483b062e078515e415c71b4"
+    "sha256": "0881629699bd895421cc987356e1d08c50eff703e219642d194173fb8579833e"
   },
   {
     "path": "GRAFIK/FONT.BMP",
@@ -1855,7 +1857,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBLNK.png",
     "file": "pack/GRAFIK/IBBLNK.BMP",
-    "sha256": "7bacadaddeef150ceb275d610d665f1317affe08bf422e3c4a52291e93010399"
+    "sha256": "df2ec00881a64efaa06d17e3e16199ff632b86856a048d164d0c93dca2ec41ae"
   },
   {
     "path": "GRAFIK/IBBLNKPR.BMP",
@@ -1865,7 +1867,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBLNKPR.png",
     "file": "pack/GRAFIK/IBBLNKPR.BMP",
-    "sha256": "f8b671e3757e103e558bbb2c162851fd8b244dec9a26faf741bb1e8a7fac4491"
+    "sha256": "ff1be82b209913cdeb6c3086a79a95d84c80eb4abf5344cdc423c84d251c6a34"
   },
   {
     "path": "GRAFIK/IBBRTS.BMP",
@@ -1875,7 +1877,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBRTS.png",
     "file": "pack/GRAFIK/IBBRTS.BMP",
-    "sha256": "4a24abae24b35500a509a4544fbf89a098e74e42d38acfbc8219e7eabd2b60c8"
+    "sha256": "2a900685c4c59fd32278f344c56a782ba3a610c7a68b884ab286e07109e720e4"
   },
   {
     "path": "GRAFIK/IBBRTSPR.BMP",
@@ -1885,7 +1887,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBRTSPR.png",
     "file": "pack/GRAFIK/IBBRTSPR.BMP",
-    "sha256": "d53175f2bff469e279ae9037452da3948a5331f71fdc6cf51b67bb2405186d1e"
+    "sha256": "09624d9814a24711ab775f23e41e20e8c43d71e0f2a9e4e5f2b1e1f645e83fb0"
   },
   {
     "path": "GRAFIK/IBBUTPRE.BMP",
@@ -1895,7 +1897,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBUTPRE.png",
     "file": "pack/GRAFIK/IBBUTPRE.BMP",
-    "sha256": "bd2dcc0cbb0361f6fb7fd2008f68e8bc1473fc67524316ef40a8b4d9339b98b6"
+    "sha256": "67ad3f57dcdbd3f8acfa0faa907796eef7abf88a815497bc89be373ce9557f1b"
   },
   {
     "path": "GRAFIK/IBBUTTON.BMP",
@@ -1905,7 +1907,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBUTTON.png",
     "file": "pack/GRAFIK/IBBUTTON.BMP",
-    "sha256": "7c6880eb3de3d2cee4ccd4964a8242976f093cf290a348003eb2fab2ecdfd32e"
+    "sha256": "912dcc3665d21ca29015f4c3debb303a3888432b0345a9400280a24f514a4454"
   },
   {
     "path": "GRAFIK/ICON.BMP",
@@ -1925,7 +1927,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/INFOBOX.png",
     "file": "pack/GRAFIK/INFOBOX.BMP",
-    "sha256": "dc3448bc7797c10ce61805ff6e72dba5a8cacb6f699dc315785b08b2a1a40aea"
+    "sha256": "f9fcc2e6f6c8470bf62a9dcf6a33c85d621559770ee69732804701e5b0e89cd0"
   },
   {
     "path": "GRAFIK/INFOLEI.BMP",
@@ -3656,7 +3658,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STKNPR.png",
     "file": "pack/GRAFIK/STKNPR.BMP",
-    "sha256": "acdcacfcffdfa51e1db866608232678a6c86adac11e7b1e6695731baf113f424"
+    "sha256": "c078fbf187c84933d1d0cf14b804755fa6d64edc6cfccce5da13ff8edb9a899d"
   },
   {
     "path": "GRAFIK/STLILA.BMP",

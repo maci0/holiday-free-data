@@ -1,5 +1,7 @@
 """Draw original toolbar icons inside the Win16 button hit rectangles."""
-from PIL import Image, ImageDraw
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageOps
 
 # DATEN.ModeBarGeometry and DARSTELL's 25-pixel blit use these left edges.
 LEFTS = (0, 25, 50, 88, 113, 138, 176, 201, 226, 264, 289, 314,
@@ -31,7 +33,7 @@ ICONS = (
      ((7,3),(7,15)), ((12,5),(12,17))),  # Map
     (((3,16),(17,16)), ((10,13),(10,4)), ((6,8),(10,4),(14,8))),  # Raise
     (((3,16),(17,16)), ((10,4),(10,13)), ((6,9),(10,13),(14,9))),  # Lower
-    (((4,5),(16,16)), ((16,5),(4,16))),  # Demolish
+    (),  # Demolish artwork
     (((2,10),(10,3),(18,10)), ((5,8),(5,17),(15,17),(15,8)), ((9,17),(9,12),(12,12),(12,17))),  # House
     (((4,17),(4,3),(16,3),(16,17),(4,17)), ((7,7),(13,7)), ((7,11),(13,11)),
      ((8,17),(8,14),(12,14),(12,17))),  # Hotel
@@ -54,7 +56,7 @@ ICONS = (
 )
 
 
-def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
+def toolbar(size: tuple[int, int], active: bool, dozer: Path) -> Image.Image:
     scale = 4
     canvas = Image.new("RGB", (size[0] * scale, size[1] * scale), "#192e36")
     draw = ImageDraw.Draw(canvas)
@@ -69,6 +71,10 @@ def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
             points = [((left + u + 2) * scale, (v + 2) * scale) for u, v in path]
             draw.line(points, fill="#fff0bd" if active else "#dce9da",
                       width=round(1.5 * scale), joint="curve")
+    with Image.open(dozer) as painting:
+        icon = ImageOps.contain(painting.convert("RGBA"), (21 * scale, 19 * scale), Image.Resampling.LANCZOS)
+    canvas.paste(icon, (LEFTS[8] * scale + (25 * scale - icon.width) // 2,
+                        (25 * scale - icon.height) // 2), icon)
     return canvas
 
 

@@ -24,6 +24,8 @@ SCENES: dict[str, tuple[str, float, float]] = {
     "NHCASINO": ("iso-hotel", .25, .55),
     "NHBIGSTO": ("iso-harbor", .26, .4),
     "NHZOO": ("iso-villas", .18, .65),
+    "EXPLOS": ("gas-explosion", .49, .61),
+    "ARBFAUL": ("work-stoppage", .61, .58),
     "SURFWM": ("regatta", .55, .52),
     "URLAUBER": ("iso-harbor", .5, .55),
 }

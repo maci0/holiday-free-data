@@ -76,6 +76,9 @@ def build_menu_bitmap(size: tuple[int,int]) -> Image.Image:
     draw.line((16, 15, size[0]-2, 15), fill="#aa8c58")
     for index in (8, 9, 12):
         draw.rectangle(rows[index], fill="#192e39", outline="#607984")
+        left, top, right, bottom = rows[index]
+        draw.line((left + 1, top + 1, right - 1, top + 1), fill="#101f28")
+        draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#344d59")
     for index in (1,5,7,10,29,31):
         x,y,right,bottom = rows[index]
         label = {1:"CLOSE",5:"UP",7:"DOWN",10:"BMDR",29:"BUTT",31:"BUTT"}[index]
@@ -88,12 +91,12 @@ def build_menu_bitmap(size: tuple[int,int]) -> Image.Image:
 def construction_button(size: tuple[int, int], name: str) -> Image.Image:
     width, height = size
     pressed = name.endswith(("PR", "PRES"))
-    image = Image.new("RGB", size, "#1b2f39" if pressed else "#3c5663")
+    image = Image.new("RGB", size, "#286768" if pressed else "#3c5663")
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, width-1, height-1), outline="#657e89")
     draw.line((1, 1, width-2, 1), fill=INK if pressed else HIGHLIGHT)
-    draw.line((1, height-2, width-2, height-2), fill=INK)
-    x, y = width // 2, height // 2
+    draw.line((1, height-2, width-2, height-2), fill="#57908a" if pressed else INK)
+    x, y = width // 2 + int(pressed), height // 2 + int(pressed)
     if name in {"UP", "DOWN", "BMUPPRES", "BMDOWNPR"}:
         step = -1 if name in {"UP", "BMUPPRES"} else 1
         draw.polygon(((x-5, y-step*2), (x+5, y-step*2), (x, y+step*3)), fill=PAPER)

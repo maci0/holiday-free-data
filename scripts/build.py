@@ -451,7 +451,7 @@ def build(entry: Entry) -> dict[str, object]:
         w,h = entry["size"]
         painted = painting(name.upper(), (w,h), ART)
         if name in {"button", "buttoff"}:
-            high_res = toolbar((w, h), name == "button")
+            high_res = toolbar((w, h), name == "button", ART / "demolition-dozer.webp")
             im = high_res.resize((w, h), Image.Resampling.LANCZOS)
             source = ART / f"toolbar-{name}.webp"
             high_res.save(source, lossless=True)
