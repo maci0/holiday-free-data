@@ -171,11 +171,11 @@ CAPTIONS.update({
                                                 "Weiterspielen", "Neues Spiel", "Laden", "Speichern"))
                  for line in (f"Feld {i+1} =", text)],
     "OPTIONEN": ["Einstellungen", "Musik an", "Musikpegel", "Effekte an", "Effektpegel",
-                 "Meldungen vorlesen", "Sprachpegel", "Spieltempo", "Nachrichten", "Betrieb",
+                 "Vorlesen", "Sprachpegel", "Spieltempo", "Nachrichten", "Betrieb",
                  "Wettbewerb", "Wetter", "Veranstaltungen", "Kartenansicht", "Besitz",
-                 "Schäden", "Ohne Markierung", "Automatik", "Monatsbilanz zeigen",
-                 "Auktionen melden", "Hinweise", "Bewegte Figuren", "Schwierigkeit koppeln",
-                 "Fertig", "Rekorde", "Mitwirkende"],
+                 "Schäden", "Ohne Markierung", "Automatik", "Monatsbilanz",
+                 "Auktion melden", "Hinweise", "Bewegte Figuren", "Stufen koppeln",
+                 "Fertig", "Rekorde", "Team"],
 })
 
 ACTIONS = (

@@ -2323,10 +2323,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/island-warehouse.webp",
     "preview": "browser/previews/de/GRAFIK/NHBIGSTO.png",
     "file": "pack/GRAFIK/NHBIGSTO.BMP",
-    "sha256": "220d7c744bfe63ec140d6526860faa5cade158fe675e60f77776e33b8ad01d10"
+    "sha256": "3e408f6647ed438749f018b2cbce09242624419b7407f87348c80fb11b6b66fb"
   },
   {
     "path": "GRAFIK/NHCASINO.BMP",
@@ -2334,10 +2334,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/island-casino.webp",
     "preview": "browser/previews/de/GRAFIK/NHCASINO.png",
     "file": "pack/GRAFIK/NHCASINO.BMP",
-    "sha256": "f4c39f4a1620ce18a28125366070329f6bca4c60bc5fc1751102867834563c57"
+    "sha256": "546c32a1a6a65543a506f6fa5013b67304503bb5cb36ab9b5c062d422298dd2d"
   },
   {
     "path": "GRAFIK/NHCLUB1.BMP",
@@ -2411,10 +2411,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/island-restaurant.webp",
     "preview": "browser/previews/de/GRAFIK/NHGOURME.png",
     "file": "pack/GRAFIK/NHGOURME.BMP",
-    "sha256": "ca6c383ce1c58be3f7da9f9cad6a9887614f6eaaf8e17020409af4a1463b6009"
+    "sha256": "1f3535987484b951f8fd24f20f4ae8a382f253152d387a5238bc2ccf23b369f4"
   },
   {
     "path": "GRAFIK/NHHAFEN1.BMP",
@@ -2510,10 +2510,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/island-waterworks.webp",
     "preview": "browser/previews/de/GRAFIK/NHWASSER.png",
     "file": "pack/GRAFIK/NHWASSER.BMP",
-    "sha256": "53dfa8c66bb5dd997980dfc04dba916612e61783e95ccbdbba80c1852c674a1f"
+    "sha256": "23adf348a17a7451594d1a175461e2563a26ffe382ed1b6b465eae5234bd2c15"
   },
   {
     "path": "GRAFIK/NHZOO.BMP",
@@ -2521,10 +2521,10 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/structures.webp",
+    "source": "art/island-zoo.webp",
     "preview": "browser/previews/de/GRAFIK/NHZOO.png",
     "file": "pack/GRAFIK/NHZOO.BMP",
-    "sha256": "4f9b41548136d70d9235ffa897c1c41a2ec74b2365080400b6724da1ddefee7c"
+    "sha256": "d4d3a35bf3311fe5ea1320ba104c7d1b965bbfaf742d69fc442e9739f73744e4"
   },
   {
     "path": "GRAFIK/OELPEST.BMP",
@@ -2545,7 +2545,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTCH.png",
     "file": "pack/GRAFIK/OPTCH.BMP",
-    "sha256": "ae06278a45d8cbd4a91e5294ed41acb7106d08723351b0c62a97d6d267157b4b"
+    "sha256": "e7c64a28bcce441d609be8b4faf154481bc93d9f19611645193a1d942ef768ab"
   },
   {
     "path": "GRAFIK/OPTCHPR.BMP",
@@ -2555,7 +2555,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
-    "sha256": "22b4cb450679324b7839a2bb349453e5d6069cf7ce68d90bb053d6f3233615f5"
+    "sha256": "c40c6dd342936f0ffd761be8e3d745b9c7ca53411e6673eb3210b9eb09dffdc8"
   },
   {
     "path": "GRAFIK/OPTIONEN.BMP",
@@ -2565,7 +2565,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTIONEN.png",
     "file": "pack/GRAFIK/OPTIONEN.BMP",
-    "sha256": "d8e06361b6a6416327a06931eb27277cc408aeb24b84beafddb85e9bf8a3aba8"
+    "sha256": "178ec01260527195f7b8fff82a73c09b6f1d7798a52ca694afd1d2d66b8ba34c"
   },
   {
     "path": "GRAFIK/OPTKN.BMP",
@@ -2575,7 +2575,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTKN.png",
     "file": "pack/GRAFIK/OPTKN.BMP",
-    "sha256": "57d2ab0408a4a48342789ef18633fc7731dc013070be3d8d1952570f517e3b12"
+    "sha256": "176cdfbe0a6078cb4fa800408764b25e076ec2007478f2fe421b5b799ed5fa60"
   },
   {
     "path": "GRAFIK/OPTKNPR.BMP",
@@ -2585,7 +2585,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTKNPR.png",
     "file": "pack/GRAFIK/OPTKNPR.BMP",
-    "sha256": "bba58806bd0a000b56f9d08f4cb6a777e20b77125cb5909e7cee618bbd5fc86e"
+    "sha256": "0b5d9379a8751a11e666e43b6f52ed36cfed183c847d4a9fac0bb0411e3f8915"
   },
   {
     "path": "GRAFIK/OPTLI.BMP",
@@ -2595,7 +2595,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTLI.png",
     "file": "pack/GRAFIK/OPTLI.BMP",
-    "sha256": "05a6e3efd1f5ac2f26c4fee56c2fc93202ae2e80eb4b93d302a92b75666af2e1"
+    "sha256": "a5651c2b9874c59fd22c6452a2cbbacb142cac153c891fc4f4df58392230be62"
   },
   {
     "path": "GRAFIK/OPTLIPR.BMP",
@@ -2605,7 +2605,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTLIPR.png",
     "file": "pack/GRAFIK/OPTLIPR.BMP",
-    "sha256": "a27e2c960bf36012593faa88572d0fdb467f2248616611601c4e402f8c535c1d"
+    "sha256": "036cfa6494875bb288775e69cef7167415a03fc2ea59b3f9e670212925b92374"
   },
   {
     "path": "GRAFIK/OPTPANEL.BMP",
@@ -2615,7 +2615,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTPANEL.png",
     "file": "pack/GRAFIK/OPTPANEL.BMP",
-    "sha256": "ffcd8276de03bd6ef149c3a9183c7a196f7061446684fa026c1958f7fdf48f0c"
+    "sha256": "0c5b457d31975b58067968fe8585a768941ac1b63845683c33e5fe75bd01ba80"
   },
   {
     "path": "GRAFIK/OPTRA.BMP",
@@ -2625,7 +2625,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTRA.png",
     "file": "pack/GRAFIK/OPTRA.BMP",
-    "sha256": "ae06278a45d8cbd4a91e5294ed41acb7106d08723351b0c62a97d6d267157b4b"
+    "sha256": "e7c64a28bcce441d609be8b4faf154481bc93d9f19611645193a1d942ef768ab"
   },
   {
     "path": "GRAFIK/OPTRAPR.BMP",
@@ -2635,7 +2635,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
-    "sha256": "22b4cb450679324b7839a2bb349453e5d6069cf7ce68d90bb053d6f3233615f5"
+    "sha256": "c40c6dd342936f0ffd761be8e3d745b9c7ca53411e6673eb3210b9eb09dffdc8"
   },
   {
     "path": "GRAFIK/OPTRE.BMP",
@@ -2645,7 +2645,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTRE.png",
     "file": "pack/GRAFIK/OPTRE.BMP",
-    "sha256": "f4f9513254b7d1e6d72b3aedadb36f4e4ccdec4c3c7ead37a8808a29a64f6561"
+    "sha256": "f5297ddd62e08ad687abe91445f3aafba20c936e8f30148aa7e9e9cc805d4142"
   },
   {
     "path": "GRAFIK/OPTREPR.BMP",
@@ -2655,7 +2655,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTREPR.png",
     "file": "pack/GRAFIK/OPTREPR.BMP",
-    "sha256": "8280894cbcdb3817e15bd914a46c2fc78373c76e8e30a8271dfe41591c337e61"
+    "sha256": "54248f6d3551506bf5d022ba30f72873a1c7645dc4f55df0048645b91ed340dd"
   },
   {
     "path": "GRAFIK/OPTSCROL.BMP",
@@ -2665,7 +2665,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTSCROL.png",
     "file": "pack/GRAFIK/OPTSCROL.BMP",
-    "sha256": "56aee00edc1066c08895621979187ca49327f49613fb14f8a45a600dcedead8d"
+    "sha256": "eec81c499a0cb0c5427db3004079747d11a40796983034fce485bbe12e691d81"
   },
   {
     "path": "GRAFIK/OPTTOP.BMP",
@@ -2675,7 +2675,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTTOP.png",
     "file": "pack/GRAFIK/OPTTOP.BMP",
-    "sha256": "072cecea1053b8a2e66321faec1a29a77775aaefa6f7a00bf91d9cdd4e04a580"
+    "sha256": "5da3289adc29accf69430b23304f77c56124a02f8834a6c371881935a937efb3"
   },
   {
     "path": "GRAFIK/OPTTOPPR.BMP",
@@ -2685,7 +2685,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/OPTTOPPR.png",
     "file": "pack/GRAFIK/OPTTOPPR.BMP",
-    "sha256": "11ab771bd3bfaf950007d790af1deb6a7403a157ea9e36d897119e08b1bdc773"
+    "sha256": "8e9ccfa81728a566755cf16d5e3ea959a125b530dbb69d03b55eb7b1ef300e8a"
   },
   {
     "path": "GRAFIK/OSTER.BMP",
@@ -7980,7 +7980,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/OPTIONEN.TXT",
-    "sha256": "9b8889cd5734da192d6faefe36d95df7877c95fc31d5ef80c5297c8f9636f10e"
+    "sha256": "7e81a6ccb0c5e547111b782e7d32ba4e32d7e9a44b51fee5bdc10eee3742692b"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",
@@ -11469,7 +11469,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/OPTIONEN.TXT",
-    "sha256": "22840a0b7262d757e8222f9a2d84f3aa47e7118512cc0126eb9784dbfee1221b"
+    "sha256": "a55783ad51e7cd193831d58034bcbe7e7a99b269de9a5ea583225d57320f3323"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",

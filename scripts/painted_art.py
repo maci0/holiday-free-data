@@ -17,13 +17,8 @@ SCENES: dict[str, tuple[str, float, float]] = {
     "NHFLUG4": ("iso-airfield", .7, .4),
     "NHVILLA": ("iso-villas", .33, .45),
     "NHVILLA1": ("iso-villas", .67, .54),
-    "NHWASSER": ("iso-harbor", .5, .62),
     "NHCLUB1": ("iso-villas", .35, .75),
     "NHCLUB2": ("iso-villas", .65, .7),
-    "NHGOURME": ("iso-hotel", .7, .38),
-    "NHCASINO": ("iso-hotel", .25, .55),
-    "NHBIGSTO": ("iso-harbor", .26, .4),
-    "NHZOO": ("iso-villas", .18, .65),
     "EXPLOS": ("gas-explosion", .49, .61),
     "ARBFAUL": ("work-stoppage", .61, .58),
     "URLAUBER": ("iso-harbor", .5, .55),
@@ -31,6 +26,11 @@ SCENES: dict[str, tuple[str, float, float]] = {
 
 
 NEWS_SCENES = {
+    "NHWASSER": ("island-waterworks", .5, .5),
+    "NHGOURME": ("island-restaurant", .5, .5),
+    "NHCASINO": ("island-casino", .5, .5),
+    "NHBIGSTO": ("island-warehouse", .5, .5),
+    "NHZOO": ("island-zoo", .5, .5),
     "GELD": ("island-accounts", .5, .6),
     "MSBIKINI": ("seaside-pageant", .5, .55),
     "POOLUNF": ("pool-emergency", .5, .55),

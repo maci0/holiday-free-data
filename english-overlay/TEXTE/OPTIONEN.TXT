@@ -3,7 +3,7 @@ Enable music
 Music level
 Enable effects
 Effects level
-Read reports aloud
+Read reports
 Speech level
 Game speed
 News
@@ -16,8 +16,8 @@ Ownership
 Damage
 Clear overlay
 Automation
-Show monthly statement
-Prompt for auctions
+Monthly report
+Auction prompts
 Context hints
 Animations
 Link difficulty

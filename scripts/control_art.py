@@ -18,8 +18,21 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     w,h = size
     image = Image.new("RGB",size,INK)
     d = ImageDraw.Draw(image)
+    if name == "OPTIONEN":
+        # OPTIONEN draws within a 342 by 377 client area.
+        d.rectangle((0, 0, 341, 376), fill="#233945", outline="#697f87")
+        d.rectangle((1, 1, 340, 19), fill="#182c36")
+        d.line((16, 19, 340, 19), fill="#a58c5d")
+        for left, top, right, bottom in (
+            (7, 22, 168, 209), (7, 213, 168, 270), (7, 273, 168, 330), (7, 333, 168, 372),
+            (174, 22, 334, 113), (174, 118, 334, 193), (174, 197, 334, 313),
+        ):
+            d.rectangle((left, top, right, bottom), fill="#1c333e", outline="#3b5260")
+        return image
     pressed = name.endswith(("PR","PRES")) or name in {"SCROLLI","UEBIGPRE","UESMAPRE"}
     face = DEEP if pressed else WATER
+    if name.startswith("OPT"):
+        face = "#226064" if pressed else "#344f5c"
     for hue,color in PLAYER_COLORS.items():
         if name.startswith("ST"+hue):
             face = color
