@@ -1,0 +1,1574 @@
+[
+  {
+    "path": "DATA/ABRECHNE.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/ANIMDAT1.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/ANIMDAT2.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/ANIMDAT3.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/ANIMDAT4.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/BAUMENU.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/BAUWAHR.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/BILANZ.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/COMPBAU.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/DARSTELL.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/EREIGN1.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/EREIGN2.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/EREIGN3.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/EREIGN4.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/EREIGN5.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/EREIGN6.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/EREIGNIS.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/FILENAME.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/FILMNAME.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/FLUSSPOS.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/FONTDAT1.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/FONTDAT2.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/GELDMENU.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/GFXPOS.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/GROUNDNR.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/GROUNPOS.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/HAUSDATA.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/HAUSNR.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/HAUSPOS.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/HAUSPREI.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/INFOBOX.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/MAPERSTE.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/MODATYP.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/NEINTRAG.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/PALMEPOS.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/SOUNDDAT.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/SOUNNAME.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/STRASPOS.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "DATA/UEBERMAP.DAT",
+    "edition": "English"
+  },
+  {
+    "path": "FILMHI/ABBBonly.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/ABCamper.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/ABChalle.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/ABFries.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/ABHurry.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/ABPRWund.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/ABBBonly.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/ABCamper.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/ABChalle.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/ABFries.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/ABHurry.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/ABPRWund.avi",
+    "edition": "English",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "MAPS/TUTORIAL.MAP",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/FLUGAB.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/MSHONACH.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/MSHOSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/MSHOVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB1.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB10.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB11.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB12.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB13.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB14.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB15.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB16.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB17.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB18.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB2.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB3.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB4.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB5.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB6.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB7.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB8.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/NEUGEB9.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/SAgeldwe.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/STRASS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/SURFSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/TENNSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/arbfaul.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/bigben.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/bigbenn.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/bigbenv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/branden.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/brandenn.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/brandenv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/eifel.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/eifeln.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/eifelv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/erdbeben.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/erdvor.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/explos.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/frei.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/frein.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/freiv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/geld.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/haie.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/nachlas.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/oelpest.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/oelvor.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/oster.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/ostern.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/osterv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/piraniSZ.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/poolunf.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/pyramid.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/pyramidn.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/pyramidv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/ratte.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/rufdoof.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/rutsch.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sabauSZ.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sabent.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sabombSZ.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sahaitau.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sarufSZ.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/schief.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/schiefn.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/schiefv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/schmier.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sphinx.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sphinxn.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sphinxv.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/spplei.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/spverk.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/spverk2.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/stink.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/stinknic.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/stone.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/stonen.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/stonev.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/strkaput.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sturm.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/sturmvor.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/surfver.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/surfwm.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/tennis.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/tennisve.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/urlauber.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/zum1.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/zum2.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE1/zum3.wav",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/ARBFAUL.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/BIGBEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/BIGBENN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/BIGBENV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/BRANDEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/BRANDENN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/BRANDENV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/EIFEL.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/EIFELN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/EIFELV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/ERDBEBEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/ERDVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/EXPLOS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/FLUGAB.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/FREI.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/FREIN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/FREIV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/GELD.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/HAIE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/MSHONACH.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/MSHOSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/MSHOVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NACHLAS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB1.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB10.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB11.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB12.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB13.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB14.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB15.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB16.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB17.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB18.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB2.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB3.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB4.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB5.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB6.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB7.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB8.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/NEUGEB9.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/OELPEST.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/OELVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/OSTER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/OSTERN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/OSTERV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/PIRANISZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/POOLUNF.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/PYARAMID.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/PYRAMID.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/PYRAMIDN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/PYRAMIDV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/RATTE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/RUFDOOF.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/RUTSCH.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SABAUSZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SABENT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SABOMBSZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SAGELDWE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SAHAITAU.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SARUFSZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SCHIEF.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SCHIEFN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SCHIEFV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SCHMIER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SPHINX.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SPHINXN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SPHINXV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SPPLEI.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SPVERK.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SPVERK2.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STINK.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STINKNIC.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STONE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STONEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STONEV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STRASS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STRKAPUT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STURM.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/STURMVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SURFSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SURFVER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/SURFWM.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/TENNIS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/TENNISVE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/TENNSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/URLAUBER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/ZUM1.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/ZUM2.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE2/ZUM3.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/ARBFAUL.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/BIGBEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/BIGBENN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/BIGBENV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/BRANDEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/BRANDENN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/BRANDENV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/EIFEL.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/EIFELN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/EIFELV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/ERDBEBEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/ERDVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/EXPLOS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/FLUGAB.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/FREI.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/FREIN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/FREIV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/GELD.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/HAIE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/MSHONACH.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/MSHOSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/MSHOVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NACHLAS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB1.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB10.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB11.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB12.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB13.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB14.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB15.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB16.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB17.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB18.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB2.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB3.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB4.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB5.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB6.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB7.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB8.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/NEUGEB9.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/OELPEST.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/OELVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/OSTER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/OSTERN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/OSTERV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/PIRANISZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/POOLUNF.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/PYARAMID.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/PYRAMID.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/PYRAMIDN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/PYRAMIDV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/RATTE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/RUFDOOF.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/RUTSCH.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SABAUSZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SABENT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SABOMBSZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SAGELDWE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SAHAITAU.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SARUFSZ.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SCHIEF.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SCHIEFN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SCHIEFV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SCHMIER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SPHINX.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SPHINXN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SPHINXV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SPPLEI.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SPVERK.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SPVERK2.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STINK.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STINKNIC.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STONE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STONEN.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STONEV.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STRASS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STRKAPUT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STURM.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/STURMVOR.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SURFSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SURFVER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/SURFWM.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/TENNIS.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/TENNISVE.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/TENNSTAT.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/URLAUBER.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/ZUM1.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/ZUM2.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SPRACHE3/ZUM3.WAV",
+    "edition": "English"
+  },
+  {
+    "path": "SZENARIO/GELD.HIS",
+    "edition": "English"
+  },
+  {
+    "path": "SZENARIO/KOENIG.HIS",
+    "edition": "English"
+  },
+  {
+    "path": "SZENARIO/LUXUS.HIS",
+    "edition": "English"
+  },
+  {
+    "path": "SZENARIO/OEKO.HIS",
+    "edition": "English"
+  },
+  {
+    "path": "SZENARIO/SURFER.HIS",
+    "edition": "English"
+  },
+  {
+    "path": "SZENARIO/URLAUBER.HIS",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/AUKTION.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/AUSWAHL.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/BAUMENU.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/FEHLER.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/GELDMENU.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/HAUPTSCH.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/HAUSNAME.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/HIGHSCOR.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/INFOBOX.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/MODATYP.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/MONATE.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/NACHRICH.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/NAMEN.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/OPTIONEN.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/SABOTAGE.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/SABOTEXT.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/SCHLUSS.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/SONSTIGE.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/START.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/SZENARIO.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/UEBERMAP.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/UMENU.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "TEXTE/WASNUN.TXT",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/BBonly.his",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/Camper.his",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/Challeng.his",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/Hurryup.his",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/PRWunder.his",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/Weltwund.his",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/credits.bmp",
+    "edition": "English",
+    "size": [
+      640,
+      480
+    ]
+  },
+  {
+    "path": "UPGRADE/datwin1d.bmp",
+    "edition": "English",
+    "size": [
+      208,
+      210
+    ]
+  },
+  {
+    "path": "UPGRADE/ereign10.dat",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/ereign11.dat",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/ereign12.dat",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/ereign7.dat",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/ereign8.dat",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/ereign9.dat",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/hausprei.dat",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/highsco2.bmp",
+    "edition": "English",
+    "size": [
+      640,
+      300
+    ]
+  },
+  {
+    "path": "UPGRADE/highsco2.txt",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/schluss.txt",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/sonstige.txt",
+    "edition": "English"
+  },
+  {
+    "path": "UPGRADE/startsz1.bmp",
+    "edition": "English",
+    "size": [
+      504,
+      336
+    ]
+  },
+  {
+    "path": "UPGRADE/strakn2.bmp",
+    "edition": "English",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "UPGRADE/strakn2p.bmp",
+    "edition": "English",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "UPGRADE/szenario.txt",
+    "edition": "English"
+  }
+]

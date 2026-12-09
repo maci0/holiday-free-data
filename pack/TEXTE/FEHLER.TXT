@@ -1,0 +1,31 @@
+ 1 Hier ist kein Bauplatz.
+ 2 Das Feld ist belegt.
+ 3 Der Platz ist zu klein.
+ 4 Die Flaeche ist zu steil.
+ 5 Die Bucht ist zu flach.
+ 6 Eine Zufahrt fehlt.
+ 7 Die Kasse reicht nicht.
+ 8 Das Ufer liegt zu weit weg.
+ 9 Die Leitung fehlt.
+10 Hier ist das Bauamt zustaendig.
+11 Dieser Betrieb ist geschlossen.
+12 Die Flaeche liegt ausserhalb der Insel.
+13 Nur am Wasser moeglich.
+14 Nur an Land moeglich.
+15 Grenze erreicht.
+16 Dieser Platz ist reserviert.
+17 Die Verbindung ist unterbrochen.
+18 Das Gelaende ist uneben.
+19 Dieser Betrieb gehoert jemand anderem.
+20 Hier gibt es nichts abzureissen.
+21 Auftrag wartet.
+22 Ein anderer Auftrag laeuft.
+23 Zurzeit gesperrt.
+24 Falsche Richtung.
+25 Das Feld ist bereits erschlossen.
+26 Dieser Abschnitt ist geschuetzt.
+27 Die Auswahl ist unvollstaendig.
+28 Der Platz liegt am Kartenrand.
+29 Das Bauamt wartet auf die Freigabe.
+30 Bitte einen neuen Standort waehlen.
+31 Vorgang abgebrochen.

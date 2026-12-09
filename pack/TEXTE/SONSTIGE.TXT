@@ -1,0 +1,86 @@
+Geldfaktor
+1
+Text 1
+Inselbetrieb
+Text 2
+Spiel verlassen?
+Text 3
+Rueckkehr zum Hafen
+Text 4
+Beenden
+Text 5
+Weiterspielen
+Text 6
+DM
+Text 7
+Wind
+Text 8
+Kasse
+Text 9
+Kredit
+Text 10
+Zustand
+Text 11
+Betriebe
+Text 12
+Inselkarte
+Text 13
+Optionen
+Text 14
+Speichern
+Text 15
+Laden
+Text 16
+Neues Spiel
+Text 17
+Bauen
+Text 18
+Drehen
+Text 19
+Finanzen
+Text 20
+Nachrichten
+Text 21
+Hilfe
+Text 22
+Freies Feld
+Text 23
+Aufgaben
+Text 24
+Pause
+Hinweise
+Anzeigen Karte
+Anzeigen Kasse
+Anzeigen Hafen
+Anzeigen Bericht
+Anzeigen Bauamt
+Anzeigen Menue
+Anzeigen Liste
+Pruefen Karte
+Pruefen Kasse
+Pruefen Hafen
+Pruefen Bericht
+Pruefen Bauamt
+Pruefen Menue
+Pruefen Liste
+Waehlen Karte
+Waehlen Kasse
+Waehlen Hafen
+Waehlen Bericht
+Waehlen Bauamt
+Waehlen Menue
+Waehlen Liste
+Oeffnen Karte
+Oeffnen Kasse
+Oeffnen Hafen
+Oeffnen Bericht
+Oeffnen Bauamt
+Oeffnen Menue
+Oeffnen Liste
+Schliessen Karte
+Schliessen Kasse
+Schliessen Hafen
+Schliessen Bericht
+Schliessen Bauamt
+Schliessen Menue
+Schliessen Liste

@@ -1,0 +1,14 @@
+Feld 1 =
+Inselbetrieb
+Feld 2 =
+Hafen schliessen?
+Feld 3 =
+Beenden
+Feld 4 =
+Weiterspielen
+Feld 5 =
+Neues Spiel
+Feld 6 =
+Laden
+Feld 7 =
+Speichern

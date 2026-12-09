@@ -1,0 +1,100 @@
+const byId = (id) => document.getElementById(id);
+const url = (path) => "../" + path.split("/").map(encodeURIComponent).join("/");
+const create = (tag, props) => Object.assign(document.createElement(tag), props);
+const pageSize = 36;
+const dialog = byId("detail");
+const media = byId("media");
+const labels = {
+  bmp: "Bitmap", ico: "Icon", wav: "Audio", mid: "MIDI", avi: "Video",
+  txt: "Text", dat: "Data table", map: "Map", his: "Scenario",
+};
+let rows = [];
+let page = 0;
+
+async function details(row) {
+  byId("file-title").textContent = row.path;
+  byId("file-meta").textContent = `${row.edition} · ${labels[row.kind]} · ${row.status}`;
+  byId("method").textContent = row.method || "Replacement pending.";
+  const download = byId("download");
+  const downloadable = row.file || row.design;
+  download.hidden = !downloadable;
+  if (downloadable) download.href = url(downloadable);
+  download.textContent = row.file ? "Download native file" : "Download terrain design";
+  media.replaceChildren();
+  dialog.showModal();
+  if (row.design) {
+    media.append(create("img", {src: url(row.preview), alt: `Terrain design for ${row.path}`}));
+    return;
+  }
+  if (!row.file) return;
+  const path = url(row.preview || row.file);
+  if (["bmp", "ico"].includes(row.kind)) {
+    media.append(create("img", {src: path, alt: `Preview of ${row.path}`}));
+  } else if (["mid", "wav"].includes(row.kind)) {
+    media.append(create("audio", {src: path, controls: true, preload: "metadata"}));
+  } else if (row.kind === "avi") {
+    media.append(create("video", {src: path, poster: url(row.poster), controls: true, preload: "metadata"}));
+  } else {
+    const text = create("pre", {textContent: "Loading preview…"});
+    media.append(text);
+    try {
+      const response = await fetch(path);
+      if (!response.ok) throw Error(response.status);
+      text.textContent = new TextDecoder("windows-1252").decode(await response.arrayBuffer());
+    } catch {
+      text.textContent = "Preview unavailable.";
+    }
+  }
+}
+
+function render() {
+  const query = byId("search").value.trim().toLowerCase();
+  const edition = byId("edition").value;
+  const kind = byId("kind").value;
+  const status = byId("status").value;
+  const matches = rows.filter((row) =>
+    row.path.toLowerCase().includes(query) &&
+    (!edition || row.edition === edition || row.edition === "Shared") &&
+    (!kind || row.kind === kind) && (!status || row.status === status));
+  const pageCount = Math.max(1, Math.ceil(matches.length / pageSize));
+  byId("summary").textContent = matches.length ?
+    `${matches.length} assets · ${matches.filter((row) => row.status === "draft").length} drafts` :
+    "No matches. Change your search or filters.";
+  byId("pages").hidden = pageCount < 2;
+  byId("prev").disabled = page === 0;
+  byId("next").disabled = page >= pageCount - 1;
+  byId("page").textContent = `${page + 1} / ${pageCount}`;
+  byId("grid").replaceChildren(...matches.slice(page * pageSize, (page + 1) * pageSize).map((row) => {
+    const card = create("button", {type: "button", className: "card"});
+    const figure = create("span", {className: "figure"});
+    const image = row.poster || (row.design && row.preview) || (row.kind === "bmp" && row.preview) || (row.kind === "ico" && row.file);
+    figure.append(image ? create("img", {src: url(image), loading: "lazy", alt: ""}) :
+      create("span", {className: "format", textContent: labels[row.kind]}));
+    const info = create("span", {className: "info"});
+    info.append(create("strong", {textContent: row.path.split("/").at(-1)}),
+      create("small", {textContent: `${row.path.includes("/") ? row.path.split("/")[0] + " · " : ""}${row.edition}`}),
+      create("span", {className: `status ${row.status}`, textContent: row.status === "draft" ? "Draft" : "Missing"}));
+    card.append(figure, info);
+    card.addEventListener("click", () => details(row));
+    const item = create("li");
+    item.append(card);
+    return item;
+  }));
+}
+
+byId("filters").addEventListener("submit", (event) => event.preventDefault());
+byId("filters").addEventListener("input", () => { page = 0; render(); });
+byId("prev").addEventListener("click", () => { page--; render(); });
+byId("next").addEventListener("click", () => { page++; render(); });
+dialog.addEventListener("close", () => media.replaceChildren());
+
+try {
+  const response = await fetch("../catalog.json");
+  if (!response.ok) throw Error(response.status);
+  rows = await response.json();
+  for (const edition of ["German", "English", "Shared"]) byId("edition").add(new Option(edition, edition));
+  for (const [kind,label] of Object.entries(labels)) byId("kind").add(new Option(label, kind));
+  render();
+} catch {
+  byId("summary").textContent = "Catalog unavailable. Serve the repository over HTTP to use the browser.";
+}

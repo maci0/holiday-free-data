@@ -1,0 +1,11 @@
+Betriebsliste
+Name
+Belegung
+Zustand
+Ertrag
+Sortieren
+Vorherige Seite
+Naechste Seite
+Anzeigen
+Alle Betriebe
+Schliessen

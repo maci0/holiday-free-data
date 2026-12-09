@@ -1,0 +1,4 @@
+pack/** -text
+english-overlay/** -text
+*.[dD][aA][tT] whitespace=cr-at-eol,-blank-at-eof
+*.[tT][xX][tT] whitespace=cr-at-eol,-blank-at-eof

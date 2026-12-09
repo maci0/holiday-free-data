@@ -1,0 +1,88 @@
+Currency factor
+1
+Label 1
+Island works
+Label 2
+Leave the game?
+Label 3
+Return to port
+Label 4
+Exit
+Label 5
+Keep playing
+Label 6
+£
+Label 7
+Wind
+Label 8
+Cash
+Label 9
+Credit
+Label 10
+Condition
+Label 11
+Businesses
+Label 12
+Island map
+Label 13
+Options
+Label 14
+Save
+Label 15
+Load
+Label 16
+New game
+Label 17
+Build
+Label 18
+Rotate
+Label 19
+Finances
+Label 20
+News
+Label 21
+Help
+Label 22
+Vacant tile
+Label 23
+Challenges
+Label 24
+Pause
+Label 25
+Delete
+Hints
+Show map
+Show cash book
+Show harbor
+Show report
+Show planning office
+Show menu
+Show list
+Check map
+Check cash book
+Check harbor
+Check report
+Check planning office
+Check menu
+Check list
+Select map
+Select cash book
+Select harbor
+Select report
+Select planning office
+Select menu
+Select list
+Open map
+Open cash book
+Open harbor
+Open report
+Open planning office
+Open menu
+Open list
+Close map
+Close cash book
+Close harbor
+Close report
+Close planning office
+Close menu
+Close list

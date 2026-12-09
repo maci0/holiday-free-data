@@ -1,0 +1,67 @@
+Terrain parameters
+4 4 6 6 8
+4 6 6 8 8
+6 6 8 8 10
+6 8 8 10 10
+8 8 10 10 12
+Scatter odds
+9 9 11 11 13
+9 11 11 13 13
+11 11 13 13 15
+11 13 13 15 15
+13 13 15 15 17
+Scatter radius
+28 28 32 32 36
+28 32 32 36 36
+32 32 36 36 40
+32 36 36 40 40
+36 36 40 40 44
+Central radius
+5 5 8 8 11
+5 8 8 11 11
+8 8 11 11 14
+8 11 11 14 14
+11 11 14 14 17
+Central odds
+3 3 5 5 7
+3 5 5 7 7
+5 5 7 7 9
+5 7 7 9 9
+7 7 9 9 11
+Offset central odds
+3 3 4 4 5
+3 4 4 5 5
+4 4 5 5 6
+4 5 5 6 6
+5 5 6 6 7
+Primary polygon count
+2 2 3 3 4
+2 3 3 4 4
+3 3 4 4 5
+3 4 4 5 5
+4 4 5 5 6
+Secondary polygon count
+17 17 19 19 21
+17 19 19 21 21
+19 19 21 21 23
+19 21 21 23 23
+21 21 23 23 25
+Primary polygon radius
+8 8 9 9 10
+8 9 9 10 10
+9 9 10 10 11
+9 10 10 11 11
+10 10 11 11 12
+Secondary polygon radius
+3 3 4 4 5
+3 4 4 5 5
+4 4 5 5 6
+4 5 5 6 6
+5 5 6 6 7
+Primary polygon jitter
+2 2 3 3 4
+2 3 3 4 4
+3 3 4 4 5
+3 4 4 5 5
+4 4 5 5 6
+Secondary polygon jitter

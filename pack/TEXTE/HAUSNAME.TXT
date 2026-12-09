@@ -1,0 +1,256 @@
+Strandhaus Sued
+Hafenkiosk Sued
+Gartenpension Sued
+Duenencafe Sued
+Fahrtenbuero Sued
+Riffbad Sued
+Bootshaus Sued
+Sonnenhof Sued
+Markthalle Sued
+Buchtterrasse Sued
+Wasserstation Sued
+Gartenhalle Sued
+Nordpier Sued
+Leuchtturm Sued
+Inselwerft Sued
+Kanalhaus Sued
+Strandhaus Ost
+Hafenkiosk Ost
+Gartenpension Ost
+Duenencafe Ost
+Fahrtenbuero Ost
+Riffbad Ost
+Bootshaus Ost
+Sonnenhof Ost
+Markthalle Ost
+Buchtterrasse Ost
+Wasserstation Ost
+Gartenhalle Ost
+Nordpier Ost
+Leuchtturm Ost
+Inselwerft Ost
+Kanalhaus Ost
+Strandhaus Nord
+Hafenkiosk Nord
+Gartenpension Nord
+Duenencafe Nord
+Fahrtenbuero Nord
+Riffbad Nord
+Bootshaus Nord
+Sonnenhof Nord
+Markthalle Nord
+Buchtterrasse Nord
+Wasserstation Nord
+Gartenhalle Nord
+Nordpier Nord
+Leuchtturm Nord
+Inselwerft Nord
+Kanalhaus Nord
+Strandhaus West
+Hafenkiosk West
+Gartenpension West
+Duenencafe West
+Fahrtenbuero West
+Riffbad West
+Bootshaus West
+Sonnenhof West
+Markthalle West
+Buchtterrasse West
+Wasserstation West
+Gartenhalle West
+Nordpier West
+Leuchtturm West
+Inselwerft West
+Kanalhaus West
+Strandhaus Hafen
+Hafenkiosk Hafen
+Gartenpension Hafen
+Duenencafe Hafen
+Fahrtenbuero Hafen
+Riffbad Hafen
+Bootshaus Hafen
+Sonnenhof Hafen
+Markthalle Hafen
+Buchtterrasse Hafen
+Wasserstation Hafen
+Gartenhalle Hafen
+Nordpier Hafen
+Leuchtturm Hafen
+Inselwerft Hafen
+Kanalhaus Hafen
+Strandhaus Riff
+Hafenkiosk Riff
+Gartenpension Riff
+Duenencafe Riff
+Fahrtenbuero Riff
+Riffbad Riff
+Bootshaus Riff
+Sonnenhof Riff
+Markthalle Riff
+Buchtterrasse Riff
+Wasserstation Riff
+Gartenhalle Riff
+Nordpier Riff
+Leuchtturm Riff
+Inselwerft Riff
+Kanalhaus Riff
+Strandhaus Hang
+Hafenkiosk Hang
+Gartenpension Hang
+Duenencafe Hang
+Fahrtenbuero Hang
+Riffbad Hang
+Bootshaus Hang
+Sonnenhof Hang
+Markthalle Hang
+Buchtterrasse Hang
+Wasserstation Hang
+Gartenhalle Hang
+Nordpier Hang
+Leuchtturm Hang
+Inselwerft Hang
+Kanalhaus Hang
+Strandhaus Duenen
+Hafenkiosk Duenen
+Gartenpension Duenen
+Duenencafe Duenen
+Fahrtenbuero Duenen
+Riffbad Duenen
+Bootshaus Duenen
+Sonnenhof Duenen
+Markthalle Duenen
+Buchtterrasse Duenen
+Wasserstation Duenen
+Gartenhalle Duenen
+Nordpier Duenen
+Leuchtturm Duenen
+Inselwerft Duenen
+***
+Strandhaus Sued an der Bucht
+Hafenkiosk Sued an der Bucht
+Gartenpension Sued an der Bucht
+Duenencafe Sued an der Bucht
+Fahrtenbuero Sued an der Bucht
+Riffbad Sued an der Bucht
+Bootshaus Sued an der Bucht
+Sonnenhof Sued an der Bucht
+Markthalle Sued an der Bucht
+Buchtterrasse Sued an der Bucht
+Wasserstation Sued an der Bucht
+Gartenhalle Sued an der Bucht
+Nordpier Sued an der Bucht
+Leuchtturm Sued an der Bucht
+Inselwerft Sued an der Bucht
+Kanalhaus Sued an der Bucht
+Strandhaus Ost an der Bucht
+Hafenkiosk Ost an der Bucht
+Gartenpension Ost an der Bucht
+Duenencafe Ost an der Bucht
+Fahrtenbuero Ost an der Bucht
+Riffbad Ost an der Bucht
+Bootshaus Ost an der Bucht
+Sonnenhof Ost an der Bucht
+Markthalle Ost an der Bucht
+Buchtterrasse Ost an der Bucht
+Wasserstation Ost an der Bucht
+Gartenhalle Ost an der Bucht
+Nordpier Ost an der Bucht
+Leuchtturm Ost an der Bucht
+Inselwerft Ost an der Bucht
+Kanalhaus Ost an der Bucht
+Strandhaus Nord an der Bucht
+Hafenkiosk Nord an der Bucht
+Gartenpension Nord an der Bucht
+Duenencafe Nord an der Bucht
+Fahrtenbuero Nord an der Bucht
+Riffbad Nord an der Bucht
+Bootshaus Nord an der Bucht
+Sonnenhof Nord an der Bucht
+Markthalle Nord an der Bucht
+Buchtterrasse Nord an der Bucht
+Wasserstation Nord an der Bucht
+Gartenhalle Nord an der Bucht
+Nordpier Nord an der Bucht
+Leuchtturm Nord an der Bucht
+Inselwerft Nord an der Bucht
+Kanalhaus Nord an der Bucht
+Strandhaus West an der Bucht
+Hafenkiosk West an der Bucht
+Gartenpension West an der Bucht
+Duenencafe West an der Bucht
+Fahrtenbuero West an der Bucht
+Riffbad West an der Bucht
+Bootshaus West an der Bucht
+Sonnenhof West an der Bucht
+Markthalle West an der Bucht
+Buchtterrasse West an der Bucht
+Wasserstation West an der Bucht
+Gartenhalle West an der Bucht
+Nordpier West an der Bucht
+Leuchtturm West an der Bucht
+Inselwerft West an der Bucht
+Kanalhaus West an der Bucht
+Strandhaus Hafen an der Bucht
+Hafenkiosk Hafen an der Bucht
+Gartenpension Hafen an der Bucht
+Duenencafe Hafen an der Bucht
+Fahrtenbuero Hafen an der Bucht
+Riffbad Hafen an der Bucht
+Bootshaus Hafen an der Bucht
+Sonnenhof Hafen an der Bucht
+Markthalle Hafen an der Bucht
+Buchtterrasse Hafen an der Bucht
+Wasserstation Hafen an der Bucht
+Gartenhalle Hafen an der Bucht
+Nordpier Hafen an der Bucht
+Leuchtturm Hafen an der Bucht
+Inselwerft Hafen an der Bucht
+Kanalhaus Hafen an der Bucht
+Strandhaus Riff an der Bucht
+Hafenkiosk Riff an der Bucht
+Gartenpension Riff an der Bucht
+Duenencafe Riff an der Bucht
+Fahrtenbuero Riff an der Bucht
+Riffbad Riff an der Bucht
+Bootshaus Riff an der Bucht
+Sonnenhof Riff an der Bucht
+Markthalle Riff an der Bucht
+Buchtterrasse Riff an der Bucht
+Wasserstation Riff an der Bucht
+Gartenhalle Riff an der Bucht
+Nordpier Riff an der Bucht
+Leuchtturm Riff an der Bucht
+Inselwerft Riff an der Bucht
+Kanalhaus Riff an der Bucht
+Strandhaus Hang an der Bucht
+Hafenkiosk Hang an der Bucht
+Gartenpension Hang an der Bucht
+Duenencafe Hang an der Bucht
+Fahrtenbuero Hang an der Bucht
+Riffbad Hang an der Bucht
+Bootshaus Hang an der Bucht
+Sonnenhof Hang an der Bucht
+Markthalle Hang an der Bucht
+Buchtterrasse Hang an der Bucht
+Wasserstation Hang an der Bucht
+Gartenhalle Hang an der Bucht
+Nordpier Hang an der Bucht
+Leuchtturm Hang an der Bucht
+Inselwerft Hang an der Bucht
+Kanalhaus Hang an der Bucht
+Strandhaus Duenen an der Bucht
+Hafenkiosk Duenen an der Bucht
+Gartenpension Duenen an der Bucht
+Duenencafe Duenen an der Bucht
+Fahrtenbuero Duenen an der Bucht
+Riffbad Duenen an der Bucht
+Bootshaus Duenen an der Bucht
+Sonnenhof Duenen an der Bucht
+Markthalle Duenen an der Bucht
+Buchtterrasse Duenen an der Bucht
+Wasserstation Duenen an der Bucht
+Gartenhalle Duenen an der Bucht
+Nordpier Duenen an der Bucht
+Leuchtturm Duenen an der Bucht
+Inselwerft Duenen an der Bucht
+***

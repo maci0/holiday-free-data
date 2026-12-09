@@ -1,0 +1,56 @@
+Target
+Cost
+Close pool
+SAPIRANH.BMP
+The lifeguard has reported a problem.
+The job costs money.
+900
+    1    2   -1   -1   -1   -1
+Spoil reputation
+SARUF.BMP
+A false notice is up at the pier.
+The job costs money.
+1150
+    2    3   -1   -1   -1   -1
+Block harbor
+SASTRASS.BMP
+A delivery is blocking the entrance.
+The job costs money.
+1400
+    3    4   -1   -1   -1   -1
+Inspect stockroom
+SARATTE.BMP
+An inspection is under way in the storeroom.
+The job costs money.
+1650
+    4    5   -1   -1   -1   -1
+Halt construction
+SASPRENG.BMP
+The planning office has put the work on hold.
+The job costs money.
+1900
+    5    6   -1   -1   -1   -1
+Raise warning flag
+SAHAITAU.BMP
+The lookout has called swimmers back to shore.
+The job costs money.
+2150
+    6    7   -1   -1   -1   -1
+Close beach
+SAOELAUF.BMP
+A cleaning crew is working along the shore.
+The job costs money.
+2400
+    7    8   -1   -1   -1   -1
+Block access
+SASTURM.BMP
+The path to the landing is closed.
+The job costs money.
+2650
+    8    9   -1   -1   -1   -1
+Suspend business
+SASTINK.BMP
+Staff are investigating an outage.
+The job costs money.
+2900
+    9   10   -1   -1   -1   -1

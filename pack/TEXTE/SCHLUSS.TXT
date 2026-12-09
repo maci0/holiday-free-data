@@ -1,0 +1,32 @@
+Saisonende
+Schlussbilanz
+Die Aufgabe ist erfuellt.
+Die Aufgabe bleibt offen.
+Wertung ausgesetzt.
+Freies Spiel: Ziel erfuellt.
+Tutorial: Ziel erfuellt.
+Handel an der Mole: Ziel erfuellt.
+Volles Gaestebuch: Ziel erfuellt.
+Inselkrone: Ziel erfuellt.
+Blick aufs Riff: Ziel erfuellt.
+Wind aus Westen: Ziel erfuellt.
+Stille Lagune: Ziel erfuellt.
+Freies Spiel: Saison geschlossen.
+Tutorial: Saison geschlossen.
+Handel an der Mole: Saison geschlossen.
+Volles Gaestebuch: Saison geschlossen.
+Inselkrone: Saison geschlossen.
+Blick aufs Riff: Saison geschlossen.
+Wind aus Westen: Saison geschlossen.
+Stille Lagune: Saison geschlossen.
+Ertrag
+Kasse
+Besucher
+Wertung
+Bericht
+Auswertung
+Weitere Saison
+Schliessen
+Zurueck
+Insel wechseln
+Ende

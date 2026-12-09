@@ -1,0 +1,14 @@
+Field 1 =
+Island works
+Field 2 =
+Close the harbor?
+Field 3 =
+Exit
+Field 4 =
+Keep playing
+Field 5 =
+New game
+Field 6 =
+Load
+Field 7 =
+Save

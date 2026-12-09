@@ -1,0 +1,3871 @@
+[
+  {
+    "path": "DATA/ABRECHNE.DAT"
+  },
+  {
+    "path": "DATA/ANIMDAT1.DAT"
+  },
+  {
+    "path": "DATA/ANIMDAT2.DAT"
+  },
+  {
+    "path": "DATA/ANIMDAT3.DAT"
+  },
+  {
+    "path": "DATA/ANIMDAT4.DAT"
+  },
+  {
+    "path": "DATA/BAUMENU.DAT"
+  },
+  {
+    "path": "DATA/BAUWAHR.DAT"
+  },
+  {
+    "path": "DATA/BILANZ.DAT"
+  },
+  {
+    "path": "DATA/COMPBAU.DAT"
+  },
+  {
+    "path": "DATA/DARSTELL.DAT"
+  },
+  {
+    "path": "DATA/EREIGN1.DAT"
+  },
+  {
+    "path": "DATA/EREIGN2.DAT"
+  },
+  {
+    "path": "DATA/EREIGN3.DAT"
+  },
+  {
+    "path": "DATA/EREIGN4.DAT"
+  },
+  {
+    "path": "DATA/EREIGN5.DAT"
+  },
+  {
+    "path": "DATA/EREIGN6.DAT"
+  },
+  {
+    "path": "DATA/EREIGNIS.DAT"
+  },
+  {
+    "path": "DATA/FILENAME.DAT"
+  },
+  {
+    "path": "DATA/FILMNAME.DAT"
+  },
+  {
+    "path": "DATA/FLUSSPOS.DAT"
+  },
+  {
+    "path": "DATA/FONTDAT1.DAT"
+  },
+  {
+    "path": "DATA/FONTDAT2.DAT"
+  },
+  {
+    "path": "DATA/GELDMENU.DAT"
+  },
+  {
+    "path": "DATA/GFXPOS.DAT"
+  },
+  {
+    "path": "DATA/GROUNDNR.DAT"
+  },
+  {
+    "path": "DATA/GROUNPOS.DAT"
+  },
+  {
+    "path": "DATA/HAUSDATA.DAT"
+  },
+  {
+    "path": "DATA/HAUSNR.DAT"
+  },
+  {
+    "path": "DATA/HAUSPOS.DAT"
+  },
+  {
+    "path": "DATA/HAUSPREI.DAT"
+  },
+  {
+    "path": "DATA/INFOBOX.DAT"
+  },
+  {
+    "path": "DATA/MAPERSTE.DAT"
+  },
+  {
+    "path": "DATA/MODATYP.DAT"
+  },
+  {
+    "path": "DATA/NEINTRAG.DAT"
+  },
+  {
+    "path": "DATA/PALMEPOS.DAT"
+  },
+  {
+    "path": "DATA/SOUNDDAT.DAT"
+  },
+  {
+    "path": "DATA/SOUNNAME.DAT"
+  },
+  {
+    "path": "DATA/STRASPOS.DAT"
+  },
+  {
+    "path": "DATA/UEBERMAP.DAT"
+  },
+  {
+    "path": "FILMHI/ABRENTE.AVI",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Abende.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Abgeld.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Abking.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Ableute.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Abluxus.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Aboeko.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Abpleite.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Absurfer.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Haitauch.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Miss.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Oel.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Piranhas.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Pleite.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Ratten.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Saufbier.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Spreng.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Stink.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Sunflow.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Surfwm.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/TENNIS.AVI",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMHI/Titel.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMHI/Tuschel.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/ABRENTE.AVI",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Abende.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Abgeld.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Abking.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Ableute.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Abluxus.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Aboeko.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Abpleite.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Absurfer.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Haitauch.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Miss.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Oel.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Piranhas.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Pleite.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Ratten.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Saufbier.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Spreng.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Stink.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Sunflow.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Surfwm.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/TENNIS.AVI",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "FILMLO/Titel.avi",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "FILMLO/Tuschel.avi",
+    "size": [
+      335,
+      257
+    ]
+  },
+  {
+    "path": "GRAFIK/ARBFAUL.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTANIM.BMP",
+    "size": [
+      160,
+      174
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTBILD.BMP",
+    "size": [
+      344,
+      235
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTFENS.BMP",
+    "size": [
+      344,
+      65
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTHAND.BMP",
+    "size": [
+      216,
+      75
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTION1.BMP",
+    "size": [
+      336,
+      236
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTION2.BMP",
+    "size": [
+      256,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTKNOP.BMP",
+    "size": [
+      104,
+      26
+    ]
+  },
+  {
+    "path": "GRAFIK/AUKTLEIS.BMP",
+    "size": [
+      344,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/AUTO.BMP",
+    "size": [
+      632,
+      612
+    ]
+  },
+  {
+    "path": "GRAFIK/BACKGRAS.BMP",
+    "size": [
+      200,
+      160
+    ]
+  },
+  {
+    "path": "GRAFIK/BACKSAND.BMP",
+    "size": [
+      200,
+      160
+    ]
+  },
+  {
+    "path": "GRAFIK/BAUWIN1.BMP",
+    "size": [
+      424,
+      186
+    ]
+  },
+  {
+    "path": "GRAFIK/BAUWIN2.BMP",
+    "size": [
+      488,
+      252
+    ]
+  },
+  {
+    "path": "GRAFIK/BCK10X76.BMP",
+    "size": [
+      1024,
+      768
+    ]
+  },
+  {
+    "path": "GRAFIK/BCK11X87.BMP",
+    "size": [
+      1152,
+      870
+    ]
+  },
+  {
+    "path": "GRAFIK/BCK12X10.BMP",
+    "size": [
+      1280,
+      1024
+    ]
+  },
+  {
+    "path": "GRAFIK/BCK64X48.BMP",
+    "size": [
+      640,
+      480
+    ]
+  },
+  {
+    "path": "GRAFIK/BCK80X60.BMP",
+    "size": [
+      800,
+      600
+    ]
+  },
+  {
+    "path": "GRAFIK/BIGBEN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/BIGBENN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/BIGBENV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/BILANZ3.BMP",
+    "size": [
+      448,
+      345
+    ]
+  },
+  {
+    "path": "GRAFIK/BILANZ4.BMP",
+    "size": [
+      448,
+      387
+    ]
+  },
+  {
+    "path": "GRAFIK/BILANZ5.BMP",
+    "size": [
+      448,
+      387
+    ]
+  },
+  {
+    "path": "GRAFIK/BILANZ6.BMP",
+    "size": [
+      448,
+      387
+    ]
+  },
+  {
+    "path": "GRAFIK/BILANZDF.BMP",
+    "size": [
+      448,
+      387
+    ]
+  },
+  {
+    "path": "GRAFIK/BILBUTPR.BMP",
+    "size": [
+      88,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/BMBUTPRE.BMP",
+    "size": [
+      80,
+      19
+    ]
+  },
+  {
+    "path": "GRAFIK/BMDOWNPR.BMP",
+    "size": [
+      32,
+      19
+    ]
+  },
+  {
+    "path": "GRAFIK/BMDRBUPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/BMDREHBU.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/BMLINK.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/BMLINKPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/BMRECH.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/BMRECHPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/BMUPPRES.BMP",
+    "size": [
+      32,
+      19
+    ]
+  },
+  {
+    "path": "GRAFIK/BRANDEN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/BRANDENN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/BRANDENV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/BUTTOFF.BMP",
+    "size": [
+      640,
+      26
+    ]
+  },
+  {
+    "path": "GRAFIK/BUTTON.BMP",
+    "size": [
+      640,
+      26
+    ]
+  },
+  {
+    "path": "GRAFIK/CLOSE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/CLOSEPRE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/CREDITS.BMP",
+    "size": [
+      640,
+      480
+    ]
+  },
+  {
+    "path": "GRAFIK/DATB1.BMP",
+    "size": [
+      80,
+      17
+    ]
+  },
+  {
+    "path": "GRAFIK/DATB1PR.BMP",
+    "size": [
+      80,
+      17
+    ]
+  },
+  {
+    "path": "GRAFIK/DATDOW.BMP",
+    "size": [
+      32,
+      17
+    ]
+  },
+  {
+    "path": "GRAFIK/DATDOWPR.BMP",
+    "size": [
+      32,
+      17
+    ]
+  },
+  {
+    "path": "GRAFIK/DATLISTE.BMP",
+    "size": [
+      104,
+      109
+    ]
+  },
+  {
+    "path": "GRAFIK/DATUP.BMP",
+    "size": [
+      32,
+      17
+    ]
+  },
+  {
+    "path": "GRAFIK/DATUPPR.BMP",
+    "size": [
+      32,
+      17
+    ]
+  },
+  {
+    "path": "GRAFIK/DATWIN1B.BMP",
+    "size": [
+      208,
+      210
+    ]
+  },
+  {
+    "path": "GRAFIK/DATWIN1C.BMP",
+    "size": [
+      208,
+      210
+    ]
+  },
+  {
+    "path": "GRAFIK/DATWIN2A.BMP",
+    "size": [
+      152,
+      210
+    ]
+  },
+  {
+    "path": "GRAFIK/EIFEL.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/EIFELN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/EIFELV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/ERDBEBEN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/EXITBUPR.BMP",
+    "size": [
+      80,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/EXITFORM.BMP",
+    "size": [
+      200,
+      85
+    ]
+  },
+  {
+    "path": "GRAFIK/EXPLOS.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/FONT.BMP",
+    "size": [
+      1448,
+      168
+    ]
+  },
+  {
+    "path": "GRAFIK/FREI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/FREIN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/FREIV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/GELD.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDB1PR.BMP",
+    "size": [
+      88,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDB2PR.BMP",
+    "size": [
+      24,
+      21
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDB3PR.BMP",
+    "size": [
+      96,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDB5.BMP",
+    "size": [
+      112,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDB5PR.BMP",
+    "size": [
+      112,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDB7PR.BMP",
+    "size": [
+      24,
+      21
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDBIL.BMP",
+    "size": [
+      448,
+      329
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDCH.BMP",
+    "size": [
+      24,
+      18
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDCHPR.BMP",
+    "size": [
+      24,
+      18
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDFIN.BMP",
+    "size": [
+      448,
+      329
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDMENU.BMP",
+    "size": [
+      448,
+      42
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDMEPR.BMP",
+    "size": [
+      216,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDSTAT.BMP",
+    "size": [
+      448,
+      329
+    ]
+  },
+  {
+    "path": "GRAFIK/GELDUEB.BMP",
+    "size": [
+      448,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXFLUG.BMP",
+    "size": [
+      600,
+      438
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXGROU2.BMP",
+    "size": [
+      936,
+      610
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXGROU3.BMP",
+    "size": [
+      936,
+      610
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXGROUN.BMP",
+    "size": [
+      936,
+      610
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXHAUS1.BMP",
+    "size": [
+      440,
+      625
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXHAUS5.BMP",
+    "size": [
+      760,
+      610
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXHAUS6.BMP",
+    "size": [
+      320,
+      335
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXHAUS9.BMP",
+    "size": [
+      760,
+      480
+    ]
+  },
+  {
+    "path": "GRAFIK/GFXPALM2.BMP",
+    "size": [
+      344,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/GRANIM2.BMP",
+    "size": [
+      632,
+      610
+    ]
+  },
+  {
+    "path": "GRAFIK/GROUNDAN.BMP",
+    "size": [
+      560,
+      354
+    ]
+  },
+  {
+    "path": "GRAFIK/HAI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/HELP.BMP",
+    "size": [
+      152,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/HIGHBU.BMP",
+    "size": [
+      104,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/HIGHBUPR.BMP",
+    "size": [
+      104,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/HIGHSCOR.BMP",
+    "size": [
+      640,
+      300
+    ]
+  },
+  {
+    "path": "GRAFIK/IBBLNK.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/IBBLNKPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/IBBRTS.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/IBBRTSPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/IBBUTPRE.BMP",
+    "size": [
+      88,
+      19
+    ]
+  },
+  {
+    "path": "GRAFIK/IBBUTTON.BMP",
+    "size": [
+      88,
+      19
+    ]
+  },
+  {
+    "path": "GRAFIK/ICON.BMP",
+    "size": [
+      32,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/INFOBOX.BMP",
+    "size": [
+      288,
+      206
+    ]
+  },
+  {
+    "path": "GRAFIK/INFOLEI.BMP",
+    "size": [
+      232,
+      18
+    ]
+  },
+  {
+    "path": "GRAFIK/KAMERA2.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/KAMERA2A.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/KAMERA2B.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/KANNWEG.BMP",
+    "size": [
+      296,
+      200
+    ]
+  },
+  {
+    "path": "GRAFIK/KNOPFRU.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMP.BMP",
+    "size": [
+      64,
+      76
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPKN.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPKNPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPNO.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPNOPR.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPOS.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPOSPR.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPSU.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPSUPR.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPWE.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/KOMPWEPR.BMP",
+    "size": [
+      24,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/MENU.BMP",
+    "size": [
+      320,
+      320
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUAUS.BMP",
+    "size": [
+      320,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUBU.BMP",
+    "size": [
+      80,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUBUPR.BMP",
+    "size": [
+      80,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUEXIT.BMP",
+    "size": [
+      24,
+      24
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUEXPR.BMP",
+    "size": [
+      24,
+      24
+    ]
+  },
+  {
+    "path": "GRAFIK/MENULEI3.BMP",
+    "size": [
+      608,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUSCD.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUSCDP.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUSCLI.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUSCRL.BMP",
+    "size": [
+      16,
+      200
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUSCU.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MENUSCUP.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MINIMIZE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MINIMIZP.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/MSBIKINI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHBIGSTO.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHCASINO.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHCLUB1.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHCLUB2.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHFLUG1.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHFLUG2.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHFLUG3.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHFLUG4.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHGOURME.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHHAFEN1.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHHAFEN2.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHHOTEL1.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHHOTEL2.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHHOTEL3.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHHOTEL4.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHVILLA.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHVILLA1.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHWASSER.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/NHZOO.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/OELPEST.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTCH.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTCHPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTIONEN.BMP",
+    "size": [
+      352,
+      377
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTKN.BMP",
+    "size": [
+      152,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTKNPR.BMP",
+    "size": [
+      152,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTLI.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTLIPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTPANEL.BMP",
+    "size": [
+      128,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTRA.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTRAPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTRE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTREPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTSCROL.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTTOP.BMP",
+    "size": [
+      72,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/OPTTOPPR.BMP",
+    "size": [
+      72,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/OSTER.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/OSTERN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/OSTERV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PAUSE1.BMP",
+    "size": [
+      352,
+      210
+    ]
+  },
+  {
+    "path": "GRAFIK/PIRANIA.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PIRANIGW.BMP",
+    "size": [
+      128,
+      128
+    ]
+  },
+  {
+    "path": "GRAFIK/PIRANISZ.BMP",
+    "size": [
+      128,
+      128
+    ]
+  },
+  {
+    "path": "GRAFIK/POOLUNF.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PROZENT.BMP",
+    "size": [
+      104,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/PROZENTP.BMP",
+    "size": [
+      104,
+      20
+    ]
+  },
+  {
+    "path": "GRAFIK/PYARAMI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PYARAMIN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PYARAMIV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PYRAMI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PYRAMIN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/PYRAMIV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/RECHTECK.BMP",
+    "size": [
+      80,
+      25
+    ]
+  },
+  {
+    "path": "GRAFIK/RUFDOOF.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SABAU.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SABAUGW.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SABAUSZ.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SABOMB.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SABOMBGW.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SABOMBSZ.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SABOWIN2.BMP",
+    "size": [
+      312,
+      180
+    ]
+  },
+  {
+    "path": "GRAFIK/SABUPR.BMP",
+    "size": [
+      80,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SADOWNPR.BMP",
+    "size": [
+      24,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SADOWNUN.BMP",
+    "size": [
+      24,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SAGEGLUE.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAGEHEIM.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAGELDWE.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAHAI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAHAIGW.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAHAISZ.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAHAITAU.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAMENU.BMP",
+    "size": [
+      416,
+      217
+    ]
+  },
+  {
+    "path": "GRAFIK/SAOELAUF.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAPIRAGW.BMP",
+    "size": [
+      128,
+      128
+    ]
+  },
+  {
+    "path": "GRAFIK/SAPIRANH.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAPIRASZ.BMP",
+    "size": [
+      128,
+      128
+    ]
+  },
+  {
+    "path": "GRAFIK/SARATTE.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SARUF.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SARUFGW.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SARUFSZ.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SASABTYP.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SASPRENG.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SASTINK.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SASTRASS.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SASTURM.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SAUPPR.BMP",
+    "size": [
+      24,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SAUPUN.BMP",
+    "size": [
+      24,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCEIFFEL.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCFLUGAB.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCFREI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHAITAU.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHAIVOR.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHIEF.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHIEFN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHIEFV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHLKN.BMP",
+    "size": [
+      96,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHLKNPR.BMP",
+    "size": [
+      96,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHLRAHM.BMP",
+    "size": [
+      448,
+      330
+    ]
+  },
+  {
+    "path": "GRAFIK/SCHLUSS.BMP",
+    "size": [
+      432,
+      320
+    ]
+  },
+  {
+    "path": "GRAFIK/SCPIRANH.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRATTE.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRBUTNO.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRBUTOS.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRBUTSU.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRBUTWE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRLI.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRLIPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCROLL1.BMP",
+    "size": [
+      40,
+      36
+    ]
+  },
+  {
+    "path": "GRAFIK/SCROLLI.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRONOSU.BMP",
+    "size": [
+      16,
+      405
+    ]
+  },
+  {
+    "path": "GRAFIK/SCROWEOS.BMP",
+    "size": [
+      408,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRPANEL.BMP",
+    "size": [
+      128,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRRE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCRREPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/SCSABTYP.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCSPRENG.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCSTINK.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SCSTURM.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SECOND.BMP",
+    "size": [
+      624,
+      406
+    ]
+  },
+  {
+    "path": "GRAFIK/SPHINX.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SPHINXN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SPHINXV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SPIELER.BMP",
+    "size": [
+      24,
+      2
+    ]
+  },
+  {
+    "path": "GRAFIK/SPPLEI.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SPVERK.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/START1.BMP",
+    "size": [
+      504,
+      336
+    ]
+  },
+  {
+    "path": "GRAFIK/STARTSZE.BMP",
+    "size": [
+      504,
+      336
+    ]
+  },
+  {
+    "path": "GRAFIK/STATUSLE.BMP",
+    "size": [
+      640,
+      18
+    ]
+  },
+  {
+    "path": "GRAFIK/STBLAU.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STBLAUPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STCYAN.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STCYANPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STGELB.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STGELBPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STGRUE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STGRUEPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STINK.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/STKN.BMP",
+    "size": [
+      144,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/STKNPR.BMP",
+    "size": [
+      144,
+      22
+    ]
+  },
+  {
+    "path": "GRAFIK/STLILA.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STLILAPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STONE.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/STONEN.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/STONEV.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/STORAN.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STORANPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STRAKN.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STRAKNPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STRKAPUT.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/STROSA.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STROSAPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STROT.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STROTPR.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/STSTKN.BMP",
+    "size": [
+      416,
+      46
+    ]
+  },
+  {
+    "path": "GRAFIK/STSTKNPR.BMP",
+    "size": [
+      416,
+      46
+    ]
+  },
+  {
+    "path": "GRAFIK/STURM.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/SURFWM.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/TENNIS.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/TIT10X76.BMP",
+    "size": [
+      1024,
+      768
+    ]
+  },
+  {
+    "path": "GRAFIK/TIT11X87.BMP",
+    "size": [
+      1152,
+      870
+    ]
+  },
+  {
+    "path": "GRAFIK/TIT12X10.BMP",
+    "size": [
+      1280,
+      1024
+    ]
+  },
+  {
+    "path": "GRAFIK/TIT64X48.BMP",
+    "size": [
+      640,
+      480
+    ]
+  },
+  {
+    "path": "GRAFIK/TIT80X60.BMP",
+    "size": [
+      800,
+      600
+    ]
+  },
+  {
+    "path": "GRAFIK/TVANIM.BMP",
+    "size": [
+      200,
+      36
+    ]
+  },
+  {
+    "path": "GRAFIK/TVBILD.BMP",
+    "size": [
+      352,
+      319
+    ]
+  },
+  {
+    "path": "GRAFIK/TVKNOPF.BMP",
+    "size": [
+      184,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/TVLEIS.BMP",
+    "size": [
+      352,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/TVRAHMEN.BMP",
+    "size": [
+      336,
+      257
+    ]
+  },
+  {
+    "path": "GRAFIK/UEBERMA2.BMP",
+    "size": [
+      80,
+      38
+    ]
+  },
+  {
+    "path": "GRAFIK/UEBIGMEN.BMP",
+    "size": [
+      424,
+      57
+    ]
+  },
+  {
+    "path": "GRAFIK/UEBIGNS.BMP",
+    "size": [
+      16,
+      275
+    ]
+  },
+  {
+    "path": "GRAFIK/UEBIGPRE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/UEBIGUEB.BMP",
+    "size": [
+      408,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/UEHOEBUT.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/UEHOEPRE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/UEMENPRE.BMP",
+    "size": [
+      280,
+      32
+    ]
+  },
+  {
+    "path": "GRAFIK/UERECHT.BMP",
+    "size": [
+      80,
+      180
+    ]
+  },
+  {
+    "path": "GRAFIK/UESCHBUT.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/UESCHPRE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/UESMAMEN.BMP",
+    "size": [
+      296,
+      57
+    ]
+  },
+  {
+    "path": "GRAFIK/UESMANS.BMP",
+    "size": [
+      16,
+      189
+    ]
+  },
+  {
+    "path": "GRAFIK/UESMAPRE.BMP",
+    "size": [
+      16,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/UESMAUEB.BMP",
+    "size": [
+      280,
+      16
+    ]
+  },
+  {
+    "path": "GRAFIK/URLAUBER.BMP",
+    "size": [
+      128,
+      125
+    ]
+  },
+  {
+    "path": "GRAFIK/WASNUN.BMP",
+    "size": [
+      200,
+      100
+    ]
+  },
+  {
+    "path": "HOLIDA1A.ICO"
+  },
+  {
+    "path": "MAPS/TUTORIAL.MAP"
+  },
+  {
+    "path": "MUSIK/ANOTRIAN.MID"
+  },
+  {
+    "path": "MUSIK/CUBAN.MID"
+  },
+  {
+    "path": "MUSIK/DUB.MID"
+  },
+  {
+    "path": "MUSIK/ENDELOOP.MID"
+  },
+  {
+    "path": "MUSIK/FLOATIN'.MID"
+  },
+  {
+    "path": "MUSIK/GEWONN.MID"
+  },
+  {
+    "path": "MUSIK/HOLIDAY.MID"
+  },
+  {
+    "path": "MUSIK/PLEITE.MID"
+  },
+  {
+    "path": "MUSIK/SAMBA.MID"
+  },
+  {
+    "path": "MUSIK/UKANCHI.MID"
+  },
+  {
+    "path": "SOUND/ABRIS18B.WAV"
+  },
+  {
+    "path": "SOUND/AUF8B.WAV"
+  },
+  {
+    "path": "SOUND/AUKHA8B.WAV"
+  },
+  {
+    "path": "SOUND/BIKE38B.WAV"
+  },
+  {
+    "path": "SOUND/BRANDUNG.WAV"
+  },
+  {
+    "path": "SOUND/BREMS8B.WAV"
+  },
+  {
+    "path": "SOUND/BUTTHI8B.WAV"
+  },
+  {
+    "path": "SOUND/BUTTLO8B.WAV"
+  },
+  {
+    "path": "SOUND/BUTTMI8B.WAV"
+  },
+  {
+    "path": "SOUND/CHIKLI8B.WAV"
+  },
+  {
+    "path": "SOUND/CLICLA8B.WAV"
+  },
+  {
+    "path": "SOUND/CRASHKU1.WAV"
+  },
+  {
+    "path": "SOUND/DISCO.WAV"
+  },
+  {
+    "path": "SOUND/DUCK8B.WAV"
+  },
+  {
+    "path": "SOUND/ELEFANT.WAV"
+  },
+  {
+    "path": "SOUND/ELEKTRIZ.WAV"
+  },
+  {
+    "path": "SOUND/EXPLOKU1.WAV"
+  },
+  {
+    "path": "SOUND/EXPLOKU2.WAV"
+  },
+  {
+    "path": "SOUND/FLIEGST2.WAV"
+  },
+  {
+    "path": "SOUND/HAMMER.WAV"
+  },
+  {
+    "path": "SOUND/HIGHSCOR.WAV"
+  },
+  {
+    "path": "SOUND/HOLE-IN.WAV"
+  },
+  {
+    "path": "SOUND/HUBLOP8B.WAV"
+  },
+  {
+    "path": "SOUND/HUPE.WAV"
+  },
+  {
+    "path": "SOUND/HUPE3.WAV"
+  },
+  {
+    "path": "SOUND/KLAERKU.WAV"
+  },
+  {
+    "path": "SOUND/KLONGA8B.WAV"
+  },
+  {
+    "path": "SOUND/KRANKU.WAV"
+  },
+  {
+    "path": "SOUND/KREISSE.WAV"
+  },
+  {
+    "path": "SOUND/LOEWE8B.WAV"
+  },
+  {
+    "path": "SOUND/MOEW2.WAV"
+  },
+  {
+    "path": "SOUND/NEBEL48B.WAV"
+  },
+  {
+    "path": "SOUND/NEWSKURZ.WAV"
+  },
+  {
+    "path": "SOUND/PAYEDIT2.WAV"
+  },
+  {
+    "path": "SOUND/PRESSL.WAV"
+  },
+  {
+    "path": "SOUND/PUTT.WAV"
+  },
+  {
+    "path": "SOUND/SAEGE.WAV"
+  },
+  {
+    "path": "SOUND/STRASB8B.WAV"
+  },
+  {
+    "path": "SOUND/WAAL.WAV"
+  },
+  {
+    "path": "SOUND/ZU8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/ABRIS18B.WAV"
+  },
+  {
+    "path": "SOUNDLO/AUF8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/AUKHA8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/BIKE38B.WAV"
+  },
+  {
+    "path": "SOUNDLO/BRANDUNG.WAV"
+  },
+  {
+    "path": "SOUNDLO/BREMS8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/BUTTHI8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/BUTTLO8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/BUTTMI8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/CHIKLI8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/CLICLA8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/CRASHKU1.WAV"
+  },
+  {
+    "path": "SOUNDLO/DISCO.WAV"
+  },
+  {
+    "path": "SOUNDLO/DUCK8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/ELEFANT.WAV"
+  },
+  {
+    "path": "SOUNDLO/ELEKTRIZ.WAV"
+  },
+  {
+    "path": "SOUNDLO/EXPLOKU1.WAV"
+  },
+  {
+    "path": "SOUNDLO/EXPLOKU2.WAV"
+  },
+  {
+    "path": "SOUNDLO/FLIEGST2.WAV"
+  },
+  {
+    "path": "SOUNDLO/HAMMER.WAV"
+  },
+  {
+    "path": "SOUNDLO/HIGHSCOR.WAV"
+  },
+  {
+    "path": "SOUNDLO/HOLE-IN.WAV"
+  },
+  {
+    "path": "SOUNDLO/HUBLOP8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/HUPE.WAV"
+  },
+  {
+    "path": "SOUNDLO/HUPE3.WAV"
+  },
+  {
+    "path": "SOUNDLO/KLAERKU.WAV"
+  },
+  {
+    "path": "SOUNDLO/KLONGA8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/KRANKU.WAV"
+  },
+  {
+    "path": "SOUNDLO/KREISSE.WAV"
+  },
+  {
+    "path": "SOUNDLO/LOEWE8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/MOEW2.WAV"
+  },
+  {
+    "path": "SOUNDLO/NEBEL48B.WAV"
+  },
+  {
+    "path": "SOUNDLO/NEWSKURZ.WAV"
+  },
+  {
+    "path": "SOUNDLO/PAYEDIT2.WAV"
+  },
+  {
+    "path": "SOUNDLO/PRESSL.WAV"
+  },
+  {
+    "path": "SOUNDLO/PUTT.WAV"
+  },
+  {
+    "path": "SOUNDLO/SAEGE.WAV"
+  },
+  {
+    "path": "SOUNDLO/STRASB8B.WAV"
+  },
+  {
+    "path": "SOUNDLO/WAAL.WAV"
+  },
+  {
+    "path": "SOUNDLO/ZU8B.WAV"
+  },
+  {
+    "path": "SPRADEU1/FLUGAB.WAV"
+  },
+  {
+    "path": "SPRADEU1/MSHONACH.WAV"
+  },
+  {
+    "path": "SPRADEU1/MSHOSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU1/MSHOVOR.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB1.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB10.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB11.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB12.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB13.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB14.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB15.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB16.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB17.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB18.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB2.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB3.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB4.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB5.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB6.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB7.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB8.WAV"
+  },
+  {
+    "path": "SPRADEU1/NEUGEB9.WAV"
+  },
+  {
+    "path": "SPRADEU1/SAgeldwe.wav"
+  },
+  {
+    "path": "SPRADEU1/STRASS.WAV"
+  },
+  {
+    "path": "SPRADEU1/SURFSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU1/TENNSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU1/arbfaul.wav"
+  },
+  {
+    "path": "SPRADEU1/bigben.wav"
+  },
+  {
+    "path": "SPRADEU1/bigbenn.wav"
+  },
+  {
+    "path": "SPRADEU1/bigbenv.wav"
+  },
+  {
+    "path": "SPRADEU1/branden.wav"
+  },
+  {
+    "path": "SPRADEU1/brandenn.wav"
+  },
+  {
+    "path": "SPRADEU1/brandenv.wav"
+  },
+  {
+    "path": "SPRADEU1/eifel.wav"
+  },
+  {
+    "path": "SPRADEU1/eifeln.wav"
+  },
+  {
+    "path": "SPRADEU1/eifelv.wav"
+  },
+  {
+    "path": "SPRADEU1/erdbeben.wav"
+  },
+  {
+    "path": "SPRADEU1/erdvor.wav"
+  },
+  {
+    "path": "SPRADEU1/explos.wav"
+  },
+  {
+    "path": "SPRADEU1/frei.wav"
+  },
+  {
+    "path": "SPRADEU1/frein.wav"
+  },
+  {
+    "path": "SPRADEU1/freiv.wav"
+  },
+  {
+    "path": "SPRADEU1/geld.wav"
+  },
+  {
+    "path": "SPRADEU1/haie.wav"
+  },
+  {
+    "path": "SPRADEU1/nachlas.wav"
+  },
+  {
+    "path": "SPRADEU1/oelpest.wav"
+  },
+  {
+    "path": "SPRADEU1/oelvor.wav"
+  },
+  {
+    "path": "SPRADEU1/oster.wav"
+  },
+  {
+    "path": "SPRADEU1/ostern.wav"
+  },
+  {
+    "path": "SPRADEU1/osterv.wav"
+  },
+  {
+    "path": "SPRADEU1/piraniSZ.wav"
+  },
+  {
+    "path": "SPRADEU1/poolunf.wav"
+  },
+  {
+    "path": "SPRADEU1/pyramid.wav"
+  },
+  {
+    "path": "SPRADEU1/pyramidn.wav"
+  },
+  {
+    "path": "SPRADEU1/pyramidv.wav"
+  },
+  {
+    "path": "SPRADEU1/ratte.wav"
+  },
+  {
+    "path": "SPRADEU1/rufdoof.wav"
+  },
+  {
+    "path": "SPRADEU1/rutsch.wav"
+  },
+  {
+    "path": "SPRADEU1/sabauSZ.wav"
+  },
+  {
+    "path": "SPRADEU1/sabent.wav"
+  },
+  {
+    "path": "SPRADEU1/sabombSZ.wav"
+  },
+  {
+    "path": "SPRADEU1/sahaitau.wav"
+  },
+  {
+    "path": "SPRADEU1/sarufSZ.wav"
+  },
+  {
+    "path": "SPRADEU1/schief.wav"
+  },
+  {
+    "path": "SPRADEU1/schiefn.wav"
+  },
+  {
+    "path": "SPRADEU1/schiefv.wav"
+  },
+  {
+    "path": "SPRADEU1/schmier.wav"
+  },
+  {
+    "path": "SPRADEU1/sphinx.wav"
+  },
+  {
+    "path": "SPRADEU1/sphinxn.wav"
+  },
+  {
+    "path": "SPRADEU1/sphinxv.wav"
+  },
+  {
+    "path": "SPRADEU1/spplei.wav"
+  },
+  {
+    "path": "SPRADEU1/spverk.wav"
+  },
+  {
+    "path": "SPRADEU1/spverk2.wav"
+  },
+  {
+    "path": "SPRADEU1/stink.wav"
+  },
+  {
+    "path": "SPRADEU1/stinknic.wav"
+  },
+  {
+    "path": "SPRADEU1/stone.wav"
+  },
+  {
+    "path": "SPRADEU1/stonen.wav"
+  },
+  {
+    "path": "SPRADEU1/stonev.wav"
+  },
+  {
+    "path": "SPRADEU1/strkaput.wav"
+  },
+  {
+    "path": "SPRADEU1/sturm.wav"
+  },
+  {
+    "path": "SPRADEU1/sturmvor.wav"
+  },
+  {
+    "path": "SPRADEU1/surfver.wav"
+  },
+  {
+    "path": "SPRADEU1/surfwm.wav"
+  },
+  {
+    "path": "SPRADEU1/tennis.wav"
+  },
+  {
+    "path": "SPRADEU1/tennisve.wav"
+  },
+  {
+    "path": "SPRADEU1/urlauber.wav"
+  },
+  {
+    "path": "SPRADEU1/zum1.wav"
+  },
+  {
+    "path": "SPRADEU1/zum2.wav"
+  },
+  {
+    "path": "SPRADEU1/zum3.wav"
+  },
+  {
+    "path": "SPRADEU2/ARBFAUL.WAV"
+  },
+  {
+    "path": "SPRADEU2/BIGBEN.WAV"
+  },
+  {
+    "path": "SPRADEU2/BIGBENN.WAV"
+  },
+  {
+    "path": "SPRADEU2/BIGBENV.WAV"
+  },
+  {
+    "path": "SPRADEU2/BRANDEN.WAV"
+  },
+  {
+    "path": "SPRADEU2/BRANDENN.WAV"
+  },
+  {
+    "path": "SPRADEU2/BRANDENV.WAV"
+  },
+  {
+    "path": "SPRADEU2/EIFEL.WAV"
+  },
+  {
+    "path": "SPRADEU2/EIFELN.WAV"
+  },
+  {
+    "path": "SPRADEU2/EIFELV.WAV"
+  },
+  {
+    "path": "SPRADEU2/ERDBEBEN.WAV"
+  },
+  {
+    "path": "SPRADEU2/ERDVOR.WAV"
+  },
+  {
+    "path": "SPRADEU2/EXPLOS.WAV"
+  },
+  {
+    "path": "SPRADEU2/FLUGAB.WAV"
+  },
+  {
+    "path": "SPRADEU2/FREI.WAV"
+  },
+  {
+    "path": "SPRADEU2/FREIN.WAV"
+  },
+  {
+    "path": "SPRADEU2/FREIV.WAV"
+  },
+  {
+    "path": "SPRADEU2/GELD.WAV"
+  },
+  {
+    "path": "SPRADEU2/HAIE.WAV"
+  },
+  {
+    "path": "SPRADEU2/MSHONACH.WAV"
+  },
+  {
+    "path": "SPRADEU2/MSHOSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU2/MSHOVOR.WAV"
+  },
+  {
+    "path": "SPRADEU2/NACHLAS.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB1.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB10.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB11.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB12.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB13.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB14.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB15.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB16.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB17.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB18.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB2.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB3.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB4.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB5.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB6.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB7.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB8.WAV"
+  },
+  {
+    "path": "SPRADEU2/NEUGEB9.WAV"
+  },
+  {
+    "path": "SPRADEU2/OELPEST.WAV"
+  },
+  {
+    "path": "SPRADEU2/OELVOR.WAV"
+  },
+  {
+    "path": "SPRADEU2/OSTER.WAV"
+  },
+  {
+    "path": "SPRADEU2/OSTERN.WAV"
+  },
+  {
+    "path": "SPRADEU2/OSTERV.WAV"
+  },
+  {
+    "path": "SPRADEU2/PIRANISZ.WAV"
+  },
+  {
+    "path": "SPRADEU2/POOLUNF.WAV"
+  },
+  {
+    "path": "SPRADEU2/PYARAMID.WAV"
+  },
+  {
+    "path": "SPRADEU2/PYRAMID.WAV"
+  },
+  {
+    "path": "SPRADEU2/PYRAMIDN.WAV"
+  },
+  {
+    "path": "SPRADEU2/PYRAMIDV.WAV"
+  },
+  {
+    "path": "SPRADEU2/RATTE.WAV"
+  },
+  {
+    "path": "SPRADEU2/RUFDOOF.WAV"
+  },
+  {
+    "path": "SPRADEU2/RUTSCH.WAV"
+  },
+  {
+    "path": "SPRADEU2/SABAUSZ.WAV"
+  },
+  {
+    "path": "SPRADEU2/SABENT.WAV"
+  },
+  {
+    "path": "SPRADEU2/SABOMBSZ.WAV"
+  },
+  {
+    "path": "SPRADEU2/SAGELDWE.WAV"
+  },
+  {
+    "path": "SPRADEU2/SAHAITAU.WAV"
+  },
+  {
+    "path": "SPRADEU2/SARUFSZ.WAV"
+  },
+  {
+    "path": "SPRADEU2/SCHIEF.WAV"
+  },
+  {
+    "path": "SPRADEU2/SCHIEFN.WAV"
+  },
+  {
+    "path": "SPRADEU2/SCHIEFV.WAV"
+  },
+  {
+    "path": "SPRADEU2/SCHMIER.WAV"
+  },
+  {
+    "path": "SPRADEU2/SPHINX.WAV"
+  },
+  {
+    "path": "SPRADEU2/SPHINXN.WAV"
+  },
+  {
+    "path": "SPRADEU2/SPHINXV.WAV"
+  },
+  {
+    "path": "SPRADEU2/SPPLEI.WAV"
+  },
+  {
+    "path": "SPRADEU2/SPVERK.WAV"
+  },
+  {
+    "path": "SPRADEU2/SPVERK2.WAV"
+  },
+  {
+    "path": "SPRADEU2/STINK.WAV"
+  },
+  {
+    "path": "SPRADEU2/STINKNIC.WAV"
+  },
+  {
+    "path": "SPRADEU2/STONE.WAV"
+  },
+  {
+    "path": "SPRADEU2/STONEN.WAV"
+  },
+  {
+    "path": "SPRADEU2/STONEV.WAV"
+  },
+  {
+    "path": "SPRADEU2/STRASS.WAV"
+  },
+  {
+    "path": "SPRADEU2/STRKAPUT.WAV"
+  },
+  {
+    "path": "SPRADEU2/STURM.WAV"
+  },
+  {
+    "path": "SPRADEU2/STURMVOR.WAV"
+  },
+  {
+    "path": "SPRADEU2/SURFSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU2/SURFVER.WAV"
+  },
+  {
+    "path": "SPRADEU2/SURFWM.WAV"
+  },
+  {
+    "path": "SPRADEU2/TENNIS.WAV"
+  },
+  {
+    "path": "SPRADEU2/TENNISVE.WAV"
+  },
+  {
+    "path": "SPRADEU2/TENNSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU2/URLAUBER.WAV"
+  },
+  {
+    "path": "SPRADEU2/ZUM1.WAV"
+  },
+  {
+    "path": "SPRADEU2/ZUM2.WAV"
+  },
+  {
+    "path": "SPRADEU2/ZUM3.WAV"
+  },
+  {
+    "path": "SPRADEU3/ARBFAUL.WAV"
+  },
+  {
+    "path": "SPRADEU3/BIGBEN.WAV"
+  },
+  {
+    "path": "SPRADEU3/BIGBENN.WAV"
+  },
+  {
+    "path": "SPRADEU3/BIGBENV.WAV"
+  },
+  {
+    "path": "SPRADEU3/BRANDEN.WAV"
+  },
+  {
+    "path": "SPRADEU3/BRANDENN.WAV"
+  },
+  {
+    "path": "SPRADEU3/BRANDENV.WAV"
+  },
+  {
+    "path": "SPRADEU3/EIFEL.WAV"
+  },
+  {
+    "path": "SPRADEU3/EIFELN.WAV"
+  },
+  {
+    "path": "SPRADEU3/EIFELV.WAV"
+  },
+  {
+    "path": "SPRADEU3/ERDBEBEN.WAV"
+  },
+  {
+    "path": "SPRADEU3/ERDVOR.WAV"
+  },
+  {
+    "path": "SPRADEU3/EXPLOS.WAV"
+  },
+  {
+    "path": "SPRADEU3/FLUGAB.WAV"
+  },
+  {
+    "path": "SPRADEU3/FREI.WAV"
+  },
+  {
+    "path": "SPRADEU3/FREIN.WAV"
+  },
+  {
+    "path": "SPRADEU3/FREIV.WAV"
+  },
+  {
+    "path": "SPRADEU3/GELD.WAV"
+  },
+  {
+    "path": "SPRADEU3/HAIE.WAV"
+  },
+  {
+    "path": "SPRADEU3/MSHONACH.WAV"
+  },
+  {
+    "path": "SPRADEU3/MSHOSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU3/MSHOVOR.WAV"
+  },
+  {
+    "path": "SPRADEU3/NACHLAS.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB1.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB10.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB11.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB12.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB13.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB14.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB15.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB16.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB17.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB18.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB2.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB3.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB4.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB5.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB6.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB7.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB8.WAV"
+  },
+  {
+    "path": "SPRADEU3/NEUGEB9.WAV"
+  },
+  {
+    "path": "SPRADEU3/OELPEST.WAV"
+  },
+  {
+    "path": "SPRADEU3/OELVOR.WAV"
+  },
+  {
+    "path": "SPRADEU3/OSTER.WAV"
+  },
+  {
+    "path": "SPRADEU3/OSTERN.WAV"
+  },
+  {
+    "path": "SPRADEU3/OSTERV.WAV"
+  },
+  {
+    "path": "SPRADEU3/PIRANISZ.WAV"
+  },
+  {
+    "path": "SPRADEU3/POOLUNF.WAV"
+  },
+  {
+    "path": "SPRADEU3/PYARAMID.WAV"
+  },
+  {
+    "path": "SPRADEU3/PYRAMID.WAV"
+  },
+  {
+    "path": "SPRADEU3/PYRAMIDN.WAV"
+  },
+  {
+    "path": "SPRADEU3/PYRAMIDV.WAV"
+  },
+  {
+    "path": "SPRADEU3/RATTE.WAV"
+  },
+  {
+    "path": "SPRADEU3/RUFDOOF.WAV"
+  },
+  {
+    "path": "SPRADEU3/RUTSCH.WAV"
+  },
+  {
+    "path": "SPRADEU3/SABAUSZ.WAV"
+  },
+  {
+    "path": "SPRADEU3/SABENT.WAV"
+  },
+  {
+    "path": "SPRADEU3/SABOMBSZ.WAV"
+  },
+  {
+    "path": "SPRADEU3/SAGELDWE.WAV"
+  },
+  {
+    "path": "SPRADEU3/SAHAITAU.WAV"
+  },
+  {
+    "path": "SPRADEU3/SARUFSZ.WAV"
+  },
+  {
+    "path": "SPRADEU3/SCHIEF.WAV"
+  },
+  {
+    "path": "SPRADEU3/SCHIEFN.WAV"
+  },
+  {
+    "path": "SPRADEU3/SCHIEFV.WAV"
+  },
+  {
+    "path": "SPRADEU3/SCHMIER.WAV"
+  },
+  {
+    "path": "SPRADEU3/SPHINX.WAV"
+  },
+  {
+    "path": "SPRADEU3/SPHINXN.WAV"
+  },
+  {
+    "path": "SPRADEU3/SPHINXV.WAV"
+  },
+  {
+    "path": "SPRADEU3/SPPLEI.WAV"
+  },
+  {
+    "path": "SPRADEU3/SPVERK.WAV"
+  },
+  {
+    "path": "SPRADEU3/SPVERK2.WAV"
+  },
+  {
+    "path": "SPRADEU3/STINK.WAV"
+  },
+  {
+    "path": "SPRADEU3/STINKNIC.WAV"
+  },
+  {
+    "path": "SPRADEU3/STONE.WAV"
+  },
+  {
+    "path": "SPRADEU3/STONEN.WAV"
+  },
+  {
+    "path": "SPRADEU3/STONEV.WAV"
+  },
+  {
+    "path": "SPRADEU3/STRASS.WAV"
+  },
+  {
+    "path": "SPRADEU3/STRKAPUT.WAV"
+  },
+  {
+    "path": "SPRADEU3/STURM.WAV"
+  },
+  {
+    "path": "SPRADEU3/STURMVOR.WAV"
+  },
+  {
+    "path": "SPRADEU3/SURFSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU3/SURFVER.WAV"
+  },
+  {
+    "path": "SPRADEU3/SURFWM.WAV"
+  },
+  {
+    "path": "SPRADEU3/TENNIS.WAV"
+  },
+  {
+    "path": "SPRADEU3/TENNISVE.WAV"
+  },
+  {
+    "path": "SPRADEU3/TENNSTAT.WAV"
+  },
+  {
+    "path": "SPRADEU3/URLAUBER.WAV"
+  },
+  {
+    "path": "SPRADEU3/ZUM1.WAV"
+  },
+  {
+    "path": "SPRADEU3/ZUM2.WAV"
+  },
+  {
+    "path": "SPRADEU3/ZUM3.WAV"
+  },
+  {
+    "path": "SZENARIO/GELD.HIS"
+  },
+  {
+    "path": "SZENARIO/KOENIG.HIS"
+  },
+  {
+    "path": "SZENARIO/LUXUS.HIS"
+  },
+  {
+    "path": "SZENARIO/OEKO.HIS"
+  },
+  {
+    "path": "SZENARIO/SURFER.HIS"
+  },
+  {
+    "path": "SZENARIO/URLAUBER.HIS"
+  },
+  {
+    "path": "TEXTE/AUKTION.TXT"
+  },
+  {
+    "path": "TEXTE/AUSWAHL.TXT"
+  },
+  {
+    "path": "TEXTE/BAUMENU.TXT"
+  },
+  {
+    "path": "TEXTE/FEHLER.TXT"
+  },
+  {
+    "path": "TEXTE/GELDMENU.TXT"
+  },
+  {
+    "path": "TEXTE/HAUPTSCH.TXT"
+  },
+  {
+    "path": "TEXTE/HAUSNAME.TXT"
+  },
+  {
+    "path": "TEXTE/HIGHSCOR.TXT"
+  },
+  {
+    "path": "TEXTE/INFOBOX.TXT"
+  },
+  {
+    "path": "TEXTE/MODATYP.TXT"
+  },
+  {
+    "path": "TEXTE/MONATE.TXT"
+  },
+  {
+    "path": "TEXTE/NACHRICH.TXT"
+  },
+  {
+    "path": "TEXTE/NAMEN.TXT"
+  },
+  {
+    "path": "TEXTE/OPTIONEN.TXT"
+  },
+  {
+    "path": "TEXTE/SABOTAGE.TXT"
+  },
+  {
+    "path": "TEXTE/SABOTEXT.TXT"
+  },
+  {
+    "path": "TEXTE/SCHLUSS.TXT"
+  },
+  {
+    "path": "TEXTE/SONSTIGE.TXT"
+  },
+  {
+    "path": "TEXTE/START.TXT"
+  },
+  {
+    "path": "TEXTE/SZENARIO.TXT"
+  },
+  {
+    "path": "TEXTE/UEBERMAP.TXT"
+  },
+  {
+    "path": "TEXTE/UMENU.TXT"
+  },
+  {
+    "path": "TEXTE/WASNUN.TXT"
+  }
+]

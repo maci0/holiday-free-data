@@ -1,0 +1,36 @@
+# Holiday Free Data
+
+Replacement asset drafts for the German and English editions of [Holiday Island](https://github.com/maci0/holidaydecomp). The pack uses new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
+
+## Browse the catalog
+
+Run from the repository root.
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1
+```
+
+Open [the asset browser](http://127.0.0.1:8000/browser/). Filter by edition, format, or status. Open a row to preview artwork, speech, music, video, text, or terrain and download the corresponding file.
+
+- `pack/` contains German and shared native-format drafts.
+- `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
+- `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
+- `catalog.json` records status, provenance by method, preview paths, and native file hashes.
+
+## Coverage and compatibility
+
+The German catalog covers the 799 native asset paths in the local German extraction. The English catalog combines shared paths, path references recovered from the English Pascal source, and candidate filenames for localized assets. An English media extraction is still needed to verify the inventory, especially speech filenames and the dimensions of English-only bitmaps.
+
+Draft coverage means a newly made file exists. Many bitmaps use procedural art families, speech uses new announcement text, and movies use short animated postcards. Sprite-sheet crops, event semantics, UI copy placement, and legacy playback still need in-game review. Rows marked **Missing** need a native file. Terrain designs require native map and scenario serialization. Several gameplay tables remain open.
+
+The current draft cannot serve as a standalone playable data pack. The game binaries and runtime dependencies are distributed separately from this project.
+
+## Build
+
+Use Python 3.11 or newer, Pillow 12 or newer, FFmpeg with Cinepak and VP9 support, and eSpeak NG. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. It needs no copy of the game.
+
+`scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
+
+## License
+
+New content and repository code are dedicated under [CC0 1.0 Universal](LICENSE). The game's name identifies the compatibility target.

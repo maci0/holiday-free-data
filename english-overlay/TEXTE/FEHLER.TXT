@@ -1,0 +1,31 @@
+ 1 Choose a building site.
+ 2 This tile is occupied.
+ 3 The site is too small.
+ 4 The slope is too steep.
+ 5 The bay is too shallow.
+ 6 The site needs a road.
+ 7 Funds are too low.
+ 8 Move closer to shore.
+ 9 The site needs a utility connection.
+10 Ask the planning office.
+11 This business is closed.
+12 The site is outside the island.
+13 Choose a water tile.
+14 Choose a land tile.
+15 Limit reached.
+16 This site is reserved.
+17 The connection is blocked.
+18 The ground is uneven.
+19 Another operator owns this site.
+20 There is nothing to remove.
+21 The job is queued.
+22 A job is already underway.
+23 This area is closed.
+24 Choose a different direction.
+25 This site is already serviced.
+26 This strip is protected.
+27 Complete the selection.
+28 Move away from the edge.
+29 Permission is pending.
+30 Choose another site.
+31 Action cancelled.

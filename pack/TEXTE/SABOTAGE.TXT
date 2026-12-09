@@ -1,0 +1,56 @@
+Ziel
+Aufwand
+Pool sperren
+SAPIRANH.BMP
+Der Bademeister meldet ein Problem.
+Der Auftrag kostet Geld.
+900
+    1    2   -1   -1   -1   -1
+Ruf stoeren
+SARUF.BMP
+Am Kai haengt ein falsches Flugblatt.
+Der Auftrag kostet Geld.
+1150
+    2    3   -1   -1   -1   -1
+Hafen blockieren
+SASTRASS.BMP
+Eine Lieferung versperrt die Zufahrt.
+Der Auftrag kostet Geld.
+1400
+    3    4   -1   -1   -1   -1
+Lager pruefen
+SARATTE.BMP
+Im Vorratsraum beginnt eine Kontrolle.
+Der Auftrag kostet Geld.
+1650
+    4    5   -1   -1   -1   -1
+Baustelle sperren
+SASPRENG.BMP
+Das Bauamt haelt die Arbeit an.
+Der Auftrag kostet Geld.
+1900
+    5    6   -1   -1   -1   -1
+Warnflagge
+SAHAITAU.BMP
+Die Wache ruft alle Badenden ans Ufer.
+Der Auftrag kostet Geld.
+2150
+    6    7   -1   -1   -1   -1
+Bad schliessen
+SAOELAUF.BMP
+Am Ufer laeuft eine Reinigung.
+Der Auftrag kostet Geld.
+2400
+    7    8   -1   -1   -1   -1
+Zugang sperren
+SASTURM.BMP
+Der Weg zum Anleger ist gesperrt.
+Der Auftrag kostet Geld.
+2650
+    8    9   -1   -1   -1   -1
+Betrieb anhalten
+SASTINK.BMP
+Der Hausdienst untersucht eine Stoerung.
+Der Auftrag kostet Geld.
+2900
+    9   10   -1   -1   -1   -1

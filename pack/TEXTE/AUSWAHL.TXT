@@ -1,0 +1,9 @@
+Baukategorien
+Unterkunft
+Gastronomie
+Freizeit
+Hafen
+Verkehr
+Versorgung
+Landschaft
+Sonderbauten

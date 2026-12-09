@@ -1,0 +1,9 @@
+Build categories
+Lodging
+Dining
+Leisure
+Harbor
+Transport
+Utilities
+Landscape
+Landmarks

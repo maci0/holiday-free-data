@@ -1,0 +1,11 @@
+Business directory
+Name
+Occupancy
+Condition
+Return
+Sort
+Previous page
+Next page
+Show
+All businesses
+Close

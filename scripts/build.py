@@ -1,0 +1,416 @@
+"""Render the replacement pack and browser previews from format metadata."""
+import hashlib
+import json
+import math
+from pathlib import Path
+import random
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
+import wave
+from typing import TypedDict, NotRequired
+from collections.abc import Sequence
+
+from PIL import Image, ImageDraw, ImageFont
+
+from content import CAPTIONS, TABLES
+import english
+from island_layout import design
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "pack"
+PREVIEWS = ROOT / "browser/previews"
+TAU = math.tau
+INK = "#182e39"
+FOAM = "#b7dfcb"
+SAND = "#efc891"
+WATER = "#377a8a"
+LEAF = "#417368"
+GLYPHS = " " + "".join(chr(i) for i in range(33,127)) + "äöüÄÖÜßéèàç°£"
+ROOFS = ("#bd5d4d", "#405f7e", "#ac793c", "#655885")
+CLIPS = {
+    "titel": "Morgen in der Bucht", "abende": "Die letzte Faehre", "abgeld": "Volle Kasse",
+    "abking": "Die Inselkrone", "ableute": "Lichter am Kai", "abluxus": "Abend am Pool",
+    "aboeko": "Lagune unter Schutz", "abpleite": "Geschlossene Saison",
+    "absurfer": "Hinter der Brandung", "abrente": "Ein ruhiger Hafen",
+    "haitauch": "Schatten im Riff", "miss": "Wahl am Strand", "oel": "Alarm vor der Bucht",
+    "piranhas": "Unruhe im Wasser", "pleite": "Ein stiller Kai", "ratten": "Spuren am Pier",
+    "saufbier": "Fest am Hafen", "spreng": "Abriss am Morgen", "stink": "Wind vom Ufer",
+    "sunflow": "Sonne ueber dem Riff", "surfwm": "Wellen vor der Kueste",
+    "tennis": "Finale am Meer", "tuschel": "Geruechte am Kai",
+}
+
+
+class Entry(TypedDict):
+    path: str
+    size: NotRequired[list[int]]
+    edition: NotRequired[str]
+
+
+def seed(name: str) -> int:
+    return int.from_bytes(hashlib.sha256(name.lower().encode()).digest()[:8])
+
+
+def postcard(size: tuple[int, int], key: int, frame: int = 0) -> Image.Image:
+    """Draw a layered coastal scene with a moving sailboat and surf."""
+    w, h = size
+    rng = random.Random(key)
+    im = Image.new("RGB", size, ("#e8ac8d", "#dbb985", "#a4cbc7", "#cbadc6")[key % 4])
+    d = ImageDraw.Draw(im)
+    horizon = h * .43
+    sx, sy = w * rng.uniform(.55, .85), h * .23
+    radius = min(w, h) * .1
+    d.ellipse((sx-radius, sy-radius, sx+radius, sy+radius), fill="#fce0a4")
+    for layer, color in enumerate(("#8b9a98", "#5e8583", "#426d70")):
+        ridge = [(x, horizon - h * rng.uniform(.02, .15) * abs(math.sin(x/w*8 + layer)))
+                 for x in range(0, w + 1, max(1, w//22))]
+        d.polygon([(0, horizon), *ridge, (w, horizon), (w, h), (0, h)], fill=color)
+    d.rectangle((0, horizon, w, h), fill=WATER)
+    for index in range(34):
+        y = rng.uniform(horizon, h)
+        x = (rng.uniform(0, w) + frame * (1 + index % 3) * w / 720) % w
+        d.line((x, y, x + rng.uniform(.02, .16) * w, y),
+               fill=("#549ca0", "#6bb2ad", "#85c7b7")[index % 3])
+    d.polygon([(0,h*.82),(w*.16,h*.75),(w*.42,h*.79),(w*.63,h*.92),(w,h*.96),
+               (w,h),(0,h)], fill=FOAM)
+    d.polygon([(0,h*.86),(w*.16,h*.79),(w*.42,h*.84),(w*.63,h*.96),(w,h),
+               (0,h)], fill=SAND)
+    x = w * (.18 + (key % 38)/100 + frame/225)
+    y = h * .69
+    mast = h * .22
+    d.polygon([(x, y), (x+w*.16, y), (x+w*.128, y+h*.04), (x+w*.026, y+h*.04)], fill=INK)
+    d.polygon([(x+w*.075,y-mast),(x+w*.075,y-h*.015),(x+w*.006,y-h*.015)], fill="#fbebc3")
+    d.polygon([(x+w*.082,y-mast*.77),(x+w*.143,y-h*.016),(x+w*.082,y-h*.016)], fill=ROOFS[key%4])
+    return im
+
+
+def atlas(size: tuple[int, int], name: str, key: int) -> Image.Image:
+    w, h = size
+    im = Image.new("RGB", size, "#ff00ff")
+    d = ImageDraw.Draw(im)
+    rng = random.Random(key)
+    for y in range(0, h-16, 32):
+        for x in range(0, w-22, 44):
+            color = ROOFS[rng.randrange(len(ROOFS))]
+            lawn = LEAF if rng.randrange(3) else SAND
+            d.polygon([(x,y+21),(x+21,y+12),(x+42,y+21),(x+21,y+31)], fill=lawn)
+            if "HAUS" in name:
+                tall = rng.randrange(4, 12)
+                d.polygon([(x+8,y+22-tall),(x+22,y+28-tall),(x+22,y+28),(x+8,y+22)], fill=SAND)
+                d.polygon([(x+22,y+28-tall),(x+34,y+21-tall),(x+34,y+21),(x+22,y+28)], fill="#ad8566")
+                d.polygon([(x+6,y+22-tall),(x+18,y+12-tall),(x+36,y+21-tall),(x+22,y+29-tall)], fill=color)
+                d.line((x+18,y+12-tall,x+22,y+29-tall), fill="#f6d39e")
+            else:
+                d.line((x+5,y+21,x+21,y+14,x+37,y+21), fill=FOAM)
+                for _ in range(7):
+                    dx = rng.randrange(-7, 8)
+                    d.point((x+21+dx,y+rng.randrange(18,25)), fill=color)
+    return im
+
+
+def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
+    w, h = size
+    if name == "FONT":
+        im = Image.new("RGB", size)
+        d = ImageDraw.Draw(im)
+        d.rectangle((0,0,w-1,13), fill="white")
+        font = ImageFont.load_default(size=12)
+        for index, glyph in enumerate(GLYPHS):
+            for band in range(12):
+                shade = ("black" if band == 0 else (SAND,FOAM,"#ffffff",INK)[band%4])
+                d.text((index*12+1,14*band), glyph, font=font, fill=shade)
+        return im
+    if name.startswith(("GFX", "GROUND", "GRANIM")):
+        return atlas(size, name, key)
+    if name.startswith("BACK"):
+        im = Image.new("RGB", size, LEAF if name == "BACKGRAS" else SAND)
+        d = ImageDraw.Draw(im)
+        rng = random.Random(key)
+        for _ in range(w*h//8):
+            x, y = rng.randrange(w), rng.randrange(h)
+            d.line((x,y,x+1,y), fill=rng.choice((FOAM, WATER) if name == "BACKGRAS" else ("#f9dca2", "#c99c75")))
+        return im
+    if name == "AUTO":
+        im = Image.new("RGB", size, "#ff00ff")
+        d = ImageDraw.Draw(im)
+        for y in range(0,h-13,16):
+            for x in range(0,w-23,26):
+                color = ROOFS[(x//26+y//16)%len(ROOFS)]
+                d.rounded_rectangle((x+2,y+5,x+22,y+11), radius=2, fill=color, outline=INK)
+                d.polygon([(x+6,y+5),(x+10,y+1),(x+16,y+1),(x+20,y+5)], fill=FOAM)
+                for axle in (6,18):
+                    d.ellipse((x+axle-2,y+9,x+axle+2,y+13), fill=INK, outline="#9badab")
+        return im
+    if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH", "AUKTBILD")):
+        return postcard(size, key)
+    pressed = name.endswith(("PR", "PRES"))
+    im = Image.new("RGB", size, INK)
+    d = ImageDraw.Draw(im)
+    if min(w, h) > 2:
+        d.rounded_rectangle((1, 1, w-2, h-2), radius=min(w,h)//5,
+                            fill=LEAF if pressed else WATER, outline=FOAM)
+    if w >= 200 and h >= 150:
+        d.rectangle((12, 20, w-13, h-16), fill="#f0dbad", outline=ROOFS[0], width=2)
+        d.line((14, 26, w-15, 26), fill=SAND, width=2)
+        return im
+    if min(w,h) > 8 and w/h < 8:
+        x,y = w//2,h//2
+        r = min(w,h)//3
+        stroke = max(1,r//4)
+        direction = next((direction for direction,tokens in (
+            ("down",("DOWN","DOW","SU")), ("up",("UP","NO")),
+            ("left",("LINK","WE","SCRLI")), ("right",("RECH","SCRRE"))
+        ) if any(token in name for token in tokens)),None)
+        if direction == "down":
+            d.polygon([(x-r,y-r//2),(x+r,y-r//2),(x,y+r)], fill=SAND)
+        elif direction == "up":
+            d.polygon([(x-r,y+r//2),(x+r,y+r//2),(x,y-r)], fill=SAND)
+        elif direction == "left":
+            d.polygon([(x+r//2,y-r),(x+r//2,y+r),(x-r,y)], fill=SAND)
+        elif direction == "right":
+            d.polygon([(x-r//2,y-r),(x-r//2,y+r),(x+r,y)], fill=SAND)
+        elif name.startswith(("CLOSE","EXIT","MENUEX")):
+            d.line((x-r,y-r,x+r,y+r), fill=SAND, width=stroke)
+            d.line((x-r,y+r,x+r,y-r), fill=SAND, width=stroke)
+        elif name.startswith(("OPTCH","OPTRA","PROZENT")):
+            d.ellipse((x-r,y-r,x+r,y+r), outline=SAND, width=stroke)
+            if pressed:
+                d.ellipse((x-r//2,y-r//2,x+r//2,y+r//2), fill=SAND)
+        elif name.startswith(("GELD","BIL")):
+            d.ellipse((x-r,y-r,x+r,y+r), fill="#d1ac77", outline=SAND)
+            d.line((x,y-r//2,x,y+r//2), fill=INK, width=stroke)
+        elif name.startswith(("BMB","BMDR","STKN","STRAKN")):
+            d.polygon([(x-r,y),(x,y-r),(x+r,y)], fill=SAND)
+            d.rectangle((x-r//2,y,x+r//2,y+r), fill=FOAM)
+        else:
+            d.polygon([(x-r,y),(x,y-r),(x+r,y),(x,y+r)], fill=ROOFS[key%4])
+            d.line((x-r//2,y,x+r//2,y), fill=FOAM)
+    return im
+
+
+def effect(rate: int, key: int, name: str) -> bytes:
+    rng = random.Random(key)
+    duration = 1.8 if any(t in name for t in ("brandung", "motor", "disco", "elektr", "flieg")) else .25 + key%75/100
+    base = 100 + key%420
+    noise = 0.0
+    samples = bytearray()
+    for i in range(int(rate*duration)):
+        t = i/rate
+        noise = .84*noise + .16*rng.uniform(-1,1)
+        phase = TAU*base*(t - t*t/(3*duration))
+        envelope = min(1, t/.015) * (1-t/duration)**1.5
+        mix = .25 if any(t in name for t in ("brandung", "press", "expl", "crash", "saege")) else .8
+        v = mix * (math.sin(phase) + .25*math.sin(2.03*phase)) + (1-mix)*noise*2
+        samples.append(round(128 + 75*v*envelope))
+    return bytes(samples)
+
+
+def write_wave(path: Path, samples: bytes, rate: int) -> None:
+    with wave.open(str(path), "wb") as wav:
+        wav.setparams((1, 1, rate, 0, "NONE", "not compressed"))
+        wav.writeframes(samples)
+
+
+def vlq(value: int) -> bytes:
+    octets = [value & 127]
+    while value >= 128:
+        value >>= 7
+        octets.insert(0, 128 | (value & 127))
+    return bytes(octets)
+
+
+def music(key: int) -> tuple[bytes, bytes]:
+    rng = random.Random(key)
+    root = 55 + key%8
+    scale = (0,2,4,5,7,9,11)
+    progression = (0,5,3,4,0,3,1,4)
+    tempo = 380_000 + key%170_000
+    track = b"\x00\xff\x51\x03" + tempo.to_bytes(3,"big") + bytes([0,192, 8+key%7,0,193,32])
+    rate = 11025
+    beat = tempo/1_000_000
+    samples = bytearray()
+    for chord in progression:
+        bass = root + scale[chord] - 12
+        for step in range(8):
+            degree = chord + rng.choice((0,2,4,6) if step%2 == 0 else (1,3,5,7))
+            note = root + scale[degree%7] + 12*(degree//7)
+            track += bytes([0,144,note,72,0,145,bass,48,96,128,note,0,0,129,bass,0])
+            a,b = (440*2**((pitch-69)/12) for pitch in (note,bass))
+            for i in range(round(beat*rate/2)):
+                t = i/rate
+                env = min(1,t/.012) * math.exp(-10*t)
+                mix = .68*math.sin(TAU*a*t) + .22*math.sin(TAU*b*t) + .10*math.sin(TAU*2*a*t)
+                samples.append(round(128 + 76*env*mix))
+    track += b"\x00\xff\x2f\x00"
+    return b"MThd\0\0\0\6\0\0\0\1\0\xc0MTrk" + len(track).to_bytes(4,"big") + track, bytes(samples)
+
+
+def speech(name: str, en: bool) -> str:
+    if en:
+        if name.startswith("neugeb"):
+            return f"Business number {name[6:]} opens on the waterfront today."
+        topics = {
+            "flug": "The airfield reports a clear runway.", "surf": "High waves are breaking by the reef.",
+            "tenn": "Play starts this afternoon.", "oel": "The harbor watch has closed the bay.",
+            "sturm": "All boats should stay in port.", "hai": "The bathing area is temporarily closed.",
+            "ratte": "Harbor staff are checking the stores on the pier.",
+            "geld": "The cash statement is available at the office.",
+        }
+        for prefix, message in topics.items():
+            if prefix in name:
+                return message
+        bulletins = ("Maintenance crews are working along the north shore.",
+                     "The harbor office has posted the new timetable.",
+                     "The promenade has reopened after the morning inspection.",
+                     "The afternoon ferry is on schedule.",
+                     "Small boats can use the east landing again.",
+                     "The lookout reports calm weather over the bay.")
+        return bulletins[seed(name)%len(bulletins)]
+    topics = {
+        "flug": "Das Flugfeld meldet freie Bahn.", "surf": "Heute laufen hohe Wellen am Riff.",
+        "tenn": "Das Turnier beginnt am Nachmittag.", "oel": "Die Hafenwache sperrt die Bucht.",
+        "sturm": "Boote sollen im Hafen bleiben.", "hai": "Die Badezone bleibt vorerst geschlossen.",
+        "ratte": "Am Pier kontrolliert das Hafenamt die Vorratslager.",
+        "geld": "Der Kassenstand liegt am Schalter aus.", "str": "Die Zufahrt wird heute geprueft.",
+        "msho": "Auf der Promenade beginnt das Sommerfest.",
+        "neugeb": "Am Ufer nimmt ein neuer Betrieb Gaeste auf.",
+    }
+    if name.startswith("neugeb"):
+        return "Am Ufer nimmt Betrieb Nummer " + name[6:] + " heute Gaeste auf."
+    for prefix, line in topics.items():
+        if prefix in name:
+            return line
+    subjects = ("Die Hafenwache", "Der Inseldienst", "Die Gemeinde", "Das Strandbuero")
+    reports = ("prueft die Lage am Nordufer", "meldet Betrieb am Anleger", "oeffnet den Weg zur Bucht",
+               "bittet um Geduld auf der Promenade", "haengt den neuen Fahrplan aus", "meldet ruhiges Wetter")
+    key = seed(name)
+    return f"{subjects[key%len(subjects)]} {reports[(key//len(subjects))%len(reports)]}."
+
+
+def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
+    subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", *arguments],
+                   input=input_data, check=True)
+
+
+def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str) -> None:
+    # Cinepak's 4x4 blocks require whole dimensions.
+    w,h = (max(4,(n+3)//4*4) for n in size)
+    frames: list[bytes] = []
+    font = ImageFont.load_default(size=max(11,h//15))
+    for i in range(48):
+        im = postcard((w,h), key, i)
+        d = ImageDraw.Draw(im)
+        d.rectangle((0,h*.84,w,h), fill=INK)
+        d.text((w/2,h*.915), title, font=font, anchor="mm", fill=SAND)
+        if i == 16:
+            poster = im.copy()
+            poster.thumbnail((320,220))
+            poster.save(preview.with_suffix(".png"))
+        frames.append(im.tobytes())
+    raw = b"".join(frames)
+    args = ("-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r","16","-i","pipe:0")
+    ffmpeg(*args,"-vcodec","cinepak","-max_strips","2",str(path),input_data=raw)
+    ffmpeg(*args,"-vcodec","libvpx-vp9","-b:v","0","-crf","30","-threads","1",
+           str(preview.with_suffix(".webm")),input_data=raw)
+
+
+def lines(path: Path, rows: Sequence[str]) -> None:
+    path.write_bytes(("\r\n".join(rows)+"\r\n").encode("cp1252"))
+
+
+def build(entry: Entry) -> dict[str, object]:
+    relative = Path(entry["path"])
+    en = entry.get("edition") == "English"
+    path = (ROOT / "english-overlay" if en else OUT) / relative
+    kind = relative.suffix.lower()[1:]
+    name = path.stem.lower()
+    key = seed(name)
+    preview = PREVIEWS / ("en" if en else "de") / relative
+    row: dict[str, object] = {
+        "path": entry["path"], "kind": kind, "status": "missing", "method": "",
+        "edition": "English" if en else ("German" if relative.parts[0] in
+            {"TEXTE", "SPRADEU1", "SPRADEU2", "SPRADEU3", "DATA", "SZENARIO", "MAPS"} else "Shared"),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    preview.parent.mkdir(parents=True, exist_ok=True)
+    if kind == "bmp":
+        w,h = entry["size"]
+        im = bitmap((w,h), name.upper(), key)
+        im.quantize(colors=256).save(path)
+        im.save(preview.with_suffix(".png"))
+        row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
+        row["method"] = "Procedural coastal art, native canvas size"
+    elif kind == "ico":
+        postcard((64,64), key).save(path, sizes=[(16,16),(32,32),(48,48)], bitmap_format="bmp")
+        row["method"] = "Original coastal illustration"
+    elif kind == "wav":
+        rate = 11025 if relative.parts[0] == "SOUNDLO" else 22050
+        if relative.parts[0].startswith(("SPRADEU","SPRACHE")):
+            voices = ("en-gb+m1","en-gb+f2","en-gb+m3") if en else ("de+m1","de+f2","de+m3")
+            voice = voices[int(relative.parts[0][-1])-1]
+            wav = subprocess.check_output(["espeak-ng","--stdout","-v",voice,"-s","148",speech(name,en)])
+            ffmpeg("-i","pipe:0","-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path),input_data=wav)
+            row["method"] = "New announcement, synthesized speech"
+        else:
+            write_wave(path,effect(rate,key,name),rate)
+            row["method"] = "Synthesized effects, mono PCM"
+    elif kind == "mid":
+        midi, samples = music(key)
+        path.write_bytes(midi)
+        write_wave(preview.with_suffix(".wav"),samples,11025)
+        row["preview"] = preview.with_suffix(".wav").relative_to(ROOT).as_posix()
+        row["method"] = "New melody and bass arrangement"
+    elif kind == "avi":
+        w,h = entry["size"]
+        movie(path,preview,(w,h),key,(english.CLIPS if en else CLIPS)[name])
+        row["preview"] = preview.with_suffix(".webm").relative_to(ROOT).as_posix()
+        row["poster"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
+        row["method"] = "Original animated coastal scene, Cinepak"
+    elif kind in {"map", "his"}:
+        source = ROOT / "terrain" / ("en" if en else "de") / relative.with_suffix(".json")
+        source.parent.mkdir(parents=True, exist_ok=True)
+        image = preview.with_suffix(".png")
+        design(source, key + int(en), image)
+        row["preview"] = image.relative_to(ROOT).as_posix()
+        row["design"] = source.relative_to(ROOT).as_posix()
+        row["method"] = "Original terrain design. Native save serialization pending."
+        return row
+    elif kind in {"dat", "txt"}:
+        content = (TABLES if kind == "dat" else CAPTIONS).get(name.upper())
+        if name in {"fontdat1", "fontdat2"}:
+            font = ImageFont.load_default(size=12)
+            chars = [bytes([i]).decode("cp1252",errors="replace") for i in range(256)]
+            metrics = []
+            for char in chars:
+                glyph = char if char in GLYPHS else " "
+                metrics.append(GLYPHS.index(glyph) if name == "fontdat1" else min(12,max(1,round(font.getlength(glyph))+1)))
+            content = ["".join(f"{value:5d}" for value in metrics[i:i+8]) for i in range(0,256,8)]
+        if en:
+            if name == "modatyp" and kind == "dat":
+                content = english.ECONOMY
+            elif kind == "txt":
+                content = english.CAPTIONS.get(name.upper())
+        if content is not None:
+            lines(path, content)
+            row["method"] = "New text or table values"
+    if row["method"]:
+        assert path.is_file() and path.stat().st_size > 0, relative
+        row["status"] = "draft"
+        row["file"] = path.relative_to(ROOT).as_posix()
+        row["sha256"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return row
+
+
+def main() -> None:
+    inventory: list[Entry] = json.loads((ROOT / "inventory.json").read_text())
+    overlay: list[Entry] = json.loads((ROOT / "english-inventory.json").read_text())
+    assert all(entry.get("edition") == "English" for entry in overlay)
+    inventory += overlay
+    assert len({(r.get("edition"), r["path"].casefold()) for r in inventory}) == len(inventory)
+    with ThreadPoolExecutor(max_workers=6) as workers:
+        rows = list(workers.map(build,inventory))
+    (ROOT / "catalog.json").write_text(json.dumps(rows,indent=2,ensure_ascii=False)+"\n")
+    print(f"{sum(row['status']=='draft' for row in rows)} drafts / {len(rows)} entries")
+
+
+if __name__ == "__main__":
+    main()
