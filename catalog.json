@@ -11455,7 +11455,7 @@
     "preview": "browser/previews/en/UPGRADE/Challeng.png",
     "design": "terrain/en/UPGRADE/Challeng.json",
     "file": "english-overlay/UPGRADE/Challeng.his",
-    "sha256": "1a8eed37ee62885aa9b0965050862f8300b4279af9908682d89686346214b4fe"
+    "sha256": "f67cd38cb1eb499b9611a4b9c0fb1a6ed9066d020766763584cd3da25ec75278"
   },
   {
     "path": "UPGRADE/Hurryup.his",
