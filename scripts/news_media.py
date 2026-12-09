@@ -63,6 +63,8 @@ def headlines(english: bool) -> list[str]:
             (f"Versteigerung angekündigt: {name}.", f"Die Auktion beginnt. Angebot: {name}.",
              f"&1 erhält den Zuschlag für {name}.")
         )
+        if english and index == 0:
+            notices = ("The Moai statues are coming up for auction.", *notices[1:])
         messages[index * 3:index * 3 + 9] = [f"{notice}*" for notice in notices for _ in range(3)]
     incidents = {
         21: ("Ferienanlage steht zum Verkauf.", "Resort offered for sale."),

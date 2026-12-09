@@ -137,47 +137,47 @@
   {
     "path": "SPRACHE1/bigben.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Auction now open for Big Ben."
   },
   {
     "path": "SPRACHE1/bigbenn.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Bidding has closed for Big Ben."
   },
   {
     "path": "SPRACHE1/bigbenv.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Big Ben is coming up for auction."
   },
   {
     "path": "SPRACHE1/branden.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Auction now open for Brandenburg Gate."
   },
   {
     "path": "SPRACHE1/brandenn.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Bidding has closed for Brandenburg Gate."
   },
   {
     "path": "SPRACHE1/brandenv.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Brandenburg Gate is coming up for auction."
   },
   {
     "path": "SPRACHE1/eifel.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Auction now open for Eiffel Tower."
   },
   {
     "path": "SPRACHE1/eifeln.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Bidding has closed for Eiffel Tower."
   },
   {
     "path": "SPRACHE1/eifelv.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Eiffel Tower is coming up for auction."
   },
   {
     "path": "SPRACHE1/erdbeben.wav",
@@ -197,17 +197,17 @@
   {
     "path": "SPRACHE1/frei.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Auction now open for Statue of Liberty."
   },
   {
     "path": "SPRACHE1/frein.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Bidding has closed for Statue of Liberty."
   },
   {
     "path": "SPRACHE1/freiv.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Statue of Liberty is coming up for auction."
   },
   {
     "path": "SPRACHE1/geld.wav",
@@ -237,17 +237,17 @@
   {
     "path": "SPRACHE1/oster.wav",
     "voice": 1,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Moai statues."
   },
   {
     "path": "SPRACHE1/ostern.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Moai statues."
   },
   {
     "path": "SPRACHE1/osterv.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "The Moai statues are coming up for auction."
   },
   {
     "path": "SPRACHE1/piraniSZ.wav",
@@ -262,17 +262,17 @@
   {
     "path": "SPRACHE1/pyramid.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Auction now open for Pyramid."
   },
   {
     "path": "SPRACHE1/pyramidn.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Bidding has closed for Pyramid."
   },
   {
     "path": "SPRACHE1/pyramidv.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Pyramid is coming up for auction."
   },
   {
     "path": "SPRACHE1/ratte.wav",
@@ -317,17 +317,17 @@
   {
     "path": "SPRACHE1/schief.wav",
     "voice": 1,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Leaning Tower."
   },
   {
     "path": "SPRACHE1/schiefn.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Leaning Tower."
   },
   {
     "path": "SPRACHE1/schiefv.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Leaning Tower is coming up for auction."
   },
   {
     "path": "SPRACHE1/schmier.wav",
@@ -337,17 +337,17 @@
   {
     "path": "SPRACHE1/sphinx.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Auction now open for Sphinx."
   },
   {
     "path": "SPRACHE1/sphinxn.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Sphinx."
   },
   {
     "path": "SPRACHE1/sphinxv.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Sphinx is coming up for auction."
   },
   {
     "path": "SPRACHE1/spplei.wav",
@@ -377,17 +377,17 @@
   {
     "path": "SPRACHE1/stone.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Auction now open for Stonehenge."
   },
   {
     "path": "SPRACHE1/stonen.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Bidding has closed for Stonehenge."
   },
   {
     "path": "SPRACHE1/stonev.wav",
     "voice": 1,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Stonehenge is coming up for auction."
   },
   {
     "path": "SPRACHE1/strkaput.wav",
@@ -452,47 +452,47 @@
   {
     "path": "SPRACHE2/BIGBEN.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Auction now open for Big Ben."
   },
   {
     "path": "SPRACHE2/BIGBENN.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Bidding has closed for Big Ben."
   },
   {
     "path": "SPRACHE2/BIGBENV.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Big Ben is coming up for auction."
   },
   {
     "path": "SPRACHE2/BRANDEN.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Auction now open for Brandenburg Gate."
   },
   {
     "path": "SPRACHE2/BRANDENN.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Bidding has closed for Brandenburg Gate."
   },
   {
     "path": "SPRACHE2/BRANDENV.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Brandenburg Gate is coming up for auction."
   },
   {
     "path": "SPRACHE2/EIFEL.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Auction now open for Eiffel Tower."
   },
   {
     "path": "SPRACHE2/EIFELN.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Bidding has closed for Eiffel Tower."
   },
   {
     "path": "SPRACHE2/EIFELV.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Eiffel Tower is coming up for auction."
   },
   {
     "path": "SPRACHE2/ERDBEBEN.WAV",
@@ -517,17 +517,17 @@
   {
     "path": "SPRACHE2/FREI.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Auction now open for Statue of Liberty."
   },
   {
     "path": "SPRACHE2/FREIN.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Bidding has closed for Statue of Liberty."
   },
   {
     "path": "SPRACHE2/FREIV.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Statue of Liberty is coming up for auction."
   },
   {
     "path": "SPRACHE2/GELD.WAV",
@@ -667,17 +667,17 @@
   {
     "path": "SPRACHE2/OSTER.WAV",
     "voice": 2,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Moai statues."
   },
   {
     "path": "SPRACHE2/OSTERN.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Moai statues."
   },
   {
     "path": "SPRACHE2/OSTERV.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "The Moai statues are coming up for auction."
   },
   {
     "path": "SPRACHE2/PIRANISZ.WAV",
@@ -697,17 +697,17 @@
   {
     "path": "SPRACHE2/PYRAMID.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Auction now open for Pyramid."
   },
   {
     "path": "SPRACHE2/PYRAMIDN.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Bidding has closed for Pyramid."
   },
   {
     "path": "SPRACHE2/PYRAMIDV.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Pyramid is coming up for auction."
   },
   {
     "path": "SPRACHE2/RATTE.WAV",
@@ -757,17 +757,17 @@
   {
     "path": "SPRACHE2/SCHIEF.WAV",
     "voice": 2,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Leaning Tower."
   },
   {
     "path": "SPRACHE2/SCHIEFN.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Leaning Tower."
   },
   {
     "path": "SPRACHE2/SCHIEFV.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Leaning Tower is coming up for auction."
   },
   {
     "path": "SPRACHE2/SCHMIER.WAV",
@@ -777,17 +777,17 @@
   {
     "path": "SPRACHE2/SPHINX.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Auction now open for Sphinx."
   },
   {
     "path": "SPRACHE2/SPHINXN.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Sphinx."
   },
   {
     "path": "SPRACHE2/SPHINXV.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "The Sphinx is coming up for auction."
   },
   {
     "path": "SPRACHE2/SPPLEI.WAV",
@@ -817,17 +817,17 @@
   {
     "path": "SPRACHE2/STONE.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Auction now open for Stonehenge."
   },
   {
     "path": "SPRACHE2/STONEN.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Bidding has closed for Stonehenge."
   },
   {
     "path": "SPRACHE2/STONEV.WAV",
     "voice": 2,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Stonehenge is coming up for auction."
   },
   {
     "path": "SPRACHE2/STRASS.WAV",
@@ -907,47 +907,47 @@
   {
     "path": "SPRACHE3/BIGBEN.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Auction now open for Big Ben."
   },
   {
     "path": "SPRACHE3/BIGBENN.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Bidding has closed for Big Ben."
   },
   {
     "path": "SPRACHE3/BIGBENV.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Big Ben is coming up for auction."
   },
   {
     "path": "SPRACHE3/BRANDEN.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Auction now open for Brandenburg Gate."
   },
   {
     "path": "SPRACHE3/BRANDENN.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Bidding has closed for Brandenburg Gate."
   },
   {
     "path": "SPRACHE3/BRANDENV.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Brandenburg Gate is coming up for auction."
   },
   {
     "path": "SPRACHE3/EIFEL.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Auction now open for Eiffel Tower."
   },
   {
     "path": "SPRACHE3/EIFELN.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Bidding has closed for Eiffel Tower."
   },
   {
     "path": "SPRACHE3/EIFELV.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Eiffel Tower is coming up for auction."
   },
   {
     "path": "SPRACHE3/ERDBEBEN.WAV",
@@ -972,17 +972,17 @@
   {
     "path": "SPRACHE3/FREI.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Auction now open for Statue of Liberty."
   },
   {
     "path": "SPRACHE3/FREIN.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Bidding has closed for Statue of Liberty."
   },
   {
     "path": "SPRACHE3/FREIV.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Statue of Liberty is coming up for auction."
   },
   {
     "path": "SPRACHE3/GELD.WAV",
@@ -1122,17 +1122,17 @@
   {
     "path": "SPRACHE3/OSTER.WAV",
     "voice": 3,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Moai statues."
   },
   {
     "path": "SPRACHE3/OSTERN.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Moai statues."
   },
   {
     "path": "SPRACHE3/OSTERV.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "The Moai statues are coming up for auction."
   },
   {
     "path": "SPRACHE3/PIRANISZ.WAV",
@@ -1152,17 +1152,17 @@
   {
     "path": "SPRACHE3/PYRAMID.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Auction now open for Pyramid."
   },
   {
     "path": "SPRACHE3/PYRAMIDN.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Bidding has closed for Pyramid."
   },
   {
     "path": "SPRACHE3/PYRAMIDV.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Pyramid is coming up for auction."
   },
   {
     "path": "SPRACHE3/RATTE.WAV",
@@ -1212,17 +1212,17 @@
   {
     "path": "SPRACHE3/SCHIEF.WAV",
     "voice": 3,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Leaning Tower."
   },
   {
     "path": "SPRACHE3/SCHIEFN.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Leaning Tower."
   },
   {
     "path": "SPRACHE3/SCHIEFV.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Leaning Tower is coming up for auction."
   },
   {
     "path": "SPRACHE3/SCHMIER.WAV",
@@ -1232,17 +1232,17 @@
   {
     "path": "SPRACHE3/SPHINX.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Auction now open for Sphinx."
   },
   {
     "path": "SPRACHE3/SPHINXN.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Bidding has closed for Sphinx."
   },
   {
     "path": "SPRACHE3/SPHINXV.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Sphinx is coming up for auction."
   },
   {
     "path": "SPRACHE3/SPPLEI.WAV",
@@ -1272,17 +1272,17 @@
   {
     "path": "SPRACHE3/STONE.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Auction now open for Stonehenge."
   },
   {
     "path": "SPRACHE3/STONEN.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Bidding has closed for Stonehenge."
   },
   {
     "path": "SPRACHE3/STONEV.WAV",
     "voice": 3,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Stonehenge is coming up for auction."
   },
   {
     "path": "SPRACHE3/STRASS.WAV",

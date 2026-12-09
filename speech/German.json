@@ -137,47 +137,47 @@
   {
     "path": "SPRADEU1/bigben.wav",
     "voice": 1,
-    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+    "text": "Die Auktion beginnt. Angebot: Big Ben."
   },
   {
     "path": "SPRADEU1/bigbenn.wav",
     "voice": 1,
-    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Big Ben."
   },
   {
     "path": "SPRADEU1/bigbenv.wav",
     "voice": 1,
-    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+    "text": "Versteigerung angekündigt: Big Ben."
   },
   {
     "path": "SPRADEU1/branden.wav",
     "voice": 1,
-    "text": "Der Inseldienst meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Brandenburger Tor."
   },
   {
     "path": "SPRADEU1/brandenn.wav",
     "voice": 1,
-    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Brandenburger Tor."
   },
   {
     "path": "SPRADEU1/brandenv.wav",
     "voice": 1,
-    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+    "text": "Versteigerung angekündigt: Brandenburger Tor."
   },
   {
     "path": "SPRADEU1/eifel.wav",
     "voice": 1,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Eiffelturm."
   },
   {
     "path": "SPRADEU1/eifeln.wav",
     "voice": 1,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Eiffelturm."
   },
   {
     "path": "SPRADEU1/eifelv.wav",
     "voice": 1,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Versteigerung angekündigt: Eiffelturm."
   },
   {
     "path": "SPRADEU1/erdbeben.wav",
@@ -197,17 +197,17 @@
   {
     "path": "SPRADEU1/frei.wav",
     "voice": 1,
-    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+    "text": "Die Auktion beginnt. Angebot: Freiheitsstatue."
   },
   {
     "path": "SPRADEU1/frein.wav",
     "voice": 1,
-    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Freiheitsstatue."
   },
   {
     "path": "SPRADEU1/freiv.wav",
     "voice": 1,
-    "text": "Die Gemeinde prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Freiheitsstatue."
   },
   {
     "path": "SPRADEU1/geld.wav",
@@ -237,17 +237,17 @@
   {
     "path": "SPRADEU1/oster.wav",
     "voice": 1,
-    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+    "text": "Die Auktion beginnt. Angebot: Moai-Statuen."
   },
   {
     "path": "SPRADEU1/ostern.wav",
     "voice": 1,
-    "text": "Das Strandbüro prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Moai-Statuen."
   },
   {
     "path": "SPRADEU1/osterv.wav",
     "voice": 1,
-    "text": "Das Strandbüro prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Moai-Statuen."
   },
   {
     "path": "SPRADEU1/piraniSZ.wav",
@@ -262,17 +262,17 @@
   {
     "path": "SPRADEU1/pyramid.wav",
     "voice": 1,
-    "text": "Die Hafenwache prüft die Lage am Nordufer."
+    "text": "Die Auktion beginnt. Angebot: Pyramide."
   },
   {
     "path": "SPRADEU1/pyramidn.wav",
     "voice": 1,
-    "text": "Die Hafenwache prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Pyramide."
   },
   {
     "path": "SPRADEU1/pyramidv.wav",
     "voice": 1,
-    "text": "Der Inseldienst prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Pyramide."
   },
   {
     "path": "SPRADEU1/ratte.wav",
@@ -317,17 +317,17 @@
   {
     "path": "SPRADEU1/schief.wav",
     "voice": 1,
-    "text": "Die Gemeinde meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Schiefer Turm."
   },
   {
     "path": "SPRADEU1/schiefn.wav",
     "voice": 1,
-    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Schiefer Turm."
   },
   {
     "path": "SPRADEU1/schiefv.wav",
     "voice": 1,
-    "text": "Die Gemeinde meldet Betrieb am Anleger."
+    "text": "Versteigerung angekündigt: Schiefer Turm."
   },
   {
     "path": "SPRADEU1/schmier.wav",
@@ -337,17 +337,17 @@
   {
     "path": "SPRADEU1/sphinx.wav",
     "voice": 1,
-    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+    "text": "Die Auktion beginnt. Angebot: Sphinx."
   },
   {
     "path": "SPRADEU1/sphinxn.wav",
     "voice": 1,
-    "text": "Der Inseldienst meldet ruhiges Wetter."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Sphinx."
   },
   {
     "path": "SPRADEU1/sphinxv.wav",
     "voice": 1,
-    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+    "text": "Versteigerung angekündigt: Sphinx."
   },
   {
     "path": "SPRADEU1/spplei.wav",
@@ -377,17 +377,17 @@
   {
     "path": "SPRADEU1/stone.wav",
     "voice": 1,
-    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+    "text": "Die Auktion beginnt. Angebot: Stonehenge."
   },
   {
     "path": "SPRADEU1/stonen.wav",
     "voice": 1,
-    "text": "Die Gemeinde prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Stonehenge."
   },
   {
     "path": "SPRADEU1/stonev.wav",
     "voice": 1,
-    "text": "Der Inseldienst meldet Betrieb am Anleger."
+    "text": "Versteigerung angekündigt: Stonehenge."
   },
   {
     "path": "SPRADEU1/strkaput.wav",
@@ -452,47 +452,47 @@
   {
     "path": "SPRADEU2/BIGBEN.WAV",
     "voice": 2,
-    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+    "text": "Die Auktion beginnt. Angebot: Big Ben."
   },
   {
     "path": "SPRADEU2/BIGBENN.WAV",
     "voice": 2,
-    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Big Ben."
   },
   {
     "path": "SPRADEU2/BIGBENV.WAV",
     "voice": 2,
-    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+    "text": "Versteigerung angekündigt: Big Ben."
   },
   {
     "path": "SPRADEU2/BRANDEN.WAV",
     "voice": 2,
-    "text": "Der Inseldienst meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Brandenburger Tor."
   },
   {
     "path": "SPRADEU2/BRANDENN.WAV",
     "voice": 2,
-    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Brandenburger Tor."
   },
   {
     "path": "SPRADEU2/BRANDENV.WAV",
     "voice": 2,
-    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+    "text": "Versteigerung angekündigt: Brandenburger Tor."
   },
   {
     "path": "SPRADEU2/EIFEL.WAV",
     "voice": 2,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Eiffelturm."
   },
   {
     "path": "SPRADEU2/EIFELN.WAV",
     "voice": 2,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Eiffelturm."
   },
   {
     "path": "SPRADEU2/EIFELV.WAV",
     "voice": 2,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Versteigerung angekündigt: Eiffelturm."
   },
   {
     "path": "SPRADEU2/ERDBEBEN.WAV",
@@ -517,17 +517,17 @@
   {
     "path": "SPRADEU2/FREI.WAV",
     "voice": 2,
-    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+    "text": "Die Auktion beginnt. Angebot: Freiheitsstatue."
   },
   {
     "path": "SPRADEU2/FREIN.WAV",
     "voice": 2,
-    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Freiheitsstatue."
   },
   {
     "path": "SPRADEU2/FREIV.WAV",
     "voice": 2,
-    "text": "Die Gemeinde prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Freiheitsstatue."
   },
   {
     "path": "SPRADEU2/GELD.WAV",
@@ -667,17 +667,17 @@
   {
     "path": "SPRADEU2/OSTER.WAV",
     "voice": 2,
-    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+    "text": "Die Auktion beginnt. Angebot: Moai-Statuen."
   },
   {
     "path": "SPRADEU2/OSTERN.WAV",
     "voice": 2,
-    "text": "Das Strandbüro prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Moai-Statuen."
   },
   {
     "path": "SPRADEU2/OSTERV.WAV",
     "voice": 2,
-    "text": "Das Strandbüro prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Moai-Statuen."
   },
   {
     "path": "SPRADEU2/PIRANISZ.WAV",
@@ -697,17 +697,17 @@
   {
     "path": "SPRADEU2/PYRAMID.WAV",
     "voice": 2,
-    "text": "Die Hafenwache prüft die Lage am Nordufer."
+    "text": "Die Auktion beginnt. Angebot: Pyramide."
   },
   {
     "path": "SPRADEU2/PYRAMIDN.WAV",
     "voice": 2,
-    "text": "Die Hafenwache prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Pyramide."
   },
   {
     "path": "SPRADEU2/PYRAMIDV.WAV",
     "voice": 2,
-    "text": "Der Inseldienst prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Pyramide."
   },
   {
     "path": "SPRADEU2/RATTE.WAV",
@@ -757,17 +757,17 @@
   {
     "path": "SPRADEU2/SCHIEF.WAV",
     "voice": 2,
-    "text": "Die Gemeinde meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Schiefer Turm."
   },
   {
     "path": "SPRADEU2/SCHIEFN.WAV",
     "voice": 2,
-    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Schiefer Turm."
   },
   {
     "path": "SPRADEU2/SCHIEFV.WAV",
     "voice": 2,
-    "text": "Die Gemeinde meldet Betrieb am Anleger."
+    "text": "Versteigerung angekündigt: Schiefer Turm."
   },
   {
     "path": "SPRADEU2/SCHMIER.WAV",
@@ -777,17 +777,17 @@
   {
     "path": "SPRADEU2/SPHINX.WAV",
     "voice": 2,
-    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+    "text": "Die Auktion beginnt. Angebot: Sphinx."
   },
   {
     "path": "SPRADEU2/SPHINXN.WAV",
     "voice": 2,
-    "text": "Der Inseldienst meldet ruhiges Wetter."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Sphinx."
   },
   {
     "path": "SPRADEU2/SPHINXV.WAV",
     "voice": 2,
-    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+    "text": "Versteigerung angekündigt: Sphinx."
   },
   {
     "path": "SPRADEU2/SPPLEI.WAV",
@@ -817,17 +817,17 @@
   {
     "path": "SPRADEU2/STONE.WAV",
     "voice": 2,
-    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+    "text": "Die Auktion beginnt. Angebot: Stonehenge."
   },
   {
     "path": "SPRADEU2/STONEN.WAV",
     "voice": 2,
-    "text": "Die Gemeinde prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Stonehenge."
   },
   {
     "path": "SPRADEU2/STONEV.WAV",
     "voice": 2,
-    "text": "Der Inseldienst meldet Betrieb am Anleger."
+    "text": "Versteigerung angekündigt: Stonehenge."
   },
   {
     "path": "SPRADEU2/STRASS.WAV",
@@ -907,47 +907,47 @@
   {
     "path": "SPRADEU3/BIGBEN.WAV",
     "voice": 3,
-    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+    "text": "Die Auktion beginnt. Angebot: Big Ben."
   },
   {
     "path": "SPRADEU3/BIGBENN.WAV",
     "voice": 3,
-    "text": "Der Inseldienst bittet um Geduld auf der Promenade."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Big Ben."
   },
   {
     "path": "SPRADEU3/BIGBENV.WAV",
     "voice": 3,
-    "text": "Die Gemeinde hängt den neuen Fahrplan aus."
+    "text": "Big Ben kommt unter den Hammer."
   },
   {
     "path": "SPRADEU3/BRANDEN.WAV",
     "voice": 3,
-    "text": "Der Inseldienst meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Brandenburger Tor."
   },
   {
     "path": "SPRADEU3/BRANDENN.WAV",
     "voice": 3,
-    "text": "Das Strandbüro hängt den neuen Fahrplan aus."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Brandenburger Tor."
   },
   {
     "path": "SPRADEU3/BRANDENV.WAV",
     "voice": 3,
-    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+    "text": "Versteigerung angekündigt: Brandenburger Tor."
   },
   {
     "path": "SPRADEU3/EIFEL.WAV",
     "voice": 3,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Eiffelturm."
   },
   {
     "path": "SPRADEU3/EIFELN.WAV",
     "voice": 3,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Eiffelturm."
   },
   {
     "path": "SPRADEU3/EIFELV.WAV",
     "voice": 3,
-    "text": "Die Hafenwache meldet ruhiges Wetter."
+    "text": "Versteigerung angekündigt: Eiffelturm."
   },
   {
     "path": "SPRADEU3/ERDBEBEN.WAV",
@@ -972,17 +972,17 @@
   {
     "path": "SPRADEU3/FREI.WAV",
     "voice": 3,
-    "text": "Die Hafenwache öffnet den Weg zur Bucht."
+    "text": "Die Auktion beginnt. Angebot: Freiheitsstatue."
   },
   {
     "path": "SPRADEU3/FREIN.WAV",
     "voice": 3,
-    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Freiheitsstatue."
   },
   {
     "path": "SPRADEU3/FREIV.WAV",
     "voice": 3,
-    "text": "Die Gemeinde prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Freiheitsstatue."
   },
   {
     "path": "SPRADEU3/GELD.WAV",
@@ -1122,17 +1122,17 @@
   {
     "path": "SPRADEU3/OSTER.WAV",
     "voice": 3,
-    "text": "Die Hafenwache hängt den neuen Fahrplan aus."
+    "text": "Die Auktion beginnt. Angebot: Moai-Statuen."
   },
   {
     "path": "SPRADEU3/OSTERN.WAV",
     "voice": 3,
-    "text": "Das Strandbüro prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Moai-Statuen."
   },
   {
     "path": "SPRADEU3/OSTERV.WAV",
     "voice": 3,
-    "text": "Das Strandbüro prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Moai-Statuen."
   },
   {
     "path": "SPRADEU3/PIRANISZ.WAV",
@@ -1152,17 +1152,17 @@
   {
     "path": "SPRADEU3/PYRAMID.WAV",
     "voice": 3,
-    "text": "Die Hafenwache prüft die Lage am Nordufer."
+    "text": "Die Auktion beginnt. Angebot: Pyramide."
   },
   {
     "path": "SPRADEU3/PYRAMIDN.WAV",
     "voice": 3,
-    "text": "Die Hafenwache prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Pyramide."
   },
   {
     "path": "SPRADEU3/PYRAMIDV.WAV",
     "voice": 3,
-    "text": "Der Inseldienst prüft die Lage am Nordufer."
+    "text": "Versteigerung angekündigt: Pyramide."
   },
   {
     "path": "SPRADEU3/RATTE.WAV",
@@ -1212,17 +1212,17 @@
   {
     "path": "SPRADEU3/SCHIEF.WAV",
     "voice": 3,
-    "text": "Die Gemeinde meldet ruhiges Wetter."
+    "text": "Die Auktion beginnt. Angebot: Schiefer Turm."
   },
   {
     "path": "SPRADEU3/SCHIEFN.WAV",
     "voice": 3,
-    "text": "Der Inseldienst öffnet den Weg zur Bucht."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Schiefer Turm."
   },
   {
     "path": "SPRADEU3/SCHIEFV.WAV",
     "voice": 3,
-    "text": "Die Gemeinde meldet Betrieb am Anleger."
+    "text": "Versteigerung angekündigt: Schiefer Turm."
   },
   {
     "path": "SPRADEU3/SCHMIER.WAV",
@@ -1232,17 +1232,17 @@
   {
     "path": "SPRADEU3/SPHINX.WAV",
     "voice": 3,
-    "text": "Die Hafenwache bittet um Geduld auf der Promenade."
+    "text": "Die Auktion beginnt. Angebot: Sphinx."
   },
   {
     "path": "SPRADEU3/SPHINXN.WAV",
     "voice": 3,
-    "text": "Der Inseldienst meldet ruhiges Wetter."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Sphinx."
   },
   {
     "path": "SPRADEU3/SPHINXV.WAV",
     "voice": 3,
-    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+    "text": "Versteigerung angekündigt: Sphinx."
   },
   {
     "path": "SPRADEU3/SPPLEI.WAV",
@@ -1272,17 +1272,17 @@
   {
     "path": "SPRADEU3/STONE.WAV",
     "voice": 3,
-    "text": "Das Strandbüro bittet um Geduld auf der Promenade."
+    "text": "Die Auktion beginnt. Angebot: Stonehenge."
   },
   {
     "path": "SPRADEU3/STONEN.WAV",
     "voice": 3,
-    "text": "Die Gemeinde prüft die Lage am Nordufer."
+    "text": "Die Versteigerung ist beendet. Verkauft wurde: Stonehenge."
   },
   {
     "path": "SPRADEU3/STONEV.WAV",
     "voice": 3,
-    "text": "Der Inseldienst meldet Betrieb am Anleger."
+    "text": "Versteigerung angekündigt: Stonehenge."
   },
   {
     "path": "SPRADEU3/STRASS.WAV",
