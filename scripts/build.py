@@ -27,11 +27,11 @@ import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
 from island_layout import design
 from island_sounds import ISLAND_DURATIONS, island_sound
-from main_toolbar import map_strip, symbol_gallery, toolbar
+from main_toolbar import TOOLBAR_STRIPS, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
-from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
+from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
@@ -91,11 +91,12 @@ def seed(name: str) -> int:
     return int.from_bytes(hashlib.sha256(name.lower().encode()).digest()[:8])
 
 
-def postcard(size: tuple[int, int], key: int, frame: int = 0) -> Image.Image:
+def postcard(size: tuple[int, int], key: int, frame: int = 0, scale: int = 1) -> Image.Image:
     """Draw a layered coastal scene with a moving sailboat and surf."""
-    w, h = size
+    width, height = size
+    w, h = width * scale, height * scale
     rng = random.Random(key)
-    im = Image.new("RGB", size, ("#e8ac8d", "#dbb985", "#a4cbc7", "#cbadc6")[key % 4])
+    im = Image.new("RGB", (w, h), ("#e8ac8d", "#dbb985", "#a4cbc7", "#cbadc6")[key % 4])
     d = ImageDraw.Draw(im)
     horizon = h * .43
     sx, sy = w * rng.uniform(.55, .85), h * .23
@@ -103,14 +104,14 @@ def postcard(size: tuple[int, int], key: int, frame: int = 0) -> Image.Image:
     d.ellipse((sx-radius, sy-radius, sx+radius, sy+radius), fill="#fce0a4")
     for layer, color in enumerate(("#8b9a98", "#5e8583", "#426d70")):
         ridge = [(x, horizon - h * rng.uniform(.02, .15) * abs(math.sin(x/w*8 + layer)))
-                 for x in range(0, w + 1, max(1, w//22))]
+                 for x in range(0, w + 1, max(1, width//22) * scale)]
         d.polygon([(0, horizon), *ridge, (w, horizon), (w, h), (0, h)], fill=color)
     d.rectangle((0, horizon, w, h), fill=WATER)
     for index in range(34):
         y = rng.uniform(horizon, h)
         x = (rng.uniform(0, w) + frame * (1 + index % 3) * w / 720) % w
         d.line((x, y, x + rng.uniform(.02, .16) * w, y),
-               fill=("#549ca0", "#6bb2ad", "#85c7b7")[index % 3])
+               fill=("#549ca0", "#6bb2ad", "#85c7b7")[index % 3], width=scale)
     d.polygon([(0,h*.82),(w*.16,h*.75),(w*.42,h*.79),(w*.63,h*.92),(w,h*.96),
                (w,h),(0,h)], fill=FOAM)
     d.polygon([(0,h*.86),(w*.16,h*.79),(w*.42,h*.84),(w*.63,h*.96),(w,h),
@@ -134,21 +135,23 @@ CREDIT_LINES = {
 }
 
 
-def credits_card(size: tuple[int, int], key: int, english: bool) -> Image.Image:
+def credits_card(size: tuple[int, int], key: int, english: bool, scale: int = 1) -> Image.Image:
     """The game shows credits.bmp as is, so the credit text is part of the picture."""
-    image = postcard(size, key)
-    w, _ = size
-    panel = Image.new("RGBA", size)
-    ImageDraw.Draw(panel).rounded_rectangle((60, 24, w - 61, 158), radius=6,
-                                            fill=(24, 44, 54, 225), outline="#a58c5d")
+    image = postcard(size, key, scale=scale)
+    w, _ = image.size
+    panel = Image.new("RGBA", image.size)
+    ImageDraw.Draw(panel).rounded_rectangle(
+        (60 * scale, 24 * scale, w - 60 * scale - 1, 159 * scale - 1),
+        radius=6 * scale, width=scale, fill=(24, 44, 54, 225), outline="#a58c5d",
+    )
     image.paste(panel, (0, 0), panel)
     draw = ImageDraw.Draw(image)
     title, *lines = CREDIT_LINES[english]
-    draw.text((w // 2, 52), title, font=ImageFont.truetype("DejaVuSans-Bold.ttf", 22),
+    draw.text((w // 2, 52 * scale), title, font=ImageFont.truetype("DejaVuSans-Bold.ttf", 22 * scale),
               fill="#fce0a4", anchor="mm")
-    body = ImageFont.truetype("DejaVuSans.ttf", 14)
+    body = ImageFont.truetype("DejaVuSans.ttf", 14 * scale)
     for row, line in enumerate(lines):
-        draw.text((w // 2, 84 + 20 * row), line, font=body, fill="#e3efe9", anchor="mm")
+        draw.text((w // 2, (84 + 20 * row) * scale), line, font=body, fill="#e3efe9", anchor="mm")
     return image
 
 
@@ -227,7 +230,7 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
 def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
     # HELP backs the toolbar hover hint, so it stays plain for the light caption text.
-    if name in {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}:
+    if name in TOOLBAR_STRIPS:
         return map_strip(size, name in {"MENULEI3", "HELP"})
     if name in INFO_BOX_ART:
         return info_box_bitmap(size, name)
@@ -235,14 +238,10 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return build_menu_bitmap(size)
     if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR", "STKN", "STKNPR"}:
         return construction_button(size, name)
-    if name == "UEBERMA2":
-        return map_atlas(size)
-    if name == "UERECHT":
-        return viewport_outline(size)
+    if name in OVERVIEW_ART:
+        return OVERVIEW_ART[name](size)
     if name in {"UEBIGUEB", "UESMAUEB", "UEBIGNS", "UESMANS"}:
         return map_window_bitmap(name, size)
-    if name == "SCROLL1":
-        return map_thumb(size)
     if name in {"UEBIGMEN","UESMAMEN","UEMENPRE"}:
         return map_menu_bitmap(size, name=="UEMENPRE")
     if name.startswith("GFXGROU"):
@@ -474,7 +473,7 @@ def build(entry: Entry) -> dict[str, object]:
         kind = "score"
     key = seed(name)
     preview = PREVIEWS / ("en" if en else "de") / relative
-    localized = name in {"sunflow", "titel"} and kind == "avi"
+    localized = (kind == "avi" and name in {"sunflow", "titel"}) or (kind == "bmp" and name == "credits")
     row: dict[str, object] = {
         "path": entry["path"], "kind": kind, "status": "missing", "method": "",
         "edition": "English" if en else ("German" if localized or relative.parts[0] in
@@ -519,6 +518,20 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "News studio artwork fitted to the native window and animation regions"
             if name in {"tvbild", "tvanim"}:
                 row["detailSource"] = "art/news-presenter.webp"
+        elif name.upper() in TOOLBAR_STRIPS | OVERVIEW_ART.keys():
+            if name.upper() in TOOLBAR_STRIPS:
+                title = name.upper() in {"MENULEI3", "HELP"}
+                master = map_strip((w, h), title, PANEL_SCALE)
+                im = map_strip((w, h), title)
+                row["method"] = "Full-resolution toolbar strip fitted to native dimensions"
+            else:
+                renderer = OVERVIEW_ART[name.upper()]
+                master = renderer((w, h), PANEL_SCALE)
+                im = renderer((w, h))
+                row["method"] = "Full-resolution overview artwork with native color and mask layout"
+            source = ART / f"map-{name}.webp"
+            master.save(source, lossless=True)
+            row["source"] = source.relative_to(ROOT).as_posix()
         elif name.upper() in CONTROL_PANELS | INFO_BOX_ART:
             renderer = info_box_bitmap if name.upper() in INFO_BOX_ART else control_panel
             source = ART / f"control-{name}.webp"
@@ -592,7 +605,10 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "Original coastal painting, cropped to native canvas"
         elif name == "credits":
             im = credits_card((w, h), key, en)
-            row["method"] = "Procedural coastal art with the pack's credits"
+            source = ART / f"credits-{'en' if en else 'de'}.webp"
+            credits_card((w, h), key, en, PANEL_SCALE).save(source, lossless=True)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Full-resolution coastal artwork with localized credits"
         else:
             im = bitmap((w,h), name.upper(), key)
             row["method"] = "Procedural coastal art, native canvas size"

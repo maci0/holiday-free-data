@@ -25,12 +25,12 @@ from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
 from island_layout import native_heights
 from island_sounds import ISLAND_DURATIONS
-from main_toolbar import LEFTS
+from main_toolbar import LEFTS, TOOLBAR_STRIPS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
 from sports_art import SPORTS_SLOTS
-from overview_menu import VIEWPORT_OUTLINES
+from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
 from terrain_art import RIVERS, ROADS, SLOPES
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE
@@ -139,7 +139,10 @@ def main() -> None:
                         if path.stem.upper() in NEWS_ART:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * NEWS_SCALE, image.height * NEWS_SCALE)
-                        if path.stem.upper() in FINANCE_ART | SABOTAGE_ART | CONTROL_PANELS | INFO_BOX_ART:
+                        if path.stem.upper() in (
+                            FINANCE_ART | SABOTAGE_ART | CONTROL_PANELS | INFO_BOX_ART
+                            | TOOLBAR_STRIPS | OVERVIEW_ART.keys() | {"CREDITS"}
+                        ):
                             scale = FINANCE_SCALE if path.stem.upper() in FINANCE_ART else PANEL_SCALE
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == tuple(side * scale for side in image.size), path

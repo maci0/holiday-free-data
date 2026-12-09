@@ -176,10 +176,13 @@ def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
     return canvas
 
 
-def map_strip(size: tuple[int, int], title: bool) -> Image.Image:
-    width, height = size
-    image = Image.new("RGB", size, "#223944" if title else "#182e38")
+TOOLBAR_STRIPS = {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}
+
+
+def map_strip(size: tuple[int, int], title: bool, scale: int = 1) -> Image.Image:
+    width, height = (side * scale for side in size)
+    image = Image.new("RGB", (width, height), "#223944" if title else "#182e38")
     draw = ImageDraw.Draw(image)
-    draw.line((0, 0, width - 1, 0), fill="#637e89")
-    draw.line((0, height - 1, width - 1, height - 1), fill="#a89059" if title else "#405e6a")
+    draw.rectangle((0, 0, width - 1, scale - 1), fill="#637e89")
+    draw.rectangle((0, height - scale, width - 1, height - 1), fill="#a89059" if title else "#405e6a")
     return image

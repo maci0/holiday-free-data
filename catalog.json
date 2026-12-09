@@ -1383,11 +1383,12 @@
     "path": "GRAFIK/CREDITS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art with the pack's credits",
-    "edition": "Shared",
+    "method": "Full-resolution coastal artwork with localized credits",
+    "edition": "German",
     "preview": "browser/previews/de/GRAFIK/CREDITS.png",
     "file": "pack/GRAFIK/CREDITS.BMP",
-    "sha256": "97464b0ff61e8b70653087f0b44bfde45e8c3d99e3583f2f364670fd2c6a27ae"
+    "sha256": "97464b0ff61e8b70653087f0b44bfde45e8c3d99e3583f2f364670fd2c6a27ae",
+    "source": "art/credits-de.webp"
   },
   {
     "path": "GRAFIK/DATB1.BMP",
@@ -1924,11 +1925,12 @@
     "path": "GRAFIK/HELP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution toolbar strip fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/HELP.png",
     "file": "pack/GRAFIK/HELP.BMP",
-    "sha256": "010c7feed51a9b352bb95e466dac2629d4579f2b6e963c64ef569646ff040fe3"
+    "sha256": "010c7feed51a9b352bb95e466dac2629d4579f2b6e963c64ef569646ff040fe3",
+    "source": "art/map-help.webp"
   },
   {
     "path": "GRAFIK/HIGHBU.BMP",
@@ -2052,11 +2054,12 @@
     "path": "GRAFIK/INFOLEI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution toolbar strip fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/INFOLEI.png",
     "file": "pack/GRAFIK/INFOLEI.BMP",
-    "sha256": "54107c03bc41e0b82b4a18974662c26f64cf465b4e468e1e525be77e6ca96989"
+    "sha256": "54107c03bc41e0b82b4a18974662c26f64cf465b4e468e1e525be77e6ca96989",
+    "source": "art/map-infolei.webp"
   },
   {
     "path": "GRAFIK/KAMERA2.BMP",
@@ -2301,11 +2304,12 @@
     "path": "GRAFIK/MENULEI3.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution toolbar strip fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENULEI3.png",
     "file": "pack/GRAFIK/MENULEI3.BMP",
-    "sha256": "c3330afaa5242d0544ffc46ebefa85e756b0ad47ca174d0dfa700ec6c59475d0"
+    "sha256": "c3330afaa5242d0544ffc46ebefa85e756b0ad47ca174d0dfa700ec6c59475d0",
+    "source": "art/map-menulei3.webp"
   },
   {
     "path": "GRAFIK/MENUSCD.BMP",
@@ -3548,11 +3552,12 @@
     "path": "GRAFIK/SCROLL1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution overview artwork with native color and mask layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCROLL1.png",
     "file": "pack/GRAFIK/SCROLL1.BMP",
-    "sha256": "767a38b9048c65f37a3022459587e060a36dcc156ce676847ed4a7e9a6b69c70"
+    "sha256": "767a38b9048c65f37a3022459587e060a36dcc156ce676847ed4a7e9a6b69c70",
+    "source": "art/map-scroll1.webp"
   },
   {
     "path": "GRAFIK/SCROLLI.BMP",
@@ -3761,11 +3766,12 @@
     "path": "GRAFIK/STATUSLE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution toolbar strip fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STATUSLE.png",
     "file": "pack/GRAFIK/STATUSLE.BMP",
-    "sha256": "ecb8a81bbfe7e3522e95311fb88aba3d3a6a936d7eca071751c2e18cb089475f"
+    "sha256": "ecb8a81bbfe7e3522e95311fb88aba3d3a6a936d7eca071751c2e18cb089475f",
+    "source": "art/map-statusle.webp"
   },
   {
     "path": "GRAFIK/STBLAU.BMP",
@@ -4193,11 +4199,12 @@
     "path": "GRAFIK/UEBERMA2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution overview artwork with native color and mask layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEBERMA2.png",
     "file": "pack/GRAFIK/UEBERMA2.BMP",
-    "sha256": "f42479a52f608c0417cb117a222b7ef38a67ba2af8a1604ff1d67798c9938bd7"
+    "sha256": "f42479a52f608c0417cb117a222b7ef38a67ba2af8a1604ff1d67798c9938bd7",
+    "source": "art/map-ueberma2.webp"
   },
   {
     "path": "GRAFIK/UEBIGMEN.BMP",
@@ -4280,11 +4287,12 @@
     "path": "GRAFIK/UERECHT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution overview artwork with native color and mask layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UERECHT.png",
     "file": "pack/GRAFIK/UERECHT.BMP",
-    "sha256": "9727c5aa9e21e8b92c2606ca10f848eb90cecd543a96e4c91b0a1111b75df94a"
+    "sha256": "9727c5aa9e21e8b92c2606ca10f848eb90cecd543a96e4c91b0a1111b75df94a",
+    "source": "art/map-uerecht.webp"
   },
   {
     "path": "GRAFIK/UESCHBUT.BMP",
@@ -11846,11 +11854,12 @@
     "path": "UPGRADE/credits.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art with the pack's credits",
+    "method": "Full-resolution coastal artwork with localized credits",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/credits.png",
     "file": "english-overlay/UPGRADE/credits.bmp",
-    "sha256": "39bfaaa0e54f8d46821f19047f725a819312f8c21582d1a1fc3de9ec719ab7bb"
+    "sha256": "39bfaaa0e54f8d46821f19047f725a819312f8c21582d1a1fc3de9ec719ab7bb",
+    "source": "art/credits-en.webp"
   },
   {
     "path": "UPGRADE/datwin1d.bmp",

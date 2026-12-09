@@ -1,7 +1,7 @@
 """Map overview layout shared by the native table and matching control art."""
 from PIL import Image, ImageDraw
 
-from control_art import control
+from control_art import control, scaled_bounds
 from main_toolbar import icon_tile, native_icon
 
 LAYERS = ("ownership", "structures", "appeal", "building classes", "condition")
@@ -99,11 +99,12 @@ VIEWPORT_OUTLINES = (
 )
 
 
-def map_atlas(size: tuple[int, int]) -> Image.Image:
-    atlas = Image.new("RGB", size, "#224650")
+def map_atlas(size: tuple[int, int], scale: int = 1) -> Image.Image:
+    width, height = size
+    atlas = Image.new("RGB", (width * scale, height * scale), "#224650")
     draw = ImageDraw.Draw(atlas)
     # The first 48×38 pixels are repeated behind the non-water cells.
-    draw.rectangle((0, 0, 47, 37), fill="#2d6475")
+    draw.rectangle(scaled_bounds((0, 0, 47, 37), scale), fill="#2d6475")
     owners = ("#f4ce77", "#dc867b", "#7bb6dc", "#a6c575", "#baa2d6", "#e5aa71",
               "#71c8c3", "#daa1b2", "#e7ce9a", "#ae986c", "#adbc91", "#887d66")
     classes = ("#edd7a6", "#d1b582", "#e3a06d", "#c47772", "#a692ca", "#94b9d4",
@@ -121,38 +122,48 @@ def map_atlas(size: tuple[int, int]) -> Image.Image:
                   (188 - 2 * row, 180 - row, 116 - row),
                   (98 + 3 * row, 150 - row, 114 - row))
         for x, color in zip(range(48, 62, 2), colors, strict=True):
-            draw.line((x, row, x + 1, row), fill=color)
+            draw.rectangle(scaled_bounds((x, row, x + 1, row), scale), fill=color)
     return atlas
 
 
-def viewport_outline(size: tuple[int, int]) -> Image.Image:
-    atlas = Image.new("RGB", size)
-    for mask_at, color_at, dimensions, outline in VIEWPORT_OUTLINES:
+def viewport_outline(size: tuple[int, int], scale: int = 1) -> Image.Image:
+    width, height = size
+    atlas = Image.new("RGB", (width * scale, height * scale))
+    for mask_at, color_at, (w, h), outline in VIEWPORT_OUTLINES:
+        dimensions = (w * scale, h * scale)
         shape = Image.new("L", dimensions)
-        ImageDraw.Draw(shape).line((*outline, outline[0]), fill=255)
+        points = tuple((x * scale + scale // 2, y * scale + scale // 2) for x, y in outline)
+        ImageDraw.Draw(shape).line((*points, points[0]), fill=255, width=scale)
         mask = Image.new("RGB", dimensions, "white")
         mask.paste("black", (0, 0, *dimensions), shape)
         color = Image.new("RGB", dimensions)
         color.paste("#fff1c9", (0, 0, *dimensions), shape)
-        atlas.paste(mask, mask_at)
-        atlas.paste(color, color_at)
+        atlas.paste(mask, (mask_at[0] * scale, mask_at[1] * scale))
+        atlas.paste(color, (color_at[0] * scale, color_at[1] * scale))
     return atlas
 
 
-def map_thumb(size: tuple[int, int]) -> Image.Image:
-    atlas = Image.new("RGB", size)
+def map_thumb(size: tuple[int, int], scale: int = 1) -> Image.Image:
+    width, height = size
+    atlas = Image.new("RGB", (width * scale, height * scale))
     for (w, h), mask_at, color_at in (((20, 16), (0, 0), (20, 0)),
                                        ((16, 20), (0, 16), (16, 16))):
-        shape = Image.new("L", (w, h))
-        ImageDraw.Draw(shape).rounded_rectangle((1, 1, w - 2, h - 2), radius=3, fill=255)
-        mask = Image.new("RGB", (w, h), "white")
-        mask.paste("black", (0, 0, w, h), shape)
-        color = Image.new("RGB", (w, h))
-        color.paste("#426777", (0, 0, w, h), shape)
+        dimensions = (w * scale, h * scale)
+        bounds = scaled_bounds((1, 1, w - 2, h - 2), scale)
+        shape = Image.new("L", dimensions)
+        ImageDraw.Draw(shape).rounded_rectangle(bounds, radius=3 * scale, fill=255)
+        mask = Image.new("RGB", dimensions, "white")
+        mask.paste("black", (0, 0, *dimensions), shape)
+        color = Image.new("RGB", dimensions)
+        color.paste("#426777", (0, 0, *dimensions), shape)
         draw = ImageDraw.Draw(color)
-        draw.rounded_rectangle((1, 1, w - 2, h - 2), radius=3, outline="#8babaf")
+        draw.rounded_rectangle(bounds, radius=3 * scale, outline="#8babaf", width=scale)
         for offset in (-2, 1, 4):
-            draw.line((w // 2 + offset, h // 2 - 2, w // 2 + offset, h // 2 + 2), fill="#becccc")
-        atlas.paste(mask, mask_at)
-        atlas.paste(color, color_at)
+            x = w // 2 + offset
+            draw.rectangle(scaled_bounds((x, h // 2 - 2, x, h // 2 + 2), scale), fill="#becccc")
+        atlas.paste(mask, (mask_at[0] * scale, mask_at[1] * scale))
+        atlas.paste(color, (color_at[0] * scale, color_at[1] * scale))
     return atlas
+
+
+OVERVIEW_ART = {"UEBERMA2": map_atlas, "UERECHT": viewport_outline, "SCROLL1": map_thumb}
