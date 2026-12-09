@@ -7,8 +7,8 @@ INK = "#343d47"
 RIM = "#66717b"
 HIGHLIGHT = "#ebedf0"
 PAPER = "#fcf5dc"
-WATER = "#a1a6ab"
-DEEP = "#555f6a"
+FACE = "#3c5663"
+PRESSED_FACE = "#286768"
 BRASS = "#a4844b"
 PLAYER_COLORS = {
     "BLAU":"#264da7", "CYAN":"#2799a7", "GELB":"#e7bb52", "GRUE":"#56804d",
@@ -18,7 +18,7 @@ PLAYER_COLORS = {
 
 def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bool) -> None:
     left, top, right, bottom = box
-    draw.rectangle(box, fill="#286768" if pressed else "#3c5663", outline="#657e89")
+    draw.rectangle(box, fill=PRESSED_FACE if pressed else FACE, outline="#657e89")
     draw.line((left + 1, top + 1, right - 1, top + 1), fill=INK if pressed else HIGHLIGHT)
     draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#57908a" if pressed else INK)
 
@@ -132,7 +132,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         return native_icon("grip", size, pressed)
     if name in {"UEBIGPRE", "UESMAPRE"}:
         return native_icon("minimize", size, pressed)
-    face = DEEP if pressed else WATER
+    face = PRESSED_FACE if pressed else FACE
     if name.startswith(("OPT", "HIGHBU", "STRAKN")):
         face = "#226064" if pressed else "#344f5c"
     for hue,color in PLAYER_COLORS.items():
