@@ -79,7 +79,8 @@ def main() -> None:
                     for sheet in ("GFXHAUS1","GFXHAUS5","GFXHAUS6","GFXHAUS9"):
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
                             for line in set(lines):
-                                height,width,x,y,mx,my,*_ = (int(line[i:i+5]) for i in range(0,60,5))
+                                height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))
+                                assert (roof, ground) == (0, 1), path
                                 assert mx == x+width and y == my
                                 assert mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")

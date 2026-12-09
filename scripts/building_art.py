@@ -176,7 +176,8 @@ def positions() -> list[str]:
     for frame in range(673):
         index = frame-first_palm if first_palm <= frame < first_palm+10 else 10+frame%10
         x,y = coordinates(index)
-        fields = (HEIGHT,WIDTH,x,y,x+WIDTH,y,7,0,0,1,0,0)
+        # Silhouette-only sprites need the terrain pass and carry no foundation overlay.
+        fields = (HEIGHT, WIDTH, x, y, x+WIDTH, y, 7, 0, 0, 0, 1, 0)
         rows.append("".join(f"{value:5d}" for value in fields))
     return rows
 
