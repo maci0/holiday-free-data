@@ -1,4 +1,4 @@
-"""Create original island layouts for eventual MAP/HIS serialization."""
+"""Create original island layouts and export height grids for the native map builder."""
 import json
 import math
 from pathlib import Path
@@ -32,3 +32,36 @@ def design(path: Path, seed: int, preview: Path) -> None:
     im.putdata([(43,112,128) if z==0 else (238,198,138) if z<3 else
                 (51+z*3,105+z*3,79+z*2) for row in grid for z in row])
     im.resize((378,378),Image.Resampling.NEAREST).save(preview)
+
+
+def export_heights(design_path: Path, output_path: Path) -> tuple[int, int]:
+    source = json.loads(design_path.read_text())
+    size = source["size"]
+    heights = source["height"]
+    landing_x, landing_y = source["landing"]
+    if (size != 126 or len(heights) != size or any(len(row) != size for row in heights)
+            or any(type(z) is not int or not 0 <= z <= 35 for row in heights for z in row)
+            or not (0 <= landing_x < size and 0 <= landing_y < size)
+            or heights[landing_y][landing_x] != 1):
+        raise ValueError(f"Invalid terrain design in {design_path}")
+
+    # Interpolate between the 126 design samples on each axis. Pascal stores X first.
+    def height(x: int, y: int) -> int:
+        left, x_half = divmod(x, 2)
+        top, y_half = divmod(y, 2)
+        return (heights[top][left] + heights[top][left + x_half]
+                + heights[top + y_half][left] + heights[top + y_half][left + x_half] + 2) // 4
+
+    output_path.write_bytes(bytes(height(x, y) for x in range(251) for y in range(251)))
+    return landing_x * 2, landing_y * 2
+
+
+if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Export a design as MAP.TTileByteGrid height bytes.")
+    parser.add_argument("design", type=Path)
+    parser.add_argument("output", type=Path)
+    args = parser.parse_args()
+    x, y = export_heights(args.design, args.output)
+    print(f"Landing tile {x}, {y}")

@@ -72,6 +72,16 @@ def main() -> None:
             case "avi":
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
                 movies.extend((path, ROOT / row["preview"]))
+            case "map":
+                assert raw[:6] == b"\x051.000", path
+                source = json.loads((ROOT / row["design"]).read_text())
+                n = 251
+                heights = raw[4423:4423+n*n]
+                assert len(heights) == n*n and len(raw) > 750_000, path
+                samples = [(heights[2*x*n + 2*y], value)
+                           for y, row_heights in enumerate(source["height"])
+                           for x, value in enumerate(row_heights)]
+                assert sum(abs(actual - expected) > 1 for actual, expected in samples) < 10, path
             case "dat" | "txt":
                 if path.stem.upper() == "HAUSPOS":
                     lines = raw.splitlines()

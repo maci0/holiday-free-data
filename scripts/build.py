@@ -337,8 +337,11 @@ def build(entry: Entry) -> dict[str, object]:
         design(source, key + int(en), image)
         row["preview"] = image.relative_to(ROOT).as_posix()
         row["design"] = source.relative_to(ROOT).as_posix()
-        row["method"] = "Original terrain design. Native save serialization pending."
-        return row
+        if relative.as_posix() == "MAPS/TUTORIAL.MAP" and not en:
+            row["method"] = "Original island initialized and saved by the German build"
+        else:
+            row["method"] = "Original terrain design. Native save serialization pending."
+            return row
     elif kind in {"dat", "txt"}:
         content = (TABLES if kind == "dat" else CAPTIONS).get(name.upper())
         if name in {"fontdat1", "fontdat2"}:

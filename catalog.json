@@ -4119,11 +4119,13 @@
   {
     "path": "MAPS/TUTORIAL.MAP",
     "kind": "map",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the German build",
     "edition": "German",
     "preview": "browser/previews/de/MAPS/TUTORIAL.png",
-    "design": "terrain/de/MAPS/TUTORIAL.json"
+    "design": "terrain/de/MAPS/TUTORIAL.json",
+    "file": "pack/MAPS/TUTORIAL.MAP",
+    "sha256": "730fc9713e484481094c93eda1bdb1e148d82f20505e65f40d635aac33a8e946"
   },
   {
     "path": "MUSIK/ANOTRIAN.MID",
