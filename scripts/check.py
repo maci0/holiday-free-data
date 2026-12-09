@@ -14,7 +14,7 @@ from PIL import IcoImagePlugin, Image
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
-from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from building_art import LEISURE_ATLAS_HEIGHT, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -96,6 +96,9 @@ def main() -> None:
                         elif path.stem.upper() == "GFXHAUS1":
                             assert expected is not None
                             expected = [expected[0], COMMERCIAL_ATLAS_HEIGHT]
+                        elif path.stem.upper() == "GFXHAUS9":
+                            assert expected is not None
+                            expected = [expected[0], LEISURE_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
@@ -206,6 +209,14 @@ def main() -> None:
                         assert bank == 1 and count == expected_frames
                         commercial_frames.update(lines[first:first+count])
                     assert len(commercial_frames) == 24
+                    leisure_frames: set[bytes] = set()
+                    for kind in LEISURE_SLOTS:
+                        first = int(footprints[kind][10:15])
+                        count = int(footprints[kind][30:35])
+                        bank = int(footprints[kind][35:40])
+                        assert bank == 9 and count == (4 if kind in LEISURE_LARGE else 1)
+                        leisure_frames.update(lines[first:first+count])
+                    assert len(leisure_frames) == 19
                     for bank, sheet in bank_names.items():
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
                             for line in sprites_by_bank[bank]:

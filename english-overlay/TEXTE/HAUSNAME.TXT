@@ -21,8 +21,8 @@ Dune café
 Fish bar
 Souvenir stall
 Bakery
-Sun Court East
-Market Hall East
+Garden gazebo
+Beach playground
 Bay terrace
 Water Works East
 Glasshouse East
@@ -32,7 +32,7 @@ Island Yard East
 Canal House East
 Beach House North
 Pier Kiosk North
-Garden Inn North
+Beach bandstand
 Dune Cafe North
 Tour Office North
 Reef Pool North
@@ -70,10 +70,10 @@ Tour Office Port
 Reef Pool Port
 Boat House Port
 Delicatessen
-Market Hall Port
-Bay Terrace Port
-Water Works Port
-Glasshouse Port
+Botanical garden
+Seaside carousel
+Amphitheatre
+Maritime museum
 North Pier Port
 Lighthouse Port
 Island Yard Port
@@ -149,8 +149,8 @@ Dune café
 Fish bar
 Souvenir stall
 Bakery
-Sun Court East
-Market Hall East
+Garden gazebo
+Beach playground
 Bay terrace
 Water Works East
 Glasshouse East
@@ -160,7 +160,7 @@ Island Yard East
 Canal House East
 Beach House North
 Pier Kiosk North
-Garden Inn North
+Beach bandstand
 Dune Cafe North
 Tour Office North
 Reef Pool North
@@ -198,10 +198,10 @@ Tour Office Port
 Reef Pool Port
 Boat House Port
 Delicatessen
-Market Hall Port
-Bay Terrace Port
-Water Works Port
-Glasshouse Port
+Botanical garden
+Seaside carousel
+Amphitheatre
+Maritime museum
 North Pier Port
 Lighthouse Port
 Island Yard Port

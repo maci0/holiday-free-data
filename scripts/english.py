@@ -61,6 +61,7 @@ buildings[SURF_RENTAL] = "Surf rental"
 buildings[58], buildings[64], buildings[65] = ('Beach court', 'Resort pool', 'Sports complex')
 buildings[19], buildings[20], buildings[25], buildings[61], buildings[71] = ('Dune café', 'Fish bar', 'Bay terrace', 'Glasshouse bistro', 'Delicatessen')
 buildings[21], buildings[22], buildings[57], buildings[59], buildings[63] = ('Souvenir stall', 'Bakery', 'Beachwear shop', 'Produce stand', 'Market hall')
+buildings[23], buildings[24], buildings[34], buildings[72], buildings[73], buildings[74], buildings[75] = ('Garden gazebo', 'Beach playground', 'Beach bandstand', 'Botanical garden', 'Seaside carousel', 'Amphitheatre', 'Maritime museum')
 for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Island runway', 'Coastal airfield', 'Hangar airfield', 'Regional airport', 'Island airport hub', 'Overseas airport'), strict=True):
     for kind in kinds:
         buildings[kind] = label

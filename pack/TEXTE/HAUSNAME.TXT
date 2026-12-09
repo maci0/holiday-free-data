@@ -21,8 +21,8 @@ Dünencafé
 Fischbude
 Souvenirkiosk
 Bäckerei
-Sonnenhof Ost
-Markthalle Ost
+Gartenpavillon
+Strandspielplatz
 Buchtterrasse
 Wasserstation Ost
 Gartenhalle Ost
@@ -32,7 +32,7 @@ Inselwerft Ost
 Kanalhaus Ost
 Strandhaus Nord
 Hafenkiosk Nord
-Gartenpension Nord
+Strandbühne
 Dünencafé Nord
 Fahrtenbüro Nord
 Riffbad Nord
@@ -70,10 +70,10 @@ Fahrtenbüro Hafen
 Riffbad Hafen
 Bootshaus Hafen
 Feinkostladen
-Markthalle Hafen
-Buchtterrasse Hafen
-Wasserstation Hafen
-Gartenhalle Hafen
+Botanischer Garten
+Strandkarussell
+Amphitheater
+Schifffahrtsmuseum
 Nordpier Hafen
 Leuchtturm Hafen
 Inselwerft Hafen
@@ -149,8 +149,8 @@ Dünencafé
 Fischbude
 Souvenirkiosk
 Bäckerei
-Sonnenhof Ost
-Markthalle Ost
+Gartenpavillon
+Strandspielplatz
 Buchtterrasse
 Wasserstation Ost
 Gartenhalle Ost
@@ -160,7 +160,7 @@ Inselwerft Ost
 Kanalhaus Ost
 Strandhaus Nord
 Hafenkiosk Nord
-Gartenpension Nord
+Strandbühne
 Dünencafé Nord
 Fahrtenbüro Nord
 Riffbad Nord
@@ -198,10 +198,10 @@ Fahrtenbüro Hafen
 Riffbad Hafen
 Bootshaus Hafen
 Feinkostladen
-Markthalle Hafen
-Buchtterrasse Hafen
-Wasserstation Hafen
-Gartenhalle Hafen
+Botanischer Garten
+Strandkarussell
+Amphitheater
+Schifffahrtsmuseum
 Nordpier Hafen
 Leuchtturm Hafen
 Inselwerft Hafen

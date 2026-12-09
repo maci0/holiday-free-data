@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
-from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position
+from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, sized_cutouts
 from sports_art import SPORTS_SLOTS, sports_position, sports_tiles
 
 WIDTH = 64
@@ -29,6 +29,16 @@ SURF_RENTAL = 109
 SURF_RENTAL_CAPACITY = 100
 SURF_RENTAL_Y = BUNGALOW_Y + 4 * BUNGALOW_HEIGHT
 DUNE_CAMPSITE_Y = SURF_RENTAL_Y + HEIGHT
+LEISURE_SLOTS = {23: 0, 24: 1, 34: 2, 72: 3, 73: 7, 74: 11, 75: 15}
+LEISURE_LARGE = (72, 73, 74, 75)
+LEISURE_ATLAS_HEIGHT = 736
+
+
+def leisure_position(kind: int, frame: int) -> tuple[int, int]:
+    slot = LEISURE_SLOTS[kind] + frame
+    return slot % 5 * 128, 480 + slot // 5 * HOTEL_HEIGHT
+
+
 # Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
 FOOTPRINTS = (
     (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
@@ -86,6 +96,8 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
             sheet = 2
         elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
             sheet = 1
+        elif kind in LEISURE_SLOTS:
+            sheet = 9
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
     assert first <= 673
@@ -366,6 +378,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         for x, y, tile in sports_tiles(art):
             paste_masked_tile(sheet, tile, x, y)
     if bank == "GFXHAUS9":
+        with Image.open(art / "leisure-facilities.webp") as artwork:
+            leisure_master = artwork.convert("RGBA")
+        leisure = sized_cutouts(leisure_master, LEISURE_SLOTS, LEISURE_LARGE, 4)
+        for kind, sprite in leisure.items():
+            tiles = square_building_tiles(sprite) if kind in LEISURE_LARGE else [sprite]
+            for frame, tile in enumerate(tiles):
+                x, y = leisure_position(kind, frame)
+                paste_masked_tile(sheet, tile, x, y)
         master = Image.new("RGBA", (WIDTH * 4 * 3, HEIGHT * 4))
         for variant in range(3):
             artwork = construction_site(variant)
@@ -399,7 +419,11 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             native_sprite.paste(sprite, ((WIDTH - sprite.width) // 2, HEIGHT - sprite.height - 1))
             for frame in range(frames):
                 paste_masked_tile(sheet, native_sprite, SITE_X, sheet_y + frame * HEIGHT)
-        details.save(art / "building-details.webp", lossless=True)
+        gallery = Image.new("RGBA", (max(leisure_master.width, details.width),
+                                     leisure_master.height + details.height))
+        gallery.alpha_composite(leisure_master, ((gallery.width-leisure_master.width)//2, 0))
+        gallery.alpha_composite(details, ((gallery.width-details.width)//2, leisure_master.height))
+        gallery.save(art / "building-details.webp", lossless=True)
         native = bungalow.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         for orientation, image in enumerate((native, ImageOps.mirror(native))):
             for frame in range(2):
@@ -456,6 +480,11 @@ def positions() -> list[str]:
             elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
                 x, y = commercial_position(kind, frame)
                 if kind in (*DINING_TERRACES, 63):
+                    height = HOTEL_HEIGHT
+                    lift += 16 * (frame % 2 + frame // 2)
+            elif kind in LEISURE_SLOTS:
+                x, y = leisure_position(kind, frame)
+                if kind in LEISURE_LARGE:
                     height = HOTEL_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
             elif kind == TERRACE_HOTEL:
