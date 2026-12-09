@@ -30,6 +30,15 @@ def main() -> None:
     assert len(rows) == len(german) + len(english)
     assert {row["path"] for row in rows if row["edition"] != "English"} == {row["path"] for row in german}
     assert {row["path"] for row in rows if row["edition"] == "English"} == {row["path"] for row in english}
+    assert all("file" in row and row["status"] != "missing" for row in rows), "Incomplete catalog"
+    files = {row["file"] for row in rows}
+    assert len(files) == len(rows), "Multiple catalog rows use the same replacement"
+    paths = {path.relative_to(ROOT).as_posix()
+             for folder in ("pack", "english-overlay")
+             for path in (ROOT / folder).rglob("*") if path.is_file()}
+    assert paths == files, sorted(paths ^ files)
+    installed = {path.split("/", 1)[1] for path in paths}
+    assert len(installed) == len({path.casefold() for path in installed}), "Case collision in English installation"
     dimensions = {(item.get("edition") == "English",item["path"]):item.get("size")
                   for item in german + english}
     dialogue = {}
@@ -45,9 +54,6 @@ def main() -> None:
         for key in ("preview","poster","design","source"):
             if key in row:
                 assert (ROOT / row[key]).stat().st_size > 0, row
-        if row["status"] == "missing":
-            assert "file" not in row, row
-            continue
         path = ROOT / row["file"]
         raw = path.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == row["sha256"], path
