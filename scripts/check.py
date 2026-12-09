@@ -179,6 +179,14 @@ def check_render_tables(directory: Path) -> None:
             x,y,right,bottom = (int(rect[i:i+5]) for i in range(0,20,5))
             assert 0 <= x <= right < width and 0 <= y <= bottom < height
 
+    overview = (directory / "UEBERMAP.DAT").read_text().splitlines()
+    assert len(overview) == 52
+    for start,rows,width,height in ((1,6,280,32),(8,22,424,348),(30,22,296,262)):
+        for rect in overview[start:start+rows]:
+            assert len(rect) == 20
+            x,y,right,bottom = (int(rect[i:i+5]) for i in range(0,20,5))
+            assert 0 <= x <= right < width and 0 <= y <= bottom < height
+
     accounting = (directory / "ABRECHNE.DAT").read_bytes().splitlines()
     assert len(accounting) == 84
     for line in accounting[1:76:2]:
