@@ -922,7 +922,7 @@
     "source": "art/harbor-auction.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
-    "sha256": "b51edebded0c35051a87095d6293eba32895ebae73b3c4b06c4cd356b853cdca"
+    "sha256": "651b7e343f169774f6cd1a15331c8f36cd201a48ccde4e52ca60676a59121877"
   },
   {
     "path": "GRAFIK/AUKTBILD.BMP",
@@ -933,7 +933,7 @@
     "source": "art/harbor-auction.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
-    "sha256": "19242a04a1a47f2da0e911b461ce3cbe167d9647bfe84e2733daa4879633fa78"
+    "sha256": "c136fe1168962ccd5acaa022526906440ce0cccfb824045a0d25d4331bff6000"
   },
   {
     "path": "GRAFIK/AUKTFENS.BMP",

@@ -34,10 +34,12 @@ def decoration(tile: Image.Image, kind: int, frame: int) -> None:
     elif kind == 3:
         rise = (0, 3, 6, 11, 7, 0, 0)[frame]
         draw.ellipse((14, 25, 42, 31), fill="#694325", outline=GOLD)
-        draw.line((26, 22 - rise, 7, 28 - rise // 2), fill="#56301f", width=6)
-        draw.line((26, 20 - rise, 8, 26 - rise // 2), fill=GOLD, width=2)
-        draw.rounded_rectangle((23, 16 - rise, 39, 25 - rise), radius=2, fill="#77472b", outline=GOLD)
-        draw.line((25, 18 - rise, 37, 18 - rise), fill=PALE)
+        # Side view: an upright barrel head striking the round block, handle out to the left.
+        draw.line((28, 18 - rise, 6, 22 - rise // 2), fill="#56301f", width=4)
+        draw.line((28, 17 - rise, 7, 21 - rise // 2), fill=GOLD)
+        draw.rounded_rectangle((27, 10 - rise, 37, 25 - rise), radius=3, fill="#77472b", outline=GOLD)
+        for y in (13 - rise, 22 - rise):
+            draw.line((28, y, 36, y), fill=PALE)
         if frame == 5:
             draw.line((41, 23, 45, 19), fill=PALE)
     else:
