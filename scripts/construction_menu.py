@@ -124,12 +124,15 @@ def construction_background(size: tuple[int, int], name: str, seed: int) -> Imag
     return canvas
 
 
-def construction_button(size: tuple[int, int], name: str) -> Image.Image:
+CONSTRUCTION_CONTROLS = {"BMBUTPRE", "STKN", "STKNPR"}
+
+
+def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     width, height = size
     pressed = name.endswith(("PR", "PRES"))
-    image = Image.new("RGB", size)
-    bevel(ImageDraw.Draw(image), (0, 0, width-1, height-1), pressed)
+    image = Image.new("RGB", (width * scale, height * scale))
+    bevel(ImageDraw.Draw(image), (0, 0, width - 1, height - 1), pressed, scale)
     symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
                "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
     symbol = symbols.get(name)
-    return image if symbol is None else native_icon(symbol, size, pressed)
+    return image if symbol is None else native_icon(symbol, size, pressed, scale=scale)

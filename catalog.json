@@ -961,21 +961,23 @@
     "path": "GRAFIK/AUKTION1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTION1.png",
     "file": "pack/GRAFIK/AUKTION1.BMP",
-    "sha256": "3fda43c948561b033284be9131f285dc4b7e27163e374399ebfb7bd0a86e7fdc"
+    "sha256": "3fda43c948561b033284be9131f285dc4b7e27163e374399ebfb7bd0a86e7fdc",
+    "source": "art/control-auktion1.webp"
   },
   {
     "path": "GRAFIK/AUKTION2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTION2.png",
     "file": "pack/GRAFIK/AUKTION2.BMP",
-    "sha256": "ea5ef984ece39b5ea48b69c3d399ff82add065c8981d10a4af5144d5087a6acf"
+    "sha256": "ea5ef984ece39b5ea48b69c3d399ff82add065c8981d10a4af5144d5087a6acf",
+    "source": "art/control-auktion2.webp"
   },
   {
     "path": "GRAFIK/AUKTKNOP.BMP",
@@ -1147,51 +1149,56 @@
     "path": "GRAFIK/BILANZ3.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BILANZ3.png",
     "file": "pack/GRAFIK/BILANZ3.BMP",
-    "sha256": "4c84af12f6f48997695c65a230cd48d367bad4b6d992b9872c08f5091a63cdc2"
+    "sha256": "4c84af12f6f48997695c65a230cd48d367bad4b6d992b9872c08f5091a63cdc2",
+    "source": "art/control-bilanz3.webp"
   },
   {
     "path": "GRAFIK/BILANZ4.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BILANZ4.png",
     "file": "pack/GRAFIK/BILANZ4.BMP",
-    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203"
+    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203",
+    "source": "art/control-bilanz4.webp"
   },
   {
     "path": "GRAFIK/BILANZ5.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BILANZ5.png",
     "file": "pack/GRAFIK/BILANZ5.BMP",
-    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203"
+    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203",
+    "source": "art/control-bilanz5.webp"
   },
   {
     "path": "GRAFIK/BILANZ6.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BILANZ6.png",
     "file": "pack/GRAFIK/BILANZ6.BMP",
-    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203"
+    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203",
+    "source": "art/control-bilanz6.webp"
   },
   {
     "path": "GRAFIK/BILANZDF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BILANZDF.png",
     "file": "pack/GRAFIK/BILANZDF.BMP",
-    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203"
+    "sha256": "cea89a8846858a60b41ddf1d3f2662237a831b7a226067359365a074c3993203",
+    "source": "art/control-bilanzdf.webp"
   },
   {
     "path": "GRAFIK/BILBUTPR.BMP",
@@ -1208,11 +1215,12 @@
     "path": "GRAFIK/BMBUTPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BMBUTPRE.png",
     "file": "pack/GRAFIK/BMBUTPRE.BMP",
-    "sha256": "615d3dc3769e513aa4fcc00584715fc1f33cee44f09595afc8c6d2a47a6137ab"
+    "sha256": "615d3dc3769e513aa4fcc00584715fc1f33cee44f09595afc8c6d2a47a6137ab",
+    "source": "art/control-bmbutpre.webp"
   },
   {
     "path": "GRAFIK/BMDOWNPR.BMP",
@@ -1394,21 +1402,23 @@
     "path": "GRAFIK/DATB1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATB1.png",
     "file": "pack/GRAFIK/DATB1.BMP",
-    "sha256": "dc4a3a9c7f3474ebdb21267d012a53d8f257419d77c97b9681033ab660be097a"
+    "sha256": "dc4a3a9c7f3474ebdb21267d012a53d8f257419d77c97b9681033ab660be097a",
+    "source": "art/control-datb1.webp"
   },
   {
     "path": "GRAFIK/DATB1PR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATB1PR.png",
     "file": "pack/GRAFIK/DATB1PR.BMP",
-    "sha256": "47d154e30c205342d64253d1fd11abed9a93978486d043f7c63e8a20523120df"
+    "sha256": "47d154e30c205342d64253d1fd11abed9a93978486d043f7c63e8a20523120df",
+    "source": "art/control-datb1pr.webp"
   },
   {
     "path": "GRAFIK/DATDOW.BMP",
@@ -1469,11 +1479,12 @@
     "path": "GRAFIK/DATWIN1B.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATWIN1B.png",
     "file": "pack/GRAFIK/DATWIN1B.BMP",
-    "sha256": "0497d84aa13bd002d1e1e5da6e47c17cbc6d05d128cfae1a64e818b485d494d8"
+    "sha256": "0497d84aa13bd002d1e1e5da6e47c17cbc6d05d128cfae1a64e818b485d494d8",
+    "source": "art/control-datwin1b.webp"
   },
   {
     "path": "GRAFIK/DATWIN1C.BMP",
@@ -1936,21 +1947,23 @@
     "path": "GRAFIK/HIGHBU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/HIGHBU.png",
     "file": "pack/GRAFIK/HIGHBU.BMP",
-    "sha256": "e390de75c35616e7237265264fba502d76d21c3e15c02544e5bb727551fcbffb"
+    "sha256": "e390de75c35616e7237265264fba502d76d21c3e15c02544e5bb727551fcbffb",
+    "source": "art/control-highbu.webp"
   },
   {
     "path": "GRAFIK/HIGHBUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/HIGHBUPR.png",
     "file": "pack/GRAFIK/HIGHBUPR.BMP",
-    "sha256": "d289caf4ec0cf75239a943917e6127c5ce1a46194a92f358d140dc6d31aa9961"
+    "sha256": "d289caf4ec0cf75239a943917e6127c5ce1a46194a92f358d140dc6d31aa9961",
+    "source": "art/control-highbupr.webp"
   },
   {
     "path": "GRAFIK/HIGHSCOR.BMP",
@@ -2033,11 +2046,12 @@
     "path": "GRAFIK/ICON.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/ICON.png",
     "file": "pack/GRAFIK/ICON.BMP",
-    "sha256": "4b82a302cfd33c89e0936ac55b853ec513d611917d22a53060a913a19e3d2a26"
+    "sha256": "4b82a302cfd33c89e0936ac55b853ec513d611917d22a53060a913a19e3d2a26",
+    "source": "art/control-icon.webp"
   },
   {
     "path": "GRAFIK/INFOBOX.BMP",
@@ -2098,31 +2112,34 @@
     "path": "GRAFIK/KANNWEG.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/KANNWEG.png",
     "file": "pack/GRAFIK/KANNWEG.BMP",
-    "sha256": "4a6000d4297f5dd7c10a99745468ba55582d8642619c42b380bb4f6380ed4c1f"
+    "sha256": "4a6000d4297f5dd7c10a99745468ba55582d8642619c42b380bb4f6380ed4c1f",
+    "source": "art/control-kannweg.webp"
   },
   {
     "path": "GRAFIK/KNOPFRU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/KNOPFRU.png",
     "file": "pack/GRAFIK/KNOPFRU.BMP",
-    "sha256": "0fe981ce99be4875fb0be5597808a04acd11aefdc0a9ed597c635c2fec20a96b"
+    "sha256": "0fe981ce99be4875fb0be5597808a04acd11aefdc0a9ed597c635c2fec20a96b",
+    "source": "art/control-knopfru.webp"
   },
   {
     "path": "GRAFIK/KOMP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/KOMP.png",
     "file": "pack/GRAFIK/KOMP.BMP",
-    "sha256": "0051b939908f9f8a3d22936744d609400219441d7bf0f0328a07ab2ef27e85a1"
+    "sha256": "0051b939908f9f8a3d22936744d609400219441d7bf0f0328a07ab2ef27e85a1",
+    "source": "art/control-komp.webp"
   },
   {
     "path": "GRAFIK/KOMPKN.BMP",
@@ -2969,11 +2986,12 @@
     "path": "GRAFIK/RECHTECK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/RECHTECK.png",
     "file": "pack/GRAFIK/RECHTECK.BMP",
-    "sha256": "48458ee66699fb40147379ef86aa789f68f67a2c3eb5422b28e42934f105ccea"
+    "sha256": "48458ee66699fb40147379ef86aa789f68f67a2c3eb5422b28e42934f105ccea",
+    "source": "art/control-rechteck.webp"
   },
   {
     "path": "GRAFIK/RUFDOOF.BMP",
@@ -3669,11 +3687,12 @@
     "path": "GRAFIK/SECOND.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SECOND.png",
     "file": "pack/GRAFIK/SECOND.BMP",
-    "sha256": "bdecba546684bb40b22b6b578572de4145f6bf72c083e88a5c19d9d6493b9760"
+    "sha256": "bdecba546684bb40b22b6b578572de4145f6bf72c083e88a5c19d9d6493b9760",
+    "source": "art/control-second.webp"
   },
   {
     "path": "GRAFIK/SPHINX.BMP",
@@ -3712,11 +3731,12 @@
     "path": "GRAFIK/SPIELER.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SPIELER.png",
     "file": "pack/GRAFIK/SPIELER.BMP",
-    "sha256": "8c008b0210f0579d0349c59e776a064e3611be40f099c6e01491a25af29d06e5"
+    "sha256": "8c008b0210f0579d0349c59e776a064e3611be40f099c6e01491a25af29d06e5",
+    "source": "art/control-spieler.webp"
   },
   {
     "path": "GRAFIK/SPPLEI.BMP",
@@ -3777,81 +3797,89 @@
     "path": "GRAFIK/STBLAU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STBLAU.png",
     "file": "pack/GRAFIK/STBLAU.BMP",
-    "sha256": "55250af61e071601be81696143d7301b56ddd6bc3b286b5cb4a5499b420688c3"
+    "sha256": "55250af61e071601be81696143d7301b56ddd6bc3b286b5cb4a5499b420688c3",
+    "source": "art/control-stblau.webp"
   },
   {
     "path": "GRAFIK/STBLAUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STBLAUPR.png",
     "file": "pack/GRAFIK/STBLAUPR.BMP",
-    "sha256": "af9517cc2cf00e2101868abe9f3ae383cc23cd9d837faf191882cd489778bbd8"
+    "sha256": "af9517cc2cf00e2101868abe9f3ae383cc23cd9d837faf191882cd489778bbd8",
+    "source": "art/control-stblaupr.webp"
   },
   {
     "path": "GRAFIK/STCYAN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STCYAN.png",
     "file": "pack/GRAFIK/STCYAN.BMP",
-    "sha256": "d52b2613be539dd07c440a208c82edb7cde651c69b89c4b04409bb6ef86d08ca"
+    "sha256": "d52b2613be539dd07c440a208c82edb7cde651c69b89c4b04409bb6ef86d08ca",
+    "source": "art/control-stcyan.webp"
   },
   {
     "path": "GRAFIK/STCYANPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STCYANPR.png",
     "file": "pack/GRAFIK/STCYANPR.BMP",
-    "sha256": "6c004321bf99adc7228c8bd3e3337deada4e8b9bb6a53b7d589ac03a1587f4ae"
+    "sha256": "6c004321bf99adc7228c8bd3e3337deada4e8b9bb6a53b7d589ac03a1587f4ae",
+    "source": "art/control-stcyanpr.webp"
   },
   {
     "path": "GRAFIK/STGELB.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STGELB.png",
     "file": "pack/GRAFIK/STGELB.BMP",
-    "sha256": "9b68042f6749fb679b7588e95395ce9a061247ebe44f9ceacb99209502501755"
+    "sha256": "9b68042f6749fb679b7588e95395ce9a061247ebe44f9ceacb99209502501755",
+    "source": "art/control-stgelb.webp"
   },
   {
     "path": "GRAFIK/STGELBPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STGELBPR.png",
     "file": "pack/GRAFIK/STGELBPR.BMP",
-    "sha256": "84dad5b12b9f7ed01431785da4a855832030908d123e8561778d15a72b99902e"
+    "sha256": "84dad5b12b9f7ed01431785da4a855832030908d123e8561778d15a72b99902e",
+    "source": "art/control-stgelbpr.webp"
   },
   {
     "path": "GRAFIK/STGRUE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STGRUE.png",
     "file": "pack/GRAFIK/STGRUE.BMP",
-    "sha256": "52ce1e91011228650d7f57ebeb9d0556acbf1637826bf5a2602e1ab436a1b061"
+    "sha256": "52ce1e91011228650d7f57ebeb9d0556acbf1637826bf5a2602e1ab436a1b061",
+    "source": "art/control-stgrue.webp"
   },
   {
     "path": "GRAFIK/STGRUEPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STGRUEPR.png",
     "file": "pack/GRAFIK/STGRUEPR.BMP",
-    "sha256": "4a6787275bfd93aeba1260cd6f44b2cb6233bf4c6e3e080342d271b6901a20c5"
+    "sha256": "4a6787275bfd93aeba1260cd6f44b2cb6233bf4c6e3e080342d271b6901a20c5",
+    "source": "art/control-stgruepr.webp"
   },
   {
     "path": "GRAFIK/STINK.BMP",
@@ -3868,41 +3896,45 @@
     "path": "GRAFIK/STKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STKN.png",
     "file": "pack/GRAFIK/STKN.BMP",
-    "sha256": "02d777988fd97f45f71fc1973d3902c1522fd7fa0db7580dfb70a40e5ea144cf"
+    "sha256": "02d777988fd97f45f71fc1973d3902c1522fd7fa0db7580dfb70a40e5ea144cf",
+    "source": "art/control-stkn.webp"
   },
   {
     "path": "GRAFIK/STKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STKNPR.png",
     "file": "pack/GRAFIK/STKNPR.BMP",
-    "sha256": "c078fbf187c84933d1d0cf14b804755fa6d64edc6cfccce5da13ff8edb9a899d"
+    "sha256": "c078fbf187c84933d1d0cf14b804755fa6d64edc6cfccce5da13ff8edb9a899d",
+    "source": "art/control-stknpr.webp"
   },
   {
     "path": "GRAFIK/STLILA.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STLILA.png",
     "file": "pack/GRAFIK/STLILA.BMP",
-    "sha256": "065487c61ec3fea4360f9046b2c097960621a2babd597f34a4d1091d600417a9"
+    "sha256": "065487c61ec3fea4360f9046b2c097960621a2babd597f34a4d1091d600417a9",
+    "source": "art/control-stlila.webp"
   },
   {
     "path": "GRAFIK/STLILAPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STLILAPR.png",
     "file": "pack/GRAFIK/STLILAPR.BMP",
-    "sha256": "720b73eef99783893db7b5176bf910b4a6f2e27892b79e7415fd12caff496ba4"
+    "sha256": "720b73eef99783893db7b5176bf910b4a6f2e27892b79e7415fd12caff496ba4",
+    "source": "art/control-stlilapr.webp"
   },
   {
     "path": "GRAFIK/STONE.BMP",
@@ -3941,21 +3973,23 @@
     "path": "GRAFIK/STORAN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STORAN.png",
     "file": "pack/GRAFIK/STORAN.BMP",
-    "sha256": "1c75db6b714dbb1a3e218f864a4b570b99878870c8dce68f73582a5397c4d78f"
+    "sha256": "1c75db6b714dbb1a3e218f864a4b570b99878870c8dce68f73582a5397c4d78f",
+    "source": "art/control-storan.webp"
   },
   {
     "path": "GRAFIK/STORANPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STORANPR.png",
     "file": "pack/GRAFIK/STORANPR.BMP",
-    "sha256": "e2cfbb20c7dda6e79e846340f0595a011d6ee3a0e8fa47a4917591eab58f8216"
+    "sha256": "e2cfbb20c7dda6e79e846340f0595a011d6ee3a0e8fa47a4917591eab58f8216",
+    "source": "art/control-storanpr.webp"
   },
   {
     "path": "GRAFIK/STRAKN.BMP",
@@ -3994,61 +4028,67 @@
     "path": "GRAFIK/STROSA.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STROSA.png",
     "file": "pack/GRAFIK/STROSA.BMP",
-    "sha256": "3a04df78155780ec63a21bf26cf866aa61ddcbfcafea1fdaffc5c0580fb123f6"
+    "sha256": "3a04df78155780ec63a21bf26cf866aa61ddcbfcafea1fdaffc5c0580fb123f6",
+    "source": "art/control-strosa.webp"
   },
   {
     "path": "GRAFIK/STROSAPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STROSAPR.png",
     "file": "pack/GRAFIK/STROSAPR.BMP",
-    "sha256": "d9c3bac04a67589c4526b093f0936f0ea0cf349696dbec2b7c137743126a425d"
+    "sha256": "d9c3bac04a67589c4526b093f0936f0ea0cf349696dbec2b7c137743126a425d",
+    "source": "art/control-strosapr.webp"
   },
   {
     "path": "GRAFIK/STROT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STROT.png",
     "file": "pack/GRAFIK/STROT.BMP",
-    "sha256": "cfda9063af07459bafcde8589132b0db5bc6798f5733315168d912a8db523f07"
+    "sha256": "cfda9063af07459bafcde8589132b0db5bc6798f5733315168d912a8db523f07",
+    "source": "art/control-strot.webp"
   },
   {
     "path": "GRAFIK/STROTPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STROTPR.png",
     "file": "pack/GRAFIK/STROTPR.BMP",
-    "sha256": "246d62ff259a77b18f48955d654e65d63d20e33c515d6083aea83fe2f6ac09df"
+    "sha256": "246d62ff259a77b18f48955d654e65d63d20e33c515d6083aea83fe2f6ac09df",
+    "source": "art/control-strotpr.webp"
   },
   {
     "path": "GRAFIK/STSTKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STSTKN.png",
     "file": "pack/GRAFIK/STSTKN.BMP",
-    "sha256": "175e47731d3b8af01b01bebea908d7c3ea244ecf2b47f3c9c798649e5fecce9f"
+    "sha256": "175e47731d3b8af01b01bebea908d7c3ea244ecf2b47f3c9c798649e5fecce9f",
+    "source": "art/control-ststkn.webp"
   },
   {
     "path": "GRAFIK/STSTKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STSTKNPR.png",
     "file": "pack/GRAFIK/STSTKNPR.BMP",
-    "sha256": "c55834e936b6cf55dce90d73075c95914a9288e5c60ade796a6bf41086b64961"
+    "sha256": "c55834e936b6cf55dce90d73075c95914a9288e5c60ade796a6bf41086b64961",
+    "source": "art/control-ststknpr.webp"
   },
   {
     "path": "GRAFIK/STURM.BMP",

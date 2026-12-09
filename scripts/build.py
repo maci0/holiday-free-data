@@ -21,8 +21,8 @@ from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SEC
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
-from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, control, control_panel, sabotage_art, scrollbar_art
-from construction_menu import BACKGROUND_COLORS, construction_background, build_menu_bitmap, construction_button
+from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
+from construction_menu import BACKGROUND_COLORS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
 from island_layout import design
@@ -532,6 +532,13 @@ def build(entry: Entry) -> dict[str, object]:
             source = ART / f"map-{name}.webp"
             master.save(source, lossless=True)
             row["source"] = source.relative_to(ROOT).as_posix()
+        elif name.upper() in STANDARD_CONTROL_ART | CONSTRUCTION_CONTROLS:
+            renderer = construction_button if name.upper() in CONSTRUCTION_CONTROLS else control
+            source = ART / f"control-{name}.webp"
+            renderer((w, h), name.upper(), PANEL_SCALE).save(source, lossless=True)
+            im = renderer((w, h), name.upper())
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Full-resolution control artwork fitted to native dimensions"
         elif name.upper() in CONTROL_PANELS | INFO_BOX_ART:
             renderer = info_box_bitmap if name.upper() in INFO_BOX_ART else control_panel
             source = ART / f"control-{name}.webp"

@@ -155,7 +155,9 @@ def icon_tile(name: str, size: tuple[int, int], pressed: bool = False, scale: in
     return canvas
 
 
-def native_icon(name: str, size: tuple[int, int], pressed: bool = False) -> Image.Image:
+def native_icon(name: str, size: tuple[int, int], pressed: bool = False, *, scale: int = 1) -> Image.Image:
+    if scale > 1:
+        return icon_tile(name, size, pressed, scale)
     return icon_tile(name, size, pressed).resize(size, Image.Resampling.LANCZOS)
 
 

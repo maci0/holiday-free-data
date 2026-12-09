@@ -79,6 +79,14 @@ def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bo
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
 PANEL_SCALE = 8
 
+STANDARD_CONTROL_ART = {
+    "AUKTION1", "AUKTION2", "BILANZ3", "BILANZ4", "BILANZ5", "BILANZ6", "BILANZDF",
+    "DATB1", "DATB1PR", "DATWIN1B", "HIGHBU", "HIGHBUPR", "ICON", "KANNWEG",
+    "KNOPFRU", "KOMP", "RECHTECK", "SECOND", "SPIELER", "STSTKN", "STSTKNPR",
+    *(f"ST{hue}{suffix}" for hue in PLAYER_COLORS for suffix in ("", "PR")),
+}
+
+
 
 CONTROL_PANELS = {
     "EXITFORM", "BILBUTPR", "WASNUN", "PROZENT", "PROZENTP", "MENU", "MENUAUS",
@@ -237,30 +245,34 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
     return image
 
 
-def control(size: tuple[int,int], name: str) -> Image.Image:
+def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
     if name in CONTROL_PANELS:
-        return control_panel(size, name)
+        return control_panel(size, name, scale)
     w,h = size
-    image = Image.new("RGB",size,INK)
+    image = Image.new("RGB", (w * scale, h * scale), INK)
     d = ImageDraw.Draw(image)
+    def rectangle(box: tuple[int, int, int, int], *, fill: str | None = None,
+                  outline: str | None = None, width: int = 1) -> None:
+        d.rectangle(scaled_bounds(box, scale), fill=fill, outline=outline, width=width * scale)
+
     pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP"}
     if name.startswith("STRAKN"):
-        return native_icon("checked" if pressed else "unchecked", size, pressed)
+        return native_icon("checked" if pressed else "unchecked", size, pressed, scale=scale)
     if name in {"GELDCH", "GELDCHPR"}:
         # The insurance toggle blits only a height-by-height square from the left (UIBASE TBitmapToggle.Draw).
-        image.paste(native_icon("checked" if pressed else "unchecked", (h, h), pressed), (0, 0))
+        image.paste(native_icon("checked" if pressed else "unchecked", (h, h), pressed, scale=scale), (0, 0))
         return image
     if name == "KOMP":
         # The compass window is 60 by 76 (KOMPASS.PAS); the game draws the close and arrow buttons.
-        d.rectangle((0, 0, w - 1, h - 1), fill="#233945")
-        d.rectangle((0, 0, 59, 75), outline="#697f87")
-        d.rectangle((1, 1, 58, 15), fill="#182c36")
-        d.line((16, 15, 58, 15), fill="#a58c5d")
+        rectangle((0, 0, w - 1, h - 1), fill="#233945")
+        rectangle((0, 0, 59, 75), outline="#697f87")
+        rectangle((1, 1, 58, 15), fill="#182c36")
+        rectangle((16, 15, 58, 15), fill="#a58c5d")
         return image
     if name in {"KOMPKN", "KOMPKNPR"}:
-        return native_icon("compass", size, pressed)
+        return native_icon("compass", size, pressed, scale=scale)
     if name in {"UEBIGPRE", "UESMAPRE"}:
-        return native_icon("minimize", size, pressed)
+        return native_icon("minimize", size, pressed, scale=scale)
     face = PRESSED_FACE if pressed else FACE
     if name.startswith(("HIGHBU", "STRAKN")):
         face = "#226064" if pressed else "#344f5c"
@@ -269,13 +281,17 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             face = color
     border = max(1,min(3,min(size)//12))
     if min(size) > 3:
-        d.rectangle((1,1,w-2,h-2),fill=face,outline=RIM,width=border)
+        rectangle((1,1,w-2,h-2),fill=face,outline=RIM,width=border)
         if w > 6 and h > 6:
             bright,shadow = (INK,HIGHLIGHT) if pressed else (HIGHLIGHT,INK)
-            d.line((2,h-3,2,2,w-3,2), fill=bright, width=border)
-            d.line((3,h-3,w-3,h-3,w-3,3), fill=shadow, width=border)
+            for points, color in (
+                ((2, h - 3, 2, 2, w - 3, 2), bright),
+                ((3, h - 3, w - 3, h - 3, w - 3, 3), shadow),
+            ):
+                center = scale // 2
+                d.line(tuple(value * scale + center for value in points), fill=color, width=border * scale)
     if w >= 180 and h >= 90:
-        panel(d,w,h)
+        panel(d, w, h, scale)
         return image
     if min(size) < 9 or w/h > 5 or h/w > 4:
         return image
@@ -285,16 +301,16 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     radius = min(19, min(size)//3)
     line = max(1,radius//4)
     if name == "EXITBUPR" or name.startswith(("CLOSE", "MENUEX")):
-        return native_icon("close", size, pressed)
+        return native_icon("close", size, pressed, scale=scale)
     elif name.startswith(("MINIM","MINIMIZ")):
-        return native_icon("minimize", size, pressed)
+        return native_icon("minimize", size, pressed, scale=scale)
     elif any(name.startswith("ST"+hue) for hue in PLAYER_COLORS):
         if pressed:
-            d.rectangle((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
+            rectangle((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
     elif name.startswith(("GELD", "BIL")):
-        paint_symbol(d, "coins", x - radius, y - radius, radius * 2)
+        paint_symbol(d, "coins", (x - radius) * scale, (y - radius) * scale, radius * 2 * scale)
     elif name.startswith(("KAMERA","TVKNOP")):
-        paint_symbol(d, "camera", x - radius, y - radius, radius * 2)
+        paint_symbol(d, "camera", (x - radius) * scale, (y - radius) * scale, radius * 2 * scale)
     else:
         directions = {
             ("DOWN","DOW","KOMPSU","SCROS"): 0,
@@ -304,15 +320,19 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         }
         direction = next((turn for tokens,turn in directions.items() if any(t in name for t in tokens)),None)
         if direction is not None:
-            return native_icon(("down", "left", "up", "right")[direction], size, pressed)
+            return native_icon(("down", "left", "up", "right")[direction], size, pressed, scale=scale)
         elif name.startswith(("BMDR","UE","SCS","SAS")):
-            d.polygon([(x,y-radius),(x+radius,y),(x,y+radius),(x-radius,y)],outline=PAPER,width=line)
-            d.line((x-radius//2,y,x+radius//2,y),fill=BRASS,width=line)
+            points = ((x, y - radius), (x + radius, y), (x, y + radius), (x - radius, y))
+            d.polygon([(px * scale, py * scale) for px, py in points], outline=PAPER, width=line * scale)
+            center = y * scale + scale // 2
+            d.line(((x - radius // 2) * scale, center, (x + radius // 2) * scale, center),
+                   fill=BRASS, width=line * scale)
     return image
 
 
-def panel(draw: ImageDraw.ImageDraw, width: int, height: int) -> None:
-    # Large backgrounds without their own layout; the game draws captions and controls over them.
-    draw.rectangle((0, 0, width - 1, height - 1), fill="#233945", outline="#697f87")
-    draw.rectangle((1, 1, width - 2, 16), fill="#182c36")
-    draw.line((16, 16, width - 2, 16), fill="#a58c5d")
+def panel(draw: ImageDraw.ImageDraw, width: int, height: int, scale: int = 1) -> None:
+    # Large backgrounds without their own layout get in-game captions and controls.
+    draw.rectangle(scaled_bounds((0, 0, width - 1, height - 1), scale),
+                   fill="#233945", outline="#697f87", width=scale)
+    draw.rectangle(scaled_bounds((1, 1, width - 2, 16), scale), fill="#182c36")
+    draw.rectangle(scaled_bounds((16, 16, width - 2, 16), scale), fill="#a58c5d")
