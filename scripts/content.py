@@ -205,7 +205,7 @@ CAPTIONS["INFOBOX"] = ["Daten zum Betrieb"] + [
 ] + [
     "", "Wasser", "Untiefe", "Sand", "Gras", "Fels", "Wiese", "Gestrüpp", "Wald", "Hochland", "Küste",
     "", "", "", "", "Preis", "", "", "", "", "", "",
-    "", "", "", "Kaufen", "-", "+", "Schneller", "Auktion", "", "Schließen", "Markieren", "Menü",
+    "", "", "", "Reparieren", "-", "+", "Schneller", "Auktion", "", "Schließen", "Markieren", "Menü",
     "", "", "Hotel", "Café", "Bad", "Kai", "Garten", "Pension", "Tour", "Park", "Boot", "Kiosk",
 ]
 CAPTIONS["SCHLUSS"] = [
