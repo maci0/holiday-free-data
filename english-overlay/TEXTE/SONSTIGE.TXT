@@ -29,7 +29,7 @@ Options
 Label 14
 Save
 Label 15
-Load
+Finances
 Label 16
 New game
 Label 17
@@ -43,11 +43,11 @@ News
 Label 21
 Help
 Label 22
-Vacant tile
+Business list
 Label 23
-Challenges
+Disaster cover
 Label 24
-Pause
+Monthly premium
 Label 25
 Delete
 Hints
@@ -82,7 +82,7 @@ Open list
 Close map
 Close cash book
 Close harbor
-Close report
-Close planning office
-Close menu
-Close list
+Cash position
+Net worth
+Lodging guests
+Island rating

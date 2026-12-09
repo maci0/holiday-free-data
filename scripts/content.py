@@ -108,13 +108,15 @@ CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     line for i,label in enumerate((
         "Inselbetrieb", "Spiel verlassen?", "Rueckkehr zum Hafen", "Beenden", "Weiterspielen",
         "DM", "Wind", "Laden", "Speichern", "Zustand", "Betriebe", "Inselkarte", "Optionen", "Speichern",
-        "Laden", "Neues Spiel", "Bauen", "Drehen", "Finanzen", "Nachrichten", "Hilfe",
-        "Freies Feld", "Aufgaben", "Pause"
+        "Finanzen", "Neues Spiel", "Bauen", "Drehen", "Finanzen", "Nachrichten", "Hilfe",
+        "Betriebsliste", "Katastrophenschutz", "Kosten pro Monat"
     )) for line in (f"Text {i+1}", label)
 ] + ["Hinweise"] + [
     f"{action} {item}" for action in ("Anzeigen", "Pruefen", "Waehlen", "Oeffnen", "Schliessen")
     for item in ("Karte", "Kasse", "Hafen", "Bericht", "Bauamt", "Menue", "Liste")
 ]
+
+CAPTIONS["SONSTIGE"][-4:] = ["Barmittel", "Nettovermögen", "Übernachtungsgäste", "Inselbewertung"]
 
 grids = [
     ("Scatter odds", 36, -4, 1), ("Scatter radius", 9, 0, 1),
@@ -134,12 +136,12 @@ del grids
 
 CAPTIONS.update({
     "GELDMENU": [
-        "Finanzen", "Werbung", "Monatliche Kosten", "Wartung", "Auto-Wartung",
-        "Aufnehmen", "Tilgen", "Vorperiode", "Laufende Periode", "Unterkunft",
-        "Gastronomie", "Freizeit", "Verkehr", "Ausgaben", "Baukosten", "Unterhalt",
-        "Werbung", "Löhne", "Zinsen", "Gebühren", "Sonstiges",
-        "Investitionen", "Summe", "Kontostand", "Kredit", "Vermögen",
-        "Schließen",
+        "Finanzen", "Werbung", "Werbekosten pro Monat", "Automatische Wartung", "Versicherung",
+        "Aufnehmen", "Tilgen", "Vorperiode", "Laufende Periode", "Einnahmen",
+        "Ferienhäuser", "Hotels", "Gastronomie", "Andere Betriebe", "Ausgaben",
+        "Ferienhäuser", "Hotels", "Gastronomie", "Andere Betriebe", "Neubauten",
+        "Werbung", "Zinsen", "Sonstiges", "Periodensumme", "Kontostand",
+        "Kredit", "Schließen",
     ],
     "HAUPTSCH": [line for i,text in enumerate(("Inselbetrieb", "Hafen schliessen?", "Beenden",
                                                 "Weiterspielen", "Neues Spiel", "Laden", "Speichern"))

@@ -1,10 +1,15 @@
 """Shared finance window geometry and button artwork."""
 
 from PIL import Image, ImageDraw
-from control_art import DEEP, HIGHLIGHT, INK, PAPER, control
+from control_art import HIGHLIGHT, INK, PAPER
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
+FACE = "#243a45"
+FIELD = "#1c2e38"
+RULE = "#57727d"
+GOLD = "#c9a76a"
+
 
 
 def finance_rectangles() -> list[tuple[int, int, int, int]]:
@@ -32,8 +37,8 @@ def finance_rectangles() -> list[tuple[int, int, int, int]]:
         *cells(12, 141, ledger_top[4:]), *cells(12, 82, totals_top[:2]),
         *cells(256, 292, ledger_top), *cells(405, 440, ledger_top), *cells(186, 224, totals_top),
         *cells(148, 251, ledger_top), *cells(296, 400, ledger_top), *cells(84, 182, totals_top),
-        (57, 24, 428, 283), (133, 5, 358, 20), (6, 24, 51, 39), (6, 146, 51, 161),
-        (6, 270, 51, 285), (57, 301, 205, 316), (280, 301, 428, 316),
+        (103, 24, 428, 283), (133, 5, 358, 20), (8, 24, 99, 39), (8, 146, 99, 161),
+        (8, 270, 99, 285), (103, 301, 247, 316), (280, 301, 428, 316),
     ]
 
 
@@ -41,13 +46,61 @@ def finance_table() -> list[str]:
     return ["Finance window bounds", *[" ".join(map(str, rect)) for rect in finance_rectangles()]]
 
 
+def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
+    width, height = size
+    pressed = name.endswith("PR")
+    image = Image.new("RGB", size, FIELD if pressed else FACE)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, width - 1, height - 1), outline=RULE)
+    draw.line((1, 1, width - 2, 1), fill=INK if pressed else "#92acb6")
+    draw.line((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
+
+    if name in {"TABPR", "GELDUEB"}:
+        draw.line((2, height - 3, width - 3, height - 3), fill=GOLD)
+    if name in {"GELDB2PR", "GELDB7PR"}:
+        x, y = width // 2, height // 2
+        draw.line((x - 4, y, x + 4, y), fill=PAPER)
+        if name == "GELDB2PR":
+            draw.line((x, y - 4, x, y + 4), fill=PAPER)
+
+    if name in {"GELDFIN", "GELDBIL", "GELDSTAT"}:
+        rows = finance_rectangles()
+        if name == "GELDFIN":
+            for index in (18, 19, 20, 21, 23, 24):
+                left, top, right, bottom = rows[index]
+                draw.rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
+                if index <= 21:
+                    x, y = (left + right) // 2, (top + bottom) // 2
+                    draw.line((x - 4, y, x + 4, y), fill=PAPER)
+                    if index in (19, 21):
+                        draw.line((x, y - 4, x, y + 4), fill=PAPER)
+            draw.line((10, 113, width - 11, 113), fill=RULE)
+        elif name == "GELDBIL":
+            draw.rectangle((145, 8, 442, 30), fill=FIELD, outline=RULE)
+            draw.line((294, 9, 294, 246), fill=RULE)
+            for _, top, _, bottom in rows[82:95:2]:
+                draw.rectangle((8, top - 1, 441, bottom), fill=FIELD)
+        else:
+            left, top, right, bottom = rows[111]
+            draw.rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
+            for division in range(1, 6):
+                x = left + (right - left) * division // 6
+                y = top + (bottom - top) * division // 6
+                draw.line((x, top, x, bottom), fill=FACE)
+                draw.line((left, y, right, y), fill=FACE)
+        if name != "GELDSTAT":
+            draw.rectangle((8, 262, 232, 324), fill=FIELD, outline=RULE)
+            draw.line((10, 304, 230, 304), fill=RULE)
+    return image
+
+
 def finance_menu_bitmap(size: tuple[int, int], name: str) -> Image.Image:
     pressed = name == "GELDMEPR"
-    image = Image.new("RGB", size, INK) if pressed else control(size, name)
+    image = finance_panel(size, name)
     for i, (left, top, right, bottom) in enumerate(TABS):
-        tab = control((right - left + 1, bottom - top + 1), "BUTTPR" if pressed else "BUTT")
+        tab = finance_panel((right - left + 1, bottom - top + 1), "TABPR" if pressed else "TAB")
         pen = ImageDraw.Draw(tab)
-        color = PAPER if pressed else DEEP
+        color = GOLD if pressed else PAPER
         if i < 2:
             for y in (9, 14, 19, 24):
                 pen.line((8, y, 23, y), fill=color, width=2)
@@ -57,7 +110,7 @@ def finance_menu_bitmap(size: tuple[int, int], name: str) -> Image.Image:
             pen.line([(9 + j * 4, y) for j, y in enumerate(heights)], fill=color, width=2)
         image.paste(tab, (left - TABS[0][0], 0) if pressed else (left, top))
     if not pressed:
-        image.paste(control((96, 32), "BUTT"), CLOSE[:2])
+        image.paste(finance_panel((96, 32), "CLOSE"), CLOSE[:2])
         ImageDraw.Draw(image).line((0, 41, 447, 41), fill=HIGHLIGHT)
     return image
 

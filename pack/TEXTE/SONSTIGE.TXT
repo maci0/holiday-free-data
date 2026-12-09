@@ -29,7 +29,7 @@ Optionen
 Text 14
 Speichern
 Text 15
-Laden
+Finanzen
 Text 16
 Neues Spiel
 Text 17
@@ -43,11 +43,11 @@ Nachrichten
 Text 21
 Hilfe
 Text 22
-Freies Feld
+Betriebsliste
 Text 23
-Aufgaben
+Katastrophenschutz
 Text 24
-Pause
+Kosten pro Monat
 Hinweise
 Anzeigen Karte
 Anzeigen Kasse
@@ -80,7 +80,7 @@ Oeffnen Liste
 Schliessen Karte
 Schliessen Kasse
 Schliessen Hafen
-Schliessen Bericht
-Schliessen Bauamt
-Schliessen Menue
-Schliessen Liste
+Barmittel
+Nettovermögen
+Übernachtungsgäste
+Inselbewertung

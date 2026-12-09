@@ -1,27 +1,27 @@
 Finanzen
 Werbung
-Monatliche Kosten
-Wartung
-Auto-Wartung
+Werbekosten pro Monat
+Automatische Wartung
+Versicherung
 Aufnehmen
 Tilgen
 Vorperiode
 Laufende Periode
-Unterkunft
+Einnahmen
+Ferienhäuser
+Hotels
 Gastronomie
-Freizeit
-Verkehr
+Andere Betriebe
 Ausgaben
-Baukosten
-Unterhalt
+Ferienhäuser
+Hotels
+Gastronomie
+Andere Betriebe
+Neubauten
 Werbung
-Löhne
 Zinsen
-Gebühren
 Sonstiges
-Investitionen
-Summe
+Periodensumme
 Kontostand
 Kredit
-Vermögen
 Schließen

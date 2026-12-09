@@ -186,7 +186,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FONTDAT1.DAT",
-    "sha256": "dd86347bc85c0ea9e4a04d659f25f374b31f991372816da57e8f5c4c242d4e7c"
+    "sha256": "f08659fb9601ce0798b2913d10186a2090f02f09677b995bef73102988157bd2"
   },
   {
     "path": "DATA/FONTDAT2.DAT",
@@ -195,7 +195,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FONTDAT2.DAT",
-    "sha256": "cd3e00ee4917b918fb254382b799c6bddaa8a5f3a06e1a3f5a278e3994bfa289"
+    "sha256": "0eb4f60fa55dff5ae2db4ae85404453e3404721942a6081acb7246e91494f1f0"
   },
   {
     "path": "DATA/GELDMENU.DAT",
@@ -204,7 +204,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GELDMENU.DAT",
-    "sha256": "4d573c236b33e9cc6d089b557c3f2cbd112417de18e7132ae5088ab54c331c36"
+    "sha256": "8b08f5fefdcb0951cbcea829e52bdcdc8cffafe25c27df6fcc94cc23e9aefd42"
   },
   {
     "path": "DATA/GFXPOS.DAT",
@@ -1493,7 +1493,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "a0e20a03aecdc3d3ac3f1ad7183c133e97ac06da1ba548ab372cee960a774d30"
+    "sha256": "7354d4a79156fd9c4cdb1da613fefcb9e0cc18378d3c4288c67499116a9f8efd"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -1543,7 +1543,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDB1PR.png",
     "file": "pack/GRAFIK/GELDB1PR.BMP",
-    "sha256": "cee09908cb1d7b1617c3045b8e3ef14f3ec9cd697fed17564517bf5f0867d97c"
+    "sha256": "ccf64017d2085864f0fd3a6d4201bef5f2f8dd7790c234070dd7885d287ae347"
   },
   {
     "path": "GRAFIK/GELDB2PR.BMP",
@@ -1553,7 +1553,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDB2PR.png",
     "file": "pack/GRAFIK/GELDB2PR.BMP",
-    "sha256": "7d43b84b00e735683a36356ca9f0a7df40e2dd38c63f422b57efd550a2594457"
+    "sha256": "d5fa40be26609c5fb50f0cacf58834f7edc689b1b4535e4b8baf38c27acb98a8"
   },
   {
     "path": "GRAFIK/GELDB3PR.BMP",
@@ -1563,7 +1563,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDB3PR.png",
     "file": "pack/GRAFIK/GELDB3PR.BMP",
-    "sha256": "f207896470693138a7a68e9559cf733337de95fa3931e724aace08316a4f4530"
+    "sha256": "d6adaaa4755d8a97fd3dc7e1d37fd3ad48ab100396b0b4c9e3a940f120754c51"
   },
   {
     "path": "GRAFIK/GELDB5.BMP",
@@ -1573,7 +1573,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDB5.png",
     "file": "pack/GRAFIK/GELDB5.BMP",
-    "sha256": "70debf17d8cacf68bc0ccf2e8ee410f30ddd6d378d0a74a36a1b2285b35705d1"
+    "sha256": "0670bfff77b1dcdc688d9f2001db44a741baad5280561b12874b7b1696567bce"
   },
   {
     "path": "GRAFIK/GELDB5PR.BMP",
@@ -1583,7 +1583,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDB5PR.png",
     "file": "pack/GRAFIK/GELDB5PR.BMP",
-    "sha256": "9255ac2b64e381baaa134e14c131bcba03a8e9037dc42791a1a47c42250134e3"
+    "sha256": "9b0ed888469cc4993ff05419374633f0fb0412a37226c4435a12427a149ab6d3"
   },
   {
     "path": "GRAFIK/GELDB7PR.BMP",
@@ -1593,7 +1593,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDB7PR.png",
     "file": "pack/GRAFIK/GELDB7PR.BMP",
-    "sha256": "7d43b84b00e735683a36356ca9f0a7df40e2dd38c63f422b57efd550a2594457"
+    "sha256": "1bc85eeb6ba411691c592566eeba8387c12f8cc161d29565aef3264ad098e668"
   },
   {
     "path": "GRAFIK/GELDBIL.BMP",
@@ -1603,7 +1603,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDBIL.png",
     "file": "pack/GRAFIK/GELDBIL.BMP",
-    "sha256": "01e392fc548e5474ecf5b565245aa61bc174455323275b0bbb0f4541796a9350"
+    "sha256": "9f28aad673ca561a112c14853cb1862f2c18f5aa56c37efa5cbf1d7d61eccb1d"
   },
   {
     "path": "GRAFIK/GELDCH.BMP",
@@ -1633,7 +1633,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
-    "sha256": "01e392fc548e5474ecf5b565245aa61bc174455323275b0bbb0f4541796a9350"
+    "sha256": "6467d4992f5f7f0c6d32b8e5744a17c33610cc5eed6fe53d98877aea230b89e3"
   },
   {
     "path": "GRAFIK/GELDMENU.BMP",
@@ -1643,7 +1643,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
-    "sha256": "5d36c39604bc7e6e2d3028cd3e07b7f374e4f13d74c439b0ef179f715bfef87f"
+    "sha256": "2874342331b1d44ead05af6a8c3b0d0b2692b3f4458dbdfb67d15758d8cc0a99"
   },
   {
     "path": "GRAFIK/GELDMEPR.BMP",
@@ -1653,7 +1653,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
-    "sha256": "598b35053f5eed0b723d3264edad026e9a809ecf7c393c3177c03b6e82ee6ca4"
+    "sha256": "49aa149286b4d811156961b84ded9fba5eb958b9998b0897a8ecc7e937318542"
   },
   {
     "path": "GRAFIK/GELDSTAT.BMP",
@@ -1663,7 +1663,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDSTAT.png",
     "file": "pack/GRAFIK/GELDSTAT.BMP",
-    "sha256": "01e392fc548e5474ecf5b565245aa61bc174455323275b0bbb0f4541796a9350"
+    "sha256": "8b20af645be910c993d15703458b64c7192cf7a309cb045a223b1eaea5d92cc8"
   },
   {
     "path": "GRAFIK/GELDUEB.BMP",
@@ -1673,7 +1673,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDUEB.png",
     "file": "pack/GRAFIK/GELDUEB.BMP",
-    "sha256": "a57c4e00138b4cf4d0eb461a0ece5eb8b752b3c21c21bec68e062c998c6cbd01"
+    "sha256": "746567a6888ae3966acee9a2f3102e9db0c509481e88710dd0965985df5af5b4"
   },
   {
     "path": "GRAFIK/GFXFLUG.BMP",
@@ -7772,7 +7772,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/GELDMENU.TXT",
-    "sha256": "fa335f8c3a0171116fa4049531489d69b8210b9a951025ef3a08cf37d3453d09"
+    "sha256": "c0659b34f104c35560622523d3cad28fe192812cd37ca3237a63e15bbb037595"
   },
   {
     "path": "TEXTE/HAUPTSCH.TXT",
@@ -7889,7 +7889,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "3a2a9d16b4983c0baf06ba69d244c956aca4fa8cb99c8ee259c6d58938c7c1ac"
+    "sha256": "46f19f6d6be7bdd392921575289849791125a8af5b6c057f27e1db966ab9d79f"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -8123,7 +8123,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FONTDAT1.DAT",
-    "sha256": "dd86347bc85c0ea9e4a04d659f25f374b31f991372816da57e8f5c4c242d4e7c"
+    "sha256": "f08659fb9601ce0798b2913d10186a2090f02f09677b995bef73102988157bd2"
   },
   {
     "path": "DATA/FONTDAT2.DAT",
@@ -8132,7 +8132,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FONTDAT2.DAT",
-    "sha256": "cd3e00ee4917b918fb254382b799c6bddaa8a5f3a06e1a3f5a278e3994bfa289"
+    "sha256": "0eb4f60fa55dff5ae2db4ae85404453e3404721942a6081acb7246e91494f1f0"
   },
   {
     "path": "DATA/GELDMENU.DAT",
@@ -8141,7 +8141,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GELDMENU.DAT",
-    "sha256": "4d573c236b33e9cc6d089b557c3f2cbd112417de18e7132ae5088ab54c331c36"
+    "sha256": "8b08f5fefdcb0951cbcea829e52bdcdc8cffafe25c27df6fcc94cc23e9aefd42"
   },
   {
     "path": "DATA/GFXPOS.DAT",
@@ -11249,7 +11249,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/GELDMENU.TXT",
-    "sha256": "096a0d1c43d79be32625c096b573983e18d1138d4532387a1dd4a2cdaa8ab14c"
+    "sha256": "016309752e5796a591af22eca5e3babd18ff40fadf21592b70cb66ca45371357"
   },
   {
     "path": "TEXTE/HAUPTSCH.TXT",
@@ -11366,7 +11366,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SONSTIGE.TXT",
-    "sha256": "753c087fbc69c3d94d098dd391fb9acd0b59d200a10d3e3318b1db7251b23bfd"
+    "sha256": "b6a9c1fecdfb4a672e2d8d5ba57320be409e144690e0e179eeb992d335e16c5e"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11606,7 +11606,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/sonstige.txt",
-    "sha256": "753c087fbc69c3d94d098dd391fb9acd0b59d200a10d3e3318b1db7251b23bfd"
+    "sha256": "b6a9c1fecdfb4a672e2d8d5ba57320be409e144690e0e179eeb992d335e16c5e"
   },
   {
     "path": "UPGRADE/startsz1.bmp",

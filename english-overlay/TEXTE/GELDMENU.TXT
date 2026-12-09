@@ -1,27 +1,27 @@
 Finances
 Advertising
-Monthly costs
-Maintenance
-Auto maintenance
+Monthly ad costs
+Automatic maintenance
+Insurance
 Borrow
 Repay
 Previous period
 Current period
-Lodging
+Revenue
+Holiday homes
+Hotels
 Dining
-Leisure
-Transport
+Other businesses
 Expenses
+Holiday homes
+Hotels
+Dining
+Other businesses
 Construction
-Upkeep
 Advertising
-Wages
 Interest
-Fees
 Other
-Investment
-Total
+Period total
 Balance
 Loan
-Net assets
 Close

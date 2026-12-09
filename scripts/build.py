@@ -22,7 +22,7 @@ import english
 from island_layout import design
 from painted_art import painting
 from overview_menu import map_menu_bitmap
-from finance_menu import finance_menu_bitmap
+from finance_menu import finance_menu_bitmap, finance_panel
 from terrain_art import ground_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -126,7 +126,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
             mask = Image.new("1",(12,14))
             ImageDraw.Draw(mask).text((1,0), glyph, font=font, fill=1)
             for band in range(12):
-                shade = ("black" if band == 0 else (SAND,FOAM,"#ffffff",INK)[band%4])
+                shade = ("black" if band == 0 else "#efa08a" if band == 11 else (SAND,FOAM,"#ffffff",INK)[band%4])
                 im.paste(shade,(index*12,band*14),mask)
         return im
     if name.startswith("GFXGROU"):
@@ -151,6 +151,9 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
         return finance_menu_bitmap(size, name)
+    if name in {"GELDFIN", "GELDBIL", "GELDSTAT", "GELDUEB",
+                "GELDB1PR", "GELDB2PR", "GELDB3PR", "GELDB7PR", "GELDB5", "GELDB5PR"}:
+        return finance_panel(size, name)
     return control(size, name)
 
 
@@ -356,8 +359,9 @@ def build(entry: Entry) -> dict[str, object]:
             chars = [bytes([i]).decode("cp1252",errors="replace") for i in range(256)]
             metrics = []
             for char in chars:
-                glyph = char if char in GLYPHS else " "
-                metrics.append(GLYPHS.index(glyph) if name == "fontdat1" else min(12,max(1,round(font.getlength(glyph))+1)))
+                glyph = char if char in GLYPHS and char != "_" else " "
+                advance = 3 if char == "_" else min(12, max(1, round(font.getlength(glyph)) + 1))
+                metrics.append(GLYPHS.index(glyph) if name == "fontdat1" else advance)
             content = ["".join(f"{value:5d}" for value in metrics[i:i+8]) for i in range(0,256,8)]
         if en:
             if name == "modatyp" and kind == "dat":

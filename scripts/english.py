@@ -88,22 +88,24 @@ CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((
         "Island works", "Leave the game?", "Return to port", "Exit", "Keep playing",
         "£", "Wind", "Load", "Save", "Condition", "Businesses", "Island map", "Options", "Save",
-        "Load", "New game", "Build", "Rotate", "Finances", "News", "Help", "Vacant tile",
-        "Challenges", "Pause", "Delete"
+        "Finances", "New game", "Build", "Rotate", "Finances", "News", "Help", "Business list",
+        "Disaster cover", "Monthly premium", "Delete"
     )) for line in (f"Label {i+1}", label)
 ] + ["Hints"] + [
     f"{action} {item}" for action in ("Show", "Check", "Select", "Open", "Close")
     for item in ("map", "cash book", "harbor", "report", "planning office", "menu", "list")
 ]
 
+CAPTIONS["SONSTIGE"][-4:] = ["Cash position", "Net worth", "Lodging guests", "Island rating"]
+
 CAPTIONS.update({
     "GELDMENU": [
-        "Finances", "Advertising", "Monthly costs", "Maintenance", "Auto maintenance",
-        "Borrow", "Repay", "Previous period", "Current period", "Lodging",
-        "Dining", "Leisure", "Transport", "Expenses", "Construction", "Upkeep",
-        "Advertising", "Wages", "Interest", "Fees", "Other",
-        "Investment", "Total", "Balance", "Loan", "Net assets",
-        "Close",
+        "Finances", "Advertising", "Monthly ad costs", "Automatic maintenance", "Insurance",
+        "Borrow", "Repay", "Previous period", "Current period", "Revenue",
+        "Holiday homes", "Hotels", "Dining", "Other businesses", "Expenses",
+        "Holiday homes", "Hotels", "Dining", "Other businesses", "Construction",
+        "Advertising", "Interest", "Other", "Period total", "Balance",
+        "Loan", "Close",
     ],
     "HAUPTSCH": [line for i,text in enumerate(("Island works", "Close the harbor?", "Exit",
                                                 "Keep playing", "New game", "Load", "Save"))
