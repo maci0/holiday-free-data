@@ -576,7 +576,7 @@
     "preview": "browser/previews/de/FILMHI/Sunflow.webm",
     "poster": "browser/previews/de/FILMHI/Sunflow.png",
     "file": "pack/FILMHI/Sunflow.avi",
-    "sha256": "defc6e0c887d43f668fe9808e4fabb38ce6d73807f39c8d51ce6699e698ea52b"
+    "sha256": "656426f8638602b369c43d5427ebe3d35ae7509a91a6cfe0805d9a665288a77c"
   },
   {
     "path": "FILMHI/Surfwm.avi",
@@ -608,11 +608,11 @@
     "status": "draft",
     "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "German",
+    "source": "art/airstrip.webp",
     "preview": "browser/previews/de/FILMHI/Titel.webm",
     "poster": "browser/previews/de/FILMHI/Titel.png",
-    "source": "art/airstrip.webp",
     "file": "pack/FILMHI/Titel.avi",
-    "sha256": "17c0e1edb43ef8154a23fdc897d912f799ccc878f678f50ca9622c906b15159b"
+    "sha256": "af340ef3716eaf79454c2a54567d8c232056e6e3f5843bcd35c62ddefae0b83e"
   },
   {
     "path": "FILMHI/Tuschel.avi",
@@ -852,7 +852,7 @@
     "preview": "browser/previews/de/FILMLO/Sunflow.webm",
     "poster": "browser/previews/de/FILMLO/Sunflow.png",
     "file": "pack/FILMLO/Sunflow.avi",
-    "sha256": "defc6e0c887d43f668fe9808e4fabb38ce6d73807f39c8d51ce6699e698ea52b"
+    "sha256": "656426f8638602b369c43d5427ebe3d35ae7509a91a6cfe0805d9a665288a77c"
   },
   {
     "path": "FILMLO/Surfwm.avi",
@@ -884,11 +884,11 @@
     "status": "draft",
     "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "German",
+    "source": "art/airstrip.webp",
     "preview": "browser/previews/de/FILMLO/Titel.webm",
     "poster": "browser/previews/de/FILMLO/Titel.png",
-    "source": "art/airstrip.webp",
     "file": "pack/FILMLO/Titel.avi",
-    "sha256": "d09381384cca8d094912cc0925676d2cad9f0fc506996b5e912426ab07dc4cac"
+    "sha256": "132fc712c7ff45d48a5e070faf0f97d246b747e79c09665705e10fa438d7dcc3"
   },
   {
     "path": "FILMLO/Tuschel.avi",
@@ -4250,101 +4250,111 @@
     "path": "MUSIK/ANOTRIAN.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Morning Ferry",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/ANOTRIAN.wav",
+    "preview": "browser/previews/de/MUSIK/ANOTRIAN.ogg",
+    "source": "art/music-anotrian.flac",
     "file": "pack/MUSIK/ANOTRIAN.MID",
-    "sha256": "9741305f50b20fdefc33b65bb3ff51f1e9bb14ab68f3eaf2d718c3e3108b37f8"
+    "sha256": "ba0a0151e7f2560b33439fdc143a9acb0d73d21ad908ab1b056e4b503db142ef"
   },
   {
     "path": "MUSIK/CUBAN.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Market Steps",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/CUBAN.wav",
+    "preview": "browser/previews/de/MUSIK/CUBAN.ogg",
+    "source": "art/music-cuban.flac",
     "file": "pack/MUSIK/CUBAN.MID",
-    "sha256": "d6979a29f7927fe555079aa5b80c0f81575ae9ea40ba6b33046ae31ad8319800"
+    "sha256": "ceb9f84ba35efca319dea0bc51306074b7a4f436edb8c870b2ca80764c8315c9"
   },
   {
     "path": "MUSIK/DUB.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · After the Last Boat",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/DUB.wav",
+    "preview": "browser/previews/de/MUSIK/DUB.ogg",
+    "source": "art/music-dub.flac",
     "file": "pack/MUSIK/DUB.MID",
-    "sha256": "13f85095a43f4894e73d74f74f167b31b5a56dfae7c036e4decb0f1fa02177b8"
+    "sha256": "16793642d4ded91c48a1753d2e27e2fa160a95997a9575c0e5bdde289ff97c94"
   },
   {
     "path": "MUSIK/ENDELOOP.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Lamps Along the Pier",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/ENDELOOP.wav",
+    "preview": "browser/previews/de/MUSIK/ENDELOOP.ogg",
+    "source": "art/music-endeloop.flac",
     "file": "pack/MUSIK/ENDELOOP.MID",
-    "sha256": "15d84a2ca72dbd60e337352cc9bb2650b65aca6ed485e10738b925f8f4e8dd69"
+    "sha256": "5536f975a60ef116f5bf6a3396325c864eba277bae04a21a1d3534470a2ed039"
   },
   {
     "path": "MUSIK/FLOATIN'.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Glasswater",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/FLOATIN'.wav",
+    "preview": "browser/previews/de/MUSIK/FLOATIN'.ogg",
+    "source": "art/music-floatin'.flac",
     "file": "pack/MUSIK/FLOATIN'.MID",
-    "sha256": "16e7c389c4222b482ba8433f0b8efad7f86c3e75c8343e4794586edd2bb3b79a"
+    "sha256": "c563202b4bd5812f891148c8b4b43978925c25face703f946610e1c951ee5d1b"
   },
   {
     "path": "MUSIK/GEWONN.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Flags Above the Harbor",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/GEWONN.wav",
+    "preview": "browser/previews/de/MUSIK/GEWONN.ogg",
+    "source": "art/music-gewonn.flac",
     "file": "pack/MUSIK/GEWONN.MID",
-    "sha256": "cc3229ca2ad9488857fa4d4c53124394ca6723aa8398a90fae88308b88aa0efb"
+    "sha256": "ccff4cc975250b8bd83f197b9f3adca6e72d34fb9fdc11b8c54dd91359806ba7"
   },
   {
     "path": "MUSIK/HOLIDAY.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Cast Off",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/HOLIDAY.wav",
+    "preview": "browser/previews/de/MUSIK/HOLIDAY.ogg",
+    "source": "art/music-holiday.flac",
     "file": "pack/MUSIK/HOLIDAY.MID",
-    "sha256": "c45631c931af00d195bab8ec7759ac035ddad2d125fc9db01b04cdc996c822cd"
+    "sha256": "012142631d627e405c812da3089e6b0315d2caa3e95cc4eb908a0957359bd02f"
   },
   {
     "path": "MUSIK/PLEITE.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Empty Quay",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/PLEITE.wav",
+    "preview": "browser/previews/de/MUSIK/PLEITE.ogg",
+    "source": "art/music-pleite.flac",
     "file": "pack/MUSIK/PLEITE.MID",
-    "sha256": "03e934ae205fbf3b45355121147eba89c68a01dde5c781553abed280163391c9"
+    "sha256": "b6c52122623f2aaeee9d4b9ef6c1929b6535e37f7e81040f6f2fa1dbe7ad1239"
   },
   {
     "path": "MUSIK/SAMBA.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · Saturday on the Strand",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/SAMBA.wav",
+    "preview": "browser/previews/de/MUSIK/SAMBA.ogg",
+    "source": "art/music-samba.flac",
     "file": "pack/MUSIK/SAMBA.MID",
-    "sha256": "d6c6480f70079e43f127746f3c4a8e65e7b4ab2ac86bb62375d543a3e383c457"
+    "sha256": "113089fb40a03ed9d4bb47b48023be2e151884b6067fc08015d178dd13e2dd74"
   },
   {
     "path": "MUSIK/UKANCHI.MID",
     "kind": "mid",
     "status": "draft",
-    "method": "New melody and bass arrangement",
+    "method": "Original arrangement · On the Headland",
     "edition": "Shared",
-    "preview": "browser/previews/de/MUSIK/UKANCHI.wav",
+    "preview": "browser/previews/de/MUSIK/UKANCHI.ogg",
+    "source": "art/music-ukanchi.flac",
     "file": "pack/MUSIK/UKANCHI.MID",
-    "sha256": "948013823d1256c1db1761654676587ac0e3c36fd66ef078d435230cdbbe8fff"
+    "sha256": "202e5e62a1d00de40f6eeb9cd860106a9963e8f60f822ec55223f5818d4eacc4"
   },
   {
     "path": "SOUND/ABRIS18B.WAV",
@@ -11801,7 +11811,7 @@
     "preview": "browser/previews/en/FILMHI/Sunflow.webm",
     "poster": "browser/previews/en/FILMHI/Sunflow.png",
     "file": "english-overlay/FILMHI/Sunflow.avi",
-    "sha256": "abe5177781922d0bc4b2936c3b8820e5d95eabcf9a9e76f4ed3fd89eee3f2ac3"
+    "sha256": "46774990246f8d14ca260a86b77113634aa40394de5679509e2d9013979d9d77"
   },
   {
     "path": "FILMHI/Titel.avi",
@@ -11809,11 +11819,11 @@
     "status": "draft",
     "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "English",
+    "source": "art/airstrip.webp",
     "preview": "browser/previews/en/FILMHI/Titel.webm",
     "poster": "browser/previews/en/FILMHI/Titel.png",
-    "source": "art/airstrip.webp",
     "file": "english-overlay/FILMHI/Titel.avi",
-    "sha256": "16104a6c826eb381783b8f231abe3b87a2aa8d3d1cd6ae05f20e599cd8851d7d"
+    "sha256": "c0d0c311b7b3a6750dd0b6e3612c5a5e7c49455a09600c5f5f37c6014c2ea72b"
   },
   {
     "path": "FILMLO/Sunflow.avi",
@@ -11825,7 +11835,7 @@
     "preview": "browser/previews/en/FILMLO/Sunflow.webm",
     "poster": "browser/previews/en/FILMLO/Sunflow.png",
     "file": "english-overlay/FILMLO/Sunflow.avi",
-    "sha256": "abe5177781922d0bc4b2936c3b8820e5d95eabcf9a9e76f4ed3fd89eee3f2ac3"
+    "sha256": "46774990246f8d14ca260a86b77113634aa40394de5679509e2d9013979d9d77"
   },
   {
     "path": "FILMLO/Titel.avi",
@@ -11833,10 +11843,10 @@
     "status": "draft",
     "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "English",
+    "source": "art/airstrip.webp",
     "preview": "browser/previews/en/FILMLO/Titel.webm",
     "poster": "browser/previews/en/FILMLO/Titel.png",
-    "source": "art/airstrip.webp",
     "file": "english-overlay/FILMLO/Titel.avi",
-    "sha256": "ae77f40caec75c43bc3f7d5514023ee341f0662a100d88c09e8ce226460c13bf"
+    "sha256": "1a349dc695596c064a730f7f4b247fd6df0df7d85b7d1e285b891d19fc32b54a"
   }
 ]

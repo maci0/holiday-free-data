@@ -23,6 +23,7 @@ from content import CAPTIONS, TABLES
 from control_art import control, ending_window, file_menu, map_loader_bitmap
 from construction_menu import build_menu_bitmap, construction_button
 import english
+from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
 from island_layout import design
 from main_toolbar import map_strip, toolbar
 from news_ui import monitor
@@ -373,40 +374,6 @@ def write_wave(path: Path, samples: bytes, rate: int) -> None:
         wav.writeframes(samples)
 
 
-def vlq(value: int) -> bytes:
-    octets = [value & 127]
-    while value >= 128:
-        value >>= 7
-        octets.insert(0, 128 | (value & 127))
-    return bytes(octets)
-
-
-def music(key: int) -> tuple[bytes, bytes]:
-    rng = random.Random(key)
-    root = 55 + key%8
-    scale = (0,2,4,5,7,9,11)
-    progression = (0,5,3,4,0,3,1,4)
-    tempo = 380_000 + key%170_000
-    track = b"\x00\xff\x51\x03" + tempo.to_bytes(3,"big") + bytes([0,192, 8+key%7,0,193,32])
-    rate = 11025
-    beat = tempo/1_000_000
-    samples = bytearray()
-    for chord in progression:
-        bass = root + scale[chord] - 12
-        for step in range(8):
-            degree = chord + rng.choice((0,2,4,6) if step%2 == 0 else (1,3,5,7))
-            note = root + scale[degree%7] + 12*(degree//7)
-            track += bytes([0,144,note,72,0,145,bass,48,96,128,note,0,0,129,bass,0])
-            a,b = (440*2**((pitch-69)/12) for pitch in (note,bass))
-            for i in range(round(beat*rate/2)):
-                t = i/rate
-                env = min(1,t/.012) * math.exp(-10*t)
-                mix = .68*math.sin(TAU*a*t) + .22*math.sin(TAU*b*t) + .10*math.sin(TAU*2*a*t)
-                samples.append(round(128 + 76*env*mix))
-    track += b"\x00\xff\x2f\x00"
-    return b"MThd\0\0\0\6\0\0\0\1\0\xc0MTrk" + len(track).to_bytes(4,"big") + track, bytes(samples)
-
-
 def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
     subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", *arguments],
                    input=input_data, check=True)
@@ -467,11 +434,13 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     video = ("-vcodec","cinepak","-max_strips","2")
     web = ("-vcodec","libvpx-vp9","-b:v","0","-crf","30","-threads","1")
     if intro:
-        _,samples = music(key)
-        samples = samples[:duration*11025].ljust(duration*11025,b"\x80")
         with TemporaryDirectory() as temp:
             soundtrack = Path(temp) / "score.wav"
-            write_wave(soundtrack,samples,11025)
+            score = SCORES["holiday"]
+            notes, end = arrange(score)
+            ffmpeg("-f", "s16le", "-ar", str(MUSIC_RATE), "-ac", "2", "-i", "pipe:0",
+                   "-t", str(duration), "-af", f"afade=t=out:st={duration-.65}:d=0.65",
+                   str(soundtrack), input_data=render(score, notes, min(end, round(duration * score.bpm * TICKS / 60))))
             ffmpeg(*args,"-i",str(soundtrack),*video,"-ac","1","-ar","22050","-c:a","adpcm_ms",
                    str(path),input_data=raw)
             ffmpeg(*args,"-i",str(soundtrack),*web,"-c:a","libopus",
@@ -590,11 +559,17 @@ def build(entry: Entry) -> dict[str, object]:
             write_wave(path,effect(rate,key,name),rate)
             row["method"] = "Synthesized effects, mono PCM"
     elif kind == "mid":
-        midi, samples = music(key)
-        path.write_bytes(midi)
-        write_wave(preview.with_suffix(".wav"),samples,11025)
-        row["preview"] = preview.with_suffix(".wav").relative_to(ROOT).as_posix()
-        row["method"] = "New melody and bass arrangement"
+        score = SCORES[name]
+        notes, end = arrange(score)
+        path.write_bytes(midi(score, notes, end))
+        master = ART / f"music-{name}.flac"
+        audio_preview = preview.with_suffix(".ogg")
+        ffmpeg("-f", "s16le", "-ar", str(MUSIC_RATE), "-ac", "2", "-i", "pipe:0", str(master),
+               input_data=render(score, notes, end))
+        ffmpeg("-i", str(master), "-c:a", "libopus", "-b:a", "112k", str(audio_preview))
+        row["preview"] = audio_preview.relative_to(ROOT).as_posix()
+        row["source"] = master.relative_to(ROOT).as_posix()
+        row["method"] = f"Original arrangement · {score.title}"
     elif kind == "avi":
         w,h = entry["size"]
         master = movie(path,preview,(w,h),key,(english.CLIPS if en else CLIPS)[name])

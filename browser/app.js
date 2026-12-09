@@ -24,7 +24,7 @@ async function details(row) {
   master.hidden = !row.source;
   if (row.source) {
     master.href = url(row.source);
-    master.textContent = row.kind === "wav" ? "Open lossless audio" : "View full-resolution artwork";
+    master.textContent = ["mid", "wav"].includes(row.kind) ? "Open lossless audio" : "View full-resolution artwork";
   }
   const detailSource = byId("detail-source");
   detailSource.hidden = !row.detailSource;

@@ -15,6 +15,7 @@ from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HA
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
+from music import SCORES, arrange, midi
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, ROADS, SLOPES
 
@@ -62,7 +63,7 @@ def main() -> None:
     speech_rows = [row for row in rows if row["path"].startswith(("SPRACHE","SPRADEU"))]
     assert {row["path"] for row in speech_rows} == set(dialogue)
     assert all(row.get("source","").startswith("speech/") for row in speech_rows)
-    movies = []
+    media = []
     for row in rows:
         for key in ("preview","poster","design","source","detailSource"):
             if key in row:
@@ -108,9 +109,15 @@ def main() -> None:
                 assert raw[:4] == b"MThd" and raw[14:18] == b"MTrk", path
                 assert int.from_bytes(raw[18:22], "big") == len(raw) - 22
                 assert raw.endswith(b"\xff\x2f\x00")
+                score = SCORES[path.stem.lower()]
+                notes, end = arrange(score)
+                assert raw == midi(score, notes, end), path
+                master, preview = ROOT / row["source"], ROOT / row["preview"]
+                assert master.suffix == ".flac" and preview.suffix == ".ogg", path
+                media.extend((master, preview))
             case "avi":
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
-                movies.extend((path, ROOT / row["preview"]))
+                media.extend((path, ROOT / row["preview"]))
             case "map" | "his":
                 version = b"\x051.100" if row["edition"] == "English" else b"\x051.000"
                 assert raw[:6] == version, path
@@ -278,7 +285,7 @@ def main() -> None:
     check_render_tables(ROOT / "english-overlay" / "DATA")
     if "--decode-video" in sys.argv:
         with ThreadPoolExecutor(max_workers=6) as pool:
-            list(pool.map(decode, movies))
+            list(pool.map(decode, media))
     print(f"Checked {len(rows)} catalog entries")
 
 
