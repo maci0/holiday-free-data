@@ -109,3 +109,16 @@ def file_menu(size: tuple[int, int], english: bool) -> Image.Image:
         draw.rectangle((left, top, right, bottom), fill="#38535e", outline="#697f87")
         draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#192d37")
     return image
+
+
+def map_loader_bitmap(size: tuple[int, int], name: str) -> Image.Image:
+    if name == "DATLISTE":
+        image = Image.new("RGB", size, "#182c36")
+        ImageDraw.Draw(image).rectangle((0, 0, 95, 107), outline="#627984")
+        return image
+    image = Image.new("RGB", size, "#233945")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 145, 209), outline="#697f87")
+    draw.rectangle((16, 1, 144, 15), fill="#182c36")
+    draw.line((16, 15, 144, 15), fill="#a58c5d")
+    return image

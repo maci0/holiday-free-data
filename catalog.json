@@ -1365,7 +1365,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATLISTE.png",
     "file": "pack/GRAFIK/DATLISTE.BMP",
-    "sha256": "a42a9619ed8b36f39b76499c143fe48d76a0f217e1ceff2fcf195833cafa357e"
+    "sha256": "08a4d734d27e6b462c1f8a4b3d981daf03dd8b31f7e59559ae514084c573613d"
   },
   {
     "path": "GRAFIK/DATUP.BMP",
@@ -1415,7 +1415,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/DATWIN2A.png",
     "file": "pack/GRAFIK/DATWIN2A.BMP",
-    "sha256": "678ac13d4b28fa2d60d4914b4c177f492f695f8f8f0b18f617150217ae648ca4"
+    "sha256": "aed38a56587311b31e61273fbb498e7af1d74f8b655016e72e0453ed2927cfd6"
   },
   {
     "path": "GRAFIK/EIFEL.BMP",
