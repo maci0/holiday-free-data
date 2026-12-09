@@ -18,6 +18,9 @@ HOTEL_X = 384
 HOTEL_HEIGHT = 64
 HARBOR_KINDS = (88, 89, 90, 91)
 HARBOR_X = 512
+SURF_RENTAL = 109
+SURF_RENTAL_CAPACITY = 100
+SURF_RENTAL_Y = BUNGALOW_Y + 4 * BUNGALOW_HEIGHT
 # Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
 FOOTPRINTS = (
     (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
@@ -56,7 +59,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
         span = width*height
         frame_count = ANIMATED_FRAMES.get(kind, span)
         variant_count = ANIMATED_FRAMES.get(kind, 1)
-        sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
+        sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS, SURF_RENTAL) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
     assert first <= 673
@@ -110,6 +113,9 @@ def attributes() -> list[str]:
         base_kind = ROTATED_BASE_KIND.get(kind, kind)
         capacity = area*(8+base_kind%6) if class_id >= 0 else 0
         duration = 3 * (2 + area // 2) if class_id >= 0 else 0
+        if kind == SURF_RENTAL:
+            capacity = SURF_RENTAL_CAPACITY
+            duration = 12
         score = 8+area*4+base_kind%5 if class_id >= 0 else 0
         row = (duration, duration, 1, capacity, score, class_id, exclusion, terrain, slope, 100)
         rows.append(" ".join(str(value) for value in row))
@@ -311,14 +317,24 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, include_details:
         bungalow = harbor_bungalow()
         hotel = terrace_hotel()
         pier_down, pier_up = harbor_pier(False), harbor_pier(True)
-        details = Image.new("RGBA", (master.width, master.height + bungalow.height + hotel.height + pier_down.height))
+        with Image.open(art / "surf-rental.webp") as source:
+            surf = source.convert("RGBA")
+        opaque = surf.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
+        assert opaque is not None
+        surf = ImageOps.contain(surf.crop(opaque), ((WIDTH - 4) * 4, (HEIGHT - 2) * 4), Image.Resampling.LANCZOS)
+        details = Image.new("RGBA", (master.width, master.height + bungalow.height + hotel.height + pier_down.height + HEIGHT * 4))
         details.paste(master, (0, 0))
         details.paste(bungalow, ((details.width - bungalow.width) // 2, master.height))
         details.paste(hotel, ((details.width - hotel.width) // 2, master.height + bungalow.height))
         detail_y = master.height + bungalow.height + hotel.height
         details.paste(pier_down, (0, detail_y))
         details.paste(pier_up, (pier_down.width, detail_y))
+        details.paste(surf, ((details.width - surf.width) // 2, details.height - surf.height))
         details.save(art / "building-details.webp", lossless=True)
+        native_surf = Image.new("RGBA", (WIDTH, HEIGHT))
+        surfing = surf.resize((round(surf.width / 4), round(surf.height / 4)), Image.Resampling.LANCZOS)
+        native_surf.paste(surfing, ((WIDTH - surfing.width) // 2, HEIGHT - surfing.height - 1))
+        paste_masked_tile(sheet, native_surf, SITE_X, SURF_RENTAL_Y)
         native = bungalow.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         for orientation, image in enumerate((native, ImageOps.mirror(native))):
             for frame in range(2):
@@ -366,6 +382,8 @@ def positions() -> list[str]:
             elif kind in HARBOR_KINDS:
                 height, lift = BUNGALOW_HEIGHT, 7 + 16 * frame
                 x, y = HARBOR_X, (2 * HARBOR_KINDS.index(kind) + frame) * height
+            elif kind == SURF_RENTAL:
+                x, y = SITE_X, SURF_RENTAL_Y
             elif kind == TERRACE_HOTEL:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)

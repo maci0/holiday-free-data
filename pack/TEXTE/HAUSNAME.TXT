@@ -107,7 +107,7 @@ Buchtterrasse Hang
 Wasserstation Hang
 Gartenhalle Hang
 Nordpier Hang
-Leuchtturm Hang
+Surfverleih
 Inselwerft Hang
 Kanalhaus Hang
 Strandhaus Dünen
@@ -235,7 +235,7 @@ Buchtterrasse Hang
 Wasserstation Hang
 Gartenhalle Hang
 Nordpier Hang
-Leuchtturm Hang
+Surfverleih
 Inselwerft Hang
 Kanalhaus Hang
 Strandhaus Dünen

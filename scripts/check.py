@@ -13,7 +13,7 @@ from PIL import IcoImagePlugin, Image
 
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
-from building_art import HARBOR_KINDS
+from building_art import HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from terrain_art import RIVERS, SLOPES
 
@@ -117,6 +117,16 @@ def main() -> None:
                 expected, _ = native_heights(ROOT / row["design"])
                 samples = (2 * x * n + 2 * y for x in range(126) for y in range(126))
                 assert sum(abs(heights[i] - expected[i]) > 1 for i in samples) < 126**2 // 200, path
+                # BAUMENU.WriteBuildMenuState stores all choices and both sets of counts.
+                menu = (path.parents[1] / "DATA" / "BAUMENU.DAT").read_text().splitlines()
+                modes = [[list(map(int, line.split())) for line in menu[i * 21 + 1:i * 21 + 21]]
+                         for i in range(12)]
+                counts = [sum(choice[0] >= 0 for choice in mode) for mode in modes]
+                choices = [value for mode in modes for choice in mode for value in choice]
+                menu_record = struct.pack("<12B960h", *counts, *choices)
+                assert raw.count(menu_record) == 1, path
+                selectable = raw.index(menu_record) + len(menu_record) + 2 + 24
+                assert raw[selectable:selectable + 24] == struct.pack("<12h", *counts), path
                 if scenario in (8, 13):
                     first_region = 4423 + 9*n*n + 126*126
                     region_grid = raw[first_region:first_region + 2*126*n]
@@ -354,6 +364,13 @@ def check_render_tables(directory: Path) -> None:
 
     buildings = table("HAUSDATA",127)
     prices = table("HAUSPREI", 127)
+    assert buildings[SURF_RENTAL][3] == SURF_RENTAL_CAPACITY
+    assert buildings[SURF_RENTAL][5:9] == [4, 0, 0, 0]
+    assert prices[SURF_RENTAL] == [5600, 165, 265]
+    assert footprints[SURF_RENTAL][-1] == 9
+    names = (directory.parent / "TEXTE" / "HAUSNAME.TXT").read_bytes().splitlines()
+    surf_name = b"Surf rental" if directory.parent.name == "english-overlay" else b"Surfverleih"
+    assert names[SURF_RENTAL] == names[SURF_RENTAL + 128] == surf_name
     for kind, (_, turned, *_) in enumerate(footprints):
         if turned == kind:
             continue
@@ -420,6 +437,8 @@ def check_render_tables(directory: Path) -> None:
         choices = [list(map(int,line.split())) for line in menu[mode*21+1:mode*21+21]]
         assert all(len(row) == 4 and all(-1 <= n < 127 for n in row) for row in choices)
         assert choices[0][0] >= 0 or mode == 7
+        if mode == 8:
+            assert choices[0][0] == SURF_RENTAL
     for offset,width,height in ((253,424,186),(285,488,252)):
         for rect in menu[offset:offset+32]:
             x,y,right,bottom = (int(rect[i:i+5]) for i in range(0,20,5))

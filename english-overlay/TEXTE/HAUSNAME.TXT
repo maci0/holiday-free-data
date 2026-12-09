@@ -107,7 +107,7 @@ Bay Terrace Hill
 Water Works Hill
 Glasshouse Hill
 North Pier Hill
-Lighthouse Hill
+Surf rental
 Island Yard Hill
 Canal House Hill
 Beach House Dunes
@@ -235,7 +235,7 @@ Bay Terrace Hill
 Water Works Hill
 Glasshouse Hill
 North Pier Hill
-Lighthouse Hill
+Surf rental
 Island Yard Hill
 Canal House Hill
 Beach House Dunes

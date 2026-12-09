@@ -1,7 +1,7 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
 from news_media import headlines
-from building_art import HARBOR_KINDS, TERRACE_HOTEL
+from building_art import HARBOR_KINDS, SURF_RENTAL, TERRACE_HOTEL
 from content import ACTIONS, CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES
 
 CLIPS = {
@@ -34,7 +34,7 @@ CAPTIONS = {
         "Guest book", "Reach a total of 120,000 lodging guests across twelve accounting periods before 2017.",
         "Island crown", "Outlast every rival without going bankrupt before 2017.",
         "Reef view", "Attract 4,000 guests to premium lodgings before 2027.",
-        "West wind", "Reach a combined surf-rental capacity of 4,000 before 2007.",
+        "West wind", "Serve 4,000 surf-rental customers by the January 2007 review.",
         "Still lagoon", "Reach an island rating above 70 and 12,000 guests across twelve accounting periods before 2017.",
         "Island challenges",
         "Headland light", "Leave exactly one land region with at least 42 tiles before 2016.",
@@ -56,6 +56,7 @@ buildings = [f"{name} {area}" for area in
              ("South","East","North","West","Port","Reef","Hill","Dunes") for name in names][:127]
 buildings[:17] = ["Dune campsite", "Bay cabin", "Reef bungalow", "Ice cream kiosk", "Grill stall", "Pavilion café", "Tennis court", "Outdoor pool", "Grill pavilion", "Sports pavilion", "Marina hut", "Building plot", "Dune palm", "Harbor bungalow", "Harbor bungalow", "Garden cabin", "Garden cabin"]
 buildings[TERRACE_HOTEL] = "Terrace hotel"
+buildings[SURF_RENTAL] = "Surf rental"
 for kind in HARBOR_KINDS:
     buildings[kind] = "Ferry pier"
 CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [

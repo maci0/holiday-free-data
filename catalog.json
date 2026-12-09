@@ -51,7 +51,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUMENU.DAT",
-    "sha256": "9d0bfdc9490f648b328605ba3505b1c9c03277ab37a6b2047dcd340eb740fc65"
+    "sha256": "383ac1b61fe3ebeb1da5a2b907a119151024cfdaa928b14413ad01d8bb4afdac"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "2a7cb81a3c9b8404c067ea19f79af62c0d12635a08877de07d9331ce4b309bc7"
+    "sha256": "b1ede42ae4516a6980f7850021fbc35d306e477960a38dc3e861cd4d03f505f1"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -240,7 +240,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSDATA.DAT",
-    "sha256": "acfcd7dcff852b15963a80a3044b3b5908426c1b24f616c306c33419aa85e3f4"
+    "sha256": "24f35f3a3152c448cd0024f89a20e418887e7ba2f6432ebb0cae381ab65fa795"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "35e90d08b4e70b1924173fd431bfe6e2018d3beb3324df9bdd75bdbf49fe4a6a"
+    "sha256": "4b26833aae0b90d36dbea352644de7564f8319d4691ac630a57347aad18cfdb2"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "7799ca7f9939c730a85c167e933ea778c67f6420918fe34f387ed6bcf7e1b0f7"
+    "sha256": "9f21c07d86bb1fc9d0c3cf5e974614f4fb81e78b4e8ca081ec308f29352ecf96"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -267,7 +267,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPREI.DAT",
-    "sha256": "f60258fc5cb2e8506a8a216ee32b23b520d0cef35300b89131a6168f95967d0b"
+    "sha256": "784157927d16b71acbf008f1ee24570adaf8daaaa2acdf8c150c7860f6bc09e2"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -1824,7 +1824,7 @@
     "source": "art/building-details.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "896b66455c2a7c6ca0ba7001ecc5b4000bdf27aa7da32095c655540aaffea741"
+    "sha256": "c711b6c35e1061267ac51c80f472452c5ed982b1e8ba5f7e8f6c3cc08b583156"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -4243,7 +4243,7 @@
     "preview": "browser/previews/de/MAPS/TUTORIAL.png",
     "design": "terrain/de/MAPS/TUTORIAL.json",
     "file": "pack/MAPS/TUTORIAL.MAP",
-    "sha256": "a998e07825d5c8c45b73e36558a41f28217c9074a357ed312eedf3c5292196e9"
+    "sha256": "11a766b6f47e2915ff1894cdb19fa0b26fd3f3cd0b47430dea60c6e7eb13574c"
   },
   {
     "path": "MUSIK/ANOTRIAN.MID",
@@ -7802,7 +7802,7 @@
     "preview": "browser/previews/de/SZENARIO/GELD.png",
     "design": "terrain/de/SZENARIO/GELD.json",
     "file": "pack/SZENARIO/GELD.HIS",
-    "sha256": "5e638970adfe0ed55154147d9f515a87477c3ecc337f352b4d2432dda6eb54db"
+    "sha256": "49e7315803f834d49f93aed2b46d8b54bbccc34aa5b36d07cf7cd8cd76b7b001"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -7813,7 +7813,7 @@
     "preview": "browser/previews/de/SZENARIO/KOENIG.png",
     "design": "terrain/de/SZENARIO/KOENIG.json",
     "file": "pack/SZENARIO/KOENIG.HIS",
-    "sha256": "56463014243b857fc2ac2032fa753eda7c9bc54d7ed9d862214f4e8f9ce464ea"
+    "sha256": "0e3a5443c80416f1c569b1c909fbe633087e159727aa8a627d689443139ca1df"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -7824,7 +7824,7 @@
     "preview": "browser/previews/de/SZENARIO/LUXUS.png",
     "design": "terrain/de/SZENARIO/LUXUS.json",
     "file": "pack/SZENARIO/LUXUS.HIS",
-    "sha256": "75f6eb7eb175525371f2f1cff98ca46316c8d5c023e107fd7b64d97d0b5e4a32"
+    "sha256": "71fb8ed565f8f052d4845d9c2ea2cfe6ca53eafaa0bb5910a42db324c755c965"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
@@ -7835,7 +7835,7 @@
     "preview": "browser/previews/de/SZENARIO/OEKO.png",
     "design": "terrain/de/SZENARIO/OEKO.json",
     "file": "pack/SZENARIO/OEKO.HIS",
-    "sha256": "c113f626a7895e9475bc634cfce70e2846237ef2ea5bae8db36e3ea70b28fdb1"
+    "sha256": "a0498342f46c1819b9505f2a7837168620b37980b5e7a2c0fcdccee48798b893"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -7846,7 +7846,7 @@
     "preview": "browser/previews/de/SZENARIO/SURFER.png",
     "design": "terrain/de/SZENARIO/SURFER.json",
     "file": "pack/SZENARIO/SURFER.HIS",
-    "sha256": "b1be01c3bd534ce10ecd4955b5516d24b7cdc2127fda21a1310c551d0cab8f21"
+    "sha256": "23dfdf716a04ba5f8e2cf764cf52dda18a29fa55d7c773c6f4fdd4028ea35a1e"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
@@ -7857,7 +7857,7 @@
     "preview": "browser/previews/de/SZENARIO/URLAUBER.png",
     "design": "terrain/de/SZENARIO/URLAUBER.json",
     "file": "pack/SZENARIO/URLAUBER.HIS",
-    "sha256": "87023f12b78a10127908b4217a46ea2dff304a9fc907402c573340c77bde217c"
+    "sha256": "ede82acc45ffdb6b7a03edbd9ef26a941a7081cb95ef48fd27a7f96d06dd8ea5"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -7920,7 +7920,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "b9063c1b24a863643be10ce8c8450f7cffa1bf12d6102f8ec97ce8c2640e1ee5"
+    "sha256": "175dbdf68f00948738ba3f8a17fd1b3d6bb21f616474583286277d51043ccd79"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8037,7 +8037,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SZENARIO.TXT",
-    "sha256": "835e912328d6233198604eca66a58ac011a65751ff6eeb442d5259d9958cd904"
+    "sha256": "44bfd23cff6381dea2a5690bc446028649cecbae78e51daefb0fe81b84727908"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -8118,7 +8118,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUMENU.DAT",
-    "sha256": "9d0bfdc9490f648b328605ba3505b1c9c03277ab37a6b2047dcd340eb740fc65"
+    "sha256": "383ac1b61fe3ebeb1da5a2b907a119151024cfdaa928b14413ad01d8bb4afdac"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
@@ -8127,7 +8127,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "de382d62dc7d40da1872dbb817d0451b1f8a02ce3a3b553ba2699f55ec6c56fb"
+    "sha256": "4431b295ce72772e24229e18fe6523bf9da7cb5e91f0a633ce413c2149b36968"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8307,7 +8307,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSDATA.DAT",
-    "sha256": "acfcd7dcff852b15963a80a3044b3b5908426c1b24f616c306c33419aa85e3f4"
+    "sha256": "24f35f3a3152c448cd0024f89a20e418887e7ba2f6432ebb0cae381ab65fa795"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -8316,7 +8316,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "35e90d08b4e70b1924173fd431bfe6e2018d3beb3324df9bdd75bdbf49fe4a6a"
+    "sha256": "4b26833aae0b90d36dbea352644de7564f8319d4691ac630a57347aad18cfdb2"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8325,7 +8325,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "7799ca7f9939c730a85c167e933ea778c67f6420918fe34f387ed6bcf7e1b0f7"
+    "sha256": "9f21c07d86bb1fc9d0c3cf5e974614f4fb81e78b4e8ca081ec308f29352ecf96"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -8334,7 +8334,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPREI.DAT",
-    "sha256": "f60258fc5cb2e8506a8a216ee32b23b520d0cef35300b89131a6168f95967d0b"
+    "sha256": "784157927d16b71acbf008f1ee24570adaf8daaaa2acdf8c150c7860f6bc09e2"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -8570,7 +8570,7 @@
     "preview": "browser/previews/en/MAPS/TUTORIAL.png",
     "design": "terrain/en/MAPS/TUTORIAL.json",
     "file": "english-overlay/MAPS/TUTORIAL.MAP",
-    "sha256": "145914e875d2ee028f0ad5393a33d0839d82c5f19f653d177b4ed6147848634d"
+    "sha256": "d4acaeaaba2de58bca517ad3052dbd174c500843b48c17c41b2be2aae40287d7"
   },
   {
     "path": "SPRACHE1/FLUGAB.WAV",
@@ -11291,7 +11291,7 @@
     "preview": "browser/previews/en/SZENARIO/GELD.png",
     "design": "terrain/en/SZENARIO/GELD.json",
     "file": "english-overlay/SZENARIO/GELD.HIS",
-    "sha256": "5cfd05a4649d1a88425a505e01cd7f58fc4897b6a5bb86c73a6a4ea26f2d5bf9"
+    "sha256": "3b4a534e1966849a0ad8dcdafbdc43a1724cbb800f28a465e485289e485428b8"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -11302,7 +11302,7 @@
     "preview": "browser/previews/en/SZENARIO/KOENIG.png",
     "design": "terrain/en/SZENARIO/KOENIG.json",
     "file": "english-overlay/SZENARIO/KOENIG.HIS",
-    "sha256": "c50d51611f8258528be1db6a841bbbe35904ef9e649cf27be30a9b02e03cbf2c"
+    "sha256": "22a375feb6aa337fd948e08b4148974138d87f5d1f46584510dd6ecef8f8ed1b"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -11313,7 +11313,7 @@
     "preview": "browser/previews/en/SZENARIO/LUXUS.png",
     "design": "terrain/en/SZENARIO/LUXUS.json",
     "file": "english-overlay/SZENARIO/LUXUS.HIS",
-    "sha256": "e99ea222466178c474b6c6283792bc7945eaa0150dcfc004b72d35b930f4ee29"
+    "sha256": "44e70177c553488f538a2907db4b42f5e55af79f8094f05b8bef5d2c96492c40"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
@@ -11324,7 +11324,7 @@
     "preview": "browser/previews/en/SZENARIO/OEKO.png",
     "design": "terrain/en/SZENARIO/OEKO.json",
     "file": "english-overlay/SZENARIO/OEKO.HIS",
-    "sha256": "1c9cf7abb08822c7c019e2407d2de2b2cead1908b45d2be98a1b5be044f19989"
+    "sha256": "4fea9594e373d83eef3480a2ac0cb2f4f9454b6a713f5ac3e5c72fe3bea58122"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -11335,7 +11335,7 @@
     "preview": "browser/previews/en/SZENARIO/SURFER.png",
     "design": "terrain/en/SZENARIO/SURFER.json",
     "file": "english-overlay/SZENARIO/SURFER.HIS",
-    "sha256": "7912eb90e4e403710ab769a9a0d002e3e91ef88961fd2548905ff20fc58f46b2"
+    "sha256": "09b2f234444076388e94eb78f40a182de32888f12c378241322b21afca2696b0"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
@@ -11346,7 +11346,7 @@
     "preview": "browser/previews/en/SZENARIO/URLAUBER.png",
     "design": "terrain/en/SZENARIO/URLAUBER.json",
     "file": "english-overlay/SZENARIO/URLAUBER.HIS",
-    "sha256": "f0868451122606f784ad92623e36c7d2d97ab5cdad1e29efa7e6fb6b2ef0d1f5"
+    "sha256": "b41e3d8e4d96481b4dc1f755695337f3ef96e066052302e6558e14f0b5db3b1f"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -11409,7 +11409,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "fb04a5a4d8c8b9e684294f3c9421cd5b88692aac57514d70f1adf949fece6b46"
+    "sha256": "7652f543d706f1966707fbccccdf8cdbaadedaafa451098243be9ace11e0a25b"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -11526,7 +11526,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "174c9a1b10296097ce6daf924e1df937887b580dae4b12721fa1e0a6f8ba07d6"
+    "sha256": "84508d8f931356a1b361c7da7aec1f963cf70fb0f33b17572a89e0bc4d3b9d74"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11564,7 +11564,7 @@
     "preview": "browser/previews/en/UPGRADE/BBonly.png",
     "design": "terrain/en/UPGRADE/BBonly.json",
     "file": "english-overlay/UPGRADE/BBonly.his",
-    "sha256": "0141fcdbdf6d5d630cc5640d387204bf9c737bbf92baa134e5715120e154cbec"
+    "sha256": "3701aa801f00f4d774f73b478dfd31e33518a007e747ca0d7c1a8f88bb3ec1ad"
   },
   {
     "path": "UPGRADE/Camper.his",
@@ -11575,7 +11575,7 @@
     "preview": "browser/previews/en/UPGRADE/Camper.png",
     "design": "terrain/en/UPGRADE/Camper.json",
     "file": "english-overlay/UPGRADE/Camper.his",
-    "sha256": "baeff7b09695e7747aaeb09f0de23c8db5217361e605370c5b3cb68f6ae8aa06"
+    "sha256": "28d9418ca5432c0b3d3ad4b8e07b6722a33bf9416ec6989d8b0a6c603082e3a4"
   },
   {
     "path": "UPGRADE/Challeng.his",
@@ -11586,7 +11586,7 @@
     "preview": "browser/previews/en/UPGRADE/Challeng.png",
     "design": "terrain/en/UPGRADE/Challeng.json",
     "file": "english-overlay/UPGRADE/Challeng.his",
-    "sha256": "f67cd38cb1eb499b9611a4b9c0fb1a6ed9066d020766763584cd3da25ec75278"
+    "sha256": "ce7d9042c1db184b17704c0c5b0fd12e7f6f5ca97ceb285413f68ca9495457f2"
   },
   {
     "path": "UPGRADE/Hurryup.his",
@@ -11597,7 +11597,7 @@
     "preview": "browser/previews/en/UPGRADE/Hurryup.png",
     "design": "terrain/en/UPGRADE/Hurryup.json",
     "file": "english-overlay/UPGRADE/Hurryup.his",
-    "sha256": "6dfb2f34427bb757bb2a181cb7bb88fb608359fa767d08b97736b9b2269e4d5e"
+    "sha256": "1fd5fe9ec7dffcbd59af179f9fc0e0f1c0291756c1739c0949f3da8869e4fe82"
   },
   {
     "path": "UPGRADE/PRWunder.his",
@@ -11608,7 +11608,7 @@
     "preview": "browser/previews/en/UPGRADE/PRWunder.png",
     "design": "terrain/en/UPGRADE/PRWunder.json",
     "file": "english-overlay/UPGRADE/PRWunder.his",
-    "sha256": "83e0e38f1fd4a01849165cfd49514632f7514748172212a9f1025300c2d1e98d"
+    "sha256": "a15a4681db7399efdc36df307b40b381448aef8c689416ba74556c7e25e229d4"
   },
   {
     "path": "UPGRADE/Weltwund.his",
@@ -11619,7 +11619,7 @@
     "preview": "browser/previews/en/UPGRADE/Weltwund.png",
     "design": "terrain/en/UPGRADE/Weltwund.json",
     "file": "english-overlay/UPGRADE/Weltwund.his",
-    "sha256": "c30e60088f63d4f7a0f46dc470718ab0fe48052bf72f2f90816b9d9d6865ceec"
+    "sha256": "228adcf2b45a5446908d07a1cec0521d0021f8a6a1ba3bb638c0865fc3fb01d6"
   },
   {
     "path": "UPGRADE/credits.bmp",
@@ -11702,7 +11702,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/hausprei.dat",
-    "sha256": "f60258fc5cb2e8506a8a216ee32b23b520d0cef35300b89131a6168f95967d0b"
+    "sha256": "784157927d16b71acbf008f1ee24570adaf8daaaa2acdf8c150c7860f6bc09e2"
   },
   {
     "path": "UPGRADE/highsco2.bmp",
@@ -11788,7 +11788,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "174c9a1b10296097ce6daf924e1df937887b580dae4b12721fa1e0a6f8ba07d6"
+    "sha256": "84508d8f931356a1b361c7da7aec1f963cf70fb0f33b17572a89e0bc4d3b9d74"
   },
   {
     "path": "FILMHI/Sunflow.avi",

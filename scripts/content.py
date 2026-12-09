@@ -3,7 +3,7 @@ from main_toolbar import GERMAN_HINTS
 
 from animation_art import animation_tables
 from construction_menu import build_menu_table
-from building_art import HARBOR_KINDS, ROTATED_BASE_KIND, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
+from building_art import HARBOR_KINDS, ROTATED_BASE_KIND, SURF_RENTAL, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
 from info_box import info_box_table
@@ -19,6 +19,7 @@ DISTRICTS = ("Süd", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Dünen")
 BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][:127]
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
 BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
+BUILDINGS[SURF_RENTAL] = "Surfverleih"
 for kind in HARBOR_KINDS:
     BUILDINGS[kind] = "Fähranleger"
 # FEHLER rows follow MAP.Status* and the renderer's numbered message table.
@@ -84,7 +85,7 @@ CAPTIONS = {
         "Gästebuch", "Zähle bis Ende 2016 insgesamt 120.000 Übernachtungsgäste in den letzten zwölf Abrechnungen.",
         "Inselkrone", "Bleibe bis Ende 2016 als einziger Betrieb zahlungsfähig.",
         "Riffblick", "Beherberge bis Ende 2026 mindestens 4.000 Gäste in teuren Unterkünften.",
-        "Westwind", "Erreiche bis Ende 2006 insgesamt 4.000 Plätze in deinen Surfverleihen.",
+        "Westwind", "Bediene bis zur Januarbilanz 2007 mindestens 4.000 Surfkunden.",
         "Stille Lagune", "Erreiche bis Ende 2016 eine Inselwertung über 70 und 12.000 Gäste in zwölf Abrechnungen.",
         "Inselaufgaben",
     ],
@@ -110,7 +111,7 @@ TABLES: dict[str, list[str]] = {
                 "1 2 4 6 9 12", "Verschleiss", "1 3 6", "Kategorien",
                 "70 95 125 155 195 232 278 320"],
     "HAUSPREI": [
-        f"{3200+170*i} {450+24*i} {90+7*i}"
+        "5600 165 265" if i == SURF_RENTAL else f"{3200+170*i} {450+24*i} {90+7*i}"
         for i in (ROTATED_BASE_KIND.get(kind, kind) for kind in range(127))
     ],
 }
