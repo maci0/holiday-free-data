@@ -1753,23 +1753,23 @@
     "path": "GRAFIK/GFXGROU2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Lanczos-resampled terrain with per-tile dithering and binary masks",
+    "method": "Dithered terrain and routes with masks matched to each slope",
     "edition": "Shared",
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "c6f6c2bc3705f0232d2a220c8a1d19edb0a36d6e213b4a196f1966732f145ca7"
+    "sha256": "078353ee2b36f2d2d7b8b37085a2b5c4ae8fa8ad28c975b8e7aa0b4ae8a57af8"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Lanczos-resampled terrain with per-tile dithering and binary masks",
+    "method": "Dithered terrain and routes with masks matched to each slope",
     "edition": "Shared",
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "c6f6c2bc3705f0232d2a220c8a1d19edb0a36d6e213b4a196f1966732f145ca7"
+    "sha256": "078353ee2b36f2d2d7b8b37085a2b5c4ae8fa8ad28c975b8e7aa0b4ae8a57af8"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1780,7 +1780,7 @@
     "source": "art/terrain-materials.webp",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "b769585f6f5f51ee88eedc1d9f6cc9126b5c0bf125feeb6fc2f48eac77e7d589"
+    "sha256": "078353ee2b36f2d2d7b8b37085a2b5c4ae8fa8ad28c975b8e7aa0b4ae8a57af8"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",

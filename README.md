@@ -4,11 +4,13 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-| English edition · Sports facilities | German edition · Island runway |
+| English edition · Island hills | English edition · Island parks |
 | --- | --- |
+| [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Full English game window showing landscaped island parks](screenshots/island-parks.png)](screenshots/island-parks.png) |
+| **English edition · Sports facilities** | **German edition · Island runway** |
 | [![Completed sports facilities in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
 
-[![Full English game window showing landscaped island parks](screenshots/island-parks.png)](screenshots/island-parks.png)
+Terrain is lit from the left and slightly in front, so slopes facing left or toward the viewer brighten, slopes facing right or away darken, and hills read at native scale.
 
 ## Browse the catalog
 

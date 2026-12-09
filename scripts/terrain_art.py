@@ -205,9 +205,12 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
             band.point([round(tint + .62 * (value - mean)) for value in range(256)])
             for band, tint, mean in zip(source.split(), edge_color, material_mean, strict=True)
         ])
-        texture = ImageEnhance.Brightness(texture).enhance(1 + (left - right) / 340)
+        # Light from the left and slightly in front: slopes facing left or toward the viewer brighten.
+        shade = 1 + (left - right) / 105 + (bottom - 32) / 120
+        texture = ImageEnhance.Brightness(texture).enhance(shade)
         interior = shape.filter(ImageFilter.MinFilter(3))
-        color = Image.composite(texture, Image.new("RGB", shape.size, edge_color), interior)
+        shaded_edge = tuple(min(255, round(channel * shade)) for channel in edge_color)
+        color = Image.composite(texture, Image.new("RGB", shape.size, shaded_edge), interior)
 
         if tile >= GROUND_TILES:
             interior = shape
@@ -231,7 +234,7 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
                 cx, cy = center
                 art.ellipse((cx-5, cy-3, cx+5, cy+3), fill="#368393", outline="#79bfc0")
         sheet.paste(color, (x, y), shape)
-        tiles.append((color, shape, interior, terrain, x, y, mx, my, tile < GROUND_TILES))
+        tiles.append((color, shape, interior, terrain, slope, x, y, mx, my, tile < GROUND_TILES))
 
     draw_indicators(sheet)
     palette = sheet.quantize(colors=249)
@@ -240,12 +243,14 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
     edges = [channel for tint in MATERIAL_COLORS for channel in ImageColor.getrgb(tint)]
     palette.putpalette(colors[:249 * 3] + edges + [0, 0, 0, 255, 255, 255])
     indexed = sheet.quantize(palette=palette, dither=Image.Dither.NONE)
-    for color, shape, interior, terrain, x, y, mx, my, write_mask in tiles:
+    for color, shape, interior, terrain, slope, x, y, mx, my, write_mask in tiles:
         # Dither colors within each tile and write the Win16 AND mask as exact bytes.
         bounds = (x, y, x + color.width, y + color.height)
         indexed.paste(254, bounds)
-        indexed.paste(249 + terrain, bounds, shape)
-        indexed.paste(color.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG), (x, y), interior)
+        if slope == 16:
+            indexed.paste(249 + terrain, bounds, shape)
+        indexed.paste(color.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG),
+                      (x, y), interior if slope == 16 else shape)
         if write_mask:
             indexed.paste(255, (mx, my, mx + color.width, my + color.height))
             indexed.paste(254, (mx, my, mx + color.width, my + color.height), shape)
