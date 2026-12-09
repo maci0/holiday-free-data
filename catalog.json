@@ -2860,31 +2860,34 @@
     "path": "GRAFIK/PIRANIA.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PIRANIA.png",
     "file": "pack/GRAFIK/PIRANIA.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "d847f42f9b7deb72bf75d06b1187b0ccc479d479d6d679a6e87f3921f11f4f97",
+    "source": "art/illustration-pirania.webp"
   },
   {
     "path": "GRAFIK/PIRANIGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PIRANIGW.png",
     "file": "pack/GRAFIK/PIRANIGW.BMP",
-    "sha256": "1706aa6498f0cc1ff507b83b34f8addab984a9ad47be0eb95f38dab31c95f040"
+    "sha256": "d66d5c2bab98979f47203b4f3b9e8865b89644af5ab197f7f1467e244d2c7815",
+    "source": "art/illustration-piranigw.webp"
   },
   {
     "path": "GRAFIK/PIRANISZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PIRANISZ.png",
     "file": "pack/GRAFIK/PIRANISZ.BMP",
-    "sha256": "1706aa6498f0cc1ff507b83b34f8addab984a9ad47be0eb95f38dab31c95f040"
+    "sha256": "1ef1287b25ab533f4ad835344c941bcfb00bd8f3a4fa16b9dd6a32ff08096e17",
+    "source": "art/illustration-piranisz.webp"
   },
   {
     "path": "GRAFIK/POOLUNF.BMP",
@@ -2923,31 +2926,34 @@
     "path": "GRAFIK/PYARAMI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PYARAMI.png",
     "file": "pack/GRAFIK/PYARAMI.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "6d11b1c784ea98b3ccb1b02bb23dbec1d9ef8f7dafc1076b59cfacf8bf3d368e",
+    "source": "art/illustration-pyarami.webp"
   },
   {
     "path": "GRAFIK/PYARAMIN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PYARAMIN.png",
     "file": "pack/GRAFIK/PYARAMIN.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "8f66d4b529143b7058f0c2074ec53ad797dd5ef09b460415a196de4af9b3c586",
+    "source": "art/illustration-pyaramin.webp"
   },
   {
     "path": "GRAFIK/PYARAMIV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PYARAMIV.png",
     "file": "pack/GRAFIK/PYARAMIV.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "5e55864ce2a54a13d57955bd97caccf2ea40fe560f8eb207d1c57d73baec3249",
+    "source": "art/illustration-pyaramiv.webp"
   },
   {
     "path": "GRAFIK/PYRAMI.BMP",
@@ -3019,11 +3025,12 @@
     "path": "GRAFIK/SABAUGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SABAUGW.png",
     "file": "pack/GRAFIK/SABAUGW.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "5a89faa938ba5bbd92cd3ab1944e8f13077324741549d29f420b5392a7ab21e1",
+    "source": "art/illustration-sabaugw.webp"
   },
   {
     "path": "GRAFIK/SABAUSZ.BMP",
@@ -3051,31 +3058,34 @@
     "path": "GRAFIK/SABOMBGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SABOMBGW.png",
     "file": "pack/GRAFIK/SABOMBGW.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "59750e595a735317f02b536c2c95d4a2a71bbc38c9693cacf2183fd14ce95a28",
+    "source": "art/illustration-sabombgw.webp"
   },
   {
     "path": "GRAFIK/SABOMBSZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SABOMBSZ.png",
     "file": "pack/GRAFIK/SABOMBSZ.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "dab4d8c444710e30ddf3d96db63fd5520dff331005b93f6a3722d3d04b6b5ed5",
+    "source": "art/illustration-sabombsz.webp"
   },
   {
     "path": "GRAFIK/SABOWIN2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SABOWIN2.png",
     "file": "pack/GRAFIK/SABOWIN2.BMP",
-    "sha256": "128d6925c90f3d93f52c98978aacabdbe2bbbb3ed63b1b371a0fec28a79ef9ec"
+    "sha256": "128d6925c90f3d93f52c98978aacabdbe2bbbb3ed63b1b371a0fec28a79ef9ec",
+    "source": "art/control-sabowin2.webp"
   },
   {
     "path": "GRAFIK/SABUPR.BMP",
@@ -3114,21 +3124,23 @@
     "path": "GRAFIK/SAGEGLUE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAGEGLUE.png",
     "file": "pack/GRAFIK/SAGEGLUE.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "3852dd49d679537b2eafcf99d9486beaf698ad23f0444b57a1b4b402662e380c",
+    "source": "art/illustration-sageglue.webp"
   },
   {
     "path": "GRAFIK/SAGEHEIM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAGEHEIM.png",
     "file": "pack/GRAFIK/SAGEHEIM.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "27cefe82964f48dd8a9a27a15dacc00fe1cef488cbbface564c934489733c332",
+    "source": "art/illustration-sageheim.webp"
   },
   {
     "path": "GRAFIK/SAGELDWE.BMP",
@@ -3156,31 +3168,34 @@
     "path": "GRAFIK/SAHAIGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAHAIGW.png",
     "file": "pack/GRAFIK/SAHAIGW.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "01c8b3ead2635d06e62cd4c751be2dc3fb41d1c14cedc0cbfc9bc333280f988d",
+    "source": "art/illustration-sahaigw.webp"
   },
   {
     "path": "GRAFIK/SAHAISZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAHAISZ.png",
     "file": "pack/GRAFIK/SAHAISZ.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "592a7044404b9471b22b4a83fc387691013c7f68e2d2c55b71b8187a5021fac4",
+    "source": "art/illustration-sahaisz.webp"
   },
   {
     "path": "GRAFIK/SAHAITAU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAHAITAU.png",
     "file": "pack/GRAFIK/SAHAITAU.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "a4c9d886dec0ec194d8521366f6668ef2369d5c9c9a5f257a5be1256281fea41",
+    "source": "art/illustration-sahaitau.webp"
   },
   {
     "path": "GRAFIK/SAMENU.BMP",
@@ -3208,11 +3223,12 @@
     "path": "GRAFIK/SAPIRAGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAPIRAGW.png",
     "file": "pack/GRAFIK/SAPIRAGW.BMP",
-    "sha256": "1706aa6498f0cc1ff507b83b34f8addab984a9ad47be0eb95f38dab31c95f040"
+    "sha256": "e2d34899174226271b515fe389917f55ad51a979554fd4d475607e8d4ca2d3f3",
+    "source": "art/illustration-sapiragw.webp"
   },
   {
     "path": "GRAFIK/SAPIRANH.BMP",
@@ -3229,11 +3245,12 @@
     "path": "GRAFIK/SAPIRASZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SAPIRASZ.png",
     "file": "pack/GRAFIK/SAPIRASZ.BMP",
-    "sha256": "1706aa6498f0cc1ff507b83b34f8addab984a9ad47be0eb95f38dab31c95f040"
+    "sha256": "6f9dd2eadef09fe0ffba5644b98938029d6d2d0ae0fab81aa55dcb17be692b94",
+    "source": "art/illustration-sapirasz.webp"
   },
   {
     "path": "GRAFIK/SARATTE.BMP",
@@ -3272,31 +3289,34 @@
     "path": "GRAFIK/SARUFSZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SARUFSZ.png",
     "file": "pack/GRAFIK/SARUFSZ.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "29f955fa57646c0a7bf7e79d3df06b77dabb0bdd722c583fd8debfd05bda1960",
+    "source": "art/illustration-sarufsz.webp"
   },
   {
     "path": "GRAFIK/SASABTYP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SASABTYP.png",
     "file": "pack/GRAFIK/SASABTYP.BMP",
-    "sha256": "dc1459d495b93db04350d18b9f9d04e031938dc66f955a1962d7e48f79e07de7"
+    "sha256": "17283e4f9b7b5df33fbfe5dcb96d0162fddf30553a7baf7e40c45893757ac8a1",
+    "source": "art/illustration-sasabtyp.webp"
   },
   {
     "path": "GRAFIK/SASPRENG.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SASPRENG.png",
     "file": "pack/GRAFIK/SASPRENG.BMP",
-    "sha256": "dc1459d495b93db04350d18b9f9d04e031938dc66f955a1962d7e48f79e07de7"
+    "sha256": "7b98d660d08d971d09b7e195329f57c3f890e9aff6e3d220cbfd03bd70a6c77b",
+    "source": "art/illustration-saspreng.webp"
   },
   {
     "path": "GRAFIK/SASTINK.BMP",
@@ -3324,11 +3344,12 @@
     "path": "GRAFIK/SASTURM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SASTURM.png",
     "file": "pack/GRAFIK/SASTURM.BMP",
-    "sha256": "dc1459d495b93db04350d18b9f9d04e031938dc66f955a1962d7e48f79e07de7"
+    "sha256": "0d814b0c09f2f9126144e05f71c7bdcbb452cacf397c7fd1c983c15ad3cbe944",
+    "source": "art/illustration-sasturm.webp"
   },
   {
     "path": "GRAFIK/SAUPPR.BMP",
@@ -3356,11 +3377,12 @@
     "path": "GRAFIK/SCEIFFEL.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCEIFFEL.png",
     "file": "pack/GRAFIK/SCEIFFEL.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "2b8eb2f229b114e9a49afd511ae0d8b6736eb9f18c54e698377143fc64324bd1",
+    "source": "art/illustration-sceiffel.webp"
   },
   {
     "path": "GRAFIK/SCFLUGAB.BMP",
@@ -3377,31 +3399,34 @@
     "path": "GRAFIK/SCFREI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCFREI.png",
     "file": "pack/GRAFIK/SCFREI.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "471993a23893b7fd04e58564ff75fced17acbfcaf0d0f936b539b047c5dc7a1f",
+    "source": "art/illustration-scfrei.webp"
   },
   {
     "path": "GRAFIK/SCHAITAU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHAITAU.png",
     "file": "pack/GRAFIK/SCHAITAU.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "3465f99c9cc2eb6536f38d12387db0c4962efd480f6e8456296c2097997d7487",
+    "source": "art/illustration-schaitau.webp"
   },
   {
     "path": "GRAFIK/SCHAIVOR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCHAIVOR.png",
     "file": "pack/GRAFIK/SCHAIVOR.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "0c35c952e41f52aae11c7d0bfdd3231722dba6917115b45b5987c88d81149ded",
+    "source": "art/illustration-schaivor.webp"
   },
   {
     "path": "GRAFIK/SCHIEF.BMP",
@@ -3484,21 +3509,23 @@
     "path": "GRAFIK/SCPIRANH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCPIRANH.png",
     "file": "pack/GRAFIK/SCPIRANH.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "8ef7ed667c33a6f9f3693a34af4349a87939b28028688825fa6bb363b1f4ed21",
+    "source": "art/illustration-scpiranh.webp"
   },
   {
     "path": "GRAFIK/SCRATTE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCRATTE.png",
     "file": "pack/GRAFIK/SCRATTE.BMP",
-    "sha256": "d344aea9352eb6c57a6ba0efd49ffa15d011212effe65bb58fa9b610be0f1c42"
+    "sha256": "bf5fe1976077fdd9101e9177a1a8d5a1ae112ff0ed80285ab7808e19915fceb2",
+    "source": "art/illustration-scratte.webp"
   },
   {
     "path": "GRAFIK/SCRBUTNO.BMP",
@@ -3647,41 +3674,45 @@
     "path": "GRAFIK/SCSABTYP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCSABTYP.png",
     "file": "pack/GRAFIK/SCSABTYP.BMP",
-    "sha256": "dc1459d495b93db04350d18b9f9d04e031938dc66f955a1962d7e48f79e07de7"
+    "sha256": "8af27496f004313014211222f9a789f11fb36af15aaa42efac641c6a653cde22",
+    "source": "art/illustration-scsabtyp.webp"
   },
   {
     "path": "GRAFIK/SCSPRENG.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCSPRENG.png",
     "file": "pack/GRAFIK/SCSPRENG.BMP",
-    "sha256": "dc1459d495b93db04350d18b9f9d04e031938dc66f955a1962d7e48f79e07de7"
+    "sha256": "67a653f26e429630baa6961545570e7be538976723c2380530f6172fd0d36e35",
+    "source": "art/illustration-scspreng.webp"
   },
   {
     "path": "GRAFIK/SCSTINK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCSTINK.png",
     "file": "pack/GRAFIK/SCSTINK.BMP",
-    "sha256": "dc1459d495b93db04350d18b9f9d04e031938dc66f955a1962d7e48f79e07de7"
+    "sha256": "5f3e813a25a5fc5e4066cefe4270e0ff95f9d3c0b179f07f21b7de835c42785e",
+    "source": "art/illustration-scstink.webp"
   },
   {
     "path": "GRAFIK/SCSTURM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCSTURM.png",
     "file": "pack/GRAFIK/SCSTURM.BMP",
-    "sha256": "dc1459d495b93db04350d18b9f9d04e031938dc66f955a1962d7e48f79e07de7"
+    "sha256": "dbf33223b3e976e0b54fa515d25c24ca3bb2c78b414d833bcab08a097d7b61c1",
+    "source": "art/illustration-scsturm.webp"
   },
   {
     "path": "GRAFIK/SECOND.BMP",

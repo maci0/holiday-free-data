@@ -31,6 +31,7 @@ from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACE
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
+from painted_art import ILLUSTRATED_PANELS
 from terrain_art import RIVERS, ROADS, SLOPES
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE
@@ -75,6 +76,7 @@ def main() -> None:
     assert {row["path"] for row in rows if row["edition"] != "English"} == {row["path"] for row in german}
     assert {row["path"] for row in rows if row["edition"] == "English"} == {row["path"] for row in english}
     assert all("file" in row and row["status"] != "missing" for row in rows), "Incomplete catalog"
+    assert all(row.get("source") for row in rows if row["kind"] == "bmp"), "Bitmap master missing"
     files = {row["file"] for row in rows}
     assert len(files) == len(rows), "Multiple catalog rows use the same replacement"
     paths = {path.relative_to(ROOT).as_posix()
@@ -147,6 +149,15 @@ def main() -> None:
                             scale = FINANCE_SCALE if path.stem.upper() in FINANCE_ART else PANEL_SCALE
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == tuple(side * scale for side in image.size), path
+                        if path.stem.upper() in ILLUSTRATED_PANELS:
+                            scale = ILLUSTRATED_PANELS[path.stem.upper()]
+                            with Image.open(ROOT / row["source"]) as master:
+                                assert master.size == (image.width * scale, image.height * scale), path
+                                native = master.resize(image.size, Image.Resampling.LANCZOS)
+                                expected_bitmap = native.quantize(
+                                    palette=native.quantize(colors=256), dither=Image.Dither.FLOYDSTEINBERG,
+                                )
+                                assert expected_bitmap.tobytes() == image.tobytes(), path
                         if path.stem.upper() in SCROLL_ART | SETTINGS_ART:
                             scale = SETTINGS_SCALE if path.stem.upper() in SETTINGS_ART else SCROLL_SCALE
                             with Image.open(ROOT / row["source"]) as master:

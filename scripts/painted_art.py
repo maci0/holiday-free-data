@@ -78,6 +78,47 @@ LANDMARK_PANELS = {
 }
 SCENES.update(NEWS_SCENES)
 
+
+INCIDENT_PANELS = {
+    "PIRANIA": ("lagoon-piranhas", .51, .55),
+    "PIRANIGW": ("lagoon-piranhas", .34, .43),
+    "PIRANISZ": ("lagoon-piranhas", .66, .65),
+    "SABAUGW": ("construction-bribery", .45, .63),
+    "SABOMBGW": ("security-cordon", .36, .63),
+    "SABOMBSZ": ("security-cordon", .68, .55),
+    "SAGEGLUE": ("construction-bribery", .62, .52),
+    "SAGEHEIM": ("departing-suspect", .54, .56),
+    "SAHAIGW": ("shark-sighting", .36, .6),
+    "SAHAISZ": ("closed-shark-beach", .68, .55),
+    "SAHAITAU": ("closed-shark-beach", .52, .53),
+    "SAPIRAGW": ("lagoon-piranhas", .27, .55),
+    "SAPIRASZ": ("lagoon-piranhas", .72, .54),
+    "SARUFSZ": ("resort-criticism", .52, .55),
+    "SASABTYP": ("hotel-investigation", .64, .60),
+    "SASPRENG": ("construction-stoppage", .59, .57),
+    "SASTURM": ("damaged-footbridge", .53, .56),
+    "SCHAITAU": ("closed-shark-beach", .29, .53),
+    "SCHAIVOR": ("shark-sighting", .67, .57),
+    "SCPIRANH": ("lagoon-piranhas", .58, .71),
+    "SCRATTE": ("resort-rats", .52, .62),
+    "SCSABTYP": ("departing-suspect", .66, .56),
+    "SCSPRENG": ("gas-explosion", .49, .61),
+    "SCSTINK": ("hotel-disturbance", .50, .55),
+    "SCSTURM": ("coastal-storm", .50, .55),
+}
+SCENES.update(INCIDENT_PANELS)
+
+ADDITIONAL_LANDMARK_PANELS = {
+    "PYARAMI": LANDMARK_PANELS["PYRAMI"],
+    "PYARAMIN": LANDMARK_PANELS["PYRAMIN"],
+    "PYARAMIV": LANDMARK_PANELS["PYRAMIV"],
+    "SCEIFFEL": LANDMARK_PANELS["EIFEL"],
+    "SCFREI": LANDMARK_PANELS["FREI"],
+}
+LANDMARK_PANELS.update(ADDITIONAL_LANDMARK_PANELS)
+
+ILLUSTRATED_PANELS = dict.fromkeys(INCIDENT_PANELS, 8) | dict.fromkeys(ADDITIONAL_LANDMARK_PANELS, 5)
+
 # SCHLUSS selects a separate movie for each challenge and game outcome.
 ENDING_SCENES = {
     "abende": "closing-ferry",
@@ -166,7 +207,11 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
             u,v = quadrant[0]*w,quadrant[1]*h
             trim_x,trim_y = max(1,w//65),max(1,h//65)
             image = image.crop((u+trim_x,v+trim_y,u+w-trim_x,v+h-trim_y))
-        im = ImageOps.fit(image,size,Image.Resampling.LANCZOS,centering=(x,y))
+        if name in INCIDENT_PANELS:
+            w, h = image.size
+            left, top = round(w * .20 * x), round(h * .20 * y)
+            image = image.crop((left, top, left + round(w * .80), top + round(h * .80)))
+        im = ImageOps.fit(image, size, Image.Resampling.LANCZOS, centering=(x, y))
     if name.startswith("TIT"):
         im = ImageEnhance.Brightness(im).enhance(.57)
     return im,path

@@ -30,7 +30,7 @@ from island_sounds import ISLAND_DURATIONS, island_sound
 from main_toolbar import TOOLBAR_STRIPS, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
-from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
+from painted_art import ENDING_SCENES, ILLUSTRATED_PANELS, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheets
@@ -497,7 +497,8 @@ def build(entry: Entry) -> dict[str, object]:
             h = ACTIVITY_ATLAS_HEIGHT
         elif name == "auto":
             h = FIELD_ATLAS_HEIGHT
-        painted = painting(name.upper(), (w,h), ART)
+        panel_scale = ILLUSTRATED_PANELS.get(name.upper(), 1)
+        painted = painting(name.upper(), (w * panel_scale, h * panel_scale), ART)
         if name == "aukthand":
             im, master = auction_paddles((w, h))
             source = ART / "auction-paddles.webp"
@@ -606,6 +607,14 @@ def build(entry: Entry) -> dict[str, object]:
             master.save(ART / "font-atlas.webp", lossless=True)
             row["source"] = "art/font-atlas.webp"
             row["method"] = "Grid-fitted Win16 bitmap type with an antialiased master"
+        elif name.upper() in ILLUSTRATED_PANELS:
+            assert painted is not None, name
+            master, _ = painted
+            source = ART / f"illustration-{name}.webp"
+            master.save(source, lossless=True)
+            im = master.resize((w, h), Image.Resampling.LANCZOS)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Original illustration cropped for the native incident or landmark panel"
         elif painted is not None:
             im, source = painted
             row["source"] = source.relative_to(ROOT).as_posix()
@@ -660,7 +669,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
         indexed = im if im.mode == "P" else im.quantize(colors=256)
         if name.upper() in BACKGROUND_COLORS or (
-            painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS)
+            painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS or name.upper() in ILLUSTRATED_PANELS)
         ):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)
