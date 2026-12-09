@@ -11,7 +11,7 @@ import wave
 
 from PIL import Image
 
-from animation_art import LAYOUT, SHEETS
+from animation_art import LAYOUT, PRICE_BACKGROUND, SHEETS
 
 SCENARIO_IDS = {
     "GELD": 1, "URLAUBER": 2, "KOENIG": 3, "LUXUS": 4, "SURFER": 5, "OEKO": 6,
@@ -295,13 +295,16 @@ def check_render_tables(directory: Path) -> None:
 
 
     sprites = table("ANIMDAT1",683,55)
+    assert tuple(sprites[0][:2]) == PRICE_BACKGROUND
     for bank,sheet in SHEETS.items():
         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
-            for height,width,x,y,mx,my,*_,row_bank in sprites:
+            for frame, (height,width,x,y,mx,my,*_,row_bank) in enumerate(sprites):
                 if row_bank != bank:
                     continue
                 assert x+width == mx and y == my
                 assert mx+width <= image.width and y+height <= image.height
+                if frame == 0:
+                    continue
                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
     assert all(row[-1] in SHEETS for row in sprites)

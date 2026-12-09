@@ -8,6 +8,7 @@ from PIL import Image, ImageDraw
 
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
 EXTENTS = {3:(632,610),5:(632,612),11:(560,354)}
+PRICE_BACKGROUND = (28, 112)
 COLORS = ("#d0a059","#608aa1","#b1554a","#73a075","#9e76a1","#ddd2ad")
 
 
@@ -34,6 +35,12 @@ def metrics() -> list[tuple[int,...]]:
             x,y = i%cols*side*2,i//cols*side
             rows.append((side,side,x,y,x+side,y,0,0,0,0,bank))
             offsets[bank] += 1
+    # Actor kind 1 draws bitmap text instead of a sprite and uses frame zero to restore the background.
+    height, width = PRICE_BACKGROUND
+    bank = rows[0][-1]
+    y = EXTENTS[bank][1] - height
+    assert all(row[3] + row[0] <= y for row in rows if row[-1] == bank)
+    rows[0] = (height, width, 0, y, width, y, 0, 0, 0, 0, bank)
     assert len(rows) == 683 and all(y+h <= EXTENTS[bank][1] for h,_,_,y,*_,bank in rows)
     return rows
 
@@ -122,7 +129,7 @@ def actor_sheet(name: str) -> Image.Image:
     bank = next(index for index,filename in SHEETS.items() if filename==name)
     sheet = Image.new("RGB",EXTENTS[bank])
     for frame,(h,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
-        if bank != row_bank:
+        if frame == 0 or bank != row_bank:
             continue
         color,mask = draw_actor(frame,h)
         sheet.paste(color,(x,y))

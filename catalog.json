@@ -15,7 +15,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT1.DAT",
-    "sha256": "50c737de1cf33c10e7965d13e2ee08230babb6e581c1cf72bf0794af2d67ae1f"
+    "sha256": "b258acf9e8d99222f58a1b3332a4f869a68984574ab52916d7063b5e6d7ee490"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
@@ -958,7 +958,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "257cc4e25868797718412460dfb229315cdd132812f9f51f19d88aa8f05a682d"
+    "sha256": "d4005b6c3514b89e06327601e3cdec3e28d0a40fe12ecef1e46109561a27c1c3"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -7967,7 +7967,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT1.DAT",
-    "sha256": "50c737de1cf33c10e7965d13e2ee08230babb6e581c1cf72bf0794af2d67ae1f"
+    "sha256": "b258acf9e8d99222f58a1b3332a4f869a68984574ab52916d7063b5e6d7ee490"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
