@@ -23,6 +23,7 @@ BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
 BUILDINGS[SURF_RENTAL] = "Surfverleih"
 BUILDINGS[58], BUILDINGS[64], BUILDINGS[65] = ('Strandplatz', 'Hotelpool', 'Sportanlage')
 BUILDINGS[19], BUILDINGS[20], BUILDINGS[25], BUILDINGS[61], BUILDINGS[71] = ('Dünencafé', 'Fischbude', 'Buchtterrasse', 'Glasbistro', 'Feinkostladen')
+BUILDINGS[21], BUILDINGS[22], BUILDINGS[57], BUILDINGS[59], BUILDINGS[63] = ('Souvenirkiosk', 'Bäckerei', 'Strandmode', 'Obststand', 'Markthalle')
 for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Inselpiste', 'Küstenflugplatz', 'Hangarflugplatz', 'Regionalflughafen', 'Inselflughafen', 'Fernflughafen'), strict=True):
     for kind in kinds:
         BUILDINGS[kind] = label

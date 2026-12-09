@@ -6,7 +6,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
-from dining_art import DINING_SLOTS, DINING_TERRACES, dining_artwork, dining_position
+from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position
 from sports_art import SPORTS_SLOTS, sports_position, sports_tiles
 
 WIDTH = 64
@@ -84,7 +84,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
             sheet = 4
         elif kind in SPORTS_SLOTS:
             sheet = 2
-        elif kind in DINING_SLOTS:
+        elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
             sheet = 1
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
@@ -350,10 +350,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         sheet.paste(color, (x, y))
         sheet.paste(mask, (x + WIDTH, y))
     if bank == "GFXHAUS1":
-        for kind, sprite in dining_artwork(art).items():
-            tiles = square_building_tiles(sprite) if kind in DINING_TERRACES else [sprite]
+        for kind, sprite in commercial_artwork(art).items():
+            tiles = square_building_tiles(sprite) if kind in (*DINING_TERRACES, 63) else [sprite]
+            if kind == 21:
+                tiles.append(ImageEnhance.Brightness(sprite).enhance(1.12))
+            elif kind == 59:
+                tiles.append(ImageOps.mirror(sprite))
             for frame, tile in enumerate(tiles):
-                x, y = dining_position(kind, frame)
+                x, y = commercial_position(kind, frame)
                 paste_masked_tile(sheet, tile, x, y)
     if bank == "GFXHAUS5":
         for x, y, tile in airport_tiles(art):
@@ -449,9 +453,9 @@ def positions() -> list[str]:
             elif kind in SPORTS_SLOTS:
                 height, lift = SURFACE_TILE_HEIGHT, SURFACE_LIFT
                 x, y = sports_position(kind, frame)
-            elif kind in DINING_SLOTS:
-                x, y = dining_position(kind, frame)
-                if kind in DINING_TERRACES:
+            elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
+                x, y = commercial_position(kind, frame)
+                if kind in (*DINING_TERRACES, 63):
                     height = HOTEL_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
             elif kind == TERRACE_HOTEL:

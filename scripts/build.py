@@ -34,7 +34,7 @@ from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
 from terrain_art import ground_atlas
 from sports_art import SPORTS_ATLAS_HEIGHT
-from dining_art import DINING_ATLAS_HEIGHT
+from commercial_art import COMMERCIAL_ATLAS_HEIGHT
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pack"
@@ -498,7 +498,7 @@ def build(entry: Entry) -> dict[str, object]:
         elif name == "gfxhaus6":
             h = SPORTS_ATLAS_HEIGHT
         elif name == "gfxhaus1":
-            h = DINING_ATLAS_HEIGHT
+            h = COMMERCIAL_ATLAS_HEIGHT
         painted = painting(name.upper(), (w,h), ART)
         if name in {"auktbild", "auktanim", "aukthand"}:
             source = ART / "harbor-auction.webp"
@@ -550,9 +550,9 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/sports-facilities.webp"
                 row["method"] = "Six isometric courts, pools, and pavilions with native masks"
             elif name == "gfxhaus1":
-                row["source"] = "art/dining-facilities.webp"
+                row["source"] = "art/commercial-buildings.webp"
                 row["detailSource"] = "art/resort-buildings.webp"
-                row["method"] = "Eight distinct dining buildings with native masks"
+                row["method"] = "Distinct dining and shop buildings with native masks"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"

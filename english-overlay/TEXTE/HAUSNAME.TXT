@@ -19,8 +19,8 @@ Pier Kiosk East
 Garden Inn East
 Dune café
 Fish bar
-Reef Pool East
-Boat House East
+Souvenir stall
+Bakery
 Sun Court East
 Market Hall East
 Bay terrace
@@ -55,13 +55,13 @@ Terrace hotel
 Boat House West
 Sun Court West
 Market Hall West
-Bay Terrace West
+Beachwear shop
 Beach court
-Glasshouse West
+Produce stand
 North Pier West
 Glasshouse bistro
 Island Yard West
-Canal House West
+Market hall
 Resort pool
 Sports complex
 Garden Inn Port
@@ -147,8 +147,8 @@ Pier Kiosk East
 Garden Inn East
 Dune café
 Fish bar
-Reef Pool East
-Boat House East
+Souvenir stall
+Bakery
 Sun Court East
 Market Hall East
 Bay terrace
@@ -183,13 +183,13 @@ Terrace hotel
 Boat House West
 Sun Court West
 Market Hall West
-Bay Terrace West
+Beachwear shop
 Beach court
-Glasshouse West
+Produce stand
 North Pier West
 Glasshouse bistro
 Island Yard West
-Canal House West
+Market hall
 Resort pool
 Sports complex
 Garden Inn Port

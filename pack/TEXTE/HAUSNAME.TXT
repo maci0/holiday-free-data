@@ -19,8 +19,8 @@ Hafenkiosk Ost
 Gartenpension Ost
 Dünencafé
 Fischbude
-Riffbad Ost
-Bootshaus Ost
+Souvenirkiosk
+Bäckerei
 Sonnenhof Ost
 Markthalle Ost
 Buchtterrasse
@@ -55,13 +55,13 @@ Terrassenhotel
 Bootshaus West
 Sonnenhof West
 Markthalle West
-Buchtterrasse West
+Strandmode
 Strandplatz
-Gartenhalle West
+Obststand
 Nordpier West
 Glasbistro
 Inselwerft West
-Kanalhaus West
+Markthalle
 Hotelpool
 Sportanlage
 Gartenpension Hafen
@@ -147,8 +147,8 @@ Hafenkiosk Ost
 Gartenpension Ost
 Dünencafé
 Fischbude
-Riffbad Ost
-Bootshaus Ost
+Souvenirkiosk
+Bäckerei
 Sonnenhof Ost
 Markthalle Ost
 Buchtterrasse
@@ -183,13 +183,13 @@ Terrassenhotel
 Bootshaus West
 Sonnenhof West
 Markthalle West
-Buchtterrasse West
+Strandmode
 Strandplatz
-Gartenhalle West
+Obststand
 Nordpier West
 Glasbistro
 Inselwerft West
-Kanalhaus West
+Markthalle
 Hotelpool
 Sportanlage
 Gartenpension Hafen
