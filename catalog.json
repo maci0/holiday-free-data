@@ -7660,11 +7660,13 @@
   {
     "path": "SZENARIO/GELD.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the German build",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/GELD.png",
-    "design": "terrain/de/SZENARIO/GELD.json"
+    "design": "terrain/de/SZENARIO/GELD.json",
+    "file": "pack/SZENARIO/GELD.HIS",
+    "sha256": "382882e336c43d2584c1ba11c877a0026f0286ec17e20510eb7a556d634a46d9"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -7889,7 +7891,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SZENARIO.TXT",
-    "sha256": "d6b7e6206f41721aeecd07bcb7b5acd97ee21e91fd817e14edf839811ee0a598"
+    "sha256": "08fa587950fa7958ac143bdab428bc2fab3773f35e1af0c7552f027a560d954f"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11119,11 +11121,13 @@
   {
     "path": "SZENARIO/GELD.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/GELD.png",
-    "design": "terrain/en/SZENARIO/GELD.json"
+    "design": "terrain/en/SZENARIO/GELD.json",
+    "file": "english-overlay/SZENARIO/GELD.HIS",
+    "sha256": "5cfd05a4649d1a88425a505e01cd7f58fc4897b6a5bb86c73a6a4ea26f2d5bf9"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -11348,7 +11352,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "afd66a3ac8b40a98fa894044c91d939292c103c3e55131e2493aa4cb0ac0c89b"
+    "sha256": "ddcce431fd05df113fc01df6283b50aec8ad4a4e465aab9cec5f359b89d087b4"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11589,6 +11593,6 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "afd66a3ac8b40a98fa894044c91d939292c103c3e55131e2493aa4cb0ac0c89b"
+    "sha256": "ddcce431fd05df113fc01df6283b50aec8ad4a4e465aab9cec5f359b89d087b4"
   }
 ]

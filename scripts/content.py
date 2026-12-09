@@ -58,7 +58,7 @@ CAPTIONS = {
               "Name", "", "Bestenliste", "Laden", "", "Freies Spiel",
               "Hafenamt", "Eigen", "Rivalen"],
     "SZENARIO": [
-        "Handel an der Mole", "Erhoehe die Ruecklagen des kleinen Hafens.",
+        "Handel an der Mole", "Erreiche vor 2017 ein Nettovermögen von 50 Millionen DM.",
         "Volles Gaestebuch", "Fuellen sich die Betten auch ausserhalb der Saison?",
         "Inselkrone", "Verbinde drei Orte mit einer funktionierenden Infrastruktur.",
         "Blick aufs Riff", "Entwickle einen ruhigen Kurort am Wasser.",

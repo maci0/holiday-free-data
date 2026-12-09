@@ -44,7 +44,7 @@ CAPTIONS = {
               "Hilly", "Steep", "None", "One", "More", "Name", "", "Records",
               "Load", "", "Free play", "Harbor", "Player", "Rivals"],
     "SZENARIO": [
-        "Trade at the mole", "Build reserves for a small trading harbor.",
+        "Trade at the mole", "Build a net worth of £50 million before 2017.",
         "Full guest book", "Fill the rooms beyond the summer season.",
         "Island crown", "Connect three towns with working infrastructure.",
         "Reef view", "Build a quiet resort beside the water.",

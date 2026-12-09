@@ -72,7 +72,7 @@ def main() -> None:
             case "avi":
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
                 movies.extend((path, ROOT / row["preview"]))
-            case "map":
+            case "map" | "his":
                 version = b"\x051.100" if row["edition"] == "English" else b"\x051.000"
                 assert raw[:6] == version, path
                 source = json.loads((ROOT / row["design"]).read_text())
