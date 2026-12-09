@@ -1194,7 +1194,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BILBUTPR.png",
     "file": "pack/GRAFIK/BILBUTPR.BMP",
-    "sha256": "cee09908cb1d7b1617c3045b8e3ef14f3ec9cd697fed17564517bf5f0867d97c"
+    "sha256": "75422d946f6e36439739b57439bfc7f33d23f305c7c0e96f379c7f8abd802ced"
   },
   {
     "path": "GRAFIK/BMBUTPRE.BMP",
@@ -1549,7 +1549,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/EXITFORM.png",
     "file": "pack/GRAFIK/EXITFORM.BMP",
-    "sha256": "eebb4976b4e07cbbade7ad41046d4d7d1cf98c33761097fbf2b476263da2a3f4"
+    "sha256": "53aa362d5e03eaed9942a4d0d119f12f802c18ca9635a6a51503c4a02051fc96"
   },
   {
     "path": "GRAFIK/EXPLOS.BMP",
@@ -2846,7 +2846,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PROZENT.png",
     "file": "pack/GRAFIK/PROZENT.BMP",
-    "sha256": "9d9288cd43399c25bb2b11334f30251efd130198fee2dbd3116a07f1490087cf"
+    "sha256": "f71664defc9dee63316e886b3730df2064a2f44cd714732dbe3e5cbfd0b4eb66"
   },
   {
     "path": "GRAFIK/PROZENTP.BMP",
@@ -2856,7 +2856,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PROZENTP.png",
     "file": "pack/GRAFIK/PROZENTP.BMP",
-    "sha256": "9d9288cd43399c25bb2b11334f30251efd130198fee2dbd3116a07f1490087cf"
+    "sha256": "3dec1239a83c17c6bdce60df5e6ca2fc8d9e1f5fec9c9d52ab99d853c01ecdce"
   },
   {
     "path": "GRAFIK/PYARAMI.BMP",
@@ -4318,7 +4318,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/WASNUN.png",
     "file": "pack/GRAFIK/WASNUN.BMP",
-    "sha256": "eb323248c01f19e44d05ad8faac9de821ef7e724f4db6706b1d7ab35e87c619d"
+    "sha256": "0735ba3755bbc162fadde7869a4257a0a9a0d5b6c12d7d9f24fd07edad1a458e"
   },
   {
     "path": "HOLIDA1A.ICO",

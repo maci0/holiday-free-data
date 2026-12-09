@@ -27,8 +27,35 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     w,h = size
     image = Image.new("RGB",size,INK)
     d = ImageDraw.Draw(image)
+    if name == "EXITFORM":
+        # Boxes follow the end menu rows of FileEndMenuBoundsBytes in src/data/DATMENU.INC, edges inclusive.
+        d.rectangle((0, 0, 184, 84), fill="#233945", outline="#697f87")
+        d.rectangle((1, 1, 183, 15), fill="#182c36")
+        d.line((16, 15, 183, 15), fill="#a58c5d")
+        image.paste(native_icon("close", (16, 16), False), (0, 0))
+        # The message is drawn in the dark font colour 7.
+        d.rectangle((6, 22, 178, 52), fill="#d3dbd8", outline="#697f87")
+        for left in (10, 98):
+            bevel(d, (left, 61, left + 78, 76), pressed=False)
+        return image
+    if name == "BILBUTPR":
+        bevel(d, (0, 0, 78, 15), pressed=True)
+        return image
     if name == "SABUPR":
         bevel(d, (0, 0, 75, 15), pressed=True)
+        return image
+    if name == "WASNUN":
+        # The message sits at y 21 and the progress bar at (50, 60, 100, 20); see WASNUN.PAS.
+        d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        d.line((16, 44, w - 17, 44), fill="#a58c5d")
+        d.rectangle((48, 58, 151, 81), fill="#182c36", outline="#3b5260")
+        return image
+    if name in {"PROZENT", "PROZENTP"}:
+        filled = name == "PROZENTP"
+        d.rectangle((0, 0, w - 1, h - 1), fill="#3f8f8a" if filled else "#182c36",
+                    outline="#8da6a2" if filled else "#3b5260")
+        if filled:
+            d.line((1, 1, w - 2, 1), fill="#85c7b7")
         return image
     if name in {"MENUBU", "MENUBUPR"}:
         bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR")
@@ -112,10 +139,6 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             bright,shadow = (INK,HIGHLIGHT) if pressed else (HIGHLIGHT,INK)
             d.line((2,h-3,2,2,w-3,2), fill=bright, width=border)
             d.line((3,h-3,w-3,h-3,w-3,3), fill=shadow, width=border)
-    if name == "EXITFORM":
-        d.rectangle((3, 3, w - 4, 19), fill=INK)
-        d.rectangle((3, h - 25, w - 4, h - 4), fill=DEEP)
-        return image
     if w >= 180 and h >= 90:
         panel(d,w,h,name)
         return image
