@@ -12,7 +12,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, actor_preview
+from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, actor_preview
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
@@ -335,7 +335,7 @@ def main() -> None:
             drawings.add(tile.tobytes())
         assert len(drawings) == len(HARBOR_FRAMES)
         with Image.open(ROOT / "art" / "vehicle-effects.webp") as effects:
-            assert effects.size == (side * 8, side * 17)
+            assert effects.size == (side * 8, side * len(VEHICLE_SEQUENCES))
             assert effects.crop((0, 0, side * 8, side * 3)).tobytes() == fleet.tobytes()
             dust = [effects.crop((column * side, 3 * side, (column + 1) * side, 4 * side))
                     for column in range(len(DEMOLITION_FRAMES))]
@@ -365,6 +365,18 @@ def main() -> None:
                 assert bounds is not None and min(bounds[:2]) > 0 and max(bounds[2:]) < side, frame
                 vehicles.add(vehicle.tobytes())
             assert len(vehicles) == len(ROAD_FRAMES)
+            helicopters = set()
+            for frame in range(len(HELICOPTER_FRAMES)):
+                row, column = divmod(frame, 8)
+                left, top = column * side, (17 + row) * side
+                cell = effects.crop((left, top, left + side, top + side))
+                bounds = cell.getchannel("A").getbbox()
+                assert bounds is not None and min(bounds[:2]) > 0 and max(bounds[2:]) < side, frame
+                if row == 2:
+                    assert set(cell.get_flattened_data()) == {(0, 0, 0, 0), (71, 81, 73, 255)}, frame
+                helicopters.add(cell.tobytes())
+            assert len(helicopters) == len(HELICOPTER_FRAMES)
+
 
 
 

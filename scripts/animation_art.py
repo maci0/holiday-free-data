@@ -13,6 +13,7 @@ PRICE_BACKGROUND = (28, 112)
 ACTIVITY_SEQUENCES = (range(24, 34), range(35, 47), range(48, 60))
 AIRCRAFT_FRAMES = range(107, 155)
 ROAD_FRAMES = range(155, 203)
+HELICOPTER_FRAMES = range(408, 432)
 HARBOR_FRAMES = range(307, 331)
 DEMOLITION_FRAMES = range(331, 339)
 BULLDOZER_FRAMES = range(60, 68)
@@ -20,6 +21,7 @@ VEHICLE_SEQUENCES = (
     *(range(start, start + 8) for start in range(HARBOR_FRAMES.start, HARBOR_FRAMES.stop, 8)),
     DEMOLITION_FRAMES, BULLDOZER_FRAMES,
     *(range(start, start + 8) for start in range(AIRCRAFT_FRAMES.start, ROAD_FRAMES.stop, 8)),
+    *(range(start, start + 8) for start in range(HELICOPTER_FRAMES.start, HELICOPTER_FRAMES.stop, 8)),
 )
 HARBOR_SCALE = 4
 COLORS = ("#d0a059","#608aa1","#b1554a","#73a075","#9e76a1","#ddd2ad")
@@ -97,21 +99,15 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
         for x in (5,14):
             outline.ellipse((x-2,13,x+1,16),fill=1)
             pixels.ellipse((x-2,13,x+1,16),fill="#292d31",outline="#798792")
-    elif 291 <= frame < 307 or 408 <= frame < 432:
+    elif 291 <= frame < 307:
         hull = [(2,11),(5,15),(14,16),(18,12),(14,11),(8,11)]
         if frame%4 in (2,3):
             hull = [(side-1-x,y) for x,y in hull]
         outline.polygon(hull,fill=1)
         pixels.polygon(hull,fill=tint)
-        if 408 <= frame < 440:
-            outline.line((2,7,17,7),fill=1,width=2)
-            pixels.line((2,7,17,7),fill="#c4cbd2",width=2)
-            outline.rectangle((8,8,11,12),fill=1)
-            pixels.rectangle((8,8,11,12),fill="#3f596a")
-        else:
-            sail = [(8,11),(8,2),(15,10)]
-            outline.polygon(sail,fill=1)
-            pixels.polygon(sail,fill="#f6ebc9")
+        sail = [(8,11),(8,2),(15,10)]
+        outline.polygon(sail,fill=1)
+        pixels.polygon(sail,fill="#f6ebc9")
     else:
         # Small guests, workers, and activity markers keep a sharp cutout.
         x,y = side//2,side//2
@@ -130,12 +126,16 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
     return color,mask
 
 
-def harbor_frame(frame: int, side: int) -> Image.Image:
-    vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
+def sprite_axes(direction: int) -> tuple[float, float]:
     _, _, start, end = LAYOUT["compact"][direction][0]
     dx, dy = end[0] - start[0], end[1] - start[1]
     length = math.hypot(dx, dy)
-    forward_x, forward_y = dx / length, dy / length
+    return dx / length, dy / length
+
+
+def harbor_frame(frame: int, side: int) -> Image.Image:
+    vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
+    forward_x, forward_y = sprite_axes(direction)
     scale = HARBOR_SCALE
     image = Image.new("RGBA", (side * scale, side * scale))
     draw = ImageDraw.Draw(image)
@@ -212,10 +212,7 @@ def aircraft_frame(frame: int, side: int) -> Image.Image:
     row, direction = divmod(frame - AIRCRAFT_FRAMES.start, 8)
     tier = row % 3
     shadow = row >= 3
-    _, _, start, end = LAYOUT["compact"][direction][0]
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    length = math.hypot(dx, dy)
-    forward_x, forward_y = dx / length, dy / length
+    forward_x, forward_y = sprite_axes(direction)
     scale = HARBOR_SCALE
     image = Image.new("RGBA", (side * scale, side * scale))
     draw = ImageDraw.Draw(image)
@@ -247,10 +244,7 @@ def aircraft_frame(frame: int, side: int) -> Image.Image:
 
 def road_frame(frame: int, side: int) -> Image.Image:
     vehicle, direction = divmod(frame - ROAD_FRAMES.start, 8)
-    _, _, start, end = LAYOUT["compact"][direction][0]
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    length = math.hypot(dx, dy)
-    forward_x, forward_y = dx / length, dy / length
+    forward_x, forward_y = sprite_axes(direction)
     scale = HARBOR_SCALE
     image = Image.new("RGBA", (side * scale, side * scale))
     draw = ImageDraw.Draw(image)
@@ -292,6 +286,42 @@ def road_frame(frame: int, side: int) -> Image.Image:
     for across in (-width, width - 0.6):
         draw.polygon(corners(nose - 0.8, nose, across, across + 0.6, 1.6), fill="#fff0bf")
         draw.polygon(corners(tail, tail + 0.6, across, across + 0.6, 1.6), fill="#c63e30")
+    return image
+
+
+def helicopter_frame(frame: int, side: int) -> Image.Image:
+    phase, direction = divmod(frame - HELICOPTER_FRAMES.start, 8)
+    shadow = phase == 2
+    forward_x, forward_y = sprite_axes(direction)
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+
+    def point(along: float, across: float, lift: float = 0) -> tuple[int, int]:
+        return (round((side / 2 + along * forward_x - across * forward_y) * scale),
+                round((side / 2 + 1 + along * forward_y + across * forward_x - lift) * scale))
+
+    def body(*coordinates: tuple[float, float], color: str) -> None:
+        draw.polygon([point(along, across) for along, across in coordinates],
+                     fill="#475149" if shadow else color)
+
+    body((-8, -0.6), (-6, -0.8), (0, -1.4), (0, 1.4), (-6, 0.5), (-8, 0.8), color="#993d31")
+    body((-8, -0.1), (-8, -2), (-6, -1), (-6, 1), color="#e4ad63")
+    if not shadow:
+        for skid in (-2.2, 2.2):
+            draw.line((point(-1.8, skid, -1), point(4.4, skid, -1)), fill="#394b52", width=scale)
+    body((-2.7, 0), (-0.8, -2.3), (4.2, -2.5), (6.4, -1), (6.4, 1),
+         (4.2, 2.5), (-0.8, 2.3), color="#e3b167")
+    if not shadow:
+        body((2.6, -2.1), (4, -1.9), (5.9, -0.9), (5.9, 0.9),
+             (4, 1.9), (2.6, 2.1), color="#3d626e")
+        body((-0.9, -1.7), (1.8, -1.8), (1.8, -0.7), (-0.9, -0.6), color="#f1dbc3")
+    center_x, center_y = point(0.7, 0, 0 if shadow else 2.5)
+    dx, dy = ((5.8, 2.5) if phase == 1 else (7.2, -1.6))
+    for x, y in ((dx, dy), (-dy, dx * 0.42)):
+        draw.line((center_x - x * scale, center_y - y * scale,
+                   center_x + x * scale, center_y + y * scale),
+                  fill="#475149" if shadow else "#aebdc0", width=round(scale * 0.65))
     return image
 
 
@@ -364,7 +394,7 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
     sheet = Image.new("RGB",EXTENTS[bank])
     side = 20 * HARBOR_SCALE
     harbor_master = Image.new("RGBA", (8 * side, 3 * side))
-    effects_master = Image.new("RGBA", (8 * side, 17 * side))
+    effects_master = Image.new("RGBA", (8 * side, len(VEHICLE_SEQUENCES) * side))
     activity_side = 32 * HARBOR_SCALE
     activity_master = Image.new("RGBA", (12 * activity_side, 3 * activity_side))
     activity_frames = {
@@ -389,6 +419,11 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
             master = road_frame(frame, height)
             row, direction = divmod(frame - ROAD_FRAMES.start, 8)
             effects_master.paste(master, (direction * side, (11 + row) * side))
+            color, mask = native_sprite(master, height)
+        elif frame in HELICOPTER_FRAMES:
+            master = helicopter_frame(frame, height)
+            row, direction = divmod(frame - HELICOPTER_FRAMES.start, 8)
+            effects_master.paste(master, (direction * side, (17 + row) * side))
             color, mask = native_sprite(master, height)
         elif frame in HARBOR_FRAMES:
             master = harbor_frame(frame, height)
