@@ -16,7 +16,7 @@ from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from overview_menu import VIEWPORT_OUTLINES
-from terrain_art import RIVERS, SLOPES
+from terrain_art import RIVERS, ROADS, SLOPES
 
 # Saved slopes index corner heights before the renderer rotates them.
 SAVED_SLOPE_DELTAS = (
@@ -356,10 +356,14 @@ def check_render_tables(directory: Path) -> None:
     with Image.open(ROOT / "pack" / "GRAFIK" / "GFXGROUN.BMP") as image:
         for name,count in (("GROUNPOS",141),("STRASPOS",45),("FLUSSPOS",40)):
             positions = table(name,count,30)
-            if name == "FLUSSPOS":
-                assert [row[0] for row in positions] == [heights[slope] for slope, _, _ in RIVERS]
-                assert len({(x, y) for _, x, y, _, _, _ in positions}) == count
-                for (height, _, _, width, mx, my), (slope, _, _) in zip(positions, RIVERS, strict=True):
+            if name in {"STRASPOS", "FLUSSPOS"}:
+                route_slopes = [slope for slope, _ in ROADS] * 3 if name == "STRASPOS" else [
+                    slope for slope, _, _ in RIVERS
+                ]
+                assert [row[0] for row in positions] == [heights[slope] for slope in route_slopes]
+                unique = len(ROADS) if name == "STRASPOS" else count
+                assert len({(x, y) for _, x, y, _, _, _ in positions}) == unique
+                for (height, _, _, width, mx, my), slope in zip(positions, route_slopes, strict=True):
                     _, first = ground[slope]
                     _, _, _, _, expected_x, expected_y = group_positions[first]
                     actual = image.crop((mx, my, mx + width, my + height))

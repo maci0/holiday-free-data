@@ -34,9 +34,15 @@ SLOPE_CORNERS = (
     (25,16,32), (16,16,32), (25,25,32), (7,7,32),
 )
 GROUND_TILES = len(MATERIAL_COLORS) * SLOPES
-ROAD_TILES = 15
-RIVER_START = GROUND_TILES + ROAD_TILES
-# Cardinal order is +Y, +X, -Y, -X. Each row gives a slope, bank material and connected edges.
+# Cardinal order is +Y, +X, -Y, -X.
+ROADS = (
+    (16, (0, 2)), (16, (1, 3)),
+    (16, (0, 2, 3)), (16, (0, 1, 3)), (16, (0, 1, 2)), (16, (1, 2, 3)),
+    (16, (0, 1, 2, 3)), (16, (2, 3)), (16, (0, 3)), (16, (0, 1)), (16, (1, 2)),
+    (0, (1, 3)), (1, (0, 2)), (2, (1, 3)), (3, (0, 2)),
+)
+RIVER_START = GROUND_TILES + len(ROADS)
+# Each river row gives a slope, bank material and connected edges.
 RIVERS = (
     (16, 1, (0, 2)), (16, 1, (1, 3)), (16, 1, (0, 2)), (16, 1, (1, 3)),
     (16, 0, (0, 2)), (16, 1, (0, 2)), (16, 0, (1, 3)), (16, 1, (1, 3)),
@@ -63,7 +69,7 @@ def layout() -> dict[int, tuple[int, int, int, int, int, int]]:
         result[tile] = (height, x, y, WIDTH, x + WIDTH, y)
         tops[column] += height
         tops[column + 1] += height
-    routes = [(tile, 16) for tile in range(GROUND_TILES, RIVER_START)]
+    routes = [(GROUND_TILES + i, slope) for i, (slope, _) in enumerate(ROADS)]
     routes.extend((RIVER_START + i, slope) for i, (slope, _, _) in enumerate(RIVERS))
     for tile, slope in sorted(routes, key=lambda item: heights[item[1]], reverse=True):
         column = tops.index(min(tops))
@@ -158,7 +164,7 @@ def terrain_tables() -> dict[str, list[str]]:
         "GFXPOS": fields(graphics),
         "GROUNDNR": fields((count,first) for _,_,count,first in frames()),
         "GROUNPOS": fields(RECTANGLES[tile] for tile in group_tiles()),
-        "STRASPOS": fields(RECTANGLES[GROUND_TILES + (i-1)%15] for i in range(45)),
+        "STRASPOS": fields(RECTANGLES[GROUND_TILES + i] for _ in range(3) for i in range(len(ROADS))),
         "FLUSSPOS": fields(RECTANGLES[RIVER_START + i] for i in range(40)),
     }
 
@@ -178,7 +184,7 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
         if tile < GROUND_TILES:
             terrain, slope = divmod(tile, SLOPES)
         elif tile < RIVER_START:
-            terrain, slope = 1, 16
+            terrain, slope = 1, ROADS[tile - GROUND_TILES][0]
         else:
             slope, terrain, _ = RIVERS[tile - RIVER_START]
         left, right, bottom = SLOPE_CORNERS[slope]
@@ -203,21 +209,18 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
         interior = shape.filter(ImageFilter.MinFilter(3))
         color = Image.composite(texture, Image.new("RGB", shape.size, edge_color), interior)
 
-        if GROUND_TILES <= tile < RIVER_START:
-            interior = shape
-            art = ImageDraw.Draw(color)
-            edges = ((15, 8), (47, 8), (47, 24), (15, 24))
-            route = (tile - GROUND_TILES) + 1
-            for i, edge in enumerate(edges):
-                if route & (1 << i):
-                    art.line((edge, (31, 16)), fill="#6c6456", width=7)
-                    art.line((edge, (31, 16)), fill="#d3c4a2")
-        elif tile >= RIVER_START:
+        if tile >= GROUND_TILES:
             interior = shape
             art = ImageDraw.Draw(color)
             edges = ((16, (left + bottom) // 2), (48, (right + bottom) // 2),
                      (48, right // 2), (16, left // 2))
             center = (31, (left + right + bottom) // 4)
+        if GROUND_TILES <= tile < RIVER_START:
+            _, route = ROADS[tile - GROUND_TILES]
+            for direction in route:
+                art.line((center, edges[direction]), fill="#6c6456", width=7)
+                art.line((center, edges[direction]), fill="#d3c4a2")
+        elif tile >= RIVER_START:
             _, _, route = RIVERS[tile - RIVER_START]
             for direction in route:
                 edge = edges[direction]

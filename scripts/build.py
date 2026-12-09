@@ -538,7 +538,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "High-contrast business details and native controls"
             elif name.startswith("gfxgrou"):
                 row["source"] = "art/terrain-materials.webp"
-                row["method"] = "Lanczos-resampled terrain with per-tile dithering and binary masks"
+                row["method"] = "Dithered terrain and routes with masks matched to each slope"
             elif name == "gfxpalm2":
                 row["source"] = "art/island-services.webp"
                 row["method"] = "Painted palms with native sprite masks"
