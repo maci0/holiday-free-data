@@ -32,7 +32,7 @@ CAPTIONS = {
                "Choose New island for free play, or Challenges for a timed objective.",
                "Browse the replacement assets at",
                "https://maci0.github.io/holiday-free-data/"],
-    "AUKTION": ["Auction", "Back", "Place bid", "Leading bid", "Bidder", "Going once", "Going twice",
+    "AUKTION": ["Auction", "Leave", "Place bid", "Leading bid", "Bidder", "Going once", "Going twice",
                 "Sold", "Opening bid", "wins the lot", "Auction house", "Start"],
     "AUSWAHL": ["Build time", "Day", "Days", "Week", "Weeks", "Month", "Months", "Year", "Years"],
     "FEHLER": [f"{i:2d} {english}" for i, (_, english) in enumerate(STATUS_MESSAGES, 1)],

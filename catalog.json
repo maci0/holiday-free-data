@@ -7974,7 +7974,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/AUKTION.TXT",
-    "sha256": "8f6c456667bc604e5cd71aff05e9dca0e57dda9607253cfcc812d980f471dffd"
+    "sha256": "61448cb8d85622ebdbc747c83d3f55413a4cfe9f51dbb34c1be2c8f5e895e60d"
   },
   {
     "path": "TEXTE/AUSWAHL.TXT",
@@ -11463,7 +11463,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/AUKTION.TXT",
-    "sha256": "7f68f54ca7447e4eb99067b49dbdc7437893e81490c7494fcf3f7d0f3514c2c2"
+    "sha256": "5765768bcc1b3ea8f3ade686396e716106f6ac1442633893794a1ca354a12e38"
   },
   {
     "path": "TEXTE/AUSWAHL.TXT",

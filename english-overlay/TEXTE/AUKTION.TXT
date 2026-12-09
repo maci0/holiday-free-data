@@ -1,5 +1,5 @@
 Auction
-Back
+Leave
 Place bid
 Leading bid
 Bidder

@@ -1,5 +1,5 @@
 Auktion
-Zurück
+Verlassen
 Bieten
 Höchstgebot
 Bieter

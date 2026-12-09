@@ -68,7 +68,7 @@ STATUS_MESSAGES = (
 )
 
 CAPTIONS = {
-    "AUKTION": ["Auktion", "Zurück", "Bieten", "Höchstgebot", "Bieter",
+    "AUKTION": ["Auktion", "Verlassen", "Bieten", "Höchstgebot", "Bieter",
                 "Zum Ersten", "Zum Zweiten", "Zum Dritten", "Mindestgebot",
                 "erhält den Zuschlag", "Auktionshaus", "Starten"],
     "AUSWAHL": ["Bauzeit", "Tag", "Tage", "Woche", "Wochen", "Monat", "Monate", "Jahr", "Jahre"],
