@@ -2,11 +2,11 @@ Auktion
 Zurück
 Bieten
 Höchstgebot
-Geboten von
-Nächste Runde
-Zum Verkauf
-Grundstück
-Zuschlag
-Kein Gebot
-Kauf bestätigen
-Geschlossen
+Bieter
+Zum Ersten
+Zum Zweiten
+Zum Dritten
+Mindestgebot
+erhält den Zuschlag
+Auktionshaus
+Starten

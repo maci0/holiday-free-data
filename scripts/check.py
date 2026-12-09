@@ -473,6 +473,9 @@ def check_render_tables(directory: Path) -> None:
     auction = (directory.parent / "TEXTE" / "AUKTION.TXT").read_bytes().splitlines()
     for index, width in ((0, 92), (1, 92), (2, 92), (11, 92), (3, 128), (5, 128), (6, 128), (7, 128), (8, 128)):
         assert sum(glyph_advances[byte] for byte in auction[index]) <= width, auction[index]
+    # The bidder line (caption 4, a space, an owner name) must not wrap into the phase line below.
+    for owner in (directory.parent / "TEXTE" / "NAMEN.TXT").read_bytes().splitlines()[1:]:
+        assert sum(glyph_advances[byte] for byte in auction[4] + b" " + owner) <= 128, owner
 
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]

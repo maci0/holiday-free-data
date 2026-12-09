@@ -3,10 +3,10 @@ Back
 Place bid
 Leading bid
 Bidder
-Next round
-For sale
-Plot
+Going once
+Going twice
 Sold
-No bid
-Confirm purchase
-Bids closed
+Opening bid
+wins the lot
+Auction house
+Start
