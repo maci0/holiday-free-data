@@ -66,9 +66,9 @@ The installer copies the pack, applies the English overlay for that edition,
 builds the replacement `WAVEMIX.DLL`, and writes `setup.dat` for local assets and
 high-quality media. Launch the installed executable from its game directory.
 
-The replacement WaveMix library plays one effect at a time through Windows
-multimedia. A new effect interrupts the current one. Speech announcements,
-MIDI and movie audio use the game's existing playback paths.
+The replacement WaveMix library mixes up to four sound effects through one
+Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
+News speech, MIDI and movie audio use the game's existing playback paths.
 
 ## Build
 
