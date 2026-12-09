@@ -49,6 +49,17 @@ def main() -> None:
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
                 movies.extend((path, ROOT / row["preview"]))
             case "dat" | "txt":
+                if path.stem.upper() == "HAUSPOS":
+                    lines = raw.splitlines()
+                    assert len(lines) == 673 and all(len(line) == 60 for line in lines), path
+                    for sheet in ("GFXHAUS1","GFXHAUS5","GFXHAUS6","GFXHAUS9"):
+                        with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
+                            for line in set(lines):
+                                height,width,x,y,mx,my,*_ = (int(line[i:i+5]) for i in range(0,60,5))
+                                assert mx == x+width and y == my
+                                assert mx+width <= image.width and y+height <= image.height
+                                mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
+                                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
                 if path.stem.upper().startswith("EREIGN"):
                     lines = raw.splitlines()
                     assert len(lines) == 41 and all(len(line) == 120 for line in lines), path

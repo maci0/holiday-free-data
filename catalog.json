@@ -222,9 +222,11 @@
   {
     "path": "DATA/HAUSPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/HAUSPOS.DAT",
+    "sha256": "1f683baf47bf8f0d5823932539b65e9e305ceb27284f8d8a6fc562360a19d49e"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1670,7 +1672,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "b0d46c52a126e4b6e40dcd2d7e70301acecc2d76879d3c15660002efe6d2ac1b"
+    "sha256": "63d83e338098be4565c34cff83f44b3f751e96fd4e4f842258fe53d539ec636b"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1680,7 +1682,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "9608d2668a25f45d1bc5dbc506fd78e8c8a957cdb851be5b8957a3d36c264a9e"
+    "sha256": "731df975a8be473e6c15880585e53a0c9c5f601aaa854f4cb6bf8c28a4150895"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -1690,7 +1692,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "9885853b4d3931c374fb15275d80865f34a93cf0cccc2e70bbc148288edfd3bc"
+    "sha256": "4674f8209515d330894605119a80cab678e7b2e33fc95aac74e610fade801095"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -1700,7 +1702,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "6006140aa531bfdbd49bfc83018b1a2e4199ade7e50cb825b2bd2163a5ed2836"
+    "sha256": "86cc8882b4f6858d0eb34935b8ae50178e68d03121a728fad3801813f4b1ff63"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -7793,9 +7795,11 @@
   {
     "path": "DATA/HAUSPOS.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/HAUSPOS.DAT",
+    "sha256": "1f683baf47bf8f0d5823932539b65e9e305ceb27284f8d8a6fc562360a19d49e"
   },
   {
     "path": "DATA/HAUSPREI.DAT",

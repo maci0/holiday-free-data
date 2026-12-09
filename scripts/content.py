@@ -1,5 +1,7 @@
 """German strings and tuning values written for the replacement pack."""
 
+from building_art import positions
+
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
                   "Wasserstation", "Gartenhalle", "Nordpier", "Leuchtturm", "Inselwerft",
@@ -177,6 +179,7 @@ CAPTIONS["SCHLUSS"] = [
 ] + ["Ertrag","Kasse","Besucher","Wertung","Bericht","Auswertung",
      "Weitere Saison","Schliessen","Zurueck","Insel wechseln","Ende"]
 
+TABLES["HAUSPOS"] = positions()
 TABLES["SOUNDDAT"] = ["brandung", "moew2", "hupe"]
 TABLES["COMPBAU"] = [" ".join(str(1+(row*7+i)%120) for i in range(5))+" -1 -1" for row in range(13)]
 

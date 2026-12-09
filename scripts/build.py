@@ -12,6 +12,7 @@ from collections.abc import Sequence
 
 from PIL import Image, ImageDraw, ImageFont
 
+from building_art import building_sheet
 from content import CAPTIONS, TABLES
 import english
 from island_layout import design
@@ -83,7 +84,7 @@ def postcard(size: tuple[int, int], key: int, frame: int = 0) -> Image.Image:
     return im
 
 
-def atlas(size: tuple[int, int], name: str, key: int) -> Image.Image:
+def atlas(size: tuple[int, int], key: int) -> Image.Image:
     w, h = size
     im = Image.new("RGB", size, "#ff00ff")
     d = ImageDraw.Draw(im)
@@ -93,17 +94,10 @@ def atlas(size: tuple[int, int], name: str, key: int) -> Image.Image:
             color = ROOFS[rng.randrange(len(ROOFS))]
             lawn = LEAF if rng.randrange(3) else SAND
             d.polygon([(x,y+21),(x+21,y+12),(x+42,y+21),(x+21,y+31)], fill=lawn)
-            if "HAUS" in name:
-                tall = rng.randrange(4, 12)
-                d.polygon([(x+8,y+22-tall),(x+22,y+28-tall),(x+22,y+28),(x+8,y+22)], fill=SAND)
-                d.polygon([(x+22,y+28-tall),(x+34,y+21-tall),(x+34,y+21),(x+22,y+28)], fill="#ad8566")
-                d.polygon([(x+6,y+22-tall),(x+18,y+12-tall),(x+36,y+21-tall),(x+22,y+29-tall)], fill=color)
-                d.line((x+18,y+12-tall,x+22,y+29-tall), fill="#f6d39e")
-            else:
-                d.line((x+5,y+21,x+21,y+14,x+37,y+21), fill=FOAM)
-                for _ in range(7):
-                    dx = rng.randrange(-7, 8)
-                    d.point((x+21+dx,y+rng.randrange(18,25)), fill=color)
+            d.line((x+5,y+21,x+21,y+14,x+37,y+21), fill=FOAM)
+            for _ in range(7):
+                dx = rng.randrange(-7, 8)
+                d.point((x+21+dx,y+rng.randrange(18,25)), fill=color)
     return im
 
 
@@ -119,8 +113,10 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
                 shade = ("black" if band == 0 else (SAND,FOAM,"#ffffff",INK)[band%4])
                 d.text((index*12+1,14*band), glyph, font=font, fill=shade)
         return im
+    if name.startswith("GFXHAUS"):
+        return building_sheet(size,key)
     if name.startswith(("GFX", "GROUND", "GRANIM")):
-        return atlas(size, name, key)
+        return atlas(size, key)
     if name.startswith("BACK"):
         im = Image.new("RGB", size, LEAF if name == "BACKGRAS" else SAND)
         d = ImageDraw.Draw(im)
