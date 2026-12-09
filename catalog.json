@@ -1549,7 +1549,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/EXITFORM.png",
     "file": "pack/GRAFIK/EXITFORM.BMP",
-    "sha256": "53aa362d5e03eaed9942a4d0d119f12f802c18ca9635a6a51503c4a02051fc96"
+    "sha256": "b8f53b8b9c6ed44d7b5198eb2338e4e514c81cd7280b0fb8a11380d00f9ac59e"
   },
   {
     "path": "GRAFIK/EXPLOS.BMP",
@@ -1571,7 +1571,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "751d9829a557342bd8decaacfccc921742d5a1a7d6f9c716c78867a733a49df4"
+    "sha256": "bcb95d12c9699b80740f62b1bd1c3cd8a7d873f8caeb38be04d66ce1edff0485"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -2222,7 +2222,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENUAUS.png",
     "file": "pack/GRAFIK/MENUAUS.BMP",
-    "sha256": "74b4efc7b9d3645cd8b515b7d8a00e3828bf76be125db8a32483f6abb1951831"
+    "sha256": "3ffe665e4897a940416695f4d6929fd0d31968cb6440c285b254a33ac170881c"
   },
   {
     "path": "GRAFIK/MENUBU.BMP",

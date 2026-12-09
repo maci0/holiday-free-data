@@ -229,7 +229,8 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
         # Render directly to the Win16 mask so one-pixel strokes stay aligned.
         silhouette = glyph_mask(glyph, hinted_font, 1)
         for band in range(12):
-            shade = ("black" if band == 0 else "#efa08a" if band == 11 else
+            # Colour 7 marks the selected business-directory row, like colour 11 in the sabotage list.
+            shade = ("black" if band == 0 else "#efa08a" if band in (7, 11) else
                      (SAND, FOAM, "#ffffff", INK)[band % 4])
             native.paste(shade, (index * 12, band * 14), silhouette)
             master.paste(shade, (index * 12 * scale, band * 14 * scale), coverage)

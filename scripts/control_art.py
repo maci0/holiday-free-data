@@ -33,8 +33,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         d.rectangle((1, 1, 183, 15), fill="#182c36")
         d.line((16, 15, 183, 15), fill="#a58c5d")
         image.paste(native_icon("close", (16, 16), False), (0, 0))
-        # The message is drawn in the dark font colour 7.
-        d.rectangle((6, 22, 178, 52), fill="#d3dbd8", outline="#697f87")
+        d.rectangle((6, 22, 178, 52), fill="#182c36", outline="#3b5260")
         for left in (10, 98):
             bevel(d, (left, 61, left + 78, 76), pressed=False)
         return image
@@ -56,6 +55,13 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
                     outline="#8da6a2" if filled else "#3b5260")
         if filled:
             d.line((1, 1, w - 2, 1), fill="#85c7b7")
+        return image
+    if name == "MENUAUS":
+        # Ten 32-pixel gauge cells; UBERMENU.PAS shows cell k for 100 - 10k percent and writes the value over it.
+        for cell in range(10):
+            left = cell * 32
+            d.rectangle((left, 0, left + 31, 15), fill="#182c36", outline="#3b5260")
+            d.rectangle((left + 1, 1, left + 3 * (10 - cell), 14), fill="#2f6f6c")
         return image
     if name in {"MENUBU", "MENUBUPR"}:
         bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR")
