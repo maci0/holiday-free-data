@@ -15,6 +15,7 @@ from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, 
 from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from interface_sounds import CUES, SAMPLE_RATE
 from island_layout import native_heights
 from main_toolbar import LEFTS
 from music import SCORES, arrange, midi
@@ -40,6 +41,12 @@ SCENARIO_IDS = {
 SCENARIO_OFFSET = 654033
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def decode_audio_samples(path: Path, rate: int) -> int:
+    decoded = subprocess.run(["ffmpeg", "-v", "error", "-i", str(path), "-ac", "1", "-ar", str(rate),
+                              "-f", "s16le", "pipe:1"], capture_output=True, check=True)
+    return len(decoded.stdout) // 2
 
 
 def main() -> None:
@@ -123,7 +130,15 @@ def main() -> None:
                         assert min(frames) > 0 and max(frames) < 255, path
                         assert max(frames)-min(frames) >= 35, path
                     elif "source" in row:
-                        assert audio.getnframes() == 3 * audio.getframerate(), path
+                        name = path.stem.lower()
+                        if name in CUES:
+                            master = ROOT / row["source"]
+                            assert master.read_bytes()[:4] == b"fLaC", master
+                            duration, _ = CUES[name]
+                            assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
+                            assert decode_audio_samples(master, SAMPLE_RATE) == round(duration * SAMPLE_RATE), master
+                        else:
+                            assert audio.getnframes() == 3 * audio.getframerate(), path
                         frames = audio.readframes(audio.getnframes())
                         assert min(frames) > 0 and max(frames) < 255, path
                         assert max(frames) - min(frames) >= 35, path

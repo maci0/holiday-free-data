@@ -4470,19 +4470,21 @@
     "path": "SOUND/AUF8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/auf8b.flac",
     "file": "pack/SOUND/AUF8B.WAV",
-    "sha256": "ad0819ba324d8c5e134ea1ce6102b0e159b09a843260d06641e3c4af8d855ad9"
+    "sha256": "73a2dbd6f10ad2276b06df0c5e3245328d9973ae145c2b3b6be54a96a0ef9f4d"
   },
   {
     "path": "SOUND/AUKHA8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/aukha8b.flac",
     "file": "pack/SOUND/AUKHA8B.WAV",
-    "sha256": "3719f03321fce16195aea47d6efce17eaea045e45de70eb04fd4dfb9c2087c01"
+    "sha256": "4e5eb6c5dbcd053692e9fa4fddb8fdf53cf62546ec0122fae475b573c305e499"
   },
   {
     "path": "SOUND/BIKE38B.WAV",
@@ -4516,46 +4518,51 @@
     "path": "SOUND/BUTTHI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/butthi8b.flac",
     "file": "pack/SOUND/BUTTHI8B.WAV",
-    "sha256": "8b64d5de145630be75114b4057b089bb6dfb155ac98a822d942cddcc6b606953"
+    "sha256": "752e4e1fcf7d9ecf00a00a374b8f24bc05a224c4e457751b5b1878b466e6b130"
   },
   {
     "path": "SOUND/BUTTLO8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/buttlo8b.flac",
     "file": "pack/SOUND/BUTTLO8B.WAV",
-    "sha256": "adff37b6d84792027f9e6632a37da715ce6b2a82856aabbe466c1dcecc089bf5"
+    "sha256": "190ae9fbe711814d059936c923898974fa2204a18e2a7b598763bffe537ef2a5"
   },
   {
     "path": "SOUND/BUTTMI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/buttmi8b.flac",
     "file": "pack/SOUND/BUTTMI8B.WAV",
-    "sha256": "1dd82179d09cc26b7ac8944ba8a7ec8d38cea3967f2ed5b479cfa3370897f2a1"
+    "sha256": "03b0deddab3b80fbce303ad92f8748906ff621794cb6d31294190d99db8f64c3"
   },
   {
     "path": "SOUND/CHIKLI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/chikli8b.flac",
     "file": "pack/SOUND/CHIKLI8B.WAV",
-    "sha256": "e1df656549a02fceab34235132338d49c2ff61ed85e444fd99311ad4ed894099"
+    "sha256": "4367418b99834d67b50dba159380a5b99f0b83234ebbf5ad1aa21cc2680f594c"
   },
   {
     "path": "SOUND/CLICLA8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/clicla8b.flac",
     "file": "pack/SOUND/CLICLA8B.WAV",
-    "sha256": "c9c7a673c2f0a777d9b706975bc8607b58afc01bc88d08dfe5f43e0723e0ad1c"
+    "sha256": "afca0f9751641b086116ff3b5e845ac72402537b730badd1aaf78deeb9b22fc0"
   },
   {
     "path": "SOUND/CRASHKU1.WAV",
@@ -4755,10 +4762,11 @@
     "path": "SOUND/NEWSKURZ.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/newskurz.flac",
     "file": "pack/SOUND/NEWSKURZ.WAV",
-    "sha256": "fee7fdc96bb801aee32a640d06a43c308ce9ba5dc578690e1f0bc2dce858e91a"
+    "sha256": "41a7521ef2576c84e23304587da2cb2e58b7d44b2df8ac5848d723ee3829b31f"
   },
   {
     "path": "SOUND/PAYEDIT2.WAV",
@@ -4820,10 +4828,11 @@
     "path": "SOUND/ZU8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/zu8b.flac",
     "file": "pack/SOUND/ZU8B.WAV",
-    "sha256": "a326c3d15ec589d3739bf77d4807b27f566c0947e694aa20e3a4458a7dde7415"
+    "sha256": "0bd8d1ea9b9f3432ce276e881fc43160fd84955f0a30d1fde92878bd8a61597d"
   },
   {
     "path": "SOUNDLO/ABRIS18B.WAV",
@@ -4839,19 +4848,21 @@
     "path": "SOUNDLO/AUF8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/auf8b.flac",
     "file": "pack/SOUNDLO/AUF8B.WAV",
-    "sha256": "385812ce332a6e133cb079e9bb5a1f87b5b93ee4e6b3b42577e0fe7384d8a7f1"
+    "sha256": "e49727bb530c51c565e6b08c846e6e71803a54999a55d10f7e3090efbf0f694c"
   },
   {
     "path": "SOUNDLO/AUKHA8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/aukha8b.flac",
     "file": "pack/SOUNDLO/AUKHA8B.WAV",
-    "sha256": "d061fab556631c6de0c6c4dd74aef7879e007e4691b270ba1b1e3d1c64b83faf"
+    "sha256": "ecf432c7386387c0276f143cc4ab22f886ed427b9d998cd642b52ecf654e4fc1"
   },
   {
     "path": "SOUNDLO/BIKE38B.WAV",
@@ -4885,46 +4896,51 @@
     "path": "SOUNDLO/BUTTHI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/butthi8b.flac",
     "file": "pack/SOUNDLO/BUTTHI8B.WAV",
-    "sha256": "ca33da3b35fc60001507802cb3ff3fb22b71096989397142dc0e7f591ab7ee86"
+    "sha256": "a22b9cead5f461708289e36d1f10945452c1240c23bd6d4a4fb4939c94aefd9c"
   },
   {
     "path": "SOUNDLO/BUTTLO8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/buttlo8b.flac",
     "file": "pack/SOUNDLO/BUTTLO8B.WAV",
-    "sha256": "333796a08e690dbff12614bf9bcc51948b7abb98e3cd914f4472e27bafe02a1d"
+    "sha256": "117ea19320722e92fb24380aaa2b932d5faffe1952de1f5780132e3a831ed9e1"
   },
   {
     "path": "SOUNDLO/BUTTMI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/buttmi8b.flac",
     "file": "pack/SOUNDLO/BUTTMI8B.WAV",
-    "sha256": "543aa75c1e589c18df3509b6fea44bafaa1b88bce5dae05b68beb483fbb377fc"
+    "sha256": "9004870acb72bb7055e395b0a59a255ea2949eb0952a1a7398c423c63fcabf6c"
   },
   {
     "path": "SOUNDLO/CHIKLI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/chikli8b.flac",
     "file": "pack/SOUNDLO/CHIKLI8B.WAV",
-    "sha256": "79d573d984fe407be5253491ce273b513ca576d863c948facf9177a2d4a805c3"
+    "sha256": "0845f7257ababedef6faee1f2248134a7b3cade7304e4a0b5ec319edeca4576f"
   },
   {
     "path": "SOUNDLO/CLICLA8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/clicla8b.flac",
     "file": "pack/SOUNDLO/CLICLA8B.WAV",
-    "sha256": "263b1e42f0d75bc85a2a38912eac10dbf29e9083a0de9756f6318d613280f31f"
+    "sha256": "a20f1c75858ff118d745732a5c0192e2c4508bc0ff366a845f0616c29684a545"
   },
   {
     "path": "SOUNDLO/CRASHKU1.WAV",
@@ -5124,10 +5140,11 @@
     "path": "SOUNDLO/NEWSKURZ.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/newskurz.flac",
     "file": "pack/SOUNDLO/NEWSKURZ.WAV",
-    "sha256": "1e25f8853fcb85d94bf818796d694853e5c107b70be235ecf7afd1d352f168a9"
+    "sha256": "0c515a3bcca1a7940f81500a1d5ace35351ec7f9e7c4093d97a79ffc9c26a2d4"
   },
   {
     "path": "SOUNDLO/PAYEDIT2.WAV",
@@ -5189,10 +5206,11 @@
     "path": "SOUNDLO/ZU8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original interface cue from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/zu8b.flac",
     "file": "pack/SOUNDLO/ZU8B.WAV",
-    "sha256": "d2b3e29d51937c2a1a0d8c999182a22c9c5628618b443c65f94b660b8b417987"
+    "sha256": "d6aa8f5a1b1788f89711b8985085b38d420dedb27a418930269d8b7a3c010ace"
   },
   {
     "path": "SPRADEU1/FLUGAB.WAV",

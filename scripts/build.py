@@ -32,6 +32,7 @@ from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
 from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
+from interface_sounds import CUES, SAMPLE_RATE, render_cue
 from terrain_art import ground_atlas
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT
@@ -672,15 +673,18 @@ def build(entry: Entry) -> dict[str, object]:
                         audio.writeframes(samples[shift:] + b"\x80" * shift)
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
-        elif name in {"brandung", "moew2"} or name in CONSTRUCTION_EFFECTS:
+        elif name in {"brandung", "moew2"} or name in CONSTRUCTION_EFFECTS or name in CUES:
             master = ART / f"{name}.flac"
-            if name in {"brandung", "moew2"}:
+            if name in CUES:
+                samples = render_cue(name, key)
+                row["method"] = "Original interface cue from a 48 kHz lossless master"
+            elif name in {"brandung", "moew2"}:
                 samples = harbor_audio(name, key)
                 row["method"] = "Original harbor ambience from a 48 kHz lossless master"
             else:
                 samples = construction_audio(name, key)
                 row["method"] = "Original construction sound from a 48 kHz lossless master"
-            pcm_input = ("-f", "s16le", "-ar", "48000", "-ac", "1", "-i", "pipe:0")
+            pcm_input = ("-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0")
             if relative.parts[0] == "SOUND":
                 ffmpeg(*pcm_input, str(master), input_data=samples)
             ffmpeg(*pcm_input, "-af", f"aresample={rate}:osf=u8:dither_method=triangular",
