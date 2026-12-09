@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
 EXTENTS = {3:(632,610),5:(632,612),11:(560,354)}
 PRICE_BACKGROUND = (28, 112)
+AIRCRAFT_FRAMES = range(107, 155)
 HARBOR_FRAMES = range(307, 331)
 DEMOLITION_FRAMES = range(331, 339)
 BULLDOZER_FRAMES = range(60, 68)
@@ -90,13 +91,6 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
         for x in (5,14):
             outline.ellipse((x-2,13,x+1,16),fill=1)
             pixels.ellipse((x-2,13,x+1,16),fill="#292d31",outline="#798792")
-    elif 107 <= frame < 155:
-        plane = [(2,10),(6,7),(10,8),(14,2),(16,3),(14,9),(18,11),
-                 (14,13),(11,17),(9,16),(9,13),(4,13)]
-        if frame%4 in (2,3):
-            plane = [(side-1-x,y) for x,y in plane]
-        outline.polygon(plane,fill=1)
-        pixels.polygon(plane,fill="#dbe4df",outline="#547483")
     elif 291 <= frame < 307 or 408 <= frame < 432:
         hull = [(2,11),(5,15),(14,16),(18,12),(14,11),(8,11)]
         if frame%4 in (2,3):
@@ -208,6 +202,43 @@ def bulldozer_frame(frame: int, side: int) -> Image.Image:
     return image
 
 
+def aircraft_frame(frame: int, side: int) -> Image.Image:
+    row, direction = divmod(frame - AIRCRAFT_FRAMES.start, 8)
+    tier = row % 3
+    shadow = row >= 3
+    _, _, start, end = LAYOUT["compact"][direction][0]
+    dx, dy = end[0] - start[0], end[1] - start[1]
+    length = math.hypot(dx, dy)
+    forward_x, forward_y = dx / length, dy / length
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+    span, nose, taper = ((5.5, 6, 0.5), (7, 7, 1.5), (8, 8, 3))[tier]
+    trim = ("#bd7344", "#458f88", "#447182")[tier]
+
+    def polygon(points: tuple[tuple[float, float], ...], color: str) -> None:
+        draw.polygon([
+            (round((side / 2 + along * forward_x - across * forward_y) * scale),
+             round((side / 2 + along * forward_y + across * forward_x) * scale))
+            for along, across in points
+        ], fill="#475149" if shadow else color)
+
+    polygon(((-4.5, -1), (-6, -span * 0.38), (-5, -span * 0.38), (-2.5, -1),
+             (-2.5, 1), (-5, span * 0.38), (-6, span * 0.38), (-4.5, 1)), trim)
+    polygon(((2, -1), (1 - taper, -span), (-1 - taper, -span), (-2, -1),
+             (-2, 1), (-1 - taper, span), (1 - taper, span), (2, 1)), "#adbfc3")
+    for wing in (-1, 1):
+        if tier:
+            offset = wing * span * 0.5
+            polygon(((1.5, offset - 0.75), (2, offset + 0.5),
+                     (-1.5, offset + 0.75), (-2, offset - 0.5)), trim)
+    polygon(((-6.25, 0), (-3, -0.9), (nose - 2, -1.25), (nose, -0.4),
+             (nose, 0.4), (nose - 2, 1.25), (-3, 0.9)), "#f0ead8")
+    polygon(((nose - 2.7, -1), (nose - 1.7, -0.65),
+             (nose - 1.7, 0.65), (nose - 2.7, 1)), "#36556a")
+    return image
+
+
 def native_sprite(master: Image.Image, side: int) -> tuple[Image.Image, Image.Image]:
     native = master.resize((side, side), Image.Resampling.LANCZOS)
     silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
@@ -223,11 +254,16 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
     sheet = Image.new("RGB",EXTENTS[bank])
     side = 20 * HARBOR_SCALE
     harbor_master = Image.new("RGBA", (8 * side, 3 * side))
-    effects_master = Image.new("RGBA", (8 * side, 5 * side))
+    effects_master = Image.new("RGBA", (8 * side, 11 * side))
     for frame,(height,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or bank != row_bank:
             continue
-        if frame in HARBOR_FRAMES:
+        if frame in AIRCRAFT_FRAMES:
+            master = aircraft_frame(frame, height)
+            row, direction = divmod(frame - AIRCRAFT_FRAMES.start, 8)
+            effects_master.paste(master, (direction * side, (5 + row) * side))
+            color, mask = native_sprite(master, height)
+        elif frame in HARBOR_FRAMES:
             master = harbor_frame(frame, height)
             vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
             harbor_master.paste(master, (direction * side, vessel * side))

@@ -999,12 +999,12 @@
     "path": "GRAFIK/AUTO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Harbor vessels, bulldozer cursor, and demolition dust in native frames",
+    "method": "Aircraft, harbor vessels, bulldozer cursor, and demolition dust in native frames",
     "edition": "Shared",
     "source": "art/vehicle-effects.webp",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "b4b9a71a2544c4c53c9a395571ae2fbd286502922bbe852f96eb131dfe25ec66"
+    "sha256": "242d5952d6a0a593746ccebf6ef3a053f472250fe16b69a4d28f99f2487a67a2"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
