@@ -1,0 +1,90 @@
+"""Draw period-appropriate beveled controls at their native dimensions."""
+from PIL import Image, ImageDraw
+
+INK = "#343d47"
+RIM = "#66717b"
+HIGHLIGHT = "#ebedf0"
+PAPER = "#fcf5dc"
+WATER = "#a1a6ab"
+DEEP = "#555f6a"
+BRASS = "#a4844b"
+PLAYER_COLORS = {
+    "BLAU":"#264da7", "CYAN":"#2799a7", "GELB":"#e7bb52", "GRUE":"#56804d",
+    "LILA":"#7a5e94", "ORAN":"#d48a46", "ROSA":"#c37698", "ROT":"#b74b3e",
+}
+
+
+def control(size: tuple[int,int], name: str) -> Image.Image:
+    w,h = size
+    image = Image.new("RGB",size,INK)
+    d = ImageDraw.Draw(image)
+    pressed = name.endswith(("PR","PRES")) or name in {"SCROLLI","UEBIGPRE","UESMAPRE"}
+    face = DEEP if pressed else WATER
+    for hue,color in PLAYER_COLORS.items():
+        if name.startswith("ST"+hue):
+            face = color
+    border = max(1,min(3,min(size)//12))
+    if min(size) > 3:
+        d.rectangle((1,1,w-2,h-2),fill=face,outline=RIM,width=border)
+        if w > 6 and h > 6:
+            bright,shadow = (INK,HIGHLIGHT) if pressed else (HIGHLIGHT,INK)
+            d.line((2,h-3,2,2,w-3,2), fill=bright, width=border)
+            d.line((3,h-3,w-3,h-3,w-3,3), fill=shadow, width=border)
+    if w >= 180 and h >= 90:
+        panel(d,w,h,name)
+        return image
+    if min(size) < 9 or w/h > 5 or h/w > 4:
+        return image
+    if any(name.startswith(prefix) for prefix in ("STKN","STRAKN","OPTKN","BUTT","BMBUT","AUKTKN")):
+        return image
+    x,y = w//2,h//2
+    radius = min(19, min(size)//3)
+    line = max(1,radius//4)
+    if name.startswith(("CLOSE","EXIT","MENUEX")):
+        d.line((x-radius,y-radius,x+radius,y+radius),fill=PAPER,width=line)
+        d.line((x-radius,y+radius,x+radius,y-radius),fill=PAPER,width=line)
+    elif name.startswith(("MINIM","MINIMIZ")):
+        d.line((x-radius,y+radius//2,x+radius,y+radius//2),fill=PAPER,width=line)
+    elif any(name.startswith("ST"+hue) for hue in PLAYER_COLORS):
+        if pressed:
+            d.rectangle((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
+    elif name.startswith(("OPTCH","OPTRA","PROZENT")):
+        d.ellipse((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
+        if pressed:
+            d.ellipse((x-radius//2,y-radius//2,x+radius//2,y+radius//2),fill=PAPER)
+    elif name.startswith(("GELD","BIL")):
+        d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=BRASS,outline=PAPER)
+        d.ellipse((x-radius//2,y-radius//2,x+radius//2,y+radius//2),outline=DEEP)
+    elif name.startswith(("KAMERA","TVKNOP")):
+        d.rectangle((x-radius,y-radius//2,x+radius,y+radius//2),outline=PAPER,width=line)
+        d.ellipse((x-radius//2,y-radius//2,x+radius//2,y+radius//2),fill=BRASS,outline=PAPER)
+    else:
+        directions = {
+            ("DOWN","DOW","KOMPSU","SCRBUTSU","SCROS","MENUSCD"): 0,
+            ("UP","KOMPNO","SCRBUTNO","MENUSCU"): 2,
+            ("LINK","KOMPWE","SCRLI","SCRBUTWE","OPTLI","IBBLNK"): 1,
+            ("RECH","KOMPOS","SCRRE","SCRBUTOS","OPTRE","IBBRTS"): 3,
+        }
+        direction = next((turn for tokens,turn in directions.items() if any(t in name for t in tokens)),None)
+        if direction is not None:
+            point = ((-radius,-radius//2),(radius,-radius//2),(0,radius))
+            rotations = (
+                lambda a,b:(a,b), lambda a,b:(-b,a),
+                lambda a,b:(-a,-b), lambda a,b:(b,-a),
+            )
+            d.polygon([(x+a,y+b) for a,b in (rotations[direction](*p) for p in point)],fill=PAPER)
+        elif name.startswith(("BMDR","UE","SCS","SAS")):
+            d.polygon([(x,y-radius),(x+radius,y),(x,y+radius),(x-radius,y)],outline=PAPER,width=line)
+            d.line((x-radius//2,y,x+radius//2,y),fill=BRASS,width=line)
+    return image
+
+
+def panel(draw: ImageDraw.ImageDraw, width: int, height: int, name: str) -> None:
+    # Window captions, hit boxes, and drawing surfaces are owned by the game.
+    draw.rectangle((5,5,width-6,height-6),fill="#a4abb5",outline=HIGHLIGHT,width=2)
+    draw.rectangle((7,7,width-8,24),fill=DEEP)
+    draw.line((8,26,width-9,26),fill=BRASS,width=2)
+    draw.rectangle((7,29,width-8,height-10),fill="#9d9d9f" if name.startswith(("GELD","BAU","DAT")) else "#a5a9a9")
+    for x in (10,width-11):
+        for y in (11,height-12):
+            draw.point((x,y),fill=BRASS)

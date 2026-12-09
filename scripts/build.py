@@ -14,19 +14,17 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from building_art import building_sheet
 from content import CAPTIONS, TABLES
+from control_art import control
 import english
 from island_layout import design
+from painted_art import painting
 from terrain_art import ground_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pack"
 PREVIEWS = ROOT / "browser/previews"
 ART = ROOT / "art"
-BACKDROPS = {
-    "TIT10X76": "title.png", "TIT11X87": "title.png", "TIT12X10": "title.png",
-    "TIT64X48": "title.png", "TIT80X60": "title.png",
-    "START1": "start.png",
-}
+BACKDROPS = {"START1": "start.png", "STARTSZE": "start.png", "STARTSZ1": "start.png"}
 TAU = math.tau
 INK = "#182e39"
 FOAM = "#b7dfcb"
@@ -112,13 +110,14 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
     if name == "FONT":
         im = Image.new("RGB", size)
-        d = ImageDraw.Draw(im)
-        d.rectangle((0,0,w-1,13), fill="white")
+        ImageDraw.Draw(im).rectangle((0,0,w-1,13), fill="white")
         font = ImageFont.load_default(size=12)
-        for index, glyph in enumerate(GLYPHS):
+        for index,glyph in enumerate(GLYPHS):
+            mask = Image.new("1",(12,14))
+            ImageDraw.Draw(mask).text((1,0), glyph, font=font, fill=1)
             for band in range(12):
                 shade = ("black" if band == 0 else (SAND,FOAM,"#ffffff",INK)[band%4])
-                d.text((index*12+1,14*band), glyph, font=font, fill=shade)
+                im.paste(shade,(index*12,band*14),mask)
         return im
     if name.startswith("GFXGROU"):
         return ground_atlas(size,key)
@@ -147,49 +146,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return im
     if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH", "AUKTBILD")):
         return postcard(size, key)
-    pressed = name.endswith(("PR", "PRES"))
-    im = Image.new("RGB", size, INK)
-    d = ImageDraw.Draw(im)
-    if min(w, h) > 2:
-        d.rounded_rectangle((1, 1, w-2, h-2), radius=min(w,h)//5,
-                            fill=LEAF if pressed else WATER, outline=FOAM)
-    if w >= 200 and h >= 150:
-        d.rectangle((12, 20, w-13, h-16), fill="#f0dbad", outline=ROOFS[0], width=2)
-        d.line((14, 26, w-15, 26), fill=SAND, width=2)
-        return im
-    if min(w,h) > 8 and w/h < 8:
-        x,y = w//2,h//2
-        r = min(w,h)//3
-        stroke = max(1,r//4)
-        direction = next((direction for direction,tokens in (
-            ("down",("DOWN","DOW","SU")), ("up",("UP","NO")),
-            ("left",("LINK","WE","SCRLI")), ("right",("RECH","SCRRE"))
-        ) if any(token in name for token in tokens)),None)
-        if direction == "down":
-            d.polygon([(x-r,y-r//2),(x+r,y-r//2),(x,y+r)], fill=SAND)
-        elif direction == "up":
-            d.polygon([(x-r,y+r//2),(x+r,y+r//2),(x,y-r)], fill=SAND)
-        elif direction == "left":
-            d.polygon([(x+r//2,y-r),(x+r//2,y+r),(x-r,y)], fill=SAND)
-        elif direction == "right":
-            d.polygon([(x-r//2,y-r),(x-r//2,y+r),(x+r,y)], fill=SAND)
-        elif name.startswith(("CLOSE","EXIT","MENUEX")):
-            d.line((x-r,y-r,x+r,y+r), fill=SAND, width=stroke)
-            d.line((x-r,y+r,x+r,y-r), fill=SAND, width=stroke)
-        elif name.startswith(("OPTCH","OPTRA","PROZENT")):
-            d.ellipse((x-r,y-r,x+r,y+r), outline=SAND, width=stroke)
-            if pressed:
-                d.ellipse((x-r//2,y-r//2,x+r//2,y+r//2), fill=SAND)
-        elif name.startswith(("GELD","BIL")):
-            d.ellipse((x-r,y-r,x+r,y+r), fill="#d1ac77", outline=SAND)
-            d.line((x,y-r//2,x,y+r//2), fill=INK, width=stroke)
-        elif name.startswith(("BMB","BMDR","STKN","STRAKN")):
-            d.polygon([(x-r,y),(x,y-r),(x+r,y)], fill=SAND)
-            d.rectangle((x-r//2,y,x+r//2,y+r), fill=FOAM)
-        else:
-            d.polygon([(x-r,y),(x,y-r),(x+r,y),(x,y+r)], fill=ROOFS[key%4])
-            d.line((x-r//2,y,x+r//2,y), fill=FOAM)
-    return im
+    return control(size, name)
 
 
 def effect(rate: int, key: int, name: str) -> bytes:
@@ -340,7 +297,12 @@ def build(entry: Entry) -> dict[str, object]:
     if kind == "bmp":
         w,h = entry["size"]
         artwork = BACKDROPS.get(name.upper())
-        if artwork:
+        painted = painting(name.upper(), (w,h), ART)
+        if painted is not None:
+            im, source = painted
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Original coastal painting, cropped to native canvas"
+        elif artwork:
             with Image.open(ART / artwork) as original:
                 im = ImageOps.fit(original.convert("RGB"), (w,h), Image.Resampling.LANCZOS)
             row["source"] = (ART / artwork).relative_to(ROOT).as_posix()
@@ -350,7 +312,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "Procedural coastal art, native canvas size"
         indexed = im.quantize(colors=256)
         indexed.save(path)
-        (indexed.convert("RGB") if artwork else im).save(preview.with_suffix(".png"))
+        (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
     elif kind == "ico":
         postcard((64,64), key).save(path, sizes=[(16,16),(32,32),(48,48)], bitmap_format="bmp")
