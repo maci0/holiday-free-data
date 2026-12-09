@@ -22,7 +22,7 @@
   {
     "path": "SPRADEU1/NEUGEB1.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Hafenkiosk Ost."
+    "text": "Der Kiosk am Ostpier ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB10.WAV",
@@ -32,7 +32,7 @@
   {
     "path": "SPRADEU1/NEUGEB11.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Riffbad Hafen."
+    "text": "Das Schwimmbad am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB12.WAV",
@@ -62,7 +62,7 @@
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Fahrtenbüro Hang."
+    "text": "Das Ausflugsbüro am Hang ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB18.WAV",
@@ -72,7 +72,7 @@
   {
     "path": "SPRADEU1/NEUGEB2.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Gartenpension Ost."
+    "text": "Die Pension im Osten ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB3.WAV",
@@ -82,7 +82,7 @@
   {
     "path": "SPRADEU1/NEUGEB4.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Sonnenhof Nord."
+    "text": "Der Sonnenhof im Norden ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB5.WAV",
@@ -97,7 +97,7 @@
   {
     "path": "SPRADEU1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Gartenpension Hafen."
+    "text": "Die Pension am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB8.WAV",
@@ -107,7 +107,7 @@
   {
     "path": "SPRADEU1/NEUGEB9.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Fahrtenbüro Hafen."
+    "text": "Das Ausflugsbüro am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU1/SAgeldwe.wav",
@@ -287,7 +287,7 @@
   {
     "path": "SPRADEU1/rutsch.wav",
     "voice": 1,
-    "text": "Ein Erdrutsch blockiert die Zufahrt zum Flugplatz."
+    "text": "Nach einem Erdrutsch ist die Zufahrt zum Flugplatz gesperrt."
   },
   {
     "path": "SPRADEU1/sabauSZ.wav",
@@ -392,7 +392,7 @@
   {
     "path": "SPRADEU1/strkaput.wav",
     "voice": 1,
-    "text": "Die beschädigte Strecke bleibt gesperrt."
+    "text": "Die Strecke ist beschädigt und bleibt gesperrt."
   },
   {
     "path": "SPRADEU1/sturm.wav",
@@ -567,7 +567,7 @@
   {
     "path": "SPRADEU2/NEUGEB1.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Hafenkiosk Ost."
+    "text": "Der Kiosk am Ostpier ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB10.WAV",
@@ -577,7 +577,7 @@
   {
     "path": "SPRADEU2/NEUGEB11.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Riffbad Hafen."
+    "text": "Das Schwimmbad am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB12.WAV",
@@ -607,7 +607,7 @@
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Fahrtenbüro Hang."
+    "text": "Das Ausflugsbüro am Hang ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB18.WAV",
@@ -617,7 +617,7 @@
   {
     "path": "SPRADEU2/NEUGEB2.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Gartenpension Ost."
+    "text": "Die Pension im Osten ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB3.WAV",
@@ -627,7 +627,7 @@
   {
     "path": "SPRADEU2/NEUGEB4.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Sonnenhof Nord."
+    "text": "Der Sonnenhof im Norden ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB5.WAV",
@@ -642,7 +642,7 @@
   {
     "path": "SPRADEU2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Gartenpension Hafen."
+    "text": "Die Pension am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB8.WAV",
@@ -652,7 +652,7 @@
   {
     "path": "SPRADEU2/NEUGEB9.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Fahrtenbüro Hafen."
+    "text": "Das Ausflugsbüro am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU2/OELPEST.WAV",
@@ -722,7 +722,7 @@
   {
     "path": "SPRADEU2/RUTSCH.WAV",
     "voice": 2,
-    "text": "Ein Erdrutsch blockiert die Zufahrt zum Flugplatz."
+    "text": "Nach einem Erdrutsch ist die Zufahrt zum Flugplatz gesperrt."
   },
   {
     "path": "SPRADEU2/SABAUSZ.WAV",
@@ -837,7 +837,7 @@
   {
     "path": "SPRADEU2/STRKAPUT.WAV",
     "voice": 2,
-    "text": "Die beschädigte Strecke bleibt gesperrt."
+    "text": "Die Strecke ist beschädigt und bleibt gesperrt."
   },
   {
     "path": "SPRADEU2/STURM.WAV",
@@ -1022,7 +1022,7 @@
   {
     "path": "SPRADEU3/NEUGEB1.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Hafenkiosk Ost."
+    "text": "Der Kiosk am Ostpier ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB10.WAV",
@@ -1032,7 +1032,7 @@
   {
     "path": "SPRADEU3/NEUGEB11.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Riffbad Hafen."
+    "text": "Das Schwimmbad am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB12.WAV",
@@ -1062,7 +1062,7 @@
   {
     "path": "SPRADEU3/NEUGEB17.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Fahrtenbüro Hang."
+    "text": "Das Ausflugsbüro am Hang ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB18.WAV",
@@ -1072,7 +1072,7 @@
   {
     "path": "SPRADEU3/NEUGEB2.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Gartenpension Ost."
+    "text": "Die Pension im Osten ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB3.WAV",
@@ -1082,7 +1082,7 @@
   {
     "path": "SPRADEU3/NEUGEB4.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Sonnenhof Nord."
+    "text": "Der Sonnenhof im Norden ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB5.WAV",
@@ -1097,7 +1097,7 @@
   {
     "path": "SPRADEU3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Gartenpension Hafen."
+    "text": "Die Pension am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB8.WAV",
@@ -1107,7 +1107,7 @@
   {
     "path": "SPRADEU3/NEUGEB9.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Fahrtenbüro Hafen."
+    "text": "Das Ausflugsbüro am Hafen ist eröffnet."
   },
   {
     "path": "SPRADEU3/OELPEST.WAV",
@@ -1177,7 +1177,7 @@
   {
     "path": "SPRADEU3/RUTSCH.WAV",
     "voice": 3,
-    "text": "Ein Erdrutsch blockiert die Zufahrt zum Flugplatz."
+    "text": "Nach einem Erdrutsch ist die Zufahrt zum Flugplatz gesperrt."
   },
   {
     "path": "SPRADEU3/SABAUSZ.WAV",
@@ -1292,7 +1292,7 @@
   {
     "path": "SPRADEU3/STRKAPUT.WAV",
     "voice": 3,
-    "text": "Die beschädigte Strecke bleibt gesperrt."
+    "text": "Die Strecke ist beschädigt und bleibt gesperrt."
   },
   {
     "path": "SPRADEU3/STURM.WAV",

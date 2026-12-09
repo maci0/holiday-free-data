@@ -42,7 +42,7 @@
   {
     "path": "SPRACHE1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "Now open: North Pier North."
+    "text": "The north pier is now open."
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
@@ -97,7 +97,7 @@
   {
     "path": "SPRACHE1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "Now open: Garden Inn Port."
+    "text": "The Garden Inn by the harbor is now open."
   },
   {
     "path": "SPRACHE1/NEUGEB8.WAV",
@@ -257,7 +257,7 @@
   {
     "path": "SPRACHE1/poolunf.wav",
     "voice": 1,
-    "text": "Pool closed after an accident."
+    "text": "The swimming pool is closed after an accident."
   },
   {
     "path": "SPRACHE1/pyramid.wav",
@@ -587,7 +587,7 @@
   {
     "path": "SPRACHE2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "Now open: North Pier North."
+    "text": "The north pier is now open."
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
@@ -642,7 +642,7 @@
   {
     "path": "SPRACHE2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "Now open: Garden Inn Port."
+    "text": "The Garden Inn by the harbor is now open."
   },
   {
     "path": "SPRACHE2/NEUGEB8.WAV",
@@ -687,7 +687,7 @@
   {
     "path": "SPRACHE2/POOLUNF.WAV",
     "voice": 2,
-    "text": "Pool closed after an accident."
+    "text": "The swimming pool is closed after an accident."
   },
   {
     "path": "SPRACHE2/PYARAMID.WAV",
@@ -1042,7 +1042,7 @@
   {
     "path": "SPRACHE3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "Now open: North Pier North."
+    "text": "The north pier is now open."
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
@@ -1097,7 +1097,7 @@
   {
     "path": "SPRACHE3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "Now open: Garden Inn Port."
+    "text": "The Garden Inn by the harbor is now open."
   },
   {
     "path": "SPRACHE3/NEUGEB8.WAV",
@@ -1142,7 +1142,7 @@
   {
     "path": "SPRACHE3/POOLUNF.WAV",
     "voice": 3,
-    "text": "Pool closed after an accident."
+    "text": "The swimming pool is closed after an accident."
   },
   {
     "path": "SPRACHE3/PYARAMID.WAV",
