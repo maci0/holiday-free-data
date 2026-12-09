@@ -1,13 +1,41 @@
 """Draw terrain textures and their paired Win16 mask rectangles."""
 from collections.abc import Iterable
-from math import ceil, floor
+from math import ceil, cos, exp, floor, hypot, pi, sqrt
 from pathlib import Path
+from random import Random
 
 from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
 
 WIDTH = 64
 SLOPES = 19
 MATERIAL_COLORS = ("#e4bf81", "#829e54", "#55a4aa", "#8a8752", "#2f657f")
+WATER = (2, 4)
+# Caustic wavelengths in cycles per pixel, line width in standard deviations, phase seed, and colour spread.
+RIPPLE_BAND = (.045, .13)
+RIPPLE_WIDTH = .2
+RIPPLE_SEED = 1996
+RIPPLE_SPREAD = 1.5
+
+
+def ripples(height: int) -> Image.Image:
+    """Return caustic lines that repeat on the flat tile lattice (64, 0), (32, 16).
+
+    Lines follow the zero crossings of a sum of waves. Every wave vector
+    (m / 64, (2n - m) / 32) is on the reciprocal lattice, so neighbouring
+    water tiles continue each other's lines.
+    """
+    phases = Random(RIPPLE_SEED)
+    waves = [(m, n, 1 / size, phases.uniform(0, 2 * pi))
+             for m in range(9) for n in range(-8, 9)
+             if (m, n) > (0, 0) and RIPPLE_BAND[0] <= (size := hypot(m / 64, (2 * n - m) / 32)) <= RIPPLE_BAND[1]]
+    deviation = sqrt(sum(amplitude ** 2 for _, _, amplitude, _ in waves) / 2)
+    image = Image.new("L", (WIDTH, height))
+    image.putdata([
+        round(255 * exp(-(sum(amplitude * cos(2 * pi * (m * x / 64 + (2 * n - m) * y / 32) + phase)
+                              for m, n, amplitude, phase in waves) / deviation / RIPPLE_WIDTH) ** 2))
+        for y in range(height) for x in range(WIDTH)
+    ])
+    return image
 
 
 
@@ -197,6 +225,13 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
                           min(WIDTH - 1, ceil(WIDTH - right_inset)), row), fill=255)
 
         source = ImageOps.fit(materials[terrain], (WIDTH, height), Image.Resampling.LANCZOS)
+        if terrain in WATER:
+            # Keep the master's colour range but draw crests that join across tile edges.
+            stats = ImageStat.Stat(source)
+            dark, light = (tuple(max(0, min(255, round(mean + sign * RIPPLE_SPREAD * spread)))
+                                 for mean, spread in zip(stats.mean, stats.stddev, strict=True))
+                           for sign in (-1, 1))
+            source = ImageOps.colorize(ripples(height), black=dark, white=light)
         edge_color = ImageColor.getrgb(MATERIAL_COLORS[terrain])
         material_mean = ImageStat.Stat(source).mean
         texture = Image.merge("RGB", [
@@ -206,7 +241,8 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
         # Light from the left and slightly in front: slopes facing left or toward the viewer brighten.
         shade = 1 + (left - right) / 105 + (bottom - 32) / 120
         texture = ImageEnhance.Brightness(texture).enhance(shade)
-        interior = shape.filter(ImageFilter.MinFilter(3))
+        # Flat land keeps a shared border colour; water crests already match across the border.
+        interior = shape if terrain in WATER else shape.filter(ImageFilter.MinFilter(3))
         shaded_edge = tuple(min(255, round(channel * shade)) for channel in edge_color)
         color = Image.composite(texture, Image.new("RGB", shape.size, shaded_edge), interior)
 
