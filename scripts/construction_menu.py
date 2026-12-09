@@ -3,7 +3,8 @@ from PIL import Image, ImageDraw
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
-from control_art import HIGHLIGHT, INK, PAPER
+from control_art import HIGHLIGHT, INK
+from main_toolbar import native_icon
 
 MODE_CHOICES = (
     (0,1,2,13,15), (53,54), (3,4,5,19,20,25,61,71), (21,22,57,59,63),
@@ -97,14 +98,7 @@ def construction_button(size: tuple[int, int], name: str) -> Image.Image:
     draw.rectangle((0, 0, width-1, height-1), outline="#657e89")
     draw.line((1, 1, width-2, 1), fill=INK if pressed else HIGHLIGHT)
     draw.line((1, height-2, width-2, height-2), fill="#57908a" if pressed else INK)
-    x, y = width // 2 + int(pressed), height // 2 + int(pressed)
-    if name in {"UP", "DOWN", "BMUPPRES", "BMDOWNPR"}:
-        step = -1 if name in {"UP", "BMUPPRES"} else 1
-        draw.polygon(((x-5, y-step*2), (x+5, y-step*2), (x, y+step*3)), fill=PAPER)
-    elif name in {"BMDR", "BMDREHBU", "BMDRBUPR"}:
-        draw.arc((x-4, y-4, x+4, y+4), 30, 325, fill=PAPER)
-        draw.polygon(((x+5, y-4), (x+5, y+1), (x, y)), fill=PAPER)
-    elif name == "CLOSE":
-        draw.line((x-3, y-3, x+3, y+3), fill=PAPER)
-        draw.line((x-3, y+3, x+3, y-3), fill=PAPER)
-    return image
+    symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
+               "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
+    symbol = symbols.get(name)
+    return image if symbol is None else native_icon(symbol, size, pressed)

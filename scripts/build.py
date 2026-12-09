@@ -26,7 +26,7 @@ from construction_menu import build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
 from island_layout import design
-from main_toolbar import map_strip, toolbar
+from main_toolbar import map_strip, symbol_gallery, toolbar
 from news_ui import monitor
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import height_toggle, map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
@@ -41,6 +41,21 @@ OUT = ROOT / "pack"
 PREVIEWS = ROOT / "browser/previews"
 ART = ROOT / "art"
 SPEECH_MASTERS = ROOT / "speech"
+
+MENU_ICON_PANELS = {
+    "BAUWIN1", "BAUWIN2", "BMDOWNPR", "BMDRBUPR", "BMDREHBU", "BMLINK", "BMLINKPR",
+    "BMRECH", "BMRECHPR", "BMUPPRES", "CLOSE", "CLOSEPRE", "DATUP", "DATUPPR",
+    "DATDOW", "DATDOWPR", "DATWIN1C", "DATWIN1D", "EXITBUPR", "GELD", "GELDB2PR", "GELDB7PR", "GELDCH",
+    "GELDCHPR", "GELDFIN", "GELDMENU", "GELDMEPR", "IBBLNK", "IBBLNKPR", "IBBRTS",
+    "IBBRTSPR", "KOMPKN", "KOMPKNPR", "KAMERA2", "KAMERA2A", "KAMERA2B", "KOMPNO", "KOMPNOPR", "KOMPOS",
+    "KOMPOSPR", "KOMPSU", "KOMPSUPR", "KOMPWE", "KOMPWEPR", "MENUEXIT", "MENUEXPR",
+    "MENUSCD", "MENUSCDP", "MENUSCLI", "MENUSCU", "MENUSCUP", "MINIMIZE", "MINIMIZP", "OPTCH", "OPTCHPR", "OPTLI",
+    "OPTLIPR", "OPTSCROL", "OPTRA", "OPTRAPR", "OPTRE", "OPTREPR", "SADOWNPR", "SADOWNUN",
+    "SAUPPR", "SAUPUN", "SCRBUTNO", "SCRBUTOS", "SCRBUTSU", "SCRBUTWE", "SCRLI",
+    "SCRLIPR", "SCROLLI", "SCRRE", "SCRREPR", "TVBILD", "TVKNOPF", "TVLEIS", "UEBIGMEN", "UEBIGNS",
+    "UEBIGUEB", "UEBIGPRE", "UEMENPRE", "UESMAMEN", "UESMANS", "UESMAUEB", "UESMAPRE",
+    "STRAKN", "STRAKNPR", "STRAKN2", "STRAKN2P",
+}
 TAU = math.tau
 INK = "#182e39"
 FOAM = "#b7dfcb"
@@ -511,7 +526,7 @@ def build(entry: Entry) -> dict[str, object]:
                              "auktanim": "Palette-matched auction animation frames",
                              "aukthand": "Bidder paddles and native transparency mask"}[name]
         elif name in {"button", "buttoff"}:
-            high_res = toolbar((w, h), name == "button", ART / "demolition-dozer.webp")
+            high_res = toolbar((w, h), name == "button")
             im = high_res.resize((w, h), Image.Resampling.LANCZOS)
             source = ART / f"toolbar-{name}.webp"
             high_res.save(source, lossless=True)
@@ -566,6 +581,9 @@ def build(entry: Entry) -> dict[str, object]:
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
+        if name.upper() in MENU_ICON_PANELS:
+            row["source"] = "art/menu-symbols.webp"
+            row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
         indexed = im if im.mode == "P" else im.quantize(colors=256)
         if painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
@@ -693,6 +711,7 @@ def build(entry: Entry) -> dict[str, object]:
 
 
 def main() -> None:
+    symbol_gallery().save(ART / "menu-symbols.webp", lossless=True)
     inventory: list[Entry] = json.loads((ROOT / "inventory.json").read_text())
     overlay: list[Entry] = json.loads((ROOT / "english-inventory.json").read_text())
     assert all(entry.get("edition") == "English" for entry in overlay)

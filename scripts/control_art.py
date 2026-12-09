@@ -1,6 +1,8 @@
 """Draw period-appropriate beveled controls at their native dimensions."""
 from PIL import Image, ImageDraw
 
+from main_toolbar import native_icon, paint_symbol
+
 INK = "#343d47"
 RIM = "#66717b"
 HIGHLIGHT = "#ebedf0"
@@ -52,7 +54,15 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         ):
             d.rectangle((left, top, right, bottom), fill="#1c333e", outline="#3b5260")
         return image
-    pressed = name.endswith(("PR","PRES")) or name in {"SCROLLI","UEBIGPRE","UESMAPRE","STRAKN2P"}
+    pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"SCROLLI", "UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP", "MENUSCDP", "MENUSCUP"}
+    if name.startswith("STRAKN"):
+        return native_icon("checked" if pressed else "unchecked", size, pressed)
+    if name in {"KOMPKN", "KOMPKNPR"}:
+        return native_icon("compass", size, pressed)
+    if name in {"MENUSCLI", "OPTSCROL", "SCROLLI"}:
+        return native_icon("grip", size, pressed)
+    if name in {"UEBIGPRE", "UESMAPRE"}:
+        return native_icon("minimize", size, pressed)
     face = DEEP if pressed else WATER
     if name.startswith(("OPT", "HIGHBU", "STRAKN")):
         face = "#226064" if pressed else "#344f5c"
@@ -81,23 +91,24 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     radius = min(19, min(size)//3)
     line = max(1,radius//4)
     if name == "EXITBUPR" or name.startswith(("CLOSE", "MENUEX")):
-        d.line((x-radius,y-radius,x+radius,y+radius),fill=PAPER,width=line)
-        d.line((x-radius,y+radius,x+radius,y-radius),fill=PAPER,width=line)
+        return native_icon("close", size, pressed)
     elif name.startswith(("MINIM","MINIMIZ")):
-        d.line((x-radius,y+radius//2,x+radius,y+radius//2),fill=PAPER,width=line)
+        return native_icon("minimize", size, pressed)
     elif any(name.startswith("ST"+hue) for hue in PLAYER_COLORS):
         if pressed:
             d.rectangle((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
-    elif name.startswith(("OPTCH","OPTRA","PROZENT")):
-        d.ellipse((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
+    elif name.startswith(("OPTCH", "OPTRA")):
+        side = 2 * radius
         if pressed:
-            d.ellipse((x-radius//2,y-radius//2,x+radius//2,y+radius//2),fill=PAPER)
-    elif name.startswith(("GELD","BIL")):
-        d.ellipse((x-radius,y-radius,x+radius,y+radius),fill=BRASS,outline=PAPER)
-        d.ellipse((x-radius//2,y-radius//2,x+radius//2,y+radius//2),outline=DEEP)
+            paint_symbol(d, "condition", x - radius, y - radius, side)
+        elif name.startswith("OPTCH"):
+            d.rectangle((x-radius, y-radius, x+radius, y+radius), outline="#a1c1c4", width=line)
+        else:
+            d.ellipse((x-radius, y-radius, x+radius, y+radius), outline="#a1c1c4", width=line)
+    elif name.startswith(("GELD", "BIL")):
+        paint_symbol(d, "coins", x - radius, y - radius, radius * 2)
     elif name.startswith(("KAMERA","TVKNOP")):
-        d.rectangle((x-radius,y-radius//2,x+radius,y+radius//2),outline=PAPER,width=line)
-        d.ellipse((x-radius//2,y-radius//2,x+radius//2,y+radius//2),fill=BRASS,outline=PAPER)
+        paint_symbol(d, "camera", x - radius, y - radius, radius * 2)
     else:
         directions = {
             ("DOWN","DOW","KOMPSU","SCRBUTSU","SCROS","MENUSCD"): 0,
@@ -107,12 +118,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         }
         direction = next((turn for tokens,turn in directions.items() if any(t in name for t in tokens)),None)
         if direction is not None:
-            point = ((-radius,-radius//2),(radius,-radius//2),(0,radius))
-            rotations = (
-                lambda a,b:(a,b), lambda a,b:(-b,a),
-                lambda a,b:(-a,-b), lambda a,b:(b,-a),
-            )
-            d.polygon([(x+a,y+b) for a,b in (rotations[direction](*p) for p in point)],fill=PAPER)
+            return native_icon(("down", "left", "up", "right")[direction], size, pressed)
         elif name.startswith(("BMDR","UE","SCS","SAS")):
             d.polygon([(x,y-radius),(x+radius,y),(x,y+radius),(x-radius,y)],outline=PAPER,width=line)
             d.line((x-radius//2,y,x+radius//2,y),fill=BRASS,width=line)
@@ -139,9 +145,7 @@ def file_menu(size: tuple[int, int], english: bool) -> Image.Image:
     draw.line((16, 15, 200, 15), fill="#a58c5d")
     draw.rectangle((96, 44, 193, 155), fill="#182c36", outline="#627984")
     draw.rectangle((7, 89, 89, 109), fill="#142832", outline="#627984")
-    draw.rectangle((0, 0, 15, 15), fill="#3c5663", outline="#6b828d")
-    draw.line((5, 5, 10, 10), fill=PAPER)
-    draw.line((10, 5, 5, 10), fill=PAPER)
+    image.paste(native_icon("close", (16, 16)), (0, 0))
 
     rows = (49, 71, 114, 136, 158, 186) if english else (49, 71, 114, 136, 186)
     buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]

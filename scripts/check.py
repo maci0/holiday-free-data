@@ -16,6 +16,7 @@ from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HA
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
+from main_toolbar import LEFTS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
@@ -328,6 +329,13 @@ def main() -> None:
 
 
     graphics = ROOT / "pack" / "GRAFIK"
+    with Image.open(graphics / "BUTTON.BMP") as pressed, Image.open(graphics / "BUTTOFF.BMP") as idle:
+        active, inactive = pressed.convert("RGB"), idle.convert("RGB")
+        active_icons = [active.crop((left, 0, left + 25, 25)).tobytes() for left in LEFTS]
+        inactive_icons = [inactive.crop((left, 0, left + 25, 25)).tobytes() for left in LEFTS]
+        assert len(set(active_icons)) == len(set(inactive_icons)) == len(LEFTS)
+        assert all(a != b for a, b in zip(active_icons, inactive_icons, strict=True))
+
     with Image.open(graphics / "FONT.BMP") as font:
         strip = font.convert("RGB").crop((0, 126, font.width, 140))
         text_colors = {pixel for pixel in strip.get_flattened_data() if isinstance(pixel, tuple) and len(pixel) == 3}

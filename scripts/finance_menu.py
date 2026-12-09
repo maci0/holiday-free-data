@@ -1,7 +1,8 @@
 """Shared finance window geometry and button artwork."""
 
 from PIL import Image, ImageDraw
-from control_art import HIGHLIGHT, INK, PAPER
+from control_art import HIGHLIGHT, INK
+from main_toolbar import native_icon
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
@@ -58,10 +59,7 @@ def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
     if name in {"TABPR", "GELDUEB"}:
         draw.line((2, height - 3, width - 3, height - 3), fill=GOLD)
     if name in {"GELDB2PR", "GELDB7PR"}:
-        x, y = width // 2, height // 2
-        draw.line((x - 4, y, x + 4, y), fill=PAPER)
-        if name == "GELDB2PR":
-            draw.line((x, y - 4, x, y + 4), fill=PAPER)
+        return native_icon("plus" if name == "GELDB2PR" else "minus", size, pressed)
 
     if name in {"GELDFIN", "GELDBIL", "GELDSTAT"}:
         rows = finance_rectangles()
@@ -70,10 +68,9 @@ def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
                 left, top, right, bottom = rows[index]
                 draw.rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
                 if index <= 21:
-                    x, y = (left + right) // 2, (top + bottom) // 2
-                    draw.line((x - 4, y, x + 4, y), fill=PAPER)
-                    if index in (19, 21):
-                        draw.line((x, y - 4, x, y + 4), fill=PAPER)
+                    icon = native_icon("plus" if index in (19, 21) else "minus",
+                                       (right - left + 1, bottom - top + 1))
+                    image.paste(icon, (left, top))
             draw.line((10, 113, width - 11, 113), fill=RULE)
         elif name == "GELDBIL":
             draw.rectangle((145, 8, 442, 30), fill=FIELD, outline=RULE)
@@ -97,17 +94,9 @@ def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
 def finance_menu_bitmap(size: tuple[int, int], name: str) -> Image.Image:
     pressed = name == "GELDMEPR"
     image = finance_panel(size, name)
-    for i, (left, top, right, bottom) in enumerate(TABS):
-        tab = finance_panel((right - left + 1, bottom - top + 1), "TABPR" if pressed else "TAB")
-        pen = ImageDraw.Draw(tab)
-        color = GOLD if pressed else PAPER
-        if i < 2:
-            for y in (9, 14, 19, 24):
-                pen.line((8, y, 23, y), fill=color, width=2)
-        else:
-            pen.line((7, 8, 7, 24, 24, 24), fill=color)
-            heights = (10 + i, 19 - i, 7 + i, 11 - i)
-            pen.line([(9 + j * 4, y) for j, y in enumerate(heights)], fill=color, width=2)
+    symbols = ("coins", "ledger", "growth", "bars", "guests", "value")
+    for symbol, (left, top, right, bottom) in zip(symbols, TABS, strict=True):
+        tab = native_icon(symbol, (right - left + 1, bottom - top + 1), pressed)
         image.paste(tab, (left - TABS[0][0], 0) if pressed else (left, top))
     if not pressed:
         image.paste(finance_panel((96, 32), "CLOSE"), CLOSE[:2])

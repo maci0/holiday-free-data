@@ -1030,21 +1030,23 @@
     "path": "GRAFIK/BAUWIN1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "4dde3707c9ca06137095f03bbf185fbcd97b9baa9855ba44852c9e2456ee90ac"
+    "sha256": "72802d6c3904b67b7e52dfb98498fa38774f03734ea4aa37500e8df4edec8e90"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "89fb286000ec1c272285d42ca5d9ddccdcdcadc2b633de864f08a830a4215892"
+    "sha256": "b82366d83b46e472758417bde9dd6c81551c9be89dad2bf5a8bdc6c0fbec267a"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1208,81 +1210,89 @@
     "path": "GRAFIK/BMDOWNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMDOWNPR.png",
     "file": "pack/GRAFIK/BMDOWNPR.BMP",
-    "sha256": "ae64036b56b9254fa4acb76088ea24b865e9bf5a18490368daf31e8e7789d400"
+    "sha256": "edaf2612eeb19a28d2784166eae865f0a0efb0857d68391cf29e281a127a9f8d"
   },
   {
     "path": "GRAFIK/BMDRBUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMDRBUPR.png",
     "file": "pack/GRAFIK/BMDRBUPR.BMP",
-    "sha256": "a7d9caa43ce5d7ca21190909b47c66716e7058f45c36404ca82171330dceb9fb"
+    "sha256": "6df1dcfb57ae458e5028646a23f465a902c6e590ecc1a49aac9a72d0ff2bf8cc"
   },
   {
     "path": "GRAFIK/BMDREHBU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMDREHBU.png",
     "file": "pack/GRAFIK/BMDREHBU.BMP",
-    "sha256": "dfda343be06ec1dd5396bd70a922a6312872175fd2b657134dc7d766f34e93b6"
+    "sha256": "ab28083def9d06e08e8fa3b9d140fe2c22d394649f3c3f59f267833a4be7108e"
   },
   {
     "path": "GRAFIK/BMLINK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMLINK.png",
     "file": "pack/GRAFIK/BMLINK.BMP",
-    "sha256": "05a6e3efd1f5ac2f26c4fee56c2fc93202ae2e80eb4b93d302a92b75666af2e1"
+    "sha256": "a88a6aae0230efb128bd92939f9c5908a5a7865ddaa49b660b457c4b698959b1"
   },
   {
     "path": "GRAFIK/BMLINKPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMLINKPR.png",
     "file": "pack/GRAFIK/BMLINKPR.BMP",
-    "sha256": "a27e2c960bf36012593faa88572d0fdb467f2248616611601c4e402f8c535c1d"
+    "sha256": "0bc99926c223055cf611491e51e441482f4ad97f8d409e25b1fda46bab4968af"
   },
   {
     "path": "GRAFIK/BMRECH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMRECH.png",
     "file": "pack/GRAFIK/BMRECH.BMP",
-    "sha256": "f4f9513254b7d1e6d72b3aedadb36f4e4ccdec4c3c7ead37a8808a29a64f6561"
+    "sha256": "9c47f04508736a01d3f1a48adec45e51bcf3c02c7f6c6ce0294b825cedcc1699"
   },
   {
     "path": "GRAFIK/BMRECHPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMRECHPR.png",
     "file": "pack/GRAFIK/BMRECHPR.BMP",
-    "sha256": "8280894cbcdb3817e15bd914a46c2fc78373c76e8e30a8271dfe41591c337e61"
+    "sha256": "6d84c9161d527567d5cbf032474ab2701d5715dbcecb71f56b175e6705ea60c8"
   },
   {
     "path": "GRAFIK/BMUPPRES.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/BMUPPRES.png",
     "file": "pack/GRAFIK/BMUPPRES.BMP",
-    "sha256": "845820fa1eda240e4eb3245b1149d81ab361e0b9ceb19ad38bb7d59d68daba3f"
+    "sha256": "bb13e2b17a07e84c0430b531ae1610cd0b4bb2db392238cca78bc3adeeed22c4"
   },
   {
     "path": "GRAFIK/BRANDEN.BMP",
@@ -1326,7 +1336,7 @@
     "source": "art/toolbar-buttoff.webp",
     "preview": "browser/previews/de/GRAFIK/BUTTOFF.png",
     "file": "pack/GRAFIK/BUTTOFF.BMP",
-    "sha256": "ee3f9a6ad076e6d1e97b754cc4b5c4cedc87cc822973277231529583094726c7"
+    "sha256": "03a6ee38495cf08573bd1d0d621d7734f0b6d26e1be14b484edd955580a50514"
   },
   {
     "path": "GRAFIK/BUTTON.BMP",
@@ -1337,27 +1347,29 @@
     "source": "art/toolbar-button.webp",
     "preview": "browser/previews/de/GRAFIK/BUTTON.png",
     "file": "pack/GRAFIK/BUTTON.BMP",
-    "sha256": "d16262b0e5e676c63b64df9c8d9619e86cc10b44d8082dfb4150cf1093504824"
+    "sha256": "97adb6ba0a4a755b3f361ddcd85a1bec612e266f1c2b68c45c8b2517ea7d7e3b"
   },
   {
     "path": "GRAFIK/CLOSE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/CLOSE.png",
     "file": "pack/GRAFIK/CLOSE.BMP",
-    "sha256": "d8ee62e500c48eb8f3db48fb9b290afb6857b38e61dd80950569ab7521d4ecc5"
+    "sha256": "d20cc8d768896605e905166b56778ab3f9d03de18b4568cc7860da0ce4373020"
   },
   {
     "path": "GRAFIK/CLOSEPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/CLOSEPRE.png",
     "file": "pack/GRAFIK/CLOSEPRE.BMP",
-    "sha256": "d8ee62e500c48eb8f3db48fb9b290afb6857b38e61dd80950569ab7521d4ecc5"
+    "sha256": "4e671b1f704597c9f9d904cb4b2f1392d6895b5c709afdbcd92a085c7d05789a"
   },
   {
     "path": "GRAFIK/CREDITS.BMP",
@@ -1393,21 +1405,23 @@
     "path": "GRAFIK/DATDOW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/DATDOW.png",
     "file": "pack/GRAFIK/DATDOW.BMP",
-    "sha256": "e90e42797afacc5551662c9ef3e30ab3353a6b49d21b54201a30262125148132"
+    "sha256": "239427bf1287f2dadc3b335420632f0bd42e474bdaae8055df22ed9421348dee"
   },
   {
     "path": "GRAFIK/DATDOWPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/DATDOWPR.png",
     "file": "pack/GRAFIK/DATDOWPR.BMP",
-    "sha256": "78f64dc08044f75c04b07df3f3f70feed43a188597ca259f00578f9c9b5d2a1c"
+    "sha256": "e02c23fff6bf64cbbad2cf79b8c981a0ef374fd73d4b7982fd0bc39de8a67127"
   },
   {
     "path": "GRAFIK/DATLISTE.BMP",
@@ -1423,21 +1437,23 @@
     "path": "GRAFIK/DATUP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/DATUP.png",
     "file": "pack/GRAFIK/DATUP.BMP",
-    "sha256": "d71cf7e093c3d282ea6e2f5e93c7a90f0af163daf7bd2d24e5ffc769ae0a247c"
+    "sha256": "50243bc292db51ca5fdf0efbfddf3743eecde90b35c8da70f922e35c64dd1e8c"
   },
   {
     "path": "GRAFIK/DATUPPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/DATUPPR.png",
     "file": "pack/GRAFIK/DATUPPR.BMP",
-    "sha256": "2f0f492ab8a5cf705fa1be9062d868395596726033c3da4a68e25b5ea40fa1c4"
+    "sha256": "b70e0707f6d8e5de1fb9221e0afd13abcd1537f0a3a272d7e0c80f39817f414e"
   },
   {
     "path": "GRAFIK/DATWIN1B.BMP",
@@ -1453,11 +1469,12 @@
     "path": "GRAFIK/DATWIN1C.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
-    "sha256": "e94a4fb161d0a48a4bf310d76859dae8673197a82596e6dab3bb9eef6d74091b"
+    "sha256": "0c3727ef60536f4610eea6d5f5c392147bcbea9b1c543f801efea7699805f7b5"
   },
   {
     "path": "GRAFIK/DATWIN2A.BMP",
@@ -1517,11 +1534,12 @@
     "path": "GRAFIK/EXITBUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/EXITBUPR.png",
     "file": "pack/GRAFIK/EXITBUPR.BMP",
-    "sha256": "f9541d0b24b2a963ea8feb04be81483c2848356931a3077b912f9e954f470fc3"
+    "sha256": "28ef0601ce6b225b603289d6a5aec9cf747dbc38be7574c4b3e240c0496c124f"
   },
   {
     "path": "GRAFIK/EXITFORM.BMP",
@@ -1592,9 +1610,9 @@
     "path": "GRAFIK/GELD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
-    "source": "art/island-accounts.webp",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELD.png",
     "file": "pack/GRAFIK/GELD.BMP",
     "sha256": "0788fc7f6ebad6a7fd761b2b85680691cdfc31c165c578c07837cefef8078e05"
@@ -1613,11 +1631,12 @@
     "path": "GRAFIK/GELDB2PR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB2PR.png",
     "file": "pack/GRAFIK/GELDB2PR.BMP",
-    "sha256": "d5fa40be26609c5fb50f0cacf58834f7edc689b1b4535e4b8baf38c27acb98a8"
+    "sha256": "c14e13377b416232a5d4b23a7d52fc8507131ef5bd6d60e8b08e7e1e2cfc62ab"
   },
   {
     "path": "GRAFIK/GELDB3PR.BMP",
@@ -1653,11 +1672,12 @@
     "path": "GRAFIK/GELDB7PR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB7PR.png",
     "file": "pack/GRAFIK/GELDB7PR.BMP",
-    "sha256": "1bc85eeb6ba411691c592566eeba8387c12f8cc161d29565aef3264ad098e668"
+    "sha256": "cf242456a22d6e8c8f22f483d85f950ce312e2daa806536f269c223974a57b8d"
   },
   {
     "path": "GRAFIK/GELDBIL.BMP",
@@ -1673,51 +1693,56 @@
     "path": "GRAFIK/GELDCH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDCH.png",
     "file": "pack/GRAFIK/GELDCH.BMP",
-    "sha256": "61d4b0ab8c37682c10af5b1de61f9a4d0fa2399c7f6950a8894d07c0b33dfe9b"
+    "sha256": "a798c692ecee0c23da9e2dc6561f52a7a9884c383818b5406c22c530cb24a758"
   },
   {
     "path": "GRAFIK/GELDCHPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDCHPR.png",
     "file": "pack/GRAFIK/GELDCHPR.BMP",
-    "sha256": "4fc2042355225a0afd3adb56aad8d09880f41a2980fc3d333f809cb2a7a642f8"
+    "sha256": "de389e34a1c86ef25d53d4bf6db16ce6941d0ababd3aa3df6a6afa04c2e1e467"
   },
   {
     "path": "GRAFIK/GELDFIN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
-    "sha256": "6467d4992f5f7f0c6d32b8e5744a17c33610cc5eed6fe53d98877aea230b89e3"
+    "sha256": "2b44fa6cf543405c510187a689f4c5f2edc2358d26c33e06faa4e15a11233355"
   },
   {
     "path": "GRAFIK/GELDMENU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
-    "sha256": "2874342331b1d44ead05af6a8c3b0d0b2692b3f4458dbdfb67d15758d8cc0a99"
+    "sha256": "d1d94805983e0fce32996c0ee731dc642a68dd6a907f47da5a58a2d2f54a8d50"
   },
   {
     "path": "GRAFIK/GELDMEPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
-    "sha256": "49aa149286b4d811156961b84ded9fba5eb958b9998b0897a8ecc7e937318542"
+    "sha256": "b2048b90d72cbe3d635068307787a52eec46085c16cc3517aeed71cec26ddf59"
   },
   {
     "path": "GRAFIK/GELDSTAT.BMP",
@@ -1916,41 +1941,45 @@
     "path": "GRAFIK/IBBLNK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "High-contrast business details and native controls",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNK.png",
     "file": "pack/GRAFIK/IBBLNK.BMP",
-    "sha256": "df2ec00881a64efaa06d17e3e16199ff632b86856a048d164d0c93dca2ec41ae"
+    "sha256": "a88a6aae0230efb128bd92939f9c5908a5a7865ddaa49b660b457c4b698959b1"
   },
   {
     "path": "GRAFIK/IBBLNKPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "High-contrast business details and native controls",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNKPR.png",
     "file": "pack/GRAFIK/IBBLNKPR.BMP",
-    "sha256": "ff1be82b209913cdeb6c3086a79a95d84c80eb4abf5344cdc423c84d251c6a34"
+    "sha256": "0bc99926c223055cf611491e51e441482f4ad97f8d409e25b1fda46bab4968af"
   },
   {
     "path": "GRAFIK/IBBRTS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "High-contrast business details and native controls",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTS.png",
     "file": "pack/GRAFIK/IBBRTS.BMP",
-    "sha256": "2a900685c4c59fd32278f344c56a782ba3a610c7a68b884ab286e07109e720e4"
+    "sha256": "9c47f04508736a01d3f1a48adec45e51bcf3c02c7f6c6ce0294b825cedcc1699"
   },
   {
     "path": "GRAFIK/IBBRTSPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "High-contrast business details and native controls",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTSPR.png",
     "file": "pack/GRAFIK/IBBRTSPR.BMP",
-    "sha256": "09624d9814a24711ab775f23e41e20e8c43d71e0f2a9e4e5f2b1e1f645e83fb0"
+    "sha256": "6d84c9161d527567d5cbf032474ab2701d5715dbcecb71f56b175e6705ea60c8"
   },
   {
     "path": "GRAFIK/IBBUTPRE.BMP",
@@ -2006,31 +2035,34 @@
     "path": "GRAFIK/KAMERA2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KAMERA2.png",
     "file": "pack/GRAFIK/KAMERA2.BMP",
-    "sha256": "a7b9800ca8e94bed842de2a6f7b24163424e93079fb5f82a84841838f4433064"
+    "sha256": "c8557b193f12a6ea11c2a847a255a373a971096c2c15169ff23e1b04a85e8c05"
   },
   {
     "path": "GRAFIK/KAMERA2A.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KAMERA2A.png",
     "file": "pack/GRAFIK/KAMERA2A.BMP",
-    "sha256": "a7b9800ca8e94bed842de2a6f7b24163424e93079fb5f82a84841838f4433064"
+    "sha256": "c8557b193f12a6ea11c2a847a255a373a971096c2c15169ff23e1b04a85e8c05"
   },
   {
     "path": "GRAFIK/KAMERA2B.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KAMERA2B.png",
     "file": "pack/GRAFIK/KAMERA2B.BMP",
-    "sha256": "a7b9800ca8e94bed842de2a6f7b24163424e93079fb5f82a84841838f4433064"
+    "sha256": "c8557b193f12a6ea11c2a847a255a373a971096c2c15169ff23e1b04a85e8c05"
   },
   {
     "path": "GRAFIK/KANNWEG.BMP",
@@ -2066,101 +2098,111 @@
     "path": "GRAFIK/KOMPKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPKN.png",
     "file": "pack/GRAFIK/KOMPKN.BMP",
-    "sha256": "56aee00edc1066c08895621979187ca49327f49613fb14f8a45a600dcedead8d"
+    "sha256": "b9b13d64de0b99714a2c75a97f0df43b64df419d8eb0dfb1370b40d4afd23169"
   },
   {
     "path": "GRAFIK/KOMPKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPKNPR.png",
     "file": "pack/GRAFIK/KOMPKNPR.BMP",
-    "sha256": "844142b2691bd3046f73690b1ee464aae2c4b77c2035f26ab09fc7dd5946de51"
+    "sha256": "977166443c9dbcb560743c02be428ea38b44fa5744f4fd87ae5c14c0081c5975"
   },
   {
     "path": "GRAFIK/KOMPNO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPNO.png",
     "file": "pack/GRAFIK/KOMPNO.BMP",
-    "sha256": "5ad91166a5e09d5e583723e58070605a8275b84e5e3753d85d43d1a8fa0af383"
+    "sha256": "3798d6384c93e667cf87ca93dc763a7d8f0a7afe50a576576bf93b8e181afef1"
   },
   {
     "path": "GRAFIK/KOMPNOPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPNOPR.png",
     "file": "pack/GRAFIK/KOMPNOPR.BMP",
-    "sha256": "35d6be510b8f33d91c2bb34e986e67a2b87df673a55e14220f7b7400352082ed"
+    "sha256": "6d27b85ba5f74ca6584948ea1b664986bb3af11096883ca46b13a2f65b72a47e"
   },
   {
     "path": "GRAFIK/KOMPOS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPOS.png",
     "file": "pack/GRAFIK/KOMPOS.BMP",
-    "sha256": "7840112f5986dff199c77f4e6b8fb289257755e14e4e7584d26eb674abfb9bd9"
+    "sha256": "92458d1511c04f99827c3440d8487ef9269b612cc6a856e2fa598071b80fe3e3"
   },
   {
     "path": "GRAFIK/KOMPOSPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPOSPR.png",
     "file": "pack/GRAFIK/KOMPOSPR.BMP",
-    "sha256": "0f626bfc25a0e0501fb666f40b91e36aa2198709e48bc25303be94d1dc0c7aec"
+    "sha256": "bc105775344692973d8bbc61737d5da065d16ebeefa528f25125b93b8fe7fc95"
   },
   {
     "path": "GRAFIK/KOMPSU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPSU.png",
     "file": "pack/GRAFIK/KOMPSU.BMP",
-    "sha256": "23327c4fb488e9a857acf7068e81ea3c1b041562393fffc43c3ded8bdd4ddeb7"
+    "sha256": "ae52c330efdcd0bc46226930b1d40aa8b10f08eb50ef9194f9c3cb9c050d8906"
   },
   {
     "path": "GRAFIK/KOMPSUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPSUPR.png",
     "file": "pack/GRAFIK/KOMPSUPR.BMP",
-    "sha256": "385f241a799b93a9dbaab4c84cf9311de2940be2858c5fa304ae735a96687e1d"
+    "sha256": "5d7e02160f02be5e6342e9a1c1573335bac59af0a85fc09a6660e11d0198bfa4"
   },
   {
     "path": "GRAFIK/KOMPWE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPWE.png",
     "file": "pack/GRAFIK/KOMPWE.BMP",
-    "sha256": "abfa3e0394fce90d407663662ba366c4aabdc83b356bd7f7f504ed71028c063f"
+    "sha256": "3879f25d14f839c1a9742e3381c868701736aac8e183583607f0427816046dcc"
   },
   {
     "path": "GRAFIK/KOMPWEPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPWEPR.png",
     "file": "pack/GRAFIK/KOMPWEPR.BMP",
-    "sha256": "56755536145a26aea0ca945d3c8ad2e0671e6831bbac0782d76945bfb7c4d023"
+    "sha256": "6c470e2129633025882f5a44c4edbd14735538c10244ff1d340034b49a5b8387"
   },
   {
     "path": "GRAFIK/MENU.BMP",
@@ -2206,21 +2248,23 @@
     "path": "GRAFIK/MENUEXIT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MENUEXIT.png",
     "file": "pack/GRAFIK/MENUEXIT.BMP",
-    "sha256": "d8b38f704e272b998b0a04b2258ce93f51f6fba1c2ae73e37e7b8b6145ffa881"
+    "sha256": "39eafac732e667af203a9b2086356fb9ac5745d3739da55802ac10d8469237de"
   },
   {
     "path": "GRAFIK/MENUEXPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MENUEXPR.png",
     "file": "pack/GRAFIK/MENUEXPR.BMP",
-    "sha256": "2944959de917cb4a1b0fb717554311b94b77a52e2a3b5414a26087a5a10535b6"
+    "sha256": "2c0e8b4469ffd2a97ffbb16c72611942cc4a96228119f78480738ea572e82e1b"
   },
   {
     "path": "GRAFIK/MENULEI3.BMP",
@@ -2236,31 +2280,34 @@
     "path": "GRAFIK/MENUSCD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCD.png",
     "file": "pack/GRAFIK/MENUSCD.BMP",
-    "sha256": "4de6684192eb7cbc9fa6cac89f7a36bf775fdeb9ab6f6809b50937067131935d"
+    "sha256": "2b196366009a29997870177416cfb75bb4bdb3cccdf7287ed02f241f87887789"
   },
   {
     "path": "GRAFIK/MENUSCDP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCDP.png",
     "file": "pack/GRAFIK/MENUSCDP.BMP",
-    "sha256": "4de6684192eb7cbc9fa6cac89f7a36bf775fdeb9ab6f6809b50937067131935d"
+    "sha256": "45244784fb1e1737e86785e2ef53943a854b512b4411d4c5c37a9385dc025f3f"
   },
   {
     "path": "GRAFIK/MENUSCLI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCLI.png",
     "file": "pack/GRAFIK/MENUSCLI.BMP",
-    "sha256": "56aee00edc1066c08895621979187ca49327f49613fb14f8a45a600dcedead8d"
+    "sha256": "4281b62354ee0d8e0628a2950f35e9f0ceba9130260ae010c4679e7613bd7f1b"
   },
   {
     "path": "GRAFIK/MENUSCRL.BMP",
@@ -2276,41 +2323,45 @@
     "path": "GRAFIK/MENUSCU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCU.png",
     "file": "pack/GRAFIK/MENUSCU.BMP",
-    "sha256": "b09820a7fb4513d998c1770e022adbac41bdf9dcc7ce8fcddbadef42fc8e6caa"
+    "sha256": "17e77ffd7b2d4bf30493f76c7707e47d13fbc0d86e319c3d07f9de54bb1f4db7"
   },
   {
     "path": "GRAFIK/MENUSCUP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCUP.png",
     "file": "pack/GRAFIK/MENUSCUP.BMP",
-    "sha256": "b09820a7fb4513d998c1770e022adbac41bdf9dcc7ce8fcddbadef42fc8e6caa"
+    "sha256": "6510569dd9a06ece6bcd24b8cef8874fbf401375cfd0e83dfe6781c1d0e8ec68"
   },
   {
     "path": "GRAFIK/MINIMIZE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MINIMIZE.png",
     "file": "pack/GRAFIK/MINIMIZE.BMP",
-    "sha256": "b05f7168fb47910d90b2afc384fe92c4aa830b1d3a6670fc13e946820b26b6b9"
+    "sha256": "b23df90afae3651cd6e0d7b05b07a6daa2ef256fb0cffa47ad014e85e1284ce9"
   },
   {
     "path": "GRAFIK/MINIMIZP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/MINIMIZP.png",
     "file": "pack/GRAFIK/MINIMIZP.BMP",
-    "sha256": "b05f7168fb47910d90b2afc384fe92c4aa830b1d3a6670fc13e946820b26b6b9"
+    "sha256": "23cf8640a21da3b92bf9a4dec42d97615e5f14787d6eb72b2c7a48815bc4c7b5"
   },
   {
     "path": "GRAFIK/MSBIKINI.BMP",
@@ -2547,21 +2598,23 @@
     "path": "GRAFIK/OPTCH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCH.png",
     "file": "pack/GRAFIK/OPTCH.BMP",
-    "sha256": "e7c64a28bcce441d609be8b4faf154481bc93d9f19611645193a1d942ef768ab"
+    "sha256": "5c6a1f7849161e0818a59ac11a2336e3b6d1fb0ab5d3409c0187720dca93a6bc"
   },
   {
     "path": "GRAFIK/OPTCHPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
-    "sha256": "c40c6dd342936f0ffd761be8e3d745b9c7ca53411e6673eb3210b9eb09dffdc8"
+    "sha256": "b74b51b8cf86763d9523becfa7f44d0f8bd749074cbf83852a991d02bcc7585f"
   },
   {
     "path": "GRAFIK/OPTIONEN.BMP",
@@ -2597,21 +2650,23 @@
     "path": "GRAFIK/OPTLI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTLI.png",
     "file": "pack/GRAFIK/OPTLI.BMP",
-    "sha256": "a5651c2b9874c59fd22c6452a2cbbacb142cac153c891fc4f4df58392230be62"
+    "sha256": "a88a6aae0230efb128bd92939f9c5908a5a7865ddaa49b660b457c4b698959b1"
   },
   {
     "path": "GRAFIK/OPTLIPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTLIPR.png",
     "file": "pack/GRAFIK/OPTLIPR.BMP",
-    "sha256": "036cfa6494875bb288775e69cef7167415a03fc2ea59b3f9e670212925b92374"
+    "sha256": "0bc99926c223055cf611491e51e441482f4ad97f8d409e25b1fda46bab4968af"
   },
   {
     "path": "GRAFIK/OPTPANEL.BMP",
@@ -2627,51 +2682,56 @@
     "path": "GRAFIK/OPTRA.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRA.png",
     "file": "pack/GRAFIK/OPTRA.BMP",
-    "sha256": "e7c64a28bcce441d609be8b4faf154481bc93d9f19611645193a1d942ef768ab"
+    "sha256": "5ba38bbe2cfb9f1ecfe848daa37d0e062a39d2fd52f3849336d7e6b9b589fd88"
   },
   {
     "path": "GRAFIK/OPTRAPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
-    "sha256": "c40c6dd342936f0ffd761be8e3d745b9c7ca53411e6673eb3210b9eb09dffdc8"
+    "sha256": "b74b51b8cf86763d9523becfa7f44d0f8bd749074cbf83852a991d02bcc7585f"
   },
   {
     "path": "GRAFIK/OPTRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRE.png",
     "file": "pack/GRAFIK/OPTRE.BMP",
-    "sha256": "f5297ddd62e08ad687abe91445f3aafba20c936e8f30148aa7e9e9cc805d4142"
+    "sha256": "9c47f04508736a01d3f1a48adec45e51bcf3c02c7f6c6ce0294b825cedcc1699"
   },
   {
     "path": "GRAFIK/OPTREPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTREPR.png",
     "file": "pack/GRAFIK/OPTREPR.BMP",
-    "sha256": "54248f6d3551506bf5d022ba30f72873a1c7645dc4f55df0048645b91ed340dd"
+    "sha256": "6d84c9161d527567d5cbf032474ab2701d5715dbcecb71f56b175e6705ea60c8"
   },
   {
     "path": "GRAFIK/OPTSCROL.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/OPTSCROL.png",
     "file": "pack/GRAFIK/OPTSCROL.BMP",
-    "sha256": "eec81c499a0cb0c5427db3004079747d11a40796983034fce485bbe12e691d81"
+    "sha256": "4281b62354ee0d8e0628a2950f35e9f0ceba9130260ae010c4679e7613bd7f1b"
   },
   {
     "path": "GRAFIK/OPTTOP.BMP",
@@ -2969,21 +3029,23 @@
     "path": "GRAFIK/SADOWNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SADOWNPR.png",
     "file": "pack/GRAFIK/SADOWNPR.BMP",
-    "sha256": "5885e4b1fd1243b177c13875d58595f347dd4a69a343206d90e16ba35617cb1f"
+    "sha256": "4b49c5f6ccc4507ea2e0ffe098f6eec585de00bd799c65d8062a6f5ae3b3496c"
   },
   {
     "path": "GRAFIK/SADOWNUN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SADOWNUN.png",
     "file": "pack/GRAFIK/SADOWNUN.BMP",
-    "sha256": "1800855aefb738e7cd6604e8a1770636bcc7d09d6458ab0702f37b26b9210915"
+    "sha256": "f9c68a9801183aa0e06262972bca74ddf9a81260e656f02d1ac3b678cb62dd31"
   },
   {
     "path": "GRAFIK/SAGEGLUE.BMP",
@@ -3208,21 +3270,23 @@
     "path": "GRAFIK/SAUPPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SAUPPR.png",
     "file": "pack/GRAFIK/SAUPPR.BMP",
-    "sha256": "32b8fe82bfc7835dce600b15d9b64a2ccf690601f57d5563b76d43474e6e36d0"
+    "sha256": "61f5af8731864e7bf7a8c932ff16ca40705f94aa087f56641d7a50c8d120ea77"
   },
   {
     "path": "GRAFIK/SAUPUN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SAUPUN.png",
     "file": "pack/GRAFIK/SAUPUN.BMP",
-    "sha256": "07dcfb70adcc9bb17081efa162b3716d75846bb1fd9e25001286d5f2191e3f6f"
+    "sha256": "dcbfc574a85133f34a6fd7af3ae18c41da1b7e108390c2c0513eae45f6b5b776"
   },
   {
     "path": "GRAFIK/SCEIFFEL.BMP",
@@ -3372,61 +3436,67 @@
     "path": "GRAFIK/SCRBUTNO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTNO.png",
     "file": "pack/GRAFIK/SCRBUTNO.BMP",
-    "sha256": "b09820a7fb4513d998c1770e022adbac41bdf9dcc7ce8fcddbadef42fc8e6caa"
+    "sha256": "17e77ffd7b2d4bf30493f76c7707e47d13fbc0d86e319c3d07f9de54bb1f4db7"
   },
   {
     "path": "GRAFIK/SCRBUTOS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTOS.png",
     "file": "pack/GRAFIK/SCRBUTOS.BMP",
-    "sha256": "f4f9513254b7d1e6d72b3aedadb36f4e4ccdec4c3c7ead37a8808a29a64f6561"
+    "sha256": "9c47f04508736a01d3f1a48adec45e51bcf3c02c7f6c6ce0294b825cedcc1699"
   },
   {
     "path": "GRAFIK/SCRBUTSU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTSU.png",
     "file": "pack/GRAFIK/SCRBUTSU.BMP",
-    "sha256": "4de6684192eb7cbc9fa6cac89f7a36bf775fdeb9ab6f6809b50937067131935d"
+    "sha256": "2b196366009a29997870177416cfb75bb4bdb3cccdf7287ed02f241f87887789"
   },
   {
     "path": "GRAFIK/SCRBUTWE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTWE.png",
     "file": "pack/GRAFIK/SCRBUTWE.BMP",
-    "sha256": "05a6e3efd1f5ac2f26c4fee56c2fc93202ae2e80eb4b93d302a92b75666af2e1"
+    "sha256": "a88a6aae0230efb128bd92939f9c5908a5a7865ddaa49b660b457c4b698959b1"
   },
   {
     "path": "GRAFIK/SCRLI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRLI.png",
     "file": "pack/GRAFIK/SCRLI.BMP",
-    "sha256": "05a6e3efd1f5ac2f26c4fee56c2fc93202ae2e80eb4b93d302a92b75666af2e1"
+    "sha256": "a88a6aae0230efb128bd92939f9c5908a5a7865ddaa49b660b457c4b698959b1"
   },
   {
     "path": "GRAFIK/SCRLIPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRLIPR.png",
     "file": "pack/GRAFIK/SCRLIPR.BMP",
-    "sha256": "a27e2c960bf36012593faa88572d0fdb467f2248616611601c4e402f8c535c1d"
+    "sha256": "0bc99926c223055cf611491e51e441482f4ad97f8d409e25b1fda46bab4968af"
   },
   {
     "path": "GRAFIK/SCROLL1.BMP",
@@ -3442,11 +3512,12 @@
     "path": "GRAFIK/SCROLLI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCROLLI.png",
     "file": "pack/GRAFIK/SCROLLI.BMP",
-    "sha256": "844142b2691bd3046f73690b1ee464aae2c4b77c2035f26ab09fc7dd5946de51"
+    "sha256": "6ada6a8ba7bf301556b0e38be711639519a9aaa67aa69b2ec1c280398a3dd495"
   },
   {
     "path": "GRAFIK/SCRONOSU.BMP",
@@ -3482,21 +3553,23 @@
     "path": "GRAFIK/SCRRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRRE.png",
     "file": "pack/GRAFIK/SCRRE.BMP",
-    "sha256": "f4f9513254b7d1e6d72b3aedadb36f4e4ccdec4c3c7ead37a8808a29a64f6561"
+    "sha256": "9c47f04508736a01d3f1a48adec45e51bcf3c02c7f6c6ce0294b825cedcc1699"
   },
   {
     "path": "GRAFIK/SCRREPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/SCRREPR.png",
     "file": "pack/GRAFIK/SCRREPR.BMP",
-    "sha256": "8280894cbcdb3817e15bd914a46c2fc78373c76e8e30a8271dfe41591c337e61"
+    "sha256": "6d84c9161d527567d5cbf032474ab2701d5715dbcecb71f56b175e6705ea60c8"
   },
   {
     "path": "GRAFIK/SCSABTYP.BMP",
@@ -3833,21 +3906,23 @@
     "path": "GRAFIK/STRAKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/STRAKN.png",
     "file": "pack/GRAFIK/STRAKN.BMP",
-    "sha256": "eec81c499a0cb0c5427db3004079747d11a40796983034fce485bbe12e691d81"
+    "sha256": "78469e4d6e1b6b857e2814518da5d32848ebdce5955d3cecf01e9e2ec53785e9"
   },
   {
     "path": "GRAFIK/STRAKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/STRAKNPR.png",
     "file": "pack/GRAFIK/STRAKNPR.BMP",
-    "sha256": "18ce466af42833efbdd1b86e9d18cb6660e56788ce9daa126dbf1a1e830cb0d3"
+    "sha256": "7248344329688fc06634dcd509289790985c6ccece2d2c03247f71da16a34ff2"
   },
   {
     "path": "GRAFIK/STRKAPUT.BMP",
@@ -4022,31 +4097,34 @@
     "path": "GRAFIK/TVBILD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "fb7a51c295a8cfc91d62d42e47b57456850e28ff3e256ad30b71c4b861816a48"
+    "sha256": "0685e174748f195718a53cca26ef73dfdf913c433f467e72df1ff2ff1cfbf61c"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/TVKNOPF.png",
     "file": "pack/GRAFIK/TVKNOPF.BMP",
-    "sha256": "3a299fb85b271848f5c9846b3647493a4b8dbdc3dd3c0190be54f8968c6eb523"
+    "sha256": "d66757a30459bcdff99879e47cfdc1f9c7fe88916eb080b82c1cf129a915eacd"
   },
   {
     "path": "GRAFIK/TVLEIS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/TVLEIS.png",
     "file": "pack/GRAFIK/TVLEIS.BMP",
-    "sha256": "eb8920824158751544488e8660e80152e795c7866cb284829c677d2ed72adc4c"
+    "sha256": "8dc74eca9c54cf3d4c0fd09aa3b018bdc12ad104bd0c9a883117a4e06ba94b27"
   },
   {
     "path": "GRAFIK/TVRAHMEN.BMP",
@@ -4072,41 +4150,45 @@
     "path": "GRAFIK/UEBIGMEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UEBIGMEN.png",
     "file": "pack/GRAFIK/UEBIGMEN.BMP",
-    "sha256": "2c1c8d27db4b6fb0cca90ba377ccd0864c3c16e10e19bb4aa10b15f70ff5f9a9"
+    "sha256": "9b3a14c88b0484a5ed8469b523439547a69d830aa62b13f9a2dd6ab28ee6f082"
   },
   {
     "path": "GRAFIK/UEBIGNS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UEBIGNS.png",
     "file": "pack/GRAFIK/UEBIGNS.BMP",
-    "sha256": "b4fc24a475211a9c437be4a6509ab127934b889631b2b588363abca8935e992f"
+    "sha256": "84a795ec4140fe7e364ae38724c5694ba125e72904e4dad21a4f4ca349e90c02"
   },
   {
     "path": "GRAFIK/UEBIGPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UEBIGPRE.png",
     "file": "pack/GRAFIK/UEBIGPRE.BMP",
-    "sha256": "ae42932b08c1d05154c251eb84912a5160ad9fa9c08caf9297fb1ce3ab46998a"
+    "sha256": "23cf8640a21da3b92bf9a4dec42d97615e5f14787d6eb72b2c7a48815bc4c7b5"
   },
   {
     "path": "GRAFIK/UEBIGUEB.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UEBIGUEB.png",
     "file": "pack/GRAFIK/UEBIGUEB.BMP",
-    "sha256": "e9157e5438730079e5a562b0d1a192ad48110cbdc86414e95371bfd4f0d43de7"
+    "sha256": "685aecdab3d4b4b188974cb90159e3fbfd84e93aa7af172be9e718463811b1d0"
   },
   {
     "path": "GRAFIK/UEHOEBUT.BMP",
@@ -4117,7 +4199,7 @@
     "source": "art/uehoebut.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEBUT.png",
     "file": "pack/GRAFIK/UEHOEBUT.BMP",
-    "sha256": "45a7fc313ab218b729043e77518d845a058ba754ec3b35a3205544a8fe71e444"
+    "sha256": "5262d7187815c8fcf8f9a561ea125adccdabae66a1786e7131e3b0657556558f"
   },
   {
     "path": "GRAFIK/UEHOEPRE.BMP",
@@ -4128,17 +4210,18 @@
     "source": "art/uehoepre.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEPRE.png",
     "file": "pack/GRAFIK/UEHOEPRE.BMP",
-    "sha256": "9215a989a52538d39a4b2d70428154a843470cccd7ad6083de7f3ae14fb38504"
+    "sha256": "bed874e5e2e6ff5d1d35e5f71d21508c67f6131b8dec424a8f103950041b192e"
   },
   {
     "path": "GRAFIK/UEMENPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UEMENPRE.png",
     "file": "pack/GRAFIK/UEMENPRE.BMP",
-    "sha256": "c1d69b444984f3deecd2aac58b1193c4e92d26c69cbc01585bfaa0725f8521fb"
+    "sha256": "9edd5a2b3e3b75d4e99692d8ac96f4eb98df3f4627de24bb1067f55eec0b8823"
   },
   {
     "path": "GRAFIK/UERECHT.BMP",
@@ -4159,7 +4242,7 @@
     "source": "art/ueschbut.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHBUT.png",
     "file": "pack/GRAFIK/UESCHBUT.BMP",
-    "sha256": "af6021225ed6e30eabb81473b0656e63dcac132afd7d75cb9c2ff86fbca1dbe4"
+    "sha256": "bad81de30dd20eb71b7738bcfe211d0fff913d713be149ad324a99061945a3cb"
   },
   {
     "path": "GRAFIK/UESCHPRE.BMP",
@@ -4170,47 +4253,51 @@
     "source": "art/ueschpre.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHPRE.png",
     "file": "pack/GRAFIK/UESCHPRE.BMP",
-    "sha256": "71f2d8a9a9c114d7038b5a0e79025cad7e77b8cfbca1656c072c509b3f333c6d"
+    "sha256": "a81ea8fec98514562ac2a8abdc0db866479a1b27b570271cd19b66cfd68167a8"
   },
   {
     "path": "GRAFIK/UESMAMEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UESMAMEN.png",
     "file": "pack/GRAFIK/UESMAMEN.BMP",
-    "sha256": "10867afb00c5b65bb369a470efaf3617e7f59b6aaff964e457c925bf96484bb7"
+    "sha256": "93a7bc36282aac530964df4ad83d4f0058221d23f87e538a492544ea18fe707d"
   },
   {
     "path": "GRAFIK/UESMANS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UESMANS.png",
     "file": "pack/GRAFIK/UESMANS.BMP",
-    "sha256": "2372f625e4437bf36a60eb429a42235610667e9b5062b75b64696adee784065c"
+    "sha256": "1929c11839f0d3f91104dc0cd4ba574e33732d3cf9659866964d47352e60f0f6"
   },
   {
     "path": "GRAFIK/UESMAPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UESMAPRE.png",
     "file": "pack/GRAFIK/UESMAPRE.BMP",
-    "sha256": "ae42932b08c1d05154c251eb84912a5160ad9fa9c08caf9297fb1ce3ab46998a"
+    "sha256": "23cf8640a21da3b92bf9a4dec42d97615e5f14787d6eb72b2c7a48815bc4c7b5"
   },
   {
     "path": "GRAFIK/UESMAUEB.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/UESMAUEB.png",
     "file": "pack/GRAFIK/UESMAUEB.BMP",
-    "sha256": "f39e453caa47133d758d5512ab4a8698f729f8f56115abac1a28a35333670333"
+    "sha256": "0c4c6c01938035ba9746fedfc409cb0039fc16962536a5d212c80a47b8d52953"
   },
   {
     "path": "GRAFIK/URLAUBER.BMP",
@@ -11655,11 +11742,12 @@
     "path": "UPGRADE/datwin1d.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "English",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
-    "sha256": "dfa35cec41cce5a6c39c5480048deb750947c2ff434789def2c05104e692e7c7"
+    "sha256": "dc09e1575cc7b4426fbd2e09521efeafc8bb42aedac02125c59d4b65729b3b84"
   },
   {
     "path": "UPGRADE/ereign10.dat",
@@ -11785,21 +11873,23 @@
     "path": "UPGRADE/strakn2.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "English",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2.png",
     "file": "english-overlay/UPGRADE/strakn2.bmp",
-    "sha256": "eec81c499a0cb0c5427db3004079747d11a40796983034fce485bbe12e691d81"
+    "sha256": "78469e4d6e1b6b857e2814518da5d32848ebdce5955d3cecf01e9e2ec53785e9"
   },
   {
     "path": "UPGRADE/strakn2p.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "English",
+    "source": "art/menu-symbols.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2p.png",
     "file": "english-overlay/UPGRADE/strakn2p.bmp",
-    "sha256": "18ce466af42833efbdd1b86e9d18cb6660e56788ce9daa126dbf1a1e830cb0d3"
+    "sha256": "7248344329688fc06634dcd509289790985c6ccece2d2c03247f71da16a34ff2"
   },
   {
     "path": "UPGRADE/szenario.txt",

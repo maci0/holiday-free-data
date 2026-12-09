@@ -2,30 +2,15 @@
 from PIL import Image, ImageDraw
 
 from control_art import control
+from main_toolbar import icon_tile, native_icon
 
 LAYERS = ("ownership", "structures", "appeal", "building classes", "condition")
-LAYER_COLORS = ("#485b8a", "#4c7762", "#68635a", "#93674a", "#65778f")
+LAYER_ICONS = ("flag", "cabin", "appeal", "classes", "condition")
 
 
 def height_toggle(name: str) -> Image.Image:
-    scale = 32
-    pressed = name.endswith("PRE")
-    image = Image.new("RGB", (16 * scale, 16 * scale), "#182c36")
-    draw = ImageDraw.Draw(image)
-
-    def points(*coords: tuple[int, int]) -> list[tuple[int, int]]:
-        return [(x * scale, y * scale) for x, y in coords]
-
-    draw.rectangle((scale, scale, 15 * scale - 1, 15 * scale - 1),
-                   fill="#226064" if pressed else "#344f5c", outline="#8da6a2", width=scale // 2)
-    if name.startswith("UEHOE"):
-        draw.polygon(points((3, 12), (8, 4), (13, 12)), fill="#f2d595")
-        draw.polygon(points((8, 4), (13, 12), (8, 12)), fill="#b5844d")
-    else:
-        for y in (5, 8, 11):
-            draw.line(points((3, y + 1), (7, y - 1), (10, y), (13, y - 1)),
-                      fill="#f2d595", width=scale)
-    return image
+    symbol = "slope" if name.startswith("UEHOE") else "contour"
+    return icon_tile(symbol, (16, 16), pressed=name.endswith("PRE"), scale=32)
 
 
 def layer_row(left: int, top: int) -> list[tuple[int,int,int,int]]:
@@ -82,27 +67,8 @@ def map_menu_bitmap(size: tuple[int,int], pressed_atlas: bool) -> Image.Image:
         draw.rectangle((0, 0, size[0] - 1, size[1] - 1), outline="#627984")
         draw.rectangle((0, 0, size[0] - 1, 15), fill="#192f39", outline="#627984")
     face = "#286768" if pressed_atlas else "#344f5c"
-    for i, (x,y,_,_) in enumerate(layer_row(left,top)):
-        button = Image.new("RGB", (32, 32), face)
-        draw = ImageDraw.Draw(button)
-        draw.rectangle((0, 0, 31, 31), outline="#809da4")
-        color = LAYER_COLORS[i]
-        draw.rounded_rectangle((6, 6, 25, 25), radius=3, fill=color)
-        ink = "#fff1cf"
-        if i == 0:
-            draw.line((10, 23, 10, 9, 22, 9, 19, 13, 22, 17, 10, 17), fill=ink, width=2)
-        elif i == 1:
-            draw.polygon(((8, 15), (16, 8), (24, 15), (22, 15), (22, 23),
-                          (18, 23), (18, 18), (14, 18), (14, 23), (10, 23), (10, 15)), fill=ink)
-        elif i == 2:
-            draw.polygon(((16, 8), (18, 14), (24, 14), (19, 18), (21, 24),
-                          (16, 20), (11, 24), (13, 18), (8, 14), (14, 14)), fill=ink)
-        elif i == 3:
-            for u, v in ((9, 9), (17, 9), (9, 17), (17, 17)):
-                draw.rectangle((u, v, u + 5, v + 5), outline=ink)
-        else:
-            draw.line((9, 17, 14, 22, 23, 11), fill=ink, width=2)
-        image.paste(button,(x,y))
+    for symbol, (x, y, _, _) in zip(LAYER_ICONS, layer_row(left, top), strict=True):
+        image.paste(native_icon(symbol, (32, 32), pressed_atlas), (x, y))
     draw = ImageDraw.Draw(image)
     draw.rectangle((left + 180, top, left + 274, top + 31), fill=face, outline="#809da4")
     return image
@@ -120,9 +86,7 @@ def map_window_bitmap(name: str, size: tuple[int, int]) -> Image.Image:
         draw.line((w - 11, 6, w - 7, 6), fill="#ebdfc5")
     else:
         for top, direction in ((0, 1), (h - 16, -1)):
-            draw.rectangle((0, top, 15, top + 15), fill="#344f5c", outline="#627984")
-            draw.polygon(((4, top + 8 + 3 * direction), (11, top + 8 + 3 * direction),
-                          (8, top + 8 - 3 * direction)), fill="#ebdfc5")
+            image.paste(native_icon("up" if direction == 1 else "down", (16, 16)), (0, top))
     return image
 
 

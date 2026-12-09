@@ -1,6 +1,8 @@
 """Draw the news window and its native animation and button strips."""
 from PIL import Image, ImageDraw
 
+from main_toolbar import native_icon
+
 PANEL = "#233945"
 INSET = "#182c36"
 EDGE = "#68818a"
@@ -10,25 +12,8 @@ BUTTONS = ("locate", "previous", "next", "close")
 
 
 def button(icon: str, pressed: bool, size: int = 32) -> Image.Image:
-    image = Image.new("RGB", (size, size), "#286768" if pressed else "#3d5863")
-    draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, size - 1, size - 1), outline=EDGE)
-    draw.line((1, 1, size - 2, 1), fill=INSET if pressed else "#a3b8bb")
-    draw.line((1, size - 2, size - 2, size - 2), fill=INSET)
-    x = size // 2 + int(pressed)
-    radius = 4 if size == 16 else 7
-    if icon == "close":
-        draw.line((x - radius, x - radius, x + radius, x + radius), fill=PAPER, width=2)
-        draw.line((x + radius, x - radius, x - radius, x + radius), fill=PAPER, width=2)
-    elif icon == "locate":
-        draw.ellipse((x - radius, x - radius, x + radius, x + radius), outline=PAPER, width=2)
-        draw.ellipse((x - 2, x - 2, x + 2, x + 2), fill=GOLD)
-    else:
-        direction = -1 if icon == "previous" else 1
-        draw.polygon(((x + radius * direction, x),
-                      (x - radius * direction, x - radius),
-                      (x - radius * direction, x + radius)), fill=PAPER)
-    return image
+    symbol = {"previous": "left", "next": "right"}.get(icon, icon)
+    return native_icon(symbol, (size, size), pressed)
 
 
 def animation(size: tuple[int, int]) -> Image.Image:

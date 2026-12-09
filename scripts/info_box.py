@@ -2,6 +2,8 @@
 
 from PIL import Image, ImageDraw
 
+from main_toolbar import native_icon
+
 PANEL = "#233945"
 HEADER = "#192e36"
 RULE = "#627b86"
@@ -33,11 +35,7 @@ def info_box_bitmap(size: tuple[int, int], name: str) -> Image.Image:
     draw.line((1, 1, width - 2, 1), fill=HEADER if pressed else "#91a9ae")
     draw.line((1, height - 2, width - 2, height - 2), fill="#57908a" if pressed else HEADER)
     if width == 16:
-        points = [(10, 4), (6, 8), (10, 12)]
-        if name.startswith("IBBRTS"):
-            points = [(15 - x, y) for x, y in points]
-        shift = int(pressed)
-        draw.line([(x + shift, y + shift) for x, y in points], fill=TEXT, width=2)
+        return native_icon("right" if name.startswith("IBBRTS") else "left", size, pressed)
     return image
 
 
