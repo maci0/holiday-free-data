@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "8f5eb049e3c53ea48de1a72f2fb806ed3174ed444f69db514f2f336347a8c67f"
+    "sha256": "ff66f431e1073b6fee07f1b3b0934027ed1881e2d74c3080820d14974e6dcc01"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "0e62231e831fd0a11395cef1343da9aaedc33d79302161e228fbe566ef10452e"
+    "sha256": "bc03c0f1f2993ab6232aa0150c6bb02bb69ca66d3db4ad61bd75cc39f03d64e4"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1797,12 +1797,13 @@
     "path": "GRAFIK/GFXHAUS5.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Painted buildings with native sprite masks",
+    "method": "Isometric starter airfields and native building sprites",
     "edition": "Shared",
-    "source": "art/resort-buildings.webp",
+    "source": "art/airfield-layouts.webp",
+    "detailSource": "art/airfield-terminals.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "0307c1a97f4465a103787d225e2d0444fb097e66b927f87da071f1062fc18fce"
+    "sha256": "c04845f3456382eb4ad96eeb425d19889ca21707b1da1ea4f1397d7a3cb31cba"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -8327,7 +8328,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "8f5eb049e3c53ea48de1a72f2fb806ed3174ed444f69db514f2f336347a8c67f"
+    "sha256": "ff66f431e1073b6fee07f1b3b0934027ed1881e2d74c3080820d14974e6dcc01"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8336,7 +8337,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "0e62231e831fd0a11395cef1343da9aaedc33d79302161e228fbe566ef10452e"
+    "sha256": "bc03c0f1f2993ab6232aa0150c6bb02bb69ca66d3db4ad61bd75cc39f03d64e4"
   },
   {
     "path": "DATA/HAUSPREI.DAT",

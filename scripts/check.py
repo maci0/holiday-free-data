@@ -11,6 +11,7 @@ import wave
 
 from PIL import IcoImagePlugin, Image
 
+from airfield_art import AIRFIELD_LIFT, AIRFIELD_SPRITES, AIRFIELD_TILE_HEIGHT
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
@@ -180,6 +181,17 @@ def main() -> None:
                     for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
+                    airfield_frames = []
+                    for kind in AIRFIELD_SPRITES:
+                        _, _, first, columns, height, _, count, bank = (
+                            int(footprints[kind][i:i+5]) for i in range(0, 40, 5)
+                        )
+                        assert bank == 4 and columns*height == count
+                        frames = lines[first:first+count]
+                        assert all(int(line[:5]) == AIRFIELD_TILE_HEIGHT and
+                                   int(line[30:35]) == AIRFIELD_LIFT for line in frames)
+                        airfield_frames.extend(frames)
+                    assert len(set(airfield_frames)) == 48
                 if path.stem.upper().startswith("EREIGN"):
                     lines = raw.splitlines()
                     assert len(lines) == 41 and all(len(line) == 120 for line in lines), path

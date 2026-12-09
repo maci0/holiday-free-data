@@ -4,6 +4,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
 
+from airfield_art import AIRFIELD_LIFT, AIRFIELD_SPRITES, AIRFIELD_TILE_HEIGHT, airfield_atlas_position, airport_tiles
+
 WIDTH = 64
 HEIGHT = 32
 VARIANT_COUNT = 20
@@ -75,6 +77,8 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
         frame_count = ANIMATED_FRAMES.get(kind, span)
         variant_count = ANIMATED_FRAMES.get(kind, 1)
         sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS, SURF_RENTAL, DUNE_CAMPSITE) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
+        if kind in AIRFIELD_SPRITES:
+            sheet = 4
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
     assert first <= 673
@@ -301,13 +305,14 @@ def two_tile_piece(image: Image.Image, side: int) -> Image.Image:
 
 def paste_masked_tile(sheet: Image.Image, tile: Image.Image, x: int, y: int) -> None:
     mask = tile.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
+    assert x + 2 * WIDTH <= sheet.width and y + tile.height <= sheet.height
     sheet.paste(tile.convert("RGB"), (x, y), mask)
     bounds = (x + WIDTH, y, x + 2 * WIDTH, y + tile.height)
     sheet.paste("white", bounds)
     sheet.paste("black", bounds, mask)
 
 
-def building_sheet(size: tuple[int, int], seed: int, art: Path, include_details: bool) -> Image.Image:
+def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Image.Image:
     sheet = Image.new("RGB", size)
     with Image.open(art / "resort-buildings.webp") as master:
         buildings = [painted_sprite(master, cell, 4) for cell in range(16)]
@@ -326,7 +331,10 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, include_details:
         mask.paste("black", (*position, position[0] + sprite.width, position[1] + sprite.height), silhouette)
         sheet.paste(color, (x, y))
         sheet.paste(mask, (x + WIDTH, y))
-    if include_details:
+    if bank == "GFXHAUS5":
+        for x, y, tile in airport_tiles(art):
+            paste_masked_tile(sheet, tile, x, y)
+    if bank == "GFXHAUS9":
         master = Image.new("RGBA", (WIDTH * 4 * 3, HEIGHT * 4))
         for variant in range(3):
             artwork = construction_site(variant)
@@ -390,7 +398,7 @@ def positions() -> list[str]:
     sprite_by_kind = {
         1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
         10: 10, 11: 11, 15: 1, 16: 1, 17: 12, 18: 12,
-        28: 17, 32: 18, 33: 18, 40: 13, 41: 13, 42: 13, 43: 13, 54: 12, 76: 11, 87: 14,
+        28: 17, 32: 18, 33: 18, 54: 12, 76: 11, 87: 14,
     }
     class_sprite = {0: 2, 1: 12, 2: 5, 3: 15, 4: 6, 5: 7, 6: 11, 8: 10, 9: 13}
     for kind, (_, _, first, _, _, _, frame_count, _) in enumerate(footprints()):
@@ -412,6 +420,9 @@ def positions() -> list[str]:
                 x, y = SITE_X, DUNE_CAMPSITE_Y + frame * HEIGHT
             elif kind == SURF_RENTAL:
                 x, y = SITE_X, SURF_RENTAL_Y
+            elif kind in AIRFIELD_SPRITES:
+                height, lift = AIRFIELD_TILE_HEIGHT, AIRFIELD_LIFT
+                x, y = airfield_atlas_position(kind, frame)
             elif kind == TERRACE_HOTEL:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)

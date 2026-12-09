@@ -220,7 +220,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     if name == "GFXPALM2":
         return palm_sheet(size, ART / "island-services.webp")
     if name.startswith("GFXHAUS"):
-        return building_sheet(size, key, ART, name == "GFXHAUS9")
+        return building_sheet(size, key, ART, name)
     if name in SHEETS.values():
         return actor_sheet(name, ART)
     if name.startswith("GFX"):
@@ -518,6 +518,10 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Construction sites, lodging, shore piers, and rental sprites"
                 row["detailSource"] = "art/dune-campsite.webp"
+            elif name == "gfxhaus5":
+                row["source"] = "art/airfield-layouts.webp"
+                row["detailSource"] = "art/airfield-terminals.webp"
+                row["method"] = "Isometric starter airfields and native building sprites"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
