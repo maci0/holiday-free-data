@@ -47,12 +47,71 @@ def group_tiles() -> list[int]:
     ]
 
 
+def render_table() -> list[str]:
+    def rotation_rows(*cycles: tuple[int, int, int]) -> list[str]:
+        return [
+            " ".join(str(first + (i + turn * step) % count)
+                     for first, count, step in cycles for i in range(count))
+            for turn in range(4)
+        ]
+
+    def offsets(count: int, geometry: tuple[tuple[int, int, int, int], ...]) -> list[str]:
+        # Each pair starts at the viewport anchor, then advances on alternating half tiles.
+        return [
+            " ".join(str(base + parity * shift + direction * ((i + (phase ^ parity)) // 2))
+                     for i in range(count))
+            for base, shift, direction, phase in geometry for parity in range(2)
+        ]
+
+    def overlay(slot: int, top: int) -> str:
+        _, x, y, _, mx, my = rectangle(slot)
+        return " ".join(map(str, (16, 64, x, y, mx, my, top, 0, 0, 0, 0, 0)))
+
+    return [
+        "Slope facing", *rotation_rows((0,4,1),(4,4,1),(8,4,1),(12,4,1),(16,1,0),(17,2,1)),
+        "River facing", *rotation_rows((0,4,0),(4,4,2),(8,8,6),(16,12,3),(28,4,1),(32,8,2)),
+        "Road facing", *rotation_rows((0,2,1),(2,4,1),(6,1,0),(7,4,1),(11,4,1),
+                                     (15,2,1),(17,4,1),(21,1,0),(22,4,1),(26,4,1),
+                                     (30,2,1),(32,4,1),(36,1,0),(37,4,1),(41,4,1)),
+        "Row steps X", "0 1 -1 0 0 -1 1 0",
+        "Row steps Y", "1 0 0 1 -1 0 0 -1",
+        "Column offsets X", *offsets(20, ((0,0,1,0),(10,0,1,0),(23,-1,-1,1),(13,-1,-1,1))),
+        "Row offsets X", *offsets(27, ((0,0,1,1),(0,0,-1,0),(0,0,-1,1),(0,0,1,0))),
+        "Column offsets Y", *offsets(20, ((0,0,-1,0),(-10,1,1,1),(3,1,1,1),(13,0,-1,0))),
+        "Row offsets Y", *offsets(27, ((0,0,1,0),(0,0,1,1),(0,0,-1,0),(0,0,-1,0))),
+        "Condition indicators", *(overlay(112 + level, top) for top in (54,30,28) for level in range(11)),
+        "Ownership indicators", *(overlay(123 + owner, top) for top in (54,30,28) for owner in range(8)),
+    ]
+
+
+def draw_indicators(sheet: Image.Image) -> None:
+    owners = ("#3f71da", "#46a7ae", "#d6b543", "#6c9c52",
+              "#986aba", "#e89148", "#dc86b4", "#cf5140")
+    for slot in range(19):
+        _, x, y, _, mx, my = rectangle(112 + slot)
+        color = Image.new("RGB", (WIDTH, 16))
+        mask = Image.new("1", color.size, 1)
+        for image, ink in ((color, "#26303b"), (mask, 0)):
+            ImageDraw.Draw(image).rounded_rectangle((18, 3, 45, 12), 2, fill=ink)
+        draw = ImageDraw.Draw(color)
+        if slot < 11:
+            draw.rectangle((20, 5, 43, 10), fill="#574f45")
+            if slot:
+                draw.rectangle((20, 5, 19 + round(24 * slot / 10), 10),
+                               fill=("#d46444" if slot < 4 else "#d1b549" if slot < 7 else "#8abd61"))
+        else:
+            draw.rectangle((20, 5, 43, 10), fill=owners[slot - 11])
+        sheet.paste(color, (x, y))
+        sheet.paste(mask.convert("RGB"), (mx, my))
+
+
 def terrain_tables() -> dict[str, list[str]]:
     graphics = [(HEIGHT, sy, sx, WIDTH, my, mx)
                 for _,sx,sy,_,mx,my in (rectangle(i%112) for i in range(133))]
     # The border renderer reads row 54's source Y and X directly.
     graphics[54] = graphics[2*16]
     return {
+        "DARSTELL": render_table(),
         "GFXPOS": fields(graphics),
         "GROUNDNR": fields((count,first) for _,_,count,first in frames()),
         "GROUNPOS": fields(rectangle(tile) for tile in group_tiles()),
@@ -93,4 +152,5 @@ def ground_atlas(size: tuple[int, int], seed: int) -> Image.Image:
         mask.paste("black",mask=shape)
         sheet.paste(color,(x,y))
         sheet.paste(mask,(x+WIDTH,y))
+    draw_indicators(sheet)
     return sheet

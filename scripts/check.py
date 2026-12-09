@@ -134,6 +134,26 @@ def check_render_tables(directory: Path) -> None:
             assert mx == x+width and y == my
             assert mx+width <= image.width and y+height <= image.height
 
+    render = (directory / "DARSTELL.DAT").read_text().splitlines()
+    assert len(render) == 114
+    offset = 0
+    for count, width in ((4,19),(4,40),(4,45),(1,8),(1,8),(8,20),(8,27),(8,20),(8,27),(33,12),(24,12)):
+        block = [list(map(int, line.split())) for line in render[offset+1:offset+1+count]]
+        assert len(block) == count and all(len(row) == width for row in block)
+        if width in (19, 40, 45):
+            assert block[0] == list(range(width))
+            assert all(sorted(row) == block[0] for row in block)
+            assert all(block[t][i] == block[1][block[t-1][i]] for t in (0, 2, 3) for i in range(width))
+        elif width == 12:
+            with Image.open(ROOT / "pack" / "GRAFIK" / "GFXGROUN.BMP") as atlas:
+                for height, span, x, y, mx, my, *_ in block:
+                    assert (span, height) == (64, 16) and (mx, my) == (x+span, y)
+                    assert mx+span <= atlas.width and my+height <= atlas.height
+                    mask = atlas.crop((mx, my, mx+span, my+height)).convert("RGB")
+                    assert {color for _, color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+        offset += 1 + count
+    assert offset == len(render)
+
     buildings = table("HAUSDATA",127)
     assert all(len(row) == 10 and -1 <= row[5] <= 11 and 0 <= row[7] <= 7 for row in buildings)
     rules = table("COMPBAU",13)

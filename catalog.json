@@ -79,9 +79,11 @@
   {
     "path": "DATA/DARSTELL.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/DARSTELL.DAT",
+    "sha256": "b67378bf52fcd5df8b6fd6a2acc13292f53e3bf1d06a7292602e7c5b67cccdef"
   },
   {
     "path": "DATA/EREIGN1.DAT",
@@ -1685,7 +1687,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "198beb1fe4294ef1ed0d9b35ea60cde0f1206266f6c93262ccd2e9541bf67487"
+    "sha256": "badaf4d1704d56a71f2942280446d96c83e789fc2397b6270ba910501cffe0d2"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1695,7 +1697,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "b8785d3f1b3c4fcb4a2a6ab571da5aae3502f9daf952d78ab7c18f856501b75b"
+    "sha256": "e0f3333859790809d9c437ffaab76555e519c4da6f0247f2d6e126d84a1b9b7a"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1705,7 +1707,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "d7324f7b9dc0a9bd3d3ed67334f594e7dddfdafcb321a069ee0c0c6913f0811c"
+    "sha256": "eedafc131699d741e87902c787c0e35d88a2e439fbd2e0b5ea01e188ef369271"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -7994,9 +7996,11 @@
   {
     "path": "DATA/DARSTELL.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/DARSTELL.DAT",
+    "sha256": "b67378bf52fcd5df8b6fd6a2acc13292f53e3bf1d06a7292602e7c5b67cccdef"
   },
   {
     "path": "DATA/EREIGN1.DAT",
