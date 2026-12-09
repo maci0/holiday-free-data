@@ -44,7 +44,7 @@ CAPTIONS = {
         "Pier café", "Stay solvent until 2021.",
         "Word travels", "Operate nine qualifying businesses at 80% capacity or higher before 2026.",
         "Turning tide", "Stay solvent until 2001.",
-        "The far shore", "Link a remote settlement to the port.",
+        "The far shore", "On every island, host over half its lodging capacity before 2026.",
     ],
     "UEBERMAP": ["Island overview", "Rotate"],
     "UMENU": ["Business directory","Name","Occupancy","Condition","Return","Sort",

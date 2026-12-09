@@ -21,7 +21,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 
 ## Coverage and compatibility
 
-The German catalog covers the 799 native asset paths in the local German extraction. The English catalog combines shared paths, path references recovered from the English Pascal source, and candidate filenames for localized assets. An English media extraction is still needed to verify the inventory, especially speech filenames and the dimensions of English-only bitmaps.
+The German catalog covers the 799 native asset paths in the local German extraction. The English catalog combines shared paths, path references recovered from the English Pascal source, and candidate filenames for localized assets. An English media extraction is still needed to verify the inventory, especially speech filenames and the dimensions of English-only bitmaps. The installed packs cover the media and data basenames embedded in both executables. This check covers literal filenames. The installer creates `setup.dat`, and the game writes `Last.map`.
 
 Draft coverage means a newly made file exists. Many bitmaps use procedural art families, speech uses new announcement text, and movies use short animated postcards. Sprite-sheet crops, event semantics, UI copy placement, and legacy playback still need in-game review. Every catalog row has a replacement file. Both editions include original starter saves for the tutorial slot and every listed challenge. The construction weights, statement layout, and standalone palm table follow the shipped file layouts. Runtime use of those three tables is unverified.
 
