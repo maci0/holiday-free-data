@@ -17,6 +17,7 @@ from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from interface_sounds import CUES, SAMPLE_RATE
 from island_layout import native_heights
+from island_sounds import ISLAND_DURATIONS
 from main_toolbar import LEFTS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -44,7 +45,7 @@ SCENARIO_OFFSET = 654033
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def check_cue_master(path: Path, duration: float) -> None:
+def check_effect_master(path: Path, duration: float) -> None:
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries",
          "stream=codec_name,sample_rate,channels,bits_per_raw_sample,duration_ts", "-of", "json", str(path)],
@@ -136,15 +137,14 @@ def main() -> None:
                         frames = audio.readframes(audio.getnframes())
                         assert min(frames) > 0 and max(frames) < 255, path
                         assert max(frames)-min(frames) >= 35, path
-                    elif "source" in row:
+                    else:
                         name = path.stem.lower()
-                        if name in CUES or name in TRANSPORT_DURATIONS:
-                            duration = CUES[name][0] if name in CUES else TRANSPORT_DURATIONS[name]
-                            assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
-                            if audio.getframerate() == 22050:
-                                check_cue_master(ROOT / row["source"], duration)
-                        else:
-                            assert audio.getnframes() == 3 * audio.getframerate(), path
+                        durations = {key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
+                        duration = durations.get(name, 3.)
+                        assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
+                        assert row["source"] == f"art/{name}.flac", path
+                        if audio.getframerate() == 22050:
+                            check_effect_master(ROOT / row["source"], duration)
                         frames = audio.readframes(audio.getnframes())
                         assert min(frames) > 0 and max(frames) < 255, path
                         assert max(frames) - min(frames) >= 35, path

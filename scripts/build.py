@@ -26,6 +26,7 @@ from construction_menu import build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
 from island_layout import design
+from island_sounds import ISLAND_DURATIONS, island_sound
 from main_toolbar import map_strip, symbol_gallery, toolbar
 from news_ui import monitor
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
@@ -332,23 +333,6 @@ def write_icon(path: Path, artwork: Image.Image) -> None:
     path.write_bytes(directory + frames)
 
 
-def effect(rate: int, key: int, name: str) -> bytes:
-    rng = random.Random(key)
-    duration = 1.8 if any(t in name for t in ("brandung", "motor", "disco", "elektr", "flieg")) else .25 + key%75/100
-    base = 100 + key%420
-    noise = 0.0
-    samples = bytearray()
-    for i in range(int(rate*duration)):
-        t = i/rate
-        noise = .84*noise + .16*rng.uniform(-1,1)
-        phase = TAU*base*(t - t*t/(3*duration))
-        envelope = min(1, t/.015) * (1-t/duration)**1.5
-        mix = .25 if any(t in name for t in ("brandung", "press", "expl", "crash", "saege")) else .8
-        v = mix * (math.sin(phase) + .25*math.sin(2.03*phase)) + (1-mix)*noise*2
-        samples.append(round(128 + 75*v*envelope))
-    return bytes(samples)
-
-
 def harbor_audio(name: str, key: int) -> bytes:
     rate = 48000
     rng = random.Random(key)
@@ -436,12 +420,6 @@ def construction_audio(name: str, key: int) -> bytes:
                     value += gain * (thump * math.exp(-11 * age) + grit)
         samples.extend(struct.pack("<h", round(24576 * max(-1, min(1, value)))))
     return bytes(samples)
-
-
-def write_wave(path: Path, samples: bytes, rate: int) -> None:
-    with wave.open(str(path), "wb") as wav:
-        wav.setparams((1, 1, rate, 0, "NONE", "not compressed"))
-        wav.writeframes(samples)
 
 
 def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
@@ -674,8 +652,7 @@ def build(entry: Entry) -> dict[str, object]:
                         audio.writeframes(samples[shift:] + b"\x80" * shift)
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
-        elif (name in {"brandung", "moew2"} or name in CONSTRUCTION_EFFECTS
-              or name in CUES or name in TRANSPORT_DURATIONS):
+        else:
             master = ART / f"{name}.flac"
             if name in CUES:
                 samples = render_cue(name, key)
@@ -686,7 +663,11 @@ def build(entry: Entry) -> dict[str, object]:
             elif name in {"brandung", "moew2"}:
                 samples = harbor_audio(name, key)
                 row["method"] = "Original harbor ambience from a 48 kHz lossless master"
+            elif name in ISLAND_DURATIONS:
+                samples = island_sound(name, key)
+                row["method"] = "Original wildlife or venue effect from a 48 kHz lossless master"
             else:
+                assert name in CONSTRUCTION_EFFECTS, name
                 samples = construction_audio(name, key)
                 row["method"] = "Original construction sound from a 48 kHz lossless master"
             pcm_input = ("-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0")
@@ -695,9 +676,6 @@ def build(entry: Entry) -> dict[str, object]:
             ffmpeg(*pcm_input, "-af", f"aresample={rate}:osf=u8:dither_method=triangular",
                    "-c:a", "pcm_u8", str(path), input_data=samples)
             row["source"] = master.relative_to(ROOT).as_posix()
-        else:
-            write_wave(path,effect(rate,key,name),rate)
-            row["method"] = "Synthesized effects, mono PCM"
     elif kind == "mid":
         score = SCORES[name]
         notes, end = arrange(score)

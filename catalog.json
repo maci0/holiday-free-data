@@ -4580,55 +4580,61 @@
     "path": "SOUND/DISCO.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/disco.flac",
     "file": "pack/SOUND/DISCO.WAV",
-    "sha256": "5e3199d87963cfa2c89ad5c9f88ba10a4e489f66293258b1c06800b9ae163e0c"
+    "sha256": "be6a0de16ef1c8dca256bd8bccaabc534cc80a4428d4856910f086bd64aa8e0a"
   },
   {
     "path": "SOUND/DUCK8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/duck8b.flac",
     "file": "pack/SOUND/DUCK8B.WAV",
-    "sha256": "e566e8c66ef663a74f773b8c1ec0432f3c3da91c9bef8731ca4d884bb85c9204"
+    "sha256": "070d6d48d082a9b3affebc91a2f0e0e4c4b833053c736dec9b7ce5aa92ea9125"
   },
   {
     "path": "SOUND/ELEFANT.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/elefant.flac",
     "file": "pack/SOUND/ELEFANT.WAV",
-    "sha256": "990b09295870bc811fd727af79d231d57d8eac74d72e05a8627a2aed43c59aab"
+    "sha256": "e282efeb5074d35a54c642b777c960160e3d97effe17d174c64b203cd20e7f73"
   },
   {
     "path": "SOUND/ELEKTRIZ.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/elektriz.flac",
     "file": "pack/SOUND/ELEKTRIZ.WAV",
-    "sha256": "3f9c9d57c4c62625987d473c184dfee407ad68d6f1a51148a5cdcbfe0fbfecb3"
+    "sha256": "667a0ff6a5c90e74e4c77564ca82e265eacb36cd8b7d96954f1479448dac8bd8"
   },
   {
     "path": "SOUND/EXPLOKU1.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/exploku1.flac",
     "file": "pack/SOUND/EXPLOKU1.WAV",
-    "sha256": "9c962420df35184f0f5357b73d8ef48923cba47f242f3a85fc84ec20a3146527"
+    "sha256": "9c015b1d980cbc370b0d23410a49551af512f20eb312ad02a7c5830bfc603aba"
   },
   {
     "path": "SOUND/EXPLOKU2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/exploku2.flac",
     "file": "pack/SOUND/EXPLOKU2.WAV",
-    "sha256": "cd3248dd18c3dc4d790b69eb7e6dcb9cd7d4c9125814e931426bf56e0a5b5246"
+    "sha256": "52ab6c56a2c2c53ea9ce64023c485b20894dc9b0fafdc65900b1bfe5e83cedfc"
   },
   {
     "path": "SOUND/FLIEGST2.WAV",
@@ -4663,10 +4669,11 @@
     "path": "SOUND/HOLE-IN.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hole-in.flac",
     "file": "pack/SOUND/HOLE-IN.WAV",
-    "sha256": "36892bf8d14de9bd1029c4425c1ff7fbfa893c9d5f0442695247adf496ea5687"
+    "sha256": "16378a0d64757bdc73dbe23d4c4f2a546a755ee4b990bff50b0ff792a4ac7836"
   },
   {
     "path": "SOUND/HUBLOP8B.WAV",
@@ -4702,19 +4709,21 @@
     "path": "SOUND/KLAERKU.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/klaerku.flac",
     "file": "pack/SOUND/KLAERKU.WAV",
-    "sha256": "52849efde50352ddffe36349b16ded0dec1bb9b514266c81f5d6b76462de175c"
+    "sha256": "9b093a3070c4106733d73b8e286aa0edc4d5c9e6faa5ffbc97a288eb6b3813ff"
   },
   {
     "path": "SOUND/KLONGA8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/klonga8b.flac",
     "file": "pack/SOUND/KLONGA8B.WAV",
-    "sha256": "d622972d339847e1e0334209378c5e586cc20f5600f80807345a43a3bd76e594"
+    "sha256": "cf65821f633d3a7ca076ea438617bc139a68074eee5aa4cc938f47f35f11ce2b"
   },
   {
     "path": "SOUND/KRANKU.WAV",
@@ -4740,10 +4749,11 @@
     "path": "SOUND/LOEWE8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/loewe8b.flac",
     "file": "pack/SOUND/LOEWE8B.WAV",
-    "sha256": "45c0f4732b01e4e2829d15a70a74df28a8e5aa200d5c5de6f6a26e84bef16d0d"
+    "sha256": "9e58efb0f4a7b701d57527d6b9dd3e48390c7e3b8d99212b44760138a4c3edf2"
   },
   {
     "path": "SOUND/MOEW2.WAV",
@@ -4779,10 +4789,11 @@
     "path": "SOUND/PAYEDIT2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/payedit2.flac",
     "file": "pack/SOUND/PAYEDIT2.WAV",
-    "sha256": "7fe647c184030e3bb7adb207a501f28b2fb43f98bb7b305bf32c4abfe9c4f4b4"
+    "sha256": "34ddc711dabc9f7ac3f2c299ada1612a50132f4709f7914e09b3ba85d5595c79"
   },
   {
     "path": "SOUND/PRESSL.WAV",
@@ -4798,10 +4809,11 @@
     "path": "SOUND/PUTT.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/putt.flac",
     "file": "pack/SOUND/PUTT.WAV",
-    "sha256": "0efbb38ac5b82da502c62f9ded97ec28bb6a0f9d84159efcc99ad9d3e4068031"
+    "sha256": "2197360b7b513eecc370249bacf025b0c4e581340f388c080f2ab6503f9b9b23"
   },
   {
     "path": "SOUND/SAEGE.WAV",
@@ -4827,10 +4839,11 @@
     "path": "SOUND/WAAL.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/waal.flac",
     "file": "pack/SOUND/WAAL.WAV",
-    "sha256": "71125c6a63386af825da7a8eb0636fb27829943df026e81d2adaac6fd5f2f9c1"
+    "sha256": "19e2c05ffffab35b677311b9afd6b5647c5cc8b2f7bd5ea681a7dd348e8278f2"
   },
   {
     "path": "SOUND/ZU8B.WAV",
@@ -4966,55 +4979,61 @@
     "path": "SOUNDLO/DISCO.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/disco.flac",
     "file": "pack/SOUNDLO/DISCO.WAV",
-    "sha256": "86b49e3f39d71590048911565253b8fb1bc0c0dd9099b3b7d43399c9d33c70f2"
+    "sha256": "70ade2ef159bccb0ffd24494c9ed91e48e1d3c55992296e3b3011a32e0da1865"
   },
   {
     "path": "SOUNDLO/DUCK8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/duck8b.flac",
     "file": "pack/SOUNDLO/DUCK8B.WAV",
-    "sha256": "0c59150af3624898cf7aa0218b473a8ae696771a4c10cdf006ad79e40dab87ed"
+    "sha256": "2900c591a5849217df082431fb02d46ecfcf166c27fd12ab10c4eff2dc92f8b7"
   },
   {
     "path": "SOUNDLO/ELEFANT.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/elefant.flac",
     "file": "pack/SOUNDLO/ELEFANT.WAV",
-    "sha256": "476c89b854b5782dfc6278f295693a3b25af8305e3210a5d3d727d33a79628fa"
+    "sha256": "b240dcb8c60bd16bdc1377f2caa7438ff28c5daeabca026ffdb497d5ce7a87a4"
   },
   {
     "path": "SOUNDLO/ELEKTRIZ.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/elektriz.flac",
     "file": "pack/SOUNDLO/ELEKTRIZ.WAV",
-    "sha256": "536e357af139b9a00280a18098084e49134cd2b7403457df12f76e691388e944"
+    "sha256": "0dce7dbd399979079e98489813fd11d7ca9332a12b10916eec430aaab403b422"
   },
   {
     "path": "SOUNDLO/EXPLOKU1.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/exploku1.flac",
     "file": "pack/SOUNDLO/EXPLOKU1.WAV",
-    "sha256": "4c4b93e5a9df2510a94cb7452c1c5fb92cef827bff98b7fad67355ab46b285e6"
+    "sha256": "e90ac13fbf4e99dd2daaff0db8cc8c4ae76865a5d1b8eff77b0cdd304c794bb2"
   },
   {
     "path": "SOUNDLO/EXPLOKU2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/exploku2.flac",
     "file": "pack/SOUNDLO/EXPLOKU2.WAV",
-    "sha256": "64a8f9b1ebf6f4cf30ce331a890ff4dc33290b94811280ee0433e99c8dd8a663"
+    "sha256": "135918793b40ad1921a64d51097d2990fa9225e85eedc7e10ef91fe0b2ebd152"
   },
   {
     "path": "SOUNDLO/FLIEGST2.WAV",
@@ -5049,10 +5068,11 @@
     "path": "SOUNDLO/HOLE-IN.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/hole-in.flac",
     "file": "pack/SOUNDLO/HOLE-IN.WAV",
-    "sha256": "310a81a363784b29d8987ca804d29c669e119fe91bd5cf4597982ec1b70b4ab9"
+    "sha256": "2328418b6f728b0b6f810037fea60c383ceb98a43ff6dae334d294c5e1c0d367"
   },
   {
     "path": "SOUNDLO/HUBLOP8B.WAV",
@@ -5088,19 +5108,21 @@
     "path": "SOUNDLO/KLAERKU.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/klaerku.flac",
     "file": "pack/SOUNDLO/KLAERKU.WAV",
-    "sha256": "aa552e7a9bd73d888c27a8aa4a2b3f5aad1291d9107823598e12167af96cbbab"
+    "sha256": "105fe52ce401dac7a67c17b1f98f7af67393306848f5f68a65372582805a3239"
   },
   {
     "path": "SOUNDLO/KLONGA8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/klonga8b.flac",
     "file": "pack/SOUNDLO/KLONGA8B.WAV",
-    "sha256": "50f444b8882bb6a6e1157c8c861d892f33773b54df093bfb18dbcfda42ee0100"
+    "sha256": "ea126ae1986ee3c4269b6c9f2d3077f4e31d70bbf4048106284344247e83bbba"
   },
   {
     "path": "SOUNDLO/KRANKU.WAV",
@@ -5126,10 +5148,11 @@
     "path": "SOUNDLO/LOEWE8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/loewe8b.flac",
     "file": "pack/SOUNDLO/LOEWE8B.WAV",
-    "sha256": "44a1cdffd787093a2c67ecf27c69fa8857040e04c5aec50586d6485bbb388bfc"
+    "sha256": "a1f571946878b5c05f1a969809bf3a6efcbc353406f850ac671d7c36467889a8"
   },
   {
     "path": "SOUNDLO/MOEW2.WAV",
@@ -5165,10 +5188,11 @@
     "path": "SOUNDLO/PAYEDIT2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/payedit2.flac",
     "file": "pack/SOUNDLO/PAYEDIT2.WAV",
-    "sha256": "85ebab424835cfb1c1e32731247314f128c739ae81c5be9a0aef160771f85659"
+    "sha256": "bcc1011f3947f0ebb43b9ba442dd22baa607d93ca97faeed2f03068ee059370e"
   },
   {
     "path": "SOUNDLO/PRESSL.WAV",
@@ -5184,10 +5208,11 @@
     "path": "SOUNDLO/PUTT.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/putt.flac",
     "file": "pack/SOUNDLO/PUTT.WAV",
-    "sha256": "d05e28c6504b6757fc3276a42f23a307cef4b4bc35851de723fa19d01f707ef7"
+    "sha256": "e173751b00f169746c7c9b87653a4e43381fb375da2849a1cf6faac7bfb51121"
   },
   {
     "path": "SOUNDLO/SAEGE.WAV",
@@ -5213,10 +5238,11 @@
     "path": "SOUNDLO/WAAL.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/waal.flac",
     "file": "pack/SOUNDLO/WAAL.WAV",
-    "sha256": "5dbc5961b5d66b343038871c0a8bc02f7c73a0617edfa7b0fcaeb9c486571e31"
+    "sha256": "c2ba582ef3544d1f78312d8e950a5c5e6d05646214cc6eee54dbf50368721e49"
   },
   {
     "path": "SOUNDLO/ZU8B.WAV",
