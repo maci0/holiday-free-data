@@ -448,6 +448,13 @@ def check_render_tables(directory: Path) -> None:
     assert len(tracks) == 7, tracks
     for track in tracks:
         assert sum(glyph_advances[byte] for byte in track) <= 100, track
+    # Start window (START.PAS:1715-1736): island type heading at x 18, three type toggles with
+    # 99 px of text, then heading, low end (right-aligned to x 312) and high end per slider row.
+    start = [sum(glyph_advances[byte] for byte in line)
+             for line in (directory.parent / "TEXTE" / "START.TXT").read_bytes().splitlines()]
+    assert start[5] <= 118 and max(start[6:9]) <= 99, start[5:9]
+    for heading, low, high in (start[9:12], start[12:15], start[15:18]):
+        assert heading <= 85 and low <= 52 and 170 + heading + 8 <= 312 - low and high <= 60
     # Auction button captions are centred 100 px wide on the 102 px AUKTFENS buttons; keep
     # 4 px clear of each edge. Status lines get 128 px beside the scene.
     auction = (directory.parent / "TEXTE" / "AUKTION.TXT").read_bytes().splitlines()

@@ -3,19 +3,19 @@ Neue Insel
 Ablegen
 Farbe
 Gegner
-Anzahl
-Freies Spiel
-Wettbewerb
-Aufgaben
-Relief
-Profil
-Hoch
-Flach
-Hügel
-Bergig
+Inseltyp
+Atoll
+Inselkette
+Einzelinsel
+Gelände
+Eben
+Gebirgig
+Landfläche
+Klein
+Groß
+Flüsse
 Keine
-Einer
-Mehr
+Viele
 Name
 
 Bestenliste

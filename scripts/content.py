@@ -85,9 +85,9 @@ CAPTIONS = {
               "Moor", "Nebel", "Ostsee", "Priel", "Rabe", "Sande", "Tiden",
               "Ufer", "Voss", "Wiek", ""],
     "SABOTEXT": ["Titel", "Sabotage", "Zurück", "Abbrechen", "Auftrag", "Ausführen"],
-    "START": ["", "Neue Insel", "Ablegen", "Farbe", "Gegner", "Anzahl",
-              "Freies Spiel", "Wettbewerb", "Aufgaben", "Relief", "Profil",
-              "Hoch", "Flach", "Hügel", "Bergig", "Keine", "Einer", "Mehr",
+    "START": ["", "Neue Insel", "Ablegen", "Farbe", "Gegner", "Inseltyp",
+              "Atoll", "Inselkette", "Einzelinsel", "Gelände", "Eben",
+              "Gebirgig", "Landfläche", "Klein", "Groß", "Flüsse", "Keine", "Viele",
               "Name", "", "Bestenliste", "Laden", "", "Freies Spiel",
               "Hafenamt", "Eigen", "Rivalen"],
     "SZENARIO": [

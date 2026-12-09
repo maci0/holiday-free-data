@@ -3,19 +3,19 @@ New island
 Cast off
 Color
 Rivals
-Count
-Free play
-Competition
-Challenges
+Island type
+Atoll
+Island chain
+One island
 Terrain
-Profile
-High
 Flat
-Hilly
-Steep
+Rugged
+Land area
+Small
+Large
+Rivers
 None
-One
-More
+Many
 Name
 
 Records

@@ -44,9 +44,9 @@ CAPTIONS = {
               "Finch", "Gale", "Haven", "Ives", "Jade", "Keel", "Lane", "Marsh", "North",
               "Orchard", "Pike", "Reed", "Shale", "Tide", "Vale", "Wren", ""],
     "SABOTEXT": ["Title", "Sabotage", "Back", "Cancel", "Job", "Proceed"],
-    "START": ["", "New island", "Cast off", "Color", "Rivals", "Count", "Free play",
-              "Competition", "Challenges", "Terrain", "Profile", "High", "Flat",
-              "Hilly", "Steep", "None", "One", "More", "Name", "", "Records",
+    "START": ["", "New island", "Cast off", "Color", "Rivals", "Island type", "Atoll",
+              "Island chain", "One island", "Terrain", "Flat", "Rugged", "Land area",
+              "Small", "Large", "Rivers", "None", "Many", "Name", "", "Records",
               "Load", "", "Free play", "Harbor", "Player", "Rivals"],
     "SZENARIO": [
         "Pier trade", "Build a net worth of £50 million before 2017.",

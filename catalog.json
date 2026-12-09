@@ -8135,7 +8135,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/START.TXT",
-    "sha256": "655037a255db0b619f933b10830fabd25744aa897a0f10c7fbc126479f1ceb15"
+    "sha256": "b1b1050ba31fefa7f36cd1189f12b601c5c0f56d5b6ea70f748d79a6a8eda9c4"
   },
   {
     "path": "TEXTE/SZENARIO.TXT",
@@ -11624,7 +11624,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/START.TXT",
-    "sha256": "ef67bdd4f849b0f4d0b95ee40308337023ce3ca2a93a82b2aed6110c08edbd49"
+    "sha256": "f66fd380b4131a516f5131e29ae0a6037181baeeec52a83f307e990c918380ab"
   },
   {
     "path": "TEXTE/SZENARIO.TXT",
