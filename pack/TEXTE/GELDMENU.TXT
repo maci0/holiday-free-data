@@ -1,27 +1,27 @@
-Finanzamt
+Finanzen
 Werbung
-Monatliche Werbung
-Wartungsplan
-Versicherung
-Beitrag
-Kredit
-Kredit aufnehmen
+Monatliche Kosten
+Wartung
+Auto-Wartung
+Aufnehmen
 Tilgen
-Kontostand
-Verfuegbar
-Zinsen
-Kreditgrenze
+Vorperiode
+Laufende Periode
+Unterkunft
+Gastronomie
+Freizeit
+Verkehr
 Ausgaben
-Einnahmen
-Monat
-Jahr
-Verwaltung
-Lohn
-Reparatur
 Baukosten
-Ueberschuss
-Ruecklage
-Laufende Kosten
-Gesamt
-Bilanz
-Schliessen
+Unterhalt
+Werbung
+Löhne
+Zinsen
+Gebühren
+Sonstiges
+Investitionen
+Summe
+Kontostand
+Kredit
+Vermögen
+Schließen

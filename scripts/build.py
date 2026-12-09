@@ -22,6 +22,7 @@ import english
 from island_layout import design
 from painted_art import painting
 from overview_menu import map_menu_bitmap
+from finance_menu import finance_menu_bitmap
 from terrain_art import ground_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -146,6 +147,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return im
     if name.startswith(("START", "CREDITS", "HELP", "SCHLUSS", "NH", "AUKTBILD")):
         return postcard(size, key)
+    if name in {"GELDMENU", "GELDMEPR"}:
+        return finance_menu_bitmap(size, name)
     return control(size, name)
 
 

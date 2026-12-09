@@ -201,6 +201,17 @@ def check_render_tables(directory: Path) -> None:
         left, width, height = map(int, line.split())
         assert 0 <= left < left + width <= 224 and 0 < height <= 22
 
+    finance_lines = (directory / "GELDMENU.DAT").read_text().splitlines()
+    finance = [list(map(int, line.split())) for line in finance_lines[1:]]
+    assert len(finance) == 118
+    assert len((directory.parent / "TEXTE" / "GELDMENU.TXT").read_bytes().splitlines()) == 27
+    for start, end, height in ((0, 4, 387), (4, 8, 16), (8, 17, 42), (17, 118, 329)):
+        for left, top, right, bottom in finance[start:end]:
+            assert 0 <= left <= right < 448 and 0 <= top <= bottom < height
+    for left, top, right, bottom in finance[9:15]:
+        assert finance[9][0] <= left <= right < finance[9][0] + 216
+        assert finance[9][1] <= top <= bottom < finance[9][1] + 32
+
     accounting = (directory / "ABRECHNE.DAT").read_bytes().splitlines()
     assert len(accounting) == 84
     for line in accounting[1:76:2]:

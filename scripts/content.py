@@ -6,6 +6,7 @@ from building_art import ai_rules, attributes, footprint_rows, positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
 from info_box import info_box_table
+from finance_menu import finance_table
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -134,11 +135,14 @@ for label,base,row_step,column_step in grids:
 del grids
 
 CAPTIONS.update({
-    "GELDMENU": ["Finanzamt", "Werbung", "Monatliche Werbung", "Wartungsplan", "Versicherung",
-                 "Beitrag", "Kredit", "Kredit aufnehmen", "Tilgen", "Kontostand", "Verfuegbar",
-                 "Zinsen", "Kreditgrenze", "Ausgaben", "Einnahmen", "Monat", "Jahr",
-                 "Verwaltung", "Lohn", "Reparatur", "Baukosten", "Ueberschuss", "Ruecklage",
-                 "Laufende Kosten", "Gesamt", "Bilanz", "Schliessen"],
+    "GELDMENU": [
+        "Finanzen", "Werbung", "Monatliche Kosten", "Wartung", "Auto-Wartung",
+        "Aufnehmen", "Tilgen", "Vorperiode", "Laufende Periode", "Unterkunft",
+        "Gastronomie", "Freizeit", "Verkehr", "Ausgaben", "Baukosten", "Unterhalt",
+        "Werbung", "Löhne", "Zinsen", "Gebühren", "Sonstiges",
+        "Investitionen", "Summe", "Kontostand", "Kredit", "Vermögen",
+        "Schließen",
+    ],
     "HAUPTSCH": [line for i,text in enumerate(("Inselbetrieb", "Hafen schliessen?", "Beenden",
                                                 "Weiterspielen", "Neues Spiel", "Laden", "Speichern"))
                  for line in (f"Feld {i+1} =", text)],
@@ -280,3 +284,4 @@ TABLES.update(animation_tables())
 TABLES["BAUMENU"] = build_menu_table()
 TABLES["UEBERMAP"] = overview_table()
 TABLES["INFOBOX"] = info_box_table()
+TABLES["GELDMENU"] = finance_table()

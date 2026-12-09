@@ -97,11 +97,14 @@ CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
 ]
 
 CAPTIONS.update({
-    "GELDMENU": ["Finance office", "Advertising", "Monthly advertising", "Service schedule",
-                 "Insurance", "Premium", "Credit", "Borrow", "Repay", "Balance", "Available",
-                 "Interest", "Credit limit", "Costs", "Revenue", "Month", "Year", "Administration",
-                 "Payroll", "Repairs", "Construction", "Surplus", "Reserve", "Operating costs",
-                 "Total", "Statement", "Close"],
+    "GELDMENU": [
+        "Finances", "Advertising", "Monthly costs", "Maintenance", "Auto maintenance",
+        "Borrow", "Repay", "Previous period", "Current period", "Lodging",
+        "Dining", "Leisure", "Transport", "Expenses", "Construction", "Upkeep",
+        "Advertising", "Wages", "Interest", "Fees", "Other",
+        "Investment", "Total", "Balance", "Loan", "Net assets",
+        "Close",
+    ],
     "HAUPTSCH": [line for i,text in enumerate(("Island works", "Close the harbor?", "Exit",
                                                 "Keep playing", "New game", "Load", "Save"))
                  for line in (f"Field {i+1} =", text)],

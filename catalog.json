@@ -194,9 +194,11 @@
   {
     "path": "DATA/GELDMENU.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "German"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "German",
+    "file": "pack/DATA/GELDMENU.DAT",
+    "sha256": "4d573c236b33e9cc6d089b557c3f2cbd112417de18e7132ae5088ab54c331c36"
   },
   {
     "path": "DATA/GFXPOS.DAT",
@@ -1633,7 +1635,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
-    "sha256": "7c8224c9c4ab2b21edf26358fb96361fbcd6680792a4fedaee5bcfe2f877780d"
+    "sha256": "5d36c39604bc7e6e2d3028cd3e07b7f374e4f13d74c439b0ef179f715bfef87f"
   },
   {
     "path": "GRAFIK/GELDMEPR.BMP",
@@ -1643,7 +1645,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
-    "sha256": "f211b999d6a41fdff3ffc9eae8890d7f3794752afbd15477276f0e122016ed3d"
+    "sha256": "598b35053f5eed0b723d3264edad026e9a809ecf7c393c3177c03b6e82ee6ca4"
   },
   {
     "path": "GRAFIK/GELDSTAT.BMP",
@@ -7748,7 +7750,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/GELDMENU.TXT",
-    "sha256": "8d9070501829a37ce72c9d82f1b86ea07633858a0dc63d1452f3958a8cda611c"
+    "sha256": "fa335f8c3a0171116fa4049531489d69b8210b9a951025ef3a08cf37d3453d09"
   },
   {
     "path": "TEXTE/HAUPTSCH.TXT",
@@ -8107,9 +8109,11 @@
   {
     "path": "DATA/GELDMENU.DAT",
     "kind": "dat",
-    "status": "missing",
-    "method": "",
-    "edition": "English"
+    "status": "draft",
+    "method": "New text or table values",
+    "edition": "English",
+    "file": "english-overlay/DATA/GELDMENU.DAT",
+    "sha256": "4d573c236b33e9cc6d089b557c3f2cbd112417de18e7132ae5088ab54c331c36"
   },
   {
     "path": "DATA/GFXPOS.DAT",
@@ -11201,7 +11205,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/GELDMENU.TXT",
-    "sha256": "2b9108da2af662fb54e0a88facca73e3f80724a84bddb3777f5f549b426b8618"
+    "sha256": "096a0d1c43d79be32625c096b573983e18d1138d4532387a1dd4a2cdaa8ab14c"
   },
   {
     "path": "TEXTE/HAUPTSCH.TXT",

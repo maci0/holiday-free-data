@@ -1,27 +1,27 @@
-Finance office
+Finances
 Advertising
-Monthly advertising
-Service schedule
-Insurance
-Premium
-Credit
+Monthly costs
+Maintenance
+Auto maintenance
 Borrow
 Repay
-Balance
-Available
-Interest
-Credit limit
-Costs
-Revenue
-Month
-Year
-Administration
-Payroll
-Repairs
+Previous period
+Current period
+Lodging
+Dining
+Leisure
+Transport
+Expenses
 Construction
-Surplus
-Reserve
-Operating costs
+Upkeep
+Advertising
+Wages
+Interest
+Fees
+Other
+Investment
 Total
-Statement
+Balance
+Loan
+Net assets
 Close
