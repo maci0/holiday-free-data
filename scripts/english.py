@@ -1,4 +1,5 @@
 """English overlay text and paths evidenced by the English executable."""
+from main_toolbar import ENGLISH_HINTS
 from content import ACTIONS, CAPTIONS as GERMAN, TABLES
 
 CLIPS = {
@@ -97,6 +98,7 @@ CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     for item in ("map", "cash book", "harbor", "report", "planning office", "menu", "list")
 ]
 
+CAPTIONS["SONSTIGE"][-35:-12] = ENGLISH_HINTS
 CAPTIONS["SONSTIGE"][-4:] = ["Cash position", "Net worth", "Lodging guests", "Island rating"]
 
 CAPTIONS.update({

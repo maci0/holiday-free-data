@@ -49,29 +49,29 @@ Katastrophenschutz
 Text 24
 Kosten pro Monat
 Hinweise
-Anzeigen Karte
-Anzeigen Kasse
-Anzeigen Hafen
-Anzeigen Bericht
-Anzeigen Bauamt
-Anzeigen Menü
-Anzeigen Liste
-Prüfen Karte
-Prüfen Kasse
-Prüfen Hafen
-Prüfen Bericht
-Prüfen Bauamt
-Prüfen Menü
-Prüfen Liste
-Wählen Karte
-Wählen Kasse
-Wählen Hafen
-Wählen Bericht
-Wählen Bauamt
-Wählen Menü
-Wählen Liste
-Öffnen Karte
-Öffnen Kasse
+Datei
+Pause
+Einstellungen
+Nachrichten
+Finanzen
+Inselübersicht
+Gelände anheben
+Gelände absenken
+Abreißen
+Ferienhäuser
+Hotels
+Gastronomie
+Läden
+Sport
+Freizeit
+Grünanlagen
+Wege bauen
+Verleih
+Flugplätze
+Häfen
+Versorgung
+Sabotage
+Information
 Öffnen Hafen
 Öffnen Bericht
 Öffnen Bauamt

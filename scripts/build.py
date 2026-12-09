@@ -21,6 +21,7 @@ from control_art import control
 from construction_menu import build_menu_bitmap, construction_button
 import english
 from island_layout import design
+from main_toolbar import toolbar
 from painted_art import painting
 from overview_menu import map_menu_bitmap
 from finance_menu import finance_menu_bitmap, finance_panel
@@ -343,7 +344,14 @@ def build(entry: Entry) -> dict[str, object]:
     if kind == "bmp":
         w,h = entry["size"]
         painted = painting(name.upper(), (w,h), ART)
-        if name == "font":
+        if name in {"button", "buttoff"}:
+            high_res = toolbar((w, h), name == "button")
+            im = high_res.resize((w, h), Image.Resampling.LANCZOS)
+            source = ART / f"toolbar-{name}.webp"
+            high_res.save(source, lossless=True)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Supersampled toolbar icons aligned to native hit rectangles"
+        elif name == "font":
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)
             row["source"] = "art/font-atlas.webp"

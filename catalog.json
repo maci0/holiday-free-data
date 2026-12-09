@@ -1269,21 +1269,23 @@
     "path": "GRAFIK/BUTTOFF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled toolbar icons aligned to native hit rectangles",
     "edition": "Shared",
+    "source": "art/toolbar-buttoff.webp",
     "preview": "browser/previews/de/GRAFIK/BUTTOFF.png",
     "file": "pack/GRAFIK/BUTTOFF.BMP",
-    "sha256": "059ed859448d0b4645f893d7fd15f50281645fca48bebe5d88894e8510cda7fa"
+    "sha256": "cc2831843a36750982eaa7a0b65b3389e391699a288a7f8a96fc889dbf7d3eee"
   },
   {
     "path": "GRAFIK/BUTTON.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Supersampled toolbar icons aligned to native hit rectangles",
     "edition": "Shared",
+    "source": "art/toolbar-button.webp",
     "preview": "browser/previews/de/GRAFIK/BUTTON.png",
     "file": "pack/GRAFIK/BUTTON.BMP",
-    "sha256": "059ed859448d0b4645f893d7fd15f50281645fca48bebe5d88894e8510cda7fa"
+    "sha256": "9aff35eea580266e080838526b8095b395517bfa292bf2a008eb680beb2338d0"
   },
   {
     "path": "GRAFIK/CLOSE.BMP",
@@ -7898,7 +7900,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "c4695880e5de97be4aab869bd562e1158f43a290cc96aa1f45eb9c4672911993"
+    "sha256": "8a39f520e24170b58b35a0891cf81a5efbd5a372dac85093e7928e8fca0d8eae"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11375,7 +11377,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SONSTIGE.TXT",
-    "sha256": "b6a9c1fecdfb4a672e2d8d5ba57320be409e144690e0e179eeb992d335e16c5e"
+    "sha256": "77e9be1c2d237052cc1af684693995bd3230a442303ce359bb67bd92757c88d2"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11615,7 +11617,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/sonstige.txt",
-    "sha256": "b6a9c1fecdfb4a672e2d8d5ba57320be409e144690e0e179eeb992d335e16c5e"
+    "sha256": "77e9be1c2d237052cc1af684693995bd3230a442303ce359bb67bd92757c88d2"
   },
   {
     "path": "UPGRADE/startsz1.bmp",

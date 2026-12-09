@@ -1,4 +1,5 @@
 """German strings and tuning values written for the replacement pack."""
+from main_toolbar import GERMAN_HINTS
 
 from animation_art import animation_tables
 from construction_menu import build_menu_table
@@ -116,6 +117,7 @@ CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     for item in ("Karte", "Kasse", "Hafen", "Bericht", "Bauamt", "Menü", "Liste")
 ]
 
+CAPTIONS["SONSTIGE"][-35:-12] = GERMAN_HINTS
 CAPTIONS["SONSTIGE"][-4:] = ["Barmittel", "Nettovermögen", "Übernachtungsgäste", "Inselbewertung"]
 
 grids = [

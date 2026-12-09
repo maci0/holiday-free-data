@@ -51,29 +51,29 @@ Monthly premium
 Label 25
 Delete
 Hints
-Show map
-Show cash book
-Show harbor
-Show report
-Show planning office
-Show menu
-Show list
-Check map
-Check cash book
-Check harbor
-Check report
-Check planning office
-Check menu
-Check list
-Select map
-Select cash book
-Select harbor
-Select report
-Select planning office
-Select menu
-Select list
-Open map
-Open cash book
+File
+Pause
+Settings
+News
+Finances
+Island overview
+Raise terrain
+Lower terrain
+Demolish
+Holiday homes
+Hotels
+Dining
+Shops
+Sports
+Leisure
+Landscaping
+Build paths
+Rentals
+Airfields
+Harbors
+Utilities
+Sabotage
+Information
 Open harbor
 Open report
 Open planning office
