@@ -249,6 +249,9 @@ def event_schedule(scenario: int) -> list[str]:
     rows = []
     for slot in range(41):
         first = 260 + slot*310 + scenario*(23+slot%7)
+        if scenario == 10 and slot in (38, 39):
+            # Word Travels needs both one-use landmarks before the 2026 review.
+            first = 5500 + (slot - 38) * 320
         threshold = 65001
         last = first + 18
         elapsed = completion = cash = building = end = unresolved = 0

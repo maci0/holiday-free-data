@@ -3,6 +3,7 @@ import hashlib
 import json
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+from datetime import date
 import struct
 import subprocess
 from pathlib import Path
@@ -362,6 +363,13 @@ def main() -> None:
                     events = [[int(line[i:i+10]) for i in range(0,120,10)] for line in lines]
                     assert events[9][10] == 5 and events[10][10] == 3, path
                     assert all(0 <= values[6] < 90 and values[1] <= values[2] for values in events), path
+                    if path == ROOT / "english-overlay/UPGRADE/ereign10.dat":
+                        last_auction_day = (date(2025, 1, 1) - date(1996, 1, 1)).days
+                        selectors = {message + 1 for message, _, _ in AUCTION_LANDMARKS.values()}
+                        auctions = {values[7]: values for values in events if values[10] == 1}
+                        assert selectors <= auctions.keys(), path
+                        assert all(auctions[selector][2] + auctions[selector][4] < last_auction_day
+                                   for selector in selectors), path
                 if path.stem.upper() == "NACHRICH":
                     lines = raw.splitlines()
                     assert len(lines) == 271 and all(line.endswith(b"*") for line in lines[1:]), path
