@@ -5,7 +5,7 @@ Inselbetrieb
 Text 2
 Spiel verlassen?
 Text 3
-Rueckkehr zum Hafen
+Rückkehr zum Hafen
 Text 4
 Beenden
 Text 5
@@ -54,32 +54,32 @@ Anzeigen Kasse
 Anzeigen Hafen
 Anzeigen Bericht
 Anzeigen Bauamt
-Anzeigen Menue
+Anzeigen Menü
 Anzeigen Liste
-Pruefen Karte
-Pruefen Kasse
-Pruefen Hafen
-Pruefen Bericht
-Pruefen Bauamt
-Pruefen Menue
-Pruefen Liste
-Waehlen Karte
-Waehlen Kasse
-Waehlen Hafen
-Waehlen Bericht
-Waehlen Bauamt
-Waehlen Menue
-Waehlen Liste
-Oeffnen Karte
-Oeffnen Kasse
-Oeffnen Hafen
-Oeffnen Bericht
-Oeffnen Bauamt
-Oeffnen Menue
-Oeffnen Liste
-Schliessen Karte
-Schliessen Kasse
-Schliessen Hafen
+Prüfen Karte
+Prüfen Kasse
+Prüfen Hafen
+Prüfen Bericht
+Prüfen Bauamt
+Prüfen Menü
+Prüfen Liste
+Wählen Karte
+Wählen Kasse
+Wählen Hafen
+Wählen Bericht
+Wählen Bauamt
+Wählen Menü
+Wählen Liste
+Öffnen Karte
+Öffnen Kasse
+Öffnen Hafen
+Öffnen Bericht
+Öffnen Bauamt
+Öffnen Menü
+Öffnen Liste
+Schließen Karte
+Schließen Kasse
+Schließen Hafen
 Barmittel
 Nettovermögen
 Übernachtungsgäste

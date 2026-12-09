@@ -17,8 +17,8 @@ Gartenhütte
 Gartenhütte
 Hafenkiosk Ost
 Gartenpension Ost
-Duenencafe Ost
-Fahrtenbuero Ost
+Dünencafé Ost
+Fahrtenbüro Ost
 Riffbad Ost
 Bootshaus Ost
 Sonnenhof Ost
@@ -33,8 +33,8 @@ Kanalhaus Ost
 Strandhaus Nord
 Hafenkiosk Nord
 Gartenpension Nord
-Duenencafe Nord
-Fahrtenbuero Nord
+Dünencafé Nord
+Fahrtenbüro Nord
 Riffbad Nord
 Bootshaus Nord
 Sonnenhof Nord
@@ -49,8 +49,8 @@ Kanalhaus Nord
 Strandhaus West
 Hafenkiosk West
 Gartenpension West
-Duenencafe West
-Fahrtenbuero West
+Dünencafé West
+Fahrtenbüro West
 Riffbad West
 Bootshaus West
 Sonnenhof West
@@ -65,8 +65,8 @@ Kanalhaus West
 Strandhaus Hafen
 Hafenkiosk Hafen
 Gartenpension Hafen
-Duenencafe Hafen
-Fahrtenbuero Hafen
+Dünencafé Hafen
+Fahrtenbüro Hafen
 Riffbad Hafen
 Bootshaus Hafen
 Sonnenhof Hafen
@@ -81,8 +81,8 @@ Kanalhaus Hafen
 Strandhaus Riff
 Hafenkiosk Riff
 Gartenpension Riff
-Duenencafe Riff
-Fahrtenbuero Riff
+Dünencafé Riff
+Fahrtenbüro Riff
 Riffbad Riff
 Bootshaus Riff
 Sonnenhof Riff
@@ -97,8 +97,8 @@ Kanalhaus Riff
 Strandhaus Hang
 Hafenkiosk Hang
 Gartenpension Hang
-Duenencafe Hang
-Fahrtenbuero Hang
+Dünencafé Hang
+Fahrtenbüro Hang
 Riffbad Hang
 Bootshaus Hang
 Sonnenhof Hang
@@ -110,21 +110,21 @@ Nordpier Hang
 Leuchtturm Hang
 Inselwerft Hang
 Kanalhaus Hang
-Strandhaus Duenen
-Hafenkiosk Duenen
-Gartenpension Duenen
-Duenencafe Duenen
-Fahrtenbuero Duenen
-Riffbad Duenen
-Bootshaus Duenen
-Sonnenhof Duenen
-Markthalle Duenen
-Buchtterrasse Duenen
-Wasserstation Duenen
-Gartenhalle Duenen
-Nordpier Duenen
-Leuchtturm Duenen
-Inselwerft Duenen
+Strandhaus Dünen
+Hafenkiosk Dünen
+Gartenpension Dünen
+Dünencafé Dünen
+Fahrtenbüro Dünen
+Riffbad Dünen
+Bootshaus Dünen
+Sonnenhof Dünen
+Markthalle Dünen
+Buchtterrasse Dünen
+Wasserstation Dünen
+Gartenhalle Dünen
+Nordpier Dünen
+Leuchtturm Dünen
+Inselwerft Dünen
 ***
 Dünenzeltplatz
 Bucht-Hütte
@@ -145,8 +145,8 @@ Gartenhütte
 Gartenhütte
 Hafenkiosk Ost
 Gartenpension Ost
-Duenencafe Ost
-Fahrtenbuero Ost
+Dünencafé Ost
+Fahrtenbüro Ost
 Riffbad Ost
 Bootshaus Ost
 Sonnenhof Ost
@@ -161,8 +161,8 @@ Kanalhaus Ost
 Strandhaus Nord
 Hafenkiosk Nord
 Gartenpension Nord
-Duenencafe Nord
-Fahrtenbuero Nord
+Dünencafé Nord
+Fahrtenbüro Nord
 Riffbad Nord
 Bootshaus Nord
 Sonnenhof Nord
@@ -177,8 +177,8 @@ Kanalhaus Nord
 Strandhaus West
 Hafenkiosk West
 Gartenpension West
-Duenencafe West
-Fahrtenbuero West
+Dünencafé West
+Fahrtenbüro West
 Riffbad West
 Bootshaus West
 Sonnenhof West
@@ -193,8 +193,8 @@ Kanalhaus West
 Strandhaus Hafen
 Hafenkiosk Hafen
 Gartenpension Hafen
-Duenencafe Hafen
-Fahrtenbuero Hafen
+Dünencafé Hafen
+Fahrtenbüro Hafen
 Riffbad Hafen
 Bootshaus Hafen
 Sonnenhof Hafen
@@ -209,8 +209,8 @@ Kanalhaus Hafen
 Strandhaus Riff
 Hafenkiosk Riff
 Gartenpension Riff
-Duenencafe Riff
-Fahrtenbuero Riff
+Dünencafé Riff
+Fahrtenbüro Riff
 Riffbad Riff
 Bootshaus Riff
 Sonnenhof Riff
@@ -225,8 +225,8 @@ Kanalhaus Riff
 Strandhaus Hang
 Hafenkiosk Hang
 Gartenpension Hang
-Duenencafe Hang
-Fahrtenbuero Hang
+Dünencafé Hang
+Fahrtenbüro Hang
 Riffbad Hang
 Bootshaus Hang
 Sonnenhof Hang
@@ -238,19 +238,19 @@ Nordpier Hang
 Leuchtturm Hang
 Inselwerft Hang
 Kanalhaus Hang
-Strandhaus Duenen
-Hafenkiosk Duenen
-Gartenpension Duenen
-Duenencafe Duenen
-Fahrtenbuero Duenen
-Riffbad Duenen
-Bootshaus Duenen
-Sonnenhof Duenen
-Markthalle Duenen
-Buchtterrasse Duenen
-Wasserstation Duenen
-Gartenhalle Duenen
-Nordpier Duenen
-Leuchtturm Duenen
-Inselwerft Duenen
+Strandhaus Dünen
+Hafenkiosk Dünen
+Gartenpension Dünen
+Dünencafé Dünen
+Fahrtenbüro Dünen
+Riffbad Dünen
+Bootshaus Dünen
+Sonnenhof Dünen
+Markthalle Dünen
+Buchtterrasse Dünen
+Wasserstation Dünen
+Gartenhalle Dünen
+Nordpier Dünen
+Leuchtturm Dünen
+Inselwerft Dünen
 ***

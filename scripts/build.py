@@ -133,11 +133,13 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont) ->
     base, *marks = unicodedata.normalize("NFD", char)
     draw.text((1, 0), base, font=font, fill=1)
     if marks:
-        _, top, right, _ = font.getbbox(base)
-        middle = 1 + right // 2
-        accent = max(0, top - 3)
+        bounds = mask.getbbox()
+        assert bounds is not None
+        left, top, right, _ = bounds
+        middle = (left + right - 1) // 2
+        accent = max(0, top - 2)
         if marks[0] == "\u0308":
-            draw.point(((middle - 2, accent), (middle + 1, accent)), fill=1)
+            draw.point(((middle - 2, accent), (middle + 2, accent)), fill=1)
         elif marks[0] == "\u0327":
             draw.line((middle, 11, middle + 1, 12, middle, 13), fill=1)
         elif marks[0] == "\u0301":

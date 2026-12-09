@@ -1,12 +1,12 @@
 Versteigerung
-Zurueck
+Zurück
 Gebot abgeben
-Hoechstgebot
+Höchstgebot
 Geboten von
-Naechste Runde
+Nächste Runde
 Zum Verkauf
-Grundstueck
+Grundstück
 Zuschlag
 Kein Gebot
-Kauf bestaetigen
+Kauf bestätigen
 Auktion geschlossen

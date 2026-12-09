@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "35d4b84c0f340ce79d4452555b9956cdda9f458d22f2d7272df23daabb33b317"
+    "sha256": "33e5e8e832df400c96c376c19415b1fe7489cae258b9b77d3fae102ebd9cbc27"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -1493,7 +1493,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "bf7b9fedc48edd82c03c91593814ac81a377ccf7f0178ca9038c0cf0c641d284"
+    "sha256": "7160f0f64782288d242c0a0591be5da07eb90191c51e807685face5962041bd4"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -7741,7 +7741,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/AUKTION.TXT",
-    "sha256": "80f8330ec87e28308708870cf1c29ac2cb61256680a0498cd4050e26748373b1"
+    "sha256": "a7ea509841464412cbd44a08b19114be3c0453d91c39ac7a8b42aab8cae0bd1a"
   },
   {
     "path": "TEXTE/AUSWAHL.TXT",
@@ -7768,7 +7768,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/FEHLER.TXT",
-    "sha256": "63079bd391a66f3922f3af6c9b60b54e553f48c4cb0a065f55cd892be493ff40"
+    "sha256": "2c43674c78881779f29541fe213e950c00b778e4d2a16b26f71ac1b89a9066a8"
   },
   {
     "path": "TEXTE/GELDMENU.TXT",
@@ -7786,7 +7786,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUPTSCH.TXT",
-    "sha256": "1ce4be54d60f1a27fd61296cca575313b453db3ba3c0564629fc92fdabe9c271"
+    "sha256": "312957123e340e134d8e6d076c85d28bfa2a6f2ac521f4e0aa02e6e54d2b8e40"
   },
   {
     "path": "TEXTE/HAUSNAME.TXT",
@@ -7795,7 +7795,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "622c27ceedeb344371b0f48beab86b18f69cff1ca3fbad912f1665eb94d41e60"
+    "sha256": "06495b2b3f96d9502f76b863df4f2b8303e388cde918d729877a682e13e20b32"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -7804,7 +7804,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HIGHSCOR.TXT",
-    "sha256": "c346d9e00109db32f08b476df2fbb9b0f9a750942d0e990c6bb0acc860db45a1"
+    "sha256": "7880f3bd594d370a722e50e4ce104997fd6bbe02d803f3978934e7595fa6307d"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
@@ -7858,7 +7858,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/OPTIONEN.TXT",
-    "sha256": "2e163ef30b3bb9dda4b84d43734ec2ff9ae0581f9f90d34d57a772c4b37347f1"
+    "sha256": "9b8889cd5734da192d6faefe36d95df7877c95fc31d5ef80c5297c8f9636f10e"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",
@@ -7867,7 +7867,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SABOTAGE.TXT",
-    "sha256": "66458424b701a73881fff4d4f2778c25de57264d83373d49bd1ba63ba8f0a1a5"
+    "sha256": "68adf3e1d93bdc047806b5e152fc7f90b2f6062b66f7cd6798d27541e7e6f0ca"
   },
   {
     "path": "TEXTE/SABOTEXT.TXT",
@@ -7876,7 +7876,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SABOTEXT.TXT",
-    "sha256": "3a98b645bab3f05cdddfe5c0009a429fb394a8c80c7933bf0beed18833dde4b0"
+    "sha256": "6d3ea578fb8b73c17f4015cca158a178d3d25bdce1b0668ccf7631870446743a"
   },
   {
     "path": "TEXTE/SCHLUSS.TXT",
@@ -7885,7 +7885,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SCHLUSS.TXT",
-    "sha256": "cf4a9223ce069ed870db464529d556ccaa53593ebcdf0536063da098e1338f78"
+    "sha256": "369485d8c1b30f6a748cefb72188e3d664ff734c6cb72027e4fbfef7ef34fb10"
   },
   {
     "path": "TEXTE/SONSTIGE.TXT",
@@ -7894,7 +7894,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "46f19f6d6be7bdd392921575289849791125a8af5b6c057f27e1db966ab9d79f"
+    "sha256": "c4695880e5de97be4aab869bd562e1158f43a290cc96aa1f45eb9c4672911993"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -7921,7 +7921,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/UEBERMAP.TXT",
-    "sha256": "604bf29ea8d2f9044fd9fee782ca7c3e5debdf0db67037ae211fa5f339b163a3"
+    "sha256": "1f0d4a3d5f343ce4d88c18f5f013fb351c94525137f76e14ee2577dded542fb9"
   },
   {
     "path": "TEXTE/UMENU.TXT",
@@ -7930,7 +7930,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/UMENU.TXT",
-    "sha256": "7948eb5214b548bbd68a0423b77007e90017c7c25581ecbf0cc8f50199e211a0"
+    "sha256": "2f354d3dfc0a448003cf25ceaec617b780b54c644dd2b5a1f3f7a8fb561da718"
   },
   {
     "path": "TEXTE/WASNUN.TXT",
@@ -7939,7 +7939,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/WASNUN.TXT",
-    "sha256": "a8f34bf73f842033ca7edf2a720bcaf80064cec3f45c6debd56e5f9585b7aaaf"
+    "sha256": "ed34806069347b04c8fa7aec3a110e051cef7277d5a14cfb14c8b65534cacc7a"
   },
   {
     "path": "DATA/ABRECHNE.DAT",

@@ -13,7 +13,7 @@ Wetter
 Veranstaltungen
 Kartenansicht
 Besitz
-Schaeden
+Schäden
 Ohne Markierung
 Automatik
 Monatsbilanz zeigen

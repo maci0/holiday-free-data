@@ -1,4 +1,4 @@
-Karte oeffnen
+Karte öffnen
 Insel anlegen
 Spiel vorbereiten
-Kueste vermessen
+Küste vermessen

@@ -1,6 +1,6 @@
 Titel
 Sabotage
-Zurueck
+Zurück
 Abbrechen
 Auftrag
-Ausfuehren
+Ausführen

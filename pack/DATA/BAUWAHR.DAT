@@ -17,8 +17,8 @@
     6    6    7    8    9   10   11 Gartenhütte              16
    11    4    5    6    7    8    9 Hafenkiosk Ost           17
    12    4    5    6    7    8    9 Gartenpension Ost        18
-    7    7    8    9   10   11   12 Duenencafe Ost           19
-    8    7    8    9   10   11   12 Fahrtenbuero Ost         20
+    7    7    8    9   10   11   12 Dünencafé Ost            19
+    8    7    8    9   10   11   12 Fahrtenbüro Ost          20
     2    7    8    9   10   11   12 Riffbad Ost              21
     3    7    8    9   10   11   12 Bootshaus Ost            22
     4    7    8    9   10   11   12 Sonnenhof Ost            23
@@ -33,7 +33,7 @@
    12    4    5    6    7    8    9 Strandhaus Nord          32
    13    4    5    6    7    8    9 Hafenkiosk Nord          33
     8    7    8    9   10   11   12 Gartenpension Nord       34
-    8    4    5    6    7    8    9 Duenencafe Nord          35
+    8    4    5    6    7    8    9 Dünencafé Nord           35
     0    0    0    0    0    0    0
    10    4    5    6    7    8    9 Riffbad Nord             37
    21    1    1    1    2    3    4 Bootshaus Nord           38
@@ -49,7 +49,7 @@
    36    1    1    1    1    1    1 Strandhaus West          48
    30    1    1    1    1    1    1 Hafenkiosk West          49
    42    1    1    1    1    1    1 Gartenpension West       50
-   42    1    1    1    1    1    1 Duenencafe West          51
+   42    1    1    1    1    1    1 Dünencafé West           51
     0    0    0    0    0    0    0
    12    4    5    6    7    8    9 Riffbad West             53
    13    4    5    6    7    8    9 Bootshaus West           54
@@ -65,8 +65,8 @@
     9    4    5    6    7    8    9 Strandhaus Hafen         64
    10    4    5    6    7    8    9 Hafenkiosk Hafen         65
    21    1    1    1    2    3    4 Gartenpension Hafen      66
-   22    1    1    1    2    3    4 Duenencafe Hafen         67
-   23    1    1    1    2    3    4 Fahrtenbuero Hafen       68
+   22    1    1    1    2    3    4 Dünencafé Hafen          67
+   23    1    1    1    2    3    4 Fahrtenbüro Hafen        68
    24    1    1    1    2    3    4 Riffbad Hafen            69
    18    1    1    1    2    3    4 Bootshaus Hafen          70
     3    7    8    9   10   11   12 Sonnenhof Hafen          71
@@ -81,8 +81,8 @@
    21    1    1    1    2    3    4 Strandhaus Riff          80
    16    2    3    4    5    6    7 Hafenkiosk Riff          81
    17    2    3    4    5    6    7 Gartenpension Riff       82
-   22    1    1    2    3    4    5 Duenencafe Riff          83
-   16    1    1    2    3    4    5 Fahrtenbuero Riff        84
+   22    1    1    2    3    4    5 Dünencafé Riff           83
+   16    1    1    2    3    4    5 Fahrtenbüro Riff         84
    31    1    1    1    1    1    1 Riffbad Riff             85
    32    1    1    1    1    1    1 Bootshaus Riff           86
     5    7    8    9   10   11   12 Sonnenhof Riff           87
@@ -97,8 +97,8 @@
    13    4    5    6    7    8    9 Strandhaus Hang          96
    14    4    5    6    7    8    9 Hafenkiosk Hang          97
     8    4    5    6    7    8    9 Gartenpension Hang       98
-    9    4    5    6    7    8    9 Duenencafe Hang          99
-   10    4    5    6    7    8    9 Fahrtenbuero Hang       100
+    9    4    5    6    7    8    9 Dünencafé Hang           99
+   10    4    5    6    7    8    9 Fahrtenbüro Hang        100
    11    4    5    6    7    8    9 Riffbad Hang            101
    12    4    5    6    7    8    9 Bootshaus Hang          102
    13    4    5    6    7    8    9 Sonnenhof Hang          103
@@ -110,21 +110,21 @@
     6    7    8    9   10   11   12 Leuchtturm Hang         109
     7    7    8    9   10   11   12 Inselwerft Hang         110
    24    1    1    1    2    3    4 Kanalhaus Hang          111
-   18    1    1    1    2    3    4 Strandhaus Duenen       112
-    7    5    6    7    8    9   10 Hafenkiosk Duenen       113
-    8    5    6    7    8    9   10 Gartenpension Duenen    114
-    9    5    6    7    8    9   10 Duenencafe Duenen       115
-   10    5    6    7    8    9   10 Fahrtenbuero Duenen     116
-   11    5    6    7    8    9   10 Riffbad Duenen          117
-   12    5    6    7    8    9   10 Bootshaus Duenen        118
-    6    5    6    7    8    9   10 Sonnenhof Duenen        119
-    7    5    6    7    8    9   10 Markthalle Duenen       120
-    6    6    7    8    9   10   11 Buchtterrasse Duenen    121
-    7    6    7    8    9   10   11 Wasserstation Duenen    122
-    8    6    7    8    9   10   11 Gartenhalle Duenen      123
-    9    6    7    8    9   10   11 Nordpier Duenen         124
-   14    4    5    6    7    8    9 Leuchtturm Duenen       125
-    8    4    5    6    7    8    9 Inselwerft Duenen       126
+   18    1    1    1    2    3    4 Strandhaus Dünen        112
+    7    5    6    7    8    9   10 Hafenkiosk Dünen        113
+    8    5    6    7    8    9   10 Gartenpension Dünen     114
+    9    5    6    7    8    9   10 Dünencafé Dünen         115
+   10    5    6    7    8    9   10 Fahrtenbüro Dünen       116
+   11    5    6    7    8    9   10 Riffbad Dünen           117
+   12    5    6    7    8    9   10 Bootshaus Dünen         118
+    6    5    6    7    8    9   10 Sonnenhof Dünen         119
+    7    5    6    7    8    9   10 Markthalle Dünen        120
+    6    6    7    8    9   10   11 Buchtterrasse Dünen     121
+    7    6    7    8    9   10   11 Wasserstation Dünen     122
+    8    6    7    8    9   10   11 Gartenhalle Dünen       123
+    9    6    7    8    9   10   11 Nordpier Dünen          124
+   14    4    5    6    7    8    9 Leuchtturm Dünen        125
+    8    4    5    6    7    8    9 Inselwerft Dünen        126
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0

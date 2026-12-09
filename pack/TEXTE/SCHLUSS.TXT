@@ -1,23 +1,23 @@
 Saisonende
 Schlussbilanz
-Die Aufgabe ist erfuellt.
+Die Aufgabe ist erfüllt.
 Die Aufgabe bleibt offen.
 Wertung ausgesetzt.
-Freies Spiel: Ziel erfuellt.
-Tutorial: Ziel erfuellt.
-Handel an der Mole: Ziel erfuellt.
-Volles Gaestebuch: Ziel erfuellt.
-Inselkrone: Ziel erfuellt.
-Blick aufs Riff: Ziel erfuellt.
-Wind aus Westen: Ziel erfuellt.
-Stille Lagune: Ziel erfuellt.
+Freies Spiel: Ziel erfüllt.
+Tutorial: Ziel erfüllt.
+Molenhandel: Ziel erfüllt.
+Gästebuch: Ziel erfüllt.
+Inselkrone: Ziel erfüllt.
+Riffblick: Ziel erfüllt.
+Westwind: Ziel erfüllt.
+Stille Lagune: Ziel erfüllt.
 Freies Spiel: Saison geschlossen.
 Tutorial: Saison geschlossen.
-Handel an der Mole: Saison geschlossen.
-Volles Gaestebuch: Saison geschlossen.
+Molenhandel: Saison geschlossen.
+Gästebuch: Saison geschlossen.
 Inselkrone: Saison geschlossen.
-Blick aufs Riff: Saison geschlossen.
-Wind aus Westen: Saison geschlossen.
+Riffblick: Saison geschlossen.
+Westwind: Saison geschlossen.
 Stille Lagune: Saison geschlossen.
 Ertrag
 Kasse
@@ -26,7 +26,7 @@ Wertung
 Bericht
 Auswertung
 Weitere Saison
-Schliessen
-Zurueck
+Schließen
+Zurück
 Insel wechseln
 Ende

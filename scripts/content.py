@@ -10,33 +10,33 @@ from finance_menu import finance_table, statement_table
 
 from news_media import NEWS_MEDIA
 
-BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Duenencafe", "Fahrtenbuero",
+BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Dünencafé", "Fahrtenbüro",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
                   "Wasserstation", "Gartenhalle", "Nordpier", "Leuchtturm", "Inselwerft",
                   "Kanalhaus")
-DISTRICTS = ("Sued", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Duenen")
+DISTRICTS = ("Süd", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Dünen")
 BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][:127]
 BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", "Baugrund", "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
 CAPTIONS = {
-    "AUKTION": ["Versteigerung", "Zurueck", "Gebot abgeben", "Hoechstgebot", "Geboten von",
-                "Naechste Runde", "Zum Verkauf", "Grundstueck", "Zuschlag", "Kein Gebot",
-                "Kauf bestaetigen", "Auktion geschlossen"],
+    "AUKTION": ["Versteigerung", "Zurück", "Gebot abgeben", "Höchstgebot", "Geboten von",
+                "Nächste Runde", "Zum Verkauf", "Grundstück", "Zuschlag", "Kein Gebot",
+                "Kauf bestätigen", "Auktion geschlossen"],
     "AUSWAHL": ["Bauzeit", "Tag", "Tage", "Woche", "Wochen", "Monat", "Monate", "Jahr", "Jahre"],
     "FEHLER": [
         f"{i:2d} {label}" for i,label in enumerate((
             "Hier ist kein Bauplatz.", "Das Feld ist belegt.", "Der Platz ist zu klein.",
-            "Die Flaeche ist zu steil.", "Die Bucht ist zu flach.", "Eine Zufahrt fehlt.",
+            "Die Fläche ist zu steil.", "Die Bucht ist zu flach.", "Eine Zufahrt fehlt.",
             "Die Kasse reicht nicht.", "Das Ufer liegt zu weit weg.", "Die Leitung fehlt.",
-            "Hier ist das Bauamt zustaendig.", "Dieser Betrieb ist geschlossen.",
-            "Die Flaeche liegt ausserhalb der Insel.", "Nur am Wasser moeglich.",
-            "Nur an Land moeglich.", "Grenze erreicht.", "Dieser Platz ist reserviert.",
-            "Die Verbindung ist unterbrochen.", "Das Gelaende ist uneben.",
-            "Dieser Betrieb gehoert jemand anderem.", "Hier gibt es nichts abzureissen.",
-            "Auftrag wartet.", "Ein anderer Auftrag laeuft.", "Zurzeit gesperrt.",
+            "Hier ist das Bauamt zuständig.", "Dieser Betrieb ist geschlossen.",
+            "Die Fläche liegt außerhalb der Insel.", "Nur am Wasser möglich.",
+            "Nur an Land möglich.", "Grenze erreicht.", "Dieser Platz ist reserviert.",
+            "Die Verbindung ist unterbrochen.", "Das Gelände ist uneben.",
+            "Dieser Betrieb gehört jemand anderem.", "Hier gibt es nichts abzureißen.",
+            "Auftrag wartet.", "Ein anderer Auftrag läuft.", "Zurzeit gesperrt.",
             "Falsche Richtung.", "Das Feld ist bereits erschlossen.",
-            "Dieser Abschnitt ist geschuetzt.", "Die Auswahl ist unvollstaendig.",
+            "Dieser Abschnitt ist geschützt.", "Die Auswahl ist unvollständig.",
             "Der Platz liegt am Kartenrand.", "Das Bauamt wartet auf die Freigabe.",
-            "Bitte einen neuen Standort waehlen.", "Vorgang abgebrochen."
+            "Bitte einen neuen Standort wählen.", "Vorgang abgebrochen."
         ),1)
     ],
     "HAUSNAME": [name[:20] for name in BUILDINGS] + ["***"] +
@@ -53,7 +53,7 @@ CAPTIONS = {
               "Ebbe", "Fink", "Grote", "Havel", "Ines", "Jaro", "Klint", "Lenz",
               "Moor", "Nebel", "Ostsee", "Priel", "Rabe", "Sande", "Tiden",
               "Ufer", "Voss", "Wiek", ""],
-    "SABOTEXT": ["Titel", "Sabotage", "Zurueck", "Abbrechen", "Auftrag", "Ausfuehren"],
+    "SABOTEXT": ["Titel", "Sabotage", "Zurück", "Abbrechen", "Auftrag", "Ausführen"],
     "START": ["", "Neue Insel", "Ablegen", "Farbe", "Gegner", "Anzahl",
               "Freies Spiel", "Wettbewerb", "Aufgaben", "Relief", "Profil",
               "Hoch", "Flach", "Hügel", "Bergig", "Keine", "Einer", "Mehr",
@@ -68,14 +68,14 @@ CAPTIONS = {
         "Stille Lagune", "Erreiche bis Ende 2016 eine Inselwertung über 70 und 12.000 Gäste in zwölf Abrechnungen.",
         "Inselaufgaben",
     ],
-    "UEBERMAP": ["Uebersicht der Insel", "Drehen"],
+    "UEBERMAP": ["Übersicht der Insel", "Drehen"],
     "UMENU": ["Betriebsliste","Name","Belegung","Zustand","Ertrag","Sortieren",
-              "Vorherige Seite","Naechste Seite","Anzeigen","Alle Betriebe","Schliessen"],
-    "WASNUN": ["Karte oeffnen", "Insel anlegen", "Spiel vorbereiten", "Kueste vermessen"],
+              "Vorherige Seite","Nächste Seite","Anzeigen","Alle Betriebe","Schließen"],
+    "WASNUN": ["Karte öffnen", "Insel anlegen", "Spiel vorbereiten", "Küste vermessen"],
 }
 
 ECONOMY = [
-    ("Sprache","D"), ("Wirkungsradius",5), ("Strukturuebersicht",3),
+    ("Sprache","D"), ("Wirkungsradius",5), ("Strukturübersicht",3),
     ("Reparaturfaktor",12), ("Verwaltungsfaktor",8), ("Kreditschritt",75_000),
     ("Kreditgrenze",2_000_000), ("Kreditzinsfaktor",6), ("Startkapital",250_000),
     ("Anheben am Ufer",380), ("Anheben im Inland",750), ("Absenken am Ufer",450),
@@ -96,8 +96,8 @@ TABLES: dict[str, list[str]] = {
 TABLES.update(NEWS_MEDIA)
 
 CHALLENGES = CAPTIONS["SZENARIO"][::2][:6]
-CAPTIONS["HIGHSCOR"] = ["Hafenrekorde", "Schliessen", "Eintrag entfernen", "Inselaufgaben", *CHALLENGES,
-                       "Rang", "Betrieb", "Ergebnis", "Datum", "Neues Spiel", "Zurueck"]
+CAPTIONS["HIGHSCOR"] = ["Hafenrekorde", "Schließen", "Eintrag entfernen", "Inselaufgaben", *CHALLENGES,
+                       "Rang", "Betrieb", "Ergebnis", "Datum", "Neues Spiel", "Zurück"]
 CAPTIONS["BAUMENU"] = [
     "Baukategorien", "Ferienhäuser", "Hotels", "Gastronomie", "Läden", "Sport",
     "Freizeit", "Grünanlagen", "Wege", "Verleih", "Flugplätze", "Häfen",
@@ -106,14 +106,14 @@ CAPTIONS["BAUMENU"] = [
 ]
 CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     line for i,label in enumerate((
-        "Inselbetrieb", "Spiel verlassen?", "Rueckkehr zum Hafen", "Beenden", "Weiterspielen",
+        "Inselbetrieb", "Spiel verlassen?", "Rückkehr zum Hafen", "Beenden", "Weiterspielen",
         "DM", "Wind", "Laden", "Speichern", "Zustand", "Betriebe", "Inselkarte", "Optionen", "Speichern",
         "Finanzen", "Neues Spiel", "Bauen", "Drehen", "Finanzen", "Nachrichten", "Hilfe",
         "Betriebsliste", "Katastrophenschutz", "Kosten pro Monat"
     )) for line in (f"Text {i+1}", label)
 ] + ["Hinweise"] + [
-    f"{action} {item}" for action in ("Anzeigen", "Pruefen", "Waehlen", "Oeffnen", "Schliessen")
-    for item in ("Karte", "Kasse", "Hafen", "Bericht", "Bauamt", "Menue", "Liste")
+    f"{action} {item}" for action in ("Anzeigen", "Prüfen", "Wählen", "Öffnen", "Schließen")
+    for item in ("Karte", "Kasse", "Hafen", "Bericht", "Bauamt", "Menü", "Liste")
 ]
 
 CAPTIONS["SONSTIGE"][-4:] = ["Barmittel", "Nettovermögen", "Übernachtungsgäste", "Inselbewertung"]
@@ -143,27 +143,27 @@ CAPTIONS.update({
         "Werbung", "Zinsen", "Sonstiges", "Periodensumme", "Kontostand",
         "Kredit", "Schließen",
     ],
-    "HAUPTSCH": [line for i,text in enumerate(("Inselbetrieb", "Hafen schliessen?", "Beenden",
+    "HAUPTSCH": [line for i,text in enumerate(("Inselbetrieb", "Hafen schließen?", "Beenden",
                                                 "Weiterspielen", "Neues Spiel", "Laden", "Speichern"))
                  for line in (f"Feld {i+1} =", text)],
     "OPTIONEN": ["Einstellungen", "Musik an", "Musikpegel", "Effekte an", "Effektpegel",
                  "Meldungen vorlesen", "Sprachpegel", "Spieltempo", "Nachrichten", "Betrieb",
                  "Wettbewerb", "Wetter", "Veranstaltungen", "Kartenansicht", "Besitz",
-                 "Schaeden", "Ohne Markierung", "Automatik", "Monatsbilanz zeigen",
+                 "Schäden", "Ohne Markierung", "Automatik", "Monatsbilanz zeigen",
                  "Auktionen melden", "Hinweise", "Bewegte Figuren", "Schwierigkeit koppeln",
                  "Fertig", "Rekorde", "Mitwirkende"],
 })
 
 ACTIONS = (
     ("Pool sperren","SAPIRANH.BMP","Der Bademeister meldet ein Problem."),
-    ("Ruf stoeren","SARUF.BMP","Am Kai haengt ein falsches Flugblatt."),
+    ("Ruf stören","SARUF.BMP","Am Kai hängt ein falsches Flugblatt."),
     ("Hafen blockieren","SASTRASS.BMP","Eine Lieferung versperrt die Zufahrt."),
-    ("Lager pruefen","SARATTE.BMP","Im Vorratsraum beginnt eine Kontrolle."),
-    ("Baustelle sperren","SASPRENG.BMP","Das Bauamt haelt die Arbeit an."),
+    ("Lager prüfen","SARATTE.BMP","Im Vorratsraum beginnt eine Kontrolle."),
+    ("Baustelle sperren","SASPRENG.BMP","Das Bauamt hält die Arbeit an."),
     ("Warnflagge","SAHAITAU.BMP","Die Wache ruft alle Badenden ans Ufer."),
-    ("Bad schliessen","SAOELAUF.BMP","Am Ufer laeuft eine Reinigung."),
+    ("Bad schließen","SAOELAUF.BMP","Am Ufer läuft eine Reinigung."),
     ("Zugang sperren","SASTURM.BMP","Der Weg zum Anleger ist gesperrt."),
-    ("Betrieb anhalten","SASTINK.BMP","Der Hausdienst untersucht eine Stoerung."),
+    ("Betrieb anhalten","SASTINK.BMP","Der Hausdienst untersucht eine Störung."),
 )
 CAPTIONS["SABOTAGE"] = ["Ziel", "Aufwand"] + [
     line for i,(title,image,description) in enumerate(ACTIONS)
@@ -182,12 +182,12 @@ CAPTIONS["INFOBOX"] = ["Daten zum Betrieb"] + [
     "", "", "Hotel", "Café", "Bad", "Kai", "Garten", "Pension", "Tour", "Park", "Boot", "Kiosk",
 ]
 CAPTIONS["SCHLUSS"] = [
-    "Saisonende", "Schlussbilanz", "Die Aufgabe ist erfuellt.", "Die Aufgabe bleibt offen.",
+    "Saisonende", "Schlussbilanz", "Die Aufgabe ist erfüllt.", "Die Aufgabe bleibt offen.",
     "Wertung ausgesetzt.",
-] + [f"{name}: Ziel erfuellt." for name in ("Freies Spiel","Tutorial",*CHALLENGES)] + [
+] + [f"{name}: Ziel erfüllt." for name in ("Freies Spiel","Tutorial",*CHALLENGES)] + [
     f"{name}: Saison geschlossen." for name in ("Freies Spiel","Tutorial",*CHALLENGES)
 ] + ["Ertrag","Kasse","Besucher","Wertung","Bericht","Auswertung",
-     "Weitere Saison","Schliessen","Zurueck","Insel wechseln","Ende"]
+     "Weitere Saison","Schließen","Zurück","Insel wechseln","Ende"]
 
 TABLES["HAUSPOS"] = positions()
 TABLES["HAUSNR"] = footprint_rows()

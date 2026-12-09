@@ -1,7 +1,7 @@
 Feld 1 =
 Inselbetrieb
 Feld 2 =
-Hafen schliessen?
+Hafen schließen?
 Feld 3 =
 Beenden
 Feld 4 =

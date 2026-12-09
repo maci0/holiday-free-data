@@ -5,7 +5,7 @@ Zustand
 Ertrag
 Sortieren
 Vorherige Seite
-Naechste Seite
+Nächste Seite
 Anzeigen
 Alle Betriebe
-Schliessen
+Schließen

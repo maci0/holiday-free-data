@@ -1,5 +1,5 @@
 Hafenrekorde
-Schliessen
+Schließen
 Eintrag entfernen
 Inselaufgaben
 Molenhandel
@@ -13,4 +13,4 @@ Betrieb
 Ergebnis
 Datum
 Neues Spiel
-Zurueck
+Zurück
