@@ -54,6 +54,8 @@ def main() -> None:
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
                                 assert image.convert("RGB").tobytes() == preview.convert("RGB").tobytes(), path
+            case "score":
+                assert raw == bytes(10 * 7 * (3 * 21 + 4)), path
             case "wav":
                 with wave.open(str(path)) as audio:
                     assert audio.getnchannels() == audio.getsampwidth() == 1

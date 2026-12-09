@@ -271,6 +271,8 @@ def build(entry: Entry) -> dict[str, object]:
     path = (ROOT / "english-overlay" if en else OUT) / relative
     kind = relative.suffix.lower()[1:]
     name = path.stem.lower()
+    if kind == "wav" and name in {"highscor", "highsco2"}:
+        kind = "score"
     key = seed(name)
     preview = PREVIEWS / ("en" if en else "de") / relative
     row: dict[str, object] = {
@@ -303,6 +305,9 @@ def build(entry: Entry) -> dict[str, object]:
     elif kind == "ico":
         postcard((64,64), key).save(path, sizes=[(16,16),(32,32),(48,48)], bitmap_format="bmp")
         row["method"] = "Original coastal illustration"
+    elif kind == "score":
+        path.write_bytes(bytes(10 * 7 * (3 * 21 + 4)))
+        row["method"] = "Empty native high-score table"
     elif kind == "wav":
         rate = 11025 if relative.parts[0] == "SOUNDLO" else 22050
         if relative.parts[0].startswith(("SPRADEU","SPRACHE")):

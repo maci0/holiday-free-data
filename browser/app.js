@@ -6,7 +6,7 @@ const dialog = byId("detail");
 const media = byId("media");
 const labels = {
   bmp: "Bitmap", ico: "Icon", wav: "Audio", mid: "MIDI", avi: "Video",
-  txt: "Text", dat: "Data table", map: "Map", his: "Scenario",
+  txt: "Text", dat: "Data table", map: "Map", his: "Scenario", score: "Score table",
 };
 let rows = [];
 let page = 0;
@@ -26,7 +26,7 @@ async function details(row) {
     media.append(create("img", {src: url(row.preview), alt: `Terrain design for ${row.path}`}));
     return;
   }
-  if (!row.file) return;
+  if (!row.file || row.kind === "score") return;
   const path = url(row.preview || row.file);
   if (["bmp", "ico"].includes(row.kind)) {
     media.append(create("img", {src: path, alt: `Preview of ${row.path}`}));

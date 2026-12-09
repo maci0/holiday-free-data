@@ -4409,12 +4409,12 @@
   },
   {
     "path": "SOUND/HIGHSCOR.WAV",
-    "kind": "wav",
+    "kind": "score",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Empty native high-score table",
     "edition": "Shared",
     "file": "pack/SOUND/HIGHSCOR.WAV",
-    "sha256": "93259a6c43c4045defa490982dea8747c059d71e8130e47298b5536d1de1d10a"
+    "sha256": "8165b61c7d94aec9ebef3cd8d1eb9f11c5ee2dcc7fa44833ccac2b3f61966c16"
   },
   {
     "path": "SOUND/HOLE-IN.WAV",
@@ -4769,12 +4769,12 @@
   },
   {
     "path": "SOUNDLO/HIGHSCOR.WAV",
-    "kind": "wav",
+    "kind": "score",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Empty native high-score table",
     "edition": "Shared",
     "file": "pack/SOUNDLO/HIGHSCOR.WAV",
-    "sha256": "060487fb5f4b83a29a8663b569ecbada5724e97bbab4f50e151878625111f99e"
+    "sha256": "8165b61c7d94aec9ebef3cd8d1eb9f11c5ee2dcc7fa44833ccac2b3f61966c16"
   },
   {
     "path": "SOUNDLO/HOLE-IN.WAV",
@@ -11527,6 +11527,15 @@
     "preview": "browser/previews/en/UPGRADE/highsco2.png",
     "file": "english-overlay/UPGRADE/highsco2.bmp",
     "sha256": "17712aa75b76e13556c83aa6dd34ba25ee0ed8ff95a910c14a2d54aae8b5b40f"
+  },
+  {
+    "path": "UPGRADE/highsco2.wav",
+    "kind": "score",
+    "status": "draft",
+    "method": "Empty native high-score table",
+    "edition": "English",
+    "file": "english-overlay/UPGRADE/highsco2.wav",
+    "sha256": "8165b61c7d94aec9ebef3cd8d1eb9f11c5ee2dcc7fa44833ccac2b3f61966c16"
   },
   {
     "path": "UPGRADE/highsco2.txt",
