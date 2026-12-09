@@ -26,15 +26,15 @@ def finance_rectangles() -> list[tuple[int, int, int, int]]:
         (12, 34, 232, 50), (20, 56, 232, 72), (12, 82, 232, 98), (12, 124, 222, 141),
         (251, 200, 332, 215), (251, 227, 332, 242),
     ]
-    ledger_top = [35 + 17 * i + (12 if i >= 4 else 0) for i in range(13)]
-    totals_top = [268, 287, 306]
+    ledger_top = [35 + 16 * i + (16 if i >= 4 else 0) for i in range(13)]
+    totals_top = [264, 283, 302]
 
     def cells(left: int, right: int, tops: list[int]) -> list[tuple[int, int, int, int]]:
         return [(left, top, right, top + 15) for top in tops]
 
     return [
         *frame, *controls, (148, 12, 292, 27), (296, 12, 441, 27),
-        (12, 17, 141, 32), *cells(12, 141, ledger_top[:4]), (12, 102, 141, 117),
+        (12, 17, 141, 32), *cells(12, 141, ledger_top[:4]), (12, 99, 141, 114),
         *cells(12, 141, ledger_top[4:]), *cells(12, 82, totals_top[:2]),
         *cells(256, 292, ledger_top), *cells(405, 440, ledger_top), *cells(186, 224, totals_top),
         *cells(148, 251, ledger_top), *cells(296, 400, ledger_top), *cells(84, 182, totals_top),
@@ -74,9 +74,9 @@ def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
             draw.line((10, 113, width - 11, 113), fill=RULE)
         elif name == "GELDBIL":
             draw.rectangle((145, 8, 442, 30), fill=FIELD, outline=RULE)
-            draw.line((294, 9, 294, 246), fill=RULE)
             for _, top, _, bottom in rows[82:95:2]:
                 draw.rectangle((8, top - 1, 441, bottom), fill=FIELD)
+            draw.line((294, 9, 294, rows[94][3]), fill=RULE)
         else:
             left, top, right, bottom = rows[111]
             draw.rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
@@ -86,8 +86,10 @@ def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
                 draw.line((x, top, x, bottom), fill=FACE)
                 draw.line((left, y, right, y), fill=FACE)
         if name != "GELDSTAT":
-            draw.rectangle((8, 262, 232, 324), fill=FIELD, outline=RULE)
-            draw.line((10, 304, 230, 304), fill=RULE)
+            # Balance, loan and change rows: items 51, 52 and 81.
+            first, middle, last = rows[51][1], rows[52][3], rows[81]
+            draw.rectangle((8, first - 4, 232, last[3] + 4), fill=FIELD, outline=RULE)
+            draw.line((10, (middle + last[1]) // 2, 230, (middle + last[1]) // 2), fill=RULE)
     return image
 
 

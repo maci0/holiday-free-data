@@ -636,6 +636,11 @@ def check_render_tables(directory: Path) -> None:
     for left, top, right, bottom in finance[9:15]:
         assert finance[9][0] <= left <= right < finance[9][0] + 216
         assert finance[9][1] <= top <= bottom < finance[9][1] + 32
+    # Statement labels top to bottom: revenue heading, four rows, expenses heading, nine rows,
+    # then balance and loan; the balance box drawn around the totals starts 4 px above them.
+    labels = [finance[index][1:4:2] for index in range(36, 53)]
+    assert all(bottom < next_top for (_, bottom), (next_top, _) in zip(labels, labels[1:]))
+    assert labels[-3][1] < labels[-2][0] - 4
 
     accounting = (directory / "ABRECHNE.DAT").read_bytes().splitlines()
     assert len(accounting) == 84

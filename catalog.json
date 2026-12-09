@@ -204,7 +204,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GELDMENU.DAT",
-    "sha256": "8b08f5fefdcb0951cbcea829e52bdcdc8cffafe25c27df6fcc94cc23e9aefd42"
+    "sha256": "e54215bdac60ffbe6e8c5d0d8a1d69a76cd1417281d471f09c56599e4d98f93b"
   },
   {
     "path": "DATA/GFXPOS.DAT",
@@ -1687,7 +1687,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDBIL.png",
     "file": "pack/GRAFIK/GELDBIL.BMP",
-    "sha256": "9f28aad673ca561a112c14853cb1862f2c18f5aa56c37efa5cbf1d7d61eccb1d"
+    "sha256": "f4c53d63418be1b16768caab4cbde733108ff31a846ce7c6cf0d7876964c7d5d"
   },
   {
     "path": "GRAFIK/GELDCH.BMP",
@@ -1720,7 +1720,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
-    "sha256": "2b44fa6cf543405c510187a689f4c5f2edc2358d26c33e06faa4e15a11233355"
+    "sha256": "3460027cf6873de4f5117657809eae03c8c9ebc1c2aedb4813656fa6499b5403"
   },
   {
     "path": "GRAFIK/GELDMENU.BMP",
@@ -8378,7 +8378,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GELDMENU.DAT",
-    "sha256": "8b08f5fefdcb0951cbcea829e52bdcdc8cffafe25c27df6fcc94cc23e9aefd42"
+    "sha256": "e54215bdac60ffbe6e8c5d0d8a1d69a76cd1417281d471f09c56599e4d98f93b"
   },
   {
     "path": "DATA/GFXPOS.DAT",
