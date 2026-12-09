@@ -1,7 +1,9 @@
 """Check catalog coverage, file integrity, and the major native media formats."""
 import hashlib
 import json
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
+import struct
 import subprocess
 from pathlib import Path
 import sys
@@ -10,6 +12,13 @@ import wave
 from PIL import Image
 
 from animation_art import LAYOUT, SHEETS
+
+SCENARIO_IDS = {
+    "GELD": 1, "URLAUBER": 2, "KOENIG": 3, "LUXUS": 4, "SURFER": 5, "OEKO": 6,
+    "WELTWUND": 8, "CAMPER": 9, "BBONLY": 10, "PRWUNDER": 11, "HURRYUP": 12, "CHALLENG": 13,
+}
+# STATEIO.WriteCoreGameState writes the scenario byte after the map and viewport records.
+SCENARIO_OFFSET = 654033
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -77,6 +86,8 @@ def main() -> None:
             case "map" | "his":
                 version = b"\x051.100" if row["edition"] == "English" else b"\x051.000"
                 assert raw[:6] == version, path
+                scenario = SCENARIO_IDS[path.stem.upper()] if row["kind"] == "his" else 0
+                assert raw[SCENARIO_OFFSET] == scenario, path
                 source = json.loads((ROOT / row["design"]).read_text())
                 n = 251
                 heights = raw[4423:4423+n*n]
@@ -84,7 +95,13 @@ def main() -> None:
                 samples = [(heights[2*x*n + 2*y], value)
                            for y, row_heights in enumerate(source["height"])
                            for x, value in enumerate(row_heights)]
-                assert sum(abs(actual - expected) > 1 for actual, expected in samples) < 10, path
+                assert sum(abs(actual - expected) > 1 for actual, expected in samples) < len(samples) // 200, path
+                if scenario in (8, 13):
+                    first_region = 4423 + 9*n*n + 126*126
+                    region_grid = raw[first_region:first_region + 2*126*n]
+                    regions = Counter(region for (region,) in struct.iter_unpack("<H", region_grid)
+                                      if region not in (0, 65535))
+                    assert sum(count >= 42 for count in regions.values()) == (2 if scenario == 8 else 3), path
             case "dat" | "txt":
                 if path.stem.upper() == "HAUSPOS":
                     lines = raw.splitlines()

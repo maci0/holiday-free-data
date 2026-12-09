@@ -23,13 +23,13 @@ Open [the asset browser](http://127.0.0.1:8000/browser/). Filter by edition, for
 
 The German catalog covers the 799 native asset paths in the local German extraction. The English catalog combines shared paths, path references recovered from the English Pascal source, and candidate filenames for localized assets. An English media extraction is still needed to verify the inventory, especially speech filenames and the dimensions of English-only bitmaps.
 
-Draft coverage means a newly made file exists. Many bitmaps use procedural art families, speech uses new announcement text, and movies use short animated postcards. Sprite-sheet crops, event semantics, UI copy placement, and legacy playback still need in-game review. Rows marked **Missing** need a native file. Both editions include starter islands in the tutorial slot and for the trading harbor challenge. The other terrain designs still need native saves. Several gameplay tables remain open.
+Draft coverage means a newly made file exists. Many bitmaps use procedural art families, speech uses new announcement text, and movies use short animated postcards. Sprite-sheet crops, event semantics, UI copy placement, and legacy playback still need in-game review. Rows marked **Missing** need a native file. Both editions include original starter saves for the tutorial slot and every listed challenge. Several gameplay tables remain open.
 
 The current draft cannot serve as a standalone playable data pack. The game binaries and runtime dependencies are distributed separately from this project.
 
 ## Build
 
-Use Python 3.11 or newer, Pillow 12 or newer, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. It needs no copy of the game.
+Use Python 3.11 or newer, Pillow 12 or newer, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
 The build crops the high-resolution masters to the game's canvas sizes and writes

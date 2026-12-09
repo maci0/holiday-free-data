@@ -7,18 +7,30 @@ import random
 from PIL import Image
 
 
+CHALLENGE_ISLANDS = {
+    # Two islands separated by a narrow channel for the land-connection objective.
+    "weltwund": ((-.30, -.10, .27, .40, .98), (.30, -.10, .28, .36, .96)),
+    # Several independent districts for the per-region lodging objective.
+    "challeng": ((-.44, -.18, .25, .35, 1.08),
+                  (.34, -.27, .28, .29, 1.02), (.10, .48, .28, .25, 1.06)),
+}
+
+
 def design(path: Path, seed: int, preview: Path) -> None:
     rng = random.Random(seed)
     centers = [(rng.uniform(-.47,.47),rng.uniform(-.4,.4),
                 rng.uniform(.22,.48),rng.uniform(.22,.46),rng.uniform(.9,1.28))
                for _ in range(3+seed%3)]
+    separate = CHALLENGE_ISLANDS.get(path.stem.lower())
     size = 126
     grid = []
     for y in range(size):
         row = []
         for x in range(size):
             u,v = 2*x/(size-1)-1,2*y/(size-1)-1
-            peak = sum(a*math.exp(-((u-cx)/sx)**2-((v-cy)/sy)**2) for cx,cy,sx,sy,a in centers)
+            peaks = [a*math.exp(-((u-cx)/sx)**2-((v-cy)/sy)**2)
+                     for cx,cy,sx,sy,a in separate or centers]
+            peak = max(peaks) if separate else sum(peaks)
             edge = .045*math.sin(20*u+8*v)+.028*math.cos(17*v-12*u)
             row.append(max(0,min(35,int(17*(peak+edge-.32)))))
         grid.append(row)

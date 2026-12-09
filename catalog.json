@@ -7671,47 +7671,57 @@
   {
     "path": "SZENARIO/KOENIG.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the German build",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/KOENIG.png",
-    "design": "terrain/de/SZENARIO/KOENIG.json"
+    "design": "terrain/de/SZENARIO/KOENIG.json",
+    "file": "pack/SZENARIO/KOENIG.HIS",
+    "sha256": "f5d7213db81c1d7186d53ee745d03ee2757eef135d2f51b4ecf54b51580dce04"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the German build",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/LUXUS.png",
-    "design": "terrain/de/SZENARIO/LUXUS.json"
+    "design": "terrain/de/SZENARIO/LUXUS.json",
+    "file": "pack/SZENARIO/LUXUS.HIS",
+    "sha256": "75f6eb7eb175525371f2f1cff98ca46316c8d5c023e107fd7b64d97d0b5e4a32"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the German build",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/OEKO.png",
-    "design": "terrain/de/SZENARIO/OEKO.json"
+    "design": "terrain/de/SZENARIO/OEKO.json",
+    "file": "pack/SZENARIO/OEKO.HIS",
+    "sha256": "c113f626a7895e9475bc634cfce70e2846237ef2ea5bae8db36e3ea70b28fdb1"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the German build",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/SURFER.png",
-    "design": "terrain/de/SZENARIO/SURFER.json"
+    "design": "terrain/de/SZENARIO/SURFER.json",
+    "file": "pack/SZENARIO/SURFER.HIS",
+    "sha256": "b1be01c3bd534ce10ecd4955b5516d24b7cdc2127fda21a1310c551d0cab8f21"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the German build",
     "edition": "German",
     "preview": "browser/previews/de/SZENARIO/URLAUBER.png",
-    "design": "terrain/de/SZENARIO/URLAUBER.json"
+    "design": "terrain/de/SZENARIO/URLAUBER.json",
+    "file": "pack/SZENARIO/URLAUBER.HIS",
+    "sha256": "637c164bde2d08898ae718a61430daf8ccae41abe3efdc56450409e3ccb1ca8d"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -7891,7 +7901,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SZENARIO.TXT",
-    "sha256": "08fa587950fa7958ac143bdab428bc2fab3773f35e1af0c7552f027a560d954f"
+    "sha256": "d7bb5eaa91ccd49d094457d7f0740f9e05d83f8375c82eb03b75749b74b52743"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11132,47 +11142,57 @@
   {
     "path": "SZENARIO/KOENIG.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/KOENIG.png",
-    "design": "terrain/en/SZENARIO/KOENIG.json"
+    "design": "terrain/en/SZENARIO/KOENIG.json",
+    "file": "english-overlay/SZENARIO/KOENIG.HIS",
+    "sha256": "c50d51611f8258528be1db6a841bbbe35904ef9e649cf27be30a9b02e03cbf2c"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/LUXUS.png",
-    "design": "terrain/en/SZENARIO/LUXUS.json"
+    "design": "terrain/en/SZENARIO/LUXUS.json",
+    "file": "english-overlay/SZENARIO/LUXUS.HIS",
+    "sha256": "2707d86575fda7dca387fb8b755e50a4cbc99265f2d13797254e14f1f25dd038"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/OEKO.png",
-    "design": "terrain/en/SZENARIO/OEKO.json"
+    "design": "terrain/en/SZENARIO/OEKO.json",
+    "file": "english-overlay/SZENARIO/OEKO.HIS",
+    "sha256": "cca7a5b0210e7acb0db5cbbca14295a5676067da70ea9cfdbe599df6b6ceb523"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/SURFER.png",
-    "design": "terrain/en/SZENARIO/SURFER.json"
+    "design": "terrain/en/SZENARIO/SURFER.json",
+    "file": "english-overlay/SZENARIO/SURFER.HIS",
+    "sha256": "0d1496ddbd45aa7636305c9b374649815262fca44f2cfdc147ba6e01f7a9ffcd"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/SZENARIO/URLAUBER.png",
-    "design": "terrain/en/SZENARIO/URLAUBER.json"
+    "design": "terrain/en/SZENARIO/URLAUBER.json",
+    "file": "english-overlay/SZENARIO/URLAUBER.HIS",
+    "sha256": "f0868451122606f784ad92623e36c7d2d97ab5cdad1e29efa7e6fb6b2ef0d1f5"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -11352,7 +11372,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "ddcce431fd05df113fc01df6283b50aec8ad4a4e465aab9cec5f359b89d087b4"
+    "sha256": "0f410c3376b736af55c754a2028147783b3433d1f901e3f805ba2312888aac21"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11384,56 +11404,68 @@
   {
     "path": "UPGRADE/BBonly.his",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/BBonly.png",
-    "design": "terrain/en/UPGRADE/BBonly.json"
+    "design": "terrain/en/UPGRADE/BBonly.json",
+    "file": "english-overlay/UPGRADE/BBonly.his",
+    "sha256": "0141fcdbdf6d5d630cc5640d387204bf9c737bbf92baa134e5715120e154cbec"
   },
   {
     "path": "UPGRADE/Camper.his",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/Camper.png",
-    "design": "terrain/en/UPGRADE/Camper.json"
+    "design": "terrain/en/UPGRADE/Camper.json",
+    "file": "english-overlay/UPGRADE/Camper.his",
+    "sha256": "baeff7b09695e7747aaeb09f0de23c8db5217361e605370c5b3cb68f6ae8aa06"
   },
   {
     "path": "UPGRADE/Challeng.his",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/Challeng.png",
-    "design": "terrain/en/UPGRADE/Challeng.json"
+    "design": "terrain/en/UPGRADE/Challeng.json",
+    "file": "english-overlay/UPGRADE/Challeng.his",
+    "sha256": "1a8eed37ee62885aa9b0965050862f8300b4279af9908682d89686346214b4fe"
   },
   {
     "path": "UPGRADE/Hurryup.his",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/Hurryup.png",
-    "design": "terrain/en/UPGRADE/Hurryup.json"
+    "design": "terrain/en/UPGRADE/Hurryup.json",
+    "file": "english-overlay/UPGRADE/Hurryup.his",
+    "sha256": "6dfb2f34427bb757bb2a181cb7bb88fb608359fa767d08b97736b9b2269e4d5e"
   },
   {
     "path": "UPGRADE/PRWunder.his",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/PRWunder.png",
-    "design": "terrain/en/UPGRADE/PRWunder.json"
+    "design": "terrain/en/UPGRADE/PRWunder.json",
+    "file": "english-overlay/UPGRADE/PRWunder.his",
+    "sha256": "83e0e38f1fd4a01849165cfd49514632f7514748172212a9f1025300c2d1e98d"
   },
   {
     "path": "UPGRADE/Weltwund.his",
     "kind": "his",
-    "status": "missing",
-    "method": "Original terrain design. Native save serialization pending.",
+    "status": "draft",
+    "method": "Original island initialized and saved by the English build",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/Weltwund.png",
-    "design": "terrain/en/UPGRADE/Weltwund.json"
+    "design": "terrain/en/UPGRADE/Weltwund.json",
+    "file": "english-overlay/UPGRADE/Weltwund.his",
+    "sha256": "c30e60088f63d4f7a0f46dc470718ab0fe48052bf72f2f90816b9d9d6865ceec"
   },
   {
     "path": "UPGRADE/credits.bmp",
@@ -11602,6 +11634,6 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "ddcce431fd05df113fc01df6283b50aec8ad4a4e465aab9cec5f359b89d087b4"
+    "sha256": "0f410c3376b736af55c754a2028147783b3433d1f901e3f805ba2312888aac21"
   }
 ]
