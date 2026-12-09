@@ -457,8 +457,14 @@ def check_render_tables(directory: Path) -> None:
                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
                 sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
                 assert ImageChops.multiply(sprite, mask).getbbox() is None, (name, x, y)
-        for height,y,x,width,my,mx in table("GFXPOS",133,30):
+        graphics = table("GFXPOS",133,30)
+        # The off-map sea blits row 54 unmasked, so it must be the flat sea tile itself.
+        assert graphics[54] == group_positions[ground[2 * SLOPES + 16][1]], graphics[54]
+        for height,x,y,width,mx,my in graphics:
             assert max(x,mx)+width <= image.width and max(y,my)+height <= image.height
+            mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
+            sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
+            assert ImageChops.multiply(sprite, mask).getbbox() is None, ("GFXPOS", x, y)
 
     render = (directory / "DARSTELL.DAT").read_text().splitlines()
     assert len(render) == 114

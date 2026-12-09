@@ -213,7 +213,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GFXPOS.DAT",
-    "sha256": "11269a69c79f2ce35f7194fe448547797f60a07e04c79953008292265d4434ce"
+    "sha256": "ff097d34d585cbdef8d2e2d5db8476ec4baab15222f663cc3d087e1a57faa942"
   },
   {
     "path": "DATA/GROUNDNR.DAT",
@@ -8300,7 +8300,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GFXPOS.DAT",
-    "sha256": "11269a69c79f2ce35f7194fe448547797f60a07e04c79953008292265d4434ce"
+    "sha256": "ff097d34d585cbdef8d2e2d5db8476ec4baab15222f663cc3d087e1a57faa942"
   },
   {
     "path": "DATA/GROUNDNR.DAT",

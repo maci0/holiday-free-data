@@ -155,10 +155,8 @@ def draw_indicators(sheet: Image.Image) -> None:
 
 
 def terrain_tables() -> dict[str, list[str]]:
-    graphics = [(height, sy, sx, WIDTH, my, mx)
-                for height,sx,sy,_,mx,my in (RECTANGLES[i % INDICATORS] for i in range(133))]
-    # The border renderer reads row 54's source Y and X directly.
-    graphics[54] = graphics[2*SLOPES + 16]
+    # Rows 0-18 drive build-menu slope picking; row 54, the flat sea tile, fills the area off the map.
+    graphics = [RECTANGLES[i % INDICATORS] for i in range(133)]
     return {
         "DARSTELL": render_table(),
         "GFXPOS": fields(graphics),
