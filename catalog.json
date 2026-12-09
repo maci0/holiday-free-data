@@ -15,7 +15,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT1.DAT",
-    "sha256": "a6bb697c5cbd92798076b01f2cc32694ec4a37028a365161f7cd46325407984e"
+    "sha256": "f39e10784e271afdd992b9393307ebb01c36d0981994cfe54d9c5eadbeaf5f2b"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
@@ -1875,25 +1875,25 @@
     "path": "GRAFIK/GRANIM2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Utility, wildlife, construction, venue and runway animations at native dimensions",
+    "method": "Resort, venue, wildlife and terrain selection animations at native dimensions",
     "edition": "Shared",
     "source": "art/secondary-animations.webp",
     "comparisonPreview": "browser/previews/de/GRAFIK/GRANIM2.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "d8348ac5084231e7ce5c4aa3fa0a1ba6619ab809b94f37260c6975a030da6473"
+    "sha256": "58707eb98cf4bb273e27fae7dce25d6d9f157fa60b55a1e29b57f10c53f9849a"
   },
   {
     "path": "GRAFIK/GROUNDAN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Tennis, shark, and whale motion in native animation frames",
+    "method": "Tennis players, swimmers and marine wildlife in native animation frames",
     "edition": "Shared",
-    "source": "art/island-activities.webp",
+    "source": "art/sport-animations.webp",
     "comparisonPreview": "browser/previews/de/GRAFIK/GROUNDAN.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
-    "sha256": "61f91eeac4b499415421afda2e40fca1206b629eb188ba8400a7314ff3c20cd5"
+    "sha256": "eb6776659dbe5d316e57ed6378b9d6ff4b8430e87edfd3b218ec60be70bffd55"
   },
   {
     "path": "GRAFIK/HAI.BMP",
@@ -8258,7 +8258,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT1.DAT",
-    "sha256": "a6bb697c5cbd92798076b01f2cc32694ec4a37028a365161f7cd46325407984e"
+    "sha256": "f39e10784e271afdd992b9393307ebb01c36d0981994cfe54d9c5eadbeaf5f2b"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",

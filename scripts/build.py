@@ -17,7 +17,7 @@ from collections.abc import Sequence
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
-from animation_art import SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
+from animation_art import ACTIVITY_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
@@ -504,6 +504,8 @@ def build(entry: Entry) -> dict[str, object]:
             h = DETAIL_ATLAS_HEIGHT
         elif name == "granim2":
             h = SECONDARY_ATLAS_HEIGHT
+        elif name == "groundan":
+            h = ACTIVITY_ATLAS_HEIGHT
         painted = painting(name.upper(), (w,h), ART)
         if name == "aukthand":
             im, master = auction_paddles((w, h))
@@ -570,10 +572,10 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Painted palms with native sprite masks"
             elif name == "granim2":
                 row["source"] = "art/secondary-animations.webp"
-                row["method"] = "Utility, wildlife, construction, venue and runway animations at native dimensions"
+                row["method"] = "Resort, venue, wildlife and terrain selection animations at native dimensions"
             elif name == "groundan":
-                row["source"] = "art/island-activities.webp"
-                row["method"] = "Tennis, shark, and whale motion in native animation frames"
+                row["source"] = "art/sport-animations.webp"
+                row["method"] = "Tennis players, swimmers and marine wildlife in native animation frames"
             elif name == "auto":
                 row["source"] = "art/vehicle-effects.webp"
                 row["method"] = "Aircraft, road traffic, harbor vessels, windsurfers, and construction effects in native frames"
