@@ -27,7 +27,7 @@ main { padding-block: 1.6rem 2.5rem; }
 .game-screenshots { margin-bottom: 1.6rem; }
 .game-screenshots h2 { margin-bottom: .65rem; }
 .screenshot-grid, .artwork-comparison { display: grid; gap: .85rem; }
-.screenshot-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.screenshot-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .screenshot-grid figure, .artwork-comparison figure { min-width: 0; margin: 0; }
 .screenshot-grid img {
   display: block; width: 100%; height: auto;
