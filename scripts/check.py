@@ -13,7 +13,8 @@ from PIL import IcoImagePlugin, Image
 
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from building_art import HARBOR_KINDS
-from terrain_art import RIVERS
+from island_layout import native_heights
+from terrain_art import RIVERS, SLOPES
 
 SCENARIO_IDS = {
     "GELD": 1, "URLAUBER": 2, "KOENIG": 3, "LUXUS": 4, "SURFER": 5, "OEKO": 6,
@@ -105,14 +106,16 @@ def main() -> None:
                 assert raw[:6] == version, path
                 scenario = SCENARIO_IDS[path.stem.upper()] if row["kind"] == "his" else 0
                 assert raw[SCENARIO_OFFSET] == scenario, path
-                source = json.loads((ROOT / row["design"]).read_text())
                 n = 251
-                heights = raw[4423:4423+n*n]
-                assert len(heights) == n*n and len(raw) > 750_000, path
-                samples = [(heights[2*x*n + 2*y], value)
-                           for y, row_heights in enumerate(source["height"])
-                           for x, value in enumerate(row_heights)]
-                assert sum(abs(actual - expected) > 1 for actual, expected in samples) < len(samples) // 200, path
+                terrain_start = 4423
+                cells = n * n
+                heights = raw[terrain_start:terrain_start + cells]
+                slopes = raw[terrain_start + 3 * cells:terrain_start + 4 * cells]
+                assert len(heights) == len(slopes) == cells and len(raw) > 750_000, path
+                assert max(slopes) < SLOPES, path
+                expected, _ = native_heights(ROOT / row["design"])
+                samples = (2 * x * n + 2 * y for x in range(126) for y in range(126))
+                assert sum(abs(heights[i] - expected[i]) > 1 for i in samples) < 126**2 // 200, path
                 if scenario in (8, 13):
                     first_region = 4423 + 9*n*n + 126*126
                     region_grid = raw[first_region:first_region + 2*126*n]

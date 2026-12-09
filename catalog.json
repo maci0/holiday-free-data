@@ -4240,7 +4240,7 @@
     "preview": "browser/previews/de/MAPS/TUTORIAL.png",
     "design": "terrain/de/MAPS/TUTORIAL.json",
     "file": "pack/MAPS/TUTORIAL.MAP",
-    "sha256": "730fc9713e484481094c93eda1bdb1e148d82f20505e65f40d635aac33a8e946"
+    "sha256": "a998e07825d5c8c45b73e36558a41f28217c9074a357ed312eedf3c5292196e9"
   },
   {
     "path": "MUSIK/ANOTRIAN.MID",
@@ -7799,7 +7799,7 @@
     "preview": "browser/previews/de/SZENARIO/GELD.png",
     "design": "terrain/de/SZENARIO/GELD.json",
     "file": "pack/SZENARIO/GELD.HIS",
-    "sha256": "382882e336c43d2584c1ba11c877a0026f0286ec17e20510eb7a556d634a46d9"
+    "sha256": "5e638970adfe0ed55154147d9f515a87477c3ecc337f352b4d2432dda6eb54db"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -7810,7 +7810,7 @@
     "preview": "browser/previews/de/SZENARIO/KOENIG.png",
     "design": "terrain/de/SZENARIO/KOENIG.json",
     "file": "pack/SZENARIO/KOENIG.HIS",
-    "sha256": "f5d7213db81c1d7186d53ee745d03ee2757eef135d2f51b4ecf54b51580dce04"
+    "sha256": "56463014243b857fc2ac2032fa753eda7c9bc54d7ed9d862214f4e8f9ce464ea"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -7854,7 +7854,7 @@
     "preview": "browser/previews/de/SZENARIO/URLAUBER.png",
     "design": "terrain/de/SZENARIO/URLAUBER.json",
     "file": "pack/SZENARIO/URLAUBER.HIS",
-    "sha256": "637c164bde2d08898ae718a61430daf8ccae41abe3efdc56450409e3ccb1ca8d"
+    "sha256": "87023f12b78a10127908b4217a46ea2dff304a9fc907402c573340c77bde217c"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
@@ -11310,7 +11310,7 @@
     "preview": "browser/previews/en/SZENARIO/LUXUS.png",
     "design": "terrain/en/SZENARIO/LUXUS.json",
     "file": "english-overlay/SZENARIO/LUXUS.HIS",
-    "sha256": "2707d86575fda7dca387fb8b755e50a4cbc99265f2d13797254e14f1f25dd038"
+    "sha256": "e99ea222466178c474b6c6283792bc7945eaa0150dcfc004b72d35b930f4ee29"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
@@ -11321,7 +11321,7 @@
     "preview": "browser/previews/en/SZENARIO/OEKO.png",
     "design": "terrain/en/SZENARIO/OEKO.json",
     "file": "english-overlay/SZENARIO/OEKO.HIS",
-    "sha256": "cca7a5b0210e7acb0db5cbbca14295a5676067da70ea9cfdbe599df6b6ceb523"
+    "sha256": "1c9cf7abb08822c7c019e2407d2de2b2cead1908b45d2be98a1b5be044f19989"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -11332,7 +11332,7 @@
     "preview": "browser/previews/en/SZENARIO/SURFER.png",
     "design": "terrain/en/SZENARIO/SURFER.json",
     "file": "english-overlay/SZENARIO/SURFER.HIS",
-    "sha256": "0d1496ddbd45aa7636305c9b374649815262fca44f2cfdc147ba6e01f7a9ffcd"
+    "sha256": "7912eb90e4e403710ab769a9a0d002e3e91ef88961fd2548905ff20fc58f46b2"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",

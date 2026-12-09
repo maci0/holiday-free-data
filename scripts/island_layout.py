@@ -46,7 +46,7 @@ def design(path: Path, seed: int, preview: Path) -> None:
     im.resize((378,378),Image.Resampling.NEAREST).save(preview)
 
 
-def export_heights(design_path: Path, output_path: Path) -> tuple[int, int]:
+def native_heights(design_path: Path) -> tuple[bytes, tuple[int, int]]:
     source = json.loads(design_path.read_text())
     size = source["size"]
     heights = source["height"]
@@ -64,8 +64,30 @@ def export_heights(design_path: Path, output_path: Path) -> tuple[int, int]:
         return (heights[top][left] + heights[top][left + x_half]
                 + heights[top + y_half][left] + heights[top + y_half][left + x_half] + 2) // 4
 
-    output_path.write_bytes(bytes(height(x, y) for x in range(251) for y in range(251)))
-    return landing_x * 2, landing_y * 2
+    span = 251
+    grid = bytearray(height(x, y) for x in range(span) for y in range(span))
+    # Native slope kinds cover every cell whose cardinal edges rise at most one level.
+    for x in range(span):
+        for y in range(span):
+            i = x * span + y
+            if x:
+                grid[i] = min(grid[i], grid[i - span] + 1)
+            if y:
+                grid[i] = min(grid[i], grid[i - 1] + 1)
+    for x in range(span - 1, -1, -1):
+        for y in range(span - 1, -1, -1):
+            i = x * span + y
+            if x < span - 1:
+                grid[i] = min(grid[i], grid[i + span] + 1)
+            if y < span - 1:
+                grid[i] = min(grid[i], grid[i + 1] + 1)
+    return bytes(grid), (landing_x * 2, landing_y * 2)
+
+
+def export_heights(design_path: Path, output_path: Path) -> tuple[int, int]:
+    grid, landing = native_heights(design_path)
+    output_path.write_bytes(grid)
+    return landing
 
 
 if __name__ == "__main__":
