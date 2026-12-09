@@ -13,7 +13,7 @@ from PIL import IcoImagePlugin, Image
 
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
-from building_art import HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from building_art import DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, SLOPES
@@ -56,7 +56,7 @@ def main() -> None:
     assert all(row.get("source","").startswith("speech/") for row in speech_rows)
     movies = []
     for row in rows:
-        for key in ("preview","poster","design","source"):
+        for key in ("preview","poster","design","source","detailSource"):
             if key in row:
                 assert (ROOT / row[key]).stat().st_size > 0, row
         path = ROOT / row["file"]
@@ -379,6 +379,10 @@ def check_render_tables(directory: Path) -> None:
 
     buildings = table("HAUSDATA",127)
     prices = table("HAUSPREI", 127)
+    assert buildings[DUNE_CAMPSITE][:4] == [4, 4, 1, DUNE_CAMPSITE_CAPACITY]
+    assert buildings[DUNE_CAMPSITE][5:9] == [0, 0, 1, 0]
+    assert prices[DUNE_CAMPSITE] == [1100, 95, 22]
+    assert footprints[DUNE_CAMPSITE][-2:] == [3, 9]
     assert buildings[SURF_RENTAL][3] == SURF_RENTAL_CAPACITY
     assert buildings[SURF_RENTAL][5:9] == [4, 0, 0, 0]
     assert prices[SURF_RENTAL] == [5600, 165, 265]

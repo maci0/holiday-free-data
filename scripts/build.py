@@ -547,7 +547,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Harbor vessels, bulldozer cursor, and demolition dust in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
-                row["method"] = "Supersampled construction sites, lodging, and shore piers"
+                row["method"] = "Construction sites, lodging, shore piers, and rental sprites"
+                row["detailSource"] = "art/dune-campsite.webp"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"

@@ -18,9 +18,12 @@ HOTEL_X = 384
 HOTEL_HEIGHT = 64
 HARBOR_KINDS = (88, 89, 90, 91)
 HARBOR_X = 512
+DUNE_CAMPSITE = 0
+DUNE_CAMPSITE_CAPACITY = 30
 SURF_RENTAL = 109
 SURF_RENTAL_CAPACITY = 100
 SURF_RENTAL_Y = BUNGALOW_Y + 4 * BUNGALOW_HEIGHT
+DUNE_CAMPSITE_Y = SURF_RENTAL_Y + HEIGHT
 # Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
 FOOTPRINTS = (
     (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
@@ -48,7 +51,7 @@ ROTATED_BASE_KIND = {
     **{turned: base for base, turned in QUARTER_TURN_PAIRS},
     **dict.fromkeys(HARBOR_KINDS[1:], HARBOR_KINDS[0]),
 }
-ANIMATED_FRAMES = {0:3, 11:4, PALM_KIND:10, 21:2, CONSTRUCTION_KIND:3, 36:10, 52:6, 59:2}
+ANIMATED_FRAMES = {DUNE_CAMPSITE:3, 11:4, PALM_KIND:10, 21:2, CONSTRUCTION_KIND:3, 36:10, 52:6, 59:2}
 
 
 def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
@@ -59,7 +62,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
         span = width*height
         frame_count = ANIMATED_FRAMES.get(kind, span)
         variant_count = ANIMATED_FRAMES.get(kind, 1)
-        sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS, SURF_RENTAL) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
+        sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS, SURF_RENTAL, DUNE_CAMPSITE) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
     assert first <= 673
@@ -113,7 +116,10 @@ def attributes() -> list[str]:
         base_kind = ROTATED_BASE_KIND.get(kind, kind)
         capacity = area*(8+base_kind%6) if class_id >= 0 else 0
         duration = 3 * (2 + area // 2) if class_id >= 0 else 0
-        if kind == SURF_RENTAL:
+        if kind == DUNE_CAMPSITE:
+            capacity = DUNE_CAMPSITE_CAPACITY
+            duration = 4
+        elif kind == SURF_RENTAL:
             capacity = SURF_RENTAL_CAPACITY
             duration = 12
         score = 8+area*4+base_kind%5 if class_id >= 0 else 0
@@ -317,24 +323,30 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, include_details:
         bungalow = harbor_bungalow()
         hotel = terrace_hotel()
         pier_down, pier_up = harbor_pier(False), harbor_pier(True)
-        with Image.open(art / "surf-rental.webp") as source:
-            surf = source.convert("RGBA")
-        opaque = surf.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
-        assert opaque is not None
-        surf = ImageOps.contain(surf.crop(opaque), ((WIDTH - 4) * 4, (HEIGHT - 2) * 4), Image.Resampling.LANCZOS)
-        details = Image.new("RGBA", (master.width, master.height + bungalow.height + hotel.height + pier_down.height + HEIGHT * 4))
+        detail_y = master.height + bungalow.height + hotel.height
+        details = Image.new("RGBA", (master.width, detail_y + pier_down.height + HEIGHT * 8))
         details.paste(master, (0, 0))
         details.paste(bungalow, ((details.width - bungalow.width) // 2, master.height))
         details.paste(hotel, ((details.width - hotel.width) // 2, master.height + bungalow.height))
-        detail_y = master.height + bungalow.height + hotel.height
         details.paste(pier_down, (0, detail_y))
         details.paste(pier_up, (pier_down.width, detail_y))
-        details.paste(surf, ((details.width - surf.width) // 2, details.height - surf.height))
+        for index, (filename, sheet_y, frames) in enumerate((
+            ("surf-rental.webp", SURF_RENTAL_Y, 1),
+            ("dune-campsite.webp", DUNE_CAMPSITE_Y, ANIMATED_FRAMES[DUNE_CAMPSITE]),
+        )):
+            with Image.open(art / filename) as source:
+                sprite = source.convert("RGBA")
+            opaque = sprite.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
+            assert opaque is not None
+            sprite = ImageOps.contain(sprite.crop(opaque), ((WIDTH - 4) * 4, (HEIGHT - 2) * 4), Image.Resampling.LANCZOS)
+            detail_bottom = detail_y + pier_down.height + HEIGHT * 4 * (index + 1)
+            details.paste(sprite, ((details.width - sprite.width) // 2, detail_bottom - sprite.height))
+            native_sprite = Image.new("RGBA", (WIDTH, HEIGHT))
+            sprite = sprite.resize((round(sprite.width / 4), round(sprite.height / 4)), Image.Resampling.LANCZOS)
+            native_sprite.paste(sprite, ((WIDTH - sprite.width) // 2, HEIGHT - sprite.height - 1))
+            for frame in range(frames):
+                paste_masked_tile(sheet, native_sprite, SITE_X, sheet_y + frame * HEIGHT)
         details.save(art / "building-details.webp", lossless=True)
-        native_surf = Image.new("RGBA", (WIDTH, HEIGHT))
-        surfing = surf.resize((round(surf.width / 4), round(surf.height / 4)), Image.Resampling.LANCZOS)
-        native_surf.paste(surfing, ((WIDTH - surfing.width) // 2, HEIGHT - surfing.height - 1))
-        paste_masked_tile(sheet, native_surf, SITE_X, SURF_RENTAL_Y)
         native = bungalow.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         for orientation, image in enumerate((native, ImageOps.mirror(native))):
             for frame in range(2):
@@ -362,7 +374,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, include_details:
 def positions() -> list[str]:
     rows = []
     sprite_by_kind = {
-        0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
+        1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
         10: 10, 11: 11, 15: 1, 16: 1, 17: 12, 18: 12,
         28: 17, 32: 18, 33: 18, 40: 13, 41: 13, 42: 13, 43: 13, 54: 12, 76: 11, 87: 14,
     }
@@ -382,6 +394,8 @@ def positions() -> list[str]:
             elif kind in HARBOR_KINDS:
                 height, lift = BUNGALOW_HEIGHT, 7 + 16 * frame
                 x, y = HARBOR_X, (2 * HARBOR_KINDS.index(kind) + frame) * height
+            elif kind == DUNE_CAMPSITE:
+                x, y = SITE_X, DUNE_CAMPSITE_Y + frame * HEIGHT
             elif kind == SURF_RENTAL:
                 x, y = SITE_X, SURF_RENTAL_Y
             elif kind == TERRACE_HOTEL:

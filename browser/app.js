@@ -26,6 +26,9 @@ async function details(row) {
     master.href = url(row.source);
     master.textContent = row.kind === "wav" ? "Open lossless audio" : "View full-resolution artwork";
   }
+  const detailSource = byId("detail-source");
+  detailSource.hidden = !row.detailSource;
+  if (row.detailSource) detailSource.href = url(row.detailSource);
   media.replaceChildren();
   dialog.showModal();
   if (row.design) {

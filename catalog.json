@@ -240,7 +240,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSDATA.DAT",
-    "sha256": "24f35f3a3152c448cd0024f89a20e418887e7ba2f6432ebb0cae381ab65fa795"
+    "sha256": "321509d00c1e87d12a5a397ede1189ab7876b705c016ba24128f58f090b79ad9"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "4b26833aae0b90d36dbea352644de7564f8319d4691ac630a57347aad18cfdb2"
+    "sha256": "8f5eb049e3c53ea48de1a72f2fb806ed3174ed444f69db514f2f336347a8c67f"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "9f21c07d86bb1fc9d0c3cf5e974614f4fb81e78b4e8ca081ec308f29352ecf96"
+    "sha256": "0e62231e831fd0a11395cef1343da9aaedc33d79302161e228fbe566ef10452e"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -267,7 +267,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPREI.DAT",
-    "sha256": "784157927d16b71acbf008f1ee24570adaf8daaaa2acdf8c150c7860f6bc09e2"
+    "sha256": "4fd0cc85fbd88ab898d4f0e731d6c6b9ce3b14a97a61dd0cda25be45b2691997"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -1819,12 +1819,13 @@
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Supersampled construction sites, lodging, and shore piers",
+    "method": "Construction sites, lodging, shore piers, and rental sprites",
     "edition": "Shared",
     "source": "art/building-details.webp",
+    "detailSource": "art/dune-campsite.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "c711b6c35e1061267ac51c80f472452c5ed982b1e8ba5f7e8f6c3cc08b583156"
+    "sha256": "f2be1df367558748c2524f9aa59e3b5e6fe7e7d203dc39ee5b089a894e57e3e1"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -8307,7 +8308,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSDATA.DAT",
-    "sha256": "24f35f3a3152c448cd0024f89a20e418887e7ba2f6432ebb0cae381ab65fa795"
+    "sha256": "321509d00c1e87d12a5a397ede1189ab7876b705c016ba24128f58f090b79ad9"
   },
   {
     "path": "DATA/HAUSNR.DAT",
@@ -8316,7 +8317,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "4b26833aae0b90d36dbea352644de7564f8319d4691ac630a57347aad18cfdb2"
+    "sha256": "8f5eb049e3c53ea48de1a72f2fb806ed3174ed444f69db514f2f336347a8c67f"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8325,7 +8326,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "9f21c07d86bb1fc9d0c3cf5e974614f4fb81e78b4e8ca081ec308f29352ecf96"
+    "sha256": "0e62231e831fd0a11395cef1343da9aaedc33d79302161e228fbe566ef10452e"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -8334,7 +8335,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPREI.DAT",
-    "sha256": "784157927d16b71acbf008f1ee24570adaf8daaaa2acdf8c150c7860f6bc09e2"
+    "sha256": "4fd0cc85fbd88ab898d4f0e731d6c6b9ce3b14a97a61dd0cda25be45b2691997"
   },
   {
     "path": "DATA/INFOBOX.DAT",
@@ -11526,7 +11527,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "84508d8f931356a1b361c7da7aec1f963cf70fb0f33b17572a89e0bc4d3b9d74"
+    "sha256": "dd5c058083b6ef37986b310f1f1aa403c885232c3229072a5dbdfe0bc016063d"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11702,7 +11703,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/hausprei.dat",
-    "sha256": "784157927d16b71acbf008f1ee24570adaf8daaaa2acdf8c150c7860f6bc09e2"
+    "sha256": "4fd0cc85fbd88ab898d4f0e731d6c6b9ce3b14a97a61dd0cda25be45b2691997"
   },
   {
     "path": "UPGRADE/highsco2.bmp",
@@ -11788,7 +11789,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "84508d8f931356a1b361c7da7aec1f963cf70fb0f33b17572a89e0bc4d3b9d74"
+    "sha256": "dd5c058083b6ef37986b310f1f1aa403c885232c3229072a5dbdfe0bc016063d"
   },
   {
     "path": "FILMHI/Sunflow.avi",
