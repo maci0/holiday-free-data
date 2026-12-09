@@ -18,7 +18,7 @@ Upkeep
 / month
 Capacity
 Places
-Room rate
+Rate
 Revenue
 Close
 Build

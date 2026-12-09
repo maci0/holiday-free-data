@@ -84,7 +84,7 @@ CAPTIONS["BAUMENU"] = [
     "Construction categories", "Holiday homes", "Hotels", "Dining", "Shops", "Sports",
     "Leisure", "Landscaping", "Paths", "Rentals", "Airfields", "Harbors",
     "Utilities", "Construction controls", "Price", "Build time", "Upkeep", "/ month",
-    "Capacity", "Places", "Room rate", "Revenue", "Close", "Build",
+    "Capacity", "Places", "Rate", "Revenue", "Close", "Build",
 ]
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((
