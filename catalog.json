@@ -1375,11 +1375,11 @@
     "path": "GRAFIK/CREDITS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Procedural coastal art with the pack's credits",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/CREDITS.png",
     "file": "pack/GRAFIK/CREDITS.BMP",
-    "sha256": "bcc22d5cccc4477f69969d4d188fdcc134679853bac11b0dbebf59e8fbf92c20"
+    "sha256": "97464b0ff61e8b70653087f0b44bfde45e8c3d99e3583f2f364670fd2c6a27ae"
   },
   {
     "path": "GRAFIK/DATB1.BMP",
@@ -11732,11 +11732,11 @@
     "path": "UPGRADE/credits.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Procedural coastal art with the pack's credits",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/credits.png",
     "file": "english-overlay/UPGRADE/credits.bmp",
-    "sha256": "bcc22d5cccc4477f69969d4d188fdcc134679853bac11b0dbebf59e8fbf92c20"
+    "sha256": "39bfaaa0e54f8d46821f19047f725a819312f8c21582d1a1fc3de9ec719ab7bb"
   },
   {
     "path": "UPGRADE/datwin1d.bmp",

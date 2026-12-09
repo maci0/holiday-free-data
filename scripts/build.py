@@ -120,6 +120,34 @@ def postcard(size: tuple[int, int], key: int, frame: int = 0) -> Image.Image:
     return im
 
 
+CREDIT_LINES = {
+    False: ("Holiday Free Data", "Freie Ersatzdaten für Holiday Island",
+            "Neue Grafik, Musik, Klänge, Sprache und Texte",
+            "Gemeinfrei gewidmet nach CC0 1.0", "github.com/maci0/holiday-free-data"),
+    True: ("Holiday Free Data", "Free replacement data for Holiday Island",
+           "New artwork, music, sound effects, speech and text",
+           "Dedicated to the public domain under CC0 1.0", "github.com/maci0/holiday-free-data"),
+}
+
+
+def credits_card(size: tuple[int, int], key: int, english: bool) -> Image.Image:
+    """The game shows credits.bmp as is, so the credit text is part of the picture."""
+    image = postcard(size, key)
+    w, _ = size
+    panel = Image.new("RGBA", size)
+    ImageDraw.Draw(panel).rounded_rectangle((60, 24, w - 61, 158), radius=6,
+                                            fill=(24, 44, 54, 225), outline="#a58c5d")
+    image.paste(panel, (0, 0), panel)
+    draw = ImageDraw.Draw(image)
+    title, *lines = CREDIT_LINES[english]
+    draw.text((w // 2, 52), title, font=ImageFont.truetype("DejaVuSans-Bold.ttf", 22),
+              fill="#fce0a4", anchor="mm")
+    body = ImageFont.truetype("DejaVuSans.ttf", 14)
+    for row, line in enumerate(lines):
+        draw.text((w // 2, 84 + 20 * row), line, font=body, fill="#e3efe9", anchor="mm")
+    return image
+
+
 def atlas(size: tuple[int, int], key: int) -> Image.Image:
     w, h = size
     im = Image.new("RGB", size, "#ff00ff")
@@ -259,7 +287,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
             pixels.append(tuple(channel + shade for channel in base))
         texture.putdata(pixels)
         return texture.resize(size, Image.Resampling.BICUBIC)
-    if name.startswith(("START", "CREDITS", "SCHLUSS", "NH")):
+    if name.startswith(("START", "SCHLUSS", "NH")):
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
         return finance_menu_bitmap(size, name)
@@ -554,6 +582,9 @@ def build(entry: Entry) -> dict[str, object]:
             im, source = painted
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Original coastal painting, cropped to native canvas"
+        elif name == "credits":
+            im = credits_card((w, h), key, en)
+            row["method"] = "Procedural coastal art with the pack's credits"
         else:
             im = bitmap((w,h), name.upper(), key)
             row["method"] = "Procedural coastal art, native canvas size"
