@@ -8045,7 +8045,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/INFOBOX.TXT",
-    "sha256": "a707de40a926492fc0761e83d7d59647cff84fb8d05ace5ed13efe0e86e17fac"
+    "sha256": "c066bf28010c87221cffb60ab2e4ad999f79d4ab61c98af57a75bfa2efb451e2"
   },
   {
     "path": "TEXTE/MODATYP.TXT",
@@ -11534,7 +11534,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/INFOBOX.TXT",
-    "sha256": "978c838b74dbd708f8b8260650aad89247f6b526963f836355d21794484a3e83"
+    "sha256": "5cc2afba75926e4dc950694389050e1d86296f926eeae2ed08745ecfec42b79d"
   },
   {
     "path": "TEXTE/MODATYP.TXT",

@@ -59,8 +59,8 @@ Rate
 
 
 Repair
--
-+
+
+
 Speed up
 Auction
 

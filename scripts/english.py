@@ -164,7 +164,7 @@ CAPTIONS["INFOBOX"] = ["Business details"] + [
 ] + [
     "", "Water", "Shallows", "Sand", "Grass", "Rock", "Meadow", "Scrub", "Woodland", "Uplands", "Coast",
     "", "", "", "", "Rate", "", "", "", "", "", "",
-    "", "", "", "Repair", "-", "+", "Speed up", "Auction", "", "Close", "Mark", "Menu",
+    "", "", "", "Repair", "", "", "Speed up", "Auction", "", "Close", "Mark", "Menu",
     "", "", "Hotel", "Cafe", "Pool", "Pier", "Garden", "Inn", "Tour", "Park", "Boat", "Kiosk",
 ]
 assert len(CAPTIONS["INFOBOX"]) == len(GERMAN["INFOBOX"])
