@@ -8,24 +8,24 @@ Auction now open for Moai statues.*
 &1 placed the winning bid for Moai statues.*
 &1 placed the winning bid for Moai statues.*
 &1 placed the winning bid for Moai statues.*
-Situation update 04.*
-Report from the bay 04.*
-News from the pier 04.*
-Situation update 05.*
-Report from the bay 05.*
-News from the pier 05.*
-Situation update 06.*
-Report from the bay 06.*
-News from the pier 06.*
-Situation update 07.*
-Report from the bay 07.*
-News from the pier 07.*
-Situation update 08.*
-Report from the bay 08.*
-News from the pier 08.*
-Situation update 09.*
-Report from the bay 09.*
-News from the pier 09.*
+Piranhas reported in the lagoon.*
+Piranhas reported in the lagoon.*
+Piranhas reported in the lagoon.*
+Sharks sighted off the bathing beach.*
+Sharks sighted off the bathing beach.*
+Sharks sighted off the bathing beach.*
+Oil has spilled into the bay.*
+Oil has spilled into the bay.*
+Oil has spilled into the bay.*
+An earthquake has struck the island.*
+An earthquake has struck the island.*
+An earthquake has struck the island.*
+The surfing championship seeks a sponsor.*
+The surfing championship seeks a sponsor.*
+The surfing championship seeks a sponsor.*
+The tennis tournament seeks a sponsor.*
+The tennis tournament seeks a sponsor.*
+The tennis tournament seeks a sponsor.*
 Stonehenge is coming up for auction.*
 Stonehenge is coming up for auction.*
 Stonehenge is coming up for auction.*
@@ -68,21 +68,21 @@ Resort offered for sale.*
 Resort faces a takeover.*
 Resort faces a takeover.*
 Resort faces a takeover.*
-Situation update 24.*
-Report from the bay 24.*
-News from the pier 24.*
-Situation update 25.*
-Report from the bay 25.*
-News from the pier 25.*
+Gas explosion reported at a resort.*
+Gas explosion reported at a resort.*
+Gas explosion reported at a resort.*
+A strike halts construction work.*
+A strike halts construction work.*
+A strike halts construction work.*
 Resort management faces criticism.*
 Resort management faces criticism.*
 Resort management faces criticism.*
-Situation update 27.*
-Report from the bay 27.*
-News from the pier 27.*
-Situation update 28.*
-Report from the bay 28.*
-News from the pier 28.*
+The damaged route remains closed.*
+The damaged route remains closed.*
+The damaged route remains closed.*
+Piranhas found before the pool opened.*
+Piranhas found before the pool opened.*
+Piranhas found before the pool opened.*
 Suspect has left the island.*
 Suspect has left the island.*
 Suspect has left the island.*
@@ -95,60 +95,60 @@ Construction bribery uncovered.*
 Resort management faces an investigation.*
 Resort management faces an investigation.*
 Resort management faces an investigation.*
-Situation update 33.*
-Report from the bay 33.*
-News from the pier 33.*
+The shark scare investigation leads to a resort operator.*
+The shark scare investigation leads to a resort operator.*
+The shark scare investigation leads to a resort operator.*
 Pool closed after an accident.*
 Pool closed after an accident.*
 Pool closed after an accident.*
-Situation update 35.*
-Report from the bay 35.*
-News from the pier 35.*
-Situation update 36.*
-Report from the bay 36.*
-News from the pier 36.*
-Situation update 37.*
-Report from the bay 37.*
-News from the pier 37.*
-Situation update 38.*
-Report from the bay 38.*
-News from the pier 38.*
-Situation update 39.*
-Report from the bay 39.*
-News from the pier 39.*
-Situation update 40.*
-Report from the bay 40.*
-News from the pier 40.*
-Situation update 41.*
-Report from the bay 41.*
-News from the pier 41.*
+Work at the construction site has stopped.*
+Work at the construction site has stopped.*
+Work at the construction site has stopped.*
+Resort management issues a statement.*
+Resort management issues a statement.*
+Resort management issues a statement.*
+The island investigation continues.*
+The island investigation continues.*
+The island investigation continues.*
+The surfing championship has a sponsor.*
+The surfing championship has a sponsor.*
+The surfing championship has a sponsor.*
+The oil spill in the bay has been contained.*
+The oil spill in the bay has been contained.*
+The oil spill in the bay has been contained.*
+The earthquake has passed. Damage is being assessed.*
+The earthquake has passed. Damage is being assessed.*
+The earthquake has passed. Damage is being assessed.*
+The Island Open has been confirmed.*
+The Island Open has been confirmed.*
+The Island Open has been confirmed.*
 Resort changes hands.*
 Resort changes hands.*
 Resort changes hands.*
 Resort takeover completed.*
 Resort takeover completed.*
 Resort takeover completed.*
-Situation update 44.*
-Report from the bay 44.*
-News from the pier 44.*
-Situation update 45.*
-Report from the bay 45.*
-News from the pier 45.*
-Situation update 46.*
-Report from the bay 46.*
-News from the pier 46.*
-Situation update 47.*
-Report from the bay 47.*
-News from the pier 47.*
+A storm surge is hitting the coast.*
+A storm surge is hitting the coast.*
+A storm surge is hitting the coast.*
+The storm surge has passed.*
+The storm surge has passed.*
+The storm surge has passed.*
+The financial report is available at the island office.*
+The financial report is available at the island office.*
+The financial report is available at the island office.*
+New holiday guests are expected on the island.*
+New holiday guests are expected on the island.*
+New holiday guests are expected on the island.*
 A foul smell disrupts the resort.*
 A foul smell disrupts the resort.*
 A foul smell disrupts the resort.*
-Situation update 49.*
-Report from the bay 49.*
-News from the pier 49.*
-Situation update 50.*
-Report from the bay 50.*
-News from the pier 50.*
+Rats reported at a resort.*
+Rats reported at a resort.*
+Rats reported at a resort.*
+A landslide blocks access to the airfield.*
+A landslide blocks access to the airfield.*
+A landslide blocks access to the airfield.*
 Sphinx is coming up for auction.*
 Sphinx is coming up for auction.*
 Sphinx is coming up for auction.*
@@ -188,84 +188,84 @@ Auction now open for Big Ben.*
 Resort cleanup clears the air.*
 Resort cleanup clears the air.*
 Resort cleanup clears the air.*
-Situation update 64.*
-Report from the bay 64.*
-News from the pier 64.*
-Situation update 65.*
-Report from the bay 65.*
-News from the pier 65.*
+A suspect has been arrested.*
+A suspect has been arrested.*
+A suspect has been arrested.*
+The runway has been cleaned and reopened.*
+The runway has been cleaned and reopened.*
+The runway has been cleaned and reopened.*
 Coastal road reopens.*
 Coastal road reopens.*
 Coastal road reopens.*
-Situation update 67.*
-Report from the bay 67.*
-News from the pier 67.*
-Situation update 68.*
-Report from the bay 68.*
-News from the pier 68.*
-Situation update 69.*
-Report from the bay 69.*
-News from the pier 69.*
-Situation update 70.*
-Report from the bay 70.*
-News from the pier 70.*
-Situation update 71.*
-Report from the bay 71.*
-News from the pier 71.*
-Situation update 72.*
-Report from the bay 72.*
-News from the pier 72.*
-Situation update 73.*
-Report from the bay 73.*
-News from the pier 73.*
-Situation update 74.*
-Report from the bay 74.*
-News from the pier 74.*
-Situation update 75.*
-Report from the bay 75.*
-News from the pier 75.*
-Situation update 76.*
-Report from the bay 76.*
-News from the pier 76.*
-Situation update 77.*
-Report from the bay 77.*
-News from the pier 77.*
-Situation update 78.*
-Report from the bay 78.*
-News from the pier 78.*
-Situation update 79.*
-Report from the bay 79.*
-News from the pier 79.*
-Situation update 80.*
-Report from the bay 80.*
-News from the pier 80.*
-Situation update 81.*
-Report from the bay 81.*
-News from the pier 81.*
-Situation update 82.*
-Report from the bay 82.*
-News from the pier 82.*
-Situation update 83.*
-Report from the bay 83.*
-News from the pier 83.*
-Situation update 84.*
-Report from the bay 84.*
-News from the pier 84.*
-Situation update 85.*
-Report from the bay 85.*
-News from the pier 85.*
+A plane crash has been reported.*
+A plane crash has been reported.*
+A plane crash has been reported.*
+Now open: Pier Kiosk East.*
+Now open: Pier Kiosk East.*
+Now open: Pier Kiosk East.*
+Now open: Garden Inn East.*
+Now open: Garden Inn East.*
+Now open: Garden Inn East.*
+Now open: Boat House North.*
+Now open: Boat House North.*
+Now open: Boat House North.*
+Now open: Sun Court North.*
+Now open: Sun Court North.*
+Now open: Sun Court North.*
+Now open: Sun Court West.*
+Now open: Sun Court West.*
+Now open: Sun Court West.*
+Now open: Market Hall West.*
+Now open: Market Hall West.*
+Now open: Market Hall West.*
+Now open: Garden Inn Port.*
+Now open: Garden Inn Port.*
+Now open: Garden Inn Port.*
+Now open: Dune Cafe Port.*
+Now open: Dune Cafe Port.*
+Now open: Dune Cafe Port.*
+Now open: Tour Office Port.*
+Now open: Tour Office Port.*
+Now open: Tour Office Port.*
+Now open: Island Yard West.*
+Now open: Island Yard West.*
+Now open: Island Yard West.*
+Now open: Reef Pool Port.*
+Now open: Reef Pool Port.*
+Now open: Reef Pool Port.*
+Now open: Boat House Port.*
+Now open: Boat House Port.*
+Now open: Boat House Port.*
+Now open: North Pier North.*
+Now open: North Pier North.*
+Now open: North Pier North.*
+Now open: Island Yard North.*
+Now open: Island Yard North.*
+Now open: Island Yard North.*
+Now open: Beach House West.*
+Now open: Beach House West.*
+Now open: Beach House West.*
+Now open: Garden Inn West.*
+Now open: Garden Inn West.*
+Now open: Garden Inn West.*
+Now open: Tour Office Hill.*
+Now open: Tour Office Hill.*
+Now open: Tour Office Hill.*
+Now open: Market Hall Hill.*
+Now open: Market Hall Hill.*
+Now open: Market Hall Hill.*
 Miss Holiday seeks a sponsor.*
 Miss Holiday seeks a sponsor.*
 Miss Holiday seeks a sponsor.*
 Beach contest finds a sponsor.*
 Beach contest finds a sponsor.*
 Beach contest finds a sponsor.*
-Situation update 88.*
-Report from the bay 88.*
-News from the pier 88.*
-Situation update 89.*
-Report from the bay 89.*
-News from the pier 89.*
+The surfing championship is underway.*
+The surfing championship is underway.*
+The surfing championship is underway.*
+The tennis tournament is drawing a crowd.*
+The tennis tournament is drawing a crowd.*
+The tennis tournament is drawing a crowd.*
 Miss Holiday opens at the beach.*
 Miss Holiday opens at the beach.*
 Miss Holiday opens at the beach.*

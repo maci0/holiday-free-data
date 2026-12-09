@@ -2,137 +2,137 @@
   {
     "path": "SPRACHE1/FLUGAB.WAV",
     "voice": 1,
-    "text": "The airfield reports a clear runway."
+    "text": "A plane crash has been reported."
   },
   {
     "path": "SPRACHE1/MSHONACH.WAV",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Beach contest finds a sponsor."
   },
   {
     "path": "SPRACHE1/MSHOSTAT.WAV",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Miss Holiday opens at the beach."
   },
   {
     "path": "SPRACHE1/MSHOVOR.WAV",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Miss Holiday seeks a sponsor."
   },
   {
     "path": "SPRACHE1/NEUGEB1.WAV",
     "voice": 1,
-    "text": "Business number 1 opens on the waterfront today."
+    "text": "Now open: Pier Kiosk East."
   },
   {
     "path": "SPRACHE1/NEUGEB10.WAV",
     "voice": 1,
-    "text": "Business number 10 opens on the waterfront today."
+    "text": "Now open: Island Yard West."
   },
   {
     "path": "SPRACHE1/NEUGEB11.WAV",
     "voice": 1,
-    "text": "Business number 11 opens on the waterfront today."
+    "text": "Now open: Reef Pool Port."
   },
   {
     "path": "SPRACHE1/NEUGEB12.WAV",
     "voice": 1,
-    "text": "Business number 12 opens on the waterfront today."
+    "text": "Now open: Boat House Port."
   },
   {
     "path": "SPRACHE1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "Business number 13 opens on the waterfront today."
+    "text": "Now open: North Pier North."
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "Business number 14 opens on the waterfront today."
+    "text": "Now open: Island Yard North."
   },
   {
     "path": "SPRACHE1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "Business number 15 opens on the waterfront today."
+    "text": "Now open: Beach House West."
   },
   {
     "path": "SPRACHE1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "Business number 16 opens on the waterfront today."
+    "text": "Now open: Garden Inn West."
   },
   {
     "path": "SPRACHE1/NEUGEB17.WAV",
     "voice": 1,
-    "text": "Business number 17 opens on the waterfront today."
+    "text": "Now open: Tour Office Hill."
   },
   {
     "path": "SPRACHE1/NEUGEB18.WAV",
     "voice": 1,
-    "text": "Business number 18 opens on the waterfront today."
+    "text": "Now open: Market Hall Hill."
   },
   {
     "path": "SPRACHE1/NEUGEB2.WAV",
     "voice": 1,
-    "text": "Business number 2 opens on the waterfront today."
+    "text": "Now open: Garden Inn East."
   },
   {
     "path": "SPRACHE1/NEUGEB3.WAV",
     "voice": 1,
-    "text": "Business number 3 opens on the waterfront today."
+    "text": "Now open: Boat House North."
   },
   {
     "path": "SPRACHE1/NEUGEB4.WAV",
     "voice": 1,
-    "text": "Business number 4 opens on the waterfront today."
+    "text": "Now open: Sun Court North."
   },
   {
     "path": "SPRACHE1/NEUGEB5.WAV",
     "voice": 1,
-    "text": "Business number 5 opens on the waterfront today."
+    "text": "Now open: Sun Court West."
   },
   {
     "path": "SPRACHE1/NEUGEB6.WAV",
     "voice": 1,
-    "text": "Business number 6 opens on the waterfront today."
+    "text": "Now open: Market Hall West."
   },
   {
     "path": "SPRACHE1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "Business number 7 opens on the waterfront today."
+    "text": "Now open: Garden Inn Port."
   },
   {
     "path": "SPRACHE1/NEUGEB8.WAV",
     "voice": 1,
-    "text": "Business number 8 opens on the waterfront today."
+    "text": "Now open: Dune Cafe Port."
   },
   {
     "path": "SPRACHE1/NEUGEB9.WAV",
     "voice": 1,
-    "text": "Business number 9 opens on the waterfront today."
+    "text": "Now open: Tour Office Port."
   },
   {
     "path": "SPRACHE1/SAgeldwe.wav",
     "voice": 1,
-    "text": "The cash statement is available at the office."
+    "text": "Suspect has left the island."
   },
   {
     "path": "SPRACHE1/STRASS.WAV",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Coastal road reopens."
   },
   {
     "path": "SPRACHE1/SURFSTAT.WAV",
     "voice": 1,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship is underway."
   },
   {
     "path": "SPRACHE1/TENNSTAT.WAV",
     "voice": 1,
-    "text": "Play starts this afternoon."
+    "text": "The tennis tournament is drawing a crowd."
   },
   {
     "path": "SPRACHE1/arbfaul.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A strike halts construction work."
   },
   {
     "path": "SPRACHE1/bigben.wav",
@@ -182,17 +182,17 @@
   {
     "path": "SPRACHE1/erdbeben.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "An earthquake has struck the island."
   },
   {
     "path": "SPRACHE1/erdvor.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The earthquake has passed. Damage is being assessed."
   },
   {
     "path": "SPRACHE1/explos.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Gas explosion reported at a resort."
   },
   {
     "path": "SPRACHE1/frei.wav",
@@ -212,27 +212,27 @@
   {
     "path": "SPRACHE1/geld.wav",
     "voice": 1,
-    "text": "The cash statement is available at the office."
+    "text": "The financial report is available at the island office."
   },
   {
     "path": "SPRACHE1/haie.wav",
     "voice": 1,
-    "text": "The bathing area is temporarily closed."
+    "text": "Sharks sighted off the bathing beach."
   },
   {
     "path": "SPRACHE1/nachlas.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort takeover completed."
   },
   {
     "path": "SPRACHE1/oelpest.wav",
     "voice": 1,
-    "text": "The harbor watch has closed the bay."
+    "text": "Oil has spilled into the bay."
   },
   {
     "path": "SPRACHE1/oelvor.wav",
     "voice": 1,
-    "text": "The harbor watch has closed the bay."
+    "text": "The oil spill in the bay has been contained."
   },
   {
     "path": "SPRACHE1/oster.wav",
@@ -252,12 +252,12 @@
   {
     "path": "SPRACHE1/piraniSZ.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Piranhas found before the pool opened."
   },
   {
     "path": "SPRACHE1/poolunf.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Pool closed after an accident."
   },
   {
     "path": "SPRACHE1/pyramid.wav",
@@ -277,42 +277,42 @@
   {
     "path": "SPRACHE1/ratte.wav",
     "voice": 1,
-    "text": "Harbor staff are checking the stores on the pier."
+    "text": "Rats reported at a resort."
   },
   {
     "path": "SPRACHE1/rufdoof.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort management faces criticism."
   },
   {
     "path": "SPRACHE1/rutsch.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A landslide blocks access to the airfield."
   },
   {
     "path": "SPRACHE1/sabauSZ.wav",
     "voice": 1,
-    "text": "Small boats can use the east landing again."
+    "text": "Construction bribery uncovered."
   },
   {
     "path": "SPRACHE1/sabent.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "A suspect has been arrested."
   },
   {
     "path": "SPRACHE1/sabombSZ.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort security has foiled an attack."
   },
   {
     "path": "SPRACHE1/sahaitau.wav",
     "voice": 1,
-    "text": "The bathing area is temporarily closed."
+    "text": "The shark scare investigation leads to a resort operator."
   },
   {
     "path": "SPRACHE1/sarufSZ.wav",
     "voice": 1,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort management faces an investigation."
   },
   {
     "path": "SPRACHE1/schief.wav",
@@ -332,7 +332,7 @@
   {
     "path": "SPRACHE1/schmier.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The runway has been cleaned and reopened."
   },
   {
     "path": "SPRACHE1/sphinx.wav",
@@ -352,27 +352,27 @@
   {
     "path": "SPRACHE1/spplei.wav",
     "voice": 1,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort faces a takeover."
   },
   {
     "path": "SPRACHE1/spverk.wav",
     "voice": 1,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort offered for sale."
   },
   {
     "path": "SPRACHE1/spverk2.wav",
     "voice": 1,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Resort changes hands."
   },
   {
     "path": "SPRACHE1/stink.wav",
     "voice": 1,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A foul smell disrupts the resort."
   },
   {
     "path": "SPRACHE1/stinknic.wav",
     "voice": 1,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Resort cleanup clears the air."
   },
   {
     "path": "SPRACHE1/stone.wav",
@@ -392,62 +392,62 @@
   {
     "path": "SPRACHE1/strkaput.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The damaged route remains closed."
   },
   {
     "path": "SPRACHE1/sturm.wav",
     "voice": 1,
-    "text": "All boats should stay in port."
+    "text": "A storm surge is hitting the coast."
   },
   {
     "path": "SPRACHE1/sturmvor.wav",
     "voice": 1,
-    "text": "All boats should stay in port."
+    "text": "The storm surge has passed."
   },
   {
     "path": "SPRACHE1/surfver.wav",
     "voice": 1,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship has a sponsor."
   },
   {
     "path": "SPRACHE1/surfwm.wav",
     "voice": 1,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship seeks a sponsor."
   },
   {
     "path": "SPRACHE1/tennis.wav",
     "voice": 1,
-    "text": "Play starts this afternoon."
+    "text": "The tennis tournament seeks a sponsor."
   },
   {
     "path": "SPRACHE1/tennisve.wav",
     "voice": 1,
-    "text": "Play starts this afternoon."
+    "text": "The Island Open has been confirmed."
   },
   {
     "path": "SPRACHE1/urlauber.wav",
     "voice": 1,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "New holiday guests are expected on the island."
   },
   {
     "path": "SPRACHE1/zum1.wav",
     "voice": 1,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Going once."
   },
   {
     "path": "SPRACHE1/zum2.wav",
     "voice": 1,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Going twice."
   },
   {
     "path": "SPRACHE1/zum3.wav",
     "voice": 1,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Sold!"
   },
   {
     "path": "SPRACHE2/ARBFAUL.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A strike halts construction work."
   },
   {
     "path": "SPRACHE2/BIGBEN.WAV",
@@ -497,22 +497,22 @@
   {
     "path": "SPRACHE2/ERDBEBEN.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "An earthquake has struck the island."
   },
   {
     "path": "SPRACHE2/ERDVOR.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The earthquake has passed. Damage is being assessed."
   },
   {
     "path": "SPRACHE2/EXPLOS.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Gas explosion reported at a resort."
   },
   {
     "path": "SPRACHE2/FLUGAB.WAV",
     "voice": 2,
-    "text": "The airfield reports a clear runway."
+    "text": "A plane crash has been reported."
   },
   {
     "path": "SPRACHE2/FREI.WAV",
@@ -532,137 +532,137 @@
   {
     "path": "SPRACHE2/GELD.WAV",
     "voice": 2,
-    "text": "The cash statement is available at the office."
+    "text": "The financial report is available at the island office."
   },
   {
     "path": "SPRACHE2/HAIE.WAV",
     "voice": 2,
-    "text": "The bathing area is temporarily closed."
+    "text": "Sharks sighted off the bathing beach."
   },
   {
     "path": "SPRACHE2/MSHONACH.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Beach contest finds a sponsor."
   },
   {
     "path": "SPRACHE2/MSHOSTAT.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Miss Holiday opens at the beach."
   },
   {
     "path": "SPRACHE2/MSHOVOR.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Miss Holiday seeks a sponsor."
   },
   {
     "path": "SPRACHE2/NACHLAS.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort takeover completed."
   },
   {
     "path": "SPRACHE2/NEUGEB.WAV",
     "voice": 2,
-    "text": "Business number  opens on the waterfront today."
+    "text": "A new business has opened on the island."
   },
   {
     "path": "SPRACHE2/NEUGEB1.WAV",
     "voice": 2,
-    "text": "Business number 1 opens on the waterfront today."
+    "text": "Now open: Pier Kiosk East."
   },
   {
     "path": "SPRACHE2/NEUGEB10.WAV",
     "voice": 2,
-    "text": "Business number 10 opens on the waterfront today."
+    "text": "Now open: Island Yard West."
   },
   {
     "path": "SPRACHE2/NEUGEB11.WAV",
     "voice": 2,
-    "text": "Business number 11 opens on the waterfront today."
+    "text": "Now open: Reef Pool Port."
   },
   {
     "path": "SPRACHE2/NEUGEB12.WAV",
     "voice": 2,
-    "text": "Business number 12 opens on the waterfront today."
+    "text": "Now open: Boat House Port."
   },
   {
     "path": "SPRACHE2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "Business number 13 opens on the waterfront today."
+    "text": "Now open: North Pier North."
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "Business number 14 opens on the waterfront today."
+    "text": "Now open: Island Yard North."
   },
   {
     "path": "SPRACHE2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "Business number 15 opens on the waterfront today."
+    "text": "Now open: Beach House West."
   },
   {
     "path": "SPRACHE2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "Business number 16 opens on the waterfront today."
+    "text": "Now open: Garden Inn West."
   },
   {
     "path": "SPRACHE2/NEUGEB17.WAV",
     "voice": 2,
-    "text": "Business number 17 opens on the waterfront today."
+    "text": "Now open: Tour Office Hill."
   },
   {
     "path": "SPRACHE2/NEUGEB18.WAV",
     "voice": 2,
-    "text": "Business number 18 opens on the waterfront today."
+    "text": "Now open: Market Hall Hill."
   },
   {
     "path": "SPRACHE2/NEUGEB2.WAV",
     "voice": 2,
-    "text": "Business number 2 opens on the waterfront today."
+    "text": "Now open: Garden Inn East."
   },
   {
     "path": "SPRACHE2/NEUGEB3.WAV",
     "voice": 2,
-    "text": "Business number 3 opens on the waterfront today."
+    "text": "Now open: Boat House North."
   },
   {
     "path": "SPRACHE2/NEUGEB4.WAV",
     "voice": 2,
-    "text": "Business number 4 opens on the waterfront today."
+    "text": "Now open: Sun Court North."
   },
   {
     "path": "SPRACHE2/NEUGEB5.WAV",
     "voice": 2,
-    "text": "Business number 5 opens on the waterfront today."
+    "text": "Now open: Sun Court West."
   },
   {
     "path": "SPRACHE2/NEUGEB6.WAV",
     "voice": 2,
-    "text": "Business number 6 opens on the waterfront today."
+    "text": "Now open: Market Hall West."
   },
   {
     "path": "SPRACHE2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "Business number 7 opens on the waterfront today."
+    "text": "Now open: Garden Inn Port."
   },
   {
     "path": "SPRACHE2/NEUGEB8.WAV",
     "voice": 2,
-    "text": "Business number 8 opens on the waterfront today."
+    "text": "Now open: Dune Cafe Port."
   },
   {
     "path": "SPRACHE2/NEUGEB9.WAV",
     "voice": 2,
-    "text": "Business number 9 opens on the waterfront today."
+    "text": "Now open: Tour Office Port."
   },
   {
     "path": "SPRACHE2/OELPEST.WAV",
     "voice": 2,
-    "text": "The harbor watch has closed the bay."
+    "text": "Oil has spilled into the bay."
   },
   {
     "path": "SPRACHE2/OELVOR.WAV",
     "voice": 2,
-    "text": "The harbor watch has closed the bay."
+    "text": "The oil spill in the bay has been contained."
   },
   {
     "path": "SPRACHE2/OSTER.WAV",
@@ -682,17 +682,17 @@
   {
     "path": "SPRACHE2/PIRANISZ.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Piranhas found before the pool opened."
   },
   {
     "path": "SPRACHE2/POOLUNF.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Pool closed after an accident."
   },
   {
     "path": "SPRACHE2/PYARAMID.WAV",
     "voice": 2,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Pyramid."
   },
   {
     "path": "SPRACHE2/PYRAMID.WAV",
@@ -712,47 +712,47 @@
   {
     "path": "SPRACHE2/RATTE.WAV",
     "voice": 2,
-    "text": "Harbor staff are checking the stores on the pier."
+    "text": "Rats reported at a resort."
   },
   {
     "path": "SPRACHE2/RUFDOOF.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort management faces criticism."
   },
   {
     "path": "SPRACHE2/RUTSCH.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A landslide blocks access to the airfield."
   },
   {
     "path": "SPRACHE2/SABAUSZ.WAV",
     "voice": 2,
-    "text": "Small boats can use the east landing again."
+    "text": "Construction bribery uncovered."
   },
   {
     "path": "SPRACHE2/SABENT.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "A suspect has been arrested."
   },
   {
     "path": "SPRACHE2/SABOMBSZ.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort security has foiled an attack."
   },
   {
     "path": "SPRACHE2/SAGELDWE.WAV",
     "voice": 2,
-    "text": "The cash statement is available at the office."
+    "text": "Suspect has left the island."
   },
   {
     "path": "SPRACHE2/SAHAITAU.WAV",
     "voice": 2,
-    "text": "The bathing area is temporarily closed."
+    "text": "The shark scare investigation leads to a resort operator."
   },
   {
     "path": "SPRACHE2/SARUFSZ.WAV",
     "voice": 2,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort management faces an investigation."
   },
   {
     "path": "SPRACHE2/SCHIEF.WAV",
@@ -772,7 +772,7 @@
   {
     "path": "SPRACHE2/SCHMIER.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The runway has been cleaned and reopened."
   },
   {
     "path": "SPRACHE2/SPHINX.WAV",
@@ -792,27 +792,27 @@
   {
     "path": "SPRACHE2/SPPLEI.WAV",
     "voice": 2,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort faces a takeover."
   },
   {
     "path": "SPRACHE2/SPVERK.WAV",
     "voice": 2,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort offered for sale."
   },
   {
     "path": "SPRACHE2/SPVERK2.WAV",
     "voice": 2,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Resort changes hands."
   },
   {
     "path": "SPRACHE2/STINK.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A foul smell disrupts the resort."
   },
   {
     "path": "SPRACHE2/STINKNIC.WAV",
     "voice": 2,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Resort cleanup clears the air."
   },
   {
     "path": "SPRACHE2/STONE.WAV",
@@ -832,77 +832,77 @@
   {
     "path": "SPRACHE2/STRASS.WAV",
     "voice": 2,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Coastal road reopens."
   },
   {
     "path": "SPRACHE2/STRKAPUT.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The damaged route remains closed."
   },
   {
     "path": "SPRACHE2/STURM.WAV",
     "voice": 2,
-    "text": "All boats should stay in port."
+    "text": "A storm surge is hitting the coast."
   },
   {
     "path": "SPRACHE2/STURMVOR.WAV",
     "voice": 2,
-    "text": "All boats should stay in port."
+    "text": "The storm surge has passed."
   },
   {
     "path": "SPRACHE2/SURFSTAT.WAV",
     "voice": 2,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship is underway."
   },
   {
     "path": "SPRACHE2/SURFVER.WAV",
     "voice": 2,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship has a sponsor."
   },
   {
     "path": "SPRACHE2/SURFWM.WAV",
     "voice": 2,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship seeks a sponsor."
   },
   {
     "path": "SPRACHE2/TENNIS.WAV",
     "voice": 2,
-    "text": "Play starts this afternoon."
+    "text": "The tennis tournament seeks a sponsor."
   },
   {
     "path": "SPRACHE2/TENNISVE.WAV",
     "voice": 2,
-    "text": "Play starts this afternoon."
+    "text": "The Island Open has been confirmed."
   },
   {
     "path": "SPRACHE2/TENNSTAT.WAV",
     "voice": 2,
-    "text": "Play starts this afternoon."
+    "text": "The tennis tournament is drawing a crowd."
   },
   {
     "path": "SPRACHE2/URLAUBER.WAV",
     "voice": 2,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "New holiday guests are expected on the island."
   },
   {
     "path": "SPRACHE2/ZUM1.WAV",
     "voice": 2,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Going once."
   },
   {
     "path": "SPRACHE2/ZUM2.WAV",
     "voice": 2,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Going twice."
   },
   {
     "path": "SPRACHE2/ZUM3.WAV",
     "voice": 2,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Sold!"
   },
   {
     "path": "SPRACHE3/ARBFAUL.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A strike halts construction work."
   },
   {
     "path": "SPRACHE3/BIGBEN.WAV",
@@ -952,22 +952,22 @@
   {
     "path": "SPRACHE3/ERDBEBEN.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "An earthquake has struck the island."
   },
   {
     "path": "SPRACHE3/ERDVOR.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The earthquake has passed. Damage is being assessed."
   },
   {
     "path": "SPRACHE3/EXPLOS.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Gas explosion reported at a resort."
   },
   {
     "path": "SPRACHE3/FLUGAB.WAV",
     "voice": 3,
-    "text": "The airfield reports a clear runway."
+    "text": "A plane crash has been reported."
   },
   {
     "path": "SPRACHE3/FREI.WAV",
@@ -987,137 +987,137 @@
   {
     "path": "SPRACHE3/GELD.WAV",
     "voice": 3,
-    "text": "The cash statement is available at the office."
+    "text": "The financial report is available at the island office."
   },
   {
     "path": "SPRACHE3/HAIE.WAV",
     "voice": 3,
-    "text": "The bathing area is temporarily closed."
+    "text": "Sharks sighted off the bathing beach."
   },
   {
     "path": "SPRACHE3/MSHONACH.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Beach contest finds a sponsor."
   },
   {
     "path": "SPRACHE3/MSHOSTAT.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Miss Holiday opens at the beach."
   },
   {
     "path": "SPRACHE3/MSHOVOR.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Miss Holiday seeks a sponsor."
   },
   {
     "path": "SPRACHE3/NACHLAS.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort takeover completed."
   },
   {
     "path": "SPRACHE3/NEUGEB.WAV",
     "voice": 3,
-    "text": "Business number  opens on the waterfront today."
+    "text": "A new business has opened on the island."
   },
   {
     "path": "SPRACHE3/NEUGEB1.WAV",
     "voice": 3,
-    "text": "Business number 1 opens on the waterfront today."
+    "text": "Now open: Pier Kiosk East."
   },
   {
     "path": "SPRACHE3/NEUGEB10.WAV",
     "voice": 3,
-    "text": "Business number 10 opens on the waterfront today."
+    "text": "Now open: Island Yard West."
   },
   {
     "path": "SPRACHE3/NEUGEB11.WAV",
     "voice": 3,
-    "text": "Business number 11 opens on the waterfront today."
+    "text": "Now open: Reef Pool Port."
   },
   {
     "path": "SPRACHE3/NEUGEB12.WAV",
     "voice": 3,
-    "text": "Business number 12 opens on the waterfront today."
+    "text": "Now open: Boat House Port."
   },
   {
     "path": "SPRACHE3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "Business number 13 opens on the waterfront today."
+    "text": "Now open: North Pier North."
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "Business number 14 opens on the waterfront today."
+    "text": "Now open: Island Yard North."
   },
   {
     "path": "SPRACHE3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "Business number 15 opens on the waterfront today."
+    "text": "Now open: Beach House West."
   },
   {
     "path": "SPRACHE3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "Business number 16 opens on the waterfront today."
+    "text": "Now open: Garden Inn West."
   },
   {
     "path": "SPRACHE3/NEUGEB17.WAV",
     "voice": 3,
-    "text": "Business number 17 opens on the waterfront today."
+    "text": "Now open: Tour Office Hill."
   },
   {
     "path": "SPRACHE3/NEUGEB18.WAV",
     "voice": 3,
-    "text": "Business number 18 opens on the waterfront today."
+    "text": "Now open: Market Hall Hill."
   },
   {
     "path": "SPRACHE3/NEUGEB2.WAV",
     "voice": 3,
-    "text": "Business number 2 opens on the waterfront today."
+    "text": "Now open: Garden Inn East."
   },
   {
     "path": "SPRACHE3/NEUGEB3.WAV",
     "voice": 3,
-    "text": "Business number 3 opens on the waterfront today."
+    "text": "Now open: Boat House North."
   },
   {
     "path": "SPRACHE3/NEUGEB4.WAV",
     "voice": 3,
-    "text": "Business number 4 opens on the waterfront today."
+    "text": "Now open: Sun Court North."
   },
   {
     "path": "SPRACHE3/NEUGEB5.WAV",
     "voice": 3,
-    "text": "Business number 5 opens on the waterfront today."
+    "text": "Now open: Sun Court West."
   },
   {
     "path": "SPRACHE3/NEUGEB6.WAV",
     "voice": 3,
-    "text": "Business number 6 opens on the waterfront today."
+    "text": "Now open: Market Hall West."
   },
   {
     "path": "SPRACHE3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "Business number 7 opens on the waterfront today."
+    "text": "Now open: Garden Inn Port."
   },
   {
     "path": "SPRACHE3/NEUGEB8.WAV",
     "voice": 3,
-    "text": "Business number 8 opens on the waterfront today."
+    "text": "Now open: Dune Cafe Port."
   },
   {
     "path": "SPRACHE3/NEUGEB9.WAV",
     "voice": 3,
-    "text": "Business number 9 opens on the waterfront today."
+    "text": "Now open: Tour Office Port."
   },
   {
     "path": "SPRACHE3/OELPEST.WAV",
     "voice": 3,
-    "text": "The harbor watch has closed the bay."
+    "text": "Oil has spilled into the bay."
   },
   {
     "path": "SPRACHE3/OELVOR.WAV",
     "voice": 3,
-    "text": "The harbor watch has closed the bay."
+    "text": "The oil spill in the bay has been contained."
   },
   {
     "path": "SPRACHE3/OSTER.WAV",
@@ -1137,17 +1137,17 @@
   {
     "path": "SPRACHE3/PIRANISZ.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Piranhas found before the pool opened."
   },
   {
     "path": "SPRACHE3/POOLUNF.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Pool closed after an accident."
   },
   {
     "path": "SPRACHE3/PYARAMID.WAV",
     "voice": 3,
-    "text": "Small boats can use the east landing again."
+    "text": "Auction now open for Pyramid."
   },
   {
     "path": "SPRACHE3/PYRAMID.WAV",
@@ -1167,47 +1167,47 @@
   {
     "path": "SPRACHE3/RATTE.WAV",
     "voice": 3,
-    "text": "Harbor staff are checking the stores on the pier."
+    "text": "Rats reported at a resort."
   },
   {
     "path": "SPRACHE3/RUFDOOF.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort management faces criticism."
   },
   {
     "path": "SPRACHE3/RUTSCH.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A landslide blocks access to the airfield."
   },
   {
     "path": "SPRACHE3/SABAUSZ.WAV",
     "voice": 3,
-    "text": "Small boats can use the east landing again."
+    "text": "Construction bribery uncovered."
   },
   {
     "path": "SPRACHE3/SABENT.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "A suspect has been arrested."
   },
   {
     "path": "SPRACHE3/SABOMBSZ.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Resort security has foiled an attack."
   },
   {
     "path": "SPRACHE3/SAGELDWE.WAV",
     "voice": 3,
-    "text": "The cash statement is available at the office."
+    "text": "Suspect has left the island."
   },
   {
     "path": "SPRACHE3/SAHAITAU.WAV",
     "voice": 3,
-    "text": "The bathing area is temporarily closed."
+    "text": "The shark scare investigation leads to a resort operator."
   },
   {
     "path": "SPRACHE3/SARUFSZ.WAV",
     "voice": 3,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort management faces an investigation."
   },
   {
     "path": "SPRACHE3/SCHIEF.WAV",
@@ -1227,7 +1227,7 @@
   {
     "path": "SPRACHE3/SCHMIER.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The runway has been cleaned and reopened."
   },
   {
     "path": "SPRACHE3/SPHINX.WAV",
@@ -1247,27 +1247,27 @@
   {
     "path": "SPRACHE3/SPPLEI.WAV",
     "voice": 3,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort faces a takeover."
   },
   {
     "path": "SPRACHE3/SPVERK.WAV",
     "voice": 3,
-    "text": "Small boats can use the east landing again."
+    "text": "Resort offered for sale."
   },
   {
     "path": "SPRACHE3/SPVERK2.WAV",
     "voice": 3,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Resort changes hands."
   },
   {
     "path": "SPRACHE3/STINK.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "A foul smell disrupts the resort."
   },
   {
     "path": "SPRACHE3/STINKNIC.WAV",
     "voice": 3,
-    "text": "The afternoon ferry is on schedule."
+    "text": "Resort cleanup clears the air."
   },
   {
     "path": "SPRACHE3/STONE.WAV",
@@ -1287,71 +1287,71 @@
   {
     "path": "SPRACHE3/STRASS.WAV",
     "voice": 3,
-    "text": "Maintenance crews are working along the north shore."
+    "text": "Coastal road reopens."
   },
   {
     "path": "SPRACHE3/STRKAPUT.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "The damaged route remains closed."
   },
   {
     "path": "SPRACHE3/STURM.WAV",
     "voice": 3,
-    "text": "All boats should stay in port."
+    "text": "A storm surge is hitting the coast."
   },
   {
     "path": "SPRACHE3/STURMVOR.WAV",
     "voice": 3,
-    "text": "All boats should stay in port."
+    "text": "The storm surge has passed."
   },
   {
     "path": "SPRACHE3/SURFSTAT.WAV",
     "voice": 3,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship is underway."
   },
   {
     "path": "SPRACHE3/SURFVER.WAV",
     "voice": 3,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship has a sponsor."
   },
   {
     "path": "SPRACHE3/SURFWM.WAV",
     "voice": 3,
-    "text": "High waves are breaking by the reef."
+    "text": "The surfing championship seeks a sponsor."
   },
   {
     "path": "SPRACHE3/TENNIS.WAV",
     "voice": 3,
-    "text": "Play starts this afternoon."
+    "text": "The tennis tournament seeks a sponsor."
   },
   {
     "path": "SPRACHE3/TENNISVE.WAV",
     "voice": 3,
-    "text": "Play starts this afternoon."
+    "text": "The Island Open has been confirmed."
   },
   {
     "path": "SPRACHE3/TENNSTAT.WAV",
     "voice": 3,
-    "text": "Play starts this afternoon."
+    "text": "The tennis tournament is drawing a crowd."
   },
   {
     "path": "SPRACHE3/URLAUBER.WAV",
     "voice": 3,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "New holiday guests are expected on the island."
   },
   {
     "path": "SPRACHE3/ZUM1.WAV",
     "voice": 3,
-    "text": "The lookout reports calm weather over the bay."
+    "text": "Going once."
   },
   {
     "path": "SPRACHE3/ZUM2.WAV",
     "voice": 3,
-    "text": "The promenade has reopened after the morning inspection."
+    "text": "Going twice."
   },
   {
     "path": "SPRACHE3/ZUM3.WAV",
     "voice": 3,
-    "text": "The harbor office has posted the new timetable."
+    "text": "Sold!"
   }
 ]

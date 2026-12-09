@@ -21,7 +21,6 @@ CAPTIONS = {
                 "Pier festival","Travel fair","Bay magazine","Maintenance","No schedule","When idle",
                 "Every season","Every six months","Every year","Immediately"],
     "MONATE": "January February March April May June July August September October November December".split(),
-    "NACHRICH": headlines(True),
     "NAMEN": ["Vacant land", "My business", "Alder", "Banks", "Cove", "Dune", "Ember",
               "Finch", "Gale", "Haven", "Ives", "Jade", "Keel", "Lane", "Marsh", "North",
               "Orchard", "Pike", "Reed", "Shale", "Tide", "Vale", "Wren", ""],
@@ -63,6 +62,7 @@ CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [
     name for name in buildings] + ["***"]
 ECONOMY = TABLES["MODATYP"].copy()
 ECONOMY[1] = "A"
+CAPTIONS["NACHRICH"] = headlines(True, buildings)
 del names, buildings
 
 CHALLENGES = CAPTIONS["SZENARIO"][0:12:2]

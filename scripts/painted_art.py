@@ -26,7 +26,6 @@ SCENES: dict[str, tuple[str, float, float]] = {
     "NHZOO": ("iso-villas", .18, .65),
     "EXPLOS": ("gas-explosion", .49, .61),
     "ARBFAUL": ("work-stoppage", .61, .58),
-    "SURFWM": ("regatta", .55, .52),
     "URLAUBER": ("iso-harbor", .5, .55),
 }
 
@@ -55,7 +54,8 @@ NEWS_SCENES = {
     "SAPIRANH": ("lagoon-piranhas", .51, .55),
     "STURM": ("coastal-storm", .5, .55),
     "OELPEST": ("oil-spill", .53, .60),
-    "SAOELAUF": ("marina-oil-slick", .58, .56),
+    "SAOELAUF": ("runway-cleanup", .53, .60),
+    "SURFWM": ("windsurf-finals", .55, .52),
     "ERDBEBEN": ("earthquake", .52, .57),
     "TENNIS": ("tennis-final", .5, .56),
 }

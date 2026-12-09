@@ -9,7 +9,7 @@ from overview_menu import overview_table
 from info_box import info_box_table
 from finance_menu import finance_table, statement_table
 
-from news_media import NEWS_MEDIA, headlines
+from news_media import BUILDING_NEWS_KINDS, NEWS_MEDIA, headlines
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Dünencafé", "Fahrtenbüro",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -68,7 +68,7 @@ CAPTIONS = {
                 "Hafenfest","Reisemesse","Buchtmagazin","Wartung","Ohne Termin",
                 "Bei Stillstand","Jede Saison","Jedes Halbjahr","Jedes Jahr","Sofort"],
     "MONATE": "Januar Februar März April Mai Juni Juli August September Oktober November Dezember".split(),
-    "NACHRICH": headlines(False),
+    "NACHRICH": headlines(False, BUILDINGS),
     "NAMEN": ["Freies Land", "Mein Betrieb", "Amrum", "Birk", "Caleta", "Dorn",
               "Ebbe", "Fink", "Grote", "Havel", "Ines", "Jaro", "Klint", "Lenz",
               "Moor", "Nebel", "Ostsee", "Priel", "Rabe", "Sande", "Tiden",
@@ -229,7 +229,6 @@ def event_schedule(scenario: int) -> list[str]:
         6: (12,13,14), 7: (15,16,17), 8: (18,19,20), 14: (59,60,61),
         15: (50,51,52), 38: (53,54,55), 39: (56,57,58), 40: (85,0,0),
     }
-    building_kinds = (17,18,38,39,55,56,66,67,68,62,69,70,44,46,48,50,100,104)
     rows = []
     for slot in range(41):
         first = 260 + slot*310 + scenario*(23+slot%7)
@@ -256,7 +255,7 @@ def event_schedule(scenario: int) -> list[str]:
         elif 20 <= slot < 38:
             kind = 6
             message = 67 + slot-20
-            building = building_kinds[slot-20]
+            building = BUILDING_NEWS_KINDS[slot-20]
         else:
             # Accounting arms the balance milestone rows during play.
             threshold,first,last = 0,0,2_000_000

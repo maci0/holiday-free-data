@@ -391,10 +391,17 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     duration = 6 if intro else 3
     scene_name = {
         "haitauch": "HAI",
+        "miss": "MSBIKINI",
         "oel": "OELPEST",
         "piranhas": "SAPIRANH",
+        "pleite": "SPPLEI",
         "ratten": "SARATTE",
+        "saufbier": "ARBFAUL",
+        "spreng": "SABOMB",
+        "stink": "STINK",
+        "surfwm": "SURFWM",
         "tennis": "TENNIS",
+        "tuschel": "SARUF",
     }.get(path.stem.lower())
     scene = painting(scene_name, (w * 2, h * 2), ART) if scene_name else None
     background, master = scene if scene else (None, None)
