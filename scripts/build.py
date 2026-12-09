@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import random
 import subprocess
+import struct
 import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from tempfile import TemporaryDirectory
@@ -240,6 +241,33 @@ def effect(rate: int, key: int, name: str) -> bytes:
     return bytes(samples)
 
 
+def harbor_audio(name: str, key: int) -> bytes:
+    rate = 48000
+    rng = random.Random(key)
+    samples = bytearray()
+    swell = foam = phase = 0.0
+    for index in range(3 * rate):
+        t = index / rate
+        if name == "brandung":
+            noise = rng.uniform(-1, 1)
+            swell += .007 * (noise - swell)
+            foam += .17 * (noise - foam)
+            breaker = math.exp(-((t - 1.12) / .47) ** 2)
+            wash = math.exp(-((t - 1.65) / .78) ** 2)
+            value = 2.8 * wash * swell + 1.6 * breaker * (foam - swell)
+        else:
+            call = (t - .22) % .65
+            pitch = 660 + 470 * math.exp(-((call - .15) / .11) ** 2)
+            phase += TAU * pitch / rate
+            onset = min(1, call / .04)
+            decay = max(0, 1 - call / .36) ** 2
+            voice = math.sin(phase) + .49 * math.sin(2 * phase) + .28 * math.sin(3 * phase)
+            value = .42 * onset * decay * voice if .22 <= t < 2.3 else 0
+        sample = value * min(1, t / .12, (3 - t) / .20)
+        samples.extend(struct.pack("<h", round(24576 * max(-1, min(1, sample)))))
+    return bytes(samples)
+
+
 def write_wave(path: Path, samples: bytes, rate: int) -> None:
     with wave.open(str(path), "wb") as wav:
         wav.setparams((1, 1, rate, 0, "NONE", "not compressed"))
@@ -403,6 +431,16 @@ def build(entry: Entry) -> dict[str, object]:
                    "-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path))
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
+        elif name in {"brandung", "moew2"}:
+            master = ART / f"{name}.flac"
+            samples = harbor_audio(name, key)
+            pcm_input = ("-f", "s16le", "-ar", "48000", "-ac", "1", "-i", "pipe:0")
+            if relative.parts[0] == "SOUND":
+                ffmpeg(*pcm_input, str(master), input_data=samples)
+            ffmpeg(*pcm_input, "-af", f"aresample={rate}:osf=u8:dither_method=triangular",
+                   "-c:a", "pcm_u8", str(path), input_data=samples)
+            row["source"] = master.relative_to(ROOT).as_posix()
+            row["method"] = "Original harbor ambience from a 48 kHz lossless master"
         else:
             write_wave(path,effect(rate,key,name),rate)
             row["method"] = "Synthesized effects, mono PCM"

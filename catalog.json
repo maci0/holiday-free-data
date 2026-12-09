@@ -4284,10 +4284,11 @@
     "path": "SOUND/BRANDUNG.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original harbor ambience from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/brandung.flac",
     "file": "pack/SOUND/BRANDUNG.WAV",
-    "sha256": "b8ecda981819dac5e707a2c3133a196a014fe58dfe82c7b5df54b64a38577019"
+    "sha256": "f4a77539b3ac00edc2720734e308862a54228ea2d6444accfd364e674c6283a8"
   },
   {
     "path": "SOUND/BREMS8B.WAV",
@@ -4518,10 +4519,11 @@
     "path": "SOUND/MOEW2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original harbor ambience from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/moew2.flac",
     "file": "pack/SOUND/MOEW2.WAV",
-    "sha256": "294ae0d862180d98ce4a7c0fca8a3deaa22aa1db8a6c4c5cdbcf31fbb4815983"
+    "sha256": "93d7c445f84aa38cea1b3e2342d35f92f1df03baf00e0fd36dd76d4fcac09fdd"
   },
   {
     "path": "SOUND/NEBEL48B.WAV",
@@ -4644,10 +4646,11 @@
     "path": "SOUNDLO/BRANDUNG.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original harbor ambience from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/brandung.flac",
     "file": "pack/SOUNDLO/BRANDUNG.WAV",
-    "sha256": "a12b5288359337b7fbf545288c7d70eb4f145d68c257a0e3e94ad6cfe4f30490"
+    "sha256": "770b58b566383799d0d4e6b17ee667bf91d83e386f2957a3392de54c10f80789"
   },
   {
     "path": "SOUNDLO/BREMS8B.WAV",
@@ -4878,10 +4881,11 @@
     "path": "SOUNDLO/MOEW2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Synthesized effects, mono PCM",
+    "method": "Original harbor ambience from a 48 kHz lossless master",
     "edition": "Shared",
+    "source": "art/moew2.flac",
     "file": "pack/SOUNDLO/MOEW2.WAV",
-    "sha256": "c06559ef9a7df2a1084fb754365aea6438d3b377f3599130229f3cab31ad07c6"
+    "sha256": "6fd3a10f17ecdb25266a9eec42fa7651dafa4ea4bb1005256e6abb6d733c769e"
   },
   {
     "path": "SOUNDLO/NEBEL48B.WAV",

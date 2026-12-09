@@ -75,13 +75,17 @@ def main() -> None:
                 with wave.open(str(path)) as audio:
                     assert audio.getnchannels() == audio.getsampwidth() == 1
                     assert audio.getnframes() > 0
-                    if "source" in row:
-                        assert row["path"] in dialogue, path
-                        assert audio.getframerate() == 22050, path
+                    assert audio.getframerate() == (11025 if path.parent.name == "SOUNDLO" else 22050), path
+                    if row["path"] in dialogue:
                         assert .5 <= audio.getnframes()/audio.getframerate() <= 20, path
                         frames = audio.readframes(audio.getnframes())
                         assert min(frames) > 0 and max(frames) < 255, path
                         assert max(frames)-min(frames) >= 35, path
+                    elif "source" in row:
+                        assert audio.getnframes() == 3 * audio.getframerate(), path
+                        frames = audio.readframes(audio.getnframes())
+                        assert min(frames) > 0 and max(frames) < 255, path
+                        assert max(frames) - min(frames) >= 35, path
             case "mid":
                 assert raw[:4] == b"MThd" and raw[14:18] == b"MTrk", path
                 assert int.from_bytes(raw[18:22], "big") == len(raw) - 22
