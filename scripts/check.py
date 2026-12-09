@@ -172,19 +172,10 @@ def main() -> None:
                             int(footprint[i:i+5]) for i in range(0, 40, 5)
                         )
                         sprites_by_bank[bank].update(lines[first:first+count])
-                    for bank, sheet in bank_names.items():
-                        with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
-                            for line in sprites_by_bank[bank]:
-                                height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))
-                                assert (roof, ground) == (0, 1), path
-                                assert mx == x+width and y == my
-                                assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
-                                mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
-                                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
                     for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
-                    airfield_frames = []
+                    airfield_frames: set[bytes] = set()
                     airfield_kinds = {kind: width*height for width, height, kinds in AIRFIELD_TIERS for kind in kinds}
                     for kind, tile_count in airfield_kinds.items():
                         _, _, first, columns, height, _, count, bank = (
@@ -194,8 +185,23 @@ def main() -> None:
                         frames = lines[first:first+count]
                         assert all(int(line[:5]) == AIRFIELD_TILE_HEIGHT and
                                    int(line[30:35]) == AIRFIELD_LIFT for line in frames)
-                        airfield_frames.extend(frames)
-                    assert len(set(airfield_frames)) == sum(airfield_kinds.values())
+                        airfield_frames.update(frames)
+                    assert len(airfield_frames) == sum(airfield_kinds.values())
+                    for bank, sheet in bank_names.items():
+                        with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
+                            for line in sprites_by_bank[bank]:
+                                height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))
+                                assert roof == 0 and ground == int(line not in airfield_frames), path
+                                assert mx == x+width and y == my
+                                assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
+                                mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
+                                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+                                if line in airfield_frames:
+                                    for row in range(width // 2):
+                                        inset = abs(2*row + 1 - width // 2)
+                                        diamond = mask.crop((inset, AIRFIELD_LIFT + row,
+                                                             width-inset, AIRFIELD_LIFT + row + 1))
+                                        assert diamond.getbbox() is None, (path, x, y, row)
                 if path.stem.upper().startswith("EREIGN"):
                     lines = raw.splitlines()
                     assert len(lines) == 41 and all(len(line) == 120 for line in lines), path
