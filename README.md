@@ -8,6 +8,8 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 | --- | --- |
 | [![Completed sports facilities in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
 
+[![Full English game window showing landscaped island parks](screenshots/island-parks.png)](screenshots/island-parks.png)
+
 ## Browse the catalog
 
 Run from the repository root.
