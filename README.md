@@ -52,7 +52,7 @@ MIDI and movie audio use the game's existing playback paths.
 
 ## Build
 
-Use Python 3.11 or newer, Pillow 12 or newer, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
+Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
 The build crops the high-resolution masters to the game's canvas sizes and writes

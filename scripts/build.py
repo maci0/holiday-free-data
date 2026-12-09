@@ -1,4 +1,5 @@
 """Render the replacement pack and browser previews from format metadata."""
+from io import BytesIO
 import hashlib
 import json
 import math
@@ -51,7 +52,7 @@ CLIPS = {
     "haitauch": "Schatten im Riff", "miss": "Wahl am Strand", "oel": "Alarm vor der Bucht",
     "piranhas": "Unruhe im Wasser", "pleite": "Ein stiller Kai", "ratten": "Spuren am Pier",
     "saufbier": "Fest am Hafen", "spreng": "Abriss am Morgen", "stink": "Wind vom Ufer",
-    "sunflow": "Sonne ueber dem Riff", "surfwm": "Wellen vor der Kueste",
+    "sunflow": "Sonne über dem Riff", "surfwm": "Wellen vor der Kueste",
     "tennis": "Finale am Meer", "tuschel": "Geruechte am Kai",
 }
 
@@ -234,6 +235,23 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     return control(size, name)
 
 
+def write_icon(path: Path, artwork: Image.Image) -> None:
+    sizes = (16, 32, 48)
+    directory = bytearray(struct.pack("<HHH", 0, 1, len(sizes)))
+    frames = bytearray()
+    for size in sizes:
+        bitmap = BytesIO()
+        artwork.resize((size, size), Image.Resampling.LANCZOS).save(bitmap, format="DIB")
+        dib = bitmap.getvalue()
+        # Win16 ICO stores bottom-up color and transparency planes with DWORD-aligned rows.
+        mask = bytes(((size + 31) // 32) * 4 * size)
+        frame = dib[:8] + struct.pack("<i", size * 2) + dib[12:] + mask
+        offset = 6 + len(sizes) * 16 + len(frames)
+        directory.extend(struct.pack("<BBBBHHII", size, size, 0, 0, 1, 24, len(frame), offset))
+        frames.extend(frame)
+    path.write_bytes(directory + frames)
+
+
 def effect(rate: int, key: int, name: str) -> bytes:
     rng = random.Random(key)
     duration = 1.8 if any(t in name for t in ("brandung", "motor", "disco", "elektr", "flieg")) else .25 + key%75/100
@@ -389,7 +407,9 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     # Cinepak's 4x4 blocks require whole dimensions.
     w,h = (max(4,(n+3)//4*4) for n in size)
     frames: list[bytes] = []
-    font = ImageFont.load_default(size=max(11,h//15))
+    font_size = max(11, h // 15)
+    font = (ImageFont.load_default(size=font_size) if title.isascii() else
+            ImageFont.truetype("DejaVuSans.ttf", size=font_size))
     name = path.stem.lower()
     intro = name in {"sunflow", "titel"}
     fps = (15 if path.stem.lower()=="sunflow" else (12 if path.parent.name=="FILMLO" else 25)) if intro else 16
@@ -413,7 +433,7 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     scene = painting(scene_name, (w * 2, h * 2), ART) if scene_name else None
     background, master = scene if scene else (None, None)
     if intro:
-        master = ART / "airstrip.webp"
+        master = ART / ("resort-bay.webp" if name == "sunflow" else "airstrip.webp")
         with Image.open(master) as source:
             background = ImageOps.fit(source.convert("RGB"),(w*2,h*2),Image.Resampling.LANCZOS)
     for i in range(fps*duration):
@@ -521,7 +541,7 @@ def build(entry: Entry) -> dict[str, object]:
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
     elif kind == "ico":
-        postcard((64,64), key).save(path, sizes=[(16,16),(32,32),(48,48)], bitmap_format="bmp")
+        write_icon(path, postcard((192, 192), key))
         row["method"] = "Original coastal illustration"
     elif kind == "score":
         path.write_bytes(bytes(10 * 7 * (3 * 21 + 4)))
@@ -565,7 +585,8 @@ def build(entry: Entry) -> dict[str, object]:
         row["preview"] = preview.with_suffix(".webm").relative_to(ROOT).as_posix()
         row["poster"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
         if name in {"sunflow","titel"}:
-            row["method"] = "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM"
+            setting = "coastal" if name == "sunflow" else "airstrip"
+            row["method"] = f"Original animated {setting} scene and soundtrack, Cinepak and MS ADPCM"
         elif name in ENDING_SCENES:
             row["method"] = "Original ending illustration with animated camera, Cinepak"
         elif master is not None:

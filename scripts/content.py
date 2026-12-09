@@ -84,7 +84,7 @@ CAPTIONS = {
         "Gästebuch", "Zähle bis Ende 2016 insgesamt 120.000 Übernachtungsgäste in den letzten zwölf Abrechnungen.",
         "Inselkrone", "Bleibe bis Ende 2016 als einziger Betrieb zahlungsfähig.",
         "Riffblick", "Beherberge bis Ende 2026 mindestens 4.000 Gäste in teuren Unterkünften.",
-        "Westwind", "Baue bis Ende 2006 einen Surfverleih mit mindestens 4.000 Plätzen auf.",
+        "Westwind", "Erreiche bis Ende 2006 insgesamt 4.000 Plätze in deinen Surfverleihen.",
         "Stille Lagune", "Erreiche bis Ende 2016 eine Inselwertung über 70 und 12.000 Gäste in zwölf Abrechnungen.",
         "Inselaufgaben",
     ],

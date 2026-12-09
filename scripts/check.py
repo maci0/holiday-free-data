@@ -9,7 +9,7 @@ from pathlib import Path
 import sys
 import wave
 
-from PIL import Image
+from PIL import IcoImagePlugin, Image
 
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from building_art import HARBOR_KINDS
@@ -63,6 +63,11 @@ def main() -> None:
                 with Image.open(path) as image:
                     image.load()
                     assert image.format == row["kind"].upper(), path
+                    if row["kind"] == "ico":
+                        assert isinstance(image, IcoImagePlugin.IcoImageFile), path
+                        for size in (16, 32, 48):
+                            frame = image.ico.getimage((size, size))
+                            assert frame.convert("RGBA").getchannel("A").getextrema() == (255, 255), path
                     if row["kind"] == "bmp":
                         assert image.mode == "P", path
                         expected = dimensions[(row["edition"] == "English",row["path"])]

@@ -570,13 +570,13 @@
     "path": "FILMHI/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
+    "method": "Original animated coastal scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "German",
+    "source": "art/resort-bay.webp",
     "preview": "browser/previews/de/FILMHI/Sunflow.webm",
     "poster": "browser/previews/de/FILMHI/Sunflow.png",
-    "source": "art/airstrip.webp",
     "file": "pack/FILMHI/Sunflow.avi",
-    "sha256": "1a505c0d8f59c073767b7720a84affaeb089feb990292f0b6f0492dac3415896"
+    "sha256": "defc6e0c887d43f668fe9808e4fabb38ce6d73807f39c8d51ce6699e698ea52b"
   },
   {
     "path": "FILMHI/Surfwm.avi",
@@ -846,13 +846,13 @@
     "path": "FILMLO/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
+    "method": "Original animated coastal scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "German",
+    "source": "art/resort-bay.webp",
     "preview": "browser/previews/de/FILMLO/Sunflow.webm",
     "poster": "browser/previews/de/FILMLO/Sunflow.png",
-    "source": "art/airstrip.webp",
     "file": "pack/FILMLO/Sunflow.avi",
-    "sha256": "1a505c0d8f59c073767b7720a84affaeb089feb990292f0b6f0492dac3415896"
+    "sha256": "defc6e0c887d43f668fe9808e4fabb38ce6d73807f39c8d51ce6699e698ea52b"
   },
   {
     "path": "FILMLO/Surfwm.avi",
@@ -1529,7 +1529,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/EXITFORM.png",
     "file": "pack/GRAFIK/EXITFORM.BMP",
-    "sha256": "fe9204e81f408338c1f7673cf3b45db78ad1e9f8aa93a546779e50246fc6d3a4"
+    "sha256": "eebb4976b4e07cbbade7ad41046d4d7d1cf98c33761097fbf2b476263da2a3f4"
   },
   {
     "path": "GRAFIK/EXPLOS.BMP",
@@ -4229,7 +4229,7 @@
     "method": "Original coastal illustration",
     "edition": "Shared",
     "file": "pack/HOLIDA1A.ICO",
-    "sha256": "2e354336464c9bb840163463d516c31504c8b3944f5b5f25d52a74fe7074e956"
+    "sha256": "5d865b7ed9b90b347ea97f250b25f1a1763eeccec29deeaf3c53c5cd4b9ca423"
   },
   {
     "path": "MAPS/TUTORIAL.MAP",
@@ -8034,7 +8034,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SZENARIO.TXT",
-    "sha256": "e7c4c45f17e29a9dc47e6f53c39bd82184cce681e91a2cc7c6869c3927504bd7"
+    "sha256": "835e912328d6233198604eca66a58ac011a65751ff6eeb442d5259d9958cd904"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11523,7 +11523,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "1c904433c83c19d30dd61400864e6a4e22bd22429c75a8965da284edb96cb7f9"
+    "sha256": "174c9a1b10296097ce6daf924e1df937887b580dae4b12721fa1e0a6f8ba07d6"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11785,19 +11785,19 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "1c904433c83c19d30dd61400864e6a4e22bd22429c75a8965da284edb96cb7f9"
+    "sha256": "174c9a1b10296097ce6daf924e1df937887b580dae4b12721fa1e0a6f8ba07d6"
   },
   {
     "path": "FILMHI/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
+    "method": "Original animated coastal scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "English",
+    "source": "art/resort-bay.webp",
     "preview": "browser/previews/en/FILMHI/Sunflow.webm",
     "poster": "browser/previews/en/FILMHI/Sunflow.png",
-    "source": "art/airstrip.webp",
     "file": "english-overlay/FILMHI/Sunflow.avi",
-    "sha256": "1c1381370ed450079ac82a738f21191bf9fe1cb05087e0c45028aa9c7a63de71"
+    "sha256": "abe5177781922d0bc4b2936c3b8820e5d95eabcf9a9e76f4ed3fd89eee3f2ac3"
   },
   {
     "path": "FILMHI/Titel.avi",
@@ -11815,13 +11815,13 @@
     "path": "FILMLO/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original animated airstrip scene and soundtrack, Cinepak and MS ADPCM",
+    "method": "Original animated coastal scene and soundtrack, Cinepak and MS ADPCM",
     "edition": "English",
+    "source": "art/resort-bay.webp",
     "preview": "browser/previews/en/FILMLO/Sunflow.webm",
     "poster": "browser/previews/en/FILMLO/Sunflow.png",
-    "source": "art/airstrip.webp",
     "file": "english-overlay/FILMLO/Sunflow.avi",
-    "sha256": "1c1381370ed450079ac82a738f21191bf9fe1cb05087e0c45028aa9c7a63de71"
+    "sha256": "abe5177781922d0bc4b2936c3b8820e5d95eabcf9a9e76f4ed3fd89eee3f2ac3"
   },
   {
     "path": "FILMLO/Titel.avi",

@@ -30,6 +30,10 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
             bright,shadow = (INK,HIGHLIGHT) if pressed else (HIGHLIGHT,INK)
             d.line((2,h-3,2,2,w-3,2), fill=bright, width=border)
             d.line((3,h-3,w-3,h-3,w-3,3), fill=shadow, width=border)
+    if name == "EXITFORM":
+        d.rectangle((3, 3, w - 4, 19), fill=INK)
+        d.rectangle((3, h - 25, w - 4, h - 4), fill=DEEP)
+        return image
     if w >= 180 and h >= 90:
         panel(d,w,h,name)
         return image
@@ -40,7 +44,7 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
     x,y = w//2,h//2
     radius = min(19, min(size)//3)
     line = max(1,radius//4)
-    if name.startswith(("CLOSE","EXIT","MENUEX")):
+    if name == "EXITBUPR" or name.startswith(("CLOSE", "MENUEX")):
         d.line((x-radius,y-radius,x+radius,y+radius),fill=PAPER,width=line)
         d.line((x-radius,y+radius,x+radius,y-radius),fill=PAPER,width=line)
     elif name.startswith(("MINIM","MINIMIZ")):

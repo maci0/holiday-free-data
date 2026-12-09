@@ -34,7 +34,7 @@ CAPTIONS = {
         "Guest book", "Reach a total of 120,000 lodging guests across twelve accounting periods before 2017.",
         "Island crown", "Outlast every rival without going bankrupt before 2017.",
         "Reef view", "Attract 4,000 guests to premium lodgings before 2027.",
-        "West wind", "Build a surf rental business with capacity for 4,000 before 2007.",
+        "West wind", "Reach a combined surf-rental capacity of 4,000 before 2007.",
         "Still lagoon", "Reach an island rating above 70 and 12,000 guests across twelve accounting periods before 2017.",
         "Island challenges",
         "Headland light", "Leave exactly one land region with at least 42 tiles before 2016.",
