@@ -136,7 +136,7 @@ CAPTIONS.update({
                  "Competition", "Weather", "Events", "Map view", "Ownership", "Damage",
                  "Clear overlay", "Automation", "Monthly report", "Auction prompts",
                  "Context hints", "Animations", "Link difficulty", "Done", "Records", "Credits",
-                 "Morning Ferry", "Last Boat", "Glasswater", "Strand Samba", "On the Cape", "Market Steps", "Cast Off"],
+                 "Morning Ferry", "Last Boat", "Glasswater", "Strand Samba", "Headland", "Market Steps", "Cast Off"],
 })
 
 

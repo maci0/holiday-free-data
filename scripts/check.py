@@ -414,6 +414,12 @@ def check_render_tables(directory: Path) -> None:
     menu = (directory.parent / "TEXTE" / "UMENU.TXT").read_bytes().splitlines()
     for caption, width in ((menu[9], 76), (menu[10], 76), (menu[6] + b"_" + menu[7], 103)):
         assert sum(glyph_advances[byte] for byte in caption) <= width, caption
+    # The free-data build reads seven track labels after the 26 settings captions; each runs
+    # from x 44 to the radio button at x 146 in the settings window.
+    tracks = (directory.parent / "TEXTE" / "OPTIONEN.TXT").read_bytes().splitlines()[26:]
+    assert len(tracks) == 7, tracks
+    for track in tracks:
+        assert sum(glyph_advances[byte] for byte in track) <= 100, track
 
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]
