@@ -27,7 +27,7 @@ Island map
 Label 13
 Options
 Label 14
-Save
+Close
 Label 15
 Finances
 Label 16

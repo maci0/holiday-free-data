@@ -44,7 +44,7 @@ CAPTIONS = {
         "Turning tide", "Stay solvent until 2001.",
         "The far shore", "On every island, host over half its lodging capacity before 2026.",
     ],
-    "UEBERMAP": ["Island overview", "Rotate"],
+    "UEBERMAP": ["Map", "Island overview"],
     "UMENU": ["Business directory","Name","Occupancy","Condition","Return","Sort",
               "Previous page","Next page","Show","All businesses","Close"],
     "WASNUN": ["Open map", "Create island", "Prepare game", "Survey coast"],
@@ -79,7 +79,7 @@ CAPTIONS["BAUMENU"] = [
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((
         "Island works", "Leave the game?", "Return to port", "OK", "Cancel",
-        "£", "Saved games", "Load", "Save", "New game", "Exit", "Island map", "Options", "Save",
+        "£", "Saved games", "Load", "Save", "New game", "Exit", "Island map", "Options", "Close",
         "Finances", "New game", "Build", "Rotate", "Finances", "News", "Help", "Business list",
         "Disaster cover", "Monthly premium", "Delete"
     )) for line in (f"Label {i+1}", label)

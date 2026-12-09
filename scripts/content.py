@@ -89,7 +89,7 @@ CAPTIONS = {
         "Stille Lagune", "Erreiche bis Ende 2016 eine Inselwertung über 70 und 12.000 Gäste in zwölf Abrechnungen.",
         "Inselaufgaben",
     ],
-    "UEBERMAP": ["Übersicht der Insel", "Drehen"],
+    "UEBERMAP": ["Karte", "Inselübersicht"],
     "UMENU": ["Betriebsliste","Name","Belegung","Zustand","Ertrag","Sortieren",
               "Vorherige Seite","Nächste Seite","Anzeigen","Alle Betriebe","Schließen"],
     "WASNUN": ["Karte öffnen", "Insel anlegen", "Spiel vorbereiten", "Küste vermessen"],
@@ -131,7 +131,7 @@ CAPTIONS["BAUMENU"] = [
 CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     line for i,label in enumerate((
         "Inselbetrieb", "Spiel verlassen?", "Rückkehr zum Hafen", "OK", "Zurück",
-        "DM", "Spielstände", "Laden", "Speichern", "Neues Spiel", "Beenden", "Inselkarte", "Optionen", "Speichern",
+        "DM", "Spielstände", "Laden", "Speichern", "Neues Spiel", "Beenden", "Inselkarte", "Optionen", "Schließen",
         "Finanzen", "Neues Spiel", "Bauen", "Drehen", "Finanzen", "Nachrichten", "Hilfe",
         "Betriebsliste", "Katastrophenschutz", "Kosten pro Monat"
     )) for line in (f"Text {i+1}", label)

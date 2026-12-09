@@ -3432,7 +3432,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/SCROLL1.png",
     "file": "pack/GRAFIK/SCROLL1.BMP",
-    "sha256": "daf6e67cccde33f27e9e0ad7ce35049b3bbd7ba2a9a516c136dfb1f0e33b47b8"
+    "sha256": "767a38b9048c65f37a3022459587e060a36dcc156ce676847ed4a7e9a6b69c70"
   },
   {
     "path": "GRAFIK/SCROLLI.BMP",
@@ -4062,7 +4062,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEBERMA2.png",
     "file": "pack/GRAFIK/UEBERMA2.BMP",
-    "sha256": "c371d1415887f90aa3eba495090dd6413499a8e0d2ab5aaccbabc7a6f600682a"
+    "sha256": "f42479a52f608c0417cb117a222b7ef38a67ba2af8a1604ff1d67798c9938bd7"
   },
   {
     "path": "GRAFIK/UEBIGMEN.BMP",
@@ -4072,7 +4072,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEBIGMEN.png",
     "file": "pack/GRAFIK/UEBIGMEN.BMP",
-    "sha256": "42c48ab41d17b3cf8bfaf1bbd4b0f690e2404b82cb4976f4f69e1fabab32f0e6"
+    "sha256": "2c1c8d27db4b6fb0cca90ba377ccd0864c3c16e10e19bb4aa10b15f70ff5f9a9"
   },
   {
     "path": "GRAFIK/UEBIGNS.BMP",
@@ -4082,7 +4082,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEBIGNS.png",
     "file": "pack/GRAFIK/UEBIGNS.BMP",
-    "sha256": "270ae3e23e60f1447cb9b6da45a42f92492dd35430a31ce5bae239c8b7c4e876"
+    "sha256": "b4fc24a475211a9c437be4a6509ab127934b889631b2b588363abca8935e992f"
   },
   {
     "path": "GRAFIK/UEBIGPRE.BMP",
@@ -4102,7 +4102,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEBIGUEB.png",
     "file": "pack/GRAFIK/UEBIGUEB.BMP",
-    "sha256": "602e8613c3b3fe363f3bc94500f252d66c44ecf6af56cb74a755d3e80416438a"
+    "sha256": "e9157e5438730079e5a562b0d1a192ad48110cbdc86414e95371bfd4f0d43de7"
   },
   {
     "path": "GRAFIK/UEHOEBUT.BMP",
@@ -4132,7 +4132,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UEMENPRE.png",
     "file": "pack/GRAFIK/UEMENPRE.BMP",
-    "sha256": "b83fb5fe566a1ed4e3dfe3fe0b5690252b48a809c257886fd98da3957ae4c196"
+    "sha256": "c1d69b444984f3deecd2aac58b1193c4e92d26c69cbc01585bfaa0725f8521fb"
   },
   {
     "path": "GRAFIK/UERECHT.BMP",
@@ -4142,7 +4142,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UERECHT.png",
     "file": "pack/GRAFIK/UERECHT.BMP",
-    "sha256": "90c5e8061177132d2c213d7240976047233b746b5f11c5927fa07bc4ab793649"
+    "sha256": "9727c5aa9e21e8b92c2606ca10f848eb90cecd543a96e4c91b0a1111b75df94a"
   },
   {
     "path": "GRAFIK/UESCHBUT.BMP",
@@ -4172,7 +4172,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UESMAMEN.png",
     "file": "pack/GRAFIK/UESMAMEN.BMP",
-    "sha256": "af7c0e856fd7c0334e239458bff6ae1fbf709f6438582c297780e5964858d5d5"
+    "sha256": "10867afb00c5b65bb369a470efaf3617e7f59b6aaff964e457c925bf96484bb7"
   },
   {
     "path": "GRAFIK/UESMANS.BMP",
@@ -4182,7 +4182,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UESMANS.png",
     "file": "pack/GRAFIK/UESMANS.BMP",
-    "sha256": "b82bc93685005c4167da0fc42310884f1bcaaf0b17e806626d8da2c315011e8e"
+    "sha256": "2372f625e4437bf36a60eb429a42235610667e9b5062b75b64696adee784065c"
   },
   {
     "path": "GRAFIK/UESMAPRE.BMP",
@@ -4202,7 +4202,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/UESMAUEB.png",
     "file": "pack/GRAFIK/UESMAUEB.BMP",
-    "sha256": "9750f193c786162338f1aca3bc3eef3f2c0146cece0f2dd4375bb9466e254584"
+    "sha256": "f39e453caa47133d758d5512ab4a8698f729f8f56115abac1a28a35333670333"
   },
   {
     "path": "GRAFIK/URLAUBER.BMP",
@@ -8019,7 +8019,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "6eb70797b9fda35996f92a57b8386c735e5b7a7234c5b5fb99f35adb0bbf4d46"
+    "sha256": "8dd13a9e294443c7451c3ae7f0b8535a966354aa42121de52216f28e56a65586"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -8046,7 +8046,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/UEBERMAP.TXT",
-    "sha256": "1f0d4a3d5f343ce4d88c18f5f013fb351c94525137f76e14ee2577dded542fb9"
+    "sha256": "ce42cb6d6cd253235ef9cc93099d19290e6e9387dd3e3fbad072a139e33355d9"
   },
   {
     "path": "TEXTE/UMENU.TXT",
@@ -11508,7 +11508,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SONSTIGE.TXT",
-    "sha256": "c17440b3099a1ebfb8aa5a98d3a1e4bf54554d8d8feb4e7baea38f214c15d2ad"
+    "sha256": "6c92b807f50ac0aecaa6324a8a3b271201b11930ee900aca6a34179f0ac98bc7"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11535,7 +11535,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/UEBERMAP.TXT",
-    "sha256": "6c17a686b628172888beaf9f9a47aaecd4de5d79a29bae0a01390afef5204f38"
+    "sha256": "fc0389c3d1ab9fa1bcf11c1f9493cf2abdc8fe9c722c4c20507fa34006f789cb"
   },
   {
     "path": "TEXTE/UMENU.TXT",
@@ -11748,7 +11748,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/sonstige.txt",
-    "sha256": "c17440b3099a1ebfb8aa5a98d3a1e4bf54554d8d8feb4e7baea38f214c15d2ad"
+    "sha256": "6c92b807f50ac0aecaa6324a8a3b271201b11930ee900aca6a34179f0ac98bc7"
   },
   {
     "path": "UPGRADE/startsz1.bmp",

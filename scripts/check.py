@@ -15,6 +15,7 @@ from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HA
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
+from overview_menu import VIEWPORT_OUTLINES
 from terrain_art import RIVERS, SLOPES
 
 SCENARIO_IDS = {
@@ -186,6 +187,20 @@ def main() -> None:
                 assert "kein" not in references
 
     graphics = ROOT / "pack" / "GRAFIK"
+    with Image.open(graphics / "UEBERMA2.BMP") as overview:
+        rgb = overview.convert("RGB")
+        assert set(rgb.crop((0, 0, 48, 38)).get_flattened_data()) == {(45, 100, 117)}
+        assert len({rgb.getpixel((x, 36)) for x in range(48, 62, 2)}) == 6
+    with Image.open(graphics / "UERECHT.BMP") as outline:
+        for mask_at, color_at, (width, height), _ in VIEWPORT_OUTLINES:
+            x, y = mask_at
+            u, v = color_at
+            mask = outline.convert("RGB").crop((x, y, x + width, y + height))
+            fill = outline.convert("RGB").crop((u, v, u + width, v + height))
+            assert set(mask.get_flattened_data()) == {(0, 0, 0), (255, 255, 255)}
+            assert all((color == (0, 0, 0)) == (pixel == (255, 255, 255)) for pixel, color in
+                       zip(mask.get_flattened_data(), fill.get_flattened_data(), strict=True))
+
     with Image.open(graphics / "AUKTBILD.BMP") as scene, Image.open(graphics / "AUKTANIM.BMP") as frames:
         for (x, y, width, height), positions in zip(PATCHES, FRAME_POSITIONS, strict=True):
             left, top = positions[0]

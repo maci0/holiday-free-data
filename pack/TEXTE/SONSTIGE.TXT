@@ -27,7 +27,7 @@ Inselkarte
 Text 13
 Optionen
 Text 14
-Speichern
+Schlieﬂen
 Text 15
 Finanzen
 Text 16

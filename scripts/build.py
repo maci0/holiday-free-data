@@ -27,7 +27,7 @@ from island_layout import design
 from main_toolbar import map_strip, toolbar
 from news_ui import monitor
 from painted_art import ENDING_SCENES, LANDMARK_PANELS, NEWS_SCENES, painting
-from overview_menu import map_menu_bitmap
+from overview_menu import map_atlas, map_menu_bitmap, map_thumb, map_window_bitmap, viewport_outline
 from finance_menu import finance_menu_bitmap, finance_panel
 from info_box import info_box_bitmap
 from terrain_art import ground_atlas
@@ -204,6 +204,14 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return build_menu_bitmap(size)
     if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR", "STKN", "STKNPR"}:
         return construction_button(size, name)
+    if name == "UEBERMA2":
+        return map_atlas(size)
+    if name == "UERECHT":
+        return viewport_outline(size)
+    if name in {"UEBIGUEB", "UESMAUEB", "UEBIGNS", "UESMANS"}:
+        return map_window_bitmap(name, size)
+    if name == "SCROLL1":
+        return map_thumb(size)
     if name in {"UEBIGMEN","UESMAMEN","UEMENPRE"}:
         return map_menu_bitmap(size, name=="UEMENPRE")
     if name.startswith("GFXGROU"):
