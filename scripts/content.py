@@ -161,7 +161,7 @@ CAPTIONS.update({
         "Aufnehmen", "Tilgen", "Vorperiode", "Laufende Periode", "Einnahmen",
         "Ferienhäuser", "Hotels", "Gastronomie", "Andere Betriebe", "Ausgaben",
         "Ferienhäuser", "Hotels", "Gastronomie", "Andere Betriebe", "Neubauten",
-        "Werbung", "Zinsen", "Sonstiges", "Periodensumme", "Kontostand",
+        "Werbung", "Zinsen", "Sonstiges", "Periodensumme", "Saldo",
         "Kredit", "Schließen",
     ],
     "HAUPTSCH": [line for i,text in enumerate(("Inselbetrieb", "Hafen schließen?", "Beenden",
