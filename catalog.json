@@ -1851,61 +1851,61 @@
     "path": "GRAFIK/IBBLNK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "High-contrast business details and native controls",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBLNK.png",
     "file": "pack/GRAFIK/IBBLNK.BMP",
-    "sha256": "05a6e3efd1f5ac2f26c4fee56c2fc93202ae2e80eb4b93d302a92b75666af2e1"
+    "sha256": "7bacadaddeef150ceb275d610d665f1317affe08bf422e3c4a52291e93010399"
   },
   {
     "path": "GRAFIK/IBBLNKPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "High-contrast business details and native controls",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBLNKPR.png",
     "file": "pack/GRAFIK/IBBLNKPR.BMP",
-    "sha256": "a27e2c960bf36012593faa88572d0fdb467f2248616611601c4e402f8c535c1d"
+    "sha256": "f8b671e3757e103e558bbb2c162851fd8b244dec9a26faf741bb1e8a7fac4491"
   },
   {
     "path": "GRAFIK/IBBRTS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "High-contrast business details and native controls",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBRTS.png",
     "file": "pack/GRAFIK/IBBRTS.BMP",
-    "sha256": "f4f9513254b7d1e6d72b3aedadb36f4e4ccdec4c3c7ead37a8808a29a64f6561"
+    "sha256": "4a24abae24b35500a509a4544fbf89a098e74e42d38acfbc8219e7eabd2b60c8"
   },
   {
     "path": "GRAFIK/IBBRTSPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "High-contrast business details and native controls",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBRTSPR.png",
     "file": "pack/GRAFIK/IBBRTSPR.BMP",
-    "sha256": "8280894cbcdb3817e15bd914a46c2fc78373c76e8e30a8271dfe41591c337e61"
+    "sha256": "d53175f2bff469e279ae9037452da3948a5331f71fdc6cf51b67bb2405186d1e"
   },
   {
     "path": "GRAFIK/IBBUTPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "High-contrast business details and native controls",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBUTPRE.png",
     "file": "pack/GRAFIK/IBBUTPRE.BMP",
-    "sha256": "ae2007b3f65c734ee1f253b3c8693439ff3c033bbb098d27c69dd6acadb594e5"
+    "sha256": "bd2dcc0cbb0361f6fb7fd2008f68e8bc1473fc67524316ef40a8b4d9339b98b6"
   },
   {
     "path": "GRAFIK/IBBUTTON.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "High-contrast business details and native controls",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/IBBUTTON.png",
     "file": "pack/GRAFIK/IBBUTTON.BMP",
-    "sha256": "ae2007b3f65c734ee1f253b3c8693439ff3c033bbb098d27c69dd6acadb594e5"
+    "sha256": "7c6880eb3de3d2cee4ccd4964a8242976f093cf290a348003eb2fab2ecdfd32e"
   },
   {
     "path": "GRAFIK/ICON.BMP",
@@ -1921,11 +1921,11 @@
     "path": "GRAFIK/INFOBOX.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "High-contrast business details and native controls",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/INFOBOX.png",
     "file": "pack/GRAFIK/INFOBOX.BMP",
-    "sha256": "660b08d2bf71625ef9ac0cd93ba982f5e5ddca14cff2275750d8c2ceb4762546"
+    "sha256": "dc3448bc7797c10ce61805ff6e72dba5a8cacb6f699dc315785b08b2a1a40aea"
   },
   {
     "path": "GRAFIK/INFOLEI.BMP",
@@ -7824,7 +7824,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/INFOBOX.TXT",
-    "sha256": "ec6942b7eedc814bfd6f2197280d1c540bbf71521266ee751ff3c8f494674add"
+    "sha256": "aedc798bcd0193c81eb0d03ff8e6ab6cb71803d5592b43eeec192665303e747c"
   },
   {
     "path": "TEXTE/MODATYP.TXT",
@@ -11301,7 +11301,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/INFOBOX.TXT",
-    "sha256": "da4f69bb0c8ccf7b8b18a2c8243bf99131a9699ebb6470134117fdee2b07f672"
+    "sha256": "0c374219880f1b5915b74b35ab115d5b6272f538f94694fce712a2e151c1367d"
   },
   {
     "path": "TEXTE/MODATYP.TXT",

@@ -1,4 +1,42 @@
-"""Layout of the tile and business information panel."""
+"""Artwork and layout for the tile and business information panel."""
+
+from PIL import Image, ImageDraw
+
+PANEL = "#233945"
+HEADER = "#192e36"
+RULE = "#627b86"
+FACE = "#324c56"
+PRESSED = "#286768"
+TEXT = "#dce9da"
+
+
+def info_box_bitmap(size: tuple[int, int], name: str) -> Image.Image:
+    width, height = size
+    if name == "INFOBOX":
+        image = Image.new("RGB", size, PANEL)
+        draw = ImageDraw.Draw(image)
+        draw.rectangle((1, 1, width - 1, 16), fill=HEADER)
+        draw.line((1, 17, width - 1, 17), fill=RULE)
+        # The native panel copies its closing edges from x=283 and y=203.
+        draw.line((285, 1, 285, height - 1), fill=RULE)
+        draw.line((286, 1, 286, height - 1), fill=HEADER)
+        draw.line((1, 204, width - 2, 204), fill=RULE)
+        draw.line((1, 205, width - 1, 205), fill=HEADER)
+        draw.line((0, 0, width - 1, 0), fill=RULE)
+        draw.line((0, 0, 0, height - 1), fill=RULE)
+        return image
+
+    pressed = name.endswith("PR") or name == "IBBUTPRE"
+    image = Image.new("RGB", size, PRESSED if pressed else FACE)
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, width - 1, height - 1), outline=RULE)
+    if width == 16:
+        points = [(10, 4), (6, 8), (10, 12)]
+        if name.startswith("IBBRTS"):
+            points = [(15 - x, y) for x, y in points]
+        shift = int(pressed)
+        draw.line([(x + shift, y + shift) for x,y in points], fill=TEXT, width=2)
+    return image
 
 
 def masks(size: int, groups: list[tuple[int, ...]]) -> list[str]:

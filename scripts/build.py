@@ -26,6 +26,7 @@ from main_toolbar import map_strip, toolbar
 from painted_art import painting
 from overview_menu import map_menu_bitmap
 from finance_menu import finance_menu_bitmap, finance_panel
+from info_box import info_box_bitmap
 from terrain_art import ground_atlas
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -188,6 +189,8 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return map_loader_bitmap(size, name)
     if name in {"DATWIN1C", "DATWIN1D"}:
         return file_menu(size, name == "DATWIN1D")
+    if name == "INFOBOX" or name.startswith(("IBBUT", "IBBLNK", "IBBRTS")):
+        return info_box_bitmap(size, name)
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
     if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR", "STKN", "STKNPR"}:
@@ -404,7 +407,9 @@ def build(entry: Entry) -> dict[str, object]:
         else:
             im = bitmap((w,h), name.upper(), key)
             row["method"] = "Procedural coastal art, native canvas size"
-            if name.startswith("gfxgrou"):
+            if name == "infobox" or name.startswith(("ibbut", "ibblnk", "ibbrts")):
+                row["method"] = "High-contrast business details and native controls"
+            elif name.startswith("gfxgrou"):
                 row["source"] = "art/terrain-materials.webp"
                 row["method"] = "Lanczos-resampled terrain with per-tile dithering and binary masks"
             elif name == "gfxpalm2":

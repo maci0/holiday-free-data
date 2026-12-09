@@ -131,7 +131,7 @@ CAPTIONS["SABOTAGE"] = ["Target", "Cost"] + [
 CAPTIONS["INFOBOX"] = ["Business details"] + [
     line for label in (
         "", "", "", "Owner", "Value", "Upkeep", "Occupancy", "Usage", "Room rate",
-        "Price", "Condition", "", "Elevation", "District", "Rating", "Revenue", "Land area",
+        "Price", "Condition", "", "Elevation", "District", "Rating", "Beds", "Land area",
     ) for line in (label, "")
 ] + [
     "", "Water", "Shallows", "Sand", "Grass", "Rock", "Meadow", "Scrub", "Woodland", "Uplands", "Coast",

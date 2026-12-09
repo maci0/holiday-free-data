@@ -177,6 +177,24 @@ def main() -> None:
             drawings.add(tile.tobytes())
         assert len(drawings) == len(HARBOR_FRAMES)
 
+    graphics = ROOT / "pack" / "GRAFIK"
+    with Image.open(graphics / "FONT.BMP") as font:
+        strip = font.convert("RGB").crop((0, 126, font.width, 140))
+        text_colors = {pixel for pixel in strip.get_flattened_data() if isinstance(pixel, tuple) and len(pixel) == 3}
+        foreground = max(text_colors, key=sum)
+
+    def luminance(rgb: tuple[int, int, int]) -> float:
+        linear = [(value / 255 / 12.92 if value <= 10 else ((value / 255 + .055) / 1.055) ** 2.4)
+                  for value in rgb]
+        return sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722), strict=True))
+
+    with Image.open(graphics / "INFOBOX.BMP") as panel:
+        image = panel.convert("RGB")
+        for point in ((20, 8), (20, 19), (100, 120)):
+            background = image.getpixel(point)
+            assert isinstance(background, tuple) and len(background) == 3
+            assert (luminance(foreground) + .05) / (luminance(background) + .05) >= 7, point
+
     check_render_tables(ROOT / "pack" / "DATA")
     check_render_tables(ROOT / "english-overlay" / "DATA")
     if "--decode-video" in sys.argv:

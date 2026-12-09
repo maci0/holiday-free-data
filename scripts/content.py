@@ -200,7 +200,7 @@ CAPTIONS["SABOTAGE"] = ["Ziel", "Aufwand"] + [
 CAPTIONS["INFOBOX"] = ["Daten zum Betrieb"] + [
     line for label in (
         "", "", "", "Besitz", "Wert", "Unterhalt", "Belegung", "Auslastung", "Zimmerpreis",
-        "Preis", "Zustand", "", "Höhe", "Region", "Bewertung", "Ertrag", "Landfläche",
+        "Preis", "Zustand", "", "Höhe", "Region", "Bewertung", "Schlafplätze", "Landfläche",
     ) for line in (label, "")
 ] + [
     "", "Wasser", "Untiefe", "Sand", "Gras", "Fels", "Wiese", "Gestrüpp", "Wald", "Hochland", "Küste",
