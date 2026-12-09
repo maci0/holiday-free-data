@@ -77,7 +77,103 @@ def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bo
 
 
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
-SABOTAGE_SCALE = 8
+PANEL_SCALE = 8
+
+
+CONTROL_PANELS = {
+    "EXITFORM", "BILBUTPR", "WASNUN", "PROZENT", "PROZENTP", "MENU", "MENUAUS",
+    "MENUBU", "MENUBUPR", "AUKTLEIS", "AUKTFENS", "AUKTKNOP", "HIGHSCOR", "HIGHSCO2",
+}
+
+
+def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
+    icon = icon_tile("close", size, scale=PANEL_SCALE)
+    if scale != PANEL_SCALE:
+        icon = icon.resize((size[0] * scale, size[1] * scale), Image.Resampling.LANCZOS)
+    return icon
+
+
+def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
+    w, h = size
+    image = Image.new("RGB", (w * scale, h * scale), INK)
+    d = ImageDraw.Draw(image)
+
+    def rectangle(box: tuple[int, int, int, int], *, fill: str, outline: str | None = None) -> None:
+        d.rectangle(scaled_bounds(box, scale), fill=fill, outline=outline, width=scale)
+
+    if name == "EXITFORM":
+        # Boxes follow the end menu rows of FileEndMenuBoundsBytes in src/data/DATMENU.INC, edges inclusive.
+        rectangle((0, 0, 184, 84), fill="#233945", outline="#697f87")
+        rectangle((1, 1, 183, 15), fill="#182c36")
+        rectangle((16, 15, 183, 15), fill="#a58c5d")
+        image.paste(close_icon((16, 16), scale), (0, 0))
+        rectangle((6, 22, 178, 52), fill="#182c36", outline="#3b5260")
+        for left in (10, 98):
+            bevel(d, (left, 61, left + 78, 76), pressed=False, scale=scale)
+        return image
+    if name == "BILBUTPR":
+        bevel(d, (0, 0, 78, 15), pressed=True, scale=scale)
+        return image
+    if name == "WASNUN":
+        # The message sits at y 21 and the progress bar at (50, 60, 100, 20); see WASNUN.PAS.
+        rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        rectangle((16, 44, w - 17, 44), fill="#a58c5d")
+        rectangle((48, 58, 151, 81), fill="#182c36", outline="#3b5260")
+        return image
+    if name in {"PROZENT", "PROZENTP"}:
+        filled = name == "PROZENTP"
+        rectangle((0, 0, w - 1, h - 1), fill="#3f8f8a" if filled else "#182c36",
+                    outline="#8da6a2" if filled else "#3b5260")
+        if filled:
+            rectangle((1, 1, w - 2, 1), fill="#85c7b7")
+        return image
+    if name == "MENUAUS":
+        # Ten 32-pixel gauge cells; UBERMENU.PAS shows cell k for 100 - 10k percent and writes the value over it.
+        for cell in range(10):
+            left = cell * 32
+            rectangle((left, 0, left + 31, 15), fill="#182c36", outline="#3b5260")
+            rectangle((left + 1, 1, left + 3 * (10 - cell), 14), fill="#2f6f6c")
+        return image
+    if name in {"MENUBU", "MENUBUPR"}:
+        bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR", scale=scale)
+        return image
+    if name == "MENU":
+        # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
+        rectangle((0, 0, 319, 319), fill="#233945", outline="#697f87")
+        rectangle((1, 1, 318, 16), fill="#182c36")
+        rectangle((16, 16, 318, 16), fill="#a58c5d")
+        rectangle((4, 29, 315, 45), fill="#182c36")
+        rectangle((4, 47, 297, 246), fill="#1c333e", outline="#3b5260")
+        for top in range(64, 246, 32):
+            rectangle((5, top, 296, min(top + 15, 245)), fill="#294550")
+        rectangle((178, 247, 286, 282), fill="#1c333e", outline="#3b5260")
+        rectangle((4, 284, 315, 284), fill="#3b5260")
+        return image
+    if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
+        rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        if name == "AUKTLEIS":
+            rectangle((0, h - 2, w - 1, h - 2), fill="#a58c5d")
+        elif name == "AUKTFENS":
+            rectangle((15, 6, 181, 59), fill="#182c36", outline="#3b5260")
+            # Bid and back buttons, auction regions 3 and 4; AUKTKNOP is blitted over them 102 by 26.
+            for top in (7, 35):
+                bevel(d, (197, top, 298, top + 25), False, scale=scale)
+        else:
+            bevel(d, (0, 0, 101, 25), True, scale=scale)
+        return image
+    if name in {"HIGHSCOR", "HIGHSCO2"}:
+        rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        rectangle((1, 1, w - 2, 21), fill="#182c36")
+        rectangle((16, 21, w - 2, 21), fill="#a58c5d")
+        rectangle((1, 30, w - 2, 47), fill="#182c36")
+        for row in range(10):
+            top = 48 + 16 * row
+            rectangle((1, top, w - 2, top + 15), fill=("#1c333e" if row % 2 == 0 else "#294550"))
+        for x in (128, 256, 384, 512):
+            rectangle((x, 30, x, 207), fill="#45606b")
+        rectangle((1, 208, w - 2, 208), fill="#697f87")
+        return image
+    raise ValueError(name)
 
 
 def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
@@ -92,10 +188,7 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
     draw.rectangle(scaled_bounds((0, 0, 410, 216), scale), fill="#233945", outline="#697f87", width=scale)
     draw.rectangle(scaled_bounds((1, 1, 409, 15), scale), fill="#182c36")
     draw.rectangle(scaled_bounds((16, 15, 409, 15), scale), fill="#a58c5d")
-    icon = icon_tile("close", (15, 15), scale=SABOTAGE_SCALE)
-    if scale != SABOTAGE_SCALE:
-        icon = icon.resize((15 * scale, 15 * scale), Image.Resampling.LANCZOS)
-    image.paste(icon, (0, 0))
+    image.paste(close_icon((15, 15), scale), (0, 0))
     for box in ((8, 43, 111, 188), (114, 45, 240, 171), (242, 43, 402, 188)):
         draw.rectangle(scaled_bounds(box, scale), fill="#1c333e", outline="#3b5260", width=scale)
     for left in (244, 325):
@@ -104,81 +197,11 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
 
 
 def control(size: tuple[int,int], name: str) -> Image.Image:
+    if name in CONTROL_PANELS:
+        return control_panel(size, name)
     w,h = size
     image = Image.new("RGB",size,INK)
     d = ImageDraw.Draw(image)
-    if name == "EXITFORM":
-        # Boxes follow the end menu rows of FileEndMenuBoundsBytes in src/data/DATMENU.INC, edges inclusive.
-        d.rectangle((0, 0, 184, 84), fill="#233945", outline="#697f87")
-        d.rectangle((1, 1, 183, 15), fill="#182c36")
-        d.line((16, 15, 183, 15), fill="#a58c5d")
-        image.paste(native_icon("close", (16, 16), False), (0, 0))
-        d.rectangle((6, 22, 178, 52), fill="#182c36", outline="#3b5260")
-        for left in (10, 98):
-            bevel(d, (left, 61, left + 78, 76), pressed=False)
-        return image
-    if name == "BILBUTPR":
-        bevel(d, (0, 0, 78, 15), pressed=True)
-        return image
-    if name == "WASNUN":
-        # The message sits at y 21 and the progress bar at (50, 60, 100, 20); see WASNUN.PAS.
-        d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
-        d.line((16, 44, w - 17, 44), fill="#a58c5d")
-        d.rectangle((48, 58, 151, 81), fill="#182c36", outline="#3b5260")
-        return image
-    if name in {"PROZENT", "PROZENTP"}:
-        filled = name == "PROZENTP"
-        d.rectangle((0, 0, w - 1, h - 1), fill="#3f8f8a" if filled else "#182c36",
-                    outline="#8da6a2" if filled else "#3b5260")
-        if filled:
-            d.line((1, 1, w - 2, 1), fill="#85c7b7")
-        return image
-    if name == "MENUAUS":
-        # Ten 32-pixel gauge cells; UBERMENU.PAS shows cell k for 100 - 10k percent and writes the value over it.
-        for cell in range(10):
-            left = cell * 32
-            d.rectangle((left, 0, left + 31, 15), fill="#182c36", outline="#3b5260")
-            d.rectangle((left + 1, 1, left + 3 * (10 - cell), 14), fill="#2f6f6c")
-        return image
-    if name in {"MENUBU", "MENUBUPR"}:
-        bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR")
-        return image
-    if name == "MENU":
-        # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
-        d.rectangle((0, 0, 319, 319), fill="#233945", outline="#697f87")
-        d.rectangle((1, 1, 318, 16), fill="#182c36")
-        d.line((16, 16, 318, 16), fill="#a58c5d")
-        d.rectangle((4, 29, 315, 45), fill="#182c36")
-        d.rectangle((4, 47, 297, 246), fill="#1c333e", outline="#3b5260")
-        for top in range(64, 246, 32):
-            d.rectangle((5, top, 296, min(top + 15, 245)), fill="#294550")
-        d.rectangle((178, 247, 286, 282), fill="#1c333e", outline="#3b5260")
-        d.line((4, 284, 315, 284), fill="#3b5260")
-        return image
-    if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
-        d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
-        if name == "AUKTLEIS":
-            d.line((0, h - 2, w - 1, h - 2), fill="#a58c5d")
-        elif name == "AUKTFENS":
-            d.rectangle((15, 6, 181, 59), fill="#182c36", outline="#3b5260")
-            # Bid and back buttons, auction regions 3 and 4; AUKTKNOP is blitted over them 102 by 26.
-            for top in (7, 35):
-                bevel(d, (197, top, 298, top + 25), False)
-        else:
-            bevel(d, (0, 0, 101, 25), True)
-        return image
-    if name in {"HIGHSCOR", "HIGHSCO2"}:
-        d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
-        d.rectangle((1, 1, w - 2, 21), fill="#182c36")
-        d.line((16, 21, w - 2, 21), fill="#a58c5d")
-        d.rectangle((1, 30, w - 2, 47), fill="#182c36")
-        for row in range(10):
-            top = 48 + 16 * row
-            d.rectangle((1, top, w - 2, top + 15), fill=("#1c333e" if row % 2 == 0 else "#294550"))
-        for x in (128, 256, 384, 512):
-            d.line((x, 30, x, 207), fill="#45606b")
-        d.line((1, 208, w - 2, 208), fill="#697f87")
-        return image
     pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP"}
     if name.startswith("STRAKN"):
         return native_icon("checked" if pressed else "unchecked", size, pressed)

@@ -939,11 +939,12 @@
     "path": "GRAFIK/AUKTFENS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "e5d8d796333b4efa7b1eb21a102ead815cf26da38da136520c22ec54e8658865"
+    "sha256": "e5d8d796333b4efa7b1eb21a102ead815cf26da38da136520c22ec54e8658865",
+    "source": "art/control-auktfens.webp"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
@@ -980,21 +981,23 @@
     "path": "GRAFIK/AUKTKNOP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTKNOP.png",
     "file": "pack/GRAFIK/AUKTKNOP.BMP",
-    "sha256": "13d09caf3b01084d2a4648b9c9bc826dbf4090a266361c237323abf4ada48568"
+    "sha256": "13d09caf3b01084d2a4648b9c9bc826dbf4090a266361c237323abf4ada48568",
+    "source": "art/control-auktknop.webp"
   },
   {
     "path": "GRAFIK/AUKTLEIS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/AUKTLEIS.png",
     "file": "pack/GRAFIK/AUKTLEIS.BMP",
-    "sha256": "1567402a800732cabe15833e00b546edbd3b4331dc55a395386c505fe722f7ee"
+    "sha256": "1567402a800732cabe15833e00b546edbd3b4331dc55a395386c505fe722f7ee",
+    "source": "art/control-auktleis.webp"
   },
   {
     "path": "GRAFIK/AUTO.BMP",
@@ -1194,11 +1197,12 @@
     "path": "GRAFIK/BILBUTPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/BILBUTPR.png",
     "file": "pack/GRAFIK/BILBUTPR.BMP",
-    "sha256": "75422d946f6e36439739b57439bfc7f33d23f305c7c0e96f379c7f8abd802ced"
+    "sha256": "75422d946f6e36439739b57439bfc7f33d23f305c7c0e96f379c7f8abd802ced",
+    "source": "art/control-bilbutpr.webp"
   },
   {
     "path": "GRAFIK/BMBUTPRE.BMP",
@@ -1549,11 +1553,12 @@
     "path": "GRAFIK/EXITFORM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/EXITFORM.png",
     "file": "pack/GRAFIK/EXITFORM.BMP",
-    "sha256": "b8f53b8b9c6ed44d7b5198eb2338e4e514c81cd7280b0fb8a11380d00f9ac59e"
+    "sha256": "b8f53b8b9c6ed44d7b5198eb2338e4e514c81cd7280b0fb8a11380d00f9ac59e",
+    "source": "art/control-exitform.webp"
   },
   {
     "path": "GRAFIK/EXPLOS.BMP",
@@ -1947,11 +1952,12 @@
     "path": "GRAFIK/HIGHSCOR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/HIGHSCOR.png",
     "file": "pack/GRAFIK/HIGHSCOR.BMP",
-    "sha256": "52afab249028a22a2bd0cb537ea4bf2de46473cf29739d715e7654f01d7dc1c7"
+    "sha256": "52afab249028a22a2bd0cb537ea4bf2de46473cf29739d715e7654f01d7dc1c7",
+    "source": "art/control-highscor.webp"
   },
   {
     "path": "GRAFIK/IBBLNK.BMP",
@@ -2224,41 +2230,45 @@
     "path": "GRAFIK/MENU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENU.png",
     "file": "pack/GRAFIK/MENU.BMP",
-    "sha256": "62fbf8782ae1a59f25916bd4ab9d96ab83dfc2bbe95425359c04c0fc6f80bbd6"
+    "sha256": "62fbf8782ae1a59f25916bd4ab9d96ab83dfc2bbe95425359c04c0fc6f80bbd6",
+    "source": "art/control-menu.webp"
   },
   {
     "path": "GRAFIK/MENUAUS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENUAUS.png",
     "file": "pack/GRAFIK/MENUAUS.BMP",
-    "sha256": "3ffe665e4897a940416695f4d6929fd0d31968cb6440c285b254a33ac170881c"
+    "sha256": "3ffe665e4897a940416695f4d6929fd0d31968cb6440c285b254a33ac170881c",
+    "source": "art/control-menuaus.webp"
   },
   {
     "path": "GRAFIK/MENUBU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENUBU.png",
     "file": "pack/GRAFIK/MENUBU.BMP",
-    "sha256": "24d9dc94bd52e07d9d7ab1aa59324533f2f428b12e6ba4fcb211b9332e61b3bd"
+    "sha256": "24d9dc94bd52e07d9d7ab1aa59324533f2f428b12e6ba4fcb211b9332e61b3bd",
+    "source": "art/control-menubu.webp"
   },
   {
     "path": "GRAFIK/MENUBUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/MENUBUPR.png",
     "file": "pack/GRAFIK/MENUBUPR.BMP",
-    "sha256": "f6149ca19c3f4ca8f8d2ee9d5ec4ee7349d6dc73628611e70d3a56f2904123bf"
+    "sha256": "f6149ca19c3f4ca8f8d2ee9d5ec4ee7349d6dc73628611e70d3a56f2904123bf",
+    "source": "art/control-menubupr.webp"
   },
   {
     "path": "GRAFIK/MENUEXIT.BMP",
@@ -2865,21 +2875,23 @@
     "path": "GRAFIK/PROZENT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PROZENT.png",
     "file": "pack/GRAFIK/PROZENT.BMP",
-    "sha256": "f71664defc9dee63316e886b3730df2064a2f44cd714732dbe3e5cbfd0b4eb66"
+    "sha256": "f71664defc9dee63316e886b3730df2064a2f44cd714732dbe3e5cbfd0b4eb66",
+    "source": "art/control-prozent.webp"
   },
   {
     "path": "GRAFIK/PROZENTP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/PROZENTP.png",
     "file": "pack/GRAFIK/PROZENTP.BMP",
-    "sha256": "3dec1239a83c17c6bdce60df5e6ca2fc8d9e1f5fec9c9d52ab99d853c01ecdce"
+    "sha256": "3dec1239a83c17c6bdce60df5e6ca2fc8d9e1f5fec9c9d52ab99d853c01ecdce",
+    "source": "art/control-prozentp.webp"
   },
   {
     "path": "GRAFIK/PYARAMI.BMP",
@@ -4346,11 +4358,12 @@
     "path": "GRAFIK/WASNUN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/WASNUN.png",
     "file": "pack/GRAFIK/WASNUN.BMP",
-    "sha256": "0735ba3755bbc162fadde7869a4257a0a9a0d5b6c12d7d9f24fd07edad1a458e"
+    "sha256": "0735ba3755bbc162fadde7869a4257a0a9a0d5b6c12d7d9f24fd07edad1a458e",
+    "source": "art/control-wasnun.webp"
   },
   {
     "path": "HOLIDA1A.ICO",
@@ -11908,11 +11921,12 @@
     "path": "UPGRADE/highsco2.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/highsco2.png",
     "file": "english-overlay/UPGRADE/highsco2.bmp",
-    "sha256": "52afab249028a22a2bd0cb537ea4bf2de46473cf29739d715e7654f01d7dc1c7"
+    "sha256": "52afab249028a22a2bd0cb537ea4bf2de46473cf29739d715e7654f01d7dc1c7",
+    "source": "art/control-highsco2.webp"
   },
   {
     "path": "UPGRADE/highsco2.wav",
