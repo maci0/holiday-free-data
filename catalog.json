@@ -204,7 +204,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GELDMENU.DAT",
-    "sha256": "e54215bdac60ffbe6e8c5d0d8a1d69a76cd1417281d471f09c56599e4d98f93b"
+    "sha256": "5b900664ddbdefb0568bcc3207cc1e9416bc853bab78fd92409017e308dda5ac"
   },
   {
     "path": "DATA/GFXPOS.DAT",
@@ -1763,7 +1763,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/GELDUEB.png",
     "file": "pack/GRAFIK/GELDUEB.BMP",
-    "sha256": "746567a6888ae3966acee9a2f3102e9db0c509481e88710dd0965985df5af5b4"
+    "sha256": "d095620538af47b2c1556dadb30b14012a09d6e7defd44fa2cdb519302db4e34"
   },
   {
     "path": "GRAFIK/GFXFLUG.BMP",
@@ -8381,7 +8381,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GELDMENU.DAT",
-    "sha256": "e54215bdac60ffbe6e8c5d0d8a1d69a76cd1417281d471f09c56599e4d98f93b"
+    "sha256": "5b900664ddbdefb0568bcc3207cc1e9416bc853bab78fd92409017e308dda5ac"
   },
   {
     "path": "DATA/GFXPOS.DAT",

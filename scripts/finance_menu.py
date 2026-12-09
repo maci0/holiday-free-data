@@ -38,7 +38,7 @@ def finance_rectangles() -> list[tuple[int, int, int, int]]:
         *cells(12, 141, ledger_top[4:]), *cells(12, 82, totals_top[:2]),
         *cells(256, 292, ledger_top), *cells(405, 440, ledger_top), *cells(186, 224, totals_top),
         *cells(148, 251, ledger_top), *cells(296, 400, ledger_top), *cells(84, 182, totals_top),
-        (103, 24, 428, 283), (133, 5, 358, 20), (8, 24, 99, 39), (8, 146, 99, 161),
+        (103, 24, 428, 283), (103, 5, 428, 20), (8, 24, 99, 39), (8, 146, 99, 161),
         (8, 270, 99, 285), (103, 301, 247, 316), (280, 301, 428, 316),
     ]
 
@@ -56,8 +56,11 @@ def finance_panel(size: tuple[int, int], name: str) -> Image.Image:
     draw.line((1, 1, width - 2, 1), fill=INK if pressed else "#92acb6")
     draw.line((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
 
-    if name in {"TABPR", "GELDUEB"}:
+    if name == "TABPR":
         draw.line((2, height - 3, width - 3, height - 3), fill=GOLD)
+    if name == "GELDUEB":
+        # The heading text is drawn from y 2 and reaches row 13; keep the rule below it.
+        draw.line((2, height - 2, width - 3, height - 2), fill=GOLD)
     if name in {"GELDB2PR", "GELDB7PR"}:
         return native_icon("plus" if name == "GELDB2PR" else "minus", size, pressed)
 
