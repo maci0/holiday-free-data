@@ -1,6 +1,6 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
-from news_media import headlines
+from news_media import AUCTION_LANDMARKS, headlines
 from airfield_art import AIRFIELD_TIERS
 from building_art import HARBOR_KINDS, SURF_RENTAL, TERRACE_HOTEL
 from content import ACTIONS, CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES
@@ -59,7 +59,7 @@ CAPTIONS = {
         "The headland", "Leave exactly one land region with at least 42 tiles before 2016.",
         "Dune camp", "Host 5,000 campers at the January review by 2011.",
         "Pier café", "Stay solvent until 2021.",
-        "Word travels", "Operate nine qualifying businesses at 80% capacity or higher before 2026.",
+        "Word travels", "Win landmarks at auction. Run nine at 80% capacity before 2026.",
         "Turning tide", "Stay solvent until 2001.",
         "The far shore", "On every island, host over half its lodging capacity before 2026.",
     ],
@@ -87,6 +87,8 @@ for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Island runway', 'Coastal airfi
         buildings[kind] = label
 for kind in HARBOR_KINDS:
     buildings[kind] = "Ferry pier"
+for kind, (_, _, english_name) in AUCTION_LANDMARKS.items():
+    buildings[kind] = english_name
 CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [
     name for name in buildings] + ["***"]
 ECONOMY = TABLES["MODATYP"].copy()

@@ -27,15 +27,15 @@ Buchtterrasse
 Wasserstation Ost
 Gartenhalle Ost
 Nordpier Ost
-Leuchtturm Ost
-Inselwerft Ost
+Moai-Statuen
+Stonehenge
 Kanalhaus Ost
 Strandhaus Nord
 Hafenkiosk Nord
 Strandbühne
-Dünencafé Nord
+Freiheitsstatue
 Fahrtenbüro Nord
-Riffbad Nord
+Schiefer Turm
 Bootshaus Nord
 Sonnenhof Nord
 Inselpiste
@@ -58,7 +58,7 @@ Markthalle West
 Strandmode
 Strandplatz
 Obststand
-Nordpier West
+Eiffelturm
 Glasbistro
 Inselwerft West
 Markthalle
@@ -106,9 +106,9 @@ Markthalle Hang
 Buchtterrasse Hang
 Wasserstation Hang
 Gartenhalle Hang
-Nordpier Hang
+Sphinx
 Surfverleih
-Inselwerft Hang
+Big Ben
 Kanalhaus Hang
 Strandhaus Dünen
 Hafenkiosk Dünen
@@ -123,8 +123,8 @@ Buchtterrasse Dünen
 Wasserstation Dünen
 Gartenhalle Dünen
 Nordpier Dünen
-Leuchtturm Dünen
-Inselwerft Dünen
+Pyramide
+Brandenburger Tor
 ***
 Dünenzeltplatz
 Bucht-Hütte
@@ -155,15 +155,15 @@ Buchtterrasse
 Wasserstation Ost
 Gartenhalle Ost
 Nordpier Ost
-Leuchtturm Ost
-Inselwerft Ost
+Moai-Statuen
+Stonehenge
 Kanalhaus Ost
 Strandhaus Nord
 Hafenkiosk Nord
 Strandbühne
-Dünencafé Nord
+Freiheitsstatue
 Fahrtenbüro Nord
-Riffbad Nord
+Schiefer Turm
 Bootshaus Nord
 Sonnenhof Nord
 Inselpiste
@@ -186,7 +186,7 @@ Markthalle West
 Strandmode
 Strandplatz
 Obststand
-Nordpier West
+Eiffelturm
 Glasbistro
 Inselwerft West
 Markthalle
@@ -234,9 +234,9 @@ Markthalle Hang
 Buchtterrasse Hang
 Wasserstation Hang
 Gartenhalle Hang
-Nordpier Hang
+Sphinx
 Surfverleih
-Inselwerft Hang
+Big Ben
 Kanalhaus Hang
 Strandhaus Dünen
 Hafenkiosk Dünen
@@ -251,6 +251,6 @@ Buchtterrasse Dünen
 Wasserstation Dünen
 Gartenhalle Dünen
 Nordpier Dünen
-Leuchtturm Dünen
-Inselwerft Dünen
+Pyramide
+Brandenburger Tor
 ***

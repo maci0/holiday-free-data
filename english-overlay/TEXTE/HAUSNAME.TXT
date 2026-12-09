@@ -27,15 +27,15 @@ Bay terrace
 Water Works East
 Glasshouse East
 North Pier East
-Lighthouse East
-Island Yard East
+Moai statues
+Stonehenge
 Canal House East
 Beach House North
 Pier Kiosk North
 Beach bandstand
-Dune Cafe North
+Statue of Liberty
 Tour Office North
-Reef Pool North
+Leaning Tower
 Boat House North
 Sun Court North
 Island runway
@@ -58,7 +58,7 @@ Market Hall West
 Beachwear shop
 Beach court
 Produce stand
-North Pier West
+Eiffel Tower
 Glasshouse bistro
 Island Yard West
 Market hall
@@ -106,9 +106,9 @@ Market Hall Hill
 Bay Terrace Hill
 Water Works Hill
 Glasshouse Hill
-North Pier Hill
+Sphinx
 Surf rental
-Island Yard Hill
+Big Ben
 Canal House Hill
 Beach House Dunes
 Pier Kiosk Dunes
@@ -123,8 +123,8 @@ Bay Terrace Dunes
 Water Works Dunes
 Glasshouse Dunes
 North Pier Dunes
-Lighthouse Dunes
-Island Yard Dunes
+Pyramid
+Brandenburg Gate
 ***
 Dune campsite
 Bay cabin
@@ -155,15 +155,15 @@ Bay terrace
 Water Works East
 Glasshouse East
 North Pier East
-Lighthouse East
-Island Yard East
+Moai statues
+Stonehenge
 Canal House East
 Beach House North
 Pier Kiosk North
 Beach bandstand
-Dune Cafe North
+Statue of Liberty
 Tour Office North
-Reef Pool North
+Leaning Tower
 Boat House North
 Sun Court North
 Island runway
@@ -186,7 +186,7 @@ Market Hall West
 Beachwear shop
 Beach court
 Produce stand
-North Pier West
+Eiffel Tower
 Glasshouse bistro
 Island Yard West
 Market hall
@@ -234,9 +234,9 @@ Market Hall Hill
 Bay Terrace Hill
 Water Works Hill
 Glasshouse Hill
-North Pier Hill
+Sphinx
 Surf rental
-Island Yard Hill
+Big Ben
 Canal House Hill
 Beach House Dunes
 Pier Kiosk Dunes
@@ -251,6 +251,6 @@ Bay Terrace Dunes
 Water Works Dunes
 Glasshouse Dunes
 North Pier Dunes
-Lighthouse Dunes
-Island Yard Dunes
+Pyramid
+Brandenburg Gate
 ***

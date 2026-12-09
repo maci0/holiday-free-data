@@ -10,7 +10,7 @@ from overview_menu import overview_table
 from info_box import info_box_table
 from finance_menu import finance_table, statement_table
 
-from news_media import BUILDING_NEWS_KINDS, NEWS_MEDIA, headlines
+from news_media import AUCTION_LANDMARKS, BUILDING_NEWS_KINDS, NEWS_MEDIA, headlines
 
 BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Dünencafé", "Fahrtenbüro",
                   "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
@@ -32,6 +32,8 @@ for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Inselpiste', 'Küstenflugplatz
         BUILDINGS[kind] = label
 for kind in HARBOR_KINDS:
     BUILDINGS[kind] = "Fähranleger"
+for kind, (_, german_name, _) in AUCTION_LANDMARKS.items():
+    BUILDINGS[kind] = german_name
 # FEHLER rows follow MAP.Status* and the renderer's numbered message table.
 STATUS_MESSAGES = (
     ("Gebäude blockiert den Platz.", "A building blocks the site."),

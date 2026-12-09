@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "4de8cd5f8f67a97b13178716a4b782c70c0d1daecb0293f29f1674eb9d7c6386"
+    "sha256": "fc9fcbf3c08da41ab9efea7472dc94908522e84416f685520d69413e69cdd143"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8220,7 +8220,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "98dd7d20a402ffe7b0eec0112069574affbf18fd738020ebfb78c631cd100169"
+    "sha256": "86e445e449e1d76fc174f3e30fe1e38a5684665b0a2401ae8af11432d89ea8de"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8427,7 +8427,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "3cb8834b6e98200da65b7f137085dec4ad6ded8ff3b2dd91501e95c7e7f826b9"
+    "sha256": "f8bf27bc8731bb6743f3488f0a9951d242f6220e68bde399aad33262b4a2f424"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -11709,7 +11709,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "9d0fd62e978108f569d62137ea34b4722f3eb3a23408e0efe5841f892477951c"
+    "sha256": "f13103967dd4367c35936e527778666fdb90881e22a8356d94e2fecf512a8987"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -11826,7 +11826,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "8f1e421017c7b51475da7d6e48cee93c306d3ff1ae321899fbe4b03e71a7b279"
+    "sha256": "f5d5e266521f63b7eac5fd3e520e62662f4cd4b00a6c7fc33b5cb013cbb0c1af"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -12093,7 +12093,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "8f1e421017c7b51475da7d6e48cee93c306d3ff1ae321899fbe4b03e71a7b279"
+    "sha256": "f5d5e266521f63b7eac5fd3e520e62662f4cd4b00a6c7fc33b5cb013cbb0c1af"
   },
   {
     "path": "FILMHI/Sunflow.avi",

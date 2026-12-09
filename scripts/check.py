@@ -26,6 +26,7 @@ from interface_sounds import CUES, SAMPLE_RATE
 from island_layout import native_heights
 from island_sounds import ISLAND_DURATIONS
 from main_toolbar import LEFTS, TOOLBAR_STRIPS
+from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
@@ -761,6 +762,14 @@ def check_render_tables(directory: Path) -> None:
     names = (directory.parent / "TEXTE" / "HAUSNAME.TXT").read_bytes().splitlines()
     surf_name = b"Surf rental" if directory.parent.name == "english-overlay" else b"Surfverleih"
     assert names[SURF_RENTAL] == names[SURF_RENTAL + 128] == surf_name
+    for kind, (_, german_name, english_name) in AUCTION_LANDMARKS.items():
+        label = english_name if directory.parent.name == "english-overlay" else german_name
+        assert names[kind] == names[kind + 128] == label.encode("cp1252"), (directory, kind)
+        assert sum(glyph_advances[byte] for byte in names[kind]) <= 125, (directory, kind)
+    if directory.parent.name == "english-overlay":
+        briefing = (directory.parent / "UPGRADE" / "szenario.txt").read_bytes().splitlines()
+        assert briefing[19] == b"Word travels"
+        assert sum(glyph_advances[byte] for byte in briefing[20]) <= 468, directory
     for kind, (_, turned, *_) in enumerate(footprints):
         if turned == kind:
             continue

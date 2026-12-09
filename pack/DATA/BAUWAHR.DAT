@@ -27,15 +27,15 @@
    13    4    5    6    7    8    9 Wasserstation Ost        26
    14    4    5    6    7    8    9 Gartenhalle Ost          27
     8    4    5    6    7    8    9 Nordpier Ost             28
-    9    4    5    6    7    8    9 Leuchtturm Ost           29
-   10    4    5    6    7    8    9 Inselwerft Ost           30
+    9    4    5    6    7    8    9 Moai-Statuen             29
+   10    4    5    6    7    8    9 Stonehenge               30
     0    0    0    0    0    0    0
    12    4    5    6    7    8    9 Strandhaus Nord          32
    13    4    5    6    7    8    9 Hafenkiosk Nord          33
     8    7    8    9   10   11   12 Strandbühne              34
-    8    4    5    6    7    8    9 Dünencafé Nord           35
+    8    4    5    6    7    8    9 Freiheitsstatue          35
     0    0    0    0    0    0    0
-   10    4    5    6    7    8    9 Riffbad Nord             37
+   10    4    5    6    7    8    9 Schiefer Turm            37
    21    1    1    1    2    3    4 Bootshaus Nord           38
    22    1    1    1    2    3    4 Sonnenhof Nord           39
    17    2    3    4    5    6    7 Inselpiste               40
@@ -58,7 +58,7 @@
     3    7    8    9   10   11   12 Strandmode               57
     4    7    8    9   10   11   12 Strandplatz              58
     5    7    8    9   10   11   12 Obststand                59
-   22    1    1    1    2    3    4 Nordpier West            60
+   22    1    1    1    2    3    4 Eiffelturm               60
    13    4    5    6    7    8    9 Glasbistro               61
    14    4    5    6    7    8    9 Inselwerft West          62
     8    4    5    6    7    8    9 Markthalle               63
@@ -106,9 +106,9 @@
    12    2    3    4    5    6    7 Buchtterrasse Hang      105
    13    2    3    4    5    6    7 Wasserstation Hang      106
    14    2    3    4    5    6    7 Gartenhalle Hang        107
-   21    1    1    1    2    3    4 Nordpier Hang           108
+   21    1    1    1    2    3    4 Sphinx                  108
     6    7    8    9   10   11   12 Surfverleih             109
-    7    7    8    9   10   11   12 Inselwerft Hang         110
+    7    7    8    9   10   11   12 Big Ben                 110
    24    1    1    1    2    3    4 Kanalhaus Hang          111
    18    1    1    1    2    3    4 Strandhaus Dünen        112
     7    5    6    7    8    9   10 Hafenkiosk Dünen        113
@@ -123,8 +123,8 @@
     6    6    7    8    9   10   11 Wasserstation Dünen     122
     8    6    7    8    9   10   11 Gartenhalle Dünen       123
     8    6    7    8    9   10   11 Nordpier Dünen          124
-   14    4    5    6    7    8    9 Leuchtturm Dünen        125
-    8    4    5    6    7    8    9 Inselwerft Dünen        126
+   14    4    5    6    7    8    9 Pyramide                125
+    8    4    5    6    7    8    9 Brandenburger Tor       126
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0

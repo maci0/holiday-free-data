@@ -42,21 +42,24 @@ NEWS_MEDIA: dict[str, list[str]] = {
 BUILDING_NEWS_KINDS = (17, 18, 38, 39, 55, 56, 66, 67, 68, 62, 69, 70, 44, 46, 48, 50, 100, 104)
 
 
+# Auction settlement pairs each announcement with a construction kind.
+AUCTION_LANDMARKS = {
+    29: (0, "Moai-Statuen", "Moai statues"),
+    30: (9, "Stonehenge", "Stonehenge"),
+    60: (12, "Eiffelturm", "Eiffel Tower"),
+    35: (15, "Freiheitsstatue", "Statue of Liberty"),
+    37: (18, "Schiefer Turm", "Leaning Tower"),
+    108: (50, "Sphinx", "Sphinx"),
+    125: (53, "Pyramide", "Pyramid"),
+    126: (56, "Brandenburger Tor", "Brandenburg Gate"),
+    110: (59, "Big Ben", "Big Ben"),
+}
+
+
 def headlines(english: bool, building_names: list[str]) -> list[str]:
     title = "Island Dispatch" if english else "Inselrundschau"
     messages = [""] * 270
-    landmarks = {
-        0: ("Moai-Statuen", "Moai statues"),
-        9: ("Stonehenge", "Stonehenge"),
-        12: ("Eiffelturm", "Eiffel Tower"),
-        15: ("Freiheitsstatue", "Statue of Liberty"),
-        18: ("Schiefer Turm", "Leaning Tower"),
-        50: ("Sphinx", "Sphinx"),
-        53: ("Pyramide", "Pyramid"),
-        56: ("Brandenburger Tor", "Brandenburg Gate"),
-        59: ("Big Ben", "Big Ben"),
-    }
-    for index, (german_name, english_name) in landmarks.items():
+    for index, german_name, english_name in AUCTION_LANDMARKS.values():
         name = english_name if english else german_name
         notices = (
             (f"{name} is coming up for auction.", f"Auction now open for {name}.",
