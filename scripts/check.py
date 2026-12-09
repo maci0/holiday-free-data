@@ -12,7 +12,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from animation_art import AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS
+from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
@@ -304,6 +304,19 @@ def main() -> None:
             assert all(pixel == (0, 0, 0) for pixel, alpha in
                        zip(paddle.get_flattened_data(), mask.get_flattened_data(), strict=True)
                        if alpha == (255, 255, 255)), seat
+
+    with Image.open(ROOT / "art" / "island-activities.webp") as activities:
+        side = 32 * HARBOR_SCALE
+        assert activities.size == (side * 12, side * 3)
+        for row, sequence in enumerate(ACTIVITY_SEQUENCES):
+            drawings = set()
+            for column in range(len(sequence)):
+                left, top = column * side, row * side
+                tile = activities.crop((left, top, left + side, top + side))
+                box = tile.getchannel("A").getbbox()
+                assert box is not None and min(box[:2]) > 0 and max(box[2:]) < side, (row, column)
+                drawings.add(tile.tobytes())
+            assert len(drawings) == len(sequence), row
 
     with Image.open(ROOT / "art" / "harbor-fleet.webp") as fleet:
         side = 20 * HARBOR_SCALE

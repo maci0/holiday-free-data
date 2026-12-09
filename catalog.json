@@ -1880,11 +1880,12 @@
     "path": "GRAFIK/GROUNDAN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Tennis, shark, and whale motion in native animation frames",
     "edition": "Shared",
+    "source": "art/island-activities.webp",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
-    "sha256": "b7badc843803fbb8cefc25abed28a05fb4a81b9d4bda01cd405fe5fbbc271451"
+    "sha256": "61f91eeac4b499415421afda2e40fca1206b629eb188ba8400a7314ff3c20cd5"
   },
   {
     "path": "GRAFIK/HAI.BMP",

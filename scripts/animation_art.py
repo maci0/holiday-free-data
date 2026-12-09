@@ -10,6 +10,7 @@ from PIL import Image, ImageDraw
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
 EXTENTS = {3:(632,610),5:(632,612),11:(560,354)}
 PRICE_BACKGROUND = (28, 112)
+ACTIVITY_SEQUENCES = (range(24, 34), range(35, 47), range(48, 60))
 AIRCRAFT_FRAMES = range(107, 155)
 ROAD_FRAMES = range(155, 203)
 HARBOR_FRAMES = range(307, 331)
@@ -58,8 +59,7 @@ def draw_actor(frame: int, side: int) -> tuple[Image.Image, Image.Image]:
     pixels = ImageDraw.Draw(color)
     outline = ImageDraw.Draw(silhouette)
     tint = COLORS[(frame//8)%len(COLORS)]
-    if 36 <= frame < 60 or 96 <= frame < 107:
-        # Fins break the surface before the larger sea animals rise.
+    if 96 <= frame < 107:
         width = min(side-2, 13+frame%7)
         left = (side-width)//2
         center = side//2
@@ -290,6 +290,60 @@ def road_frame(frame: int, side: int) -> Image.Image:
     return image
 
 
+def activity_frame(sequence: int, frame: int, side: int) -> Image.Image:
+    scale = HARBOR_SCALE
+    image = Image.new("RGBA", (side * scale, side * scale))
+    draw = ImageDraw.Draw(image)
+
+    def points(*coordinates: tuple[float, float]) -> list[tuple[int, int]]:
+        return [(round(x * scale), round(y * scale)) for x, y in coordinates]
+
+    if sequence == 0:
+        stride = math.sin(frame * math.tau / 10)
+        x = 15 + 5 * stride
+        y = 16 + 2 * stride
+        hand = x + 4 * math.cos(frame * math.tau / 10)
+        draw.ellipse(points((x - 3, y + 5), (x + 3, y + 8)), fill="#505f4d")
+        draw.line(points((x, y + 1), (x - 1 - stride, y + 6), (x - 3, y + 7)),
+                  fill="#f2dac2", width=scale * 2)
+        draw.line(points((x + 1, y + 1), (x + 2 + stride, y + 5), (x + 3, y + 6)),
+                  fill="#dbab8a", width=scale * 2)
+        draw.polygon(points((x - 2, y - 4), (x + 2, y - 4), (x + 2.5, y + 3),
+                            (x - 2.5, y + 3)), fill="#f4e6ce")
+        draw.line(points((x, y - 3), (hand, y - 1)), fill="#dbab8a", width=scale * 2)
+        draw.line(points((hand, y - 1), (hand + 3, y - 5)), fill="#a0533d", width=scale)
+        draw.ellipse(points((hand + 1.5, y - 8), (hand + 5, y - 3.5)),
+                     outline="#e9bf67", width=scale)
+        draw.ellipse(points((x - 1.5, y - 7), (x + 1.5, y - 3.5)), fill="#e7b28d")
+        draw.arc(points((x - 1.8, y - 7), (x + 1.8, y - 3.5)), 180, 350,
+                 fill="#304355", width=scale)
+    elif sequence == 1:
+        x = 8 + 1.35 * frame
+        y = 20 - 0.32 * frame
+        draw.line(points((x - 6, y + 3), (x - 2, y + 2), (x + 3, y + 1.4)),
+                  fill="#94c5bd", width=scale)
+        draw.polygon(points((x - 4, y + 1), (x - 0.5, y - 1), (x + 2, y - 5),
+                            (x + 2.3, y - 1.2), (x + 4, y + 0.2)), fill="#40687a")
+        draw.line(points((x, y - 1), (x + 1.9, y - 4.3)), fill="#6c9ba8", width=scale)
+    else:
+        swell = math.sin(math.pi * (frame + 1) / 13)
+        y = 22 - 7 * swell
+        draw.arc(points((2, 16), (29, 25 + frame * 0.2)), 1, 175,
+                 fill="#a8d2c8", width=scale)
+        draw.ellipse(points((5, y), (26, 21)), fill="#355566")
+        draw.polygon(points((8, 19), (13, y + 1), (21, y + 1),
+                            (24, y + 4), (18, 21)), fill="#597e89")
+        draw.polygon(points((5, 20), (3, 16 + frame / 6), (9, 18), (11, 21)), fill="#355566")
+        draw.line(points((19, 20), (24, 19.5), (26, 18.5)), fill="#b1ced0", width=scale)
+        if 3 <= frame <= 9:
+            spray = 4 + 1.4 * min(frame - 3, 9 - frame)
+            draw.line(points((20, y), (20, y - spray), (17, y - spray - 2)),
+                      fill="#d3e8dc", width=scale)
+            draw.line(points((20, y - 3), (23, y - spray - 1)),
+                      fill="#abcfc9", width=scale)
+    return image
+
+
 def native_sprite(master: Image.Image, side: int) -> tuple[Image.Image, Image.Image]:
     native = master.resize((side, side), Image.Resampling.LANCZOS)
     silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
@@ -306,10 +360,22 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
     side = 20 * HARBOR_SCALE
     harbor_master = Image.new("RGBA", (8 * side, 3 * side))
     effects_master = Image.new("RGBA", (8 * side, 17 * side))
+    activity_side = 32 * HARBOR_SCALE
+    activity_master = Image.new("RGBA", (12 * activity_side, 3 * activity_side))
+    activity_frames = {
+        frame: (row, column)
+        for row, sequence in enumerate(ACTIVITY_SEQUENCES)
+        for column, frame in enumerate(sequence)
+    }
     for frame,(height,_,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or bank != row_bank:
             continue
-        if frame in AIRCRAFT_FRAMES:
+        if frame in activity_frames:
+            row, column = activity_frames[frame]
+            master = activity_frame(row, column, height)
+            activity_master.paste(master, (column * activity_side, row * activity_side))
+            color, mask = native_sprite(master, height)
+        elif frame in AIRCRAFT_FRAMES:
             master = aircraft_frame(frame, height)
             row, direction = divmod(frame - AIRCRAFT_FRAMES.start, 8)
             effects_master.paste(master, (direction * side, (5 + row) * side))
@@ -340,6 +406,8 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
         harbor_master.save(art / "harbor-fleet.webp", lossless=True)
         effects_master.paste(harbor_master, (0, 0))
         effects_master.save(art / "vehicle-effects.webp", lossless=True)
+    if bank == 11:
+        activity_master.save(art / "island-activities.webp", lossless=True)
     return sheet
 
 

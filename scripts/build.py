@@ -597,6 +597,9 @@ def build(entry: Entry) -> dict[str, object]:
             elif name == "gfxpalm2":
                 row["source"] = "art/island-services.webp"
                 row["method"] = "Painted palms with native sprite masks"
+            elif name == "groundan":
+                row["source"] = "art/island-activities.webp"
+                row["method"] = "Tennis, shark, and whale motion in native animation frames"
             elif name == "auto":
                 row["source"] = "art/vehicle-effects.webp"
                 row["method"] = "Aircraft, road traffic, harbor vessels, bulldozer cursor, and demolition dust in native frames"
