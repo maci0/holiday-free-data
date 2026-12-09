@@ -162,6 +162,11 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, sc
         return mask
     base, *marks = unicodedata.normalize("NFD", char)
     draw.text((scale, 0), base, font=font, fill=255)
+    if (ink := mask.getbbox()) and ink[0] < scale:
+        # The face draws some letters, such as x, flush left; keep the blank column the others have.
+        shifted = Image.new(mask.mode, mask.size)
+        shifted.paste(mask, (scale - ink[0], 0))
+        mask, draw = shifted, ImageDraw.Draw(shifted)
     if marks:
         bounds = mask.getbbox()
         assert bounds is not None
@@ -691,7 +696,9 @@ def build(entry: Entry) -> dict[str, object]:
                 glyph = char if char in GLYPHS and char != "_" else " "
                 base = unicodedata.normalize("NFD", glyph)[0]
                 width = len(SYMBOLS[glyph][1][0]) + 1 if glyph in SYMBOLS else round(font.getlength(base))
-                advance = 3 if char == "_" else min(12, max(1, width + 1))
+                # Advance past the last inked column too, so wide letters such as S keep a gap.
+                ink = glyph_mask(glyph, font, 1).getbbox()
+                advance = 3 if char == "_" else min(12, max(1, width + 1, ink[2] if ink else 0))
                 metrics.append(GLYPHS.index(glyph) if name == "fontdat1" else advance)
             content = ["".join(f"{value:5d}" for value in metrics[i:i+8]) for i in range(0,256,8)]
         if en:
