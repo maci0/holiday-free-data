@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "80c24d029df32aa23e89dcf6d961e43af6332bce42826bdf3eb3bceedd12e83c"
+    "sha256": "41555ad48a2f678efeffe486a05f2d5fec2ba8a2cbb5717d5e7ff6a88f2b2b80"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "2d7bc7e71a4f5e99d11d86a3fa6aeb6b3b0133a1c1ddb415d0e399c1847eff8c"
+    "sha256": "c94b105fbb9ee7f38271f92fc1886613713ca7785d05f80d4dcbd27b84de24f0"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "a7da974768122f17f608868bec5d861a1d7aae01bccc0503d7197eb09b28b601"
+    "sha256": "0104fa94a98a30d77aa68b36b1e3111f420d249a44f2cf9421cf32cc187c3508"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1758,12 +1758,12 @@
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Supersampled construction sites and two-tile harbor bungalows",
+    "method": "Supersampled construction sites, harbor bungalows, and terrace hotels",
     "edition": "Shared",
     "source": "art/building-details.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "8d4e39d2d2de25cbda0dce2b010b92e3bc0472fdac66ea894d1e202b33390509"
+    "sha256": "e91c5e439bda999a0c6b9879702dbd79c533cc388e88c2a1feed44c625a68959"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -7805,7 +7805,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "06495b2b3f96d9502f76b863df4f2b8303e388cde918d729877a682e13e20b32"
+    "sha256": "df1c426b11e57ed95c1d6999e61921322bba648628b21751348760c073beacfc"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8012,7 +8012,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "88bec1e01a2a6bb62c827b21aebde2a3891a942981780200dc95402f7826ae91"
+    "sha256": "b26e9d9454c8d6c35d0feb684442b4d8bc1e8dfff87a3248fb633f9849e69f0d"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8201,7 +8201,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "2d7bc7e71a4f5e99d11d86a3fa6aeb6b3b0133a1c1ddb415d0e399c1847eff8c"
+    "sha256": "c94b105fbb9ee7f38271f92fc1886613713ca7785d05f80d4dcbd27b84de24f0"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8210,7 +8210,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "a7da974768122f17f608868bec5d861a1d7aae01bccc0503d7197eb09b28b601"
+    "sha256": "0104fa94a98a30d77aa68b36b1e3111f420d249a44f2cf9421cf32cc187c3508"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -11282,7 +11282,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "e08d52e6f0c830d85185954e07af55e92e90dc34527a7cb0da79f282dc72d8ac"
+    "sha256": "3b411a2b400bf721a9c73d278a025be6f613136183e246f113b8dbc2ff670222"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",

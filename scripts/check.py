@@ -133,7 +133,7 @@ def main() -> None:
                                 assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
-                    for kind, count in ((13, 2), (14, 2), (31, 3)):
+                    for kind, count in ((13, 2), (14, 2), (31, 3), (53, 4)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
                 if path.stem.upper().startswith("EREIGN"):

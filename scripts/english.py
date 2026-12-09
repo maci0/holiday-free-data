@@ -1,5 +1,6 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
+from building_art import TERRACE_HOTEL
 from content import ACTIONS, CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES
 
 CLIPS = {
@@ -57,6 +58,7 @@ names = ("Beach House","Pier Kiosk","Garden Inn","Dune Cafe","Tour Office","Reef
 buildings = [f"{name} {area}" for area in
              ("South","East","North","West","Port","Reef","Hill","Dunes") for name in names][:127]
 buildings[:17] = ["Dune campsite", "Bay cabin", "Reef bungalow", "Ice cream kiosk", "Grill stall", "Pavilion café", "Tennis court", "Outdoor pool", "Grill pavilion", "Sports pavilion", "Marina hut", "Building plot", "Dune palm", "Harbor bungalow", "Harbor bungalow", "Garden cabin", "Garden cabin"]
+buildings[TERRACE_HOTEL] = "Terrace hotel"
 CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [
     name for name in buildings] + ["***"]
 ECONOMY = TABLES["MODATYP"].copy()

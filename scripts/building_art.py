@@ -13,6 +13,9 @@ SITE_X = 256
 BUNGALOW_KINDS = (13, 14)
 BUNGALOW_HEIGHT = 48
 BUNGALOW_Y = 128
+TERRACE_HOTEL = 53
+HOTEL_X = 384
+HOTEL_HEIGHT = 64
 # Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
 FOOTPRINTS = (
     (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
@@ -48,7 +51,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
         span = width*height
         frame_count = ANIMATED_FRAMES.get(kind, span)
         variant_count = ANIMATED_FRAMES.get(kind, 1)
-        sheet = 9 if kind in BUNGALOW_KINDS else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
+        sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
         rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
         first += frame_count
     assert first <= 673
@@ -196,6 +199,39 @@ def harbor_bungalow() -> Image.Image:
     return sprite
 
 
+def terrace_hotel() -> Image.Image:
+    scale = 4
+    sprite = Image.new("RGBA", (128 * scale, HOTEL_HEIGHT * scale))
+    draw = ImageDraw.Draw(sprite)
+
+    def shape(points: tuple[tuple[int, int], ...], fill: str) -> None:
+        draw.polygon([(x * scale, y * scale) for x, y in points], fill=fill)
+
+    shape(((14, 37), (64, 12), (114, 37), (64, 62)), "#9d9770")
+    shape(((18, 36), (64, 13), (110, 36), (64, 59)), "#cec19a")
+    shape(((24, 35), (64, 55), (64, 33), (24, 13)), "#d7aa84")
+    shape(((64, 55), (104, 35), (104, 13), (64, 33)), "#b68263")
+    shape(((24, 13), (64, 1), (104, 13), (64, 33)), "#96594a")
+    shape(((24, 13), (64, 1), (64, 31)), "#ba7658")
+    shape(((64, 1), (104, 13), (64, 31)), "#aa654d")
+    shape(((42, 13), (64, 6), (85, 13), (64, 24)), "#e1c299")
+    shape(((42, 13), (64, 24), (64, 27), (42, 16)), "#806954")
+    shape(((64, 24), (85, 13), (85, 16), (64, 27)), "#a68b67")
+    shape(((56, 14), (64, 10), (75, 15), (66, 19)), "#537e87")
+    shape(((54, 13), (63, 8), (76, 14), (67, 17)), "#91a8a2")
+    shape(((57, 51), (57, 43), (64, 46), (64, 55)), "#694e45")
+    shape(((64, 46), (71, 43), (71, 51), (64, 55)), "#5f5143")
+    for x, y in ((31, 22), (42, 27), (53, 33)):
+        for dy in (0, 9):
+            window = y + dy
+            shape(((x, window), (x + 6, window + 3), (x + 6, window + 7), (x, window + 4)), "#375663")
+            right = 128 - x
+            shape(((right, window), (right - 6, window + 3), (right - 6, window + 7), (right, window + 4)), "#314c55")
+    shape(((51, 54), (63, 60), (78, 53), (67, 48)), "#af956e")
+    shape(((57, 50), (65, 46), (74, 50), (66, 54)), "#e2c889")
+    return sprite
+
+
 def paste_masked_tile(sheet: Image.Image, tile: Image.Image, x: int, y: int) -> None:
     mask = tile.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
     sheet.paste(tile.convert("RGB"), (x, y), mask)
@@ -232,9 +268,11 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, include_details:
             paste_masked_tile(sheet, tile, SITE_X, variant * HEIGHT)
         master.save(art / "construction-sites.webp", lossless=True)
         bungalow = harbor_bungalow()
-        details = Image.new("RGBA", (master.width, master.height + bungalow.height))
+        hotel = terrace_hotel()
+        details = Image.new("RGBA", (master.width, master.height + bungalow.height + hotel.height))
         details.paste(master, (0, 0))
         details.paste(bungalow, ((details.width - bungalow.width) // 2, master.height))
+        details.paste(hotel, ((details.width - hotel.width) // 2, master.height + bungalow.height))
         details.save(art / "building-details.webp", lossless=True)
         native = bungalow.resize((96, BUNGALOW_HEIGHT), Image.Resampling.LANCZOS)
         for orientation, image in enumerate((native, ImageOps.mirror(native))):
@@ -246,6 +284,13 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, include_details:
                 tile.paste(half, (16 * side, 0))
                 y = BUNGALOW_Y + (2 * orientation + frame) * BUNGALOW_HEIGHT
                 paste_masked_tile(sheet, tile, SITE_X, y)
+        native_hotel = hotel.resize((128, HOTEL_HEIGHT), Image.Resampling.LANCZOS)
+        # Tile slices are listed in the game's row-major footprint order.
+        regions = ((48, 0, 80, 32), (80, 0, 128, 64), (0, 0, 48, 64), (48, 32, 80, 64))
+        for frame, (region, origin) in enumerate(zip(regions, (32, 64, 0, 32), strict=True)):
+            tile = Image.new("RGBA", (WIDTH, HOTEL_HEIGHT))
+            tile.paste(native_hotel.crop(region), (region[0] - origin, region[1]))
+            paste_masked_tile(sheet, tile, HOTEL_X, frame * HOTEL_HEIGHT)
     return sheet
 
 
@@ -254,7 +299,7 @@ def positions() -> list[str]:
     sprite_by_kind = {
         0: 0, 1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
         10: 10, 11: 11, 15: 1, 16: 1, 17: 12, 18: 12,
-        28: 17, 32: 18, 33: 18, 40: 13, 41: 13, 42: 13, 43: 13, 53: 12, 54: 12, 76: 11, 87: 14,
+        28: 17, 32: 18, 33: 18, 40: 13, 41: 13, 42: 13, 43: 13, 54: 12, 76: 11, 87: 14,
         88: 14, 89: 14, 90: 14, 91: 14,
     }
     class_sprite = {0: 2, 1: 12, 2: 5, 3: 15, 4: 6, 5: 7, 6: 11, 8: 10, 9: 13}
@@ -270,6 +315,10 @@ def positions() -> list[str]:
             elif kind in BUNGALOW_KINDS:
                 height, lift = BUNGALOW_HEIGHT, 7 + 16 * frame
                 x, y = SITE_X, BUNGALOW_Y + (2 * BUNGALOW_KINDS.index(kind) + frame) * height
+            elif kind == TERRACE_HOTEL:
+                height = HOTEL_HEIGHT
+                lift = 7 + 16 * (frame % 2 + frame // 2)
+                x, y = HOTEL_X, frame * height
             fields = (height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, 1, 0)
             rows.append("".join(f"{value:5d}" for value in fields))
     return rows + [rows[0]] * (673 - len(rows))

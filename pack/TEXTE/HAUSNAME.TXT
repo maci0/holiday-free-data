@@ -51,7 +51,7 @@ Hafenkiosk West
 Gartenpension West
 Dünencafé West
 Fahrtenbüro West
-Riffbad West
+Terrassenhotel
 Bootshaus West
 Sonnenhof West
 Markthalle West
@@ -179,7 +179,7 @@ Hafenkiosk West
 Gartenpension West
 Dünencafé West
 Fahrtenbüro West
-Riffbad West
+Terrassenhotel
 Bootshaus West
 Sonnenhof West
 Markthalle West

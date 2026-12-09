@@ -51,7 +51,7 @@ Pier Kiosk West
 Garden Inn West
 Dune Cafe West
 Tour Office West
-Reef Pool West
+Terrace hotel
 Boat House West
 Sun Court West
 Market Hall West
@@ -179,7 +179,7 @@ Pier Kiosk West
 Garden Inn West
 Dune Cafe West
 Tour Office West
-Reef Pool West
+Terrace hotel
 Boat House West
 Sun Court West
 Market Hall West
