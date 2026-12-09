@@ -73,21 +73,43 @@ def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
     return picture, base
 
 
+PADDLE_SCALE = 8
+PADDLE_SIZE = (24, 68)
+
+
+def auction_paddles(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
+    scale = PADDLE_SCALE
+    width, height = PADDLE_SIZE
+    canvas = Image.new("RGB", (size[0] * scale, size[1] * scale), "black")
+    silhouette = Image.new("L", (width * scale, height * scale))
+    shape = ImageDraw.Draw(silhouette)
+
+    def box(left: int, top: int, right: int, bottom: int) -> tuple[int, int, int, int]:
+        return (left * scale, top * scale, right * scale - 1, bottom * scale - 1)
+
+    shape.rounded_rectangle(box(10, 17, 14, 62), radius=2 * scale, fill=255)
+    shape.ellipse(box(3, 4, 21, 22), fill=255)
+    canvas.paste(ImageOps.invert(silhouette).convert("RGB"), (0, 0))
+    mask = silhouette.resize(PADDLE_SIZE, Image.Resampling.BOX).point(lambda value: 255 if value >= 128 else 0)
+    native = Image.new("RGB", size, "black")
+    native.paste(ImageOps.invert(mask).convert("RGB"), (0, 0))
+
+    font = ImageFont.load_default(size=11 * scale)
+    colors = ("#387c76", "#a45140", "#45648b", "#705288", "#966521", "#52723a", "#9a527a", "#3b6989")
+    for seat, color in enumerate(colors, 1):
+        tile = Image.new("RGB", silhouette.size, "#5f3d25")
+        draw = ImageDraw.Draw(tile)
+        draw.rounded_rectangle(box(10, 17, 14, 62), radius=2 * scale, fill="#745032")
+        draw.line((11 * scale, 22 * scale, 11 * scale, 58 * scale), fill=GOLD, width=scale)
+        draw.ellipse(box(3, 4, 21, 22), fill=PALE)
+        draw.ellipse(box(4, 5, 20, 21), fill=color)
+        draw.text((12 * scale, 13 * scale), str(seat), font=font, anchor="mm", fill="#fff5df")
+        canvas.paste(tile, (seat * width * scale, 0), silhouette)
+        native.paste(tile.resize(PADDLE_SIZE, Image.Resampling.LANCZOS), (seat * width, 0), mask)
+    return native, canvas
+
+
 def auction_art(name: str, size: tuple[int, int], path: Path) -> Image.Image:
-    if name == "AUKTHAND":
-        image = Image.new("RGB", size, "black")
-        draw = ImageDraw.Draw(image)
-        font = ImageFont.load_default(size=10)
-        colors = ("#548f89", "#b26551", "#607fa5", "#876c9c", "#c38c4b", "#6d8f4d", "#ba7b9b", "#578dac")
-        draw.rectangle((0, 0, 23, 67), fill="white")
-        draw.ellipse((3, 4, 20, 21), fill="black")
-        draw.rounded_rectangle((10, 17, 13, 61), radius=1, fill="black")
-        for seat, color in enumerate(colors, 1):
-            x = seat * 24
-            draw.rounded_rectangle((x + 10, 17, x + 13, 61), radius=1, fill=DARK_GOLD)
-            draw.ellipse((x + 3, 4, x + 20, 21), fill=color, outline=PALE)
-            draw.text((x + 12, 12), str(seat), font=font, anchor="mm", fill="#fff5df")
-        return image
     picture, base = auction_scene(path)
     # Use one palette for opaque animation patches and the surrounding scene.
     palette = picture.quantize(colors=256)

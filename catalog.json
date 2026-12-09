@@ -949,11 +949,12 @@
     "path": "GRAFIK/AUKTHAND.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Bidder paddles and native transparency mask",
+    "method": "Supersampled bidder paddles and binary native transparency mask",
     "edition": "Shared",
+    "source": "art/auction-paddles.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTHAND.png",
     "file": "pack/GRAFIK/AUKTHAND.BMP",
-    "sha256": "8c148f4b8d75f6dce5fcee1f7a87fb41b5d0577d40b4ec9f7d22f68a423b4853"
+    "sha256": "a0ee675336fac50cf2e10f10dc2dfb6f01884c3790fee460a8edacc3faa9dbaf"
   },
   {
     "path": "GRAFIK/AUKTION1.BMP",

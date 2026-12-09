@@ -13,7 +13,7 @@ from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from animation_art import ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
-from auction_art import FRAME_POSITIONS, PATCHES
+from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from main_toolbar import LEFTS
@@ -324,10 +324,13 @@ def main() -> None:
             assert any(frames.crop((u, v, u + width, v + height)).convert("RGB").tobytes()
                        != initial.tobytes() for u, v in positions[1:]), (x, y)
     with Image.open(graphics / "AUKTHAND.BMP") as sheet:
-        mask = sheet.crop((0, 0, 24, 68)).convert("RGB")
+        with Image.open(ROOT / "art" / "auction-paddles.webp") as master:
+            assert master.size == (sheet.width * PADDLE_SCALE, sheet.height * PADDLE_SCALE)
+        width, height = PADDLE_SIZE
+        mask = sheet.crop((0, 0, width, height)).convert("RGB")
         assert set(mask.get_flattened_data()) == {(0, 0, 0), (255, 255, 255)}
         for seat in range(1, 9):
-            paddle = sheet.crop((seat * 24, 0, (seat + 1) * 24, 68)).convert("RGB")
+            paddle = sheet.crop((seat * width, 0, (seat + 1) * width, height)).convert("RGB")
             assert all(pixel == (0, 0, 0) for pixel, alpha in
                        zip(paddle.get_flattened_data(), mask.get_flattened_data(), strict=True)
                        if alpha == (255, 255, 255)), seat

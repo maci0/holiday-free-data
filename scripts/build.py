@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import SHEETS, actor_preview, actor_sheet
-from auction_art import auction_art
+from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import control, ending_window, file_menu, map_loader_bitmap
@@ -552,14 +552,18 @@ def build(entry: Entry) -> dict[str, object]:
         elif name == "gfxhaus9":
             h = DETAIL_ATLAS_HEIGHT
         painted = painting(name.upper(), (w,h), ART)
-        if name in {"auktbild", "auktanim", "aukthand"}:
+        if name == "aukthand":
+            im, master = auction_paddles((w, h))
+            source = ART / "auction-paddles.webp"
+            master.save(source, lossless=True)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Supersampled bidder paddles and binary native transparency mask"
+        elif name in {"auktbild", "auktanim"}:
             source = ART / "harbor-auction.webp"
             im = auction_art(name.upper(), (w, h), source)
-            if name != "aukthand":
-                row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = {"auktbild": "Painted harbor auction room",
-                             "auktanim": "Palette-matched auction animation frames",
-                             "aukthand": "Bidder paddles and native transparency mask"}[name]
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = ("Painted harbor auction room" if name == "auktbild"
+                             else "Palette-matched auction animation frames")
         elif name in {"button", "buttoff"}:
             high_res = toolbar((w, h), name == "button")
             im = high_res.resize((w, h), Image.Resampling.LANCZOS)
