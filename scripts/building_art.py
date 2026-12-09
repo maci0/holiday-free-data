@@ -1,5 +1,6 @@
 """Generate paired building masks, color tiles, and native HAUSPOS rows."""
 from collections.abc import Sequence
+import json
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
@@ -46,31 +47,13 @@ def leisure_position(kind: int, frame: int) -> tuple[int, int]:
     return slot % 5 * 128, 480 + slot // 5 * HOTEL_HEIGHT
 
 
-# Dimensions follow the indexed footprint and rotation contract in DARSTELL and GFX.
-FOOTPRINTS = (
-    (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
-    (1, 1), (1, 1), (1, 1), (1, 1), (1, 1), (2, 1), (1, 2), (2, 1),
-    (1, 2), (2, 2), (2, 2), (1, 1), (1, 1), (1, 1), (1, 1), (1, 1),
-    (1, 1), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (1, 1),
-    (2, 2), (2, 2), (1, 1), (2, 2), (1, 1), (2, 2), (3, 3), (3, 3),
-    (3, 2), (2, 3), (4, 3), (3, 4), (4, 2), (2, 4), (6, 3), (3, 6),
-    (5, 3), (3, 5), (7, 5), (5, 7), (1, 1), (2, 2), (2, 2), (3, 3),
-    (4, 4), (1, 1), (1, 1), (1, 1), (3, 3), (2, 2), (2, 2), (2, 2),
-    (2, 2), (2, 2), (3, 3), (3, 3), (3, 3), (3, 3), (3, 3), (1, 1),
-    (2, 2), (2, 2), (2, 2), (2, 2), (1, 1), (2, 2), (2, 2), (3, 3),
-    (3, 3), (3, 2), (2, 3), (4, 2), (2, 4), (5, 3), (3, 5), (1, 1),
-    (2, 1), (1, 2), (2, 1), (1, 2), (2, 1), (1, 2), (2, 1), (1, 2),
-    (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2), (2, 2),
-    (2, 3), (3, 2), (2, 3), (3, 2), (3, 3), (1, 1), (1, 1), (3, 3),
-    (3, 3), (1, 3), (3, 1), (1, 3), (3, 1), (1, 3), (3, 1), (1, 3),
-    (3, 1), (1, 2), (2, 1), (1, 2), (2, 1), (2, 2), (2, 2),
-)
-QUARTER_TURN_PAIRS = (
-    (13,14), (15,16), (40,41), (42,43), (44,45), (46,47), (48,49), (50,51),
-    (81,82), (83,84), (85,86), (121,122), (123,124),
-)
+# The German and English asset tables agree on the native map geometry.
+GEOMETRY = json.loads((Path(__file__).resolve().parents[1] / "building-geometry.json").read_text())
+NATIVE_FOOTPRINTS: list[list[int]] = GEOMETRY["footprints"]
+NATIVE_PALMS: list[list[int]] = GEOMETRY["palms"]
+FOOTPRINTS = [(width, height) for width, height, _, _, _ in NATIVE_FOOTPRINTS]
 ROTATED_BASE_KIND = {
-    **{turned: base for base, turned in QUARTER_TURN_PAIRS},
+    **{turn: kind for kind, (_, _, turn, _, _) in enumerate(NATIVE_FOOTPRINTS) if kind < turn},
     **dict.fromkeys(HARBOR_KINDS[1:], HARBOR_KINDS[0]),
 }
 # Aircraft capacity limits how many guests accounting can allocate on each island.
@@ -85,17 +68,13 @@ AIRFIELD_RULES = {
     83: (75, 1700, 340_000, 9_200, 13_000),
     85: (200, 3600, 780_000, 38_000, 52_000),
 }
-ANIMATED_FRAMES = {DUNE_CAMPSITE:3, 11:4, PALM_KIND:10, 21:2, CONSTRUCTION_KIND:3, 36:10, 52:6, 59:2}
 
 
 def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
-    rotations = {source:target for a,b in QUARTER_TURN_PAIRS for source,target in ((a,b),(b,a))}
     first = 0
     rows = []
-    for kind,(width,height) in enumerate(FOOTPRINTS):
-        span = width*height
-        frame_count = ANIMATED_FRAMES.get(kind, span)
-        variant_count = ANIMATED_FRAMES.get(kind, 1)
+    for kind, (width, height, turn, variant_count, frame_count) in enumerate(NATIVE_FOOTPRINTS):
+        span = width * height
         sheet = 9 if kind in (*BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS, SURF_RENTAL, DUNE_CAMPSITE) else 1 if kind == PALM_KIND else (1,2,4,9)[kind%4]
         if kind in AIRFIELD_SPRITES:
             sheet = 4
@@ -105,7 +84,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
             sheet = 1
         elif kind in LEISURE_SLOTS or kind in (RIVER_BRIDGE_KIND, SEA_BRIDGE_KIND):
             sheet = 9
-        rows.append((variant_count,rotations.get(kind,kind),first,width,height,span,frame_count,sheet))
+        rows.append((variant_count, turn, first, width, height, span, frame_count, sheet))
         first += frame_count
     assert first <= 673
     return rows
@@ -466,7 +445,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         details.paste(pier_up, (pier_down.width, detail_y))
         for index, (filename, sheet_y, frames) in enumerate((
             ("surf-rental.webp", SURF_RENTAL_Y, 1),
-            ("dune-campsite.webp", DUNE_CAMPSITE_Y, ANIMATED_FRAMES[DUNE_CAMPSITE]),
+            ("dune-campsite.webp", DUNE_CAMPSITE_Y, NATIVE_FOOTPRINTS[DUNE_CAMPSITE][4]),
         )):
             with Image.open(art / filename) as source:
                 sprite = source.convert("RGBA")
@@ -609,8 +588,8 @@ def construction_weights(names: Sequence[str]) -> list[str]:
 def palm_positions() -> list[tuple[int, int, int, int, int, int, int, int, int]]:
     rows = []
     x = 0
-    for height, width in ((32,20),(28,21),(27,22),(30,23),(25,18),(26,19),(29,24),(23,17)):
-        rows.append((height, width, x+width, 0, x, 0, height-19, 28-width//2, 0))
+    for width, height, lift, offset_x in NATIVE_PALMS:
+        rows.append((height, width, x + width, 0, x, 0, lift, offset_x, 0))
         x += 2*width
     return rows
 

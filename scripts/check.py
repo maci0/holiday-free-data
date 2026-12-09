@@ -14,7 +14,7 @@ from PIL import IcoImagePlugin, Image, ImageChops
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from animation_art import BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, LAYOUT, PRICE_BACKGROUND, SHEETS
 from auction_art import FRAME_POSITIONS, PATCHES
-from building_art import DETAIL_ATLAS_HEIGHT, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
 from island_layout import native_heights
 from main_toolbar import LEFTS
 from music import SCORES, arrange, midi
@@ -429,15 +429,17 @@ def check_render_tables(directory: Path) -> None:
     palms = (directory / "PALMEPOS.DAT").read_bytes().splitlines()
     assert len(palms) == 9 and not palms[-1]
     with Image.open(ROOT / "pack" / "GRAFIK" / "GFXPALM2.BMP") as atlas:
-        for line in palms[:-1]:
+        for line, native in zip(palms[:-1], NATIVE_PALMS, strict=True):
             assert len(line) == 45
-            height, width, x, y, mx, my, *_ = (int(line[i:i+5]) for i in range(0,45,5))
+            height, width, x, y, mx, my, lift, offset_x, _ = (int(line[i:i+5]) for i in range(0,45,5))
+            assert [width, height, lift, offset_x] == native
             assert x == mx+width and y == my and x+width <= atlas.width and y+height <= atlas.height
             mask = atlas.crop((mx,my,mx+width,my+height)).convert("RGB")
             assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
 
     footprints = table("HAUSNR",127,40)
     for kind,(variants,turn,first,width,height,span,period,sheet) in enumerate(footprints):
+        assert [width, height, turn, variants, period] == NATIVE_FOOTPRINTS[kind]
         assert 1 <= variants <= period and first+period <= 673
         assert width*height == span and span > 0 and period >= span
         assert 0 <= turn < 127 and footprints[turn][1] == kind

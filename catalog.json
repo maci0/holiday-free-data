@@ -312,7 +312,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/PALMEPOS.DAT",
-    "sha256": "dcce4af09a6200cd682318fc6d8b7bee0fd628d41d09a5545933ec0357042b97"
+    "sha256": "bf786a54d822e171209e176ef53f2a4a605b375851ac033cd17dc3a1350723b2"
   },
   {
     "path": "DATA/SOUNDDAT.DAT",
@@ -1864,7 +1864,7 @@
     "source": "art/island-services.webp",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "15453e6233bb0f196830ccc548cd3f859577e2fca3a09a22d27bae0f7d6203fa"
+    "sha256": "eb2152dac6c68edc86b2fec9e0c45531bb99e86ccffac0b89bc83ea8bfad976d"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -8486,7 +8486,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/PALMEPOS.DAT",
-    "sha256": "dcce4af09a6200cd682318fc6d8b7bee0fd628d41d09a5545933ec0357042b97"
+    "sha256": "bf786a54d822e171209e176ef53f2a4a605b375851ac033cd17dc3a1350723b2"
   },
   {
     "path": "DATA/SOUNDDAT.DAT",
