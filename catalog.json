@@ -195,7 +195,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FONTDAT2.DAT",
-    "sha256": "0eb4f60fa55dff5ae2db4ae85404453e3404721942a6081acb7246e91494f1f0"
+    "sha256": "1369faf272dbdf39574ab07657295e1924d53c8e0afbec9caa99f8f6e4e3c58d"
   },
   {
     "path": "DATA/GELDMENU.DAT",
@@ -1493,7 +1493,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "7354d4a79156fd9c4cdb1da613fefcb9e0cc18378d3c4288c67499116a9f8efd"
+    "sha256": "bf7b9fedc48edd82c03c91593814ac81a377ccf7f0178ca9038c0cf0c641d284"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -3513,23 +3513,23 @@
     "path": "GRAFIK/START1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal illustration, cropped to native canvas",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/start.png",
+    "source": "art/resort-bay.webp",
     "preview": "browser/previews/de/GRAFIK/START1.png",
     "file": "pack/GRAFIK/START1.BMP",
-    "sha256": "91a773649407490b09a66356262d7e75ce8964e4a3c060a9a46c608278379fdb"
+    "sha256": "d9d55e5afb59f8aa19e535edcd613f6af1ff92318cf447de1ba4653085964f64"
   },
   {
     "path": "GRAFIK/STARTSZE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal illustration, cropped to native canvas",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/start.png",
+    "source": "art/resort-bay.webp",
     "preview": "browser/previews/de/GRAFIK/STARTSZE.png",
     "file": "pack/GRAFIK/STARTSZE.BMP",
-    "sha256": "91a773649407490b09a66356262d7e75ce8964e4a3c060a9a46c608278379fdb"
+    "sha256": "d9d55e5afb59f8aa19e535edcd613f6af1ff92318cf447de1ba4653085964f64"
   },
   {
     "path": "GRAFIK/STATUSLE.BMP",
@@ -3639,7 +3639,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STKN.png",
     "file": "pack/GRAFIK/STKN.BMP",
-    "sha256": "bc1bd388c29470e65dc66c5a722891a59ff70084cd96d9c5fcb4ae4aca45bef8"
+    "sha256": "02d777988fd97f45f71fc1973d3902c1522fd7fa0db7580dfb70a40e5ea144cf"
   },
   {
     "path": "GRAFIK/STKNPR.BMP",
@@ -3649,7 +3649,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STKNPR.png",
     "file": "pack/GRAFIK/STKNPR.BMP",
-    "sha256": "1778bf21f3067a12b3cc9e22d33cb6e5817e3600556faf660b4b183fdbab7edd"
+    "sha256": "acdcacfcffdfa51e1db866608232678a6c86adac11e7b1e6695731baf113f424"
   },
   {
     "path": "GRAFIK/STLILA.BMP",
@@ -7804,7 +7804,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HIGHSCOR.TXT",
-    "sha256": "d916bfe858ebeb6488b22d971262aa63de2adce92783c3de3fc609ff7a035b41"
+    "sha256": "c346d9e00109db32f08b476df2fbb9b0f9a750942d0e990c6bb0acc860db45a1"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
@@ -7912,7 +7912,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SZENARIO.TXT",
-    "sha256": "d7bb5eaa91ccd49d094457d7f0740f9e05d83f8375c82eb03b75749b74b52743"
+    "sha256": "e7c4c45f17e29a9dc47e6f53c39bd82184cce681e91a2cc7c6869c3927504bd7"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -8137,7 +8137,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FONTDAT2.DAT",
-    "sha256": "0eb4f60fa55dff5ae2db4ae85404453e3404721942a6081acb7246e91494f1f0"
+    "sha256": "1369faf272dbdf39574ab07657295e1924d53c8e0afbec9caa99f8f6e4e3c58d"
   },
   {
     "path": "DATA/GELDMENU.DAT",
@@ -11281,7 +11281,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HIGHSCOR.TXT",
-    "sha256": "bb6a5fe11f3335cbba9e4ed33b1f78761e35d051c950bded0536dd40393c408d"
+    "sha256": "4859ee9410b1182d203ba678a9594ab23ab0561e8a2f03c1cf79eb7ddd20ae5f"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
@@ -11389,7 +11389,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "0f410c3376b736af55c754a2028147783b3433d1f901e3f805ba2312888aac21"
+    "sha256": "a705847d77c74aef8561293b060ee95c76e017b6904daacabc563632a771c6f9"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
@@ -11593,7 +11593,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/highsco2.txt",
-    "sha256": "a4bf750c96eca2e5cd6e12bbd06f0bddcc82923721e5878a57412811f2af2ccc"
+    "sha256": "ddbc5334dc45fb88e58ac861aa0df27c20d9521edec9eb357517ca50100938c5"
   },
   {
     "path": "UPGRADE/schluss.txt",
@@ -11617,12 +11617,12 @@
     "path": "UPGRADE/startsz1.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal illustration, cropped to native canvas",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "English",
-    "source": "art/start.png",
+    "source": "art/resort-bay.webp",
     "preview": "browser/previews/en/UPGRADE/startsz1.png",
     "file": "english-overlay/UPGRADE/startsz1.bmp",
-    "sha256": "91a773649407490b09a66356262d7e75ce8964e4a3c060a9a46c608278379fdb"
+    "sha256": "d9d55e5afb59f8aa19e535edcd613f6af1ff92318cf447de1ba4653085964f64"
   },
   {
     "path": "UPGRADE/strakn2.bmp",
@@ -11651,7 +11651,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "0f410c3376b736af55c754a2028147783b3433d1f901e3f805ba2312888aac21"
+    "sha256": "a705847d77c74aef8561293b060ee95c76e017b6904daacabc563632a771c6f9"
   },
   {
     "path": "FILMHI/Sunflow.avi",

@@ -1,7 +1,7 @@
 """Fit reviewed paintings to individual native uses."""
 from pathlib import Path
 
-from PIL import Image, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 
 # The coordinates are focal points in the painting, as fractions of its dimensions.
 SCENES: dict[str, tuple[str, float, float]] = {
@@ -29,10 +29,38 @@ SCENES: dict[str, tuple[str, float, float]] = {
 }
 
 
+START_BACKDROPS = {"START1", "STARTSZE", "STARTSZ1"}
+
 QUADRANTS = {"iso-hotel":(0,0), "iso-harbor":(1,0), "iso-airfield":(0,1), "iso-villas":(1,1)}
 
 
+def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
+    width, height = size
+    panel = (25, 45, 54)
+    banner_height = 169
+    screen = Image.new("RGB", size, panel)
+    banner = ImageOps.fit(source, (width, banner_height), Image.Resampling.LANCZOS,
+                          centering=(.5, .42))
+    shade = Image.new("L", banner.size)
+    shade.putdata([
+        min(255, max(46, 155 - x // 3, (y - 136) * 8))
+        for y in range(banner_height) for x in range(width)
+    ])
+    screen.paste(banner, (0, 0))
+    screen.paste(panel, (0, 0, width, banner_height), shade)
+    draw = ImageDraw.Draw(screen)
+    draw.line((0, 168, width - 1, 168), fill="#a89059")
+    draw.line((16, 213, width - 17, 213), fill="#3d5963")
+    draw.rectangle((0, 301, width - 1, height - 1), fill="#172a32")
+    draw.line((0, 301, width - 1, 301), fill="#3d5963")
+    return screen
+
+
 def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, Path] | None:
+    if name in START_BACKDROPS:
+        path = art / "resort-bay.webp"
+        with Image.open(path) as source:
+            return start_backdrop(size, source.convert("RGB")), path
     scene = SCENES.get(name)
     if name.startswith(("BCK","TIT")):
         scene = ("airstrip", .55, .43)

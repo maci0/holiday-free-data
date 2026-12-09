@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import random
 import subprocess
+import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from tempfile import TemporaryDirectory
 import wave
@@ -30,7 +31,6 @@ OUT = ROOT / "pack"
 PREVIEWS = ROOT / "browser/previews"
 ART = ROOT / "art"
 SPEECH_MASTERS = ROOT / "speech"
-BACKDROPS = {"START1": "start.png", "STARTSZE": "start.png", "STARTSZ1": "start.png"}
 TAU = math.tau
 INK = "#182e39"
 FOAM = "#b7dfcb"
@@ -112,11 +112,46 @@ def atlas(size: tuple[int, int], key: int) -> Image.Image:
     return im
 
 
+# The default bitmap font lacks several Latin-1 glyphs used by the Win16 text tables.
+SYMBOLS = {
+    "ß": (3, ("0110", "1101", "1101", "1110", "1101", "1101", "1101", "1110", "1100")),
+    "°": (3, ("010", "101", "010")),
+    "£": (3, ("001110", "011011", "011000", "011000", "111110", "011000", "011000", "011001", "111111")),
+}
+
+
+def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont) -> Image.Image:
+    mask = Image.new("1", (12, 14))
+    draw = ImageDraw.Draw(mask)
+    if char in SYMBOLS:
+        top, rows = SYMBOLS[char]
+        for y, row in enumerate(rows, top):
+            for x, pixel in enumerate(row, 1):
+                if pixel == "1":
+                    draw.point((x, y), fill=1)
+        return mask
+    base, *marks = unicodedata.normalize("NFD", char)
+    draw.text((1, 0), base, font=font, fill=1)
+    if marks:
+        _, top, right, _ = font.getbbox(base)
+        middle = 1 + right // 2
+        accent = max(0, top - 3)
+        if marks[0] == "\u0308":
+            draw.point(((middle - 2, accent), (middle + 1, accent)), fill=1)
+        elif marks[0] == "\u0327":
+            draw.line((middle, 11, middle + 1, 12, middle, 13), fill=1)
+        elif marks[0] == "\u0301":
+            draw.line((middle - 1, accent + 1, middle + 1, accent), fill=1)
+        else:
+            draw.line((middle - 1, accent, middle + 1, accent + 1), fill=1)
+    return mask
+
+
 def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     w, h = size
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
-    if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR"}:
+    if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR", "STKN", "STKNPR"}:
         return construction_button(size, name)
     if name in {"UEBIGMEN","UESMAMEN","UEMENPRE"}:
         return map_menu_bitmap(size, name=="UEMENPRE")
@@ -125,8 +160,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         ImageDraw.Draw(im).rectangle((0,0,w-1,13), fill="white")
         font = ImageFont.load_default(size=12)
         for index,glyph in enumerate(GLYPHS):
-            mask = Image.new("1",(12,14))
-            ImageDraw.Draw(mask).text((1,0), glyph, font=font, fill=1)
+            mask = glyph_mask(glyph, font)
             for band in range(12):
                 shade = ("black" if band == 0 else "#efa08a" if band == 11 else (SAND,FOAM,"#ffffff",INK)[band%4])
                 im.paste(shade,(index*12,band*14),mask)
@@ -294,17 +328,11 @@ def build(entry: Entry) -> dict[str, object]:
     preview.parent.mkdir(parents=True, exist_ok=True)
     if kind == "bmp":
         w,h = entry["size"]
-        artwork = BACKDROPS.get(name.upper())
         painted = painting(name.upper(), (w,h), ART)
         if painted is not None:
             im, source = painted
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Original coastal painting, cropped to native canvas"
-        elif artwork:
-            with Image.open(ART / artwork) as original:
-                im = ImageOps.fit(original.convert("RGB"), (w,h), Image.Resampling.LANCZOS)
-            row["source"] = (ART / artwork).relative_to(ROOT).as_posix()
-            row["method"] = "Original coastal illustration, cropped to native canvas"
         else:
             im = bitmap((w,h), name.upper(), key)
             row["method"] = "Procedural coastal art, native canvas size"
@@ -371,7 +399,9 @@ def build(entry: Entry) -> dict[str, object]:
             metrics = []
             for char in chars:
                 glyph = char if char in GLYPHS and char != "_" else " "
-                advance = 3 if char == "_" else min(12, max(1, round(font.getlength(glyph)) + 1))
+                base = unicodedata.normalize("NFD", glyph)[0]
+                width = len(SYMBOLS[glyph][1][0]) + 1 if glyph in SYMBOLS else round(font.getlength(base))
+                advance = 3 if char == "_" else min(12, max(1, width + 1))
                 metrics.append(GLYPHS.index(glyph) if name == "fontdat1" else advance)
             content = ["".join(f"{value:5d}" for value in metrics[i:i+8]) for i in range(0,256,8)]
         if en:
