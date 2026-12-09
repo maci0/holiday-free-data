@@ -1,6 +1,6 @@
 Hafenrekorde
 Schließen
-Eintrag entfernen
+Löschen
 Inselaufgaben
 Molenhandel
 Gästebuch
@@ -8,9 +8,9 @@ Inselkrone
 Riffblick
 Westwind
 Stille Lagune
+Freies Spiel
 Rang
 Betrieb
-Ergebnis
 Datum
-Neues Spiel
-Zurück
+Punkte
+Vermögen

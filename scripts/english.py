@@ -68,7 +68,7 @@ del names, buildings
 CHALLENGES = CAPTIONS["SZENARIO"][0:12:2]
 CAPTIONS["HIGHSCO2"] = CAPTIONS["SZENARIO"][13::2]
 CAPTIONS["HIGHSCOR"] = ["Harbor records", "Close", "Remove entry", "Island challenges", *CHALLENGES,
-                       "Rank", "Business", "Result", "Date", "New game", "Back"]
+                       "Free play", "Rank", "Business", "Date", "Score", "Net worth"]
 CAPTIONS["BAUMENU"] = [
     "Construction categories", "Holiday homes", "Hotels", "Dining", "Shops", "Sports",
     "Leisure", "Landscaping", "Paths", "Rentals", "Airfields", "Harbors",

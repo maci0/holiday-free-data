@@ -1886,7 +1886,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/HIGHBU.png",
     "file": "pack/GRAFIK/HIGHBU.BMP",
-    "sha256": "9d9288cd43399c25bb2b11334f30251efd130198fee2dbd3116a07f1490087cf"
+    "sha256": "e390de75c35616e7237265264fba502d76d21c3e15c02544e5bb727551fcbffb"
   },
   {
     "path": "GRAFIK/HIGHBUPR.BMP",
@@ -1896,7 +1896,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/HIGHBUPR.png",
     "file": "pack/GRAFIK/HIGHBUPR.BMP",
-    "sha256": "d35f4a6186678c99165e658159bd581ac5321571d80d911f86b8f172d5a0e739"
+    "sha256": "d289caf4ec0cf75239a943917e6127c5ce1a46194a92f358d140dc6d31aa9961"
   },
   {
     "path": "GRAFIK/HIGHSCOR.BMP",
@@ -1906,7 +1906,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/HIGHSCOR.png",
     "file": "pack/GRAFIK/HIGHSCOR.BMP",
-    "sha256": "17712aa75b76e13556c83aa6dd34ba25ee0ed8ff95a910c14a2d54aae8b5b40f"
+    "sha256": "52afab249028a22a2bd0cb537ea4bf2de46473cf29739d715e7654f01d7dc1c7"
   },
   {
     "path": "GRAFIK/IBBLNK.BMP",
@@ -2726,11 +2726,12 @@
     "path": "GRAFIK/PAUSE1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Procedural coastal art, native canvas size",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
+    "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/GRAFIK/PAUSE1.png",
     "file": "pack/GRAFIK/PAUSE1.BMP",
-    "sha256": "4d289d9a3a7065e03abc4b4bad013c140cbcf1a0242178d10362b7deebe0ac71"
+    "sha256": "9cbb69be6299ce3cb901987cad36ceba084cc55a053d738039f335efa2673a24"
   },
   {
     "path": "GRAFIK/PIRANIA.BMP",
@@ -3832,7 +3833,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STRAKN.png",
     "file": "pack/GRAFIK/STRAKN.BMP",
-    "sha256": "56aee00edc1066c08895621979187ca49327f49613fb14f8a45a600dcedead8d"
+    "sha256": "eec81c499a0cb0c5427db3004079747d11a40796983034fce485bbe12e691d81"
   },
   {
     "path": "GRAFIK/STRAKNPR.BMP",
@@ -3842,7 +3843,7 @@
     "edition": "Shared",
     "preview": "browser/previews/de/GRAFIK/STRAKNPR.png",
     "file": "pack/GRAFIK/STRAKNPR.BMP",
-    "sha256": "844142b2691bd3046f73690b1ee464aae2c4b77c2035f26ab09fc7dd5946de51"
+    "sha256": "18ce466af42833efbdd1b86e9d18cb6660e56788ce9daa126dbf1a1e830cb0d3"
   },
   {
     "path": "GRAFIK/STRKAPUT.BMP",
@@ -7928,7 +7929,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HIGHSCOR.TXT",
-    "sha256": "7880f3bd594d370a722e50e4ce104997fd6bbe02d803f3978934e7595fa6307d"
+    "sha256": "66e76bc043b96868eb410608015dc56563acb6befd4bc9309cc0c72070573a3c"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
@@ -11417,7 +11418,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HIGHSCOR.TXT",
-    "sha256": "4859ee9410b1182d203ba678a9594ab23ab0561e8a2f03c1cf79eb7ddd20ae5f"
+    "sha256": "d046615b3871b763293e64683a0170726eff70942e93650239ab834f89f3ffc1"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
@@ -11711,7 +11712,7 @@
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/highsco2.png",
     "file": "english-overlay/UPGRADE/highsco2.bmp",
-    "sha256": "17712aa75b76e13556c83aa6dd34ba25ee0ed8ff95a910c14a2d54aae8b5b40f"
+    "sha256": "52afab249028a22a2bd0cb537ea4bf2de46473cf29739d715e7654f01d7dc1c7"
   },
   {
     "path": "UPGRADE/highsco2.wav",
@@ -11768,7 +11769,7 @@
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/strakn2.png",
     "file": "english-overlay/UPGRADE/strakn2.bmp",
-    "sha256": "56aee00edc1066c08895621979187ca49327f49613fb14f8a45a600dcedead8d"
+    "sha256": "eec81c499a0cb0c5427db3004079747d11a40796983034fce485bbe12e691d81"
   },
   {
     "path": "UPGRADE/strakn2p.bmp",
@@ -11778,7 +11779,7 @@
     "edition": "English",
     "preview": "browser/previews/en/UPGRADE/strakn2p.png",
     "file": "english-overlay/UPGRADE/strakn2p.bmp",
-    "sha256": "56aee00edc1066c08895621979187ca49327f49613fb14f8a45a600dcedead8d"
+    "sha256": "18ce466af42833efbdd1b86e9d18cb6660e56788ce9daa126dbf1a1e830cb0d3"
   },
   {
     "path": "UPGRADE/szenario.txt",

@@ -119,8 +119,8 @@ TABLES: dict[str, list[str]] = {
 TABLES.update(NEWS_MEDIA)
 
 CHALLENGES = CAPTIONS["SZENARIO"][::2][:6]
-CAPTIONS["HIGHSCOR"] = ["Hafenrekorde", "Schließen", "Eintrag entfernen", "Inselaufgaben", *CHALLENGES,
-                       "Rang", "Betrieb", "Ergebnis", "Datum", "Neues Spiel", "Zurück"]
+CAPTIONS["HIGHSCOR"] = ["Hafenrekorde", "Schließen", "Löschen", "Inselaufgaben", *CHALLENGES,
+                       "Freies Spiel", "Rang", "Betrieb", "Datum", "Punkte", "Vermögen"]
 CAPTIONS["BAUMENU"] = [
     "Baukategorien", "Ferienhäuser", "Hotels", "Gastronomie", "Läden", "Sport",
     "Freizeit", "Grünanlagen", "Wege", "Verleih", "Flugplätze", "Häfen",

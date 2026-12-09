@@ -29,6 +29,18 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         else:
             d.rectangle((1, 1, w - 2, h - 2), fill="#226064", outline="#8da6a2")
         return image
+    if name in {"HIGHSCOR", "HIGHSCO2"}:
+        d.rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        d.rectangle((1, 1, w - 2, 21), fill="#182c36")
+        d.line((16, 21, w - 2, 21), fill="#a58c5d")
+        d.rectangle((1, 30, w - 2, 47), fill="#182c36")
+        for row in range(10):
+            top = 48 + 16 * row
+            d.rectangle((1, top, w - 2, top + 15), fill=("#1c333e" if row % 2 == 0 else "#294550"))
+        for x in (128, 256, 384, 512):
+            d.line((x, 30, x, 207), fill="#45606b")
+        d.line((1, 208, w - 2, 208), fill="#697f87")
+        return image
     if name == "OPTIONEN":
         # OPTIONEN draws within a 342 by 377 client area.
         d.rectangle((0, 0, 341, 376), fill="#233945", outline="#697f87")
@@ -40,9 +52,9 @@ def control(size: tuple[int,int], name: str) -> Image.Image:
         ):
             d.rectangle((left, top, right, bottom), fill="#1c333e", outline="#3b5260")
         return image
-    pressed = name.endswith(("PR","PRES")) or name in {"SCROLLI","UEBIGPRE","UESMAPRE"}
+    pressed = name.endswith(("PR","PRES")) or name in {"SCROLLI","UEBIGPRE","UESMAPRE","STRAKN2P"}
     face = DEEP if pressed else WATER
-    if name.startswith("OPT"):
+    if name.startswith(("OPT", "HIGHBU", "STRAKN")):
         face = "#226064" if pressed else "#344f5c"
     for hue,color in PLAYER_COLORS.items():
         if name.startswith("ST"+hue):

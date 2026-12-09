@@ -126,6 +126,17 @@ def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
 
 
 def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, Path] | None:
+    if name == "PAUSE1":
+        path = art / "still-lagoon.webp"
+        with Image.open(path) as source:
+            image = ImageOps.fit(source.convert("RGB"), size, Image.Resampling.LANCZOS)
+        image = ImageEnhance.Brightness(image).enhance(.55)
+        draw = ImageDraw.Draw(image)
+        # PAUSE displays the leftmost 350 pixels and resumes when the image is clicked.
+        draw.rectangle((0, 0, 349, 209), outline="#a58c5d")
+        draw.ellipse((141, 71, 209, 139), fill="#203743", outline="#dfbd83", width=2)
+        draw.polygon(((167, 88), (167, 122), (193, 105)), fill="#fff1cb")
+        return image, path
     if name in START_BACKDROPS:
         path = art / "resort-bay.webp"
         with Image.open(path) as source:
