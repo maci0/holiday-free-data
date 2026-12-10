@@ -354,7 +354,10 @@ def main() -> None:
                         top = master.height - 3 * cell_height
                         for i in range(len(LANDMARK_FRAMES)):
                             x, y = left + i % 3 * cell_width, top + i // 3 * cell_height
-                            assert master.crop((x, y, x + cell_width, y + cell_height)).getchannel("A").getbbox(), i
+                            bounds = master.crop((x, y, x + cell_width, y + cell_height)).getchannel("A").getbbox()
+                            assert bounds is not None, i
+                            x0, y0, x1, y1 = bounds
+                            assert 0 < x0 < x1 < cell_width and 0 < y0 < y1 < cell_height, (i, bounds)
                     landscape_frames: set[bytes] = set()
                     for kind in LANDSCAPE_CUTOUTS:
                         first = int(footprints[kind][10:15])

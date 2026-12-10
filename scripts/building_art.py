@@ -431,13 +431,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         cell_width = 128 * LANDMARK_SCALE
         cell_height = LANDMARK_HEIGHT * LANDMARK_SCALE
         landmark_gallery = Image.new("RGBA", (3 * cell_width, 3 * cell_height))
-        for index, kind in enumerate(LANDMARK_FRAMES):
-            sprite = landmark(kind)
-            x = (index % 3) * cell_width + (cell_width - sprite.width) // 2
-            landmark_gallery.alpha_composite(sprite, (x, (index // 3) * cell_height))
-            for frame, tile in enumerate(landmark_tiles(sprite, kind)):
-                x, y = landmark_position(kind, frame)
-                paste_masked_tile(sheet, tile, x, y)
+        with Image.open(art / "landmark-renders.webp") as landmark_renders:
+            for index, kind in enumerate(LANDMARK_FRAMES):
+                sprite = landmark(landmark_renders, kind)
+                x = (index % 3) * cell_width + (cell_width - sprite.width) // 2
+                landmark_gallery.alpha_composite(sprite, (x, (index // 3) * cell_height))
+                for frame, tile in enumerate(landmark_tiles(sprite, kind)):
+                    x, y = landmark_position(kind, frame)
+                    paste_masked_tile(sheet, tile, x, y)
         master = Image.new("RGBA", (WIDTH * 4 * 3, HEIGHT * 4))
         for variant in range(3):
             artwork = construction_site(variant)

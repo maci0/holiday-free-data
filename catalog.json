@@ -1878,13 +1878,13 @@
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Leisure buildings, lodging, auction landmarks, piers, rentals, bridges, and construction sites",
+    "method": "Leisure buildings, lodging, pre-rendered 3D landmarks, piers, rentals, bridges, and construction sites",
     "edition": "Shared",
     "source": "art/building-details.webp",
     "detailSource": "art/dune-campsite.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "874e8e39abe3f1d8a4c3d5a1ba0a582dd45f78a8adc72a20b5d3e5e16ae7e341"
+    "sha256": "d5d92221dc5be737ee913e400342ae13df326f56933bf3b958d5aef08a6f097e"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",

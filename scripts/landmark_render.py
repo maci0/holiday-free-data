@@ -12,12 +12,13 @@ Y toward the lower right, and the sun comes from the left and slightly in front.
 
 import math
 import random
+import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import bmesh
 import bpy
-import numpy
 from mathutils import Euler, Matrix, Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -307,7 +308,7 @@ def stonehenge(model: Model) -> None:
     inner = [(17.6 * math.cos(t), 17.6 * math.sin(t)) for t in (i * math.tau / 48 for i in range(48))]
     model.prism("bank", ring, TOP - 0.2, TOP + 0.5)
     model.prism("grass", inner, TOP - 0.2, TOP + 0.55)
-    model.prism("ditch", [(17.6 * x / 17.6 * 0.99, y * 0.99) for x, y in inner], TOP + 0.55, TOP + 0.57)
+    model.prism("ditch", [(x * 0.99, y * 0.99) for x, y in inner], TOP + 0.55, TOP + 0.57)
     model.prism("grass", [(15.8 * math.cos(t), 15.8 * math.sin(t)) for t in (i * math.tau / 48 for i in range(48))],
                 TOP + 0.57, TOP + 0.6)
     ground = TOP + 0.3
@@ -343,10 +344,10 @@ def stonehenge(model: Model) -> None:
         for side in (-1, 1):
             if ruined and side == 1:
                 spot = centre + tangent * 2.5 + Vector((-1.5 * math.cos(angle), -1.5 * math.sin(angle), 0))
-                model.box("sarsen", (-1.3, -0.9, 0), (1.3, 0.9 + tall * 0.0, 1.5),
-                          Matrix.Translation(spot) @ Matrix.Rotation(angle + 0.4, 4, "Z") @ Matrix.Translation((0, 0, 0)))
+                model.box("sarsen", (-1.3, -0.9, 0), (1.3, 0.9, 1.5),
+                          Matrix.Translation(spot) @ Matrix.Rotation(angle + 0.4, 4, "Z"))
                 model.box("sarsen", (0, -1.3, 0), (tall * 0.9, 1.3, 1.6),
-                          Matrix.Translation(spot + Vector((0, 0, 0))) @ Matrix.Rotation(angle + 2.2, 4, "Z"))
+                          Matrix.Translation(spot) @ Matrix.Rotation(angle + 2.2, 4, "Z"))
                 continue
             lean = Matrix.Rotation(math.radians(-7 if ruined else rng.uniform(-1.5, 1.5)), 4, "X") if ruined else IDENTITY
             place = Matrix.Translation(centre + tangent * side * 1.55) @ turn @ lean
@@ -389,8 +390,6 @@ def eiffel(model: Model) -> None:
                 model.beam("iron", lo[i], hi[(i + 1) % 4], brace)
                 model.beam("iron", lo[(i + 1) % 4], hi[i], brace)
                 model.beam("iron", hi[i], hi[(i + 1) % 4], brace)
-            core = [Vector((sx * c0, sy * c0, base + z0)), Vector((sx * c1, sy * c1, base + z1))]
-            model.beam("ironcore", core[0], core[1], (h0 + h1) * 0.62)
     for (z0, h0), (z1, h1) in zip(shaft, shaft[1:]):
         lo = [Vector((dx * h0, dy * h0, base + z0)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
         hi = [Vector((dx * h1, dy * h1, base + z1)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
@@ -399,7 +398,6 @@ def eiffel(model: Model) -> None:
             model.beam("iron", lo[i], hi[(i + 1) % 4], brace * 0.9)
             model.beam("iron", lo[(i + 1) % 4], hi[i], brace * 0.9)
             model.beam("iron", hi[i], hi[(i + 1) % 4], brace)
-        model.beam("ironcore", (0, 0, base + z0), (0, 0, base + z1), (h0 + h1) * 1.15)
     # Decorative arches on each face beneath the first platform.
     for face in range(4):
         turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
@@ -420,7 +418,7 @@ def eiffel(model: Model) -> None:
     model.box("deck", (-2.0, -2.0, top + 2.4), (2.0, 2.0, top + 2.8))
     model.frustum("iron", (0, 0), top + 2.8, top + 5.2, 1.3, 0.75, 4, turn=math.pi / 4, smooth=False)
     model.frustum("iron", (0, 0), top + 5.2, top + 6.2, 0.9, 0.25, 12)
-    model.beam("iron", (0, 0, top + 6.0), (0, 0, top + 9.6), 0.45)
+    model.beam("iron", (0, 0, top + 6.0), (0, 0, top + 8.0), 0.45)
     model.finish({"pier": 0.2, "deck": 0.1})
 
 
@@ -688,7 +686,7 @@ def big_ben(model: Model) -> None:
     z = TOP
     model.taper("limestone", (-5.0, -5.0, z - 0.1), (5.0, 5.0, z + 2.0), (0.92, 0.92))
     z += 2.0
-    shaft_top = TOP + 33.5
+    shaft_top = TOP + 30.5
     model.box("limestone", (-half, -half, z), (half, half, shaft_top))
     for face in range(4):
         turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
@@ -803,7 +801,7 @@ def setup() -> None:
     light.rotation_euler = SUN.to_track_quat("Z", "Y").to_euler()
     scene.collection.objects.link(light)
     for name, colour, options in (
-        ("plinth", "#e6dbbd", {"vary": 0.06, "blocks": 1.2}),
+        ("plinth", "#bdac8a", {"vary": 0.06, "blocks": 1.2}),
         ("grass", "#7f9a4e", {"vary": 0.22, "grain": 1.4}),
         ("lawn", "#86a457", {"vary": 0.16, "grain": 1.2}),
         ("sand", "#dcc18b", {"vary": 0.12, "grain": 0.9}),
@@ -859,32 +857,17 @@ def render(kind: int, path: Path, samples: int = SAMPLES) -> None:
 
 
 def main() -> None:
-    kinds = tuple(AUCTION_LANDMARKS)
-    cell_w, cell_h = WIDTH * SCALE, HEIGHT * SCALE
-    rows = (len(kinds) + COLUMNS - 1) // COLUMNS
-    grid = numpy.zeros((rows * cell_h, COLUMNS * cell_w, 4), dtype=numpy.float32)
-    frame = OUTPUT.with_suffix(".png")
-    for index, kind in enumerate(kinds):
-        render(kind, frame)
-        image = bpy.data.images.load(str(frame))
-        pixels = numpy.empty(cell_w * cell_h * 4, dtype=numpy.float32)
-        image.pixels.foreach_get(pixels)
-        bpy.data.images.remove(image)
-        row, column = divmod(index, COLUMNS)
-        # Blender stores rows bottom-up.
-        top = (rows - 1 - row) * cell_h
-        grid[top:top + cell_h, column * cell_w:(column + 1) * cell_w] = pixels.reshape(cell_h, cell_w, 4)
-    frame.unlink()
-    sheet = bpy.data.images.new("landmarks", COLUMNS * cell_w, rows * cell_h, alpha=True)
-    sheet.alpha_mode = "STRAIGHT"
-    sheet.pixels.foreach_set(grid.ravel())
-    sheet.filepath_raw = str(OUTPUT)
-    sheet.file_format = "WEBP"
-    scene = bpy.context.scene
-    scene.render.image_settings.file_format = "WEBP"
-    scene.render.image_settings.color_mode = "RGBA"
-    scene.render.image_settings.quality = 100
-    sheet.save_render(str(OUTPUT), scene=scene)
+    with TemporaryDirectory(prefix="holiday-landmarks-") as directory:
+        frames = []
+        for kind in AUCTION_LANDMARKS:
+            frame = Path(directory) / f"{kind}.png"
+            render(kind, frame)
+            frames.append(str(frame))
+        subprocess.run(
+            ["magick", "montage", *frames, "-background", "none", "-tile", f"{COLUMNS}x",
+             "-geometry", "+0+0", "-define", "webp:lossless=true", str(OUTPUT)],
+            check=True,
+        )
 
 
 if __name__ == "__main__":
