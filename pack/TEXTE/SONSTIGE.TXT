@@ -19,7 +19,7 @@ Laden
 Text 9
 Speichern
 Text 10
-Neues Spiel
+Neuanfang
 Text 11
 Beenden
 Text 12

@@ -693,6 +693,12 @@ def check_render_tables(directory: Path) -> None:
     for owner in (directory.parent / "TEXTE" / "NAMEN.TXT").read_bytes().splitlines()[1:]:
         assert sum(glyph_advances[byte] for byte in auction[4] + b" " + owner) <= 128, owner
 
+    # File dialog buttons are 78 px wide; DATMENU.PAS:357 centres captions 2 px right of them,
+    # so 72 px keeps the ink clear of the right border. Caption k is SONSTIGE line 2k + 4.
+    common = (directory.parent / "TEXTE" / "SONSTIGE.TXT").read_bytes().splitlines()
+    for caption in (3, 4, 7, 8, 9, 10) + ((24,) if directory.parent.name == "english-overlay" else ()):
+        assert sum(glyph_advances[byte] for byte in common[2 * caption + 3]) <= 72, common[2 * caption + 3]
+
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]
     for line in statements[1:-1]:
