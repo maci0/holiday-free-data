@@ -637,6 +637,14 @@ def check_render_tables(directory: Path) -> None:
                 assert glyph_pixels(bytes([byte]).decode("cp1252")), (path.name, byte)
 
     glyph_advances = list(map(int, (directory / "FONTDAT2.DAT").read_text().split()))
+    # Letters keep one or two blank columns between them, so words neither touch nor fall apart at
+    # 1x. Digits are exempt: they share one advance so figures line up.
+    letters = "abcdefghijklmnopqrstuvwxyzäöüßABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"
+    ink_columns = {char: {x for x, _ in glyph_pixels(char)} for char in letters}
+    for left in letters:
+        right_edge = glyph_advances[left.encode("cp1252")[0]] - max(ink_columns[left]) - 1
+        for right in letters:
+            assert 1 <= right_edge + min(ink_columns[right]) <= 2, left + right
     messages = (directory.parent / "TEXTE" / "FEHLER.TXT").read_bytes().splitlines()
     assert len(messages) == 31
     for index, message in enumerate(messages, 1):

@@ -7,7 +7,6 @@ from pathlib import Path
 import random
 import subprocess
 import struct
-import unicodedata
 from concurrent.futures import ThreadPoolExecutor
 from tempfile import TemporaryDirectory
 import wave
@@ -152,20 +151,23 @@ def credits_card(size: tuple[int, int], key: int, english: bool, scale: int = 1)
     return image
 
 
-# Hand-tuned masks distinguish similar characters and fill out the Latin-1 glyphs.
+# DejaVu Sans carries bytecode hints that snap 12 px stems and bowls to single pixels in mono.
+TEXT_FACE = "DejaVuSans.ttf"
+TEXT_SIZE = 12
+# Baseline row in the 14-row cell: capitals fill rows 2-10 and three-row descenders end on row 13.
+TEXT_BASELINE = 11
+# A serifed I keeps I, l and 1 apart; the face draws I and l as the same bar.
 SYMBOLS = {
-    "I": (3, ("111", "010", "010", "010", "010", "010", "010", "010", "111")),
-    "l": (3, ("010", "010", "010", "010", "010", "010", "010", "010", "011")),
-    "1": (3, ("001100", "010100", "000100", "000100", "000100", "000100", "000100", "000100", "011110")),
-    "0": (3, ("001100", "010010", "100001", "100001", "101001", "100001", "100001", "010010", "001100")),
-
-    "ß": (3, ("0110", "1001", "1001", "1010", "1001", "1001", "1001", "1001", "1010")),
-    "°": (3, ("010", "101", "010")),
-    "£": (3, ("001110", "010001", "010000", "010000", "111100", "010000", "010000", "100000", "111111")),
+    "I": (2, ("111", "010", "010", "010", "010", "010", "010", "010", "111")),
 }
 
 
-def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, scale: int) -> Image.Image:
+def text_font(scale: int) -> ImageFont.FreeTypeFont:
+    # Basic layout reports the hinted whole-pixel advance the mono glyphs are fitted to.
+    return ImageFont.truetype(TEXT_FACE, TEXT_SIZE * scale, layout_engine=ImageFont.Layout.BASIC)
+
+
+def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Image:
     mask = Image.new("1" if scale == 1 else "L", (12 * scale, 14 * scale))
     draw = ImageDraw.Draw(mask)
     if char in SYMBOLS:
@@ -175,31 +177,12 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont | ImageFont.ImageFont, sc
                 if pixel == "1":
                     draw.rectangle((x * scale, y * scale, (x + 1) * scale - 1, (y + 1) * scale - 1), fill=255)
         return mask
-    base, *marks = unicodedata.normalize("NFD", char)
-    draw.text((scale, 0), base, font=font, fill=255)
-    if (ink := mask.getbbox()) and ink[0] < scale:
-        # The face draws some letters, such as x, flush left; keep the blank column the others have.
+    # Draw one column in so a negative left bearing (J, v, y) is not cut off, then move back.
+    draw.text((scale, TEXT_BASELINE * scale), char, font=font, fill=255, anchor="ls")
+    if (ink := mask.getbbox()) and ink[0]:
         shifted = Image.new(mask.mode, mask.size)
-        shifted.paste(mask, (scale - ink[0], 0))
-        mask, draw = shifted, ImageDraw.Draw(shifted)
-    if marks:
-        bounds = mask.getbbox()
-        assert bounds is not None
-        left, top, right, _ = bounds
-        middle = ((left + right) // (2 * scale)) * scale
-        accent = max(0, top // scale - 2) * scale
-        if marks[0] == "\u0308":
-            for x in (middle - 2 * scale, middle + 2 * scale):
-                if scale == 1:
-                    draw.point((x, accent), fill=255)
-                else:
-                    draw.ellipse((x, accent, x + scale - 1, accent + scale - 1), fill=255)
-        elif marks[0] == "\u0327":
-            draw.line((middle, 11 * scale, middle + scale, 12 * scale, middle, 13 * scale), fill=255, width=scale)
-        elif marks[0] == "\u0301":
-            draw.line((middle - scale, accent + scale, middle + scale, accent), fill=255, width=scale)
-        else:
-            draw.line((middle - scale, accent, middle + scale, accent + scale), fill=255, width=scale)
+        shifted.paste(mask, (-min(scale, ink[0]), 0))
+        mask = shifted
     return mask
 
 
@@ -209,8 +192,8 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     master = Image.new("RGB", (size[0] * scale, size[1] * scale))
     ImageDraw.Draw(native).rectangle((0, 0, size[0] - 1, 13), fill="white")
     ImageDraw.Draw(master).rectangle((0, 0, master.width - 1, 14 * scale - 1), fill="white")
-    font = ImageFont.load_default(size=12 * scale)
-    hinted_font = ImageFont.load_default(size=12)
+    font = text_font(scale)
+    hinted_font = text_font(1)
     for index, glyph in enumerate(GLYPHS):
         coverage = glyph_mask(glyph, font, scale)
         # Render directly to the Win16 mask so one-pixel strokes stay aligned.
@@ -781,16 +764,15 @@ def build(entry: Entry) -> dict[str, object]:
     elif kind in {"dat", "txt"}:
         content = (TABLES if kind == "dat" else CAPTIONS).get(name.upper())
         if name in {"fontdat1", "fontdat2"}:
-            font = ImageFont.load_default(size=12)
+            font = text_font(1)
             chars = [bytes([i]).decode("cp1252",errors="replace") for i in range(256)]
             metrics = []
             for char in chars:
                 glyph = char if char in GLYPHS and char != "_" else " "
-                base = unicodedata.normalize("NFD", glyph)[0]
-                width = len(SYMBOLS[glyph][1][0]) + 1 if glyph in SYMBOLS else round(font.getlength(base))
-                # Advance past the last inked column too, so wide letters such as S keep a gap.
+                width = len(SYMBOLS[glyph][1][0]) + 2 if glyph in SYMBOLS else round(font.getlength(glyph, mode="1"))
+                # Keep a blank column after the ink; the hinted advances let pairs such as vv and rt touch.
                 ink = glyph_mask(glyph, font, 1).getbbox()
-                advance = 3 if char == "_" else min(12, max(1, width + 1, ink[2] if ink else 0))
+                advance = 3 if char == "_" else min(12, max(1, width, ink[2] + 1 if ink else 0))
                 metrics.append(GLYPHS.index(glyph) if name == "fontdat1" else advance)
             content = ["".join(f"{value:5d}" for value in metrics[i:i+8]) for i in range(0,256,8)]
         if en:

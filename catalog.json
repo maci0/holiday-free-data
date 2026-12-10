@@ -195,7 +195,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FONTDAT2.DAT",
-    "sha256": "267c4413b020d30ef71483f9fa95bdac2163a03791d51643ec05838acf50332f"
+    "sha256": "01f4f38ca16209ab89c293cb2339759461a715e22ea57f9a37de029d9e2311f9"
   },
   {
     "path": "DATA/GELDMENU.DAT",
@@ -1594,7 +1594,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "6190d9f36aff3a66adf0d97e8a42a66ca8b4001e6ee3c330dca3e73aa4786c08"
+    "sha256": "8ddb1ed2b45fa3f4326b5e9eb95f4586e2c39ea737297184346ff484b33e1ad9"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -8562,7 +8562,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FONTDAT2.DAT",
-    "sha256": "267c4413b020d30ef71483f9fa95bdac2163a03791d51643ec05838acf50332f"
+    "sha256": "01f4f38ca16209ab89c293cb2339759461a715e22ea57f9a37de029d9e2311f9"
   },
   {
     "path": "DATA/GELDMENU.DAT",
