@@ -139,13 +139,10 @@ def credits_card(size: tuple[int, int], key: int, english: bool, scale: int = 1)
     """The game shows credits.bmp as is, so the credit text is part of the picture."""
     image = postcard(size, key, scale=scale)
     w, _ = image.size
-    panel = Image.new("RGBA", image.size)
-    ImageDraw.Draw(panel).rounded_rectangle(
-        (60 * scale, 24 * scale, w - 60 * scale - 1, 159 * scale - 1),
-        radius=6 * scale, width=scale, fill=(24, 44, 54, 225), outline="#a58c5d",
-    )
-    image.paste(panel, (0, 0), panel)
     draw = ImageDraw.Draw(image)
+    # Opaque, so the sun behind it does not show through as a ghost disk.
+    draw.rounded_rectangle((60 * scale, 24 * scale, w - 60 * scale - 1, 159 * scale - 1),
+                           radius=6 * scale, width=scale, fill=(24, 44, 54), outline="#a58c5d")
     title, *lines = CREDIT_LINES[english]
     draw.text((w // 2, 52 * scale), title, font=ImageFont.truetype("DejaVuSans-Bold.ttf", 22 * scale),
               fill="#fce0a4", anchor="mm")

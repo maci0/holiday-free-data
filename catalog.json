@@ -1393,10 +1393,10 @@
     "status": "draft",
     "method": "Full-resolution coastal artwork with localized credits",
     "edition": "German",
+    "source": "art/credits-de.webp",
     "preview": "browser/previews/de/GRAFIK/CREDITS.png",
     "file": "pack/GRAFIK/CREDITS.BMP",
-    "sha256": "97464b0ff61e8b70653087f0b44bfde45e8c3d99e3583f2f364670fd2c6a27ae",
-    "source": "art/credits-de.webp"
+    "sha256": "e364bcd4f56c0a7b3d06951a0a146e7044657ac6dfc92b1ed2a7eead793ecd80"
   },
   {
     "path": "GRAFIK/DATB1.BMP",
@@ -11927,10 +11927,10 @@
     "status": "draft",
     "method": "Full-resolution coastal artwork with localized credits",
     "edition": "English",
+    "source": "art/credits-en.webp",
     "preview": "browser/previews/en/UPGRADE/credits.png",
     "file": "english-overlay/UPGRADE/credits.bmp",
-    "sha256": "39bfaaa0e54f8d46821f19047f725a819312f8c21582d1a1fc3de9ec719ab7bb",
-    "source": "art/credits-en.webp"
+    "sha256": "3f3e27d1f248f17da159b4000d1f8c8e25fc6ca49b90d6bffa8852cb57ae9699"
   },
   {
     "path": "UPGRADE/datwin1d.bmp",
