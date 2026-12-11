@@ -8211,7 +8211,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUPTSCH.TXT",
-    "sha256": "312957123e340e134d8e6d076c85d28bfa2a6f2ac521f4e0aa02e6e54d2b8e40"
+    "sha256": "a0c12d3df696fa966b06bfbb8528097b766d9cf4c40e141342fb92b8db4f7e89"
   },
   {
     "path": "TEXTE/HAUSNAME.TXT",
@@ -8283,7 +8283,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/OPTIONEN.TXT",
-    "sha256": "42b19741e0f34ec4c3a2a667f6335bcae42384ffba20e889dd0a8064ac993865"
+    "sha256": "7fda69c6ec797b8e9d26f2c62be1b423172e635d74813e6adae0a8652f834539"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",
@@ -8319,7 +8319,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "4763845969fcf1bc37f16156620e47243dc2e8e3b358f5506294175f4cd5cc1f"
+    "sha256": "4ca7389181e8d0ff66aec69c476453c7ab22c557811204ea52a4dd90ca5473be"
   },
   {
     "path": "TEXTE/START.TXT",
@@ -11711,7 +11711,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUPTSCH.TXT",
-    "sha256": "bd8287acc29dc3ed1797a8bfd549fea0573865b2cf67bd4c878ee41cdc24bf1c"
+    "sha256": "3bcf2edff525af11493d6f376d2b5aea6a991e99fd8312918f0264119d0fbfe9"
   },
   {
     "path": "TEXTE/HAUSNAME.TXT",
@@ -11783,7 +11783,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/OPTIONEN.TXT",
-    "sha256": "77e6dc00a0652b9ee8a96e4fda0246d6be026e488748586deea20584af0eeb77"
+    "sha256": "d391f0e02cc8f4790669f6cda1097b006a51a6a23a0536f4fd67a1677b6b5d5c"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",
@@ -11819,7 +11819,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SONSTIGE.TXT",
-    "sha256": "6c92b807f50ac0aecaa6324a8a3b271201b11930ee900aca6a34179f0ac98bc7"
+    "sha256": "29c09c7c0033e278fe584f37a5b9829e6a03a3454c44a625991dcb491f8b3b25"
   },
   {
     "path": "TEXTE/START.TXT",

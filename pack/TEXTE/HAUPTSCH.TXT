@@ -1,7 +1,7 @@
 Feld 1 =
-Inselbetrieb
+Holiday Island
 Feld 2 =
-Hafen schließen?
+Holiday Island verlassen?
 Feld 3 =
 Beenden
 Feld 4 =

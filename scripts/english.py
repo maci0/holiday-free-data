@@ -108,8 +108,8 @@ CAPTIONS["BAUMENU"] = [
 ]
 CAPTIONS["SONSTIGE"] = ["Currency factor", "1"] + [
     line for i,label in enumerate((
-        "Island works", "Leave the game?", "Return to port", "OK", "Cancel",
-        "£", "Saved games", "Load", "Save", "New game", "Exit", "Island map", "Options", "Close",
+        "Holiday Island", "Quit Holiday Island?", "End this session?", "OK", "Cancel",
+        "£", "File menu", "Load", "Save", "New game", "Quit", "Island map", "Options", "Close",
         "Finances", "New game", "Build", "Rotate", "Finances", "News", "Help", "Business list",
         "Disaster cover", "Monthly premium", "Delete"
     )) for line in (f"Label {i+1}", label)
@@ -130,14 +130,14 @@ CAPTIONS.update({
         "Advertising", "Interest", "Other", "Period total", "Balance",
         "Loan", "Close",
     ],
-    "HAUPTSCH": [line for i,text in enumerate(("Island works", "Close the harbor?", "Exit",
+    "HAUPTSCH": [line for i,text in enumerate(("Holiday Island", "Quit Holiday Island?", "Quit",
                                                 "Keep playing", "New game", "Load", "Save"))
                  for line in (f"Field {i+1} =", text)],
-    "OPTIONEN": ["Settings", "Enable music", "Music level", "Enable effects", "Effects level",
-                 "Read reports", "Speech level", "Game speed", "News", "Business",
+    "OPTIONEN": ["Options", "Music", "Volume:", "Sound", "Volume:",
+                 "Speech", "Volume:", "Game speed:", "News", "Business",
                  "Competition", "Weather", "Events", "Map view", "Ownership", "Damage",
                  "Clear overlay", "Automation", "Monthly report", "Auction prompts",
-                 "Context hints", "Animations", "Link difficulty", "Done", "Records", "Credits",
+                 "Button help", "Animations", "Link difficulty", "OK", "Top scores", "Credits",
                  "Morning Ferry", "Last Boat", "Glasswater", "Strand Samba", "Headland", "Market Steps", "Cast Off"],
 })
 

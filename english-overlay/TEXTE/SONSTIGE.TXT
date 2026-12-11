@@ -1,11 +1,11 @@
 Currency factor
 1
 Label 1
-Island works
+Holiday Island
 Label 2
-Leave the game?
+Quit Holiday Island?
 Label 3
-Return to port
+End this session?
 Label 4
 OK
 Label 5
@@ -13,7 +13,7 @@ Cancel
 Label 6
 £
 Label 7
-Saved games
+File menu
 Label 8
 Load
 Label 9
@@ -21,7 +21,7 @@ Save
 Label 10
 New game
 Label 11
-Exit
+Quit
 Label 12
 Island map
 Label 13

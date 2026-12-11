@@ -1,11 +1,11 @@
-Einstellungen
-Musik an
-Musikpegel
-Effekte an
-Effektpegel
-Vorlesen
-Sprachpegel
-Spieltempo
+Optionen
+Musik
+Lautstärke:
+Geräusche
+Lautstärke:
+Sprachausgabe
+Lautstärke:
+Spieltempo:
 Nachrichten
 Betrieb
 Wettbewerb
@@ -18,12 +18,12 @@ Ohne Markierung
 Automatik
 Monatsbilanz
 Auktion melden
-Hinweise
-Bewegte Figuren
+Buttonhilfe
+Animationen
 Stufen koppeln
-Fertig
-Rekorde
-Team
+OK
+Bestenliste
+Info
 Morgenfähre
 Letzte Fähre
 Glaswasser

@@ -1,25 +1,25 @@
 Geldfaktor
 1
 Text 1
-Inselbetrieb
+Holiday Island
 Text 2
-Spiel verlassen?
+Holiday Island verlassen?
 Text 3
-Rückkehr zum Hafen
+Sitzung beenden?
 Text 4
 OK
 Text 5
-Abbrechen
+Abbruch
 Text 6
 DM
 Text 7
-Spielstände
+Dateimenü
 Text 8
 Laden
 Text 9
 Speichern
 Text 10
-Neuanfang
+Neu
 Text 11
 Beenden
 Text 12

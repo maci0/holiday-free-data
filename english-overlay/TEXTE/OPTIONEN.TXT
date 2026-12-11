@@ -1,11 +1,11 @@
-Settings
-Enable music
-Music level
-Enable effects
-Effects level
-Read reports
-Speech level
-Game speed
+Options
+Music
+Volume:
+Sound
+Volume:
+Speech
+Volume:
+Game speed:
 News
 Business
 Competition
@@ -18,11 +18,11 @@ Clear overlay
 Automation
 Monthly report
 Auction prompts
-Context hints
+Button help
 Animations
 Link difficulty
-Done
-Records
+OK
+Top scores
 Credits
 Morning Ferry
 Last Boat

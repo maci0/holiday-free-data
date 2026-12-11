@@ -1,9 +1,9 @@
 Field 1 =
-Island works
+Holiday Island
 Field 2 =
-Close the harbor?
+Quit Holiday Island?
 Field 3 =
-Exit
+Quit
 Field 4 =
 Keep playing
 Field 5 =

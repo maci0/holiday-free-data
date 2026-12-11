@@ -145,8 +145,8 @@ CAPTIONS["BAUMENU"] = [
 ]
 CAPTIONS["SONSTIGE"] = ["Geldfaktor", "1"] + [
     line for i,label in enumerate((
-        "Inselbetrieb", "Spiel verlassen?", "Rückkehr zum Hafen", "OK", "Abbrechen",
-        "DM", "Spielstände", "Laden", "Speichern", "Neuanfang", "Beenden", "Inselkarte", "Optionen", "Schließen",
+        "Holiday Island", "Holiday Island verlassen?", "Sitzung beenden?", "OK", "Abbruch",
+        "DM", "Dateimenü", "Laden", "Speichern", "Neu", "Beenden", "Inselkarte", "Optionen", "Schließen",
         "Finanzen", "Neues Spiel", "Bauen", "Drehen", "Finanzen", "Nachrichten", "Hilfe",
         "Betriebsliste", "Katastrophenschutz", "Kosten pro Monat"
     )) for line in (f"Text {i+1}", label)
@@ -183,15 +183,15 @@ CAPTIONS.update({
         "Werbung", "Zinsen", "Sonstiges", "Periodensumme", "Saldo",
         "Kredit", "Schließen",
     ],
-    "HAUPTSCH": [line for i,text in enumerate(("Inselbetrieb", "Hafen schließen?", "Beenden",
+    "HAUPTSCH": [line for i,text in enumerate(("Holiday Island", "Holiday Island verlassen?", "Beenden",
                                                 "Weiterspielen", "Neues Spiel", "Laden", "Speichern"))
                  for line in (f"Feld {i+1} =", text)],
-    "OPTIONEN": ["Einstellungen", "Musik an", "Musikpegel", "Effekte an", "Effektpegel",
-                 "Vorlesen", "Sprachpegel", "Spieltempo", "Nachrichten", "Betrieb",
+    "OPTIONEN": ["Optionen", "Musik", "Lautstärke:", "Geräusche", "Lautstärke:",
+                 "Sprachausgabe", "Lautstärke:", "Spieltempo:", "Nachrichten", "Betrieb",
                  "Wettbewerb", "Wetter", "Veranstaltungen", "Kartenansicht", "Besitz",
                  "Schäden", "Ohne Markierung", "Automatik", "Monatsbilanz",
-                 "Auktion melden", "Hinweise", "Bewegte Figuren", "Stufen koppeln",
-                 "Fertig", "Rekorde", "Team", "Morgenfähre", "Letzte Fähre", "Glaswasser",
+                 "Auktion melden", "Buttonhilfe", "Animationen", "Stufen koppeln",
+                 "OK", "Bestenliste", "Info", "Morgenfähre", "Letzte Fähre", "Glaswasser",
                  "Strandsamba", "Am Kap", "Markttanz", "Auslaufen"],
 })
 
