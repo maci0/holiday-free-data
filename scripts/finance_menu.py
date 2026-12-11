@@ -6,9 +6,9 @@ from main_toolbar import icon_tile, native_icon
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
-FACE = "#243a45"
-FIELD = "#1c2e38"
-RULE = "#57727d"
+FACE = "#3d3f45"
+FIELD = "#32343a"
+RULE = "#74767c"
 GOLD = "#c9a76a"
 FINANCE_SCALE = 8
 FINANCE_PANELS = {
@@ -72,7 +72,7 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                         (bottom + 1) * scale - 1), fill=fill, outline=outline, width=scale)
 
     rectangle((0, 0, width - 1, height - 1), outline=RULE)
-    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#92acb6")
+    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#aeb0b6")
     rectangle((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
 
     if name == "TABPR":

@@ -73,16 +73,16 @@ def build_menu_table() -> list[str]:
 
 def build_menu_bitmap(size: tuple[int,int]) -> Image.Image:
     rows = bounds(*size)
-    menu = Image.new("RGB", size, "#243a45")
+    menu = Image.new("RGB", size, "#443d35")
     draw = ImageDraw.Draw(menu)
-    draw.rectangle(rows[0], outline="#718b96")
-    draw.rectangle(rows[2], fill="#182b36")
+    draw.rectangle(rows[0], outline="#948d85")
+    draw.rectangle(rows[2], fill="#362f27")
     draw.line((16, 15, size[0]-2, 15), fill="#aa8c58")
     for index in (8, 9, 12):
-        draw.rectangle(rows[index], fill="#192e39", outline="#607984")
+        draw.rectangle(rows[index], fill="#383129", outline="#827b73")
         left, top, right, bottom = rows[index]
-        draw.line((left + 1, top + 1, right - 1, top + 1), fill="#101f28")
-        draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#344d59")
+        draw.line((left + 1, top + 1, right - 1, top + 1), fill="#2a231b")
+        draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#575048")
     for index in (1,5,7,10,29,31):
         x,y,right,bottom = rows[index]
         label = {1:"CLOSE",5:"UP",7:"DOWN",10:"BMDR",29:"BUTT",31:"BUTT"}[index]

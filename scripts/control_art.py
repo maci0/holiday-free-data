@@ -3,11 +3,11 @@ from PIL import Image, ImageDraw
 
 from main_toolbar import icon_tile, native_icon, paint_symbol
 
-INK = "#343d47"
-RIM = "#66717b"
+INK = "#43454b"
+RIM = "#77797f"
 HIGHLIGHT = "#ebedf0"
 PAPER = "#fcf5dc"
-FACE = "#3c5663"
+FACE = "#585a60"
 PRESSED_FACE = "#286768"
 BRASS = "#a4844b"
 PLAYER_COLORS = {
@@ -43,15 +43,15 @@ def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
     if name in SCROLL_THUMBS:
         return icon_tile("grip", size, False, scale)
     w, h = (value * scale for value in size)
-    track = Image.new("RGB", (w, h), "#192e36")
+    track = Image.new("RGB", (w, h), "#313339")
     draw = ImageDraw.Draw(track)
     vertical = size[0] < size[1]
     if vertical:
-        draw.rectangle((scale, 0, w - scale - 1, h - 1), fill="#28424e")
-        draw.rectangle((5 * scale, 0, 11 * scale - 1, h - 1), fill="#203742")
+        draw.rectangle((scale, 0, w - scale - 1, h - 1), fill="#44464c")
+        draw.rectangle((5 * scale, 0, 11 * scale - 1, h - 1), fill="#3a3c42")
     else:
-        draw.rectangle((0, scale, w - 1, h - scale - 1), fill="#28424e")
-        draw.rectangle((0, 5 * scale, w - 1, 11 * scale - 1), fill="#203742")
+        draw.rectangle((0, scale, w - 1, h - scale - 1), fill="#44464c")
+        draw.rectangle((0, 5 * scale, w - 1, 11 * scale - 1), fill="#3a3c42")
     if name in MAP_SCROLL_TRACKS:
         vertical, extent, start, end = MAP_SCROLL_TRACKS[name]
         offset = (extent - 16) * scale
@@ -69,7 +69,7 @@ def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bo
           scale: int = 1) -> None:
     left, top, right, bottom = box
     draw.rectangle(scaled_bounds(box, scale), fill=PRESSED_FACE if pressed else FACE,
-                   outline="#657e89", width=scale)
+                   outline="#808288", width=scale)
     draw.rectangle(scaled_bounds((left + 1, top + 1, right - 1, top + 1), scale),
                    fill=INK if pressed else HIGHLIGHT)
     draw.rectangle(scaled_bounds((left + 1, bottom - 1, right - 1, bottom - 1), scale),
@@ -105,8 +105,8 @@ def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
 def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     w, h = size
     background = {
-        "DATLISTE": "#182c36", "DATWIN1C": "#233945", "DATWIN1D": "#233945",
-        "DATWIN2A": "#233945", "SCHLRAHM": "#233945", "SCHLUSS": "#233945",
+        "DATLISTE": "#2f3137", "DATWIN1C": "#3c3e44", "DATWIN1D": "#3c3e44",
+        "DATWIN2A": "#3c3e44", "SCHLRAHM": "#3c3e44", "SCHLUSS": "#3c3e44",
     }
     image = Image.new("RGB", (w * scale, h * scale), background.get(name, INK))
     d = ImageDraw.Draw(image)
@@ -117,11 +117,11 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
 
     if name == "EXITFORM":
         # Boxes follow the end menu rows of FileEndMenuBoundsBytes in src/data/DATMENU.INC, edges inclusive.
-        rectangle((0, 0, 184, 84), fill="#233945", outline="#697f87")
-        rectangle((1, 1, 183, 15), fill="#182c36")
+        rectangle((0, 0, 184, 84), fill="#3c3e44", outline="#818389")
+        rectangle((1, 1, 183, 15), fill="#2f3137")
         rectangle((16, 15, 183, 15), fill="#a58c5d")
         image.paste(close_icon((16, 16), scale), (0, 0))
-        rectangle((6, 22, 178, 52), fill="#182c36", outline="#3b5260")
+        rectangle((6, 22, 178, 52), fill="#2f3137", outline="#55575d")
         for left in (10, 98):
             bevel(d, (left, 61, left + 78, 76), pressed=False, scale=scale)
         return image
@@ -130,14 +130,14 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         return image
     if name == "WASNUN":
         # The message sits at y 21 and the progress bar at (50, 60, 100, 20); see WASNUN.PAS.
-        rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        rectangle((0, 0, w - 1, h - 1), fill="#3c3e44", outline="#818389")
         rectangle((16, 44, w - 17, 44), fill="#a58c5d")
-        rectangle((48, 58, 151, 81), fill="#182c36", outline="#3b5260")
+        rectangle((48, 58, 151, 81), fill="#2f3137", outline="#55575d")
         return image
     if name in {"PROZENT", "PROZENTP"}:
         filled = name == "PROZENTP"
-        rectangle((0, 0, w - 1, h - 1), fill="#3f8f8a" if filled else "#182c36",
-                    outline="#8da6a2" if filled else "#3b5260")
+        rectangle((0, 0, w - 1, h - 1), fill="#3f8f8a" if filled else "#2f3137",
+                    outline="#a5a7ad" if filled else "#55575d")
         if filled:
             rectangle((1, 1, w - 2, 1), fill="#85c7b7")
         return image
@@ -145,7 +145,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         # Ten 32-pixel gauge cells; UBERMENU.PAS shows cell k for 100 - 10k percent and writes the value over it.
         for cell in range(10):
             left = cell * 32
-            rectangle((left, 0, left + 31, 15), fill="#182c36", outline="#3b5260")
+            rectangle((left, 0, left + 31, 15), fill="#2f3137", outline="#55575d")
             rectangle((left + 1, 1, left + 3 * (10 - cell), 14), fill="#2f6f6c")
         return image
     if name in {"MENUBU", "MENUBUPR"}:
@@ -153,22 +153,22 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         return image
     if name == "MENU":
         # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
-        rectangle((0, 0, 319, 319), fill="#233945", outline="#697f87")
-        rectangle((1, 1, 318, 16), fill="#182c36")
+        rectangle((0, 0, 319, 319), fill="#3c3e44", outline="#818389")
+        rectangle((1, 1, 318, 16), fill="#2f3137")
         rectangle((16, 16, 318, 16), fill="#a58c5d")
-        rectangle((4, 29, 315, 45), fill="#182c36")
-        rectangle((4, 47, 297, 246), fill="#1c333e", outline="#3b5260")
+        rectangle((4, 29, 315, 45), fill="#2f3137")
+        rectangle((4, 47, 297, 246), fill="#36383e", outline="#55575d")
         for top in range(64, 246, 32):
-            rectangle((5, top, 296, min(top + 15, 245)), fill="#294550")
-        rectangle((178, 247, 286, 282), fill="#1c333e", outline="#3b5260")
-        rectangle((4, 284, 315, 284), fill="#3b5260")
+            rectangle((5, top, 296, min(top + 15, 245)), fill="#47494f")
+        rectangle((178, 247, 286, 282), fill="#36383e", outline="#55575d")
+        rectangle((4, 284, 315, 284), fill="#55575d")
         return image
     if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
-        rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
+        rectangle((0, 0, w - 1, h - 1), fill="#3c3e44", outline="#818389")
         if name == "AUKTLEIS":
             rectangle((0, h - 2, w - 1, h - 2), fill="#a58c5d")
         elif name == "AUKTFENS":
-            rectangle((15, 6, 181, 59), fill="#182c36", outline="#3b5260")
+            rectangle((15, 6, 181, 59), fill="#2f3137", outline="#55575d")
             # Bid and back buttons, auction regions 3 and 4; AUKTKNOP is blitted over them 102 by 26.
             for top in (7, 35):
                 bevel(d, (197, top, 298, top + 25), False, scale=scale)
@@ -176,51 +176,51 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
             bevel(d, (0, 0, 101, 25), True, scale=scale)
         return image
     if name in {"HIGHSCOR", "HIGHSCO2"}:
-        rectangle((0, 0, w - 1, h - 1), fill="#233945", outline="#697f87")
-        rectangle((1, 1, w - 2, 21), fill="#182c36")
+        rectangle((0, 0, w - 1, h - 1), fill="#3c3e44", outline="#818389")
+        rectangle((1, 1, w - 2, 21), fill="#2f3137")
         rectangle((16, 21, w - 2, 21), fill="#a58c5d")
-        rectangle((1, 30, w - 2, 47), fill="#182c36")
+        rectangle((1, 30, w - 2, 47), fill="#2f3137")
         for row in range(10):
             top = 48 + 16 * row
-            rectangle((1, top, w - 2, top + 15), fill=("#1c333e" if row % 2 == 0 else "#294550"))
+            rectangle((1, top, w - 2, top + 15), fill=("#36383e" if row % 2 == 0 else "#47494f"))
         for x in (128, 256, 384, 512):
-            rectangle((x, 30, x, 207), fill="#45606b")
-        rectangle((1, 208, w - 2, 208), fill="#697f87")
+            rectangle((x, 30, x, 207), fill="#62646a")
+        rectangle((1, 208, w - 2, 208), fill="#818389")
         return image
     if name == "DATLISTE":
-        rectangle((0, 0, 95, 107), outline="#627984")
+        rectangle((0, 0, 95, 107), outline="#7c7e84")
         return image
     if name == "DATWIN2A":
-        rectangle((0, 0, 145, 209), outline="#697f87")
-        rectangle((16, 1, 144, 15), fill="#182c36")
+        rectangle((0, 0, 145, 209), outline="#818389")
+        rectangle((16, 1, 144, 15), fill="#2f3137")
         rectangle((16, 15, 144, 15), fill="#a58c5d")
         return image
     if name in {"DATWIN1C", "DATWIN1D"}:
         # DATMENU uses a 202 by 210 client area within the 208-pixel bitmap.
-        rectangle((0, 0, 201, 209), outline="#697f87")
-        rectangle((16, 1, 200, 15), fill="#182c36")
+        rectangle((0, 0, 201, 209), outline="#818389")
+        rectangle((16, 1, 200, 15), fill="#2f3137")
         rectangle((16, 15, 200, 15), fill="#a58c5d")
-        rectangle((96, 44, 193, 155), fill="#182c36", outline="#627984")
-        rectangle((7, 89, 89, 109), fill="#142832", outline="#627984")
+        rectangle((96, 44, 193, 155), fill="#2f3137", outline="#7c7e84")
+        rectangle((7, 89, 89, 109), fill="#2b2d33", outline="#7c7e84")
         image.paste(close_icon((16, 16), scale), (0, 0))
         rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
         buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
         for left, top, right, bottom in buttons:
-            rectangle((left, top, right, bottom), fill="#38535e", outline="#697f87")
-            rectangle((left + 1, bottom - 1, right - 1, bottom - 1), fill="#192d37")
+            rectangle((left, top, right, bottom), fill="#55575d", outline="#818389")
+            rectangle((left + 1, bottom - 1, right - 1, bottom - 1), fill="#303238")
         return image
     if name in {"SCHLRAHM", "SCHLUSS"}:
-        rectangle((0, 0, w - 1, h - 1), outline="#68818a")
+        rectangle((0, 0, w - 1, h - 1), outline="#83858b")
         if name == "SCHLRAHM":
-            rectangle((4, 4, 437, 325), fill="#182c36", outline=BRASS)
+            rectangle((4, 4, 437, 325), fill="#2f3137", outline=BRASS)
         else:
             # SCHLUSS draws labels in fixed rows and buttons at y=294.
-            rectangle((1, 1, w - 2, 16), fill="#182c36")
+            rectangle((1, 1, w - 2, 16), fill="#2f3137")
             rectangle((1, 16, w - 2, 16), fill=BRASS)
             for top in (27, 69, 111, 153, 195):
-                rectangle((11, top, w - 12, top + 38), fill="#1c313d", outline="#405c68")
+                rectangle((11, top, w - 12, top + 38), fill="#35373d", outline="#5e6066")
             rectangle((11, 234, w - 12, 234), fill=BRASS)
-            rectangle((11, 288, w - 12, 288), fill="#68818a")
+            rectangle((11, 288, w - 12, 288), fill="#83858b")
         return image
     raise ValueError(name)
 
@@ -234,12 +234,12 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
         return image
 
     # SabotageControlBounds in src/data/SCHIRM.INC has exclusive right and bottom edges.
-    draw.rectangle(scaled_bounds((0, 0, 410, 216), scale), fill="#233945", outline="#697f87", width=scale)
-    draw.rectangle(scaled_bounds((1, 1, 409, 15), scale), fill="#182c36")
+    draw.rectangle(scaled_bounds((0, 0, 410, 216), scale), fill="#3c3e44", outline="#818389", width=scale)
+    draw.rectangle(scaled_bounds((1, 1, 409, 15), scale), fill="#2f3137")
     draw.rectangle(scaled_bounds((16, 15, 409, 15), scale), fill="#a58c5d")
     image.paste(close_icon((15, 15), scale), (0, 0))
     for box in ((8, 43, 111, 188), (114, 45, 240, 171), (242, 43, 402, 188)):
-        draw.rectangle(scaled_bounds(box, scale), fill="#1c333e", outline="#3b5260", width=scale)
+        draw.rectangle(scaled_bounds(box, scale), fill="#36383e", outline="#55575d", width=scale)
     for left in (244, 325):
         bevel(draw, (left, 191, left + 75, 206), pressed=False, scale=scale)
     return image
@@ -264,9 +264,9 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         return image
     if name == "KOMP":
         # The compass window is 60 by 76 (KOMPASS.PAS); the game draws the close and arrow buttons.
-        rectangle((0, 0, w - 1, h - 1), fill="#233945")
-        rectangle((0, 0, 59, 75), outline="#697f87")
-        rectangle((1, 1, 58, 15), fill="#182c36")
+        rectangle((0, 0, w - 1, h - 1), fill="#3c3e44")
+        rectangle((0, 0, 59, 75), outline="#818389")
+        rectangle((1, 1, 58, 15), fill="#2f3137")
         rectangle((16, 15, 58, 15), fill="#a58c5d")
         return image
     if name in {"KOMPKN", "KOMPKNPR"}:
@@ -275,7 +275,7 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         return native_icon("minimize", size, pressed, scale=scale)
     face = PRESSED_FACE if pressed else FACE
     if name.startswith(("HIGHBU", "STRAKN")):
-        face = "#226064" if pressed else "#344f5c"
+        face = "#226064" if pressed else "#515359"
     for hue,color in PLAYER_COLORS.items():
         if name.startswith("ST"+hue):
             face = color
@@ -333,6 +333,6 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
 def panel(draw: ImageDraw.ImageDraw, width: int, height: int, scale: int = 1) -> None:
     # Large backgrounds without their own layout get in-game captions and controls.
     draw.rectangle(scaled_bounds((0, 0, width - 1, height - 1), scale),
-                   fill="#233945", outline="#697f87", width=scale)
-    draw.rectangle(scaled_bounds((1, 1, width - 2, 16), scale), fill="#182c36")
+                   fill="#3c3e44", outline="#818389", width=scale)
+    draw.rectangle(scaled_bounds((1, 1, width - 2, 16), scale), fill="#2f3137")
     draw.rectangle(scaled_bounds((16, 16, width - 2, 16), scale), fill="#a58c5d")

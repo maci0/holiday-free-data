@@ -195,6 +195,7 @@ def main() -> None:
                         frames = audio.readframes(audio.getnframes())
                         assert min(frames) > 0 and max(frames) < 255, path
                         assert max(frames)-min(frames) >= 35, path
+                        assert any(abs(sample - 128) > 3 for sample in frames[:audio.getframerate() // 2 + 1]), path
                     else:
                         name = path.stem.lower()
                         durations = {key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS

@@ -5,10 +5,10 @@ from PIL import Image, ImageDraw
 from control_art import PANEL_SCALE, scaled_bounds
 from main_toolbar import icon_tile
 
-PANEL = "#233945"
-HEADER = "#192e36"
-RULE = "#627b86"
-FACE = "#324c56"
+PANEL = "#3c3e44"
+HEADER = "#313339"
+RULE = "#7d7f85"
+FACE = "#4e5056"
 PRESSED = "#286768"
 TEXT = "#dce9da"
 
@@ -47,7 +47,7 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
         rectangle((0, 0, 0, height - 1), fill=RULE)
     else:
         rectangle((0, 0, width - 1, height - 1), outline=RULE)
-        rectangle((1, 1, width - 2, 1), fill=HEADER if pressed else "#91a9ae")
+        rectangle((1, 1, width - 2, 1), fill=HEADER if pressed else "#aaacb2")
         rectangle((1, height - 2, width - 2, height - 2), fill="#57908a" if pressed else HEADER)
     return image
 

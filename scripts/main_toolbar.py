@@ -20,7 +20,7 @@ ENGLISH_HINTS = (
 
 # Shapes use a 20-unit canvas and a small palette that survives native quantization.
 CREAM, GOLD, SEA, GREEN, CORAL, DARK = (
-    "#fff0d1", "#ecc271", "#86c9cf", "#b9d59a", "#f1a98c", "#263d47",
+    "#fff0d1", "#ecc271", "#86c9cf", "#b9d59a", "#f1a98c", "#404248",
 )
 
 SYMBOLS = {
@@ -143,15 +143,21 @@ def paint_symbol(draw: ImageDraw.ImageDraw, name: str, x: int, y: int, side: flo
 
 def icon_tile(name: str, size: tuple[int, int], pressed: bool = False, scale: int = 8) -> Image.Image:
     w, h = (value * scale for value in size)
-    canvas = Image.new("RGB", (w, h), "#2b4552" if not pressed else "#234f52")
+    canvas = Image.new("RGB", (w, h), "#26262c")
     draw = ImageDraw.Draw(canvas)
-    draw.rectangle((0, 0, w - 1, h - 1), outline="#90b09f" if pressed else "#587782", width=scale)
+    face_top, face_bottom = ((98, 82, 64), (129, 105, 74)) if pressed else ((100, 101, 112), (65, 66, 77))
+    for row in range(scale, h - scale):
+        fraction = (row - scale) / max(1, h - 2 * scale - 1)
+        color = tuple(round(top + (bottom - top) * fraction)
+                      for top, bottom in zip(face_top, face_bottom, strict=True))
+        draw.line((scale, row, w - scale - 1, row), fill=color)
+    draw.line((scale, scale, w - scale - 1, scale), fill="#655140" if pressed else "#a7a6b0", width=scale)
     draw.line((scale, h - 2 * scale, w - scale - 1, h - 2 * scale),
-              fill="#192e36", width=scale)
-    side = min(w, h) - 5 * scale
+              fill="#c5a875" if pressed else "#41414b", width=scale)
+    side = min(w, h) - (4 if min(size) <= 16 else 5) * scale
     inset = scale if pressed else 0
     if side > 0:
-        paint_symbol(draw, name, (w - side) // 2 + inset, (h - side) // 2 + inset, side)
+        paint_symbol(draw, name, (w - side) // 2, (h - side) // 2 + inset, side)
     return canvas
 
 
@@ -164,7 +170,7 @@ def native_icon(name: str, size: tuple[int, int], pressed: bool = False, *, scal
 def symbol_gallery() -> Image.Image:
     cell = 224
     columns = 8
-    canvas = Image.new("RGB", (columns * cell, ((len(SYMBOLS) + columns - 1) // columns) * cell), "#192e36")
+    canvas = Image.new("RGB", (columns * cell, ((len(SYMBOLS) + columns - 1) // columns) * cell), "#313339")
     for index, name in enumerate(SYMBOLS):
         canvas.paste(icon_tile(name, (25, 25)), (index % columns * cell + 12, index // columns * cell + 12))
     return canvas
@@ -172,7 +178,7 @@ def symbol_gallery() -> Image.Image:
 
 def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
     scale = 8
-    canvas = Image.new("RGB", (size[0] * scale, size[1] * scale), "#192e36")
+    canvas = Image.new("RGB", (size[0] * scale, size[1] * scale), "#313339")
     for left, symbol in zip(LEFTS, TOOLBAR_SYMBOLS, strict=True):
         canvas.paste(icon_tile(symbol, (25, 25), pressed=active, scale=scale), (left * scale, 0))
     return canvas
@@ -183,8 +189,8 @@ TOOLBAR_STRIPS = {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}
 
 def map_strip(size: tuple[int, int], title: bool, scale: int = 1) -> Image.Image:
     width, height = (side * scale for side in size)
-    image = Image.new("RGB", (width, height), "#223944" if title else "#182e38")
+    image = Image.new("RGB", (width, height), "#514557" if title else "#313339")
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, width - 1, scale - 1), fill="#637e89")
-    draw.rectangle((0, height - scale, width - 1, height - 1), fill="#a89059" if title else "#405e6a")
+    draw.rectangle((0, 0, width - 1, scale - 1), fill="#808288")
+    draw.rectangle((0, height - scale, width - 1, height - 1), fill="#a88aad" if title else "#5f6167")
     return image

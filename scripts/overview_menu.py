@@ -59,26 +59,26 @@ def overview_table() -> list[str]:
 
 
 def map_menu_bitmap(size: tuple[int,int], pressed_atlas: bool) -> Image.Image:
-    image = Image.new("RGB", size, "#233945")
+    image = Image.new("RGB", size, "#3c3e44")
     left = 0 if pressed_atlas else (size[0] - 275) // 2
     top = 0 if pressed_atlas else 19
     draw = ImageDraw.Draw(image)
     if not pressed_atlas:
-        draw.rectangle((0, 0, size[0] - 1, size[1] - 1), outline="#627984")
-        draw.rectangle((0, 0, size[0] - 1, 15), fill="#192f39", outline="#627984")
-    face = "#286768" if pressed_atlas else "#344f5c"
+        draw.rectangle((0, 0, size[0] - 1, size[1] - 1), outline="#7c7e84")
+        draw.rectangle((0, 0, size[0] - 1, 15), fill="#32343a", outline="#7c7e84")
+    face = "#286768" if pressed_atlas else "#515359"
     for symbol, (x, y, _, _) in zip(LAYER_ICONS, layer_row(left, top), strict=True):
         image.paste(native_icon(symbol, (32, 32), pressed_atlas), (x, y))
     draw = ImageDraw.Draw(image)
-    draw.rectangle((left + 180, top, left + 274, top + 31), fill=face, outline="#809da4")
+    draw.rectangle((left + 180, top, left + 274, top + 31), fill=face, outline="#9d9fa5")
     return image
 
 
 def map_window_bitmap(name: str, size: tuple[int, int]) -> Image.Image:
     w, h = size
-    image = Image.new("RGB", size, "#233945")
+    image = Image.new("RGB", size, "#3c3e44")
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, w - 1, h - 1), outline="#627984")
+    draw.rectangle((0, 0, w - 1, h - 1), outline="#7c7e84")
     if name in {"UEBIGUEB", "UESMAUEB"}:
         image.paste(control((16, 16), "CLOSE"), (0, 0))
         draw.line((16, 15, w - 17, 15), fill="#a58c5d")
@@ -101,14 +101,14 @@ VIEWPORT_OUTLINES = (
 
 def map_atlas(size: tuple[int, int], scale: int = 1) -> Image.Image:
     width, height = size
-    atlas = Image.new("RGB", (width * scale, height * scale), "#224650")
+    atlas = Image.new("RGB", (width * scale, height * scale), "#45474d")
     draw = ImageDraw.Draw(atlas)
     # The first 48×38 pixels are repeated behind the non-water cells.
     draw.rectangle(scaled_bounds((0, 0, 47, 37), scale), fill="#2d6475")
     owners = ("#f4ce77", "#dc867b", "#7bb6dc", "#a6c575", "#baa2d6", "#e5aa71",
               "#71c8c3", "#daa1b2", "#e7ce9a", "#ae986c", "#adbc91", "#887d66")
     classes = ("#edd7a6", "#d1b582", "#e3a06d", "#c47772", "#a692ca", "#94b9d4",
-               "#82b283", "#c3a5a4", "#d6ad74", "#bca273", "#a5bf95", "#82a3ad", "#ab91b5")
+               "#82b283", "#c3a5a4", "#d6ad74", "#bca273", "#a5bf95", "#a3a5ab", "#ab91b5")
     for row in range(38):
         band = row // 2
         grass = (83 + 3 * band, 112 + 3 * band, 71 + 2 * band)
@@ -155,9 +155,9 @@ def map_thumb(size: tuple[int, int], scale: int = 1) -> Image.Image:
         mask = Image.new("RGB", dimensions, "white")
         mask.paste("black", (0, 0, *dimensions), shape)
         color = Image.new("RGB", dimensions)
-        color.paste("#426777", (0, 0, *dimensions), shape)
+        color.paste("#67696f", (0, 0, *dimensions), shape)
         draw = ImageDraw.Draw(color)
-        draw.rounded_rectangle(bounds, radius=3 * scale, outline="#8babaf", width=scale)
+        draw.rounded_rectangle(bounds, radius=3 * scale, outline="#aaacb2", width=scale)
         for offset in (-2, 1, 4):
             x = w // 2 + offset
             draw.rectangle(scaled_bounds((x, h // 2 - 2, x, h // 2 + 2), scale), fill="#becccc")

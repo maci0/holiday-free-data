@@ -134,14 +134,16 @@ CREDIT_LINES = {
 }
 
 
-def credits_card(size: tuple[int, int], key: int, english: bool, scale: int = 1) -> Image.Image:
+def credits_card(size: tuple[int, int], english: bool, scale: int = 1) -> Image.Image:
     """The game shows credits.bmp as is, so the credit text is part of the picture."""
-    image = postcard(size, key, scale=scale)
+    with Image.open(ART / "resort-bay.webp") as coast:
+        image = ImageOps.fit(coast.convert("RGB"), (size[0] * scale, size[1] * scale),
+                             Image.Resampling.LANCZOS, centering=(.5, .58))
     w, _ = image.size
     draw = ImageDraw.Draw(image)
     # Opaque, so the sun behind it does not show through as a ghost disk.
     draw.rounded_rectangle((60 * scale, 24 * scale, w - 60 * scale - 1, 159 * scale - 1),
-                           radius=6 * scale, width=scale, fill=(24, 44, 54), outline="#a58c5d")
+                           radius=6 * scale, width=scale, fill="#30323a", outline="#ba9e6e")
     title, *lines = CREDIT_LINES[english]
     draw.text((w // 2, 52 * scale), title, font=ImageFont.truetype("DejaVuSans-Bold.ttf", 22 * scale),
               fill="#fce0a4", anchor="mm")
@@ -201,7 +203,7 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
         for band in range(12):
             # Colour 7 marks the selected business-directory row, like colour 11 in the sabotage list.
             shade = ("black" if band == 0 else "#efa08a" if band in (7, 11) else
-                     (SAND, FOAM, "#ffffff", INK)[band % 4])
+                     (SAND, "#d9e1de", "#ffffff", INK)[band % 4])
             native.paste(shade, (index * 12, band * 14), silhouette)
             master.paste(shade, (index * 12 * scale, band * 14 * scale), coverage)
     return native, master
@@ -254,6 +256,18 @@ def island_icon() -> Image.Image:
     draw.polygon(((343, 153), (350, 470), (168, 460)), fill="#fff1cf")
     draw.polygon(((389, 218), (548, 451), (389, 472)), fill="#f6ad61")
     return art
+
+
+def installer_icon() -> Image.Image:
+    artwork = Image.new("RGB", (768, 768), "#26383e")
+    draw = ImageDraw.Draw(artwork)
+    draw.rounded_rectangle((48, 48, 720, 720), radius=136, fill="#517276")
+    draw.rounded_rectangle((142, 356, 626, 606), radius=36, fill="#273f44")
+    draw.polygon(((142, 466), (277, 466), (314, 517), (454, 517), (491, 466), (626, 466),
+                  (626, 606), (142, 606)), fill="#eece91")
+    draw.polygon(((341, 149), (427, 149), (427, 309), (512, 309), (384, 448),
+                  (256, 309), (341, 309)), fill="#fff3d5")
+    return artwork
 
 
 def write_icon(path: Path, artwork: Image.Image) -> None:
@@ -600,9 +614,9 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Original coastal painting, cropped to native canvas"
         elif name == "credits":
-            im = credits_card((w, h), key, en)
+            im = credits_card((w, h), en)
             source = ART / f"credits-{'en' if en else 'de'}.webp"
-            credits_card((w, h), key, en, PANEL_SCALE).save(source, lossless=True)
+            credits_card((w, h), en, PANEL_SCALE).save(source, lossless=True)
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Full-resolution coastal artwork with localized credits"
         else:
@@ -660,15 +674,17 @@ def build(entry: Entry) -> dict[str, object]:
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
     elif kind == "ico":
-        artwork = island_icon()
+        installer = name == "install"
+        artwork = installer_icon() if installer else island_icon()
         write_icon(path, artwork)
-        master = ART / "island-icon.webp"
+        master = ART / ("installer-icon.webp" if installer else "island-icon.webp")
         artwork.save(master, lossless=True)
         row["source"] = master.relative_to(ROOT).as_posix()
         preview = preview.with_suffix(".png")
         artwork.resize((48, 48), Image.Resampling.LANCZOS).save(preview)
         row["preview"] = preview.relative_to(ROOT).as_posix()
-        row["method"] = "Sailboat icon with Win16 frames and a full-resolution master"
+        row["method"] = ("Download tray installer icon with Win16 frames" if installer else
+                         "Sailboat icon with Win16 frames and a full-resolution master")
     elif kind == "score":
         path.write_bytes(bytes(10 * 7 * (3 * 21 + 4)))
         row["method"] = "Empty native high-score table"
@@ -682,18 +698,17 @@ def build(entry: Entry) -> dict[str, object]:
             with wave.open(str(path), "rb") as audio:
                 params = audio.getparams()
                 samples = audio.readframes(params.nframes)
-            if samples.startswith(b"\x80" * (rate * 55 // 100)):
-                onset = len(samples) - len(samples.lstrip(b"\x80"))
-                if onset < len(samples):
-                    shift = onset - rate // 10
-                    # Preserve the monitor's playback duration and every audible sample.
-                    with wave.open(str(path), "wb") as audio:
-                        audio.setparams(params)
-                        audio.writeframes(samples[shift:] + b"\x80" * shift)
-                    # Older wave writers omit RIFF's pad byte after odd-length PCM data.
-                    raw = path.read_bytes()
-                    if len(raw) % 2:
-                        path.write_bytes(raw[:4] + struct.pack("<I", len(raw) - 7) + raw[8:] + b"\0")
+            onset = next((i for i, sample in enumerate(samples) if abs(sample - 128) > 3), len(samples))
+            if rate // 2 < onset < len(samples):
+                shift = onset - rate // 8
+                # Move quiet lead-in to the end without shortening the monitor's playback.
+                with wave.open(str(path), "wb") as audio:
+                    audio.setparams(params)
+                    audio.writeframes(samples[shift:] + b"\x80" * shift)
+                # Older wave writers omit RIFF's pad byte after odd-length PCM data.
+                raw = path.read_bytes()
+                if len(raw) % 2:
+                    path.write_bytes(raw[:4] + struct.pack("<I", len(raw) - 7) + raw[8:] + b"\0")
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
         else:

@@ -11,9 +11,9 @@ NEWS_ART = {
     "TVKNOPF": "news-buttons", "TVLEIS": "news-title", "TVRAHMEN": "news-frame",
 }
 NEWS_SCALE = 8
-PANEL = "#233945"
-INSET = "#182c36"
-EDGE = "#68818a"
+PANEL = "#3c3e44"
+INSET = "#2f3137"
+EDGE = "#83858b"
 GOLD = "#ad9058"
 STUDIO = (203, 58)
 STUDIO_SIZE = 120
@@ -67,7 +67,15 @@ def animation(poses: list[Image.Image], scale: int) -> Image.Image:
         for (x, y, width, height), offset in zip(FACE_REGIONS, (0, 16), strict=True):
             x -= STUDIO[0]
             y -= STUDIO[1]
-            crop = pose.crop((x * scale, y * scale, (x + width) * scale, (y + height) * scale))
+            bounds = (x * scale, y * scale, (x + width) * scale, (y + height) * scale)
+            crop = pose.crop(bounds)
+            if phase:
+                # Keep the blit boundary stable against movement and resampling.
+                idle = poses[0].crop(bounds)
+                w, h = idle.size
+                for edge in ((0, 0, w, scale), (0, h - scale, w, h),
+                             (0, 0, scale, h), (w - scale, 0, w, h)):
+                    crop.paste(idle.crop(edge), edge)
             image.paste(crop, (phase * 40 * scale, offset * scale))
     return image
 
@@ -77,18 +85,18 @@ def monitor_background(studio: Image.Image) -> Image.Image:
     draw = ImageDraw.Draw(image)
     for coords, fill, outline in (
         ((0, 0, 352, 319), PANEL, EDGE),
-        ((15, 22, 337, 208), "#20343f", "#405b66"),
+        ((15, 22, 337, 208), "#383a40", "#5d5f65"),
         ((48, 66, 185, 203), INSET, EDGE),
-        ((194, 31, 327, 52), INSET, "#405b66"),
+        ((194, 31, 327, 52), INSET, "#5d5f65"),
         ((198, 53, 328, 183), INSET, EDGE),
-        ((16, 209, 336, 273), "#1a2f39", "#324b57"),
-        ((16, 274, 336, 314), "#1c303a", "#405b66"),
+        ((16, 209, 336, 273), "#32343a", "#4e5056"),
+        ((16, 274, 336, 314), "#33353b", "#5d5f65"),
     ):
         draw.rectangle(box(coords), fill=fill, outline=outline, width=NEWS_SCALE)
     draw.rectangle(box((54, 57, 179, 58)), fill=GOLD)
     draw.rectangle(box((203, 185, 323, 187)), fill=GOLD)
     paste(image, studio, *STUDIO)
-    draw.rectangle(box((107, 278, 139, 310)), fill=INSET, outline="#304550", width=NEWS_SCALE)
+    draw.rectangle(box((107, 278, 139, 310)), fill=INSET, outline="#484a50", width=NEWS_SCALE)
     for index, icon in enumerate(BUTTONS[1:], 1):
         paste(image, icon_tile(icon, (32, 32), scale=NEWS_SCALE), 107 + index * 36, 278)
     return image
@@ -124,6 +132,6 @@ def monitor(size: tuple[int, int], name: str, art: Path) -> tuple[Image.Image, I
         paste(image, icon_tile("close", (16, 16), scale=NEWS_SCALE), 0, 0)
     else:
         draw.rectangle(box((0, 0, width, height)), outline=EDGE, width=NEWS_SCALE)
-        draw.rectangle(box((7, 7, width - 7, height - 7)), fill=INSET, outline="#405b66", width=NEWS_SCALE)
+        draw.rectangle(box((7, 7, width - 7, height - 7)), fill=INSET, outline="#5d5f65", width=NEWS_SCALE)
         draw.rectangle(box((15, height - 13, width - 15, height - 12)), fill=GOLD)
     return image, image.resize(size, Image.Resampling.LANCZOS)

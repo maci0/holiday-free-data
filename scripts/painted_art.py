@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageOps
 SCENES: dict[str, tuple[str, float, float]] = {
     "EXPLOS": ("gas-explosion", .49, .61),
     "ARBFAUL": ("work-stoppage", .61, .58),
-    "URLAUBER": ("iso-harbor", .5, .55),
+    "URLAUBER": ("guest-arrivals", .5, .50),
 }
 
 
@@ -146,7 +146,7 @@ QUADRANTS = {"iso-hotel":(0,0), "iso-harbor":(1,0), "iso-airfield":(0,1), "iso-v
 
 def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
     width, height = size
-    panel = (25, 45, 54)
+    panel = (47, 49, 55)
     banner_height = 169
     screen = Image.new("RGB", size, panel)
     banner = ImageOps.fit(source, (width, banner_height), Image.Resampling.LANCZOS,
@@ -160,9 +160,9 @@ def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
     screen.paste(panel, (0, 0, width, banner_height), shade)
     draw = ImageDraw.Draw(screen)
     draw.line((0, 168, width - 1, 168), fill="#a89059")
-    draw.line((16, 213, width - 17, 213), fill="#3d5963")
-    draw.rectangle((0, 301, width - 1, height - 1), fill="#172a32")
-    draw.line((0, 301, width - 1, 301), fill="#3d5963")
+    draw.line((16, 213, width - 17, 213), fill="#6a6d75")
+    draw.rectangle((0, 301, width - 1, height - 1), fill="#34363c")
+    draw.line((0, 301, width - 1, 301), fill="#6a6d75")
     return screen
 
 
