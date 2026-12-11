@@ -185,6 +185,7 @@ def main() -> None:
             case "score":
                 assert raw == bytes(10 * 7 * (3 * 21 + 4)), path
             case "wav":
+                assert len(raw) % 2 == 0 and int.from_bytes(raw[4:8], "little") == len(raw) - 8, path
                 with wave.open(str(path)) as audio:
                     assert audio.getnchannels() == audio.getsampwidth() == 1
                     assert audio.getnframes() > 0

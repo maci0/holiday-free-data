@@ -690,6 +690,10 @@ def build(entry: Entry) -> dict[str, object]:
                     with wave.open(str(path), "wb") as audio:
                         audio.setparams(params)
                         audio.writeframes(samples[shift:] + b"\x80" * shift)
+                    # Older wave writers omit RIFF's pad byte after odd-length PCM data.
+                    raw = path.read_bytes()
+                    if len(raw) % 2:
+                        path.write_bytes(raw[:4] + struct.pack("<I", len(raw) - 7) + raw[8:] + b"\0")
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
         else:
