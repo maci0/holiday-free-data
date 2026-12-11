@@ -8,7 +8,8 @@ RIM = "#77797f"
 HIGHLIGHT = "#ebedf0"
 PAPER = "#fcf5dc"
 FACE = "#585a60"
-PRESSED_FACE = "#286768"
+PRESSED_FACE = "#705c40"
+TITLE_FACE = "#514557"
 BRASS = "#a4844b"
 PLAYER_COLORS = {
     "BLAU":"#264da7", "CYAN":"#2799a7", "GELB":"#e7bb52", "GRUE":"#56804d",
@@ -71,9 +72,9 @@ def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bo
     draw.rectangle(scaled_bounds(box, scale), fill=PRESSED_FACE if pressed else FACE,
                    outline="#808288", width=scale)
     draw.rectangle(scaled_bounds((left + 1, top + 1, right - 1, top + 1), scale),
-                   fill=INK if pressed else HIGHLIGHT)
+                   fill="#493b2d" if pressed else "#aaaab4")
     draw.rectangle(scaled_bounds((left + 1, bottom - 1, right - 1, bottom - 1), scale),
-                   fill="#57908a" if pressed else INK)
+                   fill="#bea378" if pressed else "#393940")
 
 
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
@@ -118,7 +119,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     if name == "EXITFORM":
         # Boxes follow the end menu rows of FileEndMenuBoundsBytes in src/data/DATMENU.INC, edges inclusive.
         rectangle((0, 0, 184, 84), fill="#3c3e44", outline="#818389")
-        rectangle((1, 1, 183, 15), fill="#2f3137")
+        rectangle((1, 1, 183, 15), fill=TITLE_FACE)
         rectangle((16, 15, 183, 15), fill="#a58c5d")
         image.paste(close_icon((16, 16), scale), (0, 0))
         rectangle((6, 22, 178, 52), fill="#2f3137", outline="#55575d")
@@ -154,7 +155,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     if name == "MENU":
         # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
         rectangle((0, 0, 319, 319), fill="#3c3e44", outline="#818389")
-        rectangle((1, 1, 318, 16), fill="#2f3137")
+        rectangle((1, 1, 318, 16), fill=TITLE_FACE)
         rectangle((16, 16, 318, 16), fill="#a58c5d")
         rectangle((4, 29, 315, 45), fill="#2f3137")
         rectangle((4, 47, 297, 246), fill="#36383e", outline="#55575d")
@@ -177,7 +178,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         return image
     if name in {"HIGHSCOR", "HIGHSCO2"}:
         rectangle((0, 0, w - 1, h - 1), fill="#3c3e44", outline="#818389")
-        rectangle((1, 1, w - 2, 21), fill="#2f3137")
+        rectangle((1, 1, w - 2, 21), fill=TITLE_FACE)
         rectangle((16, 21, w - 2, 21), fill="#a58c5d")
         rectangle((1, 30, w - 2, 47), fill="#2f3137")
         for row in range(10):
@@ -192,13 +193,13 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         return image
     if name == "DATWIN2A":
         rectangle((0, 0, 145, 209), outline="#818389")
-        rectangle((16, 1, 144, 15), fill="#2f3137")
+        rectangle((16, 1, 144, 15), fill=TITLE_FACE)
         rectangle((16, 15, 144, 15), fill="#a58c5d")
         return image
     if name in {"DATWIN1C", "DATWIN1D"}:
         # DATMENU uses a 202 by 210 client area within the 208-pixel bitmap.
         rectangle((0, 0, 201, 209), outline="#818389")
-        rectangle((16, 1, 200, 15), fill="#2f3137")
+        rectangle((16, 1, 200, 15), fill=TITLE_FACE)
         rectangle((16, 15, 200, 15), fill="#a58c5d")
         rectangle((96, 44, 193, 155), fill="#2f3137", outline="#7c7e84")
         rectangle((7, 89, 89, 109), fill="#2b2d33", outline="#7c7e84")
@@ -206,8 +207,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
         buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
         for left, top, right, bottom in buttons:
-            rectangle((left, top, right, bottom), fill="#55575d", outline="#818389")
-            rectangle((left + 1, bottom - 1, right - 1, bottom - 1), fill="#303238")
+            bevel(d, (left, top, right, bottom), False, scale)
         return image
     if name in {"SCHLRAHM", "SCHLUSS"}:
         rectangle((0, 0, w - 1, h - 1), outline="#83858b")
@@ -215,7 +215,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
             rectangle((4, 4, 437, 325), fill="#2f3137", outline=BRASS)
         else:
             # SCHLUSS draws labels in fixed rows and buttons at y=294.
-            rectangle((1, 1, w - 2, 16), fill="#2f3137")
+            rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
             rectangle((1, 16, w - 2, 16), fill=BRASS)
             for top in (27, 69, 111, 153, 195):
                 rectangle((11, top, w - 12, top + 38), fill="#35373d", outline="#5e6066")
@@ -266,7 +266,7 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         # The compass window is 60 by 76 (KOMPASS.PAS); the game draws the close and arrow buttons.
         rectangle((0, 0, w - 1, h - 1), fill="#3c3e44")
         rectangle((0, 0, 59, 75), outline="#818389")
-        rectangle((1, 1, 58, 15), fill="#2f3137")
+        rectangle((1, 1, 58, 15), fill=TITLE_FACE)
         rectangle((16, 15, 58, 15), fill="#a58c5d")
         return image
     if name in {"KOMPKN", "KOMPKNPR"}:
@@ -334,5 +334,5 @@ def panel(draw: ImageDraw.ImageDraw, width: int, height: int, scale: int = 1) ->
     # Large backgrounds without their own layout get in-game captions and controls.
     draw.rectangle(scaled_bounds((0, 0, width - 1, height - 1), scale),
                    fill="#3c3e44", outline="#818389", width=scale)
-    draw.rectangle(scaled_bounds((1, 1, width - 2, 16), scale), fill="#2f3137")
+    draw.rectangle(scaled_bounds((1, 1, width - 2, 16), scale), fill=TITLE_FACE)
     draw.rectangle(scaled_bounds((16, 16, width - 2, 16), scale), fill="#a58c5d")
