@@ -702,7 +702,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Tennis players, swimmers and marine wildlife in native animation frames"
             elif name == "auto":
                 row["source"] = "art/transport-and-map-animations.webp"
-                row["method"] = "Aircraft, harbor vessels, road traffic, terrain arrows, and incident effects in native frames"
+                row["detailSource"] = "art/fleet-renders.webp"
+                row["method"] = "Prerendered aircraft, boats, road traffic, cyclists, windsurfers and demolition, plus terrain arrows and incident effects"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Prerendered 3D lodgings, piers, landmarks, construction sites, leisure venues, rentals and bridges"

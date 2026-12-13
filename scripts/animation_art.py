@@ -7,7 +7,9 @@ from typing import TypedDict
 
 from PIL import Image, ImageDraw
 
-from field_animation import EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, POND, POND_SIZES, field_frame
+from building_art import sprite_color
+from art_export import save_gallery, staged_art
+from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, POND, POND_SIZES, field_frame
 from utility_animation import (
     FRAME_SIZES as UTILITY_FRAME_SIZES, GALLERY_SIZE as UTILITY_GALLERY_SIZE,
     SCALE as UTILITY_SCALE, SEQUENCES as UTILITY_SEQUENCES,
@@ -140,240 +142,40 @@ def metrics() -> list[tuple[int,...]]:
     return rows
 
 
-def sprite_axes(direction: int) -> tuple[float, float]:
-    _, _, start, end = LAYOUT["compact"][direction][0]
-    dx, dy = end[0] - start[0], end[1] - start[1]
-    length = math.hypot(dx, dy)
-    return dx / length, dy / length
+# The game stores three aircraft shadows and one helicopter shadow after the color rows.
+SHADOW_ROWS = {8: 5, 9: 6, 10: 7, 19: 17}
+SHADOW_FRAMES = {frame for row in SHADOW_ROWS for frame in VEHICLE_SEQUENCES[row]}
+SHADOW_COLOR = (71, 81, 73)
 
 
-def harbor_frame(frame: int, side: int) -> Image.Image:
-    vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
-    forward_x, forward_y = sprite_axes(direction)
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-
-    def point(forward: float, across: float, lift: float = 0) -> tuple[int, int]:
-        x = side / 2 + forward * forward_x - across * forward_y
-        y = side / 2 + 1.25 + forward * forward_y + across * forward_x - lift
-        return round(x * scale), round(y * scale)
-
-    def shape(points: tuple[tuple[float, float], ...], color: str, lift: float = 0) -> None:
-        draw.polygon([point(x, y, lift) for x, y in points], fill=color)
-
-    hull = ((-5, -2.6), (3, -2.6), (6.5, 0), (3, 2.6), (-5, 2.6), (-6, 1.6), (-6, -1.6))
-    draw.line((point(-7.25, -3.2), point(-3, -1.8), point(-7.25, 3.2)), fill="#c3dfdc", width=scale)
-    shape(hull, ("#35576a", "#8e573e", "#49786f")[vessel])
-    shape(hull, ("#e4dfc7", "#deb181", "#f0d39c")[vessel], 1.3)
-    if vessel == 2:
-        draw.polygon((point(-2, 0, 2), point(3, 0, 2), point(-2, 0, 8.5)), fill="#faf1dc")
-        draw.line((point(-2, 0, 1.5), point(-2, 0, 8.5)), fill="#67544c", width=scale)
-    else:
-        shape(((-3, -1.7), (1.7, -1.7), (1.7, 1.7), (-3, 1.7)), "#557688", 2)
-        roof = ((-3, -1.5), (1.6, -1.5), (1.6, 1.5), (-3, 1.5))
-        shape(roof, "#e8e7dd" if vessel == 0 else "#678d88", 3.8)
-        if vessel == 0:
-            draw.line((point(-2, 0, 3.8), point(-2, 0, 5.5)), fill="#9d614c", width=2 * scale)
-    return image
-
-
-def demolition_frame(frame: int, side: int) -> Image.Image:
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-    stage = (frame - DEMOLITION_FRAMES.start) / (len(DEMOLITION_FRAMES) - 1)
-    spread = math.sin(math.pi * (.18 + stage * .72))
-    for x, y, radius, color in (
-        (10, 14, 5.5, "#9e8166"), (7, 13, 4.8, "#bb9d7c"),
-        (13, 12, 5, "#c5a98b"), (10, 10, 4.8, "#d4b89a"),
-        (7, 10, 3.4, "#dec5a4"), (12, 8, 3.3, "#e1c9a8"),
-    ):
-        x += (x - 10) * stage * .8
-        y -= stage * 4
-        r = radius * (.3 + .7 * spread)
-        draw.ellipse(tuple(round(v * scale) for v in (x-r, y-r*.75, x+r, y+r*.75)), fill=color)
-    for x, y in ((4, 14), (15, 14), (12, 17), (8, 16)):
-        start = round((x + (x - 10) * stage * .45) * scale)
-        top = round((y + stage * 1.2) * scale)
-        draw.rectangle((start, top, start + scale, top + scale // 2), fill="#776354")
-    return image
-
-
-def bulldozer_frame(frame: int, side: int) -> Image.Image:
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-
-    def shape(points: tuple[tuple[int, int], ...], fill: str) -> None:
-        draw.polygon([(x * scale, y * scale) for x, y in points], fill=fill)
-
-    shape(((2, 12), (12, 12), (14, 14), (13, 17), (3, 17), (1, 15)), "#36444a")
-    for i in range(5):
-        x = 3 + 2*i
-        y = 13 + (frame + i) % 3
-        draw.rectangle((x * scale, y * scale, (x + 1) * scale, (y + 1) * scale), fill="#697a79")
-    shape(((2, 10), (14, 10), (14, 13), (2, 13)), "#d5a453")
-    shape(((3, 10), (3, 6), (9, 6), (11, 10)), "#c89547")
-    shape(((4, 7), (8, 7), (9, 10), (4, 10)), "#4c6f76")
-    shape(((12, 11), (17, 13), (17, 15), (12, 13)), "#a9753f")
-    shape(((16, 10), (19, 11), (18, 16), (16, 16)), "#d9b477")
-    shape(((16, 15), (18, 15), (18, 16), (16, 16)), "#ac8752")
-    return image
-
-
-def aircraft_frame(frame: int, side: int) -> Image.Image:
-    row, direction = divmod(frame - AIRCRAFT_FRAMES.start, 8)
-    tier = row % 3
-    shadow = row >= 3
-    forward_x, forward_y = sprite_axes(direction)
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-    span, nose, taper = ((5.5, 6, 0.5), (7, 7, 1.5), (8, 8, 3))[tier]
-    trim = ("#bd7344", "#458f88", "#447182")[tier]
-
-    def polygon(points: tuple[tuple[float, float], ...], color: str) -> None:
-        draw.polygon([
-            (round((side / 2 + along * forward_x - across * forward_y) * scale),
-             round((side / 2 + along * forward_y + across * forward_x) * scale))
-            for along, across in points
-        ], fill="#475149" if shadow else color)
-
-    polygon(((-4.5, -1), (-6, -span * 0.38), (-5, -span * 0.38), (-2.5, -1),
-             (-2.5, 1), (-5, span * 0.38), (-6, span * 0.38), (-4.5, 1)), trim)
-    polygon(((2, -1), (1 - taper, -span), (-1 - taper, -span), (-2, -1),
-             (-2, 1), (-1 - taper, span), (1 - taper, span), (2, 1)), "#adbfc3")
-    for wing in (-1, 1):
-        if tier:
-            offset = wing * span * 0.5
-            polygon(((1.5, offset - 0.75), (2, offset + 0.5),
-                     (-1.5, offset + 0.75), (-2, offset - 0.5)), trim)
-    polygon(((-6.25, 0), (-3, -0.9), (nose - 2, -1.25), (nose, -0.4),
-             (nose, 0.4), (nose - 2, 1.25), (-3, 0.9)), "#f0ead8")
-    polygon(((nose - 2.7, -1), (nose - 1.7, -0.65),
-             (nose - 1.7, 0.65), (nose - 2.7, 1)), "#36556a")
-    return image
-
-
-def road_frame(frame: int, side: int) -> Image.Image:
-    vehicle, direction = divmod(frame - ROAD_FRAMES.start, 8)
-    forward_x, forward_y = sprite_axes(direction)
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-    tail, nose, half, roof_start, roof_end, lift, paint = (
-        (-5.2, 5.3, 2.5, -2.8, 1.8, 2.5, "#ba6550"),
-        (-6, 6, 2.8, -3.8, 2.2, 2.7, "#dca64f"),
-        (-7.6, 7.6, 3.1, -6.7, 6.2, 3.5, "#54887c"),
-        (-6.4, 6.1, 2.9, -5.8, 2.2, 3.5, "#d5d1bc"),
-        (-5.8, 6.2, 2.6, -4.7, 2, 2.6, "#5b88a8"),
-        (-6.8, 6.4, 2.8, -1.8, 3.4, 3, "#ae7053"),
-    )[vehicle]
-
-    def corners(back: float, front: float, left: float, right: float, height: float) -> list[tuple[int, int]]:
-        return [
-            (round((side / 2 + along * forward_x - across * forward_y) * scale),
-             round((side / 2 + 1 + along * forward_y + across * forward_x - height) * scale))
-            for along, across in ((back, left), (front, left), (front, right), (back, right))
-        ]
-
-    for axle in (tail + 2.1, nose - 2.1):
-        draw.polygon(corners(axle - 0.9, axle + 0.9, -half - 0.4, half + 0.4, 0), fill="#29363b")
-    low = corners(tail, nose, -half, half, 0)
-    body = corners(tail, nose, -half, half, 1.5)
-    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
-        draw.polygon((low[a], low[b], body[b], body[a]), fill="#44565c")
-    draw.polygon(body, fill=paint)
-    if vehicle == 5:
-        draw.polygon(corners(tail + 0.7, roof_start, -half + 0.5, half - 0.5, 1.55), fill="#514f47")
-    width = half - 0.5
-    glass = corners(roof_start - 0.55, roof_end + 0.9, -width, width, 1.5)
-    roof = corners(roof_start, roof_end, -width, width, lift)
-    for a, b in ((0, 1), (1, 2), (2, 3), (3, 0)):
-        draw.polygon((glass[a], glass[b], roof[b], roof[a]), fill="#344f61")
-    draw.polygon(roof, fill=paint)
-    if vehicle == 1:
-        draw.polygon(corners(-0.8, 0.8, -0.6, 0.6, lift + 0.5), fill="#f5e8bc")
-    if vehicle == 2:
-        draw.polygon(corners(roof_start + 0.6, roof_end - 0.6, -1.5, 1.5, lift + 0.2), fill="#d2d4bd")
-    for across in (-width, width - 0.6):
-        draw.polygon(corners(nose - 0.8, nose, across, across + 0.6, 1.6), fill="#fff0bf")
-        draw.polygon(corners(tail, tail + 0.6, across, across + 0.6, 1.6), fill="#c63e30")
-    return image
-
-
-def helicopter_frame(frame: int, side: int) -> Image.Image:
-    phase, direction = divmod(frame - HELICOPTER_FRAMES.start, 8)
-    shadow = phase == 2
-    forward_x, forward_y = sprite_axes(direction)
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-
-    def point(along: float, across: float, lift: float = 0) -> tuple[int, int]:
-        return (round((side / 2 + along * forward_x - across * forward_y) * scale),
-                round((side / 2 + 1 + along * forward_y + across * forward_x - lift) * scale))
-
-    def body(*coordinates: tuple[float, float], color: str) -> None:
-        draw.polygon([point(along, across) for along, across in coordinates],
-                     fill="#475149" if shadow else color)
-
-    body((-8, -0.6), (-6, -0.8), (0, -1.4), (0, 1.4), (-6, 0.5), (-8, 0.8), color="#993d31")
-    body((-8, -0.1), (-8, -2), (-6, -1), (-6, 1), color="#e4ad63")
-    if not shadow:
-        for skid in (-2.2, 2.2):
-            draw.line((point(-1.8, skid, -1), point(4.4, skid, -1)), fill="#394b52", width=scale)
-    body((-2.7, 0), (-0.8, -2.3), (4.2, -2.5), (6.4, -1), (6.4, 1),
-         (4.2, 2.5), (-0.8, 2.3), color="#e3b167")
-    if not shadow:
-        body((2.6, -2.1), (4, -1.9), (5.9, -0.9), (5.9, 0.9),
-             (4, 1.9), (2.6, 2.1), color="#3d626e")
-        body((-0.9, -1.7), (1.8, -1.8), (1.8, -0.7), (-0.9, -0.6), color="#f1dbc3")
-    center_x, center_y = point(0.7, 0, 0 if shadow else 2.5)
-    dx, dy = ((5.8, 2.5) if phase == 1 else (7.2, -1.6))
-    for x, y in ((dx, dy), (-dy, dx * 0.42)):
-        draw.line((center_x - x * scale, center_y - y * scale,
-                   center_x + x * scale, center_y + y * scale),
-                  fill="#475149" if shadow else "#aebdc0", width=round(scale * 0.65))
-    return image
-
-
-def windsurf_frame(frame: int, side: int) -> Image.Image:
-    rider, direction = divmod(frame - WINDSURF_FRAMES.start, 8)
-    forward_x, forward_y = sprite_axes(direction)
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-    sail, panel = (("#f2c163", "#cb6c50"), ("#b6dfc8", "#5e7eab"))[rider]
-
-    def point(along: float, across: float = 0, lift: float = 0) -> tuple[int, int]:
-        return (round((side / 2 + along * forward_x - across * forward_y) * scale),
-                round((side / 2 + 2.5 + (along * forward_y + across * forward_x) * 0.72 - lift) * scale))
-
-    for offset in (-2.3, 2.3):
-        draw.line((point(-7.5, offset), point(-4.8, offset * 0.6), point(-2)),
-                  fill="#b1d7cd", width=round(scale * 0.7))
-    draw.polygon((point(-5.4), point(-4.3, -1.3), point(4, -0.9), point(5.8),
-                  point(4, 0.9), point(-4.3, 1.3)), fill="#e9e4ce")
-    draw.line((point(-3.5), point(3.4)), fill=panel, width=scale)
-    sail_foot = point(1.5)
-    sail_head = point(0.6, -0.7, 8.5)
-    sail_edge = point(-4.4, -0.8, 1.4)
-    draw.polygon((sail_foot, sail_head, sail_edge), fill=sail)
-    draw.polygon((point(0.8, -0.5, 4.6), point(-2.6, -0.8, 4.0), sail_edge, sail_foot),
-                 fill=panel)
-    draw.line((sail_foot, sail_head), fill="#3d5664", width=round(scale * 0.65))
-    feet = point(-0.9, 0.6)
-    hip = point(-1.8, 1.1, 2)
-    shoulder = point(-2.1, 1.35, 4.1)
-    head_x, head_y = point(-2.2, 1.2, 5)
-    radius = round(scale * 0.8)
-    draw.line((feet, hip, shoulder), fill="#354a58", width=round(scale * 1.25))
-    draw.line((shoulder, point(0.8, -0.4, 3.8)), fill="#e3b084", width=scale)
-    draw.ellipse((head_x - radius, head_y - radius, head_x + radius, head_y + radius),
-                 fill="#e9bf91", outline="#514a41")
-    return image
+def fleet_frames(art: Path) -> dict[int, Image.Image]:
+    side = 20 * HARBOR_SCALE
+    frames = {}
+    sequences = VEHICLE_SEQUENCES + BICYCLES
+    with Image.open(art / "fleet-renders.webp") as sheet:
+        assert sheet.size == (8 * 640, (len(sequences) - len(SHADOW_ROWS)) * 640)
+        top = 0
+        for row, sequence in enumerate(sequences):
+            for column, frame in enumerate(sequence):
+                if row in SHADOW_ROWS:
+                    source = VEHICLE_SEQUENCES[SHADOW_ROWS[row]][column]
+                    tile = Image.new("RGBA", (side, side), SHADOW_COLOR)
+                    tile.putalpha(frames[source].getchannel("A"))
+                else:
+                    x = column * 640
+                    tile = sheet.crop((x, top, x + 640, top + 640))
+                    if sequence in BICYCLES:
+                        width, height = FIELD_SIZES[frame]
+                        size = (width * UTILITY_SCALE, height * UTILITY_SCALE)
+                        tile = tile.crop(tile.getbbox()).resize(size, Image.Resampling.LANCZOS)
+                    else:
+                        tile = tile.resize((side, side), Image.Resampling.LANCZOS)
+                    # Discard faint Lanczos ringing before assembling adjacent cells.
+                    tile.putalpha(tile.getchannel("A").point(lambda a: a if a > 3 else 0))
+                frames[frame] = tile
+            if row not in SHADOW_ROWS:
+                top += 640
+    return frames
 
 
 def activity_frame(sequence: int, frame: int, side: int) -> Image.Image:
@@ -430,13 +232,24 @@ def activity_frame(sequence: int, frame: int, side: int) -> Image.Image:
     return image
 
 
-def native_sprite(master: Image.Image, size: int | tuple[int, int]) -> tuple[Image.Image, Image.Image]:
+def native_sprite(
+    master: Image.Image, size: int | tuple[int, int], *, fleet_frame: int | None = None,
+) -> tuple[Image.Image, Image.Image]:
     if isinstance(size, int):
         size = (size, size)
     native = master.resize(size, Image.Resampling.LANCZOS)
-    silhouette = native.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+    # A narrow rotor or a line of foam can cover less than half a pixel.
+    alpha = native.getchannel("A")
+    coverage = 128 if fleet_frame is None else 96
+    ink = native.convert("RGB") if fleet_frame is None else sprite_color(native)
+    if fleet_frame in HARBOR_FRAMES or fleet_frame in WINDSURF_FRAMES:
+        coverage = 64
+        ink.paste((84, 174, 196), mask=alpha.point(lambda a: max(0, 250 - a * 2)))
+    elif fleet_frame in SHADOW_FRAMES:
+        ink = Image.new("RGB", native.size, SHADOW_COLOR)
+    silhouette = alpha.point(lambda a: 255 if a >= coverage else 0)
     color = Image.new("RGB", native.size)
-    color.paste(native.convert("RGB"), mask=silhouette)
+    color.paste(ink, mask=silhouette)
     mask = Image.new("RGB", native.size, "white")
     mask.paste("black", mask=silhouette)
     return color, mask
@@ -446,8 +259,7 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
     bank = next(index for index,filename in SHEETS.items() if filename==name)
     sheet = Image.new("RGB",EXTENTS[bank])
     side = 20 * HARBOR_SCALE
-    harbor_master = Image.new("RGBA", (8 * side, 3 * side))
-    effects_master = Image.new("RGBA", (8 * side, len(VEHICLE_SEQUENCES) * side))
+    fleet = fleet_frames(art) if bank == 5 else {}
     activity_side = 32 * HARBOR_SCALE
     activity_master = Image.new("RGBA", (12 * activity_side, 3 * activity_side))
     activity_frames = {
@@ -474,12 +286,12 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
             sheet.paste("white", (mx, my, mx + width, my + height))
             continue
         if frame in FIELD_POSITIONS or frame in POND_POSITIONS:
-            master = field_frame(frame)
+            master = fleet[frame] if frame in fleet else field_frame(frame)
             gallery_x, gallery_y = (FIELD_POSITIONS | POND_POSITIONS)[frame]
             gallery = field_master if bank == 5 else sport_master
             assert gallery is not None
             gallery.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height))
+            color, mask = native_sprite(master, (width, height), fleet_frame=frame if frame in fleet else None)
         elif secondary_master is not None and frame in secondary_frames:
             sequence, phase = secondary_frames[frame]
             if frame in UTILITY_FRAME_SIZES:
@@ -501,52 +313,27 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
             master = activity_frame(row, column, height)
             activity_master.paste(master, (column * activity_side, row * activity_side))
             color, mask = native_sprite(master, height)
-        elif frame in AIRCRAFT_FRAMES:
-            master = aircraft_frame(frame, height)
-            row, direction = divmod(frame - AIRCRAFT_FRAMES.start, 8)
-            effects_master.paste(master, (direction * side, (5 + row) * side))
-            color, mask = native_sprite(master, height)
-        elif frame in ROAD_FRAMES:
-            master = road_frame(frame, height)
-            row, direction = divmod(frame - ROAD_FRAMES.start, 8)
-            effects_master.paste(master, (direction * side, (11 + row) * side))
-            color, mask = native_sprite(master, height)
-        elif frame in HELICOPTER_FRAMES:
-            master = helicopter_frame(frame, height)
-            row, direction = divmod(frame - HELICOPTER_FRAMES.start, 8)
-            effects_master.paste(master, (direction * side, (17 + row) * side))
-            color, mask = native_sprite(master, height)
-        elif frame in WINDSURF_FRAMES:
-            master = windsurf_frame(frame, height)
-            row, direction = divmod(frame - WINDSURF_FRAMES.start, 8)
-            effects_master.paste(master, (direction * side, (20 + row) * side))
-            color, mask = native_sprite(master, height)
-        elif frame in HARBOR_FRAMES:
-            master = harbor_frame(frame, height)
-            vessel, direction = divmod(frame - HARBOR_FRAMES.start, 8)
-            harbor_master.paste(master, (direction * side, vessel * side))
-            color, mask = native_sprite(master, height)
-        elif frame in DEMOLITION_FRAMES:
-            master = demolition_frame(frame, height)
-            effects_master.paste(master, ((frame - DEMOLITION_FRAMES.start) * side, 3 * side))
-            color, mask = native_sprite(master, height)
-        elif frame in BULLDOZER_FRAMES:
-            master = bulldozer_frame(frame, height)
-            effects_master.paste(master, ((frame - BULLDOZER_FRAMES.start) * side, 4 * side))
-            color, mask = native_sprite(master, height)
+        elif frame in fleet:
+            color, mask = native_sprite(fleet[frame], height, fleet_frame=frame)
         else:
             raise ValueError(f"No artwork for animation frame {frame}")
         sheet.paste(color,(x,y))
         sheet.paste(mask,(mx,my))
     if field_master is not None:
-        harbor_master.save(art / "harbor-fleet.webp", lossless=True)
-        effects_master.paste(harbor_master, (0, 0))
-        effects_master.save(art / "vehicle-effects.webp", lossless=True)
+        effects_master = Image.new("RGBA", (8 * side, len(VEHICLE_SEQUENCES) * side))
+        for row, sequence in enumerate(VEHICLE_SEQUENCES):
+            for column, frame in enumerate(sequence):
+                effects_master.paste(fleet[frame], (column * side, row * side))
+        # Preserve transparent RGB so the shared harbor rows match in both WebPs.
+        with staged_art(art / "harbor-fleet.webp") as output:
+            effects_master.crop((0, 0, side * 8, side * 3)).save(output, lossless=True, exact=True)
+        with staged_art(art / "vehicle-effects.webp") as output:
+            effects_master.save(output, lossless=True, exact=True)
         field_master.paste(effects_master.resize(
             (160 * UTILITY_SCALE, 20 * len(VEHICLE_SEQUENCES) * UTILITY_SCALE),
             Image.Resampling.LANCZOS,
         ))
-        field_master.save(art / "transport-and-map-animations.webp", lossless=True)
+        save_gallery(field_master, art / "transport-and-map-animations.webp")
     if sport_master is not None:
         activity_master.save(art / "island-activities.webp", lossless=True)
         sport_master.paste(activity_master.resize((384 * UTILITY_SCALE, 96 * UTILITY_SCALE),

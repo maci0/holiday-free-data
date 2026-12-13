@@ -18,7 +18,7 @@ from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
-from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
+from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY, sprite_color
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
@@ -41,7 +41,7 @@ from painted_art import ILLUSTRATED_PANELS, START_BACKDROPS
 from terrain_art import RIVERS, ROADS, SLOPES, seamless_land
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE
-from field_animation import EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, POND, POND_SIZES
+from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, POND, POND_SIZES
 from resort_animation import BLANK_FRAMES, TENNIS_SEQUENCES, TENNIS_SIZES
 
 # Saved slopes index corner heights before the renderer rotates them.
@@ -72,6 +72,37 @@ def check_effect_master(path: Path, duration: float) -> None:
         "codec_name": "flac", "sample_rate": str(SAMPLE_RATE), "channels": 1,
         "bits_per_raw_sample": "16", "duration_ts": round(duration * SAMPLE_RATE),
     }], path
+
+
+def check_fleet() -> None:
+    with Image.open(ROOT / "art/fleet-renders.webp") as renders:
+        assert renders.mode == "RGBA" and renders.size == (8 * 640, 20 * 640)
+        for y in range(0, renders.height, 640):
+            poses = set()
+            for x in range(0, renders.width, 640):
+                tile = renders.crop((x, y, x + 640, y + 640))
+                bounds = tile.getbbox()
+                assert bounds and min(bounds[:2]) >= 12 and max(bounds[2:]) <= 628, (x, y)
+                poses.add(hashlib.sha256(tile.tobytes()).digest())
+            assert len(poses) == 8, y
+    with Image.open(ROOT / "hd/GRAFIK/AUTO.png") as hd, Image.open(ROOT / "pack/GRAFIK/AUTO.BMP") as native:
+        frames = metrics()
+        for sequence in VEHICLE_SEQUENCES + BICYCLES:
+            poses = set()
+            for frame in sequence:
+                h, w, x, y, mx, my, *_, bank = frames[frame]
+                assert (w, h) == FIELD_SIZES.get(frame, (20, 20)) and bank == 5
+                color = native.crop((x, y, x + w, y + h)).convert("RGB")
+                mask = native.crop((mx, my, mx + w, my + h)).convert("RGB")
+                bounds = color.getbbox()
+                if sequence not in BICYCLES:
+                    assert bounds and min(bounds[:2]) > 0 and max(bounds[2:]) < 20, frame
+                if frame in SHADOW_FRAMES:
+                    assert set(hd.crop((x, y, x + w, y + h)).get_flattened_data()) == {(0, 0, 0), (71, 81, 73)}, frame
+                assert mask.tobytes() == hd.crop((mx, my, mx + w, my + h)).tobytes(), frame
+                assert ImageChops.multiply(color, mask).getbbox() is None, frame
+                poses.add(color.tobytes())
+            assert len(poses) == len(sequence), sequence
 
 
 def check_building_renders() -> None:
@@ -596,6 +627,7 @@ def main() -> None:
                 drawings.add(tile.tobytes())
             assert len(drawings) == len(sequence), row
 
+    check_fleet()
     with Image.open(ROOT / "art" / "harbor-fleet.webp") as fleet:
         side = 20 * HARBOR_SCALE
         assert fleet.size == (side * 8, side * 3)
@@ -625,7 +657,7 @@ def main() -> None:
                 plane = effects.crop((left, top, left + side, top + side))
                 shadow = effects.crop((left, top + 3 * side, left + side, top + 4 * side))
                 assert plane.getchannel("A").tobytes() == shadow.getchannel("A").tobytes(), cell
-                assert set(shadow.get_flattened_data()) == {(0, 0, 0, 0), (71, 81, 73, 255)}, cell
+                assert set(shadow.convert("RGB").get_flattened_data()) == {(71, 81, 73)}, cell
                 aircraft.append(plane.tobytes())
                 shadows.append(shadow.tobytes())
             assert len(set(aircraft)) == len(set(shadows)) == len(AIRCRAFT_FRAMES) // 2
@@ -646,7 +678,9 @@ def main() -> None:
                 bounds = cell.getchannel("A").getbbox()
                 assert bounds is not None and min(bounds[:2]) > 0 and max(bounds[2:]) < side, frame
                 if row == 2:
-                    assert set(cell.get_flattened_data()) == {(0, 0, 0, 0), (71, 81, 73, 255)}, frame
+                    source = effects.crop((left, 17 * side, left + side, 18 * side))
+                    assert source.getchannel("A").tobytes() == cell.getchannel("A").tobytes(), frame
+                    assert set(cell.convert("RGB").get_flattened_data()) == {(71, 81, 73)}, frame
                 helicopters.add(cell.tobytes())
             assert len(helicopters) == len(HELICOPTER_FRAMES)
             windsurfers = set()

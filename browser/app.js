@@ -54,7 +54,10 @@ async function details(row) {
   const detailSource = byId("detail-source");
   detailSource.hidden = !row.detailSource;
   if (row.detailSource) detailSource.href = url(row.detailSource);
-  detailSource.textContent = row.detailSource === "art/menu-symbols.webp" ? "View all menu icons" : "View individual artwork";
+  detailSource.textContent = ({
+    "art/menu-symbols.webp": "View all menu icons",
+    "art/fleet-renders.webp": "View 640 × 640 transport renders",
+  })[row.detailSource] || "View individual artwork";
   media.replaceChildren();
   const compareArtwork = Boolean(row.source && row.file && ["bmp", "ico", "avi"].includes(row.kind));
   dialog.classList.toggle("compare-artwork", compareArtwork);
@@ -73,6 +76,7 @@ async function details(row) {
       const artwork = create("img", {src: url(row.source), alt: `Full-resolution artwork for ${row.path}`});
       const comparison = create("div", {className: "artwork-comparison"});
       const gamePanel = previewPanel("Game-size preview", gamePreview);
+      if (row.comparisonPreview) comparison.classList.add("animation-sheets");
       if (row.truecolor && !row.comparisonPreview) {
         const toggle = create("input", {type: "checkbox", checked: true});
         const label = document.createElement("label");

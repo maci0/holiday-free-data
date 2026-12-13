@@ -1010,14 +1010,15 @@
     "path": "GRAFIK/AUTO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Aircraft, harbor vessels, road traffic, terrain arrows, and incident effects in native frames",
+    "method": "Prerendered aircraft, boats, road traffic, cyclists, windsurfers and demolition, plus terrain arrows and incident effects",
     "edition": "Shared",
     "source": "art/transport-and-map-animations.webp",
+    "detailSource": "art/fleet-renders.webp",
     "truecolor": "hd/GRAFIK/AUTO.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "a3e4d04d26ddacb380ab4130b28e664bc8e0b3ac29093cc971fdee1045702ab4"
+    "sha256": "681460feb2835c964c0839f119c64c3b18d86d62ab957f78e80ee074f25affd9"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",

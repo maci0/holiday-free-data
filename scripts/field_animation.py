@@ -1,4 +1,4 @@
-"""Terrain tool, bicycle, pond and incident sprites drawn at eight times native size."""
+"""Terrain tool, pond and incident sprites drawn at eight times native size."""
 
 import math
 
@@ -45,20 +45,6 @@ def field_frame(frame: int) -> Image.Image:
         sprite.oval((4.8, y, 15.2, y+5.5), "#ac5870")
         sprite.polygon(((7, y+2), (10, y-.9), (13, y+2), (10, y+5)), "#ffd779")
         sprite.oval((9, y+1, 11, y+3), "#fff0c8")
-    elif 203 <= frame < 219:
-        kind, direction = divmod(frame - 203, 8)
-        cx = width/2
-        spread = max(.9, (width-4)/2)
-        tilt = (-1, 1, 1, 0, -1, -1, 1, 0)[direction]
-        wheels = ((cx-spread, height-2.5-tilt), (cx+spread, height-2.5+tilt))
-        for x, y in wheels:
-            sprite.oval((x-1.7, y-1.7, x+1.7, y+1.7), "#28353b")
-            sprite.oval((x-.7, y-.7, x+.7, y+.7), "#bdb59a")
-        forward = 1 if direction < 4 else -1
-        seat = (cx-forward*.8, height-5.8)
-        sprite.line((wheels[0], seat, wheels[1]), "#e9b15e" if kind else "#67baaf", 1.25)
-        sprite.line((seat, (cx+forward*.6, 3.5)), "#b15752" if kind else "#526e9c", 2.4)
-        sprite.oval((cx-.9+forward*.7, .6, cx+1.3+forward*.7, 3.4), "#eec8a0")
     elif frame in BURST:
         phase = frame - 219
         radius = 4 + phase * 1.45
@@ -88,6 +74,7 @@ def field_frame(frame: int) -> Image.Image:
         sprite.line(((24, 13), (24, 10), (51, 14), (51, 17)), "#788f83", 1.25)
         sprite.line(((24, 10), (51, 14)), "#e6e1c8", 1)
     else:
+        assert frame in POND[1]
         phase = frame - 95
         for fish in range(3):
             angle = (phase/12 + fish/3)*math.tau
