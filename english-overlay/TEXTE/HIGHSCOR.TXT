@@ -1,6 +1,6 @@
 Harbor records
 Close
-Remove entry
+Clear table
 Island challenges
 Pier trade
 Guest book

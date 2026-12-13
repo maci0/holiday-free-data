@@ -1,6 +1,6 @@
 Hafenrekorde
 Schließen
-Löschen
+Liste leeren
 Inselaufgaben
 Molenhandel
 Gästebuch

@@ -13,7 +13,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from control_art import CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART, control
+from control_art import CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
@@ -28,7 +28,7 @@ from build import CONSTRUCTION_DURATIONS, MENU_ICON_PANELS
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
-from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, symbol
+from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, native_icon, symbol
 from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -197,8 +197,9 @@ def main() -> None:
                             expected = [expected[0], FIELD_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
                         if path.stem.upper() in {"STRAKN2", "STRAKN2P"}:
-                            button = control(image.size, path.stem.upper())
-                            assert image.convert("RGB").tobytes() == button.tobytes(), path
+                            pressed = path.stem.upper() == "STRAKN2P"
+                            button = native_icon("checked" if pressed else "unchecked", (13, 13), pressed)
+                            assert image.convert("RGB").crop((0, 0, 13, 13)).tobytes() == button.tobytes(), path
                         if path.stem.upper() in NEWS_ART:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * NEWS_SCALE, image.height * NEWS_SCALE)
@@ -668,10 +669,11 @@ def main() -> None:
                   for value in rgb]
         return sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722), strict=True))
 
-    # LADEN blits 78 columns. Both button edges must survive the crop.
-    for button in ("DATB1", "DATB1PR"):
-        with Image.open(graphics / f"{button}.BMP") as tile:
-            assert tile.getpixel((0, 8)) == tile.getpixel((77, 8)) != tile.getpixel((76, 8)), button
+    # The controls copy only the visible columns of each padded bitmap.
+    for name, width in (("DATB1", 78), ("HIGHBU", 100), ("SCHLKN", 90)):
+        for button in (name, name+"PR"):
+            with Image.open(graphics / f"{button}.BMP") as tile:
+                assert tile.getpixel((0, 8)) == tile.getpixel((width-1, 8)) != tile.getpixel((width-2, 8)), button
 
     left, top, right, bottom = finance_rectangles()[111]
     with Image.open(graphics / "GELDSTAT.BMP") as chart:
@@ -693,6 +695,12 @@ def main() -> None:
         ("START1", (9, 10), ((80, 241),)),
         ("STARTSZE", (9, 10), ((86, 230), (270, 261))),
         ("DATLISTE", (9, 10), tuple((48, y) for y in range(7, 108, 15))),
+        ("HIGHSCOR", (9, 10), ((40, 245), (224, 265), (424, 245), (40, 285))),
+        ("HIGHSCO2", (9, 10), ((32, 236), (158, 253), (294, 270), (450, 236), (32, 287))),
+        ("SCHLUSS", (9,), tuple((216, y) for y in (38, 80, 122, 164, 206, 248, 274))),
+        ("AUKTLEIS", (10,), ((162, 7),)),
+        ("AUKTFENS", (10,), ((110, 12), (110, 50), (250, 8), (250, 11), (250, 37))),
+        ("AUKTKNOP", (10,), ((51, 4), (51, 22))),
         ("TVBILD", (9,), ((192, 43), (326, 43))),
         ("TVBILD", (10,), ((24, 218), (328, 264))),
         ("MENU", (1,), ((112, 7),)),
@@ -701,7 +709,8 @@ def main() -> None:
         ("GELDBIL", (9, 11), ((250, 161), (98, 286))),
         ("STATUSLE", (10, 11), ((35, 10), (108, 6))),
     ):
-        with Image.open(graphics / f"{name}.BMP") as panel:
+        path = ROOT / "english-overlay/UPGRADE/highsco2.bmp" if name == "HIGHSCO2" else graphics / f"{name}.BMP"
+        with Image.open(path) as panel:
             image = panel.convert("RGB")
         for point in points:
             background = image.getpixel(point)
@@ -824,10 +833,12 @@ def check_render_tables(directory: Path) -> None:
     assert start[5] <= 118 and max(start[6:9]) <= 99, start[5:9]
     for heading, low, high in (start[9:12], start[12:15], start[15:18]):
         assert heading <= 85 and low <= 52 and 170 + heading + 8 <= 312 - low and high <= 60
+    rows = (directory.parent / "TEXTE" / "HIGHSCOR.TXT").read_bytes().splitlines()
+    for caption in rows[1:3]:
+        assert sum(glyph_advances[byte] for byte in caption) <= 92, caption
     # English records toggles (HIGHSCOR.PAS:768-803) sit in columns at x 3, 129, 265 and 421 with
     # text from x + 29; keep 8 px before the next column's checkbox.
     if directory.parent.name == "english-overlay":
-        rows = (directory.parent / "TEXTE" / "HIGHSCOR.TXT").read_bytes().splitlines()
         extra = (directory.parent / "UPGRADE" / "highsco2.txt").read_bytes().splitlines()
         for captions, width in ((rows[4:8], 89), (rows[8:10] + extra[0:2], 99), (extra[2:6], 119)):
             for caption in captions:

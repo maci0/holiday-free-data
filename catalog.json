@@ -945,9 +945,10 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-auktfens.webp",
+    "truecolor": "hd/GRAFIK/AUKTFENS.png",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "c6d843baa36de246a60e26b6eb0fc5418a244429798305dec50c311058fe6d5d"
+    "sha256": "67b99467c1ecb0c1ee53777ea56a2e963e1186cc7caf911ca03820486b3613e0"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
@@ -992,7 +993,7 @@
     "source": "art/control-auktknop.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTKNOP.png",
     "file": "pack/GRAFIK/AUKTKNOP.BMP",
-    "sha256": "804dca8ac710fde4deed1d2cfbdd9386be6851ee4fe872aebb8e4b5c53ebd83e"
+    "sha256": "2cdc02849a93d4874f318b1793d0ed5694796fd03a81abb03103c8bd045cbea2"
   },
   {
     "path": "GRAFIK/AUKTLEIS.BMP",
@@ -1003,7 +1004,7 @@
     "source": "art/control-auktleis.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTLEIS.png",
     "file": "pack/GRAFIK/AUKTLEIS.BMP",
-    "sha256": "bb65a878c68665c7771a6148788816f3aa774c686e0a0f5649861f2fd7019597"
+    "sha256": "d11324ed010ccf50b97dc97c51924d4ad620a7092a6aec1cbd2eef5bfee82ced"
   },
   {
     "path": "GRAFIK/AUTO.BMP",
@@ -2011,7 +2012,7 @@
     "source": "art/control-highbu.webp",
     "preview": "browser/previews/de/GRAFIK/HIGHBU.png",
     "file": "pack/GRAFIK/HIGHBU.BMP",
-    "sha256": "6a3ef599ac7f632f84b26712ad77401e33a9869ed302ed32182399f28b725a49"
+    "sha256": "5d0e8ddc50ed3d82c473a9daeffea7a2f0d3be01e2f041ac149c2e2e07b76a2d"
   },
   {
     "path": "GRAFIK/HIGHBUPR.BMP",
@@ -2022,7 +2023,7 @@
     "source": "art/control-highbupr.webp",
     "preview": "browser/previews/de/GRAFIK/HIGHBUPR.png",
     "file": "pack/GRAFIK/HIGHBUPR.BMP",
-    "sha256": "aba2a7bf5ce7e5083f3ede516e71e19fbefdc4ad156416fe7f55e3d9d5a2629c"
+    "sha256": "1d7d39948d48a202d230714f11dde512e432dda9d16dfc248378eebdea03824d"
   },
   {
     "path": "GRAFIK/HIGHSCOR.BMP",
@@ -2031,9 +2032,10 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-highscor.webp",
+    "truecolor": "hd/GRAFIK/HIGHSCOR.png",
     "preview": "browser/previews/de/GRAFIK/HIGHSCOR.png",
     "file": "pack/GRAFIK/HIGHSCOR.BMP",
-    "sha256": "ae066e426664ae3e77580ca7a02010239d9684d8d74d79b78431a5df65bf3aee"
+    "sha256": "56ba9244cfadc01271c53f5bc9dc7cd0b96b7007b6290ffb2d62c9d74725400e"
   },
   {
     "path": "GRAFIK/IBBLNK.BMP",
@@ -3614,7 +3616,7 @@
     "source": "art/control-schlkn.webp",
     "preview": "browser/previews/de/GRAFIK/SCHLKN.png",
     "file": "pack/GRAFIK/SCHLKN.BMP",
-    "sha256": "f275aa6a1fec01f2281b2f1399b6a4284a9b7572b4363306ec10a4606e51f82c"
+    "sha256": "d21e151aca75cfc381fc1059998747c52e35c0f726c15bf2895d88b736e95135"
   },
   {
     "path": "GRAFIK/SCHLKNPR.BMP",
@@ -3625,7 +3627,7 @@
     "source": "art/control-schlknpr.webp",
     "preview": "browser/previews/de/GRAFIK/SCHLKNPR.png",
     "file": "pack/GRAFIK/SCHLKNPR.BMP",
-    "sha256": "1ec4d01ce01806f3ea8cb0ab249792bf8a41d41d8bef5e9a7895e7e80e93356b"
+    "sha256": "7f8e9d10b3be03c8b5a1b90a08c2f70956088d3ffebc841c4a1774cbab112cf7"
   },
   {
     "path": "GRAFIK/SCHLRAHM.BMP",
@@ -3636,7 +3638,7 @@
     "source": "art/control-schlrahm.webp",
     "preview": "browser/previews/de/GRAFIK/SCHLRAHM.png",
     "file": "pack/GRAFIK/SCHLRAHM.BMP",
-    "sha256": "d499e0a349561dd4bb784a46a6f168fd8f85cb7931a30775b8d3afce36029a10"
+    "sha256": "9687511ea522b16732214b67006f46d457f256e2a68eec1917302f92facabf12"
   },
   {
     "path": "GRAFIK/SCHLUSS.BMP",
@@ -3645,9 +3647,10 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-schluss.webp",
+    "truecolor": "hd/GRAFIK/SCHLUSS.png",
     "preview": "browser/previews/de/GRAFIK/SCHLUSS.png",
     "file": "pack/GRAFIK/SCHLUSS.BMP",
-    "sha256": "abf4350d3ab2db8e3f7c1d5cb651e115e7d29d740fefea9025f908d617587497"
+    "sha256": "a57a2f6009eed75c5ebaf5d9b0a7d30b428b7de359baa606d07ff6263c60dc6d"
   },
   {
     "path": "GRAFIK/SCPIRANH.BMP",
@@ -8415,7 +8418,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HIGHSCOR.TXT",
-    "sha256": "66e76bc043b96868eb410608015dc56563acb6befd4bc9309cc0c72070573a3c"
+    "sha256": "982584b468aea80234fdf4826e784ede314a63044aaf5dd4da861c31ab58a737"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
@@ -11915,7 +11918,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HIGHSCOR.TXT",
-    "sha256": "d046615b3871b763293e64683a0170726eff70942e93650239ab834f89f3ffc1"
+    "sha256": "a21c5f7245ff12956e37a205104fbe2a7e68f7290d99419f936f3b1dd5bdff94"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
@@ -12212,9 +12215,10 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "English",
     "source": "art/control-highsco2.webp",
+    "truecolor": "hd/UPGRADE/highsco2.png",
     "preview": "browser/previews/en/UPGRADE/highsco2.png",
     "file": "english-overlay/UPGRADE/highsco2.bmp",
-    "sha256": "ae066e426664ae3e77580ca7a02010239d9684d8d74d79b78431a5df65bf3aee"
+    "sha256": "ac2fb4a5a4f382414fff1fed77aeada7242957bc28228c46038d690f3e73ee6c"
   },
   {
     "path": "UPGRADE/highsco2.wav",
@@ -12274,7 +12278,7 @@
     "source": "art/control-strakn2.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2.png",
     "file": "english-overlay/UPGRADE/strakn2.bmp",
-    "sha256": "ccaede4e508db65f1c3438400461ed5835ba6659edffbba489337c08fad57f43"
+    "sha256": "a9972e07d60e41e2dfa5b38c3b4acc0000975aa906973f9626e8c467d35e68e3"
   },
   {
     "path": "UPGRADE/strakn2p.bmp",
@@ -12285,7 +12289,7 @@
     "source": "art/control-strakn2p.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2p.png",
     "file": "english-overlay/UPGRADE/strakn2p.bmp",
-    "sha256": "050f465510605219a5c7eb18942f9d5b0b68c15612114386df43a0af3ee9d820"
+    "sha256": "0deb1be8dc1ecd5a55b0dfac932a428681944ee422e9568fd504b4df615ab088"
   },
   {
     "path": "UPGRADE/szenario.txt",

@@ -42,6 +42,8 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
         rectangle((0, 0, width - 1, 0), fill=RULE)
         rectangle((0, 0, 0, height - 1), fill=RULE)
     else:
+        if name in {"SCHLKN", "SCHLKNPR"}:
+            width = 90
         bevel(draw, (0, 0, width-1, height-1), pressed, scale)
     return image
 

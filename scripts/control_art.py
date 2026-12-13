@@ -145,6 +145,22 @@ def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
     return icon
 
 
+def rank_medal(rank: int, scale: int) -> Image.Image:
+    edge, metal, light = (("#723908", "#ffbc20", "#fff5a1"),
+                          ("#39455f", "#b2c8df", "#ffffff"),
+                          ("#68362c", "#db7641", "#ffca86"))[rank]
+    medal = Image.new("RGBA", (128, 128))
+    draw = ImageDraw.Draw(medal)
+    draw.polygon([(23, 4), (54, 4), (85, 56), (55, 56)], "#283d94")
+    draw.polygon([(74, 4), (105, 4), (74, 56), (43, 56)], "#c21a42")
+    draw.ellipse((19, 36, 108, 125), metal, edge, 8)
+    draw.arc((27, 44, 100, 117), 164, 309, light, 8)
+    draw.ellipse((35, 52, 92, 109), edge)
+    draw.polygon([(64, 54), (71, 72), (91, 74), (75, 87), (80, 105),
+                  (64, 94), (48, 105), (53, 87), (37, 74), (57, 72)], light)
+    return medal.resize((16*scale, 16*scale), Image.Resampling.LANCZOS)
+
+
 def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     w, h = size
     image = (surface(size, scale) if h >= 45 else
@@ -215,32 +231,60 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rectangle((7, 285, 283, 311), fill=INK)
         rectangle((7, 312, 283, 312), fill=HIGHLIGHT)
         return image
-    if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
-        rectangle((0, 0, w - 1, h - 1), outline="#706d70")
-        if name == "AUKTLEIS":
-            return title_bar(size, scale)
-        elif name == "AUKTFENS":
-            inset_panel(d, (15,6,181,59), scale)
-            # Bid and back buttons, auction regions 3 and 4; AUKTKNOP is blitted over them 102 by 26.
-            for top in (7, 35):
-                bevel(d, (197, top, 298, top + 25), False, scale=scale, primary=top == 7)
-        else:
-            bevel(d, (0, 0, 101, 25), True, scale=scale)
-        # The auction is the only dialog with white text on every control.
-        return ImageOps.colorize(image.convert("L"), "#271913", "#78512e", "#492f1b")
+    if name == "AUKTLEIS":
+        header = title_bar(size, scale).convert("L")
+        image = ImageOps.colorize(header, "#002d36", "#69f5eb")
+        image.paste(close_icon((16, 16), scale), (0, 0))
+        return image
+    if name in {"AUKTFENS", "AUKTKNOP"}:
+        # All auction text is white. Only the 102×26 face is copied on press.
+        if name == "AUKTKNOP":
+            bevel(d, (0, 0, 101, 25), True, scale)
+            return ImageOps.colorize(image.convert("L"), "#190f0b", "#a75d36", "#502114")
+        image = gradient(image.size, "#bf794d", "#9c5233", "#65301c")
+        d = ImageDraw.Draw(image)
+        for x in (4, 10, 308, 314, 320, 326, 332):
+            for i, color in enumerate(("#50210e", "#ffdc82", "#cd8738", "#743a1b")):
+                rectangle((x+i, 0, x+i, 64), fill=color)
+        rectangle((17, 4, 181, 60), fill="#ffcd80")
+        rectangle((17, 4, 180, 59), fill="#45200e")
+        image.paste(gradient((161*scale, 53*scale), "#392219", "#663622", "#502610"),
+                    (19*scale, 6*scale))
+        coins = symbol("coins").resize((25*scale, 25*scale), Image.Resampling.LANCZOS)
+        image.paste(coins, (20*scale, 19*scale), coins)
+        # The top line of the bid starts one pixel inside the button.
+        for top, colors in ((7, ("#a24c27", "#883715", "#6f2d16")),
+                            (35, ("#815138", "#74412c", "#5f2e17"))):
+            rectangle((197, top, 298, top+25), fill="#371906")
+            rectangle((197, top, 197, top+24), fill="#ffd992")
+            rectangle((198, top+24, 297, top+24), fill="#b57649")
+            face = gradient((98*scale, 22*scale), *colors)
+            image.paste(face, (199*scale, (top+2)*scale))
+            rectangle((198, top, 297, top), fill="#d99454")
+        return image
     if name in {"HIGHSCOR", "HIGHSCO2"}:
-        rectangle((0, 0, w - 1, h - 1), outline="#706d70")
-        rectangle((1, 1, w - 2, 21), fill=TITLE_FACE)
-        rectangle((16, 21, w - 2, 21), fill="#633659")
-        rectangle((1, 30, w - 2, 47), fill="white")
+        rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
+        inset_panel(d, (3, 26, 636, 209), scale)
+        rectangle((5, 28, 634, 47), fill="white")
         for row in range(10):
             top = 48 + 16 * row
-            rectangle((1, top, w - 2, top + 15), fill=("#c3c3c3" if row % 2 == 0 else "#d3d3d3"))
+            rectangle((5, top, 634, top + 15), fill=("#d2d2d2" if row % 2 == 0 else "#e5e5e5"))
             if row < 3:
-                rectangle((1, top, 3, top+15), fill=("#ffca4f","#bee4f5","#ee9254")[row])
+                rectangle((5, top, 127, top+15), fill=("#ffe6a3", "#dbe8f4", "#f9cdac")[row])
+                medal = rank_medal(row, scale)
+                image.paste(medal, (31*scale, top*scale), medal)
         for x in (128, 256, 384, 512):
-            rectangle((x, 30, x, 207), fill="#818181")
-        rectangle((1, 208, w - 2, 208), fill="#706d70")
+            rectangle((x, 28, x, 207), fill="#999699")
+        # HIGHSCOR uses white and black ink over the same selector cells.
+        english = name == "HIGHSCO2"
+        top, split = (228, 411) if english else (234, 381)
+        for box in ((1, top, split, 296), (split+3, top, 636, 257)):
+            left, y, right, bottom = box
+            inset_panel(d, box, scale)
+            rectangle((left+2, y+2, right-2, bottom-2), fill="#767676")
+        for x in ((124, 258) if english else (181,)):
+            rectangle((x, top+5, x, 291), fill="#514e51")
+            rectangle((x+1, top+5, x+1, 291), fill="#a5a5a5")
         return image
     if name == "DATLISTE":
         # Both file lists blit 96×108 and draw black or white text at 15-pixel intervals.
@@ -272,19 +316,28 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         for left, top, right, bottom in buttons:
             bevel(d, (left, top, right, bottom), False, scale)
         return image
-    if name in {"SCHLRAHM", "SCHLUSS"}:
-        rectangle((0, 0, w - 1, h - 1), outline="#8f8984")
-        if name == "SCHLRAHM":
-            inset_panel(d, (3,3,438,326), scale)
-            rectangle((4,4,437,325),outline=BRASS)
-        else:
-            # SCHLUSS draws labels in fixed rows and buttons at y=294.
-            rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
-            rectangle((1, 16, w - 2, 16), fill=BRASS)
-            for top in (27, 69, 111, 153, 195):
-                inset_panel(d, (11,top,w-12,top+38), scale)
-            rectangle((11, 234, w - 12, 234), fill=BRASS)
-            rectangle((11, 288, w - 12, 288), fill="#8f8984")
+    if name == "SCHLRAHM":
+        # The 442×330 movie frame surrounds a 432×320 playback panel.
+        for i, color in enumerate(("#351710", "#ffa567", "#ad5231", "#693523", "#e6a968", "#130f11")):
+            rectangle((i, i, 441-i, 329-i), fill=color)
+        return image
+    if name == "SCHLUSS":
+        rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
+        inset_panel(d, (9, 23, 422, 231), scale)
+        for row, icon in enumerate(("ledger", "flag", "map", "coins", "guests")):
+            top = 25 + 42 * row
+            face = (("#fff8df", "#f5e4bf", "#e2c792") if not row else
+                    ("#f8f8f8", "#e0e0e0", "#cac9cc"))
+            image.paste(gradient((410*scale, 36*scale), *face), (11*scale, top*scale))
+            rectangle((11, top+36, 420, top+36), fill="#837e7b")
+            badge = symbol(icon).resize((30*scale, 30*scale), Image.Resampling.LANCZOS)
+            image.paste(badge, (18*scale, (top+2)*scale), badge)
+            rectangle((55, top+5, 55, top+29), fill="#a09a96")
+            rectangle((56, top+5, 56, top+29), fill=HIGHLIGHT)
+        inset_panel(d, (9, 236, 422, 287), scale)
+        image.paste(gradient((410*scale, 22*scale), "#fff3c4", "#f5db91", "#deb46c"),
+                    (11*scale, 238*scale))
+        rectangle((11, 260, 420, 260), fill=BRASS)
         return image
     raise ValueError(name)
 
@@ -331,11 +384,10 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         d.rectangle(scaled_bounds(box, scale), fill=fill, outline=outline, width=width * scale)
 
     pressed = name.endswith(("PR", "PRE", "PRES")) or name in {"UEBIGPRE", "UESMAPRE", "STRAKN2P", "MINIMIZP"}
-    if name.startswith("STRAKN"):
-        return native_icon("checked" if pressed else "unchecked", size, pressed, scale=scale)
-    if name in {"GELDCH", "GELDCHPR"}:
-        # The insurance toggle blits only a height-by-height square from the left (UIBASE TBitmapToggle.Draw).
-        image.paste(native_icon("checked" if pressed else "unchecked", (h, h), pressed, scale=scale), (0, 0))
+    if name.startswith("STRAKN") or name in {"GELDCH", "GELDCHPR"}:
+        # TBitmapToggle.Draw copies a square by height, 13×13 in the English scenario and records lists.
+        side = 13 if name.startswith("STRAKN2") else h
+        image.paste(native_icon("checked" if pressed else "unchecked", (side, side), pressed, scale=scale))
         return image
     if name == "KOMP":
         # The compass window is 60 by 76 (KOMPASS.PAS); the game draws the close and arrow buttons.
@@ -350,8 +402,8 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
     if name in {"UEBIGPRE", "UESMAPRE"}:
         return native_icon("minimize", size, pressed, scale=scale)
     if name in {"RECHTECK", "HIGHBU", "HIGHBUPR", "DATB1", "DATB1PR", "STSTKN", "STSTKNPR"}:
-        # LADEN copies just the left 78 pixels of the 80-pixel DATB1 pair.
-        width = 78 if name in {"DATB1", "DATB1PR"} else w
+        # LADEN and HIGHSCOR crop the padding off the right side.
+        width = {"DATB1": 78, "HIGHBU": 100}.get(name.removesuffix("PR"), w)
         bevel(d, (0, 0, width-1, h-1), pressed, scale)
         return image
     swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None

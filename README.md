@@ -29,6 +29,8 @@ The [52 menu and application icons](art/menu-symbols.webp) share an [editable SV
 | [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Full English game window showing landscaped island parks](screenshots/island-parks.png)](screenshots/island-parks.png) |
 | **English edition · Sports facilities** | **German edition · Island runway** |
 | [![Completed sports facilities in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
+| **German edition · Auction (scheduled early for this capture)** | **English edition · West wind records** |
+| [![Bidding at the auction house in German](screenshots/auction-de.png)](screenshots/auction-de.png) | [![A saved West wind score in the English records table](screenshots/records-en.png)](screenshots/records-en.png) |
 | **German edition · Westwind results** | **English edition · West wind results** |
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
@@ -47,7 +49,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `hd/` contains 180 lossless RGB images at the game’s sprite and panel dimensions.
+- `hd/` contains 184 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
