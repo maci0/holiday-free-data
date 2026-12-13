@@ -1,56 +1,56 @@
 Target
 Cost
-Close pool
+Piranhas
 SAPIRANH.BMP
-The lifeguard has reported a problem.
-The job costs money.
+Piranhas chase swimmers ashore near the Bay cabin or Reef bungalow.
+Cabin or bungalow
 900
     1    2   -1   -1   -1   -1
-Spread rumors
-SARUF.BMP
-A false notice is up at the pier.
-The job costs money.
+Evacuate
+SABOMB.BMP
+Police cordon off the grounds. Guests must leave the building.
+Building
 1150
     2    3   -1   -1   -1   -1
-Block harbor
-SASTRASS.BMP
-A delivery is blocking the entrance.
-The job costs money.
+Foul odor
+SASTINK.BMP
+An awful smell drives the guests away.
+Building
 1400
     3    4   -1   -1   -1   -1
-Stock check
-SARATTE.BMP
-An inspection is under way in the storeroom.
-The job costs money.
+Shark alert
+SAHAITAU.BMP
+A fin breaks the surface. The lifeguard raises the red flag.
+Open water
 1650
     4    5   -1   -1   -1   -1
-Stop building
-SASPRENG.BMP
-The planning office has put the work on hold.
-The job costs money.
+Rats
+SARATTE.BMP
+Guests check out when rats turn up in the storeroom.
+Building
 1900
     5    6   -1   -1   -1   -1
-Warning flag
-SAHAITAU.BMP
-The lookout has called swimmers back to shore.
-The job costs money.
+Close runway
+SAOELAUF.BMP
+Flights stop while a crew cleans the runway.
+Airfield or airport
 2150
     6    7   -1   -1   -1   -1
-Close beach
-SAOELAUF.BMP
-A cleaning crew is working along the shore.
-The job costs money.
+Stop work
+SASPRENG.BMP
+The planning office halts construction, delaying the opening.
+Construction site
 2400
     7    8   -1   -1   -1   -1
-Block access
-SASTURM.BMP
-The path to the landing is closed.
-The job costs money.
+Spread rumors
+SARUF.BMP
+A rumor spreads through the resort, hurting the local business.
+Building
 2650
     8    9   -1   -1   -1   -1
-Cause outage
-SASTINK.BMP
-Staff are investigating an outage.
-The job costs money.
+Roadblock
+SASTRASS.BMP
+A roadblock forces guests to turn back.
+Road or bridge
 2900
     9   10   -1   -1   -1   -1

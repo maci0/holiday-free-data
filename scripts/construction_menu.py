@@ -6,8 +6,8 @@ from PIL import Image, ImageDraw, ImageOps
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
-from control_art import bevel, inset_panel, scaled_bounds, surface
-from main_toolbar import native_icon, symbol, title_bar
+from control_art import bevel, inset_panel, panel_badge, scaled_bounds, surface
+from main_toolbar import gradient, native_icon, title_bar
 from terrain_art import MATERIAL_COLORS
 
 MODE_CHOICES = (
@@ -76,31 +76,40 @@ def build_menu_table() -> list[str]:
 def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     rows = bounds(*size)
     w, h = size
-    menu = surface(size,scale)
+    menu = surface(size, scale)
+    # Short horizontal strokes keep the brushed finish out of the lettering.
+    brush = Image.frombytes("L", (w, h*scale), Random(12).randbytes(w*h*scale))
+    menu = Image.blend(menu, brush.resize(menu.size).convert("RGB"), .045)
     draw = ImageDraw.Draw(menu)
-    for index in (8,9,12):
-        inset_panel(draw, rows[index], scale)
-    left, top, right, bottom = rows[11]
-    inset_panel(draw, (left,top-1,right,bottom+1), scale)
-    menu = ImageOps.colorize(menu.convert("L"), "#4f371f", "#f6e6ca", "#aa875b", midpoint=167)
+    for index in (8, 9, 11, 12):
+        left, top, right, bottom = rows[index]
+        inset_panel(draw, (left-2, top-2, right+2, bottom+2), scale)
+    menu = ImageOps.colorize(menu.convert("L"), "#4f371f", "#fff2d1", "#ae8252", midpoint=167)
     draw = ImageDraw.Draw(menu)
     menu.paste(title_bar((w-16,16),scale), (16*scale,0))
-    # White denotes the current choice. Its neighbours share the same background in black.
-    for i, color in ((8, "#84745f"), (11, "#5e4329")):
-        x, y, right, bottom = rows[i]
-        draw.rectangle(scaled_bounds((x+1,y,right-1,bottom), scale), fill=color)
-    # The band between the caption and the preview is clear of item text.
-    for index, icon in ((9,"cabin"), (12,"ledger")):
+    # Selected rows use white text and the other choices use black.
+    for index, color in ((8, "#84745f"), (11, "#5e4329")):
+        draw.rectangle(scaled_bounds(rows[index], scale), fill=color)
+    for index, icon in ((9, "cabin"), (12, "ledger")):
         left,_,right,_ = rows[index]
-        x = (left+right)//2
-        for start,end in ((left,x-16),(x+16,right)):
-            draw.rectangle(scaled_bounds((start,30,end,30),scale),fill="#775b37")
-            draw.rectangle(scaled_bounds((start,31,end,31),scale),fill="#f0e0bd")
-        badge = symbol(icon).resize((22*scale,22*scale), Image.Resampling.LANCZOS)
-        menu.paste(badge, ((x-11)*scale,20*scale), badge)
+        panel_badge(menu, icon, left, right, 30, scale)
+    for index in (4, 6):
+        x, y, right, bottom = rows[index]
+        for start, end in ((11, x-5), (right+5, 133)):
+            for offset, shade in enumerate(("#865f3b", "#ffeabd")):
+                draw.rectangle(scaled_bounds((start,y+9+offset,end,y+9+offset),scale), fill=shade)
     left,top,right,bottom = rows[12]
-    for y in range(top+16,bottom-2,30):
-        draw.rectangle(scaled_bounds((left+2,y,right-2,min(y+14,bottom-2)),scale),fill="#e5ceaa")
+    for row in range(7):
+        shade = "#f1dfbd" if row%2 else "#dfc298"
+        y = top+1+15*row
+        draw.rectangle(scaled_bounds((left, y, right, y+14), scale), fill=shade)
+    horizon = top + 108
+    if h == 252:
+        # The tall layout has an unused panel below the seven native price rows.
+        with Image.open(Path(__file__).resolve().parents[1] / "art/headland-light.webp") as light:
+            print_size = ((right-left+1)*scale, (bottom-horizon+1)*scale)
+            coast = ImageOps.fit(light.convert("L"), print_size, Image.Resampling.LANCZOS, centering=(.5,.18))
+        menu.paste(ImageOps.colorize(coast, "#643818", "#fff0b9"), (left*scale, horizon*scale))
     for index, label in ((1,"CLOSE"), (4,"UP"), (6,"DOWN"), (10,"BMDR"), (28,"BUTT"), (30,"BUTT")):
         x, y, right, bottom = rows[index]
         image = construction_button((right-x+1, bottom-y+1), ("BUILD" if index == 30 else label), scale)
@@ -117,7 +126,11 @@ def construction_background(size: tuple[int, int], name: str, seed: int, art: Pa
     if name == "BACKGRAS":
         with Image.open(art / "grass.webp") as grass:
             blades = ImageOps.fit(grass.convert("RGB"), (width, height), Image.Resampling.LANCZOS)
-        return Image.blend(blades, Image.new("RGB", blades.size, MATERIAL_COLORS[1]), .42)
+        lawn = Image.blend(blades, Image.new("RGB", blades.size, MATERIAL_COLORS[1]), .60)
+        # Both menus sample the top-left crop. Keep the light near their shared centre.
+        light = Image.radial_gradient("L").resize((width*2, height*2)).crop(
+            (width*2//3, height*5//8, width*5//3, height*13//8))
+        return Image.composite(Image.blend(lawn, Image.new("RGB", lawn.size, "#153b22"), .55), lawn, light)
     rng = Random(seed)
     color_low, color_mid, color_high, fleck = "#806649", "#b29670", "#c8ac85", "#d7bd94"
 
@@ -154,4 +167,11 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
     symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
                "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
     symbol = symbols.get(name)
-    return image if symbol is None else native_icon(symbol, size, pressed, scale=scale)
+    if symbol is not None:
+        image = native_icon(symbol, size, pressed, scale=scale)
+    if symbol in {"up", "down"} or name in {"BUTT", "BMBUTPRE"}:
+        image = ImageOps.colorize(image.convert("L"), "#422511", "#fff9dc", "#c69a62", midpoint=162)
+    if name == "BUILD":
+        image.paste(gradient(((width-4)*scale, (height-4)*scale), "#fff7c1", "#f6c868", "#e4a042"),
+                    (2*scale, 2*scale))
+    return image

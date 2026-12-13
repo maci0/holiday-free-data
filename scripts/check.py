@@ -675,6 +675,10 @@ def main() -> None:
             with Image.open(graphics / f"{button}.BMP") as tile:
                 assert tile.getpixel((0, 8)) == tile.getpixel((width-1, 8)) != tile.getpixel((width-2, 8)), button
 
+    # UBERMENU restores the rate from a copy of the directory's numeric column.
+    with Image.open(graphics / "MENU.BMP") as panel:
+        assert len(set(panel.crop((200, 67, 267, 83)).get_flattened_data())) == 1
+
     left, top, right, bottom = finance_rectangles()[111]
     with Image.open(graphics / "GELDSTAT.BMP") as chart:
         plot = chart.convert("RGB").crop((left, top, right + 1, bottom + 1))
@@ -689,7 +693,8 @@ def main() -> None:
         ("OPTIONEN", (9,), ((125, 32), (100, 74), (55, 217), (310, 235))),
         ("OPTIONEN", (1,), ((150, 10),)),
         ("MENULEI3", (1,), ((320, 8),)),
-        ("BAUWIN1", (9,), ((259, 130),)),
+        ("BAUWIN1", (9,), ((259, 130), (289, 170), (371, 170))),
+        ("BAUWIN2", (9,), ((331, 130), (361, 232), (441, 232))),
         ("BAUWIN1", (9, 10), ((15, 78),)),
         ("BAUWIN2", (9, 10), ((15, 78),)),
         ("START1", (9, 10), ((80, 241),)),
@@ -704,7 +709,8 @@ def main() -> None:
         ("TVBILD", (9,), ((192, 43), (326, 43))),
         ("TVBILD", (10,), ((24, 218), (328, 264))),
         ("MENU", (1,), ((112, 7),)),
-        ("MENU", (9, 7), ((45, 52), (45, 70))),
+        ("MENU", (9, 7), ((45, 52), (45, 70), (262, 70), (262, 100))),
+        ("MENUAUS", (9, 7), tuple((32*i+2, 8) for i in range(10))),
         ("SAMENU", (9, 11), ((25, 67),)),
         ("GELDBIL", (9, 11), ((250, 161), (98, 286))),
         ("STATUSLE", (10, 11), ((35, 10), (108, 6))),
@@ -809,8 +815,14 @@ def check_render_tables(directory: Path) -> None:
         assert sum(glyph_advances[byte] for byte in message[3:]) <= 200, message
     # The sabotage list column is 99 pixels wide (SabotageControlBounds in src/data/SCHIRM.INC).
     sabotage = (directory.parent / "TEXTE" / "SABOTAGE.TXT").read_bytes().splitlines()
-    for name in sabotage[2::6]:
+    previews = (b"SAPIRANH", b"SABOMB", b"SASTINK", b"SAHAITAU", b"SARATTE",
+                b"SAOELAUF", b"SASPRENG", b"SARUF", b"SASTRASS")
+    assert len(sabotage) == 2 + 6*len(previews)
+    for i, preview in enumerate(previews):
+        name, image, _, target = sabotage[2+6*i:6+6*i]
+        assert image == preview + b".BMP", (i, image)
         assert sum(glyph_advances[byte] for byte in name) <= 99, name
+        assert sum(glyph_advances[byte] for byte in target) <= 150, target
     # UBERMENU.PAS draws captions 9 and 10 on 80 pixel buttons and "6_7" in a 103 pixel label.
     menu = (directory.parent / "TEXTE" / "UMENU.TXT").read_bytes().splitlines()
     for caption, width in ((menu[9], 76), (menu[10], 76), (menu[6] + b"_" + menu[7], 103)):

@@ -145,6 +145,19 @@ def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
     return icon
 
 
+def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, scale: int) -> None:
+    """Enamel pictogram between two engraved rules."""
+    draw = ImageDraw.Draw(image)
+    x = (left+right)//2
+    for start, end in ((left, x-15), (x+15, right)):
+        for dy, color in enumerate(("#6c5744", "#fff6d6")):
+            draw.rectangle(scaled_bounds((start, y+dy, end, y+dy), scale), fill=color)
+        for pin in (start+3, end-3):
+            draw.ellipse(scaled_bounds((pin-2,y-2,pin+2,y+2),scale), "#f2c97c", "#785329", scale)
+    badge = symbol(icon).resize((22*scale, 22*scale), Image.Resampling.LANCZOS)
+    image.paste(badge, ((x-11)*scale, (y-11)*scale), badge)
+
+
 def rank_medal(rank: int, scale: int) -> Image.Image:
     edge, metal, light = (("#723908", "#ffbc20", "#fff5a1"),
                           ("#39455f", "#b2c8df", "#ffffff"),
@@ -204,14 +217,18 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         d.rectangle(scaled_bounds((0,0,w-1,h-1),scale), outline="#f0f0f0", width=scale)
         return image
     if name == "MENUAUS":
-        # Ten 32-pixel gauge cells; UBERMENU.PAS shows cell k for 100 - 10k percent and writes the value over it.
+        # The lowest 0–10% share one cell. Keep black and blue figures readable over the fill.
         for cell in range(10):
             left = cell * 32
             end = left + 3 * (10 - cell)
-            rectangle((left, 0, left + 31, 15), fill="#ededed", outline="#777677")
-            rectangle((left + 1, 1, end, 14), fill="#93d9c3")
-            rectangle((left + 1, 1, end, 1), fill="#d5fff2")
-            rectangle((left + 1, 14, end, 14), fill="#469483")
+            color, shade = (("#a5e1bb", "#23754b") if cell < 4 else
+                            ("#ffe4a0", "#ba711a") if cell < 7 else ("#ffb4a7", "#b83526"))
+            rectangle((left, 0, left+31, 15), fill="#f6f5f1", outline="#777677")
+            rectangle((left+1, 1, end, 14), fill=color)
+            rectangle((left+1, 1, end, 1), fill="white")
+            rectangle((left+1, 14, end, 14), fill=shade)
+            for x in range(left+6, end, 6):
+                rectangle((x, 14, x, 14), fill="white")
         return image
     if name in {"MENUBU", "MENUBUPR"}:
         bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR", scale=scale)
@@ -221,15 +238,23 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rectangle((0, 0, 319, 319), outline="#706d70")
         header = title_bar((318, 16), scale).convert("L")
         image.paste(ImageOps.colorize(header, "#003a42", "#86fcf0"), (scale, scale))
-        rectangle((4, 26, 315, 45), fill="#c4d4d2", outline="#8d9595")
-        rectangle((5, 27, 314, 27), fill=HIGHLIGHT)
-        rectangle((4, 46, 297, 246), fill="#eeeeed", outline="#78777a")
-        # UBERMENU also copies (200, 67, 67, 16) behind the rate. Keep that column uniform.
-        for top in range(63, 239, 32):
-            rectangle((5, top, 179, top+15), fill="#d9ddde")
+        image.paste(gradient((310*scale, 19*scale), "#f9fffb", "#d3e9e6", "#aecdc9"), (5*scale, 27*scale))
+        rectangle((4, 26, 315, 46), outline="#557576")
+        rectangle((4, 46, 297, 246), fill="#f6f4ee", outline="#78777a")
+        # Pair the rows so the rate field copied from x 200–266, y 67–82 stays solid.
+        for row in range(12):
+            y = 47 + row*16
+            rectangle((5, y, 155, y+15), fill="#ebf0f0" if (row+1)//2 % 2 == 0 else "#d4e1e1")
+            rectangle((156, y, 296, y+15), fill="#fbfaf6" if (row+1)//2 % 2 == 0 else "#ebe9e5")
+        rectangle((156, 47, 156, 245), fill="#aca9a6")
+        rectangle((157, 47, 157, 245), fill=HIGHLIGHT)
         inset_panel(d, (178, 247, 286, 282), scale)
+        rectangle((180, 249, 284, 264), fill="#f2dfbb")
+        rectangle((199, 264, 267, 281), fill="#ebe9e5", outline="#706e6c")
         rectangle((7, 285, 283, 311), fill=INK)
         rectangle((7, 312, 283, 312), fill=HIGHLIGHT)
+        badge = symbol("ledger").resize((26*scale, 26*scale), Image.Resampling.LANCZOS)
+        image.paste(badge, (289*scale, 255*scale), badge)
         return image
     if name == "AUKTLEIS":
         header = title_bar(size, scale).convert("L")
@@ -343,7 +368,6 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
 
 
 def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
-    width, height = size
     image = surface(size, scale)
     draw = ImageDraw.Draw(image)
     if name == "SABUPR":
@@ -355,11 +379,21 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
     image.paste(title_bar((409, 15), scale), (scale, scale))
     draw.rectangle(scaled_bounds((16, 15, 409, 15), scale), fill="#633659")
     image.paste(close_icon((15, 15), scale), (0, 0))
-    for box in ((8, 43, 111, 188), (114, 45, 240, 171), (242, 43, 402, 188)):
+    for icon, left, right in (("warning", 9, 109), ("camera", 116, 238), ("ledger", 245, 400)):
+        panel_badge(image, icon, left, right, 29, scale)
+    for box in ((8, 43, 111, 188), (113, 44, 241, 188), (242, 43, 402, 188)):
         inset_panel(draw, box, scale)
     draw.rectangle(scaled_bounds((10, 45, 109, 186), scale), fill="white")
+    draw.rectangle(scaled_bounds((115, 171, 239, 186), scale), fill="#f8e6bf")
+    for y in (41, 190):
+        for x in range(115, 236, 10):
+            draw.rectangle(scaled_bounds((x,y,x+9,y+2),scale), fill="#443633")
+            draw.polygon([((x+u)*scale,(y+v)*scale) for u,v in ((0,3),(3,0),(8,0),(5,3))], "#ffcc4e")
+    draw.rectangle(scaled_bounds((244, 45, 400, 186), scale), fill="#f8f7f4")
+    for top in (130, 158):
+        image.paste(gradient((157*scale,14*scale), "#e3eeee", "#c4d9d9", "#afc5c4"), (244*scale, top*scale))
     for left in (244, 325):
-        bevel(draw, (left, 191, left + 75, 206), pressed=False, scale=scale)
+        bevel(draw, (left, 191, left + 75, 206), pressed=False, scale=scale, primary=left == 325)
     return image
 
 

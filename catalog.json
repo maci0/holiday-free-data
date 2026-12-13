@@ -1029,7 +1029,7 @@
     "truecolor": "hd/GRAFIK/BACKGRAS.png",
     "preview": "browser/previews/de/GRAFIK/BACKGRAS.png",
     "file": "pack/GRAFIK/BACKGRAS.BMP",
-    "sha256": "be3c50da2a0d4040c2004ef7a6240f889a688c8ad40b484d60a2c6fbf556e6bd"
+    "sha256": "9d3764ff8777dcbc18289ce110ad29d3ed5594a6612080f8fd2080ef61df0e93"
   },
   {
     "path": "GRAFIK/BACKSAND.BMP",
@@ -1052,7 +1052,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN1.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "ec9032e32e79215d3a97ca9bce7dfd37fa8a7d8327c1c4ac2d23215ddf10af50"
+    "sha256": "aec9c9883da4da639dc0041de9da88f9003006e284f4a59630db27adaef737e4"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -1064,7 +1064,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN2.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "2e3a3dd831b5a73a06c53e9a55c07eeb982bfc2b8985da0ecf79023811d3014e"
+    "sha256": "73ee4cc34c47f6d4460dd7d5277f9c90d92a2233597353967b229cfc924919ae"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1237,7 +1237,7 @@
     "source": "art/control-bmbutpre.webp",
     "preview": "browser/previews/de/GRAFIK/BMBUTPRE.png",
     "file": "pack/GRAFIK/BMBUTPRE.BMP",
-    "sha256": "077dc35a55caa7356d81b4633a79889afe2f02c82c896b75380b0e7525dc6f00"
+    "sha256": "949e123f4f7fb6a98b4b5034a87c09048067e197f64d898b42964a459d978fc6"
   },
   {
     "path": "GRAFIK/BMDOWNPR.BMP",
@@ -1246,10 +1246,9 @@
     "method": "Vector artwork fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmdownpr.webp",
-    "truecolor": "hd/GRAFIK/BMDOWNPR.png",
     "preview": "browser/previews/de/GRAFIK/BMDOWNPR.png",
     "file": "pack/GRAFIK/BMDOWNPR.BMP",
-    "sha256": "c486aeedf460cb1e630626e9666a68d35f69d7917d9b37c01ce45261104537cd"
+    "sha256": "807d2f260d1cd6a2c5ab569da321267810dde1987bb2ddb762683a97b7ee108d"
   },
   {
     "path": "GRAFIK/BMDRBUPR.BMP",
@@ -1324,10 +1323,9 @@
     "method": "Vector artwork fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmuppres.webp",
-    "truecolor": "hd/GRAFIK/BMUPPRES.png",
     "preview": "browser/previews/de/GRAFIK/BMUPPRES.png",
     "file": "pack/GRAFIK/BMUPPRES.BMP",
-    "sha256": "f9a94cf8a51c4fad004faf3af6c74872618cf9d1ef80fd84a74653ff84a2081e"
+    "sha256": "3b1e006c1f757aeef380de3c531c4fdcd43f11e0b41fad23bbc50894657d5bc1"
   },
   {
     "path": "GRAFIK/BRANDEN.BMP",
@@ -2329,9 +2327,10 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-menu.webp",
+    "truecolor": "hd/GRAFIK/MENU.png",
     "preview": "browser/previews/de/GRAFIK/MENU.png",
     "file": "pack/GRAFIK/MENU.BMP",
-    "sha256": "8670ec6f4c71114da2afc3afd094f8da7de552ab09c2ed2f05643476e193aee9"
+    "sha256": "010624011c9889355b41d47c2f761f1624dc2aef57072e0b6ddfd0bfa05f3f77"
   },
   {
     "path": "GRAFIK/MENUAUS.BMP",
@@ -2342,7 +2341,7 @@
     "source": "art/control-menuaus.webp",
     "preview": "browser/previews/de/GRAFIK/MENUAUS.png",
     "file": "pack/GRAFIK/MENUAUS.BMP",
-    "sha256": "ece9490b4dfc8d8cc14073162e3155e5ab3fc86eef784590fc7cdbde9e6b27f0"
+    "sha256": "b55defa0a4b487534bf4e962532c4ee561250f9f419b89b24e0d99b645ba360c"
   },
   {
     "path": "GRAFIK/MENUBU.BMP",
@@ -3331,7 +3330,7 @@
     "truecolor": "hd/GRAFIK/SAMENU.png",
     "preview": "browser/previews/de/GRAFIK/SAMENU.png",
     "file": "pack/GRAFIK/SAMENU.BMP",
-    "sha256": "a2e436cf024903ef785126988602fdb880e4d79b26eb705bb7fcd8b5213cfcc5"
+    "sha256": "45fca9e2100e2706cd01466a2dcc7f8bbd038296543254101ea577029b8a1caf"
   },
   {
     "path": "GRAFIK/SAOELAUF.BMP",
@@ -8481,7 +8480,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/SABOTAGE.TXT",
-    "sha256": "0cc6174e1d64a5ffed597312fe2f7cbffdbd7dea105bfa59c84d5a24f669c1d3"
+    "sha256": "b7fd0427f9cab5085ce911bfe4cccaa572c69d0d166b492d0c112ab8a311d248"
   },
   {
     "path": "TEXTE/SABOTEXT.TXT",
@@ -11981,7 +11980,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/SABOTAGE.TXT",
-    "sha256": "4ea9d3fbfd6f2aad3d89822d4fc838a7e6532e1b38796720e3d4195682931876"
+    "sha256": "c0c98c2534a71b55a49e75b658aabe85d50a710b75be4646f4e11e1139d85c25"
   },
   {
     "path": "TEXTE/SABOTEXT.TXT",

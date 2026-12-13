@@ -3,7 +3,7 @@ from main_toolbar import ENGLISH_HINTS
 from news_media import AUCTION_LANDMARKS, headlines
 from airfield_art import AIRFIELD_TIERS
 from building_art import HARBOR_KINDS, SURF_RENTAL, TERRACE_HOTEL
-from content import ACTIONS, CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES
+from content import CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES, sabotage_rows
 
 CLIPS = {
     "titel": "Morning on the Bay", "sunflow": "Sun Over the Reef",
@@ -142,22 +142,17 @@ CAPTIONS.update({
 })
 
 
-actions = (
-    ("Close pool","The lifeguard has reported a problem."),
-    ("Spread rumors","A false notice is up at the pier."),
-    ("Block harbor","A delivery is blocking the entrance."),
-    ("Stock check","An inspection is under way in the storeroom."),
-    ("Stop building","The planning office has put the work on hold."),
-    ("Warning flag","The lookout has called swimmers back to shore."),
-    ("Close beach","A cleaning crew is working along the shore."),
-    ("Block access","The path to the landing is closed."),
-    ("Cause outage","Staff are investigating an outage."),
-)
-CAPTIONS["SABOTAGE"] = ["Target", "Cost"] + [
-    line for i,((title, description),(_,image,_)) in enumerate(zip(actions,ACTIONS,strict=True))
-    for line in (title,image,description,"The job costs money.",str(900+250*i),
-                 "".join(f"{v:5d}" for v in (i+1,i+2,-1,-1,-1,-1)))
-]
+CAPTIONS["SABOTAGE"] = ["Target", "Cost"] + sabotage_rows([
+    ("Piranhas", "Piranhas chase swimmers ashore near the Bay cabin or Reef bungalow.", "Cabin or bungalow"),
+    ("Evacuate", "Police cordon off the grounds. Guests must leave the building.", "Building"),
+    ("Foul odor", "An awful smell drives the guests away.", "Building"),
+    ("Shark alert", "A fin breaks the surface. The lifeguard raises the red flag.", "Open water"),
+    ("Rats", "Guests check out when rats turn up in the storeroom.", "Building"),
+    ("Close runway", "Flights stop while a crew cleans the runway.", "Airfield or airport"),
+    ("Stop work", "The planning office halts construction, delaying the opening.", "Construction site"),
+    ("Spread rumors", "A rumor spreads through the resort, hurting the local business.", "Building"),
+    ("Roadblock", "A roadblock forces guests to turn back.", "Road or bridge"),
+])
 CAPTIONS["INFOBOX"] = ["Business details"] + [
     line for label in (
         "", "", "", "Owner", "Value", "Upkeep", "Occupancy", "Usage", "Room rate",

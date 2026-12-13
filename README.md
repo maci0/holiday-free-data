@@ -23,6 +23,8 @@ The [52 menu and application icons](art/menu-symbols.webp) share an [editable SV
 | [![German sound, news and map settings](screenshots/options-de.png)](screenshots/options-de.png) | [![Island overview with map layers in English](screenshots/overview-en.png)](screenshots/overview-en.png) |
 | **German edition · Construction** | **English edition · Island challenges** |
 | [![Harbor bungalow preview in the German construction menu](screenshots/construction-de.png)](screenshots/construction-de.png) | [![English scenario list on the start screen](screenshots/scenarios-en.png)](screenshots/scenarios-en.png) |
+| **English edition · Hotel construction** | **German edition · Sabotage menu** |
+| [![Terrace hotel preview with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
 | **English edition · Terrace hotels** | **English edition · Ferry pier and construction sites** |
 | [![Terrace hotels with rooftop pools and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
 | **English edition · Island hills** | **English edition · Island parks** |
@@ -49,7 +51,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `hd/` contains 184 lossless RGB images at the game’s sprite and panel dimensions.
+- `hd/` contains 183 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.

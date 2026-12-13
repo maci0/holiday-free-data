@@ -195,22 +195,27 @@ CAPTIONS.update({
                  "Strandsamba", "Am Kap", "Markttanz", "Auslaufen"],
 })
 
-ACTIONS = (
-    ("Pool sperren","SAPIRANH.BMP","Der Bademeister meldet ein Problem."),
-    ("Ruf stören","SARUF.BMP","Am Kai hängt ein falsches Flugblatt."),
-    ("Kai blockieren","SASTRASS.BMP","Eine Lieferung versperrt die Zufahrt."),
-    ("Lager prüfen","SARATTE.BMP","Im Vorratsraum beginnt eine Kontrolle."),
-    ("Bau stoppen","SASPRENG.BMP","Das Bauamt hält die Arbeit an."),
-    ("Warnflagge","SAHAITAU.BMP","Die Wache ruft alle Badenden ans Ufer."),
-    ("Bad schließen","SAOELAUF.BMP","Am Ufer läuft eine Reinigung."),
-    ("Weg sperren","SASTURM.BMP","Der Weg zum Anleger ist gesperrt."),
-    ("Betrieb stören","SASTINK.BMP","Der Hausdienst untersucht eine Störung."),
-)
-CAPTIONS["SABOTAGE"] = ["Ziel", "Aufwand"] + [
-    line for i,(title,image,description) in enumerate(ACTIONS)
-    for line in (title,image,description,"Der Auftrag kostet Geld.",str(900+250*i),
-                 "".join(f"{v:5d}" for v in (i+1,i+2,-1,-1,-1,-1)))
-]
+# Action slots follow MAP.PAS. SOUND.RequestSabotageAtTile checks the first slot against kinds 1 and 2.
+def sabotage_rows(actions: list[tuple[str, str, str]]) -> list[str]:
+    images = ("SAPIRANH", "SABOMB", "SASTINK", "SAHAITAU", "SARATTE", "SAOELAUF", "SASPRENG", "SARUF", "SASTRASS")
+    rows = []
+    for i, (image, (title, description, target)) in enumerate(zip(images, actions, strict=True)):
+        kinds = "".join(f"{v:5d}" for v in (i+1,i+2,-1,-1,-1,-1))
+        rows.extend((title, image+".BMP", description, target, str(900+250*i), kinds))
+    return rows
+
+
+CAPTIONS["SABOTAGE"] = ["Ziel", "Kosten"] + sabotage_rows([
+    ("Piranhas", "Piranhas treiben die Gäste der Bucht-Hütte oder des Riffbungalows ans Ufer.", "Hütte oder Bungalow"),
+    ("Räumung", "Die Polizei sperrt das Gelände. Die Gäste müssen das Gebäude verlassen.", "Gebäude"),
+    ("Gestank", "Ein übler Geruch vertreibt die Gäste.", "Gebäude"),
+    ("Haialarm", "Eine Rückenflosse im Wasser! Die Strandwache hisst die rote Flagge.", "Offenes Wasser"),
+    ("Ratten", "Ratten im Vorratsraum! Die Gäste reisen ab.", "Gebäude"),
+    ("Piste sperren", "Ein Reinigungstrupp muss die Landebahn räumen. Die Flüge fallen aus.", "Flugplatz/Flughafen"),
+    ("Baustopp", "Das Bauamt legt die Arbeiten still. Die Eröffnung verzögert sich.", "Baustelle"),
+    ("Ruf schädigen", "Ein Gerücht macht die Runde. Der Ruf des Betriebs leidet.", "Gebäude"),
+    ("Weg sperren", "Eine Straßensperre zwingt die Gäste zum Umkehren.", "Straße oder Brücke"),
+])
 CAPTIONS["INFOBOX"] = ["Daten zum Betrieb"] + [
     line for label in (
         "", "", "", "Besitz", "Wert", "Unterhalt", "Belegung", "Auslastung", "Zimmerpreis",
