@@ -4,8 +4,10 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-| English edition · Island hills | English edition · Island parks |
+| English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
 | --- | --- |
+| [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |
+| **English edition · Island hills** | **English edition · Island parks** |
 | [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Full English game window showing landscaped island parks](screenshots/island-parks.png)](screenshots/island-parks.png) |
 | **English edition · Sports facilities** | **German edition · Island runway** |
 | [![Completed sports facilities in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
@@ -83,6 +85,18 @@ The build crops the high-resolution masters to the game's canvas sizes and write
 indexed BMPs. The original control dimensions and playback regions remain in use.
 Lossless dialogue masters are filtered, level-matched, and converted to the
 game's 22,050 Hz mono 8-bit PCM format.
+
+## Wildlife recordings
+
+The build uses five edited mono FLAC masters in `art/`. Each clip is trimmed, filtered, faded and levelled at 48 kHz before conversion to both game rates.
+
+| Master | Recording | Contributor | Source dedication |
+| --- | --- | --- | --- |
+| `duck8b.flac` | [Ducks snatching](https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg) | Bert76 | CC0 |
+| `elefant.flac` | [Elephant trumpeting](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | Info-farmer | CC0 |
+| `loewe8b.flac` | [Lion in captivity](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg) | Info-farmer | Public domain |
+| `moew2.flac` | [Herring gull](https://commons.wikimedia.org/wiki/File:Gull_1.ogg) | avphillips | Public domain |
+| `waal.flac` | [Humpback whale song](https://commons.wikimedia.org/wiki/File:Humpbackwhale2.ogg) | Spyrogumas | CC0 |
 
 ## License
 

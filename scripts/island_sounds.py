@@ -9,27 +9,17 @@ from interface_sounds import SAMPLE_RATE
 
 ISLAND_DURATIONS = {
     "disco": 2.72,
-    "duck8b": .28,
-    "elefant": 1.34,
     "elektriz": .81,
     "exploku1": 1.08,
     "exploku2": 1.64,
     "hole-in": .52,
     "klaerku": 1.43,
     "klonga8b": .28,
-    "loewe8b": 1.46,
     "payedit2": .36,
     "putt": .078,
-    "waal": 1.75,
 }
 
-# Onset, fundamentals, pitch glide, modulation rate, breath, and strength.
-CALLS = {
-    "duck8b": ((.025, 340., -.30, 19., .34, .80),),
-    "elefant": ((.04, 190., 1.15, 6., .21, .71), (.57, 264., -.73, 9., .25, .50)),
-    "loewe8b": ((.03, 78., -.38, 13., .75, .89), (.32, 115., -.43, 17., .68, .66)),
-    "waal": ((.06, 164., .73, 2.5, .12, .56), (.48, 293., -.55, 4., .14, .48)),
-}
+FIELD_RECORDINGS = {"duck8b": .28, "elefant": 1.34, "loewe8b": 1.46, "moew2": 3., "waal": 1.75}
 
 # Onset, resonances, decay, and level of each impact.
 IMPACTS = {
@@ -53,18 +43,7 @@ def island_sound(name: str, seed: int) -> bytes:
         noise = rng.uniform(-1., 1.)
         filtered += .26 * (noise - filtered)
         bass += .012 * (noise - bass)
-        if name in CALLS:
-            value = 0.
-            for onset, fundamental, glide, pulse, breath, strength in CALLS[name]:
-                age = t - onset
-                if age < 0:
-                    continue
-                cycle = math.tau * fundamental * (age + .5 * glide * age**2 / duration)
-                cycle += .33 * math.sin(math.tau * pulse * age)
-                voice = math.sin(cycle) + .39 * math.sin(2 * cycle) + .18 * math.sin(4 * cycle)
-                envelope = math.sin(math.pi * age / (duration - onset)) ** 1.35
-                value += strength * envelope * ((1 - breath) * voice + breath * (filtered + bass))
-        elif name in IMPACTS:
+        if name in IMPACTS:
             value = 0.
             for onset, resonances, decay, level in IMPACTS[name]:
                 age = t - onset

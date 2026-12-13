@@ -26,7 +26,7 @@ from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
 from build import CONSTRUCTION_DURATIONS
 from island_layout import native_heights
-from island_sounds import ISLAND_DURATIONS
+from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
 from main_toolbar import LEFTS, TOOLBAR_STRIPS
 from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
@@ -101,6 +101,7 @@ def main() -> None:
     assert {row["path"] for row in speech_rows} == set(dialogue)
     assert all(row.get("source","").startswith("speech/") for row in speech_rows)
     media = []
+    intro_audio = {}
     for row in rows:
         for key in ("preview","poster","design","source","detailSource"):
             if key in row:
@@ -200,7 +201,8 @@ def main() -> None:
                         assert any(abs(sample - 128) > 3 for sample in frames[:audio.getframerate() // 2 + 1]), path
                     else:
                         name = path.stem.lower()
-                        durations = {key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
+                        durations = ({key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS
+                                     | ISLAND_DURATIONS | FIELD_RECORDINGS)
                         duration = durations.get(name, CONSTRUCTION_DURATIONS.get(name, 3.))
                         assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
                         assert row["source"] == f"art/{name}.flac", path
@@ -222,6 +224,10 @@ def main() -> None:
             case "avi":
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
                 media.extend((path, ROOT / row["preview"]))
+                if path.stem.lower() in {"sunflow", "titel"}:
+                    digest = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path),
+                                                      "-map", "0:a:0", "-f", "hash", "-"])
+                    assert intro_audio.setdefault(path.stem.lower(), digest) == digest, path
             case "map" | "his":
                 version = b"\x051.100" if row["edition"] == "English" else b"\x051.000"
                 assert raw[:6] == version, path
@@ -342,6 +348,7 @@ def main() -> None:
                     assert len(leisure_frames) == 19
                     landmark_frames = set()
                     empty_landmark_frames = set()
+                    front_landmark_frames = set()
                     for kind, count in LANDMARK_FRAMES.items():
                         row = footprints[kind]
                         first = int(row[10:15])
@@ -349,6 +356,8 @@ def main() -> None:
                         frames = lines[first:first+count]
                         assert all(int(frame[:5]) == LANDMARK_HEIGHT for frame in frames), (path, kind)
                         landmark_frames.update(frames)
+                        if count > 1:
+                            front_landmark_frames.add(frames[3 if count == 4 else 4])
                         if count == 9:
                             empty_landmark_frames.update(frames[index] for index in EMPTY_LARGE_FRAMES)
                     assert len(landmark_frames) == sum(LANDMARK_FRAMES.values()), path
@@ -383,6 +392,9 @@ def main() -> None:
                                     (0, 0, 0), (255, 255, 255),
                                 }
                                 assert colors == expected, (path, bank, x, y)
+                                if bank == 9 and line in front_landmark_frames:
+                                    # The full front edge must survive terrain redraws on both sides.
+                                    assert mask.crop((0, height - 24, width, height - 23)).getbbox() is None, (path, x, y)
                                 if (bank, line) in surface_frames:
                                     for row in range(width // 2):
                                         inset = abs(2*row + 1 - width // 2)
@@ -579,6 +591,7 @@ def main() -> None:
             assert isinstance(background, tuple) and len(background) == 3
             assert (luminance(foreground) + .05) / (luminance(background) + .05) >= 7, point
 
+    assert len(set(intro_audio.values())) == 2, "The opening films need distinct scores"
     check_news_frames()
     check_render_tables(ROOT / "pack" / "DATA")
     check_render_tables(ROOT / "english-overlay" / "DATA")

@@ -37,17 +37,20 @@ def landmark_tiles(master: Image.Image, kind: int) -> list[Image.Image]:
     if kind == 110:
         return [art]
     split = HEIGHT - CELL_HEIGHT
+    # Each cell redraws its terrain before its sprite. Give the front cell the entire base.
     bounds = (
         (48, 0, 80, split),
         (80, 0, 128, HEIGHT),
         (0, 0, 48, HEIGHT),
-        (48, split, 80, HEIGHT),
+        (32, split, 96, HEIGHT),
     )
     tiles = []
     for region, origin in zip(bounds, (32, 64, 0, 32), strict=True):
         tile = Image.new("RGBA", (64, HEIGHT))
         tile.paste(art.crop(region), (region[0] - origin, region[1]))
         tiles.append(tile)
+    tiles[1].paste((0, 0, 0, 0), (16, split, 32, HEIGHT))
+    tiles[2].paste((0, 0, 0, 0), (32, split, 48, HEIGHT))
     if FRAME_COUNTS[kind] == 4:
         return tiles
     # Both large landmarks occupy nine map cells. Keep terrain visible beyond the plinth.

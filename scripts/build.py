@@ -23,9 +23,9 @@ from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUND_COLORS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
-from music import RATE as MUSIC_RATE, SCORES, TICKS, arrange, midi, render
+from music import RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS, arrange, midi, render
 from island_layout import design
-from island_sounds import ISLAND_DURATIONS, island_sound
+from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound
 from main_toolbar import TOOLBAR_STRIPS, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
@@ -303,30 +303,22 @@ def write_icon(path: Path, artwork: Image.Image) -> None:
     path.write_bytes(directory + frames)
 
 
-def harbor_audio(name: str, key: int) -> bytes:
-    rate = 48000
+def surf_audio(key: int) -> bytes:
     rng = random.Random(key)
     samples = bytearray()
-    swell = foam = phase = 0.0
-    for index in range(3 * rate):
-        t = index / rate
-        if name == "brandung":
-            noise = rng.uniform(-1, 1)
-            swell += .007 * (noise - swell)
-            foam += .17 * (noise - foam)
-            breaker = math.exp(-((t - 1.12) / .47) ** 2)
-            wash = math.exp(-((t - 1.65) / .78) ** 2)
-            value = 2.8 * wash * swell + 1.6 * breaker * (foam - swell)
-        else:
-            call = (t - .22) % .65
-            pitch = 660 + 470 * math.exp(-((call - .15) / .11) ** 2)
-            phase += TAU * pitch / rate
-            onset = min(1, call / .04)
-            decay = max(0, 1 - call / .36) ** 2
-            voice = math.sin(phase) + .49 * math.sin(2 * phase) + .28 * math.sin(3 * phase)
-            value = .42 * onset * decay * voice if .22 <= t < 2.3 else 0
-        sample = value * min(1, t / .12, (3 - t) / .20)
-        samples.extend(struct.pack("<h", round(24576 * max(-1, min(1, sample)))))
+    swell = foam = spray = 0.
+    for index in range(3 * SAMPLE_RATE):
+        t = index / SAMPLE_RATE
+        noise = rng.uniform(-1, 1)
+        swell += .007 * (noise - swell)
+        foam += .13 * (noise - foam)
+        spray += .53 * (noise - spray)
+        breaker = math.exp(-((t - .92) / .35) ** 2) + .45 * math.exp(-((t - 1.46) / .26) ** 2)
+        wash = math.exp(-((t - 1.58) / .93) ** 2)
+        value = (1.3 + 2.1 * wash) * swell + (.28 + 1.23 * breaker) * (foam - swell)
+        value += .32 * wash * (spray - foam)
+        fade = min(1, t / .15, (3 - t) / .25)
+        samples.extend(struct.pack("<h", round(25000 * fade * math.tanh(value))))
     return bytes(samples)
 
 
@@ -459,7 +451,7 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     if intro:
         with TemporaryDirectory() as temp:
             soundtrack = Path(temp) / "score.wav"
-            score = SCORES["holiday"]
+            score = SUNRISE if name == "sunflow" else SCORES["holiday"]
             notes, end = arrange(score)
             ffmpeg("-f", "s16le", "-ar", str(MUSIC_RATE), "-ac", "2", "-i", "pipe:0",
                    "-t", str(duration), "-af", f"afade=t=out:st={duration-.65}:d=0.65",
@@ -735,14 +727,17 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "Original bulletin, converted from lossless speech master"
         else:
             master = ART / f"{name}.flac"
-            if name in CUES:
+            samples = None
+            if name in FIELD_RECORDINGS:
+                row["method"] = "Wildlife field recording from a 48 kHz lossless master"
+            elif name in CUES:
                 samples = render_cue(name, key)
                 row["method"] = "Original interface cue from a 48 kHz lossless master"
             elif name in TRANSPORT_DURATIONS:
                 samples = transport_sound(name, key)
                 row["method"] = "Original transport sound from a 48 kHz lossless master"
-            elif name in {"brandung", "moew2"}:
-                samples = harbor_audio(name, key)
+            elif name == "brandung":
+                samples = surf_audio(key)
                 row["method"] = "Original harbor ambience from a 48 kHz lossless master"
             elif name in ISLAND_DURATIONS:
                 samples = island_sound(name, key)
@@ -751,9 +746,12 @@ def build(entry: Entry) -> dict[str, object]:
                 assert name in CONSTRUCTION_DURATIONS, name
                 samples = construction_audio(name, key)
                 row["method"] = "Original construction sound from a 48 kHz lossless master"
-            pcm_input = ("-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0")
-            if relative.parts[0] == "SOUND":
-                ffmpeg(*pcm_input, str(master), input_data=samples)
+            if samples is None:
+                pcm_input = ("-i", str(master))
+            else:
+                pcm_input = ("-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0")
+                if relative.parts[0] == "SOUND":
+                    ffmpeg(*pcm_input, str(master), input_data=samples)
             ffmpeg(*pcm_input, "-af", f"aresample={rate}:osf=u8:dither_method=triangular",
                    "-c:a", "pcm_u8", str(path), input_data=samples)
             row["source"] = master.relative_to(ROOT).as_posix()

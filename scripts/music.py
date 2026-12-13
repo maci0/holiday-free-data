@@ -23,6 +23,11 @@ class Score:
     drums: tuple[tuple[int, int], ...]
 
 
+SUNRISE = Score("First Light", 160, 62, 10,
+    ("0 4 7 14", "5 9 12 16", "7 11 14 17", "0 4 7 9 14"),
+    (". . 7 . 14 . . .", "16 . . . 12 . 9 .", "11 . 14 . . 7 9 11", "12 . . . . . . ."),
+    (0,), (0,), ())
+
 SCORES = {
     "anotrian": Score("Morning Ferry", 104, 62, 12,
         ("0 4 7 11", "7 11 14 17", "9 12 16 19", "5 9 12 16", "2 5 9 12", "7 11 14 17", "0 4 7 11", "0 4 7 11"),
@@ -147,7 +152,12 @@ def voice(program: int, pitch: int, length: int) -> array:
             wave.append(env * decay * (.87*math.sin(phase) + .13*noise if pitch in (36,41) else noise))
         else:
             phase = math.tau * 440 * 2**((pitch-69)/12) * time
-            if program == 56:
+            if program == 10:
+                # Bell overtones decay before the fundamental.
+                env *= math.exp(-1.9 * time)
+                color = (.76 * math.sin(phase) + .17 * math.exp(-4 * time) * math.sin(2.76 * phase)
+                         + .07 * math.exp(-9 * time) * math.sin(5.4 * phase))
+            elif program == 56:
                 env *= .48 + .52 * min(1., time / .06)
                 color = .68*math.sin(phase) + .18*math.sin(2*phase) + .09*math.sin(3*phase) + .05*math.sin(5*phase)
             elif program == 71:

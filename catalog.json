@@ -576,7 +576,7 @@
     "preview": "browser/previews/de/FILMHI/Sunflow.webm",
     "poster": "browser/previews/de/FILMHI/Sunflow.png",
     "file": "pack/FILMHI/Sunflow.avi",
-    "sha256": "656426f8638602b369c43d5427ebe3d35ae7509a91a6cfe0805d9a665288a77c"
+    "sha256": "c4f6d1a56ed3a22073d2bdd82ded24bb893f3c12a2fb45a3ed2744811121eedd"
   },
   {
     "path": "FILMHI/Surfwm.avi",
@@ -852,7 +852,7 @@
     "preview": "browser/previews/de/FILMLO/Sunflow.webm",
     "poster": "browser/previews/de/FILMLO/Sunflow.png",
     "file": "pack/FILMLO/Sunflow.avi",
-    "sha256": "656426f8638602b369c43d5427ebe3d35ae7509a91a6cfe0805d9a665288a77c"
+    "sha256": "c4f6d1a56ed3a22073d2bdd82ded24bb893f3c12a2fb45a3ed2744811121eedd"
   },
   {
     "path": "FILMLO/Surfwm.avi",
@@ -1884,7 +1884,7 @@
     "detailSource": "art/dune-campsite.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "a9ea0efd6720c0ec3f1871af8787bf8608adfdff4ecc714470de016bd41922b3"
+    "sha256": "5e3d53eb52c552b6fb56de5498b3db99862830b53611001a947cbf32a57cf27d"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -4634,7 +4634,7 @@
     "edition": "Shared",
     "source": "art/brandung.flac",
     "file": "pack/SOUND/BRANDUNG.WAV",
-    "sha256": "f4a77539b3ac00edc2720734e308862a54228ea2d6444accfd364e674c6283a8"
+    "sha256": "e8411e9d7f9259b248d0b7495e35ddfd59363ea4361a994a8a89c3e14a2f369c"
   },
   {
     "path": "SOUND/BREMS8B.WAV",
@@ -4720,21 +4720,21 @@
     "path": "SOUND/DUCK8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/duck8b.flac",
     "file": "pack/SOUND/DUCK8B.WAV",
-    "sha256": "070d6d48d082a9b3affebc91a2f0e0e4c4b833053c736dec9b7ce5aa92ea9125"
+    "sha256": "b2458cd47565f0df825020756eb0c4566d8dd990a2870e22d5d23ef5a0f611f4"
   },
   {
     "path": "SOUND/ELEFANT.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/elefant.flac",
     "file": "pack/SOUND/ELEFANT.WAV",
-    "sha256": "e282efeb5074d35a54c642b777c960160e3d97effe17d174c64b203cd20e7f73"
+    "sha256": "ae28014e1e1b040e51e961a6c49fc5cbd9be80eee3ebc655a56eda53e7ce0c8d"
   },
   {
     "path": "SOUND/ELEKTRIZ.WAV",
@@ -4879,21 +4879,21 @@
     "path": "SOUND/LOEWE8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/loewe8b.flac",
     "file": "pack/SOUND/LOEWE8B.WAV",
-    "sha256": "9e58efb0f4a7b701d57527d6b9dd3e48390c7e3b8d99212b44760138a4c3edf2"
+    "sha256": "aff9fb93dd178896e4c84e4c58c18dbf5af37b5b6d2c0e40e6542284e2dc853c"
   },
   {
     "path": "SOUND/MOEW2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original harbor ambience from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/moew2.flac",
     "file": "pack/SOUND/MOEW2.WAV",
-    "sha256": "93d7c445f84aa38cea1b3e2342d35f92f1df03baf00e0fd36dd76d4fcac09fdd"
+    "sha256": "d0fcbd7d0535096dcf7d66f31bd7f16fb70b972bb2c62906b90fa2bb063fe698"
   },
   {
     "path": "SOUND/NEBEL48B.WAV",
@@ -4969,11 +4969,11 @@
     "path": "SOUND/WAAL.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/waal.flac",
     "file": "pack/SOUND/WAAL.WAV",
-    "sha256": "19e2c05ffffab35b677311b9afd6b5647c5cc8b2f7bd5ea681a7dd348e8278f2"
+    "sha256": "4ef2aa3ed248f2267e301b39a770fd47af08a3d5a1be16e224eeab18e2ae031a"
   },
   {
     "path": "SOUND/ZU8B.WAV",
@@ -5033,7 +5033,7 @@
     "edition": "Shared",
     "source": "art/brandung.flac",
     "file": "pack/SOUNDLO/BRANDUNG.WAV",
-    "sha256": "770b58b566383799d0d4e6b17ee667bf91d83e386f2957a3392de54c10f80789"
+    "sha256": "126ce55f2fb8476a01754e012a4734e55a113dcbe24a5f051ccc8f7b6c53c7bb"
   },
   {
     "path": "SOUNDLO/BREMS8B.WAV",
@@ -5119,21 +5119,21 @@
     "path": "SOUNDLO/DUCK8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/duck8b.flac",
     "file": "pack/SOUNDLO/DUCK8B.WAV",
-    "sha256": "2900c591a5849217df082431fb02d46ecfcf166c27fd12ab10c4eff2dc92f8b7"
+    "sha256": "2367c287c866ccc39cd5d6692b36baf80a2c8dfe3526f854dbaf037adf237ddd"
   },
   {
     "path": "SOUNDLO/ELEFANT.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/elefant.flac",
     "file": "pack/SOUNDLO/ELEFANT.WAV",
-    "sha256": "b240dcb8c60bd16bdc1377f2caa7438ff28c5daeabca026ffdb497d5ce7a87a4"
+    "sha256": "b6ea9db270c3346ffd92b14942742d5c0cbb3803c585da6a4cb8f01c4441b740"
   },
   {
     "path": "SOUNDLO/ELEKTRIZ.WAV",
@@ -5278,21 +5278,21 @@
     "path": "SOUNDLO/LOEWE8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/loewe8b.flac",
     "file": "pack/SOUNDLO/LOEWE8B.WAV",
-    "sha256": "a1f571946878b5c05f1a969809bf3a6efcbc353406f850ac671d7c36467889a8"
+    "sha256": "d31e67996c204f3eb8d89e8cf8cc7dab365b43103d89f596dfbff65a3e842198"
   },
   {
     "path": "SOUNDLO/MOEW2.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original harbor ambience from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/moew2.flac",
     "file": "pack/SOUNDLO/MOEW2.WAV",
-    "sha256": "6fd3a10f17ecdb25266a9eec42fa7651dafa4ea4bb1005256e6abb6d733c769e"
+    "sha256": "ef4839017d75563c8d2706db33afeedd885a9da4ea24180836dda9a9d48f8f13"
   },
   {
     "path": "SOUNDLO/NEBEL48B.WAV",
@@ -5368,11 +5368,11 @@
     "path": "SOUNDLO/WAAL.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original wildlife or venue effect from a 48 kHz lossless master",
+    "method": "Wildlife field recording from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/waal.flac",
     "file": "pack/SOUNDLO/WAAL.WAV",
-    "sha256": "c2ba582ef3544d1f78312d8e950a5c5e6d05646214cc6eee54dbf50368721e49"
+    "sha256": "2f49720a9333c7a86c169241ccdbdddb42e5dd06fa5b2939c5fb530d50d2d818"
   },
   {
     "path": "SOUNDLO/ZU8B.WAV",
@@ -5822,7 +5822,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/haie.flac",
     "file": "pack/SPRADEU1/haie.wav",
-    "sha256": "56854b36a3b8beec0ac0c4fdd1bb8b64060fe393cfa60cac61417af4bbf22188"
+    "sha256": "e1471394578a3fe5b2609ff6acdaaeeceb5d919474a037246627c583ba7f53fd"
   },
   {
     "path": "SPRADEU1/nachlas.wav",
@@ -7342,7 +7342,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/FREIN.flac",
     "file": "pack/SPRADEU3/FREIN.WAV",
-    "sha256": "aa28e5a99b8519251cbfc84808bf9ca57ac546d1683af539565a757a2d7f52e3"
+    "sha256": "d41e0021f133304b1add10daaa811ef48c52712cc7b3006fdc2499f80e43e736"
   },
   {
     "path": "SPRADEU3/FREIV.WAV",
@@ -8092,7 +8092,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/ZUM3.flac",
     "file": "pack/SPRADEU3/ZUM3.WAV",
-    "sha256": "610af0d5b259953098ebf12bc7e6deccddf493c1b339807c2c758145252e6e03"
+    "sha256": "60579fde445667acdd7b9ec5e7dc98e81d58803a79bd624bd18abd8596a3b6b3"
   },
   {
     "path": "SZENARIO/GELD.HIS",
@@ -9612,7 +9612,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/spverk2.flac",
     "file": "english-overlay/SPRACHE1/spverk2.wav",
-    "sha256": "184eea477295f35a214b818c5593d4ac0ce3a11ad3380fc521876a1e842fd37f"
+    "sha256": "7090c9cb988984cefb58a4b032ba1f043f30b5a9a1b637df88311f0fb88c21aa"
   },
   {
     "path": "SPRACHE1/stink.wav",
@@ -10192,7 +10192,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB9.WAV",
-    "sha256": "c216e6ac0fba754cb7dba480a14442f6ecfb828b8b50fe1a88c90fd7774971c2"
+    "sha256": "09934ebe4c735389bb4c3ac6104e4725ce4904a58f2d1176c7fdd0b7f2c59749"
   },
   {
     "path": "SPRACHE2/OELPEST.WAV",
@@ -11132,7 +11132,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OSTER.flac",
     "file": "english-overlay/SPRACHE3/OSTER.WAV",
-    "sha256": "928be90068969479216cb6a1a3e6aa2c2f38ffd39dcc0adf845dc7dbacbcc20e"
+    "sha256": "c37269a02c1c516263a194ce74b4ccd35675e98ff29e1b7bdac1b7f2ffa64d4f"
   },
   {
     "path": "SPRACHE3/OSTERN.WAV",
@@ -12117,7 +12117,7 @@
     "preview": "browser/previews/en/FILMHI/Sunflow.webm",
     "poster": "browser/previews/en/FILMHI/Sunflow.png",
     "file": "english-overlay/FILMHI/Sunflow.avi",
-    "sha256": "b69018d042dd3943e95c744f915078063f7472b367e3dff1904d715131a20ae3"
+    "sha256": "02b713f70e9dbba6eb8d4286b24a61b795b2fb127c919de397ec49ace060965e"
   },
   {
     "path": "FILMHI/Titel.avi",
@@ -12141,7 +12141,7 @@
     "preview": "browser/previews/en/FILMLO/Sunflow.webm",
     "poster": "browser/previews/en/FILMLO/Sunflow.png",
     "file": "english-overlay/FILMLO/Sunflow.avi",
-    "sha256": "b69018d042dd3943e95c744f915078063f7472b367e3dff1904d715131a20ae3"
+    "sha256": "02b713f70e9dbba6eb8d4286b24a61b795b2fb127c919de397ec49ace060965e"
   },
   {
     "path": "FILMLO/Titel.avi",
