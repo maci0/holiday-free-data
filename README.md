@@ -47,6 +47,12 @@ Island Crown saved a score of 54 on Hard in the German edition with 76,730,247 D
 
 Individual assets still need in-game verification.
 
+### Known issue with river tile edges
+
+In the [English game at 640 × 480](screenshots/river-seams.png), orange dots trace the tile edges beside the river bend in the upper right. The [renderer](https://github.com/maci0/holidaydecomp/blob/fb92bf622ba2bc4d1754af65e247796880358503/src/main/DARSTELL.PAS#L650-L718) can combine overlapping pixels with `SRCPAINT` without first clearing the overlap. Roads use the same drawing sequence, but the artifact has only been confirmed on rivers.
+
+The island hills screenshot above came from a temporary renderer test. That change was reverted. The published pack still exhibits the river seams with the unmodified renderer.
+
 ## Running a source build
 
 On Linux with Docker, uv, and the `rebrew/delphi:1.0-win16` compiler
