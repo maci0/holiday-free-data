@@ -19,6 +19,8 @@ SIDE = Matrix.Rotation(math.pi / 2, 4, "Z")
 def flowerpot(m: Model, x: float, y: float, z: float = 0) -> None:
     m.frustum("clay", (x, y), z, z + 1.6, 0.77, 1.18)
     m.frustum("brick", (x, y), z + 1.35, z + 1.78, 1.26, 1.26)
+    for h, r in ((.18, .86), (1.26, 1.14), (1.73, 1.28)):
+        m.frustum("gold", (x, y), z+h-.04, z+h+.04, r, r, 32)
     planting(m, x, y, 1.38, z + 1.65)
     for i in range(9):
         a = 2.4 * i
@@ -38,6 +40,7 @@ def awning(m: Model, x: float, w: float, z: float, color: str, count: int = 9) -
         mat = "ivory" if i % 2 else color
         y = -w + (i + 0.5) * pitch
         m.beam(mat, (x - 0.12, y, z), (x + 4.3, y, z - 1.65), pitch + 0.01, depth=0.26)
+        m.beam("coping", (x, y-pitch/2, z+.11), (x+4.28, y-pitch/2, z-1.49), .063)
         m.box(mat, (x + 4.1, y - pitch / 2, z - 2.16), (x + 4.33, y + pitch / 2, z - 1.62))
         sphere(m, mat, (x + 4.22, y, z - 2.1), (0.15, pitch * 0.5, 0.52), IDENTITY)
     for sign in (-1, 1):
@@ -46,6 +49,13 @@ def awning(m: Model, x: float, w: float, z: float, color: str, count: int = 9) -
 
 def window(m: Model, x: float, y: float, z: float, w: float, h: float, frame: str, t=IDENTITY) -> None:
     m.box("lagoon", (x, y - w, z), (x + 0.16, y + w, z + h), t)
+    for j in (-1, 0):
+        for delta, width in ((.14, .13), (.26, .055)):
+            u = y+w*(j+delta)
+            m.beam("glint", (x+.164, u, z+.16*h), (x+.164, u+.51*w, z+.62*h), width, t)
+        for i in range(4):
+            v = z+h*(.74+.066*i)
+            m.box("teak", (x+.13, y+j*w, v), (x+.24, y+(j+1)*w, v+.072), t)
     for j in (-1, 0, 1):
         u = y + j * w
         m.box(frame, (x + 0.12, u - 0.12, z), (x + 0.43, u + 0.12, z + h), t)
@@ -68,7 +78,15 @@ def tiles(m: Model, cx: float, z: float, d: int, w: int, mat: str) -> None:
             h = z + 0.6 * (d - row)
             m.beam(mat, (x, 0, h), (x + side * 1.09, 0, h - 0.74), w * 2, depth=0.37)
             for y in range(-w, w + 1):
-                m.beam(mat, (x, y, h + 0.22), (x + side * 1.18, y, h - 0.58), 0.37)
+                curve = []
+                for i in range(13):
+                    angle = math.pi*i/12
+                    offset = .24*math.cos(angle)
+                    crown = .23*math.sin(angle)
+                    curve.extend(((x, y+offset, h+.19+crown), (x+side*1.14, y+offset, h-.48+crown)))
+                faces: list[tuple[int, ...]] = [(k, k+1, k+3, k+2) for k in range(0, 24, 2)]
+                faces.append(tuple(range(1, 26, 2)))
+                m.solid(mat, curve, faces, smooth=True, part="pantiles-"+mat)
     m.box(mat, (cx - 0.4, -w - 0.28, z + 0.6 * d), (cx + 0.4, w + 0.28, z + 0.6 * d + 0.53))
 
 
@@ -84,6 +102,10 @@ def table(m: Model, x: float, y: float) -> None:
                 m.frustum("teak", (x + dx, u + dy), 0, end, 0.11, 0.09, 12)
         m.box("teak", (x - 0.74, u + side * 0.52 - 0.11, 2.45), (x + 0.74, u + side * 0.52 + 0.11, 3.25))
         m.frustum("ivory", (x + 0.5, y + side), 2.73, 3.21, 0.19, 0.27)
+        m.frustum("teak", (x+.5, y+side), 3.21, 3.225, .195, .195)
+        m.frustum("ivory", (x-.4, y+side*.89), 2.73, 2.84, .46, .55)
+        m.frustum("gold", (x-.4, y+side*.89), 2.84, 2.87, .49, .49)
+        m.frustum("ivory", (x-.4, y+side*.89), 2.87, 2.89, .43, .43)
     m.frustum("clay", (x, y), 2.73, 3.47, 0.28, 0.23)
     sphere(m, "rose", (x, y, 3.57), (0.52, 0.5, 0.38), IDENTITY)
 
@@ -455,6 +477,7 @@ def render(kind: int, frame: Path) -> None:
         ("wine", "#831437"),
         ("turquoise", "#009bad"),
         ("lagoon", "#185676"),
+        ("glint", "#549eb0"),
     ):
         material(name, color, rough=0.32 if name == "lagoon" else 0.72)
     m = Model()

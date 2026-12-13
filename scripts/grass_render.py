@@ -3,26 +3,27 @@
 from math import cos, sin, tau
 from pathlib import Path
 from random import Random
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import Model, ROOT, material, setup
+from landmark_render import Model, ROOT, material, render_frame, save_webp, setup
 
 
 def main() -> None:
     setup()
     scene = bpy.context.scene
+    assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
+    cycles = getattr(scene, "cycles")
     scene.camera.data.ortho_scale = 56
     scene.camera.data.shift_y = 0
-    scene.render.resolution_x = 2048
-    scene.render.resolution_y = 1024
+    scene.render.resolution_x = 4096
+    scene.render.resolution_y = 2048
     scene.render.image_settings.color_mode = "RGB"
-    scene.cycles.samples = 48
-    scene.cycles.max_bounces = 2
+    cycles.samples = 48
+    cycles.max_bounces = 2
     rng = Random(1996)
     patch = Model()
     material("sod", "#529535", grain=3, vary=.45)
@@ -40,20 +41,28 @@ def main() -> None:
             u, v = cos(angle), sin(angle)
             h = size * rng.uniform(.6, 1.2)
             dx, dy = h * (.55*u + wind), h * .55*v
-            a, b = -.08*v, .08*u
-            verts = [mesh.verts.new(point) for point in (
-                (x-a, y-b, 0), (x+a, y+b, 0),
-                (x+.4*dx+a, y+.4*dy+b, .62*h), (x+.4*dx-a, y+.4*dy-b, .62*h),
-                (x+dx, y+dy, h),
-            )]
-            mesh.faces.new(verts[:4]).smooth = True
-            mesh.faces.new((verts[3], verts[2], verts[4])).smooth = True
+            # A folded cross-section opens at the root and twists into the wind.
+            previous = []
+            for t in (0, .25, .5, .75, .93):
+                bend = t*(.35+.65*t)
+                cx, cy = x+bend*dx, y+bend*dy
+                z = h*t*(1.38-.38*t)
+                w = .087*(1-t*t)
+                angle_t = angle+wind*t
+                a, b = -w*sin(angle_t), w*cos(angle_t)
+                row = [mesh.verts.new(point) for point in (
+                    (cx-a, cy-b, z), (cx+w*.38*u, cy+w*.38*v, z), (cx+a, cy+b, z))]
+                if previous:
+                    for j in (0, 1):
+                        mesh.faces.new((previous[j], previous[j+1], row[j+1], row[j])).smooth = True
+                previous = row
+            tip = mesh.verts.new((x+dx, y+dy, h))
+            for j in (0, 1):
+                mesh.faces.new((previous[j], previous[j+1], tip)).smooth = True
     patch.finish({})
     with TemporaryDirectory() as tmp:
-        scene.render.filepath = f"{tmp}/grass.png"
-        bpy.ops.render.render(write_still=True)
-        subprocess.run(["magick", scene.render.filepath, "-define", "webp:lossless=true",
-                        str(ROOT / "art/grass.webp")], check=True)
+        render_frame(f"{tmp}/grass.png")
+        save_webp(ROOT / "art/grass.webp", scene.render.filepath)
 
 
 if __name__ == "__main__":

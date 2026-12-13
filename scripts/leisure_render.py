@@ -85,8 +85,8 @@ def fountain(m, scale):
     for rings, z, x, drop in ((12, 3.14, 1.8, 2.21), (8, 4.7, 1.1, 1.54)):
         for i in range(rings):
             frame = turn(tau * i / rings) @ Matrix.Scale(scale, 4)
-            for k in range(9):
-                a, b = k / 9, (k + 1) / 9
+            for k in range(24):
+                a, b = k / 24, (k + 1) / 24
                 m.beam(
                     "foam",
                     (x + 0.95 * a, 0, z + 0.12 + 0.64 * a - a * a * (drop + 0.76)),
@@ -539,6 +539,14 @@ def museum(m):
         )
     m.box("navy", (-5.13, -4.98, 9.65), (0.95, 4.98, 9.84))
     for side in (-1, 1):
+        for i in range(-6, 7):
+            m.beam("slate", (-2.1+side*5.39, i*1.1, 6.92), (-2.1+side*3, i*.75, 9.85), .093)
+        for i in range(-4, 5):
+            m.beam("slate", (-2.1+i*1.1, side*7.59, 6.92), (-2.1+i*.65, side*5.02, 9.85), .093)
+    for i in range(8):
+        a = i*tau/8
+        m.beam("gold", (-2+1.97*cos(a), 1.97*sin(a), 11.44), (-2, 0, 13.25), .058)
+    for side in (-1, 1):
         for x in (-5.15, -2, 0.84):
             m.box("sandstone", (x - 0.18, side * 7.11 - 0.18, 0.3), (x + 0.18, side * 7.11 + 0.18, 6.3))
     frames = [Matrix.Translation((2.63, y, 0)) for y in (-5.58, -3.19, 0, 3.19, 5.58)]
@@ -637,7 +645,7 @@ def render(kind: int, output: Path):
         "orange": "#fc5e0c",
         "glassblue": "#1d5479",
     }.items():
-        material(name, color)
+        material(name, color, rough=.23 if name == "glassblue" else .85)
     water("pool", "#03aab8", 0.44)
     m = Model()
     BUILDERS[kind](m)

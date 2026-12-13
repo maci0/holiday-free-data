@@ -20,7 +20,7 @@ from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
-from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
+from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY, sprite_color
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
@@ -75,7 +75,15 @@ def check_effect_master(path: Path, duration: float) -> None:
 
 
 def check_building_renders() -> None:
+    # Simulate a roof cut into two map cells. Its last opaque column must stay flat.
+    patch = Image.new("RGBA", (16, 16), (200, 120, 80, 255))
+    patch.paste((0, 0, 0, 0), (8, 0, 16, 16))
+    for channel in sprite_color(patch).crop((0, 0, 8, 16)).split():
+        low, high = channel.getextrema()
+        assert isinstance(low, int) and isinstance(high, int)
+        assert high-low <= 1, "Sharpening seam along sprite mask"
     for name, columns, count in (
+        ("palm-renders", 5, 10),
         ("resort-buildings", 4, 16), ("island-services", 2, 4), ("bridges", 5, 5),
         ("dining-facilities", 4, len(DINING_SLOTS)), ("shop-facilities", 3, len(SHOP_SLOTS)),
         ("leisure-facilities", 4, len(LEISURE_SLOTS)), ("landscape-features", 2, len(LANDSCAPE_CUTOUTS)),
@@ -929,7 +937,7 @@ def check_render_tables(directory: Path) -> None:
         assert sheet in {1,2,4,9}
 
     with Image.open(ROOT / "art/grass.webp") as grass:
-        assert grass.size == (2048, 1024)
+        assert grass.size == (4096, 2048)
         tile = seamless_land(grass.convert("RGB"))
         assert tile.tobytes() == ImageChops.offset(tile, 32, 16).tobytes()
 

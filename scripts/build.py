@@ -15,6 +15,7 @@ from collections.abc import Sequence
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
 
+from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
 from auction_art import auction_art, auction_paddles
@@ -884,7 +885,7 @@ def build(entry: Entry) -> dict[str, object]:
 
 
 def main() -> None:
-    symbol_gallery().save(ART / "menu-symbols.webp", lossless=True)
+    save_gallery(symbol_gallery(), ART / "menu-symbols.webp")
     inventory: list[Entry] = json.loads((ROOT / "inventory.json").read_text())
     overlay: list[Entry] = json.loads((ROOT / "english-inventory.json").read_text())
     assert all(entry.get("edition") == "English" for entry in overlay)

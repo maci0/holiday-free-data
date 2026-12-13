@@ -3,6 +3,8 @@ from pathlib import Path
 
 from PIL import Image, ImageOps
 
+from art_export import save_gallery
+
 DINING_SLOTS = {3: 0, 4: 1, 5: 2, 19: 3, 20: 4, 25: 5, 61: 9, 71: 13}
 DINING_TERRACES = (25, 61)
 SHOP_SLOTS = {21: 14, 22: 16, 57: 17, 59: 18, 63: 20}
@@ -41,5 +43,5 @@ def commercial_artwork(art: Path) -> dict[int, Image.Image]:
     gallery = Image.new("RGBA", (width, dining.height + shops.height))
     gallery.alpha_composite(dining, ((width-dining.width)//2, 0))
     gallery.alpha_composite(shops, ((width-shops.width)//2, dining.height))
-    gallery.save(art / "commercial-buildings.webp", lossless=True)
+    save_gallery(gallery, art / "commercial-buildings.webp")
     return sized_cutouts(dining, DINING_SLOTS, DINING_TERRACES, 4) | sized_cutouts(shops, SHOP_SLOTS, (63,), 3)

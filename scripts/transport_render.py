@@ -22,7 +22,7 @@ from landmark_render import (
     sphere,
 )
 from palm_render import palm
-from resort_render import flower_box
+from resort_render import flower_box, pantiles
 
 
 def place(x=0.0, y=0.0, z=0.0, angle=0.0):
@@ -54,10 +54,9 @@ def paints():
 def roof(m: Model, t, w, length, rise, color):
     m.box("ivory", (-w, -length, -0.45), (w, length, 0), t)
     m.taper(color, (-w, -length, 0), (w, length, rise), (0.015, 0.74), t)
+    pantiles(m, color, w, length, rise, length*.74, t)
     m.beam(color, (0, -0.74 * length, rise), (0, 0.74 * length, rise), 0.42, t)
     for sign in (-1, 1):
-        for i in range(-int(length), int(length) + 1):
-            m.beam(color, (sign * w, i, 0), (0, 0.74 * i, rise), 0.19, t)
         for end in (-1, 1):
             m.beam(color, (sign * w, end * length, 0), (0, end * 0.74 * length, rise), 0.34, t)
 
@@ -192,6 +191,10 @@ def terminal(m: Model, tier: int):
                 for i in range(1, 10):
                     m.box("bronze", (0, i - 4.8, 0), (0.14, i - 4.68, 0.319 * i), saw)
                 m.beam("ivory", (-3, -4.7, 0), (-3, 4.7, 3), 6.35, saw, depth=0.38)
+                for rib in range(7):
+                    m.beam("coping", (-6+rib, -4.7, .23), (-6+rib, 4.7, 3.23), .11, saw)
+                for y in (-3.6, 0, 3.6):
+                    m.beam("slate", (-6, y, 1.7+y*.319), (0, y, 1.7+y*.319), .065, saw)
                 m.box("ivory", (-6, 4.5, 0), (0.2, 4.76, 3), saw)
         tower(m, t @ place(-1, -15), 13, "navy", True)
     else:
@@ -203,7 +206,9 @@ def terminal(m: Model, tier: int):
             for x in range(7, 16, 2):
                 m.box("ivory", (x - 0.18, side - 1.62, 1.75), (x + 0.18, side + 1.62, 4.5), t)
             m.box("bronze", (13, side - 1, 0.1), (13.42, side + 1, 1.8), t)
-            m.box("bronze", (15, side - 1.4, 1.87), (15.8, side + 1.4, 4.5), t)
+            for i in range(6):
+                x = 15 + i*.15
+                m.box("bronze" if i%2 else "slate", (x, side-1.44, 1.82), (x+.13, side+1.44, 4.6), t)
 
 
 def vault(m, t, length):

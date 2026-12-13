@@ -3,8 +3,9 @@ from collections.abc import Sequence
 import json
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 
+from art_export import save_gallery
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, sized_cutouts
@@ -174,9 +175,12 @@ def coordinates(frame: int) -> tuple[int, int]:
 
 
 def sprite_color(tile: Image.Image) -> Image.Image:
-    # Reserve pure black for cleared pixels even in deep shadows after downsampling.
+    # Premultiply before blurring so empty pixels and adjacent masks cannot brighten seams.
     color = tile.convert("RGB")
-    color.paste((30, 42, 48), mask=color.convert("L").point(lambda level: 0 if level else 255))
+    blur = tile.convert("RGBa").filter(ImageFilter.GaussianBlur(.85)).convert("RGBA")
+    color = Image.blend(color, blur.convert("RGB"), -.42)
+    # Reserve pure black for cleared pixels and soften the darkest shadow halos.
+    color.paste((30, 42, 48), mask=color.convert("L").point(lambda level: max(0, 255 - level*4)))
     return color
 
 
@@ -231,7 +235,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             grove.paste(tree, (frame % 5 * tree.width, frame // 5 * tree.height))
             tile = tree.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
             paste_masked_tile(sheet, tile, *palm_position(frame))
-        grove.save(art / "map-palms.webp", lossless=True)
+        save_gallery(grove, art / "map-palms.webp")
         for kind, sprite in commercial_artwork(art).items():
             tiles = square_building_tiles(sprite) if kind in (*DINING_TERRACES, 63) else [sprite]
             if kind == 21:
@@ -277,7 +281,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             resort = source.convert("RGBA")
         scale = LANDMARK_SCALE
         assert resort.size == (192 * scale, 240 * scale)
-        resort.crop((0, 0, resort.width, HEIGHT * scale)).save(art / "construction-sites.webp", lossless=True)
+        save_gallery(resort.crop((0, 0, resort.width, HEIGHT * scale)), art / "construction-sites.webp")
         details = Image.new("RGBA", (resort.width, resort.height + HEIGHT * 8))
         details.paste(resort)
         for index, (filename, sheet_y, frames) in enumerate((
@@ -320,7 +324,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
                 bridge_y += height * scale
         gallery.alpha_composite(landmark_gallery, ((gallery.width - landmark_gallery.width) // 2,
                                                    bridge_y))
-        gallery.save(art / "building-details.webp", lossless=True)
+        save_gallery(gallery, art / "building-details.webp")
 
         def piece(x: int, y: int, width: int, height: int) -> Image.Image:
             bounds = (x*scale, y*scale, (x+width)*scale, (y+height)*scale)
@@ -346,12 +350,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
                         start = 32 - left
                         tile.paste((0, 0, 0, 0), (start, 0, start + 32, BUNGALOW_HEIGHT))
                     paste_masked_tile(sheet, tile, x, top + (2 * orientation + frame) * BUNGALOW_HEIGHT)
-    sharp = sheet.filter(ImageFilter.UnsharpMask(radius=.85, percent=38, threshold=5))
-    # Soften sharpening halos without tinting the black clearing pixels or masks.
-    shade = sharp.convert("L").point(lambda level: max(0, 255 - level * 4))
-    shade = ImageChops.multiply(shade, sheet.convert("L").point(lambda level: 255 if level else 0))
-    sharp.paste((30, 42, 48), mask=shade)
-    return sharp
+    return sheet
 
 
 def positions() -> list[str]:
@@ -506,5 +505,5 @@ def palm_sheet(size: tuple[int, int], master_path: Path) -> Image.Image:
         color, mask = native_sprite(tree, (width, height))
         sheet.paste(mask, (mx, my))
         sheet.paste(color, (x, y))
-    master.save(master_path, lossless=True)
+    save_gallery(master, master_path)
     return sheet

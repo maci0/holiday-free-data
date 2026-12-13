@@ -3,6 +3,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from art_export import save_gallery
 from commercial_art import sized_cutouts
 from sports_art import SPORTS_ATLAS_HEIGHT, SPORTS_SLOTS, facility_tiles, sports_position
 
@@ -26,7 +27,7 @@ def landscape_artwork(art: Path) -> tuple[dict[int, Image.Image], list[tuple[int
     gallery = Image.new("RGBA", (width, sports.height + ornaments.height))
     gallery.alpha_composite(sports, ((width-sports.width)//2, 0))
     gallery.alpha_composite(ornaments, ((width-ornaments.width)//2, sports.height))
-    gallery.save(art / "sports-landscaping.webp", lossless=True)
+    save_gallery(gallery, art / "sports-landscaping.webp")
     tiles = []
     for size, kinds in enumerate((tuple(SPORTS_SLOTS)[:4], tuple(SPORTS_SLOTS)[4:], tuple(PARK_SLOTS)), 1):
         position = landscape_position if size == 3 else sports_position

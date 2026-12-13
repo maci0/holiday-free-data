@@ -36,9 +36,9 @@ The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blend
 | **German edition · Westwind results** | **English edition · West wind results** |
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
-The four building atlases use 84 Blender renders plus the map palms. Procedural textures give timber its grain and masonry its joints. Bump maps add pores to stone, while separate roughness and coat controls shape the highlights on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp). The game still shares sprites across some building types and orientations.
+The four building atlases use 84 Blender renders plus the map palms. Curved roof tiles, parasol ribs and folded leaves cast their own shadows. Procedural textures and bump maps add grain to wood, pores to stone and joints to masonry. A sky gradient, roughness maps and clear coats shape reflections on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp). The game still shares sprites across some building types and orientations.
 
-The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [grass render](art/grass.webp) contains 138,000 blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
+The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [4096 × 2048 grass render](art/grass.webp) contains 138,000 curved blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
 
 ## Browse the catalog
 
@@ -53,7 +53,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `hd/` contains 185 lossless RGB images at the game’s sprite and panel dimensions.
+- `hd/` contains 187 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
@@ -136,8 +136,7 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/icon_render.p
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
 Use `python scripts/inventory.py GAME_DIR --building-geometry` to audit original building geometry. Both editions report the same footprints, frame counts, sprite sizes and offsets, and palm dimensions. The build uses those footprints and palm dimensions. Building atlas rectangles still use the replacement layout.
 
-The build crops the high-resolution masters to the game's canvas sizes and writes
-indexed BMPs. The original control dimensions and playback regions remain in use.
+The build crops masters to the game's canvas sizes and writes indexed BMPs. It sharpens building sprites with an alpha-weighted blur to keep tile boundaries clear. The original control dimensions and playback regions remain in use.
 Lossless dialogue masters are filtered, level-matched, and converted to the
 game's 22,050 Hz mono 8-bit PCM format.
 

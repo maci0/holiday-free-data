@@ -11,7 +11,7 @@ import bpy
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import IDENTITY, MATERIALS, PIXEL, ROOT, SCALE, Model, lantern, material, planting, render_frame, setup, socket, sphere
+from landmark_render import IDENTITY, MATERIALS, PIXEL, ROOT, SCALE, Model, lantern, material, planting, render_frame, save_webp, setup, socket, sphere
 
 
 def sprite_scene(width: int, height: int, origin: int) -> bpy.types.Scene:
@@ -51,16 +51,25 @@ def umbrella(m: Model, x: float, y: float, fabric: str, base: float = 0) -> None
     m.frustum("teak", (x, y), base + 0.1, base + 4, 0.14, 0.10, 8)
     m.frustum("ivory", (x, y), base + 4.05, base + 4.5, 0.25, 0.13, 10)
     for i in range(10):
-        edge = [
-            (x + 2.9 * math.cos(t), y + 2.9 * math.sin(t), base + 3.1)
-            for t in (i * math.pi / 5, (i + 1) * math.pi / 5)
-        ]
-        m.beam("ivory", (x, y, base + 4.32), edge[0], .08)
-        m.solid(
-            fabric if i % 2 else "ivory",
-            [(x, y, base + 4.3), *edge, *((u, v, z - 0.46) for u, v, z in edge)],
-            [(0, 1, 2), (1, 3, 4, 2)],
-        )
+        points = []
+        faces = []
+        for row in range(10):
+            r = min(row, 8)/8
+            for j in range(11):
+                a = (i + j/10)*math.pi/5
+                scallop = math.sin(j*math.pi/10)
+                drop = .22+.34*scallop if row == 9 else 0
+                z = base+4.31-.56*r-.65*r*r-.13*r*scallop-drop
+                reach = (.055+2.845*r)*(1-.043*scallop)
+                points.append((x+reach*math.cos(a), y+reach*math.sin(a), z))
+                if j and row:
+                    n = len(points)-1
+                    faces.append((n-12, n-1, n, n-11))
+        mat = fabric if i%2 else "ivory"
+        m.solid(mat, points, faces, smooth=True, part="cloth-"+mat)
+        for k in range(0, 88, 11):
+            m.beam("ivory", points[k], points[k+11], .066)
+        m.beam("teak", (x, y, base+2.65), points[55], .07)
 
 
 def bench(m: Model, x: float, y: float, angle: float) -> None:
@@ -110,6 +119,8 @@ def tennis(m: Model, x: float, y: float, w: float, h: float, surface: str) -> No
         m.box("ivory", (x+w/2-.18, y+h*.26, .25), (x+w/2+.18, y+h*.74, .29))
         # Backstop nets are open at both sidelines.
         for end in (y-.7, y+h+.7):
+            for j in range(1, int(w)):
+                m.beam("copperdark", (x+j, end, .18), (x+j, end, 4), .046)
             for j in range(5):
                 m.frustum("bronze", (x+w*j/4, end), 0, 4.2, .16, .13, 8)
             for z in (1, 2, 3, 4):
@@ -273,10 +284,11 @@ def garden(m: Model, flowers: bool) -> None:
         for k in range(8):
             t = math.tau*k/8
             jet = [((8.7-.53*i)*math.cos(t), (8.7-.53*i)*math.sin(t), 1.8+1.72*i-.135*i*i)
-                   for i in range(11)]
+                   for i in (j/4 for j in range(41))]
             for start, end in zip(jet, jet[1:]):
                 m.beam("foam", start, end, .23)
         for z, r in ((5, 5.7), (9, 3.2)):
+            m.frustum("gold", (0, 0), z-.28, z-.12, r-.18, r+.06, 64)
             m.frustum("coping", (0, 0), z - 1.5, z, r * 0.34, r, 24)
             m.frustum("aqua", (0, 0), z, z + 0.2, r, r, 24)
             for k in range(12):
@@ -322,6 +334,7 @@ def garden(m: Model, flowers: bool) -> None:
                     center = (x + r * math.cos(t), y + r * math.sin(t), z)
                     color = ("hedge", "canopy", "leaf")[min(2, j // 5)]
                     cluster(m, color, center, (2.4, 2.4, 3.2), f"{i}-{color}")
+                    planting(m, center[0], center[1], 2.54, z+.6)
         m.box("teak", (16, 5, 0.6), (40, 13, 1.1))
         for i in range(16, 40, 2):
             m.box("deck", (i, 5, 1.1), (i + 1.9, 13, 1.34))
@@ -385,21 +398,7 @@ def main() -> None:
             strip = f"{tmp}/strip-{size}.png"
             subprocess.run(["magick", *frames, "+append", strip], check=True)
             strips.append(strip)
-        subprocess.run(
-            [
-                "magick",
-                *strips,
-                "-background",
-                "none",
-                "-gravity",
-                "center",
-                "-append",
-                "-define",
-                "webp:lossless=true",
-                str(ROOT / "art/sports-facilities.webp"),
-            ],
-            check=True,
-        )
+        save_webp(ROOT / "art/sports-facilities.webp", *strips, "-background", "none", "-gravity", "center", "-append")
 
 
 if __name__ == "__main__":

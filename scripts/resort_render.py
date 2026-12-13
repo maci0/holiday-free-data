@@ -11,13 +11,42 @@ from mathutils import Matrix
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from garden_render import sprite_scene, umbrella, water
 from landmark_render import (
+    IDENTITY,
     ROOT,
     Model,
     lantern,
     material,
     planting,
     render_frame,
+    save_webp,
 )
+
+
+def pantiles(m: Model, mat: str, width: float, length: float, rise: float, ridge: float,
+             frame: Matrix = IDENTITY) -> None:
+    """Overlapping curved tiles on the four slopes of a hipped roof."""
+    for face in range(4):
+        end = face % 2
+        depth, span = (length, width) if end else (width, length)
+        run = depth - (ridge if end else 0)
+        rows = max(2, round(math.hypot(run, rise)/1.35))
+        turn = frame @ Matrix.Rotation(face*math.pi/2, 4, "Z")
+        for row in range(rows):
+            top = span - (span if end else span-ridge)*row/rows
+            bottom = span - (span if end else span-ridge)*(row+1)/rows
+            count = max(2, round(2*top))
+            for col in range(count):
+                points = []
+                for j in range(9):
+                    t = (col + j/8)/count*2 - 1
+                    crown = .14*math.sin(math.pi*j/8)
+                    points.extend(((depth-run*row/rows, t*top, rise*row/rows+.105+crown),
+                                   (depth-run*(row+1)/rows, t*max(.015, bottom), rise*(row+1)/rows+.025+crown)))
+                faces = [(k, k+2, k+3, k+1) for k in range(0, 16, 2)]
+                # The exposed lip casts a narrow shadow onto the course below.
+                points.extend((x, y, z-.12) for x, y, z in points[:18:2])
+                faces.extend((k*2, k+18, k+19, k*2+2) for k in range(8))
+                m.solid(mat, points, faces, turn, smooth=True, part="pantiles-"+mat)
 
 
 def roof(m: Model, cy: float, z: float, width: int, length: int, color: str) -> None:
@@ -27,16 +56,12 @@ def roof(m: Model, cy: float, z: float, width: int, length: int, color: str) -> 
         color, (-width, cy - length, z), (width, cy + length, z + rise), (0.01, 0.72)
     )
     ridge = length * 0.72
+    pantiles(m, color, width, length, rise, ridge, Matrix.Translation((0, cy, z)))
     m.beam("coping", (0, cy - ridge, z + rise), (0, cy + ridge, z + rise), 0.55)
     for side in (-1, 1):
-        for y in range(-length + 1, length):
-            rib = "copperdark" if color == "turquoise" and y % 4 == 0 else color
-            m.beam(
-                rib,
-                (side * width, cy + y, z),
-                (0, cy + y * 0.72, z + rise),
-                0.43 if rib != color else 0.24,
-            )
+        if color == "turquoise":
+            for y in range(-length+4, length, 4):
+                m.beam("copperdark", (side*width, cy+y, z+.14), (0, cy+y*.72, z+rise+.14), .23)
         for end in (-1, 1):
             m.beam(
                 "coping",
@@ -68,6 +93,11 @@ def windows(m: Model, wall: float, centers, z: float, turn: float) -> None:
         for side in (-1, 1):
             u = y + side * 1.85
             m.box("coping" if i%2 else "aqua", (wall+.42, u-.42, z+.4), (wall+.46, u+.42, z+3.1), face)
+        m.box("ivory", (wall+.44, y-2.56, z+3.02), (wall+.55, y+2.56, z+3.17), face)
+        for side in (-1, 1):
+            for j in range(3):
+                u = y+side*(1.52+j*.27)
+                m.beam("ivory", (wall+.47, u, z+.45), (wall+.47, u+side*.22, z+3.02), .065, face)
         m.box("teak", (wall, y - 3, z - 0.22), (wall + 0.96, y + 3, z + 0.1), face)
 
 
@@ -75,16 +105,12 @@ def flower_box(m: Model, x: float, y: float, z: float, face: Matrix) -> None:
     m.box("clay", (x, y - 2.1, z), (x + 1.1, y + 2.1, z + 0.78), face)
     m.box("hedge", (x - 0.1, y - 2.3, z + 0.73), (x + 1.25, y + 2.3, z + 1.18), face)
     for i in range(5):
-        m.frustum(
-            "pink" if i % 2 else "golden",
-            (x + 0.48 + i % 2 * 0.45, y + i - 2),
-            z + 1.16,
-            z + 1.58,
-            0.36,
-            0.52,
-            7,
-            face,
-        )
+        cx, cy = x+.48+i%2*.45, y+i-2
+        for j in range(6):
+            a = j*math.tau/6+i
+            m.frustum("pink" if i%2 else "golden", (cx+.29*math.cos(a), cy+.29*math.sin(a)),
+                      z+1.12, z+1.51+.065*math.sin(a), .11, .235, 12, face)
+        m.frustum("ivory", (cx, cy), z+1.14, z+1.54, .15, .18, 12, face)
 
 
 def bungalow(m: Model) -> None:
@@ -359,23 +385,8 @@ def main() -> None:
             strip = f"{tmp}/{len(strips)}.png"
             subprocess.run(["magick", *frames, "+append", strip], check=True)
             strips.append(strip)
-        subprocess.run(["magick", strips.pop(0), "-define", "webp:lossless=true",
-                        str(ROOT / "art/bridges.webp")], check=True)
-        subprocess.run(
-            [
-                "magick",
-                *strips,
-                "-gravity",
-                "center",
-                "-background",
-                "none",
-                "-append",
-                "-define",
-                "webp:lossless=true",
-                str(ROOT / "art/resort-renders.webp"),
-            ],
-            check=True,
-        )
+        save_webp(ROOT / "art/bridges.webp", strips.pop(0))
+        save_webp(ROOT / "art/resort-renders.webp", *strips, "-background", "none", "-gravity", "center", "-append")
 
 
 if __name__ == "__main__":

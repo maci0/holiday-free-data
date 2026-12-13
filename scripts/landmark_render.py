@@ -24,6 +24,7 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
+from art_export import staged_art  # noqa: E402
 from news_media import AUCTION_LANDMARKS  # noqa: E402
 
 OUTPUT = ROOT / "art/landmark-renders.webp"
@@ -77,18 +78,31 @@ def material(name: str, color: str, *, rough: float = 0.85, vary: float = 0.16, 
     fac = noise.outputs["Fac"]
     timber = name in {"teak", "walnut", "deck", "wood"}
     if timber:
-        bands = .45
+        # Stretch growth rings along the boards, keeping knots in object space.
+        bands = .58
         metal = 0
         rough = .49
+    glazing = name in {"glass", "sea", "sky"}
+    if glazing:
+        rough = .21
+        metal = max(.18, metal)
     if bands:
         wave = tree.nodes.new("ShaderNodeTexWave")
         assert isinstance(wave, bpy.types.ShaderNodeTexWave)
         wave.wave_type = "BANDS"
-        wave.bands_direction = "DIAGONAL" if timber else "Z"
-        socket(wave.inputs, "Scale").default_value = .45 if timber else .08
-        socket(wave.inputs, "Distortion").default_value = 5 if timber else 3
+        wave.bands_direction = "X" if name == "deck" else "Z"
+        socket(wave.inputs, "Scale").default_value = 1.15 if timber else .08
+        socket(wave.inputs, "Distortion").default_value = 3.8 if timber else 3
         socket(wave.inputs, "Detail").default_value = 3
-        tree.links.new(coord.outputs["Object"], socket(wave.inputs, "Vector"))
+        space = coord.outputs["Object"]
+        if timber:
+            stretch = tree.nodes.new("ShaderNodeVectorMath")
+            assert isinstance(stretch, bpy.types.ShaderNodeVectorMath)
+            stretch.operation = "MULTIPLY"
+            socket(stretch.inputs, "Vector_001").default_value = (1, .09, .24) if name == "deck" else (.15, .15, 1)
+            tree.links.new(space, socket(stretch.inputs, "Vector"))
+            space = socket(stretch.outputs, "Vector")
+        tree.links.new(space, socket(wave.inputs, "Vector"))
         mix = tree.nodes.new("ShaderNodeMath")
         assert isinstance(mix, bpy.types.ShaderNodeMath)
         mix.operation = "MULTIPLY_ADD"
@@ -132,6 +146,28 @@ def material(name: str, color: str, *, rough: float = 0.85, vary: float = 0.16, 
         tree.links.new(colour, socket(mul.inputs, "A_Color"))
         tree.links.new(brick.outputs["Color"], socket(mul.inputs, "B_Color"))
         colour = socket(mul.outputs, "Result_Color")
+    if glazing:
+        # Tilt the reflected sky bands across the panes, including in orthographic views.
+        slope = tree.nodes.new("ShaderNodeVectorMath")
+        assert isinstance(slope, bpy.types.ShaderNodeVectorMath)
+        slope.operation = "DOT_PRODUCT"
+        socket(slope.inputs, "Vector_001").default_value = (.55, .55, -.32)
+        tree.links.new(coord.outputs["Object"], socket(slope.inputs, "Vector"))
+        band = tree.nodes.new("ShaderNodeMath")
+        assert isinstance(band, bpy.types.ShaderNodeMath)
+        band.operation = "SINE"
+        tree.links.new(socket(slope.outputs, "Value"), socket(band.inputs, "Value"))
+        sheen = tree.nodes.new("ShaderNodeMapRange")
+        socket(sheen.inputs, "From Min").default_value = .55
+        socket(sheen.inputs, "To Max").default_value = .23
+        tree.links.new(socket(band.outputs, "Value"), sheen.inputs["Value"])
+        tint = tree.nodes.new("ShaderNodeMix")
+        assert isinstance(tint, bpy.types.ShaderNodeMix)
+        tint.data_type = "RGBA"
+        tree.links.new(sheen.outputs["Result"], socket(tint.inputs, "Factor_Float"))
+        tree.links.new(colour, socket(tint.inputs, "A_Color"))
+        socket(tint.inputs, "B_Color").default_value = (.32, .69, .88, 1)
+        colour = socket(tint.outputs, "Result_Color")
     tree.links.new(colour, bsdf.inputs["Base Color"])
     # Keep surface relief independent of broad colour changes and baked lighting.
     finish = tree.nodes.new("ShaderNodeMapRange")
@@ -144,11 +180,11 @@ def material(name: str, color: str, *, rough: float = 0.85, vary: float = 0.16, 
     if name in {"glass", "sky", "sea", "pool", "lane", "aqua"}:
         socket(bsdf.inputs, "Coat Weight").default_value = .38
         socket(bsdf.inputs, "Coat Roughness").default_value = .12
-    if name not in {"glass", "flame", "shadow"}:
+    if not glazing and name not in {"flame", "shadow"}:
         grain_bump = tree.nodes.new("ShaderNodeBump")
         assert isinstance(grain_bump, bpy.types.ShaderNodeBump)
         socket(grain_bump.inputs, "Strength").default_value = .19 if metal else .36
-        socket(grain_bump.inputs, "Distance").default_value = .025 if metal else .13
+        socket(grain_bump.inputs, "Distance").default_value = .025 if metal or timber else .13
         tree.links.new(fac, socket(grain_bump.inputs, "Height"))
         normal = socket(grain_bump.outputs, "Normal")
         # Fine stone pores sit below the broader strata and the cut mortar joints.
@@ -161,6 +197,22 @@ def material(name: str, color: str, *, rough: float = 0.85, vary: float = 0.16, 
             socket(relief.inputs, "Strength").default_value = .32
             socket(relief.inputs, "Distance").default_value = .055
             tree.links.new(socket(pores.outputs, "Distance"), relief.inputs["Height"])
+            tree.links.new(normal, relief.inputs["Normal"])
+            normal = relief.outputs["Normal"]
+        if metal >= .3 or timber:
+            brush = tree.nodes.new("ShaderNodeVectorMath")
+            assert isinstance(brush, bpy.types.ShaderNodeVectorMath)
+            brush.operation = "MULTIPLY"
+            socket(brush.inputs, "Vector_001").default_value = (4, .19, 4) if name == "deck" else (.35, .35, 5)
+            tree.links.new(coord.outputs["Object"], socket(brush.inputs, "Vector"))
+            fibres = tree.nodes.new("ShaderNodeTexNoise")
+            socket(fibres.inputs, "Scale").default_value = 1.2
+            socket(fibres.inputs, "Detail").default_value = 3
+            tree.links.new(socket(brush.outputs, "Vector"), fibres.inputs["Vector"])
+            relief = tree.nodes.new("ShaderNodeBump")
+            socket(relief.inputs, "Strength").default_value = .28
+            socket(relief.inputs, "Distance").default_value = .032 if timber else .012
+            tree.links.new(fibres.outputs["Fac"], relief.inputs["Height"])
             tree.links.new(normal, relief.inputs["Normal"])
             normal = relief.outputs["Normal"]
         if blocks:
@@ -212,6 +264,8 @@ class Model:
     def frustum(self, mat: str, centre, z0: float, z1: float, r0: float, r1: float, sides: int = 24,
                 m: Matrix = IDENTITY, smooth: bool = True, turn: float = 0.0, part: str | None = None) -> None:
         bm = self.mesh(mat, part)
+        if smooth and sides >= 24:
+            sides *= 2
         verts = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=sides,
                                       radius1=r0, radius2=max(r1, 1e-4), depth=z1 - z0)["verts"]
         local = Matrix.Translation((centre[0], centre[1], (z0 + z1) / 2)) @ Matrix.Rotation(turn, 4, "Z")
@@ -275,11 +329,11 @@ class Model:
             mesh.materials.append(MATERIALS[mat])
             obj = bpy.data.objects.new(key, mesh)
             scene.collection.objects.link(obj)
-            if key == "plinth" or key in bevel:
+            if (key in {"plinth", "capstone"} or key in bevel) and not key.startswith(("foliage-", "pantiles-", "cloth-")):
                 mod = obj.modifiers.new("bevel", "BEVEL")
                 assert isinstance(mod, bpy.types.BevelModifier)
                 mod.width = bevel.get(key, .065)
-                mod.segments = 8
+                mod.segments = 12
                 mod.limit_method = "ANGLE"
                 mod.harden_normals = False
             objects[key] = obj
@@ -321,36 +375,64 @@ def plinth(model: Model, half: float, surface: str) -> None:
         for j in range(count):
             y = j*step-half
             model.box("plinth", (half-.4, y, 0), (half, y+step-.08, TOP-1.08), turn)
-        for j in range(1, count):
-            y = j*step-half
-            model.box("recess", (half-.92, y-.048, TOP-.26), (half-.03, y+.048, TOP-.23), turn)
+        # Separate coping stones leave a dark mortar line and a chamfered lip.
+        for j in range(count):
+            y = j*(2*half-1)/count-half
+            end = (j+1)*(2*half-1)/count-half
+            model.box("coping", (half-1, y, TOP-.48), (half, end-.075, TOP-.14), turn, part="capstone")
+        model.box("recess", (half-.96, -half+.96, TOP-.23), (half-.78, half-.96, TOP-.08), turn)
+        model.box("plinth", (half-.19, -half, TOP-1.21), (half, half-.19, TOP-.96), turn)
     rim = half - .45
     model.box("recess", (-rim, -rim, TOP - 1.08), (rim, rim, TOP - .73))
-    model.box("coping", (-half, -half, TOP - .73), (half, half, TOP - .25))
+    model.box("coping", (-half, -half, TOP - .73), (half, half, TOP - .47))
     model.box(surface, (1 - half, 1 - half, TOP - .25), (half - 1, half - 1, TOP))
+    if surface == "sand":
+        rng = random.Random(701)
+        for _ in range(450):
+            x, y = rng.uniform(-21.8, 21.8), rng.uniform(-21.8, 21.8)
+            if max(abs(x), abs(y)) > 17:
+                radius = rng.uniform(.06, .32)
+                model.frustum(rng.choice(("bedrock", "limestone", "stele")), (x, y),
+                              TOP-.04, TOP+radius*.48, radius, radius*.55, 7, smooth=False)
 
 
 def lantern(model: Model, x: float, y: float, z: float) -> None:
-    model.frustum("bronze", (x, y), z, z + .85, .42, .26, 8)
-    model.frustum("bronze", (x, y), z + .8, z + 3.3, .17, .1, 8)
+    model.frustum("bronze", (x, y), z, z + .85, .42, .26, 24)
+    model.frustum("bronze", (x, y), z + .8, z + 3.3, .17, .1, 24)
+    for level, radius in ((.14, .46), (.82, .29), (3.24, .22), (3.56, .55), (4.53, .68)):
+        model.frustum("gold", (x, y), z+level-.05, z+level+.05, radius, radius, 24)
     model.frustum("bronze", (x, y), z + 3.3, z + 3.6, .18, .54, 6)
     model.frustum("lamp", (x, y), z + 3.6, z + 4.55, .45, .62, 6)
+    for i in range(6):
+        a = math.tau*i/6
+        model.beam("bronze", (x+.45*math.cos(a), y+.45*math.sin(a), z+3.57),
+                   (x+.63*math.cos(a), y+.63*math.sin(a), z+4.55), .067)
     model.frustum("bronze", (x, y), z + 4.55, z + 5.15, .8, .08, 6)
+    model.frustum("gold", (x, y), z+5.06, z+5.38, .14, .04, 24)
 
 
 def planting(model: Model, x: float, y: float, radius: float, z: float = TOP) -> None:
-    """Layered foliage with a sunlit crown and a dark skirt."""
+    """Folded leaves follow the crown, with a shaded core behind the gaps."""
     sphere(model, "hedge", (x, y, z + .4 * radius), (radius, radius, .62 * radius), IDENTITY)
-    for i in range(5):
-        angle = math.tau * i / 5 + x
-        centre = (x + .46 * radius * math.cos(angle), y + .46 * radius * math.sin(angle),
-                  z + radius * (.8 + .13 * math.cos(3 * angle)))
-        sphere(model, "leaf" if i % 2 else "hedge", centre, (.55 * radius,) * 3, IDENTITY)
+    rng = random.Random(round(100*x + 7919*y))
+    for i in range(210):
+        az = i*2.399963 + rng.uniform(-.12, .12)
+        r = math.sqrt((i+.5)/210)
+        out = Vector((math.cos(az), math.sin(az), 0))
+        across = Vector((-out.y, out.x, 0))
+        up = Vector((0, 0, 1))
+        origin = Vector((x, y, z)) + radius*(out*.78*r + up*(.76 - .59*r*r))
+        mid = origin + radius*(out*.18 + up*rng.uniform(.23, .36))
+        tip = mid + radius*(out*rng.uniform(.12, .25) + up*(.28-.41*r) + across*rng.uniform(-.1, .1))
+        edge = radius*across*rng.uniform(.068, .132)
+        mat = "leaf" if rng.random() > r*.62 else "hedge"
+        model.solid(mat, [origin, mid-edge, mid+up*radius*.073, mid+edge, tip],
+                    [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)], part="foliage-"+mat)
 
 
 def meadow(model: Model, seed: int, inner: float) -> None:
     rng = random.Random(seed)
-    for _ in range(100):
+    for _ in range(280):
         x, y = rng.uniform(-21, 21), rng.uniform(-21, 21)
         if math.hypot(x, y) < inner:
             continue
@@ -713,7 +795,7 @@ def statue(model: Model, z: float) -> None:
 def sphere_geometry():
     # Constructing each primitive in the growing BMesh scans all preceding spheres.
     bm = bmesh.new()
-    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1.0)
+    bmesh.ops.create_uvsphere(bm, u_segments=40, v_segments=24, radius=1.0)
     bm.verts.index_update()
     points = [v.co.copy() for v in bm.verts]
     faces = [tuple(v.index for v in f.verts) for f in bm.faces]
@@ -1149,7 +1231,24 @@ def setup(samples: int = SAMPLES) -> None:
         world.use_nodes = True
     assert world.node_tree is not None
     background = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
-    socket(background.inputs, "Color").default_value = (0.62, 0.72, 0.9, 1)
+    # A warm horizon and cool zenith produce a continuous reflection on curved metal.
+    sky = world.node_tree
+    direction = sky.nodes.new("ShaderNodeTexCoord")
+    split = sky.nodes.new("ShaderNodeSeparateXYZ")
+    sky.links.new(direction.outputs["Generated"], split.inputs["Vector"])
+    elevation = sky.nodes.new("ShaderNodeMapRange")
+    socket(elevation.inputs, "From Min").default_value = -1
+    sky.links.new(split.outputs["Z"], elevation.inputs["Value"])
+    horizon = sky.nodes.new("ShaderNodeValToRGB")
+    assert isinstance(horizon, bpy.types.ShaderNodeValToRGB) and horizon.color_ramp
+    stops = horizon.color_ramp.elements
+    stops[0].color = (.30, .58, 1.08, 1)
+    stops[1].color = (.46, .41, .33, 1)
+    stops.new(.36).color = (.72, .89, 1.16, 1)
+    stops.new(.49).color = (1.4, 1.33, 1.17, 1)
+    stops.new(.54).color = (.42, .57, .49, 1)
+    sky.links.new(elevation.outputs["Result"], socket(horizon.inputs, "Fac"))
+    sky.links.new(socket(horizon.outputs, "Color"), background.inputs["Color"])
     socket(background.inputs, "Strength").default_value = 0.55
     scene.world = world
     camera = bpy.data.cameras.new("camera")
@@ -1241,11 +1340,13 @@ def render_frame(path: str | Path) -> None:
     bpy.ops.render.render(write_still=True)
 
 
+def save_webp(output: Path, *args: str) -> None:
+    with staged_art(output) as staged:
+        subprocess.run(["magick", *args, "-define", "webp:lossless=true", str(staged)], check=True)
+
+
 def save_sheet(frames: list[str], columns: int, output: Path) -> None:
-    subprocess.run(
-        ["magick", "montage", *frames, "-background", "none", "-tile", f"{columns}x",
-         "-geometry", "+0+0", "-define", "webp:lossless=true", str(output)], check=True,
-    )
+    save_webp(output, "montage", *frames, "-background", "none", "-tile", f"{columns}x", "-geometry", "+0+0")
 
 
 def render(kind: int, path: Path, samples: int = SAMPLES) -> None:

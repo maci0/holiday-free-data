@@ -3,6 +3,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
+from art_export import save_gallery
 from terrain_art import MATERIAL_COLORS
 
 AIRFIELD_TIERS = (
@@ -194,5 +195,5 @@ def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, i
         gallery.alpha_composite(left, ((width-left.width)//2, top))
         gallery.alpha_composite(right, (width+(width-right.width)//2, top))
         top += max(left.height, right.height)
-    gallery.save(art / "airfield-layouts.webp", lossless=True)
+    save_gallery(gallery, art / "airfield-layouts.webp")
     return tiles

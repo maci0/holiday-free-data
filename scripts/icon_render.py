@@ -60,6 +60,8 @@ class Badge(Model):
 
     def arrow(self, mat, angle=0):
         self.prism(mat, [(-9, -2), (0, 7), (9, -2), (5, -5.8), (0, -0.7), (-5, -5.8)], 0, 2.7, turn(angle))
+        for side in (-1, 1):
+            self.beam("tin", (side*.1, 5.9, 2.7), (side*7.8, -1.8, 2.7), .24, turn(angle))
 
 
 def notebook(m: Badge, name):
@@ -71,6 +73,10 @@ def notebook(m: Badge, name):
         m.plate("brass", 0, -1.9, 20, 10.7, 0.6, 1.4, Matrix.Rotation(0.12, 4, "X"))
         m.plate("rim", 0, 3.3, 20, 0.6, 2.32)
         m.plate("paper", -4.9, 0.8, 6.6, 2.45, 2.16, 0.4)
+        m.plate("rim", -5.4, 1.08, 4.3, .26, 2.56, .06)
+        m.plate("rim", -6.2, .51, 2.7, .16, 2.56, .06)
+        for i in range(27):
+            m.plate("honey", (i-13)*.68, -6.39, .44, .1, 1.46, .1)
         for x in (-8.7, 8.7):
             m.disc("rim", 0.38, 1.31, x, -5.45, 0.2)
         m.plate("rim", 4, -4.7, 6.1, 0.52, 1.56, 0.18)
@@ -114,6 +120,9 @@ def tools(m: Badge, name):
         m.disc("ink", 3.15, 4.8)
         for i in range(6):
             m.frustum("steel", (0, 6.24), 3, 3.54, 0.6, 0.51, 6, turn(i * math.pi / 3))
+            m.plate("ink", 0, 6.24, .66, .16, 3.54, .08, turn(i*math.pi/3))
+        for i in range(32):
+            m.plate("honey", 0, 4.31, .13, .56, 4.9, .13, turn(i*math.tau/32))
     elif name == "coins":
         for x, y, n in [(-3, -1.6, 4), (3.8, -5, 2)]:
             frame = Matrix.Translation((x, y, -y * 1.25)) @ Matrix.Rotation(-1.02, 4, "X")
@@ -127,6 +136,8 @@ def tools(m: Badge, name):
             m.frustum("honey", (0, 0), h, h + 0.28, 5.35, 5.25, 72, frame)
             m.frustum("brass", (0, 0), h + 0.28, h + 0.53, 4.72, 4.72, 72, frame)
             m.plate("honey", 0, 0, 3.9, 3.9, h + 0.53, 0.27, frame @ turn(0.78))
+            for i in range(32):
+                m.frustum("honey", (3.93, 0), h+.52, h+.68, .18, .13, 12, frame @ turn(i*math.tau/32))
     elif name == "map":
         for j in (-1, 0, 1):
             m.plate(
@@ -140,6 +151,8 @@ def tools(m: Badge, name):
                 Matrix.Translation((0, 0, 0.75 if j == 0 else -0.1)) @ Matrix.Rotation(0.06 * j, 4, "Y"),
             )
         m.prism("pine", [(-8, -2), (-4, 3), (1, 1), (6, 5), (8, 1), (2, -4), (-7, -5)], 2, 2.55)
+        for x, y, u, v in ((-6, -3, -3, -1), (-3, -1, -4, 1), (-3, -1, 4, 0)):
+            m.rod("sand", x, y, u, v, .46, 2.54)
         m.prism("scarlet", [(-2, 4), (6, 4), (2, -4)], 2.55, 3.7)
         m.disc("scarlet", 4, 2.55, 2, 4, 1.3)
         m.disc("paper", 1.8, 3.8, 2, 4)
@@ -241,6 +254,8 @@ def tools(m: Badge, name):
             m.prism("tin", [(0, 3), (10 * i, -1), (10 * i, -3.2), (0, -1)], 0, 1.2, t)
             m.prism("scarlet", [(0, -5), (4 * i, -8), (4 * i, -9.6), (0, -8.6)], 1, 2.5, t)
             sphere(m, "ocean", (5 * i, 1, 0.35), (0.86, 2.3, 1), t)
+            m.beam("steel", (i*2, -.29, 1.2), (i*8.1, -2.32, 1.2), .135, t)
+            m.beam("paper", (i*5, 1.46, 1.24), (i*5, -.52, 1.31), .24, t)
         m.plate("ocean", 0, 6.1, 3.2, 1.7, 2.2, 0.6, t)
         for i in (-1, 1):
             m.plate("tile", 9 * i, -1.9, 1.65, 2.2, 1.21, 0.3, t)
@@ -250,7 +265,12 @@ def tools(m: Badge, name):
         m.prism("ocean", [(-10, -2), (10, -2), (6, -7), (-7, -7)], 0, 2)
         m.plate("scarlet", 0, -2.4, 19, 1.6, 2)
         for i in range(-2, 3):
+            m.disc("brass", .72, 2, i*2.7, -4.62, .18)
             m.disc("paper", 0.51, 2.1, i * 2.7, -4.62, 0.25)
+        m.rod("brass", -9.8, -1.4, 9.8, -1.4, .22, 2.15)
+        for i in range(-5, 6):
+            m.rod("tin", i*1.86, -1.4, i*1.86, -.48, .13, 2.1)
+        m.rod("tin", -9.33, -.48, 9.33, -.48, .14, 2.12)
         if name == "harbor":
             m.plate("paper", -1, 1.1, 14, 5.4, 0, 2)
             for i in range(4):
@@ -298,6 +318,8 @@ def controls(m: Badge, name):
         m.disc("rim", 10)
         m.disc("brass", 9.6, 1)
         m.disc("ocean" if name != "pause" else "pine", 8.45, 2)
+        for i in range(48):
+            m.plate("rim" if i%4 else "honey", 0, 9.02, .15 if i%4 else .4, .57, 2, .11, turn(i*math.tau/48))
         if name == "pause":
             for x in (-3.4, 3.4):
                 m.plate("paper", x, 0, 4.1, 11.4, 3, 1.5)
@@ -347,7 +369,20 @@ def controls(m: Badge, name):
     elif name == "flag":
         m.plate("steel", -7, 0, 1.9, 20)
         m.disc("brass", 1.55, 1, -7, 9)
-        m.prism("scarlet", [(-6, 8), (0, 9), (5, 7), (10, 8), (9, -2), (3, -3), (-2, -1), (-6, -2)], 0, 1.7)
+        cloth = []
+        faces = []
+        for i in range(65):
+            u = i/64
+            for j in range(13):
+                v = j/12
+                wave = u*math.tau + v*.55
+                cloth.append((-6.15+u*(15+v), -2+10*v+math.sin(wave), .55+u*1.8*math.cos(wave)))
+                if i and j:
+                    n = len(cloth)-1
+                    faces.append((n-14, n-1, n, n-13))
+        m.solid("scarlet", cloth, faces, smooth=True, part="cloth-flag")
+        for y in (-1.6, 7.55):
+            m.plate("brass", -6.7, y, 2.56, .63, .7, .64)
         m.plate("steel", -6, -9, 7, 1.5, 1, 0.55)
     elif name in ("classes", "bars", "growth"):
         if name == "classes":
@@ -392,6 +427,10 @@ def controls(m: Badge, name):
         m.plate("tile", -7, 7.25, 3.6, 2)
         for z, mat in enumerate(("tin", "steel", "ocean", "lagoon")):
             m.disc(mat, 6 - z, 2 + z, 1, 0)
+        m.plate("ink", -6, 4.2, 4.4, 2.21, 3)
+        m.plate("sky", -6, 4.2, 3.78, 1.54, 4)
+        for i in range(36):
+            m.plate("tin", 0, 4.54, .12, .55, 4, .13, Matrix.Translation((1,0,0)) @ turn(i*math.tau/36))
         m.disc("white", 1.15, 6, -0.1, 1.45)
     elif name in ("contour", "slope"):
         if name == "contour":
@@ -483,7 +522,7 @@ def render(name: str, path: Path) -> None:
             tools(m, name)
         else:
             controls(m, name)
-        m.finish({k: 0.22 for k in m.parts})
+        m.finish({k: 0.32 for k in m.parts})
     render_frame(path)
     subprocess.run(
         [
