@@ -12063,7 +12063,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/UPGRADE/sonstige.txt",
-    "sha256": "6c92b807f50ac0aecaa6324a8a3b271201b11930ee900aca6a34179f0ac98bc7"
+    "sha256": "29c09c7c0033e278fe584f37a5b9829e6a03a3454c44a625991dcb491f8b3b25"
   },
   {
     "path": "UPGRADE/startsz1.bmp",
@@ -12096,7 +12096,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2p.png",
     "file": "english-overlay/UPGRADE/strakn2p.bmp",
-    "sha256": "99e7e8888910746ff4f464aaf6dc7ebd15162104db281c09e8eff83fe2a007ec"
+    "sha256": "dac8e5336c743923bec956b3c58970185e110241fc6fa087431e44e37042a3f9"
   },
   {
     "path": "UPGRADE/szenario.txt",

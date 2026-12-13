@@ -13,7 +13,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
+from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART, control
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE
 from info_box import INFO_BOX_ART
@@ -145,6 +145,9 @@ def main() -> None:
                             assert expected is not None
                             expected = [expected[0], FIELD_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
+                        if path.stem.upper() in {"STRAKN2", "STRAKN2P"}:
+                            button = control(image.size, path.stem.upper())
+                            assert image.convert("RGB").tobytes() == button.tobytes(), path
                         if path.stem.upper() in NEWS_ART:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * NEWS_SCALE, image.height * NEWS_SCALE)
@@ -418,6 +421,10 @@ def main() -> None:
                     lines = raw.splitlines()
                     assert len(lines) == 271 and all(line.endswith(b"*") for line in lines[1:]), path
                 assert not raw.replace(b"\r\n",b"").count(b"\n"), path
+
+    upgrade = ROOT / "english-overlay" / "UPGRADE"
+    for name in ("sonstige.txt", "schluss.txt", "szenario.txt"):
+        assert (upgrade / name).read_bytes() == (upgrade.parent / "TEXTE" / name.upper()).read_bytes(), name
 
     for english_edition in (False, True):
         pack = ROOT / "pack"
