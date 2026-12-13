@@ -1901,7 +1901,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS1.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "ef140ac438e940602eff402ae978a77fd1bb3b6a7c0882c093113fff924b4ab2"
+    "sha256": "1462b7530a85e7113b6cc77f5f658a305bafe2bdd70aa16ce29317e859858c7f"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1914,7 +1914,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS5.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "5e0d071a3cadb67b9ff01052bbfc13d652f006f50a32f4ab7384f5e2270110cb"
+    "sha256": "3ac35f4183d8b41fcb39399b55fd12d6be91b4ca0cb6635c3e1db90c9d541a05"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -1927,7 +1927,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS6.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "5778a20333c9f7853f997db5b795c34e4c6f1a2e49042824a371f67ecf9df45e"
+    "sha256": "8b62f9f2b940d556f11b9b81943448ec41a851cc8c29ebb2b58485a134bd6c4e"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -1940,7 +1940,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS9.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "dc6228284f4d9d4666ae8a3e08dd0c5df7b3c2f29d0c2c6fd5ec39d982327f03"
+    "sha256": "da73358062ff208e760e3c439f0659b34c1549caaa3ff34c91a41e728e4f59f3"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",

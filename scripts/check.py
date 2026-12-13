@@ -458,6 +458,9 @@ def main() -> None:
                                     (0, 0, 0), (255, 255, 255),
                                 }
                                 assert colors == expected, (path, bank, x, y)
+                                sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
+                                black = sprite.convert("L").point(lambda level: 0 if level else 255)
+                                assert black.tobytes() == mask.convert("L").tobytes(), (path, bank, x, y)
                                 if bank == 9 and line in front_landmark_frames:
                                     # The full front edge must survive terrain redraws on both sides.
                                     assert mask.crop((0, height - 24, width, height - 23)).getbbox() is None, (path, x, y)

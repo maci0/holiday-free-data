@@ -387,7 +387,12 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
                         start = 32 - left
                         tile.paste((0, 0, 0, 0), (start, 0, start + 32, BUNGALOW_HEIGHT))
                     paste_masked_tile(sheet, tile, x, top + (2 * orientation + frame) * BUNGALOW_HEIGHT)
-    return sheet.filter(ImageFilter.UnsharpMask(radius=.85, percent=38, threshold=5))
+    sharp = sheet.filter(ImageFilter.UnsharpMask(radius=.85, percent=38, threshold=5))
+    # Soften sharpening halos without tinting the black clearing pixels or masks.
+    shade = sharp.convert("L").point(lambda level: max(0, 255 - level * 4))
+    shade = ImageChops.multiply(shade, sheet.convert("L").point(lambda level: 255 if level else 0))
+    sharp.paste((30, 42, 48), mask=shade)
+    return sharp
 
 
 def positions() -> list[str]:

@@ -4,6 +4,10 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
+| HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
+| --- | --- |
+| [![Nine landmarks on a hillside by the river](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Terrace hotels and bungalows by a crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
+
 | English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
 | --- | --- |
 | [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |
@@ -87,7 +91,7 @@ News speech, MIDI and movie audio use the game's existing playback paths.
 
 ### Bilingual HD preview
 
-Use the `feature/holiday-hd` source branch. The HD build checks both retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
+Use the [HD source branch](https://github.com/maci0/holidaydecomp/tree/feature/holiday-hd). The HD build checks both retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
 
 ```sh
 ../holidaydecomp/build.sh hd
