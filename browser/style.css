@@ -2,7 +2,7 @@
   color-scheme: light;
   --ink: #18322f;
   --soft: #46615c;
-  --paper: #faf8f1;
+  --paper: #f6f9f9;
   --line: #c6d4cb;
   --washed: #e1ede5;
   --accent: #185a50;
@@ -19,6 +19,7 @@ header {
 }
 .masthead, main { width: min(88rem, 100%); margin: auto; padding-inline: clamp(1rem, 4vw, 3.5rem); }
 .masthead { padding-block: 2.15rem; display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; }
+header nav { display: flex; gap: 1.5rem; flex-wrap: wrap; }
 header a { color: #fce0aa; text-underline-offset: .25em; }
 .section { margin: 0 0 .3rem; font-size: .78rem; font-weight: 650; text-transform: uppercase; letter-spacing: .12em; }
 h1 { margin: 0; font: 2.75rem/1.05 Georgia, serif; }
@@ -33,8 +34,10 @@ main { padding-block: 1.6rem 2.5rem; }
   display: block; width: 100%; height: auto;
   border: 1px solid var(--line); border-radius: .4rem;
 }
+.screenshot-grid img[src$=".webp"] { background: #26343d; }
 .screenshot-grid figcaption { margin-top: .4rem; color: var(--soft); font-size: .85rem; }
 #filters { display: grid; grid-template-columns: 2fr repeat(3, 1fr); gap: .75rem; }
+#search { scroll-margin-top: 3rem; }
 label { display: grid; gap: .35rem; font-size: .85rem; font-weight: 600; }
 input, select, button { font: inherit; color: inherit; }
 input, select { width: 100%; min-height: 2.55rem; padding: .4rem .6rem; border: 1px solid #819990; border-radius: .3rem; background: white; }
@@ -50,7 +53,7 @@ button:disabled { opacity: .48; cursor: default; }
 #grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(12rem,100%),1fr)); list-style: none; gap: .75rem; margin: 0; padding: 0; }
 .card {
   width: 100%; height: 100%; display: block; text-align: left; padding: 0;
-  border: 1px solid var(--line); border-radius: .4rem; overflow: hidden; background: #fffdf7;
+  border: 1px solid var(--line); border-radius: .4rem; overflow: hidden; background: white;
 }
 .card:hover { border-color: var(--accent); background: #f2f8f2; }
 .figure { height: 7.25rem; display: grid; place-items: center; background: var(--washed); overflow: hidden; }

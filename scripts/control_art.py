@@ -276,9 +276,19 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
     face = PRESSED_FACE if pressed else FACE
     if name.startswith(("HIGHBU", "STRAKN")):
         face = "#226064" if pressed else "#515359"
-    for hue,color in PLAYER_COLORS.items():
-        if name.startswith("ST"+hue):
-            face = color
+    swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None
+    if swatch:
+        rectangle((0, 0, w-1, h-1), fill="#2f3137")
+        rectangle((1, 1, w-2, h-2), fill="#20222a", outline=PAPER if pressed else "#74737b")
+        rectangle((3, 3, w-4, h-4), fill=swatch)
+        if pressed:
+            points = [(u*scale, v*scale) for u, v in ((4, 8), (7, 11), (12, 5))]
+            d.line(points, fill="#342f30", width=4*scale, joint="curve")
+            d.line(points, fill=PAPER, width=2*scale, joint="curve")
+        else:
+            rectangle((3, 3, w-4, 3), fill="#ffe8b6")
+            rectangle((4, 4, 6, 4), fill=PAPER)
+        return image
     border = max(1,min(3,min(size)//12))
     if min(size) > 3:
         rectangle((1,1,w-2,h-2),fill=face,outline=RIM,width=border)
@@ -304,9 +314,6 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         return native_icon("close", size, pressed, scale=scale)
     elif name.startswith(("MINIM","MINIMIZ")):
         return native_icon("minimize", size, pressed, scale=scale)
-    elif any(name.startswith("ST"+hue) for hue in PLAYER_COLORS):
-        if pressed:
-            rectangle((x-radius,y-radius,x+radius,y+radius),outline=PAPER,width=line)
     elif name.startswith(("GELD", "BIL")):
         paint_symbol(d, "coins", (x - radius) * scale, (y - radius) * scale, radius * 2 * scale)
     elif name.startswith(("KAMERA","TVKNOP")):

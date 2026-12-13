@@ -11,7 +11,7 @@ from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, ai
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, sized_cutouts
 from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE, atlas_position as landmark_position, landmark, landmark_tiles
 from landscape_art import LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS, landscape_artwork, landscape_position
-from sports_art import SPORTS_SLOTS, sports_position, sports_tiles
+from sports_art import SPORTS_SLOTS, sports_position
 
 WIDTH = 64
 HEIGHT = 32
@@ -438,10 +438,8 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         for x, y, tile in airport_tiles(art):
             paste_masked_tile(sheet, tile, x, y)
     if bank == "GFXHAUS6":
-        for x, y, tile in sports_tiles(art):
-            paste_masked_tile(sheet, tile, x, y)
-        ornaments, parks = landscape_artwork(art)
-        for x, y, tile in parks:
+        ornaments, facilities = landscape_artwork(art)
+        for x, y, tile in facilities:
             paste_masked_tile(sheet, tile, x, y)
         for kind, sprite in ornaments.items():
             tiles = square_building_tiles(sprite) if kind in LANDSCAPE_SQUARES else [sprite]
@@ -660,10 +658,14 @@ def map_palm(frame: int, scale: int) -> Image.Image:
     tile = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
     width, height = NATIVE_PALMS[frame % len(NATIVE_PALMS)][:2]
     tree = palm_tree((width + 5) * scale, min(29, height) * scale, frame)
-    draw = ImageDraw.Draw(tile)
-    for x, y, radius in ((33, 29, 4), (37, 28, 3), (41, 27, 5)):
-        draw.ellipse(((x-radius)*scale, (y-1)*scale, (x+radius)*scale, (y+1)*scale), fill="#536335")
-    tile.alpha_composite(tree, ((tile.width - tree.width) // 2, 29 * scale - tree.height))
+    left, base = (tile.width - tree.width) // 2, 29 * scale
+    # Project each tree from its own foot, including the bend in its trunk.
+    shadow = tree.getchannel("A").transform(
+        tile.size, Image.Transform.AFFINE, (1, 2, -left-2*base, 0, 4, tree.height-4*base),
+        Image.Resampling.BICUBIC,
+    )
+    tile.paste("#506332", (0, 0, *tile.size), shadow)
+    tile.alpha_composite(tree, (left, base-tree.height))
     return tile
 
 
@@ -672,35 +674,42 @@ def palm_tree(width: int, height: int, index: int) -> Image.Image:
     draw = ImageDraw.Draw(tree)
     lean = (.08, -.13, .04, -.08, .16, -.12, .1, -.04, -.16, .14)[index]
     crown = width * (.5 + lean * .35)
-    top = width * .34
+    top = width * .36
     for segment in range(40):
         t = segment / 39
         x = crown + width * lean * (1 - t) * (1 - 3 * t)
         y = height - width * .04 - (height - top - width * .04) * t
-        radius = width * (.062 - .021 * t)
+        radius = width * (.071 - .029 * t)
         draw.ellipse((x-radius, y-radius, x+radius, y+radius), fill="#583627")
         draw.ellipse((x-radius*.86, y-radius*.45, x+radius*.26, y+radius*.88),
                      fill="#f1c681" if segment % 3 else "#ad6b38")
 
+    for u, v in ((-.07, .06), (.07, .045), (0, .11)):
+        x, y, r = crown+u*width, top+v*width, width*.053
+        draw.ellipse((x-r, y-r, x+r, y+r), fill="#733e1c")
+        draw.ellipse((x-r, y-r, x+r*.46, y+r*.46), fill="#ed9c35")
     # Project arching fronds back to front at the map's 2:1 viewing angle.
     for tier in range(2):
         count = 9 - tier * 2
         angles = [math.tau * n / count + index * .83 + tier * .43 for n in range(count)]
         for angle in sorted(angles, key=math.sin):
             dx, depth = math.cos(angle), math.sin(angle)
-            length = width * (.46 - tier * .1)
-            light = round(26 * (depth - dx) + 40 * tier)
+            length = width * (.47 - tier * .12) * (.96 + .07 * math.sin(index + angle * 3))
+            light = round(32 * (depth - dx) + 48 * tier)
+            rib = []
             for step in range(22):
                 t = step / 22
                 x = crown + dx * length * t
                 y = top + length * t * (.5 * depth - 1.24 + (1.41 - .65 * tier) * t)
-                spread = length * (.11 + .1 * math.sin(math.pi * t)) * (1 - t**3)
+                spread = length * (.12 + .155 * math.sin(math.pi * t)) * (1 - t**3)
                 for side in (-1, 1):
-                    tint = light + (25 if side == 1 else -8) + step
-                    color = (max(8, 29 + tint), 81 + tint, max(20, 48 + tint // 5))
+                    tint = light + (26 if side == 1 else -8) + step + (13 if step % 4 == 0 else 0)
+                    color = (max(8, 37 + tint), 83 + tint, max(20, 52 - tint // 6))
                     tip = (x - side * depth * spread + dx * spread * .55,
                            y + (.65 + .5 * side * dx) * spread)
-                    draw.line((x, y, *tip), fill=color, width=max(1, width // 31))
+                    draw.polygon(((x, y), tip, (x+dx*length*.092, y+depth*length*.046)), fill=color)
+                rib.append((x, y))
+            draw.line(rib, fill="#d5cf67" if tier else "#79a541", width=max(1, width//65))
     return tree
 
 

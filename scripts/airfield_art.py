@@ -51,7 +51,17 @@ def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image
     )[tier]
     center = (near + far) / 2
     rectangle((inset-.07, near-.06, width-inset+.07, far+.10), "#b09d70")
-    rectangle((inset, near, width-inset, far), "#4b5555")
+    rectangle((inset, near, width-inset, far), "#424d50")
+    rectangle((inset+.03, near+.08, width-inset-.03, far-.08), "#535c5d")
+    for i in range(1, width * 2):
+        u = i / 2
+        rectangle((u, near+.08, u+.008, far-.08), "#424949")
+        for v in (near-.04, far+.04):
+            rectangle((u-.035, v-.032, u+.035, v+.032), "#674d33")
+            rectangle((u-.027, v-.04, u+.027, v+.009), "#fff2a8")
+    for offset in (-.115, .075):
+        for u in (inset+.30, width-inset-.93):
+            rectangle((u, center+offset, u+.63, center+offset+.04), "#41494b")
     rectangle((inset+.06, near+.03, width-inset-.06, near+.06), "#c9d0c4")
     rectangle((inset+.06, far-.06, width-inset-.06, far-.03), "#c9d0c4")
     for dash in range(2, width * 3 - 2):
@@ -65,6 +75,7 @@ def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image
     rectangle((stand-.25, far-.06, stand+.25, rows-.29), "#7b7e71")
     rectangle((stand-.71, rows-.86, stand+.47, rows-.16), "#b3a68b")
     rectangle((stand-.022, far+.10, stand+.022, rows-.58), "#e0bb69")
+    stand_width = .47
     if tier >= 3:
         taxiway = rows - 1.07
         stand_width = (1.15, 1.4, 1.85)[tier-3]
@@ -72,9 +83,22 @@ def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image
         for edge in (inset+.51, width-inset-.51):
             rectangle((edge-.12, far, edge+.12, taxiway), "#777c72")
         rectangle((stand-stand_width, rows-.90, stand+stand_width, rows-.16), "#b3a68b")
+        rectangle((inset+.51, taxiway-.015, width-inset-.51, taxiway+.015), "#ebbc63")
+        for edge in (inset+.51, width-inset-.51):
+            rectangle((edge-.015, far+.02, edge+.015, taxiway), "#ebbc63")
         for gate in range(-1, 2):
             offset = stand + gate * .64
             rectangle((offset-.015, rows-.87, offset+.015, rows-.48), "#f0ca79")
+    for i in range(-int(stand_width*4), int(stand_width*4)+1):
+        u = stand + .25*i + .09
+        rectangle((u, rows-.86, u+.012, rows-.17), "#968e7e")
+    for y in (rows-.69, rows-.44, rows-.20):
+        rectangle((stand-stand_width, y, stand+stand_width, y+.012), "#948973")
+    # Red and white boundary boards flank the approaches.
+    for x in (inset*.5, width-inset*.5):
+        for i in range(5):
+            y = center + (i-2)*.086
+            rectangle((x-.043, y, x+.043, y+.086), "#b94732" if i % 2 == 0 else "#fff4d3")
     return plane
 
 
@@ -84,11 +108,12 @@ def terminal_sprite(cutout: Image.Image, width: int = 45, height: int = 26) -> I
     return ImageOps.contain(cutout.crop(bounds), (width * SCALE, height * SCALE), Image.Resampling.LANCZOS)
 
 
-def surface_mask() -> Image.Image:
+def surface_mask(overlap: int = 0) -> Image.Image:
     ground_mask = Image.new("L", (64 * SCALE, CELL))
-    ImageDraw.Draw(ground_mask).polygon(
-        ((32*SCALE, 0), (64*SCALE-1, 16*SCALE), (32*SCALE, 32*SCALE-1), (0, 16*SCALE)), fill=255
-    )
+    draw = ImageDraw.Draw(ground_mask)
+    for y in range(CELL):
+        inset = max(0, abs(2*y + 1 - CELL) - overlap)
+        draw.line((inset, y, 2*CELL-1-inset, y), fill=255)
     return ground_mask
 
 
@@ -97,7 +122,7 @@ def surface_tile(plan: Image.Image, col: int, row: int, ground_mask: Image.Image
     ground = plan.transform(
         ground_mask.size, Image.Transform.AFFINE,
         (.5, 1., (col-.5)*CELL, -.5, 1., (row+.5)*CELL),
-        Image.Resampling.BICUBIC,
+        Image.Resampling.BICUBIC, fillcolor="#829e54",
     )
     ground.putalpha(ground_mask)
     tile.alpha_composite(ground, (0, SURFACE_LIFT*SCALE))
@@ -120,7 +145,7 @@ def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, i
             terminals.append(terminal_sprite(
                 source.crop((x, y, x+cell_width, y+cell_height)).convert("RGBA"), width, height
             ))
-    ground_mask = surface_mask()
+    ground_mask = surface_mask(SCALE)
     rotations = (None, Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)
     tiles = []
     previews = []

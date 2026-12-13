@@ -404,6 +404,12 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     name = path.stem.lower()
     intro = name in {"sunflow", "titel"}
     fps = (15 if path.stem.lower()=="sunflow" else (12 if path.parent.name=="FILMLO" else 25)) if intro else 16
+    if intro:
+        font = ImageFont.truetype("DejaVuSerif-Bold.ttf", h // 14)
+        shade = Image.new("L", (1, h))
+        shade.putdata([round(228 * max(0., (y/h - .68) / .32)**.85) for y in range(h)])
+        dusk = Image.new("RGB", (w, h), "#102633")
+        shade = shade.resize((w, h))
     duration = 6 if intro else 3
     scene_name = {
         "haitauch": "HAI",
@@ -433,9 +439,22 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
         else:
             zoom = 1 + .16*i/(fps*duration-1)
             view_w,view_h = round(w*2/zoom),round(h*2/zoom)
-            x,y = (w*2-view_w)//2,(h*2-view_h)//2
+            if name == "titel":
+                # Keep the entire wingspan in frame throughout the camera move.
+                x,y = round((w*2-view_w)*.94), round((h*2-view_h)*.22)
+            else:
+                x,y = (w*2-view_w)//2,(h*2-view_h)//2
             im = background.crop((x,y,x+view_w,y+view_h)).resize((w,h),Image.Resampling.LANCZOS)
-        if scene is None:
+        if intro:
+            im = Image.composite(dusk, im, shade)
+            d = ImageDraw.Draw(im)
+            center = w//2
+            line = round(h*.83)
+            for side in (-1, 1):
+                d.line((center+side*9, line, center+side*w//5, line), fill=SAND)
+            d.polygon(((center-4,line),(center,line-4),(center+4,line),(center,line+4)), fill=SAND)
+            d.text((center,h*.90), title, font=font, anchor="mm", fill="#fff4d1", stroke_width=1, stroke_fill=INK)
+        elif scene is None:
             d = ImageDraw.Draw(im)
             d.rectangle((0,h*.84,w,h), fill=INK)
             d.text((w/2,h*.915), title, font=font, anchor="mm", fill=SAND)
@@ -663,7 +682,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Six isometric airport tiers with dedicated runways and terminals"
             elif name == "gfxhaus6":
                 row["source"] = "art/sports-landscaping.webp"
-                row["method"] = "Sports facilities, park layouts, and landscape ornaments with native masks"
+                row["method"] = "Prerendered 3D sports grounds and gardens with painted landscape ornaments"
                 row["detailSource"] = "art/landscape-features.webp"
             elif name == "gfxhaus1":
                 row["source"] = "art/commercial-buildings.webp"
@@ -677,7 +696,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
         indexed = im if im.mode == "P" else im.quantize(colors=256)
         if name.upper() in BACKGROUND_COLORS or (
-            painted is not None and (name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS or name.upper() in ILLUSTRATED_PANELS)
+            painted is not None and (name.startswith(("bck", "tit")) or name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS or name.upper() in ILLUSTRATED_PANELS)
         ):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)

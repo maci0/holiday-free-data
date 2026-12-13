@@ -131,7 +131,16 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
     width, height = size
     pressed = name.endswith(("PR", "PRES"))
     image = Image.new("RGB", (width * scale, height * scale))
-    bevel(ImageDraw.Draw(image), (0, 0, width - 1, height - 1), pressed, scale)
+    draw = ImageDraw.Draw(image)
+    bevel(draw, (0, 0, width - 1, height - 1), pressed, scale)
+    if name in {"STKN", "STKNPR"}:
+        for y in range(2, height - 2):
+            tone = round(22 * y / height)
+            fill = (86 + tone, 68 + tone, 51 + tone) if pressed else (83-tone, 88-tone, 99-tone)
+            draw.rectangle((scale, y*scale, (width-1)*scale-1, (y+1)*scale-1), fill=fill)
+        for x in (10, width-10):
+            draw.polygon([((x+u)*scale, (height//2+v)*scale)
+                          for u,v in ((-2,0), (0,-2), (2,0), (0,2))], fill="#edc989")
     symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
                "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
     symbol = symbols.get(name)

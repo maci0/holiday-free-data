@@ -4,11 +4,11 @@ from math import ceil, cos, exp, floor, hypot, pi, sqrt
 from pathlib import Path
 from random import Random
 
-from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageFilter, ImageOps, ImageStat
+from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageOps, ImageStat
 
 WIDTH = 64
 SLOPES = 19
-MATERIAL_COLORS = ("#e4bf81", "#829e54", "#55a4aa", "#8a8752", "#2f657f")
+MATERIAL_COLORS = ("#edca8b", "#80a754", "#39a8ac", "#928862", "#236780")
 WATER = (2, 4)
 # Caustic wavelengths in cycles per pixel, line width in standard deviations, phase seed, and colour spread.
 RIPPLE_BAND = (.045, .13)
@@ -195,6 +195,54 @@ def terrain_tables() -> dict[str, list[str]]:
     }
 
 
+def seamless_land(material: Image.Image) -> Image.Image:
+    """Crossfade four samples along the two ground axes (32,16) and (-32,16)."""
+    source = ImageOps.fit(material, (128, 64), Image.Resampling.LANCZOS)
+    pixels = source.tobytes()
+    tile = Image.new("RGB", (64, 32))
+    for y in range(16):
+        for x in range(64):
+            u, v = (y/32 + x/64) % 1, (y/32 - x/64) % 1
+            rgb = [0., 0., 0.]
+            for i in (u, u-1):
+                for j in (v, v-1):
+                    weight = (1+cos(pi*i)) * (1+cos(pi*j)) / 4
+                    index = (32 + round(16*(i+j))) * 128 + 64 + round(32*(i-j))
+                    for channel, value in enumerate(pixels[3 * index : 3 * index + 3]):
+                        rgb[channel] += value * weight
+            color = tuple(map(round, rgb))
+            tile.putpixel((x, y), color)
+            tile.putpixel(((x+32) % 64, y+16), color)
+    return tile
+
+
+def route_overlay(color: Image.Image, slope: int, route: tuple[int, ...], river: bool) -> None:
+    left, right, bottom = SLOPE_CORNERS[slope]
+    scale = 8
+    layer = Image.new("RGBA", (WIDTH*scale, bottom*scale))
+    draw = ImageDraw.Draw(layer)
+    edges = ((16, (left+bottom)/2), (48, (right+bottom)/2), (48, right/2), (16, left/2))
+    cx, cy = 32*scale, (left+right+bottom)*scale//4
+    vectors = [(round(edges[d][0]*scale)-cx, round(edges[d][1]*scale)-cy) for d in route]
+    # Extend every layer past the diamond so adjacent tiles share a complete cross section.
+    bands = ((13, "#506941"), (11, "#9c9968"), (9, "#83d2bd"), (7, "#348f9d"), (4, "#247787")) if river else (
+        (9, "#685b49"), (8, "#d3ba8a"), (6, "#615f5a"), (4, "#76726b"))
+    for width, ink in bands:
+        radius = width * scale // 2
+        for dx, dy in vectors:
+            draw.line((cx,cy,cx+2*dx,cy+2*dy),fill=ink,width=2*radius)
+        draw.ellipse((cx-radius,cy-radius,cx+radius,cy+radius),fill=ink)
+    for dx, dy in vectors:
+        for step in (.35, .82):
+            u, v = cx+dx*step, cy+dy*step
+            if river:
+                draw.line((u-11,v+3,u+12,v-3),fill="#a5e3cd",width=4)
+            else:
+                draw.line((u-dx*.10,v-dy*.10,u+dx*.10,v+dy*.10),fill="#ffe7af",width=6)
+    overlay = layer.resize(color.size, Image.Resampling.LANCZOS)
+    color.paste(overlay, (0, 0), overlay)
+
+
 def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
     sheet = Image.new("RGB", size)
     with Image.open(master_path) as master:
@@ -204,6 +252,7 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
                          round((index + 1) * band_width) - 9, master.height)).convert("RGB")
             for index in range(len(MATERIAL_COLORS))
         ]
+    land = {i: seamless_land(m) for i, m in enumerate(materials) if i not in WATER}
     tiles = []
     for tile in range(INDICATORS):
         height, x, y, _, mx, my = RECTANGLES[tile]
@@ -224,14 +273,16 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
             outline.line((max(0, floor(left_inset) - 1), row,
                           min(WIDTH - 1, ceil(WIDTH - right_inset)), row), fill=255)
 
-        source = ImageOps.fit(materials[terrain], (WIDTH, height), Image.Resampling.LANCZOS)
         if terrain in WATER:
+            source = ImageOps.fit(materials[terrain], (WIDTH, height), Image.Resampling.LANCZOS)
             # Keep the master's colour range but draw crests that join across tile edges.
             stats = ImageStat.Stat(source)
             dark, light = (tuple(max(0, min(255, round(mean + sign * RIPPLE_SPREAD * spread)))
                                  for mean, spread in zip(stats.mean, stats.stddev, strict=True))
                            for sign in (-1, 1))
             source = ImageOps.colorize(ripples(height), black=dark, white=light)
+        else:
+            source = land[terrain].resize((WIDTH, height), Image.Resampling.BICUBIC)
         edge_color = ImageColor.getrgb(MATERIAL_COLORS[terrain])
         material_mean = ImageStat.Stat(source).mean
         texture = Image.merge("RGB", [
@@ -240,35 +291,13 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
         ])
         # Light from the left and slightly in front: slopes facing left or toward the viewer brighten.
         shade = 1 + (left - right) / 105 + (bottom - 32) / 120
-        texture = ImageEnhance.Brightness(texture).enhance(shade)
-        # Flat land keeps a shared border colour; water crests already match across the border.
-        interior = shape if terrain in WATER else shape.filter(ImageFilter.MinFilter(3))
-        shaded_edge = tuple(min(255, round(channel * shade)) for channel in edge_color)
-        color = Image.composite(texture, Image.new("RGB", shape.size, shaded_edge), interior)
-
+        color = ImageEnhance.Brightness(texture).enhance(shade)
         if tile >= GROUND_TILES:
-            interior = shape
-            art = ImageDraw.Draw(color)
-            edges = ((16, (left + bottom) // 2), (48, (right + bottom) // 2),
-                     (48, right // 2), (16, left // 2))
-            center = (31, (left + right + bottom) // 4)
-        if GROUND_TILES <= tile < RIVER_START:
-            _, route = ROADS[tile - GROUND_TILES]
-            for direction in route:
-                art.line((center, edges[direction]), fill="#6c6456", width=7)
-                art.line((center, edges[direction]), fill="#d3c4a2")
-        elif tile >= RIVER_START:
-            _, _, route = RIVERS[tile - RIVER_START]
-            for direction in route:
-                edge = edges[direction]
-                art.line((center, edge), fill="#4c7769", width=12)
-                art.line((center, edge), fill="#368393", width=9)
-                art.line((center, edge), fill="#79bfc0", width=3)
-            if len(route) == 1:
-                cx, cy = center
-                art.ellipse((cx-5, cy-3, cx+5, cy+3), fill="#368393", outline="#79bfc0")
+            river = tile >= RIVER_START
+            route = RIVERS[tile - RIVER_START][2] if river else ROADS[tile - GROUND_TILES][1]
+            route_overlay(color, slope, route, river)
         sheet.paste(color, (x, y), shape)
-        tiles.append((color, shape, interior, terrain, slope, x, y, mx, my, tile < GROUND_TILES))
+        tiles.append((color, shape, x, y, mx, my, tile < GROUND_TILES))
 
     draw_indicators(sheet)
     palette = sheet.quantize(colors=249)
@@ -283,14 +312,12 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
     tile_palette = Image.new("P", (1, 1))
     tile_palette.putpalette(shared + edges)
     indexed = sheet.quantize(palette=palette, dither=Image.Dither.NONE)
-    for color, shape, interior, terrain, slope, x, y, mx, my, write_mask in tiles:
+    for color, shape, x, y, mx, my, write_mask in tiles:
         # Dither colors within each tile and write the Win16 AND mask as exact bytes.
         bounds = (x, y, x + color.width, y + color.height)
         indexed.paste(254, bounds)
-        if slope == 16:
-            indexed.paste(249 + terrain, bounds, shape)
         indexed.paste(color.quantize(palette=tile_palette, dither=Image.Dither.FLOYDSTEINBERG),
-                      (x, y), interior if slope == 16 else shape)
+                      (x, y), shape)
         if write_mask:
             indexed.paste(255, (mx, my, mx + color.width, my + color.height))
             indexed.paste(254, (mx, my, mx + color.width, my + color.height), shape)

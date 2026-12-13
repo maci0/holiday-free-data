@@ -37,7 +37,7 @@ from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_S
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
 from painted_art import ILLUSTRATED_PANELS
-from terrain_art import RIVERS, ROADS, SLOPES
+from terrain_art import RIVERS, ROADS, SLOPES, seamless_land
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE
 from field_animation import EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, POND, POND_SIZES
@@ -318,7 +318,10 @@ def main() -> None:
                     for kind, count in ((11, 4), (12, 10), (13, 2), (14, 2), (31, 3), (52, 6), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
+                    with Image.open(ROOT / "art/sports-facilities.webp") as master:
+                        assert master.size == (3072, 1920) and master.mode == "RGBA"
                     surface_frames: set[tuple[int, bytes]] = set()
+                    interior_frames = set()
                     expected_count = 0
                     for expected_bank, kinds in ((4, AIRFIELD_SPRITES), (2, SPORTS_SLOTS | PARK_SLOTS)):
                         for kind in kinds:
@@ -330,6 +333,8 @@ def main() -> None:
                             assert all(int(line[:5]) == SURFACE_TILE_HEIGHT and
                                        int(line[30:35]) == SURFACE_LIFT for line in frames)
                             surface_frames.update((bank, line) for line in frames)
+                            interior_frames.update((bank, frames[r*columns+c])
+                                                   for r in range(1, height-1) for c in range(1, columns-1))
                             expected_count += count
                     assert len(surface_frames) == expected_count
                     commercial_frames: set[bytes] = set()
@@ -400,7 +405,8 @@ def main() -> None:
                                     assert mask.crop((0, height - 24, width, height - 23)).getbbox() is None, (path, x, y)
                                 if (bank, line) in surface_frames:
                                     for row in range(width // 2):
-                                        inset = abs(2*row + 1 - width // 2)
+                                        # Interior tiles must cover the terrain overlap on all four sides.
+                                        inset = abs(2*row + 1 - width // 2) - int((bank, line) in interior_frames)
                                         diamond = mask.crop((inset, SURFACE_LIFT + row,
                                                              width-inset, SURFACE_LIFT + row + 1))
                                         assert diamond.getbbox() is None, (path, x, y, row)
@@ -756,6 +762,10 @@ def check_render_tables(directory: Path) -> None:
         assert 0 <= turn < 127 and footprints[turn][1] == kind
         assert footprints[turn][3:5] == [height,width] or turn == kind
         assert sheet in {1,2,4,9}
+
+    with Image.open(ROOT / "art/terrain-materials.webp") as materials:
+        tile = seamless_land(materials.convert("RGB"))
+        assert tile.tobytes() == ImageChops.offset(tile, 32, 16).tobytes()
 
     ground = table("GROUNDNR",95,10)
     for count,first in ground:

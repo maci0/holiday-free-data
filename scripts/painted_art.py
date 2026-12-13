@@ -155,13 +155,17 @@ def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
                           centering=(.5, .42))
     shade = Image.new("L", banner.size)
     shade.putdata([
-        min(255, max(46, 155 - x // 3, (y - 136) * 8))
+        min(255, max(12, 159 - x // 2, (y - 139) * 7))
         for y in range(banner_height) for x in range(width)
     ])
     screen.paste(banner, (0, 0))
     screen.paste(panel, (0, 0, width, banner_height), shade)
     draw = ImageDraw.Draw(screen)
-    draw.line((0, 168, width - 1, 168), fill="#a89059")
+    draw.line((0, 167, width - 1, 167), fill="#1d2730")
+    draw.line((0, 168, width - 1, 168), fill="#c09a5e")
+    for side in (-1, 1):
+        draw.line((width//2+side*9, 164, width//2+side*65, 164), fill="#e0bd7b")
+    draw.polygon([(width//2+x, 164+y) for x, y in ((-5,0),(0,-4),(5,0),(0,4))], fill="#ffdf9b")
     draw.line((16, 213, width - 17, 213), fill="#6a6d75")
     draw.rectangle((0, 301, width - 1, height - 1), fill="#34363c")
     draw.line((0, 301, width - 1, 301), fill="#6a6d75")
@@ -202,7 +206,7 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
 
     scene = SCENES.get(name)
     if name.startswith(("BCK","TIT")):
-        scene = ("airstrip", .55, .43)
+        scene = ("airstrip", .88, .43)
     if not scene or min(size) < 64:
         return None
     filename,x,y = scene

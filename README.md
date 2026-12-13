@@ -74,9 +74,14 @@ News speech, MIDI and movie audio use the game's existing playback paths.
 
 ## Build
 
-Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
+Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans and Serif, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-To regenerate the checked-in landmark renders from their 3D models, use Blender 4.2 or newer and ImageMagick. Run `blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py` before building the pack.
+To regenerate the checked-in [landmarks](art/landmark-renders.webp) and [sports grounds and gardens](art/sports-facilities.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
+```
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
 Use `python scripts/inventory.py GAME_DIR --building-geometry` to audit original building geometry. Both editions report the same footprints, frame counts, sprite sizes and offsets, and palm dimensions. The build uses those footprints and palm dimensions. Building atlas rectangles still use the replacement layout.
