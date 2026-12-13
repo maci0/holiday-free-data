@@ -20,7 +20,7 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 | **German edition · Westwind results** | **English edition · West wind results** |
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
-The [grass render](art/grass.webp) contains 138,000 blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
+The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [grass render](art/grass.webp) contains 138,000 blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
 
 ## Browse the catalog
 
@@ -30,11 +30,12 @@ Run from the repository root.
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Open the [published asset browser](https://maci0.github.io/holiday-free-data/). Filter by edition or format and open a row to preview or download the asset. Artwork previews show the full-resolution master beside the game-size version. Audio rows link to lossless masters where available. For a local checkout, open [the local browser](http://127.0.0.1:8000/browser/) after starting the server above.
+Open the [published asset browser](https://maci0.github.io/holiday-free-data/). Filter by edition or format and open a row to preview or download the asset. Artwork previews show the full-resolution master beside the game-size version. Switch **24-bit color** off to check the indexed version. Audio rows pair the lossless master with the game sound or a rendered music preview. For a local checkout, open [the local browser](http://127.0.0.1:8000/browser/) after starting the server above.
 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
+- `hd/` contains 189 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
@@ -57,7 +58,7 @@ Individual assets still need in-game verification.
 
 In the [English game at 640 × 480](screenshots/river-seams.png), orange dots trace the tile edges beside the river bend in the upper right. The [renderer](https://github.com/maci0/holidaydecomp/blob/fb92bf622ba2bc4d1754af65e247796880358503/src/main/DARSTELL.PAS#L650-L718) can combine overlapping pixels with `SRCPAINT` without first clearing the overlap. Roads use the same drawing sequence, but the artifact has only been confirmed on rivers.
 
-The experimental renderer change was reverted. The [current hills screenshot](screenshots/island-hills.png) shows the remaining seams with the unmodified renderer.
+The 640 × 480 builds retain the original drawing sequence. The [current hills screenshot](screenshots/island-hills.png) shows the remaining seams with the unmodified renderer.
 
 ## Running a source build
 
@@ -84,16 +85,28 @@ The replacement WaveMix library mixes up to four sound effects through one
 Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
 News speech, MIDI and movie audio use the game's existing playback paths.
 
+### Bilingual HD preview
+
+Use the `feature/holiday-hd` source branch. The HD build checks both retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
+
+```sh
+../holidaydecomp/build.sh hd
+./install.sh hd ../holidaydecomp/dist/HOLIDAYHD.EXE ./game-hd
+```
+
+The HD installer also needs Python 3, Pillow and FFmpeg. It writes 24-bit BMPs from the RGB images and converts both languages’ news recordings to 24 kHz, 16-bit mono. The effects mixer still uses 8-bit PCM. Choose a language on launch or run `HOLIDAYHD.EXE /de` or `HOLIDAYHD.EXE /en` from the game directory. Both languages use the same twelve challenges. This preview uses the Win16 toolchain.
+
 ## Build
 
 Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans and Serif, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-To regenerate the grass, [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
+To regenerate the grass, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/palm_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/resort_render.py
 ```
 

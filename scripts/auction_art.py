@@ -109,13 +109,14 @@ def auction_paddles(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     return native, canvas
 
 
-def auction_art(name: str, size: tuple[int, int], path: Path) -> Image.Image:
+def auction_art(name: str, size: tuple[int, int], path: Path, *, truecolor: bool = False) -> Image.Image:
     picture, base = auction_scene(path)
     # Use one palette for opaque animation patches and the surrounding scene.
-    palette = picture.quantize(colors=256)
     if name == "AUKTBILD":
         assert picture.size == size
-        return picture.quantize(palette=palette, dither=Image.Dither.NONE)
+        if truecolor:
+            return picture
+        return picture.quantize(palette=picture.quantize(colors=256), dither=Image.Dither.NONE)
     sheet = Image.new("RGB", size)
     for kind, ((x, y, w, h), positions) in enumerate(zip(PATCHES, FRAME_POSITIONS, strict=True)):
         for frame, (left, top) in enumerate(positions):
@@ -124,4 +125,4 @@ def auction_art(name: str, size: tuple[int, int], path: Path) -> Image.Image:
             tile = base.crop((x, y, x + w, y + h))
             decoration(tile, kind, frame)
             sheet.paste(tile, (left, top))
-    return sheet.quantize(palette=palette, dither=Image.Dither.NONE)
+    return sheet if truecolor else sheet.quantize(palette=picture.quantize(colors=256), dither=Image.Dither.NONE)

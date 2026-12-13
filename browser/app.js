@@ -48,6 +48,9 @@ async function details(row) {
     master.href = url(row.source);
     master.textContent = ["mid", "wav"].includes(row.kind) ? "Open lossless audio" : "View full-resolution artwork";
   }
+  const hd = byId("hd-artwork");
+  hd.hidden = !row.truecolor;
+  if (row.truecolor) hd.href = url(row.truecolor);
   const detailSource = byId("detail-source");
   detailSource.hidden = !row.detailSource;
   if (row.detailSource) detailSource.href = url(row.detailSource);
@@ -68,14 +71,32 @@ async function details(row) {
     if (compareArtwork) {
       const artwork = create("img", {src: url(row.source), alt: `Full-resolution artwork for ${row.path}`});
       const comparison = create("div", {className: "artwork-comparison"});
-      comparison.append(previewPanel("Full-resolution artwork", artwork),
-        previewPanel("Game-size preview", gamePreview));
+      const gamePanel = previewPanel("Game-size preview", gamePreview);
+      if (row.truecolor && !row.comparisonPreview) {
+        const toggle = create("input", {type: "checkbox", checked: true});
+        const label = document.createElement("label");
+        label.append(toggle, " 24-bit color");
+        gamePanel.querySelector("figcaption").append(label);
+        gamePreview.src = url(row.truecolor);
+        toggle.onchange = () => { gamePreview.src = toggle.checked ? url(row.truecolor) : path; };
+      }
+      comparison.append(previewPanel("Full-resolution artwork", artwork), gamePanel);
       media.append(comparison);
     } else {
       media.append(gamePreview);
     }
   } else if (["mid", "wav"].includes(row.kind)) {
-    media.append(create("audio", {src: path, controls: true, preload: "metadata"}));
+    const comparison = create("div", {className: "artwork-comparison audio-comparison"});
+    const clips = [["Lossless master", url(row.source)], [row.kind === "mid" ? "Score preview" : "Game audio", path]];
+    for (const [label, src] of clips) {
+      const player = create("audio", {src, controls: true, preload: "metadata"});
+      player.setAttribute("aria-label", label);
+      player.onplay = () => {
+        for (const other of comparison.querySelectorAll("audio")) if (other !== player) other.pause();
+      };
+      comparison.append(previewPanel(label, player));
+    }
+    media.append(comparison);
   } else {
     const text = create("pre", {textContent: "Loading preview…"});
     media.append(text);
@@ -129,7 +150,9 @@ byId("filters").addEventListener("input", () => { page = 0; render(); });
 byId("prev").addEventListener("click", () => { page--; render(); });
 byId("next").addEventListener("click", () => { page++; render(); });
 dialog.addEventListener("close", () => {
-  if (!dialog.open) media.replaceChildren();
+  if (dialog.open) return;
+  for (const player of media.querySelectorAll("audio, video")) player.pause();
+  media.replaceChildren();
 });
 
 try {

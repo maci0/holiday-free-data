@@ -2,14 +2,15 @@
 set -eu
 
 if [ "$#" -ne 3 ]; then
-    echo 'Usage: ./install.sh german|english SOURCE_EXE NEW_DIRECTORY' >&2
+    echo 'Usage: ./install.sh german|english|hd SOURCE_EXE NEW_DIRECTORY' >&2
     exit 2
 fi
 
 case "$1" in
     german) executable=HOLIDAY.EXE ;;
     english) executable=HOLIDAYE.EXE ;;
-    *) echo 'Choose german or english.' >&2; exit 2 ;;
+    hd) executable=HOLIDAYHD.EXE ;;
+    *) echo 'Choose german, english or hd.' >&2; exit 2 ;;
 esac
 
 if [ ! -f "$2" ] || [ ! -s "$2" ]; then
@@ -29,8 +30,11 @@ stage=$(mktemp -d "$destination_parent/.holiday-install.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 mkdir "$stage/game"
 cp -R -- "$root/pack/." "$stage/game/"
-if [ "$1" = english ]; then
+if [ "$1" != german ]; then
     cp -R -- "$root/english-overlay/." "$stage/game/"
+fi
+if [ "$1" = hd ]; then
+    python3 "$root/scripts/hd.py" "$stage/game"
 fi
 cp -- "$2" "$stage/game/$executable"
 "$root/runtime/build.sh" "$stage/runtime"

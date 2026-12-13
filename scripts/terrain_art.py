@@ -243,7 +243,7 @@ def route_overlay(color: Image.Image, slope: int, route: tuple[int, ...], river:
     color.paste(overlay, (0, 0), overlay)
 
 
-def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
+def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = False) -> Image.Image:
     sheet = Image.new("RGB", size)
     with Image.open(master_path) as master:
         band_width = master.width / len(MATERIAL_COLORS)
@@ -302,6 +302,12 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
         tiles.append((color, shape, x, y, mx, my, tile < GROUND_TILES))
 
     draw_indicators(sheet)
+    if truecolor:
+        for color, shape, x, y, mx, my, write_mask in tiles:
+            if write_mask:
+                sheet.paste("white", (mx, my, mx + color.width, my + color.height))
+                sheet.paste("black", (mx, my, mx + color.width, my + color.height), shape)
+        return sheet
     palette = sheet.quantize(colors=249)
     colors = palette.getpalette()
     assert colors is not None

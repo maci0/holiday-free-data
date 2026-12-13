@@ -394,6 +394,31 @@ def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
                    input=input_data, check=True)
 
 
+def speech_audio(master: Path, path: Path, *, hd: bool = False) -> None:
+    rate = 24000 if hd else 22050
+    ffmpeg("-i",str(master),"-af","highpass=f=75,loudnorm=I=-18:TP=-2:LRA=6",
+           "-ac","1","-ar",str(rate),"-c:a","pcm_s16le" if hd else "pcm_u8",str(path))
+    with wave.open(str(path), "rb") as audio:
+        params = audio.getparams()
+        samples = audio.readframes(params.nframes)
+    assert params[:3] == (1, 2 if hd else 1, rate), path
+    if hd:
+        # Keep soft consonants ahead of the first vowel.
+        onset = next((i for i, (s,) in enumerate(struct.iter_unpack("<h", samples)) if abs(s) > 100), params.nframes)
+    else:
+        onset = next((i for i, sample in enumerate(samples) if abs(sample - 128) > 3), params.nframes)
+    if (rate // 5 if hd else rate // 2) < onset < params.nframes:
+        shift = (onset - rate // 8) * params.sampwidth
+        # Move quiet lead-in to the end without shortening the monitor's playback.
+        with wave.open(str(path), "wb") as audio:
+            audio.setparams(params)
+            audio.writeframes(samples[shift:] + (b"\0" if hd else b"\x80") * shift)
+        # Older wave writers omit RIFF's pad byte after odd-length PCM data.
+        raw = path.read_bytes()
+        if len(raw) % 2:
+            path.write_bytes(raw[:4] + struct.pack("<I", len(raw) - 7) + raw[8:] + b"\0")
+
+
 def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str) -> Path | None:
     # Cinepak's 4x4 blocks require whole dimensions.
     w,h = (max(4,(n+3)//4*4) for n in size)
@@ -679,7 +704,7 @@ def build(entry: Entry) -> dict[str, object]:
             elif name == "gfxpalm2":
                 row["source"] = "art/palm-grove.webp"
                 row["detailSource"] = "art/map-palms.webp"
-                row["method"] = "Eight projected palm crowns with native sprite masks"
+                row["method"] = "Eight prerendered coconut palms with ringed trunks and native masks"
             elif name == "granim2":
                 row["source"] = "art/secondary-animations.webp"
                 row["method"] = "Resort, venue, wildlife and terrain selection animations at native dimensions"
@@ -703,14 +728,29 @@ def build(entry: Entry) -> dict[str, object]:
                 row["detailSource"] = "art/landscape-features.webp"
             elif name == "gfxhaus1":
                 row["source"] = "art/commercial-buildings.webp"
-                row["detailSource"] = "art/resort-buildings.webp"
-                row["method"] = "Distinct dining and shop buildings with native masks"
+                row["detailSource"] = "art/palm-renders.webp"
+                row["method"] = "Dining, shops and ten prerendered island palms with projected shadows"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
         if name.upper() in MENU_ICON_PANELS and "source" not in row:
             row["source"] = "art/menu-symbols.webp"
             row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
+        # Keep exact RGB samples before palette reduction, including the shared animation patches.
+        rgb = im
+        if name.startswith("gfxgrou"):
+            rgb = ground_atlas(im.size, ART / "terrain-materials.webp", truecolor=True)
+        elif name in {"tvbild", "tvanim"}:
+            _, rgb = monitor(im.size, name.upper(), ART, truecolor=True)
+        elif name in {"auktbild", "auktanim"}:
+            rgb = auction_art(name.upper(), im.size, ART / "harbor-auction.webp", truecolor=True)
+        hd = (ROOT / "hd" / relative).with_suffix(".png")
+        if rgb.getcolors(256) is None:
+            hd.parent.mkdir(parents=True, exist_ok=True)
+            rgb.convert("RGB").save(hd)
+            row["truecolor"] = hd.relative_to(ROOT).as_posix()
+        else:
+            hd.unlink(missing_ok=True)
         indexed = im if im.mode == "P" else im.quantize(colors=256)
         if name.upper() in BACKGROUNDS or (
             painted is not None and (name.startswith(("bck", "tit")) or name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS or name.upper() in ILLUSTRATED_PANELS)
@@ -743,22 +783,7 @@ def build(entry: Entry) -> dict[str, object]:
         if relative.parts[0].startswith(("SPRADEU","SPRACHE")):
             master_path = english.SPEECH_ALIASES.get(entry["path"], entry["path"])
             master = (SPEECH_MASTERS / master_path).with_suffix(".flac")
-            ffmpeg("-i",str(master),"-af","highpass=f=75,loudnorm=I=-18:TP=-2:LRA=6",
-                   "-ac","1","-ar",str(rate),"-c:a","pcm_u8",str(path))
-            with wave.open(str(path), "rb") as audio:
-                params = audio.getparams()
-                samples = audio.readframes(params.nframes)
-            onset = next((i for i, sample in enumerate(samples) if abs(sample - 128) > 3), len(samples))
-            if rate // 2 < onset < len(samples):
-                shift = onset - rate // 8
-                # Move quiet lead-in to the end without shortening the monitor's playback.
-                with wave.open(str(path), "wb") as audio:
-                    audio.setparams(params)
-                    audio.writeframes(samples[shift:] + b"\x80" * shift)
-                # Older wave writers omit RIFF's pad byte after odd-length PCM data.
-                raw = path.read_bytes()
-                if len(raw) % 2:
-                    path.write_bytes(raw[:4] + struct.pack("<I", len(raw) - 7) + raw[8:] + b"\0")
+            speech_audio(master, path)
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
         else:

@@ -102,7 +102,7 @@ def monitor_background(studio: Image.Image) -> Image.Image:
     return image
 
 
-def monitor(size: tuple[int, int], name: str, art: Path) -> tuple[Image.Image, Image.Image]:
+def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = False) -> tuple[Image.Image, Image.Image]:
     if name in {"TVBILD", "TVANIM"}:
         with Image.open(art / "news-presenter.webp") as portrait:
             side = STUDIO_SIZE * NEWS_SCALE
@@ -115,7 +115,8 @@ def monitor(size: tuple[int, int], name: str, art: Path) -> tuple[Image.Image, I
         indexed.paste(native_poses[0], STUDIO)
         indexed.paste(animation(native_poses, 1), (0, 319))
         # A shared palette keeps the independently blitted face crops matched to the surrounding portrait.
-        indexed = indexed.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+        if not truecolor:
+            indexed = indexed.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
         if name == "TVBILD":
             return background, indexed.crop((0, 0, 352, 319))
         return animation(poses, NEWS_SCALE), indexed.crop((0, 319, 200, 355))

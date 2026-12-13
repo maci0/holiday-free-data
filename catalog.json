@@ -909,6 +909,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/work-stoppage.webp",
+    "truecolor": "hd/GRAFIK/ARBFAUL.png",
     "preview": "browser/previews/de/GRAFIK/ARBFAUL.png",
     "file": "pack/GRAFIK/ARBFAUL.BMP",
     "sha256": "aa2bdea0fdb1c8230addc2e092980a4d15b6ece204b0d35febfd21ae28d83f3f"
@@ -920,6 +921,7 @@
     "method": "Palette-matched auction animation frames",
     "edition": "Shared",
     "source": "art/harbor-auction.webp",
+    "truecolor": "hd/GRAFIK/AUKTANIM.png",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
     "sha256": "651b7e343f169774f6cd1a15331c8f36cd201a48ccde4e52ca60676a59121877"
@@ -931,6 +933,7 @@
     "method": "Painted harbor auction room",
     "edition": "Shared",
     "source": "art/harbor-auction.webp",
+    "truecolor": "hd/GRAFIK/AUKTBILD.png",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
     "sha256": "c136fe1168962ccd5acaa022526906440ce0cccfb824045a0d25d4331bff6000"
@@ -953,6 +956,7 @@
     "method": "Supersampled bidder paddles and binary native transparency mask",
     "edition": "Shared",
     "source": "art/auction-paddles.webp",
+    "truecolor": "hd/GRAFIK/AUKTHAND.png",
     "preview": "browser/previews/de/GRAFIK/AUKTHAND.png",
     "file": "pack/GRAFIK/AUKTHAND.BMP",
     "sha256": "a0ee675336fac50cf2e10f10dc2dfb6f01884c3790fee460a8edacc3faa9dbaf"
@@ -1008,6 +1012,7 @@
     "method": "Aircraft, harbor vessels, road traffic, terrain arrows, and incident effects in native frames",
     "edition": "Shared",
     "source": "art/transport-and-map-animations.webp",
+    "truecolor": "hd/GRAFIK/AUTO.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
@@ -1020,6 +1025,7 @@
     "method": "Supersampled terrain backdrop for the construction preview",
     "edition": "Shared",
     "source": "art/construction-grass.webp",
+    "truecolor": "hd/GRAFIK/BACKGRAS.png",
     "preview": "browser/previews/de/GRAFIK/BACKGRAS.png",
     "file": "pack/GRAFIK/BACKGRAS.BMP",
     "sha256": "b1a2f33b37082edf08a2b2490984e716eaede41c5301520dba9a6420c0de9400"
@@ -1042,6 +1048,7 @@
     "method": "Construction panel fitted to the native preview and list bounds",
     "edition": "Shared",
     "source": "art/construction-bauwin1.webp",
+    "truecolor": "hd/GRAFIK/BAUWIN1.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
     "sha256": "5a56c7e40031b9a166c666a4b32a512a9f669f431b38c2944ba543cf720e273b"
@@ -1053,6 +1060,7 @@
     "method": "Construction panel fitted to the native preview and list bounds",
     "edition": "Shared",
     "source": "art/construction-bauwin2.webp",
+    "truecolor": "hd/GRAFIK/BAUWIN2.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
     "sha256": "8ca34585761e4a6c43313c607fd6d7b4e0db219745efe159130b72571ffd94bb"
@@ -1064,6 +1072,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/BCK10X76.png",
     "preview": "browser/previews/de/GRAFIK/BCK10X76.png",
     "file": "pack/GRAFIK/BCK10X76.BMP",
     "sha256": "b8339dfc8fb6480e2bda53b083042916e506c53dc27c23b90d1c2dbf4b37a284"
@@ -1075,6 +1084,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/BCK11X87.png",
     "preview": "browser/previews/de/GRAFIK/BCK11X87.png",
     "file": "pack/GRAFIK/BCK11X87.BMP",
     "sha256": "f0e78f519f9baf9bdd8f6702e10b5bd5c6feb78b1c2a5e97819369eaff5838be"
@@ -1086,6 +1096,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/BCK12X10.png",
     "preview": "browser/previews/de/GRAFIK/BCK12X10.png",
     "file": "pack/GRAFIK/BCK12X10.BMP",
     "sha256": "a4bbf934e26c47f37c2d80b4396f91525e5c8be7da15c73356fac6f85588d092"
@@ -1097,6 +1108,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/BCK64X48.png",
     "preview": "browser/previews/de/GRAFIK/BCK64X48.png",
     "file": "pack/GRAFIK/BCK64X48.BMP",
     "sha256": "11c04f43846b059aec20496567bb00bf279c9eb381932417b546bf4339c0f7e4"
@@ -1108,6 +1120,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/BCK80X60.png",
     "preview": "browser/previews/de/GRAFIK/BCK80X60.png",
     "file": "pack/GRAFIK/BCK80X60.BMP",
     "sha256": "0f527caec0698d388582fda65f99ffb4ee8348edac9c341bb97979ad239e1ce6"
@@ -1119,6 +1132,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/clock-tower.webp",
+    "truecolor": "hd/GRAFIK/BIGBEN.png",
     "preview": "browser/previews/de/GRAFIK/BIGBEN.png",
     "file": "pack/GRAFIK/BIGBEN.BMP",
     "sha256": "87d4e286c3af214064596fb1793cfccce09ae00f63566be975ce7acf1a4ed2ae"
@@ -1130,6 +1144,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/clock-tower.webp",
+    "truecolor": "hd/GRAFIK/BIGBENN.png",
     "preview": "browser/previews/de/GRAFIK/BIGBENN.png",
     "file": "pack/GRAFIK/BIGBENN.BMP",
     "sha256": "0ddcee0476e321841512b546c0cc391beb31d87df1abf5d4adafb0884beb4551"
@@ -1141,6 +1156,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/clock-tower.webp",
+    "truecolor": "hd/GRAFIK/BIGBENV.png",
     "preview": "browser/previews/de/GRAFIK/BIGBENV.png",
     "file": "pack/GRAFIK/BIGBENV.BMP",
     "sha256": "e8f3aa8b4c897acf86551f85e3442e97bb603bb86dbe33429d582d8a83397a58"
@@ -1229,6 +1245,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/BMDOWNPR.png",
     "preview": "browser/previews/de/GRAFIK/BMDOWNPR.png",
     "file": "pack/GRAFIK/BMDOWNPR.BMP",
     "sha256": "baf4713c2d1cc68869ca776f71068fcdf37fe99ca0e89aad2d1d851cb9feeea5"
@@ -1306,6 +1323,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/BMUPPRES.png",
     "preview": "browser/previews/de/GRAFIK/BMUPPRES.png",
     "file": "pack/GRAFIK/BMUPPRES.BMP",
     "sha256": "70b7ce9836881a6ded014fb5c7232a796b458b10915a8d73aed236bd18a5ca00"
@@ -1317,6 +1335,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/brandenburg-gate.webp",
+    "truecolor": "hd/GRAFIK/BRANDEN.png",
     "preview": "browser/previews/de/GRAFIK/BRANDEN.png",
     "file": "pack/GRAFIK/BRANDEN.BMP",
     "sha256": "c899d989842e858271b2255011c7af02f07ef6fd3cd1d4d1b777ae1279f4a910"
@@ -1328,6 +1347,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/brandenburg-gate.webp",
+    "truecolor": "hd/GRAFIK/BRANDENN.png",
     "preview": "browser/previews/de/GRAFIK/BRANDENN.png",
     "file": "pack/GRAFIK/BRANDENN.BMP",
     "sha256": "e0d2c1fb19ddefc2ed2202778649f485085c21676505ce7fa882cdb18d45f5ad"
@@ -1339,6 +1359,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/brandenburg-gate.webp",
+    "truecolor": "hd/GRAFIK/BRANDENV.png",
     "preview": "browser/previews/de/GRAFIK/BRANDENV.png",
     "file": "pack/GRAFIK/BRANDENV.BMP",
     "sha256": "191a855f5ca0da5005303d87131156a91a4946c25bced3c21a799c539c9e409d"
@@ -1350,6 +1371,7 @@
     "method": "Supersampled toolbar icons aligned to native hit rectangles",
     "edition": "Shared",
     "source": "art/toolbar-buttoff.webp",
+    "truecolor": "hd/GRAFIK/BUTTOFF.png",
     "preview": "browser/previews/de/GRAFIK/BUTTOFF.png",
     "file": "pack/GRAFIK/BUTTOFF.BMP",
     "sha256": "f0ed0846741c8d3d079712adc277a8d1ced1151ea90eb5c19f1524c710b8f436"
@@ -1361,6 +1383,7 @@
     "method": "Supersampled toolbar icons aligned to native hit rectangles",
     "edition": "Shared",
     "source": "art/toolbar-button.webp",
+    "truecolor": "hd/GRAFIK/BUTTON.png",
     "preview": "browser/previews/de/GRAFIK/BUTTON.png",
     "file": "pack/GRAFIK/BUTTON.BMP",
     "sha256": "fd7772a650265831b34af16c6092fd692fb996e27220027505279bc9f63c61ad"
@@ -1394,6 +1417,7 @@
     "method": "Full-resolution coastal artwork with localized credits",
     "edition": "German",
     "source": "art/credits-de.webp",
+    "truecolor": "hd/GRAFIK/CREDITS.png",
     "preview": "browser/previews/de/GRAFIK/CREDITS.png",
     "file": "pack/GRAFIK/CREDITS.BMP",
     "sha256": "435d6297d9d6e083c986a71cb4d961c09ddceb467a0f90da8fc1725735f70964"
@@ -1427,6 +1451,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/DATDOW.png",
     "preview": "browser/previews/de/GRAFIK/DATDOW.png",
     "file": "pack/GRAFIK/DATDOW.BMP",
     "sha256": "09a64bd45d1e85d71e9d8ff20f2b8eb70ac3f31d3631129060f1a5d291c692f0"
@@ -1438,6 +1463,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/DATDOWPR.png",
     "preview": "browser/previews/de/GRAFIK/DATDOWPR.png",
     "file": "pack/GRAFIK/DATDOWPR.BMP",
     "sha256": "ddd3cfffb32d2348541676a2c43661b329f820dccdfd18c2f97de602a8b5f6f0"
@@ -1460,6 +1486,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/DATUP.png",
     "preview": "browser/previews/de/GRAFIK/DATUP.png",
     "file": "pack/GRAFIK/DATUP.BMP",
     "sha256": "1008ede9fcc27fbe0ca56822e32c50299898be5c36b1bee8211b546ffd544a85"
@@ -1471,6 +1498,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/DATUPPR.png",
     "preview": "browser/previews/de/GRAFIK/DATUPPR.png",
     "file": "pack/GRAFIK/DATUPPR.BMP",
     "sha256": "bf4568b902fffcb21a1c29415acc0aa42273c7203e955df71cb8f55cc091b9d4"
@@ -1493,6 +1521,7 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-datwin1c.webp",
+    "truecolor": "hd/GRAFIK/DATWIN1C.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
     "sha256": "720b731718c87a88d09491ff478aeb84577ed9bcf0ee33132dd8c7022bd64f4c"
@@ -1515,6 +1544,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/lattice-tower.webp",
+    "truecolor": "hd/GRAFIK/EIFEL.png",
     "preview": "browser/previews/de/GRAFIK/EIFEL.png",
     "file": "pack/GRAFIK/EIFEL.BMP",
     "sha256": "33db22aaa2610eef70fe9964a7665e8d7afd0dccaa898ce42473c9f28748944d"
@@ -1526,6 +1556,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/lattice-tower.webp",
+    "truecolor": "hd/GRAFIK/EIFELN.png",
     "preview": "browser/previews/de/GRAFIK/EIFELN.png",
     "file": "pack/GRAFIK/EIFELN.BMP",
     "sha256": "cf682602cc685c8d51f3d5370a1eece5e846041e608e2451512d60655ec9ffc6"
@@ -1537,6 +1568,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/lattice-tower.webp",
+    "truecolor": "hd/GRAFIK/EIFELV.png",
     "preview": "browser/previews/de/GRAFIK/EIFELV.png",
     "file": "pack/GRAFIK/EIFELV.BMP",
     "sha256": "af472de5d991fc3e75febeccc99afe6cf874da6b745795aa4537b96b6c621f00"
@@ -1548,6 +1580,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/earthquake.webp",
+    "truecolor": "hd/GRAFIK/ERDBEBEN.png",
     "preview": "browser/previews/de/GRAFIK/ERDBEBEN.png",
     "file": "pack/GRAFIK/ERDBEBEN.BMP",
     "sha256": "31c452e1837cec3e21be3e5226f92ea8aeaed090e8837f524ba964f7a55acd5b"
@@ -1559,6 +1592,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/EXITBUPR.png",
     "preview": "browser/previews/de/GRAFIK/EXITBUPR.png",
     "file": "pack/GRAFIK/EXITBUPR.BMP",
     "sha256": "4ac35acb9a45b6807761c9e096d3d5141fb3f44a037b0b3402c76bacd324d1be"
@@ -1570,6 +1604,7 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-exitform.webp",
+    "truecolor": "hd/GRAFIK/EXITFORM.png",
     "preview": "browser/previews/de/GRAFIK/EXITFORM.png",
     "file": "pack/GRAFIK/EXITFORM.BMP",
     "sha256": "b07d3fa2ab59694d1864ced5a62ef7f16067cff72482fc70e87bc4c45c23f5f4"
@@ -1581,6 +1616,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/gas-explosion.webp",
+    "truecolor": "hd/GRAFIK/EXPLOS.png",
     "preview": "browser/previews/de/GRAFIK/EXPLOS.png",
     "file": "pack/GRAFIK/EXPLOS.BMP",
     "sha256": "0881629699bd895421cc987356e1d08c50eff703e219642d194173fb8579833e"
@@ -1603,6 +1639,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/liberty-statue.webp",
+    "truecolor": "hd/GRAFIK/FREI.png",
     "preview": "browser/previews/de/GRAFIK/FREI.png",
     "file": "pack/GRAFIK/FREI.BMP",
     "sha256": "8878f93828b1e21f9726fec30c82367bca7c64bee082491c25c986404c41b3f7"
@@ -1614,6 +1651,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/liberty-statue.webp",
+    "truecolor": "hd/GRAFIK/FREIN.png",
     "preview": "browser/previews/de/GRAFIK/FREIN.png",
     "file": "pack/GRAFIK/FREIN.BMP",
     "sha256": "48783c03ed383baa26aeae980e64e557c6c16ee81d7910a74f59e0b67d003976"
@@ -1625,6 +1663,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/liberty-statue.webp",
+    "truecolor": "hd/GRAFIK/FREIV.png",
     "preview": "browser/previews/de/GRAFIK/FREIV.png",
     "file": "pack/GRAFIK/FREIV.BMP",
     "sha256": "cf08b904a10f05e6025dd0a72cf068f91ab9dee9dc8c0b02f436cd63f8ba34c4"
@@ -1636,6 +1675,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/island-accounts.webp",
+    "truecolor": "hd/GRAFIK/GELD.png",
     "preview": "browser/previews/de/GRAFIK/GELD.png",
     "file": "pack/GRAFIK/GELD.BMP",
     "sha256": "0788fc7f6ebad6a7fd761b2b85680691cdfc31c165c578c07837cefef8078e05"
@@ -1658,6 +1698,7 @@
     "method": "Full-resolution finance artwork and native ledger layout",
     "edition": "Shared",
     "source": "art/finance-geldb2pr.webp",
+    "truecolor": "hd/GRAFIK/GELDB2PR.png",
     "preview": "browser/previews/de/GRAFIK/GELDB2PR.png",
     "file": "pack/GRAFIK/GELDB2PR.BMP",
     "sha256": "f406039c583db8f0da2fdbf9719f1cacebe776da48c4a88ee13cb87c79cf9d5f"
@@ -1735,6 +1776,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/GELDCHPR.png",
     "preview": "browser/previews/de/GRAFIK/GELDCHPR.png",
     "file": "pack/GRAFIK/GELDCHPR.BMP",
     "sha256": "0876d19e3dd59f13036b2dcf364e92c237595f0b401a618263e2e217edc11b57"
@@ -1746,6 +1788,7 @@
     "method": "Full-resolution finance artwork and native ledger layout",
     "edition": "Shared",
     "source": "art/finance-geldfin.webp",
+    "truecolor": "hd/GRAFIK/GELDFIN.png",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
     "sha256": "34984562d71dc887aafbf86decb4464ef365a3a38aeeb8d970014c67f3a2998a"
@@ -1757,6 +1800,7 @@
     "method": "Full-resolution finance artwork and native ledger layout",
     "edition": "Shared",
     "source": "art/finance-geldmenu.webp",
+    "truecolor": "hd/GRAFIK/GELDMENU.png",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
     "sha256": "f8d9756ff4bbadedd76bdb6ba8aec3e62c5cb53cbfcdd406495b58054edc00a3"
@@ -1768,6 +1812,7 @@
     "method": "Full-resolution finance artwork and native ledger layout",
     "edition": "Shared",
     "source": "art/finance-geldmepr.webp",
+    "truecolor": "hd/GRAFIK/GELDMEPR.png",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
     "sha256": "9256dc86dee08e0ecc9594183deb5a7fc22634039592ef3c148212daf585d07a"
@@ -1801,9 +1846,10 @@
     "method": "Native airfield and harbor frames with a full-resolution atlas",
     "edition": "Shared",
     "source": "art/flight-harbor-atlas.webp",
+    "truecolor": "hd/GRAFIK/GFXFLUG.png",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "64438b399a050ac9a258f5480654ae15bcbefef68c00e596f53313e81c48c25c"
+    "sha256": "9f07b50bab966f8dc98380a77de9c99bf9f6163c8454f2733a09f5c7ce0ddde5"
   },
   {
     "path": "GRAFIK/GFXGROU2.BMP",
@@ -1813,6 +1859,7 @@
     "edition": "Shared",
     "source": "art/grass.webp",
     "detailSource": "art/terrain-materials.webp",
+    "truecolor": "hd/GRAFIK/GFXGROU2.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
     "sha256": "9174fddd215c3427bb9f85346fb5fa2863ab2e83c3ff0265812cf27a68cb3f05"
@@ -1825,6 +1872,7 @@
     "edition": "Shared",
     "source": "art/grass.webp",
     "detailSource": "art/terrain-materials.webp",
+    "truecolor": "hd/GRAFIK/GFXGROU3.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
     "sha256": "9174fddd215c3427bb9f85346fb5fa2863ab2e83c3ff0265812cf27a68cb3f05"
@@ -1837,6 +1885,7 @@
     "edition": "Shared",
     "source": "art/grass.webp",
     "detailSource": "art/terrain-materials.webp",
+    "truecolor": "hd/GRAFIK/GFXGROUN.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
     "sha256": "9174fddd215c3427bb9f85346fb5fa2863ab2e83c3ff0265812cf27a68cb3f05"
@@ -1845,13 +1894,14 @@
     "path": "GRAFIK/GFXHAUS1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Distinct dining and shop buildings with native masks",
+    "method": "Dining, shops and ten prerendered island palms with projected shadows",
     "edition": "Shared",
     "source": "art/commercial-buildings.webp",
-    "detailSource": "art/resort-buildings.webp",
+    "detailSource": "art/palm-renders.webp",
+    "truecolor": "hd/GRAFIK/GFXHAUS1.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "51ff06b2c4f025533f72bb9d9033b53495b86ef4a2accb331003aec103b91aaf"
+    "sha256": "ef140ac438e940602eff402ae978a77fd1bb3b6a7c0882c093113fff924b4ab2"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1861,6 +1911,7 @@
     "edition": "Shared",
     "source": "art/airfield-layouts.webp",
     "detailSource": "art/airport-terminals.webp",
+    "truecolor": "hd/GRAFIK/GFXHAUS5.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
     "sha256": "5e0d071a3cadb67b9ff01052bbfc13d652f006f50a32f4ab7384f5e2270110cb"
@@ -1873,6 +1924,7 @@
     "edition": "Shared",
     "source": "art/sports-landscaping.webp",
     "detailSource": "art/landscape-features.webp",
+    "truecolor": "hd/GRAFIK/GFXHAUS6.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
     "sha256": "5778a20333c9f7853f997db5b795c34e4c6f1a2e49042824a371f67ecf9df45e"
@@ -1885,6 +1937,7 @@
     "edition": "Shared",
     "source": "art/building-details.webp",
     "detailSource": "art/dune-campsite.webp",
+    "truecolor": "hd/GRAFIK/GFXHAUS9.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
     "sha256": "dc6228284f4d9d4666ae8a3e08dd0c5df7b3c2f29d0c2c6fd5ec39d982327f03"
@@ -1893,13 +1946,14 @@
     "path": "GRAFIK/GFXPALM2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Eight projected palm crowns with native sprite masks",
+    "method": "Eight prerendered coconut palms with ringed trunks and native masks",
     "edition": "Shared",
     "source": "art/palm-grove.webp",
     "detailSource": "art/map-palms.webp",
+    "truecolor": "hd/GRAFIK/GFXPALM2.png",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "8ef77df2e3f934eedb59dfd5b9e5251d420c8b37be9a0032c301579e1e843a31"
+    "sha256": "b53170f84c6ad221f76289733885b71c116743fd3c875351ae432cf1303c73e9"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -1908,6 +1962,7 @@
     "method": "Resort, venue, wildlife and terrain selection animations at native dimensions",
     "edition": "Shared",
     "source": "art/secondary-animations.webp",
+    "truecolor": "hd/GRAFIK/GRANIM2.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GRANIM2.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
@@ -1920,6 +1975,7 @@
     "method": "Tennis players, swimmers and marine wildlife in native animation frames",
     "edition": "Shared",
     "source": "art/sport-animations.webp",
+    "truecolor": "hd/GRAFIK/GROUNDAN.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GROUNDAN.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
@@ -1932,6 +1988,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/shark-sighting.webp",
+    "truecolor": "hd/GRAFIK/HAI.png",
     "preview": "browser/previews/de/GRAFIK/HAI.png",
     "file": "pack/GRAFIK/HAI.BMP",
     "sha256": "7f989c43daf326b002f401b48564032a20cfcc223f0de0cb49467199b9af468b"
@@ -2086,6 +2143,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-kamera2.webp",
+    "truecolor": "hd/GRAFIK/KAMERA2.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2.png",
     "file": "pack/GRAFIK/KAMERA2.BMP",
     "sha256": "398903d219364e7d65aeb9c7f8ccb7b91ddc45c02a1fb07d12f2e43ea5950ef0"
@@ -2097,6 +2155,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-kamera2a.webp",
+    "truecolor": "hd/GRAFIK/KAMERA2A.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2A.png",
     "file": "pack/GRAFIK/KAMERA2A.BMP",
     "sha256": "a5138e89c689e876179423200dbc5056125ca9c74e1da5cc75e1a434693ee484"
@@ -2108,6 +2167,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-kamera2b.webp",
+    "truecolor": "hd/GRAFIK/KAMERA2B.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2B.png",
     "file": "pack/GRAFIK/KAMERA2B.BMP",
     "sha256": "8d6444705e9a773322b00d2486717586e689f75382032823d9525b3950335dac"
@@ -2174,6 +2234,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPNO.png",
     "preview": "browser/previews/de/GRAFIK/KOMPNO.png",
     "file": "pack/GRAFIK/KOMPNO.BMP",
     "sha256": "55e2784fb33e4e38060c2fa5c4c9066ea4c46fa55ecbc5dcb84963f49724cd7d"
@@ -2185,6 +2246,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPNOPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPNOPR.png",
     "file": "pack/GRAFIK/KOMPNOPR.BMP",
     "sha256": "c0a81c39c48511633b6e709f3740b6e622f4417896c0fa828132d12272ec22cd"
@@ -2196,6 +2258,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPOS.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOS.png",
     "file": "pack/GRAFIK/KOMPOS.BMP",
     "sha256": "94871c26d93e5a759d182cb9ddfe522a0159724d80b8457af6c0c9d9dd723d1f"
@@ -2207,6 +2270,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPOSPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOSPR.png",
     "file": "pack/GRAFIK/KOMPOSPR.BMP",
     "sha256": "10604c9c70696222035333f3eb3b097cac4a0a3db59946250eb903743e038868"
@@ -2218,6 +2282,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPSU.png",
     "preview": "browser/previews/de/GRAFIK/KOMPSU.png",
     "file": "pack/GRAFIK/KOMPSU.BMP",
     "sha256": "d2a4aa45cc33500a619a37f9a8dd105f15c35dc34c00ab93f6a5eb1261ecef43"
@@ -2229,6 +2294,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPSUPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPSUPR.png",
     "file": "pack/GRAFIK/KOMPSUPR.BMP",
     "sha256": "e9814b74078db97f2d2cc5892dda1389c0d77ed45f18778f3a62540ffe719e19"
@@ -2240,6 +2306,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPWE.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWE.png",
     "file": "pack/GRAFIK/KOMPWE.BMP",
     "sha256": "f11a6b8fe57e774dd45cfdb3e988f016434af915f915e6a474893b59504b73ea"
@@ -2251,6 +2318,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/KOMPWEPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWEPR.png",
     "file": "pack/GRAFIK/KOMPWEPR.BMP",
     "sha256": "c68d7d62efcd7a117d64004260db8c5c068cc071e32260f07d5fb4a528f8aaaa"
@@ -2306,6 +2374,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/MENUEXIT.png",
     "preview": "browser/previews/de/GRAFIK/MENUEXIT.png",
     "file": "pack/GRAFIK/MENUEXIT.BMP",
     "sha256": "fe20f96bbd02f3a269b51001448332d8cd29db005c92ce907c29089804667b83"
@@ -2317,6 +2386,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/MENUEXPR.png",
     "preview": "browser/previews/de/GRAFIK/MENUEXPR.png",
     "file": "pack/GRAFIK/MENUEXPR.BMP",
     "sha256": "d6c11989740d383502f1a4a532192bc2b33153b9eeef5c98234ec95c38e056af"
@@ -2427,6 +2497,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/seaside-pageant.webp",
+    "truecolor": "hd/GRAFIK/MSBIKINI.png",
     "preview": "browser/previews/de/GRAFIK/MSBIKINI.png",
     "file": "pack/GRAFIK/MSBIKINI.BMP",
     "sha256": "b020dc15bb50e966cd7d36cbdf77ced5a60d7be42200f7904920145ff5849259"
@@ -2438,6 +2509,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-tour-office-port.webp",
+    "truecolor": "hd/GRAFIK/NHBIGSTO.png",
     "preview": "browser/previews/de/GRAFIK/NHBIGSTO.png",
     "file": "pack/GRAFIK/NHBIGSTO.BMP",
     "sha256": "75b8c08af5c86026294bf5aeabeb04f4cc779c574125dd5b0bce8fef99b3663a"
@@ -2449,6 +2521,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/island-casino.webp",
+    "truecolor": "hd/GRAFIK/NHCASINO.png",
     "preview": "browser/previews/de/GRAFIK/NHCASINO.png",
     "file": "pack/GRAFIK/NHCASINO.BMP",
     "sha256": "546c32a1a6a65543a506f6fa5013b67304503bb5cb36ab9b5c062d422298dd2d"
@@ -2460,6 +2533,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-garden-inn-port.webp",
+    "truecolor": "hd/GRAFIK/NHCLUB1.png",
     "preview": "browser/previews/de/GRAFIK/NHCLUB1.png",
     "file": "pack/GRAFIK/NHCLUB1.BMP",
     "sha256": "261b574ef1027a18d9cdfd5163e052394d2848272d6871954ff7a00baeed83b0"
@@ -2471,6 +2545,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-dune-cafe-port.webp",
+    "truecolor": "hd/GRAFIK/NHCLUB2.png",
     "preview": "browser/previews/de/GRAFIK/NHCLUB2.png",
     "file": "pack/GRAFIK/NHCLUB2.BMP",
     "sha256": "df84796d0a1d2ceec9a6d1dd430267965124a553baa7147d675444c451028f08"
@@ -2482,6 +2557,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-hangar-airfield.webp",
+    "truecolor": "hd/GRAFIK/NHFLUG1.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG1.png",
     "file": "pack/GRAFIK/NHFLUG1.BMP",
     "sha256": "6760096e81b1388d5c8541639953f94951c1f466785381e488443b7a04818224"
@@ -2493,6 +2569,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-regional-airport.webp",
+    "truecolor": "hd/GRAFIK/NHFLUG2.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG2.png",
     "file": "pack/GRAFIK/NHFLUG2.BMP",
     "sha256": "567cadbb2f1202505c327a0555a160c5b1bf22bc320cdd5873c28476ea669a4b"
@@ -2504,6 +2581,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-island-airport-hub.webp",
+    "truecolor": "hd/GRAFIK/NHFLUG3.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG3.png",
     "file": "pack/GRAFIK/NHFLUG3.BMP",
     "sha256": "112672acb76861a43a36820cf0f1d3adc1df9de14271dcb49c5fd98412eb7015"
@@ -2515,6 +2593,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-overseas-airport.webp",
+    "truecolor": "hd/GRAFIK/NHFLUG4.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG4.png",
     "file": "pack/GRAFIK/NHFLUG4.BMP",
     "sha256": "2605f15b4c2c88ce591566fce431d278d887a24756786ca5aed206ce516f3844"
@@ -2526,6 +2605,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-west-shipyard.webp",
+    "truecolor": "hd/GRAFIK/NHGOURME.png",
     "preview": "browser/previews/de/GRAFIK/NHGOURME.png",
     "file": "pack/GRAFIK/NHGOURME.BMP",
     "sha256": "10061e86864cb60224fb5602ffa89d68b6341c109670062de572ff8ee1c330a7"
@@ -2537,6 +2617,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-tour-office-hill.webp",
+    "truecolor": "hd/GRAFIK/NHHAFEN1.png",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN1.png",
     "file": "pack/GRAFIK/NHHAFEN1.BMP",
     "sha256": "d070087ea7b8bb824ea3c20a4224b811c4e5af0e891028c3c1361fcacbac7312"
@@ -2548,6 +2629,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-market-hall-hill.webp",
+    "truecolor": "hd/GRAFIK/NHHAFEN2.png",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN2.png",
     "file": "pack/GRAFIK/NHHAFEN2.BMP",
     "sha256": "100196fcdb09bd2a14278f6941c44f211c42ce9c711bc843b26cbdcf3adb21cf"
@@ -2559,6 +2641,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-boat-house-north.webp",
+    "truecolor": "hd/GRAFIK/NHHOTEL1.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL1.png",
     "file": "pack/GRAFIK/NHHOTEL1.BMP",
     "sha256": "51292519d5e8f770c1fcecfd4ed5c8e2ea27bb87a805e97bfc2ba5ccef16e260"
@@ -2570,6 +2653,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-sun-court-north.webp",
+    "truecolor": "hd/GRAFIK/NHHOTEL2.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL2.png",
     "file": "pack/GRAFIK/NHHOTEL2.BMP",
     "sha256": "e3624ce81ab34e54e2631644508508a90d79fa8bae97d7f5503f87030b15ac4c"
@@ -2581,6 +2665,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-sun-court-west.webp",
+    "truecolor": "hd/GRAFIK/NHHOTEL3.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL3.png",
     "file": "pack/GRAFIK/NHHOTEL3.BMP",
     "sha256": "c2d56124066b422e434662d7cb67c6de556fcac24ecfa4d75aac01359f1a0836"
@@ -2592,6 +2677,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-market-hall-west.webp",
+    "truecolor": "hd/GRAFIK/NHHOTEL4.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL4.png",
     "file": "pack/GRAFIK/NHHOTEL4.BMP",
     "sha256": "87ffbec815c89fb3b0d3c7d6a661a3a643be8f582569cfe48542154729bfe01d"
@@ -2603,6 +2689,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-garden-inn-east.webp",
+    "truecolor": "hd/GRAFIK/NHVILLA.png",
     "preview": "browser/previews/de/GRAFIK/NHVILLA.png",
     "file": "pack/GRAFIK/NHVILLA.BMP",
     "sha256": "eeda3687224d417a9c4ffcd9d469a3f7beb98895f3de85140799edb8cfacf82d"
@@ -2614,6 +2701,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-pier-kiosk-east.webp",
+    "truecolor": "hd/GRAFIK/NHVILLA1.png",
     "preview": "browser/previews/de/GRAFIK/NHVILLA1.png",
     "file": "pack/GRAFIK/NHVILLA1.BMP",
     "sha256": "e85ac242e3e33c612c2fe3561c0ee613e7e9ed2606c293aa67f3a35bae5336ac"
@@ -2625,6 +2713,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-harbor-boathouse.webp",
+    "truecolor": "hd/GRAFIK/NHWASSER.png",
     "preview": "browser/previews/de/GRAFIK/NHWASSER.png",
     "file": "pack/GRAFIK/NHWASSER.BMP",
     "sha256": "cfe9144a2186e879b9650875ca6259404983b82cb25e3c4ad8800b4855413cd4"
@@ -2636,6 +2725,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/news-reef-pool-port.webp",
+    "truecolor": "hd/GRAFIK/NHZOO.png",
     "preview": "browser/previews/de/GRAFIK/NHZOO.png",
     "file": "pack/GRAFIK/NHZOO.BMP",
     "sha256": "e4b352039f76e10cb68af6c56dfea802d3a254dfdfbbf8b9ad82918d07937df8"
@@ -2647,6 +2737,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/oil-spill.webp",
+    "truecolor": "hd/GRAFIK/OELPEST.png",
     "preview": "browser/previews/de/GRAFIK/OELPEST.png",
     "file": "pack/GRAFIK/OELPEST.BMP",
     "sha256": "61a9fb4ab11b33d8cb8f704626298e4d5dad10b55b2f233eb1944e6babd45622"
@@ -2680,6 +2771,7 @@
     "method": "Supersampled settings artwork fitted to the native control grid",
     "edition": "Shared",
     "source": "art/settings-optionen.webp",
+    "truecolor": "hd/GRAFIK/OPTIONEN.png",
     "preview": "browser/previews/de/GRAFIK/OPTIONEN.png",
     "file": "pack/GRAFIK/OPTIONEN.BMP",
     "sha256": "c7a52606f263728caa1e0b4767af9bc15566e967c35afec9e68cab4ff646a553"
@@ -2823,6 +2915,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/moai.webp",
+    "truecolor": "hd/GRAFIK/OSTER.png",
     "preview": "browser/previews/de/GRAFIK/OSTER.png",
     "file": "pack/GRAFIK/OSTER.BMP",
     "sha256": "b436f77b612f70f541c19a8ad11296eda843bd4e6d4c5a87b45f3e8b8b739056"
@@ -2834,6 +2927,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/moai.webp",
+    "truecolor": "hd/GRAFIK/OSTERN.png",
     "preview": "browser/previews/de/GRAFIK/OSTERN.png",
     "file": "pack/GRAFIK/OSTERN.BMP",
     "sha256": "8cffd7a109ac2d027af1513fe58f6c949681addd16541fa0b2ed73c2f3f330a7"
@@ -2845,6 +2939,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/moai.webp",
+    "truecolor": "hd/GRAFIK/OSTERV.png",
     "preview": "browser/previews/de/GRAFIK/OSTERV.png",
     "file": "pack/GRAFIK/OSTERV.BMP",
     "sha256": "b8943d4d81b4efcdbf808ea2f75c6e7f4ef0b8132f2652c9cf801be7a7349acd"
@@ -2856,6 +2951,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/still-lagoon.webp",
+    "truecolor": "hd/GRAFIK/PAUSE1.png",
     "preview": "browser/previews/de/GRAFIK/PAUSE1.png",
     "file": "pack/GRAFIK/PAUSE1.BMP",
     "sha256": "9cbb69be6299ce3cb901987cad36ceba084cc55a053d738039f335efa2673a24"
@@ -2867,6 +2963,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-pirania.webp",
+    "truecolor": "hd/GRAFIK/PIRANIA.png",
     "preview": "browser/previews/de/GRAFIK/PIRANIA.png",
     "file": "pack/GRAFIK/PIRANIA.BMP",
     "sha256": "d847f42f9b7deb72bf75d06b1187b0ccc479d479d6d679a6e87f3921f11f4f97"
@@ -2878,6 +2975,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-piranigw.webp",
+    "truecolor": "hd/GRAFIK/PIRANIGW.png",
     "preview": "browser/previews/de/GRAFIK/PIRANIGW.png",
     "file": "pack/GRAFIK/PIRANIGW.BMP",
     "sha256": "d66d5c2bab98979f47203b4f3b9e8865b89644af5ab197f7f1467e244d2c7815"
@@ -2889,6 +2987,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-piranisz.webp",
+    "truecolor": "hd/GRAFIK/PIRANISZ.png",
     "preview": "browser/previews/de/GRAFIK/PIRANISZ.png",
     "file": "pack/GRAFIK/PIRANISZ.BMP",
     "sha256": "1ef1287b25ab533f4ad835344c941bcfb00bd8f3a4fa16b9dd6a32ff08096e17"
@@ -2900,6 +2999,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/pool-emergency.webp",
+    "truecolor": "hd/GRAFIK/POOLUNF.png",
     "preview": "browser/previews/de/GRAFIK/POOLUNF.png",
     "file": "pack/GRAFIK/POOLUNF.BMP",
     "sha256": "6b771a66e867fe5bf75eda8d800a112f54f82037c6d761c82602818ca0cb3b32"
@@ -2933,6 +3033,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-pyarami.webp",
+    "truecolor": "hd/GRAFIK/PYARAMI.png",
     "preview": "browser/previews/de/GRAFIK/PYARAMI.png",
     "file": "pack/GRAFIK/PYARAMI.BMP",
     "sha256": "6d11b1c784ea98b3ccb1b02bb23dbec1d9ef8f7dafc1076b59cfacf8bf3d368e"
@@ -2944,6 +3045,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-pyaramin.webp",
+    "truecolor": "hd/GRAFIK/PYARAMIN.png",
     "preview": "browser/previews/de/GRAFIK/PYARAMIN.png",
     "file": "pack/GRAFIK/PYARAMIN.BMP",
     "sha256": "8f66d4b529143b7058f0c2074ec53ad797dd5ef09b460415a196de4af9b3c586"
@@ -2955,6 +3057,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-pyaramiv.webp",
+    "truecolor": "hd/GRAFIK/PYARAMIV.png",
     "preview": "browser/previews/de/GRAFIK/PYARAMIV.png",
     "file": "pack/GRAFIK/PYARAMIV.BMP",
     "sha256": "5e55864ce2a54a13d57955bd97caccf2ea40fe560f8eb207d1c57d73baec3249"
@@ -2966,6 +3069,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/pyramid.webp",
+    "truecolor": "hd/GRAFIK/PYRAMI.png",
     "preview": "browser/previews/de/GRAFIK/PYRAMI.png",
     "file": "pack/GRAFIK/PYRAMI.BMP",
     "sha256": "a9a96e2259c16172274cd137b8ed6bf744d253b3b48864848565207ec4726548"
@@ -2977,6 +3081,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/pyramid.webp",
+    "truecolor": "hd/GRAFIK/PYRAMIN.png",
     "preview": "browser/previews/de/GRAFIK/PYRAMIN.png",
     "file": "pack/GRAFIK/PYRAMIN.BMP",
     "sha256": "89a61787849d8c0855821474e75da959bd1998c6b5fcc12604654845950c49f4"
@@ -2988,6 +3093,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/pyramid.webp",
+    "truecolor": "hd/GRAFIK/PYRAMIV.png",
     "preview": "browser/previews/de/GRAFIK/PYRAMIV.png",
     "file": "pack/GRAFIK/PYRAMIV.BMP",
     "sha256": "37657b749f2efd1a3f9d4a3a93f09817b905751ef0838c18e4a4a738c910e689"
@@ -2999,6 +3105,7 @@
     "method": "Full-resolution control artwork fitted to native dimensions",
     "edition": "Shared",
     "source": "art/control-rechteck.webp",
+    "truecolor": "hd/GRAFIK/RECHTECK.png",
     "preview": "browser/previews/de/GRAFIK/RECHTECK.png",
     "file": "pack/GRAFIK/RECHTECK.BMP",
     "sha256": "45fb037f7ed56e20c3829eb50e0f90ddb14dc6a1e7659756c74859688336eefd"
@@ -3010,6 +3117,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/resort-criticism.webp",
+    "truecolor": "hd/GRAFIK/RUFDOOF.png",
     "preview": "browser/previews/de/GRAFIK/RUFDOOF.png",
     "file": "pack/GRAFIK/RUFDOOF.BMP",
     "sha256": "104d7ee98d1ff5a6eaf2888f7bcd1d5a69b0eedf29980f40692e0fd54645ebcb"
@@ -3021,6 +3129,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/construction-bribery.webp",
+    "truecolor": "hd/GRAFIK/SABAU.png",
     "preview": "browser/previews/de/GRAFIK/SABAU.png",
     "file": "pack/GRAFIK/SABAU.BMP",
     "sha256": "dfc1595bb9d48ece7952267cc714e601ef4076ff2aaf53b77014ce5f8575b5fe"
@@ -3032,6 +3141,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sabaugw.webp",
+    "truecolor": "hd/GRAFIK/SABAUGW.png",
     "preview": "browser/previews/de/GRAFIK/SABAUGW.png",
     "file": "pack/GRAFIK/SABAUGW.BMP",
     "sha256": "5a89faa938ba5bbd92cd3ab1944e8f13077324741549d29f420b5392a7ab21e1"
@@ -3043,6 +3153,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/construction-stoppage.webp",
+    "truecolor": "hd/GRAFIK/SABAUSZ.png",
     "preview": "browser/previews/de/GRAFIK/SABAUSZ.png",
     "file": "pack/GRAFIK/SABAUSZ.BMP",
     "sha256": "014b9d0e177542363f5ef3a179071234a5f6441f470b91a96b4a289fa0275040"
@@ -3054,6 +3165,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/security-cordon.webp",
+    "truecolor": "hd/GRAFIK/SABOMB.png",
     "preview": "browser/previews/de/GRAFIK/SABOMB.png",
     "file": "pack/GRAFIK/SABOMB.BMP",
     "sha256": "ad41bcca4ea7a87fcbc93c83be82f85f27691b7f1c65a3235b17ab52dc4f442a"
@@ -3065,6 +3177,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sabombgw.webp",
+    "truecolor": "hd/GRAFIK/SABOMBGW.png",
     "preview": "browser/previews/de/GRAFIK/SABOMBGW.png",
     "file": "pack/GRAFIK/SABOMBGW.BMP",
     "sha256": "59750e595a735317f02b536c2c95d4a2a71bbc38c9693cacf2183fd14ce95a28"
@@ -3076,6 +3189,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sabombsz.webp",
+    "truecolor": "hd/GRAFIK/SABOMBSZ.png",
     "preview": "browser/previews/de/GRAFIK/SABOMBSZ.png",
     "file": "pack/GRAFIK/SABOMBSZ.BMP",
     "sha256": "dab4d8c444710e30ddf3d96db63fd5520dff331005b93f6a3722d3d04b6b5ed5"
@@ -3109,6 +3223,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/SADOWNPR.png",
     "preview": "browser/previews/de/GRAFIK/SADOWNPR.png",
     "file": "pack/GRAFIK/SADOWNPR.BMP",
     "sha256": "0de5f4b6552b5d7a441618a9f1dad2e9bc7d7b58fbd57be9f6adaf820133ff02"
@@ -3120,6 +3235,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/SADOWNUN.png",
     "preview": "browser/previews/de/GRAFIK/SADOWNUN.png",
     "file": "pack/GRAFIK/SADOWNUN.BMP",
     "sha256": "e3e06c43f7676c4d729911e636bf5b7b9d6ad03b2b0b85e2e4ff8dac3a30dc32"
@@ -3131,6 +3247,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sageglue.webp",
+    "truecolor": "hd/GRAFIK/SAGEGLUE.png",
     "preview": "browser/previews/de/GRAFIK/SAGEGLUE.png",
     "file": "pack/GRAFIK/SAGEGLUE.BMP",
     "sha256": "3852dd49d679537b2eafcf99d9486beaf698ad23f0444b57a1b4b402662e380c"
@@ -3142,6 +3259,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sageheim.webp",
+    "truecolor": "hd/GRAFIK/SAGEHEIM.png",
     "preview": "browser/previews/de/GRAFIK/SAGEHEIM.png",
     "file": "pack/GRAFIK/SAGEHEIM.BMP",
     "sha256": "27cefe82964f48dd8a9a27a15dacc00fe1cef488cbbface564c934489733c332"
@@ -3153,6 +3271,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/departing-suspect.webp",
+    "truecolor": "hd/GRAFIK/SAGELDWE.png",
     "preview": "browser/previews/de/GRAFIK/SAGELDWE.png",
     "file": "pack/GRAFIK/SAGELDWE.BMP",
     "sha256": "e083149772dff6555dce5de6a0463121e607a7471dc31a5d5c19ba944aa465c2"
@@ -3164,6 +3283,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/closed-shark-beach.webp",
+    "truecolor": "hd/GRAFIK/SAHAI.png",
     "preview": "browser/previews/de/GRAFIK/SAHAI.png",
     "file": "pack/GRAFIK/SAHAI.BMP",
     "sha256": "f3df305d11dd20cb9ede27942843aba7a55352e04592a6815bc37a58bca245ca"
@@ -3175,6 +3295,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sahaigw.webp",
+    "truecolor": "hd/GRAFIK/SAHAIGW.png",
     "preview": "browser/previews/de/GRAFIK/SAHAIGW.png",
     "file": "pack/GRAFIK/SAHAIGW.BMP",
     "sha256": "01c8b3ead2635d06e62cd4c751be2dc3fb41d1c14cedc0cbfc9bc333280f988d"
@@ -3186,6 +3307,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sahaisz.webp",
+    "truecolor": "hd/GRAFIK/SAHAISZ.png",
     "preview": "browser/previews/de/GRAFIK/SAHAISZ.png",
     "file": "pack/GRAFIK/SAHAISZ.BMP",
     "sha256": "592a7044404b9471b22b4a83fc387691013c7f68e2d2c55b71b8187a5021fac4"
@@ -3197,6 +3319,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sahaitau.webp",
+    "truecolor": "hd/GRAFIK/SAHAITAU.png",
     "preview": "browser/previews/de/GRAFIK/SAHAITAU.png",
     "file": "pack/GRAFIK/SAHAITAU.BMP",
     "sha256": "a4c9d886dec0ec194d8521366f6668ef2369d5c9c9a5f257a5be1256281fea41"
@@ -3219,6 +3342,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/runway-cleanup.webp",
+    "truecolor": "hd/GRAFIK/SAOELAUF.png",
     "preview": "browser/previews/de/GRAFIK/SAOELAUF.png",
     "file": "pack/GRAFIK/SAOELAUF.BMP",
     "sha256": "2f75951059070c872f816167bab5c1c591220f21f780080c859d8274302837ed"
@@ -3230,6 +3354,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sapiragw.webp",
+    "truecolor": "hd/GRAFIK/SAPIRAGW.png",
     "preview": "browser/previews/de/GRAFIK/SAPIRAGW.png",
     "file": "pack/GRAFIK/SAPIRAGW.BMP",
     "sha256": "e2d34899174226271b515fe389917f55ad51a979554fd4d475607e8d4ca2d3f3"
@@ -3241,6 +3366,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/lagoon-piranhas.webp",
+    "truecolor": "hd/GRAFIK/SAPIRANH.png",
     "preview": "browser/previews/de/GRAFIK/SAPIRANH.png",
     "file": "pack/GRAFIK/SAPIRANH.BMP",
     "sha256": "cee3d4bd34dc7594b66a32a3686bd0efbb57a7258338770d204e3ede30870894"
@@ -3252,6 +3378,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sapirasz.webp",
+    "truecolor": "hd/GRAFIK/SAPIRASZ.png",
     "preview": "browser/previews/de/GRAFIK/SAPIRASZ.png",
     "file": "pack/GRAFIK/SAPIRASZ.BMP",
     "sha256": "6f9dd2eadef09fe0ffba5644b98938029d6d2d0ae0fab81aa55dcb17be692b94"
@@ -3263,6 +3390,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/resort-rats.webp",
+    "truecolor": "hd/GRAFIK/SARATTE.png",
     "preview": "browser/previews/de/GRAFIK/SARATTE.png",
     "file": "pack/GRAFIK/SARATTE.BMP",
     "sha256": "4715a4e4811c97825597ec85c941ede67b48de619ef64e444d23637563676ecf"
@@ -3274,6 +3402,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/hotel-investigation.webp",
+    "truecolor": "hd/GRAFIK/SARUF.png",
     "preview": "browser/previews/de/GRAFIK/SARUF.png",
     "file": "pack/GRAFIK/SARUF.BMP",
     "sha256": "2264a69d6c420a048bddacb4c95a9fe44a34f6f069907554432c4d5b866e070b"
@@ -3285,6 +3414,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/public-statement.webp",
+    "truecolor": "hd/GRAFIK/SARUFGW.png",
     "preview": "browser/previews/de/GRAFIK/SARUFGW.png",
     "file": "pack/GRAFIK/SARUFGW.BMP",
     "sha256": "48740c72eb9a9ab8ee43ca0dd0a79f7767770853c32a5112781b4a1a952a6252"
@@ -3296,6 +3426,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sarufsz.webp",
+    "truecolor": "hd/GRAFIK/SARUFSZ.png",
     "preview": "browser/previews/de/GRAFIK/SARUFSZ.png",
     "file": "pack/GRAFIK/SARUFSZ.BMP",
     "sha256": "29f955fa57646c0a7bf7e79d3df06b77dabb0bdd722c583fd8debfd05bda1960"
@@ -3307,6 +3438,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sasabtyp.webp",
+    "truecolor": "hd/GRAFIK/SASABTYP.png",
     "preview": "browser/previews/de/GRAFIK/SASABTYP.png",
     "file": "pack/GRAFIK/SASABTYP.BMP",
     "sha256": "17283e4f9b7b5df33fbfe5dcb96d0162fddf30553a7baf7e40c45893757ac8a1"
@@ -3318,6 +3450,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-saspreng.webp",
+    "truecolor": "hd/GRAFIK/SASPRENG.png",
     "preview": "browser/previews/de/GRAFIK/SASPRENG.png",
     "file": "pack/GRAFIK/SASPRENG.BMP",
     "sha256": "7b98d660d08d971d09b7e195329f57c3f890e9aff6e3d220cbfd03bd70a6c77b"
@@ -3329,6 +3462,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/hotel-cleanup.webp",
+    "truecolor": "hd/GRAFIK/SASTINK.png",
     "preview": "browser/previews/de/GRAFIK/SASTINK.png",
     "file": "pack/GRAFIK/SASTINK.BMP",
     "sha256": "b9f177dc8e1ffb4bb232d8af59ca21c0f904e8a1b918b45c5f5a43eb9f148c4f"
@@ -3340,6 +3474,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/road-reopening.webp",
+    "truecolor": "hd/GRAFIK/SASTRASS.png",
     "preview": "browser/previews/de/GRAFIK/SASTRASS.png",
     "file": "pack/GRAFIK/SASTRASS.BMP",
     "sha256": "00b76a3c1bb445411cade3a72cef2ecf6ad3417a560d06dc5f85a961cb73fd6e"
@@ -3351,6 +3486,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sasturm.webp",
+    "truecolor": "hd/GRAFIK/SASTURM.png",
     "preview": "browser/previews/de/GRAFIK/SASTURM.png",
     "file": "pack/GRAFIK/SASTURM.BMP",
     "sha256": "0d814b0c09f2f9126144e05f71c7bdcbb452cacf397c7fd1c983c15ad3cbe944"
@@ -3362,6 +3498,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/SAUPPR.png",
     "preview": "browser/previews/de/GRAFIK/SAUPPR.png",
     "file": "pack/GRAFIK/SAUPPR.BMP",
     "sha256": "6e97c5710c9d4442bb30229bd030fdce93ae2706c8c3a7f7c10fb2c51c0e6c2e"
@@ -3373,6 +3510,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/SAUPUN.png",
     "preview": "browser/previews/de/GRAFIK/SAUPUN.png",
     "file": "pack/GRAFIK/SAUPUN.BMP",
     "sha256": "1a0e4199c885aec35ec1d2f3fb16ca2f446e8de937af092752504513e9311015"
@@ -3384,6 +3522,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-sceiffel.webp",
+    "truecolor": "hd/GRAFIK/SCEIFFEL.png",
     "preview": "browser/previews/de/GRAFIK/SCEIFFEL.png",
     "file": "pack/GRAFIK/SCEIFFEL.BMP",
     "sha256": "2b8eb2f229b114e9a49afd511ae0d8b6736eb9f18c54e698377143fc64324bd1"
@@ -3395,6 +3534,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airport-landslide.webp",
+    "truecolor": "hd/GRAFIK/SCFLUGAB.png",
     "preview": "browser/previews/de/GRAFIK/SCFLUGAB.png",
     "file": "pack/GRAFIK/SCFLUGAB.BMP",
     "sha256": "8b0c8c75ceb0a8b4223510beac63a28c0c89b73c0e7533e906a4ccacf2684c6d"
@@ -3406,6 +3546,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-scfrei.webp",
+    "truecolor": "hd/GRAFIK/SCFREI.png",
     "preview": "browser/previews/de/GRAFIK/SCFREI.png",
     "file": "pack/GRAFIK/SCFREI.BMP",
     "sha256": "471993a23893b7fd04e58564ff75fced17acbfcaf0d0f936b539b047c5dc7a1f"
@@ -3417,6 +3558,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-schaitau.webp",
+    "truecolor": "hd/GRAFIK/SCHAITAU.png",
     "preview": "browser/previews/de/GRAFIK/SCHAITAU.png",
     "file": "pack/GRAFIK/SCHAITAU.BMP",
     "sha256": "3465f99c9cc2eb6536f38d12387db0c4962efd480f6e8456296c2097997d7487"
@@ -3428,6 +3570,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-schaivor.webp",
+    "truecolor": "hd/GRAFIK/SCHAIVOR.png",
     "preview": "browser/previews/de/GRAFIK/SCHAIVOR.png",
     "file": "pack/GRAFIK/SCHAIVOR.BMP",
     "sha256": "0c35c952e41f52aae11c7d0bfdd3231722dba6917115b45b5987c88d81149ded"
@@ -3439,6 +3582,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/leaning-tower.webp",
+    "truecolor": "hd/GRAFIK/SCHIEF.png",
     "preview": "browser/previews/de/GRAFIK/SCHIEF.png",
     "file": "pack/GRAFIK/SCHIEF.BMP",
     "sha256": "f48c244a6592a42025b6be27b092d35536a3783697c4fd639c5627405f08f55b"
@@ -3450,6 +3594,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/leaning-tower.webp",
+    "truecolor": "hd/GRAFIK/SCHIEFN.png",
     "preview": "browser/previews/de/GRAFIK/SCHIEFN.png",
     "file": "pack/GRAFIK/SCHIEFN.BMP",
     "sha256": "395ddb0cabbc2449ec5a60a63bb0c5427c4c70f7e7182c1248e17813361063a2"
@@ -3461,6 +3606,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/leaning-tower.webp",
+    "truecolor": "hd/GRAFIK/SCHIEFV.png",
     "preview": "browser/previews/de/GRAFIK/SCHIEFV.png",
     "file": "pack/GRAFIK/SCHIEFV.BMP",
     "sha256": "04de254a19706f9a372118ae5fa57dc3bc2f0a829063fc080ddf9760956123c6"
@@ -3516,6 +3662,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-scpiranh.webp",
+    "truecolor": "hd/GRAFIK/SCPIRANH.png",
     "preview": "browser/previews/de/GRAFIK/SCPIRANH.png",
     "file": "pack/GRAFIK/SCPIRANH.BMP",
     "sha256": "8ef7ed667c33a6f9f3693a34af4349a87939b28028688825fa6bb363b1f4ed21"
@@ -3527,6 +3674,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-scratte.webp",
+    "truecolor": "hd/GRAFIK/SCRATTE.png",
     "preview": "browser/previews/de/GRAFIK/SCRATTE.png",
     "file": "pack/GRAFIK/SCRATTE.BMP",
     "sha256": "bf5fe1976077fdd9101e9177a1a8d5a1ae112ff0ed80285ab7808e19915fceb2"
@@ -3626,6 +3774,7 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/scronosu-scrollbar.webp",
+    "truecolor": "hd/GRAFIK/SCRONOSU.png",
     "preview": "browser/previews/de/GRAFIK/SCRONOSU.png",
     "file": "pack/GRAFIK/SCRONOSU.BMP",
     "sha256": "bd880829e2f3d8fbc7751d1d92c59db5c8a166e96e40786ea6ec85dc51fad8e3"
@@ -3637,6 +3786,7 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/scroweos-scrollbar.webp",
+    "truecolor": "hd/GRAFIK/SCROWEOS.png",
     "preview": "browser/previews/de/GRAFIK/SCROWEOS.png",
     "file": "pack/GRAFIK/SCROWEOS.BMP",
     "sha256": "fabe9776d3d90615a311ca15bbb648f799df877893992fab93c79f69dae1b843"
@@ -3681,6 +3831,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-scsabtyp.webp",
+    "truecolor": "hd/GRAFIK/SCSABTYP.png",
     "preview": "browser/previews/de/GRAFIK/SCSABTYP.png",
     "file": "pack/GRAFIK/SCSABTYP.BMP",
     "sha256": "8af27496f004313014211222f9a789f11fb36af15aaa42efac641c6a653cde22"
@@ -3692,6 +3843,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-scspreng.webp",
+    "truecolor": "hd/GRAFIK/SCSPRENG.png",
     "preview": "browser/previews/de/GRAFIK/SCSPRENG.png",
     "file": "pack/GRAFIK/SCSPRENG.BMP",
     "sha256": "67a653f26e429630baa6961545570e7be538976723c2380530f6172fd0d36e35"
@@ -3703,6 +3855,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-scstink.webp",
+    "truecolor": "hd/GRAFIK/SCSTINK.png",
     "preview": "browser/previews/de/GRAFIK/SCSTINK.png",
     "file": "pack/GRAFIK/SCSTINK.BMP",
     "sha256": "5f3e813a25a5fc5e4066cefe4270e0ff95f9d3c0b179f07f21b7de835c42785e"
@@ -3714,6 +3867,7 @@
     "method": "Original illustration cropped for the native incident or landmark panel",
     "edition": "Shared",
     "source": "art/illustration-scsturm.webp",
+    "truecolor": "hd/GRAFIK/SCSTURM.png",
     "preview": "browser/previews/de/GRAFIK/SCSTURM.png",
     "file": "pack/GRAFIK/SCSTURM.BMP",
     "sha256": "dbf33223b3e976e0b54fa515d25c24ca3bb2c78b414d833bcab08a097d7b61c1"
@@ -3736,6 +3890,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/sphinx.webp",
+    "truecolor": "hd/GRAFIK/SPHINX.png",
     "preview": "browser/previews/de/GRAFIK/SPHINX.png",
     "file": "pack/GRAFIK/SPHINX.BMP",
     "sha256": "b6eee80f715e121b8bbfcb27b3ddc2a1b663ac03a5ad77cc55e6c736414b84c2"
@@ -3747,6 +3902,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/sphinx.webp",
+    "truecolor": "hd/GRAFIK/SPHINXN.png",
     "preview": "browser/previews/de/GRAFIK/SPHINXN.png",
     "file": "pack/GRAFIK/SPHINXN.BMP",
     "sha256": "7e999be4449ab7f873604ab1e650c770488fdeb178b2a5d7195983b308757170"
@@ -3758,6 +3914,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/sphinx.webp",
+    "truecolor": "hd/GRAFIK/SPHINXV.png",
     "preview": "browser/previews/de/GRAFIK/SPHINXV.png",
     "file": "pack/GRAFIK/SPHINXV.BMP",
     "sha256": "c615ef1f5762fa7a04863c7dc17ef7210c85f9ff33b8fdb47607fe40b2b511b1"
@@ -3780,6 +3937,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/resort-closure.webp",
+    "truecolor": "hd/GRAFIK/SPPLEI.png",
     "preview": "browser/previews/de/GRAFIK/SPPLEI.png",
     "file": "pack/GRAFIK/SPPLEI.BMP",
     "sha256": "20b8c30d9c425164def4b346d14db815f7a65724a59e461c51c18bf34f13160a"
@@ -3791,6 +3949,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/resort-sale.webp",
+    "truecolor": "hd/GRAFIK/SPVERK.png",
     "preview": "browser/previews/de/GRAFIK/SPVERK.png",
     "file": "pack/GRAFIK/SPVERK.BMP",
     "sha256": "c84efea116fa1b598ecd0cf59ccb800f6274dfa0e35c274a3805cdb9ee090d27"
@@ -3803,6 +3962,7 @@
     "edition": "Shared",
     "source": "art/start-window.webp",
     "detailSource": "art/resort-bay.webp",
+    "truecolor": "hd/GRAFIK/START1.png",
     "preview": "browser/previews/de/GRAFIK/START1.png",
     "file": "pack/GRAFIK/START1.BMP",
     "sha256": "3f8a08f5aade48c1745c383323b5d38d09cf51e30c234083edb44c447d5e8e83"
@@ -3815,6 +3975,7 @@
     "edition": "Shared",
     "source": "art/start-window.webp",
     "detailSource": "art/resort-bay.webp",
+    "truecolor": "hd/GRAFIK/STARTSZE.png",
     "preview": "browser/previews/de/GRAFIK/STARTSZE.png",
     "file": "pack/GRAFIK/STARTSZE.BMP",
     "sha256": "3f8a08f5aade48c1745c383323b5d38d09cf51e30c234083edb44c447d5e8e83"
@@ -3925,6 +4086,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/hotel-disturbance.webp",
+    "truecolor": "hd/GRAFIK/STINK.png",
     "preview": "browser/previews/de/GRAFIK/STINK.png",
     "file": "pack/GRAFIK/STINK.BMP",
     "sha256": "9581204d4f83cac67ad864654d2b0c1d556fa51f5b34cf0516f368ff18706300"
@@ -3980,6 +4142,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/stone-circle.webp",
+    "truecolor": "hd/GRAFIK/STONE.png",
     "preview": "browser/previews/de/GRAFIK/STONE.png",
     "file": "pack/GRAFIK/STONE.BMP",
     "sha256": "864016b920725439ad226819ac3c2e11be8c38fedf6f84ae503c999dc8b6a24f"
@@ -3991,6 +4154,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/stone-circle.webp",
+    "truecolor": "hd/GRAFIK/STONEN.png",
     "preview": "browser/previews/de/GRAFIK/STONEN.png",
     "file": "pack/GRAFIK/STONEN.BMP",
     "sha256": "018f4eb6430d50a73bb68cdb019818f6423d7f4f02aeebb1b0a997150bd685a1"
@@ -4002,6 +4166,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/stone-circle.webp",
+    "truecolor": "hd/GRAFIK/STONEV.png",
     "preview": "browser/previews/de/GRAFIK/STONEV.png",
     "file": "pack/GRAFIK/STONEV.BMP",
     "sha256": "71a1396634da2bfeb9243f80dd2c5612d56d5ea0a4938e3af98d3c52ab8d2a55"
@@ -4057,6 +4222,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/damaged-footbridge.webp",
+    "truecolor": "hd/GRAFIK/STRKAPUT.png",
     "preview": "browser/previews/de/GRAFIK/STRKAPUT.png",
     "file": "pack/GRAFIK/STRKAPUT.BMP",
     "sha256": "56e550204c3a068029e33b8b570891fa3ad771518a6ed56fd229ac393b276f06"
@@ -4134,6 +4300,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/coastal-storm.webp",
+    "truecolor": "hd/GRAFIK/STURM.png",
     "preview": "browser/previews/de/GRAFIK/STURM.png",
     "file": "pack/GRAFIK/STURM.BMP",
     "sha256": "3c3a5a25d87f4f64fe730e482e25a0a4fa131c5784ff0649620958f49c07c6e5"
@@ -4145,6 +4312,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/windsurf-finals.webp",
+    "truecolor": "hd/GRAFIK/SURFWM.png",
     "preview": "browser/previews/de/GRAFIK/SURFWM.png",
     "file": "pack/GRAFIK/SURFWM.BMP",
     "sha256": "4c295b7495f2db6ea491554a0eb88a8950dec9eeabfa97ba8451a2520ccdcffb"
@@ -4156,6 +4324,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/tennis-final.webp",
+    "truecolor": "hd/GRAFIK/TENNIS.png",
     "preview": "browser/previews/de/GRAFIK/TENNIS.png",
     "file": "pack/GRAFIK/TENNIS.BMP",
     "sha256": "1357d688202e7dc40ac3274b3bc01c2ec0f4be7d45b9fd7ed0ee378e581bb032"
@@ -4167,6 +4336,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/TIT10X76.png",
     "preview": "browser/previews/de/GRAFIK/TIT10X76.png",
     "file": "pack/GRAFIK/TIT10X76.BMP",
     "sha256": "c28d4b86a03cb9a425d5e7b9658b4c132f2e5615407f46e6c8a185c26b481ad3"
@@ -4178,6 +4348,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/TIT11X87.png",
     "preview": "browser/previews/de/GRAFIK/TIT11X87.png",
     "file": "pack/GRAFIK/TIT11X87.BMP",
     "sha256": "d2c4fffc500f72c0d018afcaed5a66a555e5d635913e3445ac5b99404ebff21d"
@@ -4189,6 +4360,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/TIT12X10.png",
     "preview": "browser/previews/de/GRAFIK/TIT12X10.png",
     "file": "pack/GRAFIK/TIT12X10.BMP",
     "sha256": "fbf860da543cf4e076f96efef7bff4ad804d3eae15f17cf1e4a955616fb16050"
@@ -4200,6 +4372,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/TIT64X48.png",
     "preview": "browser/previews/de/GRAFIK/TIT64X48.png",
     "file": "pack/GRAFIK/TIT64X48.BMP",
     "sha256": "0e9acec99089e0a26f16f3623a10a2652d44d22b7cb03e729597eef7bdde640c"
@@ -4211,6 +4384,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/airstrip.webp",
+    "truecolor": "hd/GRAFIK/TIT80X60.png",
     "preview": "browser/previews/de/GRAFIK/TIT80X60.png",
     "file": "pack/GRAFIK/TIT80X60.BMP",
     "sha256": "63db011ed307747e732055eafaf3dcfa03c946cc5f833438fe0617ff8e1b1e8e"
@@ -4223,6 +4397,7 @@
     "edition": "Shared",
     "source": "art/news-presenter-frames.webp",
     "detailSource": "art/news-presenter.webp",
+    "truecolor": "hd/GRAFIK/TVANIM.png",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
     "sha256": "fe3363ea7ad6f5869cdcd6b3dbaa710d1a03fa55e32381dce3c1ebd79c178caf"
@@ -4235,6 +4410,7 @@
     "edition": "Shared",
     "source": "art/news-desk.webp",
     "detailSource": "art/news-presenter.webp",
+    "truecolor": "hd/GRAFIK/TVBILD.png",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
     "sha256": "a136eac87676dbb821ca89dcc27111fad5c8618980cecc4c552a473e3cb520ff"
@@ -4246,6 +4422,7 @@
     "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
     "source": "art/news-buttons.webp",
+    "truecolor": "hd/GRAFIK/TVKNOPF.png",
     "preview": "browser/previews/de/GRAFIK/TVKNOPF.png",
     "file": "pack/GRAFIK/TVKNOPF.BMP",
     "sha256": "ed9d279465eebdcdd0f6eefc7326ad0fe8197ff7ac1457b586f36ee4a3109b31"
@@ -4257,6 +4434,7 @@
     "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
     "source": "art/news-title.webp",
+    "truecolor": "hd/GRAFIK/TVLEIS.png",
     "preview": "browser/previews/de/GRAFIK/TVLEIS.png",
     "file": "pack/GRAFIK/TVLEIS.BMP",
     "sha256": "01b3f0d30915929d0322da5f4bb168d145c9969778d77a00fd59b82617bc69cd"
@@ -4290,6 +4468,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/UEBIGMEN.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGMEN.png",
     "file": "pack/GRAFIK/UEBIGMEN.BMP",
     "sha256": "84a432bb8c65e47abd3e083729a9a5953104280f5a72073d41644ac18949d228"
@@ -4301,6 +4480,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/UEBIGNS.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGNS.png",
     "file": "pack/GRAFIK/UEBIGNS.BMP",
     "sha256": "6efb380ba1760985b6305d7fe57cc3b4643ee90d29d0f0674e1a92b6aa99ed62"
@@ -4323,6 +4503,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/UEBIGUEB.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGUEB.png",
     "file": "pack/GRAFIK/UEBIGUEB.BMP",
     "sha256": "f6b0cb58caf398e6d14a464b8cdf8f7a35fe404d77a26749a7fe094799f9465c"
@@ -4356,6 +4537,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/UEMENPRE.png",
     "preview": "browser/previews/de/GRAFIK/UEMENPRE.png",
     "file": "pack/GRAFIK/UEMENPRE.BMP",
     "sha256": "aacd88161ec6de00d7be22c5fe1330bf532c628fb15717c4cceda19fb4f5b17b"
@@ -4400,6 +4582,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/UESMAMEN.png",
     "preview": "browser/previews/de/GRAFIK/UESMAMEN.png",
     "file": "pack/GRAFIK/UESMAMEN.BMP",
     "sha256": "e0553bdc68fb58b5ed21cd1c07fd002d2d6ffe08be39a8dec974f15fb99df1e7"
@@ -4411,6 +4594,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/UESMANS.png",
     "preview": "browser/previews/de/GRAFIK/UESMANS.png",
     "file": "pack/GRAFIK/UESMANS.BMP",
     "sha256": "607ba202fb70e011028f57bdef6f34061b9cd6a0dd7832066a3ddd64d28cd086"
@@ -4433,6 +4617,7 @@
     "method": "Original menu icons with high-resolution artwork and native hit areas",
     "edition": "Shared",
     "source": "art/menu-symbols.webp",
+    "truecolor": "hd/GRAFIK/UESMAUEB.png",
     "preview": "browser/previews/de/GRAFIK/UESMAUEB.png",
     "file": "pack/GRAFIK/UESMAUEB.BMP",
     "sha256": "59cc3443ae7fdfc414fbaa52fe492511148da5298d6d340f71cc319498693468"
@@ -4444,6 +4629,7 @@
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/guest-arrivals.webp",
+    "truecolor": "hd/GRAFIK/URLAUBER.png",
     "preview": "browser/previews/de/GRAFIK/URLAUBER.png",
     "file": "pack/GRAFIK/URLAUBER.BMP",
     "sha256": "43c8582ca2ac16edbaf878a1d660089dd74fdf0274c6368b53d42b77b7182972"
@@ -11945,6 +12131,7 @@
     "method": "Full-resolution coastal artwork with localized credits",
     "edition": "English",
     "source": "art/credits-en.webp",
+    "truecolor": "hd/UPGRADE/credits.png",
     "preview": "browser/previews/en/UPGRADE/credits.png",
     "file": "english-overlay/UPGRADE/credits.bmp",
     "sha256": "9f77464f3d325ef205b7b34c25ffe9a15410fa8b2043eb47d5e0a31bf383a864"
@@ -11956,6 +12143,7 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "English",
     "source": "art/control-datwin1d.webp",
+    "truecolor": "hd/UPGRADE/datwin1d.png",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
     "sha256": "17434ee20f6cf9c89d9369def31db1ab7e0fb00403e5c34dd0c3519dee712263"
@@ -12078,6 +12266,7 @@
     "edition": "English",
     "source": "art/start-window.webp",
     "detailSource": "art/resort-bay.webp",
+    "truecolor": "hd/UPGRADE/startsz1.png",
     "preview": "browser/previews/en/UPGRADE/startsz1.png",
     "file": "english-overlay/UPGRADE/startsz1.bmp",
     "sha256": "3f8a08f5aade48c1745c383323b5d38d09cf51e30c234083edb44c447d5e8e83"

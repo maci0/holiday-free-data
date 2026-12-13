@@ -25,6 +25,7 @@ from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTRO
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
 from build import CONSTRUCTION_DURATIONS
+from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
 from main_toolbar import LEFTS, TOOLBAR_STRIPS
@@ -124,6 +125,10 @@ def main() -> None:
     assert {row["path"] for row in rows if row["edition"] == "English"} == {row["path"] for row in english}
     assert all("file" in row and row["status"] != "missing" for row in rows), "Incomplete catalog"
     assert all(row.get("source") for row in rows if row["kind"] == "bmp"), "Bitmap master missing"
+    rgb_files = {ROOT / row["truecolor"] for row in rows if "truecolor" in row}
+    assert rgb_files == set((ROOT / "hd").rglob("*.png")), "HD catalog mismatch"
+    for name in ("GFXGROUN", "GFXHAUS1", "GFXPALM2", "BUTTOFF"):
+        assert ROOT / "hd/GRAFIK" / f"{name}.png" in rgb_files, name
     files = {row["file"] for row in rows}
     assert len(files) == len(rows), "Multiple catalog rows use the same replacement"
     paths = {path.relative_to(ROOT).as_posix()
@@ -164,6 +169,10 @@ def main() -> None:
                             assert frame.convert("RGBA").getchannel("A").getextrema() == (255, 255), path
                     if row["kind"] == "bmp":
                         assert image.mode == "P", path
+                        if "truecolor" in row:
+                            with Image.open(ROOT / row["truecolor"]) as rgb:
+                                assert rgb.mode == "RGB" and rgb.size == image.size, path
+                                assert rgb.getcolors(256) is None, path
                         expected = dimensions[(row["edition"] == "English",row["path"])]
                         if path.stem.upper() == "GFXHAUS5":
                             assert expected is not None
@@ -513,14 +522,6 @@ def main() -> None:
             assert all((color == (0, 0, 0)) == (pixel == (255, 255, 255)) for pixel, color in
                        zip(mask.get_flattened_data(), fill.get_flattened_data(), strict=True))
 
-    with Image.open(graphics / "AUKTBILD.BMP") as scene, Image.open(graphics / "AUKTANIM.BMP") as frames:
-        for (x, y, width, height), positions in zip(PATCHES, FRAME_POSITIONS, strict=True):
-            left, top = positions[0]
-            scene_patch = scene.crop((x, y, x + width, y + height)).convert("RGB")
-            initial = frames.crop((left, top, left + width, top + height)).convert("RGB")
-            assert scene_patch.tobytes() == initial.tobytes(), (x, y)
-            assert any(frames.crop((u, v, u + width, v + height)).convert("RGB").tobytes()
-                       != initial.tobytes() for u, v in positions[1:]), (x, y)
     with (Image.open(graphics / "GFXFLUG.BMP") as sheet,
           Image.open(ROOT / "art" / "flight-harbor-atlas.webp") as master):
         assert master.size == (sheet.width * FLIGHT_SCALE, sheet.height * FLIGHT_SCALE)
@@ -657,7 +658,8 @@ def main() -> None:
             assert (luminance(foreground) + .05) / (luminance(background) + .05) >= (7 if name == "INFOBOX" else 4.5), (name, point)
 
     assert len(set(intro_audio.values())) == 2, "The opening films need distinct scores"
-    check_news_frames()
+    check_animation_frames(graphics, "BMP")
+    check_animation_frames(ROOT / "hd/GRAFIK", "png")
     check_render_tables(ROOT / "pack" / "DATA")
     check_render_tables(ROOT / "english-overlay" / "DATA")
     if "--decode-video" in sys.argv:
@@ -666,9 +668,16 @@ def main() -> None:
     print(f"Checked {len(rows)} catalog entries")
 
 
-def check_news_frames() -> None:
-    graphics = ROOT / "pack" / "GRAFIK"
-    with Image.open(graphics / "TVBILD.BMP") as panel, Image.open(graphics / "TVANIM.BMP") as strip:
+def check_animation_frames(graphics: Path, extension: str) -> None:
+    with Image.open(graphics / f"AUKTBILD.{extension}") as scene, Image.open(graphics / f"AUKTANIM.{extension}") as frames:
+        for (x, y, width, height), positions in zip(PATCHES, FRAME_POSITIONS, strict=True):
+            left, top = positions[0]
+            scene_patch = scene.crop((x, y, x + width, y + height)).convert("RGB")
+            initial = frames.crop((left, top, left + width, top + height)).convert("RGB")
+            assert scene_patch.tobytes() == initial.tobytes(), (x, y)
+            assert any(frames.crop((u, v, u + width, v + height)).convert("RGB").tobytes()
+                       != initial.tobytes() for u, v in positions[1:]), (x, y)
+    with Image.open(graphics / f"TVBILD.{extension}") as panel, Image.open(graphics / f"TVANIM.{extension}") as strip:
         assert panel.getpalette() == strip.getpalette()
         for (x, y, width, height), top in zip(FACE_REGIONS, (0, 16), strict=True):
             idle = panel.crop((x, y, x + width, y + height))
@@ -827,7 +836,10 @@ def check_render_tables(directory: Path) -> None:
     heights = (41, 23, 23, 41, 41, 32, 23, 32, 50, 32, 14, 32, 41, 32, 23, 32, 32, 32, 32)
     for index, (count, first) in enumerate(ground):
         assert all(row[0] == heights[index % 19] for row in group_positions[first:first+count])
-    with Image.open(ROOT / "pack" / "GRAFIK" / "GFXGROUN.BMP") as image:
+    with (
+        Image.open(ROOT / "pack/GRAFIK/GFXGROUN.BMP") as image,
+        Image.open(ROOT / "hd/GRAFIK/GFXGROUN.png") as hd_atlas,
+    ):
         for name,count in (("GROUNPOS",141),("STRASPOS",45),("FLUSSPOS",40)):
             positions = table(name,count,30)
             if name in {"STRASPOS", "FLUSSPOS"}:
@@ -849,6 +861,9 @@ def check_render_tables(directory: Path) -> None:
                 assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
                 sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
                 assert ImageChops.multiply(sprite, mask).getbbox() is None, (name, x, y)
+                assert hd_atlas.crop((mx,my,mx+width,my+height)).tobytes() == mask.tobytes(), (name, mx, my)
+                hd_sprite = hd_atlas.crop((x,y,x+width,y+height))
+                assert ImageChops.multiply(hd_sprite, mask).getbbox() is None, (name, x, y)
                 # Pure white inside a shape shows as a hole in the game; only masks may use it.
                 assert not any(pixel == (255,255,255) and keep == (0,0,0) for pixel, keep in
                                zip(sprite.get_flattened_data(), mask.get_flattened_data())), (name, x, y)
@@ -904,6 +919,8 @@ def check_render_tables(directory: Path) -> None:
         assert names[kind] == names[kind + 128] == label.encode("cp1252"), (directory, kind)
         assert sum(glyph_advances[byte] for byte in names[kind]) <= 125, (directory, kind)
     if directory.parent.name == "english-overlay":
+        for line in CHALLENGES:
+            assert sum(glyph_advances[byte] for byte in line.encode("cp1252")) <= 468, line
         briefing = (directory.parent / "UPGRADE" / "szenario.txt").read_bytes().splitlines()
         for index, title in ((19, b"Word travels"), (23, b"The far shore")):
             assert briefing[index] == title, directory
