@@ -6,10 +6,10 @@ from main_toolbar import icon_tile, native_icon, title_bar
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
-FACE = "#1e426b"
-FIELD = "#122d50"
-RULE = "#5a9bc3"
-GOLD = "#ffca52"
+FACE = "#bcbcbc"
+FIELD = "#d7d7d7"
+RULE = "#797579"
+GOLD = "#80369a"
 FINANCE_SCALE = 8
 FINANCE_PANELS = {
     "GELDFIN", "GELDBIL", "GELDSTAT", "GELDUEB", "GELDB1PR", "GELDB2PR",
@@ -74,7 +74,7 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                         (bottom + 1) * scale - 1), fill=fill, outline=outline, width=scale)
 
     rectangle((0, 0, width - 1, height - 1), outline=RULE)
-    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#7ed2ec")
+    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#f7f7f7")
     rectangle((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
 
     if name in {"CLOSE", "GELDB1PR", "GELDB3PR", "GELDB5", "GELDB5PR"}:
@@ -98,9 +98,10 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                     bevel(draw, (left, top, right, bottom), False, scale)
             rectangle((10, 113, width - 11, 113), fill=RULE)
         elif name == "GELDBIL":
+            rectangle((8, 31, 441, rows[94][3]), fill="#fafafa")
             rectangle((145, 8, 442, 30), fill=FIELD, outline=RULE)
             for _, top, _, bottom in rows[82:95:2]:
-                rectangle((8, top - 1, 441, bottom), fill=FIELD)
+                rectangle((8, top - 1, 441, bottom), fill="white")
             rectangle((294, 9, 294, rows[94][3]), fill=RULE)
             for index in (82, 89):
                 _, top, _, bottom = rows[index]
@@ -116,7 +117,7 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         if name != "GELDSTAT":
             # Balance, loan and change rows: items 51, 52 and 81.
             first, middle, last = rows[51][1], rows[52][3], rows[81]
-            rectangle((8, first - 4, 232, last[3] + 4), fill=FIELD, outline=RULE)
+            rectangle((8, first - 4, 232, last[3] + 4), fill="white", outline=RULE)
             rectangle((10, (middle + last[1]) // 2, 230, (middle + last[1]) // 2), fill=RULE)
     return image
 

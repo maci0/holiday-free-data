@@ -655,24 +655,44 @@ def main() -> None:
         assert all(a != b for a, b in zip(active_icons, inactive_icons, strict=True))
 
     with Image.open(graphics / "FONT.BMP") as font:
-        strip = font.convert("RGB").crop((0, 126, font.width, 140))
-        text_colors = {pixel for pixel in strip.get_flattened_data() if isinstance(pixel, tuple) and len(pixel) == 3}
-        foreground = max(text_colors, key=sum)
+        inks = {}
+        for band in (1, 7, 9, 10, 11):
+            strip = font.convert("RGB").crop((0, 14 * band, font.width, 14 * (band + 1)))
+            colors = {pixel for pixel in strip.get_flattened_data() if isinstance(pixel, tuple) and len(pixel) == 3}
+            colors.remove((0, 0, 0))
+            assert len(colors) == 1, band
+            inks[band] = colors.pop()
 
     def luminance(rgb: tuple[int, int, int]) -> float:
         linear = [(value / 255 / 12.92 if value <= 10 else ((value / 255 + .055) / 1.055) ** 2.4)
                   for value in rgb]
         return sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722), strict=True))
 
-    for name, points in (("INFOBOX", ((20, 8), (20, 19), (100, 120))),
-                         ("OPTIONEN", ((125, 32), (100, 74), (55, 217), (310, 235))),
-                         ("BAUWIN1", ((15, 78), (259, 130)))):
+    # The game swaps font strips over the same pixels for selections and negative balances.
+    for name, bands, points in (
+        ("INFOBOX", (9,), ((20, 8), (20, 19), (100, 120))),
+        ("OPTIONEN", (9,), ((125, 32), (100, 74), (55, 217), (310, 235))),
+        ("OPTIONEN", (1,), ((150, 10),)),
+        ("MENULEI3", (1,), ((320, 8),)),
+        ("BAUWIN1", (9,), ((259, 130),)),
+        ("BAUWIN1", (9, 10), ((15, 78),)),
+        ("BAUWIN2", (9, 10), ((15, 78),)),
+        ("START1", (9, 10), ((80, 241),)),
+        ("STARTSZE", (9, 10), ((86, 230), (270, 261))),
+        ("MENU", (9, 7), ((45, 52), (45, 70))),
+        ("SAMENU", (9, 11), ((25, 67),)),
+        ("GELDBIL", (9, 11), ((250, 161), (98, 286))),
+        ("STATUSLE", (10, 11), ((35, 10), (108, 6))),
+    ):
         with Image.open(graphics / f"{name}.BMP") as panel:
             image = panel.convert("RGB")
         for point in points:
             background = image.getpixel(point)
             assert isinstance(background, tuple) and len(background) == 3
-            assert (luminance(foreground) + .05) / (luminance(background) + .05) >= (7 if name == "INFOBOX" else 4.5), (name, point)
+            for band in bands:
+                light, dark = sorted((luminance(inks[band]), luminance(background)), reverse=True)
+                ratio = (light + .05) / (dark + .05)
+                assert ratio >= (7 if name == "INFOBOX" else 4.5), (name, point, band, ratio)
 
     assert len(set(intro_audio.values())) == 2, "The opening films need distinct scores"
     check_animation_frames(graphics, "BMP")

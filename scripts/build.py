@@ -207,6 +207,11 @@ BOWL_CORNERS = {
 }
 
 
+# Font indices are selected by the native controls, including blue selections and red losses.
+FONT_INKS = ("black", "#fff672", "#ffab17", "#cd1768", "#7731ae", "#ff73ff",
+             "#00c3c3", "#1628a3", "#00cf65", "#040404", "#ffffff", "#e81a10")
+
+
 def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     scale = 4
     native = Image.new("RGB", size)
@@ -219,10 +224,7 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
         coverage = glyph_mask(glyph, font, scale)
         # Render directly to the Win16 mask so one-pixel strokes stay aligned.
         silhouette = glyph_mask(glyph, hinted_font, 1)
-        for band in range(12):
-            # Colour 7 marks the selected business-directory row, like colour 11 in the sabotage list.
-            shade = ("black" if band == 0 else "#efa08a" if band in (7, 11) else
-                     (SAND, "#eef2f1", "#ffffff", INK)[band % 4])
+        for band, shade in enumerate(FONT_INKS):
             native.paste(shade, (index * 12, band * 14), silhouette)
             master.paste(shade, (index * 12 * scale, band * 14 * scale), coverage)
     return native, master
@@ -232,7 +234,7 @@ def bitmap(size: tuple[int, int], name: str, key: int, scale: int = 1) -> Image.
     w, h = size
     # HELP backs the toolbar hover hint, so it stays plain for the light caption text.
     if name in TOOLBAR_STRIPS:
-        return map_strip(size, name in {"MENULEI3", "HELP"})
+        return map_strip(size, name)
     if name in INFO_BOX_ART:
         return info_box_bitmap(size, name)
     if name in {"BAUWIN1","BAUWIN2"}:
@@ -548,9 +550,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["detailSource"] = "art/news-presenter.webp"
         elif name.upper() in TOOLBAR_STRIPS | OVERVIEW_ART.keys():
             if name.upper() in TOOLBAR_STRIPS:
-                title = name.upper() in {"MENULEI3", "HELP"}
-                master = map_strip((w, h), title, PANEL_SCALE)
-                im = map_strip((w, h), title)
+                master = map_strip((w, h), name.upper(), PANEL_SCALE)
+                im = map_strip((w, h), name.upper())
                 row["method"] = "Full-resolution toolbar strip fitted to native dimensions"
             else:
                 renderer = OVERVIEW_ART[name.upper()]
@@ -654,8 +655,8 @@ def build(entry: Entry) -> dict[str, object]:
         elif name.upper() in START_BACKDROPS:
             assert painted is not None
             master, scene = painted
-            source = ART / "start-window.webp"
-            if name == "start1":
+            source = ART / ("start-window.webp" if name == "start1" else "start-scenarios.webp")
+            if name != "startsz1":
                 master.save(source, lossless=True)
             im = master.resize((w, h), Image.Resampling.LANCZOS)
             row["source"] = source.relative_to(ROOT).as_posix()

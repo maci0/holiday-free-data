@@ -3,11 +3,11 @@
 from PIL import Image, ImageDraw
 
 from control_art import PANEL_SCALE, bevel, scaled_bounds, surface
-from main_toolbar import icon_tile, title_bar
+from main_toolbar import gradient, icon_tile
 
-PANEL = "#183752"
-HEADER = "#0c2341"
-RULE = "#81bdd8"
+PANEL = "#bfbfbf"
+HEADER = "#454345"
+RULE = "#ffffff"
 
 
 INFO_BOX_ART = {
@@ -32,8 +32,8 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
         draw.rectangle(scaled_bounds(bounds, scale), fill=fill, outline=outline, width=scale)
 
     if name == "INFOBOX":
-        image.paste(title_bar((width-1, 16), scale), (scale, scale))
-        rectangle((1, 17, width - 1, 17), fill="#ffcc56")
+        image.paste(gradient(((width-1)*scale, 16*scale), "#e9e9e9", "#cdcdcd", "#b5b5b5"), (scale, scale))
+        rectangle((1, 17, width - 1, 17), fill="#706a72")
         # The native panel copies its closing edges from x=283 and y=203.
         rectangle((285, 1, 285, height - 1), fill=RULE)
         rectangle((286, 1, 286, height - 1), fill=HEADER)

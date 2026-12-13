@@ -947,7 +947,7 @@
     "source": "art/control-auktfens.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "525bf3bfd45e2d7371d89db43d3d01f23e33fd2207f2a351148c8fe4a752dca5"
+    "sha256": "c6d843baa36de246a60e26b6eb0fc5418a244429798305dec50c311058fe6d5d"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
@@ -970,7 +970,7 @@
     "source": "art/control-auktion1.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTION1.png",
     "file": "pack/GRAFIK/AUKTION1.BMP",
-    "sha256": "69e49373a6173e2e332061926ab2b05aae9f00ac2418c2e96797e920bee30411"
+    "sha256": "acefa199fa64779a1b577861a63a7a4f771131714eee02759e3c08bc2b277830"
   },
   {
     "path": "GRAFIK/AUKTION2.BMP",
@@ -981,7 +981,7 @@
     "source": "art/control-auktion2.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTION2.png",
     "file": "pack/GRAFIK/AUKTION2.BMP",
-    "sha256": "d89dd9ef3401b50614ee6ec8c0280d6fab155d23e56064914ceb1544cd1be7d7"
+    "sha256": "13cc3d1329fb14203917edf236e5091f333699af7a345611823cd1fedb2f7946"
   },
   {
     "path": "GRAFIK/AUKTKNOP.BMP",
@@ -992,7 +992,7 @@
     "source": "art/control-auktknop.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTKNOP.png",
     "file": "pack/GRAFIK/AUKTKNOP.BMP",
-    "sha256": "b959a758e9ca460a654aeb91f8431c3341ce57feefb6c4d6b5e5e50e54dc4885"
+    "sha256": "804dca8ac710fde4deed1d2cfbdd9386be6851ee4fe872aebb8e4b5c53ebd83e"
   },
   {
     "path": "GRAFIK/AUKTLEIS.BMP",
@@ -1003,7 +1003,7 @@
     "source": "art/control-auktleis.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTLEIS.png",
     "file": "pack/GRAFIK/AUKTLEIS.BMP",
-    "sha256": "ff7082532232dd22401f0c74c6c72187ced4b96016f7e3d6c0f7708664a806ec"
+    "sha256": "bb65a878c68665c7771a6148788816f3aa774c686e0a0f5649861f2fd7019597"
   },
   {
     "path": "GRAFIK/AUTO.BMP",
@@ -1051,7 +1051,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN1.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "736c54410c19b76fbb625cf5d22386f09639c1b318411fad3f4d7f5216c00dff"
+    "sha256": "ec9032e32e79215d3a97ca9bce7dfd37fa8a7d8327c1c4ac2d23215ddf10af50"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -1063,7 +1063,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN2.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "37fd9182baa452c758abd9f504e9d6030874c54c387a238ec31386975f910237"
+    "sha256": "2e3a3dd831b5a73a06c53e9a55c07eeb982bfc2b8985da0ecf79023811d3014e"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1170,7 +1170,7 @@
     "source": "art/control-bilanz3.webp",
     "preview": "browser/previews/de/GRAFIK/BILANZ3.png",
     "file": "pack/GRAFIK/BILANZ3.BMP",
-    "sha256": "c1667f40cb8499fa97350c8fd7cbd28eb85b960ebee14fe229f76c8a156b69cd"
+    "sha256": "526a5ab394aa629f2a562c1dd8c509abdfd0ac54f48a17ed511929eaa2fadeb6"
   },
   {
     "path": "GRAFIK/BILANZ4.BMP",
@@ -1181,7 +1181,7 @@
     "source": "art/control-bilanz4.webp",
     "preview": "browser/previews/de/GRAFIK/BILANZ4.png",
     "file": "pack/GRAFIK/BILANZ4.BMP",
-    "sha256": "4525bd2169a366da3aa5c2d70fbe2b62616ebb698868e34ee5348e4fe2ef7454"
+    "sha256": "079f1c62caeb7726167a183dfc685f916dbd3397ac1f61519473895cc649b491"
   },
   {
     "path": "GRAFIK/BILANZ5.BMP",
@@ -1192,7 +1192,7 @@
     "source": "art/control-bilanz5.webp",
     "preview": "browser/previews/de/GRAFIK/BILANZ5.png",
     "file": "pack/GRAFIK/BILANZ5.BMP",
-    "sha256": "4525bd2169a366da3aa5c2d70fbe2b62616ebb698868e34ee5348e4fe2ef7454"
+    "sha256": "079f1c62caeb7726167a183dfc685f916dbd3397ac1f61519473895cc649b491"
   },
   {
     "path": "GRAFIK/BILANZ6.BMP",
@@ -1203,7 +1203,7 @@
     "source": "art/control-bilanz6.webp",
     "preview": "browser/previews/de/GRAFIK/BILANZ6.png",
     "file": "pack/GRAFIK/BILANZ6.BMP",
-    "sha256": "4525bd2169a366da3aa5c2d70fbe2b62616ebb698868e34ee5348e4fe2ef7454"
+    "sha256": "079f1c62caeb7726167a183dfc685f916dbd3397ac1f61519473895cc649b491"
   },
   {
     "path": "GRAFIK/BILANZDF.BMP",
@@ -1214,7 +1214,7 @@
     "source": "art/control-bilanzdf.webp",
     "preview": "browser/previews/de/GRAFIK/BILANZDF.png",
     "file": "pack/GRAFIK/BILANZDF.BMP",
-    "sha256": "4525bd2169a366da3aa5c2d70fbe2b62616ebb698868e34ee5348e4fe2ef7454"
+    "sha256": "079f1c62caeb7726167a183dfc685f916dbd3397ac1f61519473895cc649b491"
   },
   {
     "path": "GRAFIK/BILBUTPR.BMP",
@@ -1225,7 +1225,7 @@
     "source": "art/control-bilbutpr.webp",
     "preview": "browser/previews/de/GRAFIK/BILBUTPR.png",
     "file": "pack/GRAFIK/BILBUTPR.BMP",
-    "sha256": "4f3ca3838062a46ab415db67f6cecdccadecd1914a90a34a48dea7c30ef58a45"
+    "sha256": "259ca2b4c770c95d01725be601d5f687a40fb2b6dbc91100e70de42ca5ff30cd"
   },
   {
     "path": "GRAFIK/BMBUTPRE.BMP",
@@ -1236,7 +1236,7 @@
     "source": "art/control-bmbutpre.webp",
     "preview": "browser/previews/de/GRAFIK/BMBUTPRE.png",
     "file": "pack/GRAFIK/BMBUTPRE.BMP",
-    "sha256": "c4e75cacaa6e77deda50100ae4191086e5794ce2e5b79416d9704617eac16791"
+    "sha256": "077dc35a55caa7356d81b4633a79889afe2f02c82c896b75380b0e7525dc6f00"
   },
   {
     "path": "GRAFIK/BMDOWNPR.BMP",
@@ -1248,7 +1248,7 @@
     "truecolor": "hd/GRAFIK/BMDOWNPR.png",
     "preview": "browser/previews/de/GRAFIK/BMDOWNPR.png",
     "file": "pack/GRAFIK/BMDOWNPR.BMP",
-    "sha256": "6e8ae4837e6ee6c17675a91b35d52eb4e58ad900adbae3b4b12b35bf37398bc6"
+    "sha256": "c486aeedf460cb1e630626e9666a68d35f69d7917d9b37c01ce45261104537cd"
   },
   {
     "path": "GRAFIK/BMDRBUPR.BMP",
@@ -1259,7 +1259,7 @@
     "source": "art/control-bmdrbupr.webp",
     "preview": "browser/previews/de/GRAFIK/BMDRBUPR.png",
     "file": "pack/GRAFIK/BMDRBUPR.BMP",
-    "sha256": "d0247fddd10930ecf600258f65756695778c727ad46f47a9653ab56f4b493c20"
+    "sha256": "6b80fd71e297aa963422ff6f55899cc49c8fa51da704988166ed64d1ebcb607c"
   },
   {
     "path": "GRAFIK/BMDREHBU.BMP",
@@ -1270,7 +1270,7 @@
     "source": "art/control-bmdrehbu.webp",
     "preview": "browser/previews/de/GRAFIK/BMDREHBU.png",
     "file": "pack/GRAFIK/BMDREHBU.BMP",
-    "sha256": "860168e29cd02da587c919ea8e7436627c354b9785a2bbdb6d7c3ca67fc77151"
+    "sha256": "ca84774258a282b1813e87a6cbb346cb321d6a73a93a1b6c597bb23663729823"
   },
   {
     "path": "GRAFIK/BMLINK.BMP",
@@ -1281,7 +1281,7 @@
     "source": "art/control-bmlink.webp",
     "preview": "browser/previews/de/GRAFIK/BMLINK.png",
     "file": "pack/GRAFIK/BMLINK.BMP",
-    "sha256": "10837b5d9b165c77ba7ce53edc655edf7c1a3e74a81eb4d5a738852002bc0e1d"
+    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
   },
   {
     "path": "GRAFIK/BMLINKPR.BMP",
@@ -1292,7 +1292,7 @@
     "source": "art/control-bmlinkpr.webp",
     "preview": "browser/previews/de/GRAFIK/BMLINKPR.png",
     "file": "pack/GRAFIK/BMLINKPR.BMP",
-    "sha256": "f6829c7cc10db27401cd4e4cc17b8b54c5f52839d5430311aa13e2cc031e8af9"
+    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
   },
   {
     "path": "GRAFIK/BMRECH.BMP",
@@ -1303,7 +1303,7 @@
     "source": "art/control-bmrech.webp",
     "preview": "browser/previews/de/GRAFIK/BMRECH.png",
     "file": "pack/GRAFIK/BMRECH.BMP",
-    "sha256": "27c88bbfcaf62e66123d5449e8e9363446d6859d06fbbf14163b71722034c735"
+    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
   },
   {
     "path": "GRAFIK/BMRECHPR.BMP",
@@ -1314,7 +1314,7 @@
     "source": "art/control-bmrechpr.webp",
     "preview": "browser/previews/de/GRAFIK/BMRECHPR.png",
     "file": "pack/GRAFIK/BMRECHPR.BMP",
-    "sha256": "1322bce507c526e80822ce1fb8443685f8ecea7e5472c2bc72c26601e77a0b1f"
+    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
   },
   {
     "path": "GRAFIK/BMUPPRES.BMP",
@@ -1326,7 +1326,7 @@
     "truecolor": "hd/GRAFIK/BMUPPRES.png",
     "preview": "browser/previews/de/GRAFIK/BMUPPRES.png",
     "file": "pack/GRAFIK/BMUPPRES.BMP",
-    "sha256": "a3f9fc1516bf8539786650a0a4571cb90f21318c85b9df3dd2e0d2c5f92cb159"
+    "sha256": "f9a94cf8a51c4fad004faf3af6c74872618cf9d1ef80fd84a74653ff84a2081e"
   },
   {
     "path": "GRAFIK/BRANDEN.BMP",
@@ -1375,7 +1375,7 @@
     "truecolor": "hd/GRAFIK/BUTTOFF.png",
     "preview": "browser/previews/de/GRAFIK/BUTTOFF.png",
     "file": "pack/GRAFIK/BUTTOFF.BMP",
-    "sha256": "37b7a6aaed2f7d2714dbb5470e4c98e5dbaeae13390411c37fda3864c2dc639e"
+    "sha256": "34aa609daa109bf1f59cfd01031532907866ff845a8196e79fdfa35ffcbd1b69"
   },
   {
     "path": "GRAFIK/BUTTON.BMP",
@@ -1388,7 +1388,7 @@
     "truecolor": "hd/GRAFIK/BUTTON.png",
     "preview": "browser/previews/de/GRAFIK/BUTTON.png",
     "file": "pack/GRAFIK/BUTTON.BMP",
-    "sha256": "7f736dad3ba51486d20069a0d345a09f44d11b490470502e78de4a30e9ef90e5"
+    "sha256": "579078e3ec8fcd294ed71613a5567aa1288800bd55f4a589d3c8971ac9d5122a"
   },
   {
     "path": "GRAFIK/CLOSE.BMP",
@@ -1399,7 +1399,7 @@
     "source": "art/control-close.webp",
     "preview": "browser/previews/de/GRAFIK/CLOSE.png",
     "file": "pack/GRAFIK/CLOSE.BMP",
-    "sha256": "ed155542a53d7e1e2ceb522eefbe40de3eb87edac4192b808b075f47358610d7"
+    "sha256": "fa2f9fbc1d58437f388af3975e28c895657025da09474f624486368fe21906fd"
   },
   {
     "path": "GRAFIK/CLOSEPRE.BMP",
@@ -1410,7 +1410,7 @@
     "source": "art/control-closepre.webp",
     "preview": "browser/previews/de/GRAFIK/CLOSEPRE.png",
     "file": "pack/GRAFIK/CLOSEPRE.BMP",
-    "sha256": "3fddefde2fa89fa561c7874c9de70bf52b60fc7bcf540ea85722bbc0c9259f6c"
+    "sha256": "673f80d217f0629e8f0148024993220c1693a869bb5a1c685ca5226478a089ca"
   },
   {
     "path": "GRAFIK/CREDITS.BMP",
@@ -1433,7 +1433,7 @@
     "source": "art/control-datb1.webp",
     "preview": "browser/previews/de/GRAFIK/DATB1.png",
     "file": "pack/GRAFIK/DATB1.BMP",
-    "sha256": "602b66dc45bf2fdf7d45c8a4fd86bf1a2501cdf4296d68e6bac3eeda1b148c78"
+    "sha256": "3cfa2c711646f0a6ed8f820a67b35eeee29c207e28e61d304d781e648d6af94e"
   },
   {
     "path": "GRAFIK/DATB1PR.BMP",
@@ -1444,7 +1444,7 @@
     "source": "art/control-datb1pr.webp",
     "preview": "browser/previews/de/GRAFIK/DATB1PR.png",
     "file": "pack/GRAFIK/DATB1PR.BMP",
-    "sha256": "a2fb2b8ad9089cf6a009c89528fbf6191060c2f00d956054766bc8befd9e68e5"
+    "sha256": "2734753f92ef8fb90b7139bf74dce00cbbae3a96e5ee7a110306af5b50c51e6f"
   },
   {
     "path": "GRAFIK/DATDOW.BMP",
@@ -1455,7 +1455,7 @@
     "source": "art/control-datdow.webp",
     "preview": "browser/previews/de/GRAFIK/DATDOW.png",
     "file": "pack/GRAFIK/DATDOW.BMP",
-    "sha256": "4104c98cb2880a081c6eeedfb0b0eb2249a1541c1b3767cb568a0d2853625097"
+    "sha256": "245d58fb8c042dadd1220b02876be4b053d79698259f3c9cbd859937669f793e"
   },
   {
     "path": "GRAFIK/DATDOWPR.BMP",
@@ -1466,7 +1466,7 @@
     "source": "art/control-datdowpr.webp",
     "preview": "browser/previews/de/GRAFIK/DATDOWPR.png",
     "file": "pack/GRAFIK/DATDOWPR.BMP",
-    "sha256": "7186c48599e27e0c74d8d1e614eead83532eb572025840205ee2dd9302a18bc1"
+    "sha256": "25d144e32193c2c73aac1b2a14b5898aa49338e88f68d0ca967fe018730efb7f"
   },
   {
     "path": "GRAFIK/DATLISTE.BMP",
@@ -1477,7 +1477,7 @@
     "source": "art/control-datliste.webp",
     "preview": "browser/previews/de/GRAFIK/DATLISTE.png",
     "file": "pack/GRAFIK/DATLISTE.BMP",
-    "sha256": "52ce877081808973dc0a3daedda1b7b7f9ecb6b094b3c4f14511005a15556391"
+    "sha256": "772342f45e726102f221198cd8a91bfabb25f312586dd629ad735d99837dfb3e"
   },
   {
     "path": "GRAFIK/DATUP.BMP",
@@ -1488,7 +1488,7 @@
     "source": "art/control-datup.webp",
     "preview": "browser/previews/de/GRAFIK/DATUP.png",
     "file": "pack/GRAFIK/DATUP.BMP",
-    "sha256": "2d889bdc72b278342ae146be0d00dfe4efe797947987fe7f1e76af43af92e35e"
+    "sha256": "5d9614917ed4c1af1ab1fe268aa10b995590874dc26ecf68d77841724aed3cc4"
   },
   {
     "path": "GRAFIK/DATUPPR.BMP",
@@ -1499,7 +1499,7 @@
     "source": "art/control-datuppr.webp",
     "preview": "browser/previews/de/GRAFIK/DATUPPR.png",
     "file": "pack/GRAFIK/DATUPPR.BMP",
-    "sha256": "b4b523ad085f3030b3352fc93ab4ff3c50151eaf39c9d5c2d42a394977b22c50"
+    "sha256": "faebd6c0f5214e59cb086465a87362c32ef480e4a75965b816bbb96d4ebeae29"
   },
   {
     "path": "GRAFIK/DATWIN1B.BMP",
@@ -1510,7 +1510,7 @@
     "source": "art/control-datwin1b.webp",
     "preview": "browser/previews/de/GRAFIK/DATWIN1B.png",
     "file": "pack/GRAFIK/DATWIN1B.BMP",
-    "sha256": "df5db98267025131555eee6cd4d33c40becef5ff34bec03e70e247edd92c10bc"
+    "sha256": "a5228a8db097360340eabd367213cf54c4e072a57ff5ff54bb72f11aaa10ece8"
   },
   {
     "path": "GRAFIK/DATWIN1C.BMP",
@@ -1522,7 +1522,7 @@
     "truecolor": "hd/GRAFIK/DATWIN1C.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
-    "sha256": "c3d4fee755696ba859ed3e74ea1bd9f01efc09789eae24f135982cc8af4c6316"
+    "sha256": "842ea3bf86f3724da0cc73d4e0257bd6e6aa7f3578930aa1185b993719208a32"
   },
   {
     "path": "GRAFIK/DATWIN2A.BMP",
@@ -1533,7 +1533,7 @@
     "source": "art/control-datwin2a.webp",
     "preview": "browser/previews/de/GRAFIK/DATWIN2A.png",
     "file": "pack/GRAFIK/DATWIN2A.BMP",
-    "sha256": "96ac8b7c9329c3259feded2d0233f0fe87f24e162b9a0a756aa239f2bdea3e53"
+    "sha256": "6974bedcc38eacd5f011f5ae8602fe3ba1d9153d9fdc4663ee0e354e219eaf25"
   },
   {
     "path": "GRAFIK/EIFEL.BMP",
@@ -1592,7 +1592,7 @@
     "source": "art/control-exitbupr.webp",
     "preview": "browser/previews/de/GRAFIK/EXITBUPR.png",
     "file": "pack/GRAFIK/EXITBUPR.BMP",
-    "sha256": "989a2243c7b05b43ae762caed827c7a307f8febdb263deed65d8c0d7d6958428"
+    "sha256": "f5c3e3f4b627de611ac1b56d8ae1f64177803a8216fd072e9b5b67934d5b10f9"
   },
   {
     "path": "GRAFIK/EXITFORM.BMP",
@@ -1604,7 +1604,7 @@
     "truecolor": "hd/GRAFIK/EXITFORM.png",
     "preview": "browser/previews/de/GRAFIK/EXITFORM.png",
     "file": "pack/GRAFIK/EXITFORM.BMP",
-    "sha256": "e6a143cfd3c1c577fdf79e1096bce91934438461bd034638483ddd88cd848362"
+    "sha256": "f0f3a0f4cfb8b1cc3ad86e6210b13da0e81b3cd5226340cfd3c649221a1bd08b"
   },
   {
     "path": "GRAFIK/EXPLOS.BMP",
@@ -1627,7 +1627,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "7587514fa163bc63ac2ecfe1d1e3c1eccfe63ddca4fba4020584aa69eb170bfe"
+    "sha256": "bd1c92fd436da6e430a4e1bbd48133e822b36100b0f8e73fe9e55f223bec9ab4"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -1686,7 +1686,7 @@
     "source": "art/finance-geldb1pr.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB1PR.png",
     "file": "pack/GRAFIK/GELDB1PR.BMP",
-    "sha256": "47603ba634c5929da1ce28fc0b928f1a94b6b50a47aef97e52c436318c27abab"
+    "sha256": "2ed639c65c1bbd6a2dc6c0670760dea2d6fb7cf509c9f75b0f05201ec2aef333"
   },
   {
     "path": "GRAFIK/GELDB2PR.BMP",
@@ -1698,7 +1698,7 @@
     "truecolor": "hd/GRAFIK/GELDB2PR.png",
     "preview": "browser/previews/de/GRAFIK/GELDB2PR.png",
     "file": "pack/GRAFIK/GELDB2PR.BMP",
-    "sha256": "2cd3a1cc317acd0b2907a812a17f67fd534c7e4979208f537b400dd330be8c5e"
+    "sha256": "2e7aba79de6be5da561131c5dbf9dfc5733777c97ae7b63e095cedcf8c8fbf65"
   },
   {
     "path": "GRAFIK/GELDB3PR.BMP",
@@ -1709,7 +1709,7 @@
     "source": "art/finance-geldb3pr.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB3PR.png",
     "file": "pack/GRAFIK/GELDB3PR.BMP",
-    "sha256": "0048d7c04a1562cfbb6de5dde3d577e3545ebaed81030ea03def3075150b7721"
+    "sha256": "c597a9c0e26ac070a6e6dba8456512919cc9f32c23259ca3bd40fed6dda55100"
   },
   {
     "path": "GRAFIK/GELDB5.BMP",
@@ -1720,7 +1720,7 @@
     "source": "art/finance-geldb5.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB5.png",
     "file": "pack/GRAFIK/GELDB5.BMP",
-    "sha256": "f6cdc86d3405993947b58f5887ed20d8d4e58d5bb893178fd9e03117994b5782"
+    "sha256": "23c9c1615e4e556a7f8ae01917baed5d333688805160a56ed7ee1b87154a52c8"
   },
   {
     "path": "GRAFIK/GELDB5PR.BMP",
@@ -1731,7 +1731,7 @@
     "source": "art/finance-geldb5pr.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB5PR.png",
     "file": "pack/GRAFIK/GELDB5PR.BMP",
-    "sha256": "f9694e718867958e13352c6d26aad4eb3e5e3171dd83683163c1f141e9f791d4"
+    "sha256": "73fbc8d340f3da5e227ecfd41861d9ad3e9f4b2d2b4323e53c4337316368df6b"
   },
   {
     "path": "GRAFIK/GELDB7PR.BMP",
@@ -1742,7 +1742,7 @@
     "source": "art/finance-geldb7pr.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB7PR.png",
     "file": "pack/GRAFIK/GELDB7PR.BMP",
-    "sha256": "3415ce45ca2a15368a33813b9e4aa1f8b9d788d8bb37b337f68a921495592ad4"
+    "sha256": "a7c0796990734f7b7859bc7154b0b2428d3d923769844c77ed62ec3db65bf3a9"
   },
   {
     "path": "GRAFIK/GELDBIL.BMP",
@@ -1753,7 +1753,7 @@
     "source": "art/finance-geldbil.webp",
     "preview": "browser/previews/de/GRAFIK/GELDBIL.png",
     "file": "pack/GRAFIK/GELDBIL.BMP",
-    "sha256": "cfac7eb48c3a587c3a6f62ce22a8abfe707a6701a05abf62919651cf36509f48"
+    "sha256": "bee656dc15da27a8dd050b89bfed530b1a20da3cd18ca9b4b5071ec89144d697"
   },
   {
     "path": "GRAFIK/GELDCH.BMP",
@@ -1764,7 +1764,7 @@
     "source": "art/control-geldch.webp",
     "preview": "browser/previews/de/GRAFIK/GELDCH.png",
     "file": "pack/GRAFIK/GELDCH.BMP",
-    "sha256": "9b018ee4483f000cdd3a2ed0a893a432c2b0b46961d6b33ca09124e7f5466f16"
+    "sha256": "7b393a7d70642f8c7113ab35be36cc54d5374ec239e9dd45dca11bac076e8170"
   },
   {
     "path": "GRAFIK/GELDCHPR.BMP",
@@ -1776,7 +1776,7 @@
     "truecolor": "hd/GRAFIK/GELDCHPR.png",
     "preview": "browser/previews/de/GRAFIK/GELDCHPR.png",
     "file": "pack/GRAFIK/GELDCHPR.BMP",
-    "sha256": "cefa91ff02ed7dc7c10dde7cff8e68d9a57c9055a6ccec8351570c77960e77c2"
+    "sha256": "98fc14796dc694e2ea8839061232834300b6344c90c7a8fff4c3ae89e4e23bff"
   },
   {
     "path": "GRAFIK/GELDFIN.BMP",
@@ -1788,7 +1788,7 @@
     "truecolor": "hd/GRAFIK/GELDFIN.png",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
-    "sha256": "b0f01ab0a40f0ea9c6893f6c87a0a6f475e0b0431726adcaa26bbb4d645d1d71"
+    "sha256": "66f8c6092fa394a56411b98ed113452e111f3e13111953fdf48b4498897b1ded"
   },
   {
     "path": "GRAFIK/GELDMENU.BMP",
@@ -1800,7 +1800,7 @@
     "truecolor": "hd/GRAFIK/GELDMENU.png",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
-    "sha256": "aa94516e4cc2517968379dbe23a43fdea64e185c190bfb406b965a3bb8b7203b"
+    "sha256": "3f9b6f2d8500abffacea89633d8e8e67fd6b4430f113925116483481a57a9b88"
   },
   {
     "path": "GRAFIK/GELDMEPR.BMP",
@@ -1812,7 +1812,7 @@
     "truecolor": "hd/GRAFIK/GELDMEPR.png",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
-    "sha256": "f786ee2ce29a34276d172b000372d284df28ff371e0576a63526d1daa4f5a2a9"
+    "sha256": "9dfd8cda9dbb93574e2392d23b81228e237f06e13d25c482fc5565eb49de904b"
   },
   {
     "path": "GRAFIK/GELDSTAT.BMP",
@@ -1823,7 +1823,7 @@
     "source": "art/finance-geldstat.webp",
     "preview": "browser/previews/de/GRAFIK/GELDSTAT.png",
     "file": "pack/GRAFIK/GELDSTAT.BMP",
-    "sha256": "20fbc6573954cad9d14a80ba52f135acb508ebb711be21905d2852957e0c3ed2"
+    "sha256": "c7f3d411c240023ec9cc8de9d96c32d419469ea9b6defd7691cc1c3062865cf1"
   },
   {
     "path": "GRAFIK/GELDUEB.BMP",
@@ -1834,7 +1834,7 @@
     "source": "art/finance-geldueb.webp",
     "preview": "browser/previews/de/GRAFIK/GELDUEB.png",
     "file": "pack/GRAFIK/GELDUEB.BMP",
-    "sha256": "12e7c9dcde0d14efa258dc25b2a36cb1d6ed474efa1b94295dcbc4168cd54fd1"
+    "sha256": "fa4d791682f711d8c36968ad13de22221f2ae9452090ea2eefd1598dd8d435f9"
   },
   {
     "path": "GRAFIK/GFXFLUG.BMP",
@@ -1999,7 +1999,7 @@
     "source": "art/map-help.webp",
     "preview": "browser/previews/de/GRAFIK/HELP.png",
     "file": "pack/GRAFIK/HELP.BMP",
-    "sha256": "40165f24828f771d383d4b5f2990302a547905c5d9afea7c98821dda33da1c26"
+    "sha256": "4fbd6b131a86e0633d47f12de0ae18c8703dfbac90589d3f3f6f57f73a69580a"
   },
   {
     "path": "GRAFIK/HIGHBU.BMP",
@@ -2010,7 +2010,7 @@
     "source": "art/control-highbu.webp",
     "preview": "browser/previews/de/GRAFIK/HIGHBU.png",
     "file": "pack/GRAFIK/HIGHBU.BMP",
-    "sha256": "6e5cd25d5ad81f9b03f85f4ac05e5402d87177b810e504445e2801b27c7e502c"
+    "sha256": "6a3ef599ac7f632f84b26712ad77401e33a9869ed302ed32182399f28b725a49"
   },
   {
     "path": "GRAFIK/HIGHBUPR.BMP",
@@ -2021,7 +2021,7 @@
     "source": "art/control-highbupr.webp",
     "preview": "browser/previews/de/GRAFIK/HIGHBUPR.png",
     "file": "pack/GRAFIK/HIGHBUPR.BMP",
-    "sha256": "da0ce6d15c9bbc9bc9931dfeabca34b7534fc3d32e5f608c7aee47545dd9f58f"
+    "sha256": "aba2a7bf5ce7e5083f3ede516e71e19fbefdc4ad156416fe7f55e3d9d5a2629c"
   },
   {
     "path": "GRAFIK/HIGHSCOR.BMP",
@@ -2032,7 +2032,7 @@
     "source": "art/control-highscor.webp",
     "preview": "browser/previews/de/GRAFIK/HIGHSCOR.png",
     "file": "pack/GRAFIK/HIGHSCOR.BMP",
-    "sha256": "e0247a400ac819f554ac49a1a6914d15b406474feb3d5ced70e55811013e2521"
+    "sha256": "ae066e426664ae3e77580ca7a02010239d9684d8d74d79b78431a5df65bf3aee"
   },
   {
     "path": "GRAFIK/IBBLNK.BMP",
@@ -2043,7 +2043,7 @@
     "source": "art/control-ibblnk.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNK.png",
     "file": "pack/GRAFIK/IBBLNK.BMP",
-    "sha256": "10837b5d9b165c77ba7ce53edc655edf7c1a3e74a81eb4d5a738852002bc0e1d"
+    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
   },
   {
     "path": "GRAFIK/IBBLNKPR.BMP",
@@ -2054,7 +2054,7 @@
     "source": "art/control-ibblnkpr.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNKPR.png",
     "file": "pack/GRAFIK/IBBLNKPR.BMP",
-    "sha256": "f6829c7cc10db27401cd4e4cc17b8b54c5f52839d5430311aa13e2cc031e8af9"
+    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
   },
   {
     "path": "GRAFIK/IBBRTS.BMP",
@@ -2065,7 +2065,7 @@
     "source": "art/control-ibbrts.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTS.png",
     "file": "pack/GRAFIK/IBBRTS.BMP",
-    "sha256": "27c88bbfcaf62e66123d5449e8e9363446d6859d06fbbf14163b71722034c735"
+    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
   },
   {
     "path": "GRAFIK/IBBRTSPR.BMP",
@@ -2076,7 +2076,7 @@
     "source": "art/control-ibbrtspr.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTSPR.png",
     "file": "pack/GRAFIK/IBBRTSPR.BMP",
-    "sha256": "1322bce507c526e80822ce1fb8443685f8ecea7e5472c2bc72c26601e77a0b1f"
+    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
   },
   {
     "path": "GRAFIK/IBBUTPRE.BMP",
@@ -2087,7 +2087,7 @@
     "source": "art/control-ibbutpre.webp",
     "preview": "browser/previews/de/GRAFIK/IBBUTPRE.png",
     "file": "pack/GRAFIK/IBBUTPRE.BMP",
-    "sha256": "1661a26510f97359f6302023b1fd4e11e91e829e3c0ea667666b5785e70efcef"
+    "sha256": "431ad183f7935fb34b2ec5d16a72d4c9776ca67e54f3e2724440ccce352d5b7b"
   },
   {
     "path": "GRAFIK/IBBUTTON.BMP",
@@ -2098,7 +2098,7 @@
     "source": "art/control-ibbutton.webp",
     "preview": "browser/previews/de/GRAFIK/IBBUTTON.png",
     "file": "pack/GRAFIK/IBBUTTON.BMP",
-    "sha256": "85d2163acfc508e971a58b0fe29d4379107f210f5bf8a68f06ba4561b422083f"
+    "sha256": "ad8f64e14fe2cbfbec37ee71c1f5dcbe7ddd87ae14f874a3ab8127116a85fff3"
   },
   {
     "path": "GRAFIK/ICON.BMP",
@@ -2121,7 +2121,7 @@
     "source": "art/control-infobox.webp",
     "preview": "browser/previews/de/GRAFIK/INFOBOX.png",
     "file": "pack/GRAFIK/INFOBOX.BMP",
-    "sha256": "7ecc8a2562764f5a249caae2bf6f3a3055a103987cf897a709157f21cf868104"
+    "sha256": "2c900c6763f3bc303cfb7209773ef377040c4bef0990209abaed15483c59ac57"
   },
   {
     "path": "GRAFIK/INFOLEI.BMP",
@@ -2132,7 +2132,7 @@
     "source": "art/map-infolei.webp",
     "preview": "browser/previews/de/GRAFIK/INFOLEI.png",
     "file": "pack/GRAFIK/INFOLEI.BMP",
-    "sha256": "5e25ddd5da7a27555c04ffc0c4cd5bef8daa344316efc02064dd0b6d4729fca5"
+    "sha256": "469e3d06ce6cee31c385388d8a68c2f130ec7c7cbfe31685bb90d65ae8a02f91"
   },
   {
     "path": "GRAFIK/KAMERA2.BMP",
@@ -2179,7 +2179,7 @@
     "source": "art/control-kannweg.webp",
     "preview": "browser/previews/de/GRAFIK/KANNWEG.png",
     "file": "pack/GRAFIK/KANNWEG.BMP",
-    "sha256": "fa53843ed749a503ebad2022d672c8374adcb118d11ccf014f9f4335867d102c"
+    "sha256": "5e3621301695150998b3d74552bda122c68bac7661d3b02309c160d5be99719f"
   },
   {
     "path": "GRAFIK/KNOPFRU.BMP",
@@ -2190,7 +2190,7 @@
     "source": "art/control-knopfru.webp",
     "preview": "browser/previews/de/GRAFIK/KNOPFRU.png",
     "file": "pack/GRAFIK/KNOPFRU.BMP",
-    "sha256": "3f1ed4bc1362200c315261504fd5797a71eaa4793a8f472846fb44729b387356"
+    "sha256": "8ece5ac3cd9b9a565cffeb80de7033ca94ec22d74d190dccd0d354f3d024c739"
   },
   {
     "path": "GRAFIK/KOMP.BMP",
@@ -2201,7 +2201,7 @@
     "source": "art/control-komp.webp",
     "preview": "browser/previews/de/GRAFIK/KOMP.png",
     "file": "pack/GRAFIK/KOMP.BMP",
-    "sha256": "d16ad7daf40e51afbc2b050574069b4398dc36732e81d2a9236ff36f6ddf4460"
+    "sha256": "bf1fb9f05e7a93333e5660d888814928ff3a92f9b7d0a02bdc340208e9e59fd6"
   },
   {
     "path": "GRAFIK/KOMPKN.BMP",
@@ -2212,7 +2212,7 @@
     "source": "art/control-kompkn.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPKN.png",
     "file": "pack/GRAFIK/KOMPKN.BMP",
-    "sha256": "17f3c15184139e1a90731eaf78f6d27f6fd8b9e8957381d05e71d2324a3a4683"
+    "sha256": "7544a9ce3479f49999ef1abc0cfea0bac63ce9b1225857e38aafd573381aa040"
   },
   {
     "path": "GRAFIK/KOMPKNPR.BMP",
@@ -2223,7 +2223,7 @@
     "source": "art/control-kompknpr.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPKNPR.png",
     "file": "pack/GRAFIK/KOMPKNPR.BMP",
-    "sha256": "9fd17a4d00a3fa5c62055c94004ce6de1f77733996032d62fbd9078ff975bbd5"
+    "sha256": "332c0e423214468d9561e56db9220ad303265bdfa45b63fe66b5fd5a7e5f25c9"
   },
   {
     "path": "GRAFIK/KOMPNO.BMP",
@@ -2232,10 +2232,9 @@
     "method": "Vector artwork fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompno.webp",
-    "truecolor": "hd/GRAFIK/KOMPNO.png",
     "preview": "browser/previews/de/GRAFIK/KOMPNO.png",
     "file": "pack/GRAFIK/KOMPNO.BMP",
-    "sha256": "9be4805149063883125b74a4fd9f7e727067307fbe0555e35f738b3513c0237a"
+    "sha256": "0a786f431252f6d37c5d5afdebe0c9fde72e1cb6d7060d7487af38e696e7da90"
   },
   {
     "path": "GRAFIK/KOMPNOPR.BMP",
@@ -2247,7 +2246,7 @@
     "truecolor": "hd/GRAFIK/KOMPNOPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPNOPR.png",
     "file": "pack/GRAFIK/KOMPNOPR.BMP",
-    "sha256": "0441cb3838773279e5661460cf9bea8fa914c36be7b9f0be7df4fc030e82ab4d"
+    "sha256": "89ef003133ae8be74cf0e93dd4924ed96e8cd922e92f6e8d3ee74f8cf9a8c749"
   },
   {
     "path": "GRAFIK/KOMPOS.BMP",
@@ -2259,7 +2258,7 @@
     "truecolor": "hd/GRAFIK/KOMPOS.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOS.png",
     "file": "pack/GRAFIK/KOMPOS.BMP",
-    "sha256": "165ac4f7f0e92c048aa757bf7238df12e1c4fc3ffbf3857538dd4616b0ba9ffd"
+    "sha256": "bc870e6029872597d8f8a4bb211f6a6466aa0362e68e50b7721041245db08cf8"
   },
   {
     "path": "GRAFIK/KOMPOSPR.BMP",
@@ -2271,7 +2270,7 @@
     "truecolor": "hd/GRAFIK/KOMPOSPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOSPR.png",
     "file": "pack/GRAFIK/KOMPOSPR.BMP",
-    "sha256": "0f3fc85edc40dc45a5cee7d5829b3e94f6ac327031e3fc82222a2c01f524dd96"
+    "sha256": "5ea5d7516a1f6c90e65b65b53f62808d61fba786d260fdac1acd98c1af6d1d96"
   },
   {
     "path": "GRAFIK/KOMPSU.BMP",
@@ -2280,10 +2279,9 @@
     "method": "Vector artwork fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompsu.webp",
-    "truecolor": "hd/GRAFIK/KOMPSU.png",
     "preview": "browser/previews/de/GRAFIK/KOMPSU.png",
     "file": "pack/GRAFIK/KOMPSU.BMP",
-    "sha256": "523cec33c517505f9307e23a9d82f8b233aa150dd8029c4daa8e223665a38497"
+    "sha256": "da668bc2b99223a62129d0fcf1597b63338d4f79976c4df7327904bd89055eaa"
   },
   {
     "path": "GRAFIK/KOMPSUPR.BMP",
@@ -2295,7 +2293,7 @@
     "truecolor": "hd/GRAFIK/KOMPSUPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPSUPR.png",
     "file": "pack/GRAFIK/KOMPSUPR.BMP",
-    "sha256": "9c613fc6a645afd20059486ec5bfd2cc999d6904811cb8512e85b78ff44a1501"
+    "sha256": "1779d87d8de10c287b08dd3f9ff51c49cfd382c8d89ba6de56dee7a86c8bbb3a"
   },
   {
     "path": "GRAFIK/KOMPWE.BMP",
@@ -2307,7 +2305,7 @@
     "truecolor": "hd/GRAFIK/KOMPWE.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWE.png",
     "file": "pack/GRAFIK/KOMPWE.BMP",
-    "sha256": "c78d81e9994cea5b90f4f7e0ba690ef1ecb8df477e7db44c37adca92e076bb69"
+    "sha256": "98d49acf79db1887aace74082fdc5276dfc0f9b76107068fdfe13c06a48df43e"
   },
   {
     "path": "GRAFIK/KOMPWEPR.BMP",
@@ -2319,7 +2317,7 @@
     "truecolor": "hd/GRAFIK/KOMPWEPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWEPR.png",
     "file": "pack/GRAFIK/KOMPWEPR.BMP",
-    "sha256": "7b636f77e8a44835cef7135cfb25aa3c532cc2b3f0bfdeb3a510a90fa644967e"
+    "sha256": "df72c28b5a584ed91b6e1fdc084dff2cc43a35f3ee84c6c92f9700fc820717d6"
   },
   {
     "path": "GRAFIK/MENU.BMP",
@@ -2330,7 +2328,7 @@
     "source": "art/control-menu.webp",
     "preview": "browser/previews/de/GRAFIK/MENU.png",
     "file": "pack/GRAFIK/MENU.BMP",
-    "sha256": "402f72de276929c25b13edffd9c8b3b978de5ff124fa4431bcfe9c0c5586e66b"
+    "sha256": "0f685046f5a407276d278e38d70c57ab3e555ea20267c0dedb49015534b87a33"
   },
   {
     "path": "GRAFIK/MENUAUS.BMP",
@@ -2341,7 +2339,7 @@
     "source": "art/control-menuaus.webp",
     "preview": "browser/previews/de/GRAFIK/MENUAUS.png",
     "file": "pack/GRAFIK/MENUAUS.BMP",
-    "sha256": "da7f719ace940156c5bfa8689ddf6c4f42c1bd6208aa4be3f34faf494e7cda31"
+    "sha256": "db68e782109425d704d9e70975752b89dab73dc0d6f92a990af035d9055a1dce"
   },
   {
     "path": "GRAFIK/MENUBU.BMP",
@@ -2352,7 +2350,7 @@
     "source": "art/control-menubu.webp",
     "preview": "browser/previews/de/GRAFIK/MENUBU.png",
     "file": "pack/GRAFIK/MENUBU.BMP",
-    "sha256": "25f7d543267afcb93c3c7d1fe4f80bc98e1290639606d42f177c0f55d3cb420e"
+    "sha256": "4ee88a5e05e47a7558d2f87dcc6deae52e47638ca2038100f6cdadfb03445dfa"
   },
   {
     "path": "GRAFIK/MENUBUPR.BMP",
@@ -2363,7 +2361,7 @@
     "source": "art/control-menubupr.webp",
     "preview": "browser/previews/de/GRAFIK/MENUBUPR.png",
     "file": "pack/GRAFIK/MENUBUPR.BMP",
-    "sha256": "1ce5d08654de7473080ad2c9d0dcaca6f4bc3909a10ca644dd503f42c930b31d"
+    "sha256": "aaeb04cf6c127a7511d37184403fb6a913473c6af4d03dfb3aab61fb009c6031"
   },
   {
     "path": "GRAFIK/MENUEXIT.BMP",
@@ -2375,7 +2373,7 @@
     "truecolor": "hd/GRAFIK/MENUEXIT.png",
     "preview": "browser/previews/de/GRAFIK/MENUEXIT.png",
     "file": "pack/GRAFIK/MENUEXIT.BMP",
-    "sha256": "8053e8cadfa1c379680ef34ec3f9531ac3bcfc273918ad29bddcfe07a3565888"
+    "sha256": "1f50fe55f2c2a9841125ba31f1cd15ec05d79d156496b1476e91a003fde3597f"
   },
   {
     "path": "GRAFIK/MENUEXPR.BMP",
@@ -2387,7 +2385,7 @@
     "truecolor": "hd/GRAFIK/MENUEXPR.png",
     "preview": "browser/previews/de/GRAFIK/MENUEXPR.png",
     "file": "pack/GRAFIK/MENUEXPR.BMP",
-    "sha256": "a2ba4cb5573c9c39b49d08230849a6edd03d7b8579cc3628fbcca48e6de507a6"
+    "sha256": "6aa97c30d4ea7756edd245a1e8d0dd46da956d23e7958cb9c25ba34799af98ca"
   },
   {
     "path": "GRAFIK/MENULEI3.BMP",
@@ -2398,7 +2396,7 @@
     "source": "art/map-menulei3.webp",
     "preview": "browser/previews/de/GRAFIK/MENULEI3.png",
     "file": "pack/GRAFIK/MENULEI3.BMP",
-    "sha256": "a4d6f7b7f3061de25fefb54ff502bffcf1e3571d372250b80aba7c4c0cd8b751"
+    "sha256": "b066397306a2d12cbb5dd8e9cfa63c2c3763f5cc28ffcef9ea3f252059ea1b35"
   },
   {
     "path": "GRAFIK/MENUSCD.BMP",
@@ -2409,7 +2407,7 @@
     "source": "art/menuscd-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCD.png",
     "file": "pack/GRAFIK/MENUSCD.BMP",
-    "sha256": "d61814dadf5fd67001a7853bcf04d10a55b089878d4e76c58b1bf7e9cb01b92f"
+    "sha256": "9eaffe082fb2548d34a27672c4b0578d95a3a0b0bf8cf14fa3b5ce86fbe1cff2"
   },
   {
     "path": "GRAFIK/MENUSCDP.BMP",
@@ -2420,7 +2418,7 @@
     "source": "art/menuscdp-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCDP.png",
     "file": "pack/GRAFIK/MENUSCDP.BMP",
-    "sha256": "6761d6c1eeafe921ab8f461e74547d8c83fc1e46e46a41f2bbd63d0b86216a25"
+    "sha256": "6a6bb9c39479b589c7937fbcaf3945a05adab2399f5d0724c297b8d65cc9e008"
   },
   {
     "path": "GRAFIK/MENUSCLI.BMP",
@@ -2431,7 +2429,7 @@
     "source": "art/menuscli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCLI.png",
     "file": "pack/GRAFIK/MENUSCLI.BMP",
-    "sha256": "0aa1ea3592ff2af0a0ec6fd404867b3612f132e86dfb2ec9bfb066a0015f0d3e"
+    "sha256": "efd7755f56f222b517b43ce702a44d2aa24694cda6c8a690c2ecdf766a458180"
   },
   {
     "path": "GRAFIK/MENUSCRL.BMP",
@@ -2442,7 +2440,7 @@
     "source": "art/menuscrl-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCRL.png",
     "file": "pack/GRAFIK/MENUSCRL.BMP",
-    "sha256": "c0888caabca7462a421078dfde13ebeb40e8e7d868aa413fc4899a9c77d91a70"
+    "sha256": "7dfaa5fc25888697939bc5bc72f7161c20989c7a13253d638f5286096d632333"
   },
   {
     "path": "GRAFIK/MENUSCU.BMP",
@@ -2453,7 +2451,7 @@
     "source": "art/menuscu-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCU.png",
     "file": "pack/GRAFIK/MENUSCU.BMP",
-    "sha256": "87ed6f8e640c7580e2911e46050b655f90ca3e61238ed1956ff54def35881993"
+    "sha256": "a411547c312102aa695af657c7f0adfcf21deae950ba116116f429594da56fba"
   },
   {
     "path": "GRAFIK/MENUSCUP.BMP",
@@ -2464,7 +2462,7 @@
     "source": "art/menuscup-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCUP.png",
     "file": "pack/GRAFIK/MENUSCUP.BMP",
-    "sha256": "c38a775df36ded978ac1cf0231546d0e80d9403e230723a6e68334bff161fb8c"
+    "sha256": "a515ba2691ab4869eab667a5f3ee2f96d813086f9b9088a7fdeab1a880ef9bf9"
   },
   {
     "path": "GRAFIK/MINIMIZE.BMP",
@@ -2475,7 +2473,7 @@
     "source": "art/control-minimize.webp",
     "preview": "browser/previews/de/GRAFIK/MINIMIZE.png",
     "file": "pack/GRAFIK/MINIMIZE.BMP",
-    "sha256": "155bbacd2f76ec2578b34c45ad30e9c780c03ae30d120542e99c2d9e13b2cb97"
+    "sha256": "fa1f46f858c1d7da278eadf68e8daf214c40ebf71f12c4c140279c7db52a4715"
   },
   {
     "path": "GRAFIK/MINIMIZP.BMP",
@@ -2486,7 +2484,7 @@
     "source": "art/control-minimizp.webp",
     "preview": "browser/previews/de/GRAFIK/MINIMIZP.png",
     "file": "pack/GRAFIK/MINIMIZP.BMP",
-    "sha256": "bd3f6ab63e7007b475bda816d54ee75960b00db995d31ad0a7a72fa27a3ee534"
+    "sha256": "5dc34fbba823f3b1517890b81d0f698a986eeab0998f8de43bacc8a1aa48ce9c"
   },
   {
     "path": "GRAFIK/MSBIKINI.BMP",
@@ -2749,7 +2747,7 @@
     "source": "art/settings-optch.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCH.png",
     "file": "pack/GRAFIK/OPTCH.BMP",
-    "sha256": "a518b730c2d4988883460d94545384aa0eb37b1b81397679d28c311c9fc1d7b6"
+    "sha256": "ccaede4e508db65f1c3438400461ed5835ba6659edffbba489337c08fad57f43"
   },
   {
     "path": "GRAFIK/OPTCHPR.BMP",
@@ -2760,7 +2758,7 @@
     "source": "art/settings-optchpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
-    "sha256": "3baef2bc3bd14b0ce84eee88bf4b98ea92d22e02b6baabf4ce8b843a969317e5"
+    "sha256": "050f465510605219a5c7eb18942f9d5b0b68c15612114386df43a0af3ee9d820"
   },
   {
     "path": "GRAFIK/OPTIONEN.BMP",
@@ -2772,7 +2770,7 @@
     "truecolor": "hd/GRAFIK/OPTIONEN.png",
     "preview": "browser/previews/de/GRAFIK/OPTIONEN.png",
     "file": "pack/GRAFIK/OPTIONEN.BMP",
-    "sha256": "d89089a191279f37d23b57c6abb89d3ede4cf24dd05b4adb3e4c8ba50f327f62"
+    "sha256": "693c7bc301287483c69c346ec82f75b4dfe7168eb3b2596bd99339d61778560a"
   },
   {
     "path": "GRAFIK/OPTKN.BMP",
@@ -2783,7 +2781,7 @@
     "source": "art/settings-optkn.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKN.png",
     "file": "pack/GRAFIK/OPTKN.BMP",
-    "sha256": "54ca544ea26bb9435ebf8d47823926b650d4661b4a237fcc32d014626f59f4ff"
+    "sha256": "3815cfce42d8775b009ecb2f35337d902c121ce9da5a02125fac003d60fd37f7"
   },
   {
     "path": "GRAFIK/OPTKNPR.BMP",
@@ -2794,7 +2792,7 @@
     "source": "art/settings-optknpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKNPR.png",
     "file": "pack/GRAFIK/OPTKNPR.BMP",
-    "sha256": "a5a2d20729e6d8aed416b638f5b8b41c28fe125ac079b332c1f78e3a2e1e9793"
+    "sha256": "f8c238619fb40560efa7aad0f8c5d0dd156e1c8e266283cdbd4dfeb242b60975"
   },
   {
     "path": "GRAFIK/OPTLI.BMP",
@@ -2805,7 +2803,7 @@
     "source": "art/optli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTLI.png",
     "file": "pack/GRAFIK/OPTLI.BMP",
-    "sha256": "10837b5d9b165c77ba7ce53edc655edf7c1a3e74a81eb4d5a738852002bc0e1d"
+    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
   },
   {
     "path": "GRAFIK/OPTLIPR.BMP",
@@ -2816,7 +2814,7 @@
     "source": "art/optlipr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTLIPR.png",
     "file": "pack/GRAFIK/OPTLIPR.BMP",
-    "sha256": "f6829c7cc10db27401cd4e4cc17b8b54c5f52839d5430311aa13e2cc031e8af9"
+    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
   },
   {
     "path": "GRAFIK/OPTPANEL.BMP",
@@ -2827,7 +2825,7 @@
     "source": "art/optpanel-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTPANEL.png",
     "file": "pack/GRAFIK/OPTPANEL.BMP",
-    "sha256": "9df5f4a7738d845b4938e152bf6d1ffd2f18139af0f512549ebb3d1a215a1561"
+    "sha256": "7797264a7261c3557c0b7ebe577ca121b1e7ef7b20217332b3be911f689e7f6f"
   },
   {
     "path": "GRAFIK/OPTRA.BMP",
@@ -2838,7 +2836,7 @@
     "source": "art/settings-optra.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRA.png",
     "file": "pack/GRAFIK/OPTRA.BMP",
-    "sha256": "a588b705421679b65c9ba3bc9ed0cfb2c6a8a8eccf315ae1b3d3bd4acdf310c5"
+    "sha256": "d0e79ae1cf98b32ced127798389db860d47ab4ae7abb86a03f4cd1e1cce633d2"
   },
   {
     "path": "GRAFIK/OPTRAPR.BMP",
@@ -2849,7 +2847,7 @@
     "source": "art/settings-optrapr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
-    "sha256": "f17ffa5acdf4554d37838e991da4cab7ef1093e4d555cdb5fed8e0636f34cf46"
+    "sha256": "8c42a1f716fe5cf531bc7623d26e75df6d4092adc7cb681937717650e6971d0e"
   },
   {
     "path": "GRAFIK/OPTRE.BMP",
@@ -2860,7 +2858,7 @@
     "source": "art/optre-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRE.png",
     "file": "pack/GRAFIK/OPTRE.BMP",
-    "sha256": "27c88bbfcaf62e66123d5449e8e9363446d6859d06fbbf14163b71722034c735"
+    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
   },
   {
     "path": "GRAFIK/OPTREPR.BMP",
@@ -2871,7 +2869,7 @@
     "source": "art/optrepr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTREPR.png",
     "file": "pack/GRAFIK/OPTREPR.BMP",
-    "sha256": "1322bce507c526e80822ce1fb8443685f8ecea7e5472c2bc72c26601e77a0b1f"
+    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
   },
   {
     "path": "GRAFIK/OPTSCROL.BMP",
@@ -2882,7 +2880,7 @@
     "source": "art/optscrol-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTSCROL.png",
     "file": "pack/GRAFIK/OPTSCROL.BMP",
-    "sha256": "0aa1ea3592ff2af0a0ec6fd404867b3612f132e86dfb2ec9bfb066a0015f0d3e"
+    "sha256": "efd7755f56f222b517b43ce702a44d2aa24694cda6c8a690c2ecdf766a458180"
   },
   {
     "path": "GRAFIK/OPTTOP.BMP",
@@ -2893,7 +2891,7 @@
     "source": "art/settings-opttop.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOP.png",
     "file": "pack/GRAFIK/OPTTOP.BMP",
-    "sha256": "33f56e5d8fd2b8a937f3354cdfe0b7e5f40c44f322e6af9d322ff0b1d6fcfb58"
+    "sha256": "dc9927d13bdc3a83e1d5f516d3202fe5fe77c6ffc792ba967e62731bc159bae1"
   },
   {
     "path": "GRAFIK/OPTTOPPR.BMP",
@@ -2904,7 +2902,7 @@
     "source": "art/settings-opttoppr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOPPR.png",
     "file": "pack/GRAFIK/OPTTOPPR.BMP",
-    "sha256": "dcc2ac336eb2a9e979acf42f3a4470f510d7c234f9658ecd6967a9b01c948c36"
+    "sha256": "295a698b592db0dd25ca389016f455c2f8c414557f2eaf5c34a31444454d6d27"
   },
   {
     "path": "GRAFIK/OSTER.BMP",
@@ -3012,7 +3010,7 @@
     "source": "art/control-prozent.webp",
     "preview": "browser/previews/de/GRAFIK/PROZENT.png",
     "file": "pack/GRAFIK/PROZENT.BMP",
-    "sha256": "57a1710ab5cfb62f4541782e94b77423fb0fa347cbf910d12b5b396a12a71889"
+    "sha256": "603100c4f58f4ab291fe8e89576f47d169525a2e1c1a8a5594d07ce83722863a"
   },
   {
     "path": "GRAFIK/PROZENTP.BMP",
@@ -3023,7 +3021,7 @@
     "source": "art/control-prozentp.webp",
     "preview": "browser/previews/de/GRAFIK/PROZENTP.png",
     "file": "pack/GRAFIK/PROZENTP.BMP",
-    "sha256": "0a4b904f7687e61b189e20530b2c0c62fe0266fcc71d644bc4ad5f448590955f"
+    "sha256": "ab01a0f6de56e8618c7f4569c83f0c33de89a18331ca53816d11565f696a100b"
   },
   {
     "path": "GRAFIK/PYARAMI.BMP",
@@ -3106,7 +3104,7 @@
     "source": "art/control-rechteck.webp",
     "preview": "browser/previews/de/GRAFIK/RECHTECK.png",
     "file": "pack/GRAFIK/RECHTECK.BMP",
-    "sha256": "e8bd4b881a25b93df02dfab5a5ce6407bab0b448aaa4a56f5e08f56b2c3d313c"
+    "sha256": "1663b7219dcc5f3469bb6ce408d51c1477f4c1bdca5fe6bf8ec7886b43385703"
   },
   {
     "path": "GRAFIK/RUFDOOF.BMP",
@@ -3201,7 +3199,7 @@
     "source": "art/control-sabowin2.webp",
     "preview": "browser/previews/de/GRAFIK/SABOWIN2.png",
     "file": "pack/GRAFIK/SABOWIN2.BMP",
-    "sha256": "82912ba655106d7a5b88cfdde047c3a0a9790bf0953712017d462f2ee985cf21"
+    "sha256": "792c26251b32533c57e0fd0f0a3aa8e99bb3b30ce0766ea9907e3d84294d0dc5"
   },
   {
     "path": "GRAFIK/SABUPR.BMP",
@@ -3212,7 +3210,7 @@
     "source": "art/sabotage-sabupr.webp",
     "preview": "browser/previews/de/GRAFIK/SABUPR.png",
     "file": "pack/GRAFIK/SABUPR.BMP",
-    "sha256": "cc2622dcd595f513fc3f20c07427efcff6f79a8668b6e83715a65a17c8ad7d5b"
+    "sha256": "b727b359d4f537e22ccccd53f870ea71506be9397f4eed4c9539b4b64eaf4650"
   },
   {
     "path": "GRAFIK/SADOWNPR.BMP",
@@ -3223,7 +3221,7 @@
     "source": "art/control-sadownpr.webp",
     "preview": "browser/previews/de/GRAFIK/SADOWNPR.png",
     "file": "pack/GRAFIK/SADOWNPR.BMP",
-    "sha256": "67493ecbe32d109c9226304b7ef887369970ff42009bb2580c8d899149c934bd"
+    "sha256": "350e2b05540ec5be52f5cc40a35881a2976abd238dfe21d05ff7fd43174dcc04"
   },
   {
     "path": "GRAFIK/SADOWNUN.BMP",
@@ -3234,7 +3232,7 @@
     "source": "art/control-sadownun.webp",
     "preview": "browser/previews/de/GRAFIK/SADOWNUN.png",
     "file": "pack/GRAFIK/SADOWNUN.BMP",
-    "sha256": "c924d45e01b603dab90c900ca208fe2728744df7881c5ad50cfe5409c8a207c5"
+    "sha256": "c106e45012598bb2a26dc840801f2794f906ef7853c4b221dafa742024154536"
   },
   {
     "path": "GRAFIK/SAGEGLUE.BMP",
@@ -3330,7 +3328,7 @@
     "truecolor": "hd/GRAFIK/SAMENU.png",
     "preview": "browser/previews/de/GRAFIK/SAMENU.png",
     "file": "pack/GRAFIK/SAMENU.BMP",
-    "sha256": "4ab1d0613da8d13e402ee5663ecfc56a203a0e36b2f1d289e2cb5311e02e21d8"
+    "sha256": "a2e436cf024903ef785126988602fdb880e4d79b26eb705bb7fcd8b5213cfcc5"
   },
   {
     "path": "GRAFIK/SAOELAUF.BMP",
@@ -3497,7 +3495,7 @@
     "source": "art/control-sauppr.webp",
     "preview": "browser/previews/de/GRAFIK/SAUPPR.png",
     "file": "pack/GRAFIK/SAUPPR.BMP",
-    "sha256": "c24ad5176a259be3ab2c4a6ad55a02e9a09381e64d0142e6c75086fcc42f0350"
+    "sha256": "e30c772e33aa0a9258bc356334046c26eeb1c7379aacbe291d96dff9f2c28531"
   },
   {
     "path": "GRAFIK/SAUPUN.BMP",
@@ -3508,7 +3506,7 @@
     "source": "art/control-saupun.webp",
     "preview": "browser/previews/de/GRAFIK/SAUPUN.png",
     "file": "pack/GRAFIK/SAUPUN.BMP",
-    "sha256": "a4ed1d21d7ae8006c4d40c4f7ae703ff1ccbe028b82ba08dd44d23580b2e8eac"
+    "sha256": "4552c3c9ce6d2ce7519c62e6b6360d28fdb47716fe9aecacdf40e6f6b7743ec6"
   },
   {
     "path": "GRAFIK/SCEIFFEL.BMP",
@@ -3615,7 +3613,7 @@
     "source": "art/control-schlkn.webp",
     "preview": "browser/previews/de/GRAFIK/SCHLKN.png",
     "file": "pack/GRAFIK/SCHLKN.BMP",
-    "sha256": "a98ce179772dd08dc8481d42b904aefde6069e0e9b76316b482d17f9a131a6f5"
+    "sha256": "f275aa6a1fec01f2281b2f1399b6a4284a9b7572b4363306ec10a4606e51f82c"
   },
   {
     "path": "GRAFIK/SCHLKNPR.BMP",
@@ -3626,7 +3624,7 @@
     "source": "art/control-schlknpr.webp",
     "preview": "browser/previews/de/GRAFIK/SCHLKNPR.png",
     "file": "pack/GRAFIK/SCHLKNPR.BMP",
-    "sha256": "6063a94a8104e7ae9761a3d11257747a5147408d19fa041565116e93d5be83e1"
+    "sha256": "1ec4d01ce01806f3ea8cb0ab249792bf8a41d41d8bef5e9a7895e7e80e93356b"
   },
   {
     "path": "GRAFIK/SCHLRAHM.BMP",
@@ -3637,7 +3635,7 @@
     "source": "art/control-schlrahm.webp",
     "preview": "browser/previews/de/GRAFIK/SCHLRAHM.png",
     "file": "pack/GRAFIK/SCHLRAHM.BMP",
-    "sha256": "55dc7c6beaab9617b7dfa01095bc3cd7d823107ca00eb595abe41321de2a3a1b"
+    "sha256": "d499e0a349561dd4bb784a46a6f168fd8f85cb7931a30775b8d3afce36029a10"
   },
   {
     "path": "GRAFIK/SCHLUSS.BMP",
@@ -3648,7 +3646,7 @@
     "source": "art/control-schluss.webp",
     "preview": "browser/previews/de/GRAFIK/SCHLUSS.png",
     "file": "pack/GRAFIK/SCHLUSS.BMP",
-    "sha256": "eea49988932e41adea2e0ff8d0701ed3a648d3c56c9347654bf1dfc8d286a349"
+    "sha256": "abf4350d3ab2db8e3f7c1d5cb651e115e7d29d740fefea9025f908d617587497"
   },
   {
     "path": "GRAFIK/SCPIRANH.BMP",
@@ -3683,7 +3681,7 @@
     "source": "art/scrbutno-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTNO.png",
     "file": "pack/GRAFIK/SCRBUTNO.BMP",
-    "sha256": "c38a775df36ded978ac1cf0231546d0e80d9403e230723a6e68334bff161fb8c"
+    "sha256": "a515ba2691ab4869eab667a5f3ee2f96d813086f9b9088a7fdeab1a880ef9bf9"
   },
   {
     "path": "GRAFIK/SCRBUTOS.BMP",
@@ -3694,7 +3692,7 @@
     "source": "art/scrbutos-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTOS.png",
     "file": "pack/GRAFIK/SCRBUTOS.BMP",
-    "sha256": "1322bce507c526e80822ce1fb8443685f8ecea7e5472c2bc72c26601e77a0b1f"
+    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
   },
   {
     "path": "GRAFIK/SCRBUTSU.BMP",
@@ -3705,7 +3703,7 @@
     "source": "art/scrbutsu-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTSU.png",
     "file": "pack/GRAFIK/SCRBUTSU.BMP",
-    "sha256": "6761d6c1eeafe921ab8f461e74547d8c83fc1e46e46a41f2bbd63d0b86216a25"
+    "sha256": "6a6bb9c39479b589c7937fbcaf3945a05adab2399f5d0724c297b8d65cc9e008"
   },
   {
     "path": "GRAFIK/SCRBUTWE.BMP",
@@ -3716,7 +3714,7 @@
     "source": "art/scrbutwe-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTWE.png",
     "file": "pack/GRAFIK/SCRBUTWE.BMP",
-    "sha256": "f6829c7cc10db27401cd4e4cc17b8b54c5f52839d5430311aa13e2cc031e8af9"
+    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
   },
   {
     "path": "GRAFIK/SCRLI.BMP",
@@ -3727,7 +3725,7 @@
     "source": "art/scrli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRLI.png",
     "file": "pack/GRAFIK/SCRLI.BMP",
-    "sha256": "10837b5d9b165c77ba7ce53edc655edf7c1a3e74a81eb4d5a738852002bc0e1d"
+    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
   },
   {
     "path": "GRAFIK/SCRLIPR.BMP",
@@ -3738,7 +3736,7 @@
     "source": "art/scrlipr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRLIPR.png",
     "file": "pack/GRAFIK/SCRLIPR.BMP",
-    "sha256": "f6829c7cc10db27401cd4e4cc17b8b54c5f52839d5430311aa13e2cc031e8af9"
+    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
   },
   {
     "path": "GRAFIK/SCROLL1.BMP",
@@ -3749,7 +3747,7 @@
     "source": "art/map-scroll1.webp",
     "preview": "browser/previews/de/GRAFIK/SCROLL1.png",
     "file": "pack/GRAFIK/SCROLL1.BMP",
-    "sha256": "1436bde6eb19a0a5a8ddb5052602d0466f6d92700b51fa42e113f85b23bd433f"
+    "sha256": "1263eef41c0784fff920a2d2a2521a84f037c63e98bebbbc7f2f73d4822c14fc"
   },
   {
     "path": "GRAFIK/SCROLLI.BMP",
@@ -3760,7 +3758,7 @@
     "source": "art/scrolli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCROLLI.png",
     "file": "pack/GRAFIK/SCROLLI.BMP",
-    "sha256": "0aa1ea3592ff2af0a0ec6fd404867b3612f132e86dfb2ec9bfb066a0015f0d3e"
+    "sha256": "efd7755f56f222b517b43ce702a44d2aa24694cda6c8a690c2ecdf766a458180"
   },
   {
     "path": "GRAFIK/SCRONOSU.BMP",
@@ -3772,7 +3770,7 @@
     "truecolor": "hd/GRAFIK/SCRONOSU.png",
     "preview": "browser/previews/de/GRAFIK/SCRONOSU.png",
     "file": "pack/GRAFIK/SCRONOSU.BMP",
-    "sha256": "3d8bc9f860bb161ceb983dddce70c96c099b7613c7fa803f362256d0c4391a35"
+    "sha256": "da50946fb9c15d3e40bb40ddac65bfd3209e2297526f8fc9142e1e4eb8b2783e"
   },
   {
     "path": "GRAFIK/SCROWEOS.BMP",
@@ -3784,7 +3782,7 @@
     "truecolor": "hd/GRAFIK/SCROWEOS.png",
     "preview": "browser/previews/de/GRAFIK/SCROWEOS.png",
     "file": "pack/GRAFIK/SCROWEOS.BMP",
-    "sha256": "5c65e5cb47fb6cf678d3a605613586da120fe241de6470fac7cfece359c7ded1"
+    "sha256": "e2dcacee65ccf6745b2d5629323d9cf31c898584267678ea3f1fc57e835b23b6"
   },
   {
     "path": "GRAFIK/SCRPANEL.BMP",
@@ -3795,7 +3793,7 @@
     "source": "art/scrpanel-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRPANEL.png",
     "file": "pack/GRAFIK/SCRPANEL.BMP",
-    "sha256": "9df5f4a7738d845b4938e152bf6d1ffd2f18139af0f512549ebb3d1a215a1561"
+    "sha256": "7797264a7261c3557c0b7ebe577ca121b1e7ef7b20217332b3be911f689e7f6f"
   },
   {
     "path": "GRAFIK/SCRRE.BMP",
@@ -3806,7 +3804,7 @@
     "source": "art/scrre-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRRE.png",
     "file": "pack/GRAFIK/SCRRE.BMP",
-    "sha256": "27c88bbfcaf62e66123d5449e8e9363446d6859d06fbbf14163b71722034c735"
+    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
   },
   {
     "path": "GRAFIK/SCRREPR.BMP",
@@ -3817,7 +3815,7 @@
     "source": "art/scrrepr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRREPR.png",
     "file": "pack/GRAFIK/SCRREPR.BMP",
-    "sha256": "1322bce507c526e80822ce1fb8443685f8ecea7e5472c2bc72c26601e77a0b1f"
+    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
   },
   {
     "path": "GRAFIK/SCSABTYP.BMP",
@@ -3876,7 +3874,7 @@
     "source": "art/control-second.webp",
     "preview": "browser/previews/de/GRAFIK/SECOND.png",
     "file": "pack/GRAFIK/SECOND.BMP",
-    "sha256": "562df3b23844ade06b30ab4570bac10eebebff06b7080ab75408d41470431ed2"
+    "sha256": "ebcdd1b652aa2440ab3158f79a1aa29a6610659092f4d3147091384cea6e48fe"
   },
   {
     "path": "GRAFIK/SPHINX.BMP",
@@ -3960,7 +3958,7 @@
     "truecolor": "hd/GRAFIK/START1.png",
     "preview": "browser/previews/de/GRAFIK/START1.png",
     "file": "pack/GRAFIK/START1.BMP",
-    "sha256": "6265189af046664132b78d6a694b6d03db73ebe2b822d468fb86e6702835a333"
+    "sha256": "85e93fa80bb2d93462a279e470142e51bcced1b41c4c1062af97fc43638da5e3"
   },
   {
     "path": "GRAFIK/STARTSZE.BMP",
@@ -3968,12 +3966,12 @@
     "status": "draft",
     "method": "Coastal start window and scenario selector with native text clearance",
     "edition": "Shared",
-    "source": "art/start-window.webp",
+    "source": "art/start-scenarios.webp",
     "detailSource": "art/resort-bay.webp",
     "truecolor": "hd/GRAFIK/STARTSZE.png",
     "preview": "browser/previews/de/GRAFIK/STARTSZE.png",
     "file": "pack/GRAFIK/STARTSZE.BMP",
-    "sha256": "6265189af046664132b78d6a694b6d03db73ebe2b822d468fb86e6702835a333"
+    "sha256": "8ac6f56834f398dad520472ad620b4f39ce8f72895e0423d2d2ebc5d5df351b7"
   },
   {
     "path": "GRAFIK/STATUSLE.BMP",
@@ -3984,7 +3982,7 @@
     "source": "art/map-statusle.webp",
     "preview": "browser/previews/de/GRAFIK/STATUSLE.png",
     "file": "pack/GRAFIK/STATUSLE.BMP",
-    "sha256": "89c95af1bc8555828297fa1297f7df08c8f99a0fb6d3fd835e04c42bf634fc4d"
+    "sha256": "4656d932f6d17c9b19796f04f00a673107f6727bb8a6505d2ca220194c59abf3"
   },
   {
     "path": "GRAFIK/STBLAU.BMP",
@@ -4095,7 +4093,7 @@
     "source": "art/control-stkn.webp",
     "preview": "browser/previews/de/GRAFIK/STKN.png",
     "file": "pack/GRAFIK/STKN.BMP",
-    "sha256": "b21552432dd9b2d5484d7d393c6269df86af22d7583254e4e2cd733b1f50fa79"
+    "sha256": "b6414c575549e1cf6eb81a776abfabe5cb8f08352bc2d4c6c7fc6e1ac7269407"
   },
   {
     "path": "GRAFIK/STKNPR.BMP",
@@ -4106,7 +4104,7 @@
     "source": "art/control-stknpr.webp",
     "preview": "browser/previews/de/GRAFIK/STKNPR.png",
     "file": "pack/GRAFIK/STKNPR.BMP",
-    "sha256": "bfec0f3576b8cf98002ec4735d0c35f42cb015603899f443e9d7a80bed7e2b6d"
+    "sha256": "05620d9223787e9bbaa8bd0fd05d1ff5b334a2f47b7b1cfb9d9b6f511a0de805"
   },
   {
     "path": "GRAFIK/STLILA.BMP",
@@ -4197,7 +4195,7 @@
     "source": "art/control-strakn.webp",
     "preview": "browser/previews/de/GRAFIK/STRAKN.png",
     "file": "pack/GRAFIK/STRAKN.BMP",
-    "sha256": "a518b730c2d4988883460d94545384aa0eb37b1b81397679d28c311c9fc1d7b6"
+    "sha256": "ccaede4e508db65f1c3438400461ed5835ba6659edffbba489337c08fad57f43"
   },
   {
     "path": "GRAFIK/STRAKNPR.BMP",
@@ -4208,7 +4206,7 @@
     "source": "art/control-straknpr.webp",
     "preview": "browser/previews/de/GRAFIK/STRAKNPR.png",
     "file": "pack/GRAFIK/STRAKNPR.BMP",
-    "sha256": "3baef2bc3bd14b0ce84eee88bf4b98ea92d22e02b6baabf4ce8b843a969317e5"
+    "sha256": "050f465510605219a5c7eb18942f9d5b0b68c15612114386df43a0af3ee9d820"
   },
   {
     "path": "GRAFIK/STRKAPUT.BMP",
@@ -4275,7 +4273,7 @@
     "source": "art/control-ststkn.webp",
     "preview": "browser/previews/de/GRAFIK/STSTKN.png",
     "file": "pack/GRAFIK/STSTKN.BMP",
-    "sha256": "f6e4f0ecc4021e25169931df07bc9a5769a217f7416e5e4a2a638e63fc23f1c1"
+    "sha256": "a7ba3c868bbeb7a389d472798770916ede65b57617440b8847a19c212c9dadb4"
   },
   {
     "path": "GRAFIK/STSTKNPR.BMP",
@@ -4286,7 +4284,7 @@
     "source": "art/control-ststknpr.webp",
     "preview": "browser/previews/de/GRAFIK/STSTKNPR.png",
     "file": "pack/GRAFIK/STSTKNPR.BMP",
-    "sha256": "ea4cbe6be9a7508cb6746c9217739cfaadf67a42ba0e555f5d6c0d5b4c096dd7"
+    "sha256": "04d6aa34fca72dd213beabdc49ce14beb01475345d2306c59320866cf638560f"
   },
   {
     "path": "GRAFIK/STURM.BMP",
@@ -4395,7 +4393,7 @@
     "truecolor": "hd/GRAFIK/TVANIM.png",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
-    "sha256": "93471be9e7dff3c798abfdd1c0aaa3b360cb5fbd0743d3c64e2b1cc175724acc"
+    "sha256": "2f6fdbaab482ec3139df033c74c94b54921b0ebd8e79b23a24de3167e98b0b05"
   },
   {
     "path": "GRAFIK/TVBILD.BMP",
@@ -4408,7 +4406,7 @@
     "truecolor": "hd/GRAFIK/TVBILD.png",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "2b72bb51d0d560b6afb06b0e76f01cb6b04984e33e361ea402e744b433b61e59"
+    "sha256": "6a2061fe985a604b30998af546d94a358319c481bc5bf0bee4eaf583307d0430"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
@@ -4420,7 +4418,7 @@
     "truecolor": "hd/GRAFIK/TVKNOPF.png",
     "preview": "browser/previews/de/GRAFIK/TVKNOPF.png",
     "file": "pack/GRAFIK/TVKNOPF.BMP",
-    "sha256": "14451c766087f9ae7ce7780e8585c8b747b3b8bec5c26022911be6deec5987ae"
+    "sha256": "79cc34206180fe7b6f2c6b5e5fd0d0fc9dbfccd80cc0a1c0280f012dffa81be7"
   },
   {
     "path": "GRAFIK/TVLEIS.BMP",
@@ -4432,7 +4430,7 @@
     "truecolor": "hd/GRAFIK/TVLEIS.png",
     "preview": "browser/previews/de/GRAFIK/TVLEIS.png",
     "file": "pack/GRAFIK/TVLEIS.BMP",
-    "sha256": "6e821f9267567608cb7e87bb8ec7b3e29d6b6ffc7aa7b5faa25de44f14239ee1"
+    "sha256": "fcbd0f1e2a593a3cfe123ac14437524df8eb12f1fdee78d3f904475290785082"
   },
   {
     "path": "GRAFIK/TVRAHMEN.BMP",
@@ -4441,10 +4439,9 @@
     "method": "News studio artwork fitted to the native window and animation regions",
     "edition": "Shared",
     "source": "art/news-frame.webp",
-    "truecolor": "hd/GRAFIK/TVRAHMEN.png",
     "preview": "browser/previews/de/GRAFIK/TVRAHMEN.png",
     "file": "pack/GRAFIK/TVRAHMEN.BMP",
-    "sha256": "1ffbc5637935753fd3fa90d562347bbb1388eda5a10f53b34d51e2f55c74f813"
+    "sha256": "05636ff2b7b5e9187f8ffba0a57f79a118ac76f6012a322ea81e62597060f65d"
   },
   {
     "path": "GRAFIK/UEBERMA2.BMP",
@@ -4467,7 +4464,7 @@
     "truecolor": "hd/GRAFIK/UEBIGMEN.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGMEN.png",
     "file": "pack/GRAFIK/UEBIGMEN.BMP",
-    "sha256": "b0561bcf91d4e4cef9ef3c2f18f24a66e45e9f4a397550b0a62b7dd404bc4a4e"
+    "sha256": "37db2065aa829391de61402181565555d3f8d5cb33dc365ff703ff57eaa92554"
   },
   {
     "path": "GRAFIK/UEBIGNS.BMP",
@@ -4479,7 +4476,7 @@
     "truecolor": "hd/GRAFIK/UEBIGNS.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGNS.png",
     "file": "pack/GRAFIK/UEBIGNS.BMP",
-    "sha256": "3eebeeee53bdccb910a4dd5f163785a06cc7613e95505048a79067195175e613"
+    "sha256": "a1a2b85f7facf0c4c164f1cb7e8b72f4398e8b5d6dbaf263924f6109b52c63ac"
   },
   {
     "path": "GRAFIK/UEBIGPRE.BMP",
@@ -4490,7 +4487,7 @@
     "source": "art/control-uebigpre.webp",
     "preview": "browser/previews/de/GRAFIK/UEBIGPRE.png",
     "file": "pack/GRAFIK/UEBIGPRE.BMP",
-    "sha256": "bd3f6ab63e7007b475bda816d54ee75960b00db995d31ad0a7a72fa27a3ee534"
+    "sha256": "5dc34fbba823f3b1517890b81d0f698a986eeab0998f8de43bacc8a1aa48ce9c"
   },
   {
     "path": "GRAFIK/UEBIGUEB.BMP",
@@ -4502,7 +4499,7 @@
     "truecolor": "hd/GRAFIK/UEBIGUEB.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGUEB.png",
     "file": "pack/GRAFIK/UEBIGUEB.BMP",
-    "sha256": "7fe9d1d106be1be583d92a518475ef3c46330f4bd18fe7b63026244148fa396a"
+    "sha256": "762ecb140d51f341d1b1e7d28c53d5d560691fc54065d2773499ca50bebff3d5"
   },
   {
     "path": "GRAFIK/UEHOEBUT.BMP",
@@ -4513,7 +4510,7 @@
     "source": "art/uehoebut.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEBUT.png",
     "file": "pack/GRAFIK/UEHOEBUT.BMP",
-    "sha256": "0a25c0eb050ae5ba65ba26163a9d0bd538d707835c5a341cd06e5055e1b04912"
+    "sha256": "2d3f2d7e6a5a91799b60b519f080ace168181bd753b07800c3d32bd31a3d6e2d"
   },
   {
     "path": "GRAFIK/UEHOEPRE.BMP",
@@ -4524,7 +4521,7 @@
     "source": "art/uehoepre.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEPRE.png",
     "file": "pack/GRAFIK/UEHOEPRE.BMP",
-    "sha256": "068fea826bb89ba4c95f0282ec0c101cce9fd422fa035db2f4883d181ca2dac0"
+    "sha256": "cef67b89987386cbc8718194011e62060981d798feb255aa8eac90dc501b3c97"
   },
   {
     "path": "GRAFIK/UEMENPRE.BMP",
@@ -4536,7 +4533,7 @@
     "truecolor": "hd/GRAFIK/UEMENPRE.png",
     "preview": "browser/previews/de/GRAFIK/UEMENPRE.png",
     "file": "pack/GRAFIK/UEMENPRE.BMP",
-    "sha256": "2fa8ccbbd4bafaa4e6177ef47f9bb79cf5414ed789dd02bcbbaef43fb4525473"
+    "sha256": "fa13974802bd379d81a82048d262e7bc110e98aa5ead915e0256120713d09729"
   },
   {
     "path": "GRAFIK/UERECHT.BMP",
@@ -4558,7 +4555,7 @@
     "source": "art/ueschbut.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHBUT.png",
     "file": "pack/GRAFIK/UESCHBUT.BMP",
-    "sha256": "6d869b4499841c50f7bcdb45b0d50ef1841ed57c2dbc36ec29777c76e224ca6b"
+    "sha256": "0a74418e0cd237266fc117812556bd8c2ca58a025516c1ddc8a107e5ae0c504f"
   },
   {
     "path": "GRAFIK/UESCHPRE.BMP",
@@ -4569,7 +4566,7 @@
     "source": "art/ueschpre.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHPRE.png",
     "file": "pack/GRAFIK/UESCHPRE.BMP",
-    "sha256": "679c6dbe4edd851332415ab3094ba03ef6f62b01f888eb058e1a5b18b316fd25"
+    "sha256": "25178e04737ad32ea23b35e8ef36137caccf900c15c5e06eccc766d4280fab8d"
   },
   {
     "path": "GRAFIK/UESMAMEN.BMP",
@@ -4581,7 +4578,7 @@
     "truecolor": "hd/GRAFIK/UESMAMEN.png",
     "preview": "browser/previews/de/GRAFIK/UESMAMEN.png",
     "file": "pack/GRAFIK/UESMAMEN.BMP",
-    "sha256": "f51082424deabe9e3183bdabcc116380a91c3bac4423e5ba8d47eaccb0e9b035"
+    "sha256": "83e9e6ebd8b4382524ec9a0ce531209f6f46570601d46fb46ce124b616260cf1"
   },
   {
     "path": "GRAFIK/UESMANS.BMP",
@@ -4593,7 +4590,7 @@
     "truecolor": "hd/GRAFIK/UESMANS.png",
     "preview": "browser/previews/de/GRAFIK/UESMANS.png",
     "file": "pack/GRAFIK/UESMANS.BMP",
-    "sha256": "e24b272b2e4699b740645ab0548d820c3c2d16e46937fe8b4572fdd603afcb38"
+    "sha256": "809b3b18a4c346da12e2680313e91a75a2d8be36aaed81acaee23c616480140d"
   },
   {
     "path": "GRAFIK/UESMAPRE.BMP",
@@ -4604,7 +4601,7 @@
     "source": "art/control-uesmapre.webp",
     "preview": "browser/previews/de/GRAFIK/UESMAPRE.png",
     "file": "pack/GRAFIK/UESMAPRE.BMP",
-    "sha256": "bd3f6ab63e7007b475bda816d54ee75960b00db995d31ad0a7a72fa27a3ee534"
+    "sha256": "5dc34fbba823f3b1517890b81d0f698a986eeab0998f8de43bacc8a1aa48ce9c"
   },
   {
     "path": "GRAFIK/UESMAUEB.BMP",
@@ -4616,7 +4613,7 @@
     "truecolor": "hd/GRAFIK/UESMAUEB.png",
     "preview": "browser/previews/de/GRAFIK/UESMAUEB.png",
     "file": "pack/GRAFIK/UESMAUEB.BMP",
-    "sha256": "6f2dc278b2224702b5716c73379ce6d32e770e9bdc16715361407ec2f3d31dae"
+    "sha256": "6a641bfc583fe98e74ea5abd689daa104509951a5d6f8d2b851ba78c7faa305b"
   },
   {
     "path": "GRAFIK/URLAUBER.BMP",
@@ -4639,7 +4636,7 @@
     "source": "art/control-wasnun.webp",
     "preview": "browser/previews/de/GRAFIK/WASNUN.png",
     "file": "pack/GRAFIK/WASNUN.BMP",
-    "sha256": "90e58bbfb1f194a7c0f5d81c8a205c1e46d02af345aea703ecce5c7b3bf5478f"
+    "sha256": "1a4d5a42cd23e152214c29a67080795b4a48449d12381c8251809b143eb3e01b"
   },
   {
     "path": "HOLIDA1A.ICO",
@@ -12142,7 +12139,7 @@
     "truecolor": "hd/UPGRADE/datwin1d.png",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
-    "sha256": "631ab6c6d608448ba01f809f52128bc8f3dfdfb86cd4f90c0406c35b2f622675"
+    "sha256": "6ca71fd75c4be14a7aa6a3f5720e6fd1db51e20b674976ea37dc62a08352c65f"
   },
   {
     "path": "UPGRADE/ereign10.dat",
@@ -12216,7 +12213,7 @@
     "source": "art/control-highsco2.webp",
     "preview": "browser/previews/en/UPGRADE/highsco2.png",
     "file": "english-overlay/UPGRADE/highsco2.bmp",
-    "sha256": "e0247a400ac819f554ac49a1a6914d15b406474feb3d5ced70e55811013e2521"
+    "sha256": "ae066e426664ae3e77580ca7a02010239d9684d8d74d79b78431a5df65bf3aee"
   },
   {
     "path": "UPGRADE/highsco2.wav",
@@ -12260,12 +12257,12 @@
     "status": "draft",
     "method": "Coastal start window and scenario selector with native text clearance",
     "edition": "English",
-    "source": "art/start-window.webp",
+    "source": "art/start-scenarios.webp",
     "detailSource": "art/resort-bay.webp",
     "truecolor": "hd/UPGRADE/startsz1.png",
     "preview": "browser/previews/en/UPGRADE/startsz1.png",
     "file": "english-overlay/UPGRADE/startsz1.bmp",
-    "sha256": "6265189af046664132b78d6a694b6d03db73ebe2b822d468fb86e6702835a333"
+    "sha256": "8ac6f56834f398dad520472ad620b4f39ce8f72895e0423d2d2ebc5d5df351b7"
   },
   {
     "path": "UPGRADE/strakn2.bmp",
@@ -12276,7 +12273,7 @@
     "source": "art/control-strakn2.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2.png",
     "file": "english-overlay/UPGRADE/strakn2.bmp",
-    "sha256": "a518b730c2d4988883460d94545384aa0eb37b1b81397679d28c311c9fc1d7b6"
+    "sha256": "ccaede4e508db65f1c3438400461ed5835ba6659edffbba489337c08fad57f43"
   },
   {
     "path": "UPGRADE/strakn2p.bmp",
@@ -12287,7 +12284,7 @@
     "source": "art/control-strakn2p.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2p.png",
     "file": "english-overlay/UPGRADE/strakn2p.bmp",
-    "sha256": "3baef2bc3bd14b0ce84eee88bf4b98ea92d22e02b6baabf4ce8b843a969317e5"
+    "sha256": "050f465510605219a5c7eb18942f9d5b0b68c15612114386df43a0af3ee9d820"
   },
   {
     "path": "UPGRADE/szenario.txt",

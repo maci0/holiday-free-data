@@ -78,23 +78,29 @@ def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     w, h = size
     menu = surface(size,scale)
     draw = ImageDraw.Draw(menu)
-    menu.paste(title_bar((w-16,16),scale), (16*scale,0))
     for index in (8,9,12):
         inset_panel(draw, rows[index], scale)
     left, top, right, bottom = rows[11]
     inset_panel(draw, (left,top-1,right,bottom+1), scale)
+    menu = ImageOps.colorize(menu.convert("L"), "#4f371f", "#f6e6ca", "#aa875b", midpoint=167)
+    draw = ImageDraw.Draw(menu)
+    menu.paste(title_bar((w-16,16),scale), (16*scale,0))
+    # White denotes the current choice. Its neighbours share the same background in black.
+    for i, color in ((8, "#84745f"), (11, "#5e4329")):
+        x, y, right, bottom = rows[i]
+        draw.rectangle(scaled_bounds((x+1,y,right-1,bottom), scale), fill=color)
     # The band between the caption and the preview is clear of item text.
     for index, icon in ((9,"cabin"), (12,"ledger")):
         left,_,right,_ = rows[index]
         x = (left+right)//2
         for start,end in ((left,x-16),(x+16,right)):
-            draw.rectangle(scaled_bounds((start,30,end,30),scale),fill="#071d3b")
-            draw.rectangle(scaled_bounds((start,31,end,31),scale),fill="#95b9c7")
+            draw.rectangle(scaled_bounds((start,30,end,30),scale),fill="#775b37")
+            draw.rectangle(scaled_bounds((start,31,end,31),scale),fill="#f0e0bd")
         badge = symbol(icon).resize((22*scale,22*scale), Image.Resampling.LANCZOS)
         menu.paste(badge, ((x-11)*scale,20*scale), badge)
     left,top,right,bottom = rows[12]
     for y in range(top+16,bottom-2,30):
-        draw.rectangle(scaled_bounds((left+2,y,right-2,min(y+14,bottom-2)),scale),fill="#1a415f")
+        draw.rectangle(scaled_bounds((left+2,y,right-2,min(y+14,bottom-2)),scale),fill="#e5ceaa")
     for index, label in ((1,"CLOSE"), (4,"UP"), (6,"DOWN"), (10,"BMDR"), (28,"BUTT"), (30,"BUTT")):
         x, y, right, bottom = rows[index]
         image = construction_button((right-x+1, bottom-y+1), ("BUILD" if index == 30 else label), scale)
@@ -144,7 +150,7 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
     if name in {"STKN", "STKNPR"}:
         for x in (10, width-10):
             draw.polygon([((x+u)*scale, (height//2+v)*scale)
-                          for u,v in ((-2,0), (0,-2), (2,0), (0,2))], fill="#edc989")
+                          for u,v in ((-2,0), (0,-2), (2,0), (0,2))], fill="#805835")
     symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
                "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
     symbol = symbols.get(name)

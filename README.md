@@ -4,7 +4,7 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-The [52 menu and application icons](art/menu-symbols.webp) share an [editable SVG sheet](art/menu-icons.svg). Each drawing has a 768 × 768 cell. The game keeps its original button sizes and click areas.
+The [52 menu and application icons](art/menu-symbols.webp) share an [editable SVG sheet](art/menu-icons.svg). Each drawing has a 768 × 768 cell. The game keeps its original button sizes and click areas. Silver controls, violet headings, tan construction panels and a green title strip follow the original palette.
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
@@ -43,7 +43,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `hd/` contains 182 lossless RGB images at the game’s sprite and panel dimensions.
+- `hd/` contains 179 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.

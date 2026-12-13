@@ -148,12 +148,12 @@ START_BACKDROPS = {"START1", "STARTSZE", "STARTSZ1"}
 QUADRANTS = {"iso-hotel":(0,0), "iso-harbor":(1,0), "iso-airfield":(0,1), "iso-villas":(1,1)}
 
 
-def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
+def start_backdrop(size: tuple[int, int], source: Image.Image, scenarios: bool) -> Image.Image:
     # The visible client is 500 pixels wide. START draws its first centered label at y=60.
     width, height = size
     scale = width // 504
     banner_height = 169 * scale
-    screen = gradient(size, "#287287", "#114563", "#081c3b")
+    screen = gradient(size, "#e2e2e2", "#bdbdbd", "#989898")
     banner = ImageOps.fit(source, (width, banner_height), Image.Resampling.LANCZOS,
                           centering=(.5, .42))
     ramp = Image.linear_gradient("L")
@@ -170,15 +170,19 @@ def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
         face = ImageFont.truetype(font, pt * scale)
         draw.text((x*scale, y*scale), text, font=face, anchor="ls", fill=color,
                   stroke_width=scale, stroke_fill="#092a45")
-    for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (213, "#417595"), (301, "#5598b6")):
+    for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (213, "#828282"), (301, "#565656")):
         screen.paste(color, (0, y*scale, width, (y+1)*scale))
-    screen.paste("#061930", (0, 302*scale, width, height))
+    screen.paste("#989898", (0, 302*scale, width, height))
     for left,right,top,bottom in ((5,494,173,209), (5,494,217,299)):
         draw.rounded_rectangle((left*scale,top*scale,right*scale,bottom*scale),radius=4*scale,
-                               outline="#477890",width=scale, fill="#0d2d4a")
+                               outline="#646365",width=scale, fill="#c4c4c4")
+    # Selection changes the lettering from black to white without repainting the row.
+    screen.paste("#767676", (6*scale, 218*scale, (494 if scenarios else 149)*scale, 298*scale))
+    if scenarios:
+        screen.paste("#4f4953", (6*scale, 268*scale, 494*scale, 298*scale))
     for x in (10,490):
         for y in (178,204,222,294):
-            draw.ellipse(((x-1)*scale,(y-1)*scale,(x+1)*scale,(y+1)*scale), fill="#f9c472")
+            draw.ellipse(((x-1)*scale,(y-1)*scale,(x+1)*scale,(y+1)*scale), fill="#f7f7f7")
     for side in (-1, 1):
         draw.line(((250+side*10)*scale, 164*scale, (250+side*70)*scale, 164*scale),
                   fill="#ffcb59", width=scale)
@@ -204,7 +208,7 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
     if name in START_BACKDROPS:
         path = art / "resort-bay.webp"
         with Image.open(path) as source:
-            return start_backdrop(size, source.convert("RGB")), path
+            return start_backdrop(size, source.convert("RGB"), name != "START1"), path
     landmark = LANDMARK_PANELS.get(name)
     if landmark is not None:
         filename, panel = landmark
