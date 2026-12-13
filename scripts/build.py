@@ -185,7 +185,23 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
         shifted = Image.new(mask.mode, mask.size)
         shifted.paste(mask, (-min(scale, ink[0]), 0))
         mask = shifted
+    if scale == 1:
+        # Mono hinting doubles the inside corners of small bowls at 12 px.
+        for column, row in BOWL_CORNERS.get(char, ()):
+            mask.putpixel((column, row), 0)
     return mask
+
+
+BOWL_CORNERS = {
+    **dict.fromkeys("oö", ((2, 5), (5, 5), (2, 9), (5, 9))),
+    **dict.fromkeys("eéè", ((2, 5), (5, 5), (2, 9))),
+    **dict.fromkeys("cç", ((2, 5), (2, 9))),
+    **dict.fromkeys("bdgpq", ((2, 5), (5, 5), (2, 9), (5, 9))),
+    "2": ((5, 3),),
+    "5": ((5, 6), (5, 9)),
+    "6": ((5, 6), (5, 9)),
+    "9": ((2, 3), (2, 6)),
+}
 
 
 def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
@@ -203,7 +219,7 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
         for band in range(12):
             # Colour 7 marks the selected business-directory row, like colour 11 in the sabotage list.
             shade = ("black" if band == 0 else "#efa08a" if band in (7, 11) else
-                     (SAND, "#d9e1de", "#ffffff", INK)[band % 4])
+                     (SAND, "#eef2f1", "#ffffff", INK)[band % 4])
             native.paste(shade, (index * 12, band * 14), silhouette)
             master.paste(shade, (index * 12 * scale, band * 14 * scale), coverage)
     return native, master
@@ -314,21 +330,25 @@ def harbor_audio(name: str, key: int) -> bytes:
     return bytes(samples)
 
 
-CONSTRUCTION_EFFECTS = {"hammer", "saege", "abris18b", "kreisse", "pressl", "kranku", "crashku1"}
+CONSTRUCTION_DURATIONS = {
+    "hammer": 1.367, "saege": 1.667, "abris18b": 2.113, "kreisse": 1.5,
+    "pressl": 1.623, "kranku": 1.604, "crashku1": 1.234,
+}
 
 
 def construction_audio(name: str, key: int) -> bytes:
-    rate = 48000
+    rate = SAMPLE_RATE
+    duration = CONSTRUCTION_DURATIONS[name]
     rng = random.Random(key)
     samples = bytearray()
     low = mid = 0.0
     impacts = {
-        "hammer": (.12, .48, .91, 1.43),
-        "abris18b": (.10, .27, .46, .78),
-        "crashku1": (.12, .16, .42, .67, 1.08),
+        "hammer": (.04, .32, .66, 1.09),
+        "abris18b": (.04, .27, .62, 1.12, 1.53),
+        "crashku1": (.03, .07, .23, .44, .73),
     }.get(name, ())
     phase = 0.0
-    for index in range(3 * rate):
+    for index in range(round(duration * rate)):
         t = index / rate
         noise = rng.uniform(-1, 1)
         low += .028 * (noise - low)
@@ -336,20 +356,20 @@ def construction_audio(name: str, key: int) -> bytes:
         if name == "saege":
             stroke = max(0.0, t - .1) % .56
             stroke_gain = math.sin(math.pi * stroke / .56) ** 2
-            level = min(1.0, t / .16, max(0.0, (2.48 - t) / .24))
+            level = min(1.0, t / .16, max(0.0, (duration - t) / .24))
             teeth = .7 + .3 * math.sin(TAU * (49 * t + 1.2 * math.sin(TAU * t / .56)))
             value = level * stroke_gain * teeth * (.63 * (noise - low) + 1.15 * mid)
         elif name == "kreisse":
-            speed = min(1.0, t / .28, max(0.0, (2.54 - t) / .5))
+            speed = min(1.0, t / .28, max(0.0, (duration - t) / .5))
             phase += TAU * (90 + 540 * speed) / rate
             motor = math.sin(phase) + .32 * math.sin(phase * 3.0)
             value = speed * (.29 * motor + .42 * (noise - low))
         elif name == "pressl":
             pulse = math.sin(TAU * 6.5 * t)
-            burst = math.exp(-((t - .55) / .27) ** 2) + .8 * math.exp(-((t - 1.6) / .39) ** 2)
+            burst = math.exp(-((t - .33) / .19) ** 2) + .8 * math.exp(-((t - 1.03) / .29) ** 2)
             value = burst * (.59 * (noise - mid) + .30 * low * pulse)
         elif name == "kranku":
-            load = min(1.0, t / .26, max(0.0, (2.65 - t) / .38))
+            load = min(1.0, t / .26, max(0.0, (duration - t) / .38))
             rotation = TAU * (119 * t + .9 * math.sin(TAU * .65 * t))
             ratchet = math.sin(TAU * 21 * t) ** 6
             value = load * (.24 * math.sin(rotation) + .16 * math.sin(2 * rotation) + .35 * mid * ratchet)
@@ -372,6 +392,7 @@ def construction_audio(name: str, key: int) -> bytes:
                     thump = .47 * math.sin(TAU * (78 * age - 30 * age * age))
                     grit = (.38 * noise + 1.25 * low) * math.exp(-8 * age)
                     value += gain * (thump * math.exp(-11 * age) + grit)
+        value *= min(1., t / .006, (duration - t) / .045)
         samples.extend(struct.pack("<h", round(24576 * max(-1, min(1, value)))))
     return bytes(samples)
 
@@ -629,6 +650,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Dithered terrain and routes with masks matched to each slope"
             elif name == "gfxpalm2":
                 row["source"] = "art/palm-grove.webp"
+                row["detailSource"] = "art/map-palms.webp"
                 row["method"] = "Eight projected palm crowns with native sprite masks"
             elif name == "granim2":
                 row["source"] = "art/secondary-animations.webp"
@@ -726,7 +748,7 @@ def build(entry: Entry) -> dict[str, object]:
                 samples = island_sound(name, key)
                 row["method"] = "Original wildlife or venue effect from a 48 kHz lossless master"
             else:
-                assert name in CONSTRUCTION_EFFECTS, name
+                assert name in CONSTRUCTION_DURATIONS, name
                 samples = construction_audio(name, key)
                 row["method"] = "Original construction sound from a 48 kHz lossless master"
             pcm_input = ("-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0")

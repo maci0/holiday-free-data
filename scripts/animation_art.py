@@ -45,9 +45,9 @@ SECONDARY_METRICS = UTILITY_METRICS | VENUE_METRICS | RESORT_METRICS
 TENNIS_METRICS = pack_frames(TENNIS_SIZES, 560, 354, 11)
 SECONDARY_ATLAS_HEIGHT = max(row[3] + row[0] for row in SECONDARY_METRICS.values())
 POND_METRICS = pack_frames(POND_SIZES, 560, max(row[3] + row[0] for row in TENNIS_METRICS.values()), 11)
-FIELD_METRICS = pack_frames(FIELD_SIZES | EMPTY_MASKS, 632, 612, 5)
+FIELD_METRICS = pack_frames(FIELD_SIZES | EMPTY_MASKS, 632, 340, 5)
 ACTIVITY_ATLAS_HEIGHT = max(row[3] + row[0] for row in POND_METRICS.values())
-FIELD_ATLAS_HEIGHT = max(row[3] + row[0] for row in FIELD_METRICS.values())
+FIELD_ATLAS_HEIGHT = 612
 EXTENTS = {3:(632,SECONDARY_ATLAS_HEIGHT),5:(632,FIELD_ATLAS_HEIGHT),11:(560,ACTIVITY_ATLAS_HEIGHT)}
 SECONDARY_SEQUENCES = UTILITY_SEQUENCES + VENUE_SEQUENCES + RESORT_SEQUENCES + WIREFRAMES
 SECONDARY_FRAME_SIZES = UTILITY_FRAME_SIZES | VENUE_FRAME_SIZES | RESORT_FRAME_SIZES
@@ -130,8 +130,9 @@ def metrics() -> list[tuple[int,...]]:
     # Actor kind 1 draws bitmap text instead of a sprite and uses frame zero to restore the background.
     height, width = PRICE_BACKGROUND
     bank = rows[0][-1]
-    y = 612 - height
-    assert all(row[3] + row[0] <= y for row in rows if row[-1] == bank)
+    y = FIELD_ATLAS_HEIGHT - height
+    assert all(row[3] + row[0] <= 340 for row in rows if row[-1] == bank)
+    assert all(row[3] + row[0] <= y for row in FIELD_METRICS.values())
     rows[0] = (height, width, 0, y, width, y, 0, 0, 0, 0, bank)
     for frame, row in (SECONDARY_METRICS | TENNIS_METRICS | FIELD_METRICS | POND_METRICS).items():
         rows[frame] = row

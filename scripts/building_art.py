@@ -4,7 +4,7 @@ import json
 import math
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
@@ -229,14 +229,22 @@ def harbor_bungalow() -> Image.Image:
 
     shape(((5, 18), (34, 4), (91, 32), (62, 46)), "#b39f75")
     shape(((9, 18), (34, 6), (86, 32), (62, 44)), "#d7c69b")
-    shape(((20, 19), (64, 41), (64, 27), (20, 5)), "#e4c9a0")
-    shape(((64, 41), (82, 32), (82, 18), (64, 27)), "#b39b77")
+    shape(((20, 19), (64, 41), (64, 29), (20, 10)), "#e4c9a0")
+    shape(((64, 41), (82, 32), (82, 23), (64, 29)), "#b39b77")
     shape(((17, 10), (35, 1), (80, 23), (62, 32)), "#466b70")
     shape(((17, 10), (29, 7), (74, 29), (62, 32)), "#799491")
     shape(((35, 1), (85, 24), (80, 27), (29, 7)), "#587f80")
+    for x in range(20, 62, 3):
+        y = 10 + (x - 17) / 2
+        draw.line((x*scale, y*scale, (x+13)*scale, (y-7)*scale), fill="#36575f", width=2)
+        draw.line(((x+1)*scale, y*scale, (x+14)*scale, (y-7)*scale), fill="#98bebe", width=1)
+    shape(((17, 10), (62, 32), (62, 34), (17, 12)), "#754c32")
+    shape(((62, 32), (82, 22), (82, 24), (62, 34)), "#44382e")
     for x, y in ((26, 17), (38, 23), (50, 29)):
         shape(((x, y), (x + 7, y + 3), (x + 7, y + 7), (x, y + 4)), "#365058")
         shape(((x, y), (x + 7, y + 3), (x + 7, y + 4), (x, y + 1)), "#adc2b6")
+        shape(((x+3, y+1), (x+4, y+2), (x+4, y+6), (x+3, y+5)), "#f6e4b9")
+        shape(((x-1, y+4), (x+8, y+8), (x+7, y+9), (x-2, y+5)), "#9d5534")
     shape(((69, 31), (76, 27), (76, 35), (69, 39)), "#655547")
     shape(((66, 41), (75, 36), (80, 38), (70, 43)), "#a48761")
     return sprite
@@ -257,6 +265,11 @@ def terrace_hotel() -> Image.Image:
     shape(((24, 13), (64, 1), (104, 13), (64, 33)), "#96594a")
     shape(((24, 13), (64, 1), (64, 31)), "#ba7658")
     shape(((64, 1), (104, 13), (64, 31)), "#aa654d")
+    for step in range(1, 10):
+        y = 13 + step * 2
+        for side in (-1, 1):
+            draw.line((64*scale, y*scale, (64+side*(y-1)/0.8)*scale,
+                       (y-(y-1)/1.6)*scale), fill="#854e3c", width=2)
     shape(((42, 13), (64, 6), (85, 13), (64, 24)), "#e1c299")
     shape(((42, 13), (64, 24), (64, 27), (42, 16)), "#806954")
     shape(((64, 24), (85, 13), (85, 16), (64, 27)), "#a68b67")
@@ -270,6 +283,13 @@ def terrace_hotel() -> Image.Image:
             shape(((x, window), (x + 6, window + 3), (x + 6, window + 7), (x, window + 4)), "#375663")
             right = 128 - x
             shape(((right, window), (right - 6, window + 3), (right - 6, window + 7), (right, window + 4)), "#314c55")
+            for left, side in ((x, 1), (right, -1)):
+                draw.line(((left+side*3)*scale, (window+1)*scale,
+                           (left+side*3)*scale, (window+6)*scale), fill="#e1c997", width=3)
+                draw.line(((left-side)*scale, (window+4)*scale,
+                           (left+side*7)*scale, (window+8)*scale), fill="#fff0c6", width=5)
+                draw.line(((left-side)*scale, (window+5)*scale,
+                           (left+side*7)*scale, (window+9)*scale), fill="#794638", width=3)
     shape(((51, 54), (63, 60), (78, 53), (67, 48)), "#af956e")
     shape(((57, 50), (65, 46), (74, 50), (66, 54)), "#e2c889")
     return sprite
@@ -397,9 +417,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         sheet.paste(color, (x, y))
         sheet.paste(mask, (x + WIDTH, y))
     if bank == "GFXHAUS1":
+        scale = 16
+        grove = Image.new("RGBA", (5 * WIDTH * scale, 2 * HEIGHT * scale))
         for frame in range(10):
-            x, y = palm_position(frame)
-            paste_masked_tile(sheet, map_palm(frame), x, y)
+            tree = map_palm(frame, scale)
+            grove.paste(tree, (frame % 5 * tree.width, frame // 5 * tree.height))
+            tile = tree.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+            paste_masked_tile(sheet, tile, *palm_position(frame))
+        grove.save(art / "map-palms.webp", lossless=True)
         for kind, sprite in commercial_artwork(art).items():
             tiles = square_building_tiles(sprite) if kind in (*DINING_TERRACES, 63) else [sprite]
             if kind == 21:
@@ -513,7 +538,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             for frame in range(2):
                 tile = two_tile_piece(image, frame ^ (orientation % 2))
                 paste_masked_tile(sheet, tile, HARBOR_X, (2 * orientation + frame) * BUNGALOW_HEIGHT)
-    return sheet
+    return sheet.filter(ImageFilter.UnsharpMask(radius=.85, percent=38, threshold=5))
 
 
 def positions() -> list[str]:
@@ -631,8 +656,7 @@ def palm_position(frame: int) -> tuple[int, int]:
     return 0, 320 + frame * HEIGHT
 
 
-def map_palm(frame: int) -> Image.Image:
-    scale = 16
+def map_palm(frame: int, scale: int) -> Image.Image:
     tile = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
     width, height = NATIVE_PALMS[frame % len(NATIVE_PALMS)][:2]
     tree = palm_tree((width + 5) * scale, min(29, height) * scale, frame)
@@ -640,7 +664,7 @@ def map_palm(frame: int) -> Image.Image:
     for x, y, radius in ((33, 29, 4), (37, 28, 3), (41, 27, 5)):
         draw.ellipse(((x-radius)*scale, (y-1)*scale, (x+radius)*scale, (y+1)*scale), fill="#536335")
     tile.alpha_composite(tree, ((tile.width - tree.width) // 2, 29 * scale - tree.height))
-    return tile.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+    return tile
 
 
 def palm_tree(width: int, height: int, index: int) -> Image.Image:

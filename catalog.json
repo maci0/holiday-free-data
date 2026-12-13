@@ -15,7 +15,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT1.DAT",
-    "sha256": "61e69e233f7a72647e50f0fa52121d389b370d6c77866480117d2811da37b270"
+    "sha256": "af9f45538ee4a3ded8fd60a7fb3e5ce5dccd88682ade0e3ecd7a142f0c97ef20"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
@@ -1011,7 +1011,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "87daf9220d45e1c81bbbda429fe11eb0592c617a344810a7ce6e0e7001ae7e65"
+    "sha256": "a3e4d04d26ddacb380ab4130b28e664bc8e0b3ac29093cc971fdee1045702ab4"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -1594,7 +1594,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "943b53fae644f1ceb458bfcd555b4c63c77d572b9f1907c829f74a9599d6a631"
+    "sha256": "7587514fa163bc63ac2ecfe1d1e3c1eccfe63ddca4fba4020584aa69eb170bfe"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -1737,7 +1737,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/GELDCHPR.png",
     "file": "pack/GRAFIK/GELDCHPR.BMP",
-    "sha256": "74d8da8694f584c1dadc3678e3246b0c421ae21f693636cb55174c12f5116a42"
+    "sha256": "a193f627a10af598a1b502c839f5b9b9522e227048845dcfeec0329a02b83245"
   },
   {
     "path": "GRAFIK/GELDFIN.BMP",
@@ -1848,7 +1848,7 @@
     "detailSource": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "66504a1a36e49731430d83d88212613c908eb6f867a397e24ddaac0493f11c92"
+    "sha256": "76e6f643113dc004398c54d0e67ac7b0f509c7f4bc6b551bde4e7dc50cf3d5d3"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1860,7 +1860,7 @@
     "detailSource": "art/airport-terminals.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "512e67919b9c12e98c429aefea9d488c442816b34996e771d83660d6a3d84d9a"
+    "sha256": "93b319b2ba814bad05f03423b611a9946b7c7c52821688102b9fa00e4934dc9d"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -1872,7 +1872,7 @@
     "detailSource": "art/landscape-features.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "bd805c1e244da7b89c879146f5ebf01c395c3e984f717522110ce3718292964e"
+    "sha256": "ef3ea3e04008eab0a8c14fc7b371d36ab3dfca611eb2abd73a2d607d9fff85eb"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -1884,7 +1884,7 @@
     "detailSource": "art/dune-campsite.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "d5d92221dc5be737ee913e400342ae13df326f56933bf3b958d5aef08a6f097e"
+    "sha256": "a9ea0efd6720c0ec3f1871af8787bf8608adfdff4ecc714470de016bd41922b3"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -1893,6 +1893,7 @@
     "method": "Eight projected palm crowns with native sprite masks",
     "edition": "Shared",
     "source": "art/palm-grove.webp",
+    "detailSource": "art/map-palms.webp",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
     "sha256": "5e587de1d487b06317f4c11089d371c56635cda95eac46e8ab4ed8a52eb553e4"
@@ -1941,7 +1942,7 @@
     "source": "art/map-help.webp",
     "preview": "browser/previews/de/GRAFIK/HELP.png",
     "file": "pack/GRAFIK/HELP.BMP",
-    "sha256": "4cca4f63c5a3c8795663638bf666a3221bc4a4811d25cc615ee68355aad782d7"
+    "sha256": "e44c0715a78edfe06f62f1bca3ae8d054516a3df21c057fde1f7ea6fe6b884b6"
   },
   {
     "path": "GRAFIK/HIGHBU.BMP",
@@ -2073,7 +2074,7 @@
     "source": "art/map-infolei.webp",
     "preview": "browser/previews/de/GRAFIK/INFOLEI.png",
     "file": "pack/GRAFIK/INFOLEI.BMP",
-    "sha256": "2536cc0488a98b108b93c9c557b1a6cdf4e10c7f5cdbf764bb15799a9d78da49"
+    "sha256": "f1be94120ee91237b2d921e90dcc569e21222ccd5ae61257770afe9c4f0ff173"
   },
   {
     "path": "GRAFIK/KAMERA2.BMP",
@@ -2326,7 +2327,7 @@
     "source": "art/map-menulei3.webp",
     "preview": "browser/previews/de/GRAFIK/MENULEI3.png",
     "file": "pack/GRAFIK/MENULEI3.BMP",
-    "sha256": "7ec528c14bae7d52eae0f1e5cef8b9aaa67f38dc7bc321ffc7c6bf5d0395b692"
+    "sha256": "90214be9d96f46b4075132d547f6bc22d0696a0c2088f5b0157d4f5f1d2731ab"
   },
   {
     "path": "GRAFIK/MENUSCD.BMP",
@@ -2667,7 +2668,7 @@
     "source": "art/settings-optchpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
-    "sha256": "99e7e8888910746ff4f464aaf6dc7ebd15162104db281c09e8eff83fe2a007ec"
+    "sha256": "dac8e5336c743923bec956b3c58970185e110241fc6fa087431e44e37042a3f9"
   },
   {
     "path": "GRAFIK/OPTIONEN.BMP",
@@ -2678,7 +2679,7 @@
     "source": "art/settings-optionen.webp",
     "preview": "browser/previews/de/GRAFIK/OPTIONEN.png",
     "file": "pack/GRAFIK/OPTIONEN.BMP",
-    "sha256": "dfebd59665772bd949cdade67abf8ae48e8612cc770f3fd52268360140c60d2c"
+    "sha256": "50c896cf52b73baae2691c9b62135f473a19b887a8c1ed259d79de4ea701dc9f"
   },
   {
     "path": "GRAFIK/OPTKN.BMP",
@@ -2689,7 +2690,7 @@
     "source": "art/settings-optkn.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKN.png",
     "file": "pack/GRAFIK/OPTKN.BMP",
-    "sha256": "688784822b1e5fe77567ad30ae07f10d0e67d83fa2d7adc1f366df12dea666bc"
+    "sha256": "08d00909a148756b6b45b2608e92d32415bba238101046dfdc3167cd887280cb"
   },
   {
     "path": "GRAFIK/OPTKNPR.BMP",
@@ -2700,7 +2701,7 @@
     "source": "art/settings-optknpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKNPR.png",
     "file": "pack/GRAFIK/OPTKNPR.BMP",
-    "sha256": "85944cbfa8881ff871b172d2c7093c9f30f415db1a935b0647704ddcb5c07c12"
+    "sha256": "c5775bb3e0d2ac8c2a127f2ecb47b3a96b35f784d3bad0e6a6eda4bb4e328032"
   },
   {
     "path": "GRAFIK/OPTLI.BMP",
@@ -2755,7 +2756,7 @@
     "source": "art/settings-optrapr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
-    "sha256": "1fd6d5e7bf4f315f1cd39f16224a7723b5145c7e11c3b008421b609b5dbc1968"
+    "sha256": "3e1357266822ebbd65006ba0d069df025f98ba23e411fac6d4cad32289c09876"
   },
   {
     "path": "GRAFIK/OPTRE.BMP",
@@ -2799,7 +2800,7 @@
     "source": "art/settings-opttop.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOP.png",
     "file": "pack/GRAFIK/OPTTOP.BMP",
-    "sha256": "c6e26f668d0862bbf8d267208d88246cee0b08ff4f47074732a0618175ee887e"
+    "sha256": "53cb31339a583a4396bb813826e37c4af4d75a371a3c5a1471b33e10b825facb"
   },
   {
     "path": "GRAFIK/OPTTOPPR.BMP",
@@ -2810,7 +2811,7 @@
     "source": "art/settings-opttoppr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOPPR.png",
     "file": "pack/GRAFIK/OPTTOPPR.BMP",
-    "sha256": "672c017752f7f1aaadb055ee46dbc2422c5c7ee7b4bf5ff8ba7e87439c9213a9"
+    "sha256": "44596173baa395da4b4219941625c51608f39b20c576031a8ab76786673fb809"
   },
   {
     "path": "GRAFIK/OSTER.BMP",
@@ -3822,7 +3823,7 @@
     "source": "art/map-statusle.webp",
     "preview": "browser/previews/de/GRAFIK/STATUSLE.png",
     "file": "pack/GRAFIK/STATUSLE.BMP",
-    "sha256": "e9d2572d9edf4f36c346a37f53ffc56f92aaecdd2912831967085c1a7446bcfb"
+    "sha256": "603ac589ae6dc5fc3efedab75f1316bcfa2d02b48d8d51b4d2c15f4d19a0276d"
   },
   {
     "path": "GRAFIK/STBLAU.BMP",
@@ -4042,7 +4043,7 @@
     "source": "art/menu-symbols.webp",
     "preview": "browser/previews/de/GRAFIK/STRAKNPR.png",
     "file": "pack/GRAFIK/STRAKNPR.BMP",
-    "sha256": "99e7e8888910746ff4f464aaf6dc7ebd15162104db281c09e8eff83fe2a007ec"
+    "sha256": "dac8e5336c743923bec956b3c58970185e110241fc6fa087431e44e37042a3f9"
   },
   {
     "path": "GRAFIK/STRKAPUT.BMP",
@@ -4593,7 +4594,7 @@
     "edition": "Shared",
     "source": "art/abris18b.flac",
     "file": "pack/SOUND/ABRIS18B.WAV",
-    "sha256": "4e15a9b03686f9ad51f1e0d63c993a41b8c46eee5260c5be7e535b12bcb0ff45"
+    "sha256": "05a05d1813b67835f098e688292ec325c19ba53885c3a865936bc20e5dcac2c9"
   },
   {
     "path": "SOUND/AUF8B.WAV",
@@ -4703,7 +4704,7 @@
     "edition": "Shared",
     "source": "art/crashku1.flac",
     "file": "pack/SOUND/CRASHKU1.WAV",
-    "sha256": "1a5c8f98665a5c31ec380c8e85f6207aab9119eaa5c4ae6bbf0032b2f1661bc1"
+    "sha256": "e5af7d18d860ebd42f3b301f219a8a15a0a870582a3fd02dc0561d05618dc2ea"
   },
   {
     "path": "SOUND/DISCO.WAV",
@@ -4783,7 +4784,7 @@
     "edition": "Shared",
     "source": "art/hammer.flac",
     "file": "pack/SOUND/HAMMER.WAV",
-    "sha256": "c587024baf7b8cdfed7cb4bb1dbc0236e9e6aed7f9e5e8768d15ad8ae9865025"
+    "sha256": "ee643fab0d22a4302be0cf1a69ab804f15fcd03b7f9e957fe71317e67180944b"
   },
   {
     "path": "SOUND/HIGHSCOR.WAV",
@@ -4862,7 +4863,7 @@
     "edition": "Shared",
     "source": "art/kranku.flac",
     "file": "pack/SOUND/KRANKU.WAV",
-    "sha256": "09c894eea95c38b595b451880d6f8c87e230a0b273633f620d8bac0cbddb96c0"
+    "sha256": "31f777e54100cf8dcfc22818a268209b159c703f737cd4f1e90c4c6b1c268ad8"
   },
   {
     "path": "SOUND/KREISSE.WAV",
@@ -4872,7 +4873,7 @@
     "edition": "Shared",
     "source": "art/kreisse.flac",
     "file": "pack/SOUND/KREISSE.WAV",
-    "sha256": "818893f66c6d0a768fd1e6dd143c9aa67e02c97e4a2c183960d0f83fe66a5923"
+    "sha256": "b93e6476682c62ec45fe92ff1d03bc1f73fa33931295f39a5af0b98532121ac3"
   },
   {
     "path": "SOUND/LOEWE8B.WAV",
@@ -4932,7 +4933,7 @@
     "edition": "Shared",
     "source": "art/pressl.flac",
     "file": "pack/SOUND/PRESSL.WAV",
-    "sha256": "571c24552b319bce22128f25ccf7eaa8b3abbbb370f7cef516282e80f235a5d5"
+    "sha256": "83df290b99243edf66498907643a39a6c903741ef68775c887ca0f8664888c17"
   },
   {
     "path": "SOUND/PUTT.WAV",
@@ -4952,7 +4953,7 @@
     "edition": "Shared",
     "source": "art/saege.flac",
     "file": "pack/SOUND/SAEGE.WAV",
-    "sha256": "b48c95a96cad1dd62d2ce1bef710be01ea92b8c65630eb9830b87a34cbf7b492"
+    "sha256": "e93b2f7c81b5ceb5b90a3fc4fd75b93da4e8906699e2c6d859a3627fd0f0b2ca"
   },
   {
     "path": "SOUND/STRASB8B.WAV",
@@ -4992,7 +4993,7 @@
     "edition": "Shared",
     "source": "art/abris18b.flac",
     "file": "pack/SOUNDLO/ABRIS18B.WAV",
-    "sha256": "7b85e1ca817933ab81f8e5e612c75b53817d9a4033c780d7d5dba3d32ac5e815"
+    "sha256": "2d46300844ec341a6d3b56abb36c9d5be6a0effe10aa08ac93447dd525ff2b78"
   },
   {
     "path": "SOUNDLO/AUF8B.WAV",
@@ -5102,7 +5103,7 @@
     "edition": "Shared",
     "source": "art/crashku1.flac",
     "file": "pack/SOUNDLO/CRASHKU1.WAV",
-    "sha256": "081a7b8180f5e4bce245aa1f9b03e485eacdab3e0e6408a0c805065afdcdd226"
+    "sha256": "ea82a4d7e67a85eeef6fd24d7337571740d061d710396d6dd67af722084e2ba9"
   },
   {
     "path": "SOUNDLO/DISCO.WAV",
@@ -5182,7 +5183,7 @@
     "edition": "Shared",
     "source": "art/hammer.flac",
     "file": "pack/SOUNDLO/HAMMER.WAV",
-    "sha256": "74eb34efd4ed748e8e21dc468283aa38290b3c3f06b7cd195c6d4a0de3b82aab"
+    "sha256": "be60ac7a02c134ca376cdcbc29e42d81fef8c29c645755244c1279f5b2bfec62"
   },
   {
     "path": "SOUNDLO/HIGHSCOR.WAV",
@@ -5261,7 +5262,7 @@
     "edition": "Shared",
     "source": "art/kranku.flac",
     "file": "pack/SOUNDLO/KRANKU.WAV",
-    "sha256": "274ce63ffa78940ab0932c7bc95fd5631c22102b5a5a6424edf35fea22546207"
+    "sha256": "2b573c6910ce2ade529a94a891cc4f0862dc2a81884c947a81dd5b34448e0109"
   },
   {
     "path": "SOUNDLO/KREISSE.WAV",
@@ -5271,7 +5272,7 @@
     "edition": "Shared",
     "source": "art/kreisse.flac",
     "file": "pack/SOUNDLO/KREISSE.WAV",
-    "sha256": "06f449faf1bfbb82c98281bf1cb3e4d39d8933d9646d7507c00d25152680b8aa"
+    "sha256": "9b2c9c5a6466736933f902ea5ab10669c9def55e1d16ff5bdb16faebb43b3105"
   },
   {
     "path": "SOUNDLO/LOEWE8B.WAV",
@@ -5331,7 +5332,7 @@
     "edition": "Shared",
     "source": "art/pressl.flac",
     "file": "pack/SOUNDLO/PRESSL.WAV",
-    "sha256": "ddf56bff8381a8cf8e84c4435224eebcc6430c9a77ee051cbfda3422cd22dbc5"
+    "sha256": "6d6dc286d2680e632741a746a4a576892410f3d263717d7f9868ac633ce7a63f"
   },
   {
     "path": "SOUNDLO/PUTT.WAV",
@@ -5351,7 +5352,7 @@
     "edition": "Shared",
     "source": "art/saege.flac",
     "file": "pack/SOUNDLO/SAEGE.WAV",
-    "sha256": "35e35c31b3b8f5578c4afeaffa14edf3220a15ffe27f7499e2f260a3e274a764"
+    "sha256": "92b21020fade5486aa00751ca96f25e4c0ab410c171632a13cceda1702f57dc6"
   },
   {
     "path": "SOUNDLO/STRASB8B.WAV",
@@ -8382,7 +8383,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT1.DAT",
-    "sha256": "61e69e233f7a72647e50f0fa52121d389b370d6c77866480117d2811da37b270"
+    "sha256": "af9f45538ee4a3ded8fd60a7fb3e5ce5dccd88682ade0e3ecd7a142f0c97ef20"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",

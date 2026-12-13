@@ -24,6 +24,7 @@ from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, L
 from construction_menu import BACKGROUND_COLORS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
+from build import CONSTRUCTION_DURATIONS
 from island_layout import native_heights
 from island_sounds import ISLAND_DURATIONS
 from main_toolbar import LEFTS, TOOLBAR_STRIPS
@@ -200,7 +201,7 @@ def main() -> None:
                     else:
                         name = path.stem.lower()
                         durations = {key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
-                        duration = durations.get(name, 3.)
+                        duration = durations.get(name, CONSTRUCTION_DURATIONS.get(name, 3.))
                         assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
                         assert row["source"] == f"art/{name}.flac", path
                         if audio.getframerate() == 22050:

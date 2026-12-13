@@ -1,5 +1,5 @@
 """Draw original toolbar icons inside the Win16 button hit rectangles."""
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 # DATEN.ModeBarGeometry and DARSTELL's 25-pixel blit use these left edges.
 LEFTS = (0, 25, 50, 88, 113, 138, 176, 201, 226, 264, 289, 314,
@@ -93,11 +93,11 @@ SYMBOLS = {
                 ("p", CORAL, (13, 4, 12, 11, 8, 9)), ("p", CREAM, (8, 9, 12, 11, 7, 16))),
     "grip": (("l", SEA, (5, 7, 15, 7)), ("l", CREAM, (5, 10, 15, 10)),
              ("l", SEA, (5, 13, 15, 13))),
-    "checked": (("r", SEA, (3, 3, 17, 17)), ("r", DARK, (5, 5, 15, 15)),
-                ("p", CREAM, (6, 10, 8, 8, 10, 11, 14, 6, 16, 8, 10, 14))),
+    "checked": (("r", GOLD, (2, 2, 18, 18)), ("r", DARK, (4, 4, 16, 16)),
+                ("p", CREAM, (4, 10, 7, 7, 9, 10, 14, 4, 17, 7, 9, 16))),
     "unchecked": (("r", SEA, (3, 3, 17, 17)), ("r", DARK, (5, 5, 15, 15))),
     "radio": (("e", SEA, (3, 3, 17, 17)), ("e", DARK, (5, 5, 15, 15))),
-    "radio-on": (("e", SEA, (3, 3, 17, 17)), ("e", DARK, (5, 5, 15, 15)), ("e", CREAM, (7, 7, 13, 13))),
+    "radio-on": (("e", GOLD, (2, 2, 18, 18)), ("e", DARK, (4, 4, 16, 16)), ("e", CREAM, (6, 6, 14, 14))),
     "locate": (("e", SEA, (3, 3, 17, 17)), ("e", DARK, (5, 5, 15, 15)),
                ("r", CREAM, (9, 2, 11, 5)), ("r", CREAM, (9, 15, 11, 18)),
                ("r", CREAM, (2, 9, 5, 11)), ("r", CREAM, (15, 9, 18, 11)),
@@ -189,8 +189,10 @@ TOOLBAR_STRIPS = {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}
 
 def map_strip(size: tuple[int, int], title: bool, scale: int = 1) -> Image.Image:
     width, height = (side * scale for side in size)
-    image = Image.new("RGB", (width, height), "#514557" if title else "#313339")
+    ramp = Image.linear_gradient("L").resize((width, height))
+    image = ImageOps.colorize(ramp, "#685072" if title else "#42454f",
+                              "#382d46" if title else "#252831")
     draw = ImageDraw.Draw(image)
     draw.rectangle((0, 0, width - 1, scale - 1), fill="#808288")
-    draw.rectangle((0, height - scale, width - 1, height - 1), fill="#a88aad" if title else "#5f6167")
+    draw.rectangle((0, height - scale, width - 1, height - 1), fill="#c2a774" if title else "#5f6167")
     return image

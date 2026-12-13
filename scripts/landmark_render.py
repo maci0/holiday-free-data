@@ -32,7 +32,7 @@ HEIGHT = 112
 ORIGIN_Y = 86
 COLUMNS = 3
 SAMPLES = 256
-THREADS = 8
+THREADS = 24
 PIXEL = math.sqrt(0.5)  # camera-plane units per native pixel
 TOP = 4 / math.sqrt(1.5)  # plinth top, four native pixels above the ground
 SUN = Vector((1.4, -0.6, 1.5)).normalized()
@@ -118,7 +118,29 @@ def material(name: str, color: str, *, rough: float = 0.85, vary: float = 0.16, 
         tree.links.new(brick.outputs["Color"], socket(mul.inputs, "B_Color"))
         colour = socket(mul.outputs, "Result_Color")
     tree.links.new(colour, bsdf.inputs["Base Color"])
-    bsdf.inputs["Roughness"].default_value = rough
+    # Keep surface relief independent of broad colour changes and baked lighting.
+    finish = tree.nodes.new("ShaderNodeMapRange")
+    finish.inputs["From Min"].default_value = .25
+    finish.inputs["From Max"].default_value = .75
+    finish.inputs["To Min"].default_value = max(.12, rough - .16)
+    finish.inputs["To Max"].default_value = min(.98, rough + .12)
+    tree.links.new(noise.outputs["Fac"], finish.inputs["Value"])
+    tree.links.new(finish.outputs["Result"], bsdf.inputs["Roughness"])
+    if name not in {"glass", "flame", "shadow"}:
+        grain_bump = tree.nodes.new("ShaderNodeBump")
+        grain_bump.inputs["Strength"].default_value = .19 if metal else .36
+        grain_bump.inputs["Distance"].default_value = .025 if metal else .13
+        tree.links.new(fac, grain_bump.inputs["Height"])
+        normal = grain_bump.outputs["Normal"]
+        if blocks:
+            joints = tree.nodes.new("ShaderNodeBump")
+            joints.invert = True
+            joints.inputs["Strength"].default_value = .55
+            joints.inputs["Distance"].default_value = blocks * .08
+            tree.links.new(brick.outputs["Fac"], joints.inputs["Height"])
+            tree.links.new(normal, joints.inputs["Normal"])
+            normal = joints.outputs["Normal"]
+        tree.links.new(normal, bsdf.inputs["Normal"])
     bsdf.inputs["Metallic"].default_value = metal
     if glow:
         bsdf.inputs["Emission Color"].default_value = linear(color)
@@ -765,6 +787,8 @@ def setup() -> None:
     scene.cycles.device = "CPU"
     scene.cycles.samples = SAMPLES
     scene.cycles.seed = 0
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.adaptive_threshold = .025
     scene.cycles.use_denoising = True
     scene.cycles.max_bounces = 6
     scene.render.threads_mode = "FIXED"
