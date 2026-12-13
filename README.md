@@ -7,6 +7,10 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 | English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
 | --- | --- |
 | [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |
+| **German edition · Settings** | **English edition · Island overview** |
+| [![German sound, news and map settings](screenshots/options-de.png)](screenshots/options-de.png) | [![Island overview with map layers in English](screenshots/overview-en.png)](screenshots/overview-en.png) |
+| **German edition · Construction** | **English edition · Island challenges** |
+| [![Harbor bungalow preview in the German construction menu](screenshots/construction-de.png)](screenshots/construction-de.png) | [![English scenario list on the start screen](screenshots/scenarios-en.png)](screenshots/scenarios-en.png) |
 | **English edition · Terrace hotels** | **English edition · Ferry pier and construction sites** |
 | [![Terrace hotels with rooftop pools and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
 | **English edition · Island hills** | **English edition · Island parks** |
@@ -16,7 +20,7 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 | **German edition · Westwind results** | **English edition · West wind results** |
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
-Terrain is lit from the left and slightly in front, so slopes facing left or toward the viewer brighten, slopes facing right or away darken, and hills read at native scale.
+The [grass render](art/grass.webp) contains 138,000 blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
 
 ## Browse the catalog
 
@@ -53,7 +57,7 @@ Individual assets still need in-game verification.
 
 In the [English game at 640 × 480](screenshots/river-seams.png), orange dots trace the tile edges beside the river bend in the upper right. The [renderer](https://github.com/maci0/holidaydecomp/blob/fb92bf622ba2bc4d1754af65e247796880358503/src/main/DARSTELL.PAS#L650-L718) can combine overlapping pixels with `SRCPAINT` without first clearing the overlap. Roads use the same drawing sequence, but the artifact has only been confirmed on rivers.
 
-The island hills screenshot above came from a temporary renderer test. That change was reverted. The published pack still exhibits the river seams with the unmodified renderer.
+The experimental renderer change was reverted. The [current hills screenshot](screenshots/island-hills.png) shows the remaining seams with the unmodified renderer.
 
 ## Running a source build
 
@@ -84,11 +88,12 @@ News speech, MIDI and movie audio use the game's existing playback paths.
 
 Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans and Serif, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-To regenerate the [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
+To regenerate the grass, [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/resort_render.py
 ```
 

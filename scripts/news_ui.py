@@ -4,17 +4,17 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
-from main_toolbar import icon_tile
+from main_toolbar import icon_tile, title_bar
 
 NEWS_ART = {
     "TVBILD": "news-desk", "TVANIM": "news-presenter-frames",
     "TVKNOPF": "news-buttons", "TVLEIS": "news-title", "TVRAHMEN": "news-frame",
 }
 NEWS_SCALE = 8
-PANEL = "#3c3e44"
-INSET = "#2f3137"
-EDGE = "#83858b"
-GOLD = "#ad9058"
+PANEL = "#1e426b"
+INSET = "#102941"
+EDGE = "#7ccede"
+GOLD = "#ffcb52"
 STUDIO = (203, 58)
 STUDIO_SIZE = 120
 # The engine selects the mouth and eyelid phases independently.
@@ -85,18 +85,18 @@ def monitor_background(studio: Image.Image) -> Image.Image:
     draw = ImageDraw.Draw(image)
     for coords, fill, outline in (
         ((0, 0, 352, 319), PANEL, EDGE),
-        ((15, 22, 337, 208), "#383a40", "#5d5f65"),
+        ((15, 22, 337, 208), "#245278", "#477ea2"),
         ((48, 66, 185, 203), INSET, EDGE),
-        ((194, 31, 327, 52), INSET, "#5d5f65"),
+        ((194, 31, 327, 52), INSET, "#477ea2"),
         ((198, 53, 328, 183), INSET, EDGE),
-        ((16, 209, 336, 273), "#32343a", "#4e5056"),
-        ((16, 274, 336, 314), "#33353b", "#5d5f65"),
+        ((16, 209, 336, 273), "#112c4c", "#356885"),
+        ((16, 274, 336, 314), "#132e53", "#477ea2"),
     ):
         draw.rectangle(box(coords), fill=fill, outline=outline, width=NEWS_SCALE)
     draw.rectangle(box((54, 57, 179, 58)), fill=GOLD)
     draw.rectangle(box((203, 185, 323, 187)), fill=GOLD)
     paste(image, studio, *STUDIO)
-    draw.rectangle(box((107, 278, 139, 310)), fill=INSET, outline="#484a50", width=NEWS_SCALE)
+    draw.rectangle(box((107, 278, 139, 310)), fill=INSET, outline="#45799b", width=NEWS_SCALE)
     for index, icon in enumerate(BUTTONS[1:], 1):
         paste(image, icon_tile(icon, (32, 32), scale=NEWS_SCALE), 107 + index * 36, 278)
     return image
@@ -127,11 +127,12 @@ def monitor(size: tuple[int, int], name: str, art: Path) -> tuple[Image.Image, I
         for index, icon in enumerate(BUTTONS):
             paste(image, icon_tile(icon, (32, 32), pressed=True, scale=NEWS_SCALE), index * 36, 0)
     elif name == "TVLEIS":
-        draw.rectangle(box((0, 0, width, height)), fill=INSET, outline=EDGE, width=NEWS_SCALE)
+        image = title_bar(size, NEWS_SCALE)
+        draw = ImageDraw.Draw(image)
         draw.rectangle(box((17, 15, width - 1, 16)), fill=GOLD)
         paste(image, icon_tile("close", (16, 16), scale=NEWS_SCALE), 0, 0)
     else:
         draw.rectangle(box((0, 0, width, height)), outline=EDGE, width=NEWS_SCALE)
-        draw.rectangle(box((7, 7, width - 7, height - 7)), fill=INSET, outline="#5d5f65", width=NEWS_SCALE)
+        draw.rectangle(box((7, 7, width - 7, height - 7)), fill=INSET, outline="#477ea2", width=NEWS_SCALE)
         draw.rectangle(box((15, height - 13, width - 15, height - 12)), fill=GOLD)
     return image, image.resize(size, Image.Resampling.LANCZOS)

@@ -1,15 +1,15 @@
 """Shared finance window geometry and button artwork."""
 
 from PIL import Image, ImageDraw
-from control_art import HIGHLIGHT, INK
+from control_art import HIGHLIGHT, INK, bevel
 from main_toolbar import icon_tile, native_icon
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
-FACE = "#3d3f45"
-FIELD = "#32343a"
-RULE = "#74767c"
-GOLD = "#c9a76a"
+FACE = "#1e426b"
+FIELD = "#122d50"
+RULE = "#5a9bc3"
+GOLD = "#ffca52"
 FINANCE_SCALE = 8
 FINANCE_PANELS = {
     "GELDFIN", "GELDBIL", "GELDSTAT", "GELDUEB", "GELDB1PR", "GELDB2PR",
@@ -72,9 +72,11 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                         (bottom + 1) * scale - 1), fill=fill, outline=outline, width=scale)
 
     rectangle((0, 0, width - 1, height - 1), outline=RULE)
-    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#aeb0b6")
+    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#7ed2ec")
     rectangle((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
 
+    if name in {"CLOSE", "GELDB1PR", "GELDB3PR", "GELDB5", "GELDB5PR"}:
+        bevel(draw, (0, 0, width-1, height-1), pressed, scale)
     if name == "TABPR":
         rectangle((2, height - 3, width - 3, height - 3), fill=GOLD)
     if name == "GELDUEB":
@@ -93,6 +95,8 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                     icon = finance_icon("plus" if index in (19, 21) else "minus",
                                         (right - left + 1, bottom - top + 1), False, scale)
                     image.paste(icon, (left * scale, top * scale))
+                else:
+                    bevel(draw, (left, top, right, bottom), False, scale)
             rectangle((10, 113, width - 11, 113), fill=RULE)
         elif name == "GELDBIL":
             rectangle((145, 8, 442, 30), fill=FIELD, outline=RULE)

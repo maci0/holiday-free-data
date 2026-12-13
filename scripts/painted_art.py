@@ -1,7 +1,7 @@
 """Fit reviewed paintings to individual native uses."""
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 # The coordinates are focal points in the painting, as fractions of its dimensions.
 SCENES: dict[str, tuple[str, float, float]] = {
@@ -147,28 +147,34 @@ QUADRANTS = {"iso-hotel":(0,0), "iso-harbor":(1,0), "iso-airfield":(0,1), "iso-v
 
 
 def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
+    # The visible client is 500 pixels wide. START draws its first centered label at y=60.
     width, height = size
-    panel = (47, 49, 55)
-    banner_height = 169
-    screen = Image.new("RGB", size, panel)
+    scale = width // 504
+    banner_height = 169 * scale
+    screen = ImageOps.colorize(Image.linear_gradient("L").resize(size), "#337595", "#112f52")
     banner = ImageOps.fit(source, (width, banner_height), Image.Resampling.LANCZOS,
                           centering=(.5, .42))
-    shade = Image.new("L", banner.size)
-    shade.putdata([
-        min(255, max(12, 159 - x // 2, (y - 139) * 7))
-        for y in range(banner_height) for x in range(width)
-    ])
-    screen.paste(banner, (0, 0))
-    screen.paste(panel, (0, 0, width, banner_height), shade)
+    ramp = Image.linear_gradient("L")
+    shade = ramp.transpose(Image.Transpose.ROTATE_90).resize(banner.size)
+    shade = shade.point(lambda x: max(0, 185-x))
+    bottom = ramp.resize(banner.size).point(lambda y: max(0, (y-200)*4))
+    banner.paste("#082846", (0, 0, *banner.size), ImageChops.lighter(shade, bottom))
+    screen.paste(banner)
     draw = ImageDraw.Draw(screen)
-    draw.line((0, 167, width - 1, 167), fill="#1d2730")
-    draw.line((0, 168, width - 1, 168), fill="#c09a5e")
+    for text, font, pt, x, y, color in (
+        ("Holiday", "DejaVuSerif-BoldItalic.ttf", 29, 17, 38, "#fff7d6"),
+        ("I S L A N D", "DejaVuSans-Bold.ttf", 12, 22, 55, "#ffce54"),
+    ):
+        face = ImageFont.truetype(font, pt * scale)
+        draw.text((x*scale, y*scale), text, font=face, anchor="ls", fill=color,
+                  stroke_width=scale, stroke_fill="#092a45")
+    for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (213, "#417595"), (301, "#5598b6")):
+        screen.paste(color, (0, y*scale, width, (y+1)*scale))
+    screen.paste("#102640", (0, 302*scale, width, height))
     for side in (-1, 1):
-        draw.line((width//2+side*9, 164, width//2+side*65, 164), fill="#e0bd7b")
-    draw.polygon([(width//2+x, 164+y) for x, y in ((-5,0),(0,-4),(5,0),(0,4))], fill="#ffdf9b")
-    draw.line((16, 213, width - 17, 213), fill="#6a6d75")
-    draw.rectangle((0, 301, width - 1, height - 1), fill="#34363c")
-    draw.line((0, 301, width - 1, 301), fill="#6a6d75")
+        draw.line(((250+side*10)*scale, 164*scale, (250+side*70)*scale, 164*scale),
+                  fill="#ffcb59", width=scale)
+    draw.polygon([((250+x)*scale, (164+y)*scale) for x, y in ((-5,0),(0,-4),(5,0),(0,4))], fill="#ffdf9b")
     return screen
 
 

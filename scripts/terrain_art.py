@@ -8,7 +8,7 @@ from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageOps, ImageStat
 
 WIDTH = 64
 SLOPES = 19
-MATERIAL_COLORS = ("#edca8b", "#80a754", "#39a8ac", "#928862", "#236780")
+MATERIAL_COLORS = ("#edca8b", "#69b944", "#39a8ac", "#928862", "#236780")
 WATER = (2, 4)
 # Caustic wavelengths in cycles per pixel, line width in standard deviations, phase seed, and colour spread.
 RIPPLE_BAND = (.045, .13)
@@ -252,6 +252,8 @@ def ground_atlas(size: tuple[int, int], master_path: Path) -> Image.Image:
                          round((index + 1) * band_width) - 9, master.height)).convert("RGB")
             for index in range(len(MATERIAL_COLORS))
         ]
+    with Image.open(master_path.with_name("grass.webp")) as grass:
+        materials[1] = grass.convert("RGB")
     land = {i: seamless_land(m) for i, m in enumerate(materials) if i not in WATER}
     tiles = []
     for tile in range(INDICATORS):

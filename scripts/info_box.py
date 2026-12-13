@@ -2,15 +2,12 @@
 
 from PIL import Image, ImageDraw
 
-from control_art import PANEL_SCALE, scaled_bounds
-from main_toolbar import icon_tile
+from control_art import PANEL_SCALE, bevel, scaled_bounds
+from main_toolbar import icon_tile, title_bar
 
-PANEL = "#3c3e44"
-HEADER = "#313339"
-RULE = "#7d7f85"
-FACE = "#4e5056"
-PRESSED = "#286768"
-TEXT = "#dce9da"
+PANEL = "#183752"
+HEADER = "#0c2341"
+RULE = "#81bdd8"
 
 
 INFO_BOX_ART = {
@@ -27,8 +24,7 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
         icon = icon_tile("right" if name.startswith("IBBRTS") else "left", size, pressed, PANEL_SCALE)
         return icon if scale == PANEL_SCALE else icon.resize(scaled_size, Image.Resampling.LANCZOS)
 
-    fill = PANEL if name == "INFOBOX" else PRESSED if pressed else FACE
-    image = Image.new("RGB", scaled_size, fill)
+    image = Image.new("RGB", scaled_size, PANEL)
     draw = ImageDraw.Draw(image)
 
     def rectangle(bounds: tuple[int, int, int, int], *, fill: str | None = None,
@@ -36,8 +32,8 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
         draw.rectangle(scaled_bounds(bounds, scale), fill=fill, outline=outline, width=scale)
 
     if name == "INFOBOX":
-        rectangle((1, 1, width - 1, 16), fill=HEADER)
-        rectangle((1, 17, width - 1, 17), fill="#a88b53")
+        image.paste(title_bar((width-1, 16), scale), (scale, scale))
+        rectangle((1, 17, width - 1, 17), fill="#ffcc56")
         # The native panel copies its closing edges from x=283 and y=203.
         rectangle((285, 1, 285, height - 1), fill=RULE)
         rectangle((286, 1, 286, height - 1), fill=HEADER)
@@ -46,9 +42,7 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
         rectangle((0, 0, width - 1, 0), fill=RULE)
         rectangle((0, 0, 0, height - 1), fill=RULE)
     else:
-        rectangle((0, 0, width - 1, height - 1), outline=RULE)
-        rectangle((1, 1, width - 2, 1), fill=HEADER if pressed else "#aaacb2")
-        rectangle((1, height - 2, width - 2, height - 2), fill="#57908a" if pressed else HEADER)
+        bevel(draw, (0, 0, width-1, height-1), pressed, scale)
     return image
 
 

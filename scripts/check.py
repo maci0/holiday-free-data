@@ -21,7 +21,7 @@ from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY
-from construction_menu import BACKGROUND_COLORS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
+from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
 from build import CONSTRUCTION_DURATIONS
@@ -36,7 +36,7 @@ from landmark_art import FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEI
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
-from painted_art import ILLUSTRATED_PANELS
+from painted_art import ILLUSTRATED_PANELS, START_BACKDROPS
 from terrain_art import RIVERS, ROADS, SLOPES, seamless_land
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE
@@ -196,7 +196,7 @@ def main() -> None:
                         if path.stem.upper() in (
                             FINANCE_ART | SABOTAGE_ART | CONTROL_PANELS | INFO_BOX_ART
                             | TOOLBAR_STRIPS | OVERVIEW_ART.keys() | {"CREDITS"}
-                            | STANDARD_CONTROL_ART | CONSTRUCTION_CONTROLS
+                            | STANDARD_CONTROL_ART | CONSTRUCTION_CONTROLS | {"BAUWIN1", "BAUWIN2"}
                         ):
                             scale = FINANCE_SCALE if path.stem.upper() in FINANCE_ART else PANEL_SCALE
                             with Image.open(ROOT / row["source"]) as master:
@@ -210,8 +210,14 @@ def main() -> None:
                                     palette=native.quantize(colors=256), dither=Image.Dither.FLOYDSTEINBERG,
                                 )
                                 assert expected_bitmap.tobytes() == image.tobytes(), path
-                        if path.stem.upper() in SCROLL_ART | SETTINGS_ART:
-                            scale = SETTINGS_SCALE if path.stem.upper() in SETTINGS_ART else SCROLL_SCALE
+                        if path.stem.upper() in SCROLL_ART | SETTINGS_ART | START_BACKDROPS | {"BUTTON", "BUTTOFF"}:
+                            name = path.stem.upper()
+                            if name in START_BACKDROPS:
+                                scale = 4
+                            elif name in SCROLL_ART:
+                                scale = SCROLL_SCALE
+                            else:
+                                scale = SETTINGS_SCALE if name in SETTINGS_ART else PANEL_SCALE
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * scale, image.height * scale)
                                 scaled = master.resize(image.size, Image.Resampling.LANCZOS).quantize(colors=256)
@@ -224,7 +230,7 @@ def main() -> None:
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
                                 assert image.convert("RGB").tobytes() == preview.convert("RGB").tobytes(), path
-                        if path.stem.upper() in BACKGROUND_COLORS:
+                        if path.stem.upper() in BACKGROUNDS:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * BACKGROUND_SCALE, image.height * BACKGROUND_SCALE)
                                 game_size = master.resize(image.size, Image.Resampling.LANCZOS)
@@ -640,12 +646,15 @@ def main() -> None:
                   for value in rgb]
         return sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722), strict=True))
 
-    with Image.open(graphics / "INFOBOX.BMP") as panel:
-        image = panel.convert("RGB")
-        for point in ((20, 8), (20, 19), (100, 120)):
+    for name, points in (("INFOBOX", ((20, 8), (20, 19), (100, 120))),
+                         ("OPTIONEN", ((125, 32), (100, 74), (55, 217), (310, 235))),
+                         ("BAUWIN1", ((15, 78), (259, 130)))):
+        with Image.open(graphics / f"{name}.BMP") as panel:
+            image = panel.convert("RGB")
+        for point in points:
             background = image.getpixel(point)
             assert isinstance(background, tuple) and len(background) == 3
-            assert (luminance(foreground) + .05) / (luminance(background) + .05) >= 7, point
+            assert (luminance(foreground) + .05) / (luminance(background) + .05) >= (7 if name == "INFOBOX" else 4.5), (name, point)
 
     assert len(set(intro_audio.values())) == 2, "The opening films need distinct scores"
     check_news_frames()
@@ -806,8 +815,9 @@ def check_render_tables(directory: Path) -> None:
         assert footprints[turn][3:5] == [height,width] or turn == kind
         assert sheet in {1,2,4,9}
 
-    with Image.open(ROOT / "art/terrain-materials.webp") as materials:
-        tile = seamless_land(materials.convert("RGB"))
+    with Image.open(ROOT / "art/grass.webp") as grass:
+        assert grass.size == (2048, 1024)
+        tile = seamless_land(grass.convert("RGB"))
         assert tile.tobytes() == ImageChops.offset(tile, 32, 16).tobytes()
 
     ground = table("GROUNDNR",95,10)
@@ -993,10 +1003,14 @@ def check_render_tables(directory: Path) -> None:
         assert choices[0][0] >= 0 or mode == 7
         if mode == 8:
             assert choices[0][0] == SURF_RENTAL
+    pressed = {4: "BMUPPRES", 6: "BMDOWNPR", 10: "BMDRBUPR", 28: "BMBUTPRE", 30: "BMBUTPRE"}
     for offset,width,height in ((253,424,186),(285,488,252)):
-        for rect in menu[offset:offset+32]:
+        for slot, rect in enumerate(menu[offset:offset+32]):
             x,y,right,bottom = (int(rect[i:i+5]) for i in range(0,20,5))
             assert 0 <= x <= right < width and 0 <= y <= bottom < height
+            if slot in pressed:
+                with Image.open(ROOT / "pack/GRAFIK" / f"{pressed[slot]}.BMP") as button:
+                    assert button.size == (right-x+1, bottom-y+1), (offset, slot)
 
     overview = (directory / "UEBERMAP.DAT").read_text().splitlines()
     assert len(overview) == 52

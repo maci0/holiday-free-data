@@ -1,8 +1,8 @@
 """Map overview layout shared by the native table and matching control art."""
 from PIL import Image, ImageDraw
 
-from control_art import control, scaled_bounds
-from main_toolbar import icon_tile, native_icon
+from control_art import bevel, control, scaled_bounds
+from main_toolbar import icon_tile, native_icon, title_bar
 
 LAYERS = ("ownership", "structures", "appeal", "building classes", "condition")
 LAYER_ICONS = ("flag", "cabin", "appeal", "classes", "condition")
@@ -59,29 +59,29 @@ def overview_table() -> list[str]:
 
 
 def map_menu_bitmap(size: tuple[int,int], pressed_atlas: bool) -> Image.Image:
-    image = Image.new("RGB", size, "#3c3e44")
+    image = Image.new("RGB", size, "#1c3f64")
     left = 0 if pressed_atlas else (size[0] - 275) // 2
     top = 0 if pressed_atlas else 19
     draw = ImageDraw.Draw(image)
     if not pressed_atlas:
-        draw.rectangle((0, 0, size[0] - 1, size[1] - 1), outline="#7c7e84")
-        draw.rectangle((0, 0, size[0] - 1, 15), fill="#32343a", outline="#7c7e84")
-    face = "#286768" if pressed_atlas else "#515359"
+        draw.rectangle((0, 0, size[0] - 1, size[1] - 1), outline="#83bdda")
+        draw.rectangle((0, 0, size[0] - 1, 15), fill="#102941", outline="#83bdda")
     for symbol, (x, y, _, _) in zip(LAYER_ICONS, layer_row(left, top), strict=True):
         image.paste(native_icon(symbol, (32, 32), pressed_atlas), (x, y))
     draw = ImageDraw.Draw(image)
-    draw.rectangle((left + 180, top, left + 274, top + 31), fill=face, outline="#9d9fa5")
+    bevel(draw, (left + 180, top, left + 274, top + 31), pressed_atlas)
     return image
 
 
 def map_window_bitmap(name: str, size: tuple[int, int]) -> Image.Image:
     w, h = size
-    image = Image.new("RGB", size, "#3c3e44")
+    image = Image.new("RGB", size, "#1c3f64")
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, w - 1, h - 1), outline="#7c7e84")
+    draw.rectangle((0, 0, w - 1, h - 1), outline="#83bdda")
     if name in {"UEBIGUEB", "UESMAUEB"}:
+        image.paste(title_bar(size, 1))
         image.paste(control((16, 16), "CLOSE"), (0, 0))
-        draw.line((16, 15, w - 17, 15), fill="#a58c5d")
+        draw.line((16, 15, w - 17, 15), fill="#ffbd47")
         draw.rectangle((w - 13, 4, w - 5, 11), outline="#ebdfc5")
         draw.line((w - 11, 6, w - 7, 6), fill="#ebdfc5")
     else:
@@ -111,7 +111,7 @@ def map_atlas(size: tuple[int, int], scale: int = 1) -> Image.Image:
                "#82b283", "#c3a5a4", "#d6ad74", "#bca273", "#a5bf95", "#a3a5ab", "#ab91b5")
     for row in range(38):
         band = row // 2
-        grass = (83 + 3 * band, 112 + 3 * band, 71 + 2 * band)
+        grass = (53 + 3 * band, 128 + 3 * band, 45 + 2 * band)
         sand = (180 + 2 * band, 148 + 2 * band, 102 + 2 * band)
         ownership = (*owners, "#999184", "#54a4ae", "#d9bb85", "#e8cb9a",
                      "#d7b982", "#e3c492", "#d8bc8c")[band]
@@ -155,12 +155,12 @@ def map_thumb(size: tuple[int, int], scale: int = 1) -> Image.Image:
         mask = Image.new("RGB", dimensions, "white")
         mask.paste("black", (0, 0, *dimensions), shape)
         color = Image.new("RGB", dimensions)
-        color.paste("#67696f", (0, 0, *dimensions), shape)
+        color.paste("#117d98", (0, 0, *dimensions), shape)
         draw = ImageDraw.Draw(color)
-        draw.rounded_rectangle(bounds, radius=3 * scale, outline="#aaacb2", width=scale)
+        draw.rounded_rectangle(bounds, radius=3 * scale, outline="#81f1db", width=scale)
         for offset in (-2, 1, 4):
             x = w // 2 + offset
-            draw.rectangle(scaled_bounds((x, h // 2 - 2, x, h // 2 + 2), scale), fill="#becccc")
+            draw.rectangle(scaled_bounds((x, h // 2 - 2, x, h // 2 + 2), scale), fill="#ffde75")
         atlas.paste(mask, (mask_at[0] * scale, mask_at[1] * scale))
         atlas.paste(color, (color_at[0] * scale, color_at[1] * scale))
     return atlas

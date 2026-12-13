@@ -3,6 +3,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
+from terrain_art import MATERIAL_COLORS
+
 AIRFIELD_TIERS = (
     (3, 2, (40, 41, 81, 82)),
     (4, 3, (42, 43)),
@@ -39,7 +41,7 @@ def airfield_atlas_position(kind: int, frame: int) -> tuple[int, int]:
 
 def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image.Image:
     plane = ImageOps.fit(texture, (width * CELL, rows * CELL), Image.Resampling.LANCZOS).convert("RGBA")
-    plane = Image.blend(plane, Image.new("RGBA", plane.size, "#829e54"), .68)
+    plane = Image.blend(plane, Image.new("RGBA", plane.size, MATERIAL_COLORS[1]), .68)
     draw = ImageDraw.Draw(plane)
 
     def rectangle(bounds: tuple[float, float, float, float], fill: str) -> None:
@@ -122,7 +124,7 @@ def surface_tile(plan: Image.Image, col: int, row: int, ground_mask: Image.Image
     ground = plan.transform(
         ground_mask.size, Image.Transform.AFFINE,
         (.5, 1., (col-.5)*CELL, -.5, 1., (row+.5)*CELL),
-        Image.Resampling.BICUBIC, fillcolor="#829e54",
+        Image.Resampling.BICUBIC, fillcolor=MATERIAL_COLORS[1],
     )
     ground.putalpha(ground_mask)
     tile.alpha_composite(ground, (0, SURFACE_LIFT*SCALE))
@@ -130,10 +132,8 @@ def surface_tile(plan: Image.Image, col: int, row: int, ground_mask: Image.Image
 
 
 def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, int, Image.Image]]:
-    with Image.open(art / "terrain-materials.webp") as source:
-        band = source.width / 5
-        turf = source.crop((round(band) + 9, 0, round(2 * band)-9, source.height)).convert("RGB")
-
+    with Image.open(art / "grass.webp") as source:
+        turf = source.convert("RGB")
     with Image.open(art / "airfield-terminals.webp") as source:
         half = source.height // 2
         terminals = [terminal_sprite(source.crop((0, y, source.width, y+half)).convert("RGBA"))

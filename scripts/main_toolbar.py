@@ -1,5 +1,5 @@
 """Draw original toolbar icons inside the Win16 button hit rectangles."""
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 # DATEN.ModeBarGeometry and DARSTELL's 25-pixel blit use these left edges.
 LEFTS = (0, 25, 50, 88, 113, 138, 176, 201, 226, 264, 289, 314,
@@ -20,21 +20,24 @@ ENGLISH_HINTS = (
 
 # Shapes use a 20-unit canvas and a small palette that survives native quantization.
 CREAM, GOLD, SEA, GREEN, CORAL, DARK = (
-    "#fff0d1", "#ecc271", "#86c9cf", "#b9d59a", "#f1a98c", "#404248",
+    "#fffdec", "#ffbe21", "#0bbdea", "#79dc3a", "#ff4833", "#122e49",
 )
 
 SYMBOLS = {
-    "folder": (("p", GOLD, (2, 5, 8, 5, 10, 7, 17, 7, 17, 16, 2, 16)),
-               ("p", CREAM, (3, 9, 19, 9, 16, 16, 3, 16))),
-    "pause": (("r", CREAM, (5, 4, 8, 16)), ("r", GOLD, (12, 4, 15, 16))),
+    "folder": (("p", "#cf6f0f", (1, 4, 8, 4, 10, 6, 17, 6, 17, 17, 1, 17)),
+               ("r", CREAM, (3, 7, 15, 14)), ("p", GOLD, (1, 17, 4, 9, 19, 9, 16, 17)),
+               ("l", "#ffef85", (5, 10, 17, 10))),
+    "pause": (("r", "#164483", (4, 3, 8, 17)), ("r", "#164483", (12, 3, 16, 17))),
     "settings": (("l", SEA, (3, 5, 17, 5)), ("l", SEA, (3, 10, 17, 10)),
                  ("l", SEA, (3, 15, 17, 15)), ("r", CREAM, (6, 3, 8, 7)),
                  ("r", GOLD, (12, 8, 14, 12)), ("r", CREAM, (8, 13, 10, 17))),
     "news": (("r", CREAM, (3, 3, 16, 17)), ("r", CORAL, (5, 5, 14, 7)),
              ("r", DARK, (5, 9, 8, 13)), ("l", DARK, (10, 10, 14, 10)),
              ("l", DARK, (10, 13, 14, 13)), ("l", DARK, (5, 15, 14, 15))),
-    "coins": (("e", GOLD, (2, 8, 12, 18)), ("e", DARK, (7, 3, 18, 14)),
-              ("e", CREAM, (8, 3, 18, 13)), ("e", GOLD, (10, 5, 16, 11))),
+    "coins": (("r", "#ab5406", (2, 6, 13, 16)), ("e", GOLD, (2, 3, 13, 8)),
+              ("l", "#fff08c", (2, 10, 12, 10)), ("l", GOLD, (2, 13, 12, 13)),
+              ("e", DARK, (8, 7, 19, 18)), ("e", "#ffeb70", (9, 7, 19, 17)),
+              ("e", "#f79e09", (11, 9, 17, 15)), ("l", CREAM, (13, 10, 13, 13))),
     "map": (("p", SEA, (2, 5, 7, 3, 13, 5, 18, 3, 18, 15, 13, 17, 7, 15, 2, 17)),
             ("l", DARK, (7, 5, 7, 14)), ("l", DARK, (13, 6, 13, 15)),
             ("p", GREEN, (3, 11, 6, 8, 10, 9, 13, 7, 17, 9, 15, 13, 10, 12, 7, 13))),
@@ -44,34 +47,39 @@ SYMBOLS = {
               ("p", CREAM, (8, 2, 12, 2, 12, 6, 15, 6, 10, 11, 5, 6, 8, 6))),
     "demolish": (("p", GOLD, (3, 5, 11, 3, 13, 7, 8, 9, 6, 8)),
                  ("p", CREAM, (8, 8, 11, 7, 16, 15, 13, 17)), ("r", CORAL, (3, 14, 8, 17))),
-    "cabin": (("r", CREAM, (5, 9, 15, 17)), ("p", CORAL, (2, 10, 10, 3, 18, 10)),
-              ("r", DARK, (9, 12, 12, 17)), ("r", SEA, (6, 11, 8, 13))),
-    "hotel": (("r", SEA, (4, 4, 15, 17)), ("r", CREAM, (5, 3, 14, 5)),
-              ("r", DARK, (6, 7, 8, 9)), ("r", DARK, (11, 7, 13, 9)),
-              ("r", DARK, (6, 11, 8, 13)), ("r", DARK, (11, 11, 13, 13)),
-              ("r", GOLD, (8, 14, 11, 17)), ("l", CREAM, (3, 17, 17, 17))),
-    "dining": (("e", CREAM, (4, 4, 16, 16)), ("e", SEA, (6, 6, 14, 14)),
-               ("e", DARK, (7, 7, 13, 13)), ("l", GOLD, (2, 4, 2, 16)),
-               ("l", GOLD, (18, 4, 18, 16))),
+    "cabin": (("r", CREAM, (4, 9, 16, 17)), ("p", "#c0281d", (1, 11, 10, 2, 19, 11)),
+              ("p", CORAL, (1, 10, 10, 2, 18, 10)), ("r", DARK, (10, 12, 13, 17)),
+              ("r", SEA, (5, 12, 8, 15)), ("l", GREEN, (2, 17, 18, 17))),
+    "hotel": (("r", "#21609c", (5, 4, 17, 17)), ("r", CREAM, (3, 3, 14, 17)),
+              ("r", CORAL, (2, 2, 15, 4)), ("r", DARK, (5, 6, 7, 8)),
+              ("r", DARK, (10, 6, 12, 8)), ("r", DARK, (5, 10, 7, 12)),
+              ("r", DARK, (10, 10, 12, 12)), ("r", SEA, (7, 14, 10, 17)),
+              ("l", GOLD, (2, 17, 18, 17))),
+    "dining": (("e", CREAM, (4, 4, 16, 16)), ("e", "#169ac5", (5, 5, 15, 15)),
+               ("e", CREAM, (6, 6, 14, 14)), ("e", CORAL, (8, 8, 12, 12)),
+               ("l", GOLD, (2, 4, 2, 17)), ("r", GOLD, (1, 6, 3, 9)),
+               ("p", GOLD, (17, 4, 19, 3, 19, 17, 17, 17))),
     "shop": (("r", CREAM, (4, 8, 16, 17)), ("p", CORAL, (2, 9, 4, 4, 16, 4, 18, 9)),
              ("r", CREAM, (6, 4, 8, 9)), ("r", CREAM, (12, 4, 14, 9)),
              ("r", DARK, (6, 11, 10, 14)), ("r", DARK, (12, 11, 14, 17))),
     "sport": (("e", GREEN, (3, 3, 17, 17)), ("l", DARK, (5, 5, 7, 9, 6, 13, 5, 14)),
               ("l", DARK, (15, 5, 13, 9, 14, 13, 15, 14)), ("l", CREAM, (7, 4, 13, 4))),
-    "leisure": (("p", CORAL, (2, 10, 5, 6, 10, 4, 15, 6, 18, 10)),
-                ("p", GOLD, (6, 10, 10, 4, 14, 10)), ("l", CREAM, (10, 10, 10, 16)),
-                ("l", CREAM, (5, 17, 15, 17))),
-    "park": (("r", GOLD, (9, 8, 11, 16)), ("e", GREEN, (3, 3, 12, 11)),
-             ("e", GREEN, (8, 3, 17, 11)), ("e", CREAM, (7, 2, 13, 8)),
-             ("l", GREEN, (5, 17, 15, 17))),
-    "path": (("p", SEA, (3, 14, 10, 11, 10, 6, 16, 2, 19, 6, 14, 9, 14, 14, 6, 18)),
-             ("l", CREAM, (6, 15, 9, 14)), ("l", CREAM, (12, 11, 12, 8)), ("l", CREAM, (15, 6, 17, 5))),
-    "rental": (("p", GOLD, (5, 17, 3, 14, 5, 9, 10, 4, 15, 2, 17, 5, 15, 10, 10, 15)),
-               ("l", DARK, (6, 14, 14, 5)), ("l", SEA, (8, 17, 14, 17, 17, 15))),
+    "leisure": (("l", "#ac5417", (10, 7, 10, 17)), ("e", GOLD, (3, 15, 17, 18)),
+                ("p", CORAL, (1, 10, 4, 5, 10, 3, 16, 5, 19, 10)),
+                ("p", CREAM, (5, 10, 10, 3, 15, 10)), ("e", GOLD, (9, 2, 11, 4))),
+    "park": (("p", "#a2591b", (7, 17, 10, 9, 9, 6, 12, 6, 12, 11, 10, 17)),
+             ("p", "#077853", (11, 7, 6, 6, 1, 10, 3, 5, 6, 3, 11, 4, 15, 3, 19, 5, 19, 9, 15, 6)),
+             ("p", GREEN, (11, 5, 8, 1, 13, 2, 13, 5, 17, 7, 17, 12, 12, 8, 10, 8, 5, 13, 6, 8)),
+             ("e", GOLD, (3, 16, 16, 18))),
+    "path": (("p", DARK, (1, 14, 8, 10, 8, 6, 15, 1, 19, 5, 14, 9, 14, 14, 6, 19)),
+             ("l", GOLD, (5, 15, 9, 13)), ("l", CREAM, (11, 11, 11, 8)), ("l", GOLD, (13, 6, 16, 4))),
+    "rental": (("p", GOLD, (3, 15, 5, 9, 11, 3, 17, 1, 18, 6, 15, 11, 9, 16, 4, 17)),
+               ("l", CORAL, (5, 15, 16, 3)), ("l", "#007fa5", (2, 18, 7, 17, 13, 18, 18, 16))),
     "plane": (("p", CREAM, (9, 2, 11, 2, 11, 7, 18, 12, 18, 14, 11, 11, 11, 15, 14, 17,
                             14, 18, 10, 17, 6, 18, 6, 17, 9, 15, 9, 11, 2, 14, 2, 12, 9, 7)),),
-    "harbor": (("p", CREAM, (3, 11, 17, 11, 14, 16, 6, 16)), ("r", GOLD, (7, 7, 13, 11)),
-               ("r", CORAL, (10, 4, 12, 7)), ("l", SEA, (3, 18, 17, 18))),
+    "harbor": (("p", "#134e91", (1, 10, 19, 10, 15, 16, 5, 16)), ("r", CREAM, (5, 7, 15, 11)),
+               ("r", CORAL, (9, 3, 12, 7)), ("l", CORAL, (5, 15, 15, 15)),
+               ("l", SEA, (2, 18, 6, 17, 10, 18, 14, 17, 18, 18))),
     "power": (("p", GOLD, (11, 2, 5, 11, 10, 11, 8, 18, 16, 8, 11, 8)),),
     "warning": (("p", CORAL, (10, 3, 18, 17, 2, 17)), ("r", DARK, (9, 8, 11, 12)),
                 ("r", DARK, (9, 14, 11, 15))),
@@ -112,7 +120,8 @@ SYMBOLS = {
                 ("l", GOLD, (3, 16, 8, 13, 12, 15, 17, 13))),
     "slope": (("p", GREEN, (2, 16, 8, 5, 11, 8, 14, 4, 18, 16)),
               ("p", CREAM, (8, 5, 11, 8, 14, 4, 17, 12, 13, 11, 11, 13, 7, 10))),
-    "close": (("l", CORAL, (5, 5, 15, 15)), ("l", CORAL, (15, 5, 5, 15))),
+    "close": (("p", CREAM, (3, 5, 5, 3, 10, 8, 15, 3, 17, 5, 12, 10, 17, 15, 15, 17,
+                              10, 12, 5, 17, 3, 15, 8, 10)),),
     "up": (("p", CREAM, (3, 13, 10, 6, 17, 13, 14, 15, 10, 11, 6, 15)),),
     "down": (("p", CREAM, (3, 7, 6, 5, 10, 9, 14, 5, 17, 7, 10, 14)),),
     "left": (("p", CREAM, (13, 3, 15, 6, 11, 10, 15, 14, 13, 17, 6, 10)),),
@@ -143,21 +152,31 @@ def paint_symbol(draw: ImageDraw.ImageDraw, name: str, x: int, y: int, side: flo
 
 def icon_tile(name: str, size: tuple[int, int], pressed: bool = False, scale: int = 8) -> Image.Image:
     w, h = (value * scale for value in size)
-    canvas = Image.new("RGB", (w, h), "#26262c")
+    light, dark = ("#076786", "#10b7bc") if pressed else ("#f7fdff", "#739ab6")
+    if name == "close":
+        light, dark = ("#991d39", "#fa5428") if pressed else ("#ff8867", "#bd243b")
+    ramp = Image.linear_gradient("L").resize((w, h))
+    canvas = ImageOps.colorize(ramp, light, dark)
     draw = ImageDraw.Draw(canvas)
-    face_top, face_bottom = ((98, 82, 64), (129, 105, 74)) if pressed else ((100, 101, 112), (65, 66, 77))
-    for row in range(scale, h - scale):
-        fraction = (row - scale) / max(1, h - 2 * scale - 1)
-        color = tuple(round(top + (bottom - top) * fraction)
-                      for top, bottom in zip(face_top, face_bottom, strict=True))
-        draw.line((scale, row, w - scale - 1, row), fill=color)
-    draw.line((scale, scale, w - scale - 1, scale), fill="#655140" if pressed else "#a7a6b0", width=scale)
-    draw.line((scale, h - 2 * scale, w - scale - 1, h - 2 * scale),
-              fill="#c5a875" if pressed else "#41414b", width=scale)
-    side = min(w, h) - (4 if min(size) <= 16 else 5) * scale
-    inset = scale if pressed else 0
+    edge = "#ffd36a" if pressed else "#132f4c"
+    draw.rectangle((0, 0, w-1, h-1), outline=edge, width=scale)
+    draw.line([(scale, h-scale-1), (scale, scale), (w-scale-1, scale)],
+              fill="#064269" if pressed else "#ffffff", width=scale)
+    draw.line([(scale, h-scale-1), (w-scale-1, h-scale-1), (w-scale-1, scale)],
+              fill="#80f6df" if pressed else "#466386", width=scale)
+    side = min(w, h) - (3 if min(size) <= 16 else 4) * scale
     if side > 0:
-        paint_symbol(draw, name, (w - side) // 2, (h - side) // 2 + inset, side)
+        symbol = Image.new("RGBA", canvas.size)
+        paint_symbol(ImageDraw.Draw(symbol), name, (w-side)//2, (h-side)//2 + int(pressed)*scale, side)
+        mask = symbol.getchannel("A")
+        outline = mask.filter(ImageFilter.MaxFilter(2 * round(.8 * scale) + 1))
+        canvas.paste("#f5fffa", (0, scale, w, h+scale), outline)
+        canvas.paste("#10263f", (0, 0, w, h), outline)
+        shade = ImageOps.colorize(ramp, "#ffffff", "#b6bac1", "#ffffff", midpoint=82)
+        enamel = ImageChops.multiply(symbol.convert("RGB"), shade)
+        glint = ImageChops.subtract(mask, ImageChops.offset(mask, scale//2, scale))
+        enamel.paste("#ffffff", mask=glint.point(lambda a: a // 3))
+        canvas.paste(enamel, mask=mask)
     return canvas
 
 
@@ -170,7 +189,7 @@ def native_icon(name: str, size: tuple[int, int], pressed: bool = False, *, scal
 def symbol_gallery() -> Image.Image:
     cell = 224
     columns = 8
-    canvas = Image.new("RGB", (columns * cell, ((len(SYMBOLS) + columns - 1) // columns) * cell), "#313339")
+    canvas = Image.new("RGB", (columns * cell, ((len(SYMBOLS) + columns - 1) // columns) * cell), "#143958")
     for index, name in enumerate(SYMBOLS):
         canvas.paste(icon_tile(name, (25, 25)), (index % columns * cell + 12, index // columns * cell + 12))
     return canvas
@@ -178,7 +197,13 @@ def symbol_gallery() -> Image.Image:
 
 def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
     scale = 8
-    canvas = Image.new("RGB", (size[0] * scale, size[1] * scale), "#313339")
+    canvas = Image.new("RGB", (size[0] * scale, size[1] * scale), "#143958")
+    draw = ImageDraw.Draw(canvas)
+    for left, prev in zip(LEFTS[1:], LEFTS[:-1], strict=True):
+        if left - prev > 25:
+            x = (left - 7)*scale
+            for y in (7, 12, 17):
+                draw.ellipse((x-scale, (y-1)*scale, x+scale, (y+1)*scale), fill="#fed26e")
     for left, symbol in zip(LEFTS, TOOLBAR_SYMBOLS, strict=True):
         canvas.paste(icon_tile(symbol, (25, 25), pressed=active, scale=scale), (left * scale, 0))
     return canvas
@@ -190,9 +215,20 @@ TOOLBAR_STRIPS = {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}
 def map_strip(size: tuple[int, int], title: bool, scale: int = 1) -> Image.Image:
     width, height = (side * scale for side in size)
     ramp = Image.linear_gradient("L").resize((width, height))
-    image = ImageOps.colorize(ramp, "#685072" if title else "#42454f",
-                              "#382d46" if title else "#252831")
+    image = ImageOps.colorize(ramp, "#077f87" if title else "#315b7e",
+                              "#06395d" if title else "#142949")
     draw = ImageDraw.Draw(image)
-    draw.rectangle((0, 0, width - 1, scale - 1), fill="#808288")
-    draw.rectangle((0, height - scale, width - 1, height - 1), fill="#c2a774" if title else "#5f6167")
+    if title:
+        # Broken diagonal facets recall the glass title strip without crossing the text baseline.
+        for x in range(-height, width, 17 * scale):
+            draw.polygon([(x, 0), (x+height, 0), (x+5*scale, height//3)], fill="#138e90")
+            draw.polygon([(x, height), (x+height, height), (x+height, height*2//3)], fill="#0d4a71")
+    draw.rectangle((0, 0, width - 1, scale - 1), fill="#5fe5d2" if title else "#6388a5")
+    draw.rectangle((0, height - scale, width - 1, height - 1), fill="#ffcb59" if title else "#10253e")
     return image
+
+
+def title_bar(size: tuple[int, int], scale: int) -> Image.Image:
+    strip = map_strip(size, True, scale)
+    # Use amethyst on floating windows to distinguish them from the map.
+    return ImageOps.colorize(strip.convert("L"), "#251351", "#ffcf70", "#8241bf", midpoint=110)

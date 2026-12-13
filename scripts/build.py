@@ -21,7 +21,7 @@ from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
-from construction_menu import BACKGROUND_COLORS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
+from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS, arrange, midi, render
 from island_layout import design
@@ -29,7 +29,7 @@ from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound
 from main_toolbar import TOOLBAR_STRIPS, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
-from painted_art import ENDING_SCENES, ILLUSTRATED_PANELS, LANDMARK_PANELS, NEWS_SCENES, painting
+from painted_art import ENDING_SCENES, START_BACKDROPS, ILLUSTRATED_PANELS, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheets
@@ -523,7 +523,7 @@ def build(entry: Entry) -> dict[str, object]:
             h = ACTIVITY_ATLAS_HEIGHT
         elif name == "auto":
             h = FIELD_ATLAS_HEIGHT
-        panel_scale = ILLUSTRATED_PANELS.get(name.upper(), 1)
+        panel_scale = 4 if name.upper() in START_BACKDROPS else ILLUSTRATED_PANELS.get(name.upper(), 1)
         painted = painting(name.upper(), (w * panel_scale, h * panel_scale), ART)
         if name == "aukthand":
             im, master = auction_paddles((w, h))
@@ -614,8 +614,14 @@ def build(entry: Entry) -> dict[str, object]:
             im = master.resize((w, h), Image.Resampling.LANCZOS)
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Supersampled overview control for slope or relief mode"
-        elif name.upper() in BACKGROUND_COLORS:
-            master = construction_background((w, h), name.upper(), key)
+        elif name in {"bauwin1", "bauwin2"}:
+            source = ART / f"construction-{name}.webp"
+            build_menu_bitmap((w, h), PANEL_SCALE).save(source, lossless=True)
+            im = build_menu_bitmap((w, h))
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Construction panel fitted to the native preview and list bounds"
+        elif name.upper() in BACKGROUNDS:
+            master = construction_background((w, h), name.upper(), key, ART)
             surface = "grass" if name == "backgras" else "sand"
             source = ART / f"construction-{surface}.webp"
             master.save(source, lossless=True)
@@ -633,6 +639,16 @@ def build(entry: Entry) -> dict[str, object]:
             master.save(ART / "font-atlas.webp", lossless=True)
             row["source"] = "art/font-atlas.webp"
             row["method"] = "Grid-fitted Win16 bitmap type with an antialiased master"
+        elif name.upper() in START_BACKDROPS:
+            assert painted is not None
+            master, scene = painted
+            source = ART / "start-window.webp"
+            if name == "start1":
+                master.save(source, lossless=True)
+            im = master.resize((w, h), Image.Resampling.LANCZOS)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["detailSource"] = scene.relative_to(ROOT).as_posix()
+            row["method"] = "Coastal start window and scenario selector with native text clearance"
         elif name.upper() in ILLUSTRATED_PANELS:
             assert painted is not None, name
             master, _ = painted
@@ -657,8 +673,9 @@ def build(entry: Entry) -> dict[str, object]:
             if name == "infobox" or name.startswith(("ibbut", "ibblnk", "ibbrts")):
                 row["method"] = "High-contrast business details and native controls"
             elif name.startswith("gfxgrou"):
-                row["source"] = "art/terrain-materials.webp"
-                row["method"] = "Dithered terrain and routes with masks matched to each slope"
+                row["source"] = "art/grass.webp"
+                row["detailSource"] = "art/terrain-materials.webp"
+                row["method"] = "Prerendered grass, dithered terrain and routes with native slope masks"
             elif name == "gfxpalm2":
                 row["source"] = "art/palm-grove.webp"
                 row["detailSource"] = "art/map-palms.webp"
@@ -695,7 +712,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = "art/menu-symbols.webp"
             row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
         indexed = im if im.mode == "P" else im.quantize(colors=256)
-        if name.upper() in BACKGROUND_COLORS or (
+        if name.upper() in BACKGROUNDS or (
             painted is not None and (name.startswith(("bck", "tit")) or name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS or name.upper() in ILLUSTRATED_PANELS)
         ):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)

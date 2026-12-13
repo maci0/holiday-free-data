@@ -1,12 +1,14 @@
 """Build menu choices and the geometry shared with its button and panel art."""
+from pathlib import Path
 from random import Random
 
 from PIL import Image, ImageDraw, ImageOps
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
-from control_art import bevel
-from main_toolbar import native_icon
+from control_art import bevel, scaled_bounds
+from main_toolbar import native_icon, title_bar
+from terrain_art import MATERIAL_COLORS
 
 MODE_CHOICES = (
     (0,1,2,13,15), (53,54), (3,4,5,19,20,25,61,71), (21,22,57,59,63),
@@ -22,7 +24,7 @@ def bounds(width: int, height: int) -> list[tuple[int,int,int,int]]:
     info = 253+offset
     rows = [
         (0,0,width-1,height-1), (0,0,15,15), (16,0,width-1,15), (20,1,width-5,15),
-        (45,25,74,44), (47,27,72,40), (45,footer-2,74,footer+17), (47,footer,72,footer+13),
+        (44,25,75,43), (47,27,72,40), (44,footer-2,75,footer+16), (47,footer,72,footer+13),
         (10,48,134,footer-6), (142,46,info-8,footer-20),
         (info-24,footer-36,info-9,footer-21), (137,footer-18,info-4,footer-5),
         (info,46,width-8,footer-5),
@@ -43,8 +45,8 @@ def bounds(width: int, height: int) -> list[tuple[int,int,int,int]]:
             (info+3,info+50),(info+53,info+102),(info+106,width-10))
         rows.extend((left,y,right,y+13) for left,right in spans)
     rows.extend([
-        (info,footer-2,info+76,footer+16),(info+1,footer,info+75,footer+15),
-        (info+80,footer-2,width-10,footer+16),(info+81,footer,width-11,footer+15),
+        (info-1,footer-2,info+78,footer+16),(info,footer,info+79,footer+15),
+        (info+80,footer-2,info+159,footer+16),(info+81,footer,info+160,footer+15),
     ])
     assert len(rows)==32
     return rows
@@ -71,38 +73,40 @@ def build_menu_table() -> list[str]:
     return rows
 
 
-def build_menu_bitmap(size: tuple[int,int]) -> Image.Image:
+def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     rows = bounds(*size)
-    menu = Image.new("RGB", size, "#443d35")
+    w, h = size
+    glow = Image.radial_gradient("L").resize((w*scale, h*scale))
+    menu = ImageOps.colorize(glow, "#f7dd9e", "#b87538")
     draw = ImageDraw.Draw(menu)
-    draw.rectangle(rows[0], outline="#948d85")
-    draw.rectangle(rows[2], fill="#362f27")
-    draw.line((16, 15, size[0]-2, 15), fill="#aa8c58")
+    draw.rectangle(scaled_bounds(rows[0], scale), outline="#5c341d", width=scale)
+    menu.paste(title_bar((w-16, 16), scale), (16*scale, 0))
     for index in (8, 9, 12):
-        draw.rectangle(rows[index], fill="#383129", outline="#827b73")
         left, top, right, bottom = rows[index]
-        draw.line((left + 1, top + 1, right - 1, top + 1), fill="#2a231b")
-        draw.line((left + 1, bottom - 1, right - 1, bottom - 1), fill="#575048")
-    for index in (1,5,7,10,29,31):
-        x,y,right,bottom = rows[index]
-        label = {1:"CLOSE",5:"UP",7:"DOWN",10:"BMDR",29:"BUTT",31:"BUTT"}[index]
-        image = construction_button((right-x+1,bottom-y+1),label)
-        menu.paste(image,(x,y))
+        draw.rectangle(scaled_bounds(rows[index], scale), fill="#45271d", outline="#ffecc0", width=scale)
+        inset = scaled_bounds((left+1, top+1, right-1, bottom-1), scale)
+        draw.rectangle(inset, fill="#523728", outline="#7f502b", width=scale)
+    left, top, right, bottom = rows[11]
+    draw.rectangle(scaled_bounds((left, top-1, right, bottom+1), scale), fill="#543721", outline="#ffecc0", width=scale)
+    for index, label in ((1,"CLOSE"), (4,"UP"), (6,"DOWN"), (10,"BMDR"), (28,"BUTT"), (30,"BUTT")):
+        x, y, right, bottom = rows[index]
+        image = construction_button((right-x+1, bottom-y+1), label, scale)
+        menu.paste(image, (x*scale, y*scale))
     return menu
 
 
-
 BACKGROUND_SCALE = 8
-BACKGROUND_COLORS = {
-    "BACKGRAS": ("#4c5d3d", "#728659", "#8fa674", "#a3b782"),
-    "BACKSAND": ("#806649", "#b29670", "#c8ac85", "#d7bd94"),
-}
+BACKGROUNDS = {"BACKGRAS", "BACKSAND"}
 
 
-def construction_background(size: tuple[int, int], name: str, seed: int) -> Image.Image:
+def construction_background(size: tuple[int, int], name: str, seed: int, art: Path) -> Image.Image:
     width, height = (value * BACKGROUND_SCALE for value in size)
+    if name == "BACKGRAS":
+        with Image.open(art / "grass.webp") as grass:
+            blades = ImageOps.fit(grass.convert("RGB"), (width, height), Image.Resampling.LANCZOS)
+        return Image.blend(blades, Image.new("RGB", blades.size, MATERIAL_COLORS[1]), .56)
     rng = Random(seed)
-    color_low, color_mid, color_high, fleck = BACKGROUND_COLORS[name]
+    color_low, color_mid, color_high, fleck = "#806649", "#b29670", "#c8ac85", "#d7bd94"
 
     def noise_layer(columns: int, rows: int) -> Image.Image:
         noise = Image.frombytes("L", (columns, rows), rng.randbytes(columns * rows))
@@ -117,10 +121,7 @@ def construction_background(size: tuple[int, int], name: str, seed: int) -> Imag
     for _ in range(1350):
         x, y = rng.randrange(width), rng.randrange(height)
         length = rng.randrange(2, 8)
-        if name == "BACKGRAS":
-            draw.line((x, y, x + length // 3, y - length), fill=fleck, width=1)
-        else:
-            draw.line((x, y, x + length, y - 1), fill=fleck, width=2)
+        draw.line((x, y, x + length, y - 1), fill=fleck, width=2)
     return canvas
 
 
@@ -129,15 +130,11 @@ CONSTRUCTION_CONTROLS = {"BMBUTPRE", "STKN", "STKNPR"}
 
 def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     width, height = size
-    pressed = name.endswith(("PR", "PRES"))
+    pressed = name.endswith(("PR", "PRE", "PRES"))
     image = Image.new("RGB", (width * scale, height * scale))
     draw = ImageDraw.Draw(image)
     bevel(draw, (0, 0, width - 1, height - 1), pressed, scale)
     if name in {"STKN", "STKNPR"}:
-        for y in range(2, height - 2):
-            tone = round(22 * y / height)
-            fill = (86 + tone, 68 + tone, 51 + tone) if pressed else (83-tone, 88-tone, 99-tone)
-            draw.rectangle((scale, y*scale, (width-1)*scale-1, (y+1)*scale-1), fill=fill)
         for x in (10, width-10):
             draw.polygon([((x+u)*scale, (height//2+v)*scale)
                           for u,v in ((-2,0), (0,-2), (2,0), (0,2))], fill="#edc989")
