@@ -92,6 +92,10 @@ pre { max-height: 50vh; overflow: auto; background: #e7eee8; padding: .75rem; }
 .asset-links a { color: var(--accent); }
 @media (max-width: 42rem) {
   h1 { font-size: 2.2rem; }
+  .dialog-header { display: grid; grid-template-columns: 1fr auto; gap: .25rem; align-items: center; }
+  .dialog-header div { display: contents; }
+  #file-title { grid-area: 2 / 1 / auto / -1; font-size: 1rem; }
+  .preview-frame { min-height: 6rem; }
   #filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .screenshot-grid, .artwork-comparison { grid-template-columns: minmax(0, 1fr); }
   #grid { grid-template-columns: repeat(auto-fill,minmax(min(9rem,100%),1fr)); }
