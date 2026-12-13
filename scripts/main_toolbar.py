@@ -1,8 +1,6 @@
 """Draw original toolbar icons inside the Win16 button hit rectangles."""
 from functools import cache
-from io import BytesIO
 from pathlib import Path
-import subprocess
 from xml.etree import ElementTree
 
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
@@ -36,8 +34,7 @@ TOOLBAR_SYMBOLS = (
 
 @cache
 def icons() -> Image.Image:
-    raw = subprocess.check_output(["rsvg-convert", str(SHEET)])
-    with Image.open(BytesIO(raw)) as atlas:
+    with Image.open(SHEET.with_name("menu-renders.webp")) as atlas:
         assert atlas.size == (8*CELL, 7*CELL) and len(set(SYMBOLS)) == len(SYMBOLS)
         return atlas.convert("RGBA")
 
@@ -61,21 +58,25 @@ def gradient(size: tuple[int, int], top: str, middle: str, bottom: str) -> Image
 
 def icon_tile(name: str, size: tuple[int, int], pressed: bool = False, scale: int = 8) -> Image.Image:
     w, h = (value * scale for value in size)
-    fill = ("#454245", "#737373", "#a5a3a1") if pressed else ("#ffffff", "#c3c3c3", "#949394")
+    # Brushed silver and warm recessed keys share the frame of the construction controls.
+    fill = ("#82735f", "#c6ab7c", "#f4d497") if pressed else ("#dddcd0", "#c7c7bf", "#abaea9")
     if name == "close":
-        fill = ("#901628", "#d42939", "#ff6644") if pressed else ("#ffbb7c", "#ff5141", "#b80e34")
+        fill = ("#732b1c", "#b3492a", "#ea7850") if pressed else ("#eb7854", "#c44422", "#963318")
     canvas = gradient((w, h), *fill)
     d = ImageDraw.Draw(canvas)
     s = scale
-    d.rectangle((0, 0, w-1, h-1), outline="#342f2b", width=s)
-    d.line((s, h-s-1, s, s, w-s-1, s), fill="#ffdf7e" if pressed else "white", width=s)
-    d.line((s, h-s-1, w-s-1, h-s-1, w-s-1, s), fill="#ffdf7e" if pressed else "#636363", width=s)
+    d.rectangle((0, 0, w-1, h-1), outline="#49392b", width=max(1,s*2//3))
+    lit, shade = ("#62513d", "#fff0be") if pressed else ("#fffdf1","#63625a")
+    d.line((s,h-s-1,s,s,w-s-1,s), lit, width=s)
+    d.line((s,h-s-1,w-s-1,h-s-1,w-s-1,s), shade, width=s)
+    d.line((2*s,h-2*s-1,2*s,2*s,w-2*s-1,2*s), "#99805c" if pressed else "#e7e5d7", width=max(1,s//2))
     side = min(w,h) - (3 if min(size) <= 16 else 4)*s
     x, y = (w-side)//2, (h-side)//2 + (s//2 if pressed else -s//4)
     badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
     alpha = badge.getchannel("A")
-    shadow = alpha.filter(ImageFilter.GaussianBlur(s*.6)).point(lambda a: a//2)
-    canvas.paste("#292220", (x, y+s, x+side, y+s+side), shadow)
+    shadow = alpha.filter(ImageFilter.GaussianBlur(s*.48)).point(lambda a: a*3//5)
+    offset = s//4 if pressed else s*3//4
+    canvas.paste("#372817", (x+offset//2, y+offset, x+offset//2+side, y+offset+side), shadow)
     canvas.paste(badge, (x, y), alpha)
     return canvas
 

@@ -948,7 +948,7 @@
     "truecolor": "hd/GRAFIK/AUKTFENS.png",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "67b99467c1ecb0c1ee53777ea56a2e963e1186cc7caf911ca03820486b3613e0"
+    "sha256": "6904b4f56e4346389a6858f1f564156e0f89e60c94923e79845f7b734a4cb70d"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
@@ -1004,7 +1004,7 @@
     "source": "art/control-auktleis.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTLEIS.png",
     "file": "pack/GRAFIK/AUKTLEIS.BMP",
-    "sha256": "d11324ed010ccf50b97dc97c51924d4ad620a7092a6aec1cbd2eef5bfee82ced"
+    "sha256": "4eca5617eaaa8c580bb5896748d13d75021f0138c541197321636b0824d766b2"
   },
   {
     "path": "GRAFIK/AUTO.BMP",
@@ -1052,7 +1052,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN1.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "aec9c9883da4da639dc0041de9da88f9003006e284f4a59630db27adaef737e4"
+    "sha256": "a2820ddad23a5cbef45184cb6320db28a27043196349ef260a07844fbd766c24"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -1064,7 +1064,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN2.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "73ee4cc34c47f6d4460dd7d5277f9c90d92a2233597353967b229cfc924919ae"
+    "sha256": "3ed610742d08013a6004b9f92c8cc165c3236d8b9327bcca580ac4deae72dd36"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1243,89 +1243,89 @@
     "path": "GRAFIK/BMDOWNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmdownpr.webp",
     "preview": "browser/previews/de/GRAFIK/BMDOWNPR.png",
     "file": "pack/GRAFIK/BMDOWNPR.BMP",
-    "sha256": "807d2f260d1cd6a2c5ab569da321267810dde1987bb2ddb762683a97b7ee108d"
+    "sha256": "6765096e6c842a37706d93f785bd4a16afae316b5e31d6817bd75bacc5fa5525"
   },
   {
     "path": "GRAFIK/BMDRBUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmdrbupr.webp",
     "preview": "browser/previews/de/GRAFIK/BMDRBUPR.png",
     "file": "pack/GRAFIK/BMDRBUPR.BMP",
-    "sha256": "6b80fd71e297aa963422ff6f55899cc49c8fa51da704988166ed64d1ebcb607c"
+    "sha256": "5e4a3c4674f7624e10d2cefc22e27e4aba9b1a648402d9f0c7d21e0ab1d9c87e"
   },
   {
     "path": "GRAFIK/BMDREHBU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmdrehbu.webp",
     "preview": "browser/previews/de/GRAFIK/BMDREHBU.png",
     "file": "pack/GRAFIK/BMDREHBU.BMP",
-    "sha256": "ca84774258a282b1813e87a6cbb346cb321d6a73a93a1b6c597bb23663729823"
+    "sha256": "b59b35566f58498f27caaae960478aa47f96caa7ef8f9d1173dfdb04c4b86eb3"
   },
   {
     "path": "GRAFIK/BMLINK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmlink.webp",
     "preview": "browser/previews/de/GRAFIK/BMLINK.png",
     "file": "pack/GRAFIK/BMLINK.BMP",
-    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
+    "sha256": "6d21d47ede77f43a042facea8c14105db800c1a6510b87ee37bfbd79e54c9a66"
   },
   {
     "path": "GRAFIK/BMLINKPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmlinkpr.webp",
     "preview": "browser/previews/de/GRAFIK/BMLINKPR.png",
     "file": "pack/GRAFIK/BMLINKPR.BMP",
-    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
+    "sha256": "35b6e47b7bd5d7adc4fa2daf9f3a1d34cd1b36019389f220a4973ad8d2fbc249"
   },
   {
     "path": "GRAFIK/BMRECH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmrech.webp",
     "preview": "browser/previews/de/GRAFIK/BMRECH.png",
     "file": "pack/GRAFIK/BMRECH.BMP",
-    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
+    "sha256": "d84a36b9f8386f697ae7cb8b86d7f467451f7d1f812f273182d12cd06eb24ec9"
   },
   {
     "path": "GRAFIK/BMRECHPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmrechpr.webp",
     "preview": "browser/previews/de/GRAFIK/BMRECHPR.png",
     "file": "pack/GRAFIK/BMRECHPR.BMP",
-    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
+    "sha256": "67b1dd8c40f1d7b28d8f3b9178ee49c67cfd5d4a9a857f272e6c76d02d6d03a3"
   },
   {
     "path": "GRAFIK/BMUPPRES.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-bmuppres.webp",
     "preview": "browser/previews/de/GRAFIK/BMUPPRES.png",
     "file": "pack/GRAFIK/BMUPPRES.BMP",
-    "sha256": "3b1e006c1f757aeef380de3c531c4fdcd43f11e0b41fad23bbc50894657d5bc1"
+    "sha256": "b1ad6aaabd879da152da5735c7f05be4e64a2f1672ff055d669ca48cc3d24937"
   },
   {
     "path": "GRAFIK/BRANDEN.BMP",
@@ -1367,49 +1367,49 @@
     "path": "GRAFIK/BUTTOFF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Nautical toolbar with 23 vector illustrations at the native hit rectangles",
+    "method": "23 prerendered 3D controls fitted to the native toolbar",
     "edition": "Shared",
     "source": "art/toolbar-buttoff.webp",
     "detailSource": "art/menu-symbols.webp",
     "truecolor": "hd/GRAFIK/BUTTOFF.png",
     "preview": "browser/previews/de/GRAFIK/BUTTOFF.png",
     "file": "pack/GRAFIK/BUTTOFF.BMP",
-    "sha256": "34aa609daa109bf1f59cfd01031532907866ff845a8196e79fdfa35ffcbd1b69"
+    "sha256": "5482a0ebcaa9150ef9bea112ce624a1e49e01af32d67555b09d2473f9987e2ec"
   },
   {
     "path": "GRAFIK/BUTTON.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Nautical toolbar with 23 vector illustrations at the native hit rectangles",
+    "method": "23 prerendered 3D controls fitted to the native toolbar",
     "edition": "Shared",
     "source": "art/toolbar-button.webp",
     "detailSource": "art/menu-symbols.webp",
     "truecolor": "hd/GRAFIK/BUTTON.png",
     "preview": "browser/previews/de/GRAFIK/BUTTON.png",
     "file": "pack/GRAFIK/BUTTON.BMP",
-    "sha256": "579078e3ec8fcd294ed71613a5567aa1288800bd55f4a589d3c8971ac9d5122a"
+    "sha256": "04a8fe3d04b5ebf1f36514859939acb36fe3d4e7e8103fb190707d7d8662e959"
   },
   {
     "path": "GRAFIK/CLOSE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-close.webp",
     "preview": "browser/previews/de/GRAFIK/CLOSE.png",
     "file": "pack/GRAFIK/CLOSE.BMP",
-    "sha256": "fa2f9fbc1d58437f388af3975e28c895657025da09474f624486368fe21906fd"
+    "sha256": "61aaa48168582659724c0704ef57c0708d44f7b80923907ecca321c41858161a"
   },
   {
     "path": "GRAFIK/CLOSEPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-closepre.webp",
     "preview": "browser/previews/de/GRAFIK/CLOSEPRE.png",
     "file": "pack/GRAFIK/CLOSEPRE.BMP",
-    "sha256": "673f80d217f0629e8f0148024993220c1693a869bb5a1c685ca5226478a089ca"
+    "sha256": "dc840d6ea856ce5c59842b24956d9b81bed1d6e7a6e5198e2f7f090bff53a982"
   },
   {
     "path": "GRAFIK/CREDITS.BMP",
@@ -1421,7 +1421,7 @@
     "truecolor": "hd/GRAFIK/CREDITS.png",
     "preview": "browser/previews/de/GRAFIK/CREDITS.png",
     "file": "pack/GRAFIK/CREDITS.BMP",
-    "sha256": "6e02102e0ea26531d65f83045acf733262c1dda85da4aea498f957c529231b2f"
+    "sha256": "570733cee55fc8368c6151cddb4eafd6735141d50be6a92546a26c440d8086fa"
   },
   {
     "path": "GRAFIK/DATB1.BMP",
@@ -1449,23 +1449,24 @@
     "path": "GRAFIK/DATDOW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-datdow.webp",
     "preview": "browser/previews/de/GRAFIK/DATDOW.png",
     "file": "pack/GRAFIK/DATDOW.BMP",
-    "sha256": "245d58fb8c042dadd1220b02876be4b053d79698259f3c9cbd859937669f793e"
+    "sha256": "c9d472d074ca9470ca817bba94c07ca63530c6dfb9d7b3b9ed155da091a15641"
   },
   {
     "path": "GRAFIK/DATDOWPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-datdowpr.webp",
+    "truecolor": "hd/GRAFIK/DATDOWPR.png",
     "preview": "browser/previews/de/GRAFIK/DATDOWPR.png",
     "file": "pack/GRAFIK/DATDOWPR.BMP",
-    "sha256": "25d144e32193c2c73aac1b2a14b5898aa49338e88f68d0ca967fe018730efb7f"
+    "sha256": "8580aba21522d98f75f4ad96bb95562ef3d38223c40681f9b8a4b8d72555da04"
   },
   {
     "path": "GRAFIK/DATLISTE.BMP",
@@ -1482,23 +1483,23 @@
     "path": "GRAFIK/DATUP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-datup.webp",
     "preview": "browser/previews/de/GRAFIK/DATUP.png",
     "file": "pack/GRAFIK/DATUP.BMP",
-    "sha256": "5d9614917ed4c1af1ab1fe268aa10b995590874dc26ecf68d77841724aed3cc4"
+    "sha256": "ba1c6f6fc16614ba547da813c95ba338012353bbb2097042b45ea509384a98ec"
   },
   {
     "path": "GRAFIK/DATUPPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-datuppr.webp",
     "preview": "browser/previews/de/GRAFIK/DATUPPR.png",
     "file": "pack/GRAFIK/DATUPPR.BMP",
-    "sha256": "faebd6c0f5214e59cb086465a87362c32ef480e4a75965b816bbb96d4ebeae29"
+    "sha256": "d38af755494c9d8c668dc566dce548029ff0de4fd2328f1af27f96f29804b5e8"
   },
   {
     "path": "GRAFIK/DATWIN1B.BMP",
@@ -1521,7 +1522,7 @@
     "truecolor": "hd/GRAFIK/DATWIN1C.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
-    "sha256": "9d6e427b847fee7cad8d8e2243ff8061e9998fe1c1a6bf0e6e17566a139e614f"
+    "sha256": "0041667bec1dc8c72fc13235ee2379ec70fb66ba5dbeb3eef57c2cb4e60389ee"
   },
   {
     "path": "GRAFIK/DATWIN2A.BMP",
@@ -1533,7 +1534,7 @@
     "truecolor": "hd/GRAFIK/DATWIN2A.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN2A.png",
     "file": "pack/GRAFIK/DATWIN2A.BMP",
-    "sha256": "4a12d4fea534f5065ef55821387101f604006efd708a9cdd8dfe84afe8ea6169"
+    "sha256": "2b9b9b77b291070c28f47e4fbea2de1a3805c3ad39d9f514482b5dae52c58c4a"
   },
   {
     "path": "GRAFIK/EIFEL.BMP",
@@ -1587,7 +1588,7 @@
     "path": "GRAFIK/EXITBUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-exitbupr.webp",
     "preview": "browser/previews/de/GRAFIK/EXITBUPR.png",
@@ -1604,7 +1605,7 @@
     "truecolor": "hd/GRAFIK/EXITFORM.png",
     "preview": "browser/previews/de/GRAFIK/EXITFORM.png",
     "file": "pack/GRAFIK/EXITFORM.BMP",
-    "sha256": "f0f3a0f4cfb8b1cc3ad86e6210b13da0e81b3cd5226340cfd3c649221a1bd08b"
+    "sha256": "3db15fb0eba020d4a0f8b1c50f900562587d15cd5dac0de2fac325a677d2bb07"
   },
   {
     "path": "GRAFIK/EXPLOS.BMP",
@@ -1698,7 +1699,7 @@
     "truecolor": "hd/GRAFIK/GELDB2PR.png",
     "preview": "browser/previews/de/GRAFIK/GELDB2PR.png",
     "file": "pack/GRAFIK/GELDB2PR.BMP",
-    "sha256": "2e7aba79de6be5da561131c5dbf9dfc5733777c97ae7b63e095cedcf8c8fbf65"
+    "sha256": "90db4a968bbd927423e513ab8aca9885fea893a68644f2fc7519565cf4802638"
   },
   {
     "path": "GRAFIK/GELDB3PR.BMP",
@@ -1742,7 +1743,7 @@
     "source": "art/finance-geldb7pr.webp",
     "preview": "browser/previews/de/GRAFIK/GELDB7PR.png",
     "file": "pack/GRAFIK/GELDB7PR.BMP",
-    "sha256": "a7c0796990734f7b7859bc7154b0b2428d3d923769844c77ed62ec3db65bf3a9"
+    "sha256": "9650e594d20b62dd920a6027beebe4cfca6b7b5460f8e2b35d3b15b604236323"
   },
   {
     "path": "GRAFIK/GELDBIL.BMP",
@@ -1759,24 +1760,23 @@
     "path": "GRAFIK/GELDCH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-geldch.webp",
     "preview": "browser/previews/de/GRAFIK/GELDCH.png",
     "file": "pack/GRAFIK/GELDCH.BMP",
-    "sha256": "7b393a7d70642f8c7113ab35be36cc54d5374ec239e9dd45dca11bac076e8170"
+    "sha256": "3c9ae74e970bb18b066be3df188845bbcc6e90cbdb36a535154fbe720139f610"
   },
   {
     "path": "GRAFIK/GELDCHPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-geldchpr.webp",
-    "truecolor": "hd/GRAFIK/GELDCHPR.png",
     "preview": "browser/previews/de/GRAFIK/GELDCHPR.png",
     "file": "pack/GRAFIK/GELDCHPR.BMP",
-    "sha256": "98fc14796dc694e2ea8839061232834300b6344c90c7a8fff4c3ae89e4e23bff"
+    "sha256": "80780c58c81661f2d03f868485ecc74b263693c46986ec4fec374674a72957ed"
   },
   {
     "path": "GRAFIK/GELDFIN.BMP",
@@ -1788,7 +1788,7 @@
     "truecolor": "hd/GRAFIK/GELDFIN.png",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
-    "sha256": "66f8c6092fa394a56411b98ed113452e111f3e13111953fdf48b4498897b1ded"
+    "sha256": "0af3ed1180660d058ab330b0a77d5e5b988f1d155c72ca8f7e0864c77e20c323"
   },
   {
     "path": "GRAFIK/GELDMENU.BMP",
@@ -1800,7 +1800,7 @@
     "truecolor": "hd/GRAFIK/GELDMENU.png",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
-    "sha256": "3f9b6f2d8500abffacea89633d8e8e67fd6b4430f113925116483481a57a9b88"
+    "sha256": "b3019ad7c70c1e04b73ea822cf0d034ef5cfc80f530b66d7b82036aa85cf1ae4"
   },
   {
     "path": "GRAFIK/GELDMEPR.BMP",
@@ -1812,7 +1812,7 @@
     "truecolor": "hd/GRAFIK/GELDMEPR.png",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
-    "sha256": "9dfd8cda9dbb93574e2392d23b81228e237f06e13d25c482fc5565eb49de904b"
+    "sha256": "a5138787c1799b1db7b4b9e3b138eb1adf1780820d72503d5b8c6b363353516c"
   },
   {
     "path": "GRAFIK/GELDSTAT.BMP",
@@ -1846,7 +1846,7 @@
     "truecolor": "hd/GRAFIK/GFXFLUG.png",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "9f07b50bab966f8dc98380a77de9c99bf9f6163c8454f2733a09f5c7ce0ddde5"
+    "sha256": "26363133b8ddecaa3e6ab6463e31b9235f7a31b6dc67fd8a4142b503258d96fd"
   },
   {
     "path": "GRAFIK/GFXGROU2.BMP",
@@ -1891,53 +1891,53 @@
     "path": "GRAFIK/GFXHAUS1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Dining, shops and ten prerendered island palms with projected shadows",
+    "method": "Prerendered 3D restaurants, shops and ten island palms with projected shadows",
     "edition": "Shared",
     "source": "art/commercial-buildings.webp",
     "detailSource": "art/palm-renders.webp",
     "truecolor": "hd/GRAFIK/GFXHAUS1.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "1462b7530a85e7113b6cc77f5f658a305bafe2bdd70aa16ce29317e859858c7f"
+    "sha256": "bc64f72389620089c700518284829242d30e0b4a61086de39630b102f24cb63e"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Six isometric airport tiers with dedicated runways and terminals",
+    "method": "Six isometric airport tiers with dedicated runways and prerendered 3D terminals",
     "edition": "Shared",
     "source": "art/airfield-layouts.webp",
     "detailSource": "art/airport-terminals.webp",
     "truecolor": "hd/GRAFIK/GFXHAUS5.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "3ac35f4183d8b41fcb39399b55fd12d6be91b4ca0cb6635c3e1db90c9d541a05"
+    "sha256": "3a736991100c41453bc326caec358758a4057ca6d12d5c0f107c1c90e0f99046"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered 3D sports grounds and gardens with painted landscape ornaments",
+    "method": "Prerendered 3D sports grounds and gardens and landscape features",
     "edition": "Shared",
     "source": "art/sports-landscaping.webp",
     "detailSource": "art/landscape-features.webp",
     "truecolor": "hd/GRAFIK/GFXHAUS6.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "8b62f9f2b940d556f11b9b81943448ec41a851cc8c29ebb2b58485a134bd6c4e"
+    "sha256": "cb2e2b2f5b488749b9b1620c2a35a4a08ad0a9d7ed04d5bbe4f4fffdef08fe86"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered 3D lodgings, piers, landmarks and construction sites with leisure buildings, rentals and bridges",
+    "method": "Prerendered 3D lodgings, piers, landmarks, construction sites, leisure venues, rentals and bridges",
     "edition": "Shared",
     "source": "art/building-details.webp",
     "detailSource": "art/dune-campsite.webp",
     "truecolor": "hd/GRAFIK/GFXHAUS9.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "da73358062ff208e760e3c439f0659b34c1549caaa3ff34c91a41e728e4f59f3"
+    "sha256": "027d123eda1ea7a93e38f85341f8162c6cb7151f9f8bfd95561ba0678e89be8c"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -1950,7 +1950,7 @@
     "truecolor": "hd/GRAFIK/GFXPALM2.png",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "b53170f84c6ad221f76289733885b71c116743fd3c875351ae432cf1303c73e9"
+    "sha256": "b2c435f2c717654de94c7c382dabc98fe270b98e68f0818d93a51fd9b359b1ea"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -2044,7 +2044,7 @@
     "source": "art/control-ibblnk.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNK.png",
     "file": "pack/GRAFIK/IBBLNK.BMP",
-    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
+    "sha256": "6d21d47ede77f43a042facea8c14105db800c1a6510b87ee37bfbd79e54c9a66"
   },
   {
     "path": "GRAFIK/IBBLNKPR.BMP",
@@ -2055,7 +2055,7 @@
     "source": "art/control-ibblnkpr.webp",
     "preview": "browser/previews/de/GRAFIK/IBBLNKPR.png",
     "file": "pack/GRAFIK/IBBLNKPR.BMP",
-    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
+    "sha256": "35b6e47b7bd5d7adc4fa2daf9f3a1d34cd1b36019389f220a4973ad8d2fbc249"
   },
   {
     "path": "GRAFIK/IBBRTS.BMP",
@@ -2066,7 +2066,7 @@
     "source": "art/control-ibbrts.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTS.png",
     "file": "pack/GRAFIK/IBBRTS.BMP",
-    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
+    "sha256": "d84a36b9f8386f697ae7cb8b86d7f467451f7d1f812f273182d12cd06eb24ec9"
   },
   {
     "path": "GRAFIK/IBBRTSPR.BMP",
@@ -2077,7 +2077,7 @@
     "source": "art/control-ibbrtspr.webp",
     "preview": "browser/previews/de/GRAFIK/IBBRTSPR.png",
     "file": "pack/GRAFIK/IBBRTSPR.BMP",
-    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
+    "sha256": "67b1dd8c40f1d7b28d8f3b9178ee49c67cfd5d4a9a857f272e6c76d02d6d03a3"
   },
   {
     "path": "GRAFIK/IBBUTPRE.BMP",
@@ -2111,7 +2111,7 @@
     "truecolor": "hd/GRAFIK/ICON.png",
     "preview": "browser/previews/de/GRAFIK/ICON.png",
     "file": "pack/GRAFIK/ICON.BMP",
-    "sha256": "bad0ea21851f18d78f400f3012ed9a464dbf0a7958d17c023f95c115a7e0eba4"
+    "sha256": "160246492944b7f061e979f78592af799ea687a376d8520f80f46104433b029f"
   },
   {
     "path": "GRAFIK/INFOBOX.BMP",
@@ -2145,7 +2145,7 @@
     "truecolor": "hd/GRAFIK/KAMERA2.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2.png",
     "file": "pack/GRAFIK/KAMERA2.BMP",
-    "sha256": "21b6a64db86893f62662528ac36af821ce04be2bcc92c8c39c1999f7885e8576"
+    "sha256": "991072b9f1b6c740e749413e7a38cb1ae4169737e6c8a84159c2eef00d2f03ab"
   },
   {
     "path": "GRAFIK/KAMERA2A.BMP",
@@ -2157,7 +2157,7 @@
     "truecolor": "hd/GRAFIK/KAMERA2A.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2A.png",
     "file": "pack/GRAFIK/KAMERA2A.BMP",
-    "sha256": "d3f9566f79720cdd475f6ddc72a5da58562a60cb2e36a36409082fe76c661037"
+    "sha256": "f032e142d9a31ab5ef199958e81aac65b7f3fe431bbbfb188372a6811e07767c"
   },
   {
     "path": "GRAFIK/KAMERA2B.BMP",
@@ -2169,7 +2169,7 @@
     "truecolor": "hd/GRAFIK/KAMERA2B.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2B.png",
     "file": "pack/GRAFIK/KAMERA2B.BMP",
-    "sha256": "894eba0a38551e0b22ea734ac8a88c11416e20dd984884eb10019cc91777bd95"
+    "sha256": "08e8d98a6fb5a54e8cb4a69d7dca2208a6184a465eb02199f57bf3cc8b63eb0c"
   },
   {
     "path": "GRAFIK/KANNWEG.BMP",
@@ -2191,7 +2191,7 @@
     "source": "art/control-knopfru.webp",
     "preview": "browser/previews/de/GRAFIK/KNOPFRU.png",
     "file": "pack/GRAFIK/KNOPFRU.BMP",
-    "sha256": "8ece5ac3cd9b9a565cffeb80de7033ca94ec22d74d190dccd0d354f3d024c739"
+    "sha256": "19d6be4f2638ff114f3965dad5523277ef965041d7830368a19aa0149febbb14"
   },
   {
     "path": "GRAFIK/KOMP.BMP",
@@ -2208,117 +2208,119 @@
     "path": "GRAFIK/KOMPKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompkn.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPKN.png",
     "file": "pack/GRAFIK/KOMPKN.BMP",
-    "sha256": "7544a9ce3479f49999ef1abc0cfea0bac63ce9b1225857e38aafd573381aa040"
+    "sha256": "f7eb2d87136af42061ad85db98b28936431e11bf96a3700f3793c3d3249cc6c5"
   },
   {
     "path": "GRAFIK/KOMPKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompknpr.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPKNPR.png",
     "file": "pack/GRAFIK/KOMPKNPR.BMP",
-    "sha256": "332c0e423214468d9561e56db9220ad303265bdfa45b63fe66b5fd5a7e5f25c9"
+    "sha256": "b6c8be776140828c42e44850f48377e0ab38afe30d32f3b3aac982b10ad7390d"
   },
   {
     "path": "GRAFIK/KOMPNO.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompno.webp",
+    "truecolor": "hd/GRAFIK/KOMPNO.png",
     "preview": "browser/previews/de/GRAFIK/KOMPNO.png",
     "file": "pack/GRAFIK/KOMPNO.BMP",
-    "sha256": "0a786f431252f6d37c5d5afdebe0c9fde72e1cb6d7060d7487af38e696e7da90"
+    "sha256": "25c68b13f0232c37181bc1af1766dd88e43d108deb95df34da38c987e610f33b"
   },
   {
     "path": "GRAFIK/KOMPNOPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompnopr.webp",
     "truecolor": "hd/GRAFIK/KOMPNOPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPNOPR.png",
     "file": "pack/GRAFIK/KOMPNOPR.BMP",
-    "sha256": "89ef003133ae8be74cf0e93dd4924ed96e8cd922e92f6e8d3ee74f8cf9a8c749"
+    "sha256": "2020bedbe1337b812e1f7b730fd4600b044ace3f5874b93a26d3c081cc982974"
   },
   {
     "path": "GRAFIK/KOMPOS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompos.webp",
     "truecolor": "hd/GRAFIK/KOMPOS.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOS.png",
     "file": "pack/GRAFIK/KOMPOS.BMP",
-    "sha256": "bc870e6029872597d8f8a4bb211f6a6466aa0362e68e50b7721041245db08cf8"
+    "sha256": "89db9d84a52464b8e7c7d703d37b37c740e90e3513e73c4bc55fc19d1584db4d"
   },
   {
     "path": "GRAFIK/KOMPOSPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompospr.webp",
     "truecolor": "hd/GRAFIK/KOMPOSPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOSPR.png",
     "file": "pack/GRAFIK/KOMPOSPR.BMP",
-    "sha256": "5ea5d7516a1f6c90e65b65b53f62808d61fba786d260fdac1acd98c1af6d1d96"
+    "sha256": "e06aa1264c40a04cc78e796d81722d8aee5b7399b3246b629bda6602765a890c"
   },
   {
     "path": "GRAFIK/KOMPSU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompsu.webp",
+    "truecolor": "hd/GRAFIK/KOMPSU.png",
     "preview": "browser/previews/de/GRAFIK/KOMPSU.png",
     "file": "pack/GRAFIK/KOMPSU.BMP",
-    "sha256": "da668bc2b99223a62129d0fcf1597b63338d4f79976c4df7327904bd89055eaa"
+    "sha256": "3e8693f696e3a7fa116f39cf8fefa8e5e0f127a1f97b5ae5b0c822d889e7d3e3"
   },
   {
     "path": "GRAFIK/KOMPSUPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompsupr.webp",
     "truecolor": "hd/GRAFIK/KOMPSUPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPSUPR.png",
     "file": "pack/GRAFIK/KOMPSUPR.BMP",
-    "sha256": "1779d87d8de10c287b08dd3f9ff51c49cfd382c8d89ba6de56dee7a86c8bbb3a"
+    "sha256": "553bfe7236164f7e8297d4ebcca441004e3567590982426739f828e1063b4891"
   },
   {
     "path": "GRAFIK/KOMPWE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompwe.webp",
     "truecolor": "hd/GRAFIK/KOMPWE.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWE.png",
     "file": "pack/GRAFIK/KOMPWE.BMP",
-    "sha256": "98d49acf79db1887aace74082fdc5276dfc0f9b76107068fdfe13c06a48df43e"
+    "sha256": "25e16c35039c15c893a367102e1c73a4b79ddf6c4c81225a53844acd37efe2d7"
   },
   {
     "path": "GRAFIK/KOMPWEPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompwepr.webp",
     "truecolor": "hd/GRAFIK/KOMPWEPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWEPR.png",
     "file": "pack/GRAFIK/KOMPWEPR.BMP",
-    "sha256": "df72c28b5a584ed91b6e1fdc084dff2cc43a35f3ee84c6c92f9700fc820717d6"
+    "sha256": "6a4a034aaa5ef85d86b393b48936803647604780682c5d3a1ec3a81bec0d20d1"
   },
   {
     "path": "GRAFIK/MENU.BMP",
@@ -2330,7 +2332,7 @@
     "truecolor": "hd/GRAFIK/MENU.png",
     "preview": "browser/previews/de/GRAFIK/MENU.png",
     "file": "pack/GRAFIK/MENU.BMP",
-    "sha256": "010624011c9889355b41d47c2f761f1624dc2aef57072e0b6ddfd0bfa05f3f77"
+    "sha256": "8997d27ce6fcf7f5702d4a1146d4a9c7461623c2cf9aa8ce1a75d75029a1f65e"
   },
   {
     "path": "GRAFIK/MENUAUS.BMP",
@@ -2369,25 +2371,25 @@
     "path": "GRAFIK/MENUEXIT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-menuexit.webp",
     "truecolor": "hd/GRAFIK/MENUEXIT.png",
     "preview": "browser/previews/de/GRAFIK/MENUEXIT.png",
     "file": "pack/GRAFIK/MENUEXIT.BMP",
-    "sha256": "1f50fe55f2c2a9841125ba31f1cd15ec05d79d156496b1476e91a003fde3597f"
+    "sha256": "e90f2cba2210bcf09cfe5f24efd8cc45427cdad29e242e6f53266c7936edc81e"
   },
   {
     "path": "GRAFIK/MENUEXPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-menuexpr.webp",
     "truecolor": "hd/GRAFIK/MENUEXPR.png",
     "preview": "browser/previews/de/GRAFIK/MENUEXPR.png",
     "file": "pack/GRAFIK/MENUEXPR.BMP",
-    "sha256": "6aa97c30d4ea7756edd245a1e8d0dd46da956d23e7958cb9c25ba34799af98ca"
+    "sha256": "839c2ea5d650ec73dd5d44e52dbf6c2e22c60e3365ce494b8547d3b73a159531"
   },
   {
     "path": "GRAFIK/MENULEI3.BMP",
@@ -2409,7 +2411,7 @@
     "source": "art/menuscd-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCD.png",
     "file": "pack/GRAFIK/MENUSCD.BMP",
-    "sha256": "9eaffe082fb2548d34a27672c4b0578d95a3a0b0bf8cf14fa3b5ce86fbe1cff2"
+    "sha256": "5d1bc31042e458531801e0361003fc657514d27a5c9625d287eb102971336357"
   },
   {
     "path": "GRAFIK/MENUSCDP.BMP",
@@ -2420,7 +2422,7 @@
     "source": "art/menuscdp-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCDP.png",
     "file": "pack/GRAFIK/MENUSCDP.BMP",
-    "sha256": "6a6bb9c39479b589c7937fbcaf3945a05adab2399f5d0724c297b8d65cc9e008"
+    "sha256": "c9563aa3735ab002522e873c948930ade0ab0512b670f5341f65b77c0c63c1bc"
   },
   {
     "path": "GRAFIK/MENUSCLI.BMP",
@@ -2431,7 +2433,7 @@
     "source": "art/menuscli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCLI.png",
     "file": "pack/GRAFIK/MENUSCLI.BMP",
-    "sha256": "efd7755f56f222b517b43ce702a44d2aa24694cda6c8a690c2ecdf766a458180"
+    "sha256": "5bcd8e375ef198382df00caf85c535b7ab4c699faae1435acaeb52327d559d8a"
   },
   {
     "path": "GRAFIK/MENUSCRL.BMP",
@@ -2453,7 +2455,7 @@
     "source": "art/menuscu-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCU.png",
     "file": "pack/GRAFIK/MENUSCU.BMP",
-    "sha256": "a411547c312102aa695af657c7f0adfcf21deae950ba116116f429594da56fba"
+    "sha256": "c8dc11c8dbc014331e030a153db6e9a80ddac32cc649e239941fefc46f13a1a1"
   },
   {
     "path": "GRAFIK/MENUSCUP.BMP",
@@ -2464,29 +2466,29 @@
     "source": "art/menuscup-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCUP.png",
     "file": "pack/GRAFIK/MENUSCUP.BMP",
-    "sha256": "a515ba2691ab4869eab667a5f3ee2f96d813086f9b9088a7fdeab1a880ef9bf9"
+    "sha256": "248424b36929380605ae85e8bd55230afac34a5c4bd0c394f4f56f03acbfc02f"
   },
   {
     "path": "GRAFIK/MINIMIZE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-minimize.webp",
     "preview": "browser/previews/de/GRAFIK/MINIMIZE.png",
     "file": "pack/GRAFIK/MINIMIZE.BMP",
-    "sha256": "fa1f46f858c1d7da278eadf68e8daf214c40ebf71f12c4c140279c7db52a4715"
+    "sha256": "1b4e1185a76a6a98c64946ef03c07fe66ca73159b2b61d599d8a9f71640501a0"
   },
   {
     "path": "GRAFIK/MINIMIZP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-minimizp.webp",
     "preview": "browser/previews/de/GRAFIK/MINIMIZP.png",
     "file": "pack/GRAFIK/MINIMIZP.BMP",
-    "sha256": "5dc34fbba823f3b1517890b81d0f698a986eeab0998f8de43bacc8a1aa48ce9c"
+    "sha256": "fc802cd0a0764a2cc0bfb6afba2029501dfc0e6ec49c7dff598190c082774caa"
   },
   {
     "path": "GRAFIK/MSBIKINI.BMP",
@@ -2749,7 +2751,7 @@
     "source": "art/settings-optch.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCH.png",
     "file": "pack/GRAFIK/OPTCH.BMP",
-    "sha256": "ccaede4e508db65f1c3438400461ed5835ba6659edffbba489337c08fad57f43"
+    "sha256": "3ccd041d90715f65c4cff33b72228939cf2fa9813285404dcf92770043327881"
   },
   {
     "path": "GRAFIK/OPTCHPR.BMP",
@@ -2760,7 +2762,7 @@
     "source": "art/settings-optchpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
-    "sha256": "050f465510605219a5c7eb18942f9d5b0b68c15612114386df43a0af3ee9d820"
+    "sha256": "7fbb18b62ada771b7f5fc27726256b6776bd059dc4dee6e9cd00e2c9b2f1ad6f"
   },
   {
     "path": "GRAFIK/OPTIONEN.BMP",
@@ -2805,7 +2807,7 @@
     "source": "art/optli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTLI.png",
     "file": "pack/GRAFIK/OPTLI.BMP",
-    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
+    "sha256": "6d21d47ede77f43a042facea8c14105db800c1a6510b87ee37bfbd79e54c9a66"
   },
   {
     "path": "GRAFIK/OPTLIPR.BMP",
@@ -2816,7 +2818,7 @@
     "source": "art/optlipr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTLIPR.png",
     "file": "pack/GRAFIK/OPTLIPR.BMP",
-    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
+    "sha256": "35b6e47b7bd5d7adc4fa2daf9f3a1d34cd1b36019389f220a4973ad8d2fbc249"
   },
   {
     "path": "GRAFIK/OPTPANEL.BMP",
@@ -2838,7 +2840,7 @@
     "source": "art/settings-optra.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRA.png",
     "file": "pack/GRAFIK/OPTRA.BMP",
-    "sha256": "d0e79ae1cf98b32ced127798389db860d47ab4ae7abb86a03f4cd1e1cce633d2"
+    "sha256": "e823e322b5a2cf21ff7112aac528ad3f9a8d33b38a2b451dfd6a5a0a761da86c"
   },
   {
     "path": "GRAFIK/OPTRAPR.BMP",
@@ -2849,7 +2851,7 @@
     "source": "art/settings-optrapr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
-    "sha256": "8c42a1f716fe5cf531bc7623d26e75df6d4092adc7cb681937717650e6971d0e"
+    "sha256": "9bd9f55b583ebd432dbdee101070d6193c84f3195eafcdd154db8b6826f62ddd"
   },
   {
     "path": "GRAFIK/OPTRE.BMP",
@@ -2860,7 +2862,7 @@
     "source": "art/optre-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRE.png",
     "file": "pack/GRAFIK/OPTRE.BMP",
-    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
+    "sha256": "d84a36b9f8386f697ae7cb8b86d7f467451f7d1f812f273182d12cd06eb24ec9"
   },
   {
     "path": "GRAFIK/OPTREPR.BMP",
@@ -2871,7 +2873,7 @@
     "source": "art/optrepr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTREPR.png",
     "file": "pack/GRAFIK/OPTREPR.BMP",
-    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
+    "sha256": "67b1dd8c40f1d7b28d8f3b9178ee49c67cfd5d4a9a857f272e6c76d02d6d03a3"
   },
   {
     "path": "GRAFIK/OPTSCROL.BMP",
@@ -2882,7 +2884,7 @@
     "source": "art/optscrol-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/OPTSCROL.png",
     "file": "pack/GRAFIK/OPTSCROL.BMP",
-    "sha256": "efd7755f56f222b517b43ce702a44d2aa24694cda6c8a690c2ecdf766a458180"
+    "sha256": "5bcd8e375ef198382df00caf85c535b7ab4c699faae1435acaeb52327d559d8a"
   },
   {
     "path": "GRAFIK/OPTTOP.BMP",
@@ -3218,23 +3220,23 @@
     "path": "GRAFIK/SADOWNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-sadownpr.webp",
     "preview": "browser/previews/de/GRAFIK/SADOWNPR.png",
     "file": "pack/GRAFIK/SADOWNPR.BMP",
-    "sha256": "350e2b05540ec5be52f5cc40a35881a2976abd238dfe21d05ff7fd43174dcc04"
+    "sha256": "e684481166206dbb19c4d9090c1b8a968be1c85eee70c1b4e8bb691da337b594"
   },
   {
     "path": "GRAFIK/SADOWNUN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-sadownun.webp",
     "preview": "browser/previews/de/GRAFIK/SADOWNUN.png",
     "file": "pack/GRAFIK/SADOWNUN.BMP",
-    "sha256": "c106e45012598bb2a26dc840801f2794f906ef7853c4b221dafa742024154536"
+    "sha256": "98856f09bd3ca24f38553acaee560deb423e04026b3eb005a95616291a128132"
   },
   {
     "path": "GRAFIK/SAGEGLUE.BMP",
@@ -3330,7 +3332,7 @@
     "truecolor": "hd/GRAFIK/SAMENU.png",
     "preview": "browser/previews/de/GRAFIK/SAMENU.png",
     "file": "pack/GRAFIK/SAMENU.BMP",
-    "sha256": "45fca9e2100e2706cd01466a2dcc7f8bbd038296543254101ea577029b8a1caf"
+    "sha256": "2995c4d9b0afc41db6f1ce61e88e6964df6fd5f7b9d854c1b10ff0bf421f1354"
   },
   {
     "path": "GRAFIK/SAOELAUF.BMP",
@@ -3492,23 +3494,23 @@
     "path": "GRAFIK/SAUPPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-sauppr.webp",
     "preview": "browser/previews/de/GRAFIK/SAUPPR.png",
     "file": "pack/GRAFIK/SAUPPR.BMP",
-    "sha256": "e30c772e33aa0a9258bc356334046c26eeb1c7379aacbe291d96dff9f2c28531"
+    "sha256": "285662548d3969c455ecfc1a2459ad8e2bb9b6dcd8fceeb734d52868e38e503a"
   },
   {
     "path": "GRAFIK/SAUPUN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-saupun.webp",
     "preview": "browser/previews/de/GRAFIK/SAUPUN.png",
     "file": "pack/GRAFIK/SAUPUN.BMP",
-    "sha256": "4552c3c9ce6d2ce7519c62e6b6360d28fdb47716fe9aecacdf40e6f6b7743ec6"
+    "sha256": "4790d4fe69712f0c9428f6339f63c8500246b8e0f0dc064178ef450f5e9a7a7b"
   },
   {
     "path": "GRAFIK/SCEIFFEL.BMP",
@@ -3649,7 +3651,7 @@
     "truecolor": "hd/GRAFIK/SCHLUSS.png",
     "preview": "browser/previews/de/GRAFIK/SCHLUSS.png",
     "file": "pack/GRAFIK/SCHLUSS.BMP",
-    "sha256": "a57a2f6009eed75c5ebaf5d9b0a7d30b428b7de359baa606d07ff6263c60dc6d"
+    "sha256": "a165bf7e9365a6290d4f022070b7905a6adacf60f7416ec257c3d455392fdd3e"
   },
   {
     "path": "GRAFIK/SCPIRANH.BMP",
@@ -3684,7 +3686,7 @@
     "source": "art/scrbutno-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTNO.png",
     "file": "pack/GRAFIK/SCRBUTNO.BMP",
-    "sha256": "a515ba2691ab4869eab667a5f3ee2f96d813086f9b9088a7fdeab1a880ef9bf9"
+    "sha256": "248424b36929380605ae85e8bd55230afac34a5c4bd0c394f4f56f03acbfc02f"
   },
   {
     "path": "GRAFIK/SCRBUTOS.BMP",
@@ -3695,7 +3697,7 @@
     "source": "art/scrbutos-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTOS.png",
     "file": "pack/GRAFIK/SCRBUTOS.BMP",
-    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
+    "sha256": "67b1dd8c40f1d7b28d8f3b9178ee49c67cfd5d4a9a857f272e6c76d02d6d03a3"
   },
   {
     "path": "GRAFIK/SCRBUTSU.BMP",
@@ -3706,7 +3708,7 @@
     "source": "art/scrbutsu-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTSU.png",
     "file": "pack/GRAFIK/SCRBUTSU.BMP",
-    "sha256": "6a6bb9c39479b589c7937fbcaf3945a05adab2399f5d0724c297b8d65cc9e008"
+    "sha256": "c9563aa3735ab002522e873c948930ade0ab0512b670f5341f65b77c0c63c1bc"
   },
   {
     "path": "GRAFIK/SCRBUTWE.BMP",
@@ -3717,7 +3719,7 @@
     "source": "art/scrbutwe-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRBUTWE.png",
     "file": "pack/GRAFIK/SCRBUTWE.BMP",
-    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
+    "sha256": "35b6e47b7bd5d7adc4fa2daf9f3a1d34cd1b36019389f220a4973ad8d2fbc249"
   },
   {
     "path": "GRAFIK/SCRLI.BMP",
@@ -3728,7 +3730,7 @@
     "source": "art/scrli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRLI.png",
     "file": "pack/GRAFIK/SCRLI.BMP",
-    "sha256": "dd637202228712d696ebd2a440e2c69acee6bc9a05a239ebeb570f91288a6dcd"
+    "sha256": "6d21d47ede77f43a042facea8c14105db800c1a6510b87ee37bfbd79e54c9a66"
   },
   {
     "path": "GRAFIK/SCRLIPR.BMP",
@@ -3739,7 +3741,7 @@
     "source": "art/scrlipr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRLIPR.png",
     "file": "pack/GRAFIK/SCRLIPR.BMP",
-    "sha256": "20a05778af31c93dfe3206fbcd3b2d46f6e6dde3156f3fa56910e729617415ad"
+    "sha256": "35b6e47b7bd5d7adc4fa2daf9f3a1d34cd1b36019389f220a4973ad8d2fbc249"
   },
   {
     "path": "GRAFIK/SCROLL1.BMP",
@@ -3761,7 +3763,7 @@
     "source": "art/scrolli-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCROLLI.png",
     "file": "pack/GRAFIK/SCROLLI.BMP",
-    "sha256": "efd7755f56f222b517b43ce702a44d2aa24694cda6c8a690c2ecdf766a458180"
+    "sha256": "5bcd8e375ef198382df00caf85c535b7ab4c699faae1435acaeb52327d559d8a"
   },
   {
     "path": "GRAFIK/SCRONOSU.BMP",
@@ -3773,7 +3775,7 @@
     "truecolor": "hd/GRAFIK/SCRONOSU.png",
     "preview": "browser/previews/de/GRAFIK/SCRONOSU.png",
     "file": "pack/GRAFIK/SCRONOSU.BMP",
-    "sha256": "da50946fb9c15d3e40bb40ddac65bfd3209e2297526f8fc9142e1e4eb8b2783e"
+    "sha256": "7a23a8280ab9e3b1c91feb2585659d5bf55a937cc9940696c776ac4deaa20b6a"
   },
   {
     "path": "GRAFIK/SCROWEOS.BMP",
@@ -3785,7 +3787,7 @@
     "truecolor": "hd/GRAFIK/SCROWEOS.png",
     "preview": "browser/previews/de/GRAFIK/SCROWEOS.png",
     "file": "pack/GRAFIK/SCROWEOS.BMP",
-    "sha256": "e2dcacee65ccf6745b2d5629323d9cf31c898584267678ea3f1fc57e835b23b6"
+    "sha256": "f3289dc12cbced92b993b44eb44d4ed5c79a6dfaa3ef246dbdc8624c7117f146"
   },
   {
     "path": "GRAFIK/SCRPANEL.BMP",
@@ -3807,7 +3809,7 @@
     "source": "art/scrre-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRRE.png",
     "file": "pack/GRAFIK/SCRRE.BMP",
-    "sha256": "f35521c9772b40c8137b8fabff02e1921a2717e9d9e2e9a9f801759458b788df"
+    "sha256": "d84a36b9f8386f697ae7cb8b86d7f467451f7d1f812f273182d12cd06eb24ec9"
   },
   {
     "path": "GRAFIK/SCRREPR.BMP",
@@ -3818,7 +3820,7 @@
     "source": "art/scrrepr-scrollbar.webp",
     "preview": "browser/previews/de/GRAFIK/SCRREPR.png",
     "file": "pack/GRAFIK/SCRREPR.BMP",
-    "sha256": "78839f67d0355723490cc855d6e418784e3b81f59ef80d184cb5fee467bcddc8"
+    "sha256": "67b1dd8c40f1d7b28d8f3b9178ee49c67cfd5d4a9a857f272e6c76d02d6d03a3"
   },
   {
     "path": "GRAFIK/SCSABTYP.BMP",
@@ -3961,7 +3963,7 @@
     "truecolor": "hd/GRAFIK/START1.png",
     "preview": "browser/previews/de/GRAFIK/START1.png",
     "file": "pack/GRAFIK/START1.BMP",
-    "sha256": "85e93fa80bb2d93462a279e470142e51bcced1b41c4c1062af97fc43638da5e3"
+    "sha256": "d706161c1774e19125c833a7a890743af8376cdaf31a821e807fa79fb39d0197"
   },
   {
     "path": "GRAFIK/STARTSZE.BMP",
@@ -3974,7 +3976,7 @@
     "truecolor": "hd/GRAFIK/STARTSZE.png",
     "preview": "browser/previews/de/GRAFIK/STARTSZE.png",
     "file": "pack/GRAFIK/STARTSZE.BMP",
-    "sha256": "8ac6f56834f398dad520472ad620b4f39ce8f72895e0423d2d2ebc5d5df351b7"
+    "sha256": "62173b6005aa8a1db955558d1ae4288a999c005eabc1034c4415fe7a358f2274"
   },
   {
     "path": "GRAFIK/STATUSLE.BMP",
@@ -4193,23 +4195,23 @@
     "path": "GRAFIK/STRAKN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-strakn.webp",
     "preview": "browser/previews/de/GRAFIK/STRAKN.png",
     "file": "pack/GRAFIK/STRAKN.BMP",
-    "sha256": "ccaede4e508db65f1c3438400461ed5835ba6659edffbba489337c08fad57f43"
+    "sha256": "3ccd041d90715f65c4cff33b72228939cf2fa9813285404dcf92770043327881"
   },
   {
     "path": "GRAFIK/STRAKNPR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-straknpr.webp",
     "preview": "browser/previews/de/GRAFIK/STRAKNPR.png",
     "file": "pack/GRAFIK/STRAKNPR.BMP",
-    "sha256": "050f465510605219a5c7eb18942f9d5b0b68c15612114386df43a0af3ee9d820"
+    "sha256": "7fbb18b62ada771b7f5fc27726256b6776bd059dc4dee6e9cd00e2c9b2f1ad6f"
   },
   {
     "path": "GRAFIK/STRKAPUT.BMP",
@@ -4396,7 +4398,7 @@
     "truecolor": "hd/GRAFIK/TVANIM.png",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
-    "sha256": "4da2933596cb1ba9f1ca0d50ea9b1c8e825521998abf2176ac3b2401a048d0c3"
+    "sha256": "5ea600e72df61016ceb392a8a7e07251b541d6e4bcbb011e0e6e99da0786fcb1"
   },
   {
     "path": "GRAFIK/TVBILD.BMP",
@@ -4409,7 +4411,7 @@
     "truecolor": "hd/GRAFIK/TVBILD.png",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "45fd72225e40dd97c2b12959457ba9e5af097308d61af29e1db96ac3da0f05ff"
+    "sha256": "5db9f2c95cfae2fcbbf1a7414614d701ce784e66d5dda3c3f0fea809679efc91"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
@@ -4421,7 +4423,7 @@
     "truecolor": "hd/GRAFIK/TVKNOPF.png",
     "preview": "browser/previews/de/GRAFIK/TVKNOPF.png",
     "file": "pack/GRAFIK/TVKNOPF.BMP",
-    "sha256": "79cc34206180fe7b6f2c6b5e5fd0d0fc9dbfccd80cc0a1c0280f012dffa81be7"
+    "sha256": "a67a3200f00af27b32ab8dd4ba351a842ed06592bf868f738cb87b7ba8e22438"
   },
   {
     "path": "GRAFIK/TVLEIS.BMP",
@@ -4433,7 +4435,7 @@
     "truecolor": "hd/GRAFIK/TVLEIS.png",
     "preview": "browser/previews/de/GRAFIK/TVLEIS.png",
     "file": "pack/GRAFIK/TVLEIS.BMP",
-    "sha256": "fcbd0f1e2a593a3cfe123ac14437524df8eb12f1fdee78d3f904475290785082"
+    "sha256": "7e78c4b474c694114d9b047e66f168288621a91e67f86a5218742817ce9990ac"
   },
   {
     "path": "GRAFIK/TVRAHMEN.BMP",
@@ -4461,48 +4463,48 @@
     "path": "GRAFIK/UEBIGMEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uebigmen.webp",
     "truecolor": "hd/GRAFIK/UEBIGMEN.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGMEN.png",
     "file": "pack/GRAFIK/UEBIGMEN.BMP",
-    "sha256": "37db2065aa829391de61402181565555d3f8d5cb33dc365ff703ff57eaa92554"
+    "sha256": "00371ff7a65aad21a13ff453f132b0527f051254f64f7c178224255978926552"
   },
   {
     "path": "GRAFIK/UEBIGNS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uebigns.webp",
     "truecolor": "hd/GRAFIK/UEBIGNS.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGNS.png",
     "file": "pack/GRAFIK/UEBIGNS.BMP",
-    "sha256": "a1a2b85f7facf0c4c164f1cb7e8b72f4398e8b5d6dbaf263924f6109b52c63ac"
+    "sha256": "8529e4c9e2e41f8f99d424acb13b34e5da5dece5ea8692a193acdbdc60b01d2b"
   },
   {
     "path": "GRAFIK/UEBIGPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uebigpre.webp",
     "preview": "browser/previews/de/GRAFIK/UEBIGPRE.png",
     "file": "pack/GRAFIK/UEBIGPRE.BMP",
-    "sha256": "5dc34fbba823f3b1517890b81d0f698a986eeab0998f8de43bacc8a1aa48ce9c"
+    "sha256": "fc802cd0a0764a2cc0bfb6afba2029501dfc0e6ec49c7dff598190c082774caa"
   },
   {
     "path": "GRAFIK/UEBIGUEB.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uebigueb.webp",
     "truecolor": "hd/GRAFIK/UEBIGUEB.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGUEB.png",
     "file": "pack/GRAFIK/UEBIGUEB.BMP",
-    "sha256": "762ecb140d51f341d1b1e7d28c53d5d560691fc54065d2773499ca50bebff3d5"
+    "sha256": "4a508408d125ad0e3920e3cf62026e499ac9435529a970dbeb4c679468973b57"
   },
   {
     "path": "GRAFIK/UEHOEBUT.BMP",
@@ -4513,7 +4515,7 @@
     "source": "art/uehoebut.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEBUT.png",
     "file": "pack/GRAFIK/UEHOEBUT.BMP",
-    "sha256": "2d3f2d7e6a5a91799b60b519f080ace168181bd753b07800c3d32bd31a3d6e2d"
+    "sha256": "eaad2f1787029c3a31430fd5ec3f504e0ee44cb2b4b758c72e26a50c4f6543ec"
   },
   {
     "path": "GRAFIK/UEHOEPRE.BMP",
@@ -4524,19 +4526,19 @@
     "source": "art/uehoepre.webp",
     "preview": "browser/previews/de/GRAFIK/UEHOEPRE.png",
     "file": "pack/GRAFIK/UEHOEPRE.BMP",
-    "sha256": "cef67b89987386cbc8718194011e62060981d798feb255aa8eac90dc501b3c97"
+    "sha256": "1d787c394271e4a53c6c611d7d00d2d2b79011ce1cc8a479c9b2d71c6fa99c92"
   },
   {
     "path": "GRAFIK/UEMENPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uemenpre.webp",
     "truecolor": "hd/GRAFIK/UEMENPRE.png",
     "preview": "browser/previews/de/GRAFIK/UEMENPRE.png",
     "file": "pack/GRAFIK/UEMENPRE.BMP",
-    "sha256": "fa13974802bd379d81a82048d262e7bc110e98aa5ead915e0256120713d09729"
+    "sha256": "6aea2e2cd8c615b6f48c62e20e473d39328fa0ca64f77c58961aaea09813159a"
   },
   {
     "path": "GRAFIK/UERECHT.BMP",
@@ -4558,7 +4560,7 @@
     "source": "art/ueschbut.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHBUT.png",
     "file": "pack/GRAFIK/UESCHBUT.BMP",
-    "sha256": "0a74418e0cd237266fc117812556bd8c2ca58a025516c1ddc8a107e5ae0c504f"
+    "sha256": "1736cd71a9560f5be09ddfecb51f207e25082f4c4f43d0cd5e38ca774fe3259b"
   },
   {
     "path": "GRAFIK/UESCHPRE.BMP",
@@ -4569,54 +4571,54 @@
     "source": "art/ueschpre.webp",
     "preview": "browser/previews/de/GRAFIK/UESCHPRE.png",
     "file": "pack/GRAFIK/UESCHPRE.BMP",
-    "sha256": "25178e04737ad32ea23b35e8ef36137caccf900c15c5e06eccc766d4280fab8d"
+    "sha256": "8b4c99e74ad9b7b2992c1515f555b3b769d18fef6a8c7645acef11cd768d0807"
   },
   {
     "path": "GRAFIK/UESMAMEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uesmamen.webp",
     "truecolor": "hd/GRAFIK/UESMAMEN.png",
     "preview": "browser/previews/de/GRAFIK/UESMAMEN.png",
     "file": "pack/GRAFIK/UESMAMEN.BMP",
-    "sha256": "83e9e6ebd8b4382524ec9a0ce531209f6f46570601d46fb46ce124b616260cf1"
+    "sha256": "d6b82b57ac2fb32a8a32bfe586d1f473dbf64e0c17d6aae28b7e6a984281771c"
   },
   {
     "path": "GRAFIK/UESMANS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uesmans.webp",
     "truecolor": "hd/GRAFIK/UESMANS.png",
     "preview": "browser/previews/de/GRAFIK/UESMANS.png",
     "file": "pack/GRAFIK/UESMANS.BMP",
-    "sha256": "809b3b18a4c346da12e2680313e91a75a2d8be36aaed81acaee23c616480140d"
+    "sha256": "c91b9b5acd2a0046b26d2f8cc5ead15392a0ffc00a9cee3fe9a4634e24c60e41"
   },
   {
     "path": "GRAFIK/UESMAPRE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uesmapre.webp",
     "preview": "browser/previews/de/GRAFIK/UESMAPRE.png",
     "file": "pack/GRAFIK/UESMAPRE.BMP",
-    "sha256": "5dc34fbba823f3b1517890b81d0f698a986eeab0998f8de43bacc8a1aa48ce9c"
+    "sha256": "fc802cd0a0764a2cc0bfb6afba2029501dfc0e6ec49c7dff598190c082774caa"
   },
   {
     "path": "GRAFIK/UESMAUEB.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-uesmaueb.webp",
     "truecolor": "hd/GRAFIK/UESMAUEB.png",
     "preview": "browser/previews/de/GRAFIK/UESMAUEB.png",
     "file": "pack/GRAFIK/UESMAUEB.BMP",
-    "sha256": "6a641bfc583fe98e74ea5abd689daa104509951a5d6f8d2b851ba78c7faa305b"
+    "sha256": "743565e3fbe8d933e96837147b3128df714aaa559d79341070bc65a8feb0f0ea"
   },
   {
     "path": "GRAFIK/URLAUBER.BMP",
@@ -4650,7 +4652,7 @@
     "source": "art/island-icon.webp",
     "preview": "browser/previews/de/HOLIDA1A.png",
     "file": "pack/HOLIDA1A.ICO",
-    "sha256": "d9daf2d29f7386edca99dd909671f8ef6356a21e77b43112c492f7b3ab022431"
+    "sha256": "43dc4dbb34c9f13f18c430a838838078d233341fa534390a3cedb938802a605c"
   },
   {
     "path": "MAPS/TUTORIAL.MAP",
@@ -9058,7 +9060,7 @@
     "source": "art/installer-icon.webp",
     "preview": "browser/previews/en/INSTALL.png",
     "file": "english-overlay/INSTALL.ICO",
-    "sha256": "783f578ce2aab6b64c4e11bcb652b96e057c857fbf7afcbb910123761ac8d009"
+    "sha256": "ef7ac572372bc0abae36100eca648b3315a46a8e9887bf9e662342875cb47a18"
   },
   {
     "path": "MAPS/TUTORIAL.MAP",
@@ -12130,7 +12132,7 @@
     "truecolor": "hd/UPGRADE/credits.png",
     "preview": "browser/previews/en/UPGRADE/credits.png",
     "file": "english-overlay/UPGRADE/credits.bmp",
-    "sha256": "7b669a6c570749882e55b1b8a52c5f08091f0b8ecb746bc926496c8ea294f075"
+    "sha256": "5f8332707e473cd9e5e86f95279c2e7d2c21087663ec6395b24f3b893fedaa68"
   },
   {
     "path": "UPGRADE/datwin1d.bmp",
@@ -12142,7 +12144,7 @@
     "truecolor": "hd/UPGRADE/datwin1d.png",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
-    "sha256": "85e22fa7f71eb60c59007f887f53c3ea14f562778f5f551a82a47ef56a964e2d"
+    "sha256": "9baa6aa98dde063575b7e549d879470e3c0640e521f0ce8bf55563dcb31231cc"
   },
   {
     "path": "UPGRADE/ereign10.dat",
@@ -12266,29 +12268,29 @@
     "truecolor": "hd/UPGRADE/startsz1.png",
     "preview": "browser/previews/en/UPGRADE/startsz1.png",
     "file": "english-overlay/UPGRADE/startsz1.bmp",
-    "sha256": "8ac6f56834f398dad520472ad620b4f39ce8f72895e0423d2d2ebc5d5df351b7"
+    "sha256": "62173b6005aa8a1db955558d1ae4288a999c005eabc1034c4415fe7a358f2274"
   },
   {
     "path": "UPGRADE/strakn2.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "English",
     "source": "art/control-strakn2.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2.png",
     "file": "english-overlay/UPGRADE/strakn2.bmp",
-    "sha256": "a9972e07d60e41e2dfa5b38c3b4acc0000975aa906973f9626e8c467d35e68e3"
+    "sha256": "9c5713c8727098c3bf80bc3170d65dccafbbcbbbb17dbfc6e30e618329dbc128"
   },
   {
     "path": "UPGRADE/strakn2p.bmp",
     "kind": "bmp",
     "status": "draft",
-    "method": "Vector artwork fitted to the native control bounds",
+    "method": "Prerendered icons fitted to the native control bounds",
     "edition": "English",
     "source": "art/control-strakn2p.webp",
     "preview": "browser/previews/en/UPGRADE/strakn2p.png",
     "file": "english-overlay/UPGRADE/strakn2p.bmp",
-    "sha256": "0deb1be8dc1ecd5a55b0dfac932a428681944ee422e9568fd504b4df615ab088"
+    "sha256": "04b9ad736041f799f5fcf49b4ede348625d4f06608c56aa49928343389b62b83"
   },
   {
     "path": "UPGRADE/szenario.txt",

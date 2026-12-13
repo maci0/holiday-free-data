@@ -3,7 +3,7 @@ from collections.abc import Sequence
 import json
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageEnhance, ImageFilter, ImageOps
 
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
@@ -173,87 +173,41 @@ def coordinates(frame: int) -> tuple[int, int]:
     return index % 2 * WIDTH * 2, index // 2 * HEIGHT
 
 
-def painted_sprite(
+def sprite_color(tile: Image.Image) -> Image.Image:
+    # Reserve pure black for cleared pixels even in deep shadows after downsampling.
+    color = tile.convert("RGB")
+    color.paste((30, 42, 48), mask=color.convert("L").point(lambda level: 0 if level else 255))
+    return color
+
+
+def village_sprite(
     master: Image.Image, cell: int, columns: int, size: tuple[int, int] = (60, HEIGHT - 1),
 ) -> tuple[Image.Image, Image.Image]:
     column, row = cell % columns, cell // columns
     width, height = master.width // columns, master.height // columns
-    crop = master.crop((column * width, row * height,
-                        (column + 1) * width, (row + 1) * height)).convert("RGB")
-    # Key the even teal matte before resizing so it does not bleed into the native mask.
-    matte_color = Image.new("RGB", crop.size, (37, 63, 74))
-    red, green, blue = ImageChops.difference(crop, matte_color).split()
-    alpha = ImageChops.lighter(ImageChops.lighter(red, green), blue)
-    alpha = alpha.point(lambda difference: 255 if difference > 25 else 0)
-    crop.putalpha(alpha)
-    trim = alpha.getbbox()
-    assert trim is not None, cell
+    crop = master.crop((column * width, row * height, (column + 1) * width, (row + 1) * height))
+    trim = crop.getchannel("A").getbbox()
+    assert trim and min(trim[:2]) > 0 and trim[2] < width and trim[3] < height, cell
     sprite = ImageOps.contain(crop.crop(trim), size, Image.Resampling.LANCZOS)
     silhouette = sprite.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
-    return sprite.convert("RGB"), silhouette
+    return sprite_color(sprite), silhouette
 
 
 def paste_masked_tile(sheet: Image.Image, tile: Image.Image, x: int, y: int) -> None:
     mask = tile.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
     assert x + 2 * WIDTH <= sheet.width and y + tile.height <= sheet.height
-    sheet.paste(tile.convert("RGB"), (x, y), mask)
+    sheet.paste(sprite_color(tile), (x, y), mask)
     bounds = (x + WIDTH, y, x + 2 * WIDTH, y + tile.height)
     sheet.paste("white", bounds)
     sheet.paste("black", bounds, mask)
 
 
-def river_bridge(frame: int) -> Image.Image:
-    scale = 8
-    bridge = Image.new("RGBA", (WIDTH * scale, RIVER_BRIDGE_HEIGHT * scale))
-    draw = ImageDraw.Draw(bridge)
-
-    def point(t: float, across: float, depth: float = 0) -> tuple[int, int]:
-        return round((16 + 32*t - across*.45)*scale), round((15 + 16*t + across*.90 + depth)*scale)
-
-    def deck(width: float, depth: float, fill: str) -> None:
-        draw.polygon([point(t,a,depth) for t,a in ((0,-width),(1,-width),(1,width),(0,width))], fill=fill)
-
-    deck(3.6, 3, "#5f4234")
-    deck(3.6, 0, "#aa8259" if frame < 2 else "#a98d6a")
-    for step in range(1, 8):
-        t = step / 8
-        draw.line((point(t,-3.4),point(t,3.4)), fill="#795c45", width=4)
-    for edge in (-3.5,3.5):
-        draw.line((point(0,edge,-2),point(1,edge,-2)), fill="#ebd2a1", width=9)
-        for t in (0,.33,.67,1):
-            draw.line((point(t,edge,-2),point(t,edge,1)), fill="#654a37", width=7)
-    return ImageOps.mirror(bridge) if frame % 2 else bridge
-
-
-def sea_bridge(frame: int) -> Image.Image:
-    scale = 8
-    art = Image.new("RGBA", (WIDTH * scale, SEA_BRIDGE_HEIGHT * scale))
-    draw = ImageDraw.Draw(art)
-    start, end = ((0, 9), (9, 0), (9, 0), (0, 9), (0, 0), (0, 0))[frame]
-
-    def point(t: float, across: float, depth: float = 0) -> tuple[int, int]:
-        return (round((16 + 32*t - across*.45)*scale),
-                round((15 + start + (16 + end-start)*t + across*.90 + depth)*scale))
-
-    for t in (.24, .76):
-        draw.polygon((point(t,-2), point(t,2), point(t,2,7), point(t,-2,7)), fill="#646b65")
-    for width, depth, color in ((4, 3, "#576468"), (4, 0, "#9c9585"), (2.8, 0, "#6b685d")):
-        draw.polygon([point(t, a, depth) for t,a in ((0,-width),(1,-width),(1,width),(0,width))],
-                     fill=color)
-    for across in (-3.8, 3.8):
-        draw.line((point(0,across,-2),point(1,across,-2)), fill="#e1d5ab", width=9)
-        for t in (0,.33,.67,1):
-            draw.line((point(t,across,-2),point(t,across,1)), fill="#686f65", width=7)
-    draw.line((point(.07,0), point(.93,0)), fill="#d3c4a2", width=4)
-    return ImageOps.mirror(art) if frame % 2 else art
-
-
 def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Image.Image:
     sheet = Image.new("RGB", size)
     with Image.open(art / "resort-buildings.webp") as master:
-        buildings = [painted_sprite(master, cell, 4) for cell in range(16)]
+        buildings = [village_sprite(master, cell, 4) for cell in range(16)]
     with Image.open(art / "island-services.webp") as master:
-        palm, *services = [painted_sprite(master, cell, 2) for cell in range(4)]
+        palm, *services = [village_sprite(master, cell, 2) for cell in range(4)]
     sprites = [palm, *buildings, *services]
     assert len(sprites) == VARIANT_COUNT
     for index, (sprite, silhouette) in enumerate(sprites):
@@ -348,19 +302,24 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
                                      bridge_y + bridge_gallery_height + landmark_gallery.height))
         gallery.alpha_composite(leisure_master, ((gallery.width-leisure_master.width)//2, 0))
         gallery.alpha_composite(details, ((gallery.width-details.width)//2, leisure_master.height))
-        for frame in range(4):
-            bridge = river_bridge(frame)
-            left = (gallery.width - WIDTH*32)//2 + frame*WIDTH*8
-            gallery.alpha_composite(bridge, (left, bridge_y))
-            native = bridge.resize((WIDTH,RIVER_BRIDGE_HEIGHT), Image.Resampling.LANCZOS)
-            paste_masked_tile(sheet, native, frame*WIDTH*2, RIVER_BRIDGE_Y)
-        for frame in range(6):
-            span = sea_bridge(frame)
-            gallery.alpha_composite(span, (frame * WIDTH * 8, bridge_y + RIVER_BRIDGE_HEIGHT * 8))
-            native = span.resize((WIDTH, SEA_BRIDGE_HEIGHT), Image.Resampling.LANCZOS)
-            paste_masked_tile(sheet, native, frame % 3 * WIDTH * 2, SEA_BRIDGE_Y + frame // 3 * SEA_BRIDGE_HEIGHT)
+        with Image.open(art / "bridges.webp") as spans:
+            assert spans.size == (5 * WIDTH * scale, SEA_BRIDGE_HEIGHT * scale)
+            for height, slots, row, columns in (
+                (RIVER_BRIDGE_HEIGHT, (0, 0, 1, 1), RIVER_BRIDGE_Y, 4),
+                (SEA_BRIDGE_HEIGHT, (2, 3, 3, 2, 4, 4), SEA_BRIDGE_Y, 3),
+            ):
+                left = (gallery.width - len(slots)*WIDTH*scale)//2
+                for frame, slot in enumerate(slots):
+                    x = slot * WIDTH * scale
+                    span = spans.crop((x, 0, x+WIDTH*scale, height*scale))
+                    if frame % 2:
+                        span = ImageOps.mirror(span)
+                    gallery.alpha_composite(span, (left + frame*WIDTH*scale, bridge_y))
+                    native = span.resize((WIDTH, height), Image.Resampling.LANCZOS)
+                    paste_masked_tile(sheet, native, frame % columns * WIDTH * 2, row + frame // columns * height)
+                bridge_y += height * scale
         gallery.alpha_composite(landmark_gallery, ((gallery.width - landmark_gallery.width) // 2,
-                                                   bridge_y + bridge_gallery_height))
+                                                   bridge_y))
         gallery.save(art / "building-details.webp", lossless=True)
 
         def piece(x: int, y: int, width: int, height: int) -> Image.Image:

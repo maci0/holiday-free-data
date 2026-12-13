@@ -7,12 +7,44 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import bmesh
 import bpy
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import IDENTITY, PIXEL, ROOT, SCALE, Model, lantern, material, planting, setup, sphere
+from landmark_render import IDENTITY, MATERIALS, PIXEL, ROOT, SCALE, Model, lantern, material, planting, render_frame, setup, socket, sphere
+
+
+def sprite_scene(width: int, height: int, origin: int) -> bpy.types.Scene:
+    setup()
+    scene = bpy.context.scene
+    assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
+    scene.render.resolution_x = width * SCALE
+    scene.render.resolution_y = height * SCALE
+    scene.camera.data.ortho_scale = width * PIXEL
+    scene.camera.data.shift_y = (origin - height / 2) / width
+    return scene
+
+
+def water(name: str, color: str, shimmer: float) -> None:
+    """Broken sunlight on the pool floor, independent of the surface ripples."""
+    material(name, color, vary=.47, grain=.5, rough=.23)
+    tree = MATERIALS[name].node_tree
+    assert tree is not None
+    noise = next(node for node in tree.nodes if node.type == "TEX_NOISE")
+    shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    cells = tree.nodes.new("ShaderNodeTexVoronoi")
+    assert isinstance(cells, bpy.types.ShaderNodeTexVoronoi)
+    cells.feature = "DISTANCE_TO_EDGE"
+    cells.voronoi_dimensions = "2D"
+    socket(cells.inputs, "Scale").default_value = .4
+    tree.links.new(noise.outputs["Color"], socket(cells.inputs, "Vector"))
+    light = tree.nodes.new("ShaderNodeMapRange")
+    socket(light.inputs, "From Max").default_value = .055
+    socket(light.inputs, "To Min").default_value = shimmer
+    socket(light.inputs, "To Max").default_value = 0
+    tree.links.new(socket(cells.outputs, "Distance"), light.inputs["Value"])
+    socket(shader.inputs, "Emission Color").default_value = (.38, 1, .92, 1)
+    tree.links.new(light.outputs["Result"], shader.inputs["Emission Strength"])
 
 
 def umbrella(m: Model, x: float, y: float, fabric: str, base: float = 0) -> None:
@@ -23,6 +55,7 @@ def umbrella(m: Model, x: float, y: float, fabric: str, base: float = 0) -> None
             (x + 2.9 * math.cos(t), y + 2.9 * math.sin(t), base + 3.1)
             for t in (i * math.pi / 5, (i + 1) * math.pi / 5)
         ]
+        m.beam("ivory", (x, y, base + 4.32), edge[0], .08)
         m.solid(
             fabric if i % 2 else "ivory",
             [(x, y, base + 4.3), *edge, *((u, v, z - 0.46) for u, v, z in edge)],
@@ -53,6 +86,9 @@ def pool(m: Model, x: float, y: float, w: float, h: float, lanes: int) -> None:
         at = y + (i + 0.5) * h / lanes
         m.box("ivory", (x - 1.25, at - 0.72, 0.3), (x + 0.18, at + 0.72, 1.15))
         m.box("blue", (x - 1.25, at - 0.72, 1.15), (x + 0.18, at + 0.72, 1.32))
+        m.box("lane", (x + 2, at - .17, .5), (x + w - 2, at + .17, .52))
+        for end in (x + 2, x + w - 2):
+            m.box("lane", (end - .18, at - 1.15, .5), (end + .18, at + 1.15, .53))
     for offset in (2, 3.6):
         m.beam("ivory", (x + w - offset, y + h - 1, 0.4), (x + w - offset, y + h - 0.85, 2.2), 0.24)
         m.beam("ivory", (x + w - offset, y + h - 0.85, 2.2), (x + w - offset, y + h + 0.8, 1.3), 0.24)
@@ -62,11 +98,22 @@ def tennis(m: Model, x: float, y: float, w: float, h: float, surface: str) -> No
     m.box("path", (x - 1, y - 1, 0), (x + w + 1, y + h + 1, 0.14))
     m.box(surface, (x, y, 0.1), (x + w, y + h, 0.25))
     center = y + h / 2
-    for j in (y + 1.8, y + h * 0.29, y + h * 0.71, y + h - 1.8):
+    for j in (y + 1.8, y + h - 1.8):
         m.box("ivory", (x + 1.5, j - 0.21, 0.25), (x + w - 1.5, j + 0.21, 0.29))
     for j in (x + 1.5, x + w - 1.5):
         m.box("ivory", (j - 0.21, y + 1.6, 0.26), (j + 0.21, y + h - 1.6, 0.3))
-    m.box("ivory", (x + w / 2 - 0.2, y + h * 0.29, 0.25), (x + w / 2 + 0.2, y + h * 0.71, 0.29))
+    if surface != "sand":
+        for j in (y + h * .26, y + h * .74):
+            m.box("ivory", (x + 3, j - .18, .25), (x + w - 3, j + .18, .29))
+        for j in (x + 3, x + w - 3):
+            m.box("ivory", (j - .18, y + 1.8, .25), (j + .18, y + h - 1.8, .29))
+        m.box("ivory", (x+w/2-.18, y+h*.26, .25), (x+w/2+.18, y+h*.74, .29))
+        # Backstop nets are open at both sidelines.
+        for end in (y-.7, y+h+.7):
+            for j in range(5):
+                m.frustum("bronze", (x+w*j/4, end), 0, 4.2, .16, .13, 8)
+            for z in (1, 2, 3, 4):
+                m.beam("copperdark", (x, end, z), (x+w, end, z), .13 if z < 4 else .27)
     for j in (x + 0.3, x + w - 0.3):
         m.frustum("bronze", (j, center), 0.2, 2.9, 0.24, 0.2, 8)
     for i in range(1, int(w)):
@@ -91,6 +138,18 @@ def pavilion(m: Model) -> None:
     m.box("ivory", (-4.5, -4.5, 10.6), (4.5, 4.5, 12.3))
     m.taper("blue", (-5.5, -5.5, 12.3), (5.5, 5.5, 15.2), (0.06, 0.06))
     m.frustum("gold", (0, 0), 15.1, 16.7, 0.36, 0.1, 8)
+    for i in range(-10, 11):
+        m.beam("tile", (i, 11.6, 6.93), (i*.45, 5.22, 10.62), .29)
+        m.beam("tile", (11.6, i, 6.93), (5.22, i*.45, 10.62), .29)
+    for turn in range(4):
+        face = Matrix.Rotation(turn * math.pi/2, 4, "Z")
+        m.box("glass", (4.5, -3.7, 10.8), (4.6, 3.7, 12.1), face)
+        for i in range(-3, 4):
+            m.box("ivory", (4.55, i-.12, 10.8), (4.68, i+.12, 12.1), face)
+        for i in range(-10, 11, 2):
+            m.box("ivory" if i%4 else "coral", (11.3, i-1, 5.9), (11.6, i+1, 6.88), face)
+        for i in (-9, 9):
+            m.beam("teak", (9, i, 4), (9, i*.72, 6.3), .5, face)
     for side in (-1, 1):
         m.beam("coping", (side * 11.6, 11.6, 7), (side * 5.2, 5.2, 10.7), 0.52)
         m.beam("coping", (11.6, side * 11.6, 7), (5.2, side * 5.2, 10.7), 0.52)
@@ -103,6 +162,9 @@ def sports(m: Model, kind: int) -> None:
     elif kind == 64:
         pool(m, -25, -25, 20, 43, 4)
         pool(m, 8, 6, 15, 17, 2)
+        m.box("deck", (7, -26, 0), (26, 4, .18))
+        for y in range(-25, 4):
+            m.box("teak", (7, y, .18), (26, y+.07, .2))
         for y in (-22, -11, 0):
             umbrella(m, 13, y, "coral")
             for dy in (-2.1, 2.1):
@@ -113,8 +175,16 @@ def sports(m: Model, kind: int) -> None:
     elif kind == 65:
         tennis(m, -24, -27, 17, 54, "blue")
         tennis(m, 7, -27, 17, 54, "clay")
+        m.box("paving", (-3, -30, 0), (3, 30, .1))
         for y in (-21, -8, 8, 21):
-            bench(m, 0, y, math.pi / 2)
+            bench(m, 0, y, math.copysign(math.pi / 2, y))
+            umbrella(m, -2 if y > 0 else 2, y, "coral" if y > 0 else "blue")
+        for x in (-15, 15):
+            for i in (-4, 0, 4):
+                m.frustum("bronze", (x+i, -30), 0, 8, .25, .2, 8)
+                m.box("slate", (x+i-1.6, -30.4, 7.6), (x+i+1.6, -29.7, 9.3))
+                for j in (-1, 0, 1):
+                    m.box("lamp", (x+i+j-.36, -29.7, 8), (x+i+j+.36, -29.5, 8.9))
         for x in (-27, 27):
             for y in (-24, 24):
                 lantern(m, x, y, 0)
@@ -135,9 +205,24 @@ def sports(m: Model, kind: int) -> None:
 
 
 def cluster(m: Model, mat: str, center, axes, part: str) -> None:
-    bm = m.mesh(mat, part)
-    verts = bmesh.ops.create_icosphere(bm, subdivisions=2, radius=1)["verts"]
-    m._place(bm, verts, Matrix.Translation(center) @ Matrix.Diagonal((*axes, 1)), True)
+    sphere(m, mat, center, axes, IDENTITY, part)
+
+
+def footbridge(m: Model) -> None:
+    # The deck rises from both paths so the red handrails read against the water.
+    for x in range(-39, 39):
+        z = .35 + 5 * math.cos((x+.5) * math.pi/78)
+        m.box("deck", (x, -22, z-.43), (x+.94, -16, z))
+    for y in (-21.8, -16.2):
+        for x in range(-39, 40, 6):
+            z = .35 + 5 * math.cos(x * math.pi/78)
+            m.frustum("teak", (x, y), 0, z+.1, .56, .46, 8)
+            m.frustum("vermilion", (x, y), z, z+3.2, .36, .33, 8)
+            m.frustum("gold", (x, y), z+3.2, z+3.75, .48, .18, 8)
+            if x < 39:
+                end = .35 + 5 * math.cos((x+6) * math.pi/78)
+                for dz, width in ((-.45, .95), (1.3, .23), (2.8, .58)):
+                    m.beam("vermilion", (x, y, z+dz), (x+6, y, end+dz), width)
 
 
 def garden(m: Model, flowers: bool) -> None:
@@ -185,6 +270,12 @@ def garden(m: Model, flowers: bool) -> None:
         m.frustum("ivory", (0, 0), 0.3, 1.7, 10, 10.4, 40)
         m.frustum("pool", (0, 0), 1.65, 1.77, 9.25, 9.25, 40)
         m.frustum("ivory", (0, 0), 1.7, 10, 2, 0.7, 24)
+        for k in range(8):
+            t = math.tau*k/8
+            jet = [((8.7-.53*i)*math.cos(t), (8.7-.53*i)*math.sin(t), 1.8+1.72*i-.135*i*i)
+                   for i in range(11)]
+            for start, end in zip(jet, jet[1:]):
+                m.beam("foam", start, end, .23)
         for z, r in ((5, 5.7), (9, 3.2)):
             m.frustum("coping", (0, 0), z - 1.5, z, r * 0.34, r, 24)
             m.frustum("aqua", (0, 0), z, z + 0.2, r, r, 24)
@@ -205,6 +296,7 @@ def garden(m: Model, flowers: bool) -> None:
                 r = 1 + 0.085 * math.sin(3 * t) + 0.055 * math.sin(5 * t)
                 ring.append((rx * r * math.cos(t), ry * r * math.sin(t)))
             m.prism(mat, ring, 0, z)
+        footbridge(m)
         for i in range(94):
             x, y = rng.uniform(-24, 24), rng.uniform(-30, 30)
             if x * x + y * y < 24**2:
@@ -214,7 +306,12 @@ def garden(m: Model, flowers: bool) -> None:
             if 0 < t < 0.7:
                 continue
             x, y = 31 * math.cos(t), 34 * math.sin(t)
+            if abs(y + 19) < 7:
+                continue
             planting(m, x, y, rng.uniform(1.8, 3.6), 0.15)
+            for j in range(9):
+                u, v = x*.83 + rng.uniform(-1.9, 1.9), y*.83 + rng.uniform(-1.9, 1.9)
+                m.beam("leaf", (u, v, .23), (u+rng.uniform(-1,1), v+.35, rng.uniform(1.4, 3.4)), .22)
             sphere(m, "pavers", (x * 0.9, y * 0.9, 0.15), (2.3, 1.8, 1.1), IDENTITY)
             if i % 3 == 0:
                 m.frustum("teak", (x, y), 0.1, 6, 0.7, 0.5, 8)
@@ -231,12 +328,19 @@ def garden(m: Model, flowers: bool) -> None:
             if i % 4 == 0:
                 for y in (5, 13):
                     m.frustum("teak", (i, y), 0.2, 2.1, 0.55, 0.55, 10)
-        for i in range(15):
-            x, y = rng.uniform(-14, 0), rng.uniform(-19, -9)
+        for i in range(35):
+            a = i * 2.4
+            r = 1.85 * math.sqrt(i % 18)
+            x = (-13 if i < 18 else 7) + r*math.cos(a)
+            y = (6 if i < 18 else 20) + r*math.sin(a)
             z = 0.42 + i * .012
             m.frustum("leaf", (x, y), z - .08, z, 1.32, 1.38, 14, smooth=False)
             if i % 3 == 0:
-                sphere(m, "pink", (x, y, z + 0.24), (0.75, 0.75, 0.6), IDENTITY)
+                for k in range(5):
+                    t = k * math.tau / 5
+                    sphere(m, "pink" if i < 18 else "ivory", (x+.48*math.cos(t), y+.48*math.sin(t), z+.32),
+                           (.45, .45, .48), IDENTITY)
+                sphere(m, "pollen", (x, y, z+.62), (.34, .34, .34), IDENTITY)
 
 
 def main() -> None:
@@ -245,7 +349,7 @@ def main() -> None:
         for size, kinds in enumerate(((6, 7, 9, 58), (64, 65), (79, 80)), 1):
             frames = []
             for kind in kinds:
-                setup()
+                sprite_scene(64*size, 32*size+16, 16*size+16)
                 for name, color in (
                     ("ivory", "#fff2d7"),
                     ("blue", "#216499"),
@@ -253,6 +357,7 @@ def main() -> None:
                     ("teak", "#86442a"),
                     ("tile", "#ce5629"),
                     ("coral", "#ef422e"),
+                    ("vermilion", "#da301f"),
                     ("goldpetal", "#ffab18"),
                     ("pink", "#f51c64"),
                     ("canopy", "#4c7835"),
@@ -262,13 +367,9 @@ def main() -> None:
                     ("foam", "#dcfafa"),
                 ):
                     material(name, color)
-                material("pool", "#179eb8", vary=0.54, grain=0.65, rough=0.22)
-                material("lagoon", "#277f92", vary=0.35, grain=0.28, rough=0.3)
-                scene = bpy.context.scene
-                scene.render.resolution_x = 64 * size * SCALE
-                scene.render.resolution_y = (32 * size + 16) * SCALE
-                scene.camera.data.ortho_scale = 64 * size * PIXEL
-                scene.camera.data.shift_y = 8 / (64 * size)
+                material("lane", "#197b99", rough=.3)
+                water("pool", "#0caac8", .46)
+                water("lagoon", "#148583", .17)
                 m = Model()
                 r = 16 * size
                 m.box("sand" if kind == 58 else "grass", (-r, -r, -0.1), (r, r, 0))
@@ -276,10 +377,10 @@ def main() -> None:
                     garden(m, kind == 79)
                 else:
                     sports(m, kind)
-                m.finish({"paving": 0.06, "teak": 0.08, "hedge": 0.16, "ivory": 0.06})
+                m.finish({"paving": 0.06, "teak": 0.08, "hedge": 0.16, "ivory": 0.06, "deck": .04,
+                          "vermilion": .045, "bronze": .03, "gold": .035, "slate": .04})
                 frame = f"{tmp}/{kind}.png"
-                scene.render.filepath = frame
-                bpy.ops.render.render(write_still=True)
+                render_frame(frame)
                 frames.append(frame)
             strip = f"{tmp}/strip-{size}.png"
             subprocess.run(["magick", *frames, "+append", strip], check=True)

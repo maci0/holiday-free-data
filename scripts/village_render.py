@@ -1,0 +1,402 @@
+"""Render the sixteen village lots and four island services at the map camera angle."""
+
+from math import cos, pi, sin, tau
+from pathlib import Path
+from random import Random
+import sys
+from tempfile import TemporaryDirectory
+
+from mathutils import Matrix, Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from garden_render import pavilion, pool, sprite_scene, tennis, umbrella, water
+from landmark_render import IDENTITY, ROOT, Model, lantern, material, planting, render_frame, save_sheet, sphere
+from palm_render import palm
+from resort_render import flower_box, hotel, roof, site, windows
+
+
+def palette() -> None:
+    for name, color in (
+        ("teak", "#804027"),
+        ("stucco", "#f4c579"),
+        ("ivory", "#fff2d7"),
+        ("turquoise", "#008d8b"),
+        ("aqua", "#58c4ca"),
+        ("sky", "#70c7d2"),
+        ("clay", "#df5527"),
+        ("tile", "#d64621"),
+        ("coral", "#ef3029"),
+        ("pink", "#f72675"),
+        ("golden", "#ffb426"),
+        ("blue", "#215299"),
+        ("depth", "#135472"),
+        ("lane", "#167a98"),
+        ("bark", "#a66136"),
+        ("scar", "#dea457"),
+        ("rib", "#dabf45"),
+        ("coconut", "#fa8722"),
+        ("husk", "#932a14"),
+        ("flower", "#ff4528"),
+    ):
+        material(name, color)
+    for i, color in enumerate(("#094e40", "#137744", "#43a130", "#88c82e", "#cadd42")):
+        material(f"blade{i}", color, grain=2, vary=0.28, rough=0.38, glow=0.045)
+    material("sea", "#114d67", rough=0.2, metal=0.28)
+    water("pool", "#0caac8", 0.46)
+
+
+def forecourt(m: Model, surface: str = "paving") -> None:
+    m.box("bedrock", (-14, -14, -0.7), (14, 14, -0.22))
+    m.box(surface, (-14, -14, -0.22), (14, 14, 0))
+    for side in (-1, 1):
+        planting(m, 11, 11 * side, 2.5, 0)
+        flower_box(m, 12, 6 * side, 0.05, IDENTITY)
+    lantern(m, -9, 12, 0)
+
+
+def cabin(m: Model, style: int) -> None:
+    forecourt(m, "lawn" if style != 15 else "paving")
+    color = {1: "clay", 2: "blue", 15: "turquoise"}[style]
+    m.box("plinth", (-8, -10, 0), (8, 10, 0.75))
+    m.box("stucco" if style == 1 else "ivory", (-8, -10, 0.75), (8, 10, 9))
+    roof(m, 0, 9.4, 10, 12, color)
+    windows(m, 8, (-5.8, 5.8), 2.4, 0)
+    windows(m, 10, (-4, 4), 2.4, pi / 2)
+    for y in (-5.8, 5.8):
+        flower_box(m, 8.35, y, 1.1, IDENTITY)
+    for j in range(-5, 6):
+        m.box("deck", (7.95, j * 0.85 - 0.4, 0.4), (11.6, j * 0.85 + 0.4, 0.95))
+    m.box("teak", (8, -2.3, 0.9), (8.2, 2.3, 7.1))
+    m.box("sea", (8.18, -1.9, 1), (8.26, 1.9, 6.65))
+    m.box("gold", (8.26, 1.23, 2.9), (8.57, 1.55, 4))
+    for step in range(3):
+        m.box("coping", (11.5, -3, 0), (13.9 - 0.8 * step, 3, 0.3 * (step + 1)))
+    for y in (-4.2, 4.2):
+        m.frustum("ivory", (11, y), 0.95, 7.5, 0.32, 0.26, 24)
+        m.frustum("teak", (11, y), 0.95, 2, 0.49, 0.42, 24)
+    for i in range(-5, 5):
+        cloth = "ivory" if i % 2 else ("coral" if style == 15 else color)
+        m.beam(cloth, (8, i + 0.5, 8.15), (12, i + 0.5, 7.2), 1, depth=0.3)
+        m.box(cloth, (11.8, i, 6.45), (12.05, i + 1, 7.3))
+    # Louvered dormer and a folded zinc cap above the porch.
+    m.box("ivory", (1, -3.5, 10.3), (7.8, 3.5, 13.3))
+    m.box("sea", (7.8, -3, 10.6), (7.95, 3, 13.1))
+    for j in range(4):
+        m.box("coping", (7.95, -3, 10.9 + j * 0.58), (8.26, 3, 11.08 + j * 0.58))
+    m.taper(color, (0.4, -4, 13.3), (8.4, 4, 15.4), (0.94, 0.02))
+    for side in (-1, 1):
+        m.beam("ivory", (8.38, side * 4, 13.27), (8.18, 0, 15.4), 0.36)
+        for i in range(3):
+            x = side * (1 + 2 * i)
+            m.beam(color, (x, 12.02, 9.43), (x * 0.05, 8.68, 14.18), 0.28)
+    if style == 15:
+        # A compass rose over the tour office entrance.
+        dial = Matrix.Translation((8.25, 0, 12.1)) @ Matrix.Rotation(pi / 2, 4, "Y")
+        m.frustum("gold", (0, 0), 0, 0.5, 1.8, 1.8, 48, dial)
+        m.frustum("sea", (0, 0), 0.5, 0.6, 1.56, 1.56, 48, dial)
+        for a in range(8):
+            m.solid(
+                "ivory",
+                [(0, -0.32, 0.61), (1.42, 0, 0.61), (0, 0.32, 0.61)],
+                [(0, 1, 2)],
+                dial @ Matrix.Rotation(a * pi / 4, 4, "Z"),
+            )
+    else:
+        palm(m, Random(style), Vector((-10, 10 if style == 1 else -10, 0)), 14, 0.27, 7, False)
+
+
+def stalls(m: Model, style: int) -> None:
+    forecourt(m)
+    canopy = {3: "pink", 4: "golden", 5: "clay"}[style]
+    m.box("stucco", (-9, -10, 0), (6, 10, 3.7))
+    m.box("teak", (-10, -12, 3.7), (9.5, 12, 4.2))
+    for j in range(-9, 10, 2):
+        m.box(canopy, (6, j - 0.65, 0.2), (6.23, j + 0.65, 3.65))
+    for j in range(-8, 7, 2):
+        m.box(canopy, (j - 0.65, 10, 0.2), (j + 0.65, 10.23, 3.65))
+    for x in (-6, -3, 0, 3, 6):
+        m.frustum("gold", (x, 11), 4.2, 5.5, 0.4, 0.4, 16)
+        m.frustum("ivory", (x, 11), 5.5, 5.73, 0.42, 0.4, 16)
+    m.box("teak", (-6, 12, 0.3), (-1, 12.4, 6.2))
+    m.box("shadow", (-5.7, 12.4, 0.8), (-1.3, 12.55, 5.85))
+    for j in range(6):
+        w = 2.6 if j % 3 else 3.6
+        m.box("ivory" if j < 5 else "golden", (-5.35, 12.56, 1.5 + j * 0.7), (-5.35 + w, 12.6, 1.63 + j * 0.7))
+    m.box("ivory", (-9, -10, 4.2), (-8, 10, 9))
+    for x in (-8, 5):
+        for y in (-9, 0, 9):
+            m.frustum("teak", (x, y), 4.2, 9.2, 0.43, 0.33)
+    roof(m, 0, 9.25, 8, 11, canopy)
+    for j in range(-10, 10):
+        cloth = "ivory" if j % 4 < 2 else canopy
+        m.beam(cloth, (5, j + 0.5, 8.9), (8.5, j + 0.5, 8.5), 1, depth=0.32)
+        m.box(cloth, (8.36, j, 7.88), (8.62, j + 1, 8.5))
+    for y in range(-8, 9, 2):
+        m.frustum("sea", (8, y), 4.2, 5.1, 0.62, 0.82)
+        sphere(m, "golden" if y % 4 else "coral", (8, y, 5.12), (0.77, 0.77, 0.44), IDENTITY)
+    if style == 3:
+        m.frustum("golden", (0, 0), 12.95, 17.5, 0.3, 2.3, 32)
+        sphere(m, "pink", (0, 0, 18.4), (2.44, 2.44, 2.51), IDENTITY)
+    elif style == 4:
+        m.box("courses", (-6, -7, 6), (-2, -3, 15.5))
+        m.box("teak", (-6.4, -7.4, 15.5), (-1.6, -2.6, 16.4))
+    else:
+        for y in (-5, 5):
+            umbrella(m, 10.5, y, "coral", 0.9)
+
+
+def camp(m: Model) -> None:
+    forecourt(m, "sand")
+    palm(m, Random(82), Vector((-9, 9, 0)), 13, 0.32, 8, True)
+    for i, y in enumerate((-6, 4)):
+        x = -3 + i * 5
+        for side in (-1, 1):
+            m.beam("golden" if i else "turquoise", (x, y, 8), (x, y + side * 5, 0.1), 13, depth=0.26)
+            m.beam("ivory", (x + 6, y, 8.4), (x + 6, y + side * 5, 0.1), 0.34)
+            m.solid("straw", [(x + 6, y, 8), (x + 6, y + side * 5, 0), (x + 6, y + side * 2.5, 0)], [(0, 1, 2)])
+        m.solid("shadow", [(x + 5.98, y, 8), (x + 5.98, y + 3, 0), (x + 5.98, y - 3, 0)], [(0, 1, 2)])
+        m.beam("teak", (x - 6.4, y, 8), (x + 6.4, y, 8), 0.36)
+        for sign in (-1, 1):
+            px = x + sign * 6
+            m.beam("ivory", (px, y, 8), (px, y + 5, 0.1), 0.22)
+            m.beam("straw", (px, y + 2.5, 4), (px + sign * 1.3, y + 6.3, 0.1), 0.13)
+            m.box("teak", (px + sign * 1.3 - 0.18, y + 6.1, 0), (px + sign * 1.3 + 0.18, y + 6.42, 0.84))
+        for j in range(4):
+            m.beam("deck", (x - 6.4, y + 1 + j, 6.44 - 1.58 * j), (x + 6.4, y + 1 + j, 6.44 - 1.58 * j), 0.15)
+    for j in range(-4, 5, 2):
+        m.box("deck", (j, 10, 1.8), (j + 1.92, 13, 2.1))
+    for j in (-3, 5):
+        m.box("teak", (j, 10.3, 0), (j + 0.6, 12.7, 1.8))
+    m.frustum("turquoise", (2, 11), 2.1, 3.4, 0.44, 0.4)
+    lantern(m, 4, -1, 0)
+
+
+def marina(m: Model) -> None:
+    for j in range(-15, 15):
+        m.box("deck" if j % 3 else "path", (-13, j, 2), (13, j + 0.94, 2.4))
+    for x in (-12, 12):
+        for y in (-14, -7, 0, 7, 14):
+            m.frustum("teak", (x, y), -2, 4, 0.76, 0.72, 24)
+            m.frustum("ivory", (x, y), 4, 4.5, 0.77, 0.75, 24)
+            if y > -14:
+                m.beam("straw", (x, y - 7, 3.8), (x, y - 3.5, 3), 0.28)
+                m.beam("straw", (x, y - 3.5, 3), (x, y, 3.8), 0.28)
+    m.box("ivory", (-8, -10, 2.4), (6, 8, 11))
+    for z in range(3, 11):
+        m.box("aqua", (6, -10, z), (6.2, 8, z + 0.19))
+    windows(m, 6, (-6, 4), 5.3, 0)
+    windows(m, 8, (-3,), 5.3, pi / 2)
+    roof(m, -1, 11.4, 9, 11, "turquoise")
+    m.box("teak", (6, -3, 2.4), (6.4, 1, 9))
+    m.box("sea", (6.4, -2.4, 3), (6.6, 0.4, 8.4))
+    m.frustum("ivory", (-8, 12), 2.4, 18, 0.32, 0.2)
+    m.solid("coral", [(-8, 12, 18), (-8, 12, 14.4), (-11, 18, 16)], [(0, 1, 2)])
+    lantern(m, 8, 12, 2.4)
+    for i in range(32):
+        a, b = i * tau / 32, (i + 1) * tau / 32
+        m.beam(
+            "coral" if i % 8 < 4 else "ivory",
+            (2 + 1.75 * cos(a), 8.6, 7 + 1.75 * sin(a)),
+            (2 + 1.75 * cos(b), 8.6, 7 + 1.75 * sin(b)),
+            0.85,
+        )
+
+
+def conservatory(m: Model) -> None:
+    forecourt(m)
+    m.box("coping", (-9, -11, 0), (9, 11, 1))
+    m.box("aqua", (-8, -10, 1), (8, 10, 6))
+    for a in range(18):
+        angle = a * pi / 18
+        p, q = (8 * cos(angle), 6 + 8 * sin(angle)), (8 * cos(angle + pi / 18), 6 + 8 * sin(angle + pi / 18))
+        m.solid(
+            "sky" if a % 3 else "turquoise",
+            [(p[0], -10, p[1]), (p[0], 10, p[1]), (q[0], 10, q[1]), (q[0], -10, q[1])],
+            [(0, 1, 2, 3)],
+        )
+        for y in range(-10, 11, 4):
+            m.beam("ivory", (p[0], y, p[1]), (q[0], y, q[1]), 0.32)
+        if a % 3 == 0:
+            m.beam("ivory", (p[0], -10, p[1]), (p[0], 10, p[1]), 0.27)
+        m.solid("sea", [(0, 10, 6), (p[0], 10, p[1]), (q[0], 10, q[1])], [(0, 1, 2)])
+        if a % 2 == 0:
+            m.beam("ivory", (0, 10, 6), (p[0], 10, p[1]), 0.25)
+    for j in range(-10, 11, 4):
+        m.beam("ivory", (8, j, 1), (8, j, 6.25), 0.38)
+        flower_box(m, 8, j, 0.8, IDENTITY)
+    windows(m, 10, (-4, 4), 1.1, pi / 2)
+
+
+def terminal(m: Model) -> None:
+    forecourt(m)
+    m.box("ivory", (-8, -11, 0), (7, 11, 7))
+    windows(m, 7, (-7, 0, 7), 0.9, 0)
+    windows(m, 11, (-3, 3), 0.9, pi / 2)
+    roof(m, 0, 7.5, 9, 13, "blue")
+    m.box("coping", (-8, -10, 7), (-2, -4, 14))
+    m.taper("sea", (-9, -11, 14), (-1, -3, 17), (1.12, 1.12))
+    m.box("ivory", (-10, -12, 17), (0, -2, 17.6))
+    for j in range(5):
+        y = 0.5 + 2 * j
+        m.beam("ivory", (-1, y - 12, 14), (-0.56, y - 12, 17), 0.23)
+        m.beam("ivory", (y - 10, -3, 14), (y - 10, -2.56, 17), 0.23)
+    m.frustum("golden", (-5, -7), 17.6, 18.5, 0.78, 0.42)
+    m.frustum("lamp", (-5, -7), 18.5, 19.4, 0.42, 0.42)
+    m.box("turquoise", (7, -10, 5.8), (11, 10, 6.3))
+    for y in range(-9, 10, 6):
+        m.frustum("ivory", (10.7, y), 0, 6.2, 0.19, 0.21)
+
+
+def lighthouse(m: Model) -> None:
+    forecourt(m, "sandstone")
+    for i, color in enumerate(("limestone", "coral", "ivory", "coral", "ivory")):
+        m.frustum(color, (0, 0), i * 3.8, (i + 1) * 3.8, 6 - i * 0.52, 6 - (i + 1) * 0.52, 80)
+        m.frustum("coping", (0, 0), i * 3.8, i * 3.8 + 0.21, 6.16 - i * 0.52, 6.16 - i * 0.52, 80)
+        m.box("glass", (5.35 - i * 0.52, -0.62, i * 3.8 + 1), (5.96 - i * 0.52, 0.62, i * 3.8 + 2.5))
+    m.frustum("teak", (0, 0), 19, 20, 4.2, 5.45, 80)
+    m.frustum("lamp", (0, 0), 20, 23, 3, 3, 64)
+    for i in range(24):
+        a, b = tau * i / 24, tau * (i + 1) / 24
+        m.frustum("bronze", (5 * cos(a), 5 * sin(a)), 20, 21.6, 0.1, 0.1, 12)
+        m.beam("bronze", (5 * cos(a), 5 * sin(a), 21.6), (5 * cos(b), 5 * sin(b), 21.6), 0.24)
+        if i % 2 == 0:
+            m.frustum("bronze", (3 * cos(a), 3 * sin(a)), 20, 23, 0.17, 0.17, 12)
+    m.frustum("coral", (0, 0), 23, 26, 4.1, 0.23, 56)
+    m.frustum("gold", (0, 0), 26, 27, 0.32, 0.22)
+    for i in range(10):
+        a = i * pi / 5
+        m.beam("teak", (4.02 * cos(a), 4.02 * sin(a), 23.13), (0, 0, 26.2), 0.16)
+        m.beam("teak", (3.8 * cos(a), 3.8 * sin(a), 16.4), (5.23 * cos(a), 5.23 * sin(a), 19.94), 0.34)
+    for i in range(4):
+        m.box("fort", (5.7, -2.6, 0), (10.7 - i, 2.6, 0.24 * (i + 1)))
+    m.box("teak", (4.5, -1.9, 0), (6.1, 1.9, 5))
+    m.box("sea", (5.9, -1.4, 0), (6.2, 1.4, 4.5))
+
+
+def waterworks(m: Model) -> None:
+    forecourt(m)
+    m.box("ivory", (-10, -11, 0), (-2, 5, 8))
+    windows(m, -2, (-6, 1), 1.8, 0)
+    m.box("coping", (-11, -12, 8), (-1, 6, 8.8))
+    for x in (1, 9):
+        for y in (-10, -2):
+            m.frustum("slate", (x, y), 0, 10.2, 0.44, 0.38)
+            m.beam("slate", (x, y, 0.8), (10 - x, y, 10.2), 0.36)
+            m.beam("slate", (x, y, 0.8), (x, -12 - y, 10.2), 0.36)
+    m.frustum("bronze", (5, -6), 9.9, 10.5, 5.5, 6.2, 64)
+    m.frustum("blue", (5, -6), 10.5, 18.5, 6, 6, 64)
+    for z in (10.5, 13, 16, 18.5):
+        m.frustum("ivory", (5, -6), z, z + 0.3, 6.14, 6.14, 64)
+    m.frustum("sky", (5, -6), 18.8, 21, 6.1, 1.1, 64)
+    for i in range(16):
+        a = i * tau / 16
+        m.beam("copper", (5 + 6 * cos(a), -6 + 6 * sin(a), 18.86), (5, -6, 21.46), 0.15)
+    for i in (1, 4, 7):
+        m.box("copper", (-11, i - 12, 8.8), (-4, i - 10, 9.4))
+        for j in range(6):
+            m.box("slate", (-10.6 + j, i - 11.9, 9.4), (-10 + j, i - 10.1, 9.54))
+    m.frustum("bronze", (5, -6), 21, 21.55, 1.1, 1.1)
+    for x in (4, 6):
+        m.frustum("golden", (x, 0.15), 1, 19.4, 0.14, 0.14, 12)
+    for j in range(2, 20):
+        m.beam("golden", (4, 0.15, j), (6, 0.15, j), 0.15)
+    for mat, radius, h in (("fort", 6, 2.6), ("coping", 6.1, 2.95), ("pool", 5.4, 3)):
+        m.frustum(mat, (2, 7), h - 0.43 if h > 2.6 else 0, h, radius, radius, 64)
+
+
+def powerhouse(m: Model) -> None:
+    forecourt(m)
+    m.box("limestone", (-8, -11, 0), (8, 11, 8.5))
+    roof(m, 0, 9, 10, 12, "turquoise")
+    windows(m, 8, (-7, 0, 7), 2.2, 0)
+    windows(m, 11, (-4, 4), 2.2, pi / 2)
+    for y in (-7, 4):
+        m.frustum("courses", (-5, y), 6, 21, 2.05, 1.48, 48)
+        for z in (15, 18, 21):
+            r = 1.69 + 0.037 * (21 - z)
+            m.frustum("clay", (-5, y), z, z + 0.7, r, r, 48)
+        m.frustum("shadow", (-5, y), 21.7, 21.75, 1.24, 1.24, 48)
+    for j in range(-8, 9, 2):
+        m.beam("ivory", (9.4, j, 0.2), (9.4, j, 1.8), 0.36)
+    m.beam("teak", (9.4, -8, 1.8), (9.4, 8, 1.8), 0.43)
+
+
+def model_for(m: Model, slot: int) -> None:
+    if slot == 0:
+        camp(m)
+    elif slot in (1, 2, 15):
+        cabin(m, slot)
+    elif slot in (3, 4, 5):
+        stalls(m, slot)
+    elif slot == 6:
+        forecourt(m, "lawn")
+        tennis(m, -9, -12, 17, 24, "clay")
+        umbrella(m, -11, -8, "turquoise")
+    elif slot == 7:
+        forecourt(m)
+        pool(m, -10, -11, 16, 22, 3)
+        for y in (-7, 5):
+            umbrella(m, 8.7, y, "coral")
+    elif slot == 8:
+        forecourt(m, "lawn")
+        pavilion(m)
+        m.box("courses", (-7, -7, 0.5), (0, 0, 3.5))
+        m.box("bronze", (-7.5, -7.5, 3.5), (0.5, 0.5, 4))
+        for i in range(-7, 1):
+            m.beam("iron", (i, -7.4, 4.1), (i, 0.3, 4.1), 0.31)
+        m.box("courses", (-7, -7, 4), (-3, -3, 16))
+        m.box("teak", (-7.5, -7.5, 16), (-2.5, -2.5, 16.7))
+        m.box("shadow", (-7, -7, 16.7), (-3, -3, 16.8))
+        for j in (-6, 1, 8):
+            m.frustum("teak", (j, 12), 0, 1.75, 0.35, 0.4)
+            m.frustum("deck", (j, 12), 1.75, 2, 1.94, 1.94)
+            m.frustum("ivory", (j, 12), 2, 2.2, 0.84, 0.84)
+    elif slot == 9:
+        pavilion(m)
+        for y in (-7, 7):
+            flower_box(m, 11, y, 0, IDENTITY)
+            lantern(m, 11, y * 0.54, 0)
+    elif slot == 10:
+        marina(m)
+    elif slot == 11:
+        conservatory(m)
+    elif slot == 12:
+        hotel(m)
+    elif slot == 13:
+        terminal(m)
+    elif slot == 14:
+        lighthouse(m)
+    elif slot == 16:
+        palm(m, Random(1996), Vector((0, 0, 0)), 18, -0.32, 9, True)
+    elif slot == 17:
+        site(m, 2)
+    elif slot == 18:
+        waterworks(m)
+    else:
+        powerhouse(m)
+
+
+def frame(slot: int, directory: str) -> str:
+    scale = 2 if slot == 12 else 1
+    scene = sprite_scene(80 * scale, 64 * scale, 40 * scale)
+    getattr(scene, "cycles").samples = 64
+    scene.render.threads = 8
+    scene.render.resolution_percentage = 100 // scale
+    palette()
+    m = Model()
+    model_for(m, slot)
+    m.finish({part: 0.06 for part in m.parts if part not in ("leaf", "hedge") and not part.startswith("blade")})
+    path = f"{directory}/{slot}.png"
+    render_frame(path)
+    return path
+
+
+def main() -> None:
+    with TemporaryDirectory(prefix="village-") as tmp:
+        for name, start, cols in (("resort-buildings", 0, 4), ("island-services", 16, 2)):
+            frames = [frame(i, tmp) for i in range(start, start + cols**2)]
+            save_sheet(frames, cols, ROOT / f"art/{name}.webp")
+
+
+if __name__ == "__main__":
+    main()

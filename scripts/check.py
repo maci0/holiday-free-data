@@ -74,6 +74,25 @@ def check_effect_master(path: Path, duration: float) -> None:
     }], path
 
 
+def check_building_renders() -> None:
+    for name, columns, count in (
+        ("resort-buildings", 4, 16), ("island-services", 2, 4), ("bridges", 5, 5),
+        ("dining-facilities", 4, len(DINING_SLOTS)), ("shop-facilities", 3, len(SHOP_SLOTS)),
+        ("leisure-facilities", 4, len(LEISURE_SLOTS)), ("landscape-features", 2, len(LANDSCAPE_CUTOUTS)),
+        ("airfield-terminals", 1, 2), ("airport-terminals", 2, 4), ("landmark-renders", 3, len(LANDMARK_FRAMES)),
+        ("surf-rental", 1, 1), ("dune-campsite", 1, 1),
+    ):
+        with Image.open(ROOT / f"art/{name}.webp") as master:
+            rows = (count + columns - 1) // columns
+            assert master.mode == "RGBA" and master.width % columns == master.height % rows == 0, name
+            alpha = master.getchannel("A")
+            w, h = master.width // columns, master.height // rows
+            for i in range(count):
+                x, y = i % columns * w, i // columns * h
+                bounds = alpha.crop((x, y, x+w, y+h)).getbbox()
+                assert bounds and min(bounds[:2]) > 0 and bounds[2] < w and bounds[3] < h, (name, i)
+
+
 def check_resort_masks(footprints: list[str], lines: list[bytes]) -> None:
     with Image.open(ROOT / "art/resort-renders.webp") as master, \
             Image.open(ROOT / "pack/GRAFIK/GFXHAUS9.BMP") as atlas:
@@ -376,9 +395,13 @@ def main() -> None:
                     for kind, count in ((11, 4), (12, 10), (13, 2), (14, 2), (31, 3), (52, 6), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
+                    check_building_renders()
                     check_resort_masks(footprints, lines)
                     with Image.open(ROOT / "art/sports-facilities.webp") as master:
                         assert master.size == (3072, 1920) and master.mode == "RGBA"
+                        alpha = master.getchannel("A")
+                        for top in (0, 48*8, 128*8):
+                            assert not alpha.crop((0, top, master.width, top+1)).getbbox(), "Clipped facility"
                     surface_frames: set[tuple[int, bytes]] = set()
                     interior_frames = set()
                     expected_count = 0
@@ -634,10 +657,14 @@ def main() -> None:
 
 
     graphics = ROOT / "pack" / "GRAFIK"
+    assert len(SYMBOLS) == 52
+    glyphs = set()
     for name in SYMBOLS:
-        if name in {"sailboat", "install"}:
-            continue  # Application icons have full-cell backgrounds.
-        bounds = symbol(name).getbbox()
+        glyph = symbol(name)
+        sample = glyph.resize((21, 21), Image.Resampling.LANCZOS).tobytes()
+        assert sample not in glyphs, name
+        glyphs.add(sample)
+        bounds = glyph.getbbox()
         assert bounds and min(bounds[:2]) > 0 and max(bounds[2:]) < CELL, (name, bounds)
 
     with Image.open(graphics / "SPIELER.BMP") as graph:

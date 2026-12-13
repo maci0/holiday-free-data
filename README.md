@@ -4,7 +4,7 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-The [52 menu and application icons](art/menu-symbols.webp) share an [editable SVG sheet](art/menu-icons.svg). Each drawing has a 768 × 768 cell. The game keeps its original button sizes and click areas. Silver controls, violet headings, tan construction panels and a green title strip follow the original palette.
+The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. Silver controls, violet headings, tan construction panels and a green title strip follow the original palette.
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
@@ -28,13 +28,15 @@ The [52 menu and application icons](art/menu-symbols.webp) share an [editable SV
 | **English edition · Terrace hotels** | **English edition · Ferry pier and construction sites** |
 | [![Terrace hotels with rooftop pools and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
 | **English edition · Island hills** | **English edition · Island parks** |
-| [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Full English game window showing landscaped island parks](screenshots/island-parks.png)](screenshots/island-parks.png) |
+| [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Flower gardens and a red footbridge over a lily pond](screenshots/island-parks.png)](screenshots/island-parks.png) |
 | **English edition · Sports facilities** | **German edition · Island runway** |
-| [![Completed sports facilities in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
+| [![Swimming lanes, tennis courts and spectator parasols in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
 | **German edition · Auction (scheduled early for this capture)** | **English edition · West wind records** |
 | [![Bidding at the auction house in German](screenshots/auction-de.png)](screenshots/auction-de.png) | [![A saved West wind score in the English records table](screenshots/records-en.png)](screenshots/records-en.png) |
 | **German edition · Westwind results** | **English edition · West wind results** |
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
+
+The four building atlases use 84 Blender renders plus the map palms. Procedural textures give timber its grain and masonry its joints. Bump maps add pores to stone, while separate roughness and coat controls shape the highlights on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp). The game still shares sprites across some building types and orientations.
 
 The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [grass render](art/grass.webp) contains 138,000 blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
 
@@ -51,7 +53,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `hd/` contains 183 lossless RGB images at the game’s sprite and panel dimensions.
+- `hd/` contains 185 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
@@ -114,9 +116,9 @@ The HD installer also needs Python 3, Pillow and FFmpeg. It writes 24-bit BMPs f
 
 ## Build
 
-Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans and Serif, `rsvg-convert` from librsvg, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
+Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-To regenerate the grass, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
+To regenerate the icon and building sheets, grass, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
@@ -124,6 +126,11 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render
 blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/palm_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/resort_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/village_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/commercial_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/leisure_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/transport_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/icon_render.py
 ```
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.

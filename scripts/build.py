@@ -608,7 +608,7 @@ def build(entry: Entry) -> dict[str, object]:
             source = ART / f"toolbar-{name}.webp"
             high_res.save(source, lossless=True)
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Nautical toolbar with 23 vector illustrations at the native hit rectangles"
+            row["method"] = "23 prerendered 3D controls fitted to the native toolbar"
             row["detailSource"] = "art/menu-symbols.webp"
         elif name in {"uehoebut", "uehoepre", "ueschbut", "ueschpre"}:
             master = height_toggle(name.upper())
@@ -704,28 +704,28 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Aircraft, harbor vessels, road traffic, terrain arrows, and incident effects in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
-                row["method"] = "Prerendered 3D lodgings, piers, landmarks and construction sites with leisure buildings, rentals and bridges"
+                row["method"] = "Prerendered 3D lodgings, piers, landmarks, construction sites, leisure venues, rentals and bridges"
                 row["detailSource"] = "art/dune-campsite.webp"
             elif name == "gfxhaus5":
                 row["source"] = "art/airfield-layouts.webp"
                 row["detailSource"] = "art/airport-terminals.webp"
-                row["method"] = "Six isometric airport tiers with dedicated runways and terminals"
+                row["method"] = "Six isometric airport tiers with dedicated runways and prerendered 3D terminals"
             elif name == "gfxhaus6":
                 row["source"] = "art/sports-landscaping.webp"
-                row["method"] = "Prerendered 3D sports grounds and gardens with painted landscape ornaments"
+                row["method"] = "Prerendered 3D sports grounds and gardens and landscape features"
                 row["detailSource"] = "art/landscape-features.webp"
             elif name == "gfxhaus1":
                 row["source"] = "art/commercial-buildings.webp"
                 row["detailSource"] = "art/palm-renders.webp"
-                row["method"] = "Dining, shops and ten prerendered island palms with projected shadows"
+                row["method"] = "Prerendered 3D restaurants, shops and ten island palms with projected shadows"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
-                row["method"] = "Painted buildings with native sprite masks"
+                row["method"] = "Prerendered 3D buildings with native sprite masks"
         if name.upper() in MENU_ICON_PANELS and "source" not in row:
             source = ART / f"control-{name}.webp"
             bitmap((w,h), name.upper(), key, PANEL_SCALE).save(source, lossless=True)
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Vector artwork fitted to the native control bounds"
+            row["method"] = "Prerendered icons fitted to the native control bounds"
         # Keep exact RGB samples before palette reduction, including the shared animation patches.
         rgb = im
         if name.startswith("gfxgrou"):

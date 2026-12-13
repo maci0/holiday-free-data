@@ -14,6 +14,7 @@ import math
 import random
 import subprocess
 import sys
+from functools import cache
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -61,57 +62,70 @@ def material(name: str, color: str, *, rough: float = 0.85, vary: float = 0.16, 
     bands darkens horizontal strata, blocks adds ashlar joints of that course height.
     """
     mat = bpy.data.materials.new(name)
+    if not mat.node_tree:
+        mat.use_nodes = True
     tree = mat.node_tree
+    assert tree is not None
     bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
     out = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
     base = Vector(linear(color)[:3])
     coord = tree.nodes.new("ShaderNodeTexCoord")
     noise = tree.nodes.new("ShaderNodeTexNoise")
-    noise.inputs["Scale"].default_value = grain
-    noise.inputs["Detail"].default_value = 6
+    socket(noise.inputs, "Scale").default_value = grain
+    socket(noise.inputs, "Detail").default_value = 6
     tree.links.new(coord.outputs["Object"], noise.inputs["Vector"])
     fac = noise.outputs["Fac"]
+    timber = name in {"teak", "walnut", "deck", "wood"}
+    if timber:
+        bands = .45
+        metal = 0
+        rough = .49
     if bands:
         wave = tree.nodes.new("ShaderNodeTexWave")
+        assert isinstance(wave, bpy.types.ShaderNodeTexWave)
         wave.wave_type = "BANDS"
-        wave.bands_direction = "Z"
-        wave.inputs["Scale"].default_value = 0.08
-        wave.inputs["Distortion"].default_value = 3
-        wave.inputs["Detail"].default_value = 3
-        tree.links.new(coord.outputs["Object"], wave.inputs["Vector"])
+        wave.bands_direction = "DIAGONAL" if timber else "Z"
+        socket(wave.inputs, "Scale").default_value = .45 if timber else .08
+        socket(wave.inputs, "Distortion").default_value = 5 if timber else 3
+        socket(wave.inputs, "Detail").default_value = 3
+        tree.links.new(coord.outputs["Object"], socket(wave.inputs, "Vector"))
         mix = tree.nodes.new("ShaderNodeMath")
+        assert isinstance(mix, bpy.types.ShaderNodeMath)
         mix.operation = "MULTIPLY_ADD"
-        mix.inputs[1].default_value = bands
-        tree.links.new(wave.outputs["Fac"], mix.inputs[0])
-        tree.links.new(fac, mix.inputs[2])
-        fac = mix.outputs["Value"]
+        socket(mix.inputs, "Value_001").default_value = bands
+        tree.links.new(socket(wave.outputs, "Fac"), socket(mix.inputs, "Value"))
+        tree.links.new(fac, socket(mix.inputs, "Value_002"))
+        fac = socket(mix.outputs, "Value")
     ramp = tree.nodes.new("ShaderNodeValToRGB")
+    assert isinstance(ramp, bpy.types.ShaderNodeValToRGB) and ramp.color_ramp
     ramp.color_ramp.elements[0].position = 0.3 + bands * 0.3
     ramp.color_ramp.elements[0].color = (*(base * (1 - vary)), 1)
     ramp.color_ramp.elements[1].position = 0.7 + bands * 0.3
     ramp.color_ramp.elements[1].color = (*(base * (1 + vary * 0.6)), 1)
-    tree.links.new(fac, ramp.inputs["Fac"])
-    colour = ramp.outputs["Color"]
+    tree.links.new(fac, socket(ramp.inputs, "Fac"))
+    colour = socket(ramp.outputs, "Color")
     if blocks:
         # Joints follow x + y across walls facing either ground axis.
         split = tree.nodes.new("ShaderNodeSeparateXYZ")
         tree.links.new(coord.outputs["Object"], split.inputs["Vector"])
         along = tree.nodes.new("ShaderNodeMath")
+        assert isinstance(along, bpy.types.ShaderNodeMath)
         along.operation = "ADD"
-        tree.links.new(split.outputs["X"], along.inputs[0])
-        tree.links.new(split.outputs["Y"], along.inputs[1])
+        tree.links.new(split.outputs["X"], socket(along.inputs, "Value"))
+        tree.links.new(split.outputs["Y"], socket(along.inputs, "Value_001"))
         plane = tree.nodes.new("ShaderNodeCombineXYZ")
-        tree.links.new(along.outputs["Value"], plane.inputs["X"])
+        tree.links.new(socket(along.outputs, "Value"), plane.inputs["X"])
         tree.links.new(split.outputs["Z"], plane.inputs["Y"])
         brick = tree.nodes.new("ShaderNodeTexBrick")
-        brick.inputs["Scale"].default_value = 1 / (blocks * 2)
-        brick.inputs["Mortar Size"].default_value = 0.025
-        brick.inputs["Color1"].default_value = (1, 1, 1, 1)
-        brick.inputs["Color2"].default_value = (0.86, 0.86, 0.86, 1)
-        brick.inputs["Mortar"].default_value = (0.55, 0.55, 0.55, 1)
+        socket(brick.inputs, "Scale").default_value = 1 / (blocks * 2)
+        socket(brick.inputs, "Mortar Size").default_value = 0.025
+        socket(brick.inputs, "Color1").default_value = (1, 1, 1, 1)
+        socket(brick.inputs, "Color2").default_value = (0.86, 0.86, 0.86, 1)
+        socket(brick.inputs, "Mortar").default_value = (0.55, 0.55, 0.55, 1)
         mapping = coord.outputs["Object"] if name == "paving" else plane.outputs["Vector"]
         tree.links.new(mapping, brick.inputs["Vector"])
         mul = tree.nodes.new("ShaderNodeMix")
+        assert isinstance(mul, bpy.types.ShaderNodeMix)
         mul.data_type = "RGBA"
         mul.blend_type = "MULTIPLY"
         socket(mul.inputs, "Factor_Float").default_value = 1
@@ -121,31 +135,50 @@ def material(name: str, color: str, *, rough: float = 0.85, vary: float = 0.16, 
     tree.links.new(colour, bsdf.inputs["Base Color"])
     # Keep surface relief independent of broad colour changes and baked lighting.
     finish = tree.nodes.new("ShaderNodeMapRange")
-    finish.inputs["From Min"].default_value = .25
-    finish.inputs["From Max"].default_value = .75
-    finish.inputs["To Min"].default_value = max(.12, rough - .16)
-    finish.inputs["To Max"].default_value = min(.98, rough + .12)
+    socket(finish.inputs, "From Min").default_value = .25
+    socket(finish.inputs, "From Max").default_value = .75
+    socket(finish.inputs, "To Min").default_value = max(.12, rough - .16)
+    socket(finish.inputs, "To Max").default_value = min(.98, rough + .12)
     tree.links.new(noise.outputs["Fac"], finish.inputs["Value"])
     tree.links.new(finish.outputs["Result"], bsdf.inputs["Roughness"])
+    if name in {"glass", "sky", "sea", "pool", "lane", "aqua"}:
+        socket(bsdf.inputs, "Coat Weight").default_value = .38
+        socket(bsdf.inputs, "Coat Roughness").default_value = .12
     if name not in {"glass", "flame", "shadow"}:
         grain_bump = tree.nodes.new("ShaderNodeBump")
-        grain_bump.inputs["Strength"].default_value = .19 if metal else .36
-        grain_bump.inputs["Distance"].default_value = .025 if metal else .13
-        tree.links.new(fac, grain_bump.inputs["Height"])
-        normal = grain_bump.outputs["Normal"]
+        assert isinstance(grain_bump, bpy.types.ShaderNodeBump)
+        socket(grain_bump.inputs, "Strength").default_value = .19 if metal else .36
+        socket(grain_bump.inputs, "Distance").default_value = .025 if metal else .13
+        tree.links.new(fac, socket(grain_bump.inputs, "Height"))
+        normal = socket(grain_bump.outputs, "Normal")
+        # Fine stone pores sit below the broader strata and the cut mortar joints.
+        if blocks or name in {"tuff", "scoria", "sarsen", "bluestone", "bedrock", "limestone",
+                               "marble", "courses", "stucco", "plaza", "sand", "granite"}:
+            pores = tree.nodes.new("ShaderNodeTexVoronoi")
+            socket(pores.inputs, "Scale").default_value = 2.6
+            tree.links.new(coord.outputs["Object"], pores.inputs["Vector"])
+            relief = tree.nodes.new("ShaderNodeBump")
+            socket(relief.inputs, "Strength").default_value = .32
+            socket(relief.inputs, "Distance").default_value = .055
+            tree.links.new(socket(pores.outputs, "Distance"), relief.inputs["Height"])
+            tree.links.new(normal, relief.inputs["Normal"])
+            normal = relief.outputs["Normal"]
         if blocks:
             joints = tree.nodes.new("ShaderNodeBump")
+            assert isinstance(joints, bpy.types.ShaderNodeBump)
             joints.invert = True
-            joints.inputs["Strength"].default_value = .55
-            joints.inputs["Distance"].default_value = blocks * .08
-            tree.links.new(brick.outputs["Fac"], joints.inputs["Height"])
-            tree.links.new(normal, joints.inputs["Normal"])
-            normal = joints.outputs["Normal"]
+            socket(joints.inputs, "Strength").default_value = .55
+            socket(joints.inputs, "Distance").default_value = blocks * .08
+            tree.links.new(brick.outputs["Fac"], socket(joints.inputs, "Height"))
+            tree.links.new(normal, socket(joints.inputs, "Normal"))
+            normal = socket(joints.outputs, "Normal")
         tree.links.new(normal, bsdf.inputs["Normal"])
-    bsdf.inputs["Metallic"].default_value = metal
+    if metal >= .3:
+        socket(bsdf.inputs, "Anisotropic").default_value = .38
+    socket(bsdf.inputs, "Metallic").default_value = metal
     if glow:
-        bsdf.inputs["Emission Color"].default_value = linear(color)
-        bsdf.inputs["Emission Strength"].default_value = glow
+        socket(bsdf.inputs, "Emission Color").default_value = linear(color)
+        socket(bsdf.inputs, "Emission Strength").default_value = glow
     tree.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
     MATERIALS[name] = mat
 
@@ -162,8 +195,9 @@ class Model:
             self.parts[key] = (bmesh.new(), mat)
         return self.parts[key][0]
 
-    def _place(self, bm, verts, m: Matrix, smooth: bool) -> None:
-        bmesh.ops.transform(bm, matrix=m, verts=verts)
+    def _place(self, verts, m: Matrix, smooth: bool) -> None:
+        for v in verts:
+            v.co = m @ v.co
         for face in {f for v in verts for f in v.link_faces}:
             face.smooth = smooth
 
@@ -172,8 +206,8 @@ class Model:
         size = Vector(hi) - Vector(lo)
         centre = (Vector(lo) + Vector(hi)) / 2
         verts = bmesh.ops.create_cube(bm, size=1.0)["verts"]
-        local = Matrix.Translation(centre) @ Matrix.Diagonal((*size, 1))
-        self._place(bm, verts, m @ local, False)
+        local = Matrix.Translation(centre.to_tuple()) @ Matrix.Diagonal((*size, 1))
+        self._place(verts, m @ local, False)
 
     def frustum(self, mat: str, centre, z0: float, z1: float, r0: float, r1: float, sides: int = 24,
                 m: Matrix = IDENTITY, smooth: bool = True, turn: float = 0.0, part: str | None = None) -> None:
@@ -181,7 +215,7 @@ class Model:
         verts = bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=sides,
                                       radius1=r0, radius2=max(r1, 1e-4), depth=z1 - z0)["verts"]
         local = Matrix.Translation((centre[0], centre[1], (z0 + z1) / 2)) @ Matrix.Rotation(turn, 4, "Z")
-        self._place(bm, verts, m @ local, smooth)
+        self._place(verts, m @ local, smooth)
 
     def beam(self, mat: str, a, b, thick: float, m: Matrix = IDENTITY, depth: float | None = None,
              part: str | None = None) -> None:
@@ -190,8 +224,8 @@ class Model:
         bm = self.mesh(mat, part)
         verts = bmesh.ops.create_cube(bm, size=1.0)["verts"]
         frame = axis.to_track_quat("Z", "Y").to_matrix().to_4x4()
-        local = Matrix.Translation((a + b) / 2) @ frame @ Matrix.Diagonal((thick, depth or thick, axis.length, 1))
-        self._place(bm, verts, m @ local, False)
+        local = Matrix.Translation(((a + b) / 2).to_tuple()) @ frame @ Matrix.Diagonal((thick, depth or thick, axis.length, 1))
+        self._place(verts, m @ local, False)
 
     def solid(self, mat: str, points, faces, m: Matrix = IDENTITY, smooth: bool = False,
               part: str | None = None) -> None:
@@ -199,7 +233,7 @@ class Model:
         verts = [bm.verts.new(p) for p in points]
         for face in faces:
             bm.faces.new([verts[i] for i in face])
-        self._place(bm, verts, m, smooth)
+        self._place(verts, m, smooth)
 
     def prism(self, mat: str, outline, z0: float, z1: float, m: Matrix = IDENTITY,
               part: str | None = None) -> None:
@@ -232,17 +266,20 @@ class Model:
 
     def finish(self, bevel: dict[str, float]) -> dict[str, bpy.types.Object]:
         objects = {}
+        scene = bpy.context.scene
+        assert scene is not None
         for key, (bm, mat) in self.parts.items():
             mesh = bpy.data.meshes.new(key)
             bm.to_mesh(mesh)
             bm.free()
             mesh.materials.append(MATERIALS[mat])
             obj = bpy.data.objects.new(key, mesh)
-            bpy.context.scene.collection.objects.link(obj)
-            if key in bevel:
+            scene.collection.objects.link(obj)
+            if key == "plinth" or key in bevel:
                 mod = obj.modifiers.new("bevel", "BEVEL")
-                mod.width = bevel[key]
-                mod.segments = 2
+                assert isinstance(mod, bpy.types.BevelModifier)
+                mod.width = bevel.get(key, .065)
+                mod.segments = 8
                 mod.limit_method = "ANGLE"
                 mod.harden_normals = False
             objects[key] = obj
@@ -269,11 +306,24 @@ def blob(name: str, mat: str, elements, m: Matrix = IDENTITY, resolution: float 
             element.rotation = rotation
     obj = bpy.data.objects.new(name, data)
     obj.matrix_world = m
-    bpy.context.scene.collection.objects.link(obj)
+    scene = bpy.context.scene
+    assert scene is not None
+    scene.collection.objects.link(obj)
 
 
 def plinth(model: Model, half: float, surface: str) -> None:
-    model.box("plinth", (-half, -half, 0), (half, half, TOP - 1.08))
+    # A recessed joint behind each dressed stone keeps the base readable at 1×.
+    model.box("recess", (.22-half, .22-half, 0), (half-.22, half-.22, TOP - 1.08))
+    count = round(half / 2)
+    for i in range(4):
+        turn = Matrix.Rotation(i * math.pi / 2, 4, "Z")
+        step = (2*half-.4)/count
+        for j in range(count):
+            y = j*step-half
+            model.box("plinth", (half-.4, y, 0), (half, y+step-.08, TOP-1.08), turn)
+        for j in range(1, count):
+            y = j*step-half
+            model.box("recess", (half-.92, y-.048, TOP-.26), (half-.03, y+.048, TOP-.23), turn)
     rim = half - .45
     model.box("recess", (-rim, -rim, TOP - 1.08), (rim, rim, TOP - .73))
     model.box("coping", (-half, -half, TOP - .73), (half, half, TOP - .25))
@@ -352,6 +402,10 @@ def moai(model: Model) -> None:
         for side in (-1, 1):
             model.box("tuff", (-0.7, side * 1.7 - 0.25, 7.4), (0.5, side * 1.7 + 0.25, 12.3), m)  # ears
             sphere(model, "socket", (1.54, side * .95, 10.08), (.13, .58, .31), m)
+            sphere(model, "tuff", (1.56, side * 1.1, 9.48), (.26, .59, .39), m)
+            for k in range(4):
+                model.beam("tuff", (1.58, side * 1.29, 1.17+k*.18),
+                           (1.59, side * (.4+.10*k), 1.03+k*.19), .14, m)
             model.beam("tuff", (1.53, side * .51, 1.45), (1.58, side * 1.28, 1.36), .3, m)
             model.beam("tuff", (1.6, side * .85, 4.9), (1.42, side * 1.7, 5.4), .26, m)
             model.beam("tuff", (-0.3, side * 2.25, 5.6), (1.3, side * 1.1, 1.3), 0.55, m)  # arms
@@ -375,10 +429,10 @@ def stonehenge(model: Model) -> None:
                       angle + math.radians(rng.uniform(-4, 4)))).to_matrix().to_4x4()
         place = Matrix.Translation((radius * math.cos(angle), radius * math.sin(angle), z)) @ tilt
         rings = []
-        for level, scale in ((0, 1), (.57, .97), (.93, .91), (1, .76)):
+        for level, scale in ((0, 1), (.18, .98), (.42, 1), (.57, .97), (.8, .94), (.93, .91), (1, .76)):
             ring = []
             for x, y in ((1, .65), (.68, 1), (-.7, 1), (-1, .55), (-1, -.7), (-.65, -1), (.65, -1), (1, -.6)):
-                size = scale * rng.uniform(.43, .59)
+                size = scale * rng.uniform(.465, .555)
                 ring.append((x * thick * size, y * width * size, height * level + rng.uniform(-.12, .12)))
             rings.append(ring)
         model.loft(mat, rings, place, smooth=False)
@@ -409,7 +463,7 @@ def stonehenge(model: Model) -> None:
             lo = Vector((13.2 * math.cos(a), 13.2 * math.sin(a), ground + height))
             hi = Vector((13.2 * math.cos(b), 13.2 * math.sin(b), ground + height))
             centre, span = (lo + hi) / 2, (hi - lo).length + .14
-            place = Matrix.Translation(centre) @ Matrix.Rotation(math.atan2(*(hi - lo).yx), 4, "Z")
+            place = Matrix.Translation(centre.to_tuple()) @ Matrix.Rotation(math.atan2(*(hi - lo).yx), 4, "Z")
             model.box("sarsen", (-span / 2, -0.72, -0.32), (span / 2, 0.62, 1.15 + .12 * math.sin(i * 2.4)), place)
     for i in range(26):
         if rng.random() < 0.75:
@@ -426,15 +480,15 @@ def stonehenge(model: Model) -> None:
             if ruined and side == 1:
                 spot = centre + tangent * 2.5 + Vector((-1.5 * math.cos(angle), -1.5 * math.sin(angle), 0))
                 model.box("sarsen", (-1.3, -0.9, 0), (1.3, 0.9, 1.5),
-                          Matrix.Translation(spot) @ Matrix.Rotation(angle + 0.4, 4, "Z"))
+                          Matrix.Translation(spot.to_tuple()) @ Matrix.Rotation(angle + 0.4, 4, "Z"))
                 model.box("sarsen", (0, -1.3, 0), (tall * 0.9, 1.3, 1.6),
-                          Matrix.Translation(spot) @ Matrix.Rotation(angle + 2.2, 4, "Z"))
+                          Matrix.Translation(spot.to_tuple()) @ Matrix.Rotation(angle + 2.2, 4, "Z"))
                 continue
             lean = Matrix.Rotation(math.radians(-7), 4, "X") if ruined else IDENTITY
-            place = Matrix.Translation(centre + tangent * side * 1.55) @ turn @ lean
+            place = Matrix.Translation((centre + tangent * side * 1.55).to_tuple()) @ turn @ lean
             model.taper("sarsen", (-0.85, -1.2, 0), (0.85, 1.2, tall), (0.85, 0.85), place)
         if not ruined:
-            place = Matrix.Translation(centre + Vector((0, 0, tall))) @ turn
+            place = Matrix.Translation((centre + Vector((0, 0, tall))).to_tuple()) @ turn
             model.box("sarsen", (-0.8, -2.9, 0), (0.8, 2.9, 1.25), place)
     # Altar stone, slaughter stone and heel stone.
     model.box("altar", (-0.5, -2.4, 0), (0.5, 2.4, 0.55),
@@ -479,6 +533,9 @@ def eiffel(model: Model) -> None:
             lo, hi = corners(c0, h0, z0), corners(c1, h1, z1)
             for i in range(4):
                 model.beam("iron", lo[i], hi[i], rail)
+                model.box("deck", hi[i]-Vector((.44, .44, .38)), hi[i]+Vector((.44, .44, .38)))
+                for side in (-1, 1):
+                    sphere(model, "iron", hi[i]+Vector((.44*side, 0, 0)), (.125, .18, .18), IDENTITY)
                 model.beam("iron", lo[i], hi[(i + 1) % 4], brace)
                 model.beam("iron", lo[(i + 1) % 4], hi[i], brace)
                 model.beam("iron", hi[i], hi[(i + 1) % 4], brace)
@@ -528,7 +585,7 @@ def eiffel(model: Model) -> None:
     model.frustum("iron", (0, 0), top + 2.8, top + 5.2, 1.3, 0.75, 4, turn=math.pi / 4, smooth=False)
     model.frustum("iron", (0, 0), top + 5.2, top + 6.2, 0.9, 0.25, 12)
     model.beam("iron", (0, 0, top + 6.0), (0, 0, top + 8.0), 0.45)
-    model.finish({"pier": 0.2, "deck": 0.1})
+    model.finish({"pier": 0.2, "deck": 0.06, "iron": .032})
 
 
 def liberty(model: Model) -> None:
@@ -572,9 +629,15 @@ def liberty(model: Model) -> None:
     model.box("granite", (-6.3, -6.3, z), (6.3, 6.3, z + 1.1))
     model.box("granite", (-5.1, -5.1, z + 1.1), (5.1, 5.1, z + 3.0))
     model.box("granite", (-5.5, -5.5, z + 3.0), (5.5, 5.5, z + 3.5))
+    for i in range(4):
+        turn = Matrix.Rotation(i * math.pi / 2, 4, "Z")
+        for j in range(-6, 7):
+            model.box("granite", (5.75, j-.24, z-.54), (6.19, j+.24, z+.04), turn)
+            model.frustum("bronze", (6.06, j), z+1.1, z+2.15, .091, .072, 12, turn)
+        model.beam("bronze", (6.06, -6.1, z+2.15), (6.06, 6.1, z+2.15), .21, turn)
     z += 3.5
     statue(model, z)
-    model.finish({"granite": 0.12, "fort": 0.2})
+    model.finish({"granite": 0.12, "fort": 0.2, "coping": .06, "copper": .032})
 
 
 def statue(model: Model, z: float) -> None:
@@ -621,10 +684,10 @@ def statue(model: Model, z: float) -> None:
     # Raised right arm with the torch, then the left arm holding the tablet.
     shoulder, elbow, hand = Vector((0.1, -2.3, 18.8)), Vector((0.95, -3.35, 22.2)), Vector((1.5, -3.8, 26.0))
     model.beam("copper", shoulder, elbow, 1.1, m)
-    sphere(model, "copper", tuple(elbow), (.61, .61, .64), m)
+    sphere(model, "copper", (elbow).to_tuple(), (.61, .61, .64), m)
     model.beam("copper", elbow, hand, 0.9, m)
-    sphere(model, "copper", tuple(shoulder + Vector((0, -0.1, 0.2))), (1.0, 1.0, 1.2), m)
-    sphere(model, "copper", tuple(hand), (0.6, 0.6, 0.6), m)
+    sphere(model, "copper", (shoulder + Vector((0, -0.1, 0.2))).to_tuple(), (1.0, 1.0, 1.2), m)
+    sphere(model, "copper", (hand).to_tuple(), (0.6, 0.6, 0.6), m)
     model.frustum("copper", (hand.x, hand.y), 26.0, 27.6, 0.35, 0.45, 12, m)
     model.frustum("copper", (hand.x, hand.y), 27.6, 28.5, 0.55, 1.05, 16, m)
     model.frustum("gold", (hand.x, hand.y), 28.5, 28.75, 1.25, 1.25, 20, m)
@@ -646,10 +709,21 @@ def statue(model: Model, z: float) -> None:
     model.box("copperdark", (0.3, -0.8, -1.8), (0.34, 0.8, 1.6), tablet)
 
 
-def sphere(model: Model, mat: str, centre, axes, m: Matrix) -> None:
-    bm = model.mesh(mat)
-    verts = bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=1.0)["verts"]
-    model._place(bm, verts, m @ Matrix.Translation(centre) @ Matrix.Diagonal((*axes, 1)), True)
+@cache
+def sphere_geometry():
+    # Constructing each primitive in the growing BMesh scans all preceding spheres.
+    bm = bmesh.new()
+    bmesh.ops.create_uvsphere(bm, u_segments=32, v_segments=20, radius=1.0)
+    bm.verts.index_update()
+    points = [v.co.copy() for v in bm.verts]
+    faces = [tuple(v.index for v in f.verts) for f in bm.faces]
+    bm.free()
+    return points, faces
+
+
+def sphere(model: Model, mat: str, centre, axes, m: Matrix, part: str | None = None) -> None:
+    points, faces = sphere_geometry()
+    model.solid(mat, points, faces, m @ Matrix.Translation(centre) @ Matrix.Diagonal((*axes, 1)), True, part)
 
 
 def pisa(model: Model) -> None:
@@ -683,8 +757,8 @@ def pisa(model: Model) -> None:
         spring = z1 - 0.45 - 0.55 - opening / 2
         floor = z0 + (0.8 if z0 == 0 else 0.9)
         arch = [(-opening / 2, floor), (opening / 2, floor)]
-        arch += [(opening / 2 * math.cos(math.pi * k / 10), spring + opening / 2 * math.sin(math.pi * k / 10))
-                 for k in range(11)]
+        arch += [(opening / 2 * math.cos(math.pi * k / 20), spring + opening / 2 * math.sin(math.pi * k / 20))
+                 for k in range(21)]
         for b in range(bays):
             turn = lean @ Matrix.Rotation(b * math.tau / bays + 0.1, 4, "Z")
             points = [(radius - depth - 0.1, u, v) for u, v in arch] + [(radius + 0.4, u, v) for u, v in arch]
@@ -698,7 +772,9 @@ def pisa(model: Model) -> None:
                 model.box("slate", (-.09, -.61, -.61), (.08, .61, .61), stone)
                 model.box("marble", (.08, -.34, -.34), (.1, .34, .34), stone)
             capital = turn @ Matrix.Rotation(math.pi / bays, 4, "Z")
-            model.frustum("marble", (radius - .28, 0), spring - .18, spring + .14, .46, .65, 12, capital)
+            model.frustum("marble", (radius-.18, 0), floor, spring, .33, .29, 24, capital)
+            model.frustum("marble", (radius-.18, 0), floor, floor+.35, .49, .34, 24, capital)
+            model.frustum("marble", (radius-.18, 0), spring-.26, spring+.12, .34, .56, 24, capital)
         model.frustum("slate", (0, 0), z1 - .58, z1 - .45, radius + .09, radius + .09, 60, lean)
     belfry = 10.4 + 6 * 6.15
     model.frustum("slate", (0, 0), belfry, belfry + 6.4, 3.6, 3.6, 36, lean)
@@ -718,11 +794,12 @@ def pisa(model: Model) -> None:
         n = len(arch)
         faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
         bells.solid("marble", points, faces, turn)
-    objects = model.finish({})
+    objects = model.finish({"marble": .045, "coping": .04})
     for name, cut in (("arcade", cutter), ("belfry", bells)):
         tool = cut.finish({})["marble"]
         tool.hide_render = True
         mod = objects[name].modifiers.new("arches", "BOOLEAN")
+        assert isinstance(mod, bpy.types.BooleanModifier)
         mod.operation = "DIFFERENCE"
         mod.solver = "EXACT"
         mod.object = tool
@@ -789,7 +866,16 @@ def sphinx(model: Model) -> None:
         sphere(model, "face", (2.27, side * 2.06, 9.8), (.48, .4, 1.02), head)
     model.box("stele", (14.6, -1.03, 0), (15.23, 1.03, 3.47), m)
     sphere(model, "stele", (14.92, 0, 3.44), (.32, 1.03, .93), m)
-    model.finish({"limestone": 0.25, "headdress": 0.2, "face": 0.18, "bedrock": 0.4})
+    # An inset sun disc and bands of relief on the stela between the paws.
+    sphere(model, "gold", (15.24, 0, 3.32), (.11, .42, .42), m)
+    for j in range(6):
+        model.box("bedrock", (15.22, -.8, .6+.36*j), (15.3, .8, .76+.36*j), m)
+    for side in (-1, 1):
+        for j in range(12):
+            x = -16 + j*2.6
+            y = side*6
+            model.box("courses", (x, y-.84, -.14), (x+2.53, y+.84, rng.uniform(.28, .78)), m)
+    model.finish({"courses": .1, "limestone": 0.25, "headdress": 0.2, "face": 0.18, "bedrock": 0.4})
 
 
 def pyramid(model: Model) -> None:
@@ -802,7 +888,7 @@ def pyramid(model: Model) -> None:
         size = half * (1 - (k + 0.6) / courses) + 0.3
         z = TOP + k * step
         model.box("bedrock", (.13 - size, .13 - size, z), (size - .13, size - .13, z + step))
-        count = max(2, round(size * .84))
+        count = max(2, round(size * 1.27))
         for face in range(4):
             turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
             for i in range(count):
@@ -816,12 +902,16 @@ def pyramid(model: Model) -> None:
     for side in (-1, 1):
         model.beam("coping", (entrance + .23, -1.65, TOP + 8.3 * step),
                    (entrance + .23, -1.65 + side * 1.8, TOP + 7.21 * step), .43)
+        model.beam("limestone", (entrance-.08, -1.65, TOP+8.89*step),
+                   (entrance+.35, -1.65+side*2.21, TOP+7.68*step), .5)
+        model.box("bedrock", (entrance-.21, -1.65+side*.91-.15, TOP+6*step),
+                  (entrance+.34, -1.65+side*.91+.15, TOP+7.25*step))
     for _ in range(38):
         x, y = rng.uniform(-21, 21), rng.choice((-1, 1)) * rng.uniform(19.4, 21)
         if rng.random() < 0.5:
             x, y = y, x
         model.box("courses", (x, y, TOP - 0.2), (x + rng.uniform(0.8, 1.6), y + rng.uniform(0.8, 1.6), TOP + rng.uniform(0.4, 0.9)))
-    model.finish({"courses": 0.12})
+    model.finish({"courses": .085, "limestone": .075, "stele": .07})
 
 
 def gate(model: Model) -> None:
@@ -860,6 +950,8 @@ def gate(model: Model) -> None:
     for k in range(-14, 15):
         model.box("sandstone", (3.75, k - 0.22, z + 1.25), (3.95, k + 0.22, z + 2.35))
     model.box("sandstone", (-4.3, -15.4, z + 2.4), (4.3, 15.4, z + 3.0))
+    for k in range(-29, 30):
+        model.box("frieze", (3.82, k*.5-.135, z+2.16), (4.16, k*.5+.135, z+2.45))
     z += 3.0
     model.box("sandstone", (-3.4, -13.0, z), (3.4, 13.0, z + 1.7))
     model.box("frieze", (3.38, -10.5, z + 0.35), (3.5, 10.5, z + 1.35))
@@ -885,7 +977,7 @@ def gate(model: Model) -> None:
         for y in (y0 + 0.6, (y0 + y1) / 2, y1 - 0.6):
             model.frustum("column", (5.6, y), TOP, TOP + 6.6, 0.45, 0.4, 16)
         model.box("sandstone", (5.0, y0 - 0.2, TOP + 6.3), (6.2, y1 + 0.2, TOP + 6.8))
-    model.finish({"sandstone": 0.08, "frieze": 0.05})
+    model.finish({"sandstone": 0.08, "frieze": 0.05, "column": .032, "copper": .05})
 
 
 def quadriga(model: Model, m: Matrix) -> None:
@@ -963,6 +1055,12 @@ def big_ben(model: Model) -> None:
         model.frustum("gold", (0, 0), 0, 0.12, 3.6, 3.6, 40, dial)
         model.frustum("dial", (0, 0), 0.12, 0.2, 3.2, 3.2, 40, dial)
         model.frustum("gold", (0, 0), .3, .39, .26, .26, 16, dial)
+        for u in (-3.19, 3.19):
+            for v in (-3.19, 3.19):
+                for k in range(4):
+                    a = k * math.pi / 2
+                    sphere(model, "gold", (u+.32*math.cos(a), v+.32*math.sin(a), .11),
+                           (.22, .22, .1), dial)
         for k in range(60):
             tick = dial @ Matrix.Rotation(k * math.tau / 60, 4, "Z")
             model.box("hands", (2.99, -.043, .2), (3.16, .043, .24), tick)
@@ -1013,28 +1111,29 @@ def big_ben(model: Model) -> None:
     model.frustum("roof", (0, 0), z + 1.4, z + 4.4, 1.0 * math.sqrt(2), 0.02, 4, turn=math.pi / 4, smooth=False)
     model.beam("gold", (0, 0, z + 4.2), (0, 0, z + 5.6), 0.3)
     model.beam("gold", (0, -0.5, z + 5.2), (0, 0.5, z + 5.2), 0.22)
-    model.finish({"limestone": 0.08})
+    model.finish({"limestone": 0.08, "gold": .024, "roof": .04, "hands": .012})
 
 
 BUILDERS = {29: moai, 30: stonehenge, 60: eiffel, 35: liberty, 37: pisa, 108: sphinx, 125: pyramid, 126: gate, 110: big_ben}
 
 
-def setup() -> None:
+def setup(samples: int = SAMPLES) -> None:
     for obj in list(bpy.data.objects):
         bpy.data.objects.remove(obj)
-    for collection in (bpy.data.meshes, bpy.data.metaballs, bpy.data.materials, bpy.data.lights, bpy.data.cameras):
-        for block in list(collection):
-            collection.remove(block)
+    bpy.data.batch_remove([block for group in (bpy.data.meshes, bpy.data.metaballs, bpy.data.materials,
+                                                bpy.data.lights, bpy.data.cameras) for block in group])
     MATERIALS.clear()
     scene = bpy.context.scene
-    scene.render.engine = "CYCLES"
-    scene.cycles.device = "CPU"
-    scene.cycles.samples = SAMPLES
-    scene.cycles.seed = 0
-    scene.cycles.use_adaptive_sampling = True
-    scene.cycles.adaptive_threshold = .025
-    scene.cycles.use_denoising = True
-    scene.cycles.max_bounces = 6
+    assert scene is not None
+    scene.render.engine = "CYCLES"  # ty: ignore[invalid-assignment]  # Registered by Cycles.
+    cycles = getattr(scene, "cycles")
+    cycles.device = "CPU"
+    cycles.samples = samples
+    cycles.seed = 0
+    cycles.use_adaptive_sampling = True
+    cycles.adaptive_threshold = .025
+    cycles.use_denoising = True
+    cycles.max_bounces = 6
     scene.render.threads_mode = "FIXED"
     scene.render.threads = THREADS
     scene.render.film_transparent = True
@@ -1043,13 +1142,15 @@ def setup() -> None:
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
-    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.view_transform = "Standard"  # ty: ignore[invalid-assignment]  # OCIO profile.
     scene.view_settings.exposure = 0.0
     world = bpy.data.worlds.new("sky")
-    world.use_nodes = True
+    if not world.node_tree:
+        world.use_nodes = True
+    assert world.node_tree is not None
     background = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
-    background.inputs["Color"].default_value = (0.62, 0.72, 0.9, 1)
-    background.inputs["Strength"].default_value = 0.55
+    socket(background.inputs, "Color").default_value = (0.62, 0.72, 0.9, 1)
+    socket(background.inputs, "Strength").default_value = 0.55
     scene.world = world
     camera = bpy.data.cameras.new("camera")
     camera.type = "ORTHO"
@@ -1063,6 +1164,7 @@ def setup() -> None:
     scene.collection.objects.link(view)
     scene.camera = view
     sun = bpy.data.lights.new("sun", "SUN")
+    assert isinstance(sun, bpy.types.SunLight)
     sun.energy = 3.6
     sun.angle = math.radians(4)
     light = bpy.data.objects.new("sun", sun)
@@ -1123,12 +1225,33 @@ def setup() -> None:
         material(name, colour, **options)
 
 
-def render(kind: int, path: Path, samples: int = SAMPLES) -> None:
-    setup()
-    bpy.context.scene.cycles.samples = samples
-    BUILDERS[kind](Model())
-    bpy.context.scene.render.filepath = str(path)
+def render_frame(path: str | Path) -> None:
+    scene = bpy.context.scene
+    assert scene is not None
+    graph = bpy.context.evaluated_depsgraph_get()
+    triangles = 0
+    for obj in scene.objects:
+        if obj.type == "MESH" and not obj.hide_render:
+            mesh = obj.evaluated_get(graph).data
+            assert isinstance(mesh, bpy.types.Mesh) and mesh.polygons, obj.name
+            triangles += len(mesh.loop_triangles)
+    assert triangles, path
+    print(f"{Path(path).stem} uses {triangles:,} triangles", flush=True)
+    scene.render.filepath = str(path)
     bpy.ops.render.render(write_still=True)
+
+
+def save_sheet(frames: list[str], columns: int, output: Path) -> None:
+    subprocess.run(
+        ["magick", "montage", *frames, "-background", "none", "-tile", f"{columns}x",
+         "-geometry", "+0+0", "-define", "webp:lossless=true", str(output)], check=True,
+    )
+
+
+def render(kind: int, path: Path, samples: int = SAMPLES) -> None:
+    setup(samples)
+    BUILDERS[kind](Model())
+    render_frame(path)
 
 
 def main() -> None:
@@ -1138,11 +1261,7 @@ def main() -> None:
             frame = Path(directory) / f"{kind}.png"
             render(kind, frame)
             frames.append(str(frame))
-        subprocess.run(
-            ["magick", "montage", *frames, "-background", "none", "-tile", f"{COLUMNS}x",
-             "-geometry", "+0+0", "-define", "webp:lossless=true", str(OUTPUT)],
-            check=True,
-        )
+        save_sheet(frames, COLUMNS, OUTPUT)
 
 
 if __name__ == "__main__":
