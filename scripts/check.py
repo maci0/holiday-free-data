@@ -15,7 +15,7 @@ from PIL import IcoImagePlugin, Image, ImageChops
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from control_art import CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART, control
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
-from finance_menu import FINANCE_ART, FINANCE_SCALE
+from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview
@@ -668,6 +668,19 @@ def main() -> None:
                   for value in rgb]
         return sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722), strict=True))
 
+    # LADEN blits 78 columns. Both button edges must survive the crop.
+    for button in ("DATB1", "DATB1PR"):
+        with Image.open(graphics / f"{button}.BMP") as tile:
+            assert tile.getpixel((0, 8)) == tile.getpixel((77, 8)) != tile.getpixel((76, 8)), button
+
+    left, top, right, bottom = finance_rectangles()[111]
+    with Image.open(graphics / "GELDSTAT.BMP") as chart:
+        plot = chart.convert("RGB").crop((left, top, right + 1, bottom + 1))
+    paper = min(luminance(rgb) for rgb in set(plot.get_flattened_data()) if isinstance(rgb, tuple) and len(rgb) == 3)
+    for rgb in set(swatches.get_flattened_data()):
+        assert isinstance(rgb, tuple) and len(rgb) == 3
+        assert (paper + .05) / (luminance(rgb) + .05) >= 3, rgb
+
     # The game swaps font strips over the same pixels for selections and negative balances.
     for name, bands, points in (
         ("INFOBOX", (9,), ((20, 8), (20, 19), (100, 120))),
@@ -679,6 +692,10 @@ def main() -> None:
         ("BAUWIN2", (9, 10), ((15, 78),)),
         ("START1", (9, 10), ((80, 241),)),
         ("STARTSZE", (9, 10), ((86, 230), (270, 261))),
+        ("DATLISTE", (9, 10), tuple((48, y) for y in range(7, 108, 15))),
+        ("TVBILD", (9,), ((192, 43), (326, 43))),
+        ("TVBILD", (10,), ((24, 218), (328, 264))),
+        ("MENU", (1,), ((112, 7),)),
         ("MENU", (9, 7), ((45, 52), (45, 70))),
         ("SAMENU", (9, 11), ((25, 67),)),
         ("GELDBIL", (9, 11), ((250, 161), (98, 286))),

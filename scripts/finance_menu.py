@@ -2,11 +2,10 @@
 
 from PIL import Image, ImageDraw
 from control_art import HIGHLIGHT, INK, bevel, surface
-from main_toolbar import icon_tile, native_icon, title_bar
+from main_toolbar import gradient, icon_tile, native_icon, title_bar
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
-FACE = "#bcbcbc"
 FIELD = "#d7d7d7"
 RULE = "#797579"
 GOLD = "#80369a"
@@ -108,12 +107,18 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                 rectangle((8, top, 10, bottom), fill=GOLD)
         else:
             left, top, right, bottom = rows[111]
-            rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)
+            # The two-pixel series reach the outermost plot pixels.
+            rectangle((left-2, top-2, right+2, bottom+2), fill="#626367", outline=HIGHLIGHT)
+            paper = gradient(((right-left+1)*scale, (bottom-top+1)*scale),
+                             "#e3e9ed", "#ffffff", "#efede4")
+            image.paste(paper, (left*scale, top*scale))
             for division in range(1, 6):
                 x = left + (right - left) * division // 6
                 y = top + (bottom - top) * division // 6
-                rectangle((x, top, x, bottom), fill=FACE)
-                rectangle((left, y, right, y), fill=FACE)
+                rectangle((x, top, x, bottom), fill="#d3d6d8")
+                rectangle((left, y, right, y), fill="#c9ccce" if division == 3 else "#d3d6d8")
+                rectangle((x, bottom+2, x, bottom+5), fill=RULE)
+                rectangle((left-5, y, left-2, y), fill=RULE)
         if name != "GELDSTAT":
             # Balance, loan and change rows: items 51, 52 and 81.
             first, middle, last = rows[51][1], rows[52][3], rows[81]

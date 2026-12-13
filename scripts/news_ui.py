@@ -2,10 +2,10 @@
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from control_art import surface
-from main_toolbar import icon_tile, title_bar
+from main_toolbar import gradient, icon_tile, symbol, title_bar
 
 NEWS_ART = {
     "TVBILD": "news-desk", "TVANIM": "news-presenter-frames",
@@ -80,28 +80,47 @@ def animation(poses: list[Image.Image], scale: int) -> Image.Image:
 
 
 def monitor_background(studio: Image.Image) -> Image.Image:
-    image = panel((352, 319))
+    s = NEWS_SCALE
+    image = gradient((352*s, 319*s), "#bb8555", "#6c3925", "#c6985e")
     draw = ImageDraw.Draw(image)
-    for coords, fill, outline in (
-        ((15, 22, 337, 208), "#777477", "#f6f6f6"),
-        ((48, 66, 185, 203), INSET, EDGE),
-        ((194, 31, 327, 52), "#dadada", "#686368"),
-        ((198, 53, 328, 183), INSET, EDGE),
-        ((16, 209, 336, 273), "#3b373d", "#807980"),
-        ((16, 274, 336, 314), "#a5a5a5", "#686368"),
-    ):
-        draw.rectangle(box(coords), fill=fill, outline=outline, width=NEWS_SCALE)
-    draw.rectangle(box((54, 57, 179, 58)), fill=GOLD)
-    draw.rectangle(box((203, 185, 323, 187)), fill=GOLD)
-    for y in range(74,195,6):
-        draw.rectangle(box((22,y,40,y+2)),fill="#292627")
-        draw.rectangle(box((22,y+2,40,y+3)),fill="#a4a3a3")
-    for x in (55,63,71):
-        draw.ellipse(box((x,46,x+5,51)),fill="#ffb345" if x == 55 else "#42d5bc")
+    for inset, color in enumerate(("#382016", "#f3ce93", "#794429")):
+        draw.rectangle(box((inset, inset, 352-inset, 319-inset)), outline=color, width=s)
+
+    # A curved glass screen, with clear rectangles for the two native picture blits.
+    bounds = box((10, 9, 342, 273))
+    draw.rounded_rectangle(box((6, 5, 346, 277)), radius=22*s, fill="#2f1b1a", outline="#edbd76", width=s)
+    sky = gradient((352*s, 273*s), "#714aa7", "#e5b8f5", "#ffd6a2")
+    mask = Image.new("L", sky.size)
+    ImageDraw.Draw(mask).rounded_rectangle(bounds, radius=19*s, fill=255)
+    image.paste(sky, (0, 0), mask)
+    palm = symbol("park").getchannel("A").resize((112*s, 112*s), Image.Resampling.LANCZOS)
+    image.paste("#ab76b4", (12*s, 94*s, 124*s, 206*s), palm)
+    draw.rounded_rectangle(bounds, radius=19*s, outline="#513044", width=s)
+    draw.rounded_rectangle(box((11, 10, 341, 272)), radius=18*s, outline="#ffe8cb", width=s)
+    for i in range(4):
+        draw.line(box((31+i*4, 38+i*4, 172-i*4, 39+i*4)), fill="#ffcd62", width=s)
+    badge = symbol("news").resize((48*s, 48*s), Image.Resampling.LANCZOS)
+    image.paste(badge, (78*s, 20*s), badge)
+    draw.rounded_rectangle(box((185, 28, 333, 53)), radius=6*s, fill="#fff6df", outline="#5c366a", width=s)
+    for x, y, side in ((54, 72, 125), (*STUDIO, STUDIO_SIZE)):
+        draw.rectangle(box((x-4, y-4, x+side+4, y+4+side)), fill=INSET, outline="#fff0c5", width=s)
     paste(image, studio, *STUDIO)
-    draw.rectangle(box((107, 278, 139, 310)), fill=INSET, outline="#898589", width=NEWS_SCALE)
-    for index, icon in enumerate(BUTTONS[1:], 1):
-        paste(image, icon_tile(icon, (32, 32), scale=NEWS_SCALE), 107 + index * 36, 278)
+
+    # Four 14-pixel lines fit between the two rules.
+    draw.rounded_rectangle(box((13, 205, 339, 271)), radius=9*s, fill="#71152c", outline="#3a1127", width=s)
+    draw.rectangle(box((23, 207, 329, 209)), fill=GOLD)
+    draw.rectangle(box((23, 269, 329, 270)), fill="#e95a42")
+    for left in (21, 268):
+        for x in range(left, left+64, 5):
+            draw.rounded_rectangle(box((x, 285, x+3, 306)), radius=s, fill="#301d19")
+            draw.line(box((x+3, 286, x+4, 306)), fill="#e5b87a", width=s)
+    draw.rounded_rectangle(box((101, 277, 253, 314)), radius=4*s, fill="#392829", outline="#d7ab75", width=s)
+    for index, icon in enumerate(BUTTONS):
+        tile = icon_tile(icon, (32, 32), scale=s)
+        if index == 0:
+            # MONITOR only paints an active locator when the story has a map position.
+            tile = ImageOps.colorize(tile.convert("L"), "#61554d", "#aa9e91")
+        paste(image, tile, 107 + index * 36, 278)
     return image
 
 
@@ -119,7 +138,13 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
         indexed.paste(animation(native_poses, 1), (0, 319))
         # A shared palette keeps the independently blitted face crops matched to the surrounding portrait.
         if not truecolor:
-            indexed = indexed.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+            palette = indexed.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
+            # Diffuse the sky gradient, keeping identical palette indices along the face patches.
+            sky = indexed.crop((12, 11, 340, 205)).quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG)
+            for area in ((30, 20, 173, 68), (54, 72, 179, 197), (203, 58, 323, 178)):
+                sky.paste(palette.crop(area), (area[0]-12, area[1]-11))
+            palette.paste(sky, (12, 11))
+            indexed = palette
         if name == "TVBILD":
             return background, indexed.crop((0, 0, 352, 319))
         return animation(poses, NEWS_SCALE), indexed.crop((0, 319, 200, 355))

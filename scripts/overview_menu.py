@@ -1,7 +1,7 @@
 """Map overview layout shared by the native table and matching control art."""
 from PIL import Image, ImageDraw, ImageOps
 
-from control_art import bevel, control, scaled_bounds, surface, PLAYER_GRAPH
+from control_art import bevel, control, scaled_bounds, surface, PLAYER_MAP
 from main_toolbar import icon_tile, native_icon, title_bar
 
 LAYERS = ("ownership", "structures", "appeal", "building classes", "condition")
@@ -99,14 +99,13 @@ def map_atlas(size: tuple[int, int], scale: int = 1) -> Image.Image:
     draw = ImageDraw.Draw(atlas)
     # The first 48×38 pixels are repeated behind the non-water cells.
     draw.rectangle(scaled_bounds((0, 0, 47, 37), scale), fill="#2d6475")
-    owners = PLAYER_GRAPH
     classes = ("#edd7a6", "#d1b582", "#e3a06d", "#c47772", "#a692ca", "#94b9d4",
                "#82b283", "#c3a5a4", "#d6ad74", "#bca273", "#a5bf95", "#a3a5ab", "#ab91b5")
     for row in range(38):
         band = row // 2
         grass = (53 + 3 * band, 128 + 3 * band, 45 + 2 * band)
         sand = (180 + 2 * band, 148 + 2 * band, 102 + 2 * band)
-        ownership = (*owners, "#999184", "#54a4ae", "#d9bb85", "#e8cb9a",
+        ownership = (*PLAYER_MAP, "#999184", "#54a4ae", "#d9bb85", "#e8cb9a",
                      "#d7b982", "#e3c492", "#d8bc8c")[band]
         structures = classes[band - 1] if 1 <= band <= len(classes) else "#9e9e7e"
         if row >= 30:

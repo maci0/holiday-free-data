@@ -1433,7 +1433,7 @@
     "source": "art/control-datb1.webp",
     "preview": "browser/previews/de/GRAFIK/DATB1.png",
     "file": "pack/GRAFIK/DATB1.BMP",
-    "sha256": "3cfa2c711646f0a6ed8f820a67b35eeee29c207e28e61d304d781e648d6af94e"
+    "sha256": "32a4d66018d9a5f2f0e727c0b39149e38714ac1d18a1315a5acf414d15af7dce"
   },
   {
     "path": "GRAFIK/DATB1PR.BMP",
@@ -1444,7 +1444,7 @@
     "source": "art/control-datb1pr.webp",
     "preview": "browser/previews/de/GRAFIK/DATB1PR.png",
     "file": "pack/GRAFIK/DATB1PR.BMP",
-    "sha256": "2734753f92ef8fb90b7139bf74dce00cbbae3a96e5ee7a110306af5b50c51e6f"
+    "sha256": "31691ea4845ab6eaf84ad51ff9124af7faccc55691f7527ad3f26aad314dc0a5"
   },
   {
     "path": "GRAFIK/DATDOW.BMP",
@@ -1477,7 +1477,7 @@
     "source": "art/control-datliste.webp",
     "preview": "browser/previews/de/GRAFIK/DATLISTE.png",
     "file": "pack/GRAFIK/DATLISTE.BMP",
-    "sha256": "772342f45e726102f221198cd8a91bfabb25f312586dd629ad735d99837dfb3e"
+    "sha256": "69e85489e8db08105461a4451bd82ead8de002ae9ec8aa5382763c968249d518"
   },
   {
     "path": "GRAFIK/DATUP.BMP",
@@ -1522,7 +1522,7 @@
     "truecolor": "hd/GRAFIK/DATWIN1C.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
-    "sha256": "842ea3bf86f3724da0cc73d4e0257bd6e6aa7f3578930aa1185b993719208a32"
+    "sha256": "9d6e427b847fee7cad8d8e2243ff8061e9998fe1c1a6bf0e6e17566a139e614f"
   },
   {
     "path": "GRAFIK/DATWIN2A.BMP",
@@ -1531,9 +1531,10 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-datwin2a.webp",
+    "truecolor": "hd/GRAFIK/DATWIN2A.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN2A.png",
     "file": "pack/GRAFIK/DATWIN2A.BMP",
-    "sha256": "6974bedcc38eacd5f011f5ae8602fe3ba1d9153d9fdc4663ee0e354e219eaf25"
+    "sha256": "4a12d4fea534f5065ef55821387101f604006efd708a9cdd8dfe84afe8ea6169"
   },
   {
     "path": "GRAFIK/EIFEL.BMP",
@@ -1823,7 +1824,7 @@
     "source": "art/finance-geldstat.webp",
     "preview": "browser/previews/de/GRAFIK/GELDSTAT.png",
     "file": "pack/GRAFIK/GELDSTAT.BMP",
-    "sha256": "c7f3d411c240023ec9cc8de9d96c32d419469ea9b6defd7691cc1c3062865cf1"
+    "sha256": "e12c13ff289cda5ca552c5f8dd38ddf6c4bc3d9e1561b542efe48005f3cee8bb"
   },
   {
     "path": "GRAFIK/GELDUEB.BMP",
@@ -2328,7 +2329,7 @@
     "source": "art/control-menu.webp",
     "preview": "browser/previews/de/GRAFIK/MENU.png",
     "file": "pack/GRAFIK/MENU.BMP",
-    "sha256": "0f685046f5a407276d278e38d70c57ab3e555ea20267c0dedb49015534b87a33"
+    "sha256": "8670ec6f4c71114da2afc3afd094f8da7de552ab09c2ed2f05643476e193aee9"
   },
   {
     "path": "GRAFIK/MENUAUS.BMP",
@@ -2339,7 +2340,7 @@
     "source": "art/control-menuaus.webp",
     "preview": "browser/previews/de/GRAFIK/MENUAUS.png",
     "file": "pack/GRAFIK/MENUAUS.BMP",
-    "sha256": "db68e782109425d704d9e70975752b89dab73dc0d6f92a990af035d9055a1dce"
+    "sha256": "ece9490b4dfc8d8cc14073162e3155e5ab3fc86eef784590fc7cdbde9e6b27f0"
   },
   {
     "path": "GRAFIK/MENUBU.BMP",
@@ -3921,7 +3922,7 @@
     "source": "art/control-spieler.webp",
     "preview": "browser/previews/de/GRAFIK/SPIELER.png",
     "file": "pack/GRAFIK/SPIELER.BMP",
-    "sha256": "fd14cd7f22ef89dede07cadfbe563944526cc6e2e9591035988c987ad4b61c15"
+    "sha256": "95d6815a8a0fab601b3d064b7e5f8aceacfcebae48a68eb257f6f86916961159"
   },
   {
     "path": "GRAFIK/SPPLEI.BMP",
@@ -4393,7 +4394,7 @@
     "truecolor": "hd/GRAFIK/TVANIM.png",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
-    "sha256": "2f6fdbaab482ec3139df033c74c94b54921b0ebd8e79b23a24de3167e98b0b05"
+    "sha256": "4da2933596cb1ba9f1ca0d50ea9b1c8e825521998abf2176ac3b2401a048d0c3"
   },
   {
     "path": "GRAFIK/TVBILD.BMP",
@@ -4406,7 +4407,7 @@
     "truecolor": "hd/GRAFIK/TVBILD.png",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "6a2061fe985a604b30998af546d94a358319c481bc5bf0bee4eaf583307d0430"
+    "sha256": "45fd72225e40dd97c2b12959457ba9e5af097308d61af29e1db96ac3da0f05ff"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
@@ -12139,7 +12140,7 @@
     "truecolor": "hd/UPGRADE/datwin1d.png",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
-    "sha256": "6ca71fd75c4be14a7aa6a3f5720e6fd1db51e20b674976ea37dc62a08352c65f"
+    "sha256": "85e22fa7f71eb60c59007f887f53c3ea14f562778f5f551a82a47ef56a964e2d"
   },
   {
     "path": "UPGRADE/ereign10.dat",

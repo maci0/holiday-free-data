@@ -15,6 +15,10 @@ The [52 menu and application icons](art/menu-symbols.webp) share an [editable SV
 | [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |
 | **Menu and application icons · 3456 × 3024** | **English edition · Finances** |
 | [![All 52 icons](art/menu-symbols.webp)](art/menu-symbols.webp) | [![Income and expenses with the finance toolbar](screenshots/finance-en.png)](screenshots/finance-en.png) |
+| **English edition · Island Dispatch** | **German edition · Business directory** |
+| [![A surfing sponsorship story on the island news broadcast](screenshots/news-en.png)](screenshots/news-en.png) | [![German directory showing bungalow occupancy, condition and earnings](screenshots/directory-de.png)](screenshots/directory-de.png) |
+| **English edition · Cash position** | **German edition · File menu** |
+| [![Cash history for three players on the English finance chart](screenshots/cash-en.png)](screenshots/cash-en.png) | [![A selected save in the German file menu](screenshots/files-de.png)](screenshots/files-de.png) |
 | **German edition · Settings** | **English edition · Island overview** |
 | [![German sound, news and map settings](screenshots/options-de.png)](screenshots/options-de.png) | [![Island overview with map layers in English](screenshots/overview-en.png)](screenshots/overview-en.png) |
 | **German edition · Construction** | **English edition · Island challenges** |
@@ -43,7 +47,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `hd/` contains 179 lossless RGB images at the game’s sprite and panel dimensions.
+- `hd/` contains 180 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.

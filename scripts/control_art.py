@@ -1,7 +1,7 @@
 """Draw period-appropriate beveled controls at their native dimensions."""
 from PIL import Image, ImageDraw, ImageOps
 
-from main_toolbar import application_icon, gradient, icon_tile, native_icon, title_bar
+from main_toolbar import application_icon, gradient, icon_tile, native_icon, symbol, title_bar
 
 INK = "#333132"
 HIGHLIGHT = "#f7f7f7"
@@ -14,9 +14,10 @@ PLAYER_COLORS = {
 }
 
 
-PLAYER_GRAPH = ("#4d9aff", "#46eae1", "#ffe257", "#89df5b", "#ce99ff", "#ff9c32",
-                "#ff9dd0", "#ff5557", "#ffedc9", "#9fbad4", "#d6f46a", "#5fc894")
-
+PLAYER_MAP = ("#4d9aff", "#46eae1", "#ffe257", "#89df5b", "#ce99ff", "#ff9c32",
+              "#ff9dd0", "#ff5557", "#ffedc9", "#9fbad4", "#d6f46a", "#5fc894")
+PLAYER_GRAPH = ("#144da5", "#006f83", "#926007", "#307300", "#762fbb", "#ad4700",
+                "#ae2479", "#c01a18", "#734329", "#425369", "#626700", "#006442")
 
 MAP_SCROLL_TRACKS = {
     "SCRONOSU": (True, 404, "up", "down"),
@@ -190,9 +191,11 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         # Ten 32-pixel gauge cells; UBERMENU.PAS shows cell k for 100 - 10k percent and writes the value over it.
         for cell in range(10):
             left = cell * 32
-            rectangle((left, 0, left + 31, 15), fill="#d9d9d9", outline="#69666a")
-            rectangle((left + 1, 1, left + 3 * (10 - cell), 14), fill="#83bf97")
-            rectangle((left+1,1,left+3*(10-cell),1), fill="#dbffdf")
+            end = left + 3 * (10 - cell)
+            rectangle((left, 0, left + 31, 15), fill="#ededed", outline="#777677")
+            rectangle((left + 1, 1, end, 14), fill="#93d9c3")
+            rectangle((left + 1, 1, end, 1), fill="#d5fff2")
+            rectangle((left + 1, 14, end, 14), fill="#469483")
         return image
     if name in {"MENUBU", "MENUBUPR"}:
         bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR", scale=scale)
@@ -200,14 +203,17 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     if name == "MENU":
         # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
         rectangle((0, 0, 319, 319), outline="#706d70")
-        rectangle((1, 1, 318, 16), fill=TITLE_FACE)
-        rectangle((16, 16, 318, 16), fill="#633659")
-        rectangle((4, 29, 315, 45), fill="#d9d9d9")
-        rectangle((4, 47, 297, 246), fill="#c6c6c6", outline="#69666a")
-        for top in range(64, 246, 32):
-            rectangle((5, top, 296, min(top + 15, 245)), fill="#d8d8d8")
-        rectangle((178, 247, 286, 282), fill="#c6c6c6", outline="#69666a")
-        rectangle((4, 284, 315, 284), fill="#69666a")
+        header = title_bar((318, 16), scale).convert("L")
+        image.paste(ImageOps.colorize(header, "#003a42", "#86fcf0"), (scale, scale))
+        rectangle((4, 26, 315, 45), fill="#c4d4d2", outline="#8d9595")
+        rectangle((5, 27, 314, 27), fill=HIGHLIGHT)
+        rectangle((4, 46, 297, 246), fill="#eeeeed", outline="#78777a")
+        # UBERMENU also copies (200, 67, 67, 16) behind the rate. Keep that column uniform.
+        for top in range(63, 239, 32):
+            rectangle((5, top, 179, top+15), fill="#d9ddde")
+        inset_panel(d, (178, 247, 286, 282), scale)
+        rectangle((7, 285, 283, 311), fill=INK)
+        rectangle((7, 312, 283, 312), fill=HIGHLIGHT)
         return image
     if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
         rectangle((0, 0, w - 1, h - 1), outline="#706d70")
@@ -237,21 +243,30 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rectangle((1, 208, w - 2, 208), fill="#706d70")
         return image
     if name == "DATLISTE":
-        inset_panel(d, (0,0,95,107), scale)
+        # Both file lists blit 96×108 and draw black or white text at 15-pixel intervals.
+        rectangle((0, 0, w-1, h-1), fill="#767676")
+        for y in range(14, 106, 15):
+            rectangle((0, y, w-1, y), fill="#676566")
         return image
-    if name == "DATWIN2A":
-        rectangle((0, 0, 145, 209), outline="#706d70")
-        rectangle((16, 1, 144, 15), fill=TITLE_FACE)
-        rectangle((16, 15, 144, 15), fill="#633659")
-        return image
-    if name in {"DATWIN1C", "DATWIN1D"}:
-        # DATMENU uses a 202 by 210 client area within the 208-pixel bitmap.
-        rectangle((0, 0, 201, 209), outline="#706d70")
-        rectangle((16, 1, 200, 15), fill=TITLE_FACE)
-        rectangle((16, 15, 200, 15), fill="#633659")
-        inset_panel(d, (96,44,193,155), scale)
-        inset_panel(d, (7,89,89,109), scale)
+    if name in {"DATWIN2A", "DATWIN1C", "DATWIN1D"}:
+        # The loader and file menu both discard six columns at the right.
+        loader = name == "DATWIN2A"
+        width = 146 if loader else 202
+        image.paste(surface((width, h), scale), (0, 0))
+        rectangle((16, 1, width-2, 15), fill=TITLE_FACE)
         image.paste(close_icon((16, 16), scale), (0, 0))
+        left = 24 if loader else 97
+        inset_panel(d, (left-2, 44, left+97, 155), scale)
+        for y in (33, 167):
+            for x in (left, left+66):
+                rectangle((x, y, x+27, y), fill="#8b8787")
+                rectangle((x, y+1, x+27, y+1), fill=HIGHLIGHT)
+        x, y, side = (73, 1, 14) if loader else (35, 21, 24)
+        folder = symbol("folder").resize((side*scale, side*scale), Image.Resampling.LANCZOS)
+        image.paste(folder, (x*scale, y*scale), folder)
+        if loader:
+            return image
+        inset_panel(d, (7, 90, 89, 109), scale)
         rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
         buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
         for left, top, right, bottom in buttons:
@@ -335,7 +350,9 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
     if name in {"UEBIGPRE", "UESMAPRE"}:
         return native_icon("minimize", size, pressed, scale=scale)
     if name in {"RECHTECK", "HIGHBU", "HIGHBUPR", "DATB1", "DATB1PR", "STSTKN", "STSTKNPR"}:
-        bevel(d, (0, 0, w-1, h-1), pressed, scale)
+        # LADEN copies just the left 78 pixels of the 80-pixel DATB1 pair.
+        width = 78 if name in {"DATB1", "DATB1PR"} else w
+        bevel(d, (0, 0, width-1, h-1), pressed, scale)
         return image
     swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None
     if swatch:
