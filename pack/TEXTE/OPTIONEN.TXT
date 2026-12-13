@@ -7,22 +7,22 @@ Sprachausgabe
 Lautstärke:
 Spieltempo:
 Nachrichten
-Betrieb
-Wettbewerb
-Wetter
-Veranstaltungen
+Auktionen
+Neue Gebäude
+Sabotage
+Gratulationen
 Kartenansicht
-Besitz
-Schäden
-Ohne Markierung
-Automatik
-Monatsbilanz
+Besitzer
+Auslastung
+Keine
+Sonstiges
+Jahresbilanz
 Auktion melden
 Buttonhilfe
 Animationen
-Stufen koppeln
+Katastrophen
 OK
-Bestenliste
+Rekorde
 Info
 Morgenfähre
 Letzte Fähre

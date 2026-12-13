@@ -187,11 +187,11 @@ CAPTIONS.update({
                                                 "Weiterspielen", "Neues Spiel", "Laden", "Speichern"))
                  for line in (f"Feld {i+1} =", text)],
     "OPTIONEN": ["Optionen", "Musik", "Lautstärke:", "Geräusche", "Lautstärke:",
-                 "Sprachausgabe", "Lautstärke:", "Spieltempo:", "Nachrichten", "Betrieb",
-                 "Wettbewerb", "Wetter", "Veranstaltungen", "Kartenansicht", "Besitz",
-                 "Schäden", "Ohne Markierung", "Automatik", "Monatsbilanz",
-                 "Auktion melden", "Buttonhilfe", "Animationen", "Stufen koppeln",
-                 "OK", "Bestenliste", "Info", "Morgenfähre", "Letzte Fähre", "Glaswasser",
+                 "Sprachausgabe", "Lautstärke:", "Spieltempo:", "Nachrichten", "Auktionen",
+                 "Neue Gebäude", "Sabotage", "Gratulationen", "Kartenansicht", "Besitzer",
+                 "Auslastung", "Keine", "Sonstiges", "Jahresbilanz",
+                 "Auktion melden", "Buttonhilfe", "Animationen", "Katastrophen",
+                 "OK", "Rekorde", "Info", "Morgenfähre", "Letzte Fähre", "Glaswasser",
                  "Strandsamba", "Am Kap", "Markttanz", "Auslaufen"],
 })
 

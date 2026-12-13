@@ -1,7 +1,7 @@
 """Fit reviewed paintings to individual native uses."""
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
 # The coordinates are focal points in the painting, as fractions of its dimensions.
 SCENES: dict[str, tuple[str, float, float]] = {
@@ -115,6 +115,8 @@ ADDITIONAL_LANDMARK_PANELS = {
     "SCEIFFEL": LANDMARK_PANELS["EIFEL"],
     "SCFREI": LANDMARK_PANELS["FREI"],
 }
+CAMERA_MARKS = {"KAMERA2": "", "KAMERA2A": "?", "KAMERA2B": "!"}
+ADDITIONAL_LANDMARK_PANELS.update(dict.fromkeys(CAMERA_MARKS, ("moai", 2)))
 LANDMARK_PANELS.update(ADDITIONAL_LANDMARK_PANELS)
 
 ILLUSTRATED_PANELS = dict.fromkeys(INCIDENT_PANELS, 8) | dict.fromkeys(ADDITIONAL_LANDMARK_PANELS, 5)
@@ -190,7 +192,13 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
             left = round(source.width * panel / 3) + 3
             right = round(source.width * (panel + 1) / 3) - 3
             tile = source.crop((left, 0, right, source.height)).convert("RGB")
-        return ImageOps.fit(tile, size, Image.Resampling.LANCZOS), path
+        image = ImageOps.fit(tile, size, Image.Resampling.LANCZOS)
+        if mark := CAMERA_MARKS.get(name):
+            width, height = size
+            font = ImageFont.truetype("DejaVuSans-Bold.ttf", height * 2 // 3)
+            ImageDraw.Draw(image).text((width * 3 // 4, height // 2), mark, anchor="mm",
+                                       font=font, fill="#ffcf56", stroke_width=width // 55, stroke_fill="#432529")
+        return image, path
 
     scene = SCENES.get(name)
     if name.startswith(("BCK","TIT")):

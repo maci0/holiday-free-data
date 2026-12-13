@@ -15,7 +15,7 @@ TRANSPORT_DURATIONS = {
     "hupe": .48,
     "hupe3": .65,
     "nebel48b": 1.5,
-    "strasb8b": 1.65,
+    "strasb8b": .434,
 }
 HORNS = {
     "hupe": ((402., 484.), .035, .08),

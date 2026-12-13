@@ -19,7 +19,7 @@ ISLAND_DURATIONS = {
     "klonga8b": .28,
     "loewe8b": 1.46,
     "payedit2": .36,
-    "putt": .22,
+    "putt": .078,
     "waal": 1.75,
 }
 

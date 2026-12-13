@@ -7,22 +7,22 @@ Speech
 Volume:
 Game speed:
 News
-Business
-Competition
-Weather
-Events
+Auctions
+New properties
+Sabotage
+Congratulations
 Map view
-Ownership
-Damage
+Owner
+Occupancy
 Clear overlay
-Automation
-Monthly report
+Other
+Annual balance
 Auction prompts
 Button help
 Animations
-Link difficulty
+Disasters
 OK
-Top scores
+Scores
 Credits
 Morning Ferry
 Last Boat

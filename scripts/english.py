@@ -134,10 +134,10 @@ CAPTIONS.update({
                                                 "Keep playing", "New game", "Load", "Save"))
                  for line in (f"Field {i+1} =", text)],
     "OPTIONEN": ["Options", "Music", "Volume:", "Sound", "Volume:",
-                 "Speech", "Volume:", "Game speed:", "News", "Business",
-                 "Competition", "Weather", "Events", "Map view", "Ownership", "Damage",
-                 "Clear overlay", "Automation", "Monthly report", "Auction prompts",
-                 "Button help", "Animations", "Link difficulty", "OK", "Top scores", "Credits",
+                 "Speech", "Volume:", "Game speed:", "News", "Auctions",
+                 "New properties", "Sabotage", "Congratulations", "Map view", "Owner", "Occupancy",
+                 "Clear overlay", "Other", "Annual balance", "Auction prompts",
+                 "Button help", "Animations", "Disasters", "OK", "Scores", "Credits",
                  "Morning Ferry", "Last Boat", "Glasswater", "Strand Samba", "Headland", "Market Steps", "Cast Off"],
 })
 
