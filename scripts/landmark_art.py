@@ -1,4 +1,4 @@
-"""Pack rendered auction landmarks into native sprite frames."""
+"""Pack multi-tile buildings and auction landmarks into native sprite frames."""
 
 from PIL import Image
 
@@ -32,25 +32,30 @@ def atlas_position(kind: int, frame: int) -> tuple[int, int]:
     return slot % ROW_LENGTH * 128, FIRST_Y + slot // ROW_LENGTH * HEIGHT
 
 
+def square_building_tiles(art: Image.Image) -> list[Image.Image]:
+    # The front cell redraws its ground before the sprite, including a one-pixel overlap.
+    split = art.height - CELL_HEIGHT - 1
+    bounds = (
+        (48, 0, 80, split),
+        (80, 0, 128, art.height),
+        (0, 0, 48, art.height),
+        (32, split, 96, art.height),
+    )
+    tiles = []
+    for region, origin in zip(bounds, (32, 64, 0, 32), strict=True):
+        tile = Image.new("RGBA", (64, art.height))
+        tile.paste(art.crop(region), (region[0] - origin, region[1]))
+        tiles.append(tile)
+    tiles[1].paste((0, 0, 0, 0), (16, split, 32, art.height))
+    tiles[2].paste((0, 0, 0, 0), (32, split, 48, art.height))
+    return tiles
+
+
 def landmark_tiles(master: Image.Image, kind: int) -> list[Image.Image]:
     art = master.resize((master.width // SCALE, HEIGHT), Image.Resampling.LANCZOS)
     if kind == 110:
         return [art]
-    split = HEIGHT - CELL_HEIGHT
-    # Each cell redraws its terrain before its sprite. Give the front cell the entire base.
-    bounds = (
-        (48, 0, 80, split),
-        (80, 0, 128, HEIGHT),
-        (0, 0, 48, HEIGHT),
-        (32, split, 96, HEIGHT),
-    )
-    tiles = []
-    for region, origin in zip(bounds, (32, 64, 0, 32), strict=True):
-        tile = Image.new("RGBA", (64, HEIGHT))
-        tile.paste(art.crop(region), (region[0] - origin, region[1]))
-        tiles.append(tile)
-    tiles[1].paste((0, 0, 0, 0), (16, split, 32, HEIGHT))
-    tiles[2].paste((0, 0, 0, 0), (32, split, 48, HEIGHT))
+    tiles = square_building_tiles(art)
     if FRAME_COUNTS[kind] == 4:
         return tiles
     # Both large landmarks occupy nine map cells. Keep terrain visible beyond the plinth.

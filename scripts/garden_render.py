@@ -15,17 +15,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from landmark_render import IDENTITY, PIXEL, ROOT, SCALE, Model, lantern, material, planting, setup, sphere
 
 
-def umbrella(m: Model, x: float, y: float, fabric: str) -> None:
-    m.frustum("teak", (x, y), 0.1, 4, 0.14, 0.10, 8)
-    m.frustum("ivory", (x, y), 4.05, 4.5, 0.25, 0.13, 10)
+def umbrella(m: Model, x: float, y: float, fabric: str, base: float = 0) -> None:
+    m.frustum("teak", (x, y), base + 0.1, base + 4, 0.14, 0.10, 8)
+    m.frustum("ivory", (x, y), base + 4.05, base + 4.5, 0.25, 0.13, 10)
     for i in range(10):
         edge = [
-            (x + 2.9 * math.cos(t), y + 2.9 * math.sin(t), 3.1)
+            (x + 2.9 * math.cos(t), y + 2.9 * math.sin(t), base + 3.1)
             for t in (i * math.pi / 5, (i + 1) * math.pi / 5)
         ]
         m.solid(
             fabric if i % 2 else "ivory",
-            [(x, y, 4.3), *edge, *((u, v, z - 0.46) for u, v, z in edge)],
+            [(x, y, base + 4.3), *edge, *((u, v, z - 0.46) for u, v, z in edge)],
             [(0, 1, 2), (1, 3, 4, 2)],
         )
 

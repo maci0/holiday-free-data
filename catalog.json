@@ -1848,7 +1848,7 @@
     "detailSource": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "990e5cc2473314329787fb02b5a37500ae73cdcd320d18d870908f81df8fbe7a"
+    "sha256": "51ff06b2c4f025533f72bb9d9033b53495b86ef4a2accb331003aec103b91aaf"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1872,19 +1872,19 @@
     "detailSource": "art/landscape-features.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "6479d7bec582a6bd7d75f5b2c7c0b702013411fe2bbcd0df02bbb15696d7b17e"
+    "sha256": "5778a20333c9f7853f997db5b795c34e4c6f1a2e49042824a371f67ecf9df45e"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Leisure buildings, lodging, pre-rendered 3D landmarks, piers, rentals, bridges, and construction sites",
+    "method": "Prerendered 3D lodgings, piers, landmarks and construction sites with leisure buildings, rentals and bridges",
     "edition": "Shared",
     "source": "art/building-details.webp",
     "detailSource": "art/dune-campsite.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "5e3d53eb52c552b6fb56de5498b3db99862830b53611001a947cbf32a57cf27d"
+    "sha256": "dc6228284f4d9d4666ae8a3e08dd0c5df7b3c2f29d0c2c6fd5ec39d982327f03"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",

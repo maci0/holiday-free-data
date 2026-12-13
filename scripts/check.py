@@ -73,6 +73,48 @@ def check_effect_master(path: Path, duration: float) -> None:
     }], path
 
 
+def check_resort_masks(footprints: list[str], lines: list[bytes]) -> None:
+    with Image.open(ROOT / "art/resort-renders.webp") as master, \
+            Image.open(ROOT / "pack/GRAFIK/GFXHAUS9.BMP") as atlas:
+        assert master.size == (1536, 1920) and master.mode == "RGBA"
+        for top, width, height, kinds in (
+            (0, 64, 32, (31, 31, 31)), (32, 96, 48, (13, 14)), (80, 128, 64, (53,)),
+            (144, 96, 48, HARBOR_KINDS[:2]), (192, 96, 48, HARBOR_KINDS[2:]),
+        ):
+            for column, kind in enumerate(kinds):
+                left = (192 - len(kinds) * width) // 2 + column * width
+                cell = master.crop((left*8, top*8, (left+width)*8, (top+height)*8))
+                bounds = cell.getchannel("A").getbbox()
+                assert bounds and min(bounds[:2]) > 0 and bounds[2] < cell.width and bounds[3] < cell.height, kind
+                alpha = cell.resize((width, height), Image.Resampling.LANCZOS).getchannel("A")
+                expected = alpha.point(lambda a: 0 if a >= 128 else 255)
+                first = int(footprints[kind][10:15])
+                if kind == 31:
+                    first += column
+                    offsets = (0,)
+                elif kind == 53:
+                    offsets = (32, 64, 0, 32)
+                else:
+                    # The lower end must follow the long axis of the map footprint.
+                    left_end = alpha.crop((0, 0, 32, height)).getbbox()
+                    right_end = alpha.crop((64, 0, 96, height)).getbbox()
+                    along_x = int(footprints[kind][15:20]) == 2
+                    assert left_end and right_end and (left_end[3] < right_end[3]) == along_x, kind
+                    offsets = (0, 32) if along_x else (32, 0)
+                mask = Image.new("L", expected.size, 255)
+                for frame, offset in enumerate(offsets):
+                    line = lines[first + frame]
+                    x, y = int(line[20:25]), int(line[25:30])
+                    tile = atlas.crop((x, y, x+64, y+height)).convert("L")
+                    # The front cell replaces the ground under the entire overlap.
+                    if kind == 53 and frame < 3:
+                        mask.paste(0, (offset, 0), ImageChops.invert(tile))
+                    else:
+                        start = 31 if kind == 53 else 0
+                        mask.paste(tile.crop((0, start, 64, height)), (offset, start))
+                assert mask.tobytes() == expected.tobytes(), (kind, column)
+
+
 def main() -> None:
     rows = json.loads((ROOT / "catalog.json").read_text())
     german = json.loads((ROOT / "inventory.json").read_text())
@@ -318,6 +360,7 @@ def main() -> None:
                     for kind, count in ((11, 4), (12, 10), (13, 2), (14, 2), (31, 3), (52, 6), (53, 4), *((kind, 2) for kind in HARBOR_KINDS)):
                         first = int(footprints[kind][10:15])
                         assert len(set(lines[first:first+count])) == count, (path, kind)
+                    check_resort_masks(footprints, lines)
                     with Image.open(ROOT / "art/sports-facilities.webp") as master:
                         assert master.size == (3072, 1920) and master.mode == "RGBA"
                     surface_frames: set[tuple[int, bytes]] = set()

@@ -674,7 +674,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Aircraft, harbor vessels, road traffic, terrain arrows, and incident effects in native frames"
             elif name == "gfxhaus9":
                 row["source"] = "art/building-details.webp"
-                row["method"] = "Leisure buildings, lodging, pre-rendered 3D landmarks, piers, rentals, bridges, and construction sites"
+                row["method"] = "Prerendered 3D lodgings, piers, landmarks and construction sites with leisure buildings, rentals and bridges"
                 row["detailSource"] = "art/dune-campsite.webp"
             elif name == "gfxhaus5":
                 row["source"] = "art/airfield-layouts.webp"
