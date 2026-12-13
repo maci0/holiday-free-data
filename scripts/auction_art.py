@@ -24,30 +24,46 @@ def decoration(tile: Image.Image, kind: int, frame: int) -> None:
     draw = ImageDraw.Draw(tile)
     if kind == 0:
         draw.ellipse((3, 3, 16, 15), fill="#243e3c", outline=DARK_GOLD)
+        draw.ellipse((4, 4, 15, 14), outline=GOLD)
         draw.ellipse((6, 5, 13, 12), fill=("#699b87", "#8bb5a2", "#a9dbc0", "#c3e9ca", "#d6ebaf", "#b6d08a", "#8fae78")[frame])
+        draw.arc((7, 6, 12, 11), 185, 285, fill="#ffffea")
     elif kind in (1, 2):
         w, h = tile.size
         draw.rounded_rectangle((1, 1, w - 2, h - 2), radius=2, fill="#1b312f", outline=DARK_GOLD)
         for i in range(4):
-            x = 5 + 4 * i
-            draw.line((x, 3, x, h - 3), fill=GOLD if i < frame else "#53706a")
+            step = w // 4 - 1
+            x = 4 + step * i
+            draw.rectangle((x, 3, x + step - 3, h - 4), fill="#ffc046" if i < frame else "#426663")
+            draw.line((x, 3, x + step - 3, 3), fill=PALE if i < frame else "#81a79a")
     elif kind == 3:
-        rise = (0, 3, 6, 11, 7, 0, 0)[frame]
-        draw.ellipse((14, 25, 42, 31), fill="#694325", outline=GOLD)
-        # Side view: an upright barrel head striking the round block, handle out to the left.
-        draw.line((28, 18 - rise, 6, 22 - rise // 2), fill="#56301f", width=4)
-        draw.line((28, 17 - rise, 7, 21 - rise // 2), fill=GOLD)
-        draw.rounded_rectangle((27, 10 - rise, 37, 25 - rise), radius=3, fill="#77472b", outline=GOLD)
-        for y in (13 - rise, 22 - rise):
-            draw.line((28, y, 36, y), fill=PALE)
+        y = (10, 7, 4, 0, 3, 10, 10)[frame]
+        draw.ellipse((14, 25, 42, 31), fill="#421d14", outline=DARK_GOLD)
+        draw.ellipse((14, 23, 42, 29), fill="#9c5026", outline=GOLD)
+        draw.arc((14, 23, 42, 29), 45, 152, fill=PALE)
+        draw.line((31, y+8, 5, 17+y//2), fill="#421d14", width=5)
+        draw.line((31, y+7, 5, 16+y//2), fill="#b25a27", width=3)
+        draw.line((31, y+6, 6, 15+y//2), fill=GOLD)
+        draw.rounded_rectangle((26, y, 38, y+15), radius=3, fill="#542418", outline=GOLD)
+        draw.rectangle((28, y+3, 34, y+12), fill="#a1471d")
+        draw.line((30, y+3, 30, y+12), fill="#ed9a49")
+        for band in (y+2, y+11):
+            draw.rectangle((26, band, 38, band+2), fill=DARK_GOLD)
+            draw.line((26, band, 37, band), fill=PALE)
+            draw.line((29, band, 31, band+1), fill="#ffffda")
         if frame == 5:
             draw.line((41, 23, 45, 19), fill=PALE)
+            draw.line((43, 25, 49, 24), fill=PALE)
     else:
-        offset = (0, 2, 1, -2)[frame]
-        draw.ellipse((10, 23, 42, 29), fill="#694325", outline=GOLD)
-        draw.ellipse((16 + offset, 6, 36 + offset, 25), fill=GOLD, outline="#624321")
-        draw.rectangle((13 + offset, 20, 39 + offset, 24), fill=DARK_GOLD, outline=PALE)
-        draw.ellipse((23 + offset, 3, 28 + offset, 8), fill=PALE)
+        x = 26 + (0, 2, 1, -2)[frame]
+        draw.ellipse((10, 22, 42, 29), fill="#452211", outline=GOLD)
+        draw.ellipse((x-11, 7, x+11, 28), fill="#9c5723", outline=PALE)
+        draw.pieslice((x-11, 7, x+10, 35), 185, 320, fill=GOLD)
+        draw.arc((x-9, 9, x+8, 24), 190, 250, fill="#ffefb1", width=2)
+        draw.line((x, 4, x, 8), fill=DARK_GOLD, width=3)
+        draw.rounded_rectangle((x-3, 2, x+3, 5), radius=1, fill=GOLD, outline=PALE)
+        draw.rectangle((x-13, 20, x+13, 24), fill=DARK_GOLD, outline="#582c13")
+        draw.line((x-12, 21, x+12, 21), fill=PALE)
+        draw.rectangle((x-8, 21, x-5, 23), fill="#fff1ac")
 
 
 def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
@@ -63,8 +79,15 @@ def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
     for x in (238, 262):
         draw.line((x, 18, x, 33), fill="#3a2414", width=2)
     draw.rectangle((230, 33, 270, 99), fill="#4a2e1c", outline=DARK_GOLD)
+    draw.rectangle((232, 35, 268, 97), fill="#222e33", outline=GOLD)
+    for y in (64, 73):
+        draw.line((236, y, 264, y), fill=DARK_GOLD)
+    draw.polygon(((245, 68), (250, 65), (255, 68), (250, 72)), fill=GOLD)
     draw.rectangle((210, 156, 234, 177), fill="#5a3820", outline="#3a2414")
     draw.rectangle((205, 153, 239, 157), fill="#6d4426", outline=DARK_GOLD)
+    for x in (212, 215, 229, 232):
+        draw.line((x, 158, x, 176), fill=DARK_GOLD)
+    draw.rectangle((208, 174, 236, 177), fill="#5a3820", outline=DARK_GOLD)
     base = picture.copy()
     for kind, (x, y, w, h) in enumerate(PATCHES):
         tile = base.crop((x, y, x + w, y + h))
@@ -94,14 +117,17 @@ def auction_paddles(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     native = Image.new("RGB", size, "black")
     native.paste(ImageOps.invert(mask).convert("RGB"), (0, 0))
 
-    font = ImageFont.load_default(size=11 * scale)
+    font = ImageFont.truetype("DejaVuSans-Bold.ttf", 11 * scale)
     colors = ("#387c76", "#a45140", "#45648b", "#705288", "#966521", "#52723a", "#9a527a", "#3b6989")
     for seat, color in enumerate(colors, 1):
         tile = Image.new("RGB", silhouette.size, "#5f3d25")
         draw = ImageDraw.Draw(tile)
         draw.rounded_rectangle(box(10, 17, 14, 62), radius=2 * scale, fill="#745032")
         draw.line((11 * scale, 22 * scale, 11 * scale, 58 * scale), fill=GOLD, width=scale)
-        draw.ellipse(box(3, 4, 21, 22), fill=PALE)
+        draw.ellipse(box(3, 4, 21, 22), fill=GOLD)
+        draw.arc(box(3,4,21,22), 155, 320, fill=PALE, width=scale)
+        for y in (26, 29, 51, 54):
+            draw.rectangle(box(10,y,14,y+1), fill=GOLD)
         draw.ellipse(box(4, 5, 20, 21), fill=color)
         draw.text((12 * scale, 13 * scale), str(seat), font=font, anchor="mm", fill="#fff5df")
         canvas.paste(tile, (seat * width * scale, 0), silhouette)

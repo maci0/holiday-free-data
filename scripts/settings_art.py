@@ -2,7 +2,7 @@
 
 from PIL import Image, ImageDraw
 
-from control_art import bevel
+from control_art import bevel, surface
 from main_toolbar import icon_tile, title_bar
 
 SETTINGS_SCALE = 8
@@ -20,7 +20,7 @@ def settings_art(size: tuple[int, int], name: str) -> Image.Image:
         symbol, pressed = SETTINGS_SYMBOLS[name]
         return icon_tile(symbol, size, pressed, s)
     width, height = size
-    image = Image.new("RGB", (width * s, height * s), "#1c395b")
+    image = surface(size, s)
     draw = ImageDraw.Draw(image)
 
     def panel(bounds: tuple[int, int, int, int], fill: str, edge: str | None = None) -> None:
@@ -30,24 +30,24 @@ def settings_art(size: tuple[int, int], name: str) -> Image.Image:
     if name in SETTINGS_BUTTONS:
         pressed = name.endswith("PR")
         primary = name.startswith("OPTKN")
-        bevel(draw, (0, 0, width-1, height-1), pressed, s)
-        if primary and not pressed:
-            panel((2, 2, width-2, height-2), "#056b69")
-            panel((2, 1, width-2, 2), "#5cf1c5")
+        bevel(draw, (0, 0, width-1, height-1), pressed, s, primary=primary)
         return image
 
-    panel((0, 0, 342, 377), "#1c395b", "#9cd8ef")
-    image.paste(title_bar((340, 20), s), (s, 0))
+    image.paste(title_bar((340,20),s),(s,0))
     for bounds in (
         (7, 22, 169, 210), (7, 213, 169, 271), (7, 273, 169, 331), (7, 333, 169, 373),
         (174, 22, 335, 114), (174, 118, 335, 194), (174, 197, 335, 314),
     ):
         panel(bounds, "#102a49", "#5485a8")
         left, top, right, _ = bounds
-        panel((left + 1, top + 1, right - 1, top + 19), "#1a5d79")
+        panel((left + 1, top + 1, right - 1, top + 19), "#114b67")
         panel((left + 1, top + 1, left + 3, top + 19), "#ffca51")
+        panel((left + 3,top + 18,right-1,top+19), "#3288a1")
+        for i in range(3):
+            x = right-7-i*5
+            panel((x,top+7+i,x+2,top+14-i), "#6dacca")
     for y in range(43, 169, 36):
-        panel((8, y, 168, y + 18), "#1f4569")
+        panel((8, y, 168, y + 18), "#173956")
     panel((8, 170, 168, 171), "#407092")
     panel((174, 316, 335, 373), "#112d4a", "#447899")
     return image

@@ -26,7 +26,7 @@ import english
 from music import RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS, arrange, midi, render
 from island_layout import design
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound
-from main_toolbar import TOOLBAR_STRIPS, map_strip, symbol_gallery, toolbar
+from main_toolbar import TOOLBAR_STRIPS, application_icon, symbol, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
 from painted_art import ENDING_SCENES, START_BACKDROPS, ILLUSTRATED_PANELS, LANDMARK_PANELS, NEWS_SCENES, painting
@@ -143,7 +143,10 @@ def credits_card(size: tuple[int, int], english: bool, scale: int = 1) -> Image.
     draw = ImageDraw.Draw(image)
     # Opaque, so the sun behind it does not show through as a ghost disk.
     draw.rounded_rectangle((60 * scale, 24 * scale, w - 60 * scale - 1, 159 * scale - 1),
-                           radius=6 * scale, width=scale, fill="#30323a", outline="#ba9e6e")
+                           radius=6 * scale, width=scale, fill="#092541", outline="#f3be60")
+    draw.line((92*scale,66*scale,w-92*scale,66*scale),fill="#277894",width=scale)
+    badge = symbol("sailboat").resize((30*scale,30*scale),Image.Resampling.LANCZOS)
+    image.paste(badge, (74*scale,30*scale), badge)
     title, *lines = CREDIT_LINES[english]
     draw.text((w // 2, 52 * scale), title, font=ImageFont.truetype("DejaVuSans-Bold.ttf", 22 * scale),
               fill="#fce0a4", anchor="mm")
@@ -225,7 +228,7 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     return native, master
 
 
-def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
+def bitmap(size: tuple[int, int], name: str, key: int, scale: int = 1) -> Image.Image:
     w, h = size
     # HELP backs the toolbar hover hint, so it stays plain for the light caption text.
     if name in TOOLBAR_STRIPS:
@@ -235,13 +238,13 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     if name in {"BAUWIN1","BAUWIN2"}:
         return build_menu_bitmap(size)
     if name in {"BMBUTPRE", "BMDREHBU", "BMDRBUPR", "BMUPPRES", "BMDOWNPR", "STKN", "STKNPR"}:
-        return construction_button(size, name)
+        return construction_button(size, name, scale)
     if name in OVERVIEW_ART:
         return OVERVIEW_ART[name](size)
     if name in {"UEBIGUEB", "UESMAUEB", "UEBIGNS", "UESMANS"}:
-        return map_window_bitmap(name, size)
+        return map_window_bitmap(name, size, scale)
     if name in {"UEBIGMEN","UESMAMEN","UEMENPRE"}:
-        return map_menu_bitmap(size, name=="UEMENPRE")
+        return map_menu_bitmap(size, name=="UEMENPRE", scale)
     if name.startswith("GFXGROU"):
         return ground_atlas(size, ART / "terrain-materials.webp")
     if name == "GFXPALM2":
@@ -256,34 +259,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
         return finance_menu_bitmap(size, name)
     if name in FINANCE_PANELS:
         return finance_panel(size, name)
-    return control(size, name)
-
-
-def island_icon() -> Image.Image:
-    art = Image.new("RGB", (768, 768), "#173745")
-    draw = ImageDraw.Draw(art)
-    draw.rounded_rectangle((44, 44, 724, 724), radius=119, fill="#286970")
-    draw.pieslice((44, 44, 724, 724), 195, 345, fill="#408e91")
-    draw.ellipse((490, 123, 620, 253), fill="#ffcb70")
-    draw.polygon(((180, 561), (295, 540), (386, 559), (563, 538), (648, 552),
-                  (638, 599), (529, 615), (380, 624), (245, 611)), fill="#6bafa0")
-    draw.polygon(((139, 517), (230, 488), (355, 496), (540, 484), (627, 506),
-                  (546, 546), (228, 553)), fill="#163744")
-    draw.polygon(((343, 153), (350, 470), (168, 460)), fill="#fff1cf")
-    draw.polygon(((389, 218), (548, 451), (389, 472)), fill="#f6ad61")
-    return art
-
-
-def installer_icon() -> Image.Image:
-    artwork = Image.new("RGB", (768, 768), "#26383e")
-    draw = ImageDraw.Draw(artwork)
-    draw.rounded_rectangle((48, 48, 720, 720), radius=136, fill="#517276")
-    draw.rounded_rectangle((142, 356, 626, 606), radius=36, fill="#273f44")
-    draw.polygon(((142, 466), (277, 466), (314, 517), (454, 517), (491, 466), (626, 466),
-                  (626, 606), (142, 606)), fill="#eece91")
-    draw.polygon(((341, 149), (427, 149), (427, 309), (512, 309), (384, 448),
-                  (256, 309), (341, 309)), fill="#fff3d5")
-    return artwork
+    return control(size, name, scale)
 
 
 def write_icon(path: Path, artwork: Image.Image) -> None:
@@ -631,7 +607,8 @@ def build(entry: Entry) -> dict[str, object]:
             source = ART / f"toolbar-{name}.webp"
             high_res.save(source, lossless=True)
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Supersampled toolbar icons aligned to native hit rectangles"
+            row["method"] = "Nautical toolbar with 23 vector illustrations at the native hit rectangles"
+            row["detailSource"] = "art/menu-symbols.webp"
         elif name in {"uehoebut", "uehoepre", "ueschbut", "ueschpre"}:
             master = height_toggle(name.upper())
             source = ART / f"{name}.webp"
@@ -664,6 +641,16 @@ def build(entry: Entry) -> dict[str, object]:
             master.save(ART / "font-atlas.webp", lossless=True)
             row["source"] = "art/font-atlas.webp"
             row["method"] = "Grid-fitted Win16 bitmap type with an antialiased master"
+        elif name == "pause1":
+            source = ART / "pause-window.webp"
+            paused = painting("PAUSE1", (w*PANEL_SCALE,h*PANEL_SCALE), ART)
+            assert paused is not None
+            master, scene = paused
+            master.save(source, lossless=True)
+            im = master.resize((w,h),Image.Resampling.LANCZOS)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["detailSource"] = scene.relative_to(ROOT).as_posix()
+            row["method"] = "Inset brass play control over the lagoon"
         elif name.upper() in START_BACKDROPS:
             assert painted is not None
             master, scene = painted
@@ -734,8 +721,10 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Painted buildings with native sprite masks"
         if name.upper() in MENU_ICON_PANELS and "source" not in row:
-            row["source"] = "art/menu-symbols.webp"
-            row["method"] = "Original menu icons with high-resolution artwork and native hit areas"
+            source = ART / f"control-{name}.webp"
+            bitmap((w,h), name.upper(), key, PANEL_SCALE).save(source, lossless=True)
+            row["source"] = source.relative_to(ROOT).as_posix()
+            row["method"] = "Vector artwork fitted to the native control bounds"
         # Keep exact RGB samples before palette reduction, including the shared animation patches.
         rgb = im
         if name.startswith("gfxgrou"):
@@ -765,7 +754,7 @@ def build(entry: Entry) -> dict[str, object]:
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
     elif kind == "ico":
         installer = name == "install"
-        artwork = installer_icon() if installer else island_icon()
+        artwork = application_icon("install" if installer else "sailboat")
         write_icon(path, artwork)
         master = ART / ("installer-icon.webp" if installer else "island-icon.webp")
         artwork.save(master, lossless=True)

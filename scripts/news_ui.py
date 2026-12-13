@@ -4,6 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter
 
+from control_art import surface
 from main_toolbar import icon_tile, title_bar
 
 NEWS_ART = {
@@ -11,7 +12,6 @@ NEWS_ART = {
     "TVKNOPF": "news-buttons", "TVLEIS": "news-title", "TVRAHMEN": "news-frame",
 }
 NEWS_SCALE = 8
-PANEL = "#1e426b"
 INSET = "#102941"
 EDGE = "#7ccede"
 GOLD = "#ffcb52"
@@ -32,8 +32,7 @@ def paste(base: Image.Image, overlay: Image.Image, x: int, y: int) -> None:
 
 
 def panel(size: tuple[int, int]) -> Image.Image:
-    w, h = size
-    return Image.new("RGB", (w * NEWS_SCALE, h * NEWS_SCALE), PANEL)
+    return surface(size, NEWS_SCALE)
 
 
 def studio_pose(still: Image.Image, phase: int) -> Image.Image:
@@ -84,8 +83,7 @@ def monitor_background(studio: Image.Image) -> Image.Image:
     image = panel((352, 319))
     draw = ImageDraw.Draw(image)
     for coords, fill, outline in (
-        ((0, 0, 352, 319), PANEL, EDGE),
-        ((15, 22, 337, 208), "#245278", "#477ea2"),
+        ((15, 22, 337, 208), "#133a55", "#5492a9"),
         ((48, 66, 185, 203), INSET, EDGE),
         ((194, 31, 327, 52), INSET, "#477ea2"),
         ((198, 53, 328, 183), INSET, EDGE),
@@ -95,6 +93,11 @@ def monitor_background(studio: Image.Image) -> Image.Image:
         draw.rectangle(box(coords), fill=fill, outline=outline, width=NEWS_SCALE)
     draw.rectangle(box((54, 57, 179, 58)), fill=GOLD)
     draw.rectangle(box((203, 185, 323, 187)), fill=GOLD)
+    for y in range(74,195,6):
+        draw.rectangle(box((22,y,40,y+2)),fill="#071e34")
+        draw.rectangle(box((22,y+2,40,y+3)),fill="#3c748e")
+    for x in (55,63,71):
+        draw.ellipse(box((x,46,x+5,51)),fill="#ffb345" if x == 55 else "#42d5bc")
     paste(image, studio, *STUDIO)
     draw.rectangle(box((107, 278, 139, 310)), fill=INSET, outline="#45799b", width=NEWS_SCALE)
     for index, icon in enumerate(BUTTONS[1:], 1):
@@ -134,6 +137,6 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
         paste(image, icon_tile("close", (16, 16), scale=NEWS_SCALE), 0, 0)
     else:
         draw.rectangle(box((0, 0, width, height)), outline=EDGE, width=NEWS_SCALE)
-        draw.rectangle(box((7, 7, width - 7, height - 7)), fill=INSET, outline="#477ea2", width=NEWS_SCALE)
+        draw.rectangle(box((7, 7, width - 7, height - 7)), fill=INSET, outline="#a1dfdf", width=NEWS_SCALE)
         draw.rectangle(box((15, height - 13, width - 15, height - 12)), fill=GOLD)
     return image, image.resize(size, Image.Resampling.LANCZOS)

@@ -3,6 +3,8 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
+from main_toolbar import gradient, symbol
+
 # The coordinates are focal points in the painting, as fractions of its dimensions.
 SCENES: dict[str, tuple[str, float, float]] = {
     "EXPLOS": ("gas-explosion", .49, .61),
@@ -151,7 +153,7 @@ def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
     width, height = size
     scale = width // 504
     banner_height = 169 * scale
-    screen = ImageOps.colorize(Image.linear_gradient("L").resize(size), "#337595", "#112f52")
+    screen = gradient(size, "#287287", "#114563", "#081c3b")
     banner = ImageOps.fit(source, (width, banner_height), Image.Resampling.LANCZOS,
                           centering=(.5, .42))
     ramp = Image.linear_gradient("L")
@@ -170,11 +172,18 @@ def start_backdrop(size: tuple[int, int], source: Image.Image) -> Image.Image:
                   stroke_width=scale, stroke_fill="#092a45")
     for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (213, "#417595"), (301, "#5598b6")):
         screen.paste(color, (0, y*scale, width, (y+1)*scale))
-    screen.paste("#102640", (0, 302*scale, width, height))
+    screen.paste("#061930", (0, 302*scale, width, height))
+    for left,right,top,bottom in ((5,494,173,209), (5,494,217,299)):
+        draw.rounded_rectangle((left*scale,top*scale,right*scale,bottom*scale),radius=4*scale,
+                               outline="#477890",width=scale, fill="#0d2d4a")
+    for x in (10,490):
+        for y in (178,204,222,294):
+            draw.ellipse(((x-1)*scale,(y-1)*scale,(x+1)*scale,(y+1)*scale), fill="#f9c472")
     for side in (-1, 1):
         draw.line(((250+side*10)*scale, 164*scale, (250+side*70)*scale, 164*scale),
                   fill="#ffcb59", width=scale)
-    draw.polygon([((250+x)*scale, (164+y)*scale) for x, y in ((-5,0),(0,-4),(5,0),(0,4))], fill="#ffdf9b")
+    compass = symbol("compass").resize((18*scale,18*scale),Image.Resampling.LANCZOS)
+    screen.paste(compass,(241*scale,155*scale),compass)
     return screen
 
 
@@ -186,9 +195,11 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
         image = ImageEnhance.Brightness(image).enhance(.55)
         draw = ImageDraw.Draw(image)
         # PAUSE displays the leftmost 350 pixels and resumes when the image is clicked.
-        draw.rectangle((0, 0, 349, 209), outline="#a58c5d")
-        draw.ellipse((141, 71, 209, 139), fill="#203743", outline="#dfbd83", width=2)
-        draw.polygon(((167, 88), (167, 122), (193, 105)), fill="#fff1cb")
+        s = size[0]//352
+        draw.rectangle((0,0,350*s-1,210*s-1), outline="#fed27a", width=2*s)
+        for radius, fill in ((38,"#04182b"),(36,"#f5aa35"),(34,"#fff9bc"),(32,"#086485"),(29,"#0e3055")):
+            draw.ellipse(((175-radius)*s,(105-radius)*s,(175+radius)*s,(105+radius)*s),fill=fill)
+        draw.polygon(((166*s,87*s),(166*s,123*s),(193*s,105*s)), fill="#fff3c7")
         return image, path
     if name in START_BACKDROPS:
         path = art / "resort-bay.webp"
@@ -203,11 +214,20 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
             right = round(source.width * (panel + 1) / 3) - 3
             tile = source.crop((left, 0, right, source.height)).convert("RGB")
         image = ImageOps.fit(tile, size, Image.Resampling.LANCZOS)
-        if mark := CAMERA_MARKS.get(name):
+        if name in CAMERA_MARKS:
             width, height = size
-            font = ImageFont.truetype("DejaVuSans-Bold.ttf", height * 2 // 3)
-            ImageDraw.Draw(image).text((width * 3 // 4, height // 2), mark, anchor="mm",
-                                       font=font, fill="#ffcf56", stroke_width=width // 55, stroke_fill="#432529")
+            s = width//128
+            draw = ImageDraw.Draw(image)
+            for x,dx in ((5,1),(122,-1)):
+                for y,dy in ((5,1),(119,-1)):
+                    draw.line(((x+dx*13)*s,y*s,x*s,y*s,x*s,(y+dy*13)*s),fill="#fff6ce",width=2*s)
+            badge = symbol("camera").resize((23*s,23*s),Image.Resampling.LANCZOS)
+            image.paste(badge,(10*s,89*s),badge)
+            if mark := CAMERA_MARKS[name]:
+                for radius,color in ((25,"#06172a"),(23,"#ffd46b"),(21,"#0e355b")):
+                    draw.ellipse(((95-radius)*s,(61-radius)*s,(95+radius)*s,(61+radius)*s),fill=color)
+                font = ImageFont.truetype("DejaVuSans-Bold.ttf", 36*s)
+                draw.text((95*s,60*s),mark,anchor="mm",font=font,fill="#ffdb74")
         return image, path
 
     scene = SCENES.get(name)

@@ -54,6 +54,7 @@ async function details(row) {
   const detailSource = byId("detail-source");
   detailSource.hidden = !row.detailSource;
   if (row.detailSource) detailSource.href = url(row.detailSource);
+  detailSource.textContent = row.detailSource === "art/menu-symbols.webp" ? "View all menu icons" : "View individual artwork";
   media.replaceChildren();
   const compareArtwork = Boolean(row.source && row.file && ["bmp", "ico", "avi"].includes(row.kind));
   dialog.classList.toggle("compare-artwork", compareArtwork);

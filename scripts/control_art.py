@@ -1,20 +1,21 @@
 """Draw period-appropriate beveled controls at their native dimensions."""
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
-from main_toolbar import icon_tile, native_icon, paint_symbol, title_bar
+from main_toolbar import application_icon, gradient, icon_tile, native_icon, title_bar
 
 INK = "#153355"
-RIM = "#88bbdc"
 HIGHLIGHT = "#cef8ff"
 PAPER = "#fcf5dc"
-FACE = "#285b87"
-PRESSED_FACE = "#09616c"
 TITLE_FACE = "#552587"
 BRASS = "#ffbd47"
 PLAYER_COLORS = {
     "BLAU":"#264da7", "CYAN":"#2799a7", "GELB":"#e7bb52", "GRUE":"#56804d",
     "LILA":"#7a5e94", "ORAN":"#d48a46", "ROSA":"#c37698", "ROT":"#b74b3e",
 }
+
+
+PLAYER_GRAPH = ("#4d9aff", "#46eae1", "#ffe257", "#89df5b", "#ce99ff", "#ff9c32",
+                "#ff9dd0", "#ff5557", "#ffedc9", "#9fbad4", "#d6f46a", "#5fc894")
 
 
 MAP_SCROLL_TRACKS = {
@@ -44,15 +45,17 @@ def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
     if name in SCROLL_THUMBS:
         return icon_tile("grip", size, False, scale)
     w, h = (value * scale for value in size)
-    track = Image.new("RGB", (w, h), "#112949")
-    draw = ImageDraw.Draw(track)
     vertical = size[0] < size[1]
+    length, width = (h, w) if vertical else (w, h)
+    track = gradient((length,width), "#061528", "#176080", "#0a273f")
+    draw = ImageDraw.Draw(track)
+    draw.rectangle((0, 0, length-1, width-1), outline="#6090ad", width=scale)
+    draw.rectangle((0, 4*scale, length-1, width-4*scale-1), fill="#0d2a49")
+    for x in range(3*scale, length, 6*scale):
+        depth = (3 if (x//scale)%30 == 3 else 1)*scale
+        draw.line((x, width//2-depth, x, width//2+depth), fill="#4f8199", width=scale)
     if vertical:
-        draw.rectangle((scale, 0, w - scale - 1, h - 1), fill="#346588")
-        draw.rectangle((5 * scale, 0, 11 * scale - 1, h - 1), fill="#214769")
-    else:
-        draw.rectangle((0, scale, w - 1, h - scale - 1), fill="#346588")
-        draw.rectangle((0, 5 * scale, w - 1, 11 * scale - 1), fill="#214769")
+        track = track.transpose(Image.Transpose.TRANSPOSE)
     if name in MAP_SCROLL_TRACKS:
         vertical, extent, start, end = MAP_SCROLL_TRACKS[name]
         offset = (extent - 16) * scale
@@ -66,20 +69,52 @@ def scaled_bounds(box: tuple[int, int, int, int], scale: int) -> tuple[int, int,
     return left * scale, top * scale, (right + 1) * scale - 1, (bottom + 1) * scale - 1
 
 
+def surface(size: tuple[int, int], scale: int) -> Image.Image:
+    """Marine lacquer with a sunlit lip and a recessed lower edge."""
+    w, h = size
+    image = gradient((w*scale,h*scale), "#194864", "#143452", "#0b1d37")
+    draw = ImageDraw.Draw(image)
+    for inset, shade in enumerate(("#06172a", "#77b7cc", "#112b48")):
+        draw.rectangle(scaled_bounds((inset, inset, w-inset-1, h-inset-1), scale),
+                       outline=shade, width=scale)
+    for x in (4, w-5):
+        for y in (4, h-5):
+            draw.rectangle(scaled_bounds((x-1,y-1,x+1,y+1), scale), fill="#08263c")
+            draw.rectangle(scaled_bounds((x,y,x,y), scale), fill="#ffcf6c")
+    return image
+
+
+def inset_panel(draw: ImageDraw.ImageDraw, box: tuple[int,int,int,int], scale: int) -> None:
+    left,top,right,bottom = box
+    for i, color in enumerate(("#537e97", "#061528", "#112c49")):
+        draw.rectangle(scaled_bounds((left+i,top+i,right-i,bottom-i),scale), fill=color)
+    draw.rectangle(scaled_bounds((left+2,top+2,right-2,top+2),scale),fill="#0a213d")
+
+
 def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bool,
-          scale: int = 1) -> None:
+          scale: int = 1, *, primary: bool = False) -> None:
     left, top, right, bottom = box
-    draw.rectangle(scaled_bounds(box, scale), fill="#0b2139")
-    light, shadow = ("#042e4e", "#ffca59") if pressed else ("#9cd8ef", "#173457")
-    rim = top if bottom-top == 15 else top+1
-    draw.rectangle(scaled_bounds((left+1, rim, right-1, bottom-1), scale), fill=light)
-    draw.rectangle(scaled_bounds((left+2, rim+1, right-1, bottom-1), scale), fill=shadow)
-    first, last = ((5, 68, 86), (0, 110, 115)) if pressed else ((54, 108, 157), (23, 62, 105))
-    height = (bottom-rim-2)*scale
+    edge, lip = ("#fcc449", "#08192e") if pressed else ("#041630", "#a3e1ee")
+    if primary and not pressed:
+        lip = "#84f5ce"
+    draw.rounded_rectangle(scaled_bounds(box, scale), radius=3*scale, fill=edge)
+    draw.rounded_rectangle(scaled_bounds((left+1,top+1,right-1,bottom-1),scale),
+                           radius=2*scale, fill=lip)
+    draw.rectangle(scaled_bounds((left+2,bottom-2,right-2,bottom-1),scale),
+                   fill="#47bfc6" if pressed else "#0a2943")
+    colors = ((7,40,60),(9,87,104),(14,114,119)) if pressed else (
+        ((13,139,132),(6,86,96),(5,62,77)) if primary else ((56,121,166),(26,70,113),(12,47,86)))
+    height = (bottom-top-3)*scale
     for i in range(height):
-        color = tuple(a + (b-a)*i//height for a, b in zip(first, last, strict=True))
-        y = (rim+1)*scale+i
+        t = i / height
+        a,b = colors[:2] if t < .45 else colors[1:]
+        amount = t/.45 if t < .45 else (t-.45)/.55
+        color = tuple(round(u+(v-u)*amount) for u,v in zip(a,b,strict=True))
+        y = (top+2)*scale+i
         draw.line(((left+2)*scale, y, (right-1)*scale-1, y), fill=color)
+    if not pressed and bottom-top >= 18:
+        draw.line(((left+4)*scale, (top+2)*scale, (right-4)*scale, (top+2)*scale),
+                  fill="#3cd1bf" if primary else "#70b0d0", width=max(1,scale//2))
 
 
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
@@ -110,11 +145,8 @@ def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
 
 def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     w, h = size
-    background = {
-        "DATLISTE": "#102941", "DATWIN1C": "#203e60", "DATWIN1D": "#203e60",
-        "DATWIN2A": "#203e60", "SCHLRAHM": "#203e60", "SCHLUSS": "#203e60",
-    }
-    image = Image.new("RGB", (w * scale, h * scale), background.get(name, INK))
+    image = (surface(size, scale) if h >= 45 else
+             Image.new("RGB", (w*scale,h*scale), INK))
     d = ImageDraw.Draw(image)
 
     def rectangle(box: tuple[int, int, int, int], *, fill: str | None = None,
@@ -127,43 +159,46 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
 
     if name == "EXITFORM":
         # Boxes follow the end menu rows of FileEndMenuBoundsBytes in src/data/DATMENU.INC, edges inclusive.
-        rectangle((0, 0, 184, 84), fill="#203e60", outline="#7ac6e2")
+        rectangle((0, 0, 184, 84), outline="#7ac6e2")
         rectangle((1, 1, 183, 15), fill=TITLE_FACE)
         rectangle((16, 15, 183, 15), fill="#ffc450")
         image.paste(close_icon((16, 16), scale), (0, 0))
-        rectangle((6, 22, 178, 52), fill="#102941", outline="#427392")
+        inset_panel(d, (6,22,178,52), scale)
         for left in (10, 98):
-            bevel(d, (left, 61, left + 78, 76), pressed=False, scale=scale)
+            bevel(d, (left, 61, left + 78, 76), pressed=False, scale=scale, primary=left == 98)
         return image
     if name == "BILBUTPR":
         bevel(d, (0, 0, 78, 15), pressed=True, scale=scale)
         return image
     if name == "WASNUN":
         # The message sits at y 21 and the progress bar at (50, 60, 100, 20); see WASNUN.PAS.
-        rectangle((0, 0, w - 1, h - 1), fill="#203e60", outline="#7ac6e2")
+        rectangle((0, 0, w - 1, h - 1), outline="#7ac6e2")
         rectangle((16, 44, w - 17, 44), fill="#ffc450")
-        rectangle((48, 58, 151, 81), fill="#102941", outline="#427392")
+        inset_panel(d, (48,58,151,81), scale)
         return image
     if name in {"PROZENT", "PROZENTP"}:
         filled = name == "PROZENTP"
-        rectangle((0, 0, w - 1, h - 1), fill="#0eaf94" if filled else "#102941",
-                    outline="#a5a7ad" if filled else "#427392")
-        if filled:
-            rectangle((1, 1, w - 2, 1), fill="#85c7b7")
+        image = gradient(image.size, *(
+            ("#95ffde", "#0dbeab", "#027176") if filled else ("#040f24", "#0e2843", "#274863")))
+        d = ImageDraw.Draw(image)
+        for x in range(4,w,5):
+            d.rectangle(scaled_bounds((x,2,x,h-3),scale),fill="#087879" if filled else "#173553")
+        d.rectangle(scaled_bounds((0,0,w-1,h-1),scale), outline="#72b3ca", width=scale)
         return image
     if name == "MENUAUS":
         # Ten 32-pixel gauge cells; UBERMENU.PAS shows cell k for 100 - 10k percent and writes the value over it.
         for cell in range(10):
             left = cell * 32
             rectangle((left, 0, left + 31, 15), fill="#102941", outline="#427392")
-            rectangle((left + 1, 1, left + 3 * (10 - cell), 14), fill="#06746e")
+            rectangle((left + 1, 1, left + 3 * (10 - cell), 14), fill="#04675f")
+            rectangle((left+1,1,left+3*(10-cell),1), fill="#50d5b2")
         return image
     if name in {"MENUBU", "MENUBUPR"}:
         bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR", scale=scale)
         return image
     if name == "MENU":
         # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
-        rectangle((0, 0, 319, 319), fill="#203e60", outline="#7ac6e2")
+        rectangle((0, 0, 319, 319), outline="#7ac6e2")
         rectangle((1, 1, 318, 16), fill=TITLE_FACE)
         rectangle((16, 16, 318, 16), fill="#ffc450")
         rectangle((4, 29, 315, 45), fill="#102941")
@@ -174,31 +209,33 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rectangle((4, 284, 315, 284), fill="#427392")
         return image
     if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
-        rectangle((0, 0, w - 1, h - 1), fill="#203e60", outline="#7ac6e2")
+        rectangle((0, 0, w - 1, h - 1), outline="#7ac6e2")
         if name == "AUKTLEIS":
-            rectangle((0, h - 2, w - 1, h - 2), fill="#ffc450")
+            return title_bar(size, scale)
         elif name == "AUKTFENS":
-            rectangle((15, 6, 181, 59), fill="#102941", outline="#427392")
+            inset_panel(d, (15,6,181,59), scale)
             # Bid and back buttons, auction regions 3 and 4; AUKTKNOP is blitted over them 102 by 26.
             for top in (7, 35):
-                bevel(d, (197, top, 298, top + 25), False, scale=scale)
+                bevel(d, (197, top, 298, top + 25), False, scale=scale, primary=top == 7)
         else:
             bevel(d, (0, 0, 101, 25), True, scale=scale)
         return image
     if name in {"HIGHSCOR", "HIGHSCO2"}:
-        rectangle((0, 0, w - 1, h - 1), fill="#203e60", outline="#7ac6e2")
+        rectangle((0, 0, w - 1, h - 1), outline="#7ac6e2")
         rectangle((1, 1, w - 2, 21), fill=TITLE_FACE)
         rectangle((16, 21, w - 2, 21), fill="#ffc450")
         rectangle((1, 30, w - 2, 47), fill="#102941")
         for row in range(10):
             top = 48 + 16 * row
-            rectangle((1, top, w - 2, top + 15), fill=("#153154" if row % 2 == 0 else "#245278"))
+            rectangle((1, top, w - 2, top + 15), fill=("#102746" if row % 2 == 0 else "#1d4261"))
+            if row < 3:
+                rectangle((1, top, 3, top+15), fill=("#ffca4f","#bee4f5","#ee9254")[row])
         for x in (128, 256, 384, 512):
             rectangle((x, 30, x, 207), fill="#437695")
         rectangle((1, 208, w - 2, 208), fill="#7ac6e2")
         return image
     if name == "DATLISTE":
-        rectangle((0, 0, 95, 107), outline="#80b9d3")
+        inset_panel(d, (0,0,95,107), scale)
         return image
     if name == "DATWIN2A":
         rectangle((0, 0, 145, 209), outline="#7ac6e2")
@@ -210,8 +247,8 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rectangle((0, 0, 201, 209), outline="#7ac6e2")
         rectangle((16, 1, 200, 15), fill=TITLE_FACE)
         rectangle((16, 15, 200, 15), fill="#ffc450")
-        rectangle((96, 44, 193, 155), fill="#102941", outline="#80b9d3")
-        rectangle((7, 89, 89, 109), fill="#10253e", outline="#80b9d3")
+        inset_panel(d, (96,44,193,155), scale)
+        inset_panel(d, (7,89,89,109), scale)
         image.paste(close_icon((16, 16), scale), (0, 0))
         rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
         buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
@@ -221,13 +258,14 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     if name in {"SCHLRAHM", "SCHLUSS"}:
         rectangle((0, 0, w - 1, h - 1), outline="#91cfe6")
         if name == "SCHLRAHM":
-            rectangle((4, 4, 437, 325), fill="#102941", outline=BRASS)
+            inset_panel(d, (3,3,438,326), scale)
+            rectangle((4,4,437,325),outline=BRASS)
         else:
             # SCHLUSS draws labels in fixed rows and buttons at y=294.
             rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
             rectangle((1, 16, w - 2, 16), fill=BRASS)
             for top in (27, 69, 111, 153, 195):
-                rectangle((11, top, w - 12, top + 38), fill="#152e51", outline="#487ea5")
+                inset_panel(d, (11,top,w-12,top+38), scale)
             rectangle((11, 234, w - 12, 234), fill=BRASS)
             rectangle((11, 288, w - 12, 288), fill="#91cfe6")
         return image
@@ -236,25 +274,35 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
 
 def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     width, height = size
-    image = Image.new("RGB", (width * scale, height * scale), INK)
+    image = surface(size, scale)
     draw = ImageDraw.Draw(image)
     if name == "SABUPR":
         bevel(draw, (0, 0, 75, 15), pressed=True, scale=scale)
         return image
 
     # SabotageControlBounds in src/data/SCHIRM.INC has exclusive right and bottom edges.
-    draw.rectangle(scaled_bounds((0, 0, 410, 216), scale), fill="#203e60", outline="#7ac6e2", width=scale)
+    draw.rectangle(scaled_bounds((0, 0, 410, 216), scale), outline="#7ac6e2", width=scale)
     image.paste(title_bar((409, 15), scale), (scale, scale))
     draw.rectangle(scaled_bounds((16, 15, 409, 15), scale), fill="#ffc450")
     image.paste(close_icon((15, 15), scale), (0, 0))
     for box in ((8, 43, 111, 188), (114, 45, 240, 171), (242, 43, 402, 188)):
-        draw.rectangle(scaled_bounds(box, scale), fill="#153154", outline="#427392", width=scale)
+        inset_panel(draw, box, scale)
     for left in (244, 325):
         bevel(draw, (left, 191, left + 75, 206), pressed=False, scale=scale)
     return image
 
 
 def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
+    if name == "SPIELER":
+        # DrawFinanceGraphPoint reads a 2 by 2 swatch for each one-based player index.
+        graph = Image.new("RGB", (size[0]*scale, size[1]*scale))
+        for i, color in enumerate(PLAYER_GRAPH):
+            graph.paste(color, (2*i*scale,0,2*(i+1)*scale,graph.height))
+        return graph
+    if name == "ICON":
+        return application_icon("sailboat").resize((size[0]*scale,size[1]*scale),Image.Resampling.LANCZOS)
+    if name == "KNOPFRU":
+        return native_icon("radio-on", size, scale=scale)
     if name in CONTROL_PANELS:
         return control_panel(size, name, scale)
     w,h = size
@@ -273,24 +321,26 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         return image
     if name == "KOMP":
         # The compass window is 60 by 76 (KOMPASS.PAS); the game draws the close and arrow buttons.
-        rectangle((0, 0, w - 1, h - 1), fill="#203e60")
+        image = surface(size,scale)
+        d = ImageDraw.Draw(image)
         rectangle((0, 0, 59, 75), outline="#7ac6e2")
-        rectangle((1, 1, 58, 15), fill=TITLE_FACE)
+        image.paste(title_bar((58,15),scale),(scale,scale))
         rectangle((16, 15, 58, 15), fill="#ffc450")
         return image
     if name in {"KOMPKN", "KOMPKNPR"}:
         return native_icon("compass", size, pressed, scale=scale)
     if name in {"UEBIGPRE", "UESMAPRE"}:
         return native_icon("minimize", size, pressed, scale=scale)
-    face = PRESSED_FACE if pressed else FACE
-    if name in {"HIGHBU", "HIGHBUPR", "DATB1", "DATB1PR", "STSTKN", "STSTKNPR"}:
+    if name in {"RECHTECK", "HIGHBU", "HIGHBUPR", "DATB1", "DATB1PR", "STSTKN", "STSTKNPR"}:
         bevel(d, (0, 0, w-1, h-1), pressed, scale)
         return image
     swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None
     if swatch:
-        rectangle((0, 0, w-1, h-1), fill="#102941")
+        rectangle((0, 0, w-1, h-1), fill="#071b36")
         rectangle((1, 1, w-2, h-2), fill="#20222a", outline=PAPER if pressed else "#74737b")
-        rectangle((3, 3, w-4, h-4), fill=swatch)
+        chip = ImageOps.colorize(Image.linear_gradient("L").resize(((w-6)*scale,(h-6)*scale)),
+                                 "#fff7bc", "#141633", swatch, midpoint=92)
+        image.paste(chip, (3*scale, 3*scale))
         if pressed:
             points = [(u*scale, v*scale) for u, v in ((4, 8), (7, 11), (12, 5))]
             d.line(points, fill="#342f30", width=4*scale, joint="curve")
@@ -299,57 +349,21 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
             rectangle((3, 3, w-4, 3), fill="#ffe8b6")
             rectangle((4, 4, 6, 4), fill=PAPER)
         return image
-    border = max(1,min(3,min(size)//12))
-    if min(size) > 3:
-        rectangle((1,1,w-2,h-2),fill=face,outline=RIM,width=border)
-        if w > 6 and h > 6:
-            bright,shadow = (INK,HIGHLIGHT) if pressed else (HIGHLIGHT,INK)
-            for points, color in (
-                ((2, h - 3, 2, 2, w - 3, 2), bright),
-                ((3, h - 3, w - 3, h - 3, w - 3, 3), shadow),
-            ):
-                center = scale // 2
-                d.line(tuple(value * scale + center for value in points), fill=color, width=border * scale)
-    if w >= 180 and h >= 90:
-        panel(d, w, h, scale)
+    if name in {"BILANZ3","BILANZ4","BILANZ5","BILANZ6","BILANZDF","SABOWIN2","SECOND",
+                "KANNWEG","AUKTION1","AUKTION2","DATWIN1B"}:
+        image = surface(size, scale)
+        image.paste(title_bar((w-2,16),scale),(scale,scale))
+        if h > 60:
+            inset_panel(ImageDraw.Draw(image),(6,23,w-7,h-7),scale)
         return image
-    if min(size) < 9 or w/h > 5 or h/w > 4:
+    if name == "EXITBUPR":
+        bevel(d, (0,0,w-1,h-1), True, scale)
         return image
-    if any(name.startswith(prefix) for prefix in ("STKN","STRAKN","BUTT","BMBUT","AUKTKN")):
-        return image
-    x,y = w//2,h//2
-    radius = min(19, min(size)//3)
-    line = max(1,radius//4)
-    if name == "EXITBUPR" or name.startswith(("CLOSE", "MENUEX")):
-        return native_icon("close", size, pressed, scale=scale)
-    elif name.startswith(("MINIM","MINIMIZ")):
-        return native_icon("minimize", size, pressed, scale=scale)
-    elif name.startswith(("GELD", "BIL")):
-        paint_symbol(d, "coins", (x - radius) * scale, (y - radius) * scale, radius * 2 * scale)
-    elif name.startswith(("KAMERA","TVKNOP")):
-        paint_symbol(d, "camera", (x - radius) * scale, (y - radius) * scale, radius * 2 * scale)
-    else:
-        directions = {
-            ("DOWN","DOW","KOMPSU","SCROS"): 0,
-            ("UP","KOMPNO"): 2,
-            ("LINK","KOMPWE","IBBLNK"): 1,
-            ("RECH","KOMPOS","IBBRTS"): 3,
-        }
-        direction = next((turn for tokens,turn in directions.items() if any(t in name for t in tokens)),None)
-        if direction is not None:
-            return native_icon(("down", "left", "up", "right")[direction], size, pressed, scale=scale)
-        elif name.startswith(("BMDR","UE","SCS","SAS")):
-            points = ((x, y - radius), (x + radius, y), (x, y + radius), (x - radius, y))
-            d.polygon([(px * scale, py * scale) for px, py in points], outline=PAPER, width=line * scale)
-            center = y * scale + scale // 2
-            d.line(((x - radius // 2) * scale, center, (x + radius // 2) * scale, center),
-                   fill=BRASS, width=line * scale)
-    return image
-
-
-def panel(draw: ImageDraw.ImageDraw, width: int, height: int, scale: int = 1) -> None:
-    # Large backgrounds without their own layout get in-game captions and controls.
-    draw.rectangle(scaled_bounds((0, 0, width - 1, height - 1), scale),
-                   fill="#203e60", outline="#7ac6e2", width=scale)
-    draw.rectangle(scaled_bounds((1, 1, width - 2, 16), scale), fill=TITLE_FACE)
-    draw.rectangle(scaled_bounds((16, 16, width - 2, 16), scale), fill="#ffc450")
+    for prefixes, icon in (
+        (("CLOSE", "MENUEX"), "close"), (("MINIM",), "minimize"),
+        (("BMLINK","KOMPWE"), "left"), (("BMRECH","KOMPOS"), "right"),
+        (("DATDOW","SADOWN","KOMPSU"), "down"), (("DATUP","SAUP","KOMPNO"), "up"),
+    ):
+        if name.startswith(prefixes):
+            return native_icon(icon, size, pressed, scale=scale)
+    raise ValueError(name)

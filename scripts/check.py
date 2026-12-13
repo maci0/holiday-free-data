@@ -13,7 +13,7 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART, control
+from control_art import CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART, control
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE
 from info_box import INFO_BOX_ART
@@ -24,11 +24,11 @@ from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, L
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
-from build import CONSTRUCTION_DURATIONS
+from build import CONSTRUCTION_DURATIONS, MENU_ICON_PANELS
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
-from main_toolbar import LEFTS, TOOLBAR_STRIPS
+from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, symbol
 from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -205,7 +205,7 @@ def main() -> None:
                         if path.stem.upper() in (
                             FINANCE_ART | SABOTAGE_ART | CONTROL_PANELS | INFO_BOX_ART
                             | TOOLBAR_STRIPS | OVERVIEW_ART.keys() | {"CREDITS"}
-                            | STANDARD_CONTROL_ART | CONSTRUCTION_CONTROLS | {"BAUWIN1", "BAUWIN2"}
+                            | STANDARD_CONTROL_ART | CONSTRUCTION_CONTROLS | MENU_ICON_PANELS | {"PAUSE1"}
                         ):
                             scale = FINANCE_SCALE if path.stem.upper() in FINANCE_ART else PANEL_SCALE
                             with Image.open(ROOT / row["source"]) as master:
@@ -633,6 +633,20 @@ def main() -> None:
 
 
     graphics = ROOT / "pack" / "GRAFIK"
+    for name in SYMBOLS:
+        if name in {"sailboat", "install"}:
+            continue  # Application icons have full-cell backgrounds.
+        bounds = symbol(name).getbbox()
+        assert bounds and min(bounds[:2]) > 0 and max(bounds[2:]) < CELL, (name, bounds)
+
+    with Image.open(graphics / "SPIELER.BMP") as graph:
+        swatches = graph.convert("RGB")
+        assert swatches.size == (2 * len(PLAYER_GRAPH), 2)
+        assert len(set(swatches.get_flattened_data())) == len(PLAYER_GRAPH)
+        for index, color in enumerate(PLAYER_GRAPH):
+            tile = swatches.crop((2 * index, 0, 2 * index + 2, 2))
+            assert tile.tobytes() == Image.new("RGB", (2, 2), color).tobytes(), index
+
     with Image.open(graphics / "BUTTON.BMP") as pressed, Image.open(graphics / "BUTTOFF.BMP") as idle:
         active, inactive = pressed.convert("RGB"), idle.convert("RGB")
         active_icons = [active.crop((left, 0, left + 25, 25)).tobytes() for left in LEFTS]

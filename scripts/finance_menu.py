@@ -1,8 +1,8 @@
 """Shared finance window geometry and button artwork."""
 
 from PIL import Image, ImageDraw
-from control_art import HIGHLIGHT, INK, bevel
-from main_toolbar import icon_tile, native_icon
+from control_art import HIGHLIGHT, INK, bevel, surface
+from main_toolbar import icon_tile, native_icon, title_bar
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
@@ -62,7 +62,9 @@ def finance_table() -> list[str]:
 def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     width, height = size
     pressed = name.endswith("PR")
-    image = Image.new("RGB", (width * scale, height * scale), FIELD if pressed else FACE)
+    if name == "GELDUEB":
+        return title_bar(size, scale)
+    image = surface(size, scale)
     draw = ImageDraw.Draw(image)
 
     def rectangle(bounds: tuple[int, int, int, int], *, fill: str | None = None,
@@ -79,9 +81,6 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         bevel(draw, (0, 0, width-1, height-1), pressed, scale)
     if name == "TABPR":
         rectangle((2, height - 3, width - 3, height - 3), fill=GOLD)
-    if name == "GELDUEB":
-        # The heading text is drawn from y 2 and reaches row 13; keep the rule below it.
-        rectangle((2, height - 2, width - 3, height - 2), fill=GOLD)
     if name in {"GELDB2PR", "GELDB7PR"}:
         return finance_icon("plus" if name == "GELDB2PR" else "minus", size, pressed, scale)
 
@@ -103,6 +102,9 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
             for _, top, _, bottom in rows[82:95:2]:
                 rectangle((8, top - 1, 441, bottom), fill=FIELD)
             rectangle((294, 9, 294, rows[94][3]), fill=RULE)
+            for index in (82, 89):
+                _, top, _, bottom = rows[index]
+                rectangle((8, top, 10, bottom), fill=GOLD)
         else:
             left, top, right, bottom = rows[111]
             rectangle((left, top, right, bottom), fill=FIELD, outline=RULE)

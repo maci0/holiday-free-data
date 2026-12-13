@@ -4,6 +4,8 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
+The [52 menu and application icons](art/menu-symbols.webp) share an [editable SVG sheet](art/menu-icons.svg). Each drawing has a 768 × 768 cell. The game keeps its original button sizes and click areas.
+
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
 | [![Nine landmarks on a hillside by the river](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Terrace hotels and bungalows by a crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
@@ -11,6 +13,8 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 | English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
 | --- | --- |
 | [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |
+| **Menu and application icons · 3456 × 3024** | **English edition · Finances** |
+| [![All 52 icons](art/menu-symbols.webp)](art/menu-symbols.webp) | [![Income and expenses with the finance toolbar](screenshots/finance-en.png)](screenshots/finance-en.png) |
 | **German edition · Settings** | **English edition · Island overview** |
 | [![German sound, news and map settings](screenshots/options-de.png)](screenshots/options-de.png) | [![Island overview with map layers in English](screenshots/overview-en.png)](screenshots/overview-en.png) |
 | **German edition · Construction** | **English edition · Island challenges** |
@@ -39,7 +43,7 @@ Open the [published asset browser](https://maci0.github.io/holiday-free-data/). 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
-- `hd/` contains 189 lossless RGB images at the game’s sprite and panel dimensions.
+- `hd/` contains 182 lossless RGB images at the game’s sprite and panel dimensions.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
@@ -102,7 +106,7 @@ The HD installer also needs Python 3, Pillow and FFmpeg. It writes 24-bit BMPs f
 
 ## Build
 
-Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans and Serif, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
+Use Python 3.11 or newer, Pillow 12 or newer, DejaVu Sans and Serif, `rsvg-convert` from librsvg, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
 To regenerate the grass, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 

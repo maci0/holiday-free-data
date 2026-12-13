@@ -2,7 +2,7 @@
 
 from PIL import Image, ImageDraw
 
-from control_art import PANEL_SCALE, bevel, scaled_bounds
+from control_art import PANEL_SCALE, bevel, scaled_bounds, surface
 from main_toolbar import icon_tile, title_bar
 
 PANEL = "#183752"
@@ -24,7 +24,7 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
         icon = icon_tile("right" if name.startswith("IBBRTS") else "left", size, pressed, PANEL_SCALE)
         return icon if scale == PANEL_SCALE else icon.resize(scaled_size, Image.Resampling.LANCZOS)
 
-    image = Image.new("RGB", scaled_size, PANEL)
+    image = surface(size, scale) if name == "INFOBOX" else Image.new("RGB", scaled_size, PANEL)
     draw = ImageDraw.Draw(image)
 
     def rectangle(bounds: tuple[int, int, int, int], *, fill: str | None = None,

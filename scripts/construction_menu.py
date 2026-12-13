@@ -6,8 +6,8 @@ from PIL import Image, ImageDraw, ImageOps
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
-from control_art import bevel, scaled_bounds
-from main_toolbar import native_icon, title_bar
+from control_art import bevel, inset_panel, scaled_bounds, surface
+from main_toolbar import native_icon, symbol, title_bar
 from terrain_art import MATERIAL_COLORS
 
 MODE_CHOICES = (
@@ -76,21 +76,28 @@ def build_menu_table() -> list[str]:
 def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     rows = bounds(*size)
     w, h = size
-    glow = Image.radial_gradient("L").resize((w*scale, h*scale))
-    menu = ImageOps.colorize(glow, "#f7dd9e", "#b87538")
+    menu = surface(size,scale)
     draw = ImageDraw.Draw(menu)
-    draw.rectangle(scaled_bounds(rows[0], scale), outline="#5c341d", width=scale)
-    menu.paste(title_bar((w-16, 16), scale), (16*scale, 0))
-    for index in (8, 9, 12):
-        left, top, right, bottom = rows[index]
-        draw.rectangle(scaled_bounds(rows[index], scale), fill="#45271d", outline="#ffecc0", width=scale)
-        inset = scaled_bounds((left+1, top+1, right-1, bottom-1), scale)
-        draw.rectangle(inset, fill="#523728", outline="#7f502b", width=scale)
+    menu.paste(title_bar((w-16,16),scale), (16*scale,0))
+    for index in (8,9,12):
+        inset_panel(draw, rows[index], scale)
     left, top, right, bottom = rows[11]
-    draw.rectangle(scaled_bounds((left, top-1, right, bottom+1), scale), fill="#543721", outline="#ffecc0", width=scale)
+    inset_panel(draw, (left,top-1,right,bottom+1), scale)
+    # The band between the caption and the preview is clear of item text.
+    for index, icon in ((9,"cabin"), (12,"ledger")):
+        left,_,right,_ = rows[index]
+        x = (left+right)//2
+        for start,end in ((left,x-16),(x+16,right)):
+            draw.rectangle(scaled_bounds((start,30,end,30),scale),fill="#071d3b")
+            draw.rectangle(scaled_bounds((start,31,end,31),scale),fill="#95b9c7")
+        badge = symbol(icon).resize((22*scale,22*scale), Image.Resampling.LANCZOS)
+        menu.paste(badge, ((x-11)*scale,20*scale), badge)
+    left,top,right,bottom = rows[12]
+    for y in range(top+16,bottom-2,30):
+        draw.rectangle(scaled_bounds((left+2,y,right-2,min(y+14,bottom-2)),scale),fill="#1a415f")
     for index, label in ((1,"CLOSE"), (4,"UP"), (6,"DOWN"), (10,"BMDR"), (28,"BUTT"), (30,"BUTT")):
         x, y, right, bottom = rows[index]
-        image = construction_button((right-x+1, bottom-y+1), label, scale)
+        image = construction_button((right-x+1, bottom-y+1), ("BUILD" if index == 30 else label), scale)
         menu.paste(image, (x*scale, y*scale))
     return menu
 
@@ -104,7 +111,7 @@ def construction_background(size: tuple[int, int], name: str, seed: int, art: Pa
     if name == "BACKGRAS":
         with Image.open(art / "grass.webp") as grass:
             blades = ImageOps.fit(grass.convert("RGB"), (width, height), Image.Resampling.LANCZOS)
-        return Image.blend(blades, Image.new("RGB", blades.size, MATERIAL_COLORS[1]), .56)
+        return Image.blend(blades, Image.new("RGB", blades.size, MATERIAL_COLORS[1]), .42)
     rng = Random(seed)
     color_low, color_mid, color_high, fleck = "#806649", "#b29670", "#c8ac85", "#d7bd94"
 
@@ -118,10 +125,10 @@ def construction_background(size: tuple[int, int], name: str, seed: int, art: Pa
     texture = Image.blend(Image.blend(broad, grain, .68), illumination, .32)
     canvas = ImageOps.colorize(texture, color_low, color_high, color_mid, midpoint=117)
     draw = ImageDraw.Draw(canvas)
-    for _ in range(1350):
+    for _ in range(2200):
         x, y = rng.randrange(width), rng.randrange(height)
         length = rng.randrange(2, 8)
-        draw.line((x, y, x + length, y - 1), fill=fleck, width=2)
+        draw.line((x, y, x + length, y - 1), fill=fleck, width=3)
     return canvas
 
 
@@ -133,7 +140,7 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
     pressed = name.endswith(("PR", "PRE", "PRES"))
     image = Image.new("RGB", (width * scale, height * scale))
     draw = ImageDraw.Draw(image)
-    bevel(draw, (0, 0, width - 1, height - 1), pressed, scale)
+    bevel(draw, (0, 0, width - 1, height - 1), pressed, scale, primary=name == "BUILD")
     if name in {"STKN", "STKNPR"}:
         for x in (10, width-10):
             draw.polygon([((x+u)*scale, (height//2+v)*scale)
