@@ -23,6 +23,15 @@ CHALLENGES = [
 
 
 def install(game: Path) -> None:
+    (game / "README.TXT").write_text(
+        "Holiday Island HD\n\n"
+        "Starten Sie HOLIDAYHD.EXE in diesem Ordner und wählen Sie Deutsch.\n"
+        "Mit HOLIDAYHD.EXE /de starten Sie direkt auf Deutsch.\n\n"
+        "Run HOLIDAYHD.EXE from this folder and choose English.\n"
+        "Use HOLIDAYHD.EXE /en to start directly in English.\n\n"
+        "https://maci0.github.io/holiday-free-data/browser/\n",
+        encoding="cp1252", newline="\r\n",
+    )
     german = game / "Deutsch"
     german.mkdir()
     catalog = json.loads((ROOT / "catalog.json").read_text())
