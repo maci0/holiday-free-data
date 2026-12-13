@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "e12b98b6987b51479896145d6004aca2c084b28fe989a046b8be1837bca03203"
+    "sha256": "420d795252a2951e00b8798b13da1656240dcbc95d1a26068b917589d0d37b33"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1848,7 +1848,7 @@
     "detailSource": "art/resort-buildings.webp",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "5706232db8b3cfa2c378b061662378b91eb5f56c8a8e3e63c119e2867b726568"
+    "sha256": "66504a1a36e49731430d83d88212613c908eb6f867a397e24ddaac0493f11c92"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1890,12 +1890,12 @@
     "path": "GRAFIK/GFXPALM2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Painted palms with native sprite masks",
+    "method": "Eight projected palm crowns with native sprite masks",
     "edition": "Shared",
-    "source": "art/island-services.webp",
+    "source": "art/palm-grove.webp",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "eb2152dac6c68edc86b2fec9e0c45531bb99e86ccffac0b89bc83ea8bfad976d"
+    "sha256": "5e587de1d487b06317f4c11089d371c56635cda95eac46e8ab4ed8a52eb553e4"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -4462,7 +4462,7 @@
     "source": "art/island-icon.webp",
     "preview": "browser/previews/de/HOLIDA1A.png",
     "file": "pack/HOLIDA1A.ICO",
-    "sha256": "e0bbb43f8683ad53b95ee2638b503fa0a0fb43bc6124262d644737496af983f0"
+    "sha256": "ed3e5502685bafde92aa24c81fdae298ba9e126391df6674ea05ed6aa4340a0b"
   },
   {
     "path": "MAPS/TUTORIAL.MAP",
@@ -8625,7 +8625,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "e12b98b6987b51479896145d6004aca2c084b28fe989a046b8be1837bca03203"
+    "sha256": "420d795252a2951e00b8798b13da1656240dcbc95d1a26068b917589d0d37b33"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -8870,7 +8870,7 @@
     "source": "art/installer-icon.webp",
     "preview": "browser/previews/en/INSTALL.png",
     "file": "english-overlay/INSTALL.ICO",
-    "sha256": "f505851d0afff0e1f68afda86b5b97174ae2051a6f3e461ee0a031da0d7a3844"
+    "sha256": "76ccf0b8f562640593089b4970581785edcdf09f25499557d493bed1a4da757f"
   },
   {
     "path": "MAPS/TUTORIAL.MAP",

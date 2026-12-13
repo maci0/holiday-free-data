@@ -229,7 +229,7 @@ def bitmap(size: tuple[int, int], name: str, key: int) -> Image.Image:
     if name.startswith("GFXGROU"):
         return ground_atlas(size, ART / "terrain-materials.webp")
     if name == "GFXPALM2":
-        return palm_sheet(size, ART / "island-services.webp")
+        return palm_sheet(size, ART / "palm-grove.webp")
     if name.startswith("GFXHAUS"):
         return building_sheet(size, key, ART, name)
     if name in SHEETS.values():
@@ -271,7 +271,7 @@ def installer_icon() -> Image.Image:
 
 
 def write_icon(path: Path, artwork: Image.Image) -> None:
-    sizes = (16, 32, 48)
+    sizes = (32, 16)
     directory = bytearray(struct.pack("<HHH", 0, 1, len(sizes)))
     frames = bytearray()
     for size in sizes:
@@ -628,8 +628,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/terrain-materials.webp"
                 row["method"] = "Dithered terrain and routes with masks matched to each slope"
             elif name == "gfxpalm2":
-                row["source"] = "art/island-services.webp"
-                row["method"] = "Painted palms with native sprite masks"
+                row["source"] = "art/palm-grove.webp"
+                row["method"] = "Eight projected palm crowns with native sprite masks"
             elif name == "granim2":
                 row["source"] = "art/secondary-animations.webp"
                 row["method"] = "Resort, venue, wildlife and terrain selection animations at native dimensions"
@@ -681,7 +681,7 @@ def build(entry: Entry) -> dict[str, object]:
         artwork.save(master, lossless=True)
         row["source"] = master.relative_to(ROOT).as_posix()
         preview = preview.with_suffix(".png")
-        artwork.resize((48, 48), Image.Resampling.LANCZOS).save(preview)
+        artwork.resize((32, 32), Image.Resampling.LANCZOS).save(preview)
         row["preview"] = preview.relative_to(ROOT).as_posix()
         row["method"] = ("Download tray installer icon with Win16 frames" if installer else
                          "Sailboat icon with Win16 frames and a full-resolution master")

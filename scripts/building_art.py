@@ -1,6 +1,7 @@
 """Generate paired building masks, color tiles, and native HAUSPOS rows."""
 from collections.abc import Sequence
 import json
+import math
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageOps
@@ -396,6 +397,9 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         sheet.paste(color, (x, y))
         sheet.paste(mask, (x + WIDTH, y))
     if bank == "GFXHAUS1":
+        for frame in range(10):
+            x, y = palm_position(frame)
+            paste_masked_tile(sheet, map_palm(frame), x, y)
         for kind, sprite in commercial_artwork(art).items():
             tiles = square_building_tiles(sprite) if kind in (*DINING_TERRACES, 63) else [sprite]
             if kind == 21:
@@ -524,10 +528,12 @@ def positions() -> list[str]:
         assert len(rows) == first
         sprite = sprite_by_kind.get(kind, class_sprite.get(KIND_CODES[kind][1], 1))
         for frame in range(frame_count):
-            index = 0 if kind == PALM_KIND else 1 + sprite
+            index = 1 + sprite
             height, lift = HEIGHT, 7
             x, y = coordinates(index)
-            if kind == RIVER_BRIDGE_KIND:
+            if kind == PALM_KIND:
+                x, y = palm_position(frame)
+            elif kind == RIVER_BRIDGE_KIND:
                 height = RIVER_BRIDGE_HEIGHT
                 x, y = frame * WIDTH * 2, RIVER_BRIDGE_Y
             elif kind == SEA_BRIDGE_KIND:
@@ -621,20 +627,70 @@ def palm_positions() -> list[tuple[int, int, int, int, int, int, int, int, int]]
     return rows
 
 
+def palm_position(frame: int) -> tuple[int, int]:
+    return 0, 320 + frame * HEIGHT
+
+
+def map_palm(frame: int) -> Image.Image:
+    scale = 16
+    tile = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
+    width, height = NATIVE_PALMS[frame % len(NATIVE_PALMS)][:2]
+    tree = palm_tree((width + 5) * scale, min(29, height) * scale, frame)
+    draw = ImageDraw.Draw(tile)
+    for x, y, radius in ((33, 29, 4), (37, 28, 3), (41, 27, 5)):
+        draw.ellipse(((x-radius)*scale, (y-1)*scale, (x+radius)*scale, (y+1)*scale), fill="#536335")
+    tile.alpha_composite(tree, ((tile.width - tree.width) // 2, 29 * scale - tree.height))
+    return tile.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
+
+
+def palm_tree(width: int, height: int, index: int) -> Image.Image:
+    tree = Image.new("RGBA", (width, height))
+    draw = ImageDraw.Draw(tree)
+    lean = (.08, -.13, .04, -.08, .16, -.12, .1, -.04, -.16, .14)[index]
+    crown = width * (.5 + lean * .35)
+    top = width * .34
+    for segment in range(40):
+        t = segment / 39
+        x = crown + width * lean * (1 - t) * (1 - 3 * t)
+        y = height - width * .04 - (height - top - width * .04) * t
+        radius = width * (.062 - .021 * t)
+        draw.ellipse((x-radius, y-radius, x+radius, y+radius), fill="#583627")
+        draw.ellipse((x-radius*.86, y-radius*.45, x+radius*.26, y+radius*.88),
+                     fill="#f1c681" if segment % 3 else "#ad6b38")
+
+    # Project arching fronds back to front at the map's 2:1 viewing angle.
+    for tier in range(2):
+        count = 9 - tier * 2
+        angles = [math.tau * n / count + index * .83 + tier * .43 for n in range(count)]
+        for angle in sorted(angles, key=math.sin):
+            dx, depth = math.cos(angle), math.sin(angle)
+            length = width * (.46 - tier * .1)
+            light = round(26 * (depth - dx) + 40 * tier)
+            for step in range(22):
+                t = step / 22
+                x = crown + dx * length * t
+                y = top + length * t * (.5 * depth - 1.24 + (1.41 - .65 * tier) * t)
+                spread = length * (.11 + .1 * math.sin(math.pi * t)) * (1 - t**3)
+                for side in (-1, 1):
+                    tint = light + (25 if side == 1 else -8) + step
+                    color = (max(8, 29 + tint), 81 + tint, max(20, 48 + tint // 5))
+                    tip = (x - side * depth * spread + dx * spread * .55,
+                           y + (.65 + .5 * side * dx) * spread)
+                    draw.line((x, y, *tip), fill=color, width=max(1, width // 31))
+    return tree
+
+
 def palm_sheet(size: tuple[int, int], master_path: Path) -> Image.Image:
+    from animation_art import native_sprite
+
     sheet = Image.new("RGB", size)
-    with Image.open(master_path) as master:
-        for index, (height, width, x, y, mx, my, *_) in enumerate(palm_positions()):
-            palm, silhouette = painted_sprite(master, 0, 2, (width, height))
-            if index % 2:
-                palm = ImageOps.mirror(palm)
-                silhouette = ImageOps.mirror(silhouette)
-            position = ((width - palm.width) // 2, height - palm.height)
-            color = Image.new("RGB", (width, height))
-            mask = Image.new("RGB", color.size, "white")
-            tint = ImageEnhance.Color(palm).enhance(0.84 + 0.04 * index)
-            color.paste(tint, position, silhouette)
-            mask.paste(Image.new("RGB", palm.size), position, silhouette)
-            sheet.paste(mask, (mx, my))
-            sheet.paste(color, (x, y))
+    scale = 16
+    master = Image.new("RGBA", (size[0] * scale // 2, size[1] * scale))
+    for index, (height, width, x, y, mx, my, *_) in enumerate(palm_positions()):
+        tree = palm_tree(width * scale, height * scale, index)
+        master.paste(tree, (mx * scale // 2, (size[1] - height) * scale))
+        color, mask = native_sprite(tree, (width, height))
+        sheet.paste(mask, (mx, my))
+        sheet.paste(color, (x, y))
+    master.save(master_path, lossless=True)
     return sheet
