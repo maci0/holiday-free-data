@@ -11,7 +11,7 @@ stage=$(mktemp -d "$output_dir/.wavemix.XXXXXX")
 trap 'rm -rf -- "$stage"' EXIT
 cp "$source_dir/WAVEMIX.DPR" "$stage/"
 cd "$stage"
-export WINEDEBUG=${WINEDEBUG:--all}
+export WINEDEBUG="${WINEDEBUG:--all}"
 library_path=$(winepath -w "$sdk/LIB/Obj")
-wine "$sdk/BIN/DCC32.EXE" -Q -B "-U$library_path" '-$H-' '-$A-' WAVEMIX.DPR
+wine "$sdk/BIN/DCC32.EXE" -Q -B "-U$library_path" "-\$H-" "-\$A-" WAVEMIX.DPR
 mv WAVEMIX.dll "$output_dir/WAVEMIX.DLL"
