@@ -696,10 +696,12 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Eight prerendered coconut palms with ringed trunks and native masks"
             elif name == "granim2":
                 row["source"] = "art/secondary-animations.webp"
-                row["method"] = "Resort, venue, wildlife and terrain selection animations at native dimensions"
+                row["detailSource"] = "art/utility-wildlife-animations.webp"
+                row["method"] = "Prerendered wildlife, power and water treatment, plus resort and terrain animations"
             elif name == "groundan":
                 row["source"] = "art/sport-animations.webp"
-                row["method"] = "Tennis players, swimmers and marine wildlife in native animation frames"
+                row["detailSource"] = "art/island-activities.webp"
+                row["method"] = "Prerendered tennis rallies, sharks, whales and piranhas in 62 × 32 frames"
             elif name == "auto":
                 row["source"] = "art/transport-and-map-animations.webp"
                 row["detailSource"] = "art/fleet-renders.webp"

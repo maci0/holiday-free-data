@@ -9,7 +9,6 @@ from venue_animation import Sprite
 WIREFRAMES = (range(76,95), range(380,399))
 RESORT_SEQUENCES = (range(504,514), range(514,524), range(524,533),
                     *(range(start,start+10) for start in range(533,663,10)))
-TENNIS_SEQUENCES = (range(663,673), range(673,683))
 RESORT_SIZES = ((39,21),(16,13),(23,27),(49,25),(30,21),(23,15),(28,21),
                 (20,17),(58,27),(29,13),(20,11),(23,24),(15,14),(33,16),(16,21),(13,14))
 BLANK_FRAMES = (522, 523)
@@ -19,7 +18,6 @@ FRAME_SIZES = {
 }
 FRAME_SIZES.update({frame: (62, SLOPE_CORNERS[phase][2]) for group in WIREFRAMES
                     for phase, frame in enumerate(group)})
-TENNIS_SIZES = {frame: (62,32) for group in TENNIS_SEQUENCES for frame in group}
 
 
 def wireframe(group: int, phase: int) -> Sprite:
@@ -136,28 +134,10 @@ def golf(sprite: Sprite, group: int, phase: int) -> None:
     sprite.oval((x-.9,y-.75,x+.9,y+.75),"#f6f0d5")
 
 
-def tennis(group: int, phase: int) -> Sprite:
-    sprite=Sprite(62,32)
-    t=phase/9
-    distance=t if group==0 else 1-t
-    first=(8+20*distance,23-5*distance)
-    second=(53-13*distance,9+7*distance)
-    player(sprite,*first,phase,"#e7b78b")
-    player(sprite,*second,(phase+5)%10,"#78b2b4")
-    x=first[0]+(second[0]-first[0])*t
-    y=first[1]+(second[1]-first[1])*t-4*math.sin(t*math.pi)
-    sprite.line(((first[0],first[1]),(first[0]+5,first[1]-3)),"#c6ae7c",.95)
-    sprite.oval((x-.85,y-.7,x+.85,y+.7),"#e6ebac")
-    return sprite
-
-
 def resort_frame(frame: int) -> Image.Image:
     for index,group in enumerate(WIREFRAMES):
         if frame in group:
             return wireframe(index,frame-group.start).image
-    for index,group in enumerate(TENNIS_SEQUENCES):
-        if frame in group:
-            return tennis(index,frame-group.start).image
     group=next(group for group in RESORT_SEQUENCES if frame in group)
     index=RESORT_SEQUENCES.index(group)
     phase=frame-group.start

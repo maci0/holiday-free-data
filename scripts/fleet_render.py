@@ -1,4 +1,4 @@
-"""Cycles cutouts for the 20-pixel transport actors, facing local +X."""
+"""Cycles cutouts for the transport actors, facing local +X."""
 
 import math
 from pathlib import Path

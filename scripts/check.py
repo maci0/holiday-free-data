@@ -18,7 +18,7 @@ from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
-from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, ACTIVITY_SEQUENCES, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
+from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY, sprite_color
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
@@ -41,8 +41,9 @@ from painted_art import ILLUSTRATED_PANELS, START_BACKDROPS
 from terrain_art import RIVERS, ROADS, SLOPES, seamless_land
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE
-from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, POND, POND_SIZES
-from resort_animation import BLANK_FRAMES, TENNIS_SEQUENCES, TENNIS_SIZES
+from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES
+from resort_animation import BLANK_FRAMES
+from utility_animation import SPORT_SEQUENCES, SPORT_SIZES
 
 # Saved slopes index corner heights before the renderer rotates them.
 SAVED_SLOPE_DELTAS = (
@@ -74,35 +75,26 @@ def check_effect_master(path: Path, duration: float) -> None:
     }], path
 
 
-def check_fleet() -> None:
-    with Image.open(ROOT / "art/fleet-renders.webp") as renders:
-        assert renders.mode == "RGBA" and renders.size == (8 * 640, 20 * 640)
-        for y in range(0, renders.height, 640):
-            poses = set()
-            for x in range(0, renders.width, 640):
-                tile = renders.crop((x, y, x + 640, y + 640))
-                bounds = tile.getbbox()
-                assert bounds and min(bounds[:2]) >= 12 and max(bounds[2:]) <= 628, (x, y)
-                poses.add(hashlib.sha256(tile.tobytes()).digest())
-            assert len(poses) == 8, y
-    with Image.open(ROOT / "hd/GRAFIK/AUTO.png") as hd, Image.open(ROOT / "pack/GRAFIK/AUTO.BMP") as native:
-        frames = metrics()
-        for sequence in VEHICLE_SEQUENCES + BICYCLES:
-            poses = set()
-            for frame in sequence:
-                h, w, x, y, mx, my, *_, bank = frames[frame]
-                assert (w, h) == FIELD_SIZES.get(frame, (20, 20)) and bank == 5
-                color = native.crop((x, y, x + w, y + h)).convert("RGB")
-                mask = native.crop((mx, my, mx + w, my + h)).convert("RGB")
-                bounds = color.getbbox()
-                if sequence not in BICYCLES:
-                    assert bounds and min(bounds[:2]) > 0 and max(bounds[2:]) < 20, frame
-                if frame in SHADOW_FRAMES:
-                    assert set(hd.crop((x, y, x + w, y + h)).get_flattened_data()) == {(0, 0, 0), (71, 81, 73)}, frame
-                assert mask.tobytes() == hd.crop((mx, my, mx + w, my + h)).tobytes(), frame
-                assert ImageChops.multiply(color, mask).getbbox() is None, frame
-                poses.add(color.tobytes())
-            assert len(poses) == len(sequence), sequence
+def check_animation_renders() -> None:
+    for name, w, h, counts, margin in (
+        ("fleet-renders", 640, 640, [8] * 20, 12),
+        ("utility-wildlife-animations", 896, 896, [8] * 8, 1),
+        ("island-activities", 1240, 640, [len(group) for group in SPORT_SEQUENCES], 1),
+    ):
+        with Image.open(ROOT / "art" / (name + ".webp")) as renders:
+            columns = max(counts)
+            assert renders.mode == "RGBA" and renders.size == (columns * w, len(counts) * h)
+            for row, count in enumerate(counts):
+                poses = set()
+                for col in range(columns):
+                    tile = renders.crop((col*w, row*h, (col+1)*w, (row+1)*h))
+                    bounds = tile.getbbox()
+                    if col >= count:
+                        assert bounds is None, (name, row, col)
+                        continue
+                    assert bounds and min(bounds[:2]) >= margin and bounds[2] <= w-margin and bounds[3] <= h-margin, (name, row, col)
+                    poses.add(hashlib.sha256(tile.tobytes()).digest())
+                assert len(poses) == count, (name, row)
 
 
 def check_building_renders() -> None:
@@ -614,20 +606,7 @@ def main() -> None:
                        zip(paddle.get_flattened_data(), mask.get_flattened_data(), strict=True)
                        if alpha == (255, 255, 255)), seat
 
-    with Image.open(ROOT / "art" / "island-activities.webp") as activities:
-        side = 32 * HARBOR_SCALE
-        assert activities.size == (side * 12, side * 3)
-        for row, sequence in enumerate(ACTIVITY_SEQUENCES):
-            drawings = set()
-            for column in range(len(sequence)):
-                left, top = column * side, row * side
-                tile = activities.crop((left, top, left + side, top + side))
-                box = tile.getchannel("A").getbbox()
-                assert box is not None and min(box[:2]) > 0 and max(box[2:]) < side, (row, column)
-                drawings.add(tile.tobytes())
-            assert len(drawings) == len(sequence), row
-
-    check_fleet()
+    check_animation_renders()
     with Image.open(ROOT / "art" / "harbor-fleet.webp") as fleet:
         side = 20 * HARBOR_SCALE
         assert fleet.size == (side * 8, side * 3)
@@ -1097,6 +1076,9 @@ def check_render_tables(directory: Path) -> None:
 
     sprites = table("ANIMDAT1",683,55)
     assert tuple(sprites[0][:2]) == PRICE_BACKGROUND
+    assert sprites == [list(row) for row in metrics()]
+    assert [row[-1] for row in sprites] == [3 if bank == 7 else bank for n, bank in LAYOUT["banks"] for _ in range(n)]
+    assert BICYCLES == (range(187, 195), range(195, 203))
     for bank,sheet in SHEETS.items():
         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
             for frame, (height,width,x,y,mx,my,*_,row_bank) in enumerate(sprites):
@@ -1105,7 +1087,7 @@ def check_render_tables(directory: Path) -> None:
                 assert x+width == mx and y == my
                 assert mx+width <= image.width and y+height <= image.height
                 if frame == 47:
-                    assert (width, height, bank) == (*POND_SIZES[47], 11)
+                    assert (width, height, bank) == (62, 0, 11)
                 if frame in (0, 47, *BLANK_FRAMES):
                     continue
                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
@@ -1118,12 +1100,13 @@ def check_render_tables(directory: Path) -> None:
     assert all(row[-1] in SHEETS for row in sprites)
     for sheet, artwork, sequences, sizes, gallery in (
         ("GRANIM2", "secondary-animations", SECONDARY_SEQUENCES, SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE),
-        ("GROUNDAN", "sport-animations", TENNIS_SEQUENCES + POND, TENNIS_SIZES | POND_SIZES, SPORT_GALLERY_SIZE),
-        ("AUTO", "transport-and-map-animations", FIELD_SEQUENCES, FIELD_SIZES, FIELD_GALLERY_SIZE),
+        ("GROUNDAN", "sport-animations", SPORT_SEQUENCES, SPORT_SIZES, SPORT_GALLERY_SIZE),
+        ("AUTO", "transport-and-map-animations", VEHICLE_SEQUENCES + FIELD_SEQUENCES, FIELD_SIZES, FIELD_GALLERY_SIZE),
     ):
         with Image.open(ROOT / "art" / (artwork + ".webp")) as master:
             assert master.size == (gallery[0] * UTILITY_SCALE, gallery[1] * UTILITY_SCALE)
-        with Image.open(ROOT / "pack" / "GRAFIK" / (sheet + ".BMP")) as image:
+        with Image.open(ROOT / "pack" / "GRAFIK" / (sheet + ".BMP")) as image, \
+                Image.open(ROOT / "hd" / "GRAFIK" / (sheet + ".png")) as hd:
             for group in sequences:
                 poses = set()
                 for frame in group:
@@ -1133,6 +1116,12 @@ def check_render_tables(directory: Path) -> None:
                         continue
                     color = image.crop((x,y,x+w,y+h)).convert("RGB")
                     mask = image.crop((mx,my,mx+w,my+h)).convert("RGB")
+                    if group in VEHICLE_SEQUENCES and (min(w, h) > 11 or w > 16):
+                        bounds = color.getbbox()
+                        assert bounds and min(bounds[:2]) > 0 and bounds[2] < w and bounds[3] < h, frame
+                    if frame in SHADOW_FRAMES:
+                        assert set(hd.crop((x, y, x+w, y+h)).get_flattened_data()) == {(0, 0, 0), (71, 81, 73)}, frame
+                    assert mask.tobytes() == hd.crop((mx, my, mx+w, my+h)).tobytes(), frame
                     assert ImageChops.multiply(color, mask).getbbox() is None, frame
                     poses.add(color.tobytes())
                 assert len(poses) == len(set(group) - set(BLANK_FRAMES)), group

@@ -1,4 +1,4 @@
-"""Terrain tool, pond and incident sprites drawn at eight times native size."""
+"""Terrain tool and incident sprites drawn at eight times native size."""
 
 import math
 
@@ -8,27 +8,50 @@ from venue_animation import Sprite
 
 ARROWS = (range(8, 16), range(16, 24))
 BEACON = range(68, 76)
-BICYCLES = (range(203, 211), range(211, 219))
+BICYCLES = (range(187, 195), range(195, 203))
 BURST = range(219, 227)
 SLICKS = (range(399, 402), range(402, 405), range(405, 408))
-POND = (range(34, 35), range(95, 107))
 FIELD_SEQUENCES = (*ARROWS, BEACON, *BICYCLES, BURST, *SLICKS)
 EMPTY_MASKS = dict(enumerate(((11, 15), (19, 13), (21, 11), (19, 13),
                              (11, 15), (19, 13), (21, 11)), 1))
 FIELD_SIZES = {
     **{frame: (14, 29) for group in ARROWS for frame in group},
     **dict.fromkeys(BEACON, (20, 25)),
-    **dict(zip(range(203, 219), ((8, 11), (5, 12), (8, 11), (16, 11),
-                               (9, 11), (5, 12), (9, 11), (16, 11)) * 2, strict=True)),
+    **dict.fromkeys(range(60, 68), (32, 16)),
+    **dict.fromkeys(range(331, 339), (32, 32)),
     **dict.fromkeys(BURST, (32, 32)),
     **{frame: size for group, size in zip(SLICKS, ((39, 22), (41, 19), (38, 20)), strict=True)
        for frame in group},
 }
-POND_SIZES = {**{frame: (62, 32) for group in POND for frame in group}, 47: (62, 0)}
+
+# Native width and height in direction order, starting at northwest.
+PLANES = (
+    ((39,21),(38,27),(39,21),(43,16),(33,24),(38,26),(33,24),(43,16)),
+    ((23,15),(29,21),(23,15),(26,20),(24,15),(29,21),(24,15),(26,20)),
+    ((34,17),(33,25),(34,17),(38,15),(31,21),(33,25),(31,21),(38,15)),
+)
+CAR = ((19,13),(11,15),(19,13),(21,13),(19,14),(11,15),(19,13),(21,11))
+COACH = ((29,17),(16,19),(29,18),(29,14),(29,17),(16,19),(29,17),(29,14))
+CYCLE = ((8,11),(5,12),(8,11),(16,11),(9,11),(5,12),(9,11),(16,11))
+SURFER = ((21,20),(15,22),(14,20),(20,19),(17,18),(15,19),(17,19),(22,18))
+HELICOPTER = ((30,19),(29,25),(30,19),(32,18),(30,20),(29,22),(29,20),(32,18))
+VESSELS = (
+    ((41,24),(21,36),(37,24),(39,20),(38,23),(19,33),(39,23),(42,21)),
+    ((55,37),(22,47),(53,36),(60,26),(52,33),(22,44),(53,32),(62,27)),
+    ((68,45),(40,60),(66,43),(88,35),(73,47),(39,61),(75,49),(85,35)),
+)
+for start, groups in (
+    (107, PLANES * 2),
+    (155, (CAR, CAR, COACH, COACH, CYCLE, CYCLE, CYCLE, CYCLE)),
+    (291, (SURFER, SURFER, *VESSELS)),
+    (408, (HELICOPTER,) * 3),
+):
+    for index, group in enumerate(groups):
+        FIELD_SIZES.update({start + index*8 + direction: size for direction, size in enumerate(group)})
 
 
 def field_frame(frame: int) -> Image.Image:
-    width, height = (FIELD_SIZES | POND_SIZES)[frame]
+    width, height = FIELD_SIZES[frame]
     sprite = Sprite(width, height)
     if 8 <= frame < 24:
         up = frame >= 16
@@ -69,19 +92,4 @@ def field_frame(frame: int) -> Image.Image:
             points = tuple((cx + i*radius, cy + (band-1)*1.8 + 1.35*math.sin(i*.25+shape+stage*.8))
                            for i in range(-13+band, 14-band))
             sprite.line(points, color, 1.0)
-    elif frame == 34:
-        sprite.line(((9, 20), (24, 13), (51, 17)), "#d3ccb0", 1)
-        sprite.line(((24, 13), (24, 10), (51, 14), (51, 17)), "#788f83", 1.25)
-        sprite.line(((24, 10), (51, 14)), "#e6e1c8", 1)
-    else:
-        assert frame in POND[1]
-        phase = frame - 95
-        for fish in range(3):
-            angle = (phase/12 + fish/3)*math.tau
-            x, y = 31+19*math.cos(angle), 16+8*math.sin(angle)
-            tail = 3 if math.sin(angle) >= 0 else -3
-            sprite.line(((x-6, y+2), (x-2, y+3), (x+5, y+2)), "#73bcba", 1.25)
-            sprite.polygon(((x-tail, y), (x, y-1.9), (x+tail, y-.2), (x, y+1.3)),
-                           ("#315660", "#67546c", "#406c5d")[fish])
-            sprite.line(((x-tail, y-.4), (x, y-1.7)), "#aacbc0", .85)
     return sprite.image

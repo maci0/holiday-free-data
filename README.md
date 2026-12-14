@@ -38,7 +38,9 @@ The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blend
 
 The four building atlases use 84 Blender renders plus the map palms. Curved roof tiles, parasol ribs and folded leaves cast their own shadows. Procedural textures and bump maps add grain to wood, pores to stone and joints to masonry. A sky gradient, roughness maps and clear coats shape reflections on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp). The game still shares sprites across some building types and orientations.
 
-The [transport sheet](art/fleet-renders.webp) contains 160 transparent 640 × 640 renders. Six road vehicles, three boats, three planes, a helicopter, two cyclists and two windsurfers each face eight directions. The bulldozer advances its tracks and turns its beacon as it works. The build derives 32 shadows from the aircraft silhouettes and fits all 192 frames, including demolition dust, into the [game sheet](browser/previews/de/GRAFIK/AUTO.comparison.png). Cyclist slots range from 5 × 12 to 16 × 11. The others are 20 × 20.
+The [transport sheet](art/fleet-renders.webp) contains 160 transparent 640 × 640 renders. Six road vehicles, three boats, three planes, a helicopter, two cyclists and two windsurfers each face eight directions. The bulldozer advances its tracks and turns its beacon as it works. The build derives 32 shadows from the aircraft silhouettes and fits all 192 frames, including demolition dust, into the [game sheet](browser/previews/de/GRAFIK/AUTO.comparison.png). The game uses the original dimensions for all 682 sprite entries, from 5 × 12 cyclists to an 88 × 35 sailing boat. Entry zero reserves 112 × 28 pixels behind price labels to fit the replacement font.
+
+The 131 island animation frames come from two lossless sheets. [Wildlife and utilities](art/utility-wildlife-animations.webp) uses 896 × 896 frames for the animals, generator arcs and treatment tanks. [Tennis and marine life](art/island-activities.webp) uses 1240 × 640 frames for three court surfaces, a shark fin, a surfacing whale and piranhas.
 
 The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [4096 × 2048 grass render](art/grass.webp) contains 138,000 curved blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
 
@@ -120,7 +122,7 @@ The HD installer also needs Python 3, Pillow and FFmpeg. It writes 24-bit BMPs f
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-To regenerate the transport, icon and building sheets, grass, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
+To regenerate the island animations, transport, icons, buildings, grass, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
@@ -134,6 +136,7 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/leisure_rende
 blender -b --factory-startup --python-exit-code 1 --python scripts/transport_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/icon_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/fleet_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/island_render.py
 ```
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.

@@ -1,26 +1,24 @@
 """Author the actor sheets and expand the motion controls used by the game."""
-from collections import Counter
 import json
 import math
 from pathlib import Path
 from typing import TypedDict
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageOps
 
 from building_art import sprite_color
 from art_export import save_gallery, staged_art
-from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, POND, POND_SIZES, field_frame
+from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES, field_frame
 from utility_animation import (
     FRAME_SIZES as UTILITY_FRAME_SIZES, GALLERY_SIZE as UTILITY_GALLERY_SIZE,
     SCALE as UTILITY_SCALE, SEQUENCES as UTILITY_SEQUENCES,
-    gallery_position as utility_position, utility_frame,
+    gallery_position as utility_position, SPORT_GALLERY_SIZE, SPORT_SEQUENCES, SPORT_SIZES,
 )
 from venue_animation import FRAME_SIZES as VENUE_FRAME_SIZES, SEQUENCES as VENUE_SEQUENCES, venue_frame
 from resort_animation import (
     BLANK_FRAMES, FRAME_SIZES as RESORT_FRAME_SIZES, RESORT_SEQUENCES,
-    TENNIS_SEQUENCES, TENNIS_SIZES, WIREFRAMES, resort_frame,
+    WIREFRAMES, resort_frame,
 )
-
 
 
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
@@ -44,10 +42,13 @@ UTILITY_METRICS = pack_frames(UTILITY_FRAME_SIZES, *LEGACY_UTILITY_EXTENT, 3)
 VENUE_METRICS = pack_frames(VENUE_FRAME_SIZES, 632, max(row[3] + row[0] for row in UTILITY_METRICS.values()), 3)
 RESORT_METRICS = pack_frames(RESORT_FRAME_SIZES, 632, max(row[3] + row[0] for row in VENUE_METRICS.values()), 3)
 SECONDARY_METRICS = UTILITY_METRICS | VENUE_METRICS | RESORT_METRICS
-TENNIS_METRICS = pack_frames(TENNIS_SIZES, 560, 354, 11)
+TENNIS_METRICS = pack_frames({i: SPORT_SIZES[i] for i in range(663, 683)}, 560, 354, 11)
 SECONDARY_ATLAS_HEIGHT = max(row[3] + row[0] for row in SECONDARY_METRICS.values())
-POND_METRICS = pack_frames(POND_SIZES, 560, max(row[3] + row[0] for row in TENNIS_METRICS.values()), 11)
-FIELD_METRICS = pack_frames(FIELD_SIZES | EMPTY_MASKS, 632, 340, 5)
+# Preserve the existing slots for the empty court, end marker and piranha pool.
+POND_METRICS = pack_frames({34: SPORT_SIZES[34], 47: (62, 0), **{i: SPORT_SIZES[i] for i in range(95, 107)}},
+                           560, max(row[3] + row[0] for row in TENNIS_METRICS.values()), 11)
+FIELD_METRICS = pack_frames(FIELD_SIZES | EMPTY_MASKS, 632, 0, 5)
+ACTIVITY_METRICS = pack_frames({f: size for f, size in SPORT_SIZES.items() if f < 60 and f != 34}, 560, 0, 11)
 ACTIVITY_ATLAS_HEIGHT = max(row[3] + row[0] for row in POND_METRICS.values())
 FIELD_ATLAS_HEIGHT = 612
 EXTENTS = {3:(632,SECONDARY_ATLAS_HEIGHT),5:(632,FIELD_ATLAS_HEIGHT),11:(560,ACTIVITY_ATLAS_HEIGHT)}
@@ -65,8 +66,8 @@ def secondary_gallery_layout() -> tuple[dict[int, tuple[int, int]], tuple[int, i
 
 
 PRICE_BACKGROUND = (28, 112)
-ACTIVITY_SEQUENCES = (range(24, 34), range(35, 47), range(48, 60))
-SPORT_SEQUENCES = ACTIVITY_SEQUENCES + TENNIS_SEQUENCES + POND
+SPORT_POSITIONS = {frame: (column * 62, row * 32) for row, group in enumerate(SPORT_SEQUENCES)
+                   for column, frame in enumerate(group)}
 AIRCRAFT_FRAMES = range(107, 155)
 ROAD_FRAMES = range(155, 203)
 HELICOPTER_FRAMES = range(408, 432)
@@ -77,11 +78,14 @@ BULLDOZER_FRAMES = range(60, 68)
 VEHICLE_SEQUENCES = (
     *(range(start, start + 8) for start in range(HARBOR_FRAMES.start, HARBOR_FRAMES.stop, 8)),
     DEMOLITION_FRAMES, BULLDOZER_FRAMES,
-    *(range(start, start + 8) for start in range(AIRCRAFT_FRAMES.start, ROAD_FRAMES.stop, 8)),
+    *(range(start, start + 8) for start in range(AIRCRAFT_FRAMES.start, BICYCLES[0].start, 8)),
+    range(203, 211), range(211, 219),
     *(range(start, start + 8) for start in range(HELICOPTER_FRAMES.start, HELICOPTER_FRAMES.stop, 8)),
     *(range(start, start + 8) for start in range(WINDSURF_FRAMES.start, WINDSURF_FRAMES.stop, 8)),
 )
 HARBOR_SCALE = 4
+
+
 def appended_gallery(
     base: tuple[int, int], groups: tuple[range, ...], sizes: dict[int, tuple[int, int]],
 ) -> tuple[dict[int, tuple[int, int]], tuple[int, int]]:
@@ -101,9 +105,8 @@ def appended_gallery(
 
 SECONDARY_POSITIONS, SECONDARY_GALLERY_SIZE = secondary_gallery_layout()
 FIELD_POSITIONS, FIELD_GALLERY_SIZE = appended_gallery(
-    (160, 20 * len(VEHICLE_SEQUENCES)), FIELD_SEQUENCES, FIELD_SIZES,
+    (0, 0), VEHICLE_SEQUENCES + FIELD_SEQUENCES, FIELD_SIZES,
 )
-POND_POSITIONS, SPORT_GALLERY_SIZE = appended_gallery((620, 160), POND, POND_SIZES)
 
 
 class Layout(TypedDict):
@@ -118,27 +121,13 @@ LAYOUT: Layout = json.loads((Path(__file__).resolve().parents[1]/"data"/"animati
 
 
 def metrics() -> list[tuple[int,...]]:
-    offsets: Counter[int] = Counter()
-    rows = []
-    for count,original_bank in LAYOUT["banks"]:
-        bank = 3 if original_bank == 7 else original_bank
-        side = 32 if bank == 11 else 20
-        cols = EXTENTS[bank][0]//(side*2)
-        for _ in range(count):
-            i = offsets[bank]
-            x,y = i%cols*side*2,i//cols*side
-            rows.append((side,side,x,y,x+side,y,0,0,0,0,bank))
-            offsets[bank] += 1
-    # Actor kind 1 draws bitmap text instead of a sprite and uses frame zero to restore the background.
+    # Frame zero restores the background under the variable-width price label.
     height, width = PRICE_BACKGROUND
-    bank = rows[0][-1]
     y = FIELD_ATLAS_HEIGHT - height
-    assert all(row[3] + row[0] <= 340 for row in rows if row[-1] == bank)
     assert all(row[3] + row[0] <= y for row in FIELD_METRICS.values())
-    rows[0] = (height, width, 0, y, width, y, 0, 0, 0, 0, bank)
-    for frame, row in (SECONDARY_METRICS | TENNIS_METRICS | FIELD_METRICS | POND_METRICS).items():
-        rows[frame] = row
-    assert len(rows) == 683 and all(y+h <= EXTENTS[bank][1] for h,_,_,y,*_,bank in rows)
+    slots = SECONDARY_METRICS | TENNIS_METRICS | FIELD_METRICS | POND_METRICS | ACTIVITY_METRICS
+    rows = [(height, width, 0, y, width, y, 0, 0, 0, 0, 5), *(slots[i] for i in range(1, 683))]
+    assert all(row[3] + row[0] <= EXTENTS[row[-1]][1] for row in rows)
     return rows
 
 
@@ -149,7 +138,6 @@ SHADOW_COLOR = (71, 81, 73)
 
 
 def fleet_frames(art: Path) -> dict[int, Image.Image]:
-    side = 20 * HARBOR_SCALE
     frames = {}
     sequences = VEHICLE_SEQUENCES + BICYCLES
     with Image.open(art / "fleet-renders.webp") as sheet:
@@ -159,93 +147,86 @@ def fleet_frames(art: Path) -> dict[int, Image.Image]:
             for column, frame in enumerate(sequence):
                 if row in SHADOW_ROWS:
                     source = VEHICLE_SEQUENCES[SHADOW_ROWS[row]][column]
-                    tile = Image.new("RGBA", (side, side), SHADOW_COLOR)
+                    tile = Image.new("RGBA", (640, 640), SHADOW_COLOR)
                     tile.putalpha(frames[source].getchannel("A"))
                 else:
                     x = column * 640
                     tile = sheet.crop((x, top, x + 640, top + 640))
-                    if sequence in BICYCLES:
-                        width, height = FIELD_SIZES[frame]
-                        size = (width * UTILITY_SCALE, height * UTILITY_SCALE)
-                        tile = tile.crop(tile.getbbox()).resize(size, Image.Resampling.LANCZOS)
-                    else:
-                        tile = tile.resize((side, side), Image.Resampling.LANCZOS)
-                    # Discard faint Lanczos ringing before assembling adjacent cells.
-                    tile.putalpha(tile.getchannel("A").point(lambda a: a if a > 3 else 0))
                 frames[frame] = tile
             if row not in SHADOW_ROWS:
                 top += 640
+    side = 20 * HARBOR_SCALE
+    thumbnails = Image.new("RGBA", (8 * side, len(VEHICLE_SEQUENCES) * side))
+    for row, group in enumerate(VEHICLE_SEQUENCES):
+        for column, frame in enumerate(group):
+            tile = frames[frame]
+            if frame in SHADOW_FRAMES:
+                preview = Image.new("RGBA", (side, side), SHADOW_COLOR)
+                preview.putalpha(tile.getchannel("A").resize((side, side), Image.Resampling.LANCZOS))
+            else:
+                preview = tile.resize((side, side), Image.Resampling.LANCZOS)
+            preview.putalpha(preview.getchannel("A").point(lambda a: a if a > 3 else 0))
+            thumbnails.paste(preview, (column*side, row*side))
+    # Preserve transparent RGB so the shared harbor rows match in both WebPs.
+    with staged_art(art / "harbor-fleet.webp") as output:
+        thumbnails.crop((0, 0, side * 8, side * 3)).save(output, lossless=True, exact=True)
+    with staged_art(art / "vehicle-effects.webp") as output:
+        thumbnails.save(output, lossless=True, exact=True)
+    for frame, tile in frames.items():
+        w, h = FIELD_SIZES[frame]
+        size = (w * UTILITY_SCALE, h * UTILITY_SCALE)
+        # Fixed camera framing keeps the debris, treads and rotor hub still across phases.
+        if frame in DEMOLITION_FRAMES or frame in HELICOPTER_FRAMES:
+            frames[frame] = tile.resize(size, Image.Resampling.LANCZOS)
+        else:
+            crop = tile.crop(tile.getbbox())
+            inset = UTILITY_SCALE // 2 if min(w, h) <= 11 and w <= 16 else UTILITY_SCALE
+            scaled = ImageOps.contain(crop, (size[0]-2*inset, size[1]-2*inset), Image.Resampling.LANCZOS)
+            canvas = Image.new("RGBA", size)
+            canvas.paste(scaled, ((size[0]-scaled.width)//2, (size[1]-scaled.height)//2))
+            frames[frame] = canvas
     return frames
 
 
-def activity_frame(sequence: int, frame: int, side: int) -> Image.Image:
-    scale = HARBOR_SCALE
-    image = Image.new("RGBA", (side * scale, side * scale))
-    draw = ImageDraw.Draw(image)
-
-    def points(*coordinates: tuple[float, float]) -> list[tuple[int, int]]:
-        return [(round(x * scale), round(y * scale)) for x, y in coordinates]
-
-    if sequence == 0:
-        stride = math.sin(frame * math.tau / 10)
-        x = 15 + 5 * stride
-        y = 16 + 2 * stride
-        hand = x + 4 * math.cos(frame * math.tau / 10)
-        draw.ellipse(points((x - 3, y + 5), (x + 3, y + 8)), fill="#505f4d")
-        draw.line(points((x, y + 1), (x - 1 - stride, y + 6), (x - 3, y + 7)),
-                  fill="#f2dac2", width=scale * 2)
-        draw.line(points((x + 1, y + 1), (x + 2 + stride, y + 5), (x + 3, y + 6)),
-                  fill="#dbab8a", width=scale * 2)
-        draw.polygon(points((x - 2, y - 4), (x + 2, y - 4), (x + 2.5, y + 3),
-                            (x - 2.5, y + 3)), fill="#f4e6ce")
-        draw.line(points((x, y - 3), (hand, y - 1)), fill="#dbab8a", width=scale * 2)
-        draw.line(points((hand, y - 1), (hand + 3, y - 5)), fill="#a0533d", width=scale)
-        draw.ellipse(points((hand + 1.5, y - 8), (hand + 5, y - 3.5)),
-                     outline="#e9bf67", width=scale)
-        draw.ellipse(points((x - 1.5, y - 7), (x + 1.5, y - 3.5)), fill="#e7b28d")
-        draw.arc(points((x - 1.8, y - 7), (x + 1.8, y - 3.5)), 180, 350,
-                 fill="#304355", width=scale)
-    elif sequence == 1:
-        x = 8 + 1.35 * frame
-        y = 20 - 0.32 * frame
-        draw.line(points((x - 6, y + 3), (x - 2, y + 2), (x + 3, y + 1.4)),
-                  fill="#94c5bd", width=scale)
-        draw.polygon(points((x - 4, y + 1), (x - 0.5, y - 1), (x + 2, y - 5),
-                            (x + 2.3, y - 1.2), (x + 4, y + 0.2)), fill="#40687a")
-        draw.line(points((x, y - 1), (x + 1.9, y - 4.3)), fill="#6c9ba8", width=scale)
-    else:
-        swell = math.sin(math.pi * (frame + 1) / 13)
-        y = 22 - 7 * swell
-        draw.arc(points((2, 16), (29, 25 + frame * 0.2)), 1, 175,
-                 fill="#a8d2c8", width=scale)
-        draw.ellipse(points((5, y), (26, 21)), fill="#355566")
-        draw.polygon(points((8, 19), (13, y + 1), (21, y + 1),
-                            (24, y + 4), (18, 21)), fill="#597e89")
-        draw.polygon(points((5, 20), (3, 16 + frame / 6), (9, 18), (11, 21)), fill="#355566")
-        draw.line(points((19, 20), (24, 19.5), (26, 18.5)), fill="#b1ced0", width=scale)
-        if 3 <= frame <= 9:
-            spray = 4 + 1.4 * min(frame - 3, 9 - frame)
-            draw.line(points((20, y), (20, y - spray), (17, y - spray - 2)),
-                      fill="#d3e8dc", width=scale)
-            draw.line(points((20, y - 3), (23, y - spray - 1)),
-                      fill="#abcfc9", width=scale)
-    return image
+def utility_renders(art: Path) -> dict[int, Image.Image]:
+    frames = {}
+    with Image.open(art / "utility-wildlife-animations.webp") as sheet:
+        assert sheet.size == (896 * 8, 896 * 8)
+        # Fit a whole cycle together so swinging limbs don't move the feet or change scale.
+        for group in (range(227, 234), range(234, 239), *UTILITY_SEQUENCES[1:]):
+            tiles = []
+            union = Image.new("L", (896, 896))
+            for frame in group:
+                row, column = divmod(frame - 227, 8)
+                tile = sheet.crop((896 * column, 896 * row, 896 * (column + 1), 896 * (row + 1)))
+                union = ImageChops.lighter(union, tile.getchannel("A"))
+                tiles.append(tile)
+            box = union.getbbox()
+            assert box
+            w, h = UTILITY_FRAME_SIZES[group.start]
+            size = (w * UTILITY_SCALE, h * UTILITY_SCALE)
+            for frame, tile in zip(group, tiles, strict=True):
+                image = ImageOps.contain(tile.crop(box), (size[0]-8, size[1]-8), Image.Resampling.LANCZOS)
+                canvas = Image.new("RGBA", size)
+                canvas.paste(image, ((size[0]-image.width)//2, size[1]-image.height-4))
+                frames[frame] = canvas
+    return frames
 
 
 def native_sprite(
-    master: Image.Image, size: int | tuple[int, int], *, fleet_frame: int | None = None,
+    master: Image.Image, size: int | tuple[int, int], *, rendered_frame: int | None = None,
 ) -> tuple[Image.Image, Image.Image]:
     if isinstance(size, int):
         size = (size, size)
     native = master.resize(size, Image.Resampling.LANCZOS)
     # A narrow rotor or a line of foam can cover less than half a pixel.
     alpha = native.getchannel("A")
-    coverage = 128 if fleet_frame is None else 96
-    ink = native.convert("RGB") if fleet_frame is None else sprite_color(native)
-    if fleet_frame in HARBOR_FRAMES or fleet_frame in WINDSURF_FRAMES:
+    coverage = 128 if rendered_frame is None else 96
+    ink = native.convert("RGB") if rendered_frame is None else sprite_color(native)
+    if rendered_frame in HARBOR_FRAMES or rendered_frame in WINDSURF_FRAMES:
         coverage = 64
         ink.paste((84, 174, 196), mask=alpha.point(lambda a: max(0, 250 - a * 2)))
-    elif fleet_frame in SHADOW_FRAMES:
+    elif rendered_frame in SHADOW_FRAMES:
         ink = Image.new("RGB", native.size, SHADOW_COLOR)
     silhouette = alpha.point(lambda a: 255 if a >= coverage else 0)
     color = Image.new("RGB", native.size)
@@ -258,15 +239,8 @@ def native_sprite(
 def actor_sheet(name: str, art: Path) -> Image.Image:
     bank = next(index for index,filename in SHEETS.items() if filename==name)
     sheet = Image.new("RGB",EXTENTS[bank])
-    side = 20 * HARBOR_SCALE
     fleet = fleet_frames(art) if bank == 5 else {}
-    activity_side = 32 * HARBOR_SCALE
-    activity_master = Image.new("RGBA", (12 * activity_side, 3 * activity_side))
-    activity_frames = {
-        frame: (row, column)
-        for row, sequence in enumerate(ACTIVITY_SEQUENCES)
-        for column, frame in enumerate(sequence)
-    }
+    utilities = utility_renders(art) if bank == 3 else {}
     secondary_frames = {frame: (sequence, phase) for sequence, group in enumerate(SECONDARY_SEQUENCES)
                         for phase, frame in enumerate(group)}
     gallery_width, gallery_height = SECONDARY_GALLERY_SIZE
@@ -278,76 +252,53 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
         field_master = Image.new("RGBA", (FIELD_GALLERY_SIZE[0] * UTILITY_SCALE, FIELD_GALLERY_SIZE[1] * UTILITY_SCALE))
     sport_master = None
     if bank == 11:
-        sport_master = Image.new("RGBA", (SPORT_GALLERY_SIZE[0] * UTILITY_SCALE, SPORT_GALLERY_SIZE[1] * UTILITY_SCALE))
+        with Image.open(art / "island-activities.webp") as sheet_art:
+            assert sheet_art.size == (SPORT_GALLERY_SIZE[0] * 20, SPORT_GALLERY_SIZE[1] * 20)
+            sport_master = sheet_art.resize((SPORT_GALLERY_SIZE[0] * UTILITY_SCALE, SPORT_GALLERY_SIZE[1] * UTILITY_SCALE),
+                                            Image.Resampling.LANCZOS)
     for frame,(height,width,x,y,mx,my,_,_,_,_,row_bank) in enumerate(metrics()):
         if frame == 0 or height == 0 or bank != row_bank:
             continue
         if frame in EMPTY_MASKS:
             sheet.paste("white", (mx, my, mx + width, my + height))
             continue
-        if frame in FIELD_POSITIONS or frame in POND_POSITIONS:
+        if field_master is not None and frame in FIELD_POSITIONS:
             master = fleet[frame] if frame in fleet else field_frame(frame)
-            gallery_x, gallery_y = (FIELD_POSITIONS | POND_POSITIONS)[frame]
-            gallery = field_master if bank == 5 else sport_master
-            assert gallery is not None
-            gallery.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height), fleet_frame=frame if frame in fleet else None)
+            gallery_x, gallery_y = FIELD_POSITIONS[frame]
+            field_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
+            color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in fleet else None)
         elif secondary_master is not None and frame in secondary_frames:
             sequence, phase = secondary_frames[frame]
             if frame in UTILITY_FRAME_SIZES:
-                master = utility_frame(sequence, phase)
+                master = utilities[frame]
             elif frame in VENUE_FRAME_SIZES:
                 master = venue_frame(sequence - len(UTILITY_SEQUENCES), phase)
             else:
                 master = resort_frame(frame)
             gallery_x, gallery_y = SECONDARY_POSITIONS[frame]
             secondary_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height))
-        elif sport_master is not None and frame in TENNIS_SIZES:
-            master = resort_frame(frame)
-            tennis_row, tennis_column = divmod(frame - TENNIS_SEQUENCES[0].start, 10)
-            sport_master.paste(master, (tennis_column * 62 * UTILITY_SCALE, (96 + tennis_row * 32) * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height))
-        elif frame in activity_frames:
-            row, column = activity_frames[frame]
-            master = activity_frame(row, column, height)
-            activity_master.paste(master, (column * activity_side, row * activity_side))
-            color, mask = native_sprite(master, height)
-        elif frame in fleet:
-            color, mask = native_sprite(fleet[frame], height, fleet_frame=frame)
+            color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in utilities else None)
+        elif sport_master is not None and frame in SPORT_POSITIONS:
+            left, top = SPORT_POSITIONS[frame]
+            master = sport_master.crop((left * UTILITY_SCALE, top * UTILITY_SCALE,
+                                        (left + width) * UTILITY_SCALE, (top + height) * UTILITY_SCALE))
+            color, mask = native_sprite(master, (width, height), rendered_frame=frame)
         else:
             raise ValueError(f"No artwork for animation frame {frame}")
         sheet.paste(color,(x,y))
         sheet.paste(mask,(mx,my))
     if field_master is not None:
-        effects_master = Image.new("RGBA", (8 * side, len(VEHICLE_SEQUENCES) * side))
-        for row, sequence in enumerate(VEHICLE_SEQUENCES):
-            for column, frame in enumerate(sequence):
-                effects_master.paste(fleet[frame], (column * side, row * side))
-        # Preserve transparent RGB so the shared harbor rows match in both WebPs.
-        with staged_art(art / "harbor-fleet.webp") as output:
-            effects_master.crop((0, 0, side * 8, side * 3)).save(output, lossless=True, exact=True)
-        with staged_art(art / "vehicle-effects.webp") as output:
-            effects_master.save(output, lossless=True, exact=True)
-        field_master.paste(effects_master.resize(
-            (160 * UTILITY_SCALE, 20 * len(VEHICLE_SEQUENCES) * UTILITY_SCALE),
-            Image.Resampling.LANCZOS,
-        ))
         save_gallery(field_master, art / "transport-and-map-animations.webp")
     if sport_master is not None:
-        activity_master.save(art / "island-activities.webp", lossless=True)
-        sport_master.paste(activity_master.resize((384 * UTILITY_SCALE, 96 * UTILITY_SCALE),
-                                                  Image.Resampling.LANCZOS), (0,0))
-        sport_master.save(art / "sport-animations.webp", lossless=True)
+        save_gallery(sport_master, art / "sport-animations.webp")
     if secondary_master is not None:
-        secondary_master.save(art / "secondary-animations.webp", lossless=True)
+        save_gallery(secondary_master, art / "secondary-animations.webp")
     return sheet
 
 
 def actor_preview(name: str, sheet: Image.Image) -> Image.Image:
     sequences = {"GROUNDAN": SPORT_SEQUENCES, "AUTO": VEHICLE_SEQUENCES + FIELD_SEQUENCES, "GRANIM2": SECONDARY_SEQUENCES}[name]
     frames = metrics()
-    side = frames[sequences[0].start][0]
     if name == "GRANIM2":
         size = SECONDARY_GALLERY_SIZE
     elif name == "GROUNDAN":
@@ -366,12 +317,10 @@ def actor_preview(name: str, sheet: Image.Image) -> Image.Image:
             color.putalpha(mask.convert("L").point(lambda value: 255 - value))
             if name == "GRANIM2":
                 position = SECONDARY_POSITIONS[frame]
-            elif frame in FIELD_POSITIONS or frame in POND_POSITIONS:
-                position = (FIELD_POSITIONS | POND_POSITIONS)[frame]
-            elif frame in TENNIS_SIZES:
-                position = (column * 62, row * 32)
+            elif frame in FIELD_POSITIONS:
+                position = FIELD_POSITIONS[frame]
             else:
-                position = (column * side, row * side)
+                position = SPORT_POSITIONS[frame]
             preview.paste(color, position)
     return preview
 

@@ -56,6 +56,8 @@ async function details(row) {
   if (row.detailSource) detailSource.href = url(row.detailSource);
   detailSource.textContent = ({
     "art/menu-symbols.webp": "View all menu icons",
+    "art/utility-wildlife-animations.webp": "View 896 × 896 wildlife and utility renders",
+    "art/island-activities.webp": "View 1240 × 640 sport and marine renders",
     "art/fleet-renders.webp": "View 640 × 640 transport renders",
   })[row.detailSource] || "View individual artwork";
   media.replaceChildren();

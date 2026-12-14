@@ -15,7 +15,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT1.DAT",
-    "sha256": "af9f45538ee4a3ded8fd60a7fb3e5ce5dccd88682ade0e3ecd7a142f0c97ef20"
+    "sha256": "4cdc2e0e43c5ee674d468c84e1c2a037dd9b558180e1c99c592a7fa417cbe07e"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
@@ -1018,7 +1018,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "681460feb2835c964c0839f119c64c3b18d86d62ab957f78e80ee074f25affd9"
+    "sha256": "91056cf0b5932d33cd07c4912a6fa0b4e3fb6725103179ca6c84620de989cf2d"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -1959,27 +1959,29 @@
     "path": "GRAFIK/GRANIM2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Resort, venue, wildlife and terrain selection animations at native dimensions",
+    "method": "Prerendered wildlife, power and water treatment, plus resort and terrain animations",
     "edition": "Shared",
     "source": "art/secondary-animations.webp",
+    "detailSource": "art/utility-wildlife-animations.webp",
     "truecolor": "hd/GRAFIK/GRANIM2.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GRANIM2.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "58707eb98cf4bb273e27fae7dce25d6d9f157fa60b55a1e29b57f10c53f9849a"
+    "sha256": "e8336336ea0cb4c08884c72ae843e35793fad6d963eefb03b6196520a17458de"
   },
   {
     "path": "GRAFIK/GROUNDAN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Tennis players, swimmers and marine wildlife in native animation frames",
+    "method": "Prerendered tennis rallies, sharks, whales and piranhas in 62 × 32 frames",
     "edition": "Shared",
     "source": "art/sport-animations.webp",
+    "detailSource": "art/island-activities.webp",
     "truecolor": "hd/GRAFIK/GROUNDAN.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GROUNDAN.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
-    "sha256": "fb5fb2cd09c17fea3a36f6ce043387c0016898e437df8849e1c2ff3f0aa6b07d"
+    "sha256": "90f332dd19aaac3cb7f0810c3c36248df7773d6a3fd1faa7875e5dea23cf2a79"
   },
   {
     "path": "GRAFIK/HAI.BMP",
@@ -8575,7 +8577,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT1.DAT",
-    "sha256": "af9f45538ee4a3ded8fd60a7fb3e5ce5dccd88682ade0e3ecd7a142f0c97ef20"
+    "sha256": "4cdc2e0e43c5ee674d468c84e1c2a037dd9b558180e1c99c592a7fa417cbe07e"
   },
   {
     "path": "DATA/ANIMDAT2.DAT",
