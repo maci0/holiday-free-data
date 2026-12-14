@@ -8,7 +8,7 @@ from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
 from control_art import bevel, inset_panel, panel_badge, scaled_bounds, surface
 from main_toolbar import native_icon, title_bar
-from terrain_art import MATERIAL_COLORS
+from terrain_art import MATERIAL_COLORS, land_material
 
 MODE_CHOICES = (
     (0,1,2,13,15), (53,54), (3,4,5,19,20,25,61,71), (21,22,57,59,63),
@@ -121,34 +121,16 @@ BACKGROUND_SCALE = 8
 BACKGROUNDS = {"BACKGRAS", "BACKSAND"}
 
 
-def construction_background(size: tuple[int, int], name: str, seed: int, art: Path) -> Image.Image:
+def construction_background(size: tuple[int, int], name: str, art: Path) -> Image.Image:
     width, height = (value * BACKGROUND_SCALE for value in size)
-    if name == "BACKGRAS":
-        with Image.open(art / "grass.webp") as grass:
-            blades = ImageOps.fit(grass.convert("RGB"), (width, height), Image.Resampling.LANCZOS)
-        lawn = Image.blend(blades, Image.new("RGB", blades.size, MATERIAL_COLORS[1]), .60)
-        # Both menus sample the top-left crop. Keep the light near their shared centre.
-        light = Image.radial_gradient("L").resize((width*2, height*2)).crop(
-            (width*2//3, height*5//8, width*5//3, height*13//8))
-        return Image.composite(Image.blend(lawn, Image.new("RGB", lawn.size, "#153b22"), .55), lawn, light)
-    rng = Random(seed)
-    color_low, color_mid, color_high, fleck = "#806649", "#b29670", "#c8ac85", "#d7bd94"
-
-    def noise_layer(columns: int, rows: int) -> Image.Image:
-        noise = Image.frombytes("L", (columns, rows), rng.randbytes(columns * rows))
-        return noise.resize((width, height), Image.Resampling.BICUBIC)
-
-    broad = noise_layer(12, 10)
-    grain = noise_layer(width, height)
-    illumination = ImageOps.invert(Image.radial_gradient("L")).resize((width, height), Image.Resampling.BICUBIC)
-    texture = Image.blend(Image.blend(broad, grain, .68), illumination, .32)
-    canvas = ImageOps.colorize(texture, color_low, color_high, color_mid, midpoint=117)
-    draw = ImageDraw.Draw(canvas)
-    for _ in range(2200):
-        x, y = rng.randrange(width), rng.randrange(height)
-        length = rng.randrange(2, 8)
-        draw.line((x, y, x + length, y - 1), fill=fleck, width=3)
-    return canvas
+    terrain = int(name == "BACKGRAS")
+    texture = ImageOps.fit(land_material(art, terrain), (width, height), Image.Resampling.LANCZOS)
+    surface = Image.blend(texture, Image.new("RGB", texture.size, MATERIAL_COLORS[terrain]), .60 if terrain else .18)
+    # Both menus sample the top-left crop. Keep the light near their shared centre.
+    light = Image.radial_gradient("L").resize((width*2, height*2)).crop(
+        (width*2//3, height*5//8, width*5//3, height*13//8))
+    shade = Image.new("RGB", surface.size, "#153b22" if terrain else "#684626")
+    return Image.composite(Image.blend(surface, shade, .55), surface, light)
 
 
 CONSTRUCTION_CONTROLS = {"BMBUTPRE", "STKN", "STKNPR"}

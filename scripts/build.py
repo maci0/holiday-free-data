@@ -21,7 +21,7 @@ from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SEC
 from auction_art import auction_art, auction_paddles
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
-from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
+from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS, arrange, midi, render
@@ -177,6 +177,12 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
     # Leave a full bearing on both sides until the outline has been rasterized.
     mask = Image.new("1" if scale == 1 else "L", (14 * scale, 14 * scale))
     draw = ImageDraw.Draw(mask)
+    if scale > 1 and char == "J":
+        # Match the native cap height and curved hook in the enlarged proof.
+        draw.rectangle((0, 2*scale, 3*scale-1, 3*scale-1), fill=255)
+        draw.rectangle((2*scale, 3*scale, 3*scale-1, 9*scale), fill=255)
+        draw.arc((0, 7*scale, 3*scale-1, 11*scale-1), 0, 180, fill=255, width=scale)
+        return mask.crop((0, 0, 12 * scale, 14 * scale))
     if char in SYMBOLS:
         top, rows = SYMBOLS[char]
         for y, row in enumerate(rows, top):
@@ -205,6 +211,12 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
 
 # Only replace the affected scanlines. Dots denote blank columns from the cell origin.
 PIXEL_ROWS = {
+    ".": (9, ".## .##"),
+    ",": (9, ".## .## ..# .#"),
+    ":": (5, ".## .## . . .## .##"),
+    ";": (5, ".## .## . . .## .## ..# .#"),
+    "J": (2, "### ..# ..# ..# ..# ..# ..# #.# .## . ."),
+    "j": (12, ".# #"),
     "0": (3, ".#....# " * 7),
     "1": (2, "...# ..## .#.#"),
     "4": (2, ".....# ....## ...#.# ..#..# ..#..#"),
@@ -220,6 +232,7 @@ PIXEL_ROWS = {
 }
 
 BOWL_CORNERS = {
+    **dict.fromkeys("aäàuü", ((5, 9),)),
     **dict.fromkeys("oö", ((2, 5), (5, 5), (2, 9), (5, 9))),
     **dict.fromkeys("eéè", ((2, 5), (5, 5), (2, 9))),
     **dict.fromkeys("cç", ((2, 5), (2, 9))),
@@ -600,6 +613,8 @@ def build(entry: Entry) -> dict[str, object]:
             im = renderer((w, h), name.upper())
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Full-resolution panel artwork fitted to the native control layout"
+            if name in {"highscor", "highsco2"}:
+                row["detailSource"] = "art/medals.webp"
         elif name.upper() in SABOTAGE_ART:
             source = ART / f"sabotage-{name}.webp"
             sabotage_art((w, h), name.upper(), PANEL_SCALE).save(source, lossless=True)
@@ -627,6 +642,8 @@ def build(entry: Entry) -> dict[str, object]:
             im = master.resize((w, h), Image.Resampling.LANCZOS)
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Supersampled scrollbar artwork with native control bounds"
+            if name.upper() not in SCROLL_ARROWS:
+                row["detailSource"] = "art/medals.webp" if name.upper() in SCROLL_THUMBS else "art/scroll-rail.webp"
         elif name in {"button", "buttoff"}:
             high_res = toolbar((w, h), name == "button")
             im = high_res.resize((w, h), Image.Resampling.LANCZOS)
@@ -650,13 +667,14 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Construction panel fitted to the native preview and list bounds"
         elif name.upper() in BACKGROUNDS:
-            master = construction_background((w, h), name.upper(), key, ART)
+            master = construction_background((w, h), name.upper(), ART)
             surface = "grass" if name == "backgras" else "sand"
             source = ART / f"construction-{surface}.webp"
             master.save(source, lossless=True)
             im = master.resize((w, h), Image.Resampling.LANCZOS)
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Supersampled terrain backdrop for the construction preview"
+            row["detailSource"] = "art/grass.webp" if surface == "grass" else "art/coast.webp"
+            row["method"] = "Prerendered terrain backdrop for the construction preview"
         elif name == "gfxflug":
             im, master = flight_sheets(ART, (w,h))
             source = ART / "flight-harbor-atlas.webp"
@@ -714,7 +732,8 @@ def build(entry: Entry) -> dict[str, object]:
             elif name.startswith("gfxgrou"):
                 row["source"] = "art/grass.webp"
                 row["detailSource"] = "art/terrain-materials.webp"
-                row["method"] = "Prerendered grass, dithered terrain and routes with native slope masks"
+                row["renderSheets"] = {"Beach and basalt": "art/coast.webp"}
+                row["method"] = "Prerendered grass, sand and rock with native slope masks and routes"
             elif name == "gfxpalm2":
                 row["source"] = "art/palm-grove.webp"
                 row["detailSource"] = "art/map-palms.webp"
@@ -774,7 +793,13 @@ def build(entry: Entry) -> dict[str, object]:
             row["truecolor"] = hd.relative_to(ROOT).as_posix()
         else:
             hd.unlink(missing_ok=True)
-        indexed = im if im.mode == "P" else im.quantize(colors=256)
+        if name in {"highscor", "highsco2"}:
+            # Give the tiny medals enough palette weight to separate gold and bronze.
+            swatch = ImageOps.expand(im, (0, 0, 96, 0))
+            swatch.paste(im.crop((31, 48, 47, 96)).resize((96, 288), Image.Resampling.NEAREST), (im.width, 0))
+            indexed = im.quantize(palette=swatch.quantize(colors=256), dither=Image.Dither.NONE)
+        else:
+            indexed = im if im.mode == "P" else im.quantize(colors=256)
         if name.upper() in BACKGROUNDS or (
             painted is not None and (name.startswith(("bck", "tit")) or name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS or name.upper() in ILLUSTRATED_PANELS)
         ):

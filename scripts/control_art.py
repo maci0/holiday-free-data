@@ -1,4 +1,7 @@
 """Draw period-appropriate beveled controls at their native dimensions."""
+from functools import cache
+from pathlib import Path
+
 from PIL import Image, ImageDraw, ImageOps
 
 from main_toolbar import application_icon, control_face, gradient, icon_tile, native_icon, symbol, title_bar
@@ -38,23 +41,34 @@ SCROLL_ART = set(MAP_SCROLL_TRACKS) | set(SCROLL_ARROWS) | SCROLL_THUMBS | {"SCR
 SCROLL_SCALE = 8
 
 
+ART = Path(__file__).resolve().parents[1] / "art"
+
+
+@cache
+def hardware(size: int) -> tuple[Image.Image, ...]:
+    with Image.open(ART / "medals.webp") as sheet:
+        assert sheet.size == (8192, 2048) and sheet.mode == "RGBA"
+        return tuple(sheet.crop((x, 0, x+2048, 2048)).resize((size, size), Image.Resampling.LANCZOS)
+                     for x in range(0, 8192, 2048))
+
+
 def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
     scale = SCROLL_SCALE
     if name in SCROLL_ARROWS:
         direction, pressed = SCROLL_ARROWS[name]
         return icon_tile(direction, size, pressed, scale)
     if name in SCROLL_THUMBS:
-        return icon_tile("grip", size, False, scale)
+        assert size == (16, 16)
+        return hardware(16 * scale)[3].convert("RGB")
     w, h = (value * scale for value in size)
     vertical = size[0] < size[1]
     length, width = (h, w) if vertical else (w, h)
-    track = gradient((length,width), "#514e51", "#888586", "#625f61")
-    draw = ImageDraw.Draw(track)
-    draw.rectangle((0, 0, length-1, width-1), outline="#dfdfdf", width=scale)
-    draw.rectangle((0, 4*scale, length-1, width-4*scale-1), fill="#727071")
-    for x in range(3*scale, length, 6*scale):
-        depth = (3 if (x//scale)%30 == 3 else 1)*scale
-        draw.line((x, width//2-depth, x, width//2+depth), fill="#cac9c9", width=scale)
+    with Image.open(ART / "scroll-rail.webp") as rail:
+        assert rail.size == (8192, 320) and width == 16 * scale
+        span = length * 20 // scale
+        left = (rail.width - span) // 2
+        track = rail.crop((left, 0, left + span, rail.height)).convert("RGB").resize(
+            (length, width), Image.Resampling.LANCZOS)
     if vertical:
         track = track.transpose(Image.Transpose.TRANSPOSE)
     if name in MAP_SCROLL_TRACKS:
@@ -128,22 +142,6 @@ def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, sc
             draw.ellipse(scaled_bounds((pin-2,y-2,pin+2,y+2),scale), "#f2c97c", "#785329", scale)
     badge = symbol(icon).resize((22*scale, 22*scale), Image.Resampling.LANCZOS)
     image.paste(badge, ((x-11)*scale, (y-11)*scale), badge)
-
-
-def rank_medal(rank: int, scale: int) -> Image.Image:
-    edge, metal, light = (("#723908", "#ffbc20", "#fff5a1"),
-                          ("#39455f", "#b2c8df", "#ffffff"),
-                          ("#68362c", "#db7641", "#ffca86"))[rank]
-    medal = Image.new("RGBA", (128, 128))
-    draw = ImageDraw.Draw(medal)
-    draw.polygon([(23, 4), (54, 4), (85, 56), (55, 56)], "#283d94")
-    draw.polygon([(74, 4), (105, 4), (74, 56), (43, 56)], "#c21a42")
-    draw.ellipse((19, 36, 108, 125), metal, edge, 8)
-    draw.arc((27, 44, 100, 117), 164, 309, light, 8)
-    draw.ellipse((35, 52, 92, 109), edge)
-    draw.polygon([(64, 54), (71, 72), (91, 74), (75, 87), (80, 105),
-                  (64, 94), (48, 105), (53, 87), (37, 74), (57, 72)], light)
-    return medal.resize((16*scale, 16*scale), Image.Resampling.LANCZOS)
 
 
 def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
@@ -262,13 +260,21 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     if name in {"HIGHSCOR", "HIGHSCO2"}:
         rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
         inset_panel(d, (3, 26, 636, 209), scale)
-        rectangle((5, 28, 634, 47), fill="white")
+        header = gradient((630*scale, 20*scale), "#fffcf2", "#fff6d8", "#e1cda0")
+        image.paste(header, (5*scale, 28*scale))
+        rectangle((5, 47, 634, 47), fill=BRASS)
+        ribbons = (("#ce8c12", "#ffdd72", "#fff8d9"), ("#8295af", "#bccfe6", "#edf5fc"),
+                   ("#b65c33", "#f7af74", "#fff1e4"))
         for row in range(10):
             top = 48 + 16 * row
-            rectangle((5, top, 634, top + 15), fill=("#d2d2d2" if row % 2 == 0 else "#e5e5e5"))
+            rectangle((5, top, 634, top + 15), fill=("#dad9dc" if row % 2 == 0 else "#eeedee"))
             if row < 3:
-                rectangle((5, top, 127, top+15), fill=("#ffe6a3", "#dbe8f4", "#f9cdac")[row])
-                medal = rank_medal(row, scale)
+                edge, foil, paper = ribbons[row]
+                rectangle((5, top, 634, top+15), fill=paper)
+                band = gradient((16*scale, 120*scale), foil, paper, foil)
+                image.paste(band.transpose(Image.Transpose.TRANSPOSE), (8*scale, top*scale))
+                rectangle((5, top, 7, top+15), fill=edge)
+                medal = hardware(16 * scale)[row]
                 image.paste(medal, (31*scale, top*scale), medal)
         for x in (128, 256, 384, 512):
             rectangle((x, 28, x, 207), fill="#999699")

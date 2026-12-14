@@ -10,10 +10,10 @@ from pathlib import Path
 import sys
 import wave
 
-from PIL import IcoImagePlugin, Image, ImageChops
+from PIL import IcoImagePlugin, Image, ImageChops, ImageStat
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from control_art import CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
+from control_art import hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
@@ -38,7 +38,7 @@ from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_S
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
 from painted_art import ILLUSTRATED_PANELS, START_BACKDROPS
-from terrain_art import RIVERS, ROADS, SLOPES, seamless_land
+from terrain_art import RIVERS, ROADS, SLOPES, land_tile
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE, appended_gallery
 from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES
@@ -269,6 +269,12 @@ def main() -> None:
                             pressed = path.stem.upper() == "STRAKN2P"
                             button = native_icon("checked" if pressed else "unchecked", (13, 13), pressed)
                             assert image.convert("RGB").crop((0, 0, 13, 13)).tobytes() == button.tobytes(), path
+                        if path.stem.upper() in {"HIGHSCOR", "HIGHSCO2"}:
+                            with Image.open(ROOT / row["truecolor"]) as full:
+                                for y in (48, 64, 80):
+                                    face = (34, y+5, 44, y+14)
+                                    error = ImageChops.difference(image.crop(face).convert("RGB"), full.crop(face))
+                                    assert max(ImageStat.Stat(error).mean) < 12, (path, y)
                         if path.stem.upper() in NEWS_ART:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == (image.width * NEWS_SCALE, image.height * NEWS_SCALE)
@@ -734,10 +740,18 @@ def main() -> None:
         assert len(set(active_icons)) == len(set(inactive_icons)) == len(LEFTS)
         assert all(a != b for a, b in zip(active_icons, inactive_icons, strict=True))
 
+    with Image.open(ROOT / "art/scroll-rail.webp") as rail:
+        assert rail.size == (8192, 320)
+    medals = hardware(16)
+    assert len({m.tobytes() for m in medals[:3]}) == 3
+    assert all(m.getchannel("A").getextrema() == (0, 255) for m in medals[:3])
+    assert medals[3].getchannel("A").getextrema() == (255, 255)
     with Image.open(graphics / "FONT.BMP") as font:
         inks = {}
-        for band in (1, 7, 9, 10, 11):
+        mask = font.convert("L").crop((0, 0, font.width, 14))
+        for band in range(1, 12):
             strip = font.convert("RGB").crop((0, 14 * band, font.width, 14 * (band + 1)))
+            assert strip.convert("L").point([255] + [0]*255).tobytes() == mask.tobytes(), band
             colors = {pixel for pixel in strip.get_flattened_data() if isinstance(pixel, tuple) and len(pixel) == 3}
             colors.remove((0, 0, 0))
             assert len(colors) == 1, band
@@ -865,6 +879,10 @@ def check_render_tables(directory: Path) -> None:
         assert len({y for _, y in dots}) == 1 and max(y for _, y in dots) + 1 < min(y for _, y in pixels), marked
         assert max(x for x, _ in dots) - min(x for x, _ in dots) >= 3, marked
 
+    for stop, extended in ((".", ","), (":", ";")):
+        tail = glyph_pixels(extended) - glyph_pixels(stop)
+        assert glyph_pixels(stop) < glyph_pixels(extended) and tail == {(2, 11), (1, 12)}
+    assert max(y for _, y in glyph_pixels("J")) == 10
     for similar in ("Il1", "O0"):
         masks = [frozenset(glyph_pixels(char)) for char in similar]
         assert all(masks) and len(set(masks)) == len(similar), similar
@@ -986,9 +1004,8 @@ def check_render_tables(directory: Path) -> None:
         assert footprints[turn][3:5] == [height,width] or turn == kind
         assert sheet in {1,2,4,9}
 
-    with Image.open(ROOT / "art/grass.webp") as grass:
-        assert grass.size == (4096, 2048)
-        tile = seamless_land(grass.convert("RGB"))
+    for terrain in (0, 1, 3):
+        tile = land_tile(ROOT / "art", terrain)
         assert tile.tobytes() == ImageChops.offset(tile, 32, 16).tobytes()
 
     ground = table("GROUNDNR",95,10)

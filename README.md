@@ -4,9 +4,9 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. Window frames scale in nine sections so the corners stay round. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. Violet headings, tan construction panels and a green title strip follow the original palette.
+The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. Window frames scale in nine sections so the corners stay round. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. The [scroll rails](art/scroll-rail.webp) have recessed tracks and brass graduations. The [medals and slider grip](art/medals.webp) share an 8192 × 2048 sheet. Violet headings, tan construction panels and a green title strip follow the original palette.
 
-[Try the game font](https://maci0.github.io/holiday-free-data/browser/?font) with your own text. Both samples use the game's character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) uses antialiased outlines. The native bitmap keeps sharp, hand-fitted strokes in 12 × 14 cells, with eight pixels per digit for aligned prices.
+[Try the game font](https://maci0.github.io/holiday-free-data/browser/?font) with your own text. Both samples use the game's character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) uses antialiased outlines. The native bitmap keeps sharp, hand-fitted strokes in 12 × 14 cells, with eight pixels per digit for aligned prices. Commas have a two-pixel tail to distinguish them from decimal points.
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
@@ -15,6 +15,8 @@ The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blend
 | English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
 | --- | --- |
 | [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |
+| **English edition · West wind coast** | **HD preview · German · Westwind coast** |
+| [![Windsurfers beside the beach huts at 640 × 480](screenshots/island-coast-en.png)](screenshots/island-coast-en.png) | [![The same coastline with grass, rock and sand at 1280 × 720](screenshots/hd-coast-de.png)](screenshots/hd-coast-de.png) |
 | **Menu and application icons · 3456 × 3024** | **English edition · Finances** |
 | [![All 52 icons](art/menu-symbols.webp)](art/menu-symbols.webp) | [![Income and expenses with the finance toolbar](screenshots/finance-en.png)](screenshots/finance-en.png) |
 | **English edition · Island Dispatch** | **German edition · Business directory** |
@@ -46,7 +48,7 @@ The island animations use lossless sheets. [Wildlife and utilities](art/utility-
 
 The 270 [venue](art/venue-renders.webp) and [resort](art/resort-animations.webp) frames are rendered at 20 times their game dimensions. The crane lifts a suspended load, swimmers move between lane ropes and the disco ball uses individual mirror tiles. The pack keeps the two empty hotel frames for timing and draws the terrain outlines separately.
 
-The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [4096 × 2048 grass render](art/grass.webp) contains 138,000 curved blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
+The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [8192 × 4096 grass render](art/grass.webp) contains 180,000 folded blades in 30,000 clumps with scattered seed heads. The [8192 × 2048 coast sheet](art/coast.webp) pairs wind-rippled sand and scalloped shells with ridged volcanic rock. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
 
 ## Browse the catalog
 
@@ -126,12 +128,13 @@ The HD installer also needs Python 3, Pillow and FFmpeg. It writes 24-bit BMPs f
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-To regenerate the island animations, transport, icons, buildings, grass, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
+To regenerate the island animations, transport, icons, buildings, terrain, controls, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/coast_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/palm_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/resort_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/village_render.py

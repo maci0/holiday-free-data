@@ -1,5 +1,6 @@
 """Draw terrain textures and their paired Win16 mask rectangles."""
 from collections.abc import Iterable
+from functools import cache
 from math import ceil, cos, exp, floor, hypot, pi, sqrt
 from pathlib import Path
 from random import Random
@@ -243,18 +244,31 @@ def route_overlay(color: Image.Image, slope: int, route: tuple[int, ...], river:
     color.paste(overlay, (0, 0), overlay)
 
 
+def land_material(art: Path, terrain: int) -> Image.Image:
+    if terrain == 1:
+        with Image.open(art / "grass.webp") as grass:
+            assert grass.size == (8192, 4096)
+            return grass.convert("RGB")
+    with Image.open(art / "coast.webp") as coast:
+        assert coast.size == (8192, 2048)
+        x = {0: 0, 3: 4096}[terrain]
+        return coast.crop((x, 0, x+4096, 2048)).convert("RGB")
+
+
+@cache
+def land_tile(art: Path, terrain: int) -> Image.Image:
+    return seamless_land(land_material(art, terrain))
+
+
 def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = False) -> Image.Image:
     sheet = Image.new("RGB", size)
     with Image.open(master_path) as master:
         band_width = master.width / len(MATERIAL_COLORS)
-        materials = [
-            master.crop((round(index * band_width) + 9, 0,
-                         round((index + 1) * band_width) - 9, master.height)).convert("RGB")
-            for index in range(len(MATERIAL_COLORS))
-        ]
-    with Image.open(master_path.with_name("grass.webp")) as grass:
-        materials[1] = grass.convert("RGB")
-    land = {i: seamless_land(m) for i, m in enumerate(materials) if i not in WATER}
+        materials = {
+            i: master.crop((round(i * band_width) + 9, 0,
+                            round((i + 1) * band_width) - 9, master.height)).convert("RGB")
+            for i in WATER
+        }
     tiles = []
     for tile in range(INDICATORS):
         height, x, y, _, mx, my = RECTANGLES[tile]
@@ -284,11 +298,12 @@ def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = 
                            for sign in (-1, 1))
             source = ImageOps.colorize(ripples(height), black=dark, white=light)
         else:
-            source = land[terrain].resize((WIDTH, height), Image.Resampling.BICUBIC)
+            source = land_tile(master_path.parent, terrain).resize((WIDTH, height), Image.Resampling.BICUBIC)
         edge_color = ImageColor.getrgb(MATERIAL_COLORS[terrain])
         material_mean = ImageStat.Stat(source).mean
+        contrast = .84 if terrain in (0, 3) else .62
         texture = Image.merge("RGB", [
-            band.point([round(tint + .62 * (value - mean)) for value in range(256)])
+            band.point([round(tint + contrast * (value - mean)) for value in range(256)])
             for band, tint, mean in zip(source.split(), edge_color, material_mean, strict=True)
         ])
         # Light from the left and slightly in front: slopes facing left or toward the viewer brighten.

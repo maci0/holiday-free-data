@@ -185,6 +185,81 @@ def render(name, path, size=2048):
     render_frame(path)
 
 
+def rail_render(path, size=8192):
+    studio(size, size // 256 * 10, 409.6)
+    brushed("track", "#585661", 0.36, 0.52)
+    brushed("steel", "#ccced3", 0.57, 0.29)
+    m = Model()
+    m.box("track", (-206, -9, -1), (206, 9, 0))
+    for side in (-1, 1):
+        for name, y, z, r in (("gasket", 6, 0, 1.75), ("steel", 6.85, 0.43, 1.19), ("trim", 4.85, 0.22, 0.35)):
+            m.loft(
+                name,
+                [
+                    [(x, side * y + r * cos(i * pi / 128), z + r * sin(i * pi / 128)) for i in range(256)]
+                    for x in (-206, 206)
+                ],
+            )
+    for x in range(-204, 205, 6):
+        if x % 30:
+            m.box("steel", (x - 0.42, -1, 0), (x + 0.42, 1, 0.14))
+        else:
+            m.prism("trim", [(x - 1.4, 0), (x, -2.9), (x + 1.4, 0), (x, 2.9)], 0, 0.22)
+    m.finish({"steel": 0.06, "trim": 0.09})
+    render_frame(path)
+
+
+def hardware_render(path, size=8192):
+    studio(size, size // 4, 64)
+    brushed("grip", "#c7cad1", 0.48, 0.34)
+    brushed("slate", "#494354", 0.31, 0.44)
+    m = Model()
+    m.box("gasket", (16, -8, -1), (32, 8, 0))
+    m.box("grip", (16.48, -7.52, 0), (31.52, 7.52, 1.36))
+    m.box("slate", (18, -6, 1.35), (30, 6, 1.65))
+    for x in (21, 24, 27):
+        m.box("trim", (x - 0.84, -4.75, 1.62), (x + 0.84, 4.75, 2.66))
+
+    material("indigo", "#2445ad", rough=0.55)
+    material("ruby", "#ed2746", rough=0.53)
+    edges = {"grip": 0.66, "slate": 0.15, "trim": 0.48, "indigo": 0.08, "ruby": 0.08}
+    for x, name, color, field in (
+        (-24, "first", "#ffbc19", "#994509"),
+        (-8, "second", "#d8eaff", "#415878"),
+        (8, "third", "#eb8443", "#752915"),
+    ):
+        brushed(name, color, 0.53, 0.25)
+        brushed(field, field, 0.28, 0.51)
+        edges[name] = 0.08
+        for side, ribbon in ((-1, "indigo"), (1, "ruby")):
+
+            def band(offset, width):
+                a = x + side * 3.68 + offset
+                b = a - side * 3.1
+                return [(b - width, 1), (b + width, 1), (a + width, 7.68), (a - width, 7.68)]
+
+            z = 0.15 if side == 1 else 0
+            m.prism(ribbon, band(0, 1.92), z, z + 0.13)
+            for margin in (-1.25, 1.25):
+                m.prism(name, band(margin, 0.16), z + 0.13, z + 0.18)
+        y = -1.91
+        for mat, z, end, r, top in (
+            ("gasket", 0.3, 0.47, 5.86, 5.86),
+            (name, 0.47, 0.93, 5.71, 5.48),
+            (name, 0.93, 1.17, 4.48, 4.21),
+            (field, 1.17, 1.26, 4.04, 3.95),
+        ):
+            m.frustum(mat, (x, y), z, end, r, top, 256)
+        for i in range(48):
+            a = i * pi / 24
+            m.frustum(name, (x + 4.95 * cos(a), y + 4.95 * sin(a)), 0.92, 1.12, 0.235, 0.15, 32)
+        star = [(x - r * sin(i * pi / 5), y + r * cos(i * pi / 5)) for i, r in enumerate((3.78, 1.75) * 5)]
+        m.prism(name, star, 1.25, 1.61)
+        m.solid(name, [(u, v, 1.61) for u, v in star] + [(x, y, 2.46)], [(i, (i + 1) % 10, 10) for i in range(10)])
+    m.finish(edges)
+    render_frame(path)
+
+
 if __name__ == "__main__":
     with TemporaryDirectory(prefix="holiday-controls-") as directory:
         frames = []
@@ -196,3 +271,7 @@ if __name__ == "__main__":
         title = Path(directory) / "title.png"
         title_render(title)
         save_webp(ROOT / "art/title-enamel.webp", str(title))
+        for stem, draw in (("scroll-rail", rail_render), ("medals", hardware_render)):
+            path = Path(directory) / f"{stem}.png"
+            draw(path)
+            save_webp(ROOT / f"art/{stem}.webp", str(path))

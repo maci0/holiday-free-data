@@ -102,6 +102,11 @@ async function details(row) {
   detailSource.hidden = !row.detailSource;
   if (row.detailSource) detailSource.href = url(row.detailSource);
   detailSource.textContent = ({
+    "art/medals.webp": "View medals and slider grip",
+    "art/scroll-rail.webp": "View the 8K scroll rail",
+    "art/coast.webp": "View the 8K beach and rock sheet",
+    "art/grass.webp": "View the 8K grass render",
+    "art/terrain-materials.webp": "View the water colour reference",
     "art/menu-symbols.webp": "View all menu icons",
     "art/utility-wildlife-animations.webp": "View 896 × 896 wildlife and utility renders",
     "art/island-activities.webp": "View 1240 × 640 sport and marine renders",

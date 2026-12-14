@@ -1027,24 +1027,27 @@
     "path": "GRAFIK/BACKGRAS.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Supersampled terrain backdrop for the construction preview",
+    "method": "Prerendered terrain backdrop for the construction preview",
     "edition": "Shared",
     "source": "art/construction-grass.webp",
+    "detailSource": "art/grass.webp",
     "truecolor": "hd/GRAFIK/BACKGRAS.png",
     "preview": "browser/previews/de/GRAFIK/BACKGRAS.png",
     "file": "pack/GRAFIK/BACKGRAS.BMP",
-    "sha256": "7b1acaae39475d34db29ffbeaa790de35de65ebbace9c8772904138091f23e7d"
+    "sha256": "0a147556f90526815f6c82a19b09330f49e67fd255853509608d73b40c53453f"
   },
   {
     "path": "GRAFIK/BACKSAND.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Supersampled terrain backdrop for the construction preview",
+    "method": "Prerendered terrain backdrop for the construction preview",
     "edition": "Shared",
     "source": "art/construction-sand.webp",
+    "detailSource": "art/coast.webp",
+    "truecolor": "hd/GRAFIK/BACKSAND.png",
     "preview": "browser/previews/de/GRAFIK/BACKSAND.png",
     "file": "pack/GRAFIK/BACKSAND.BMP",
-    "sha256": "c2b8d5589f236db0ff3980869a630ca6a7a44728b824f06028230582f2270f28"
+    "sha256": "1e3b14a91059bff38cba47043847da3ebe1eabbcad331cab5103c07cb29a0ffa"
   },
   {
     "path": "GRAFIK/BAUWIN1.BMP",
@@ -1647,7 +1650,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "c6b41028c9f20439ea563c921f6167ca5adc10a76d2630b51c3eb106d5917926"
+    "sha256": "b7817904535c8770f14d9a10725f7a57b6280e0f452e3d86f9d59330a6e4b761"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -1876,40 +1879,49 @@
     "path": "GRAFIK/GFXGROU2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered grass, dithered terrain and routes with native slope masks",
+    "method": "Prerendered grass, sand and rock with native slope masks and routes",
     "edition": "Shared",
     "source": "art/grass.webp",
     "detailSource": "art/terrain-materials.webp",
+    "renderSheets": {
+      "Beach and basalt": "art/coast.webp"
+    },
     "truecolor": "hd/GRAFIK/GFXGROU2.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "ac771a0e5c392580db4fb8137667eaf092ad1b79d1e1450a6ca99fc36a4556cf"
+    "sha256": "fcc7d178565626a613f2926a8c5c3955e0432bb6b21ffc73e7f395a2873e3ff1"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered grass, dithered terrain and routes with native slope masks",
+    "method": "Prerendered grass, sand and rock with native slope masks and routes",
     "edition": "Shared",
     "source": "art/grass.webp",
     "detailSource": "art/terrain-materials.webp",
+    "renderSheets": {
+      "Beach and basalt": "art/coast.webp"
+    },
     "truecolor": "hd/GRAFIK/GFXGROU3.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "ac771a0e5c392580db4fb8137667eaf092ad1b79d1e1450a6ca99fc36a4556cf"
+    "sha256": "fcc7d178565626a613f2926a8c5c3955e0432bb6b21ffc73e7f395a2873e3ff1"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered grass, dithered terrain and routes with native slope masks",
+    "method": "Prerendered grass, sand and rock with native slope masks and routes",
     "edition": "Shared",
     "source": "art/grass.webp",
     "detailSource": "art/terrain-materials.webp",
+    "renderSheets": {
+      "Beach and basalt": "art/coast.webp"
+    },
     "truecolor": "hd/GRAFIK/GFXGROUN.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "ac771a0e5c392580db4fb8137667eaf092ad1b79d1e1450a6ca99fc36a4556cf"
+    "sha256": "fcc7d178565626a613f2926a8c5c3955e0432bb6b21ffc73e7f395a2873e3ff1"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -1935,7 +1947,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS5.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "53e3a6a74ef16f434e43ed20397f22d558c3d2006a5b3197ae5df5d0d80fb6ca"
+    "sha256": "fd7b9b7470d106d435ba34f8308e5ae0fc214c9849d283c20c5a3f3193910e99"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -2060,10 +2072,11 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "Shared",
     "source": "art/control-highscor.webp",
+    "detailSource": "art/medals.webp",
     "truecolor": "hd/GRAFIK/HIGHSCOR.png",
     "preview": "browser/previews/de/GRAFIK/HIGHSCOR.png",
     "file": "pack/GRAFIK/HIGHSCOR.BMP",
-    "sha256": "d137a0f74ca4bddaad09067844d9450628f17a822a082598ff9029aa42a97759"
+    "sha256": "de0bb142fe06ff5d213264d7c22fe9ded9150bd12afba568ef5fb4ddd36716c0"
   },
   {
     "path": "GRAFIK/IBBLNK.BMP",
@@ -2467,9 +2480,10 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/menuscli-scrollbar.webp",
+    "detailSource": "art/medals.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCLI.png",
     "file": "pack/GRAFIK/MENUSCLI.BMP",
-    "sha256": "34dfe6cc805670779cf1f7d0b805d0d7721a94aebd989c913a1729c352fea6a0"
+    "sha256": "5925ee63b189c8f920732e987c31245d0c5515531dbd5d9e4878c955c756e230"
   },
   {
     "path": "GRAFIK/MENUSCRL.BMP",
@@ -2478,9 +2492,11 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/menuscrl-scrollbar.webp",
+    "detailSource": "art/scroll-rail.webp",
+    "truecolor": "hd/GRAFIK/MENUSCRL.png",
     "preview": "browser/previews/de/GRAFIK/MENUSCRL.png",
     "file": "pack/GRAFIK/MENUSCRL.BMP",
-    "sha256": "7dfaa5fc25888697939bc5bc72f7161c20989c7a13253d638f5286096d632333"
+    "sha256": "09175e9701cf600ae7803ffe9b68fa03c1e941c89fd1c9bbd839cb2c73c46cdf"
   },
   {
     "path": "GRAFIK/MENUSCU.BMP",
@@ -2864,9 +2880,11 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/optpanel-scrollbar.webp",
+    "detailSource": "art/scroll-rail.webp",
+    "truecolor": "hd/GRAFIK/OPTPANEL.png",
     "preview": "browser/previews/de/GRAFIK/OPTPANEL.png",
     "file": "pack/GRAFIK/OPTPANEL.BMP",
-    "sha256": "7797264a7261c3557c0b7ebe577ca121b1e7ef7b20217332b3be911f689e7f6f"
+    "sha256": "512afdfa490a9958fb4dc133eb4fea809e99fdc53d317258363562c2d89b63e7"
   },
   {
     "path": "GRAFIK/OPTRA.BMP",
@@ -2919,9 +2937,10 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/optscrol-scrollbar.webp",
+    "detailSource": "art/medals.webp",
     "preview": "browser/previews/de/GRAFIK/OPTSCROL.png",
     "file": "pack/GRAFIK/OPTSCROL.BMP",
-    "sha256": "34dfe6cc805670779cf1f7d0b805d0d7721a94aebd989c913a1729c352fea6a0"
+    "sha256": "5925ee63b189c8f920732e987c31245d0c5515531dbd5d9e4878c955c756e230"
   },
   {
     "path": "GRAFIK/OPTTOP.BMP",
@@ -3803,9 +3822,10 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/scrolli-scrollbar.webp",
+    "detailSource": "art/medals.webp",
     "preview": "browser/previews/de/GRAFIK/SCROLLI.png",
     "file": "pack/GRAFIK/SCROLLI.BMP",
-    "sha256": "34dfe6cc805670779cf1f7d0b805d0d7721a94aebd989c913a1729c352fea6a0"
+    "sha256": "5925ee63b189c8f920732e987c31245d0c5515531dbd5d9e4878c955c756e230"
   },
   {
     "path": "GRAFIK/SCRONOSU.BMP",
@@ -3814,10 +3834,11 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/scronosu-scrollbar.webp",
+    "detailSource": "art/scroll-rail.webp",
     "truecolor": "hd/GRAFIK/SCRONOSU.png",
     "preview": "browser/previews/de/GRAFIK/SCRONOSU.png",
     "file": "pack/GRAFIK/SCRONOSU.BMP",
-    "sha256": "2def65fce5d9c5dc3b5bebcbabf54418c4007d5dc2b30eba7a86cb4420d1273a"
+    "sha256": "e34c84ef2114f0386a49dc4495968850a07cfcd8512007b2327cadfab17d6403"
   },
   {
     "path": "GRAFIK/SCROWEOS.BMP",
@@ -3826,10 +3847,11 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/scroweos-scrollbar.webp",
+    "detailSource": "art/scroll-rail.webp",
     "truecolor": "hd/GRAFIK/SCROWEOS.png",
     "preview": "browser/previews/de/GRAFIK/SCROWEOS.png",
     "file": "pack/GRAFIK/SCROWEOS.BMP",
-    "sha256": "7a809d1b27c15d6879badaec6aef0085e9ac6792b862fa370a85b6c480ed05a1"
+    "sha256": "748cc859b7119afd93814909c8864ba42e585b98576560c8f7206a7b2516760c"
   },
   {
     "path": "GRAFIK/SCRPANEL.BMP",
@@ -3838,9 +3860,11 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/scrpanel-scrollbar.webp",
+    "detailSource": "art/scroll-rail.webp",
+    "truecolor": "hd/GRAFIK/SCRPANEL.png",
     "preview": "browser/previews/de/GRAFIK/SCRPANEL.png",
     "file": "pack/GRAFIK/SCRPANEL.BMP",
-    "sha256": "7797264a7261c3557c0b7ebe577ca121b1e7ef7b20217332b3be911f689e7f6f"
+    "sha256": "512afdfa490a9958fb4dc133eb4fea809e99fdc53d317258363562c2d89b63e7"
   },
   {
     "path": "GRAFIK/SCRRE.BMP",
@@ -12263,10 +12287,11 @@
     "method": "Full-resolution panel artwork fitted to the native control layout",
     "edition": "English",
     "source": "art/control-highsco2.webp",
+    "detailSource": "art/medals.webp",
     "truecolor": "hd/UPGRADE/highsco2.png",
     "preview": "browser/previews/en/UPGRADE/highsco2.png",
     "file": "english-overlay/UPGRADE/highsco2.bmp",
-    "sha256": "6ea1e89610e1f3542f5dfae0ba551cfa0f6a3071873a67c6d4fbe33def446c63"
+    "sha256": "b1615ac7b505353733ca13f924908aad65326f4e603fbd0e60ac838c710d6a93"
   },
   {
     "path": "UPGRADE/highsco2.wav",
