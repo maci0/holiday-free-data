@@ -1,6 +1,6 @@
 library WaveMix;
 
-uses SysUtils, WinTypes, WinProcs, MMSystem;
+uses SysUtils, {$IFDEF WIN32}Windows, {$ELSE}WinTypes, WinProcs, {$ENDIF}MMSystem;
 
 const
   SessionId = 1;
@@ -11,7 +11,7 @@ const
   BufferCount = 2;
   BufferSamples = 1024;
   OutputRate = 22050;
-  DefaultWaveDevice = $FFFF;
+  DefaultWaveDevice = {$IFDEF WIN32}WAVE_MAPPER{$ELSE}$FFFF{$ENDIF};
   UseLruChannel = 2;
   AllChannels = 1;
   MixerWindowClass: PChar = 'HolidayPcmMixer';
@@ -31,7 +31,7 @@ type
   end;
   TBuffer = record
     Header: TWaveHdr;
-    Samples: array[0..BufferSamples - 1] of Integer;
+    Samples: array[0..BufferSamples - 1] of SmallInt;
     Prepared: Boolean;
   end;
   TChunkName = array[0..3] of Char;
@@ -203,7 +203,7 @@ begin
         Count := Mix(Buffers[I]);
         if Count <> 0 then
         begin
-          Header.dwBufferLength := Count * SizeOf(Integer);
+          Header.dwBufferLength := Count * SizeOf(SmallInt);
           if waveOutWrite(Output, @Header, SizeOf(Header)) <> 0 then Exit;
           Pending := True;
         end;
@@ -220,7 +220,11 @@ begin
   for I := 0 to VoiceCount - 1 do ReleaseVoice(Voices[I]);
 end;
 
+{$IFDEF WIN32}
+function MixerWindowProc(Window: HWND; Message: UINT; WParam: WPARAM; LParam: LPARAM): LRESULT; stdcall;
+{$ELSE}
 function MixerWindowProc(Window: HWnd; Message, WParam: Word; LParam: LongInt): LongInt; export;
+{$ENDIF}
 begin
   if Message = MM_WOM_DONE then
   begin
@@ -244,7 +248,7 @@ begin
     WindowClass.lpfnWndProc := @MixerWindowProc;
     WindowClass.hInstance := HInstance;
     WindowClass.lpszClassName := MixerWindowClass;
-    if not RegisterClass(WindowClass) then Exit;
+    if {$IFDEF WIN32}RegisterClass(WindowClass) = 0{$ELSE}not RegisterClass(WindowClass){$ENDIF} then Exit;
     OutputWindow := CreateWindow(MixerWindowClass, nil, 0, 0, 0, 0, 0, 0, 0, HInstance, nil);
     if OutputWindow = 0 then
     begin
@@ -255,8 +259,8 @@ begin
   Format.WF.wFormatTag := WAVE_FORMAT_PCM;
   Format.WF.nChannels := 1;
   Format.WF.nSamplesPerSec := OutputRate;
-  Format.WF.nAvgBytesPerSec := LongInt(OutputRate) * SizeOf(Integer);
-  Format.WF.nBlockAlign := SizeOf(Integer);
+  Format.WF.nAvgBytesPerSec := LongInt(OutputRate) * SizeOf(SmallInt);
+  Format.WF.nBlockAlign := SizeOf(SmallInt);
   Format.wBitsPerSample := 16;
   if waveOutOpen(@Output, DefaultWaveDevice, @Format, OutputWindow, 0, CALLBACK_WINDOW) <> 0 then
   begin
