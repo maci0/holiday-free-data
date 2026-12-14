@@ -168,11 +168,15 @@ function scenePreview(row, panel, still, colorToggle) {
     renderFrame();
   };
   select.onchange = renderFrame;
-  colorToggle?.addEventListener("change", () => {
-    canvas.hidden = true;
-    still.hidden = false;
-    renderFrame();
-  });
+  if (colorToggle) {
+    const updateStill = colorToggle.onchange;
+    colorToggle.onchange = () => {
+      updateStill();
+      canvas.hidden = true;
+      still.hidden = false;
+      renderFrame();
+    };
+  }
   return () => {
     generation++;
     pause();
