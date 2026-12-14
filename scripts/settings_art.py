@@ -3,13 +3,10 @@
 from PIL import Image, ImageDraw
 
 from control_art import bevel, surface
-from main_toolbar import icon_tile, title_bar
+from main_toolbar import control_face, gradient, title_bar
 
 SETTINGS_SCALE = 8
-SETTINGS_SYMBOLS = {
-    "OPTCH": ("unchecked", False), "OPTCHPR": ("checked", True),
-    "OPTRA": ("radio", False), "OPTRAPR": ("radio-on", True),
-}
+SETTINGS_SYMBOLS = {"OPTCH", "OPTCHPR", "OPTRA", "OPTRAPR"}
 SETTINGS_BUTTONS = {"OPTKN", "OPTKNPR", "OPTTOP", "OPTTOPPR"}
 SETTINGS_ART = set(SETTINGS_SYMBOLS) | SETTINGS_BUTTONS | {"OPTIONEN"}
 
@@ -17,8 +14,23 @@ SETTINGS_ART = set(SETTINGS_SYMBOLS) | SETTINGS_BUTTONS | {"OPTIONEN"}
 def settings_art(size: tuple[int, int], name: str) -> Image.Image:
     s = SETTINGS_SCALE
     if name in SETTINGS_SYMBOLS:
-        symbol, pressed = SETTINGS_SYMBOLS[name]
-        return icon_tile(symbol, size, pressed, s)
+        pressed = name.endswith("PR")
+        image = control_face(size, s, "amber" if pressed else "silver").copy()
+        draw = ImageDraw.Draw(image)
+        rim = (2*s, 2*s, 14*s-1, 14*s-1)
+        if name.startswith("OPTRA"):
+            draw.ellipse(rim, fill="#fcf3dd", outline="#55483a", width=s)
+            if pressed:
+                draw.ellipse((4*s, 4*s, 12*s-1, 12*s-1), fill="#315c51", outline="#23433d", width=s//2)
+                draw.ellipse((5*s, 5*s, 8*s, 7*s), fill="#6fa794")
+        else:
+            draw.rounded_rectangle(rim, radius=s, fill="#326057" if pressed else "#fbf4e1",
+                                   outline="#55483a", width=s)
+            if pressed:
+                check = [(int(x*s), int(y*s)) for x, y in ((4, 8), (7, 11), (12, 5))]
+                draw.line(check, fill="#203a35", width=3*s, joint="curve")
+                draw.line(check, fill="#fff6dd", width=2*s, joint="curve")
+        return image
     width, height = size
     image = surface(size, s)
     draw = ImageDraw.Draw(image)
@@ -33,21 +45,22 @@ def settings_art(size: tuple[int, int], name: str) -> Image.Image:
         bevel(image, (0, 0, width-1, height-1), pressed, s, primary=primary)
         return image
 
-    image.paste(title_bar((340,20),s),(s,0))
-    for bounds in (
+    image.paste(title_bar((340,18),s),(s,0))
+    panel((1, 18, 341, 20), "#ad8659")
+    for left, top, right, bottom in (
         (7, 22, 169, 210), (7, 213, 169, 271), (7, 273, 169, 331), (7, 333, 169, 373),
         (174, 22, 335, 114), (174, 118, 335, 194), (174, 197, 335, 314),
     ):
-        panel(bounds, "#cacaca", "#777477")
-        left, top, right, _ = bounds
-        panel((left + 1, top + 1, right - 1, top + 19), "#adadaf")
-        panel((left + 1, top + 1, left + 3, top + 19), "#74338b")
-        panel((left + 3,top + 18,right-1,top+19), "#eeeeee")
-        for i in range(3):
-            x = right-7-i*5
-            panel((x,top+7+i,x+2,top+14-i), "#757079")
-    for y in range(43, 169, 36):
-        panel((8, y, 168, y + 18), "#d5d5d5")
-    panel((8, 170, 168, 171), "#888588")
-    panel((174, 316, 335, 373), "#bababa", "#737073")
+        panel((left, top, right, bottom), "#f5edda", "#847562")
+        panel((left+1, top+1, right-1, bottom-1), "#efe6d2", "#fff6e2")
+        head = gradient(((right-left-2)*s, 17*s), "#e5e9d9", "#cbdecf", "#b6cfc4")
+        image.paste(head, ((left+1)*s, (top+1)*s))
+        panel((left+1, top+1, left+3, top+18), "#406d62")
+        panel((left+1, top+18, right-1, top+19), "#a29479")
+    for left, right, tops in ((9, 167, (61, 97, 133)), (176, 333, (59, 95, 156, 234, 270))):
+        for y in tops:
+            panel((left, y, right, y+18), "#e6ddc9")
+    panel((8, 170, 168, 171), "#a29479")
+    panel((176, 290, 333, 291), "#a29479")
+    panel((174, 316, 335, 373), "#c8c4af", "#847562")
     return image

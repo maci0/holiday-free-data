@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from garden_render import pavilion, pool, sprite_scene, tennis, umbrella, water
 from landmark_render import IDENTITY, ROOT, Model, lantern, material, planting, render_frame, save_sheet, sphere
 from palm_render import palm
-from resort_render import flower_box, hotel, roof, site, windows
+from resort_render import awning, flower_box, hotel, roof, site, windows
 
 
 def palette() -> None:
@@ -48,6 +48,9 @@ def palette() -> None:
 def forecourt(m: Model, surface: str = "paving") -> None:
     m.box("bedrock", (-14, -14, -0.7), (14, 14, -0.22))
     m.box(surface, (-14, -14, -0.22), (14, 14, 0))
+    for i in range(-6, 7):
+        y = 2*i
+        m.box("coping" if i % 3 else "deck", (12.8, y-.91, -.12), (13.88, y+.91, .09))
     for side in (-1, 1):
         planting(m, 11, 11 * side, 2.5, 0)
         flower_box(m, 12, 6 * side, 0.05, IDENTITY)
@@ -74,10 +77,11 @@ def cabin(m: Model, style: int) -> None:
     for y in (-4.2, 4.2):
         m.frustum("ivory", (11, y), 0.95, 7.5, 0.32, 0.26, 24)
         m.frustum("teak", (11, y), 0.95, 2, 0.49, 0.42, 24)
-    for i in range(-5, 5):
-        cloth = "ivory" if i % 2 else ("coral" if style == 15 else color)
-        m.beam(cloth, (8, i + 0.5, 8.15), (12, i + 0.5, 7.2), 1, depth=0.3)
-        m.box(cloth, (11.8, i, 6.45), (12.05, i + 1, 7.3))
+    awning(m, 8, 0, 8.15, 4, 1.1, "coral" if style == 15 else color, stripes=9)
+    for y in (-4.55, 4.55):
+        m.box("teak", (8.19, y-.26, 1.02), (8.61, y+.26, 1.44))
+        m.frustum("clay", (9.05, y), .95, 1.63, .43, .65, 16)
+        planting(m, 9.05, y, .65, 1.58)
     # Louvered dormer and a folded zinc cap above the porch.
     m.box("ivory", (1, -3.5, 10.3), (7.8, 3.5, 13.3))
     m.box("sea", (7.8, -3, 10.6), (7.95, 3, 13.1))
@@ -127,22 +131,36 @@ def stalls(m: Model, style: int) -> None:
         for y in (-9, 0, 9):
             m.frustum("teak", (x, y), 4.2, 9.2, 0.43, 0.33)
     roof(m, 0, 9.25, 8, 11, canopy)
-    for j in range(-10, 10):
-        cloth = "ivory" if j % 4 < 2 else canopy
-        m.beam(cloth, (5, j + 0.5, 8.9), (8.5, j + 0.5, 8.5), 1, depth=0.32)
-        m.box(cloth, (8.36, j, 7.88), (8.62, j + 1, 8.5))
+    awning(m, 5, 0, 8.9, 3.55, 1.8, canopy, stripes=11)
     for y in range(-8, 9, 2):
         m.frustum("sea", (8, y), 4.2, 5.1, 0.62, 0.82)
         sphere(m, "golden" if y % 4 else "coral", (8, y, 5.12), (0.77, 0.77, 0.44), IDENTITY)
     if style == 3:
         m.frustum("golden", (0, 0), 12.95, 17.5, 0.3, 2.3, 32)
         sphere(m, "pink", (0, 0, 18.4), (2.44, 2.44, 2.51), IDENTITY)
+        for i in range(16):
+            a = i*tau/16
+            b = a + .35
+            m.beam("teak", (.67*cos(a), .67*sin(a), 13.75), (2.23*cos(b), 2.23*sin(b), 17.44), .12)
+        for y in (-4.8, 3.2):
+            m.box("turquoise", (7.4, y-.76, 4.2), (9.25, y+.82, 5.36))
+            m.box("ivory", (7.6, y-.55, 5.35), (9.1, y+.65, 5.5))
+            for j in range(3):
+                sphere(m, ("coral", "pink", "golden")[j], (8.33, y-.35+.34*j, 5.48), (.33, .25, .23), IDENTITY)
     elif style == 4:
         m.box("courses", (-6, -7, 6), (-2, -3, 15.5))
         m.box("teak", (-6.4, -7.4, 15.5), (-1.6, -2.6, 16.4))
+        m.box("slate", (6.7, 2.2, 4.18), (9.15, 6.94, 4.52))
+        for y in range(3, 7):
+            m.beam("bronze", (6.85, y, 4.6), (9, y, 4.6), .15)
+        for y in (3.6, 5.25):
+            m.beam("coral", (7.1, y, 4.76), (8.4, y+.32, 4.76), .24)
     else:
         for y in (-5, 5):
             umbrella(m, 10.5, y, "coral", 0.9)
+            m.frustum("teak", (10.6, y), .65, 1.95, .19, .19, 12)
+            m.frustum("deck", (10.6, y), 1.95, 2.23, 1.43, 1.43, 24)
+            m.frustum("ivory", (11.2, y+.36), 2.23, 2.49, .35, .35, 16)
 
 
 def camp(m: Model) -> None:
@@ -296,6 +314,15 @@ def waterworks(m: Model) -> None:
         for j in range(6):
             m.box("slate", (-10.6 + j, i - 11.9, 9.4), (-10 + j, i - 10.1, 9.54))
     m.frustum("bronze", (5, -6), 21, 21.55, 1.1, 1.1)
+    m.beam("copper", (-2, -6, 3), (4.2, -6, 3), .65)
+    m.beam("copper", (4.2, -6, 3), (4.2, -6, 10.2), .55)
+    for z in (3, 6.2, 9.3):
+        m.frustum("bronze", (4.2, -6), z-.13, z+.13, .47, .47, 20)
+    for i in range(16):
+        a = i*tau/16
+        x, y = 5 + 6.01*cos(a), -6 + 6.01*sin(a)
+        for z in (10.85, 18.35):
+            sphere(m, "gold", (x, y, z), (.15, .15, .15), IDENTITY)
     for x in (4, 6):
         m.frustum("golden", (x, 0.15), 1, 19.4, 0.14, 0.14, 12)
     for j in range(2, 20):

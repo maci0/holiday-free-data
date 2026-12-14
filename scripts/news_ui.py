@@ -2,7 +2,7 @@
 
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 from main_toolbar import control_face, gradient, icon_tile, inlay, title_bar
 
@@ -47,6 +47,9 @@ def glass_bezel(image: Image.Image, bounds: tuple[int, int, int, int]) -> None:
                                  (3, 9, "#312b2a"), (5, 7, "#182025"), (7, 5, INSET)):
         draw.rounded_rectangle(box((x+inset, y+inset, right-inset, bottom-inset)),
                                radius=radius*NEWS_SCALE, fill=color)
+    draw.rounded_rectangle(box((x+3, y+3, right-3, bottom-3)), radius=9*NEWS_SCALE,
+                           outline="#4e463d", width=NEWS_SCALE//2)
+    draw.arc(box((x+1, y+1, x+24, y+24)), 183, 267, fill="#ffe3b3", width=NEWS_SCALE//2)
 
 
 def broadcast_seal(image: Image.Image) -> None:
@@ -72,6 +75,11 @@ def studio_backdrop(art: Path) -> Image.Image:
     muted = ImageOps.colorize(scenery, "#0c263a", "#5d9293", "#296077")
     glass = gradient(size, "#163447", "#225568", "#112c39")
     studio = Image.blend(glass, muted, .58)
+    reflection = Image.new("L", studio.size)
+    draw = ImageDraw.Draw(reflection)
+    draw.polygon([(x*s, y*s) for x, y in ((0, 0), (237, 0), (156, 46), (0, 105))], fill=47)
+    draw.polygon([(x*s, y*s) for x, y in ((0, 108), (156, 49), (167, 44), (0, 116))], fill=21)
+    studio.paste("#81a8a8", (0, 0, *size), reflection.filter(ImageFilter.GaussianBlur(1.8*s)))
     draw = ImageDraw.Draw(studio)
     for inset in (0, 16, 36, 62):
         draw.ellipse(box((-39+inset, -92+inset, 371-inset, 299-inset)),
@@ -103,20 +111,22 @@ def studio_pose(still: Image.Image, phase: int) -> Image.Image:
     draw = ImageDraw.Draw(overlay)
     x, y = 59, 65.4
     half_width, opening = ((8.1, .85), (7.2, 1.9), (5.9, 2.65), (8.2, 1.4))[phase - 1]
-    rim = tuple(round(v*s) for v in (x-half_width, y-opening*.72, x+half_width, y+opening))
-    draw.ellipse(rim, fill="#4e2922", outline="#8a4935", width=s//2)
+    rim = tuple(round(v*s) for v in (x-half_width, y-opening*.75, x+half_width, y+opening))
+    draw.ellipse(rim, fill="#4b281f", outline="#874835", width=s//2)
     if opening > 1:
-        # The upper teeth follow the raised lip, with shadow at both corners.
-        teeth = (x-half_width*.69, y-opening*.48, x+half_width*.69, y+opening*.44)
-        draw.pieslice(tuple(round(v*s) for v in teeth), 0, 180, fill="#d5b596")
-        tint = (x-half_width*.51, y+opening*.37, x+half_width*.51, y+opening*.84)
-        draw.arc(tuple(round(v*s) for v in tint), 10, 170, fill="#aa6350", width=s//2)
-    softened = overlay.filter(ImageFilter.GaussianBlur(.26 * s))
+        # A narrow strip of enamel catches light inside the upper lip.
+        teeth = (x-half_width*.69, y-opening*.59, x+half_width*.69, y+opening*.35)
+        draw.pieslice(tuple(round(v*s) for v in teeth), 0, 180, fill="#ddc4aa")
+        tint = (x-half_width*.65, y+opening*.01, x+half_width*.65, y+opening*1.03)
+        draw.arc(tuple(round(v*s) for v in tint), 11, 155, fill="#b97054", width=max(1, s//3))
+    softened = overlay.convert("RGBa").filter(ImageFilter.GaussianBlur(.22*s)).convert("RGBA")
     return Image.alpha_composite(pose.convert("RGBA"), softened).convert("RGB")
 
 
 def animation(poses: list[Image.Image], scale: int) -> Image.Image:
-    image = Image.new("RGB", (200 * scale, 36 * scale), INSET)
+    image = Image.new(poses[0].mode, (200 * scale, 36 * scale))
+    if (palette := poses[0].getpalette()) is not None:
+        image.putpalette(palette)
     for phase, pose in enumerate(poses):
         for (x, y, width, height), offset in zip(FACE_REGIONS, (0, 16), strict=True):
             x -= STUDIO[0]
@@ -158,6 +168,8 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
         draw.rounded_rectangle(box((x-4, y-4, x+side+4, y+side+4)), radius=2*s,
                                fill="#a17e55", outline="#e0ba7e", width=s)
         draw.rectangle(box((x-2, y-2, x+side+2, y+side+2)), fill="#10282e", outline="#513d2d", width=s)
+        draw.line((x*s, (y-3)*s, (x+side)*s-1, (y-3)*s), fill="#f5d7a1", width=s//3)
+        draw.line(((x+side+2)*s, (y-1)*s, (x+side+2)*s, (y+side)*s), fill="#66503b", width=s//2)
     paste(image, studio, *STUDIO)
 
     # Keep the headline field clear through four lines at y=214, 228, 242 and 256.
@@ -174,10 +186,12 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
                                fill="#4d3527", outline="#deaf7c", width=s)
         draw.rounded_rectangle(box((left+2, 284, left+68, 307)), radius=3*s, fill="#2b2927")
         for y in range(286, 306, 4):
-            draw.rounded_rectangle(box((left+4, y, left+66, y+3)), radius=s, fill="#161b1b")
-            draw.rectangle(box((left+7, y, left+63, y+1)), fill="#a48b70")
-            for x in range(left+10, left+64, 5):
-                draw.rectangle(box((x, y+2, x+2, y+3)), fill="#4d4439")
+            draw.rounded_rectangle(box((left+4, y, left+66, y+3)), radius=s, fill="#140f0d")
+            draw.rounded_rectangle(box((left+7, y+1, left+63, y+2)), radius=s//2, fill="#090e0e")
+            draw.line(((left+7)*s, (y+3)*s-1, (left+63)*s, (y+3)*s-1),
+                      fill="#9e8061", width=s//2)
+            for x in range(left+10, left+64, 4):
+                draw.line((x*s, y*s+s, x*s, y*s+2*s), fill="#4f4438", width=s//3)
     for left in (6, 338):
         pin = inlay(7, 8*s)
         image.paste(pin, (left*s, 292*s), pin)
@@ -196,7 +210,8 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
     if name in {"TVBILD", "TVANIM"}:
         with Image.open(art / "news-presenter.webp") as portrait:
             side = STUDIO_SIZE * NEWS_SCALE
-            studio = portrait.resize((side, side), Image.Resampling.LANCZOS)
+            studio = portrait.convert("RGB").resize((side, side), Image.Resampling.LANCZOS)
+            studio = studio.filter(ImageFilter.UnsharpMask(radius=3.3, percent=35, threshold=4))
         poses = [studio_pose(studio, phase) for phase in range(5)]
         background = monitor_background(studio, art)
         native_poses = [pose.resize((STUDIO_SIZE, STUDIO_SIZE), Image.Resampling.LANCZOS) for pose in poses]
@@ -206,12 +221,23 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
         indexed.paste(animation(native_poses, 1), (0, 319))
         # A shared palette keeps the independently blitted face crops matched to the surrounding portrait.
         if not truecolor:
-            palette = indexed.quantize(colors=256, method=Image.Quantize.MEDIANCUT)
-            # Diffuse studio glass and wood without changing the palette indices of face blits.
+            still = native_poses[0]
+            swatch = ImageOps.expand(indexed, (0, 0, 0, STUDIO_SIZE))
+            for x in (0, 116, 232):
+                swatch.paste(still, (x, indexed.height))
+            palette = swatch.quantize(colors=256, method=Image.Quantize.MEDIANCUT).crop((0, 0, *indexed.size))
             desk = indexed.crop((0, 0, 352, 319)).quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG)
-            portrait = (*STUDIO, STUDIO[0] + STUDIO_SIZE, STUDIO[1] + STUDIO_SIZE)
-            desk.paste(palette.crop(portrait), STUDIO)
-            palette.paste(desk, (0, 0))
+            idle = still.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG)
+            dithered = [idle]
+            for pose in native_poses[1:]:
+                # Retain the idle grain wherever the presenter has not moved.
+                motion = ImageChops.difference(pose, still).convert("L").point([0] + [255] * 255)
+                frame = idle.copy()
+                frame.paste(pose.quantize(palette=palette, dither=Image.Dither.FLOYDSTEINBERG), mask=motion)
+                dithered.append(frame)
+            desk.paste(idle, STUDIO)
+            palette.paste(desk)
+            palette.paste(animation(dithered, 1), (0, 319))
             indexed = palette
         if name == "TVBILD":
             return background, indexed.crop((0, 0, 352, 319))

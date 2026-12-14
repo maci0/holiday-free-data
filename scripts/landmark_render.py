@@ -526,6 +526,19 @@ def meadow(model: Model, seed: int, inner: float) -> None:
                            (x + dx, y + dy, TOP + rng.uniform(.35, 1.25)), .13)
 
 
+def dressed_stone(model: Model, mat: str, lo: tuple[float, float, float],
+                  hi: tuple[float, float, float], frame: Matrix, rng: random.Random) -> None:
+    x, y, z = ((a + b) / 2 for a, b in zip(lo, hi, strict=True))
+    w, d, h = (b - a for a, b in zip(lo, hi, strict=True))
+    edge = ((1, .72), (.72, 1), (0, 1), (-.72, 1), (-1, .72), (-1, 0),
+            (-1, -.72), (-.72, -1), (0, -1), (.72, -1), (1, -.72), (1, 0))
+    rings = []
+    for level, scale in ((-.5, .92), (-.35, 1), (.19, 1), (.35, .99), (.5, .92)):
+        rings.append([(x + u*w*.5*scale*rng.uniform(.94, 1.018), y + v*d*.5*scale*rng.uniform(.94, 1.018),
+                       z + h*(level + rng.uniform(-.025, .025))) for u, v in edge])
+    model.loft(mat, rings, frame, smooth=False)
+
+
 def moai(model: Model) -> None:
     plinth(model, 23, "grass")
     meadow(model, 29, 17)
@@ -535,8 +548,8 @@ def moai(model: Model) -> None:
     while y < 19.5:
         step = rng.uniform(2.2, 3.4)
         for z0, z1, x0 in ((TOP, TOP + 1.6, -6.6), (TOP + 1.6, TOP + 3.0, -6.4)):
-            model.box("ahu", (x0 + rng.uniform(-0.1, 0.1), y, z0),
-                      (0.4 + rng.uniform(-0.15, 0.15), min(y + step - 0.08, 19.5), z1), TURN)
+            dressed_stone(model, "ahu", (x0 + rng.uniform(-.1, .1), y, z0),
+                          (.4 + rng.uniform(-.15, .15), min(y + step - .08, 19.5), z1), TURN, rng)
         y += step
     model.box("ahu", (-6.2, -19, TOP + 3.0), (0.1, 19, TOP + 3.3), TURN)
     for i in range(14):
@@ -559,10 +572,11 @@ def moai(model: Model) -> None:
         model.solid("tuff", [(1.3, -0.65, 10.7), (1.3, 0.65, 10.7), (1.3, 0.75, 7.9), (1.3, -0.75, 7.9),
                              (1.6, -0.5, 10.7), (1.6, 0.5, 10.7), (2.55, 0.65, 7.9), (2.55, -0.65, 7.9)],
                     [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)], m)
-        model.box("tuff", (1.3, -1.0, 6.9), (1.85, 1.0, 7.5), m)  # pursed lips
-        model.box("tuff", (1.2, -1.3, 5.7), (2.1, 1.3, 6.7), m)  # jaw
+        sphere(model, "tuff", (1.51, 0, 7.3), (.37, .98, .26), m)
+        sphere(model, "tuff", (1.62, 0, 6.95), (.28, .92, .25), m)
+        dressed_stone(model, "tuff", (1.2, -1.3, 5.7), (2.1, 1.3, 6.7), m, rng)
         for side in (-1, 1):
-            model.box("tuff", (-0.7, side * 1.7 - 0.25, 7.4), (0.5, side * 1.7 + 0.25, 12.3), m)  # ears
+            dressed_stone(model, "tuff", (-.7, side*1.7-.25, 7.4), (.5, side*1.7+.25, 12.3), m, rng)
             sphere(model, "socket", (1.54, side * .95, 10.08), (.13, .58, .31), m)
             sphere(model, "tuff", (1.56, side * 1.1, 9.48), (.26, .59, .39), m)
             for k in range(4):
@@ -572,8 +586,11 @@ def moai(model: Model) -> None:
             model.beam("tuff", (1.6, side * .85, 4.9), (1.42, side * 1.7, 5.4), .26, m)
             model.beam("tuff", (-0.3, side * 2.25, 5.6), (1.3, side * 1.1, 1.3), 0.55, m)  # arms
         if hat:
-            model.frustum("scoria", (-.25, 0), 14.15, 16.2, 2.03, 1.78, 20, m)
-            model.frustum("scoria", (-.25, 0), 16.2, 16.8, 1.12, .95, 16, m)
+            rings = [[(-.25+radius*math.cos(a)+rng.uniform(-.04, .04), radius*math.sin(a)+rng.uniform(-.04, .04),
+                       z+rng.uniform(-.065, .065)) for a in (j*math.tau/56 for j in range(56))]
+                     for z, radius in ((14.15, 1.94), (14.38, 2.03), (15.6, 1.98), (16.12, 1.82),
+                                       (16.2, 1.19), (16.39, 1.12), (16.77, .96))]
+            model.loft("scoria", rings, m)
     for i in range(2):
         model.box("ahu", (0, -8 + i, TOP), (2.6 - i, 8 - i, TOP + .55 * (i + 1)), TURN)
     model.finish({"tuff": 0.22, "ahu": 0.12, "pavers": 0.15, "scoria": 0.15})
@@ -619,14 +636,14 @@ def stonehenge(model: Model) -> None:
         elif rng.random() < 0.6:
             fall = angle + math.radians(rng.uniform(-30, 30))
             place = Matrix.Translation((13.6 * math.cos(angle), 13.6 * math.sin(angle), ground)) @ Matrix.Rotation(fall, 4, "Z")
-            model.box("sarsen", (0, -1.1, 0), (5.6, 1.1, 1.2), place)
+            dressed_stone(model, "sarsen", (0, -1.1, 0), (5.6, 1.1, 1.2), place, rng)
         if i in lintels and i in standing and (i + 1) % 30 in standing:
             a, b = angle, angle + math.radians(12)
             lo = Vector((13.2 * math.cos(a), 13.2 * math.sin(a), ground + height))
             hi = Vector((13.2 * math.cos(b), 13.2 * math.sin(b), ground + height))
             centre, span = (lo + hi) / 2, (hi - lo).length + .14
             place = Matrix.Translation(centre.to_tuple()) @ Matrix.Rotation(math.atan2(*(hi - lo).yx), 4, "Z")
-            model.box("sarsen", (-span / 2, -0.72, -0.32), (span / 2, 0.62, 1.15 + .12 * math.sin(i * 2.4)), place)
+            dressed_stone(model, "sarsen", (-span/2, -.72, -.32), (span/2, .62, 1.15+.12*math.sin(i*2.4)), place, rng)
     for i in range(26):
         if rng.random() < 0.75:
             stone("bluestone", axis + math.radians(4 + i * 360 / 26), 10.4, 0.9, 0.7, rng.uniform(2.2, 3.0), 6, ground)
@@ -648,10 +665,10 @@ def stonehenge(model: Model) -> None:
                 continue
             lean = Matrix.Rotation(math.radians(-7), 4, "X") if ruined else IDENTITY
             place = Matrix.Translation((centre + tangent * side * 1.55).to_tuple()) @ turn @ lean
-            model.taper("sarsen", (-0.85, -1.2, 0), (0.85, 1.2, tall), (0.85, 0.85), place)
+            dressed_stone(model, "sarsen", (-.85, -1.2, 0), (.85, 1.2, tall), place, rng)
         if not ruined:
             place = Matrix.Translation((centre + Vector((0, 0, tall))).to_tuple()) @ turn
-            model.box("sarsen", (-0.8, -2.9, 0), (0.8, 2.9, 1.25), place)
+            dressed_stone(model, "sarsen", (-.8, -2.9, 0), (.8, 2.9, 1.25), place, rng)
     # Altar stone, slaughter stone and heel stone.
     model.box("altar", (-0.5, -2.4, 0), (0.5, 2.4, 0.55),
               Matrix.Translation((-2.6 * math.cos(axis), -2.6 * math.sin(axis), ground)) @ Matrix.Rotation(axis + 1.4, 4, "Z"))
@@ -695,9 +712,13 @@ def eiffel(model: Model) -> None:
             lo, hi = corners(c0, h0, z0), corners(c1, h1, z1)
             for i in range(4):
                 model.beam("iron", lo[i], hi[i], rail)
-                model.box("deck", hi[i]-Vector((.44, .44, .38)), hi[i]+Vector((.44, .44, .38)))
+                model.box("bronze", hi[i]-Vector((.44, .44, .38)), hi[i]+Vector((.44, .44, .38)))
                 for side in (-1, 1):
-                    sphere(model, "iron", hi[i]+Vector((.44*side, 0, 0)), (.125, .18, .18), IDENTITY)
+                    for z in (-.23, .23):
+                        sphere(model, "iron", hi[i]+Vector((.44*side, 0, z)), (.125, .125, .125), IDENTITY, part="rivets")
+                j = (i + 1) % 4
+                saddle = [(lo[i]*.79+hi[j]*.21), (lo[j]*.5+lo[i]*.5), (lo[i]*.77+hi[i]*.23)]
+                model.solid("bronze", saddle, [(0, 1, 2)])
                 model.beam("iron", lo[i], hi[(i + 1) % 4], brace)
                 model.beam("iron", lo[(i + 1) % 4], hi[i], brace)
                 model.beam("iron", hi[i], hi[(i + 1) % 4], brace)
@@ -736,6 +757,7 @@ def eiffel(model: Model) -> None:
             for i in range(divisions + 1):
                 y = half * (2 * i / divisions - 1)
                 model.beam("deck", (half, y, floor - depth), (half, y, floor + .83), .15, turn)
+            model.beam("iron", (half+.18, y, floor-.21), (half+.18, y, floor+.7), .12, turn)
     top = base + 56.0
     model.box("deck", (-2.3, -2.3, top), (2.3, 2.3, top + 1.0))
     model.box("glass", (-1.8, -1.8, top + 1.0), (1.8, 1.8, top + 2.4))
@@ -813,19 +835,20 @@ def statue(model: Model, z: float) -> None:
                (13.5, 1.55, 2.05), (15.5, 1.6, 2.15), (17.5, 1.55, 2.35), (18.8, 1.35, 2.55), (19.5, 0.95, 1.8),
                (20.0, 0.62, 0.62), (20.4, 0.6, 0.6))
     for left, right in zip(profile, profile[1:]):
-        steps = math.ceil((right[0] - left[0]) * 5)
+        steps = math.ceil((right[0] - left[0]) * 7)
         for j in range(steps):
             height, rx, ry = (a + (b - a) * j / steps for a, b in zip(left, right))
             fold = max(0., 1 - height / 19)
             ring = []
-            for i in range(64):
-                t = i * math.tau / 64
+            for i in range(88):
+                t = i * math.tau / 88
                 wobble = 1 + fold * (.12 * math.sin(9*t + phases[0] + height * .25) +
                                      .05 * math.sin(17*t + phases[1]) + .06 * math.sin(5*t + phases[2]))
                 # Gather the mantle in curved pleats over the tablet shoulder.
                 bias = height - 3.1 * math.sin(t) - 1.1 * math.sin(t)**2
                 pleat = math.exp(-((bias - 13.4) / 3.0)**4) * max(0., math.cos(t))**.5
                 wobble += pleat * (.11 + .12 * math.sin(4.4 * bias))
+                wobble += .038 * fold * math.sin(27*t - height*.8) * math.sin(10*t + height*.38)**2
                 ring.append((rx * wobble * math.cos(t), ry * wobble * math.sin(t), height))
             rings.append(ring)
     model.loft("copper", rings, m)
@@ -858,10 +881,11 @@ def statue(model: Model, z: float) -> None:
         model.beam("gold", (hand.x + .51 * math.cos(angle), hand.y + .51 * math.sin(angle), 27.6),
                    (hand.x + math.cos(angle), hand.y + math.sin(angle), 28.5), .13, m)
     rings = []
-    for level, drift, radius in ((28.75, 0, .7), (29.45, 0, 1.13), (30.3, -.21, .82),
-                                 (31.15, -.36, .36), (31.85, .02, .02)):
-        rings.append([(hand.x + radius * math.cos(t), hand.y + drift + radius * math.sin(t), level)
-                      for t in (i * math.tau / 12 for i in range(12))])
+    for level, drift, radius in ((28.75, 0, .7), (29, -.08, .94), (29.45, 0, 1.13), (29.9, -.12, .99),
+                                 (30.3, -.21, .82), (30.75, -.42, .6), (31.15, -.36, .36), (31.85, .02, .02)):
+        rings.append([(hand.x + radius*math.cos(t)*(1+.11*math.sin(5*t+level)),
+                       hand.y + drift + radius*math.sin(t)*(1+.08*math.cos(5*t+level)), level)
+                      for t in (i * math.tau / 40 for i in range(40))])
     model.loft("flame", rings, m)
     sphere(model, "copper", (0.3, 2.4, 18.4), (0.9, 0.9, 1.1), m)
     model.beam("copper", (0.3, 2.5, 18.3), (0.7, 2.75, 15.4), 0.85, m)
@@ -869,6 +893,8 @@ def statue(model: Model, z: float) -> None:
     tablet = m @ Matrix.Translation((1.25, 2.85, 17.6)) @ Matrix.Rotation(math.radians(-22), 4, "Y") @ Matrix.Rotation(.28, 4, "X")
     model.box("copper", (-0.32, -0.95, -2.0), (0.32, 0.95, 2.0), tablet)
     model.box("copperdark", (0.3, -0.8, -1.8), (0.34, 0.8, 1.6), tablet)
+    for zline, extent in ((.81, .43), (.51, .57), (.22, .5), (-.04, .38)):
+        model.box("copper", (.334, -extent, zline), (.38, extent, zline+.07), tablet)
 
 
 @cache
@@ -936,6 +962,10 @@ def pisa(model: Model) -> None:
             model.frustum("marble", (radius-.18, 0), floor, floor+.35, .49, .34, 24, capital)
             model.frustum("marble", (radius-.18, 0), spring-.26, spring+.12, .34, .56, 24, capital)
         model.frustum("slate", (0, 0), z1 - .58, z1 - .45, radius + .09, radius + .09, 60, lean)
+        model.frustum("marbleshade", (0, 0), z1 - .3, z1 - .23, radius + .38, radius + .38, 60, lean)
+        for b in range(bays):
+            turn = lean @ Matrix.Rotation(b * math.tau / bays + .1, 4, "Z")
+            model.box("marble", (radius-.18, -.17, spring+.42), (radius+.18, .17, spring+.84), turn)
     belfry = 10.4 + 6 * 6.15
     model.frustum("slate", (0, 0), belfry, belfry + 6.4, 3.6, 3.6, 36, lean)
     for b in range(32):
@@ -1020,7 +1050,9 @@ def sphinx(model: Model) -> None:
         model.beam("headdress", (1.65, side * 2.35, 11.6), (1.8, side * 3.48, 5.6), 1.77, head, depth=2.35)
         for i in range(6):
             y = side * (2.46 + i * .19)
-            model.box("bedrock", (2.54, y - .88, 10.95 - i), (2.78, y + .88, 11.15 - i), head)
+            points = [(2.54+.24*math.sin(math.pi*k/12), y-.88+1.76*k/12, 11.04-i-.11*k/12) for k in range(13)]
+            for a, b in zip(points, points[1:]):
+                model.beam("bedrock", a, b, .18, head)
         sphere(model, "shadow", (3.55, side * .81, 10.64), (.18, .62, .21), head)
         model.beam("face", (3.81, side * .22, 11.1), (3.39, side * 1.54, 11.18), .32, head)
         sphere(model, "face", (2.27, side * 2.06, 9.8), (.48, .4, 1.02), head)
@@ -1034,7 +1066,7 @@ def sphinx(model: Model) -> None:
         for j in range(12):
             x = -16 + j*2.6
             y = side*6
-            model.box("courses", (x, y-.84, -.14), (x+2.53, y+.84, rng.uniform(.28, .78)), m)
+            dressed_stone(model, "courses", (x, y-.84, -.14), (x+2.53, y+.84, rng.uniform(.28, .78)), m, rng)
     model.finish({"courses": .1, "limestone": 0.25, "headdress": 0.2, "face": 0.18, "bedrock": 0.4})
 
 
@@ -1056,7 +1088,7 @@ def pyramid(model: Model) -> None:
                 end = -size + (i + 1) * (2 * size - .44) / count
                 mat = rng.choice(("courses", "courses", "courses", "limestone", "stele"))
                 inset = rng.uniform(-.1, .12)
-                model.box(mat, (size - .48, y, z), (size + inset, end - .022, z + step - .035), turn)
+                dressed_stone(model, mat, (size-.58, y, z), (size+inset, end-.022, z+step-.035), turn, rng)
     entrance = half * (1 - 6.6 / courses) + 0.3
     model.box("shadow", (entrance - 1, -2.4, TOP + 6 * step), (entrance + .17, -.9, TOP + 7.6 * step))
     for side in (-1, 1):
@@ -1070,7 +1102,8 @@ def pyramid(model: Model) -> None:
         x, y = rng.uniform(-21, 21), rng.choice((-1, 1)) * rng.uniform(19.4, 21)
         if rng.random() < 0.5:
             x, y = y, x
-        model.box("courses", (x, y, TOP - 0.2), (x + rng.uniform(0.8, 1.6), y + rng.uniform(0.8, 1.6), TOP + rng.uniform(0.4, 0.9)))
+        dressed_stone(model, "courses", (x, y, TOP-.2),
+                      (x + rng.uniform(.8, 1.6), y + rng.uniform(.8, 1.6), TOP+rng.uniform(.4, .9)), IDENTITY, rng)
     model.finish({"courses": .085, "limestone": .075, "stele": .07})
 
 
@@ -1112,12 +1145,15 @@ def gate(model: Model) -> None:
     model.box("sandstone", (-4.3, -15.4, z + 2.4), (4.3, 15.4, z + 3.0))
     for k in range(-29, 30):
         model.box("frieze", (3.82, k*.5-.135, z+2.16), (4.16, k*.5+.135, z+2.45))
+        model.box("column", (4.19, k*.5-.1, z+2.56), (4.36, k*.5+.1, z+2.75))
     z += 3.0
     model.box("sandstone", (-3.4, -13.0, z), (3.4, 13.0, z + 1.7))
     model.box("frieze", (3.38, -10.5, z + 0.35), (3.5, 10.5, z + 1.35))
     for k in range(-9, 10):
         model.beam("column", (3.56, k - .45, z + .42), (3.56, k, z + 1.21), .16)
         model.beam("column", (3.56, k, z + 1.21), (3.56, k + .45, z + .42), .16)
+        model.frustum("sandstone", (0, 0), 0, .14, .185, .16, 12,
+                      Matrix.Translation((3.51, k, z+.72)) @ Matrix.Rotation(math.pi/2, 4, "Y"))
     model.box("sandstone", (-3.7, -13.3, z + 1.7), (3.7, 13.3, z + 2.05))
     model.taper("sandstone", (-2.9, -7.0, z + 2.05), (2.9, 7.0, z + 3.2), (0.82, 0.62))
     model.box("copperdark", (-2.4, -4.4, z + 3.2), (2.4, 4.4, z + 3.52))
@@ -1130,6 +1166,10 @@ def gate(model: Model) -> None:
         model.solid("copperdark", [(-6.3, y0 - 0.3, TOP + 7.2), (5.3, y0 - 0.3, TOP + 7.2), (5.3, y1 + 0.3, TOP + 7.2),
                                   (-6.3, y1 + 0.3, TOP + 7.2), (-6.3, (y0 + y1) / 2, TOP + 8.6), (5.3, (y0 + y1) / 2, TOP + 8.6)],
                     [(3, 2, 1, 0), (0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4)])
+        for j in range(19):
+            x = -6.16+j*.62
+            for y in (y0-.29, y1+.29):
+                model.beam("copper", (x, y, TOP+7.24), (x, (y0+y1)/2, TOP+8.63), .072)
         for x in (-4.7, -2.6, -.5, 1.6, 3.7):
             model.box("recess", (x - .64, y0 - .05, TOP + 1.1), (x + .64, y1 + .05, TOP + 5.7))
             model.box("column", (x - .78, y0 - .14, TOP + 5.7), (x + .78, y1 + .14, TOP + 6))
@@ -1259,7 +1299,15 @@ def big_ben(model: Model) -> None:
         model.beam("gold", (3.92, 3.92, z), (1.2, 1.2, z + 10.6), .15, turn)
         for i in range(1, 11):
             edge = 3.96 - i * 2.75 / 10.6
-            model.beam("slate", (edge, -edge, z + i), (edge, edge, z + i), .095, turn)
+            next_edge = edge - 2.75 / 10.6
+            cols = max(4, round(edge*4))
+            for col in range(cols):
+                a = -1 + 2*(col+.045)/cols
+                b = -1 + 2*(col+.955)/cols
+                mat = "slate" if (i*3 + col*7) % 17 == 0 else "roof"
+                model.solid(mat, [(edge+.046, a*edge, z+i), (edge+.046, b*edge, z+i),
+                                  (next_edge+.015, b*next_edge, z+i+1), (next_edge+.015, a*next_edge, z+i+1)],
+                            [(0, 1, 2, 3)], turn, part="shingles-"+mat)
         for level, inset in ((2.3, 3.2), (6.0, 2.1)):
             model.box("gold", (inset - 0.4, -0.45, z + level), (inset + 0.5, 0.45, z + level + 1.3), turn)
             model.solid("roof", [(inset - 0.4, -0.55, z + level + 1.3), (inset + 0.55, -0.55, z + level + 1.3),
@@ -1427,8 +1475,79 @@ def save_sheet(frames: list[str], columns: int, output: Path) -> None:
     save_webp(output, "montage", *frames, "-background", "none", "-tile", f"{columns}x", "-geometry", "+0+0")
 
 
+def weather_surface(name: str, mineral: str, scale: float, coverage: float, relief: float) -> None:
+    tree = MATERIALS[name].node_tree
+    assert tree is not None
+    surface = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    coords = next(node for node in tree.nodes if node.type == "TEX_COORD")
+    patches = tree.nodes.new("ShaderNodeTexNoise")
+    socket(patches.inputs, "Scale").default_value = scale
+    socket(patches.inputs, "Detail").default_value = 4.5
+    socket(patches.inputs, "Roughness").default_value = .72
+    tree.links.new(coords.outputs["Object"], patches.inputs["Vector"])
+    amount = tree.nodes.new("ShaderNodeMapRange")
+    socket(amount.inputs, "From Min").default_value = .47
+    socket(amount.inputs, "From Max").default_value = .73
+    socket(amount.inputs, "To Max").default_value = coverage
+    tree.links.new(patches.outputs["Fac"], amount.inputs["Value"])
+    tint = tree.nodes.new("ShaderNodeMixRGB")
+    base_color = surface.inputs["Base Color"]
+    color_links = base_color.links
+    assert color_links
+    color = color_links[0].from_socket
+    assert color is not None
+    tree.links.new(color, tint.inputs["Color1"])
+    tree.links.new(tint.outputs["Color"], base_color)
+    socket(tint.inputs, "Color2").default_value = linear(mineral)
+    tree.links.new(amount.outputs["Result"], tint.inputs["Fac"])
+    roughness = tree.nodes.new("ShaderNodeMath")
+    assert isinstance(roughness, bpy.types.ShaderNodeMath)
+    roughness.operation = "ADD"
+    roughness.use_clamp = True
+    rough_links = surface.inputs["Roughness"].links
+    normal_links = surface.inputs["Normal"].links
+    assert rough_links and normal_links
+    rough = rough_links[0].from_socket
+    normal = normal_links[0].from_socket
+    assert rough is not None and normal is not None
+    tree.links.new(rough, socket(roughness.inputs, "Value"))
+    tree.links.new(amount.outputs["Result"], socket(roughness.inputs, "Value_001"))
+    tree.links.new(socket(roughness.outputs, "Value"), surface.inputs["Roughness"])
+    grain = tree.nodes.new("ShaderNodeTexNoise")
+    socket(grain.inputs, "Scale").default_value = scale * 5.5
+    socket(grain.inputs, "Detail").default_value = 3
+    tree.links.new(coords.outputs["Object"], grain.inputs["Vector"])
+    bump = tree.nodes.new("ShaderNodeBump")
+    socket(bump.inputs, "Strength").default_value = .38
+    socket(bump.inputs, "Distance").default_value = relief
+    tree.links.new(grain.outputs["Fac"], bump.inputs["Height"])
+    tree.links.new(normal, bump.inputs["Normal"])
+    tree.links.new(bump.outputs["Normal"], surface.inputs["Normal"])
+
+
 def render(kind: int, path: Path, samples: int = SAMPLES) -> None:
     setup(samples)
+    sun = bpy.data.lights["sun"]
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.energy = 3.35
+    sun.color = (1, .95, .86)
+    sun.angle = math.radians(6.5)
+    world = bpy.context.scene.world if bpy.context.scene else None
+    assert world is not None and world.node_tree
+    sky = next(node for node in world.node_tree.nodes if node.type == "BACKGROUND")
+    socket(sky.inputs, "Strength").default_value = .67
+    for name, mineral, scale, coverage, relief in (
+        ("ahu", "#8d8e63", .8, .48, .17), ("tuff", "#8d876c", .69, .43, .17),
+        ("sarsen", "#a8a26e", .88, .61, .19), ("bluestone", "#777c66", .78, .51, .14),
+        ("scoria", "#674132", 1.2, .46, .19), ("iron", "#77452e", 1.4, .44, .072),
+        ("copper", "#2c5f57", .97, .59, .064), ("copperdark", "#92927a", 1.12, .36, .057),
+        ("marble", "#c2ba9f", .75, .25, .066), ("courses", "#9f6f42", .83, .48, .18),
+        ("limestone", "#a27850", .84, .35, .13), ("bedrock", "#8c633e", .72, .53, .21),
+        ("face", "#9e7046", 1.02, .22, .12), ("headdress", "#756144", .79, .33, .16),
+        ("sandstone", "#a99c76", .74, .34, .115), ("roof", "#394450", 1.35, .28, .085),
+        ("gold", "#8e602a", 1.5, .29, .032), ("paving", "#8b825e", .69, .36, .12),
+    ):
+        weather_surface(name, mineral, scale, coverage, relief)
     material("coral", "#fd5252", rough=.59)
     material("ivory", "#fff8cf", rough=.64)
     material("pollen", "#ffb826", rough=.76)

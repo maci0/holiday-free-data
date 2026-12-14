@@ -3,6 +3,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont, ImageOps
 
+from control_art import surface
 from main_toolbar import gradient, symbol
 
 # The coordinates are focal points in the painting, as fractions of its dimensions.
@@ -153,7 +154,7 @@ def start_backdrop(size: tuple[int, int], source: Image.Image, scenarios: bool) 
     width, height = size
     scale = width // 504
     banner_height = 169 * scale
-    screen = gradient(size, "#e2e2e2", "#bdbdbd", "#989898")
+    screen = surface((width // scale, height // scale), scale)
     banner = ImageOps.fit(source, (width, banner_height), Image.Resampling.LANCZOS,
                           centering=(.5, .42))
     ramp = Image.linear_gradient("L")
@@ -170,19 +171,23 @@ def start_backdrop(size: tuple[int, int], source: Image.Image, scenarios: bool) 
         face = ImageFont.truetype(font, pt * scale)
         draw.text((x*scale, y*scale), text, font=face, anchor="ls", fill=color,
                   stroke_width=scale, stroke_fill="#092a45")
-    for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (213, "#828282"), (301, "#565656")):
+    for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (213, "#a29479"), (301, "#847562")):
         screen.paste(color, (0, y*scale, width, (y+1)*scale))
-    screen.paste("#989898", (0, 302*scale, width, height))
-    for left,right,top,bottom in ((5,494,173,209), (5,494,217,299)):
-        draw.rounded_rectangle((left*scale,top*scale,right*scale,bottom*scale),radius=4*scale,
-                               outline="#646365",width=scale, fill="#c4c4c4")
+    screen.paste("#c8c4af", (0, 302*scale, width, height))
+    for top, bottom in ((173, 209), (217, 299)):
+        draw.rounded_rectangle((5*scale, top*scale, 494*scale, bottom*scale), radius=4*scale,
+                               outline="#847562", width=scale, fill="#efe6d2")
+        draw.line((9*scale, (top+1)*scale, 490*scale, (top+1)*scale), fill="#fff6e2", width=scale)
     # Selection changes the lettering from black to white without repainting the row.
-    screen.paste("#767676", (6*scale, 218*scale, (494 if scenarios else 149)*scale, 298*scale))
+    screen.paste("#687a74", (6*scale, (218 if scenarios else 239)*scale,
+                            (494 if scenarios else 149)*scale, 298*scale))
     if scenarios:
-        screen.paste("#4f4953", (6*scale, 268*scale, 494*scale, 298*scale))
+        screen.paste("#29433f", (6*scale, 268*scale, 494*scale, 298*scale))
+    else:
+        screen.paste("#cbdecf", (6*scale, 218*scale, 149*scale, 239*scale))
     for x in (10,490):
         for y in (178,204,222,294):
-            draw.ellipse(((x-1)*scale,(y-1)*scale,(x+1)*scale,(y+1)*scale), fill="#f7f7f7")
+            draw.ellipse(((x-1)*scale,(y-1)*scale,(x+1)*scale,(y+1)*scale), fill="#e3c795")
     for side in (-1, 1):
         draw.line(((250+side*10)*scale, 164*scale, (250+side*70)*scale, 164*scale),
                   fill="#ffcb59", width=scale)

@@ -14,11 +14,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from fleet_render import limb, paints
 from garden_render import water
 from island_render import curve
-from landmark_render import IDENTITY, MATERIALS, ROOT, Model, material, render_frame, save_webp, setup, sphere
+from landmark_render import IDENTITY, MATERIALS, ROOT, Model, material, render_frame, save_webp, setup, socket, sphere
 from venue_animation import BLANK_FRAMES, FRAME_SIZES, GROUPS, RENDER_SCALE, SHEETS
 
 
-def palette():
+def palette() -> None:
     paints()
     for name, color in (
         ("mint", "#35ffe5"),
@@ -27,15 +27,25 @@ def palette():
         ("ice", "#9bddff"),
         ("violet", "#924aff"),
     ):
-        material(name, color, glow=1.25, rough=0.18)
-    material("brass", "#f2ac3d", metal=0.71, rough=0.23)
-    material("walnut", "#92462a", vary=0.29, grain=2.4)
-    material("turf", "#309360", vary=0.38, grain=8)
-    material("paving", "#e0cfaa", blocks=0.77)
-    material("plum", "#53205d", rough=0.27, metal=0.26)
-    material("pool", "#0e6c9d", rough=0.2, blocks=0.45)
+        material(name, color, glow=.67, rough=.23, vary=.09, grain=4)
+    material("brass", "#d8a648", metal=.83, rough=.29, vary=.26, grain=4.1)
+    material("walnut", "#713e29", vary=.34, grain=2.4)
+    material("turf", "#3a8a52", vary=.45, grain=8)
+    material("paving", "#c6b391", blocks=.77, rough=.78, vary=.23, grain=3.5)
+    material("plum", "#562a69", rough=.36, metal=.39, vary=.24)
+    material("pool", "#246e8c", rough=.33, blocks=.58, vary=.33)
+    material("chrome", "#b9c8c8", rough=.28, metal=.82, vary=.18, grain=4.2)
+    material("graphite", "#263745", rough=.46, metal=.51, vary=.26, grain=6)
+    material("pane", "#204159", rough=.18, metal=.32, vary=.26, grain=.8)
+    material("roof", "#3b5360", rough=.43, metal=.41, vary=.29, grain=3)
     material("skin", "#db9659", grain=3, vary=0.08)
-    water("surf", "#008fb3", 0.68)
+    water("surf", "#0c8bae", .42)
+    for name in ("pane", "plum", "pool", "coral", "azure", "sun", "surf"):
+        tree = MATERIALS[name].node_tree
+        assert tree is not None
+        shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+        socket(shader.inputs, "Coat Weight").default_value = .34
+        socket(shader.inputs, "Coat Roughness").default_value = .14
 
 
 def turn(angle):
@@ -80,6 +90,9 @@ def crane(m, phase):
             m.beam("sun", (-1.25, 1.24, z), (1.25, 1.24, z), 0.26, side)
             s = (-1) ** j
             m.beam("sun", (-1.25 * s, 1.24, z), (1.25 * s, 1.24, z + 2.35), 0.31, side)
+            for x in (-1.23, 1.23):
+                m.box("brass", (x-.26, 1.43, z-.2), (x+.26, 1.57, z+.2), side)
+                m.beam("graphite", (x, 1.51, z), (x, 1.66, z), .17, side)
     m.frustum("graphite", (0, 0), 20.1, 21, 2, 2, 64)
     boom = turn(0.44 * sin(t))
     for s in (-1, 1):
@@ -92,6 +105,7 @@ def crane(m, phase):
         m.beam("graphite", (s * 13, 0, 22), (0, 0, 27), 0.17, boom)
     m.box("sun", (-14, -0.18, 23), (14, 0.18, 23.4), boom)
     m.box("pane", (-4.4, -1.64, 18), (-1.7, 0.81, 21), boom)
+    m.box("chrome", (-3.28, -1.72, 18.1), (-3.13, -1.58, 20.9), boom)
     for z in (18, 20.7):
         m.box("sun", (-4.66, -1.88, z), (-1.5, 1, z + 0.46), boom)
     for i in range(4):
@@ -116,6 +130,8 @@ def arcade(m, phase):
         a = turn(tau * i / 24)
         m.box("pane", (-1.82, -15.22, 0.15), (1.82, -14.9, 5.71), a)
         m.box("brass", (-0.16, -15.4, 0.1), (0.16, -14.8, 5.86), a)
+        m.box("plum", (-1.75, -15.37, .38), (1.75, -15.18, 1.22), a)
+        m.frustum("bronze", (0, -15.76), 6.15, 6.55, .88, .83, 28, a)
         orb(m, ("mint", "rose", "lemon")[i // 8] if i % 8 == phase else "glass", (0, -15.83, 6.5), 0.85, a)
     for z, mat in ((5.4, "brass"), (6.8, "violet")):
         m.frustum(mat, (0, 0), z, z + 0.44, 16, 16, 96)
@@ -141,11 +157,13 @@ def marquee(m, phase, word, width, height, color):
     for i in range(count):
         x = span * 1.75 * (i / (count - 1) - 0.5)
         for s in (-1, 1):
+            bulb = 0.42 if width < 20 else 0.63
+            m.beam("bronze", (x, -1.04, z+s*rise*.4), (x, -1.38, z+s*rise*.4), bulb*1.5)
             orb(
                 m,
                 "lemon" if (i - phase) % count < 2 else "glass",
                 (x, -1.33, z + s * rise * 0.4),
-                0.42 if width < 20 else 0.63,
+                bulb,
             )
     letters(word, color, span * (1.07 if width == 16 else 1.67), 0, -1.4, z)
     return (z + rise / 2) * 0.43
@@ -190,9 +208,12 @@ def fountain(m, phase, w, h, count):
         m.frustum(mat, (0, 0), z, z + 0.39, r * lo, r * hi, 96)
     m.frustum("surf", (0, 0), 1.39, 1.52, r * 0.88, r * 0.88, 96)
     m.frustum("brass", (0, 0), 1.49, 2.63, r * 0.23, r * 0.11, 64)
+    m.frustum("brass", (0, 0), 2.13, 2.28, r*.143, r*.143, 40)
     for i in range(8):
         a = i * pi / 4
         x, y = r * 0.77 * cos(a), r * 0.77 * sin(a)
+        seam = turn(a)
+        m.beam("paving", (r*.9, 0, 1.38), (r*.996, 0, 1.38), .085, seam)
         peak = (h - 0.86) * (0.39 + 0.15 * cos(t + 2 * a))
         curve(
             m,
@@ -232,6 +253,8 @@ def lighthouse(m, phase):
             orb(
                 m, "lamp" if i == phase else "glass", (0, -3.5, 6), 1.06 if i == phase else 0.54, turn((i - 3) * 0.38)
             )
+        m.box("graphite", (-.1, -3.63, 3.76), (.1, -3.37, 4.79), a)
+    m.frustum("chrome", (0, 0), 4.68, 4.83, 3.62, 3.62, 96)
     orb(m, "lemon", (0, 0, 10.57), 0.49)
     return 3.7
 
@@ -242,6 +265,7 @@ def runway(m, phase, width, slope, variant):
         y = slope * x
         m.frustum("rubber", (x, y), 0, 0.42, 1.82, 1.77, 40)
         m.frustum("chrome", (x, y), 0.42, 0.79, 1.78, 1.46, 40)
+        m.frustum("brass", (x, y), .78, .91, 1.41, 1.3, 56)
         for j in range(4):
             a = turn(j * pi / 2)
             m.frustum("graphite", (1.29, 0), 0.76, 0.93, 0.126, 0.126, 12, Matrix.Translation((x, y, 0)) @ a)
@@ -276,6 +300,9 @@ def slide(m, phase, tall):
         m.frustum("chrome", (p.x, y), 1.48, top + 0.12, 0.7, 0.55, 32)
         for z in (1.5, top - 0.53):
             m.frustum("brass", (p.x, y), z, z + 0.53, 1.16, 1.16, 32)
+            for j in range(6):
+                a = j * tau / 6
+                m.frustum("graphite", (p.x+.88*cos(a), y+.88*sin(a)), z+.5, z+.7, .135, .135, 8)
         if y != p.y:
             m.beam("chrome", (p.x, y, top - 0.31), (p.x, p.y - 0.6, top - 0.31), 0.98)
     start = point(0)
@@ -323,6 +350,10 @@ def wave_pool(m, phase):
     base = turn(pi / 4)
     for mat, z, r in (("pool", 0, 16.4), ("pearl", 0.72, 16.37), ("lagoon", 1, 15.76)):
         m.box(mat, (-r, -r, z), (r, r, z + 0.31), base)
+    for i in range(4):
+        side = base @ turn(i * pi / 2)
+        for j in range(-15, 16):
+            m.box("chrome", (j-.38, -16.32, .94), (j+.38, -16.04, 1.04), side)
     t = phase * tau / 10
     points = []
     for j in range(101):
@@ -626,6 +657,8 @@ def render(frame, path):
     m.finish({"sun": 0.045, "brass": 0.047, "graphite": 0.04, "walnut": 0.05, "chrome": 0.036})
     scene = bpy.context.scene
     assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
+    scene.render.threads = 3
+    getattr(scene, "cycles").adaptive_threshold = .058
     scene.render.resolution_x, scene.render.resolution_y = w * RENDER_SCALE, h * RENDER_SCALE
     span = max(w, h) * 1.06
     scene.camera.data.ortho_scale = span

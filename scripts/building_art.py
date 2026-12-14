@@ -484,10 +484,12 @@ def map_palm(trees: Image.Image, frame: int, scale: int) -> Image.Image:
 
 
 def palm_tree(master: Image.Image, index: int, width: int, height: int) -> Image.Image:
-    x, y = index % 5 * 640, index // 5 * 640
-    cell = master.crop((x, y, x+640, y+640))
+    side = master.width // 5
+    assert master.size == (5 * side, 2 * side) and 0 <= index < 10
+    x, y = index % 5 * side, index // 5 * side
+    cell = master.crop((x, y, x+side, y+side))
     box = cell.getbbox()
-    assert box and min(box[:2]) > 0 and max(box[2:]) < 640, (index, box)
+    assert box and min(box[:2]) > 0 and max(box[2:]) < side, (index, box)
     return cell.crop(box).resize((width, height), Image.Resampling.LANCZOS)
 
 

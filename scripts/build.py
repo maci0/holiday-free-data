@@ -166,6 +166,7 @@ TEXT_BASELINE = 11
 SYMBOLS = {
     "I": (2, ("111", "010", "010", "010", "010", "010", "010", "010", "111")),
 }
+UMLAUT_BASES = dict(zip("äöüÄÖÜ", "aouAOU", strict=True))
 
 
 def text_font(scale: int) -> ImageFont.FreeTypeFont:
@@ -174,16 +175,28 @@ def text_font(scale: int) -> ImageFont.FreeTypeFont:
 
 
 def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Image:
+    if char in UMLAUT_BASES:
+        mask = glyph_mask(UMLAUT_BASES[char], font, scale)
+        dots = ImageDraw.Draw(mask)
+        top = (0 if char.isupper() else 2) * scale + scale // 8
+        for x in (2, 6 if char in "ÖÜ" else 5):
+            if scale == 1:
+                dots.point((x, top), fill=255)
+            else:
+                dots.ellipse((x * scale, top, (x + 1) * scale - 1, top + scale - 1), fill=255)
+        return mask
     # Leave a full bearing on both sides until the outline has been rasterized.
     mask = Image.new("1" if scale == 1 else "L", (14 * scale, 14 * scale))
     draw = ImageDraw.Draw(mask)
-    if scale > 1 and char in "ÄÖÜ":
-        # The full-size face clips its top accents against the cell edge.
-        mask = glyph_mask({"Ä":"A", "Ö":"O", "Ü":"U"}[char], font, scale)
-        dots = ImageDraw.Draw(mask)
-        for x in ((2, 5) if char == "Ä" else (2, 6)):
-            dots.ellipse((x*scale, scale//8, (x+1)*scale-1, scale + scale//8-1), fill=255)
-        return mask
+    if scale > 1 and char in ".,:;":
+        for y in ((5, 9) if char in ":;" else (9,)):
+            draw.rounded_rectangle((5 * scale // 4, y * scale + scale // 4,
+                                    11 * scale // 4 - 1, (y + 2) * scale - 1),
+                                   radius=scale // 3, fill=255)
+        if char in ",;":
+            tail = ((2.05, 10.7), (2.70, 10.7), (2.50, 11.8), (1.60, 12.8), (1.25, 12.8), (1.82, 11.8))
+            draw.polygon([(round(x * scale), round(y * scale)) for x, y in tail], fill=255)
+        return mask.crop((0, 0, 12 * scale, 14 * scale))
     if scale > 1 and char == "J":
         # Match the native cap height and curved hook in the enlarged proof.
         draw.rectangle((0, 2*scale, 3*scale-1, 3*scale-1), fill=255)
@@ -226,7 +239,9 @@ PIXEL_ROWS = {
     "<": (4, ".......## .....## ...## .## ...## .....## .......##"),
     ">": (4, ".## ...## .....## .......## .....## ...## .##"),
     "%": (2, ".##.....# #..#...# #..#..# .##..# ....## ....#..## ...#..#..# ..#...#..# .#.....##"),
-    **dict.fromkeys("AÄ", (2, "...## ..#..# ..#..# ..#..# .#....# .#....# .###### #......# #......#")),
+    "A": (2, "...## ..#..# ..#..# ..#..# .#....# .#....# .###### #......# #......#"),
+    "B": (2, ".#### .#...# .#....# .#...# .#### .#...# .#....# .#...# .####"),
+    **dict.fromkeys("PR", (2, ".#### .#...# .#....# .#...# .####")),
     "V": (6, ".#....# ..#..# ..#..# ..#..# ...##"),
     "v": (6, "#....# .#..# .#..# .#..# ..##"),
     "W": (2, "#....#....# #....#....# .#...#...# .#..#.#..# .#..#.#..# ..#.#.#.# ..#.#.#.# ...#...# ...#...#"),
@@ -247,16 +262,15 @@ PIXEL_ROWS = {
     "ß": (4, ".#..# .#.# .#..# .#...# .#....# .#....# .#.###"),
     "g": (11, "......# .#....# ..####"),
     "m": (4, ".#.##..## .##..##..#"),
-    **dict.fromkeys("ÖÜ", (0, "..#...#")),
 }
 
 BOWL_CORNERS = {
-    **dict.fromkeys("aäàuü", ((5, 9),)),
-    **dict.fromkeys("oö", ((2, 5), (5, 5), (2, 9), (5, 9))),
+    **dict.fromkeys("aàu", ((5, 9),)),
+    "o": ((2, 5), (5, 5), (2, 9), (5, 9)),
     **dict.fromkeys("eéè", ((2, 5), (5, 5), (2, 9))),
     **dict.fromkeys("cç", ((2, 5), (2, 9))),
     **dict.fromkeys("bdgpq", ((2, 5), (5, 5), (2, 9), (5, 9))),
-    **dict.fromkeys("UÜ", ((2, 9), (6, 9))),
+    "U": ((2, 9), (6, 9)),
     "2": ((5, 3),),
     "5": ((5, 6), (5, 9)),
 }

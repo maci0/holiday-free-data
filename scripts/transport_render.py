@@ -471,8 +471,11 @@ def camp(m):
 
 def jetty(m: Model, tier: int):
     """A timber landing with fenders, mooring posts and a sheltered ticket office."""
+    rng = Random(553)
     for side in (-1, 1):
         m.box("teak", (-17, 8*side-.65, 1.5), (17, 8*side+.65, 3))
+        for x in (-11, 0, 11):
+            m.beam("wood", (x-4.24, 8.2*side, 2.74), (x+4.24, 8.2*side, 1.43), .47)
         for x in (-16, -5, 5, 16):
             y = 9.7*side
             for mat, low, high, radius in (("teak", 0, 5.36, .78), ("ivory", 5.36, 5.91, .82),
@@ -488,9 +491,15 @@ def jetty(m: Model, tier: int):
                            (x+1.22*cos(b), y+side, 2+1.22*sin(b)), .61)
     for i in range(26):
         x = (i-13)*1.34
-        m.box("wood" if i%4 else "deck", (x, -9.45, 3), (x+1.29, 9.45, 3.46))
-        for y in (-8, 8):
-            m.frustum("bronze", (x+.65, y), 3.45, 3.49, .11, .09, 12)
+        joint = rng.uniform(-4, 4)
+        for low, high in ((-9.45, joint-.05), (joint+.05, 9.45)):
+            m.box(rng.choice(("deck", "deck", "wood")), (x, low, 3), (x+1.27, high, 3.46))
+            for y in (low+.38, high-.38):
+                m.frustum("bronze", (x+.63, y), 3.45, 3.51, .12, .09, 8)
+    for x, y in ((11.6, 8.35), (-11.6, -8.35)):
+        m.box("bronze", (x-.86, y-.4, 3.46), (x+.86, y+.4, 3.65))
+        m.frustum("bronze", (x, y), 3.64, 4.11, .26, .2, 16)
+        m.beam("bronze", (x-.83, y, 4.23), (x+.83, y, 4.23), .34)
     if tier == 5:
         return
     colour = ("clay", "lagoon", "navy", "blue", "amber")[tier]
@@ -504,6 +513,30 @@ def jetty(m: Model, tier: int):
     roof(m, t @ place(z=6.7), 7.34, 8.4, 3.8, colour)
     for i in range(-6, 7):
         m.beam("ivory" if i%2 else colour, (6, i, 5.92), (9.22, i, 5.06), 1, t, depth=.23)
+        m.box("ivory" if i%2 else colour, (9.04, i-.5, 4.52), (9.27, i+.5, 5.08), t)
+    for side in (-1, 1):
+        m.frustum("bronze", (8.96, side*6.17), .03, 5.19, .16, .12, 14, t)
+        m.beam("ivory", (8.95, side*6.17, 3.84), (6.14, side*6.17, 5.88), .14, t)
+    m.box("teak", (6.02, -2.45, .61), (7.16, 2.45, .98), t)
+    for y in (-2.11, 2.11):
+        m.box("bronze", (6.46, y-.16, .03), (6.75, y+.16, .62), t)
+    def ring(angle):
+        return 5.03+.91*cos(angle), 10.59, 5.06+.91*sin(angle)
+
+    for i in range(24):
+        a, b = i*tau/24, (i+1)*tau/24
+        m.beam("ivory" if i%6 < 3 else "coral", ring(a), ring(b), .33)
+    if tier in (0, 2, 4):
+        for x, y, angle in ((1.2, -5.9, .13), (3.6, -6.53, -.23)):
+            crate = place(x, y, 3.46, angle)
+            for j in range(5):
+                m.box("wood", (-1.06, -1.04, j*.4), (1.06, 1.04, j*.4+.36), crate)
+            m.beam("deck", (1.07, -.85, .15), (1.07, .85, 1.84), .24, crate)
+    else:
+        m.box("teak", (1, -7.65, 3.85), (5.14, -6.75, 4.27))
+        m.box(colour, (1, -7.8, 4.75), (5.14, -7.49, 5.54))
+        for x in (1.3, 4.85):
+            m.box("ivory", (x-.12, -7.58, 3.46), (x+.12, -7.28, 5.47))
     m.frustum("ivory", (15, -7), 3.46, 13.6, .22, .14, 24)
     m.frustum("gold", (15, -7), 13.6, 14.03, .28, .2, 24)
 
@@ -518,9 +551,12 @@ def jetty(m: Model, tier: int):
 
 def render(index: int, path: Path, w: int, h: int):
     scene = sprite_scene(64, 32, 16)
-    scene.render.threads = 8
+    scene.render.threads = 4
     cycles = getattr(scene, "cycles")
-    cycles.samples = 48
+    pier = 8 <= index < 14
+    cycles.samples = 24 if pier else 48
+    if pier:
+        cycles.adaptive_threshold = .055
     cycles.max_bounces = 4
     scene.render.resolution_x, scene.render.resolution_y = w, h
     paints()
@@ -537,7 +573,9 @@ def render(index: int, path: Path, w: int, h: int):
         jetty(m, index-8)
     else:
         tower(m, IDENTITY, 18 if index == 15 else 12, "clay", radar=index == 15)
-    objects = m.finish({key: 0.065 for key in m.parts if not key.startswith("blade")})
+    rounded = ({"bronze", "deck", "ivory", "paving", "teak", "wood"} if pier else
+               {key for key in m.parts if not key.startswith("blade")})
+    objects = m.finish({key: 0.065 for key in m.parts if key in rounded})
     graph = bpy.context.evaluated_depsgraph_get()
     camera = scene.camera
     assert camera and isinstance(camera.data, bpy.types.Camera)

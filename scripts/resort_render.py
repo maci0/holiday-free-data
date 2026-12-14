@@ -41,9 +41,10 @@ def pantiles(m: Model, mat: str, width: float, length: float, rise: float, ridge
             count = max(2, round(2*top))
             for col in range(count):
                 points = []
+                arch = .14 + .04*math.sin(col*2.4 + row*1.7 + face)
                 for j in range(9):
                     t = (col + j/8)/count*2 - 1
-                    crown = .14*math.sin(math.pi*j/8)
+                    crown = arch*math.sin(math.pi*j/8)
                     points.extend(((depth-run*row/rows, t*top, rise*row/rows+.105+crown),
                                    (depth-run*(row+1)/rows, t*max(.015, bottom), rise*(row+1)/rows+.025+crown)))
                 faces = [(k, k+2, k+3, k+1) for k in range(0, 16, 2)]
@@ -61,7 +62,12 @@ def roof(m: Model, cy: float, z: float, width: int, length: int, color: str) -> 
     )
     ridge = length * 0.72
     pantiles(m, color, width, length, rise, ridge, Matrix.Translation((0, cy, z)))
-    m.beam("coping", (0, cy - ridge, z + rise), (0, cy + ridge, z + rise), 0.55)
+    segments = max(4, round(2*ridge/1.65))
+    section = ((-.34, .02), (-.26, .22), (-.12, .34), (.12, .34), (.26, .22), (.34, .02))
+    for i in range(segments):
+        low, high = (cy - ridge + 2*ridge*k/segments for k in (i, i+1))
+        points = [(x, y, z + rise + h) for y in (low+.02, high) for x, h in section]
+        m.solid("coping", points, [(j, j+1, j+7, j+6) for j in range(5)], smooth=True)
     for side in (-1, 1):
         if color == "turquoise":
             for y in range(-length+4, length, 4):
@@ -118,8 +124,9 @@ def flower_box(m: Model, x: float, y: float, z: float, face: Matrix) -> None:
 
 
 def awning(m: Model, wall: float, center: float, z: float, depth: float,
-           stripe: float, color: str, face: Matrix = IDENTITY) -> None:
-    for i in range(7):
+           stripe: float, color: str, face: Matrix = IDENTITY, *, stripes: int = 7) -> None:
+    rim = stripes * stripe / 2
+    for i in range(stripes):
         mat = color if i % 2 == 0 else "ivory"
         points = []
         for run in range(10):
@@ -128,11 +135,10 @@ def awning(m: Model, wall: float, center: float, z: float, depth: float,
                 u = j / 8
                 sag = math.sin(math.pi * u) * .16
                 valance = .29 + sag * 1.6 if run == 9 else 0
-                points.append((wall + t * depth, center + (i + u - 3.5) * stripe,
+                points.append((wall + t * depth, center - rim + (i + u) * stripe,
                                z - t * .88 - sag * math.sin(math.pi * t) - valance))
         faces = [(k, k+9, k+10, k+1) for k in range(81) if k % 9 != 8]
         m.solid(mat, points, faces, face, smooth=True, part="cloth-"+mat)
-    rim = 3.5 * stripe
     m.beam("ivory", (wall + depth, center - rim, z - .89), (wall + depth, center + rim, z - .89), .12, face)
     for y in (center - rim, center + rim):
         m.beam("bronze", (wall, y, z - 1.75), (wall + depth, y, z - .92), .16, face)
@@ -183,6 +189,12 @@ def bungalow(m: Model) -> None:
         m.box("ivory", (x-.24, -19, 2.9), (x+.24, 17, 3.24))
         for y in (-22, -10, 10, 22):
             planting(m, x, y, 2.3, 1)
+        for y in (-16, -4, 4, 16):
+            m.prism("deck", [(x, y-.7), (x+.72, y), (x, y+.7), (x-.72, y)], 1.15, 1.19)
+        for y in (-25, 25):
+            m.frustum("clay", (x, y), 1, 2.05, .57, .86, 20)
+            m.frustum("coping", (x, y), 1.94, 2.15, .88, .91, 20)
+            planting(m, x, y, .94, 2)
 
 
 def hotel(m: Model) -> None:
@@ -244,6 +256,10 @@ def hotel(m: Model) -> None:
         points = [(x, 8.82+.9*i/16, 23.04+.98*math.sin(math.pi*i/16)) for i in range(17)]
         for a, b in zip(points, points[1:]):
             m.beam("bronze", a, b, .22)
+    for i in range(3):
+        y = 8.12 + .34*i
+        m.box("aqua", (-3.66, y, 23.04), (-1.44, 9.17, 23.08 + .065*i))
+        m.box("ivory", (-3.66, y, 23.078 + .065*i), (-1.44, y+.075, 23.10 + .065*i))
     for a in range(4):
         angle = a * math.pi / 2
         turn = Matrix.Translation((2.1, 2.1, 0)) @ Matrix.Rotation(angle, 4, "Z")
@@ -268,6 +284,9 @@ def hotel(m: Model) -> None:
             m.beam("ivory", (x, y, z), (x+.57, y, z+.33), 1.62, depth=.13)
         turn = Matrix.Translation((7.8, y+.72, 23.3)) @ Matrix.Rotation(math.pi/2, 4, "X")
         m.frustum("turquoise", (0, 0), 0, 1.44, .245, .245, 24, turn)
+        for i in range(2):
+            x = 6.22 + i*.39
+            m.box("coral" if y else "turquoise", (x, y-.73, 23.16), (x+.22, y+.73, 23.19))
     awning(m, 17.1, 16.5, 8.3, 6.9, 1.27, "coral")
     for y in (12, 21):
         m.frustum("ivory", (23.6, y), 1, 7.4, 0.38, 0.32)
@@ -337,6 +356,11 @@ def pier(m: Model) -> None:
                 (x, 13 + 1.5 * math.cos(b), 4 + 1.5 * math.sin(b)),
                 0.74,
             )
+    for y in (15.7, 18.1):
+        m.beam("bronze", (-7.85, y, .3), (-7.85, y, 3.65), .34)
+        m.beam("bronze", (-7.85, y, 3.65), (-7.1, y, 3.65), .32)
+    for z in (.77, 1.42, 2.07, 2.72):
+        m.beam("coping", (-7.85, 15.72, z), (-7.85, 18.08, z), .24)
     m.frustum("bronze", (-6, 3), 2.8, 14, 0.61, 0.5, 10)
     m.frustum("gold", (-6, 3), 13.92, 14.07, .61, .42, 24)
     flag = []
@@ -373,6 +397,12 @@ def site(m: Model, stage: int) -> None:
             for j in range(2):
                 x, y, z = i*2-6, 8+j*1.5, .47+layer*.8
                 m.box("clay", (x,y,z), (x+1.88,y+1.4,z+.74))
+    for i in range(4):
+        x = -11.8 + i*.65
+        for z, offset in ((.47, 0), (1.04, .22)):
+            m.beam("slate", (x + offset, -8.6, z), (x + offset, -3.2, z), .29)
+    for y in (-7.4, -4.3):
+        m.box("deck", (-12, y-.22, .46), (-9.3, y+.22, .96))
     for x in (-10, 10):
         m.box("coping", (x-.4, -10.3, 1.6), (x+.4, 10.3, 2.6))
         for j in range(-9, 10, 4):

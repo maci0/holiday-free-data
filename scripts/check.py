@@ -911,11 +911,20 @@ def check_render_tables(directory: Path) -> None:
             ink = native_ink.crop((column * 12, 0, (column + 1) * 12, 14)).getbbox()
             outline = master_ink.crop((column * 96, 0, (column + 1) * 96, 112)).getbbox()
             assert ink and outline and ink[0] * 8 <= outline[0] < outline[2] <= ink[2] * 8, column
-        for char in "ÄÖÜ":
-            left = glyph_columns[ord(char)] * 96
+        for char in "äöüÄÖÜ":
+            left = glyph_columns[char.encode("cp1252")[0]] * 96
             cap = master_strip.crop((left, 0, left+96, 112))
             assert not cap.crop((0, 0, 96, 1)).point(lambda v: v < 220).getbbox(), char
-            assert cap.crop((0, 2, 96, 8)).point(lambda v: v < 20).getbbox(), char
+            top = 0 if char.isupper() else 16
+            dots = cap.crop((0, top + 2, 96, top + 8)).point(lambda v: v < 20)
+            assert (bounds := dots.getbbox()), char
+            middle = (bounds[0] + bounds[2]) // 2
+            assert not dots.crop((middle, 0, middle + 1, dots.height)).getbbox(), char
+        for stop, extended in ((".", ","), (":", ";")):
+            left, right = (glyph_columns[ord(char)] * 96 for char in (stop, extended))
+            assert (master_ink.crop((left, 0, left + 96, 80)).tobytes() ==
+                    master_ink.crop((right, 0, right + 96, 80)).tobytes()), extended
+            assert master_ink.crop((right, 96, right + 96, 112)).getbbox(), extended
         assert len(master_strip.getcolors(256) or []) > 2
 
     for edition in ("pack", "english-overlay"):

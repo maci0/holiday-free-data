@@ -9,7 +9,7 @@ from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from garden_render import sprite_scene, umbrella
-from landmark_render import IDENTITY, ROOT, Model, material, planting, render_frame, save_sheet, sphere
+from landmark_render import IDENTITY, MATERIALS, ROOT, Model, material, planting, render_frame, save_sheet, socket, sphere
 
 DINING = (3, 4, 5, 19, 20, 25, 61, 71)
 SHOPS = (21, 22, 57, 59, 63)
@@ -37,20 +37,27 @@ def flowerpot(m: Model, x: float, y: float, z: float = 0) -> None:
 def awning(m: Model, x: float, w: float, z: float, color: str, count: int = 9) -> None:
     pitch = 2 * w / count
     for i in range(count):
-        mat = "ivory" if i % 2 else color
-        y = -w + (i + 0.5) * pitch
-        m.beam(mat, (x - 0.12, y, z), (x + 4.3, y, z - 1.65), pitch + 0.01, depth=0.26)
-        m.beam("coping", (x, y-pitch/2, z+.11), (x+4.28, y-pitch/2, z-1.49), .063)
-        m.box(mat, (x + 4.1, y - pitch / 2, z - 2.16), (x + 4.33, y + pitch / 2, z - 1.62))
-        sphere(m, mat, (x + 4.22, y, z - 2.1), (0.15, pitch * 0.5, 0.52), IDENTITY)
+        mat = "canvas-ivory" if i % 2 else "canvas-" + color
+        vertices = []
+        for row in range(13):
+            u = min(row, 10) / 10
+            for column in range(9):
+                v = column / 8
+                fold = math.sin(math.pi * v)
+                drop = (row - 10) / 2 * (0.34 + 0.61 * fold) if row > 10 else 0
+                vertices.append((x - .12 + 4.45 * u - drop * .08, -w + (i + v) * pitch,
+                                 z - 1.65 * u - .38 * math.sin(math.pi * u) * fold - drop))
+        faces = [(j, j + 1, j + 10, j + 9) for j in range(108) if j % 9 < 8]
+        m.solid(mat, vertices, faces, smooth=True, part="cloth-" + mat)
+        m.beam("coping", (x, -w+i*pitch, z+.08), (x+4.28, -w+i*pitch, z-1.55), .055)
     for sign in (-1, 1):
         m.beam("bronze", (x, sign * (w - 0.28), z - 4.25), (x + 4.17, sign * (w - 0.28), z - 1.84), 0.18)
 
 
 def window(m: Model, x: float, y: float, z: float, w: float, h: float, frame: str, t=IDENTITY) -> None:
-    m.box("lagoon", (x, y - w, z), (x + 0.16, y + w, z + h), t)
+    m.box("glass", (x, y - w, z), (x + 0.16, y + w, z + h), t)
     for j in (-1, 0):
-        for delta, width in ((.14, .13), (.26, .055)):
+        for delta, width in ((.14, .064), (.26, .038)):
             u = y+w*(j+delta)
             m.beam("glint", (x+.164, u, z+.16*h), (x+.164, u+.51*w, z+.62*h), width, t)
         for i in range(4):
@@ -59,6 +66,7 @@ def window(m: Model, x: float, y: float, z: float, w: float, h: float, frame: st
     for j in (-1, 0, 1):
         u = y + j * w
         m.box(frame, (x + 0.12, u - 0.12, z), (x + 0.43, u + 0.12, z + h), t)
+        m.box("bronze", (x + .12, u - .2, z + .16), (x + .23, u + .2, z + .7 * h), t)
     for v in (z, z + h * 0.7, z + h):
         m.box(frame, (x + 0.12, y - w - 0.13, v - 0.14), (x + 0.43, y + w + 0.13, v + 0.14), t)
     m.box("ivory", (x + 0.04, y - w - 0.3, z - 0.32), (x + 0.78, y + w + 0.3, z), t)
@@ -79,14 +87,16 @@ def tiles(m: Model, cx: float, z: float, d: int, w: int, mat: str) -> None:
             m.beam(mat, (x, 0, h), (x + side * 1.09, 0, h - 0.74), w * 2, depth=0.37)
             for y in range(-w, w + 1):
                 curve = []
-                for i in range(13):
-                    angle = math.pi*i/12
-                    offset = .24*math.cos(angle)
-                    crown = .23*math.sin(angle)
-                    curve.extend(((x, y+offset, h+.19+crown), (x+side*1.14, y+offset, h-.48+crown)))
-                faces: list[tuple[int, ...]] = [(k, k+1, k+3, k+2) for k in range(0, 24, 2)]
-                faces.append(tuple(range(1, 26, 2)))
-                m.solid(mat, curve, faces, smooth=True, part="pantiles-"+mat)
+                for course in range(5):
+                    u = course / 4
+                    for i in range(17):
+                        angle = math.pi*i/16
+                        curve.append((x + side * 1.14 * u, y + (.22 + .055*u)*math.cos(angle),
+                                      h + .19 - .67*u + (.24 + .09*u**3)*math.sin(angle)))
+                faces: list[tuple[int, ...]] = [(k, k+1, k+18, k+17) for k in range(68) if k % 17 < 16]
+                faces.append(tuple(range(68, 85)))
+                shade = mat + "-fired" if (19*y + 7*row + side) % 9 < 3 else mat
+                m.solid(shade, curve, faces, smooth=True, part="pantiles-"+shade)
     m.box(mat, (cx - 0.4, -w - 0.28, z + 0.6 * d), (cx + 0.4, w + 0.28, z + 0.6 * d + 0.53))
 
 
@@ -457,11 +467,7 @@ def shop(m: Model, kind: int) -> None:
         flowerpot(m, 6.42, 8.3)
 
 
-def render(kind: int, frame: Path) -> None:
-    scene = sprite_scene(48, 48, 36)
-    scene.render.resolution_percentage = 200
-    scene.render.threads = 8
-    getattr(scene, "cycles").samples = 48
+def palette() -> None:
     for name, color in (
         ("ivory", "#fff1cb"),
         ("teak", "#ac5c24"),
@@ -476,15 +482,41 @@ def render(kind: int, frame: Path) -> None:
         ("jade", "#146761"),
         ("wine", "#831437"),
         ("turquoise", "#009bad"),
-        ("lagoon", "#185676"),
         ("glint", "#549eb0"),
     ):
-        material(name, color, rough=0.32 if name == "lagoon" else 0.72)
+        ceramic = name in {"clay", "jade", "wine", "blue"}
+        material(name, color, rough=.39 if ceramic else .76, vary=.29, grain=2.4)
+        if name in {"ivory", "rose", "orange", "mango", "blue", "jade", "wine"}:
+            material("canvas-" + name, color, rough=.78, grain=9, bands=.19, vary=.2)
+        if name in {"clay", "jade", "wine"}:
+            material(name + "-fired", {"clay": "#a6462c", "jade": "#1a7970", "wine": "#713047"}[name],
+                     rough=.46, grain=2.8, vary=.31)
+    material("glass", "#214f64", rough=.22, metal=.26, grain=2.2)
+    material("paving", "#b9a485", rough=.76, grain=3.4, vary=.32)
+    material("paving-aged", "#a38d71", rough=.82, grain=3.4, vary=.28)
+    material("sandstone", "#e5d0af", rough=.71, blocks=.68, grain=3.2, vary=.25)
+    # Thin glazed surfaces catch the sun independently from the ceramic below.
+    for name in ("jade", "wine", "clay", "blue", "jade-fired", "wine-fired", "clay-fired"):
+        tree = MATERIALS[name].node_tree
+        assert tree is not None
+        shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+        socket(shader.inputs, "Coat Weight").default_value = .29
+        socket(shader.inputs, "Coat Roughness").default_value = .19
+
+
+def render(kind: int, frame: Path) -> None:
+    scene = sprite_scene(48, 48, 36)
+    scene.render.resolution_percentage = 200
+    scene.render.threads = 4
+    getattr(scene, "cycles").samples = 48
+    palette()
     m = Model()
     m.box("plinth", (-10, -10, -0.84), (10, 10, -0.21))
+    m.box("coping", (-10.12, -10.12, -.32), (10.12, 10.12, -.15))
     for i in range(-10, 10, 2):
         for j in range(-10, 10, 2):
-            m.box("sandstone", (i, j, -0.24), (i + 1.97, j + 1.97, 0))
+            mat = "paving-aged" if (13*i + 7*j + kind) % 7 < 2 else "paving"
+            m.box(mat, (i, j, -0.24), (i + 1.94, j + 1.94, 0))
     if kind in (3, 4):
         kiosk(m, kind)
     elif kind == 5:

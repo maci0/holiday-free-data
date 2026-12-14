@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from garden_render import sprite_scene, water
 from landmark_render import IDENTITY, ROOT, TURN, Model, lantern, material, render_frame, save_sheet, sphere
 from palm_render import palm
+from resort_render import pantiles
 
 
 def turn(a: float) -> Matrix:
@@ -47,10 +48,12 @@ def terrace(m, mat="paving", r=7.9):
     m.box("fort", (-r + 0.08, -r + 0.08, -0.7), (r - 0.08, r - 0.08, -0.11))
     m.box(mat, (-r + 0.23, -r + 0.23, -0.11), (r - 0.23, r - 0.23, 0))
     for side in range(4):
+        frame = turn(side * pi / 2)
         for i in range(10):
             length = (2 * r - 0.54) / 10
             y = length * i - r
-            m.box("coping", (r - 0.54, y, -0.38), (r, y + length - 0.02, 0.05), turn(side * pi / 2))
+            m.box("coping", (r - 0.54, y, -0.38), (r, y + length - 0.03, 0.05), frame)
+            m.box("marble" if i%2 else "sandstone", (r-.5, y+.21, .051), (r-.19, y+length-.23, .078), frame)
 
 
 def bed(m):
@@ -107,7 +110,8 @@ def court(m):
         for y in (-1.5, 1.5):
             m.box("sandstone", (5.84, y - 0.32, 0), (6.9, y + 0.32, 1.15), frame)
     for i, xy in enumerate(((-5.9, 4.58), (4.58, -5.9))):
-        palm(m, Random(15 + i), Vector((*xy, 0.14)), 6.7, 0.27 if i == 0 else -0.27, 3.33, False)
+        palm(m, Random(15 + i), Vector((*xy, 0.14)), 6.7, 0.27 if i == 0 else -0.27, 3.33,
+             False, detailed=True)
         flowers(m, (*xy, 0.42), 1.32, "coral")
 
 
@@ -115,7 +119,7 @@ def grove(m):
     terrace(m, "sand")
     rng = Random(181)
     for x, y, h, lean in ((-2, -2, 12, 0.08), (3, -2, 8, -0.38), (-1, 3, 7, 0.3)):
-        palm(m, rng, Vector((x, y, 0.09)), h, lean, h * 0.41, False)
+        palm(m, rng, Vector((x, y, 0.09)), h, lean, h * 0.41, False, detailed=True)
     for i in range(8):
         t = tau * i / 8
         p = (5.14 * cos(t), 5.14 * sin(t), 0.14)
@@ -220,6 +224,11 @@ def gazebo(m):
         for side in (-1, 1):
             m.beam("marble", (5.78, side * 2.4, 6.24), (5.78, side * 0.58, 8.43), 0.26, frame)
             m.beam("gold", (5.78, side * 2.4, 6.96), (5.78, side * 0.7, 8.43), 0.12, frame)
+        m.beam("bronze", (5.78, 0, 8.69), (5.78, 0, 7.6), .12, frame)
+        orb(m, "lamp", (5.78, 0, 7.56), (.29, .29, .4), frame)
+        m.box("deck", (2.68, -2.17, 1.07), (5.76, 2.17, 1.12), frame)
+        for j in range(5):
+            m.beam("gold", (2.68+j*.63, -2.17, 1.121), (2.68+j*.63, 2.17, 1.121), .04, frame)
         if i != 1:
             for z in (1.36, 3.12):
                 m.box("marble", (5.61, -2.42, z), (5.96, 2.42, z + 0.21), frame)
@@ -230,7 +239,7 @@ def gazebo(m):
                 m.box("teak", (5.17, end, 1), (5.43, end + 0.23, 2.1), frame)
             x, y, _ = frame @ Vector((6.16, 0, 0))
             flowers(m, (x, y, 1.05), 1.33, "pink" if i % 2 else "lilac")
-    canopy(m, ("violet",), 8, 7.52, 9.01, 3.26, scalloped=False)
+    canopy(m, ("violet", "plum"), 8, 7.52, 9.01, 3.26, scalloped=False)
     canopy(m, ("violet",), 8, 3.55, 10.64, 2.35, scalloped=False)
 
 
@@ -259,6 +268,9 @@ def playground(m):
             m.beam("aqua", (2, y, 1.6), (2, y * 0.6, 1.6), 0.19, frame)
             for j in range(2):
                 m.frustum("sun", (2, y * (0.63 + j * 0.2)), 0, 1.6, 0.084, 0.084, 12, frame)
+        if side in (2, 3):
+            for j in range(-3, 4):
+                m.box("sun" if j%2 else "marble", (1.95, j*.48-.16, .17), (2.1, j*.48+.16, 1.36), frame)
     m.taper("aqua", (-5.84, -5.84, 8.15), (-0.16, -0.16, 10.56), (0.04, 0.04))
     for i in range(6):
         r = 3.13 - i * 0.4
@@ -290,6 +302,8 @@ def playground(m):
         for side in (-0.82, 0.82):
             m.frustum("bronze", (x + side, 4.2), 1.6, 6.56, 0.064, 0.064, 12)
         m.box("orange", (x - 0.99, 3.69, 1.52), (x + 0.99, 4.71, 1.79))
+        for y in (3.82, 4.04, 4.28, 4.51):
+            m.beam("sun", (x-.85, y, 1.8), (x+.85, y, 1.8), .075)
     for x, y in ((5, -6), (4, -5), (5.5, -4.3)):
         m.frustum("courses", (x, y), 0, 1.35, 0.85, 0.64, 12)
         for j in range(6):
@@ -346,6 +360,10 @@ def stage(m):
     terrace(m, "path", 6.94)
     m.frustum("teak", (0, 0), 0.02, 1.07, 6.61, 6.61, 64)
     m.frustum("deck", (0, 0), 1.07, 1.34, 6.72, 6.72, 64)
+    for i in range(-10, 11):
+        y = i*.61
+        reach = sqrt(6.63**2-y*y)
+        m.beam("teak", (-reach, y, 1.342), (reach, y, 1.342), .045)
     stairs(m, 6.14, 2.57, 4, 1.34, TURN)
     frame = TURN @ Matrix.Translation((3, 0, 0))
     for side in (-1, 1):
@@ -359,6 +377,11 @@ def stage(m):
         pos = frame @ Vector((1.31, y, 1.32))
         flowers(m, pos, 1.12, "pink")
         m.frustum("sandstone", pos, 0, 1.44, 0.85, 0.95, 24)
+        amp = frame @ Matrix.Translation((-.3, side*4.35, 1.35))
+        m.box("slate", (-.77, -.64, 0), (.77, .64, 1.58), amp)
+        cone = amp @ Matrix.Translation((.78, 0, .77)) @ Matrix.Rotation(pi/2, 4, "Y")
+        m.frustum("bronze", (0, 0), 0, .075, .43, .43, 24, cone)
+        m.frustum("shadow", (0, 0), .072, .088, .34, .34, 24, cone)
     for i in range(32):
         x, y = -5.87 + 0.094 * (i - 15.5) ** 2 / 10, (i - 15.5) * 0.327
         m.frustum("velvet", (x, y), 1.28, 8.38, 0.36, 0.29, 18, TURN)
@@ -435,7 +458,10 @@ def carousel(m):
             orb(m, "gold", (0, 0.26 + j * 0.056, 0.26 + j * 0.177), (0.18, 0.18, 0.15), horse)
     canopy(m, ("coral", "sun"), 16, 5.17, 7.29, 3.83, frame)
     for i in range(48):
-        orb(m, "flame", (4.99, 0, 0.43), (0.12,) * 3, frame @ turn(tau * i / 48))
+        radial = frame @ turn(tau * i / 48)
+        orb(m, "flame", (4.99, 0, 0.43), (0.12,) * 3, radial)
+        if i%2 == 0:
+            orb(m, "lamp", (4.98, 0, 7.09), (0.14,) * 3, radial)
     for y in (-2.66, 2.23):
         x = -5.29
         m.box("deck", (x - 1.55, y - 1.83, 0), (x + 1.62, y + 1.83, 4.41))
@@ -449,7 +475,9 @@ def carousel(m):
                 0.41,
                 depth=0.19,
             )
-        m.taper("aqua", (x - 1.8, y - 2, 4.41), (x + 1.86, y + 2, 5.46), (0.04, 0.31))
+        kiosk = Matrix.Translation((x+.03, y, 4.41))
+        m.taper("aqua", (-1.83, -2, 0), (1.83, 2, 1.05), (0.04, 0.31), kiosk)
+        pantiles(m, "aqua", 1.83, 2, 1.05, .62, kiosk)
         flag(m, x, y, 5.46)
     for i in range(2):
         lantern(m, -4 + i * 9, 6.79, 0)
@@ -528,21 +556,13 @@ def museum(m):
     m.box("courses", (-7, -7.05, 0.03), (2.63, 7.05, 6.69))
     m.box("sandstone", (-7.15, -7.21, 0.1), (2.81, 7.21, 0.49))
     m.box("marble", (-7.21, -7.26, 6.31), (2.93, 7.26, 6.74))
-    m.taper("navy", (-7.47, -7.56, 6.74), (3.24, 7.56, 9.77), (0.54, 0.64))
-    for i in range(7):
-        r = i * 0.41
-        m.taper(
-            "navy",
-            (-7.5 + 0.78 * r, -7.58 + 0.86 * r, 6.7 + r),
-            (3.31 - 0.78 * r, 7.58 - 0.86 * r, 7.17 + r),
-            (0.91, 0.929),
-        )
-    m.box("navy", (-5.13, -4.98, 9.65), (0.95, 4.98, 9.84))
+    roof = Matrix.Translation((-2.12, 0, 6.74))
+    m.taper("navy", (-5.36, -7.56, 0), (5.36, 7.56, 3.1), (3.58/5.36, 3.58/7.56), roof)
+    pantiles(m, "navy", 5.36, 7.56, 3.1, 0, roof, terrace=3.58)
+    m.box("navy", (-3.68, -3.68, 3.07), (3.68, 3.68, 3.22), roof)
     for side in (-1, 1):
-        for i in range(-6, 7):
-            m.beam("slate", (-2.1+side*5.39, i*1.1, 6.92), (-2.1+side*3, i*.75, 9.85), .093)
-        for i in range(-4, 5):
-            m.beam("slate", (-2.1+i*1.1, side*7.59, 6.92), (-2.1+i*.65, side*5.02, 9.85), .093)
+        for end in (-1, 1):
+            m.beam("slate", (side*5.36, end*7.56, .2), (side*3.58, end*3.58, 3.24), .21, roof)
     for i in range(8):
         a = i*tau/8
         m.beam("gold", (-2+1.97*cos(a), 1.97*sin(a), 11.44), (-2, 0, 13.25), .058)
@@ -615,15 +635,18 @@ def museum(m):
 def render(kind: int, output: Path):
     scene = sprite_scene(36, 36, 24)
     scene.render.resolution_x = scene.render.resolution_y = 768
-    scene.render.threads = 8
+    scene.render.threads = 4
     # Cycles registers its settings at runtime.
     cycles = getattr(scene, "cycles")
-    cycles.samples = 64
+    cycles.samples = 64 if kind == 76 else 32
+    if kind != 76:
+        cycles.adaptive_threshold = .05
     cycles.max_bounces = 4
     for name, color in {
         "bark": "#a66136",
         "scar": "#dea457",
         "rib": "#dabf45",
+        "vein": "#bada55",
         "coconut": "#fa8722",
         "husk": "#932a14",
         "blade0": "#094e40",
@@ -641,6 +664,7 @@ def render(kind: int, output: Path):
         "foam": "#c9ffff",
         "velvet": "#b40825",
         "violet": "#81399b",
+        "plum": "#633479",
         "sun": "#ffb415",
         "orange": "#fc5e0c",
         "glassblue": "#1d5479",

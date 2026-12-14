@@ -107,27 +107,38 @@ def scaled_bounds(box: tuple[int, int, int, int], scale: int) -> tuple[int, int,
 
 
 def surface(size: tuple[int, int], scale: int) -> Image.Image:
-    return control_face(size, scale, "panel").copy()
+    metal = control_face(size, scale, "panel").convert("L")
+    return ImageOps.colorize(metal, "#433c35", "#fff6e1", "#b3aa97", midpoint=133)
 
 
 def inset_panel(draw: ImageDraw.ImageDraw, box: tuple[int,int,int,int], scale: int) -> None:
     left,top,right,bottom = box
-    for i, color in enumerate(("#f5f5f5", "#514e51", "#cccccc")):
+    for i, color in enumerate(("#f8edda", "#5a4f46", "#d6cbb8")):
         draw.rectangle(scaled_bounds((left+i,top+i,right-i,bottom-i),scale), fill=color)
-    draw.rectangle(scaled_bounds((left+2,top+2,right-2,top+2),scale),fill="#a7a7a7")
+    draw.rectangle(scaled_bounds((left+2,top+2,right-2,top+2),scale),fill="#a59a89")
 
 
 def bevel(image: Image.Image, box: tuple[int, int, int, int], pressed: bool,
           scale: int = 1, *, primary: bool = False) -> None:
     left, top, right, bottom = box
     size = (right-left+1, bottom-top+1)
-    face = "steel" if pressed else "gold" if primary else "silver"
-    image.paste(control_face(size, scale, face), (left*scale, top*scale))
+    if pressed:
+        face = "steel"
+        palette = ("#2a3d3e", "#d4e6db", "#94aba4")
+        top_edge, bottom_edge = "#586a67", "#bbcabc"
+    elif primary:
+        face = "gold"
+        palette = ("#5c4430", "#fff0bf", "#d2aa68")
+        top_edge, bottom_edge = "#fff1c4", "#926237"
+    else:
+        face = "silver"
+        palette = ("#51423a", "#fff5e2", "#c4b7a1")
+        top_edge, bottom_edge = "#fff3dc", "#92836e"
+    material = control_face(size, scale, face).convert("L")
+    image.paste(ImageOps.colorize(material, *palette, midpoint=136), (left*scale, top*scale))
     d = ImageDraw.Draw(image)
     # The native blitter crops the padding. Draw the rim inside the visible bounds.
-    d.rectangle(scaled_bounds(box, scale), outline="#433e3b", width=scale)
-    top_edge, bottom_edge = (("#625e58", "#bdb7a6") if pressed else
-                             ("#f7e9c5", "#8b6136") if primary else ("#e7e7df", "#8e897b"))
+    d.rectangle(scaled_bounds(box, scale), outline="#4f463d", width=scale)
     for y, color in ((top+1, top_edge), (bottom-1, bottom_edge)):
         d.rectangle(scaled_bounds((left+2, y, right-2, y), scale), fill=color)
 
@@ -345,9 +356,9 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         return image
     if name == "DATLISTE":
         # Both file lists blit 96×108 and draw black or white text at 15-pixel intervals.
-        rectangle((0, 0, w-1, h-1), fill="#767676")
+        rectangle((0, 0, w-1, h-1), fill="#687a74")
         for y in range(14, 106, 15):
-            rectangle((0, y, w-1, y), fill="#676566")
+            rectangle((0, y, w-1, y), fill="#586b64")
         return image
     if name in {"DATWIN2A", "DATWIN1C", "DATWIN1D"}:
         # The loader and file menu both discard six columns at the right.
@@ -360,8 +371,8 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         inset_panel(d, (left-2, 44, left+97, 155), scale)
         for y in (33, 167):
             for x in (left, left+66):
-                rectangle((x, y, x+27, y), fill="#8b8787")
-                rectangle((x, y+1, x+27, y+1), fill=HIGHLIGHT)
+                rectangle((x, y, x+27, y), fill="#827461")
+                rectangle((x, y+1, x+27, y+1), fill="#fcf0d9")
         x, y, side = (73, 1, 14) if loader else (35, 21, 24)
         folder = symbol("folder").resize((side*scale, side*scale), Image.Resampling.LANCZOS)
         image.paste(folder, (x*scale, y*scale), folder)
@@ -371,7 +382,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
         buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
         for left, top, right, bottom in buttons:
-            bevel(image, (left, top, right, bottom), False, scale)
+            bevel(image, (left, top, right, bottom), False, scale, primary=left == 106)
         return image
     if name == "SCHLRAHM":
         # The 442×330 movie frame surrounds a 432×320 playback panel.

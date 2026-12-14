@@ -10,28 +10,81 @@ import bpy
 from mathutils.noise import noise
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import Model, ROOT, material, render_frame, save_webp, setup
+from landmark_render import (
+    MATERIALS,
+    Model,
+    ROOT,
+    material,
+    render_frame,
+    save_webp,
+    setup,
+    socket,
+)
 
 
 def dune(x, y):
     swell = noise((x * 0.18, y * 0.18, 5))
     crest = x * 2.48 + y * 0.72 + 2.4 * swell + sin(0.7 * x)
-    return 0.28 * swell + (0.125 + 0.085 * sin(x * 0.4 + y)) * (
-        sin(crest) + 0.21 * sin(2 * crest)
+    return (
+        0.018 * sin(3.3 * crest + 8 * swell)
+        + 0.28 * swell
+        + (0.125 + 0.085 * sin(x * 0.4 + y)) * (sin(crest) + 0.21 * sin(2 * crest))
     )
 
 
 def crag(x, y):
     ridge = 0.29 * x + 0.13 * y + noise((x * 0.3, y * 0.24, 1))
-    return 0.46 * abs(sin(3 * ridge)) + sum(
-        noise((x * scale, y * scale, 3)) * weight
-        for scale, weight in ((0.18, 0.82), (0.54, 0.38), (1.42, 0.14), (3, 0.045))
+    return (
+        0.19 * abs(noise((x * 3.6, y * 4, 7)))
+        + 0.46 * abs(sin(3 * ridge))
+        + sum(
+            noise((x * scale, y * scale, 3)) * weight
+            for scale, weight in ((0.18, 0.82), (0.54, 0.38), (1.42, 0.14), (3, 0.045))
+        )
     )
+
+
+def fissures(name):
+    """Cut a fine network of dark cracks through the stone grain."""
+    tree = MATERIALS[name].node_tree
+    assert tree
+    shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    coords = next(n for n in tree.nodes if n.type == "TEX_COORD")
+    veins = tree.nodes.new("ShaderNodeTexVoronoi")
+    assert isinstance(veins, bpy.types.ShaderNodeTexVoronoi)
+    assert veins.inputs and veins.outputs
+    veins.feature = "DISTANCE_TO_EDGE"
+    socket(veins.inputs, "Scale").default_value = 2.1
+    tree.links.new(coords.outputs["Object"], veins.inputs["Vector"])
+    ramp = tree.nodes.new("ShaderNodeMapRange")
+    socket(ramp.inputs, "From Max").default_value = 0.047
+    socket(ramp.inputs, "To Min").default_value = 0.42
+    tree.links.new(veins.outputs["Distance"], ramp.inputs["Value"])
+    tint = tree.nodes.new("ShaderNodeMixRGB")
+    assert isinstance(tint, bpy.types.ShaderNodeMixRGB)
+    assert tint.inputs and tint.outputs
+    tint.blend_type = "MULTIPLY"
+    socket(tint.inputs, "Fac").default_value = 1
+    bump = tree.nodes.new("ShaderNodeBump")
+    socket(bump.inputs, "Distance").default_value = 0.021
+    socket(bump.inputs, "Strength").default_value = 0.59
+    for channel, node, key in (
+        ("Normal", bump, "Normal"),
+        ("Base Color", tint, "Color1"),
+    ):
+        assert node.inputs
+        source = socket(shader.inputs, channel).links[0].from_socket
+        assert source
+        tree.links.new(source, node.inputs[key])
+    tree.links.new(ramp.outputs["Result"], tint.inputs["Color2"])
+    tree.links.new(ramp.outputs["Result"], bump.inputs["Height"])
+    tree.links.new(tint.outputs["Color"], shader.inputs["Base Color"])
+    tree.links.new(bump.outputs["Normal"], shader.inputs["Normal"])
 
 
 def shell(model, x, y, z, angle, size):
     # Radiating folds and a scalloped lip on a half-buried cockle shell.
-    mesh = model.mesh("nacre")
+    mesh = model.mesh("nacre" if angle < pi else "coral")
     last = []
     for i in range(25):
         t = (i + 1) / 25
@@ -40,7 +93,7 @@ def shell(model, x, y, z, angle, size):
             a = j / 48 - 1
             rib = 0.5 + 0.5 * cos(12 * pi * a)
             r = t * size * (1 + 0.032 * rib)
-            h = sin(2.7 * t) * (0.37 - 0.24 * a * a + 0.053 * rib)
+            h = 0.009 * sin(54 * t) + sin(2.7 * t) * (0.37 - 0.24 * a * a + 0.053 * rib)
             v = mesh.verts.new(
                 (x + r * cos(angle + a), y + r * sin(angle + a), z + size * h)
             )
@@ -60,7 +113,17 @@ def render(rock, path, width=4096):
     getattr(scene, "cycles").max_bounces = 2
     material("strand", "#edcb8b", vary=0.23, rough=0.78, grain=11)
     material("nacre", "#fff1ce", vary=0.17, rough=0.33, grain=5)
-    material("basalt", "#796d56", vary=0.46, rough=0.84, grain=2.1, bands=0.28)
+    material("coral", "#ffb17b", vary=0.31, rough=0.31, grain=9)
+    if rock:
+        for stone, color in (
+            ("slate", "#455d68"),
+            ("sarsen", "#b7aa92"),
+            ("tuff", "#917c60"),
+            ("ahu", "#675446"),
+            ("basalt", "#635a4d"),
+        ):
+            material(stone, color, vary=0.54, rough=0.68, grain=7.6, bands=0.18)
+            fissures(stone)
     model = Model()
     height = crag if rock else dune
     mesh = model.mesh("basalt" if rock else "strand")
@@ -103,22 +166,38 @@ def render(rock, path, width=4096):
                     (0.73 + 0.21 * cos(i)) * r * sin(angle),
                 )
             )
+        # Round the exposed rims while preserving the broad fracture planes.
+        if rock and radius > 0.32:
+            outline = [
+                (0.75 * u + 0.25 * p, 0.75 * v + 0.25 * q)
+                for k, (u, v) in enumerate(outline)
+                for p, q in (outline[k - 1], outline[(k + 1) % sides])
+            ]
         model.loft(
             rng.choice(stones),
             [
                 [
-                    (x + u * s, y + v * s, z + radius * h + tilt * u + 0.13 * v)
+                    (
+                        x + u * s,
+                        y + v * s,
+                        z
+                        + radius * (h + 0.026 * sin(19 * u + 7 * v + 5 * h))
+                        + tilt * u
+                        + 0.13 * v,
+                    )
                     for u, v in outline
                 ]
                 for s, h in (
                     (0.77, -1.04),
                     (1, 0.04),
+                    (0.97, 0.22),
                     (0.91, 0.31),
+                    (0.79, 0.41),
                     (0.59, 0.49),
                     (0.3, 0.53),
                 )
             ],
-            smooth=False,
+            smooth=rock,
         )
     model.finish({})
     render_frame(path)

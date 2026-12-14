@@ -11,30 +11,32 @@ import bpy
 from mathutils import Euler, Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import IDENTITY, ROOT, Model, material, render_frame, save_sheet, setup, sphere
+from landmark_render import IDENTITY, MATERIALS, ROOT, Model, material, render_frame, save_sheet, setup, socket, sphere
 from village_render import model_for, palette
 
 ART = ROOT / "art"
 NAMES = tuple(g.attrib["id"] for g in ElementTree.parse(ART / "menu-icons.svg").getroot().findall("{*}g"))
 PAINT = {
-    "ink": "#282c2e",
-    "pine": "#176840",
-    "mint": "#65aa43",
-    "field": "#86bc3b",
-    "paper": "#fff1d3",
-    "brass": "#eca231",
-    "honey": "#ffcf52",
-    "rim": "#825227",
-    "tile": "#c64521",
-    "scarlet": "#df2e1e",
-    "lagoon": "#127d91",
-    "ocean": "#134d72",
-    "sky": "#60becb",
-    "tin": "#a5b5b5",
-    "steel": "#4d6066",
-    "white": "#fafff6",
+    "ink": "#20292b",
+    "pine": "#155a42",
+    "mint": "#639a45",
+    "field": "#86aa25",
+    "paper": "#f5e4c2",
+    "brass": "#d99838",
+    "honey": "#ffcf63",
+    "rim": "#774426",
+    "tile": "#b54128",
+    "scarlet": "#d93729",
+    "lagoon": "#137a84",
+    "ocean": "#153953",
+    "sky": "#68bac3",
+    "tin": "#a1b4b5",
+    "steel": "#485b62",
+    "white": "#f5faf2",
     "walnut": "#6d3823",
     "sand": "#d39c5c",
+    "leather": "#b26932",
+    "asphalt": "#38454a",
 }
 
 
@@ -53,7 +55,22 @@ class Badge(Model):
         self.box(mat, (x - w / 2, y - h / 2, z), (x + w / 2, y + h / 2, z + depth), transform)
 
     def disc(self, mat, r, z=0, x=0, y=0, depth=1):
-        self.frustum(mat, (x, y), z, z + depth, r, r, 96)
+        self.frustum(mat, (x, y), z, z + depth, r, r, 48)
+
+    def ring(self, mat, outer, inner, z, depth, x=0, y=0):
+        n = 72
+        edge = min(depth, outer - inner) * .26
+        profile = ((inner+edge, z), (outer-edge, z), (outer, z+edge), (outer, z+depth-edge),
+                   (outer-edge, z+depth), (inner+edge, z+depth), (inner, z+depth-edge), (inner, z+edge))
+        circle = [(math.cos(i*math.tau/n), math.sin(i*math.tau/n)) for i in range(n)]
+        points = [(x+r*u, y+r*v, h) for r, h in profile for u, v in circle]
+        faces = []
+        for i in range(len(profile)):
+            lo, hi = i*n, ((i+1) % len(profile))*n
+            for j in range(n):
+                k = (j+1) % n
+                faces.append((lo+j, lo+k, hi+k, hi+j))
+        self.solid(mat, points, faces, smooth=True, part=f"ring-{mat}")
 
     def rod(self, mat, x, y, u, v, width, z=1):
         self.beam(mat, (x, y, z), (u, v, z), width, depth=min(width, 1.5))
@@ -66,17 +83,19 @@ class Badge(Model):
 
 def notebook(m: Badge, name):
     if name == "folder":
-        m.plate("brass", 0, 0, 20, 13, -2)
-        m.plate("brass", -6, 7, 8, 2.8, -2)
+        outline = [(-10, -6.5), (-10, 5.5), (-9, 6.7), (-8.6, 8), (-2.8, 8), (-1.4, 6.7), (10, 6.7),
+                   (10, -6.5), (9, -7.5), (-9, -7.5)]
+        m.prism("walnut", outline, -2.2, -.75)
+        m.prism("leather", outline, -.75, -.4)
         for i in range(3):
             m.plate("paper", 0, 0, 17.5, 13, -1 + i * 0.6, 0.48, turn(0.14 - 0.09 * i))
-        m.plate("brass", 0, -1.9, 20, 10.7, 0.6, 1.4, Matrix.Rotation(0.12, 4, "X"))
+        m.taper("leather", (-10, -7.3, .1), (10, 3.45, 2.1), (.985, .96), Matrix.Rotation(.09, 4, "X"))
         m.plate("rim", 0, 3.3, 20, 0.6, 2.32)
         m.plate("paper", -4.9, 0.8, 6.6, 2.45, 2.16, 0.4)
         m.plate("rim", -5.4, 1.08, 4.3, .26, 2.56, .06)
         m.plate("rim", -6.2, .51, 2.7, .16, 2.56, .06)
         for i in range(27):
-            m.plate("honey", (i-13)*.68, -6.39, .44, .1, 1.46, .1)
+            m.plate("paper", (i-13)*.68, -6.39, .44, .12, 1.56, .1)
         for x in (-8.7, 8.7):
             m.disc("rim", 0.38, 1.31, x, -5.45, 0.2)
         m.plate("rim", 4, -4.7, 6.1, 0.52, 1.56, 0.18)
@@ -84,7 +103,9 @@ def notebook(m: Badge, name):
     m.plate("walnut" if name == "ledger" else "steel", 0, 0, 16, 18, -1)
     m.plate("paper", 0, 0, 15.5, 17.5)
     if name == "news":
-        m.plate("tile", 0, 6.05, 13.4, 3, 1)
+        m.plate("tile", 0, 6.05, 13.4, 3, 1, .24)
+        for i, width in enumerate((2.65, 1.6, 2.35, 1.3)):
+            m.plate("paper", -4.65+i*3.1, 6.05, width, 1.2, 1.25, .08)
         m.plate("ocean", -3.6, 0.85, 6, 5.2, 1)
         m.prism("mint", [(-6.5, -1.6), (-4, 2.4), (-2.4, 0.4), (-0.7, 1), (-0.7, -1.6)], 2, 2.3)
         m.disc("honey", 0.85, 2, -1.8, 2)
@@ -112,12 +133,13 @@ def notebook(m: Badge, name):
 def tools(m: Badge, name):
     if name == "settings":
         for i in range(10):
-            m.plate("steel", 0, 8.1, 3.2, 3.8, -0.1, 2, turn(i * math.tau / 10))
+            m.prism("steel", [(-2, 6.7), (2, 6.7), (1.37, 10.1), (-1.37, 10.1)], -.2, 2.35,
+                    turn(i*math.tau/10))
         m.disc("steel", 8, -0.2, depth=2.3)
-        m.disc("tin", 7.6, 2)
-        m.disc("rim", 5.2, 3)
-        m.disc("brass", 4.8, 3.9)
-        m.disc("ink", 3.15, 4.8)
+        m.ring("tin", 7.6, 5.05, 2, 1.2)
+        m.ring("rim", 5.3, 3.01, 2.25, 1.14)
+        m.ring("brass", 4.8, 3.12, 3.02, 1.18)
+        m.disc("ink", 3.17, 1.4, depth=.4)
         for i in range(6):
             m.frustum("steel", (0, 6.24), 3, 3.54, 0.6, 0.51, 6, turn(i * math.pi / 3))
             m.plate("ink", 0, 6.24, .66, .16, 3.54, .08, turn(i*math.pi/3))
@@ -151,11 +173,14 @@ def tools(m: Badge, name):
                 Matrix.Translation((0, 0, 0.75 if j == 0 else -0.1)) @ Matrix.Rotation(0.06 * j, 4, "Y"),
             )
         m.prism("pine", [(-8, -2), (-4, 3), (1, 1), (6, 5), (8, 1), (2, -4), (-7, -5)], 2, 2.55)
+        for x in (-3, 3):
+            m.rod("tin", x, -6.9, x, 6.9, .19, 1.9)
         for x, y, u, v in ((-6, -3, -3, -1), (-3, -1, -4, 1), (-3, -1, 4, 0)):
             m.rod("sand", x, y, u, v, .46, 2.54)
-        m.prism("scarlet", [(-2, 4), (6, 4), (2, -4)], 2.55, 3.7)
-        m.disc("scarlet", 4, 2.55, 2, 4, 1.3)
-        m.disc("paper", 1.8, 3.8, 2, 4)
+        m.prism("tile", [(-1.7, 4), (6, 4), (2, -4.5)], 2.55, 3.8)
+        sphere(m, "scarlet", (2, 3.6, 3.4), (4, 4, 1.85), IDENTITY)
+        m.ring("tile", 2.2, 1.66, 4.92, .42, 2, 4)
+        m.disc("paper", 1.74, 4.9, 2, 4, .54)
     elif name in ("raise", "lower"):
         m.prism("walnut", [(-10, -5.6), (-10, -7.4), (0, -10.1), (10, -7.4), (10, -5.6)], 0, 1.35)
         m.prism("mint", [(-10, -5.6), (0, -8.3), (10, -5.6), (0, -2.9)], 1.35, 2.18)
@@ -186,9 +211,12 @@ def tools(m: Badge, name):
         m.rod("rim", 3.9, -3.28, 6.75, -6.7, 3.32, 2.22)
         m.disc("brass", 0.7, 3.72, -2, 5, 0.25)
     elif name == "dining":
-        for r, z, mat in [(6, 0, "steel"), (5.7, 1, "white"), (4.3, 2, "paper"), (3.7, 2.3, "tile")]:
-            m.disc(mat, r, z)
-        m.disc("honey", 2.5, 3)
+        m.disc("steel", 6.19, depth=.75)
+        m.disc("paper", 5.91, .58, depth=.56)
+        m.ring("white", 5.9, 4.35, .76, .85)
+        m.ring("lagoon", 4.59, 4.24, 1.24, .17)
+        sphere(m, "tile", (0, 0, 1.67), (3.27, 3.22, .91), IDENTITY)
+        sphere(m, "honey", (.24, -.1, 2.5), (2.32, 2.1, .86), IDENTITY)
         for x in (-8, 8):
             m.plate("steel", x, -3, 1.9, 12, -0.5, 1.1)
         for i in (-1, 0, 1):
@@ -223,7 +251,7 @@ def tools(m: Badge, name):
             )
         m.disc("brass", 0.8, 2, 1.8, 8)
     elif name == "path":
-        for w, mat, z in [(5, "sand", 0), (3.6, "steel", 1)]:
+        for w, mat, z in [(5, "sand", 0), (3.6, "asphalt", 1)]:
             m.prism(
                 mat,
                 [(-6 - w, -9), (-6 + w, -9), (6 + w, 1), (6 + w, 9), (6 - w, 9), (6 - w, 4), (-6 - w, -5)],
@@ -262,11 +290,13 @@ def tools(m: Badge, name):
             for j in range(5):
                 m.frustum("ocean", (i * 1.34, 3 - j * 1.37), 2.32, 2.7, 0.28, 0.28, 12, t)
     elif name in ("harbor", "sailboat"):
-        m.prism("ocean", [(-10, -2), (10, -2), (6, -7), (-7, -7)], 0, 2)
+        stern = [(-8.3, -5.4), (-5.75, -7), (6, -7), (8, -5.35), (10, -2), (-10, -2)]
+        m.loft("ocean", [[(x * taper, -4 + (y+4)*taper, z) for x, y in stern]
+                         for z, taper in ((-.4, .86), (.32, .94), (1.85, 1), (2.25, .99))], smooth=False)
         m.plate("scarlet", 0, -2.4, 19, 1.6, 2)
         for i in range(-2, 3):
-            m.disc("brass", .72, 2, i*2.7, -4.62, .18)
-            m.disc("paper", 0.51, 2.1, i * 2.7, -4.62, 0.25)
+            m.ring("brass", .82, .54, 1.84, .49, i*2.7, -4.62)
+            m.disc("paper", .57, 1.97, i*2.7, -4.62, .16)
         m.rod("brass", -9.8, -1.4, 9.8, -1.4, .22, 2.15)
         for i in range(-5, 6):
             m.rod("tin", i*1.86, -1.4, i*1.86, -.48, .13, 2.1)
@@ -280,8 +310,11 @@ def tools(m: Badge, name):
                 m.plate("ink", i, 7.7, 3.2, 1.4, 1)
         else:
             m.plate("walnut", 1, 4, 0.75, 12)
-            m.prism("paper", [(-9, 0), (0, 10), (0, 0)], 1, 2)
-            m.prism("scarlet", [(2, 0), (2, 9), (8, 0)], 1, 2)
+            for sail, tip, foot, clew in (("paper", (-.1, 10), (-.1, -.1), (-9, -.1)),
+                                         ("scarlet", (2, 8.7), (2, -.1), (9, -.1))):
+                centre = tuple((a+b+c)/3 for a, b, c in zip(tip, foot, clew))
+                m.solid(sail, [(*tip, .8), (*clew, 1), (*foot, 1.17), (*centre, 3.12)],
+                        [(0, 1, 3), (1, 2, 3), (2, 0, 3)], smooth=True)
     else:
         raise KeyError(name)
 
@@ -315,9 +348,10 @@ def controls(m: Badge, name):
         if name == "checked":
             checkmark(m, 0.74, 2)
     elif name in ("pause", "info", "compass", "locate"):
-        m.disc("rim", 10)
-        m.disc("brass", 9.6, 1)
-        m.disc("ocean" if name != "pause" else "pine", 8.45, 2)
+        m.disc("rim", 10, depth=1.36)
+        m.disc("ocean" if name != "pause" else "pine", 8.62, 1.18, depth=1.26)
+        m.ring("brass", 9.94, 8.25, 1.02, 1.58)
+        m.ring("rim", 8.55, 8.15, 2.33, .34)
         for i in range(48):
             m.plate("rim" if i%4 else "honey", 0, 9.02, .15 if i%4 else .4, .57, 2, .11, turn(i*math.tau/48))
         if name == "pause":
@@ -425,8 +459,11 @@ def controls(m: Badge, name):
         m.plate("tin", 0, 4, 20, 4, 2)
         m.plate("steel", 1, 7.4, 8, 3)
         m.plate("tile", -7, 7.25, 3.6, 2)
-        for z, mat in enumerate(("tin", "steel", "ocean", "lagoon")):
-            m.disc(mat, 6 - z, 2 + z, 1, 0)
+        m.disc("ink", 6.02, 1.9, 1, depth=2.1)
+        m.ring("tin", 6.16, 5.16, 2.48, 1.19, 1)
+        m.ring("steel", 5.54, 4.02, 3.29, 1.6, 1)
+        m.ring("ocean", 4.18, 3.41, 4.34, .85, 1)
+        sphere(m, "lagoon", (1, 0, 4.65), (3.47, 3.47, 1.15), IDENTITY)
         m.plate("ink", -6, 4.2, 4.4, 2.21, 3)
         m.plate("sky", -6, 4.2, 3.78, 1.54, 4)
         for i in range(36):
@@ -465,12 +502,52 @@ def checkmark(m, scale, z):
     )
 
 
+def enamel_materials():
+    metals = {"brass": .61, "tin": .63, "steel": .43, "rim": .27}
+    enamel = {"pine", "mint", "tile", "scarlet", "lagoon", "ocean", "honey", "white"}
+    soft = {"leather", "paper", "field", "asphalt"}
+    for name, rgb in PAINT.items():
+        metal = metals.get(name, 0)
+        rough = .32 if metal else .76 if name in soft else .44
+        material(name, rgb, metal=metal, rough=rough, vary=.13 if name in soft else .073,
+                 grain=3.7 if name in soft else 1.65)
+        if name in enamel:
+            tree = MATERIALS[name].node_tree
+            assert tree is not None
+            shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+            socket(shader.inputs, "Coat Weight").default_value = .26
+            socket(shader.inputs, "Coat Roughness").default_value = .28
+            bump = next(node for node in tree.nodes if node.type == "BUMP")
+            socket(bump.inputs, "Distance").default_value = .034
+
+
+def badge_lighting(scene: bpy.types.Scene) -> None:
+    key = scene.objects["sun"]
+    key.rotation_euler = Vector((-0.85, 1.1, 1.6)).to_track_quat("Z", "Y").to_euler()
+    sun = key.data
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.energy = 2.8
+    sun.angle = math.radians(9)
+    for name, position, color, energy, size in (
+        ("cool fill", (11, -9, 19), (.68, .85, 1), 345, 15),
+        ("warm rim", (5, 14, 14), (1, .78, .55), 520, 8),
+    ):
+        data = bpy.data.lights.new(name, "AREA")
+        assert isinstance(data, bpy.types.AreaLight)
+        data.energy, data.color, data.size = energy, color, size
+        light = bpy.data.objects.new(name, data)
+        light.location = position
+        light.rotation_euler = (-Vector(position)).to_track_quat("-Z", "Y").to_euler()
+        scene.collection.objects.link(light)
+
+
 def render(name: str, path: Path) -> None:
-    setup(32)
+    setup(24)
     scene = bpy.context.scene
     assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
     scene.render.resolution_x = scene.render.resolution_y = 880
-    scene.render.threads = 16
+    scene.render.threads = 4
+    getattr(scene, "cycles").adaptive_threshold = .04
     scene.camera.data.shift_y = 0
     models = {"cabin": 1, "hotel": 12, "park": 16}
     if name not in models:
@@ -478,8 +555,7 @@ def render(name: str, path: Path) -> None:
             Euler((0.21, -0.16, 0)) if name not in NAMES[32:50] else Euler((0.08, 0, 0))
         )
         scene.camera.location = scene.camera.rotation_euler.to_matrix() @ Vector((0, 0, 100))
-        sun = scene.objects["sun"]
-        sun.rotation_euler = Vector((-0.8, 1.2, 1.55)).to_track_quat("Z", "Y").to_euler()
+        badge_lighting(scene)
     m = Badge()
     if name == "shop":
         palette()
@@ -510,11 +586,7 @@ def render(name: str, path: Path) -> None:
         }[name]
         m.finish({k: 0.06 for k in m.parts if not k.startswith("blade")})
     else:
-        for mat, rgb in PAINT.items():
-            metal = mat in ("brass", "tin", "steel", "rim")
-            material(
-                mat, rgb, metal=0.32 if metal else 0.03, rough=0.36 if metal else 0.56, vary=0.13, grain=2.4
-            )
+        enamel_materials()
         scene.camera.data.ortho_scale = 32
         if name in ("news", "ledger", "folder"):
             notebook(m, name)
