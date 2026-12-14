@@ -30,7 +30,7 @@ def settings_art(size: tuple[int, int], name: str) -> Image.Image:
     if name in SETTINGS_BUTTONS:
         pressed = name.endswith("PR")
         primary = name.startswith("OPTKN")
-        bevel(draw, (0, 0, width-1, height-1), pressed, s, primary=primary)
+        bevel(image, (0, 0, width-1, height-1), pressed, s, primary=primary)
         return image
 
     image.paste(title_bar((340,20),s),(s,0))

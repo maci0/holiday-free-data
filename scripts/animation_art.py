@@ -14,11 +14,11 @@ from utility_animation import (
     SCALE as UTILITY_SCALE, SEQUENCES as UTILITY_SEQUENCES,
     gallery_position as utility_position, SPORT_GALLERY_SIZE, SPORT_SEQUENCES, SPORT_SIZES,
 )
-from venue_animation import FRAME_SIZES as VENUE_FRAME_SIZES, SEQUENCES as VENUE_SEQUENCES, venue_frame
-from resort_animation import (
-    BLANK_FRAMES, FRAME_SIZES as RESORT_FRAME_SIZES, RESORT_SEQUENCES,
-    WIREFRAMES, resort_frame,
+from venue_animation import (
+    BLANK_FRAMES, FRAME_SIZES as RENDER_SIZES, RENDER_SCALE, RESORT_SEQUENCES, SEQUENCES as VENUE_SEQUENCES,
+    SHEETS as VENUE_SHEETS, sign_text,
 )
+from resort_animation import FRAME_SIZES as WIRE_SIZES, WIREFRAMES, wireframe
 
 
 SHEETS = {3:"GRANIM2",5:"AUTO",11:"GROUNDAN"}
@@ -38,6 +38,8 @@ def pack_frames(sizes: dict[int, tuple[int, int]], width: int, y: int, bank: int
     return rows
 
 
+VENUE_FRAME_SIZES = {i: RENDER_SIZES[i] for group in VENUE_SEQUENCES for i in group}
+RESORT_FRAME_SIZES = {i: RENDER_SIZES[i] for group in RESORT_SEQUENCES for i in group} | WIRE_SIZES
 UTILITY_METRICS = pack_frames(UTILITY_FRAME_SIZES, *LEGACY_UTILITY_EXTENT, 3)
 VENUE_METRICS = pack_frames(VENUE_FRAME_SIZES, 632, max(row[3] + row[0] for row in UTILITY_METRICS.values()), 3)
 RESORT_METRICS = pack_frames(RESORT_FRAME_SIZES, 632, max(row[3] + row[0] for row in VENUE_METRICS.values()), 3)
@@ -213,6 +215,21 @@ def utility_renders(art: Path) -> dict[int, Image.Image]:
     return frames
 
 
+def venue_renders(art: Path) -> dict[int, Image.Image]:
+    frames = {}
+    for name, groups in VENUE_SHEETS:
+        positions, (width, height) = appended_gallery((0, 0), groups, RENDER_SIZES)
+        with Image.open(art / (name + ".webp")) as renders:
+            assert renders.mode == "RGBA" and renders.size == (width * RENDER_SCALE, height * RENDER_SCALE)
+            for frame, (x, y) in positions.items():
+                w, h = RENDER_SIZES[frame]
+                if not h:
+                    continue
+                tile = renders.crop((x*RENDER_SCALE, y*RENDER_SCALE, (x+w)*RENDER_SCALE, (y+h)*RENDER_SCALE))
+                frames[frame] = tile.resize((w*UTILITY_SCALE, h*UTILITY_SCALE), Image.Resampling.LANCZOS)
+    return frames
+
+
 def native_sprite(
     master: Image.Image, size: int | tuple[int, int], *, rendered_frame: int | None = None,
 ) -> tuple[Image.Image, Image.Image]:
@@ -226,8 +243,13 @@ def native_sprite(
     if rendered_frame in HARBOR_FRAMES or rendered_frame in WINDSURF_FRAMES:
         coverage = 64
         ink.paste((84, 174, 196), mask=alpha.point(lambda a: max(0, 250 - a * 2)))
+    elif rendered_frame in range(339, 359):
+        # The twin hoist cables cover as little as a tenth of a pixel.
+        coverage = 24
     elif rendered_frame in SHADOW_FRAMES:
         ink = Image.new("RGB", native.size, SHADOW_COLOR)
+    if rendered_frame in RENDER_SIZES:
+        sign_text(ink, rendered_frame)
     silhouette = alpha.point(lambda a: 255 if a >= coverage else 0)
     color = Image.new("RGB", native.size)
     color.paste(ink, mask=silhouette)
@@ -240,9 +262,7 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
     bank = next(index for index,filename in SHEETS.items() if filename==name)
     sheet = Image.new("RGB",EXTENTS[bank])
     fleet = fleet_frames(art) if bank == 5 else {}
-    utilities = utility_renders(art) if bank == 3 else {}
-    secondary_frames = {frame: (sequence, phase) for sequence, group in enumerate(SECONDARY_SEQUENCES)
-                        for phase, frame in enumerate(group)}
+    secondary = utility_renders(art) | venue_renders(art) if bank == 3 else {}
     gallery_width, gallery_height = SECONDARY_GALLERY_SIZE
     secondary_master = None
     if bank == 3:
@@ -267,17 +287,15 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
             gallery_x, gallery_y = FIELD_POSITIONS[frame]
             field_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
             color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in fleet else None)
-        elif secondary_master is not None and frame in secondary_frames:
-            sequence, phase = secondary_frames[frame]
-            if frame in UTILITY_FRAME_SIZES:
-                master = utilities[frame]
-            elif frame in VENUE_FRAME_SIZES:
-                master = venue_frame(sequence - len(UTILITY_SEQUENCES), phase)
+        elif secondary_master is not None and frame in SECONDARY_POSITIONS:
+            if frame in WIRE_SIZES:
+                group = next(i for i, frames in enumerate(WIREFRAMES) if frame in frames)
+                master = wireframe(group, frame-WIREFRAMES[group].start).image
             else:
-                master = resort_frame(frame)
+                master = secondary[frame]
             gallery_x, gallery_y = SECONDARY_POSITIONS[frame]
             secondary_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in utilities else None)
+            color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in secondary else None)
         elif sport_master is not None and frame in SPORT_POSITIONS:
             left, top = SPORT_POSITIONS[frame]
             master = sport_master.crop((left * UTILITY_SCALE, top * UTILITY_SCALE,

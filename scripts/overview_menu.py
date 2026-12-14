@@ -67,7 +67,7 @@ def map_menu_bitmap(size: tuple[int,int], pressed_atlas: bool, scale: int = 1) -
         draw.rectangle(scaled_bounds((0,0,size[0]-1,15),scale), fill="#d0d0d0", outline="#757575", width=scale)
     for icon, (x, y, _, _) in zip(LAYER_ICONS, layer_row(left, top), strict=True):
         image.paste(native_icon(icon, (32,32), pressed_atlas, scale=scale), (x*scale, y*scale))
-    bevel(draw, (left+180,top,left+274,top+31), pressed_atlas, scale)
+    bevel(image, (left+180,top,left+274,top+31), pressed_atlas, scale)
     return image
 
 

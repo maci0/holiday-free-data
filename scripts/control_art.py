@@ -1,7 +1,7 @@
 """Draw period-appropriate beveled controls at their native dimensions."""
 from PIL import Image, ImageDraw, ImageOps
 
-from main_toolbar import application_icon, gradient, icon_tile, native_icon, symbol, title_bar
+from main_toolbar import application_icon, control_face, gradient, icon_tile, native_icon, symbol, title_bar
 
 INK = "#333132"
 HIGHLIGHT = "#f7f7f7"
@@ -71,18 +71,7 @@ def scaled_bounds(box: tuple[int, int, int, int], scale: int) -> tuple[int, int,
 
 
 def surface(size: tuple[int, int], scale: int) -> Image.Image:
-    """Brushed silver frame with a raised rim."""
-    w, h = size
-    image = gradient((w*scale,h*scale), "#dadada", "#c2c2c2", "#aaa8aa")
-    draw = ImageDraw.Draw(image)
-    for inset, shade in enumerate(("#3d393a", "#ffffff", "#8b8787")):
-        draw.rectangle(scaled_bounds((inset, inset, w-inset-1, h-inset-1), scale),
-                       outline=shade, width=scale)
-    for x in (4, w-5):
-        for y in (4, h-5):
-            draw.rectangle(scaled_bounds((x-1,y-1,x+1,y+1), scale), fill="#696568")
-            draw.rectangle(scaled_bounds((x,y,x,y), scale), fill="#f8f5ef")
-    return image
+    return control_face(size, scale, "panel").copy()
 
 
 def inset_panel(draw: ImageDraw.ImageDraw, box: tuple[int,int,int,int], scale: int) -> None:
@@ -92,31 +81,14 @@ def inset_panel(draw: ImageDraw.ImageDraw, box: tuple[int,int,int,int], scale: i
     draw.rectangle(scaled_bounds((left+2,top+2,right-2,top+2),scale),fill="#a7a7a7")
 
 
-def bevel(draw: ImageDraw.ImageDraw, box: tuple[int, int, int, int], pressed: bool,
+def bevel(image: Image.Image, box: tuple[int, int, int, int], pressed: bool,
           scale: int = 1, *, primary: bool = False) -> None:
     left, top, right, bottom = box
-    edge, lip = ("#484448", "#747174") if pressed else ("#494649", "#ffffff")
-    if primary and not pressed:
-        lip = "#fff4bf"
-    draw.rounded_rectangle(scaled_bounds(box, scale), radius=3*scale, fill=edge)
-    draw.rounded_rectangle(scaled_bounds((left+1,top+1,right-1,bottom-1),scale),
-                           radius=2*scale, fill=lip)
-    draw.rectangle(scaled_bounds((left+2,bottom-2,right-2,bottom-1),scale),
-                   fill="#eaeaea" if pressed else "#797678")
-    colors = ((142, 139, 141), (178, 175, 177), (204, 201, 202)) if pressed else (
-        ((255, 238, 189), (226, 194, 135), (193, 154, 98)) if primary else
-        ((236, 236, 236), (197, 197, 197), (164, 164, 164)))
-    height = (bottom-top-3)*scale
-    for i in range(height):
-        t = i / height
-        a,b = colors[:2] if t < .45 else colors[1:]
-        amount = t/.45 if t < .45 else (t-.45)/.55
-        color = tuple(round(u+(v-u)*amount) for u,v in zip(a,b,strict=True))
-        y = (top+2)*scale+i
-        draw.line(((left+2)*scale, y, (right-1)*scale-1, y), fill=color)
-    if not pressed and bottom-top >= 18:
-        draw.line(((left+4)*scale, (top+2)*scale, (right-4)*scale, (top+2)*scale),
-                  fill="#fff7cf" if primary else "#f0f0f0", width=max(1,scale//2))
+    size = (right-left+1, bottom-top+1)
+    face = "steel" if pressed else "gold" if primary else "silver"
+    image.paste(control_face(size, scale, face), (left*scale, top*scale))
+    # The native blitter crops padding at the last visible column.
+    ImageDraw.Draw(image).rectangle(scaled_bounds(box, scale), outline="#433e3b", width=scale)
 
 
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
@@ -196,10 +168,10 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         image.paste(close_icon((16, 16), scale), (0, 0))
         inset_panel(d, (6,22,178,52), scale)
         for left in (10, 98):
-            bevel(d, (left, 61, left + 78, 76), pressed=False, scale=scale, primary=left == 98)
+            bevel(image, (left, 61, left + 78, 76), pressed=False, scale=scale, primary=left == 98)
         return image
     if name == "BILBUTPR":
-        bevel(d, (0, 0, 78, 15), pressed=True, scale=scale)
+        bevel(image, (0, 0, 78, 15), pressed=True, scale=scale)
         return image
     if name == "WASNUN":
         # The message sits at y 21 and the progress bar at (50, 60, 100, 20); see WASNUN.PAS.
@@ -231,7 +203,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                 rectangle((x, 14, x, 14), fill="white")
         return image
     if name in {"MENUBU", "MENUBUPR"}:
-        bevel(d, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR", scale=scale)
+        bevel(image, (0, 0, w - 1, h - 1), pressed=name == "MENUBUPR", scale=scale)
         return image
     if name == "MENU":
         # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
@@ -264,7 +236,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     if name in {"AUKTFENS", "AUKTKNOP"}:
         # All auction text is white. Only the 102×26 face is copied on press.
         if name == "AUKTKNOP":
-            bevel(d, (0, 0, 101, 25), True, scale)
+            bevel(image, (0, 0, 101, 25), True, scale)
             return ImageOps.colorize(image.convert("L"), "#190f0b", "#a75d36", "#502114")
         image = gradient(image.size, "#bf794d", "#9c5233", "#65301c")
         d = ImageDraw.Draw(image)
@@ -339,7 +311,7 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
         buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
         for left, top, right, bottom in buttons:
-            bevel(d, (left, top, right, bottom), False, scale)
+            bevel(image, (left, top, right, bottom), False, scale)
         return image
     if name == "SCHLRAHM":
         # The 442×330 movie frame surrounds a 432×320 playback panel.
@@ -371,7 +343,7 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
     image = surface(size, scale)
     draw = ImageDraw.Draw(image)
     if name == "SABUPR":
-        bevel(draw, (0, 0, 75, 15), pressed=True, scale=scale)
+        bevel(image, (0, 0, 75, 15), pressed=True, scale=scale)
         return image
 
     # SabotageControlBounds in src/data/SCHIRM.INC has exclusive right and bottom edges.
@@ -393,7 +365,7 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
     for top in (130, 158):
         image.paste(gradient((157*scale,14*scale), "#e3eeee", "#c4d9d9", "#afc5c4"), (244*scale, top*scale))
     for left in (244, 325):
-        bevel(draw, (left, 191, left + 75, 206), pressed=False, scale=scale, primary=left == 325)
+        bevel(image, (left, 191, left + 75, 206), pressed=False, scale=scale, primary=left == 325)
     return image
 
 
@@ -438,12 +410,11 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
     if name in {"RECHTECK", "HIGHBU", "HIGHBUPR", "DATB1", "DATB1PR", "STSTKN", "STSTKNPR"}:
         # LADEN and HIGHSCOR crop the padding off the right side.
         width = {"DATB1": 78, "HIGHBU": 100}.get(name.removesuffix("PR"), w)
-        bevel(d, (0, 0, width-1, h-1), pressed, scale)
+        bevel(image, (0, 0, width-1, h-1), pressed, scale)
         return image
     swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None
     if swatch:
-        rectangle((0, 0, w-1, h-1), fill="#071b36")
-        rectangle((1, 1, w-2, h-2), fill="#20222a", outline=PAPER if pressed else "#74737b")
+        image.paste(control_face(size, scale, "steel" if pressed else "silver"))
         chip = ImageOps.colorize(Image.linear_gradient("L").resize(((w-6)*scale,(h-6)*scale)),
                                  "#fff7bc", "#141633", swatch, midpoint=92)
         image.paste(chip, (3*scale, 3*scale))
@@ -463,7 +434,7 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
             inset_panel(ImageDraw.Draw(image),(6,23,w-7,h-7),scale)
         return image
     if name == "EXITBUPR":
-        bevel(d, (0,0,w-1,h-1), True, scale)
+        bevel(image, (0,0,w-1,h-1), True, scale)
         return image
     for prefixes, icon in (
         (("CLOSE", "MENUEX"), "close"), (("MINIM",), "minimize"),

@@ -7,7 +7,7 @@ from PIL import Image, ImageDraw, ImageOps
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
 from control_art import bevel, inset_panel, panel_badge, scaled_bounds, surface
-from main_toolbar import gradient, native_icon, title_bar
+from main_toolbar import native_icon, title_bar
 from terrain_art import MATERIAL_COLORS
 
 MODE_CHOICES = (
@@ -159,7 +159,7 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
     pressed = name.endswith(("PR", "PRE", "PRES"))
     image = Image.new("RGB", (width * scale, height * scale))
     draw = ImageDraw.Draw(image)
-    bevel(draw, (0, 0, width - 1, height - 1), pressed, scale, primary=name == "BUILD")
+    bevel(image, (0, 0, width - 1, height - 1), pressed, scale, primary=name == "BUILD")
     if name in {"STKN", "STKNPR"}:
         for x in (10, width-10):
             draw.polygon([((x+u)*scale, (height//2+v)*scale)
@@ -171,7 +171,4 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
         image = native_icon(symbol, size, pressed, scale=scale)
     if symbol in {"up", "down"} or name in {"BUTT", "BMBUTPRE"}:
         image = ImageOps.colorize(image.convert("L"), "#422511", "#fff9dc", "#c69a62", midpoint=162)
-    if name == "BUILD":
-        image.paste(gradient(((width-4)*scale, (height-4)*scale), "#fff7c1", "#f6c868", "#e4a042"),
-                    (2*scale, 2*scale))
     return image

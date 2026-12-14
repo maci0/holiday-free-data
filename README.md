@@ -4,7 +4,7 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. Silver controls, violet headings, tan construction panels and a green title strip follow the original palette.
+The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. Window frames scale in nine sections so the corners stay round. Violet headings, tan construction panels and a green title strip follow the original palette.
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
@@ -40,7 +40,9 @@ The four building atlases use 84 Blender renders plus the map palms. Curved roof
 
 The [transport sheet](art/fleet-renders.webp) contains 160 transparent 640 × 640 renders. Six road vehicles, three boats, three planes, a helicopter, two cyclists and two windsurfers each face eight directions. The bulldozer advances its tracks and turns its beacon as it works. The build derives 32 shadows from the aircraft silhouettes and fits all 192 frames, including demolition dust, into the [game sheet](browser/previews/de/GRAFIK/AUTO.comparison.png). The game uses the original dimensions for all 682 sprite entries, from 5 × 12 cyclists to an 88 × 35 sailing boat. Entry zero reserves 112 × 28 pixels behind price labels to fit the replacement font.
 
-The 131 island animation frames come from two lossless sheets. [Wildlife and utilities](art/utility-wildlife-animations.webp) uses 896 × 896 frames for the animals, generator arcs and treatment tanks. [Tennis and marine life](art/island-activities.webp) uses 1240 × 640 frames for three court surfaces, a shark fin, a surfacing whale and piranhas.
+The island animations use lossless sheets. [Wildlife and utilities](art/utility-wildlife-animations.webp) uses 896 × 896 frames for the animals, generator arcs and treatment tanks. [Tennis and marine life](art/island-activities.webp) uses 1240 × 640 frames for three court surfaces, a shark fin, a surfacing whale and piranhas.
+
+The 270 [venue](art/venue-renders.webp) and [resort](art/resort-animations.webp) frames are rendered at 20 times their game dimensions. The crane lifts a suspended load, swimmers move between lane ropes and the disco ball uses individual mirror tiles. The pack keeps the two empty hotel frames for timing and draws the terrain outlines separately.
 
 The [coconut palms](art/palm-renders.webp) use ten silhouettes rendered at 640 × 640 each. The map and building previews share the same folded fronds and ringed trunks. The [4096 × 2048 grass render](art/grass.webp) contains 138,000 curved blades in 23,000 clumps. The map, airfield verges and construction preview use the same grass. Light comes from the front left, so slopes facing the viewer or the left brighten, while opposite slopes darken.
 
@@ -135,8 +137,10 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/commercial_re
 blender -b --factory-startup --python-exit-code 1 --python scripts/leisure_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/transport_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/icon_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/control_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/fleet_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/island_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/venue_render.py
 ```
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.

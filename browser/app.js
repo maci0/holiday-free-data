@@ -60,6 +60,12 @@ async function details(row) {
     "art/island-activities.webp": "View 1240 × 640 sport and marine renders",
     "art/fleet-renders.webp": "View 640 × 640 transport renders",
   })[row.detailSource] || "View individual artwork";
+  dialog.querySelectorAll(".render-sheet").forEach(link => link.remove());
+  for (const [label, path] of Object.entries(row.renderSheets || {})) {
+    detailSource.parentElement.append(create("a", {
+      className: "render-sheet", href: url(path), target: "_blank", rel: "noopener", textContent: label,
+    }));
+  }
   media.replaceChildren();
   const compareArtwork = Boolean(row.source && row.file && ["bmp", "ico", "avi"].includes(row.kind));
   dialog.classList.toggle("compare-artwork", compareArtwork);

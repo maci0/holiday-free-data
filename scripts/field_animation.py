@@ -4,7 +4,7 @@ import math
 
 from PIL import Image
 
-from venue_animation import Sprite
+from resort_animation import Sprite
 
 ARROWS = (range(8, 16), range(16, 24))
 BEACON = range(68, 76)

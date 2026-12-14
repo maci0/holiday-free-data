@@ -1,5 +1,5 @@
 """Draw original toolbar icons inside the Win16 button hit rectangles."""
-from functools import cache
+from functools import cache, lru_cache
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -56,20 +56,40 @@ def gradient(size: tuple[int, int], top: str, middle: str, bottom: str) -> Image
     return ramp.resize(size)
 
 
+@cache
+def control_materials() -> Image.Image:
+    with Image.open(SHEET.with_name("control-materials.webp")) as atlas:
+        assert atlas.size == (8192, 4096)
+        return atlas.convert("RGB")
+
+
+@lru_cache(maxsize=32)
+def control_face(size: tuple[int, int], scale: int, face: str) -> Image.Image:
+    index = ("silver", "amber", "red", "dark-red", "steel", "gold", "panel", "walnut").index(face)
+    y, x = divmod(index, 4)
+    tile = control_materials().crop((x*2048, y*2048, (x+1)*2048, (y+1)*2048))
+    w, h = size[0]*scale, size[1]*scale
+    if (w == h and face != "panel") or face == "walnut":
+        return tile.resize((w, h), Image.Resampling.LANCZOS)
+    # Stretch only the centre so the corners, rolled rim and screws keep their shape.
+    border = min(5*scale, (min(w,h)-1)//2)
+    source = (0, 410, 1638, 2048)
+    xs, ys = (0, border, w-border, w), (0, border, h-border, h)
+    canvas = Image.new("RGB", (w, h))
+    for row in range(3):
+        for col in range(3):
+            box = (source[col], source[row], source[col+1], source[row+1])
+            extent = (xs[col+1]-xs[col], ys[row+1]-ys[row])
+            patch = tile.resize(extent, Image.Resampling.LANCZOS, box=box)
+            canvas.paste(patch, (xs[col],ys[row]))
+    return canvas
+
+
 def icon_tile(name: str, size: tuple[int, int], pressed: bool = False, scale: int = 8) -> Image.Image:
     w, h = (value * scale for value in size)
-    # Brushed silver and warm recessed keys share the frame of the construction controls.
-    fill = ("#82735f", "#c6ab7c", "#f4d497") if pressed else ("#dddcd0", "#c7c7bf", "#abaea9")
-    if name == "close":
-        fill = ("#732b1c", "#b3492a", "#ea7850") if pressed else ("#eb7854", "#c44422", "#963318")
-    canvas = gradient((w, h), *fill)
-    d = ImageDraw.Draw(canvas)
+    face = ("red", "dark-red") if name == "close" else ("silver", "amber")
+    canvas = control_face(size, scale, face[pressed]).copy()
     s = scale
-    d.rectangle((0, 0, w-1, h-1), outline="#49392b", width=max(1,s*2//3))
-    lit, shade = ("#62513d", "#fff0be") if pressed else ("#fffdf1","#63625a")
-    d.line((s,h-s-1,s,s,w-s-1,s), lit, width=s)
-    d.line((s,h-s-1,w-s-1,h-s-1,w-s-1,s), shade, width=s)
-    d.line((2*s,h-2*s-1,2*s,2*s,w-2*s-1,2*s), "#99805c" if pressed else "#e7e5d7", width=max(1,s//2))
     side = min(w,h) - (3 if min(size) <= 16 else 4)*s
     x, y = (w-side)//2, (h-side)//2 + (s//2 if pressed else -s//4)
     badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
@@ -99,15 +119,18 @@ def symbol_gallery() -> Image.Image:
 
 def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
     scale = 8
-    canvas = gradient((size[0]*scale, size[1]*scale), "#cdaf83", "#896747", "#4f371f")
+    canvas = control_face(size, scale, "walnut").copy()
     draw = ImageDraw.Draw(canvas)
     for left, prev in zip(LEFTS[1:], LEFTS[:-1], strict=True):
         if left - prev > 25:
             x = (left-6.5)*scale
             for sign in (-1,1):
                 draw.line((x, (12.5+sign*5)*scale, x, (12.5+sign*10)*scale), fill="#4f371f", width=scale)
-            draw.polygon(((x,8*scale),(x+3*scale,12.5*scale),(x,17*scale),(x-3*scale,12.5*scale)), "#c68d42")
-            draw.polygon(((x,8*scale),(x,17*scale),(x-3*scale,12.5*scale)), "#fff3ac")
+            center = (x, 12.5*scale)
+            points = ((x, 7*scale), (x+3.6*scale, center[1]), (x, 18*scale), (x-3.6*scale, center[1]))
+            for i, shade in enumerate(("#e4b563", "#71411c", "#bd7c33", "#fff3ac")):
+                draw.polygon((points[i], points[(i+1)%4], center), shade)
+            draw.ellipse((x-scale,11.5*scale,x+scale,13.5*scale), fill="#fff3bd")
     for left, name in zip(LEFTS, TOOLBAR_SYMBOLS, strict=True):
         canvas.paste(icon_tile(name, (25,25), active, scale), (left*scale, 0))
     return canvas
@@ -126,6 +149,8 @@ def map_strip(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
         "HELP": ("#ffffab", "#f7ef62", "#dfce3b"),
     }[name]
     strip = gradient((w,h), *colors)
+    if name == "STATUSLE":
+        strip = Image.blend(strip, control_face(size, scale, "walnut"), .46)
     draw = ImageDraw.Draw(strip)
     s = scale
     if title:
@@ -145,7 +170,10 @@ def map_strip(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
 
 def title_bar(size: tuple[int, int], scale: int) -> Image.Image:
     w,h = (side*scale for side in size)
-    strip = gradient((w,h), "#9a45bd", "#732691", "#43185e")
+    strip = gradient((w,h), "#9345b3", "#692689", "#43185e")
+    enamel = ImageOps.colorize(control_face(size, scale, "silver").convert("L"),
+                              "#251030", "#d270ed", "#622178", midpoint=172)
+    strip = Image.blend(strip, enamel, .38)
     d = ImageDraw.Draw(strip)
     s = scale
     d.rectangle((0,0,w-1,s-1), fill="#e1a5ff")

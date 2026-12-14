@@ -611,6 +611,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "23 prerendered 3D controls fitted to the native toolbar"
             row["detailSource"] = "art/menu-symbols.webp"
+            row["renderSheets"] = {"8K button and panel materials": "art/control-materials.webp"}
         elif name in {"uehoebut", "uehoepre", "ueschbut", "ueschpre"}:
             master = height_toggle(name.upper())
             source = ART / f"{name}.webp"
@@ -697,7 +698,11 @@ def build(entry: Entry) -> dict[str, object]:
             elif name == "granim2":
                 row["source"] = "art/secondary-animations.webp"
                 row["detailSource"] = "art/utility-wildlife-animations.webp"
-                row["method"] = "Prerendered wildlife, power and water treatment, plus resort and terrain animations"
+                row["renderSheets"] = {
+                    "Cranes, slides and lights": "art/venue-renders.webp",
+                    "Hotels, sports and casino": "art/resort-animations.webp",
+                }
+                row["method"] = "334 prerendered frames for wildlife, utilities, construction, sports and entertainment, plus terrain outlines"
             elif name == "groundan":
                 row["source"] = "art/sport-animations.webp"
                 row["detailSource"] = "art/island-activities.webp"

@@ -77,7 +77,7 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     rectangle((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
 
     if name in {"CLOSE", "GELDB1PR", "GELDB3PR", "GELDB5", "GELDB5PR"}:
-        bevel(draw, (0, 0, width-1, height-1), pressed, scale)
+        bevel(image, (0, 0, width-1, height-1), pressed, scale)
     if name == "TABPR":
         rectangle((2, height - 3, width - 3, height - 3), fill=GOLD)
     if name in {"GELDB2PR", "GELDB7PR"}:
@@ -94,7 +94,7 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                                         (right - left + 1, bottom - top + 1), False, scale)
                     image.paste(icon, (left * scale, top * scale))
                 else:
-                    bevel(draw, (left, top, right, bottom), False, scale)
+                    bevel(image, (left, top, right, bottom), False, scale)
             rectangle((10, 113, width - 11, 113), fill=RULE)
         elif name == "GELDBIL":
             rectangle((8, 31, 441, rows[94][3]), fill="#fafafa")

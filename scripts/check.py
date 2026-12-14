@@ -28,7 +28,7 @@ from build import CONSTRUCTION_DURATIONS, MENU_ICON_PANELS
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
-from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, native_icon, symbol
+from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, native_icon, symbol
 from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -40,9 +40,9 @@ from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
 from painted_art import ILLUSTRATED_PANELS, START_BACKDROPS
 from terrain_art import RIVERS, ROADS, SLOPES, seamless_land
 from transport_sounds import TRANSPORT_DURATIONS
-from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE
+from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE, appended_gallery
 from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES
-from resort_animation import BLANK_FRAMES
+from venue_animation import BLANK_FRAMES, RENDER_SCALE, SHEETS as VENUE_SHEETS
 from utility_animation import SPORT_SEQUENCES, SPORT_SIZES
 
 # Saved slopes index corner heights before the renderer rotates them.
@@ -76,6 +76,23 @@ def check_effect_master(path: Path, duration: float) -> None:
 
 
 def check_animation_renders() -> None:
+    for name, groups in VENUE_SHEETS:
+        positions, (width, height) = appended_gallery((0, 0), groups, SECONDARY_FRAME_SIZES)
+        with Image.open(ROOT / "art" / (name + ".webp")) as sheet:
+            assert sheet.mode == "RGBA" and sheet.size == (width*RENDER_SCALE, height*RENDER_SCALE)
+            for group in groups:
+                w, h = SECONDARY_FRAME_SIZES[group.start]
+                poses = set()
+                for frame in group:
+                    x, y = positions[frame]
+                    tile = sheet.crop((x*RENDER_SCALE, y*RENDER_SCALE, (x+w)*RENDER_SCALE, (y+h)*RENDER_SCALE))
+                    bounds = tile.getbbox()
+                    if frame in BLANK_FRAMES:
+                        assert bounds is None, frame
+                        continue
+                    assert bounds and min(bounds[:2]) > 0 and bounds[2] < tile.width and bounds[3] < tile.height, frame
+                    poses.add(hashlib.sha256(tile.tobytes()).digest())
+                assert len(poses) == len(set(group) - set(BLANK_FRAMES)), group
     for name, w, h, counts, margin in (
         ("fleet-renders", 640, 640, [8] * 20, 12),
         ("utility-wildlife-animations", 896, 896, [8] * 8, 1),
@@ -203,6 +220,8 @@ def main() -> None:
         for key in ("preview","poster","design","source","detailSource"):
             if key in row:
                 assert (ROOT / row[key]).stat().st_size > 0, row
+        if row["path"] == "GRAFIK/GRANIM2.BMP":
+            assert set(row["renderSheets"].values()) == {f"art/{name}.webp" for name, _ in VENUE_SHEETS}
         path = ROOT / row["file"]
         raw = path.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == row["sha256"], path
@@ -696,6 +715,11 @@ def main() -> None:
             tile = swatches.crop((2 * index, 0, 2 * index + 2, 2))
             assert tile.tobytes() == Image.new("RGB", (2, 2), color).tobytes(), index
 
+    faces = ("silver", "amber", "red", "dark-red", "steel", "gold", "panel", "walnut")
+    assert len({control_face((25,25), 1, face).tobytes() for face in faces}) == len(faces)
+    for width in (76, 319):
+        panel = control_face((width, 40), 1, "panel")
+        assert panel.crop((0, 0, 5, 5)).tobytes() == control_face((60, 45), 1, "panel").crop((0, 0, 5, 5)).tobytes()
     with Image.open(graphics / "BUTTON.BMP") as pressed, Image.open(graphics / "BUTTOFF.BMP") as idle:
         active, inactive = pressed.convert("RGB"), idle.convert("RGB")
         active_icons = [active.crop((left, 0, left + 25, 25)).tobytes() for left in LEFTS]
@@ -1119,6 +1143,11 @@ def check_render_tables(directory: Path) -> None:
                     if group in VEHICLE_SEQUENCES and (min(w, h) > 11 or w > 16):
                         bounds = color.getbbox()
                         assert bounds and min(bounds[:2]) > 0 and bounds[2] < w and bounds[3] < h, frame
+                    if frame in range(339, 359):
+                        # The hoist cable must connect the boom to its cargo at game size.
+                        column = color.crop((20, 0, w, h))
+                        rows = column.getprojection()[1]
+                        assert all(rows[rows.index(1):len(rows)-rows[::-1].index(1)]), frame
                     if frame in SHADOW_FRAMES:
                         assert set(hd.crop((x, y, x+w, y+h)).get_flattened_data()) == {(0, 0, 0), (71, 81, 73)}, frame
                     assert mask.tobytes() == hd.crop((mx, my, mx+w, my+h)).tobytes(), frame
