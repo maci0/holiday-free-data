@@ -2,8 +2,8 @@
 set -eu
 
 usage() {
-    echo 'Usage: ./install.sh german|english|classic32|hd|hd32 SOURCE_EXE NEW_DIRECTORY [free|rgb]' >&2
-    echo 'The rgb profile is available for hd and hd32 and is the default for both.' >&2
+    echo 'Usage: ./install.sh german|english|classic32|hd|hd32|mp32 SOURCE_EXE NEW_DIRECTORY [free|rgb]' >&2
+    echo 'The hd, hd32 and mp32 editions default to rgb and also accept free.' >&2
     exit 2
 }
 
@@ -19,11 +19,12 @@ case "$1" in
     classic32) executable=HOLIDAY32.EXE; runtime=build32.sh ;;
     hd) executable=HOLIDAYHD.EXE; default_profile=rgb ;;
     hd32) executable=HOLIDAY32HD.EXE; runtime=build32.sh; default_profile=rgb ;;
+    mp32) executable=HOLIDAY32MP.EXE; runtime=build32.sh; default_profile=rgb ;;
     *) usage ;;
 esac
 profile=${4-$default_profile}
 case "$1:$profile" in
-    *:free|hd:rgb|hd32:rgb) ;;
+    *:free|hd:rgb|hd32:rgb|mp32:rgb) ;;
     *) usage ;;
 esac
 
@@ -55,7 +56,7 @@ if [ "$1" != german ]; then
     cp -R -- "$root/english-overlay/." "$stage/game/"
 fi
 case "$1" in
-    classic32|hd|hd32) python3 "$root/scripts/hd.py" "$stage/game" "$executable" "$profile" ;;
+    classic32|hd|hd32|mp32) python3 "$root/scripts/hd.py" "$stage/game" "$executable" "$profile" ;;
 esac
 if [ -n "${HOLIDAY_TEXT_DE:-}${HOLIDAY_TEXT_EN:-}" ]; then
     python3 "$root/scripts/original_text.py" "$stage/game" "$1"

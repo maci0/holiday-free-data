@@ -163,7 +163,8 @@ if __name__ == "__main__":
     try:
         for english, variable in ((False, "HOLIDAY_TEXT_DE"), (True, "HOLIDAY_TEXT_EN")):
             if (source_path := os.environ.get(variable)) and edition != ("german" if english else "english"):
-                import_language(game, Path(source_path), english=english, bilingual=edition in {"classic32", "hd", "hd32"})
+                import_language(game, Path(source_path), english=english,
+                                bilingual=edition in {"classic32", "hd", "hd32", "mp32"})
     except KeyError as error:
         sys.exit(f"Cannot import local original text from {source_path}: missing {error.args[0]}")
     except (OSError, ValueError) as error:

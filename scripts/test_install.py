@@ -60,7 +60,8 @@ class InstallTest(unittest.TestCase):
         masters = [row for row in catalog if "truecolor" in row]
         self.assertTrue(masters)
         for executable, rgb in (("HOLIDAY32.EXE", False), ("HOLIDAY32HD.EXE", False),
-                                ("HOLIDAYHD.EXE", True), ("HOLIDAY32HD.EXE", True)):
+                                ("HOLIDAYHD.EXE", True), ("HOLIDAY32HD.EXE", True),
+                                ("HOLIDAY32MP.EXE", False), ("HOLIDAY32MP.EXE", True)):
             with self.subTest(executable=executable, rgb=rgb), TemporaryDirectory() as temp:
                 game = Path(temp)
                 shutil.copytree(ROOT / "pack", game, dirs_exist_ok=True)
