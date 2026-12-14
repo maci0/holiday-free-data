@@ -196,10 +196,11 @@ def terrain_tables() -> dict[str, list[str]]:
     }
 
 
-def seamless_land(material: Image.Image) -> Image.Image:
+def seamless_land(material: Image.Image, *, grass: bool = False) -> Image.Image:
     """Crossfade four samples along the two ground axes (32,16) and (-32,16)."""
     source = ImageOps.fit(material, (128, 64), Image.Resampling.LANCZOS)
     pixels = source.tobytes()
+    mean = ImageStat.Stat(source).mean
     tile = Image.new("RGB", (64, 32))
     for y in range(16):
         for x in range(64):
@@ -211,6 +212,10 @@ def seamless_land(material: Image.Image) -> Image.Image:
                     index = (32 + round(16*(i+j))) * 128 + 64 + round(32*(i-j))
                     for channel, value in enumerate(pixels[3 * index : 3 * index + 3]):
                         rgb[channel] += value * weight
+            if grass:
+                # Counteract the loss of variance where independent samples overlap.
+                gain = 1.5 / sqrt((1 + cos(pi*u)**2) * (1 + cos(pi*v)**2))
+                rgb = [m + gain*(c-m) for c, m in zip(rgb, mean, strict=True)]
             color = tuple(map(round, rgb))
             tile.putpixel((x, y), color)
             tile.putpixel(((x+32) % 64, y+16), color)
@@ -257,7 +262,45 @@ def land_material(art: Path, terrain: int) -> Image.Image:
 
 @cache
 def land_tile(art: Path, terrain: int) -> Image.Image:
-    return seamless_land(land_material(art, terrain))
+    return seamless_land(land_material(art, terrain), grass=terrain == 1)
+
+
+def light_grass(texture: Image.Image, slope: int) -> Image.Image:
+    """Project a rounded slope over the two ground axes."""
+    left, right, bottom = SLOPE_CORNERS[slope]
+    bend = bottom - left - right
+    if left == right == 16 and bottom == 32:
+        return texture
+
+    steep = 8 <= slope <= 11
+
+    def falloff(t: float) -> float:
+        return 1 - (.18 if steep else .78) * abs(2*t - 1)**3
+
+    # Keep the two-level hills strongly lit. Gentler slopes often alternate with level ground.
+    strength = .014 if steep else .012
+    rgb = iter(texture.tobytes())
+    pixels = bytearray()
+    for y in range(bottom):
+        for x in range(WIDTH):
+            # Invert x=32(1+v-u), y=left*u+right*v+bend*u*v at the pixel centre.
+            dx = (x + .5 - 32) / 32
+            dy = y + .5 - max(0, dx) * right + min(0, dx) * left
+            linear = left + right + bend * abs(dx)
+            t = 2 * dy / (linear + sqrt(max(0., linear**2 + 4*bend*dy)))
+            t = min(1 - abs(dx), max(0., t))
+            u, v = t - min(dx, 0), t + max(dx, 0)
+            # Soften each gradient across its own pair of edges. Blend twisted
+            # patches with their centre gradient to avoid dimples on repeated slopes.
+            du = (left - 16 + bend*v) * falloff(u)
+            dv = (right - 16 + bend*u) * falloff(v)
+            if bend:
+                du = (du + left - 16 + bend*.5) / 2
+                dv = (dv + right - 16 + bend*.5) / 2
+            shade = 1 + du*strength + dv*.004
+            for _ in range(3):
+                pixels.append(min(255, round(next(rgb)*shade)))
+    return Image.frombytes("RGB", texture.size, bytes(pixels))
 
 
 def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = False) -> Image.Image:
@@ -307,8 +350,11 @@ def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = 
             for band, tint, mean in zip(source.split(), edge_color, material_mean, strict=True)
         ])
         # Light from the left and slightly in front: slopes facing left or toward the viewer brighten.
-        shade = 1 + (left - right) / 105 + (bottom - 32) / 120
-        color = ImageEnhance.Brightness(texture).enhance(shade)
+        if terrain == 1:
+            color = light_grass(texture, slope)
+        else:
+            shade = 1 + (left - right) / 105 + (bottom - 32) / 120
+            color = ImageEnhance.Brightness(texture).enhance(shade)
         if tile >= GROUND_TILES:
             river = tile >= RIVER_START
             route = RIVERS[tile - RIVER_START][2] if river else ROADS[tile - GROUND_TILES][1]
@@ -323,14 +369,18 @@ def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = 
                 sheet.paste("white", (mx, my, mx + color.width, my + color.height))
                 sheet.paste("black", (mx, my, mx + color.width, my + color.height), shape)
         return sheet
-    palette = sheet.quantize(colors=249)
+    # Keep rare grass shadows and highlights from dithering to rock and sand.
+    grass_stops = (.77, .83, 1.17, 1.23, 1.30)
+    adaptive = 249 - len(grass_stops)
+    palette = sheet.quantize(colors=adaptive)
     colors = palette.getpalette()
     assert colors is not None
     edges = [channel for tint in MATERIAL_COLORS for channel in ImageColor.getrgb(tint)]
     # Pure black and white belong to indices 254 and 255 only, so dithering cannot punch mask-white pixels into tiles.
     reserved = ((0, 0, 0), (255, 255, 255))
-    triples = (tuple(colors[3 * index:3 * index + 3]) for index in range(249))
+    triples = (tuple(colors[3 * index:3 * index + 3]) for index in range(adaptive))
     shared = [channel for rgb in triples for channel in (edges[:3] if rgb in reserved else rgb)]
+    shared.extend(round(channel * factor) for factor in grass_stops for channel in ImageColor.getrgb(MATERIAL_COLORS[1]))
     palette.putpalette(shared + edges + [0, 0, 0, 255, 255, 255])
     tile_palette = Image.new("P", (1, 1))
     tile_palette.putpalette(shared + edges)

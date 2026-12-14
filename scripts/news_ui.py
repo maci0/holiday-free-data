@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
-from main_toolbar import control_face, gradient, icon_tile, inlay, title_bar
+from main_toolbar import control_face, gradient, icon_tile, inlay, symbol, title_bar
 
 NEWS_ART = {
     "TVBILD": "news-desk", "TVANIM": "news-presenter-frames",
@@ -27,6 +27,39 @@ def box(coords: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
 
 def paste(base: Image.Image, overlay: Image.Image, x: int, y: int) -> None:
     base.paste(overlay, (x * NEWS_SCALE, y * NEWS_SCALE))
+
+
+def console_key(icon: str, active: bool) -> Image.Image:
+    s = NEWS_SCALE
+    if icon == "close":
+        colors = ("#783c2f", "#572620", "#3d201b") if active else ("#a15039", "#79352a", "#4d2821")
+    elif icon == "locate" and not active:
+        colors = ("#61594b", "#3b3931", "#2e302b")
+    else:
+        colors = ("#284044", "#496762", "#384d4e") if active else ("#4b7371", "#27464c", "#162d34")
+    tile = Image.new("RGB", (32*s, 32*s), "#302b2a")
+    draw = ImageDraw.Draw(tile)
+    draw.rounded_rectangle(box((0, 0, 32, 32)), radius=3*s, fill="#191d1c")
+    draw.rounded_rectangle(box((1, 1, 31, 31)), radius=2*s,
+                           fill="#896642" if active else "#c9a170")
+    draw.line((4*s, 30*s, 28*s, 30*s), fill="#d9ae71" if active else "#503818", width=s)
+    face = gradient((28*s, 28*s), *colors)
+    mask = Image.new("L", face.size)
+    ImageDraw.Draw(mask).rounded_rectangle(box((0, 0, 28, 28)), radius=2*s, fill=255)
+    tile.paste(face, (2*s, 2*s), mask)
+    draw.line((4*s, 2*s, 28*s, 2*s), fill="#1d292a" if active else "#ddc292", width=s//2)
+
+    badge = symbol(icon).resize((22*s, 22*s), Image.Resampling.LANCZOS)
+    alpha = badge.getchannel("A")
+    if icon in {"left", "right"}:
+        badge = ImageOps.colorize(badge.convert("L"), "#915e38", "#fff1c4", "#e7ce9d", midpoint=89)
+    elif icon == "locate" and not active:
+        badge = ImageOps.colorize(badge.convert("L"), "#292c2b", "#a29b80")
+    y = 6 if active else 4
+    shadow = alpha.filter(ImageFilter.GaussianBlur(s*.45))
+    tile.paste("#181b1a", (5*s, (y+1)*s), shadow)
+    tile.paste(badge, (5*s, y*s), alpha)
+    return tile
 
 
 def cabinet(size: tuple[int, int]) -> Image.Image:
@@ -198,11 +231,7 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
     draw.rounded_rectangle(box((102, 276, 252, 313)), radius=4*s,
                            fill="#302b2a", outline="#d7ad7d", width=s)
     for index, icon in enumerate(BUTTONS):
-        tile = icon_tile(icon, (32, 32), scale=s)
-        if index == 0:
-            # MONITOR blits the lit locator for stories with a map position.
-            tile = ImageOps.colorize(tile.convert("L"), "#443d38", "#aea394")
-        paste(image, tile, 107 + index * 36, 278)
+        paste(image, console_key(icon, active=False), 107 + index * 36, 278)
     return image
 
 
@@ -247,7 +276,7 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
     if name == "TVKNOPF":
         image = Image.new("RGB", (width * NEWS_SCALE, height * NEWS_SCALE), "#302b2a")
         for index, icon in enumerate(BUTTONS):
-            paste(image, icon_tile(icon, (32, 32), pressed=True, scale=NEWS_SCALE), index * 36, 0)
+            paste(image, console_key(icon, active=True), index * 36, 0)
     elif name == "TVLEIS":
         enamel = title_bar(size, NEWS_SCALE).convert("L")
         image = ImageOps.colorize(enamel, "#0b1926", "#ffe1aa", "#315365", midpoint=92)

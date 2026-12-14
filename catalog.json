@@ -921,22 +921,27 @@
     "method": "Palette-matched auction animation frames",
     "edition": "Shared",
     "source": "art/harbor-auction.webp",
+    "detailSource": "art/auctioneer.webp",
     "truecolor": "hd/GRAFIK/AUKTANIM.png",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
-    "sha256": "b374522ce925fd87a86b1a3b8929364108d0d7ef7176a5a2d13b9094b0505e7d"
+    "sha256": "6595197f0333bf173736b9520c75173b06d6ee9b4709f72104762aa2dbe77559"
   },
   {
     "path": "GRAFIK/AUKTBILD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Painted harbor auction room",
+    "method": "Painted harbor auction stage with a separate animated portrait",
     "edition": "Shared",
-    "source": "art/harbor-auction.webp",
+    "renderSheets": {
+      "Harbor auction room": "art/harbor-auction.webp"
+    },
+    "source": "art/auction-stage.webp",
+    "detailSource": "art/auctioneer.webp",
     "truecolor": "hd/GRAFIK/AUKTBILD.png",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
-    "sha256": "c9a04159baf96da34929a7fbb612732989dadd137274968b1a8bfd528e3fa089"
+    "sha256": "d00cf9328a0ab85fe1957b64094cbda3c4ea85ce8e363ed34f00539240bd71a1"
   },
   {
     "path": "GRAFIK/AUKTFENS.BMP",
@@ -948,7 +953,7 @@
     "truecolor": "hd/GRAFIK/AUKTFENS.png",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "6d75fe9ff8ec9296bb2891fb2464d179141115335f1c5c19372c4f43aad24d51"
+    "sha256": "e084d35b734c673d09d89bbc86c9bf5a5b017d5b92e6b203a5d6b12ecf6c8350"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
@@ -995,7 +1000,7 @@
     "source": "art/control-auktknop.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTKNOP.png",
     "file": "pack/GRAFIK/AUKTKNOP.BMP",
-    "sha256": "4d322d409fe4b028929c4a7e92fed022d2d18281b9ceaadfae7b183c936bf1e1"
+    "sha256": "eb5de371c6b3b2b4c0c14b72dee760da8099a2af972efd1bf7536ba3ab808e24"
   },
   {
     "path": "GRAFIK/AUKTLEIS.BMP",
@@ -1020,7 +1025,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "91056cf0b5932d33cd07c4912a6fa0b4e3fb6725103179ca6c84620de989cf2d"
+    "sha256": "b270e5d513901e7ab94fba7545204691dca360b975a0e7b2dedb0694565d57b7"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -1651,7 +1656,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "e9f99799ab9780512d1b7ba60864290980a3bb0ab9e2399b61503d9b9b40ad4b"
+    "sha256": "5b219a00f83c5536fbde5e0a103de3ea05bbae53a1f8eaec2cf97bbbb8335c51"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -1889,7 +1894,7 @@
     "truecolor": "hd/GRAFIK/GFXGROU2.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "dcc2052841691c4f729e88fdc26bd7baf27d9f8bdf9816a37e951339a59bf7bf"
+    "sha256": "d72764268b325d16417125bc23709be61bbfb1645a8e11515118a96dcedcd781"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1905,7 +1910,7 @@
     "truecolor": "hd/GRAFIK/GFXGROU3.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "dcc2052841691c4f729e88fdc26bd7baf27d9f8bdf9816a37e951339a59bf7bf"
+    "sha256": "d72764268b325d16417125bc23709be61bbfb1645a8e11515118a96dcedcd781"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1921,7 +1926,7 @@
     "truecolor": "hd/GRAFIK/GFXGROUN.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "dcc2052841691c4f729e88fdc26bd7baf27d9f8bdf9816a37e951339a59bf7bf"
+    "sha256": "d72764268b325d16417125bc23709be61bbfb1645a8e11515118a96dcedcd781"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -4467,7 +4472,7 @@
     "truecolor": "hd/GRAFIK/TVANIM.png",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
-    "sha256": "945c37e4b965853badf0bd252a932002273bac936a9d54d9198cf9f4937cb4e8"
+    "sha256": "7e76182fd58486798d0e887ee788731d7f9bfab0ac29e0569a8f8796e96c3f2c"
   },
   {
     "path": "GRAFIK/TVBILD.BMP",
@@ -4480,7 +4485,7 @@
     "truecolor": "hd/GRAFIK/TVBILD.png",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "15fbb554758cb8a651ac393bcb79f329ebf6833053fb09568f2f5b807aa6ec71"
+    "sha256": "a3efafb745ab75b39d1f698bab59744f0b1713fcb0af55181e68e0094118f91f"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
@@ -4492,7 +4497,7 @@
     "truecolor": "hd/GRAFIK/TVKNOPF.png",
     "preview": "browser/previews/de/GRAFIK/TVKNOPF.png",
     "file": "pack/GRAFIK/TVKNOPF.BMP",
-    "sha256": "97a7692718aa33166b3f9c063a1837d282be3f34fd11fd39dd05dc00d6f1ae1c"
+    "sha256": "d810c5b23ee41cbbfc07991788d9ab3fe460bcdc12d451ea5be8a8379898f2a8"
   },
   {
     "path": "GRAFIK/TVLEIS.BMP",

@@ -10,6 +10,36 @@ const labels = {
 };
 let rows = [];
 let page = 0;
+let stopAnimation;
+
+// Native destination rectangles and patch origins from AUKTION and MONITOR.
+const sceneAnimations = {
+  "GRAFIK/AUKTBILD.BMP": {
+    label: "Auctioneer",
+    sheet: "GRAFIK/AUKTANIM.BMP",
+    patches: [
+      [240, 77, 20, 18, 0], [237, 53, 24, 8, 18], [234, 37, 32, 15, 26],
+      [194, 124, 54, 34, [[0, 41], [54, 41], [108, 41], [0, 75], [54, 75], [108, 75], [0, 109]]],
+      [282, 149, 52, 30, [[54, 109], [106, 109], [0, 143], [52, 143]]],
+    ],
+    phases(tick) {
+      const step = tick % 40;
+      return [step < 15 ? [0, 2, 4, 1, 5, 3, 6][step % 7] : 0,
+        step === 7 ? 3 : step === 8 ? 2 : 0, step === 13 ? 2 : 0,
+        step >= 18 && step < 25 ? step - 18 : 0, step >= 29 && step < 33 ? step - 29 : 0];
+    },
+  },
+  "GRAFIK/TVBILD.BMP": {
+    label: "News presenter",
+    sheet: "GRAFIK/TVANIM.BMP",
+    patches: [[242, 117, 40, 16, 0], [243, 91, 40, 20, 16]],
+    phases(tick) {
+      const step = tick % 26;
+      return [step < 20 ? [0, 2, 1, 3, 2, 4, 1][step % 7] : 0,
+        step === 9 ? 1 : step === 10 ? 3 : step === 11 ? 2 : 0];
+    },
+  },
+};
 
 function previewPanel(label, asset) {
   const panel = document.createElement("figure");
@@ -31,6 +61,77 @@ function previewPanel(label, asset) {
   panel.append(caption, frame);
   showSize();
   return panel;
+}
+
+function scenePreview(row, panel, still, colorToggle) {
+  const scene = sceneAnimations[row.path];
+  if (!scene) return;
+  const sprite = rows.find(asset => asset.path === scene.sheet && asset.edition === row.edition) ||
+    rows.find(asset => asset.path === scene.sheet && asset.edition === "Shared");
+  if (!sprite?.file) return;
+
+  const play = create("button", {type: "button", className: "preview-playback", textContent: "Play animation"});
+  const canvas = create("canvas", {id: "scene-preview", className: "scene-preview", hidden: true});
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", `${scene.label} animation at game size`);
+  play.setAttribute("aria-controls", canvas.id);
+  const status = create("span", {className: "preview-error"});
+  status.setAttribute("role", "status");
+  panel.querySelector("figcaption").append(play, status);
+  panel.querySelector(".preview-frame").append(canvas);
+
+  let timer, playing = false, generation = 0, tick = 0;
+  function pause() {
+    playing = false;
+    generation++;
+    clearInterval(timer);
+    play.textContent = "Play animation";
+  }
+
+  async function start() {
+    const request = ++generation;
+    playing = true;
+    play.textContent = "Pause animation";
+    status.textContent = "";
+    try {
+      const path = colorToggle?.checked ? sprite.truecolor : sprite.preview || sprite.file;
+      if (!path) throw Error("Animation strip missing");
+      const sheet = create("img", {src: url(path)});
+      await Promise.all([still.decode(), sheet.decode()]);
+      if (request !== generation) return;
+      canvas.width = still.naturalWidth;
+      canvas.height = still.naturalHeight;
+      const ctx = canvas.getContext("2d");
+      function draw() {
+        ctx.drawImage(still, 0, 0);
+        scene.phases(tick++).forEach((phase, i) => {
+          const [x, y, w, h, origin] = scene.patches[i];
+          const [sx, sy] = Array.isArray(origin) ? origin[phase] : [phase * w, origin];
+          const width = Math.min(w, sheet.naturalWidth - sx);
+          ctx.drawImage(sheet, sx, sy, width, h, x, y, width, h);
+        });
+      }
+      draw();
+      canvas.hidden = false;
+      still.hidden = true;
+      timer = setInterval(draw, 100);
+    } catch {
+      if (request !== generation) return;
+      pause();
+      status.textContent = "Animation unavailable.";
+    }
+  }
+
+  play.onclick = () => { if (playing) pause(); else start(); };
+  colorToggle?.addEventListener("change", () => {
+    const resume = playing;
+    pause();
+    canvas.hidden = true;
+    still.hidden = false;
+    status.textContent = "";
+    if (resume) start();
+  });
+  return pause;
 }
 
 async function fontPreview(comparison, artwork, game) {
@@ -81,6 +182,8 @@ async function fontPreview(comparison, artwork, game) {
 }
 
 async function details(row) {
+  stopAnimation?.();
+  stopAnimation = undefined;
   byId("file-title").textContent = row.path;
   byId("file-meta").textContent = `${row.edition} · ${labels[row.kind]} · ${row.status}`;
   byId("method").textContent = row.method || "Replacement pending.";
@@ -112,6 +215,8 @@ async function details(row) {
     "art/utility-wildlife-animations.webp": "View 896 × 896 wildlife and utility renders",
     "art/island-activities.webp": "View 1240 × 640 sport and marine renders",
     "art/fleet-renders.webp": "View 640 × 640 transport renders",
+    "art/auctioneer.webp": "View auctioneer portrait (1024 × 1536)",
+    "art/news-presenter.webp": "View news presenter portrait (1254 × 1254)",
   })[row.detailSource] || "View individual artwork";
   dialog.querySelectorAll(".render-sheet").forEach(link => link.remove());
   for (const [label, path] of Object.entries(row.renderSheets || {})) {
@@ -137,15 +242,17 @@ async function details(row) {
       const artwork = create("img", {src: url(row.source), alt: `Full-resolution artwork for ${row.path}`});
       const comparison = create("div", {className: "artwork-comparison"});
       const gamePanel = previewPanel("Game-size preview", gamePreview);
+      let toggle;
       if (row.comparisonPreview) comparison.classList.add("animation-sheets");
       if (row.truecolor && !row.comparisonPreview) {
-        const toggle = create("input", {type: "checkbox", checked: true});
+        toggle = create("input", {type: "checkbox", checked: true});
         const label = document.createElement("label");
         label.append(toggle, " 24-bit color");
         gamePanel.querySelector("figcaption").append(label);
         gamePreview.src = url(row.truecolor);
         toggle.onchange = () => { gamePreview.src = toggle.checked ? url(row.truecolor) : path; };
       }
+      stopAnimation = scenePreview(row, gamePanel, gamePreview, toggle);
       comparison.append(previewPanel("Full-resolution artwork", artwork), gamePanel);
       media.append(comparison);
       if (row.path === "GRAFIK/FONT.BMP") {
@@ -224,6 +331,8 @@ byId("prev").addEventListener("click", () => { page--; render(); });
 byId("next").addEventListener("click", () => { page++; render(); });
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
+  stopAnimation?.();
+  stopAnimation = undefined;
   for (const player of media.querySelectorAll("audio, video")) player.pause();
   media.replaceChildren();
 });
@@ -235,10 +344,11 @@ try {
   for (const edition of ["German", "English", "Shared"]) byId("edition").add(new Option(edition, edition));
   for (const [kind,label] of Object.entries(labels)) byId("kind").add(new Option(label, kind));
   render();
-  if (new URLSearchParams(location.search).has("font")) {
-    const font = rows.find(row => row.path === "GRAFIK/FONT.BMP");
-    if (font) await details(font);
-  }
+  const params = new URLSearchParams(location.search);
+  const asset = params.get("asset");
+  const selected = asset !== null ? rows.find(row => row.path.split("/").at(-1) === asset) :
+    params.has("font") ? rows.find(row => row.path === "GRAFIK/FONT.BMP") : undefined;
+  if (selected) await details(selected);
 } catch {
   byId("summary").textContent = "Catalog unavailable. Serve the repository over HTTP to use the browser.";
 }

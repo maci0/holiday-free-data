@@ -181,19 +181,23 @@ def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, sc
 
 def auction_button(scale: int, *, pressed: bool = False, primary: bool = False) -> Image.Image:
     if pressed:
-        rim, shade = "#835a39", "#150f0c"
-        colors = ("#212421", "#35403b", "#2b3634")
+        rim, shade, glint = "#654a37", "#2a1e19", "#a17c54"
+        colors = ("#212523", "#39443d", "#2d3733")
     elif primary:
-        rim, shade = "#d3aa6b", "#17342f"
-        colors = ("#356660", "#2c5752", "#213e3b")
+        rim, shade, glint = "#c7985e", "#142c25", "#ebc990"
+        colors = ("#3e695f", "#284c44", "#18362f")
     else:
-        rim, shade = "#aa7d4c", "#35211a"
-        colors = ("#5c4236", "#49352e", "#382921")
+        rim, shade, glint = "#aa7d4c", "#291813", "#dfb485"
+        colors = ("#694839", "#4e3025", "#301e19")
     button = gradient((102*scale, 26*scale), *colors)
     draw = ImageDraw.Draw(button)
-    draw.rectangle(scaled_bounds((0, 0, 0, 24), scale), fill=rim)
-    draw.rectangle(scaled_bounds((101, 0, 101, 24), scale), fill=shade)
-    draw.rectangle(scaled_bounds((0, 25, 101, 25), scale), fill=shade)
+    draw.rectangle(scaled_bounds((0, 0, 101, 25), scale), outline=shade, width=scale)
+    for x, color in ((1, rim), (2, shade), (99, rim if pressed else shade), (100, shade)):
+        draw.rectangle(scaled_bounds((x, 1, x, 24), scale), fill=color)
+    for y, color in ((0, shade if pressed else colors[0]), (24, rim if pressed else shade)):
+        draw.rectangle(scaled_bounds((3, y, 98, y), scale), fill=color)
+    for x in (1, 99):
+        draw.rectangle(scaled_bounds((x, 2 if pressed else 3, x, 8), scale), fill=glint)
     return button
 
 
@@ -215,17 +219,25 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
         image.paste(auction_button(scale, pressed=True))
         return image
 
-    image = ImageEnhance.Brightness(control_face(size, scale, "walnut")).enhance(.84)
+    grain = control_face(size, scale, "walnut")
+    stain = ImageOps.colorize(grain.convert("L"), "#26160e", "#d6a06b", "#75482d", midpoint=109)
+    image = Image.blend(grain, stain, .72)
     draw = ImageDraw.Draw(image)
-    for y, color in ((0, "#21150e"), (1, "#a57f50"), (63, "#a57f50"), (64, "#21150e")):
+    for y, color in ((0, "#21150e"), (1, "#bf8d5d"), (2, "#72472d"),
+                     (62, "#4a2a1a"), (63, "#ae7c52"), (64, "#21150e")):
         draw.rectangle(scaled_bounds((0, y, 339, y), scale), fill=color)
     # The status text spans x 46–173, including the auction result and bidding phase.
     draw.rounded_rectangle(scaled_bounds((9, 5, 182, 59), scale), radius=4*scale, fill="#251b16",
                            outline="#bd9764", width=scale)
-    image.paste(gradient((168*scale, 49*scale), "#262e29", "#293530", "#1a2623"), (12*scale, 8*scale))
-    draw.rectangle(scaled_bounds((41, 10, 41, 54), scale), fill="#67654a")
-    coins = symbol("coins").resize((24*scale, 24*scale), Image.Resampling.LANCZOS)
-    image.paste(coins, (15*scale, 20*scale), coins)
+    image.paste(gradient((168*scale, 49*scale), "#273630", "#22312d", "#13221e"), (12*scale, 8*scale))
+    for y, color in ((7, "#100f0b"), (57, "#6c593e")):
+        draw.rectangle(scaled_bounds((13, y, 178, y), scale), fill=color)
+    draw.rectangle(scaled_bounds((41, 10, 42, 54), scale), fill="#493d2d")
+    draw.rectangle(scaled_bounds((41, 11, 41, 53), scale), fill="#98825b")
+    draw.ellipse(scaled_bounds((14, 20, 38, 44), scale), fill="#161d1a", outline="#876c44", width=scale)
+    draw.arc(scaled_bounds((15, 21, 37, 43), scale), 194, 306, fill="#c9a877", width=scale)
+    coins = symbol("coins").resize((21*scale, 21*scale), Image.Resampling.LANCZOS)
+    image.paste(coins, (16*scale, 22*scale), coins)
     # Captions start at the top of each face. Keep the rails clear of the text.
     draw.rounded_rectangle(scaled_bounds((194, 4, 301, 61), scale), radius=3*scale, fill="#231a15",
                            outline="#97754d", width=scale)

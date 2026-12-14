@@ -847,13 +847,18 @@ def main() -> None:
 
 def check_animation_frames(graphics: Path, extension: str) -> None:
     with Image.open(graphics / f"AUKTBILD.{extension}") as scene, Image.open(graphics / f"AUKTANIM.{extension}") as frames:
-        for (x, y, width, height), positions in zip(PATCHES, FRAME_POSITIONS, strict=True):
+        for index, ((x, y, width, height), positions) in enumerate(zip(PATCHES, FRAME_POSITIONS, strict=True)):
             left, top = positions[0]
             scene_patch = scene.crop((x, y, x + width, y + height)).convert("RGB")
             initial = frames.crop((left, top, left + width, top + height)).convert("RGB")
             assert scene_patch.tobytes() == initial.tobytes(), (x, y)
-            assert any(frames.crop((u, v, u + width, v + height)).convert("RGB").tobytes()
-                       != initial.tobytes() for u, v in positions[1:]), (x, y)
+            phases = [frames.crop((u, v, u + width, v + height)).convert("RGB") for u, v in positions[1:]]
+            assert any(phase.tobytes() != initial.tobytes() for phase in phases), (x, y)
+            if index < 3:
+                for phase in phases:
+                    for edge in ((0, 0, width, 1), (0, height - 1, width, height),
+                                 (0, 0, 1, height), (width - 1, 0, width, height)):
+                        assert phase.crop(edge).tobytes() == initial.crop(edge).tobytes(), (x, y, edge)
     with Image.open(graphics / f"TVBILD.{extension}") as panel, Image.open(graphics / f"TVANIM.{extension}") as strip:
         assert panel.getpalette() == strip.getpalette()
         for (x, y, width, height), top in zip(FACE_REGIONS, (0, 16), strict=True):

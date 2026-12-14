@@ -9,7 +9,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import IDENTITY, ROOT, Model, material, render_frame, save_sheet, setup, sphere
+from landmark_render import IDENTITY, MATERIALS, ROOT, Model, material, render_frame, save_sheet, setup, socket, sphere
 
 
 def paints():
@@ -230,6 +230,47 @@ def fin(m, paint, points, thickness):
     m.prism(paint, points, -thickness, thickness, Matrix.Rotation(math.pi / 2, 4, "X"))
 
 
+def wing(m: Model, paint: str, span: float, tip: float, side: int) -> None:
+    sections = []
+    seam = []
+    for t in (0, .17, .42, .68, .83, .88, .94, 1):
+        leading = 2.17 * (1-t) + (tip+.76) * t
+        trailing = -2.11 * (1-t) + (tip-.73) * t
+        y = side * (.51 + (span-.51) * t)
+        ring = []
+        for j in range(48):
+            a = math.tau * j / 48
+            u = (1-math.cos(a)) / 2
+            thickness = (.175-.101*t) * (1.32-.8*u) * math.sin(a)
+            ring.append((leading + (trailing-leading)*u, y, -.28 + .22*t + .085*math.sin(math.pi*u) + thickness))
+        seam.append(ring[20])
+        sections.append(ring[::-side])
+    m.loft("airframe", sections[:5])
+    m.loft("wing-band", sections[4:6])
+    m.loft(paint, sections[5:])
+    for a, b in zip(seam[1:4], seam[2:5], strict=True):
+        m.beam("panel", a, b, .044)
+
+
+def engine(m: Model, paint: str, span: float, side: int) -> None:
+    hub = Matrix.Translation((.48, span*side*.49, -.8)) @ Matrix.Rotation(math.pi/2, 4, "Y")
+    profile = ((-1.71, .37), (-1.57, .53), (-1.23, .65), (-.72, .76), (.05, .83), (1.21, .86), (1.52, .84))
+    angles = [math.tau * i / 64 for i in range(64)]
+    m.loft(paint, [[(r*math.cos(a), r*math.sin(a), h) for a in angles] for h, r in profile], hub)
+    points = ((1.5, .84), (1.65, .85), (1.77, .82), (1.82, .76), (1.78, .69), (1.65, .68), (1.49, .7))
+    vertices = [(r*math.cos(a), r*math.sin(a), h) for h, r in points for a in angles]
+    faces = [(r*64+i, r*64+(i+1)%64, ((r+1)%7)*64+(i+1)%64, ((r+1)%7)*64+i)
+             for r in range(7) for i in range(64)]
+    m.solid("chrome", vertices, faces, hub, smooth=True, part="intake-rim")
+    m.frustum("rubber", (0, 0), 1.52, 1.55, .695, .695, 32, hub)
+    m.frustum("chrome", (0, 0), 1.55, 1.96, .24, .05, 24, hub)
+    for i in range(21):
+        turn = hub @ Matrix.Rotation(i*math.tau/21, 4, "Z")
+        m.solid("fan", [(.19, -.035, 1.6), (.33, .02, 1.68), (.54, .102, 1.67), (.66, .17, 1.61),
+                        (.61, .24, 1.56), (.43, .151, 1.57), (.21, .046, 1.57)], [(0, 1, 6), (1, 2, 5, 6), (2, 3, 4, 5)], turn)
+    m.taper("airframe", (-.93, span*side*.49-.19, -.76), (1.34, span*side*.49+.19, -.14), (.72, .84))
+
+
 def aircraft(m, tier):
     paint, span, length, sweep = (("coral", 6.35, 6.2, .29), ("lagoon", 7.69, 7.26, 1.44),
                                    ("azure", 8.64, 8.49, 3.19))[tier]
@@ -238,10 +279,10 @@ def aircraft(m, tier):
              (-.39, 1, 0), (.58, 1, 0), (.73, .97, -.03), (.83, .9, -.13),
              (.91, .7, -.22), (.96, .51, -.26), (.99, .28, -.26), (1, .04, -.26)]
     angles = [math.tau * i / 96 for i in range(96)]
-    m.loft("pearl", [[(u * length, w * radius * math.cos(a), z + w * radius * math.sin(a))
-                     for a in angles] for u, w, z in rings])
-    sphere(m, "pane", (length * .747, 0, .44), (.133 * length, radius * 1.01, radius * .68), IDENTITY)
-    m.beam("pearl", (length * .895, 0, .27), (length * .79, 0, radius + .16), .106)
+    m.loft("airframe", [[(u * length, w * radius * math.cos(a), z + w * radius * math.sin(a))
+                        for a in angles] for u, w, z in rings])
+    sphere(m, "cockpit", (length * .747, 0, .44), (.133 * length, radius * 1.01, radius * .68), IDENTITY)
+    m.beam("airframe", (length * .895, 0, .27), (length * .79, 0, radius + .16), .106)
     tail = -length
     fin(m, paint, [(tail + .26, .4), (tail + 3.83, .35), (tail + 1.11, 3.31), (tail + .09, 3.31)], .15)
     fin(m, "sun", [(tail + .08, 2.52), (tail + 1.87, 2.52), (tail + 1.42, 3.03),
@@ -249,36 +290,31 @@ def aircraft(m, tier):
     for s in (-1, 1):
         for i in range(6 + 3 * tier):
             x = length * (-.39 + i / (6 + 3 * tier))
-            sphere(m, "pane", (x, s * radius * .95, .31), (.15, .12, .2), IDENTITY)
+            sphere(m, "panel", (x, s * radius * .929, .31), (.197, .129, .218), IDENTITY, part="window-seals")
+            sphere(m, "cockpit", (x, s * radius * .951, .31), (.151, .122, .166), IDENTITY, part="side-windows")
+        for x in (length * -.43, length * .59):
+            y = s * radius * .954
+            for a, b in (((x-.21, y, .11), (x-.21, y, .55)), ((x+.21, y, .11), (x+.21, y, .55)),
+                         ((x-.21, y, .55), (x+.21, y, .55))):
+                m.beam("panel", a, b, .039)
         m.beam(paint, (tail * .45, s * radius, -.11), (length * .63, s * radius, -.11), .18)
         m.beam(paint, (tail * .45, s * radius, -.11), (tail * .88, s * .39, .56), .18)
         m.prism(paint, [(tail + .34, 0), (tail + 3.36, 0), (tail + 1.37, 3.34 * s),
                         (tail + .19, 3.34 * s)][::s], .34, .61)
         tip = .16 - sweep
-        wing = [(-2.11, .51), (2.17, .51), (tip + .76, span), (tip - .73, span)]
-        m.prism("pearl", [(x, s * y) for x, y in wing][::s], -.46, -.12)
-        m.beam("chrome", (2.17, s * .51, -.28), (tip + .76, s * span, -.28), .3)
-        m.beam("slate", (-1.31, s * .61, -.14), (tip - .4, s * span, -.14), .083)
-        m.box(paint, (tip - .77, s * span - .39, -.49), (tip + .86, s * span + .39, -.055))
+        wing(m, paint, span, tip, s)
         if tier == 2:
             m.beam(paint, (tip, s * span, -.23), (tip - .46, s * (span + .31), .82), .25, depth=.69)
         sphere(m, "stop" if s > 0 else "lamp", (tip + .64, s * span, -.08), (.16, .18, .16), IDENTITY)
         if tier:
-            hub = Matrix.Translation((.48, span * s * .49, -.8)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
-            m.frustum(paint, (0, 0), -1.71, 1.53, .54, .84, 48, hub)
-            m.frustum("chrome", (0, 0), 1.51, 1.78, .85, .81, 48, hub)
-            m.frustum("rubber", (0, 0), 1.78, 1.81, .67, .67, 48, hub)
-            m.frustum("chrome", (0, 0), 1.81, 2.04, .24, .05, 24, hub)
-            for i in range(18):
-                m.beam("slate", (.12, 0, 1.82), (.61, .16, 1.82), .072,
-                       hub @ Matrix.Rotation(i * math.tau / 18, 4, "Z"))
+            engine(m, paint, span, s)
     if not tier:
         hub = Matrix.Translation((length, 0, -.16)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
         m.frustum(paint, (0, 0), -.35, .46, .68, .09, 48, hub)
         for i in range(3):
             turn = hub @ Matrix.Rotation(i * math.tau / 3, 4, "Z")
-            m.box("graphite", (.2, -.15, .08), (1.81, .15, .21), turn)
-            m.box("sun", (1.78, -.15, .08), (2.09, .15, .21), turn)
+            m.prism("graphite", [(.2, -.14), (1.83, -.19), (1.9, .08), (.61, .19), (.2, .135)], .08, .2, turn)
+            m.prism("sun", [(1.78, -.188), (2.02, -.19), (2.11, -.108), (2.05, .046), (1.86, .089)], .08, .2, turn)
 
 
 def helicopter(m, phase):
@@ -414,8 +450,30 @@ ROWS = ((vessel, 3, 1.9), (dust, 1, 2.9), (crawler, 1, 2.45), (aircraft, 3, 0),
         (traffic, 6, 1.65), (helicopter, 2, 2.35), (windsurf, 2, 2.6), (bicycle, 2, 4.4))
 
 
+def aircraft_finish(scene: bpy.types.Scene) -> None:
+    material("airframe", "#e6e6df", rough=.37, metal=.16, vary=.045, grain=3.5)
+    material("cockpit", "#10364f", rough=.18, metal=.34, vary=.17, grain=1.36)
+    material("wing-band", "#a5bbc3", rough=.42, metal=.28, vary=.075, grain=4.6)
+    material("fan", "#5d6970", rough=.37, metal=.61, vary=.13, grain=7.2)
+    material("panel", "#596b72", rough=.53, metal=.35, vary=.09, grain=5)
+    for name in ("airframe", "cockpit"):
+        tree = MATERIALS[name].node_tree
+        assert tree is not None
+        shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+        socket(shader.inputs, "Coat Weight").default_value = .29 if name == "airframe" else .57
+        socket(shader.inputs, "Coat Roughness").default_value = .19
+    sun = bpy.data.lights["sun"]
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.energy = 3.25
+    sun.color = (1, .955, .87)
+    sun.angle = math.radians(6)
+    assert scene.world and scene.world.node_tree
+    sky = next(node for node in scene.world.node_tree.nodes if node.type == "BACKGROUND")
+    socket(sky.inputs, "Strength").default_value = .68
+
+
 def render(builder, variant, shift, row, output):
-    setup(32)
+    setup(48 if builder is aircraft else 32)
     paints()
     scene = bpy.context.scene
     assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
@@ -423,6 +481,7 @@ def render(builder, variant, shift, row, output):
     scene.camera.data.ortho_scale = 20
     scene.camera.data.shift_y = shift / 20
     if builder is aircraft:
+        aircraft_finish(scene)
         # Keep the wings distinct from the fuselage in the two broadside views.
         scene.camera.rotation_euler.x = math.radians(38)
         scene.camera.location = scene.camera.rotation_euler.to_matrix() @ Vector((0, 0, 300))

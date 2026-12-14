@@ -18,7 +18,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
-from auction_art import auction_art, auction_paddles
+from auction_art import auction_art, auction_paddles, auction_stage
 from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
@@ -260,7 +260,9 @@ PIXEL_ROWS = {
     "Q": (8, ".#..#..# ..#..## ...##.# .......# ."),
     "X": (2, "#.....#"),
     "ß": (4, ".#..# .#.# .#..# .#...# .#....# .#....# .#.###"),
-    "g": (11, "......# .#....# ..####"),
+    **dict.fromkeys("bp", (4, ".#.### .##...# .#....# .#....# .#....# .##...# .#.###")),
+    **dict.fromkeys("dq", (4, "..###.# .#...## .#....# .#....# .#....# .#...## ..###.#")),
+    "g": (4, "..###.# .#...## .#....# .#....# .#....# .#...## ..###.# ......# .#....# ..####"),
     "m": (4, ".#.##..## .##..##..#"),
 }
 
@@ -269,7 +271,6 @@ BOWL_CORNERS = {
     "o": ((2, 5), (5, 5), (2, 9), (5, 9)),
     **dict.fromkeys("eéè", ((2, 5), (5, 5), (2, 9))),
     **dict.fromkeys("cç", ((2, 5), (2, 9))),
-    **dict.fromkeys("bdgpq", ((2, 5), (5, 5), (2, 9), (5, 9))),
     "U": ((2, 9), (6, 9)),
     "2": ((5, 3),),
     "5": ((5, 6), (5, 9)),
@@ -612,10 +613,16 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Supersampled bidder paddles and binary native transparency mask"
         elif name in {"auktbild", "auktanim"}:
-            source = ART / "harbor-auction.webp"
-            im = auction_art(name.upper(), (w, h), source)
+            room = ART / "harbor-auction.webp"
+            im = auction_art(name.upper(), (w, h), room)
+            source = room
+            if name == "auktbild":
+                source = ART / "auction-stage.webp"
+                auction_stage(room, 4).save(source, lossless=True)
+                row["renderSheets"] = {"Harbor auction room": room.relative_to(ROOT).as_posix()}
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = ("Painted harbor auction room" if name == "auktbild"
+            row["detailSource"] = "art/auctioneer.webp"
+            row["method"] = ("Painted harbor auction stage with a separate animated portrait" if name == "auktbild"
                              else "Palette-matched auction animation frames")
         elif name.upper() in NEWS_ART:
             master, im = monitor((w, h), name.upper(), ART)

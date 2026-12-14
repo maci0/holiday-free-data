@@ -1,6 +1,6 @@
 """Draw the auction scene and the patches copied by the Win16 animation."""
 
-from math import atan2, degrees
+from math import atan2, cos, degrees, sin
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
@@ -87,41 +87,64 @@ def stage_prop(tile: Image.Image, kind: int, frame: int) -> None:
 
 
 def decoration(tile: Image.Image, kind: int, frame: int) -> None:
-    draw = ImageDraw.Draw(tile)
-    if kind == 0:
-        draw.ellipse((2, 3, 17, 16), fill="#152125")
-        draw.ellipse((3, 2, 16, 15), fill="#56412d", outline="#a17c4c")
-        draw.arc((3, 2, 16, 15), 181, 294, fill=GOLD)
-        glass = ("#315952", "#619787", "#82b9a0", "#bedda2", "#f3e396", "#ddc279", "#a3aa6d")
-        lens = gradient((10, 10), "#d6e3b7" if frame else "#779487", glass[frame], "#183c3b")
-        mask = Image.new("L", lens.size)
-        ImageDraw.Draw(mask).ellipse((0, 0, 9, 9), fill=255)
-        tile.paste(lens, (5, 4), mask)
-        draw.arc((6, 5, 13, 12), 198, 274, fill="#bcd8bc" if frame < 3 else "#fff7cb")
-        draw.arc((6, 5, 13, 12), 14, 140, fill="#2a5149")
-        draw.point((8, 6), fill=PALE if frame >= 3 else "#8cb3a2")
-    elif kind in (1, 2):
-        w, h = tile.size
-        draw.rounded_rectangle((1, 1, w-2, h-2), radius=2, fill="#1a2927", outline="#8f7451")
-        for index in range(4):
-            step = (w-4)//4
-            left = 3 + index*step
-            right = left + step - 2
-            lit = index < frame
-            body = ("#d4a456" if kind == 2 else "#78b3a1") if lit else "#3d5650"
-            top = PALE if lit else "#657d6e"
-            bottom = ("#8d5c2c" if kind == 2 else "#3e7168") if lit else "#273b36"
-            bulb = gradient((right-left+1, h-6 if kind == 2 else 3), top, body, bottom)
-            tile.paste(bulb, (left, 3))
-    else:
+    if kind >= 3:
         stage_prop(tile, kind, frame)
+        return
+    if frame == 0:
+        return
+    # Refit the painted lip, eyelids and brows inside their independent blits.
+    scale = 4
+    w, h = tile.size
+    if kind == 0:
+        opening = (5.5, 6.9, 3.2, 8.2, 4.2, 7.5)[frame-1]
+        source = (0, 1.5, 6.5, h)
+        target = (0, 1.5, opening, h)
+    elif kind == 1:
+        lid = (1.6, .8, .35, 1.25)[frame-1]
+        source = (0, 2, 5.5, h)
+        target = (0, 3.7-lid, 3.7+lid, h)
+    else:
+        lift = (.6, 1.2, 1.8, .9)[frame-1]
+        source = (0, 7.5, 12.5, h)
+        target = (0, 7.5, 12.5-lift, h)
+    original = tile.resize((w*scale, h*scale), Image.Resampling.BICUBIC)
+    pose = original.copy()
+    for y1, y2, top, bottom in zip(source[:-1], source[1:], target[:-1], target[1:], strict=True):
+        band = original.crop((0, round(y1*scale), w*scale, round(y2*scale)))
+        y, height = round(top*scale), round(bottom*scale)-round(top*scale)
+        pose.paste(band.resize((w*scale, height), Image.Resampling.BICUBIC), (0, y))
+    mask = Image.new("L", tile.size)
+    if kind == 1:
+        ImageDraw.Draw(mask).rectangle((1, 1, w-2, h-2), fill=255)
+    else:
+        ImageDraw.Draw(mask).rounded_rectangle((1, 1, w-2, h-2), radius=3, fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(.43))
+    ImageDraw.Draw(mask).rectangle((0, 0, w-1, h-1), outline=0)
+    tile.paste(pose.resize(tile.size, Image.Resampling.LANCZOS), mask=mask)
+
+
+def auction_stage(path: Path, scale: int = 1) -> Image.Image:
+    w, h = SCENE_SIZE
+    with Image.open(path) as master:
+        picture = ImageOps.fit(master.convert("RGB"), (w*scale, h*scale), Image.Resampling.LANCZOS)
+    picture = ImageEnhance.Brightness(picture).enhance(.94)
+    picture = picture.filter(ImageFilter.UnsharpMask(radius=.7, percent=46, threshold=4))
+    with Image.open(path.with_name("auctioneer.webp")) as portrait:
+        # Level the painted eyes at (249, 57). The counter hides the jacket's lower edge.
+        render = max(4, scale)
+        angle = atan2(24, 120)
+        a, b = (value / (.157 * render) for value in (cos(angle), sin(angle)))
+        matrix = (a, b, 551 - render*(249*a + 57*b), -b, a, 223 - render*(57*a - 249*b))
+        actor = portrait.transform((w*render, 179*render), Image.Transform.AFFINE,
+                                   matrix, Image.Resampling.BICUBIC)
+    if render != scale:
+        actor = actor.resize((w*scale, 179*scale), Image.Resampling.LANCZOS)
+    picture.paste(actor, mask=actor)
+    return picture
 
 
 def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
-    with Image.open(path) as master:
-        picture = ImageOps.fit(master.convert("RGB"), SCENE_SIZE, Image.Resampling.LANCZOS)
-    picture = ImageEnhance.Brightness(picture).enhance(.94)
-    picture = picture.filter(ImageFilter.UnsharpMask(radius=.7, percent=46, threshold=4))
+    picture = auction_stage(path)
     draw = ImageDraw.Draw(picture)
     # A mitred frame follows the edges of the lot bitmap at (54, 42, 125, 125).
     draw.rectangle((47, 35, 187, 174), fill="#2c1b12")
@@ -137,19 +160,6 @@ def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
     draw.line((50, 169, 182, 169), fill="#51341f")
     draw.line((48, 171, 185, 171), fill="#281a17")
 
-    # Hang the annunciator from the beam and anchor the lectern to the counter.
-    for x in (238, 262):
-        draw.line((x, 17, x, 34), fill=SHADOW, width=2)
-        draw.line((x+1, 19, x+1, 33), fill="#b48952")
-    draw.rounded_rectangle((230, 33, 270, 100), radius=3, fill=SHADOW)
-    draw.rounded_rectangle((230, 32, 269, 97), radius=3, fill="#8e6845", outline="#4c351e")
-    picture.paste(gradient((34, 60), "#38483e", "#2f403a", "#18292a"), (233, 35))
-    draw.rectangle((232, 34, 267, 95), outline="#c09762")
-    draw.line((232, 34, 267, 34), fill="#e2bb7e")
-    draw.line((234, 63, 265, 63), fill="#697768")
-    draw.line((234, 74, 265, 74), fill="#5b6859")
-    for x in (243, 249, 255):
-        draw.line((x, 66, x, 70), fill="#a1825b")
     draw.polygon(((207, 153), (240, 151), (243, 156), (240, 159), (239, 175), (242, 178),
                   (205, 179), (205, 175), (209, 173), (209, 158)), fill=SHADOW)
     draw.polygon(((210, 156), (239, 156), (237, 176), (211, 176)), fill="#81512f", outline="#59361f")
@@ -162,6 +172,8 @@ def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
     draw.line((207, 154, 240, 154), fill=GOLD)
     draw.line((209, 176, 239, 176), fill="#b0824a")
     draw.rectangle((0, 0, 339, 234), outline="#523925")
+    draw.line((1, 233, 338, 233), fill="#946744")
+    draw.line((1, 234, 338, 234), fill="#26180f")
     base = picture.copy()
     for kind, (x, y, w, h) in enumerate(PATCHES):
         tile = base.crop((x, y, x + w, y + h))
