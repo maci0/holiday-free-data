@@ -139,16 +139,16 @@ The bilingual installers need Python 3 and Pillow. Win16 HD and Win32 HD also ne
 
 Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
 
-### Local multiplayer
+### LAN multiplayer
 
-Two players share one island on the same PC. Each multiplayer session starts a new island. Build `HOLIDAY32MP.EXE` in the source tree and install it into a separate folder.
+For two computers on a trusted local network, build `HOLIDAY32MP.EXE` in the source tree and install it in a separate folder on each computer.
 
 ```sh
 mkdir -p ../holidaydecomp/play
 ./install.sh mp32 ../holidaydecomp/dist/HOLIDAY32MP.EXE ../holidaydecomp/play/mp32-rgb
 ```
 
-`mp32` uses the Win32 HD dependencies, language choices and launch flags. It defaults to 24-bit `rgb` graphics. Pass `free` to install indexed graphics in a new folder.
+`mp32` uses the Win32 HD dependencies and defaults to 24-bit `rgb` graphics. Pass `free` to install indexed graphics in a new folder. The host chooses the language and graphics for the shared game view. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
 
 ### Local original text
 
