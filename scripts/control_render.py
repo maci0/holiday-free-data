@@ -1,15 +1,25 @@
 """Bake controls, frames, title bars and walnut trim in Blender."""
 
-from math import cos, pi, sin
-from pathlib import Path
 import sys
+from math import asin, cos, pi, sin
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import MATERIALS, ROOT, Model, material, render_frame, save_sheet, save_webp, setup, socket
+from landmark_render import (
+    MATERIALS,
+    ROOT,
+    Model,
+    material,
+    render_frame,
+    save_sheet,
+    save_webp,
+    setup,
+    socket,
+)
 
 FACES = ("silver", "amber", "red", "dark-red", "steel", "gold", "panel", "walnut")
 
@@ -69,15 +79,39 @@ def brushed(name, tint, metallic, rough):
     tree.links.new(bump.outputs["Normal"], finish.inputs["Normal"])
 
 
-def screw(m, x, y):
-    for name, z, top, r, end in (
-        ("gasket", 1.1, 1.19, 0.93, 0.91),
-        ("trim", 1.19, 1.31, 0.81, 0.69),
-        ("silver", 1.31, 1.34, 0.69, 0.68),
-    ):
-        m.frustum(name, (x, y), z, top, r, end, 96)
-    slot = Matrix.Translation((x, y, 1.34)) @ Matrix.Rotation(0.64 if x * y > 0 else -0.48, 4, "Z")
-    m.box("gasket", (-0.62, -0.098, 0), (0.62, 0.098, 0.02), slot)
+def screw(m, x, y, z, radius, angle):
+    m.frustum("gasket", (x, y), z - .09, z + .025, radius, radius * .96, 48)
+    m.frustum("trim", (x, y), z, z + .09, radius * .91, radius * .79, 48)
+    head = radius * .75
+    m.frustum("gasket", (x, y), z + .08, z + .11, head, head, 48)
+    # The two circular segments leave the drive slot open to its recessed floor.
+    lip = asin(.19)
+    frame = Matrix.Translation((x, y, z)) @ Matrix.Rotation(angle, 4, "Z")
+    for side in (-1, 1):
+        outline = [
+            (side * head * cos(a), side * head * sin(a))
+            for a in (lip + i * (pi - 2 * lip) / 48 for i in range(49))
+        ]
+        m.prism("fastener", outline, .104, .17, frame)
+
+
+def extrusion(m, name, ends, section):
+    m.loft(name, [[(x, y, z) for y, z in section] for x in ends])
+
+
+def walnut(tint, vary, scale):
+    material("walnut", tint, vary=vary, grain=.38)
+    tree = MATERIALS["walnut"].node_tree
+    assert tree
+    wave = next(node for node in tree.nodes if node.type == "TEX_WAVE")
+    assert isinstance(wave, bpy.types.ShaderNodeTexWave)
+    wave.bands_direction = "Y"
+    socket(wave.inputs, "Scale").default_value = scale
+    socket(wave.inputs, "Distortion").default_value = 1.85
+    socket(wave.inputs, "Detail Scale").default_value = .52
+    mapping = socket(wave.inputs, "Vector").links[0].from_node
+    assert isinstance(mapping, bpy.types.ShaderNodeVectorMath)
+    socket(mapping.inputs, "Vector_001").default_value = (.022, .32, .15)
 
 
 def studio(width, height, span):
@@ -95,6 +129,7 @@ def studio(width, height, span):
     sun.data.angle = 0.35
     material("gasket", "#393739", metal=0.15, rough=0.63)
     material("trim", "#dbbe87", metal=0.71, rough=0.27)
+    brushed("fastener", "#d5d1c6", 0.59, 0.31)
 
 
 def title_render(path, size=8192):
@@ -105,11 +140,15 @@ def title_render(path, size=8192):
     material("sun", "#ffab37", metal=0.28, rough=0.29, glow=0.28)
     material("surf", "#dfa3ff", metal=0.38, rough=0.3)
     m = Model()
-    # Sweep the rounded cross section across the entire title.
-    rings = [[(x, 8.05 * cos(i*pi/128), 2 * sin(i*pi/128)) for i in range(256)] for x in (-129,129)]
-    m.loft("violet", rings)
-    for y in (-7.55,7.55):
-        m.box("trim", (-129,y-.16,.4), (129,y+.16,1.06))
+    ends = (-129, 129)
+    extrusion(m, "violet", ends, [(8.05 * cos(i*pi/128), 2 * sin(i*pi/128)) for i in range(256)])
+    for side in (-1, 1):
+        extrusion(m, "gasket", ends, [(side*y, z) for y, z in (
+            (7.22, .46), (7.29, .84), (7.45, 1.0), (7.84, .91), (8.06, .54), (8.06, -.2),
+        )][::-side])
+        extrusion(m, "trim", ends, [(side*y, z) for y, z in (
+            (7.44, .82), (7.49, 1.04), (7.62, 1.11), (7.79, .96), (7.85, .73),
+        )][::-side])
     for side in (-1,1):
         x = side * 92
         for i in range(13):
@@ -117,8 +156,14 @@ def title_render(path, size=8192):
             length = 7.1 if i % 2 == 0 else 5.8
             m.beam("rays", (x + 4.1*cos(a), 4.1*sin(a)-1, 2.05),
                    (x + length*cos(a), length*sin(a)-1, 2.05), .64)
-        m.frustum("trim", (x,-1), 1.8,2.28,3.62,3.45,96)
-        m.frustum("sun", (x,-1), 2.29,2.47,3.37,3.19,96)
+        for mat, z, top, r, end in (
+            ("gasket", 1.7, 2.02, 3.9, 3.83),
+            ("trim", 2.02, 2.26, 3.79, 3.63),
+            ("rays", 2.26, 2.35, 3.59, 3.50),
+            ("sun", 2.30, 2.52, 3.39, 3.06),
+            ("sun", 2.52, 2.63, 3.06, 2.3),
+        ):
+            m.frustum(mat, (x, -1), z, top, r, end, 96)
         for tier in range(2):
             waves = []
             for i in range(513):
@@ -133,6 +178,8 @@ def title_render(path, size=8192):
                 start = x + direction*8.5
                 m.beam("trim", (start, i*1.45, 2.1), (start + direction*length, i*1.45, 2.1), .8)
             m.frustum("rays", (x + direction*26.5,1.45), 1.95,2.44,1.37,1,4,turn=0)
+            for y in (-5.72, 5.72):
+                screw(m, x + direction * 30, y, 1.42, .61, direction * .68)
     m.finish({"trim":.1,"rays":.08})
     render_frame(path)
 
@@ -143,13 +190,7 @@ def render(name, path, size=2048):
     m = Model()
     m.box("gasket", (-13, -13, -1), (13, 13, 0))
     if name == "walnut":
-        material("walnut", "#875a34", vary=0.31, grain=0.42, rough=0.44)
-        tree = MATERIALS["walnut"].node_tree
-        assert tree
-        wave = next(node for node in tree.nodes if node.type == "TEX_WAVE")
-        assert isinstance(wave, bpy.types.ShaderNodeTexWave)
-        wave.bands_direction = "Y"
-        socket(wave.inputs, "Scale").default_value = 0.57
+        walnut("#875a34", .28, .42)
         m.box("walnut", (-13, -13, 0), (13, 13, 1))
     else:
         down = name in ("amber", "dark-red", "steel")
@@ -164,13 +205,16 @@ def render(name, path, size=2048):
                 "panel": "#c6c6c6",
             }[name]
             brushed(name, tint, 0.22 if "red" in name else 0.35, 0.53 if panel else 0.36)
-        profile(m, "silver", [(0.38, 0.01), (0.41, 0.12), (0.57, 0.37), (0.86, 0.5), (1, 0.51), (1.23, 0.29)])
-        profile(m, "gasket", [(1.02, 0.27), (1.13, 0.47), (1.39, 0.32), (1.66, 0.25)])
-        profile(m, "trim", [(1.19, 0.08), (1.31, 0.37), (1.41, 0.41), (1.52, 0.31)])
+        profile(m, "gasket", [(.31, .01), (.38, .16), (.5, .2), (.61, .13)])
+        profile(m, "silver", [(.45, .13), (.54, .36), (.67, .46), (.84, .51), (.97, .52),
+                              (1.06, .48), (1.14, .37), (1.22, .24)])
+        profile(m, "gasket", [(1.13, .24), (1.22, .24), (1.43, .17), (1.67, .17)])
+        profile(m, "trim", [(1.21, .15), (1.28, .32), (1.37, .35), (1.45, .31), (1.52, .20)])
         if down:
-            rim = [(1.36, 0.03), (1.38, 0.08), (1.54, 0.25), (1.66, 0.29), (1.76, 0.26), (2.16, 0.13)]
+            rim = [(1.49, .06), (1.55, .18), (1.68, .26), (1.81, .27), (1.92, .23), (2.22, .13)]
         else:
-            rim = [(1.36, 0.23), (1.4, 0.46), (1.47, 0.59), (1.99, 0.98), (2.16, 1.07), (2.35, 1.11)]
+            rim = [(1.48, .24), (1.51, .46), (1.62, .64), (1.78, .71), (1.99, .97),
+                   (2.19, 1.08), (2.36, 1.11)]
         inset, z = rim[-1]
         rise = -0.064 if down else 0.0 if panel else 0.105
         for j in range(1, 41):
@@ -180,7 +224,7 @@ def render(name, path, size=2048):
         if panel:
             for x in (-9, 9):
                 for y in (-9, 9):
-                    screw(m, x, y)
+                    screw(m, x, y, 1.11, .99, .64 if x * y > 0 else -.48)
     m.finish({})
     render_frame(path)
 
@@ -189,17 +233,21 @@ def rail_render(path, size=8192):
     studio(size, size // 256 * 10, 409.6)
     brushed("track", "#585661", 0.36, 0.52)
     brushed("steel", "#ccced3", 0.57, 0.29)
+    brushed("channel", "#424149", 0.31, 0.54)
     m = Model()
     m.box("track", (-206, -9, -1), (206, 9, 0))
+    ends = (-206, 206)
     for side in (-1, 1):
-        for name, y, z, r in (("gasket", 6, 0, 1.75), ("steel", 6.85, 0.43, 1.19), ("trim", 4.85, 0.22, 0.35)):
-            m.loft(
-                name,
-                [
-                    [(x, side * y + r * cos(i * pi / 128), z + r * sin(i * pi / 128)) for i in range(256)]
-                    for x in (-206, 206)
-                ],
-            )
+        for name, section in (
+            ("channel", ((3.48, -.1), (3.48, .08), (4.2, .17), (5.55, .17), (5.7, -.1))),
+            ("gasket", ((4.58, 0), (4.65, .29), (5.16, .85), (6.55, 1.02), (7.55, .8), (8.22, 0))),
+            ("steel", ((5.47, .44), (5.62, 1.14), (5.95, 1.43), (6.32, 1.61), (6.95, 1.63),
+                       (7.50, 1.42), (7.83, 1.07), (8.03, .64))),
+            ("trim", ((4.47, .16), (4.56, .4), (4.82, .48), (4.96, .41), (5.03, .18))),
+        ):
+            extrusion(m, name, ends, [(side * y, z) for y, z in section[::-side]])
+        for x in range(-198, 199, 36):
+            screw(m, x, side * 3.98, .17, .53, side * .55)
     for x in range(-204, 205, 6):
         if x % 30:
             m.box("steel", (x - 0.42, -1, 0), (x + 0.42, 1, 0.14))
@@ -216,43 +264,50 @@ def marquetry_render(path, size=8192):
     brushed("blued", "#195366", .36, .29)
     material("pearl", "#fff2bc", rough=.23, metal=.27)
     material("cherry", "#ca3821", rough=.25)
-    material("walnut", "#784121", vary=.37, grain=.44)
-    tree = MATERIALS["walnut"].node_tree
-    assert tree
-    wave = next(n for n in tree.nodes if n.type == "TEX_WAVE")
-    assert isinstance(wave, bpy.types.ShaderNodeTexWave)
-    wave.bands_direction = "Y"
-    socket(wave.inputs, "Scale").default_value = .27
+    walnut("#784121", .32, .34)
+    material("edge-veneer", "#60351f", vary=.13, grain=.75, rough=.43)
     m = Model()
     m.box("walnut", (-101, -13, -1), (49.8, 13, 0))
     for sign in (-1, 1):
-        y = sign*11.42
-        m.box("gasket", (-101, y-.76, 0), (49.8, y+.76, .06))
-        m.box("trim", (-101, y-.41, .05), (49.8, y+.41, .36))
+        for mat, section in (
+            ("edge-veneer", ((10.03, 0), (10.23, .11), (12.75, .29), (13, .24), (13, -.2))),
+            ("trim", ((10.48, .1), (10.56, .21), (10.75, .22), (10.89, .12))),
+            ("trim", ((11.83, .21), (11.97, .36), (12.29, .36), (12.43, .24))),
+        ):
+            extrusion(m, mat, (-101, 49.8), [(sign * y, z) for y, z in section[::-sign]])
+        for x in range(-94, 49, 12):
+            y = sign * 11.37
+            m.prism("brass", [(x - 1, y), (x, y - .27), (x + 1, y), (x, y + .27)], .18, .24)
     for x in (62.5, 87.5):
         for mat, z, top, r, end in (
-            ("gasket", 0, .48, 11.74, 11.68), ("brass", .47, .95, 11.46, 11.31),
-            ("trim", .95, 1.16, 11.31, 10.96), ("blued", 1.16, 1.25, 10.46, 10.38),
-            ("brass", 1.25, 1.58, 8.72, 8.58), ("blued", 1.58, 1.62, 8.11, 8.06),
+            ("gasket", 0, .34, 11.74, 11.68), ("trim", .34, .49, 11.66, 11.62),
+            ("brass", .49, .72, 11.52, 11.41), ("gasket", .72, .81, 11.31, 11.29),
+            ("trim", .81, 1.16, 11.28, 10.92), ("blued", 1.15, 1.25, 10.54, 10.46),
+            ("trim", 1.22, 1.41, 8.85, 8.74), ("brass", 1.41, 1.58, 8.66, 8.53),
+            ("blued", 1.58, 1.62, 8.16, 8.03),
         ):
-            m.frustum(mat, (x, 0), z, top, r, end, 192)
+            m.frustum(mat, (x, 0), z, top, r, end, 96)
         for i in range(60):
             frame = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(i*pi/30, 4, "Z")
-            m.box("pearl" if i%5 == 0 else "trim", (8.98, -.11, 1.24),
-                  (10.15 if i%5 == 0 else 9.61, .11, 1.46), frame)
+            m.prism("pearl" if i%5 == 0 else "trim",
+                    [(8.94, 0), (9.33, -.15), (10.22 if i%5 == 0 else 9.73, 0), (9.33, .15)],
+                    1.25, 1.44, frame)
     for i in range(8):
         frame = Matrix.Translation((62.5, 0, 0)) @ Matrix.Rotation(i*pi/4, 4, "Z")
         tip = 7.9 if i%2 == 0 else 5.65
         m.solid("cherry" if i == 2 else "pearl",
                 [(0, 0, 3), (2.36, -1.12, 1.63), (tip, 0, 1.68)], [(0, 1, 2)], frame)
         m.solid("brass", [(0, 0, 3), (tip, 0, 1.68), (2.36, 1.12, 1.63)], [(0, 1, 2)], frame)
-    m.frustum("brass", (62.5, 0), 2.52, 3.22, 1.4, .93, 64)
+    m.frustum("trim", (62.5, 0), 2.52, 3.11, 1.4, 1.06, 64)
+    m.frustum("pearl", (62.5, 0), 3.10, 3.24, .93, .71, 64)
     for i in range(24):
         frame = Matrix.Translation((87.5, 0, 0)) @ Matrix.Rotation(i*pi/12, 4, "Z")
         m.solid("brass", [(2, 0, 2), (7.86, -.96, 1.64), (7.67, 0, 2.69), (7.86, .96, 1.64)],
                 [(0, 1, 2), (0, 2, 3)], frame)
-    m.frustum("brass", (87.5, 0), 1.62, 2.86, 4.55, 3.61, 96)
-    m.frustum("pearl", (87.5, 0), 2.86, 3.42, 2.95, 2.41, 96)
+    m.frustum("gasket", (87.5, 0), 2.25, 2.61, 4.59, 4.12, 96)
+    m.frustum("brass", (87.5, 0), 2.52, 2.92, 4.16, 3.65, 96)
+    m.frustum("trim", (87.5, 0), 2.92, 3.12, 3.65, 3.41, 96)
+    m.frustum("pearl", (87.5, 0), 3.07, 3.43, 3.15, 2.41, 96)
     m.finish({"trim": .11, "brass": .04})
     render_frame(path)
 
@@ -263,14 +318,21 @@ def hardware_render(path, size=8192):
     brushed("slate", "#494354", 0.31, 0.44)
     m = Model()
     m.box("gasket", (16, -8, -1), (32, 8, 0))
-    m.box("grip", (16.48, -7.52, 0), (31.52, 7.52, 1.36))
-    m.box("slate", (18, -6, 1.35), (30, 6, 1.65))
+    m.box("grip", (16.38, -7.62, 0), (31.62, 7.62, 1.36))
+    m.box("gasket", (17.72, -6.24, 1.34), (30.28, 6.24, 1.66), part="thumb-seat")
+    m.box("slate", (17.96, -5.97, 1.6), (30.04, 5.97, 1.76))
+    for x in (18.7, 29.3):
+        for y in (-5, 5):
+            screw(m, x, y, 1.76, .51, -.58 if (x - 24) * y < 0 else .65)
     for x in (21, 24, 27):
-        m.box("trim", (x - 0.84, -4.75, 1.62), (x + 0.84, 4.75, 2.66))
+        m.box("gasket", (x - .96, -4.88, 1.75), (x + .96, 4.88, 2.01), part="rib-seats")
+        m.box("trim", (x - .82, -4.73, 1.87), (x + .82, 4.73, 2.64), part="ribs")
+        for y in (-3.1, -1.55, 0, 1.55, 3.1):
+            m.box("fastener", (x - .46, y - .13, 2.58), (x + .46, y + .13, 2.73), part="rib-treads")
 
-    material("indigo", "#2445ad", rough=0.55)
-    material("ruby", "#ed2746", rough=0.53)
-    edges = {"grip": 0.66, "slate": 0.15, "trim": 0.48, "indigo": 0.08, "ruby": 0.08}
+    material("indigo", "#2445ad", rough=.55, grain=2.8)
+    material("ruby", "#ed2746", rough=.53, grain=2.8)
+    edges = {"grip": .60, "slate": .1, "ribs": .35, "rib-treads": .055, "indigo": .065, "ruby": .065}
     for x, name, color, field in (
         (-24, "first", "#ffbc19", "#994509"),
         (-8, "second", "#d8eaff", "#415878"),
@@ -278,29 +340,38 @@ def hardware_render(path, size=8192):
     ):
         brushed(name, color, 0.53, 0.25)
         brushed(field, field, 0.28, 0.51)
-        edges[name] = 0.08
         for side, ribbon in ((-1, "indigo"), (1, "ruby")):
-
-            def band(offset, width):
+            z = .15 if side == 1 else 0
+            for mat, offset, width, base, top in (
+                (ribbon, 0, 1.92, z, z + .13),
+                (name, -1.25, .16, z + .13, z + .18),
+                (name, 1.25, .16, z + .13, z + .18),
+                (ribbon, -1.74, .085, z + .12, z + .15),
+                (ribbon, 1.74, .085, z + .12, z + .15),
+            ):
                 a = x + side * 3.68 + offset
                 b = a - side * 3.1
-                return [(b - width, 1), (b + width, 1), (a + width, 7.68), (a - width, 7.68)]
-
-            z = 0.15 if side == 1 else 0
-            m.prism(ribbon, band(0, 1.92), z, z + 0.13)
-            for margin in (-1.25, 1.25):
-                m.prism(name, band(margin, 0.16), z + 0.13, z + 0.18)
+                outline = [(b - width, 1), (b + width, 1), (a + width, 7.68), (a - width, 7.68)]
+                m.prism(mat, outline, base, top)
         y = -1.91
+        m.box("gasket", (x - 1.68, 3.32, .18), (x + 1.68, 4.38, .56), part="bail-seats")
+        m.box(name, (x - 1.47, 3.44, .48), (x + 1.47, 4.23, .77), part=f"{name}-bail")
+        edges[f"{name}-bail"] = .13
         for mat, z, end, r, top in (
-            ("gasket", 0.3, 0.47, 5.86, 5.86),
-            (name, 0.47, 0.93, 5.71, 5.48),
-            (name, 0.93, 1.17, 4.48, 4.21),
-            (field, 1.17, 1.26, 4.04, 3.95),
+            ("gasket", .30, .45, 5.86, 5.83),
+            (name, .44, .58, 5.73, 5.71),
+            (field, .58, .65, 5.64, 5.62),
+            (name, .65, .86, 5.63, 5.45),
+            (name, .86, 1.01, 5.42, 5.39),
+            (name, 1.01, 1.17, 4.49, 4.24),
+            (name, 1.17, 1.25, 4.19, 4.13),
+            (field, 1.24, 1.30, 4.03, 3.96),
         ):
-            m.frustum(mat, (x, y), z, end, r, top, 256)
+            m.frustum(mat, (x, y), z, end, r, top, 96)
         for i in range(48):
             a = i * pi / 24
-            m.frustum(name, (x + 4.95 * cos(a), y + 4.95 * sin(a)), 0.92, 1.12, 0.235, 0.15, 32)
+            frame = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(a, 4, "Z")
+            m.taper(name, (4.68, -.133, .99), (5.16, .133, 1.15), (.69, .48), m=frame)
         star = [(x - r * sin(i * pi / 5), y + r * cos(i * pi / 5)) for i, r in enumerate((3.78, 1.75) * 5)]
         m.prism(name, star, 1.25, 1.61)
         m.solid(name, [(u, v, 1.61) for u, v in star] + [(x, y, 2.46)], [(i, (i + 1) % 10, 10) for i in range(10)])

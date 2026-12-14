@@ -91,10 +91,11 @@ h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
 #media .preview-frame > [hidden] { display: none; }
 .scene-preview { max-height: 55vh; max-width: 100%; image-rendering: pixelated; }
 #media .artwork-comparison figure:first-child img { image-rendering: auto; }
-#media .animation-sheets figure:first-child .preview-frame {
+#media .animation-sheets figure:first-child .preview-frame, #media .assembled-sprites {
   display: block; max-height: 55vh; overflow: auto;
 }
 #media .animation-sheets figure:first-child img { max-height: none; }
+#media .assembled-sprites img { max-height: none; max-width: none; }
 .font-sample { margin-bottom: .75rem; }
 .font-line { width: 100%; overflow: auto; background: white; padding: .75rem 0; }
 .font-line canvas { display: block; margin: auto; }

@@ -8,6 +8,7 @@ import struct
 import subprocess
 from pathlib import Path
 import sys
+from typing import Any
 import wave
 
 from PIL import IcoImagePlugin, Image, ImageChops, ImageStat
@@ -20,7 +21,7 @@ from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
-from building_art import DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY, sprite_color
+from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, sprite_color
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
@@ -61,6 +62,31 @@ SCENARIO_IDS = {
 SCENARIO_OFFSET = 654033
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
+    blender_sheets = {
+        "airfield-terminals", "airport-terminals", "bridges", "coast", "control-materials",
+        "dining-facilities", "dune-campsite", "fleet-renders", "grass", "island-activities",
+        "island-services", "landmark-renders", "landscape-features", "leisure-facilities",
+        "marquetry", "medals", "menu-renders", "palm-renders", "port-renders", "resort-buildings",
+        "resort-renders", "scroll-rail", "shop-facilities", "sports-facilities", "surf-rental",
+        "title-enamel", "utility-wildlife-animations", *(name for name, _ in VENUE_SHEETS),
+    }
+    artwork: set[str] = set()
+    for row in rows:
+        sources = [row[key] for key in ("source", "detailSource") if key in row]
+        sheets = list(row.get("renderSheets", {}).values())
+        links = sources + sheets
+        assert len(set(links)) == len(links), (row["path"], links)
+        for filename in links:
+            path = ROOT / filename
+            assert path.is_file() and path.stat().st_size > 0, (row["path"], filename)
+        artwork.update(links)
+        if row["path"] == "GRAFIK/GRANIM2.BMP":
+            assert set(sheets) == {f"art/{name}.webp" for name, _ in VENUE_SHEETS}
+    missing = {f"art/{name}.webp" for name in blender_sheets} - artwork
+    assert not missing, f"Unlinked Blender sheets: {', '.join(sorted(missing))}"
 
 
 def check_effect_master(path: Path, duration: float) -> None:
@@ -115,6 +141,18 @@ def check_animation_renders() -> None:
 
 
 def check_building_renders() -> None:
+    atlas = Image.new("RGB", (128, 8))
+    atlas.paste("white", (64, 0, 128, 8))
+    atlas.putpixel((60, 1), (255, 0, 0))
+    atlas.putpixel((124, 1), (0, 0, 0))
+    atlas.putpixel((2, 7), (0, 0, 255))
+    atlas.putpixel((66, 7), (0, 0, 0))
+    building = assemble_building(atlas, 2, [(4, 64, 0, 0, 64, 0, 4, 0), (4, 64, 0, 4, 64, 4, 13, 0)])
+    assert building.size == (27, 10)
+    assert building.getpixel((26, 0)) == (255, 0, 0, 255)
+    assert building.getpixel((0, 9)) == (0, 0, 255, 255)
+    assert building.getpixel((1, 1)) == (0, 0, 0, 0)
+
     # Simulate a roof cut into two map cells. Its last opaque column must stay flat.
     patch = Image.new("RGBA", (16, 16), (200, 120, 80, 255))
     patch.paste((0, 0, 0, 0), (8, 0, 16, 16))
@@ -193,6 +231,7 @@ def main() -> None:
     assert {row["path"] for row in rows if row["edition"] == "English"} == {row["path"] for row in english}
     assert all("file" in row and row["status"] != "missing" for row in rows), "Incomplete catalog"
     assert all(row.get("source") for row in rows if row["kind"] == "bmp"), "Bitmap master missing"
+    check_catalog_artwork(rows)
     rgb_files = {ROOT / row["truecolor"] for row in rows if "truecolor" in row}
     assert rgb_files == set((ROOT / "hd").rglob("*.png")), "HD catalog mismatch"
     for name in ("GFXGROUN", "GFXHAUS1", "GFXPALM2", "BUTTOFF"):
@@ -218,11 +257,9 @@ def main() -> None:
     media = []
     intro_audio = {}
     for row in rows:
-        for key in ("preview","poster","design","source","detailSource"):
+        for key in ("preview","poster","design"):
             if key in row:
                 assert (ROOT / row[key]).stat().st_size > 0, row
-        if row["path"] == "GRAFIK/GRANIM2.BMP":
-            assert set(row["renderSheets"].values()) == {f"art/{name}.webp" for name, _ in VENUE_SHEETS}
         path = ROOT / row["file"]
         raw = path.read_bytes()
         assert hashlib.sha256(raw).hexdigest() == row["sha256"], path
@@ -313,6 +350,13 @@ def main() -> None:
                                 expected_comparison = actor_preview(path.stem.upper(), image)
                                 assert comparison.size == expected_comparison.size, path
                                 assert comparison.tobytes() == expected_comparison.tobytes(), path
+                        if path.stem.upper() in BUILDING_PREVIEW_KINDS:
+                            with Image.open(ROOT / row["truecolor"]) as rgb:
+                                for key, atlas in (("comparisonPreview", image), ("comparisonTruecolor", rgb)):
+                                    with Image.open(ROOT / row[key]) as comparison:
+                                        expected_preview = building_preview(path.stem.upper(), atlas)
+                                        assert comparison.mode == "RGBA" and comparison.size == expected_preview.size, (path, key)
+                                        assert comparison.tobytes() == expected_preview.tobytes(), (path, key)
                         if "source" in row:
                             with Image.open(ROOT / row["preview"]) as preview:
                                 assert image.convert("RGB").tobytes() == preview.convert("RGB").tobytes(), path

@@ -44,6 +44,14 @@ SEA_BRIDGE_HEIGHT = 48
 DETAIL_ATLAS_HEIGHT = LANDMARK_ATLAS_HEIGHT
 assert SEA_BRIDGE_Y + SEA_BRIDGE_HEIGHT * 2 < DETAIL_ATLAS_HEIGHT
 
+BUILDING_PREVIEW_KINDS = {
+    "GFXHAUS1": (*DINING_SLOTS, *SHOP_SLOTS, PALM_KIND),
+    "GFXHAUS5": AIRFIELD_SPRITES,
+    "GFXHAUS6": (*SPORTS_SLOTS, *PARK_SLOTS, *LANDSCAPE_CUTOUTS),
+    "GFXHAUS9": (*LEISURE_SLOTS, CONSTRUCTION_KIND, *BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS,
+                 SURF_RENTAL, DUNE_CAMPSITE, RIVER_BRIDGE_KIND, SEA_BRIDGE_KIND, *LANDMARK_FRAMES),
+}
+
 
 def leisure_position(kind: int, frame: int) -> tuple[int, int]:
     slot = LEISURE_SLOTS[kind] + frame
@@ -353,7 +361,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
     return sheet
 
 
-def positions() -> list[str]:
+def sprite_positions() -> list[tuple[int, ...]]:
     rows = []
     sprite_by_kind = {
         1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
@@ -427,9 +435,65 @@ def positions() -> list[str]:
                 lift = 7 + 16 * (frame % 2 + frame // 2)
                 x, y = HOTEL_X, frame * height
             # Preserve terrain under the transparent edges of surface sprites.
-            fields = (height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, 1, 0)
-            rows.append("".join(f"{value:5d}" for value in fields))
+            rows.append((height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, 1, 0))
     return rows + [rows[0]] * (673 - len(rows))
+
+
+def positions() -> list[str]:
+    return ["".join(f"{value:5d}" for value in row) for row in sprite_positions()]
+
+
+def assemble_building(sheet: Image.Image, columns: int, frames: Sequence[tuple[int, ...]]) -> Image.Image:
+    tiles = []
+    for index, (height, width, x, y, mask_x, mask_y, lift, shift_x, *_) in enumerate(frames):
+        row, column = divmod(index, columns)
+        sprite = sheet.crop((x, y, x + width, y + height)).convert("RGBA")
+        mask = sheet.crop((mask_x, mask_y, mask_x + width, mask_y + height)).convert("L")
+        sprite.putalpha(ImageOps.invert(mask))
+        # DARSTELL steps 32 pixels across the map and 16 down each diagonal.
+        tiles.append((sprite, (column - row) * 32 + shift_x, (column + row) * 16 - lift))
+    left = min(x for _, x, _ in tiles)
+    top = min(y for _, _, y in tiles)
+    right = max(x + sprite.width for sprite, x, _ in tiles)
+    bottom = max(y + sprite.height for sprite, _, y in tiles)
+    building = Image.new("RGBA", (right - left, bottom - top))
+    for sprite, x, y in tiles:
+        building.alpha_composite(sprite, (x - left, y - top))
+    bounds = building.getbbox()
+    assert bounds is not None
+    return building.crop(bounds)
+
+
+def building_preview(name: str, sheet: Image.Image) -> Image.Image:
+    rgb = sheet.convert("RGB")
+    definitions, frames = footprints(), sprite_positions()
+    models = []
+    for kind in BUILDING_PREVIEW_KINDS[name]:
+        _, _, first, columns, _, span, count, _ = definitions[kind]
+        assert count % span == 0, kind
+        for start in range(first, first + count, span):
+            models.append(assemble_building(rgb, columns, frames[start:start+span]))
+    if name == "GFXHAUS9":
+        for slot in (*range(1, VARIANT_COUNT), 0):
+            x, y = coordinates(slot)
+            models.append(assemble_building(rgb, 1, [(HEIGHT, WIDTH, x, y, x+WIDTH, y, 7, 0)]))
+
+    gap = 12
+    width = max(416, max(model.width for model in models) + 2 * gap)
+    left = top = gap
+    row_height = 0
+    placements = []
+    for model in models:
+        if left + model.width + gap > width:
+            left, top = gap, top + row_height + gap
+            row_height = 0
+        placements.append((model, (left, top)))
+        left += model.width + gap
+        row_height = max(row_height, model.height)
+    gallery = Image.new("RGBA", (width, top + row_height + gap))
+    for model, origin in placements:
+        gallery.paste(model, origin)
+    return gallery
 
 
 def footprint_rows() -> list[str]:

@@ -12,6 +12,39 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from landmark_render import MATERIALS, Model, ROOT, material, render_frame, save_webp, setup, socket
 
 
+def seed_head(model: Model, x: float, y: float, wind: float) -> None:
+    model.beam("2", (x, y, 0), (x + wind, y, 1.24), .018)
+    for k in range(8):
+        z = .86 + k * .045
+        side = (-1) ** k
+        centre = x + wind * z / 1.24
+        model.loft("seed", [
+            [(centre + wind * rise / 1.24 + radius * cos(j * tau / 6),
+              y + side * spread + radius * sin(j * tau / 6), z + rise)
+             for j in range(6)]
+            for rise, spread, radius in ((0, 0, .008), (.053, .047, .028), (.102, .079, .011))
+        ])
+        model.beam("awn", (centre + wind * .08, y + side * .075, z + .096),
+                   (centre + wind * .13, y + side * .113, z + .178), .006)
+
+
+def clover(model: Model, x: float, y: float, z: float, angle: float, size: float) -> None:
+    model.beam("2", (x, y, 0), (x, y, z), .012)
+    for i in range(3):
+        turn = angle + i * tau / 3
+        u, v = cos(turn), sin(turn)
+        points = [(x + size * (u * along - v * across),
+                   y + size * (v * along + u * across), z + size * rise)
+                  for along, across, rise in (
+                      (.65, 0, .11), (0, 0, 0), (.37, -.36, .02), (.82, -.40, .05),
+                      (1, -.18, .12), (.89, 0, .17), (1, .18, .12), (.82, .40, .05),
+                      (.37, .36, .02),
+                  )]
+        model.solid("clover", points, [(0, j, 1 + j % 8) for j in range(1, 9)], smooth=True)
+        model.beam("leaf", (x, y, z + .009),
+                   (x + .72 * size * u, y + .72 * size * v, z + .12 * size + .01), .009)
+
+
 def main() -> None:
     setup()
     scene = bpy.context.scene
@@ -36,18 +69,15 @@ def main() -> None:
         socket(shader.inputs, "Sheen Weight").default_value = .18
         socket(shader.inputs, "Sheen Roughness").default_value = .52
     material("seed", "#f9d882", vary=.32, grain=8)
+    material("awn", "#c9ab4f", vary=.23, grain=5)
+    material("clover", "#4e9c47", vary=.18, grain=4, rough=.69)
     for _ in range(30000):
         x, y = rng.uniform(-41, 41), rng.uniform(-41, 41)
         size = rng.uniform(.31, .87)
         wind = .45 * sin(.7*x + .48*y)
         shade = rng.choices(range(5), (18, 34, 34, 13, 1))[0]
         if rng.random() < .012:
-            # Paired spikelets catch the light above the sward.
-            patch.beam("2", (x, y, 0), (x+wind, y, 1.2), .018)
-            for k in range(8):
-                t = .88 + k*.04
-                a = x + wind*t/1.2
-                patch.beam("seed", (a, y, t), (a+wind*.12, y+(-1)**k*.064, t+.12), .041)
+            seed_head(patch, x, y, wind)
         mesh = patch.mesh(str(shade))
         for blade in range(6):
             angle = blade * tau / 6 + rng.random()
@@ -72,6 +102,11 @@ def main() -> None:
             tip = mesh.verts.new((x+dx, y+dy, h))
             for j in (0, 1):
                 mesh.faces.new((previous[j], previous[j+1], tip)).smooth = True
+    for _ in range(88):
+        x, y = rng.uniform(-39, 39), rng.uniform(-39, 39)
+        for _ in range(rng.randint(2, 5)):
+            clover(patch, x + rng.uniform(-.56, .56), y + rng.uniform(-.56, .56),
+                   rng.uniform(.54, .83), rng.uniform(0, tau), rng.uniform(.18, .29))
     patch.finish({})
     with TemporaryDirectory() as tmp:
         render_frame(f"{tmp}/grass.png")

@@ -395,6 +395,40 @@ def longboard(m, t, color):
         m.beam("bronze", (0.05, side * 0.48, 1), (0.74, side * 0.51, 1.67), 0.24, t)
 
 
+def waterfront_finishes() -> None:
+    material("rope", "#c5a979", rough=.82, grain=5.5, bands=.21)
+    material("zinc", "#728789", rough=.38, grain=4.2, metal=.52)
+    material("enamel", "#27576a", rough=.29, grain=3.8, metal=.24)
+    material("rubber", "#292b2b", rough=.89, grain=4.6)
+    material("tide_stain", "#685149", rough=.83, grain=1.7)
+    for name, stain, scale, amount, relief in (
+        ("deck", "#93734f", 1.3, .32, .022),
+        ("wood", "#9d733f", 1.5, .26, .027),
+        ("sand", "#bb9c70", 2.2, .19, .026),
+        ("ivory", "#c1aa82", .77, .23, .024),
+    ):
+        weather_surface(name, stain, scale, amount, relief)
+
+
+def surf_counter(m: Model) -> None:
+    m.box("teak", (7.74, -6.6, 1.27), (7.93, 5.4, 1.79))
+    for y in range(-6, 6, 2):
+        m.box("ivory", (7.7, y-.14, 1.06), (7.98, y+.14, 3.72))
+    m.box("enamel", (7.95, -2.08, 2.05), (8.12, 2.08, 3.52))
+    for side in (-1, 1):
+        m.beam("ivory", (8.15, side*1.26, 2.39), (8.15, side*.48, 3.19), .2)
+    for y in (-2.2, -.7, .7, 2.2):
+        m.box("teak", (5.85, y-.52, 4.07), (6.21, y+.52, 4.21))
+        for side in (-.35, .35):
+            m.frustum("zinc", (6.02, y+side), 4.19, 4.76, .08, .07, 10)
+    for x, y in ((6, 7.05), (8.1, 7.7)):
+        m.frustum("clay", (x, y), .86, 2.18, .71, .96, 28)
+        m.frustum("teak", (x, y), 2.17, 2.23, .91, .94, 28)
+        for i in range(9):
+            a = i*tau/9
+            m.beam("blade1", (x, y, 1.98), (x+1.17*cos(a), y+1.17*sin(a), 3.04+.22*cos(2*a)), .19)
+
+
 def surf(m):
     m.box("sand", (-14, -14, -0.35), (14, 14, 0))
     tropical(m, [(-7, 11), (6, -11), (-10, -10)])
@@ -423,6 +457,12 @@ def surf(m):
     for i in range(-8, 8):
         m.box("mint" if i % 2 else "lagoon", (6.6, i, 0.76), (7.75, i + 0.98, 3.68))
     m.box("wood", (6.3, -8.4, 3.64), (8.6, 8.4, 4.1))
+    surf_counter(m)
+    for y in (-6.6, 6.6):
+        m.beam("ivory", (6.8, y, 7.91), (9.68, y, 7.04), .19)
+        m.frustum("zinc", (8.99, y), 6.15, 6.37, .44, .56, 24)
+        m.frustum("lamp", (8.99, y), 6.33, 6.71, .46, .41, 24)
+        m.frustum("enamel", (8.99, y), 6.68, 6.94, .49, .24, 24)
     for x in (-6.4, 2):
         m.box("teak", (x - 1.3, 8.16, 4.6), (x + 1.3, 8.48, 7.74))
         for j in range(7):
@@ -479,6 +519,9 @@ def tent(m, t, color):
                     )
                 )
         m.solid(color, points, [(i, i + 21, i + 22, i + 1) for i in range(420) if i % 21 != 20], t, True)
+        for row in (6, 13):
+            for a, b in pairwise(points[row*21:row*21+21]):
+                m.beam("ivory", (a[0], a[1], a[2]+.045), (b[0], b[1], b[2]+.045), .085, t)
         for end in (0, 20):
             for j in range(20):
                 i = end * 21 + j
@@ -492,12 +535,31 @@ def tent(m, t, color):
             m.box("ivory" if j % 2 else color, (j, side * 1.75 - 1, 0.4), (j + 0.99, side * 1.75 + 1, 0.65), t)
     m.solid(color, [(-5, -4, 0.32), (-5, 4, 0.32), (-5, 0, 7.3)], [(0, 1, 2)], t)
     m.beam("teak", (-5.5, 0, 7.28), (5.5, 0, 7.28), 0.27, t)
+    for x in (-4.9, 4.9):
+        m.box("rubber", (x-.06, -1.38, .42), (x+.06, 1.38, 1.85), t)
+        for y in (-1.4, 1.4):
+            m.beam("ivory", (x, y, .46), (x, y*.71, 1.9), .1, t)
 
 
 def camp(m):
     m.box("plinth", (-14, -14, -0.64), (14, 14, 0.05))
     m.box("grass", (-14, -14, 0), (14, 14, 0.28))
     m.box("sand", (-8, -2, 0.27), (14, 2, 0.31))
+    for x in range(-7, 14, 3):
+        m.frustum("pavers", (x, -.32+.38*cos(x)), .3, .49, .91, .86, 7)
+    m.frustum("bronze", (10.5, -6), .27, .66, 1.32, 1.5, 32)
+    m.frustum("rubber", (10.5, -6), .65, .73, 1.47, 1.41, 32)
+    for j in range(10):
+        a = j*tau/10
+        m.frustum("coping", (10.5+1.32*cos(a), -6+1.32*sin(a)), .37, .93, .41, .36, 9)
+    for a in (-.4, .8, 2.1):
+        m.beam("teak", (10.5-cos(a), -6-sin(a), .84), (10.5+cos(a), -6+sin(a), 1.04), .29)
+    for x, y, angle in ((8.1, -10, .18), (11.1, -10.6, -.13)):
+        stool = place(x, y, .28, angle)
+        for side in (-.62, .62):
+            m.beam("teak", (side, -.52, 0), (side, .38, 1.18), .21, stool)
+            m.beam("teak", (side, .52, 0), (side, -.38, 1.18), .21, stool)
+        m.box("deck", (-.89, -.53, 1.08), (.89, .53, 1.31), stool)
     tropical(m, [(-10, 8), (-11, -5), (10, 11), (11, -10)])
     palm(m, Random(83), Vector((-10, -10, 0.23)), 14, 0.28, 8, False)
     for i in range(68):
@@ -539,6 +601,53 @@ def camp(m):
         m.frustum(color, (0, 0), 2 + 0.02 * i, 2.03 + 0.02 * i, 1.1 - 0.26 * i, 1.1 - 0.26 * i, 64, roll)
 
 
+def dock_fittings(m: Model, tier: int) -> None:
+    stripe = ("clay", "lagoon", "navy", "blue", "amber", "mint")[tier]
+    for side in (-1, 1):
+        edge = 8.96*side
+        m.box("tide_stain", (-16.95, edge-.37, 1.39), (17, edge+.37, 1.82))
+        m.box("teak", (-16.95, edge-.29, 2.63), (17, edge+.29, 3.06))
+        for x in (-13, -7.5, 7.5, 13):
+            m.box("zinc", (x-.32, edge-.26, 2.72), (x+.32, edge+.26, 3.48))
+            for z in (2.89, 3.28):
+                m.frustum("bronze", (x, edge), z, z+.07, .145, .12, 12)
+        for j in range(9):
+            x = 7.4 + j*.93
+            m.box("ivory" if j%3 else stripe, (x, edge-.34, 3.455), (x+.47, edge+.34, 3.5))
+    for x, y in ((10.9, 7.61), (14.4, -7.3)):
+        for j in range(3):
+            radius = 1.15 - j*.29
+            ring = [(x+radius*cos(i*tau/24), y+radius*sin(i*tau/24), 3.55+j*.08) for i in range(25)]
+            for a, b in pairwise(ring):
+                m.beam("rope", a, b, .18)
+    for y in (7.25, 9.3):
+        m.beam("zinc", (15.3, y, .42), (15.3, y, 4.24), .2)
+    for z in (1, 1.65, 2.3, 2.95, 3.6, 4.24):
+        m.beam("zinc", (15.3, 7.25, z), (15.3, 9.3, z), .2)
+
+
+def signal_tower(m: Model, height: int, radar: bool) -> None:
+    tower(m, IDENTITY, height, "clay", radar=radar)
+    m.box("paving", (-3.65, -3.65, -.22), (3.65, 3.65, .26))
+    m.box("coping", (-3.1, -3.1, .25), (3.1, 3.1, .55))
+    m.box("rubber", (2.35, -1.13, .32), (2.52, 1.13, 3.48))
+    m.box("enamel", (2.5, -.81, .54), (2.66, .81, 3.23))
+    m.box("gold", (2.64, .49, 1.37), (2.75, .61, 1.89))
+    for z in (4.4, 8.4, 12.4, 16.4):
+        if z > height-1:
+            break
+        m.box("zinc", (2.4, -.95, z), (2.62, .95, z+.18))
+        m.box("zinc", (-1.32, 2.39, z-.8), (-.92, 2.66, z+.38))
+    for y in (-1.54, 1.54):
+        m.frustum("zinc", (2.59, y), .53, 2.13, .11, .085, 16)
+        m.frustum("lamp", (2.53, y), 2.97, 3.38, .26, .21, 16)
+    for i in range(16):
+        a = i*tau/16
+        frame = place(angle=a)
+        m.beam("coral" if radar else "enamel", (3.83, 0, height+.44),
+               (3.83*cos(tau/16), 3.83*sin(tau/16), height+.44), .2, frame)
+
+
 def jetty(m: Model, tier: int):
     """A timber landing with fenders, mooring posts and a sheltered ticket office."""
     rng = Random(553)
@@ -570,6 +679,7 @@ def jetty(m: Model, tier: int):
         m.box("bronze", (x-.86, y-.4, 3.46), (x+.86, y+.4, 3.65))
         m.frustum("bronze", (x, y), 3.64, 4.11, .26, .2, 16)
         m.beam("bronze", (x-.83, y, 4.23), (x+.83, y, 4.23), .34)
+    dock_fittings(m, tier)
     if tier == 5:
         return
     colour = ("clay", "lagoon", "navy", "blue", "amber")[tier]
@@ -577,6 +687,12 @@ def jetty(m: Model, tier: int):
     m.box("ivory", (-6, -7, 0), (6, 7, 6.7), t)
     glazing(m, t @ place(6, 0, .8), 3, flower=True)
     glazing(m, t @ place(0, 7, .8, pi/2), 2, flower=True)
+    m.box("enamel", (6.11, -2.56, 5.27), (6.44, 2.56, 6.14), t)
+    for y in (-1.82, -.63, .58):
+        m.box("ivory", (6.42, y, 5.58), (6.48, y+.76, 5.74), t)
+    for y in (-4.79, 4.79):
+        m.box("zinc", (6.09, y-.3, 4.45), (6.51, y+.3, 5.33), t)
+        m.box("lamp", (6.48, y-.15, 4.61), (6.55, y+.15, 5.15), t)
     for side in (-1, 1):
         m.box(colour, (5.84, side*6.6-.26, 0), (6.4, side*6.6+.26, 6.6), t)
     m.box("teak", (-6, -7.1, .18), (6.15, 7.1, .73), t)
@@ -625,10 +741,9 @@ def render(index: int, path: Path, w: int, h: int):
     scene.render.threads = 7 if airport else 4
     cycles = getattr(scene, "cycles")
     pier = 8 <= index < 14
-    cycles.samples = 24 if pier else 48
-    if pier:
-        cycles.adaptive_threshold = .055
-    cycles.max_bounces = 4
+    cycles.samples = 80
+    cycles.adaptive_threshold = .055 if pier else .043
+    cycles.max_bounces = 6
     if airport:
         cycles.samples = 112
         cycles.adaptive_threshold = .032
@@ -637,6 +752,8 @@ def render(index: int, path: Path, w: int, h: int):
     paints()
     if airport:
         terminal_finishes()
+    else:
+        waterfront_finishes()
     m = Model()
     if index < 5:
         terminal(m, index)
@@ -649,8 +766,8 @@ def render(index: int, path: Path, w: int, h: int):
     elif index < 14:
         jetty(m, index-8)
     else:
-        tower(m, IDENTITY, 18 if index == 15 else 12, "clay", radar=index == 15)
-    rounded = ({"bronze", "deck", "ivory", "paving", "teak", "wood"} if pier else
+        signal_tower(m, 18 if index == 15 else 12, radar=index == 15)
+    rounded = ({"bronze", "deck", "ivory", "paving", "teak", "wood", "zinc", "enamel"} if pier else
                {key for key in m.parts if not key.startswith("blade")})
     objects = m.finish({key: 0.065 for key in m.parts if key in rounded})
     graph = bpy.context.evaluated_depsgraph_get()

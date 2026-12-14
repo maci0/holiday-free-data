@@ -19,7 +19,7 @@ from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
 from auction_art import auction_art, auction_paddles, auction_stage
-from building_art import DETAIL_ATLAS_HEIGHT, building_sheet, construction_weights, palm_sheet
+from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, building_preview, building_sheet, construction_weights, palm_sheet
 from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
@@ -705,8 +705,11 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "23 prerendered 3D controls fitted to the native toolbar"
             row["detailSource"] = "art/menu-symbols.webp"
-            row["renderSheets"] = {"8K button and panel materials": "art/control-materials.webp",
-                                   "Walnut, compass rose and brass pin": "art/marquetry.webp"}
+            row["renderSheets"] = {
+                "Menu and application icon renders": "art/menu-renders.webp",
+                "8K button and panel materials": "art/control-materials.webp",
+                "Walnut, compass rose and brass pin": "art/marquetry.webp",
+            }
         elif name in {"uehoebut", "uehoepre", "ueschbut", "ueschpre"}:
             master = height_toggle(name.upper())
             source = ART / f"{name}.webp"
@@ -813,18 +816,32 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Prerendered 3D lodgings, piers, landmarks, construction sites, leisure venues, rentals and bridges"
                 row["detailSource"] = "art/dune-campsite.webp"
-                row["renderSheets"] = {"Nine landmark models": "art/landmark-renders.webp"}
+                row["renderSheets"] = {
+                    "Nine landmark models": "art/landmark-renders.webp",
+                    "Resort buildings and grounds": "art/resort-buildings.webp",
+                    "Park palm, worksite and utilities": "art/island-services.webp",
+                    "Bungalows, hotel, piers and construction": "art/resort-renders.webp",
+                    "River and sea bridges": "art/bridges.webp",
+                    "Leisure venues": "art/leisure-facilities.webp",
+                    "Surf rental hut": "art/surf-rental.webp",
+                }
             elif name == "gfxhaus5":
                 row["source"] = "art/airfield-layouts.webp"
                 row["detailSource"] = "art/airport-terminals.webp"
+                row["renderSheets"] = {"Small airfield terminals": "art/airfield-terminals.webp"}
                 row["method"] = "Six isometric airport tiers with dedicated runways and prerendered 3D terminals"
             elif name == "gfxhaus6":
                 row["source"] = "art/sports-landscaping.webp"
                 row["method"] = "Prerendered 3D sports grounds and gardens and landscape features"
                 row["detailSource"] = "art/landscape-features.webp"
+                row["renderSheets"] = {"Tennis courts, pools and gardens": "art/sports-facilities.webp"}
             elif name == "gfxhaus1":
                 row["source"] = "art/commercial-buildings.webp"
                 row["detailSource"] = "art/palm-renders.webp"
+                row["renderSheets"] = {
+                    "Restaurants and terraces": "art/dining-facilities.webp",
+                    "Island shops": "art/shop-facilities.webp",
+                }
                 row["method"] = "Prerendered 3D restaurants, shops and ten island palms with projected shadows"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
@@ -865,6 +882,14 @@ def build(entry: Entry) -> dict[str, object]:
             comparison = preview.with_suffix(".comparison.png")
             actor_preview(name.upper(), indexed).save(comparison)
             row["comparisonPreview"] = comparison.relative_to(ROOT).as_posix()
+        elif name.upper() in BUILDING_PREVIEW_KINDS:
+            for key, atlas, suffix in (
+                ("comparisonPreview", indexed, ".comparison.png"),
+                ("comparisonTruecolor", rgb, ".comparison-rgb.png"),
+            ):
+                comparison = preview.with_suffix(suffix)
+                building_preview(name.upper(), atlas).save(comparison)
+                row[key] = comparison.relative_to(ROOT).as_posix()
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
     elif kind == "ico":

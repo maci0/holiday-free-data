@@ -139,6 +139,14 @@ def kiosk(m: Model, kind: int) -> None:
             sphere(m, "gold", (x, y, 11.8), (0.58,) * 3, IDENTITY)
         m.box(wood, (-7, y - 0.65, 3.6), (5, y + 0.65, 4.22))
     m.taper("rose" if ice else "orange", (-8, -8, 10.6), (5, 8, 14.45), (0.48, 0.72))
+    if not ice:
+        for y in range(-7, 8, 2):
+            m.beam("copper", (4.96, y, 10.72), (1.67, y * .72, 14.55), .16)
+        m.box("bronze", (-5.5, 1.16, 13.8), (-2.65, 3.9, 15.16))
+        m.box("graphite", (-5.03, 1.65, 15), (-3.15, 3.4, 18.02))
+        m.taper("copper", (-5.46, 1.22, 18), (-2.7, 3.82, 18.74), (.65, .66))
+        m.taper("copper", (2.05, -4.43, 7.08), (6.15, 4.43, 10.98), (.56, .56))
+        m.box("bronze", (1.98, -4.49, 6.84), (6.24, 4.49, 7.16))
     for side in (-1, 1):
         m.beam("gold", (-8, side * 8, 10.68), (-4.62, side * 5.76, 14.55), 0.21)
         m.beam("gold", (5, side * 8, 10.68), (1.62, side * 5.76, 14.55), 0.21)
@@ -158,6 +166,16 @@ def kiosk(m: Model, kind: int) -> None:
     if ice:
         flowerpot(m, 6.4, -8.35)
         awning(m, 4.4, 7.83, 11.2, "rose")
+        m.box("porcelain", (5.16, -5.84, .21), (6.87, 5.84, 3.88))
+        m.box("mint-enamel", (6.76, -5.65, .64), (7.07, 5.65, 3.48))
+        m.box("ice-glass", (4.91, -5.76, 3.82), (6.94, 5.76, 4.2))
+        for y in range(-5, 6, 2):
+            m.box("porcelain", (7.04, y-.09, .66), (7.12, y+.09, 3.44))
+        for y in (-3.7, 0, 3.7):
+            m.box("porcelain", (7.03, y-1.09, 1.49), (7.17, y+1.09, 2.61))
+            m.box("rose", (7.16, y-.8, 1.73), (7.21, y+.8, 2.37))
+        for z in (1.08, 1.92, 2.76):
+            m.box("rose", (-7.02, 7.12, z), (-5.68, 7.22, z+.2))
         m.frustum("teak", (1, 0), 13.7, 18.9, 0.4, 2.12)
         for i in range(3):
             sphere(m, ("rose", "pink", "ivory")[i], (1, i * 1.65 - 1.65, 19.15), (1.65,) * 3, IDENTITY)
@@ -188,6 +206,8 @@ def kiosk(m: Model, kind: int) -> None:
 
 def pavilion(m: Model) -> None:
     m.frustum("marble", (0, 0), 0, 0.4, 9.8, 9.52, 8, smooth=False)
+    m.frustum("jade", (0, 0), .39, .49, 8.92, 8.92, 8, smooth=False)
+    m.frustum("porcelain", (0, 0), .48, .57, 8.16, 8.16, 8, smooth=False)
     for i in range(8):
         t = Matrix.Rotation(math.pi * i / 4, 4, "Z")
         m.frustum("ivory", (8, 0), 0.37, 10.72, 0.69, 0.48, 36, t)
@@ -203,10 +223,18 @@ def pavilion(m: Model) -> None:
                 m.beam(
                     "jade", (7.38, j * 1.72 + flip * 0.86, 0.76), (7.38, j * 1.72 - flip * 0.86, 3.02), 0.22, t
                 )
+    m.frustum("copper", (0, 0), 10.47, 10.84, 10.68, 10.68, 8, smooth=False)
     for i in range(8):
         m.frustum(
-            "jade", (0, 0), 10.74 + i * 0.64, 11.67 + i * 0.64, 10.7 - i * 1.26, 9.1 - i * 1.26, 8, smooth=False
+            "patina" if i % 3 else "jade", (0, 0), 10.74 + i * 0.64, 11.67 + i * 0.64,
+            10.7 - i * 1.26, 9.1 - i * 1.26, 8, smooth=False
         )
+    m.frustum("gold", (0, 0), 15.4, 16.22, 2.07, 1.32, 16, smooth=False)
+    for y in (-3.3, 0, 3.3):
+        m.beam("bronze", (-3.4, y, 11.1), (-3.4, y, 9.28), .16)
+        m.frustum("bronze", (-3.4, y), 8.94, 9.33, .66, .21)
+        m.frustum("lamp", (-3.4, y), 7.92, 8.96, .43, .6, 8, smooth=False)
+        m.frustum("bronze", (-3.4, y), 7.76, 7.93, .43, .45, 8, smooth=False)
     for i in range(8):
         t = Matrix.Rotation(math.pi * i / 4, 4, "Z")
         m.beam("gold", (10.73, 0, 10.9), (0, 0, 16.1), 0.25, t)
@@ -256,9 +284,37 @@ def terrace(m: Model, kind: int) -> None:
     for y in (2, 6):
         window(m, 8, y, 0.52, 1.85, 7.52, trim, SIDE)
         window(m, 8, y, 9.8, 1.8, 3.27, trim, SIDE)
-    tiles(m, -4, 13.8, 5, 9, "jade" if glass else "clay")
-    for side in (-1, 1):
-        m.beam(trim, (-4, side * 8.3, 16.7), (-4, side * 8.3, 13.5), 0.36)
+    if glass:
+        for y in range(-8, 8):
+            for step in range(8):
+                x = -8.74 + step * 1.18
+                z0 = 13.65 + 3.98 * math.sin(math.pi * step / 8)
+                z1 = 13.65 + 3.98 * math.sin(math.pi * (step + 1) / 8)
+                m.beam("ice-glass" if (y + step) % 4 else "blue-glass",
+                       (x, y + .5, z0), (x + 1.18, y + .5, z1), 1.05, depth=.38)
+                if y % 4 == 0:
+                    m.beam("jade", (x, y, z0+.27), (x + 1.18, y, z1+.27), .33)
+                if step in (0, 4):
+                    m.beam("porcelain", (x, y, z0+.32), (x, y+1, z0+.32), .16)
+        m.box("jade", (-8.98, -8.43, 13.33), (.9, 8.43, 13.83))
+    elif market:
+        for x in (-8.6, -4.05):
+            m.box("blue-glass", (x+4.35, -8.71, 13.63), (x+4.62, 8.71, 16.53))
+            m.beam("zinc", (x-.18, 0, 13.53), (x+4.77, 0, 16.72), 18, depth=.35)
+            for y in range(-8, 9, 2):
+                m.beam("jade", (x-.15, y, 13.67), (x+4.72, y, 16.86), .23)
+                m.box("brass", (x+4.59, y-.15, 13.55), (x+4.77, y+.15, 16.56))
+    else:
+        tiles(m, -4, 13.8, 5, 9, "clay")
+        for y in (-5.1, 5.1):
+            m.box("sandstone", (-7.77, y-.92, 14.7), (-5.84, y+.92, 17.24))
+            m.box("ivory", (-7.99, y-1.12, 17), (-5.65, y+1.12, 17.43))
+        for j in range(6):
+            y = -7.64 + j * 2.85
+            m.box("teak", (-.12, y, 8.42), (.52, y+1.82, 9.19))
+            for i in range(3):
+                sphere(m, "leaf", (.38, y+.37+i*.53, 9.36), (.35, .45, .38), IDENTITY)
+                sphere(m, "red", (.58, y+.37+i*.53, 9.59), (.25, .26, .24), IDENTITY)
     m.box(trim, (-8.5, -8.47, 8.63), (3.75, 8.47, 9.13))
     if glass:
         m.taper("jade", (-9.26, -9.25, 7.54), (4.4, 9.25, 9.42), (0.66, 0.82))
@@ -273,6 +329,13 @@ def terrace(m: Model, kind: int) -> None:
         for y in range(-8, 9):
             m.frustum("ivory", (3.32, y), 9.04, 10.58, 0.21, 0.19)
         m.box("ivory", (2.95, -8.26, 10.45), (3.7, 8.26, 10.89))
+    if not market:
+        for i in range(3):
+            x = 3.52+i*1.96
+            for j in range(8):
+                y = -7.84+j*1.96
+                mat = ("porcelain" if glass else "sandstone") if (i+j)%2 else ("patina" if glass else "clay")
+                m.box(mat, (x, y, 0), (x+1.89, y+1.89, .18))
     for y in (-7.94, 7.94):
         for x in (4.2, 9.21):
             m.box(trim, (x - 0.34, y - 0.34, 0), (x + 0.34, y + 0.34, 2.72))
@@ -289,6 +352,11 @@ def terrace(m: Model, kind: int) -> None:
                 m.beam("ivory" if i % 2 else "red", (3.27, u, 8.13), (9.11, u, 5.69), 0.8, depth=0.29)
                 m.box("ivory" if i % 2 else "red", (8.92, u - 0.38, 4.89), (9.17, u + 0.38, 5.77))
             produce(m, 7.62, side * 4.61, "mango" if side == 1 else "red")
+        produce(m, 7.42, 0, "leaf")
+        for x in (-6.24, -3.36, -.48):
+            m.box("jade", (x-.64, 8.03, 10.47), (x+.64, 8.58, 12.83))
+            m.box("porcelain", (x-.43, 8.55, 10.68), (x+.43, 8.66, 12.62))
+            m.beam("red", (x-.25, 8.68, 11.15), (x+.25, 8.68, 12.14), .23)
     else:
         for y in (-4, 4):
             table(m, 6.65, y)
@@ -340,12 +408,17 @@ def shop(m: Model, kind: int) -> None:
         59: ("jade", "jade"),
         71: ("wine", "wine"),
     }[kind]
-    walls = "limestone" if kind == 59 else "ivory"
+    walls = {20: "porcelain", 22: "honey-stone", 59: "limestone", 71: "brickwork"}.get(kind, "ivory")
     m.box(walls, (-8, -7.5, 0), (2.65, 7.5, 11.8))
     m.box(trim, (-8.13, -7.64, 0), (2.8, 7.64, 0.76))
     for y in (-6.83, 6.83):
         m.box(trim, (2.55, y - 0.45, 0.74), (3.25, y + 0.45, 11.87))
     window(m, 7.5, 2.46, 2.91, 2.61, 5.49, trim, SIDE)
+    if kind in (20, 21, 57):
+        m.box(trim, (-8.02, 7.5, 1.01), (2.69, 7.85, 2.64))
+        for x in range(-8, 2, 2):
+            mat = "blue-glass" if (x//2)%2 else "porcelain"
+            m.box(mat, (x+.08, 7.84, 1.38), (x+1.93, 7.93, 2.3))
     for x in (-6.13, 1.22):
         for i in range(10):
             m.box(trim, (x - 0.85, 7.67, 2.81 + i * 0.57), (x + 0.85, 7.92, 3.31 + i * 0.57))
@@ -375,16 +448,39 @@ def shop(m: Model, kind: int) -> None:
                 m.box("teak", (x - 0.21, -6.32, 15.61), (x + 0.21, 3.28, 16.11))
             for y in range(-6, 4):
                 m.box("teak", (-6.52, y - 0.19, 16.05), (0.75, y + 0.24, 16.37))
+            for i in range(5):
+                y = -6+i*1.85
+                m.beam("straw", (-6.28, y, 16.03), (-1.36+i*.31, y, 16.19), 1.73, depth=.18)
             for x in (-5, -1):
                 flowerpot(m, x, 5.8, 13)
+            m.box("patina", (-7.89, 6.81, 12.88), (2.47, 7.93, 13.4))
+    elif kind == 21:
+        m.taper("patina", (-8.71, -8.15, 11.61), (4.08, 8.15, 15.65), (.35, .6))
+        for y in range(-7, 8, 2):
+            m.beam("turquoise", (4, y, 11.75), (-.06, y*.60, 15.76), .23)
+        m.box("porcelain", (-8.65, 7.89, 11.52), (4.12, 8.18, 12.07))
+    elif kind == 59:
+        m.taper("jade", (-8.6, -8.4, 11.59), (3.65, 8.4, 15.66), (.48, .79))
+        for x in range(-8, 4):
+            m.beam("patina", (x, 8.41, 11.7), ((x+2.475)*.48-2.475, 6.64, 15.77), .18)
+        m.box("teak", (-4.82, 6.65, 13.6), (-1.57, 7.05, 16.86))
+        sphere(m, "mango", (-3.2, 7.17, 15.42), (1.44, .35, 1.35), IDENTITY)
+        m.beam("leaf", (-3.2, 7.21, 16.25), (-2.42, 7.22, 17.06), .47)
     else:
-        tiles(m, -3, 11.7, 7, 8, trim if kind in (59, 71) else "clay")
+        tiles(m, -3, 11.7, 7, 8, "wine" if kind == 71 else "clay")
         if kind in (22, 71):
             m.box("sandstone", (-6.2, 3.8, 13), (-3.93, 6.4, 18))
             m.box("ivory", (-6.43, 3.61, 17.9), (-3.72, 6.57, 18.64))
             for y in (4.53, 5.72):
                 m.frustum("brick", (-5, y), 18.6, 19.69, 0.55, 0.44)
     awning(m, 3.1, 7.2, 10.43, fabric, 11 if kind != 57 else 3)
+    if kind == 20:
+        m.box("copper", (-5.87, 4.62, 13.1), (-3.58, 6.65, 16.42))
+        m.frustum("zinc", (-4.74, 5.65), 15.9, 18.47, .71, .62)
+        m.frustum("graphite", (-4.74, 5.65), 18.33, 18.82, .94, .86)
+        m.box("porcelain", (-4.41, 7.67, 4.31), (-1.45, 8.63, 5.62))
+        for x in (-4.14, -3.46, -2.78, -2.1):
+            m.beam("blue", (x-.3, 8.64, 4.62), (x+.53, 8.64, 5.28), .18)
     if kind in (20, 21):
         m.box(trim, (3.81, -6.9, 11.67), (4.33, 6.9, 15.56))
         m.box("ivory", (4.32, -6.51, 11.79), (4.44, 6.51, 15.28))
@@ -405,10 +501,20 @@ def shop(m: Model, kind: int) -> None:
                     m.box("blue" if j % 2 else "mango", (8.13, y - 0.85, 1.94 + j), (8.18, y + 0.85, 2.69 + j))
             for y in range(-5, 6, 2):
                 m.frustum("orange" if y % 4 == 1 else "turquoise", (5, y), 3.87, 5.32, 0.61, 0.23)
+            m.taper("teak", (-6.8, 7.24, .16), (-3.32, 9.26, 3.67), (.83, .87))
+            m.box("porcelain", (-6.73, 7.28, 3.54), (-3.39, 9.22, 3.84))
+            for x, size, mat in ((-6.15, .88, "rose"), (-5.29, 1.1, "jade"), (-4.21, .92, "mango")):
+                sphere(m, mat, (x, 8.28, 4.21), (.46, .51, size), IDENTITY)
+                m.frustum("gold", (x, 8.28), 4.16+size, 4.53+size, .18, .13)
     elif kind == 19:
         table(m, 6.96, -0.65)
         flowerpot(m, 7.6, -7.42)
         flowerpot(m, -6.87, 8.5)
+        m.box("teak", (-6.97, 7.63, .22), (-3.78, 9.17, 1.5))
+        m.box("straw", (-6.66, 7.61, 1.46), (-4.07, 9.13, 2.01))
+        m.box("teak", (-6.83, 7.64, 1.9), (-3.9, 7.95, 3.31))
+        for x in (-6.77, -3.93):
+            m.frustum("bronze", (x, 8.14), 0, 3.2, .19, .2, 16)
     elif kind == 57:
         for i, mat in enumerate(("pink", "orange", "turquoise", "mango", "red", "ivory")):
             y = i * 1.8 - 4.5
@@ -425,10 +531,19 @@ def shop(m: Model, kind: int) -> None:
                 m.frustum("straw", (x, y), z + 0.24, z + 1.42, 1.17, 0.88, 36)
                 m.frustum("red", (x, y), z + 0.32, z + 0.66, 1.2, 1.11, 36)
         flowerpot(m, -5.96, 5.15, 13)
+        m.box("porcelain", (-7.55, 7.47, 8.71), (2.11, 7.9, 10.59))
+        for x, mat in ((-5.5, "wine"), (-2.7, "mango"), (.1, "turquoise")):
+            m.prism(mat, [(x-.92, 9.02), (x+.92, 9.02), (x+.65, 10.14), (x, 9.77),
+                          (x-.65, 10.14)], -7.99, -7.9, Matrix.Rotation(math.pi/2, 4, "X"))
     elif kind == 59:
         for y, mat in ((-5.16, "mango"), (0, "red"), (5.16, "leaf")):
             produce(m, 6.86, y, mat)
         flowerpot(m, 3.61, -8.42)
+        m.box("teak", (-3.65, 7.56, .19), (-.29, 8.86, 3.47))
+        for z in (1.01, 1.82, 2.63):
+            m.box("deck", (-3.72, 8.81, z), (-.22, 9.04, z+.44))
+        for x in (-3.27, -2.51, -1.75, -.99):
+            sphere(m, "leaf", (x, 8.24, 3.62), (.43, .47, .58), IDENTITY)
     else:
         for y in (-4.44, 4.44):
             for h in (1.61, 3.38, 5.14):
@@ -442,6 +557,10 @@ def shop(m: Model, kind: int) -> None:
                         IDENTITY,
                     )
         if kind == 22:
+            m.box("honey-stone", (-4.77, 3.72, 13.5), (-1.56, 7.1, 16.82))
+            window(m, 7.1, 3.3, 14.46, 1.23, 2.26, "wine", SIDE)
+            m.prism("wine", [(-5.08, 16.48), (-1.19, 16.48), (-3.14, 19.1)],
+                    -7.38, -3.58, Matrix.Rotation(math.pi/2, 4, "X"))
             for y in (-5.7, -3):
                 m.frustum("teak", (7.59, y), 0, 2.95, 0.92, 1.26)
                 for i in range(5):
@@ -455,6 +574,13 @@ def shop(m: Model, kind: int) -> None:
                     )
         else:
             flowerpot(m, 7.8, -7.74)
+            m.box("teak", (-6.97, 7.72, .15), (-3.8, 9.12, 3.24))
+            for z in (1.1, 2.16):
+                m.box("sandstone", (-7.07, 9.07, z), (-3.69, 9.23, z+.32))
+            for x in (-6.52, -5.88, -5.24, -4.6):
+                m.frustum("leaf", (x, 8.54), 3.2, 4.09, .24, .24, 16)
+                m.frustum("leaf", (x, 8.54), 4.09, 4.49, .24, .11, 16)
+                m.frustum("gold", (x, 8.54), 4.49, 4.66, .12, .12, 12)
             m.box("bronze", (2.63, 6.96, 10.55), (2.94, 10.36, 10.88))
             for i in range(5):
                 y = 7.41 + i * 0.56
@@ -491,6 +617,16 @@ def palette() -> None:
         if name in {"clay", "jade", "wine"}:
             material(name + "-fired", {"clay": "#a6462c", "jade": "#1a7970", "wine": "#713047"}[name],
                      rough=.46, grain=2.8, vary=.31)
+    material("porcelain", "#fff2db", rough=.28, grain=4.6)
+    material("mint-enamel", "#60cabe", rough=.27, grain=2.7)
+    material("patina", "#3f9b83", rough=.46, metal=.32, vary=.34, grain=1.2)
+    material("zinc", "#6a878b", rough=.39, metal=.52, vary=.25, grain=3.2)
+    material("graphite", "#333638", rough=.52, metal=.27, vary=.20, grain=2.2)
+    material("brass", "#c7a45e", rough=.36, metal=.53, vary=.25, grain=2.8)
+    material("honey-stone", "#e2c08e", rough=.75, blocks=.56, vary=.22, grain=3.6)
+    material("brickwork", "#b36255", rough=.76, blocks=.49, vary=.26, grain=3.2)
+    material("ice-glass", "#6bc7c8", rough=.19, metal=.34, vary=.28, grain=1.3)
+    material("blue-glass", "#347e96", rough=.25, metal=.27, vary=.19, grain=2.2)
     material("glass", "#214f64", rough=.22, metal=.26, grain=2.2)
     material("paving", "#b9a485", rough=.76, grain=3.4, vary=.32)
     material("paving-aged", "#a38d71", rough=.82, grain=3.4, vary=.28)

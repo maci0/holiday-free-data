@@ -439,6 +439,119 @@ def site(m: Model, stage: int) -> None:
                     m.box("courses", (5, y+.04, z), (rng.uniform(5.94, 6.05), y+11.98/count-.04, z+.89), turn)
 
 
+def bungalow_detail(m: Model) -> None:
+    for angle in (0, math.pi):
+        face = Matrix.Rotation(angle, 4, "Z")
+        m.box("sandstone", (6.97, -19, 1.04), (7.36, 19, 1.76), face)
+        m.box("coping", (7.03, -19, 1.72), (7.42, 19, 1.91), face)
+        m.box("painted_iron", (9.54, -20.55, 7.68), (9.81, 20.55, 7.94), face)
+        for y in (-18.4, 18.4):
+            m.beam("painted_iron", (9.67, y, 7.74), (9.2, y, 6.95), .19, face)
+            m.beam("painted_iron", (9.2, y, 6.95), (9.2, y, 1.35), .18, face)
+        for y in (-12.7, -2.6, 7.4, 17.4):
+            m.box("painted_iron", (7.45, y-.1, 4.55), (7.88, y+.1, 5.82), face)
+            m.frustum("gold", (7.66, y), 4.65, 4.85, .36, .38, 20, face)
+            m.frustum("lamp", (7.66, y), 4.73, 5.47, .3, .27, 20, face)
+            m.frustum("painted_iron", (7.66, y), 5.46, 5.72, .38, .16, 20, face)
+        for y in (-25, -23.4, 22.5, 24.1, 25.7):
+            m.box("sandstone", (10.34, y-.71, .99), (12.66, y+.71, 1.09), face)
+        end = Matrix.Rotation(angle + math.pi/2, 4, "Z")
+        m.box("path", (19.66, -1.89, 1.29), (22.18, 1.89, 1.34), end)
+        for y in (-1.58, -.54, .54, 1.58):
+            m.box("ivory", (19.69, y-.092, 1.34), (22.16, y+.092, 1.37), end)
+        for y in (-3.72, 3.72):
+            m.box("sandstone", (19.03, y-.53, 1), (23.06, y+.53, 1.53), end)
+            for a in range(4):
+                x = 19.47+a*.9
+                m.frustum("clay", (x, y), 1.49, 2.18, .32, .51, 16, end)
+                m.frustum("hedge", (x, y), 2.1, 2.4, .38, .23, 12, end)
+
+
+def hotel_detail(m: Model) -> None:
+    for level in range(3):
+        wall, z = 19-2*level, 1.3+6*level
+        for angle, near, far in ((0, -12, wall), (math.pi/2, -wall, 12)):
+            turn = Matrix.Rotation(angle, 4, "Z")
+            m.box("sandstone", (wall-.03, near, z+5.45), (wall+.49, far, z+5.79), turn)
+            m.box("aqua", (wall+.45, near, z+5.52), (wall+.61, far, z+5.65), turn)
+            for y in range(near+2, far, 5):
+                m.box("sandstone", (wall+.2, y-.31, z+.06), (wall+1.7, y+.31, z+.47), turn)
+                m.beam("coping", (wall+.3, y, z-.41), (wall+1.64, y, z+.1), .32, turn)
+    m.box("teak", (18.98, 12.89, 1.93), (19.69, 19.11, 2.29))
+    m.box("painted_iron", (19.61, 14.28, 2.18), (19.81, 14.48, 6.8))
+    m.box("painted_iron", (19.61, 17.54, 2.18), (19.81, 17.74, 6.8))
+    for y in (15.47, 16.6):
+        m.beam("gold", (19.78, y, 3.15), (19.78, y, 4.2), .22)
+    for y in (12, 21):
+        m.frustum("sandstone", (23.6, y), 1.25, 1.85, .63, .52, 28)
+        m.frustum("gold", (23.6, y), 6.69, 6.92, .43, .46, 28)
+        m.frustum("lamp", (23.6, y), 6.87, 7.35, .39, .37, 28)
+    for y in (-4, 0, 4, 8):
+        m.box("aqua", (-5.68, y-.1, 23.04), (2.68, y+.1, 23.057))
+    for x in (-6.42, 3.43):
+        for y in range(-4, 9, 3):
+            m.box("gold", (x-.12, y-.12, 23.27), (x+.12, y+.12, 23.34))
+    for x, y in ((-6, -7.2), (10.42, 11), (-6.5, 10.85)):
+        m.frustum("clay", (x, y), 22.5, 23.28, .55, .79, 24)
+        m.frustum("coping", (x, y), 23.21, 23.34, .8, .83, 24)
+        planting(m, x, y, .82, 23.24)
+
+
+def pier_detail(m: Model) -> None:
+    for x in (-7.75, 7.75):
+        m.box("painted_iron", (x-.2, -28.95, 1.56), (x+.2, 28.95, 1.96))
+        for y in range(-25, 27, 7):
+            m.box("copperdark", (x-.16, y-.3, 1.5), (x+.16, y+.3, 2.78))
+        for y in (-22.5, -4.5, 13.5, 22.5):
+            m.beam("teak", (x, y-2.5, .56), (x, y+2.5, 2.27), .34)
+        for y in range(7, 28, 4):
+            m.box("ivory", (x-.28, y-.62, 2.795), (x+.28, y+.62, 2.84))
+    for y in range(23, 29):
+        for x in (-2.64, 2.64):
+            m.box("copperdark", (x-.24, y, 2.79), (x+.24, y+.9, 2.85))
+    for y in (-4.8, 8.8, 20):
+        m.beam("painted_iron", (-7.1, y, 2.8), (7.1, y, 2.8), .16)
+    for side in (-1, 1):
+        x = 4.18*side
+        m.frustum("painted_iron", (x, -6.74), 5.54, 5.68, .39, .43, 18)
+        m.frustum("lamp", (x, -6.74), 5.65, 6.21, .34, .3, 18)
+        m.frustum("copperdark", (x, -6.74), 6.2, 6.42, .43, .18, 18)
+        m.box("ivory", (-1.6, -6.72, 3.19+.65*side), (1.6, -6.62, 3.28+.65*side))
+    for y in (9.3, 11.7):
+        m.box("turquoise", (3.55, y-.97, 2.8), (5.94, y+.97, 3.74))
+        m.box("ivory", (3.44, y-.99, 3.67), (6.06, y+.99, 3.83))
+
+
+def construction_detail(m: Model, stage: int) -> None:
+    for x, y in ((7.6, 8.2), (10.1, 8.2)):
+        for side in (-1, 1):
+            m.beam("teak", (x+side*.7, y-.81, .52), (x+side*.7, y+.5, 2.05), .23)
+            m.beam("teak", (x+side*.7, y+.8, .52), (x+side*.7, y-.5, 2.05), .23)
+        m.box("golden", (x-1.06, y-.34, 1.55), (x+1.06, y+.34, 2.07))
+        for side in (-.8, .21):
+            m.box("bronze", (x+side, y+.32, 1.6), (x+side+.32, y+.37, 2.03))
+    if stage == 0:
+        for x, y in ((-4.1, 4.1), (4.1, -4.1)):
+            m.box("iron", (x-1.39, y-1.28, 1.19), (x+1.39, y+1.28, 1.27))
+            for offset in (-1.05, -.35, .35, 1.05):
+                m.beam("iron", (x-1.35, y+offset, 1.35), (x+1.35, y+offset, 1.35), .15)
+                m.beam("iron", (x+offset, y-1.25, 1.39), (x+offset, y+1.25, 1.39), .15)
+    else:
+        for y in (-4, .7, 5.4):
+            m.frustum("painted_iron", (7.38, y), .45, 6.73, .15, .12, 12)
+            m.box("ivory", (7.13, y-.26, .46), (7.63, y+.26, .65))
+        for z in (2.45, 5.33):
+            m.box("deck", (6.29, -4.4, z), (7.52, 5.82, z+.21))
+            m.beam("golden", (7.46, -4, z+1.21), (7.46, 5.4, z+1.21), .17)
+            for y in (-4, .7):
+                m.beam("painted_iron", (7.38, y, z-.39), (7.38, y+4.7, z+1.13), .17)
+    if stage == 2:
+        for y in (-6.24, 6.24):
+            for x in (-5, -2.5, 0, 2.5, 5):
+                z = 9.85 - abs(x)*.43
+                m.beam("deck", (x, y, z), (x, 0, z), .23)
+
+
 def bridge_materials() -> None:
     material("ivory", "#fff3d9")
     material("golden", "#ffb426", rough=.52, metal=.18)
@@ -505,6 +618,76 @@ def bridge(m: Model, frame: int) -> None:
                     m.beam(structure, (x, y, z), (x, y+5, 2.08-z), .17, deck)
 
 
+def resort_materials(scene: bpy.types.Scene) -> None:
+    for name, color, options in (
+        ("stucco", "#f0cd98", {"grain": 1.7, "vary": .24, "rough": .82}),
+        ("ivory", "#fff3d9", {"grain": 1.4, "vary": .11, "rough": .66}),
+        ("turquoise", "#21878c", {"grain": .83, "vary": .33, "rough": .44, "metal": .1}),
+        ("aqua", "#419eac", {"rough": .62}),
+        ("sky", "#68b2ba", {"rough": .3}),
+        ("sea", "#165268", {"rough": .2, "metal": .28}),
+        ("clay", "#c65735", {"grain": 1.15, "vary": .34, "rough": .69}),
+        ("coral", "#ef3626", {"grain": 2.4, "rough": .78}),
+        ("pink", "#f72675", {"rough": .69}),
+        ("golden", "#ffb426", {"rough": .62}),
+        ("painted_iron", "#3f6260", {"grain": 3.2, "rough": .51, "metal": .44}),
+        ("sandstone", "#d9b47d", {"grain": 2.2, "rough": .78, "blocks": .83}),
+    ):
+        material(name, color, **options)
+    water("pool", "#14b6cd", .42)
+    for name, stain, scale, amount, relief in (
+        ("stucco", "#bd9868", .49, .27, .032),
+        ("sandstone", "#b89666", .8, .25, .039),
+        ("paving", "#8d7961", .66, .25, .029),
+        ("deck", "#9c734e", .88, .26, .02),
+        ("clay", "#96442c", .72, .23, .033),
+    ):
+        weather_surface(name, stain, scale, amount, relief)
+    sun = bpy.data.lights["sun"]
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.color = (1, .94, .87)
+    sun.energy = 3.45
+    sun.angle = math.radians(7)
+    assert scene.world and scene.world.node_tree
+    sky = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
+    socket(sky.inputs, "Strength").default_value = .63
+
+
+def render_resort(kind, width: int, height: int, origin: int, turn: int, path: Path) -> None:
+    scene = sprite_scene(width, height, origin)
+    material("teak", "#78482b", grain=1.8)
+    cycles = getattr(scene, "cycles")
+    if kind is bridge:
+        bridge_materials()
+        scene.render.threads = 7
+        cycles.samples = 112
+        cycles.adaptive_threshold = .024
+    else:
+        resort_materials(scene)
+        scene.render.threads = 4
+    m = Model()
+    if kind in (site, bridge):
+        kind(m, turn)
+        if kind is site:
+            construction_detail(m, turn)
+    else:
+        kind(m)
+        detail = {bungalow: bungalow_detail, hotel: hotel_detail, pier: pier_detail}[kind]
+        detail(m)
+    objects = m.finish(
+        {"deck": .04, "teak": .06, "ivory": .04, "stucco": .18,
+         "bronze": .04, "turquoise": .035, "coral": .035, "clay": .04, "courses": .08,
+         "slate": .045, "pier": .13, "path": .035, "coping": .07, "golden": .034,
+         "gold": .025, "aqua": .02}
+        | ({"girder": .07, "iron": .05, "granite": .1} if kind is bridge else
+           {"painted_iron": .05, "sandstone": .09})
+    )
+    if kind not in (site, bridge):
+        for obj in objects.values():
+            obj.rotation_euler.z = turn * math.pi / 2
+    render_frame(path)
+
+
 def main() -> None:
     with TemporaryDirectory(prefix="island-resort-") as tmp:
         strips = []
@@ -518,52 +701,9 @@ def main() -> None:
         ):
             frames = []
             for turn in turns:
-                scene = sprite_scene(width, height, origin)
-                material("teak", "#78482b", grain=1.8)
-                if kind is bridge:
-                    bridge_materials()
-                    scene.render.threads = 7
-                    cycles = getattr(scene, "cycles")
-                    cycles.samples = 112
-                    cycles.adaptive_threshold = .024
-                else:
-                    material("stucco", "#f0cd98", grain=1.7, vary=.24, rough=.82)
-                    material("ivory", "#fff3d9", grain=1.4, vary=.11, rough=.66)
-                    material("turquoise", "#21878c", grain=.83, vary=.33, rough=.44, metal=.1)
-                    material("aqua", "#419eac", rough=.62)
-                    material("sky", "#68b2ba", rough=.3)
-                    material("sea", "#165268", rough=.2, metal=.28)
-                    water("pool", "#14b6cd", .42)
-                    material("clay", "#c65735", grain=1.15, vary=.34, rough=.69)
-                    material("coral", "#ef3626", grain=2.4, rough=.78)
-                    material("pink", "#f72675", rough=.69)
-                    material("golden", "#ffb426", rough=.62)
-                    sun = bpy.data.lights["sun"]
-                    assert isinstance(sun, bpy.types.SunLight)
-                    sun.color = (1, .94, .87)
-                    sun.energy = 3.45
-                    sun.angle = math.radians(7)
-                    assert scene.world and scene.world.node_tree
-                    sky = next(n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
-                    socket(sky.inputs, "Strength").default_value = .63
-                m = Model()
-                if kind in (site, bridge):
-                    kind(m, turn)
-                else:
-                    kind(m)
-                objects = m.finish(
-                    {"deck": 0.04, "teak": 0.06, "ivory": 0.04, "stucco": 0.18,
-                     "bronze": .04, "turquoise": .035, "coral": .035, "clay": .04, "courses": .08,
-                     "slate": .045, "pier": .13, "path": .035, "coping": .07, "golden": .034,
-                     "gold": .025, "aqua": .02}
-                    | ({"girder": .07, "iron": .05, "granite": .1} if kind is bridge else {})
-                )
-                if kind not in (site, bridge):
-                    for obj in objects.values():
-                        obj.rotation_euler.z = turn * math.pi / 2
-                frame = f"{tmp}/{kind.__name__}{turn}.png"
-                render_frame(frame)
-                frames.append(frame)
+                path = Path(tmp) / f"{kind.__name__}{turn}.png"
+                render_resort(kind, width, height, origin, turn, path)
+                frames.append(str(path))
             strip = f"{tmp}/{len(strips)}.png"
             subprocess.run(["magick", *frames, "+append", strip], check=True)
             strips.append(strip)

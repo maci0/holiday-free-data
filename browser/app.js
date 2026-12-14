@@ -284,22 +284,31 @@ async function details(row) {
   if (!row.file || row.kind === "score") return;
   const path = url(row.preview || row.file);
   if (["bmp", "ico", "avi"].includes(row.kind)) {
+    const gameSource = row.comparisonPreview ? url(row.comparisonPreview) : path;
     const gamePreview = row.kind === "avi" ?
       create("video", {src: path, poster: url(row.poster), controls: true, preload: "metadata"}) :
-      create("img", {src: row.comparisonPreview ? url(row.comparisonPreview) : path, alt: `Game-size preview of ${row.path}`});
+      create("img", {src: gameSource, alt: `Game-size preview of ${row.path}`});
     if (compareArtwork) {
       const artwork = create("img", {src: url(row.source), alt: `Full-resolution artwork for ${row.path}`});
       const comparison = create("div", {className: "artwork-comparison"});
       const gamePanel = previewPanel("Game-size preview", gamePreview);
       let toggle;
       if (row.comparisonPreview) comparison.classList.add("animation-sheets");
-      if (row.truecolor && !row.comparisonPreview) {
+      if (row.comparisonTruecolor) {
+        const frame = gamePanel.querySelector(".preview-frame");
+        frame.classList.add("assembled-sprites");
+        frame.setAttribute("role", "region");
+        frame.setAttribute("aria-label", "Game-size sprite gallery");
+        frame.tabIndex = 0;
+      }
+      const truecolor = row.comparisonTruecolor || (!row.comparisonPreview && row.truecolor);
+      if (truecolor) {
         toggle = create("input", {type: "checkbox", checked: true});
         const label = document.createElement("label");
         label.append(toggle, " 24-bit color");
         gamePanel.querySelector("figcaption").append(label);
-        gamePreview.src = url(row.truecolor);
-        toggle.onchange = () => { gamePreview.src = toggle.checked ? url(row.truecolor) : path; };
+        gamePreview.src = url(truecolor);
+        toggle.onchange = () => { gamePreview.src = toggle.checked ? url(truecolor) : gameSource; };
       }
       stopAnimation = scenePreview(row, gamePanel, gamePreview, toggle);
       comparison.append(previewPanel("Full-resolution artwork", artwork), gamePanel);
