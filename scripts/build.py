@@ -174,7 +174,8 @@ def text_font(scale: int) -> ImageFont.FreeTypeFont:
 
 
 def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Image:
-    mask = Image.new("1" if scale == 1 else "L", (12 * scale, 14 * scale))
+    # Leave a full bearing on both sides until the outline has been rasterized.
+    mask = Image.new("1" if scale == 1 else "L", (14 * scale, 14 * scale))
     draw = ImageDraw.Draw(mask)
     if char in SYMBOLS:
         top, rows = SYMBOLS[char]
@@ -182,29 +183,50 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
             for x, pixel in enumerate(row, 1):
                 if pixel == "1":
                     draw.rectangle((x * scale, y * scale, (x + 1) * scale - 1, (y + 1) * scale - 1), fill=255)
-        return mask
-    # Draw one column in so a negative left bearing (J, v, y) is not cut off, then move back.
+        return mask.crop((0, 0, 12 * scale, 14 * scale))
     draw.text((scale, TEXT_BASELINE * scale), char, font=font, fill=255, anchor="ls")
-    if (ink := mask.getbbox()) and ink[0]:
-        shifted = Image.new(mask.mode, mask.size)
-        shifted.paste(mask, (-min(scale, ink[0]), 0))
-        mask = shifted
+    bounds = mask.getbbox()
+    shift = min(scale, bounds[0]) if bounds else 0
+    mask = mask.crop((shift, 0, shift + 12 * scale, 14 * scale))
     if scale == 1:
-        # Mono hinting doubles the inside corners of small bowls at 12 px.
+        # Keep the hinted accents above the redrawn stems.
+        if char in PIXEL_ROWS:
+            top, pattern = PIXEL_ROWS[char]
+            rows = pattern.split()
+            mask.paste(0, (0, top, 12, top + len(rows)))
+            for y, row in enumerate(rows, top):
+                for x, pixel in enumerate(row):
+                    if pixel == "#":
+                        mask.putpixel((x, y), 255)
         for column, row in BOWL_CORNERS.get(char, ()):
             mask.putpixel((column, row), 0)
     return mask
 
+
+# Only replace the affected scanlines. Dots denote blank columns from the cell origin.
+PIXEL_ROWS = {
+    "0": (3, ".#....# " * 7),
+    "1": (2, "...# ..## .#.#"),
+    "4": (2, ".....# ....## ...#.# ..#..# ..#..#"),
+    "6": (2, "...### ..# .# .#.### .##...# .#....# .#....# .#....# ..####"),
+    "9": (2, "..#### .#....# .#....# .#....# .#...## ..###.# ......# .....# ..###"),
+    "£": (2, "...### ..#...# ..# ..# .#### ..# ..# ..# .######"),
+    "M": (2, ".#......# .##....## .#.#..#.# .#.#..#.# .#..##..# .#......# .#......#"),
+    "X": (2, "#.....#"),
+    "ß": (4, ".#..# .#.# .#..# .#...# .#....# .#....# .#.###"),
+    "g": (11, "......# .#....# ..####"),
+    "m": (4, ".#.##..## .##..##..#"),
+    **dict.fromkeys("ÖÜ", (0, "..#...#")),
+}
 
 BOWL_CORNERS = {
     **dict.fromkeys("oö", ((2, 5), (5, 5), (2, 9), (5, 9))),
     **dict.fromkeys("eéè", ((2, 5), (5, 5), (2, 9))),
     **dict.fromkeys("cç", ((2, 5), (2, 9))),
     **dict.fromkeys("bdgpq", ((2, 5), (5, 5), (2, 9), (5, 9))),
+    **dict.fromkeys("UÜ", ((2, 9), (6, 9))),
     "2": ((5, 3),),
     "5": ((5, 6), (5, 9)),
-    "6": ((5, 6), (5, 9)),
-    "9": ((2, 3), (2, 6)),
 }
 
 
@@ -214,15 +236,15 @@ FONT_INKS = ("black", "#fff672", "#ffab17", "#cd1768", "#7731ae", "#ff73ff",
 
 
 def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
-    scale = 4
+    scale = 8
     native = Image.new("RGB", size)
     master = Image.new("RGB", (size[0] * scale, size[1] * scale))
     ImageDraw.Draw(native).rectangle((0, 0, size[0] - 1, 13), fill="white")
     ImageDraw.Draw(master).rectangle((0, 0, master.width - 1, 14 * scale - 1), fill="white")
-    font = text_font(scale)
+    font = text_font(2 * scale)
     hinted_font = text_font(1)
     for index, glyph in enumerate(GLYPHS):
-        coverage = glyph_mask(glyph, font, scale)
+        coverage = glyph_mask(glyph, font, 2 * scale).resize((12 * scale, 14 * scale), Image.Resampling.LANCZOS)
         # Render directly to the Win16 mask so one-pixel strokes stay aligned.
         silhouette = glyph_mask(glyph, hinted_font, 1)
         for band, shade in enumerate(FONT_INKS):
@@ -554,6 +576,8 @@ def build(entry: Entry) -> dict[str, object]:
                 master = map_strip((w, h), name.upper(), PANEL_SCALE)
                 im = map_strip((w, h), name.upper())
                 row["method"] = "Full-resolution toolbar strip fitted to native dimensions"
+                if name == "menulei3":
+                    row["renderSheets"] = {"8K enamel and brass title bar": "art/title-enamel.webp"}
             else:
                 renderer = OVERVIEW_ART[name.upper()]
                 master = renderer((w, h), PANEL_SCALE)
@@ -643,7 +667,7 @@ def build(entry: Entry) -> dict[str, object]:
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)
             row["source"] = "art/font-atlas.webp"
-            row["method"] = "Grid-fitted Win16 bitmap type with an antialiased master"
+            row["method"] = "Hand-fitted 12 px type with an 8× antialiased master"
         elif name == "pause1":
             source = ART / "pause-window.webp"
             paused = painting("PAUSE1", (w*PANEL_SCALE,h*PANEL_SCALE), ART)

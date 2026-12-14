@@ -141,9 +141,10 @@ TOOLBAR_STRIPS = {"MENULEI3", "INFOLEI", "STATUSLE", "HELP"}
 
 def map_strip(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     w, h = (value*scale for value in size)
-    title = name == "MENULEI3"
+    if name == "MENULEI3":
+        enamel = title_bar(size, scale)
+        return ImageOps.colorize(enamel.convert("L"), "#0a3925", "#ffe393", "#216a40", midpoint=83)
     colors = {
-        "MENULEI3": ("#478f57", "#20633a", "#124b29"),
         "INFOLEI": ("#f0f0f0", "#ffffff", "#e3e3e3"),
         "STATUSLE": ("#93714b", "#694629", "#4f371f"),
         "HELP": ("#ffffab", "#f7ef62", "#dfce3b"),
@@ -153,35 +154,35 @@ def map_strip(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
         strip = Image.blend(strip, control_face(size, scale, "walnut"), .46)
     draw = ImageDraw.Draw(strip)
     s = scale
-    if title:
-        for x in range(-24*s, w, 24*s):
-            draw.arc((x, -5*s, x+24*s, 4*s), 6, 174, fill="#579f6b", width=s)
-            draw.arc((x+12*s, -5*s, x+36*s, 4*s), 6, 174, fill="#418856", width=s)
-    elif name == "STATUSLE":
+    if name == "STATUSLE":
         for x in range(0, w, 128*s):
             draw.line((x, 0, x, h), fill="#482e1d", width=s)
             draw.line((x+s, 0, x+s, h), fill="#a7845c", width=s)
         # DrawSignedInfoText uses white or red over the same 120-pixel cash field.
         draw.rectangle((s, s, 127*s-1, h-s-1), fill="#050100", outline="#bd996a", width=s)
-    draw.rectangle((0, 0, w-1, s-1), fill="#83bf97" if title else "#efe2cd")
-    draw.rectangle((0, h-s, w-1, h-1), fill="#102913" if title else "#523c2a")
+    draw.rectangle((0, 0, w-1, s-1), fill="#efe2cd")
+    draw.rectangle((0, h-s, w-1, h-1), fill="#523c2a")
     return strip
 
 
+@cache
+def title_enamel() -> Image.Image:
+    with Image.open(SHEET.with_name("title-enamel.webp")) as plate:
+        assert plate.size == (8192, 512)
+        return plate.convert("RGB")
+
+
 def title_bar(size: tuple[int, int], scale: int) -> Image.Image:
-    w,h = (side*scale for side in size)
-    strip = gradient((w,h), "#9345b3", "#692689", "#43185e")
-    enamel = ImageOps.colorize(control_face(size, scale, "silver").convert("L"),
-                              "#251030", "#d270ed", "#622178", midpoint=172)
-    strip = Image.blend(strip, enamel, .38)
-    d = ImageDraw.Draw(strip)
-    s = scale
-    d.rectangle((0,0,w-1,s-1), fill="#e1a5ff")
-    d.rectangle((0,h-s,w-1,h-1), fill="#3b2444")
-    # The centre carries variable-width captions in both languages.
-    for start, sign in ((0, 1), (w-1, -1)):
-        for i in range(min(9, size[0]//22)):
-            x = start + sign*(i*7-7)*s
-            d.line((x, s, x+sign*10*s, h-2*s), fill="#a651c9", width=2*s)
-            d.line((x+sign*2*s,s,x+sign*12*s,h-2*s), fill="#532273", width=s)
+    plate = title_enamel()
+    w, h = (side * scale for side in size)
+    # Leave the 16 px window controls and the caption clear of the raised ends.
+    if size[0] < 264:
+        return plate.resize((w, h), Image.Resampling.LANCZOS, box=(2304, 0, 5888, 512))
+    pad, end = 16 * scale, 68 * scale
+    xs = (0, pad, pad + end, w - pad - end, w - pad, w)
+    cuts = (0, 128, 2304, 5888, 8064, 8192)
+    strip = Image.new("RGB", (w, h))
+    for i, x in enumerate(xs[:-1]):
+        box = (cuts[i], 0, cuts[i+1], 512)
+        strip.paste(plate.resize((xs[i+1] - x, h), Image.Resampling.LANCZOS, box), (x, 0))
     return strip

@@ -33,6 +33,53 @@ function previewPanel(label, asset) {
   return panel;
 }
 
+async function fontPreview(comparison, artwork, game) {
+  const metrics = async (table) => {
+    const response = await fetch(url(`pack/DATA/FONTDAT${table}.DAT`));
+    if (!response.ok) throw Error(response.status);
+    const values = (await response.text()).trim().split(/\s+/).map(Number);
+    if (values.length !== 256 || !values.every(Number.isInteger)) throw Error("Invalid font table");
+    return values;
+  };
+  const [columns, advances] = await Promise.all([metrics(1), metrics(2), artwork.decode(), game.decode()]);
+  const label = create("label", {textContent: "Try the game font", className: "font-sample"});
+  const input = create("input", {value: "Größe  1,245 £", maxLength: 80});
+  label.append(input);
+  comparison.before(label);
+  const painters = [artwork, game].map((image) => {
+    const scale = image.naturalHeight / game.naturalHeight;
+    const canvas = create("canvas", {height: 14 * scale});
+    const line = create("div", {className: "font-line"});
+    line.append(canvas);
+    image.before(line);
+    return (codes) => {
+      const width = codes.reduce((sum, code) => sum + advances[code], 0);
+      canvas.width = (width + 4) * scale;
+      canvas.style.width = (width + 4) * (scale === 1 ? 1 : 2) + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "white";
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.globalCompositeOperation = "multiply";
+      let x = 2 * scale;
+      for (const code of codes) {
+        const w = 12 * scale, h = canvas.height;
+        ctx.drawImage(image, columns[code] * w, 0, w, h, x, 0, w, h);
+        x += advances[code] * scale;
+      }
+    };
+  });
+  const hint = create("span", {role: "status"});
+  label.append(hint);
+  input.oninput = () => {
+    const codes = Array.from(input.value.normalize(), c => c.codePointAt(0));
+    const missing = codes.some(code => !columns[code] && code !== 32 && code !== 95);
+    const mapped = codes.map(code => code < 256 ? code : 32);
+    for (const paint of painters) paint(mapped);
+    hint.textContent = missing ? "Unsupported characters appear as spaces." : "";
+  };
+  input.oninput();
+}
+
 async function details(row) {
   byId("file-title").textContent = row.path;
   byId("file-meta").textContent = `${row.edition} · ${labels[row.kind]} · ${row.status}`;
@@ -95,6 +142,13 @@ async function details(row) {
       }
       comparison.append(previewPanel("Full-resolution artwork", artwork), gamePanel);
       media.append(comparison);
+      if (row.path === "GRAFIK/FONT.BMP") {
+        try {
+          await fontPreview(comparison, artwork, gamePreview);
+        } catch {
+          comparison.before(create("p", {textContent: "Font sample unavailable."}));
+        }
+      }
     } else {
       media.append(gamePreview);
     }
@@ -175,6 +229,10 @@ try {
   for (const edition of ["German", "English", "Shared"]) byId("edition").add(new Option(edition, edition));
   for (const [kind,label] of Object.entries(labels)) byId("kind").add(new Option(label, kind));
   render();
+  if (new URLSearchParams(location.search).has("font")) {
+    const font = rows.find(row => row.path === "GRAFIK/FONT.BMP");
+    if (font) await details(font);
+  }
 } catch {
   byId("summary").textContent = "Catalog unavailable. Serve the repository over HTTP to use the browser.";
 }

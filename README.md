@@ -4,7 +4,9 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. Window frames scale in nine sections so the corners stay round. Violet headings, tan construction panels and a green title strip follow the original palette.
+The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. Window frames scale in nine sections so the corners stay round. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. Violet headings, tan construction panels and a green title strip follow the original palette.
+
+[Try the game font](https://maci0.github.io/holiday-free-data/browser/?font) with your own text. Both samples use the game's character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) uses antialiased outlines. The native bitmap keeps sharp, hand-fitted strokes in 12 × 14 cells, with eight pixels per digit for aligned prices.
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |

@@ -28,7 +28,7 @@ from build import CONSTRUCTION_DURATIONS, MENU_ICON_PANELS
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
-from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, native_icon, symbol
+from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, native_icon, symbol, title_bar
 from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -715,6 +715,13 @@ def main() -> None:
             tile = swatches.crop((2 * index, 0, 2 * index + 2, 2))
             assert tile.tobytes() == Image.new("RGB", (2, 2), color).tobytes(), index
 
+    # Keep both sunbursts at native size when stretching the caption.
+    narrow = title_bar((280, 16), 1)
+    wide = title_bar((608, 16), 1)
+    for offset in (0, -84):
+        x = offset % narrow.width
+        y = offset % wide.width
+        assert narrow.crop((x, 0, x + 84, 16)).tobytes() == wide.crop((y, 0, y + 84, 16)).tobytes()
     faces = ("silver", "amber", "red", "dark-red", "steel", "gold", "panel", "walnut")
     assert len({control_face((25,25), 1, face).tobytes() for face in faces}) == len(faces)
     for width in (76, 319):
@@ -854,15 +861,17 @@ def check_render_tables(directory: Path) -> None:
     for base, marked in zip("aouAOU", "äöüÄÖÜ", strict=True):
         pixels = glyph_pixels(base)
         dots = glyph_pixels(marked) - pixels
-        assert len(dots) == 2 and all(y < min(row for _, row in pixels) for _, y in dots), marked
+        assert pixels <= glyph_pixels(marked) and len(dots) == 2, marked
+        assert len({y for _, y in dots}) == 1 and max(y for _, y in dots) + 1 < min(y for _, y in pixels), marked
+        assert max(x for x, _ in dots) - min(x for x, _ in dots) >= 3, marked
 
     for similar in ("Il1", "O0"):
         masks = [frozenset(glyph_pixels(char)) for char in similar]
         assert all(masks) and len(set(masks)) == len(similar), similar
 
     with Image.open(ROOT / "art" / "font-atlas.webp") as master:
-        assert master.width == glyph_strip.width * 4
-        assert len(master.convert("L").crop((0, 0, master.width, 56)).getcolors(256) or []) > 2
+        assert master.size == (glyph_strip.width * 8, 168 * 8)
+        assert len(master.convert("L").crop((0, 0, master.width, 112)).getcolors(256) or []) > 2
 
     for edition in ("pack", "english-overlay"):
         for path in (ROOT / edition / "TEXTE").glob("*.TXT"):
@@ -872,6 +881,10 @@ def check_render_tables(directory: Path) -> None:
                 assert glyph_pixels(bytes([byte]).decode("cp1252")), (path.name, byte)
 
     glyph_advances = list(map(int, (directory / "FONTDAT2.DAT").read_text().split()))
+    assert {glyph_advances[ord(c)] for c in "0123456789"} == {8}
+    for c in "01469£Mßg":
+        ink = glyph_pixels(c)
+        assert not any({(x+1,y), (x,y+1), (x+1,y+1)} <= ink for x, y in ink), c
     # Letters keep one or two blank columns between them, so words neither touch nor fall apart at
     # 1x. Digits are exempt: they share one advance so figures line up.
     letters = "abcdefghijklmnopqrstuvwxyzäöüßABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜ"

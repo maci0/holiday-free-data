@@ -9,7 +9,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import MATERIALS, ROOT, Model, material, render_frame, save_sheet, setup, socket
+from landmark_render import MATERIALS, ROOT, Model, material, render_frame, save_sheet, save_webp, setup, socket
 
 FACES = ("silver", "amber", "red", "dark-red", "steel", "gold", "panel", "walnut")
 
@@ -80,14 +80,14 @@ def screw(m, x, y):
     m.box("gasket", (-0.62, -0.098, 0), (0.62, 0.098, 0.02), slot)
 
 
-def render(name, path, size=2048):
+def studio(width, height, span):
     setup(24)
     scene = bpy.context.scene
     assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
-    scene.render.resolution_x = scene.render.resolution_y = size
+    scene.render.resolution_x, scene.render.resolution_y = width, height
     scene.camera.rotation_euler = (0, 0, 0)
     scene.camera.location = (0, 0, 100)
-    scene.camera.data.ortho_scale = 25
+    scene.camera.data.ortho_scale = span
     scene.camera.data.shift_y = 0
     sun = next(obj for obj in scene.objects if obj.type == "LIGHT")
     sun.rotation_euler = Vector((-1, 1.52, 1.42)).to_track_quat("Z", "Y").to_euler()
@@ -95,6 +95,50 @@ def render(name, path, size=2048):
     sun.data.angle = 0.35
     material("gasket", "#393739", metal=0.15, rough=0.63)
     material("trim", "#dbbe87", metal=0.71, rough=0.27)
+
+
+def title_render(path, size=8192):
+    """Convex enamel nameplate with a sunrise and two rows of wave filigree."""
+    studio(size, size // 16, 256)
+    brushed("violet", "#69188c", 0.32, 0.37)
+    material("rays", "#ffe099", metal=0.48, rough=0.24, glow=0.14)
+    material("sun", "#ffab37", metal=0.28, rough=0.29, glow=0.28)
+    material("surf", "#dfa3ff", metal=0.38, rough=0.3)
+    m = Model()
+    # Sweep the rounded cross section across the entire title.
+    rings = [[(x, 8.05 * cos(i*pi/128), 2 * sin(i*pi/128)) for i in range(256)] for x in (-129,129)]
+    m.loft("violet", rings)
+    for y in (-7.55,7.55):
+        m.box("trim", (-129,y-.16,.4), (129,y+.16,1.06))
+    for side in (-1,1):
+        x = side * 92
+        for i in range(13):
+            a = (i + .5) * pi / 13
+            length = 7.1 if i % 2 == 0 else 5.8
+            m.beam("rays", (x + 4.1*cos(a), 4.1*sin(a)-1, 2.05),
+                   (x + length*cos(a), length*sin(a)-1, 2.05), .64)
+        m.frustum("trim", (x,-1), 1.8,2.28,3.62,3.45,96)
+        m.frustum("sun", (x,-1), 2.29,2.47,3.37,3.19,96)
+        for tier in range(2):
+            waves = []
+            for i in range(513):
+                u = i / 512
+                t = 2*pi*u
+                y = -2.35 - tier * 2.15 + .85*sin(3*t + tier*.86)
+                r = .025 + (.6 - tier*.13) * sin(t/2)
+                waves.append([(x + (u-.5)*(35-9*tier), y+r*cos(j*pi/16), 2.6+r*sin(j*pi/16)) for j in range(32)])
+            m.loft("surf" if tier else "rays", waves)
+        for direction in (-1,1):
+            for i, length in enumerate((11,16,9)):
+                start = x + direction*8.5
+                m.beam("trim", (start, i*1.45, 2.1), (start + direction*length, i*1.45, 2.1), .8)
+            m.frustum("rays", (x + direction*26.5,1.45), 1.95,2.44,1.37,1,4,turn=0)
+    m.finish({"trim":.1,"rays":.08})
+    render_frame(path)
+
+
+def render(name, path, size=2048):
+    studio(size, size, 25)
     brushed("silver", "#cfd0cb", 0.36, 0.43)
     m = Model()
     m.box("gasket", (-13, -13, -1), (13, 13, 0))
@@ -149,3 +193,6 @@ if __name__ == "__main__":
             render(name, path)
             frames.append(str(path))
         save_sheet(frames, 4, ROOT / "art/control-materials.webp")
+        title = Path(directory) / "title.png"
+        title_render(title)
+        save_webp(ROOT / "art/title-enamel.webp", str(title))
