@@ -4,6 +4,8 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
+The [auction room](screenshots/auction-de.png) uses a brass-trimmed bid panel, numbered paddles and an animated gavel. [Island Dispatch](screenshots/news-en.png) pairs its presenter with a harbor backdrop and a recessed headline display. Both keep the original control positions. The [resort models](art/resort-renders.webp) add tiled roofs, curved awnings, pool edging and pier fittings.
+
 The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. The [walnut and brass sheet](art/marquetry.webp) supplies the status strip, compass roses between tool groups and pins in the construction and sabotage panels. Window frames scale in nine sections so the corners stay round. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. The [scroll rails](art/scroll-rail.webp) have recessed tracks and brass graduations. The [medals and slider grip](art/medals.webp) share an 8192 × 2048 sheet. Violet headings, tan construction panels and a green title strip follow the original palette.
 
 [Try the game font](https://maci0.github.io/holiday-free-data/browser/?font) with your own text. Both samples use the game's character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) uses antialiased outlines. The native bitmap keeps sharp, hand-fitted strokes in 12 × 14 cells, with eight pixels per digit for aligned prices. The master leaves space above Ä, Ö and Ü. Hand-fitted diagonals keep the native letters and percentage signs clear. Commas have a two-pixel tail to distinguish them from decimal points.
@@ -88,7 +90,7 @@ Individual assets still need in-game verification.
 
 In the [English game at 640 × 480](screenshots/river-seams.png), orange dots trace the tile edges beside the river bend in the upper right. The [renderer](https://github.com/maci0/holidaydecomp/blob/fb92bf622ba2bc4d1754af65e247796880358503/src/main/DARSTELL.PAS#L650-L718) can combine overlapping pixels with `SRCPAINT` without first clearing the overlap. Roads use the same drawing sequence, but the artifact has only been confirmed on rivers.
 
-The 640 × 480 builds retain the original drawing sequence. The [current hills screenshot](screenshots/island-hills.png) shows the remaining seams with the unmodified renderer.
+The classic builds keep the original road and river drawing sequence. Win16 free-data builds clear land tiles first. The [hills screenshot](screenshots/island-hills.png) shows the older renderer. On Win16 HD, loading the same saved river bend with `/fixes` removed the dotted edges visible with `/original`.
 
 ## Running a source build
 
@@ -101,7 +103,7 @@ checkout, with the source checkout next to it.
 ../holidaydecomp/build.sh main --free-data
 ../holidaydecomp/build.sh english --free-data
 ./install.sh german ../holidaydecomp/dist/free-data/main/HOLIDAY.EXE ./game-de
-./install.sh english ../holidaydecomp/dist/free-data/english/HOLIDAY.EXE ./game-en
+./install.sh english ../holidaydecomp/dist/free-data/english/HOLIDAYE.EXE ./game-en
 ```
 
 Both builds work without a reference game executable or original media.
@@ -117,14 +119,25 @@ News speech, MIDI and movie audio use the game's existing playback paths.
 
 ### Bilingual HD preview
 
-Use the [HD source branch](https://github.com/maci0/holidaydecomp/tree/feature/holiday-hd). The HD build checks both retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
+Use the [shared source tree](https://github.com/maci0/holidaydecomp#choose-a-version). Both HD and Win32 builds compare the two retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
 
 ```sh
 ../holidaydecomp/build.sh hd
 ./install.sh hd ../holidaydecomp/dist/HOLIDAYHD.EXE ./game-hd
+./install.sh hd ../holidaydecomp/dist/HOLIDAYHD.EXE ./game-hd-indexed free
 ```
 
-The HD installer also needs Python 3, Pillow and FFmpeg. It writes 24-bit BMPs from the RGB images and converts both languages’ news recordings to 24 kHz, 16-bit mono. The effects mixer still uses 8-bit PCM. Choose a language on launch or run `HOLIDAYHD.EXE /de` or `HOLIDAYHD.EXE /en` from the game directory. Both languages use the same twelve challenges. This preview uses the Win16 toolchain.
+For experimental Win32, set `DELPHI32` to the local Delphi 6 SDK root with `BIN/DCC32.EXE` and `LIB/Obj`. Install Wine and `i686-w64-mingw32-windres`. The installer builds the matching 32-bit `WAVEMIX.DLL`.
+
+```sh
+../holidaydecomp/build.sh win32
+./install.sh classic32 ../holidaydecomp/dist/HOLIDAY32.EXE ./game-32
+./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ./game-32-hd
+```
+
+The bilingual installers need Python 3 and Pillow. Win16 HD and Win32 HD also need FFmpeg. Both default to `rgb`, which installs 24-bit BMPs from the RGB masters. Add `free` as the last argument to keep indexed graphics. HD converts news recordings in both languages to 24 kHz, 16-bit mono. Effects use 8-bit PCM.
+
+Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
 
 ## Build
 

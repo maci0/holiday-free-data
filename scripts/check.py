@@ -904,12 +904,19 @@ def check_render_tables(directory: Path) -> None:
 
     with Image.open(ROOT / "art" / "font-atlas.webp") as master:
         assert master.size == (glyph_strip.width * 8, 168 * 8)
+        master_strip = master.crop((0, 0, master.width, 112)).convert("L")
+        native_ink = ImageChops.invert(glyph_strip.convert("L"))
+        master_ink = ImageChops.invert(master_strip)
+        for column in set(glyph_columns) - {0}:
+            ink = native_ink.crop((column * 12, 0, (column + 1) * 12, 14)).getbbox()
+            outline = master_ink.crop((column * 96, 0, (column + 1) * 96, 112)).getbbox()
+            assert ink and outline and ink[0] * 8 <= outline[0] < outline[2] <= ink[2] * 8, column
         for char in "ÄÖÜ":
             left = glyph_columns[ord(char)] * 96
-            cap = master.crop((left, 0, left+96, 112)).convert("L")
+            cap = master_strip.crop((left, 0, left+96, 112))
             assert not cap.crop((0, 0, 96, 1)).point(lambda v: v < 220).getbbox(), char
             assert cap.crop((0, 2, 96, 8)).point(lambda v: v < 20).getbbox(), char
-        assert len(master.convert("L").crop((0, 0, master.width, 112)).getcolors(256) or []) > 2
+        assert len(master_strip.getcolors(256) or []) > 2
 
     for edition in ("pack", "english-overlay"):
         for path in (ROOT / edition / "TEXTE").glob("*.TXT"):

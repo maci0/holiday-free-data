@@ -2,9 +2,9 @@
 from functools import cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
-from main_toolbar import application_icon, control_face, gradient, icon_tile, inlay, native_icon, symbol, title_bar
+from main_toolbar import application_icon, control_face, gradient, inlay, native_icon, symbol, title_bar
 
 INK = "#333132"
 HIGHLIGHT = "#f7f7f7"
@@ -39,6 +39,7 @@ SCROLL_ARROWS = {
 SCROLL_THUMBS = {"SCROLLI", "OPTSCROL", "MENUSCLI"}
 SCROLL_ART = set(MAP_SCROLL_TRACKS) | set(SCROLL_ARROWS) | SCROLL_THUMBS | {"SCRPANEL", "OPTPANEL", "MENUSCRL"}
 SCROLL_SCALE = 8
+PANEL_SCALE = 8
 
 
 ART = Path(__file__).resolve().parents[1] / "art"
@@ -52,11 +53,32 @@ def hardware(size: int) -> tuple[Image.Image, ...]:
                      for x in range(0, 8192, 2048))
 
 
+def navigation_icon(name: str, size: tuple[int, int], pressed: bool, scale: int) -> Image.Image:
+    s = max(scale, PANEL_SCALE)
+    face = ("red", "dark-red") if name == "close" else ("silver", "amber")
+    button = control_face(size, s, face[pressed]).copy()
+    w, h = button.size
+    side = (min(size) - (5 if name == "close" else 4)) * s
+    badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
+    alpha = badge.getchannel("A")
+    x = (w - side) // 2
+    y = (h - side) // 2 + (s // 2 if pressed else -s // 4)
+    if name != "close":
+        badge = ImageOps.colorize(badge.convert("L"), "#142020", "#ffefd1", "#264249", midpoint=93)
+    shadow = alpha.filter(ImageFilter.GaussianBlur(s * .35))
+    offset = s // 4 if pressed else s * 3 // 4
+    button.paste("#433323", (x, y + offset), shadow)
+    button.paste(badge, (x, y), alpha)
+    if scale != s:
+        button = button.resize((size[0] * scale, size[1] * scale), Image.Resampling.LANCZOS)
+    return button
+
+
 def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
     scale = SCROLL_SCALE
     if name in SCROLL_ARROWS:
         direction, pressed = SCROLL_ARROWS[name]
-        return icon_tile(direction, size, pressed, scale)
+        return navigation_icon(direction, size, pressed, scale)
     if name in SCROLL_THUMBS:
         assert size == (16, 16)
         return hardware(16 * scale)[3].convert("RGB")
@@ -74,8 +96,8 @@ def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
     if name in MAP_SCROLL_TRACKS:
         vertical, extent, start, end = MAP_SCROLL_TRACKS[name]
         offset = (extent - 16) * scale
-        track.paste(icon_tile(start, (16, 16), scale=scale), (0, 0))
-        track.paste(icon_tile(end, (16, 16), scale=scale), (0, offset) if vertical else (offset, 0))
+        track.paste(navigation_icon(start, (16, 16), False, scale), (0, 0))
+        track.paste(navigation_icon(end, (16, 16), False, scale), (0, offset) if vertical else (offset, 0))
     return track
 
 
@@ -101,12 +123,16 @@ def bevel(image: Image.Image, box: tuple[int, int, int, int], pressed: bool,
     size = (right-left+1, bottom-top+1)
     face = "steel" if pressed else "gold" if primary else "silver"
     image.paste(control_face(size, scale, face), (left*scale, top*scale))
-    # The native blitter crops padding at the last visible column.
-    ImageDraw.Draw(image).rectangle(scaled_bounds(box, scale), outline="#433e3b", width=scale)
+    d = ImageDraw.Draw(image)
+    # The native blitter crops the padding. Draw the rim inside the visible bounds.
+    d.rectangle(scaled_bounds(box, scale), outline="#433e3b", width=scale)
+    top_edge, bottom_edge = (("#625e58", "#bdb7a6") if pressed else
+                             ("#f7e9c5", "#8b6136") if primary else ("#e7e7df", "#8e897b"))
+    for y, color in ((top+1, top_edge), (bottom-1, bottom_edge)):
+        d.rectangle(scaled_bounds((left+2, y, right-2, y), scale), fill=color)
 
 
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
-PANEL_SCALE = 8
 
 STANDARD_CONTROL_ART = {
     "AUKTION1", "AUKTION2", "BILANZ3", "BILANZ4", "BILANZ5", "BILANZ6", "BILANZDF",
@@ -125,10 +151,7 @@ CONTROL_PANELS = {
 
 
 def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
-    icon = icon_tile("close", size, scale=PANEL_SCALE)
-    if scale != PANEL_SCALE:
-        icon = icon.resize((size[0] * scale, size[1] * scale), Image.Resampling.LANCZOS)
-    return icon
+    return navigation_icon("close", size, False, scale)
 
 
 def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, scale: int) -> None:
@@ -145,7 +168,68 @@ def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, sc
     image.paste(badge, ((x-11)*scale, (y-11)*scale), badge)
 
 
+def auction_button(scale: int, *, pressed: bool = False, primary: bool = False) -> Image.Image:
+    if pressed:
+        rim, shade = "#835a39", "#150f0c"
+        colors = ("#212421", "#35403b", "#2b3634")
+    elif primary:
+        rim, shade = "#d3aa6b", "#17342f"
+        colors = ("#356660", "#2c5752", "#213e3b")
+    else:
+        rim, shade = "#aa7d4c", "#35211a"
+        colors = ("#5c4236", "#49352e", "#382921")
+    button = gradient((102*scale, 26*scale), *colors)
+    draw = ImageDraw.Draw(button)
+    draw.rectangle(scaled_bounds((0, 0, 0, 24), scale), fill=rim)
+    draw.rectangle(scaled_bounds((101, 0, 101, 24), scale), fill=shade)
+    draw.rectangle(scaled_bounds((0, 25, 101, 25), scale), fill=shade)
+    return button
+
+
+def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
+    width, height = size
+    if name == "AUKTLEIS":
+        image = gradient((width*scale, height*scale), "#38605c", "#234743", "#152e2b")
+        draw = ImageDraw.Draw(image)
+        for y, color in ((0, "#be9663"), (14, "#785536"), (15, "#281a16")):
+            draw.rectangle(scaled_bounds((16, y, 339, y), scale), fill=color)
+        for left, right in ((27, 110), (230, 312)):
+            draw.rectangle(scaled_bounds((left, 7, right, 7), scale), fill="#668273")
+            for x in (left, right):
+                draw.ellipse(scaled_bounds((x-1, 6, x+1, 8), scale), fill="#bca06b")
+        image.paste(close_icon((16, 16), scale), (0, 0))
+        return image
+    if name == "AUKTKNOP":
+        image = Image.new("RGB", (width*scale, height*scale), "#21150e")
+        image.paste(auction_button(scale, pressed=True))
+        return image
+
+    image = ImageEnhance.Brightness(control_face(size, scale, "walnut")).enhance(.84)
+    draw = ImageDraw.Draw(image)
+    for y, color in ((0, "#21150e"), (1, "#a57f50"), (63, "#a57f50"), (64, "#21150e")):
+        draw.rectangle(scaled_bounds((0, y, 339, y), scale), fill=color)
+    # The status text spans x 46–173, including the auction result and bidding phase.
+    draw.rounded_rectangle(scaled_bounds((9, 5, 182, 59), scale), radius=4*scale, fill="#251b16",
+                           outline="#bd9764", width=scale)
+    image.paste(gradient((168*scale, 49*scale), "#262e29", "#293530", "#1a2623"), (12*scale, 8*scale))
+    draw.rectangle(scaled_bounds((41, 10, 41, 54), scale), fill="#67654a")
+    coins = symbol("coins").resize((24*scale, 24*scale), Image.Resampling.LANCZOS)
+    image.paste(coins, (15*scale, 20*scale), coins)
+    # Captions start at the top of each face. Keep the rails clear of the text.
+    draw.rounded_rectangle(scaled_bounds((194, 4, 301, 61), scale), radius=3*scale, fill="#231a15",
+                           outline="#97754d", width=scale)
+    image.paste(auction_button(scale, primary=True), (197*scale, 7*scale))
+    image.paste(auction_button(scale), (197*scale, 35*scale))
+    for x in (5, 188, 333):
+        for y in (6, 56):
+            draw.ellipse(scaled_bounds((x-1, y-1, x+1, y+1), scale), fill="#2e2114")
+            draw.ellipse(scaled_bounds((x-1, y-1, x, y), scale), fill="#d3aa6b")
+    return image
+
+
 def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
+    if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
+        return auction_panel(size, name, scale)
     w, h = size
     image = (surface(size, scale) if h >= 45 else
              Image.new("RGB", (w*scale,h*scale), INK))
@@ -226,37 +310,6 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         rectangle((7, 312, 283, 312), fill=HIGHLIGHT)
         badge = symbol("ledger").resize((26*scale, 26*scale), Image.Resampling.LANCZOS)
         image.paste(badge, (289*scale, 255*scale), badge)
-        return image
-    if name == "AUKTLEIS":
-        header = title_bar(size, scale).convert("L")
-        image = ImageOps.colorize(header, "#002d36", "#69f5eb")
-        image.paste(close_icon((16, 16), scale), (0, 0))
-        return image
-    if name in {"AUKTFENS", "AUKTKNOP"}:
-        # All auction text is white. Only the 102×26 face is copied on press.
-        if name == "AUKTKNOP":
-            bevel(image, (0, 0, 101, 25), True, scale)
-            return ImageOps.colorize(image.convert("L"), "#190f0b", "#a75d36", "#502114")
-        image = gradient(image.size, "#bf794d", "#9c5233", "#65301c")
-        d = ImageDraw.Draw(image)
-        for x in (4, 10, 308, 314, 320, 326, 332):
-            for i, color in enumerate(("#50210e", "#ffdc82", "#cd8738", "#743a1b")):
-                rectangle((x+i, 0, x+i, 64), fill=color)
-        rectangle((17, 4, 181, 60), fill="#ffcd80")
-        rectangle((17, 4, 180, 59), fill="#45200e")
-        image.paste(gradient((161*scale, 53*scale), "#392219", "#663622", "#502610"),
-                    (19*scale, 6*scale))
-        coins = symbol("coins").resize((25*scale, 25*scale), Image.Resampling.LANCZOS)
-        image.paste(coins, (20*scale, 19*scale), coins)
-        # The top line of the bid starts one pixel inside the button.
-        for top, colors in ((7, ("#a24c27", "#883715", "#6f2d16")),
-                            (35, ("#815138", "#74412c", "#5f2e17"))):
-            rectangle((197, top, 298, top+25), fill="#371906")
-            rectangle((197, top, 197, top+24), fill="#ffd992")
-            rectangle((198, top+24, 297, top+24), fill="#b57649")
-            face = gradient((98*scale, 22*scale), *colors)
-            image.paste(face, (199*scale, (top+2)*scale))
-            rectangle((198, top, 297, top), fill="#d99454")
         return image
     if name in {"HIGHSCOR", "HIGHSCO2"}:
         rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
@@ -376,7 +429,30 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
     return image
 
 
-def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
+def player_toggle(color: str, size: tuple[int, int], pressed: bool, scale: int) -> Image.Image:
+    s = max(scale, PANEL_SCALE)
+    w, h = size
+    button = control_face(size, s, "amber" if pressed else "silver").copy()
+    d = ImageDraw.Draw(button)
+    d.rounded_rectangle(scaled_bounds((2, 2, w-3, h-3), s), radius=2*s,
+                        fill="#595147", outline="#3d372e" if pressed else "#a8a392", width=s//2)
+    chip_size = ((w-6)*s, (h-6)*s)
+    gloss = gradient(chip_size, "#e6dec2", color, "#252931")
+    mask = Image.new("L", chip_size)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, chip_size[0]-1, chip_size[1]-1), radius=s, fill=255)
+    button.paste(gloss, (3*s, 3*s), mask)
+    if pressed:
+        points = [(round(u*s), round(v*s)) for u, v in ((4.6, 8), (7.15, 10.6), (11.5, 5.5))]
+        d.line(points, fill="#292524", width=3*s, joint="curve")
+        d.line(points, fill=PAPER, width=7*s//4, joint="curve")
+    else:
+        d.line((5*s, 4*s, (w-5)*s, 4*s), fill="#fff5d8", width=s//3)
+    if scale != s:
+        button = button.resize((w*scale, h*scale), Image.Resampling.LANCZOS)
+    return button
+
+
+def control(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     if name == "SPIELER":
         # DrawFinanceGraphPoint reads a 2 by 2 swatch for each one-based player index.
         graph = Image.new("RGB", (size[0]*scale, size[1]*scale))
@@ -413,7 +489,7 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
     if name in {"KOMPKN", "KOMPKNPR"}:
         return native_icon("compass", size, pressed, scale=scale)
     if name in {"UEBIGPRE", "UESMAPRE"}:
-        return native_icon("minimize", size, pressed, scale=scale)
+        return navigation_icon("minimize", size, pressed, scale)
     if name in {"RECHTECK", "HIGHBU", "HIGHBUPR", "DATB1", "DATB1PR", "STSTKN", "STSTKNPR"}:
         # LADEN and HIGHSCOR crop the padding off the right side.
         width = {"DATB1": 78, "HIGHBU": 100}.get(name.removesuffix("PR"), w)
@@ -421,18 +497,7 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         return image
     swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None
     if swatch:
-        image.paste(control_face(size, scale, "steel" if pressed else "silver"))
-        chip = ImageOps.colorize(Image.linear_gradient("L").resize(((w-6)*scale,(h-6)*scale)),
-                                 "#fff7bc", "#141633", swatch, midpoint=92)
-        image.paste(chip, (3*scale, 3*scale))
-        if pressed:
-            points = [(u*scale, v*scale) for u, v in ((4, 8), (7, 11), (12, 5))]
-            d.line(points, fill="#342f30", width=4*scale, joint="curve")
-            d.line(points, fill=PAPER, width=2*scale, joint="curve")
-        else:
-            rectangle((3, 3, w-4, 3), fill="#ffe8b6")
-            rectangle((4, 4, 6, 4), fill=PAPER)
-        return image
+        return player_toggle(swatch, size, pressed, scale)
     if name in {"BILANZ3","BILANZ4","BILANZ5","BILANZ6","BILANZDF","SABOWIN2","SECOND",
                 "KANNWEG","AUKTION1","AUKTION2","DATWIN1B"}:
         image = surface(size, scale)
@@ -449,5 +514,5 @@ def control(size: tuple[int,int], name: str, scale: int = 1) -> Image.Image:
         (("DATDOW","SADOWN","KOMPSU"), "down"), (("DATUP","SAUP","KOMPNO"), "up"),
     ):
         if name.startswith(prefixes):
-            return native_icon(icon, size, pressed, scale=scale)
+            return navigation_icon(icon, size, pressed, scale)
     raise ValueError(name)

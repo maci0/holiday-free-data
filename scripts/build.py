@@ -218,10 +218,13 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
 
 # Only replace the affected scanlines. Dots denote blank columns from the cell origin.
 PIXEL_ROWS = {
+    "*": (2, "...# .#.#.# ..### .#.#.# ...# ."),
     ".": (9, ".## .##"),
     ",": (9, ".## .## ..# .#"),
     ":": (5, ".## .## . . .## .##"),
     ";": (5, ".## .## . . .## .## ..# .#"),
+    "<": (4, ".......## .....## ...## .## ...## .....## .......##"),
+    ">": (4, ".## ...## .....## .......## .....## ...## .##"),
     "%": (2, ".##.....# #..#...# #..#..# .##..# ....## ....#..## ...#..#..# ..#...#..# .#.....##"),
     **dict.fromkeys("AÄ", (2, "...## ..#..# ..#..# ..#..# .#....# .#....# .###### #......# #......#")),
     "V": (6, ".#....# ..#..# ..#..# ..#..# ...##"),
@@ -238,6 +241,8 @@ PIXEL_ROWS = {
     "9": (2, "..#### .#....# .#....# .#....# .#...## ..###.# ......# .....# ..###"),
     "£": (2, "...### ..#...# ..# ..# .#### ..# ..# ..# .######"),
     "M": (2, ".#......# .##....## .#.#..#.# .#.#..#.# .#..##..# .#......# .#......#"),
+    "N": (2, ".#.....# .##....# .#.#...# .#.#...# .#..#..# .#...#.# .#...#.# .#....## .#.....#"),
+    "Q": (8, ".#..#..# ..#..## ...##.# .......# ."),
     "X": (2, "#.....#"),
     "ß": (4, ".#..# .#.# .#..# .#...# .#....# .#....# .#.###"),
     "g": (11, "......# .#....# ..####"),
@@ -271,9 +276,17 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     font = text_font(2 * scale)
     hinted_font = text_font(1)
     for index, glyph in enumerate(GLYPHS):
-        coverage = glyph_mask(glyph, font, 2 * scale).resize((12 * scale, 14 * scale), Image.Resampling.LANCZOS)
         # Render directly to the Win16 mask so one-pixel strokes stay aligned.
         silhouette = glyph_mask(glyph, hinted_font, 1)
+        outline = glyph_mask(glyph, font, 2 * scale)
+        coverage = Image.new("L", (12 * scale, 14 * scale))
+        # Fit the outline inside the native bearings so both atlases use the same spacing.
+        if (bounds := outline.getbbox()) and (ink := silhouette.getbbox()):
+            left, _, right, _ = bounds
+            width = min((right - left + 1) // 2, (ink[2] - ink[0]) * scale)
+            fitted = outline.resize((width, coverage.height), Image.Resampling.LANCZOS,
+                                    box=(left, 0, right, outline.height))
+            coverage.paste(fitted, (((ink[0] + ink[2]) * scale - width) // 2, 0))
         for band, shade in enumerate(FONT_INKS):
             native.paste(shade, (index * 12, band * 14), silhouette)
             master.paste(shade, (index * 12 * scale, band * 14 * scale), coverage)
