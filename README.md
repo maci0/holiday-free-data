@@ -148,7 +148,7 @@ mkdir -p ../holidaydecomp/play
 ./install.sh mp32 ../holidaydecomp/dist/HOLIDAY32MP.EXE ../holidaydecomp/play/mp32-rgb
 ```
 
-`mp32` uses the Win32 HD dependencies and defaults to 24-bit `rgb` graphics. Pass `free` to install indexed graphics in a new folder. The host chooses the language and graphics for the shared game view. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
+`mp32` uses the Win32 HD dependencies and defaults to 24-bit `rgb` graphics. Pass `free` to install indexed graphics in a new folder. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
 
 ### Local original text
 
