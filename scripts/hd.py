@@ -1,10 +1,10 @@
-"""Install the RGB masters and both languages into the staged HD game."""
+"""Install bilingual assets into a staged game."""
 
+from argparse import ArgumentParser
 from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 import shutil
-import sys
 
 from PIL import Image
 
@@ -22,28 +22,30 @@ CHALLENGES = [
 ]
 
 
-def install(game: Path) -> None:
+def install(game: Path, executable: str, *, rgb: bool) -> None:
+    hd = executable in {"HOLIDAYHD.EXE", "HOLIDAY32HD.EXE"}
+    title = "Holiday Island HD" if hd else "Holiday Island"
     (game / "README.TXT").write_text(
-        "Holiday Island HD\n\n"
-        "Starten Sie HOLIDAYHD.EXE in diesem Ordner und wählen Sie Deutsch.\n"
-        "Mit HOLIDAYHD.EXE /de starten Sie direkt auf Deutsch.\n\n"
-        "Run HOLIDAYHD.EXE from this folder and choose English.\n"
-        "Use HOLIDAYHD.EXE /en to start directly in English.\n\n"
+        f"{title}\n\n"
+        f"Starten Sie {executable} in diesem Ordner und wählen Sie Deutsch.\n"
+        f"Mit {executable} /de starten Sie direkt auf Deutsch.\n\n"
+        f"Run {executable} from this folder and choose English.\n"
+        f"Use {executable} /en to start directly in English.\n\n"
         "https://maci0.github.io/holiday-free-data/browser/\n",
         encoding="cp1252", newline="\r\n",
     )
     german = game / "Deutsch"
     german.mkdir()
     catalog = json.loads((ROOT / "catalog.json").read_text())
-    for row in catalog:
-        if "truecolor" in row:
+    if rgb:
+        for row in (row for row in catalog if "truecolor" in row):
             target = game / row["path"]
             with Image.open(target) as indexed:
                 size = indexed.size
-            with Image.open(ROOT / row["truecolor"]) as rgb:
-                if rgb.size != size or rgb.mode != "RGB":
+            with Image.open(ROOT / row["truecolor"]) as master:
+                if master.size != size or master.mode != "RGB":
                     raise ValueError(f"Invalid HD bitmap for {target.name}")
-                rgb.save(target, format="BMP")
+                master.save(target, format="BMP")
 
     # Use the same twelve scenarios and save format in both languages.
     for path in (game / "UPGRADE").iterdir():
@@ -67,15 +69,25 @@ def install(game: Path) -> None:
         (german / path.name).write_text("\n".join(rows) + "\n", encoding="cp1252", newline="\r\n")
     (german / "highsco2.txt").write_text("\n".join(CHALLENGES[::2]) + "\n", encoding="cp1252", newline="\r\n")
 
-    # News uses Windows media playback. The separate effects mixer still needs 8-bit samples.
-    def voice(row: dict[str, str]) -> None:
-        speech_audio(ROOT / row["source"], game / row["path"], hd=True)
+    if hd:
+        # The effects mixer still needs 8-bit samples.
+        def voice(row: dict[str, str]) -> None:
+            speech_audio(ROOT / row["source"], game / row["path"], hd=True)
 
-    with ThreadPoolExecutor(max_workers=6) as workers:
-        list(workers.map(voice, (row for row in catalog if row.get("source", "").startswith("speech/"))))
+        with ThreadPoolExecutor(max_workers=6) as workers:
+            list(workers.map(voice, (row for row in catalog if row.get("source", "").startswith("speech/"))))
     for alias, original in SPEECH_ALIASES.items():
         shutil.copyfile(game / original.replace("SPRACHE", "SPRADEU"), game / alias.replace("SPRACHE", "SPRADEU"))
 
 
 if __name__ == "__main__":
-    install(Path(sys.argv[1]))
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("game", type=Path)
+    parser.add_argument("executable", nargs="?", default="HOLIDAYHD.EXE",
+                        choices=("HOLIDAYHD.EXE", "HOLIDAY32HD.EXE", "HOLIDAY32.EXE"))
+    parser.add_argument("profile", nargs="?", choices=("free", "rgb"))
+    args = parser.parse_args()
+    profile = args.profile or ("free" if args.executable == "HOLIDAY32.EXE" else "rgb")
+    if profile == "rgb" and args.executable == "HOLIDAY32.EXE":
+        parser.error("The rgb profile requires HOLIDAYHD.EXE or HOLIDAY32HD.EXE.")
+    install(args.game, args.executable, rgb=profile == "rgb")

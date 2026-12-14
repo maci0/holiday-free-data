@@ -1,22 +1,43 @@
 #!/bin/sh
 set -eu
 
-if [ "$#" -ne 3 ]; then
-    echo 'Usage: ./install.sh german|english|hd SOURCE_EXE NEW_DIRECTORY' >&2
+usage() {
+    echo 'Usage: ./install.sh german|english|classic32|hd|hd32 SOURCE_EXE NEW_DIRECTORY [free|rgb]' >&2
+    echo 'The rgb profile is available for hd and hd32 and is the default for both.' >&2
     exit 2
+}
+
+if [ "$#" -lt 3 ] || [ "$#" -gt 4 ]; then
+    usage
 fi
 
+runtime=build.sh
+default_profile=free
 case "$1" in
     german) executable=HOLIDAY.EXE ;;
     english) executable=HOLIDAYE.EXE ;;
-    hd) executable=HOLIDAYHD.EXE ;;
-    *) echo 'Choose german, english or hd.' >&2; exit 2 ;;
+    classic32) executable=HOLIDAY32.EXE; runtime=build32.sh ;;
+    hd) executable=HOLIDAYHD.EXE; default_profile=rgb ;;
+    hd32) executable=HOLIDAY32HD.EXE; runtime=build32.sh; default_profile=rgb ;;
+    *) usage ;;
+esac
+profile=${4-$default_profile}
+case "$1:$profile" in
+    *:free|hd:rgb|hd32:rgb) ;;
+    *) usage ;;
 esac
 
 if [ ! -f "$2" ] || [ ! -s "$2" ]; then
     echo "Source-built executable is missing or empty: $2" >&2
     exit 1
 fi
+header_offset=$(od -An -j 60 -N4 -tu4 --endian=little -- "$2" 2>/dev/null) || header_offset=0
+magic=$(od -An -N2 -tx1 -- "$2")
+signature=$(od -An -j "$((header_offset))" -N6 -tx1 -- "$2" 2>/dev/null) || signature=
+case "$runtime:$magic:$signature" in
+    'build.sh: 4d 5a: 4e 45 '*|'build32.sh: 4d 5a: 50 45 00 00 4c 01') ;;
+    *) echo "Expected a source-built $executable with the matching Windows executable format: $2" >&2; exit 1 ;;
+esac
 
 root=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
 destination_parent=$(CDPATH='' cd -- "$(dirname -- "$3")" && pwd)
@@ -33,13 +54,13 @@ cp -R -- "$root/pack/." "$stage/game/"
 if [ "$1" != german ]; then
     cp -R -- "$root/english-overlay/." "$stage/game/"
 fi
-if [ "$1" = hd ]; then
-    python3 "$root/scripts/hd.py" "$stage/game"
-fi
+case "$1" in
+    classic32|hd|hd32) python3 "$root/scripts/hd.py" "$stage/game" "$executable" "$profile" ;;
+esac
 cp -- "$2" "$stage/game/$executable"
-"$root/runtime/build.sh" "$stage/runtime"
+"$root/runtime/$runtime" "$stage/runtime"
 cp -- "$stage/runtime/WAVEMIX.DLL" "$stage/game/WAVEMIX.DLL"
-printf '%s\r\n' '.\' 0 0 H H > "$stage/game/setup.dat"
+printf '%s\r\n' ".\\" 0 0 H H > "$stage/game/setup.dat"
 mv -T -n -- "$stage/game" "$destination"
 if [ -d "$stage/game" ]; then
     echo "Destination already exists: $destination" >&2
