@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageOps
 
-from main_toolbar import application_icon, control_face, gradient, icon_tile, native_icon, symbol, title_bar
+from main_toolbar import application_icon, control_face, gradient, icon_tile, inlay, native_icon, symbol, title_bar
 
 INK = "#333132"
 HIGHLIGHT = "#f7f7f7"
@@ -139,7 +139,8 @@ def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, sc
         for dy, color in enumerate(("#6c5744", "#fff6d6")):
             draw.rectangle(scaled_bounds((start, y+dy, end, y+dy), scale), fill=color)
         for pin in (start+3, end-3):
-            draw.ellipse(scaled_bounds((pin-2,y-2,pin+2,y+2),scale), "#f2c97c", "#785329", scale)
+            cap = inlay(7, 6*scale)
+            image.paste(cap, ((pin-3)*scale, (y-2)*scale), cap)
     badge = symbol(icon).resize((22*scale, 22*scale), Image.Resampling.LANCZOS)
     image.paste(badge, ((x-11)*scale, (y-11)*scale), badge)
 

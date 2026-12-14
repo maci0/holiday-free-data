@@ -107,6 +107,7 @@ async function details(row) {
     "art/coast.webp": "View the 8K beach and rock sheet",
     "art/grass.webp": "View the 8K grass render",
     "art/terrain-materials.webp": "View the water colour reference",
+    "art/port-renders.webp": "View 8K piers and towers",
     "art/menu-symbols.webp": "View all menu icons",
     "art/utility-wildlife-animations.webp": "View 896 × 896 wildlife and utility renders",
     "art/island-activities.webp": "View 1240 × 640 sport and marine renders",

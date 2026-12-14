@@ -4,9 +4,9 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 ## In-game screenshots
 
-The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. Window frames scale in nine sections so the corners stay round. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. The [scroll rails](art/scroll-rail.webp) have recessed tracks and brass graduations. The [medals and slider grip](art/medals.webp) share an 8192 × 2048 sheet. Violet headings, tan construction panels and a green title strip follow the original palette.
+The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp). Cabins, hotels and palms share models with the map. The [SVG sketches](art/menu-icons.svg) define the slot order. The game keeps its original button sizes and click areas. The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, recessed amber and red keys, slotted screws and walnut trim. The [walnut and brass sheet](art/marquetry.webp) supplies the status strip, compass roses between tool groups and pins in the construction and sabotage panels. Window frames scale in nine sections so the corners stay round. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. The [scroll rails](art/scroll-rail.webp) have recessed tracks and brass graduations. The [medals and slider grip](art/medals.webp) share an 8192 × 2048 sheet. Violet headings, tan construction panels and a green title strip follow the original palette.
 
-[Try the game font](https://maci0.github.io/holiday-free-data/browser/?font) with your own text. Both samples use the game's character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) uses antialiased outlines. The native bitmap keeps sharp, hand-fitted strokes in 12 × 14 cells, with eight pixels per digit for aligned prices. Commas have a two-pixel tail to distinguish them from decimal points.
+[Try the game font](https://maci0.github.io/holiday-free-data/browser/?font) with your own text. Both samples use the game's character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) uses antialiased outlines. The native bitmap keeps sharp, hand-fitted strokes in 12 × 14 cells, with eight pixels per digit for aligned prices. The master leaves space above Ä, Ö and Ü. Hand-fitted diagonals keep the native letters and percentage signs clear. Commas have a two-pixel tail to distinguish them from decimal points.
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
@@ -41,6 +41,8 @@ The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blend
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
 The four building atlases use 84 Blender renders plus the map palms. Curved roof tiles, parasol ribs and folded leaves cast their own shadows. Procedural textures and bump maps add grain to wood, pores to stone and joints to masonry. A sky gradient, roughness maps and clear coats shape reflections on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp). The game still shares sprites across some building types and orientations.
+
+The [nine landmark models](art/landmark-renders.webp) use the same 8K grass and beach textures as the map. The gardens have folded leaves, coral and ivory blossoms and cypresses with individually modeled shoots. The [8192 × 3072 port sheet](art/port-renders.webp) supplies five ticket offices, an open pier and two control towers for the [63 airfield and harbor frames](art/flight-harbor-atlas.webp). Their dimensions and shared masks follow the original frame table.
 
 The [transport sheet](art/fleet-renders.webp) contains 160 transparent 640 × 640 renders. Six road vehicles, three boats, three planes, a helicopter, two cyclists and two windsurfers each face eight directions. The bulldozer advances its tracks and turns its beacon as it works. The build derives 32 shadows from the aircraft silhouettes and fits all 192 frames, including demolition dust, into the [game sheet](browser/previews/de/GRAFIK/AUTO.comparison.png). The game uses the original dimensions for all 682 sprite entries, from 5 × 12 cyclists to an 88 × 35 sailing boat. Entry zero reserves 112 × 28 pixels behind price labels to fit the replacement font.
 
@@ -131,10 +133,10 @@ Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, a
 To regenerate the island animations, transport, icons, buildings, terrain, controls, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
 ```sh
-blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/coast_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/palm_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/resort_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/village_render.py

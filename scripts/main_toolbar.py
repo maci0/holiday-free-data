@@ -93,10 +93,14 @@ def icon_tile(name: str, size: tuple[int, int], pressed: bool = False, scale: in
     side = min(w,h) - (3 if min(size) <= 16 else 4)*s
     x, y = (w-side)//2, (h-side)//2 + (s//2 if pressed else -s//4)
     badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
+    # Preserve fine edges on painted metal after the last reduction to 25 pixels.
     alpha = badge.getchannel("A")
+    badge = badge.convert("RGB").filter(ImageFilter.UnsharpMask(radius=s*.55, percent=58, threshold=5))
     shadow = alpha.filter(ImageFilter.GaussianBlur(s*.48)).point(lambda a: a*3//5)
     offset = s//4 if pressed else s*3//4
     canvas.paste("#372817", (x+offset//2, y+offset, x+offset//2+side, y+offset+side), shadow)
+    contact = alpha.filter(ImageFilter.GaussianBlur(s*.31)).point(lambda a: a*2//3)
+    canvas.paste("#211914", (x, y, x+side, y+side), contact)
     canvas.paste(badge, (x, y), alpha)
     return canvas
 
@@ -117,20 +121,38 @@ def symbol_gallery() -> Image.Image:
     return canvas
 
 
+@cache
+def marquetry() -> Image.Image:
+    with Image.open(SHEET.with_name("marquetry.webp")) as atlas:
+        assert atlas.size == (8192, 1024) and atlas.mode == "RGBA"
+        return atlas.copy()
+
+
+@cache
+def inlay(cell: int, side: int) -> Image.Image:
+    return marquetry().resize((side, side), Image.Resampling.LANCZOS,
+                             box=(cell*1024, 0, (cell+1)*1024, 1024))
+
+
+def walnut_strip(size: tuple[int, int], scale: int) -> Image.Image:
+    width, height = size
+    strip = Image.new("RGB", (width*scale, height*scale))
+    panel = marquetry().crop((0, 0, 6128, 1024)).convert("RGB").resize(
+        (128*scale, height*scale), Image.Resampling.LANCZOS)
+    for x in range(0, width, 128):
+        strip.paste(panel, (x*scale, 0))
+    return strip
+
+
 def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
     scale = 8
-    canvas = control_face(size, scale, "walnut").copy()
-    draw = ImageDraw.Draw(canvas)
+    canvas = walnut_strip(size, scale)
+    rose = inlay(6, 12*scale)
     for left, prev in zip(LEFTS[1:], LEFTS[:-1], strict=True):
-        if left - prev > 25:
-            x = (left-6.5)*scale
-            for sign in (-1,1):
-                draw.line((x, (12.5+sign*5)*scale, x, (12.5+sign*10)*scale), fill="#4f371f", width=scale)
-            center = (x, 12.5*scale)
-            points = ((x, 7*scale), (x+3.6*scale, center[1]), (x, 18*scale), (x-3.6*scale, center[1]))
-            for i, shade in enumerate(("#e4b563", "#71411c", "#bd7c33", "#fff3ac")):
-                draw.polygon((points[i], points[(i+1)%4], center), shade)
-            draw.ellipse((x-scale,11.5*scale,x+scale,13.5*scale), fill="#fff3bd")
+        gap = left - prev - 25
+        if gap:
+            assert gap == 13
+            canvas.paste(rose, (left*scale - (gap+12)*scale//2, 13*scale//2), rose)
     for left, name in zip(LEFTS, TOOLBAR_SYMBOLS, strict=True):
         canvas.paste(icon_tile(name, (25,25), active, scale), (left*scale, 0))
     return canvas
@@ -151,7 +173,7 @@ def map_strip(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     }[name]
     strip = gradient((w,h), *colors)
     if name == "STATUSLE":
-        strip = Image.blend(strip, control_face(size, scale, "walnut"), .46)
+        strip = Image.blend(strip, walnut_strip(size, scale), .63)
     draw = ImageDraw.Draw(strip)
     s = scale
     if name == "STATUSLE":

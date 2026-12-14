@@ -177,6 +177,13 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
     # Leave a full bearing on both sides until the outline has been rasterized.
     mask = Image.new("1" if scale == 1 else "L", (14 * scale, 14 * scale))
     draw = ImageDraw.Draw(mask)
+    if scale > 1 and char in "ÄÖÜ":
+        # The full-size face clips its top accents against the cell edge.
+        mask = glyph_mask({"Ä":"A", "Ö":"O", "Ü":"U"}[char], font, scale)
+        dots = ImageDraw.Draw(mask)
+        for x in ((2, 5) if char == "Ä" else (2, 6)):
+            dots.ellipse((x*scale, scale//8, (x+1)*scale-1, scale + scale//8-1), fill=255)
+        return mask
     if scale > 1 and char == "J":
         # Match the native cap height and curved hook in the enlarged proof.
         draw.rectangle((0, 2*scale, 3*scale-1, 3*scale-1), fill=255)
@@ -215,6 +222,13 @@ PIXEL_ROWS = {
     ",": (9, ".## .## ..# .#"),
     ":": (5, ".## .## . . .## .##"),
     ";": (5, ".## .## . . .## .## ..# .#"),
+    "%": (2, ".##.....# #..#...# #..#..# .##..# ....## ....#..## ...#..#..# ..#...#..# .#.....##"),
+    **dict.fromkeys("AÄ", (2, "...## ..#..# ..#..# ..#..# .#....# .#....# .###### #......# #......#")),
+    "V": (6, ".#....# ..#..# ..#..# ..#..# ...##"),
+    "v": (6, "#....# .#..# .#..# .#..# ..##"),
+    "W": (2, "#....#....# #....#....# .#...#...# .#..#.#..# .#..#.#..# ..#.#.#.# ..#.#.#.# ...#...# ...#...#"),
+    "w": (4, "#...#...# #...#...# .#..#..# .#.#.#.# .#.#.#.# ..#...# ..#...#"),
+    "y": (6, "#....# .#..# .#..# ..#.# ...# ..# ..# ##"),
     "J": (2, "### ..# ..# ..# ..# ..# ..# #.# .## . ."),
     "j": (12, ".# #"),
     "0": (3, ".#....# " * 7),
@@ -652,7 +666,8 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "23 prerendered 3D controls fitted to the native toolbar"
             row["detailSource"] = "art/menu-symbols.webp"
-            row["renderSheets"] = {"8K button and panel materials": "art/control-materials.webp"}
+            row["renderSheets"] = {"8K button and panel materials": "art/control-materials.webp",
+                                   "Walnut, compass rose and brass pin": "art/marquetry.webp"}
         elif name in {"uehoebut", "uehoepre", "ueschbut", "ueschpre"}:
             master = height_toggle(name.upper())
             source = ART / f"{name}.webp"
@@ -680,7 +695,8 @@ def build(entry: Entry) -> dict[str, object]:
             source = ART / "flight-harbor-atlas.webp"
             master.save(source, lossless=True)
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Native airfield and harbor frames with a full-resolution atlas"
+            row["detailSource"] = "art/port-renders.webp"
+            row["method"] = "Prerendered piers, ticket offices and towers fitted to 63 airfield and harbor frames"
         elif name == "font":
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)
@@ -758,6 +774,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["source"] = "art/building-details.webp"
                 row["method"] = "Prerendered 3D lodgings, piers, landmarks, construction sites, leisure venues, rentals and bridges"
                 row["detailSource"] = "art/dune-campsite.webp"
+                row["renderSheets"] = {"Nine landmark models": "art/landmark-renders.webp"}
             elif name == "gfxhaus5":
                 row["source"] = "art/airfield-layouts.webp"
                 row["detailSource"] = "art/airport-terminals.webp"

@@ -365,7 +365,45 @@ def blob(name: str, mat: str, elements, m: Matrix = IDENTITY, resolution: float 
     scene.collection.objects.link(obj)
 
 
+def ground_texture(surface: str) -> None:
+    """Use a single patch of the terrain atlas, with room for filtering at the edges."""
+    sand = surface == "sand"
+    sheet = "coast.webp" if sand else "grass.webp"
+    image = bpy.data.images.load(str(ROOT / "art" / sheet), check_existing=True)
+    assert tuple(image.size) == (8192, 2048 if sand else 4096)
+    tree = MATERIALS[surface].node_tree
+    assert tree is not None
+    bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    coords = tree.nodes.new("ShaderNodeTexCoord")
+    mapping = tree.nodes.new("ShaderNodeMapping")
+    # The sand occupies the left half. Both atlases are rendered at 2:1.
+    socket(mapping.inputs, "Scale").default_value = (.49 if sand else .98, .98, 1)
+    socket(mapping.inputs, "Location").default_value = (.005 if sand else .01, .01, 0)
+    tree.links.new(coords.outputs["Generated"], mapping.inputs["Vector"])
+    patch = tree.nodes.new("ShaderNodeTexImage")
+    assert isinstance(patch, bpy.types.ShaderNodeTexImage)
+    assert patch.inputs and patch.outputs
+    patch.image = image
+    tree.links.new(mapping.outputs["Vector"], patch.inputs["Vector"])
+    tint = tree.nodes.new("ShaderNodeMixRGB")
+    socket(tint.inputs, "Fac").default_value = .56 if sand else .52
+    colour = bsdf.inputs["Base Color"].links
+    normal = bsdf.inputs["Normal"].links
+    assert colour and colour[0].from_socket and normal and normal[0].from_socket
+    tree.links.new(colour[0].from_socket, tint.inputs["Color1"])
+    tree.links.new(patch.outputs["Color"], tint.inputs["Color2"])
+    tree.links.new(tint.outputs["Color"], bsdf.inputs["Base Color"])
+    bump = tree.nodes.new("ShaderNodeBump")
+    socket(bump.inputs, "Strength").default_value = .38
+    socket(bump.inputs, "Distance").default_value = .29
+    tree.links.new(normal[0].from_socket, bump.inputs["Normal"])
+    tree.links.new(patch.outputs["Color"], bump.inputs["Height"])
+    tree.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+
+
 def plinth(model: Model, half: float, surface: str) -> None:
+    if surface in {"grass", "lawn", "sand"}:
+        ground_texture(surface)
     # A recessed joint behind each dressed stone keeps the base readable at 1×.
     model.box("recess", (.22-half, .22-half, 0), (half-.22, half-.22, TOP - 1.08))
     count = round(half / 2)
@@ -382,6 +420,12 @@ def plinth(model: Model, half: float, surface: str) -> None:
             model.box("coping", (half-1, y, TOP-.48), (half, end-.075, TOP-.14), turn, part="capstone")
         model.box("recess", (half-.96, -half+.96, TOP-.23), (half-.78, half-.96, TOP-.08), turn)
         model.box("plinth", (half-.19, -half, TOP-1.21), (half, half-.19, TOP-.96), turn)
+        # Recessed bronze band under the coping, with individual brass rosettes.
+        model.box("bronze", (half-.29, -half+.21, TOP-.98), (half-.21, half-.21, TOP-.71), turn)
+        for j in range(count):
+            y = (j+.5)*step-half
+            pin = turn @ Matrix.Translation((half-.21, y, TOP-.845)) @ Matrix.Rotation(math.pi/2, 4, "Y")
+            model.frustum("gold", (0, 0), 0, .07, .127, .096, 12, pin)
     rim = half - .45
     model.box("recess", (-rim, -rim, TOP - 1.08), (rim, rim, TOP - .73))
     model.box("coping", (-half, -half, TOP - .73), (half, half, TOP - .47))
@@ -428,6 +472,42 @@ def planting(model: Model, x: float, y: float, radius: float, z: float = TOP) ->
         mat = "leaf" if rng.random() > r*.62 else "hedge"
         model.solid(mat, [origin, mid-edge, mid+up*radius*.073, mid+edge, tip],
                     [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)], part="foliage-"+mat)
+
+
+def flowering_hedge(model: Model, x: float, y: float, radius: float) -> None:
+    planting(model, x, y, radius)
+    rng = random.Random(round(103*x + 817*y))
+    colour = rng.choice(("coral", "ivory"))
+    for i in range(13):
+        a = i*2.399963
+        r = rng.uniform(.35, .96)
+        pos = Vector((x, y, TOP)) + radius*Vector((r*math.cos(a), r*math.sin(a), 1.34-.66*r*r))
+        axis = Vector((pos.x-x, pos.y-y, radius*.68))
+        frame = Matrix.Translation(pos.to_tuple()) @ axis.to_track_quat("Z", "Y").to_matrix().to_4x4()
+        for petal in range(5):
+            turn = frame @ Matrix.Rotation(petal*math.tau/5, 4, "Z")
+            model.solid(colour, [(0, 0, -.07), (.155, -.115, .03), (.245, 0, .09), (.155, .115, .03)],
+                        [(0, 1, 2), (0, 2, 3)], turn)
+        model.frustum("pollen", (0, 0), -.09, .04, .08, .072, 9, frame)
+
+
+def cypress(model: Model, x: float, y: float) -> None:
+    rng = random.Random(round(x*67 + y))
+    model.frustum("deck", (x, y), TOP, TOP + 2, .3, .24, 12)
+    model.frustum("hedge", (x, y), TOP+1, TOP+5.1, .94, .79)
+    model.frustum("hedge", (x, y), TOP+5.1, TOP+8.2, .79, .08)
+    for i in range(420):
+        z = i / 420
+        a = 2.399963*i
+        r = (1.22-.32*z) * min(1, (1-z)*2.55)**.72
+        forward = Vector((math.cos(a), math.sin(a), 0))*r
+        side = Vector((-forward.y, forward.x, 0))*.23
+        start = Vector((x, y, TOP+1+6.65*z)) + forward*.62
+        tip = start + forward*rng.uniform(.28, .6) + Vector((0, 0, rng.uniform(.52, .98)))
+        ridge = (start+tip)/2 + forward*.21
+        model.solid("sprig" if rng.random() < .62 else "hedge",
+                    [start, ridge-side, ridge+forward*.12, ridge+side, tip],
+                    [(0, 1, 2), (0, 2, 3), (1, 4, 2), (2, 4, 3)])
 
 
 def meadow(model: Model, seed: int, inner: float) -> None:
@@ -595,7 +675,7 @@ def eiffel(model: Model) -> None:
             lantern(model, *pos)
             for i in range(5):
                 pos = turn @ Vector((19.7, side * (5.3 + 3.05 * i), TOP))
-                planting(model, pos.x, pos.y, 1.55)
+                flowering_hedge(model, pos.x, pos.y, 1.55)
     model.frustum("slate", (0, 0), TOP + .12, TOP + .21, 6, 6, 32)
     model.frustum("coping", (0, 0), TOP + .21, TOP + .22, 5.35, 5.35, 32)
     # Leg centre and half-width along height, then the single shaft above the second platform.
@@ -683,8 +763,8 @@ def liberty(model: Model) -> None:
         model.beam("coping", (*a, TOP + 3.55), (*b, TOP + 3.55), .54)
     for side in (-1, 1):
         for i in range(4):
-            planting(model, side * 18, side * (10 + 2.6 * i), 1.65)
-            planting(model, side * 18, -side * (11 + 2.6 * i), 1.45)
+            flowering_hedge(model, side * 18, side * (10 + 2.6 * i), 1.65)
+            flowering_hedge(model, side * 18, -side * (11 + 2.6 * i), 1.45)
     for i in range(8):
         model.box("granite", (13, -2.6, TOP), (21.7 - .84 * i, 2.6, TOP + .42 * (i + 1)))
     z = TOP + 3.45
@@ -818,12 +898,10 @@ def pisa(model: Model) -> None:
     model.box("path", (12.8, -1.96, TOP), (22, 1.96, TOP + .14))
     for y in (-16, 16):
         for x in (-16, -11, -6, 6, 11, 16):
-            model.frustum("deck", (x, y), TOP, TOP + 2, .3, .24, 8)
-            model.frustum("hedge", (x, y), TOP + 1, TOP + 5.8, 1.17, .91)
-            model.frustum("leaf", (x, y), TOP + 5.8, TOP + 8.2, .91, .1)
+            cypress(model, x, y)
         for x in range(-18, 19, 3):
             if abs(x) > 4:
-                planting(model, x, y, 1.45)
+                flowering_hedge(model, x, y, 1.45)
     model.frustum("marble", (0, 0), TOP - 0.1, TOP + 0.5, 10.4, 10.4, 48)
     model.frustum("marble", (0, 0), TOP + 0.5, TOP + 0.9, 9.4, 9.4, 48)
     radius = 7.4
@@ -1000,7 +1078,7 @@ def gate(model: Model) -> None:
     plinth(model, 23, "paving")
     for side in (-1, 1):
         for i in range(5):
-            planting(model, 9.2 + 2.7 * i, side * 19.3, 1.42)
+            flowering_hedge(model, 9.2 + 2.7 * i, side * 19.3, 1.42)
         for x in (8, 18):
             lantern(model, x, side * 15, TOP)
         model.box("slate", (-22, side * 4.9 - .35, TOP), (22, side * 4.9 + .35, TOP + .08))
@@ -1099,7 +1177,7 @@ def big_ben(model: Model) -> None:
     for side in (-1, 1):
         lantern(model, 7.6, side * 7.6, TOP)
         for x in (-8, -5, -2):
-            planting(model, x, side * 8, 1.42)
+            flowering_hedge(model, x, side * 8, 1.42)
     half = 4.3
     z = TOP
     model.taper("limestone", (-5.0, -5.0, z - 0.1), (5.0, 5.0, z + 2.0), (0.92, 0.92))
@@ -1351,6 +1429,10 @@ def save_sheet(frames: list[str], columns: int, output: Path) -> None:
 
 def render(kind: int, path: Path, samples: int = SAMPLES) -> None:
     setup(samples)
+    material("coral", "#fd5252", rough=.59)
+    material("ivory", "#fff8cf", rough=.64)
+    material("pollen", "#ffb826", rough=.76)
+    material("sprig", "#40834a", grain=3.1, vary=.45)
     BUILDERS[kind](Model())
     render_frame(path)
 

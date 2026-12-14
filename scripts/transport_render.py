@@ -1,4 +1,4 @@
-"""Render the six airport tiers, surf hut and campsite with the island camera."""
+"""Render airports, piers, the surf hut and campsite with the island camera."""
 
 import sys
 from itertools import pairwise
@@ -469,6 +469,53 @@ def camp(m):
         m.frustum(color, (0, 0), 2 + 0.02 * i, 2.03 + 0.02 * i, 1.1 - 0.26 * i, 1.1 - 0.26 * i, 64, roll)
 
 
+def jetty(m: Model, tier: int):
+    """A timber landing with fenders, mooring posts and a sheltered ticket office."""
+    for side in (-1, 1):
+        m.box("teak", (-17, 8*side-.65, 1.5), (17, 8*side+.65, 3))
+        for x in (-16, -5, 5, 16):
+            y = 9.7*side
+            for mat, low, high, radius in (("teak", 0, 5.36, .78), ("ivory", 5.36, 5.91, .82),
+                                           ("bronze", 1.25, 2.15, 1.01), ("bronze", 4.63, 4.9, .82)):
+                m.frustum(mat, (x, y), low, high, radius, radius, 32)
+            # Rubber fenders hung over the edge on a pair of stays.
+            if x in (5, 16):
+                for shift in (-.64, .64):
+                    m.beam("coping", (x+shift, y, 4.92), (x+shift, y+side, 2.9), .15)
+                for i in range(40):
+                    a, b = i*pi/20, (i+1)*pi/20
+                    m.beam("bronze", (x+1.22*cos(a), y+side, 2+1.22*sin(a)),
+                           (x+1.22*cos(b), y+side, 2+1.22*sin(b)), .61)
+    for i in range(26):
+        x = (i-13)*1.34
+        m.box("wood" if i%4 else "deck", (x, -9.45, 3), (x+1.29, 9.45, 3.46))
+        for y in (-8, 8):
+            m.frustum("bronze", (x+.65, y), 3.45, 3.49, .11, .09, 12)
+    if tier == 5:
+        return
+    colour = ("clay", "lagoon", "navy", "blue", "amber")[tier]
+    t = place(-8, 0, 3.46)
+    m.box("ivory", (-6, -7, 0), (6, 7, 6.7), t)
+    glazing(m, t @ place(6, 0, .8), 3, flower=True)
+    glazing(m, t @ place(0, 7, .8, pi/2), 2, flower=True)
+    for side in (-1, 1):
+        m.box(colour, (5.84, side*6.6-.26, 0), (6.4, side*6.6+.26, 6.6), t)
+    m.box("teak", (-6, -7.1, .18), (6.15, 7.1, .73), t)
+    roof(m, t @ place(z=6.7), 7.34, 8.4, 3.8, colour)
+    for i in range(-6, 7):
+        m.beam("ivory" if i%2 else colour, (6, i, 5.92), (9.22, i, 5.06), 1, t, depth=.23)
+    m.frustum("ivory", (15, -7), 3.46, 13.6, .22, .14, 24)
+    m.frustum("gold", (15, -7), 13.6, 14.03, .28, .2, 24)
+
+    def flag(u, v):
+        return (15 - 5.8*u, -7 + .53*sin(u*tau), 13.36 - .58*u - v*3*(1-u))
+
+    for i in range(18):
+        a, b = i/18, (i+1)/18
+        m.solid("coral" if i < 6 else "ivory", [flag(a, 0), flag(a, 1), flag(b, 1), flag(b, 0)],
+                [(0, 1, 2), (0, 2, 3)] if i < 17 else [(0, 1, 2)])
+
+
 def render(index: int, path: Path, w: int, h: int):
     scene = sprite_scene(64, 32, 16)
     scene.render.threads = 8
@@ -484,8 +531,12 @@ def render(index: int, path: Path, w: int, h: int):
         hub(m)
     elif index == 6:
         surf(m)
-    else:
+    elif index == 7:
         camp(m)
+    elif index < 14:
+        jetty(m, index-8)
+    else:
+        tower(m, IDENTITY, 18 if index == 15 else 12, "clay", radar=index == 15)
     objects = m.finish({key: 0.065 for key in m.parts if not key.startswith("blade")})
     graph = bpy.context.evaluated_depsgraph_get()
     camera = scene.camera
@@ -512,6 +563,7 @@ def main():
             ("airport-terminals", 2, 1800, 1024, (2, 3, 4, 5)),
             ("surf-rental", 1, 1774, 887, (6,)),
             ("dune-campsite", 1, 1536, 1024, (7,)),
+            ("port-renders", 4, 2048, 1536, range(8, 16)),
         ):
             paths = []
             for i in models:

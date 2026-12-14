@@ -1,4 +1,4 @@
-"""Bake the button faces, window frame and toolbar wood at 2048 pixels per tile."""
+"""Bake controls, frames, title bars and walnut trim in Blender."""
 
 from math import cos, pi, sin
 from pathlib import Path
@@ -209,6 +209,54 @@ def rail_render(path, size=8192):
     render_frame(path)
 
 
+def marquetry_render(path, size=8192):
+    """Six cells of walnut, one compass rose and one fluted pin."""
+    studio(size, size // 8, 200)
+    brushed("brass", "#ffcb61", .69, .26)
+    brushed("blued", "#195366", .36, .29)
+    material("pearl", "#fff2bc", rough=.23, metal=.27)
+    material("cherry", "#ca3821", rough=.25)
+    material("walnut", "#784121", vary=.37, grain=.44)
+    tree = MATERIALS["walnut"].node_tree
+    assert tree
+    wave = next(n for n in tree.nodes if n.type == "TEX_WAVE")
+    assert isinstance(wave, bpy.types.ShaderNodeTexWave)
+    wave.bands_direction = "Y"
+    socket(wave.inputs, "Scale").default_value = .27
+    m = Model()
+    m.box("walnut", (-101, -13, -1), (49.8, 13, 0))
+    for sign in (-1, 1):
+        y = sign*11.42
+        m.box("gasket", (-101, y-.76, 0), (49.8, y+.76, .06))
+        m.box("trim", (-101, y-.41, .05), (49.8, y+.41, .36))
+    for x in (62.5, 87.5):
+        for mat, z, top, r, end in (
+            ("gasket", 0, .48, 11.74, 11.68), ("brass", .47, .95, 11.46, 11.31),
+            ("trim", .95, 1.16, 11.31, 10.96), ("blued", 1.16, 1.25, 10.46, 10.38),
+            ("brass", 1.25, 1.58, 8.72, 8.58), ("blued", 1.58, 1.62, 8.11, 8.06),
+        ):
+            m.frustum(mat, (x, 0), z, top, r, end, 192)
+        for i in range(60):
+            frame = Matrix.Translation((x, 0, 0)) @ Matrix.Rotation(i*pi/30, 4, "Z")
+            m.box("pearl" if i%5 == 0 else "trim", (8.98, -.11, 1.24),
+                  (10.15 if i%5 == 0 else 9.61, .11, 1.46), frame)
+    for i in range(8):
+        frame = Matrix.Translation((62.5, 0, 0)) @ Matrix.Rotation(i*pi/4, 4, "Z")
+        tip = 7.9 if i%2 == 0 else 5.65
+        m.solid("cherry" if i == 2 else "pearl",
+                [(0, 0, 3), (2.36, -1.12, 1.63), (tip, 0, 1.68)], [(0, 1, 2)], frame)
+        m.solid("brass", [(0, 0, 3), (tip, 0, 1.68), (2.36, 1.12, 1.63)], [(0, 1, 2)], frame)
+    m.frustum("brass", (62.5, 0), 2.52, 3.22, 1.4, .93, 64)
+    for i in range(24):
+        frame = Matrix.Translation((87.5, 0, 0)) @ Matrix.Rotation(i*pi/12, 4, "Z")
+        m.solid("brass", [(2, 0, 2), (7.86, -.96, 1.64), (7.67, 0, 2.69), (7.86, .96, 1.64)],
+                [(0, 1, 2), (0, 2, 3)], frame)
+    m.frustum("brass", (87.5, 0), 1.62, 2.86, 4.55, 3.61, 96)
+    m.frustum("pearl", (87.5, 0), 2.86, 3.42, 2.95, 2.41, 96)
+    m.finish({"trim": .11, "brass": .04})
+    render_frame(path)
+
+
 def hardware_render(path, size=8192):
     studio(size, size // 4, 64)
     brushed("grip", "#c7cad1", 0.48, 0.34)
@@ -271,7 +319,7 @@ if __name__ == "__main__":
         title = Path(directory) / "title.png"
         title_render(title)
         save_webp(ROOT / "art/title-enamel.webp", str(title))
-        for stem, draw in (("scroll-rail", rail_render), ("medals", hardware_render)):
+        for stem, draw in (("scroll-rail", rail_render), ("medals", hardware_render), ("marquetry", marquetry_render)):
             path = Path(directory) / f"{stem}.png"
             draw(path)
             save_webp(ROOT / f"art/{stem}.webp", str(path))

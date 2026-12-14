@@ -128,6 +128,7 @@ def check_building_renders() -> None:
         ("dining-facilities", 4, len(DINING_SLOTS)), ("shop-facilities", 3, len(SHOP_SLOTS)),
         ("leisure-facilities", 4, len(LEISURE_SLOTS)), ("landscape-features", 2, len(LANDSCAPE_CUTOUTS)),
         ("airfield-terminals", 1, 2), ("airport-terminals", 2, 4), ("landmark-renders", 3, len(LANDMARK_FRAMES)),
+        ("port-renders", 4, 8),
         ("surf-rental", 1, 1), ("dune-campsite", 1, 1),
     ):
         with Image.open(ROOT / f"art/{name}.webp") as master:
@@ -616,6 +617,14 @@ def main() -> None:
             assert len(colors.getcolors(maxcolors=256) or ()) >= 3
             assert all(color == (0,0,0) for color, outside in zip(
                 colors.get_flattened_data(), mask.get_flattened_data(), strict=True) if outside)
+            if h == 32:
+                # All shared ground cells use a 62-pixel diamond, including the four pier views.
+                for row in range(h):
+                    inset = min(w//2, 2*abs(row-16))
+                    line = mask.crop((0,row,w,row+1))
+                    assert line.tobytes() == bytes([255])*inset + bytes(w-2*inset) + bytes([255])*inset, (mx,my,row)
+                assert not any(pixel == (0,0,0) and not outside for pixel, outside in zip(
+                    colors.get_flattened_data(), mask.get_flattened_data(), strict=True)), (x, y)
             occupied.add((x,y,w,h))
         assert len(occupied) == len(FLIGHT_LAYOUT) == 63
 
@@ -740,6 +749,12 @@ def main() -> None:
         assert len(set(active_icons)) == len(set(inactive_icons)) == len(LEFTS)
         assert all(a != b for a, b in zip(active_icons, inactive_icons, strict=True))
 
+    with Image.open(ROOT / "art/marquetry.webp") as trim:
+        assert trim.size == (8192, 1024)
+        alpha = trim.getchannel("A")
+        for x in (6144, 7168):
+            bounds = alpha.crop((x, 0, x+1024, 1024)).getbbox()
+            assert bounds and min(bounds[:2]) > 0 and max(bounds[2:]) < 1024
     with Image.open(ROOT / "art/scroll-rail.webp") as rail:
         assert rail.size == (8192, 320)
     medals = hardware(16)
@@ -889,6 +904,11 @@ def check_render_tables(directory: Path) -> None:
 
     with Image.open(ROOT / "art" / "font-atlas.webp") as master:
         assert master.size == (glyph_strip.width * 8, 168 * 8)
+        for char in "ÄÖÜ":
+            left = glyph_columns[ord(char)] * 96
+            cap = master.crop((left, 0, left+96, 112)).convert("L")
+            assert not cap.crop((0, 0, 96, 1)).point(lambda v: v < 220).getbbox(), char
+            assert cap.crop((0, 2, 96, 8)).point(lambda v: v < 20).getbbox(), char
         assert len(master.convert("L").crop((0, 0, master.width, 112)).getcolors(256) or []) > 2
 
     for edition in ("pack", "english-overlay"):
@@ -900,7 +920,7 @@ def check_render_tables(directory: Path) -> None:
 
     glyph_advances = list(map(int, (directory / "FONTDAT2.DAT").read_text().split()))
     assert {glyph_advances[ord(c)] for c in "0123456789"} == {8}
-    for c in "01469£Mßg":
+    for c in "01469£MßgAÄVWvwy%":
         ink = glyph_pixels(c)
         assert not any({(x+1,y), (x,y+1), (x+1,y+1)} <= ink for x, y in ink), c
     # Letters keep one or two blank columns between them, so words neither touch nor fall apart at
