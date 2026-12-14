@@ -10,9 +10,51 @@ from unittest.mock import patch
 from PIL import Image
 
 from hd import ROOT, install
+from original_text import import_language, rows
 
 
 class InstallTest(unittest.TestCase):
+    def test_original_text_keeps_free_data_and_validates_layout(self) -> None:
+        with TemporaryDirectory() as temp:
+            game = Path(temp) / "game"
+            original = Path(temp) / "retail"
+            shutil.copytree(ROOT / "pack/TEXTE", game / "TEXTE")
+            shutil.copytree(ROOT / "pack/TEXTE", original / "TexTe")
+            (game / "DATA").mkdir()
+            for name in ("FONTDAT1.DAT", "FONTDAT2.DAT"):
+                shutil.copyfile(ROOT / "pack/DATA" / name, game / "DATA" / name)
+
+            def table(name: str) -> Path:
+                return original / "TexTe" / (name + ".TXT")
+
+            def write(name: str, content: list[bytes]) -> None:
+                table(name).write_bytes(b"\r\n".join(content) + b"\r\n")
+
+            common = rows(table("SONSTIGE"))
+            common[1] = b"20"
+            common[2:50:2] = [b"_TXTslot_"] * 24
+            common[50] = b"___Hints___"
+            write("SONSTIGE", common)
+            names = rows(table("NAMEN"))
+            names[2] = "Jörg".encode("cp1252")
+            write("NAMEN", names)
+            errors = rows(table("FEHLER"))
+            errors[0] = b" 1 " + b"Long message " * 4
+            write("FEHLER", errors)
+            news = rows(table("NACHRICH"))
+            news[1] = b"Different bulletin*"
+            write("NACHRICH", news)
+
+            import_language(game, original, english=False, bilingual=False)
+            for name, index in (("SONSTIGE", 1), ("FEHLER", 0), ("NACHRICH", 1)):
+                self.assertEqual(rows(game / "TEXTE" / (name + ".TXT"))[index],
+                                 rows(ROOT / "pack/TEXTE" / (name + ".TXT"))[index])
+            self.assertEqual(rows(game / "TEXTE/NAMEN.TXT"), names)
+
+            write("FEHLER", errors[:-1])
+            with self.assertRaisesRegex(ValueError, "expected at least 31 text rows"):
+                import_language(game, original, english=False, bilingual=False)
+
     def test_bilingual_bitmap_profiles(self) -> None:
         catalog = json.loads((ROOT / "catalog.json").read_text())
         masters = [row for row in catalog if "truecolor" in row]

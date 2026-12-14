@@ -57,6 +57,9 @@ fi
 case "$1" in
     classic32|hd|hd32) python3 "$root/scripts/hd.py" "$stage/game" "$executable" "$profile" ;;
 esac
+if [ -n "${HOLIDAY_TEXT_DE:-}${HOLIDAY_TEXT_EN:-}" ]; then
+    python3 "$root/scripts/original_text.py" "$stage/game" "$1"
+fi
 cp -- "$2" "$stage/game/$executable"
 "$root/runtime/$runtime" "$stage/runtime"
 cp -- "$stage/runtime/WAVEMIX.DLL" "$stage/game/WAVEMIX.DLL"

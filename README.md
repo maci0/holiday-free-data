@@ -139,6 +139,18 @@ The bilingual installers need Python 3 and Pillow. Win16 HD and Win32 HD also ne
 
 Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
 
+### Local original text
+
+Set `HOLIDAY_TEXT_DE` or `HOLIDAY_TEXT_EN` to the corresponding local game root before running `install.sh`. German needs `TEXTE/`. English needs `TEXTE/` and `UPGRADE/`. Set both for a bilingual install, or leave one unset to use free text for that language. The import needs Python 3.
+
+```sh
+export HOLIDAY_TEXT_DE=/path/to/german-disc
+export HOLIDAY_TEXT_EN=/path/to/english-disc
+./install.sh classic32 ../holidaydecomp/dist/HOLIDAY32.EXE ../game-32-local
+```
+
+The importer restores compatible player and building names, labels and messages. The free news captions, challenge names and objectives, music titles and gameplay data stay paired with the free assets. Labels that exceed a checked width or use an unavailable bitmap glyph keep the free wording. Missing or malformed required tables stop the install. Keep the imported text in your local installation and out of redistributed packs.
+
 ## Build
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
