@@ -53,25 +53,67 @@ const sceneAnimations = {
   },
 };
 
-function previewPanel(label, asset) {
+function previewPanel(label, asset, inspect) {
   const panel = document.createElement("figure");
   const caption = create("figcaption", {textContent: label});
   const size = create("span", {className: "preview-size"});
+  const error = create("p", {className: "preview-error", textContent: "Preview unavailable.", hidden: true});
   const showSize = () => {
     const width = asset.naturalWidth || asset.videoWidth;
     const height = asset.naturalHeight || asset.videoHeight;
-    if (width && height) size.textContent = `${width} × ${height}`;
+    if (width && height) {
+      size.textContent = `${width} × ${height}`;
+      if (inspect) {
+        inspect.hidden = false;
+        error.hidden = true;
+      }
+    }
   };
-  asset.addEventListener("load", showSize, {once: true});
+  asset.addEventListener("load", showSize);
   asset.addEventListener("loadedmetadata", showSize, {once: true});
   asset.addEventListener("error", () => {
-    asset.replaceWith(create("p", {className: "preview-error", textContent: "Preview unavailable."}));
-  }, {once: true});
+    if (inspect && (!asset.complete || asset.naturalWidth)) return;
+    error.hidden = false;
+    if (inspect) inspect.hidden = true;
+    else asset.replaceWith(error);
+  });
   caption.append(size);
   const frame = create("div", {className: "preview-frame"});
-  frame.append(asset);
+  if (inspect) {
+    inspect.append(asset);
+    frame.append(inspect, error);
+  } else {
+    frame.append(asset);
+  }
   panel.append(caption, frame);
   showSize();
+  return panel;
+}
+
+function artworkSwitcher(artwork, master, sources) {
+  const inspect = create("a", {className: "artwork-inspect", target: "_blank", rel: "noopener"});
+  const panel = previewPanel("Full-resolution artwork", artwork, inspect);
+  const select = document.createElement("select");
+  for (const [path, label] of sources) select.add(create("option", {value: path, textContent: label}));
+  const caption = panel.querySelector("figcaption");
+  const frame = panel.querySelector(".preview-frame");
+  frame.id = "artwork-sheet";
+  select.setAttribute("aria-controls", frame.id);
+  const label = create("label", {className: "artwork-select", textContent: "Artwork sheet"});
+  label.append(select);
+  caption.append(label);
+  select.onchange = () => {
+    const title = sources.get(select.value);
+    master.href = inspect.href = url(select.value);
+    artwork.alt = title;
+    inspect.setAttribute("aria-label", `Open ${title} at full resolution in a new tab`);
+    inspect.hidden = true;
+    frame.querySelector(".preview-error").hidden = true;
+    caption.querySelector(".preview-size").textContent = "";
+    frame.scrollTo(0, 0);
+    artwork.src = master.href;
+  };
+  select.onchange();
   return panel;
 }
 
@@ -259,6 +301,10 @@ async function details(row) {
     "art/coast.webp": "View the 8K beach and rock sheet",
     "art/grass.webp": "View the 8K grass render",
     "art/terrain-materials.webp": "View the water colour reference",
+    "art/palm-renders.webp": "View palm renders",
+    "art/dune-campsite.webp": "View the dune campsite",
+    "art/airport-terminals.webp": "View airport terminals",
+    "art/landscape-features.webp": "View landscape features",
     "art/port-renders.webp": "View 8K piers and towers",
     "art/menu-symbols.webp": "View all menu icons",
     "art/utility-wildlife-animations.webp": "View 896 × 896 wildlife and utility renders",
@@ -268,7 +314,8 @@ async function details(row) {
     "art/news-presenter.webp": "View news presenter portrait (1254 × 1254)",
   })[row.detailSource] || "View individual artwork";
   dialog.querySelectorAll(".render-sheet").forEach(link => link.remove());
-  for (const [label, path] of Object.entries(row.renderSheets || {})) {
+  const renderSheets = Object.entries(row.renderSheets || {});
+  for (const [label, path] of renderSheets) {
     detailSource.parentElement.append(create("a", {
       className: "render-sheet", href: url(path), target: "_blank", rel: "noopener", textContent: label,
     }));
@@ -289,7 +336,19 @@ async function details(row) {
       create("video", {src: path, poster: url(row.poster), controls: true, preload: "metadata"}) :
       create("img", {src: gameSource, alt: `Game-size preview of ${row.path}`});
     if (compareArtwork) {
-      const artwork = create("img", {src: url(row.source), alt: `Full-resolution artwork for ${row.path}`});
+      const artwork = create("img", {alt: `Full-resolution artwork for ${row.path}`});
+      let artworkPanel;
+      if (renderSheets.length) {
+        const sources = new Map([[row.source, "Default artwork"], ...renderSheets.map(([label, path]) => [path, label])]);
+        if (row.detailSource && !sources.has(row.detailSource)) {
+          const name = detailSource.textContent.replace(/^View (the )?/, "");
+          sources.set(row.detailSource, name[0].toUpperCase() + name.slice(1));
+        }
+        artworkPanel = artworkSwitcher(artwork, master, sources);
+      } else {
+        artwork.src = url(row.source);
+        artworkPanel = previewPanel("Full-resolution artwork", artwork);
+      }
       const comparison = create("div", {className: "artwork-comparison"});
       const gamePanel = previewPanel("Game-size preview", gamePreview);
       let toggle;
@@ -311,7 +370,7 @@ async function details(row) {
         toggle.onchange = () => { gamePreview.src = toggle.checked ? url(truecolor) : gameSource; };
       }
       stopAnimation = scenePreview(row, gamePanel, gamePreview, toggle);
-      comparison.append(previewPanel("Full-resolution artwork", artwork), gamePanel);
+      comparison.append(artworkPanel, gamePanel);
       media.append(comparison);
       if (row.path === "GRAFIK/FONT.BMP") {
         try {

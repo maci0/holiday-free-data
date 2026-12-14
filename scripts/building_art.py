@@ -1,5 +1,6 @@
 """Generate paired building masks, color tiles, and native HAUSPOS rows."""
 from collections.abc import Sequence
+from functools import cache
 import json
 from pathlib import Path
 
@@ -8,7 +9,8 @@ from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 from art_export import save_gallery
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
-from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, sized_cutouts
+from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, sized_cutouts
+from district_art import DISTRICT_KINDS, district_models, district_pieces
 from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE, atlas_position as landmark_position, landmark, landmark_tiles, square_building_tiles
 from landscape_art import LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS, landscape_artwork, landscape_position
 from sports_art import SPORTS_SLOTS, sports_position
@@ -16,6 +18,7 @@ from sports_art import SPORTS_SLOTS, sports_position
 WIDTH = 64
 HEIGHT = 32
 VARIANT_COUNT = 20
+VILLAGE_SLOTS = {1: 2, 2: 3, 8: 9, 10: 11}
 PALM_KIND = 12
 CONSTRUCTION_KIND = 31
 SITE_X = 256
@@ -45,9 +48,9 @@ DETAIL_ATLAS_HEIGHT = LANDMARK_ATLAS_HEIGHT
 assert SEA_BRIDGE_Y + SEA_BRIDGE_HEIGHT * 2 < DETAIL_ATLAS_HEIGHT
 
 BUILDING_PREVIEW_KINDS = {
-    "GFXHAUS1": (*DINING_SLOTS, *SHOP_SLOTS, PALM_KIND),
-    "GFXHAUS5": AIRFIELD_SPRITES,
-    "GFXHAUS6": (*SPORTS_SLOTS, *PARK_SLOTS, *LANDSCAPE_CUTOUTS),
+    "GFXHAUS1": (*DINING_SLOTS, *SHOP_SLOTS, PALM_KIND, 8, *DISTRICT_KINDS),
+    "GFXHAUS5": (*AIRFIELD_SPRITES, 2, 10),
+    "GFXHAUS6": (*SPORTS_SLOTS, *PARK_SLOTS, *LANDSCAPE_CUTOUTS, 1),
     "GFXHAUS9": (*LEISURE_SLOTS, CONSTRUCTION_KIND, *BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS,
                  SURF_RENTAL, DUNE_CAMPSITE, RIVER_BRIDGE_KIND, SEA_BRIDGE_KIND, *LANDMARK_FRAMES),
 }
@@ -59,7 +62,8 @@ def leisure_position(kind: int, frame: int) -> tuple[int, int]:
 
 
 # The German and English asset tables agree on the native map geometry.
-GEOMETRY = json.loads((Path(__file__).resolve().parents[1] / "building-geometry.json").read_text())
+ROOT = Path(__file__).resolve().parents[1]
+GEOMETRY = json.loads((ROOT / "building-geometry.json").read_text())
 NATIVE_FOOTPRINTS: list[list[int]] = GEOMETRY["footprints"]
 NATIVE_PALMS: list[list[int]] = GEOMETRY["palms"]
 FOOTPRINTS = [(width, height) for width, height, _, _, _ in NATIVE_FOOTPRINTS]
@@ -91,7 +95,7 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
             sheet = 4
         elif kind in SPORTS_SLOTS or kind in LANDSCAPE_CUTOUTS or kind in PARK_SLOTS:
             sheet = 2
-        elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
+        elif kind in DINING_SLOTS or kind in SHOP_SLOTS or kind in DISTRICT_KINDS:
             sheet = 1
         elif kind in LEISURE_SLOTS or kind in LANDMARK_FRAMES or kind in (RIVER_BRIDGE_KIND, SEA_BRIDGE_KIND):
             sheet = 9
@@ -205,13 +209,33 @@ def village_sprite(
     return sprite_color(sprite), silhouette
 
 
-def paste_masked_tile(sheet: Image.Image, tile: Image.Image, x: int, y: int) -> None:
+def paste_masked_tile(
+    sheet: Image.Image, tile: Image.Image, x: int, y: int, *, sharpen: bool = True,
+) -> None:
     mask = tile.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
     assert x + 2 * WIDTH <= sheet.width and y + tile.height <= sheet.height
-    sheet.paste(sprite_color(tile), (x, y), mask)
+    sheet.paste(sprite_color(tile) if sharpen else tile.convert("RGB"), (x, y), mask)
     bounds = (x + WIDTH, y, x + 2 * WIDTH, y + tile.height)
     sheet.paste("white", bounds)
     sheet.paste("black", bounds, mask)
+
+
+@cache
+def district_atlas(art: Path) -> tuple[dict[int, list[tuple[int, int, int, Image.Image]]], tuple[int, int]]:
+    # The first three columns already hold the shops, restaurants and map palms.
+    bottoms = [COMMERCIAL_ATLAS_HEIGHT] * 3 + [0] * 3
+    frames: dict[int, list[tuple[int, int, int, Image.Image]]] = {kind: [] for kind in DISTRICT_KINDS}
+    for kind, model in district_models(art, FOOTPRINTS):
+        color = sprite_color(model)
+        color.putalpha(model.getchannel("A"))
+        for lift, tile in district_pieces(color, *FOOTPRINTS[kind]):
+            column = min(range(len(bottoms)), key=bottoms.__getitem__)
+            frames[kind].append((column * 2 * WIDTH, bottoms[column], lift, tile))
+            bottoms[column] += tile.height
+    for kind, tiles in frames.items():
+        assert len(tiles) == NATIVE_FOOTPRINTS[kind][4], kind
+    assert max(bottoms) < 32768
+    return frames, (len(bottoms) * 2 * WIDTH, max(bottoms))
 
 
 def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Image.Image:
@@ -239,10 +263,9 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
         with Image.open(art / "palm-renders.webp") as source:
             trees = source.convert("RGBA")
         for frame in range(10):
-            tree = map_palm(trees, frame, scale)
+            tree, tile = map_palm(trees, frame, scale)
             grove.paste(tree, (frame % 5 * tree.width, frame // 5 * tree.height))
-            tile = tree.resize((WIDTH, HEIGHT), Image.Resampling.LANCZOS)
-            paste_masked_tile(sheet, tile, *palm_position(frame))
+            paste_masked_tile(sheet, tile, *palm_position(frame), sharpen=False)
         save_gallery(grove, art / "map-palms.webp")
         for kind, sprite in commercial_artwork(art).items():
             tiles = square_building_tiles(sprite) if kind in (*DINING_TERRACES, 63) else [sprite]
@@ -253,6 +276,10 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
             for frame, tile in enumerate(tiles):
                 x, y = commercial_position(kind, frame)
                 paste_masked_tile(sheet, tile, x, y)
+        district_frames, _ = district_atlas(art)
+        for frames in district_frames.values():
+            for x, y, _, tile in frames:
+                paste_masked_tile(sheet, tile, x, y, sharpen=False)
     if bank == "GFXHAUS5":
         for x, y, tile in airport_tiles(art):
             paste_masked_tile(sheet, tile, x, y)
@@ -361,21 +388,13 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str) -> Im
     return sheet
 
 
-def sprite_positions() -> list[tuple[int, ...]]:
+def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
     rows = []
-    sprite_by_kind = {
-        1: 1, 2: 2, 3: 3, 4: 4, 5: 5, 6: 6, 7: 7, 8: 8, 9: 9,
-        10: 10, 11: 11, 15: 1, 16: 1, 17: 12, 18: 12,
-        28: 17, 32: 18, 33: 18, 54: 12, 76: 11, 87: 14,
-    }
-    class_sprite = {0: 2, 1: 12, 2: 5, 3: 15, 4: 6, 5: 7, 6: 11, 8: 10, 9: 13}
+    district_frames, _ = district_atlas(art)
     for kind, (_, _, first, _, _, _, frame_count, _) in enumerate(footprints()):
         assert len(rows) == first
-        sprite = sprite_by_kind.get(kind, class_sprite.get(KIND_CODES[kind][1], 1))
         for frame in range(frame_count):
-            index = 1 + sprite
             height, lift = HEIGHT, 7
-            x, y = coordinates(index)
             if kind == PALM_KIND:
                 x, y = palm_position(frame)
             elif kind == RIVER_BRIDGE_KIND:
@@ -407,6 +426,9 @@ def sprite_positions() -> list[tuple[int, ...]]:
                 if kind in (*DINING_TERRACES, 63):
                     height = HOTEL_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
+            elif kind in district_frames:
+                x, y, lift, tile = district_frames[kind][frame]
+                height = tile.height
             elif kind in LANDSCAPE_CUTOUTS or kind in PARK_SLOTS:
                 x, y = landscape_position(kind, frame)
                 if kind in PARK_SLOTS:
@@ -434,13 +456,15 @@ def sprite_positions() -> list[tuple[int, ...]]:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)
                 x, y = HOTEL_X, frame * height
+            else:
+                x, y = coordinates(VILLAGE_SLOTS[kind])
             # Preserve terrain under the transparent edges of surface sprites.
             rows.append((height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, 1, 0))
     return rows + [rows[0]] * (673 - len(rows))
 
 
-def positions() -> list[str]:
-    return ["".join(f"{value:5d}" for value in row) for row in sprite_positions()]
+def positions(art: Path) -> list[str]:
+    return ["".join(f"{value:5d}" for value in row) for row in sprite_positions(art)]
 
 
 def assemble_building(sheet: Image.Image, columns: int, frames: Sequence[tuple[int, ...]]) -> Image.Image:
@@ -464,20 +488,15 @@ def assemble_building(sheet: Image.Image, columns: int, frames: Sequence[tuple[i
     return building.crop(bounds)
 
 
-def building_preview(name: str, sheet: Image.Image) -> Image.Image:
+def building_preview(name: str, sheet: Image.Image, art: Path = ROOT / "art") -> Image.Image:
     rgb = sheet.convert("RGB")
-    definitions, frames = footprints(), sprite_positions()
+    definitions, frames = footprints(), sprite_positions(art)
     models = []
     for kind in BUILDING_PREVIEW_KINDS[name]:
         _, _, first, columns, _, span, count, _ = definitions[kind]
         assert count % span == 0, kind
         for start in range(first, first + count, span):
             models.append(assemble_building(rgb, columns, frames[start:start+span]))
-    if name == "GFXHAUS9":
-        for slot in (*range(1, VARIANT_COUNT), 0):
-            x, y = coordinates(slot)
-            models.append(assemble_building(rgb, 1, [(HEIGHT, WIDTH, x, y, x+WIDTH, y, 7, 0)]))
-
     gap = 12
     width = max(416, max(model.width for model in models) + 2 * gap)
     left = top = gap
@@ -532,7 +551,33 @@ def palm_position(frame: int) -> tuple[int, int]:
     return 0, 320 + frame * HEIGHT
 
 
-def map_palm(trees: Image.Image, frame: int, scale: int) -> Image.Image:
+def native_palm(tree: Image.Image, size: tuple[int, int]) -> Image.Image:
+    # Bridge subpixel gaps between leaflets before reducing to the game's binary mask.
+    sample = tree.resize((size[0] * 4, size[1] * 4), Image.Resampling.BOX)
+    coverage = sample.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
+    silhouette = coverage.resize(size, Image.Resampling.BOX).point(lambda a: 255 if a >= 100 else 0)
+
+    # Extend nearby leaf color into the filled gaps using premultiplied samples.
+    reduced = tree.resize(size, Image.Resampling.LANCZOS)
+    nearby = sample.convert("RGBa").filter(ImageFilter.GaussianBlur(3)).resize(size, Image.Resampling.BOX)
+    color = Image.composite(
+        reduced.convert("RGB"), nearby.convert("RGBA").convert("RGB"),
+        reduced.getchannel("A").point(lambda a: min(255, 2 * a)),
+    )
+    channels = iter(color.tobytes())
+    ink = bytearray()
+    for r, g, b in zip(channels, channels, channels):
+        if g > r:
+            # Lift the sunlit ridges toward yellow and keep blue in the leaf shadows.
+            light = max(0., min(1., (g - 65) / 85))
+            r, g, b = r + int(44 * light) - 4, g + int(34 * light) + 7, b + 9 - int(20 * light)
+        ink.extend(max(0, min(255, channel)) for channel in (r, g, b))
+    native = Image.frombytes("RGB", size, bytes(ink))
+    native.putalpha(silhouette)
+    return native
+
+
+def map_palm(trees: Image.Image, frame: int, scale: int) -> tuple[Image.Image, Image.Image]:
     tile = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
     width, height = NATIVE_PALMS[frame % len(NATIVE_PALMS)][:2]
     tree = palm_tree(trees, frame, (width+6)*scale, min(29, height)*scale)
@@ -543,8 +588,14 @@ def map_palm(trees: Image.Image, frame: int, scale: int) -> Image.Image:
         Image.Resampling.BICUBIC,
     )
     tile.paste("#506332", (0, 0, *tile.size), shadow)
-    tile.alpha_composite(tree, (left, base-tree.height))
-    return tile
+    layer = Image.new("RGBA", tile.size)
+    layer.paste(tree, (left, base-tree.height))
+    tile.alpha_composite(layer)
+    size = (WIDTH, HEIGHT)
+    native = Image.new("RGBA", size, "#506332")
+    native.putalpha(shadow.resize(size, Image.Resampling.LANCZOS).point(lambda a: 255 if a >= 128 else 0))
+    native.alpha_composite(native_palm(layer, size))
+    return tile, native
 
 
 def palm_tree(master: Image.Image, index: int, width: int, height: int) -> Image.Image:
@@ -558,8 +609,6 @@ def palm_tree(master: Image.Image, index: int, width: int, height: int) -> Image
 
 
 def palm_sheet(size: tuple[int, int], master_path: Path) -> Image.Image:
-    from animation_art import native_sprite
-
     sheet = Image.new("RGB", size)
     scale = 16
     master = Image.new("RGBA", (size[0] * scale // 2, size[1] * scale))
@@ -568,8 +617,9 @@ def palm_sheet(size: tuple[int, int], master_path: Path) -> Image.Image:
     for index, (height, width, x, y, mx, my, *_) in enumerate(palm_positions()):
         tree = palm_tree(trees, index, width * scale, height * scale)
         master.paste(tree, (mx * scale // 2, (size[1] - height) * scale))
-        color, mask = native_sprite(tree, (width, height))
-        sheet.paste(mask, (mx, my))
-        sheet.paste(color, (x, y))
+        native = native_palm(tree, (width, height))
+        silhouette = native.getchannel("A")
+        sheet.paste(ImageOps.invert(silhouette), (mx, my))
+        sheet.paste(native.convert("RGB"), (x, y), silhouette)
     save_gallery(master, master_path)
     return sheet

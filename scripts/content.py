@@ -4,7 +4,7 @@ from main_toolbar import GERMAN_HINTS
 from animation_art import animation_tables
 from construction_menu import build_menu_table
 from airfield_art import AIRFIELD_TIERS
-from building_art import AIRFIELD_RULES, DUNE_CAMPSITE, HARBOR_KINDS, ROTATED_BASE_KIND, SURF_RENTAL, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions, positions
+from building_art import AIRFIELD_RULES, CONSTRUCTION_KIND, DUNE_CAMPSITE, HARBOR_KINDS, ROTATED_BASE_KIND, SURF_RENTAL, TERRACE_HOTEL, ai_rules, attributes, construction_weights, footprint_rows, palm_positions
 from terrain_art import terrain_tables
 from overview_menu import overview_table
 from info_box import info_box_table
@@ -12,28 +12,102 @@ from finance_menu import finance_table, statement_table
 
 from news_media import AUCTION_LANDMARKS, BUILDING_NEWS_KINDS, NEWS_MEDIA, headlines
 
-BUILDING_NAMES = ("Strandhaus", "Hafenkiosk", "Gartenpension", "Dünencafé", "Fahrtenbüro",
-                  "Riffbad", "Bootshaus", "Sonnenhof", "Markthalle", "Buchtterrasse",
-                  "Wasserstation", "Gartenhalle", "Nordpier", "Leuchtturm", "Inselwerft",
-                  "Kanalhaus")
-DISTRICTS = ("Süd", "Ost", "Nord", "West", "Hafen", "Riff", "Hang", "Dünen")
-BUILDINGS = [f"{name} {area}" for area in DISTRICTS for name in BUILDING_NAMES][:127]
-BUILDINGS[:17] = ["Dünenzeltplatz", "Bucht-Hütte", "Riffbungalow", "Eiskiosk", "Grillstand", "Pavilloncafé", "Tennisplatz", "Freibad", "Grillpavillon", "Sportpavillon", "Marinahütte", 'Flussbrücke', "Dünenpalme", "Hafenbungalow", "Hafenbungalow", "Gartenhütte", "Gartenhütte"]
-BUILDINGS[52] = "Seebrücke"
-BUILDINGS[TERRACE_HOTEL] = "Terrassenhotel"
-BUILDINGS[SURF_RENTAL] = "Surfverleih"
-BUILDINGS[58], BUILDINGS[64], BUILDINGS[65] = ('Strandplatz', 'Hotelpool', 'Sportanlage')
-BUILDINGS[19], BUILDINGS[20], BUILDINGS[25], BUILDINGS[61], BUILDINGS[71] = ('Dünencafé', 'Fischbude', 'Buchtterrasse', 'Glasbistro', 'Feinkostladen')
-BUILDINGS[21], BUILDINGS[22], BUILDINGS[57], BUILDINGS[59], BUILDINGS[63] = ('Souvenirkiosk', 'Bäckerei', 'Strandmode', 'Obststand', 'Markthalle')
-BUILDINGS[23], BUILDINGS[24], BUILDINGS[34], BUILDINGS[72], BUILDINGS[73], BUILDINGS[74], BUILDINGS[75] = ('Gartenpavillon', 'Strandspielplatz', 'Strandbühne', 'Botanischer Garten', 'Strandkarussell', 'Amphitheater', 'Schifffahrtsmuseum')
-BUILDINGS[76], BUILDINGS[77], BUILDINGS[78], BUILDINGS[79], BUILDINGS[80], BUILDINGS[87] = ('Blumenbeet', 'Brunnenplatz', 'Palmenhain', 'Blütenpark', 'Teichgarten', 'Aussichtsdeck')
-for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Inselpiste', 'Küstenflugplatz', 'Hangarflugplatz', 'Regionalflughafen', 'Inselflughafen', 'Fernflughafen'), strict=True):
-    for kind in kinds:
-        BUILDINGS[kind] = label
-for kind in HARBOR_KINDS:
-    BUILDINGS[kind] = "Fähranleger"
-for kind, (_, german_name, _) in AUCTION_LANDMARKS.items():
-    BUILDINGS[kind] = german_name
+BUILDING_LABELS = {
+    DUNE_CAMPSITE: ("Dünenzeltplatz", "Dune campsite"),
+    1: ("Bucht-Hütte", "Bay cabin"),
+    2: ("Riffbungalow", "Reef bungalow"),
+    3: ("Eiskiosk", "Ice cream kiosk"),
+    4: ("Grillstand", "Grill stall"),
+    5: ("Pavilloncafé", "Pavilion café"),
+    6: ("Tennisplatz", "Tennis court"),
+    7: ("Freibad", "Outdoor pool"),
+    8: ("Grillpavillon", "Grill pavilion"),
+    9: ("Sportpavillon", "Sports pavilion"),
+    10: ("Marinahütte", "Marina hut"),
+    11: ("Flussbrücke", "River bridge"),
+    12: ("Dünenpalme", "Dune palm"),
+    **dict.fromkeys((13, 14), ("Hafenbungalow", "Harbor bungalow")),
+    **dict.fromkeys((15, 16), ("Gartenvilla", "Garden villa")),
+    17: ("Herrenhaus", "Mansion"),
+    18: ("Ferienvilla", "Holiday villa"),
+    19: ("Dünencafé", "Dune café"),
+    20: ("Fischbude", "Fish bar"),
+    21: ("Souvenirkiosk", "Souvenir stall"),
+    22: ("Bäckerei", "Bakery"),
+    23: ("Gartenpavillon", "Garden gazebo"),
+    24: ("Strandspielplatz", "Beach playground"),
+    25: ("Buchtterrasse", "Bay terrace"),
+    26: ("Offroad-Verleih", "4x4 rental"),
+    27: ("Luxusautoverleih", "Luxury car rental"),
+    28: ("Recyclinghof", "Recycling depot"),
+    CONSTRUCTION_KIND: ("Baustelle", "Construction site"),
+    32: ("Kraftwerk", "Power station"),
+    33: ("Kläranlage", "Sewage plant"),
+    34: ("Strandbühne", "Beach bandstand"),
+    36: ("Feriengäste", "Tourists"),
+    38: ("Grandhotel Deco", "Deco Grand Hotel"),
+    39: ("Königshotel", "King's Hotel"),
+    52: ("Seebrücke", "Sea bridge"),
+    TERRACE_HOTEL: ("Terrassenhotel", "Terrace hotel"),
+    54: ("Inselpension", "Budget inn"),
+    55: ("Paradieshotel", "Paradise Hotel"),
+    56: ("Resort der Königin", "Queen's Resort"),
+    57: ("Strandmode", "Beachwear shop"),
+    58: ("Strandplatz", "Beach court"),
+    59: ("Obststand", "Produce stand"),
+    61: ("Glasbistro", "Glasshouse bistro"),
+    62: ("Grandrestaurant", "Grand Restaurant"),
+    63: ("Markthalle", "Market hall"),
+    64: ("Hotelpool", "Resort pool"),
+    65: ("Sportanlage", "Sports complex"),
+    66: ("Meeresclub", "Marine Club"),
+    67: ("Dschungelclub", "Jungle Club"),
+    68: ("Einkaufszentrum", "Shopping centre"),
+    69: ("Inselzoo", "Island zoo"),
+    70: ("Wasserpark", "Water park"),
+    71: ("Feinkostladen", "Delicatessen"),
+    72: ("Botanischer Garten", "Botanical garden"),
+    73: ("Strandkarussell", "Seaside carousel"),
+    74: ("Amphitheater", "Amphitheatre"),
+    75: ("Schifffahrtsmuseum", "Maritime museum"),
+    76: ("Blumenbeet", "Flowerbed"),
+    77: ("Brunnenplatz", "Fountain court"),
+    78: ("Palmenhain", "Palm grove"),
+    79: ("Blütenpark", "Flower park"),
+    80: ("Teichgarten", "Pond garden"),
+    87: ("Aussichtsdeck", "Lookout deck"),
+    **dict.fromkeys(HARBOR_KINDS, ("Fähranleger", "Ferry pier")),
+    **dict.fromkeys(range(92, 96), ("Bootssteg", "Boat landing")),
+    **dict.fromkeys(range(96, 100), ("Kleinhafen", "Small harbor")),
+    **dict.fromkeys(range(100, 104), ("Fährterminal", "Ferry terminal")),
+    **dict.fromkeys(range(104, 108), ("Großhafen", "Grand port")),
+    SURF_RENTAL: ("Surfverleih", "Surf rental"),
+    111: ("Tennisstadion", "Tennis stadium"),
+    112: ("Tennis-Inselcup", "Island Tennis Open"),
+    **dict.fromkeys(range(113, 117), ("Strandarena", "Beach arena")),
+    **dict.fromkeys(range(117, 121), ("Surfmeisterschaft", "Surf Championship")),
+    **dict.fromkeys((121, 122), ("Mode-Laufsteg", "Fashion catwalk")),
+    **dict.fromkeys((123, 124), ("Inselkönigin", "Island pageant")),
+}
+AIRFIELD_LABELS = (
+    ("Inselpiste", "Island runway"),
+    ("Küstenflugplatz", "Coastal airfield"),
+    ("Hangarflugplatz", "Hangar airfield"),
+    ("Regionalflughafen", "Regional airport"),
+    ("Inselflughafen", "Island airport hub"),
+    ("Fernflughafen", "Overseas airport"),
+)
+for (_, _, kinds), labels in zip(AIRFIELD_TIERS, AIRFIELD_LABELS, strict=True):
+    BUILDING_LABELS.update(dict.fromkeys(kinds, labels))
+for kind, (_, german_name, english_name) in AUCTION_LANDMARKS.items():
+    BUILDING_LABELS[kind] = (german_name, english_name)
+
+assert BUILDING_LABELS.keys() == set(range(127))
+BUILDINGS = [BUILDING_LABELS[kind][0] for kind in range(127)]
+ENGLISH_BUILDINGS = [BUILDING_LABELS[kind][1] for kind in range(127)]
+SHORT_BUILDINGS = BUILDINGS.copy()
+SHORT_BUILDINGS[75] = "Seefahrtsmuseum"
+
 # FEHLER rows follow MAP.Status* and the renderer's numbered message table.
 STATUS_MESSAGES = (
     ("Gebäude blockiert den Platz.", "A building blocks the site."),
@@ -75,8 +149,7 @@ CAPTIONS = {
                 "erhält den Zuschlag", "Auktionshaus", "Starten"],
     "AUSWAHL": ["Bauzeit", "Tag", "Tage", "Woche", "Wochen", "Monat", "Monate", "Jahr", "Jahre"],
     "FEHLER": [f"{i:2d} {german}" for i, (german, _) in enumerate(STATUS_MESSAGES, 1)],
-    "HAUSNAME": [name[:20] for name in BUILDINGS] + ["***"] +
-                [name for name in BUILDINGS] + ["***"],
+    "HAUSNAME": [*SHORT_BUILDINGS, "***", *BUILDINGS, "***"],
     "MODATYP": ["Werbung","Kaiwerbung","Reiseblatt","Plakate","Funkmeldung","Inselpost",
                 "Hafenfest","Reisemesse","Buchtmagazin","Wartung","Ohne Termin",
                 "Bei Stillstand","Jede Saison","Jedes Halbjahr","Jedes Jahr","Sofort"],
@@ -235,7 +308,6 @@ CAPTIONS["SCHLUSS"] = [
 ] + ["Nettovermögen:", "DM", "Gäste:", "in 12 Monaten", "Wertung:", "",
      "Ergebnis gespeichert.", "Weiter", "Bestenliste", "Ende", "Startmenü"]
 
-TABLES["HAUSPOS"] = positions()
 TABLES["HAUSNR"] = footprint_rows()
 TABLES.update(terrain_tables())
 TABLES["SOUNDDAT"] = ["brandung", "moew2", "hupe"]

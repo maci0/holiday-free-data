@@ -200,42 +200,42 @@ Coastal road reopens.*
 A plane crash has been reported.*
 A plane crash has been reported.*
 A plane crash has been reported.*
-Now open: Pier Kiosk East.*
-Now open: Pier Kiosk East.*
-Now open: Pier Kiosk East.*
-Now open: Garden Inn East.*
-Now open: Garden Inn East.*
-Now open: Garden Inn East.*
-Now open: Boat House North.*
-Now open: Boat House North.*
-Now open: Boat House North.*
-Now open: Sun Court North.*
-Now open: Sun Court North.*
-Now open: Sun Court North.*
-Now open: Sun Court West.*
-Now open: Sun Court West.*
-Now open: Sun Court West.*
-Now open: Market Hall West.*
-Now open: Market Hall West.*
-Now open: Market Hall West.*
-Now open: Garden Inn Port.*
-Now open: Garden Inn Port.*
-Now open: Garden Inn Port.*
-Now open: Dune Cafe Port.*
-Now open: Dune Cafe Port.*
-Now open: Dune Cafe Port.*
-Now open: Tour Office Port.*
-Now open: Tour Office Port.*
-Now open: Tour Office Port.*
-Now open: Island Yard West.*
-Now open: Island Yard West.*
-Now open: Island Yard West.*
-Now open: Reef Pool Port.*
-Now open: Reef Pool Port.*
-Now open: Reef Pool Port.*
-Now open: Boat House Port.*
-Now open: Boat House Port.*
-Now open: Boat House Port.*
+Now open: Mansion.*
+Now open: Mansion.*
+Now open: Mansion.*
+Now open: Holiday villa.*
+Now open: Holiday villa.*
+Now open: Holiday villa.*
+Now open: Deco Grand Hotel.*
+Now open: Deco Grand Hotel.*
+Now open: Deco Grand Hotel.*
+Now open: King's Hotel.*
+Now open: King's Hotel.*
+Now open: King's Hotel.*
+Now open: Paradise Hotel.*
+Now open: Paradise Hotel.*
+Now open: Paradise Hotel.*
+Now open: Queen's Resort.*
+Now open: Queen's Resort.*
+Now open: Queen's Resort.*
+Now open: Marine Club.*
+Now open: Marine Club.*
+Now open: Marine Club.*
+Now open: Jungle Club.*
+Now open: Jungle Club.*
+Now open: Jungle Club.*
+Now open: Shopping centre.*
+Now open: Shopping centre.*
+Now open: Shopping centre.*
+Now open: Grand Restaurant.*
+Now open: Grand Restaurant.*
+Now open: Grand Restaurant.*
+Now open: Island zoo.*
+Now open: Island zoo.*
+Now open: Island zoo.*
+Now open: Water park.*
+Now open: Water park.*
+Now open: Water park.*
 Now open: Hangar airfield.*
 Now open: Hangar airfield.*
 Now open: Hangar airfield.*
@@ -248,12 +248,12 @@ Now open: Island airport hub.*
 Now open: Overseas airport.*
 Now open: Overseas airport.*
 Now open: Overseas airport.*
-Now open: Tour Office Hill.*
-Now open: Tour Office Hill.*
-Now open: Tour Office Hill.*
-Now open: Market Hall Hill.*
-Now open: Market Hall Hill.*
-Now open: Market Hall Hill.*
+Now open: Ferry terminal.*
+Now open: Ferry terminal.*
+Now open: Ferry terminal.*
+Now open: Grand port.*
+Now open: Grand port.*
+Now open: Grand port.*
 Miss Holiday seeks a sponsor.*
 Miss Holiday seeks a sponsor.*
 Miss Holiday seeks a sponsor.*

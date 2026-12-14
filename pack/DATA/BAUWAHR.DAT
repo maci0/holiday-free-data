@@ -13,10 +13,10 @@
     0    0    0    0    0    0    0
    10    6    7    8    9   10   11 Hafenbungalow            13
    10    6    7    8    9   10   11 Hafenbungalow            14
-    5    6    7    8    9   10   11 Gartenhütte              15
-    5    6    7    8    9   10   11 Gartenhütte              16
-   11    4    5    6    7    8    9 Hafenkiosk Ost           17
-   12    4    5    6    7    8    9 Gartenpension Ost        18
+    5    6    7    8    9   10   11 Gartenvilla              15
+    5    6    7    8    9   10   11 Gartenvilla              16
+   11    4    5    6    7    8    9 Herrenhaus               17
+   12    4    5    6    7    8    9 Ferienvilla              18
     7    7    8    9   10   11   12 Dünencafé                19
     8    7    8    9   10   11   12 Fischbude                20
     2    7    8    9   10   11   12 Souvenirkiosk            21
@@ -24,20 +24,20 @@
     4    7    8    9   10   11   12 Gartenpavillon           23
     5    7    8    9   10   11   12 Strandspielplatz         24
    12    4    5    6    7    8    9 Buchtterrasse            25
-   13    4    5    6    7    8    9 Wasserstation Ost        26
-   14    4    5    6    7    8    9 Gartenhalle Ost          27
-    8    4    5    6    7    8    9 Nordpier Ost             28
+   13    4    5    6    7    8    9 Offroad-Verleih          26
+   14    4    5    6    7    8    9 Luxusautoverleih         27
+    8    4    5    6    7    8    9 Recyclinghof             28
     9    4    5    6    7    8    9 Moai-Statuen             29
    10    4    5    6    7    8    9 Stonehenge               30
     0    0    0    0    0    0    0
-   12    4    5    6    7    8    9 Strandhaus Nord          32
-   13    4    5    6    7    8    9 Hafenkiosk Nord          33
+   12    4    5    6    7    8    9 Kraftwerk                32
+   13    4    5    6    7    8    9 Kläranlage               33
     8    7    8    9   10   11   12 Strandbühne              34
     8    4    5    6    7    8    9 Freiheitsstatue          35
     0    0    0    0    0    0    0
    10    4    5    6    7    8    9 Schiefer Turm            37
-   21    1    1    1    2    3    4 Bootshaus Nord           38
-   22    1    1    1    2    3    4 Sonnenhof Nord           39
+   21    1    1    1    2    3    4 Grandhotel Deco          38
+   22    1    1    1    2    3    4 Königshotel              39
    17    2    3    4    5    6    7 Inselpiste               40
    17    2    3    4    5    6    7 Inselpiste               41
    24    1    1    1    1    1    1 Küstenflugplatz          42
@@ -52,23 +52,23 @@
    42    1    1    1    1    1    1 Fernflughafen            51
     0    0    0    0    0    0    0
    12    4    5    6    7    8    9 Terrassenhotel           53
-   13    4    5    6    7    8    9 Bootshaus West           54
-   24    1    1    1    2    3    4 Sonnenhof West           55
-   32    1    1    1    1    1    1 Markthalle West          56
+   13    4    5    6    7    8    9 Inselpension             54
+   24    1    1    1    2    3    4 Paradieshotel            55
+   32    1    1    1    1    1    1 Resort der Königin       56
     3    7    8    9   10   11   12 Strandmode               57
     4    7    8    9   10   11   12 Strandplatz              58
     5    7    8    9   10   11   12 Obststand                59
    22    1    1    1    2    3    4 Eiffelturm               60
    13    4    5    6    7    8    9 Glasbistro               61
-   14    4    5    6    7    8    9 Inselwerft West          62
+   14    4    5    6    7    8    9 Grandrestaurant          62
     8    4    5    6    7    8    9 Markthalle               63
     9    4    5    6    7    8    9 Hotelpool                64
    10    4    5    6    7    8    9 Sportanlage              65
-   21    1    1    1    2    3    4 Gartenpension Hafen      66
-   22    1    1    1    2    3    4 Dünencafé Hafen          67
-   23    1    1    1    2    3    4 Fahrtenbüro Hafen        68
-   24    1    1    1    2    3    4 Riffbad Hafen            69
-   18    1    1    1    2    3    4 Bootshaus Hafen          70
+   21    1    1    1    2    3    4 Meeresclub               66
+   22    1    1    1    2    3    4 Dschungelclub            67
+   23    1    1    1    2    3    4 Einkaufszentrum          68
+   24    1    1    1    2    3    4 Inselzoo                 69
+   18    1    1    1    2    3    4 Wasserpark               70
     3    7    8    9   10   11   12 Feinkostladen            71
    10    4    5    6    7    8    9 Botanischer Garten       72
    11    4    5    6    7    8    9 Strandkarussell          73
@@ -90,39 +90,39 @@
     8    6    7    8    9   10   11 Fähranleger              89
     8    6    7    8    9   10   11 Fähranleger              90
     8    6    7    8    9   10   11 Fähranleger              91
-    5    6    7    8    9   10   11 Nordpier Riff            92
-    6    6    7    8    9   10   11 Leuchtturm Riff          93
-    7    6    7    8    9   10   11 Inselwerft Riff          94
-    8    6    7    8    9   10   11 Kanalhaus Riff           95
-   13    4    5    6    7    8    9 Strandhaus Hang          96
-   14    4    5    6    7    8    9 Hafenkiosk Hang          97
-    8    4    5    6    7    8    9 Gartenpension Hang       98
-    9    4    5    6    7    8    9 Dünencafé Hang           99
-   10    4    5    6    7    8    9 Fahrtenbüro Hang        100
-   11    4    5    6    7    8    9 Riffbad Hang            101
-   12    4    5    6    7    8    9 Bootshaus Hang          102
-   13    4    5    6    7    8    9 Sonnenhof Hang          103
-   18    2    3    4    5    6    7 Markthalle Hang         104
-   12    2    3    4    5    6    7 Buchtterrasse Hang      105
-   13    2    3    4    5    6    7 Wasserstation Hang      106
-   14    2    3    4    5    6    7 Gartenhalle Hang        107
+    5    6    7    8    9   10   11 Bootssteg                92
+    6    6    7    8    9   10   11 Bootssteg                93
+    7    6    7    8    9   10   11 Bootssteg                94
+    8    6    7    8    9   10   11 Bootssteg                95
+   13    4    5    6    7    8    9 Kleinhafen               96
+   14    4    5    6    7    8    9 Kleinhafen               97
+    8    4    5    6    7    8    9 Kleinhafen               98
+    9    4    5    6    7    8    9 Kleinhafen               99
+   10    4    5    6    7    8    9 Fährterminal            100
+   11    4    5    6    7    8    9 Fährterminal            101
+   12    4    5    6    7    8    9 Fährterminal            102
+   13    4    5    6    7    8    9 Fährterminal            103
+   18    2    3    4    5    6    7 Großhafen               104
+   12    2    3    4    5    6    7 Großhafen               105
+   13    2    3    4    5    6    7 Großhafen               106
+   14    2    3    4    5    6    7 Großhafen               107
    21    1    1    1    2    3    4 Sphinx                  108
     6    7    8    9   10   11   12 Surfverleih             109
     7    7    8    9   10   11   12 Big Ben                 110
-   24    1    1    1    2    3    4 Kanalhaus Hang          111
-   18    1    1    1    2    3    4 Strandhaus Dünen        112
-    7    5    6    7    8    9   10 Hafenkiosk Dünen        113
-    8    5    6    7    8    9   10 Gartenpension Dünen     114
-    9    5    6    7    8    9   10 Dünencafé Dünen         115
-   10    5    6    7    8    9   10 Fahrtenbüro Dünen       116
-   11    5    6    7    8    9   10 Riffbad Dünen           117
-   12    5    6    7    8    9   10 Bootshaus Dünen         118
-    6    5    6    7    8    9   10 Sonnenhof Dünen         119
-    7    5    6    7    8    9   10 Markthalle Dünen        120
-    6    6    7    8    9   10   11 Buchtterrasse Dünen     121
-    6    6    7    8    9   10   11 Wasserstation Dünen     122
-    8    6    7    8    9   10   11 Gartenhalle Dünen       123
-    8    6    7    8    9   10   11 Nordpier Dünen          124
+   24    1    1    1    2    3    4 Tennisstadion           111
+   18    1    1    1    2    3    4 Tennis-Inselcup         112
+    7    5    6    7    8    9   10 Strandarena             113
+    8    5    6    7    8    9   10 Strandarena             114
+    9    5    6    7    8    9   10 Strandarena             115
+   10    5    6    7    8    9   10 Strandarena             116
+   11    5    6    7    8    9   10 Surfmeisterschaft       117
+   12    5    6    7    8    9   10 Surfmeisterschaft       118
+    6    5    6    7    8    9   10 Surfmeisterschaft       119
+    7    5    6    7    8    9   10 Surfmeisterschaft       120
+    6    6    7    8    9   10   11 Mode-Laufsteg           121
+    6    6    7    8    9   10   11 Mode-Laufsteg           122
+    8    6    7    8    9   10   11 Inselkönigin            123
+    8    6    7    8    9   10   11 Inselkönigin            124
    14    4    5    6    7    8    9 Pyramide                125
     8    4    5    6    7    8    9 Brandenburger Tor       126
     0    0    0    0    0    0    0

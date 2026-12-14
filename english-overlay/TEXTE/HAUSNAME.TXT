@@ -13,10 +13,10 @@ River bridge
 Dune palm
 Harbor bungalow
 Harbor bungalow
-Garden cabin
-Garden cabin
-Pier Kiosk East
-Garden Inn East
+Garden villa
+Garden villa
+Mansion
+Holiday villa
 Dune café
 Fish bar
 Souvenir stall
@@ -24,20 +24,20 @@ Bakery
 Garden gazebo
 Beach playground
 Bay terrace
-Water Works East
-Glasshouse East
-North Pier East
+4x4 rental
+Luxury car rental
+Recycling depot
 Moai statues
 Stonehenge
-Canal House East
-Beach House North
-Pier Kiosk North
+Construction site
+Power station
+Sewage plant
 Beach bandstand
 Statue of Liberty
-Tour Office North
+Tourists
 Leaning Tower
-Boat House North
-Sun Court North
+Deco Grand Hotel
+King's Hotel
 Island runway
 Island runway
 Coastal airfield
@@ -52,23 +52,23 @@ Overseas airport
 Overseas airport
 Sea bridge
 Terrace hotel
-Boat House West
-Sun Court West
-Market Hall West
+Budget inn
+Paradise Hotel
+Queen's Resort
 Beachwear shop
 Beach court
 Produce stand
 Eiffel Tower
 Glasshouse bistro
-Island Yard West
+Grand Restaurant
 Market hall
 Resort pool
 Sports complex
-Garden Inn Port
-Dune Cafe Port
-Tour Office Port
-Reef Pool Port
-Boat House Port
+Marine Club
+Jungle Club
+Shopping centre
+Island zoo
+Water park
 Delicatessen
 Botanical garden
 Seaside carousel
@@ -90,39 +90,39 @@ Ferry pier
 Ferry pier
 Ferry pier
 Ferry pier
-North Pier Reef
-Lighthouse Reef
-Island Yard Reef
-Canal House Reef
-Beach House Hill
-Pier Kiosk Hill
-Garden Inn Hill
-Dune Cafe Hill
-Tour Office Hill
-Reef Pool Hill
-Boat House Hill
-Sun Court Hill
-Market Hall Hill
-Bay Terrace Hill
-Water Works Hill
-Glasshouse Hill
+Boat landing
+Boat landing
+Boat landing
+Boat landing
+Small harbor
+Small harbor
+Small harbor
+Small harbor
+Ferry terminal
+Ferry terminal
+Ferry terminal
+Ferry terminal
+Grand port
+Grand port
+Grand port
+Grand port
 Sphinx
 Surf rental
 Big Ben
-Canal House Hill
-Beach House Dunes
-Pier Kiosk Dunes
-Garden Inn Dunes
-Dune Cafe Dunes
-Tour Office Dunes
-Reef Pool Dunes
-Boat House Dunes
-Sun Court Dunes
-Market Hall Dunes
-Bay Terrace Dunes
-Water Works Dunes
-Glasshouse Dunes
-North Pier Dunes
+Tennis stadium
+Island Tennis Open
+Beach arena
+Beach arena
+Beach arena
+Beach arena
+Surf Championship
+Surf Championship
+Surf Championship
+Surf Championship
+Fashion catwalk
+Fashion catwalk
+Island pageant
+Island pageant
 Pyramid
 Brandenburg Gate
 ***
@@ -141,10 +141,10 @@ River bridge
 Dune palm
 Harbor bungalow
 Harbor bungalow
-Garden cabin
-Garden cabin
-Pier Kiosk East
-Garden Inn East
+Garden villa
+Garden villa
+Mansion
+Holiday villa
 Dune café
 Fish bar
 Souvenir stall
@@ -152,20 +152,20 @@ Bakery
 Garden gazebo
 Beach playground
 Bay terrace
-Water Works East
-Glasshouse East
-North Pier East
+4x4 rental
+Luxury car rental
+Recycling depot
 Moai statues
 Stonehenge
-Canal House East
-Beach House North
-Pier Kiosk North
+Construction site
+Power station
+Sewage plant
 Beach bandstand
 Statue of Liberty
-Tour Office North
+Tourists
 Leaning Tower
-Boat House North
-Sun Court North
+Deco Grand Hotel
+King's Hotel
 Island runway
 Island runway
 Coastal airfield
@@ -180,23 +180,23 @@ Overseas airport
 Overseas airport
 Sea bridge
 Terrace hotel
-Boat House West
-Sun Court West
-Market Hall West
+Budget inn
+Paradise Hotel
+Queen's Resort
 Beachwear shop
 Beach court
 Produce stand
 Eiffel Tower
 Glasshouse bistro
-Island Yard West
+Grand Restaurant
 Market hall
 Resort pool
 Sports complex
-Garden Inn Port
-Dune Cafe Port
-Tour Office Port
-Reef Pool Port
-Boat House Port
+Marine Club
+Jungle Club
+Shopping centre
+Island zoo
+Water park
 Delicatessen
 Botanical garden
 Seaside carousel
@@ -218,39 +218,39 @@ Ferry pier
 Ferry pier
 Ferry pier
 Ferry pier
-North Pier Reef
-Lighthouse Reef
-Island Yard Reef
-Canal House Reef
-Beach House Hill
-Pier Kiosk Hill
-Garden Inn Hill
-Dune Cafe Hill
-Tour Office Hill
-Reef Pool Hill
-Boat House Hill
-Sun Court Hill
-Market Hall Hill
-Bay Terrace Hill
-Water Works Hill
-Glasshouse Hill
+Boat landing
+Boat landing
+Boat landing
+Boat landing
+Small harbor
+Small harbor
+Small harbor
+Small harbor
+Ferry terminal
+Ferry terminal
+Ferry terminal
+Ferry terminal
+Grand port
+Grand port
+Grand port
+Grand port
 Sphinx
 Surf rental
 Big Ben
-Canal House Hill
-Beach House Dunes
-Pier Kiosk Dunes
-Garden Inn Dunes
-Dune Cafe Dunes
-Tour Office Dunes
-Reef Pool Dunes
-Boat House Dunes
-Sun Court Dunes
-Market Hall Dunes
-Bay Terrace Dunes
-Water Works Dunes
-Glasshouse Dunes
-North Pier Dunes
+Tennis stadium
+Island Tennis Open
+Beach arena
+Beach arena
+Beach arena
+Beach arena
+Surf Championship
+Surf Championship
+Surf Championship
+Surf Championship
+Fashion catwalk
+Fashion catwalk
+Island pageant
+Island pageant
 Pyramid
 Brandenburg Gate
 ***

@@ -1,9 +1,7 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
-from news_media import AUCTION_LANDMARKS, headlines
-from airfield_art import AIRFIELD_TIERS
-from building_art import HARBOR_KINDS, SURF_RENTAL, TERRACE_HOTEL
-from content import CAPTIONS as GERMAN, STATUS_MESSAGES, TABLES, sabotage_rows
+from news_media import headlines
+from content import CAPTIONS as GERMAN, ENGLISH_BUILDINGS, STATUS_MESSAGES, TABLES, sabotage_rows
 
 CLIPS = {
     "titel": "Morning on the Bay", "sunflow": "Sun Over the Reef",
@@ -68,33 +66,10 @@ CAPTIONS = {
               "Rate","£","Show","Repair","Locate"],
     "WASNUN": ["Open map", "Create island", "Prepare game", "Survey coast"],
 }
-names = ("Beach House","Pier Kiosk","Garden Inn","Dune Cafe","Tour Office","Reef Pool",
-         "Boat House","Sun Court","Market Hall","Bay Terrace","Water Works","Glasshouse",
-         "North Pier","Lighthouse","Island Yard","Canal House")
-buildings = [f"{name} {area}" for area in
-             ("South","East","North","West","Port","Reef","Hill","Dunes") for name in names][:127]
-buildings[:17] = ["Dune campsite", "Bay cabin", "Reef bungalow", "Ice cream kiosk", "Grill stall", "Pavilion café", "Tennis court", "Outdoor pool", "Grill pavilion", "Sports pavilion", "Marina hut", 'River bridge', "Dune palm", "Harbor bungalow", "Harbor bungalow", "Garden cabin", "Garden cabin"]
-buildings[52] = "Sea bridge"
-buildings[TERRACE_HOTEL] = "Terrace hotel"
-buildings[SURF_RENTAL] = "Surf rental"
-buildings[58], buildings[64], buildings[65] = ('Beach court', 'Resort pool', 'Sports complex')
-buildings[19], buildings[20], buildings[25], buildings[61], buildings[71] = ('Dune café', 'Fish bar', 'Bay terrace', 'Glasshouse bistro', 'Delicatessen')
-buildings[21], buildings[22], buildings[57], buildings[59], buildings[63] = ('Souvenir stall', 'Bakery', 'Beachwear shop', 'Produce stand', 'Market hall')
-buildings[23], buildings[24], buildings[34], buildings[72], buildings[73], buildings[74], buildings[75] = ('Garden gazebo', 'Beach playground', 'Beach bandstand', 'Botanical garden', 'Seaside carousel', 'Amphitheatre', 'Maritime museum')
-buildings[76], buildings[77], buildings[78], buildings[79], buildings[80], buildings[87] = ('Flowerbed', 'Fountain court', 'Palm grove', 'Flower park', 'Pond garden', 'Lookout deck')
-for (_, _, kinds), label in zip(AIRFIELD_TIERS, ('Island runway', 'Coastal airfield', 'Hangar airfield', 'Regional airport', 'Island airport hub', 'Overseas airport'), strict=True):
-    for kind in kinds:
-        buildings[kind] = label
-for kind in HARBOR_KINDS:
-    buildings[kind] = "Ferry pier"
-for kind, (_, _, english_name) in AUCTION_LANDMARKS.items():
-    buildings[kind] = english_name
-CAPTIONS["HAUSNAME"] = [name[:20] for name in buildings] + ["***"] + [
-    name for name in buildings] + ["***"]
+CAPTIONS["HAUSNAME"] = [*ENGLISH_BUILDINGS, "***", *ENGLISH_BUILDINGS, "***"]
 ECONOMY = TABLES["MODATYP"].copy()
 ECONOMY[1] = "A"
-CAPTIONS["NACHRICH"] = headlines(True, buildings)
-del names, buildings
+CAPTIONS["NACHRICH"] = headlines(True, ENGLISH_BUILDINGS)
 
 CHALLENGES = CAPTIONS["SZENARIO"][0:12:2]
 CAPTIONS["HIGHSCO2"] = CAPTIONS["SZENARIO"][13::2]

@@ -19,7 +19,7 @@ from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
 from auction_art import auction_art, auction_paddles, auction_stage
-from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, building_preview, building_sheet, construction_weights, palm_sheet
+from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, building_preview, building_sheet, construction_weights, district_atlas, palm_sheet, positions
 from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
@@ -37,9 +37,10 @@ from flight_art import flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
 from interface_sounds import CUES, SAMPLE_RATE, render_cue
 from terrain_art import ground_atlas
+from terrain_preview import TERRAIN_ATLASES, TERRAIN_MASTER, terrain_master, terrain_preview
 from transport_sounds import TRANSPORT_DURATIONS, transport_sound
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT
-from commercial_art import COMMERCIAL_ATLAS_HEIGHT
+from district_art import DISTRICT_SHEETS
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pack"
@@ -581,6 +582,7 @@ def build(entry: Entry) -> dict[str, object]:
     path = (ROOT / "english-overlay" if en else OUT) / relative
     kind = relative.suffix.lower()[1:]
     name = path.stem.lower()
+    terrain = name.upper() in TERRAIN_ATLASES
     if kind == "wav" and name in {"highscor", "highsco2"}:
         kind = "score"
     key = seed(name)
@@ -600,7 +602,7 @@ def build(entry: Entry) -> dict[str, object]:
         elif name == "gfxhaus6":
             h = LANDSCAPE_ATLAS_HEIGHT
         elif name == "gfxhaus1":
-            h = COMMERCIAL_ATLAS_HEIGHT
+            _, (w, h) = district_atlas(ART)
         elif name == "gfxhaus9":
             h = DETAIL_ATLAS_HEIGHT
         elif name == "granim2":
@@ -787,11 +789,11 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "Procedural coastal art, native canvas size"
             if name == "infobox" or name.startswith(("ibbut", "ibblnk", "ibbrts")):
                 row["method"] = "High-contrast business details and native controls"
-            elif name.startswith("gfxgrou"):
-                row["source"] = "art/grass.webp"
+            elif terrain:
+                row["source"] = f"art/{TERRAIN_MASTER}"
                 row["detailSource"] = "art/terrain-materials.webp"
-                row["renderSheets"] = {"Beach and basalt": "art/coast.webp"}
-                row["method"] = "Prerendered grass, sand and rock with native slope masks and routes"
+                row["renderSheets"] = {"Grass": "art/grass.webp", "Beach and basalt": "art/coast.webp"}
+                row["method"] = "8× terrain, road and river artwork with native slope masks"
             elif name == "gfxpalm2":
                 row["source"] = "art/palm-grove.webp"
                 row["detailSource"] = "art/map-palms.webp"
@@ -841,8 +843,9 @@ def build(entry: Entry) -> dict[str, object]:
                 row["renderSheets"] = {
                     "Restaurants and terraces": "art/dining-facilities.webp",
                     "Island shops": "art/shop-facilities.webp",
+                    **{label: f"art/{name}.webp" for label, name, _, _ in DISTRICT_SHEETS},
                 }
-                row["method"] = "Prerendered 3D restaurants, shops and ten island palms with projected shadows"
+                row["method"] = "Prerendered 3D lodgings, enterprises, ports, event sites, visitors, restaurants, shops and palms"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Prerendered 3D buildings with native sprite masks"
@@ -853,7 +856,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["method"] = "Prerendered icons fitted to the native control bounds"
         # Keep exact RGB samples before palette reduction, including the shared animation patches.
         rgb = im
-        if name.startswith("gfxgrou"):
+        if terrain:
             rgb = ground_atlas(im.size, ART / "terrain-materials.webp", truecolor=True)
         elif name in {"tvbild", "tvanim"}:
             _, rgb = monitor(im.size, name.upper(), ART, truecolor=True)
@@ -882,13 +885,14 @@ def build(entry: Entry) -> dict[str, object]:
             comparison = preview.with_suffix(".comparison.png")
             actor_preview(name.upper(), indexed).save(comparison)
             row["comparisonPreview"] = comparison.relative_to(ROOT).as_posix()
-        elif name.upper() in BUILDING_PREVIEW_KINDS:
+        elif terrain or name.upper() in BUILDING_PREVIEW_KINDS:
             for key, atlas, suffix in (
                 ("comparisonPreview", indexed, ".comparison.png"),
                 ("comparisonTruecolor", rgb, ".comparison-rgb.png"),
             ):
                 comparison = preview.with_suffix(suffix)
-                building_preview(name.upper(), atlas).save(comparison)
+                rendered = terrain_preview(atlas) if terrain else building_preview(name.upper(), atlas, ART)
+                rendered.save(comparison)
                 row[key] = comparison.relative_to(ROOT).as_posix()
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
         row["preview"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
@@ -992,7 +996,9 @@ def build(entry: Entry) -> dict[str, object]:
             return row
     elif kind in {"dat", "txt"}:
         content = (TABLES if kind == "dat" else CAPTIONS).get(name.upper())
-        if name in {"fontdat1", "fontdat2"}:
+        if name == "hauspos":
+            content = positions(ART)
+        elif name in {"fontdat1", "fontdat2"}:
             font = text_font(1)
             chars = [bytes([i]).decode("cp1252",errors="replace") for i in range(256)]
             metrics = []
@@ -1023,7 +1029,9 @@ def build(entry: Entry) -> dict[str, object]:
 
 
 def main() -> None:
+    district_atlas(ART)
     save_gallery(symbol_gallery(), ART / "menu-symbols.webp")
+    save_gallery(terrain_master(ART), ART / TERRAIN_MASTER)
     inventory: list[Entry] = json.loads((ROOT / "inventory.json").read_text())
     overlay: list[Entry] = json.loads((ROOT / "english-inventory.json").read_text())
     assert all(entry.get("edition") == "English" for entry in overlay)

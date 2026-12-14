@@ -200,42 +200,42 @@ Die Inselstraße ist wieder frei.*
 Ein Flugzeugunglück wurde gemeldet.*
 Ein Flugzeugunglück wurde gemeldet.*
 Ein Flugzeugunglück wurde gemeldet.*
-Neu eröffnet: Hafenkiosk Ost.*
-Neu eröffnet: Hafenkiosk Ost.*
-Neu eröffnet: Hafenkiosk Ost.*
-Neu eröffnet: Gartenpension Ost.*
-Neu eröffnet: Gartenpension Ost.*
-Neu eröffnet: Gartenpension Ost.*
-Neu eröffnet: Bootshaus Nord.*
-Neu eröffnet: Bootshaus Nord.*
-Neu eröffnet: Bootshaus Nord.*
-Neu eröffnet: Sonnenhof Nord.*
-Neu eröffnet: Sonnenhof Nord.*
-Neu eröffnet: Sonnenhof Nord.*
-Neu eröffnet: Sonnenhof West.*
-Neu eröffnet: Sonnenhof West.*
-Neu eröffnet: Sonnenhof West.*
-Neu eröffnet: Markthalle West.*
-Neu eröffnet: Markthalle West.*
-Neu eröffnet: Markthalle West.*
-Neu eröffnet: Gartenpension Hafen.*
-Neu eröffnet: Gartenpension Hafen.*
-Neu eröffnet: Gartenpension Hafen.*
-Neu eröffnet: Dünencafé Hafen.*
-Neu eröffnet: Dünencafé Hafen.*
-Neu eröffnet: Dünencafé Hafen.*
-Neu eröffnet: Fahrtenbüro Hafen.*
-Neu eröffnet: Fahrtenbüro Hafen.*
-Neu eröffnet: Fahrtenbüro Hafen.*
-Neu eröffnet: Inselwerft West.*
-Neu eröffnet: Inselwerft West.*
-Neu eröffnet: Inselwerft West.*
-Neu eröffnet: Riffbad Hafen.*
-Neu eröffnet: Riffbad Hafen.*
-Neu eröffnet: Riffbad Hafen.*
-Neu eröffnet: Bootshaus Hafen.*
-Neu eröffnet: Bootshaus Hafen.*
-Neu eröffnet: Bootshaus Hafen.*
+Neu eröffnet: Herrenhaus.*
+Neu eröffnet: Herrenhaus.*
+Neu eröffnet: Herrenhaus.*
+Neu eröffnet: Ferienvilla.*
+Neu eröffnet: Ferienvilla.*
+Neu eröffnet: Ferienvilla.*
+Neu eröffnet: Grandhotel Deco.*
+Neu eröffnet: Grandhotel Deco.*
+Neu eröffnet: Grandhotel Deco.*
+Neu eröffnet: Königshotel.*
+Neu eröffnet: Königshotel.*
+Neu eröffnet: Königshotel.*
+Neu eröffnet: Paradieshotel.*
+Neu eröffnet: Paradieshotel.*
+Neu eröffnet: Paradieshotel.*
+Neu eröffnet: Resort der Königin.*
+Neu eröffnet: Resort der Königin.*
+Neu eröffnet: Resort der Königin.*
+Neu eröffnet: Meeresclub.*
+Neu eröffnet: Meeresclub.*
+Neu eröffnet: Meeresclub.*
+Neu eröffnet: Dschungelclub.*
+Neu eröffnet: Dschungelclub.*
+Neu eröffnet: Dschungelclub.*
+Neu eröffnet: Einkaufszentrum.*
+Neu eröffnet: Einkaufszentrum.*
+Neu eröffnet: Einkaufszentrum.*
+Neu eröffnet: Grandrestaurant.*
+Neu eröffnet: Grandrestaurant.*
+Neu eröffnet: Grandrestaurant.*
+Neu eröffnet: Inselzoo.*
+Neu eröffnet: Inselzoo.*
+Neu eröffnet: Inselzoo.*
+Neu eröffnet: Wasserpark.*
+Neu eröffnet: Wasserpark.*
+Neu eröffnet: Wasserpark.*
 Neu eröffnet: Hangarflugplatz.*
 Neu eröffnet: Hangarflugplatz.*
 Neu eröffnet: Hangarflugplatz.*
@@ -248,12 +248,12 @@ Neu eröffnet: Inselflughafen.*
 Neu eröffnet: Fernflughafen.*
 Neu eröffnet: Fernflughafen.*
 Neu eröffnet: Fernflughafen.*
-Neu eröffnet: Fahrtenbüro Hang.*
-Neu eröffnet: Fahrtenbüro Hang.*
-Neu eröffnet: Fahrtenbüro Hang.*
-Neu eröffnet: Markthalle Hang.*
-Neu eröffnet: Markthalle Hang.*
-Neu eröffnet: Markthalle Hang.*
+Neu eröffnet: Fährterminal.*
+Neu eröffnet: Fährterminal.*
+Neu eröffnet: Fährterminal.*
+Neu eröffnet: Großhafen.*
+Neu eröffnet: Großhafen.*
+Neu eröffnet: Großhafen.*
 Gesucht wird ein Sponsor für Miss Holiday.*
 Gesucht wird ein Sponsor für Miss Holiday.*
 Gesucht wird ein Sponsor für Miss Holiday.*

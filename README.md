@@ -12,7 +12,9 @@ The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blend
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
-| [![Nine landmarks on a hillside by the river](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Terrace hotels and bungalows by a crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
+| [![Nine landmarks on a hillside by the river](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Terrace hotels beside the river and crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
+| **HD showcase map · Queen’s Resort and Marine Club** | **HD showcase map · Seaside villas and tennis stadium** |
+| [![Queen’s Resort and the Marine Club beside a river bend](screenshots/hd-resort-en.png)](screenshots/hd-resort-en.png) | [![Seaside villas, a tennis stadium, restaurant and boat landing](screenshots/hd-villas-en.png)](screenshots/hd-villas-en.png) |
 
 | English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
 | --- | --- |
@@ -30,7 +32,7 @@ The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blend
 | **German edition · Construction** | **English edition · Island challenges** |
 | [![Harbor bungalow preview in the German construction menu](screenshots/construction-de.png)](screenshots/construction-de.png) | [![English scenario list on the start screen](screenshots/scenarios-en.png)](screenshots/scenarios-en.png) |
 | **English edition · Hotel construction** | **German edition · Sabotage menu** |
-| [![Terrace hotel preview with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
+| [![Budget inn preview with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
 | **English edition · Terrace hotels** | **English edition · Ferry pier and construction sites** |
 | [![Terrace hotels with rooftop pools and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
 | **English edition · Island hills** | **English edition · Island parks** |
@@ -42,7 +44,9 @@ The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blend
 | **German edition · Westwind results** | **English edition · West wind results** |
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
-The four building atlases use 84 Blender renders plus the map palms. Curved roof tiles, parasol ribs and folded leaves cast shadows. The hotel pool has a ladder and striped parasols. Tire fenders, planks and mooring posts line the piers. Procedural textures and bump maps add grain to wood, pores to stone and joints to masonry. A sky gradient, roughness maps and clear coats shape reflections on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp). The game still shares sprites across some building types and orientations.
+The four building atlases cover 127 building and visitor entries. [Villas and hotels](art/island-lodgings.webp), [businesses and utilities](art/island-enterprises.webp), [ports](art/island-ports.webp), [event venues](art/island-events.webp) and [visitors](art/island-visitors.webp) use 60 views rendered at 1024 × 1024. Each structure spans its original footprint. The game assembles it from strips with individual height offsets and transparency masks.
+
+Curved roof tiles, parasol ribs and folded leaves cast shadows. The hotel pool has a ladder and striped parasols. Tire fenders, planks and mooring posts line the piers. Procedural textures and bump maps add grain to wood, pores to stone and joints to masonry. A sky gradient, roughness maps and clear coats shape reflections on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp).
 
 The [nine landmark models](art/landmark-renders.webp) use the same 8K grass and beach textures as the map. Look for the bells behind Pisa’s arcades, the clock faces on Big Ben and the entrance in the earthworks at Stonehenge. The gardens have folded leaves, coral and ivory blossoms and cypresses with individually modeled shoots. The [sports grounds](art/sports-facilities.webp) have tiled pool edges, ladders and woven tennis nets. The [park pond](screenshots/island-parks.png) sits under a red footbridge among lily pads. The [8192 × 3072 port sheet](art/port-renders.webp) supplies five ticket offices, an open pier and two control towers for the [63 airfield and harbor frames](art/flight-harbor-atlas.webp). Their dimensions and shared masks follow the original frame table.
 
@@ -54,6 +58,8 @@ The 270 [venue](art/venue-renders.webp) and [resort](art/resort-animations.webp)
 
 Ten [coconut palms](art/palm-renders.webp) rendered at 1638 × 1638 have folded fronds, curved ribs, fibrous trunks and exposed roots. The [8192 × 4096 grass render](art/grass.webp) supplies 180,000 folded blades in 30,000 clumps, clover and seed heads to the map, airfield verges and construction preview. Front-left lighting fades toward gentle slope edges and keeps steep hills in relief. The [8192 × 2048 coast sheet](art/coast.webp) pairs wind-rippled sand and ribbed shells with fractured volcanic rock and rounded stones.
 
+The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs all 15 road and 40 river tiles with [8× artwork](art/terrain-tiles.webp). Stone curbs follow the asphalt around bends. Riverbanks curve around pools and rapids. Shallow and deep water share a wave pattern that repeats across both tile axes.
+
 ## Browse the catalog
 
 Run from the repository root.
@@ -62,7 +68,7 @@ Run from the repository root.
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Filter the [asset browser](https://maci0.github.io/holiday-free-data/) by edition or format. Open a row to download files or compare full-resolution art with game-size graphics. The catalog links to all 29 Blender sheets, including [restaurants and shops](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS1.BMP), [lodgings and landmarks](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) and [menu icons](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP). The four building galleries assemble the game’s tiles and masks at native size in both color modes.
+Filter the [asset browser](https://maci0.github.io/holiday-free-data/) by edition or format. Choose an **Artwork sheet** to compare a full-resolution render with its game-size graphics. The catalog links to all 34 Blender sheets, including [hotels, shops and ports](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS1.BMP), [landmarks](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) and [menu icons](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP). The building and terrain galleries use the game’s tiles and masks at native size in both color modes.
 
 Choose an **Illustration** and select **Play animation** in the [auction](https://maci0.github.io/holiday-free-data/browser/?asset=AUKTBILD.BMP) or [TV studio](https://maci0.github.io/holiday-free-data/browser/?asset=TVBILD.BMP). The ten auction lots and five news illustrations use the same 125 × 125 crop as the game. Switch **24-bit color** off for indexed graphics. Audio pairs lossless masters with game sounds or rendered music. For a checkout, start the server above and open the [local browser](http://127.0.0.1:8000/browser/).
 
@@ -178,6 +184,11 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_rend
 blender -b --factory-startup --python-exit-code 1 --python scripts/palm_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/resort_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/village_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/lodgings_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/enterprises_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/ports_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/events_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/visitors_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/commercial_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/leisure_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/transport_render.py

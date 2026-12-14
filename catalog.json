@@ -60,7 +60,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "fc9fcbf3c08da41ab9efea7472dc94908522e84416f685520d69413e69cdd143"
+    "sha256": "ff688f3f9c05af1b748d47ca7b3ee182abb22c0723988386358ae7aca15845ae"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -249,7 +249,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
-    "sha256": "6c234ed072934186da8f2120b46d66f624983a52cfe987089ea67a4c482d0e50"
+    "sha256": "3d08024a84c150d92a064c3983b69f5c46744077b94b444d2201babc4868f84f"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "420d795252a2951e00b8798b13da1656240dcbc95d1a26068b917589d0d37b33"
+    "sha256": "ed1a184fd0edc48f435da5ebe456dedf405fe59266b67be57d29e6f41bb55c05"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -1886,68 +1886,82 @@
     "path": "GRAFIK/GFXGROU2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered grass, sand and rock with native slope masks and routes",
+    "method": "8× terrain, road and river artwork with native slope masks",
     "edition": "Shared",
-    "source": "art/grass.webp",
+    "source": "art/terrain-tiles.webp",
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
+      "Grass": "art/grass.webp",
       "Beach and basalt": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROU2.png",
+    "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROU2.comparison.png",
+    "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU2.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "e849121ecec41002e938a18c1b17c847c5846879a46e6387542976e69544e0e5"
+    "sha256": "c472803bb5bafd17a25f1330e5850040d5285c1eeedf8cf109bbaa68bbb8a6c3"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered grass, sand and rock with native slope masks and routes",
+    "method": "8× terrain, road and river artwork with native slope masks",
     "edition": "Shared",
-    "source": "art/grass.webp",
+    "source": "art/terrain-tiles.webp",
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
+      "Grass": "art/grass.webp",
       "Beach and basalt": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROU3.png",
+    "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROU3.comparison.png",
+    "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU3.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "e849121ecec41002e938a18c1b17c847c5846879a46e6387542976e69544e0e5"
+    "sha256": "c472803bb5bafd17a25f1330e5850040d5285c1eeedf8cf109bbaa68bbb8a6c3"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered grass, sand and rock with native slope masks and routes",
+    "method": "8× terrain, road and river artwork with native slope masks",
     "edition": "Shared",
-    "source": "art/grass.webp",
+    "source": "art/terrain-tiles.webp",
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
+      "Grass": "art/grass.webp",
       "Beach and basalt": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROUN.png",
+    "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROUN.comparison.png",
+    "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROUN.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "e849121ecec41002e938a18c1b17c847c5846879a46e6387542976e69544e0e5"
+    "sha256": "c472803bb5bafd17a25f1330e5850040d5285c1eeedf8cf109bbaa68bbb8a6c3"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered 3D restaurants, shops and ten island palms with projected shadows",
+    "method": "Prerendered 3D lodgings, enterprises, ports, event sites, visitors, restaurants, shops and palms",
     "edition": "Shared",
     "source": "art/commercial-buildings.webp",
     "detailSource": "art/palm-renders.webp",
     "renderSheets": {
       "Restaurants and terraces": "art/dining-facilities.webp",
-      "Island shops": "art/shop-facilities.webp"
+      "Island shops": "art/shop-facilities.webp",
+      "Island lodgings": "art/island-lodgings.webp",
+      "Island enterprises": "art/island-enterprises.webp",
+      "Ferry terminals and ports": "art/island-ports.webp",
+      "Decorations and event sites": "art/island-events.webp",
+      "Visitor groups": "art/island-visitors.webp"
     },
     "truecolor": "hd/GRAFIK/GFXHAUS1.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXHAUS1.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS1.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "b727bddc981ad7d1f078677afdced09b4e99157157821f38a8256b5fe995b665"
+    "sha256": "20863cc2b6031347037908fc8fbada0ae503bbef859737cb9e3caa5098d14745"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -2020,7 +2034,7 @@
     "truecolor": "hd/GRAFIK/GFXPALM2.png",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "810ac5cb42085a346a94f90987c33a0f987c6b678c8f63de36d24d6eb3c69da2"
+    "sha256": "3f2975a32d19575a5563ce09a28c946d85b61dafd13c6707842089d2e4f4ce2b"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -8511,7 +8525,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "86e445e449e1d76fc174f3e30fe1e38a5684665b0a2401ae8af11432d89ea8de"
+    "sha256": "1c9b7fcea665741e7caa065c98d65413457f6c23b802ef249cae5cac3c518cab"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -8556,7 +8570,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/TEXTE/NACHRICH.TXT",
-    "sha256": "fca653810e8b33b9cfcb41f77c6904897b6320fe61d9c80fb30ce58e65f2997f"
+    "sha256": "335376f77b185863d71bc073599fe9b06058132f32b35a2ad30ea687e3384d94"
   },
   {
     "path": "TEXTE/NAMEN.TXT",
@@ -8718,7 +8732,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "f8bf27bc8731bb6743f3488f0a9951d242f6220e68bde399aad33262b4a2f424"
+    "sha256": "3162886bd0128455d1d086172b7e9e44488ae46152ff18493fec019cdcaebf8c"
   },
   {
     "path": "DATA/BILANZ.DAT",
@@ -8907,7 +8921,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
-    "sha256": "6c234ed072934186da8f2120b46d66f624983a52cfe987089ea67a4c482d0e50"
+    "sha256": "3d08024a84c150d92a064c3983b69f5c46744077b94b444d2201babc4868f84f"
   },
   {
     "path": "DATA/HAUSPOS.DAT",
@@ -8916,7 +8930,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "420d795252a2951e00b8798b13da1656240dcbc95d1a26068b917589d0d37b33"
+    "sha256": "ed1a184fd0edc48f435da5ebe456dedf405fe59266b67be57d29e6f41bb55c05"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -12011,7 +12025,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "f13103967dd4367c35936e527778666fdb90881e22a8356d94e2fecf512a8987"
+    "sha256": "dc7fa8a50cb12bc34b8a44dcda3c3362b014ed0904f209a886051b7f00d092c6"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
@@ -12056,7 +12070,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/TEXTE/NACHRICH.TXT",
-    "sha256": "99fc6684870a430a5346576aff588cbd0e124e22e4b5aa9742b6a34e630f052e"
+    "sha256": "8207ba06591e73c4ad034d752ad9065529982f97716020c375beec4401ec2cfc"
   },
   {
     "path": "TEXTE/NAMEN.TXT",

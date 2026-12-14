@@ -13,10 +13,10 @@ Flussbrücke
 Dünenpalme
 Hafenbungalow
 Hafenbungalow
-Gartenhütte
-Gartenhütte
-Hafenkiosk Ost
-Gartenpension Ost
+Gartenvilla
+Gartenvilla
+Herrenhaus
+Ferienvilla
 Dünencafé
 Fischbude
 Souvenirkiosk
@@ -24,20 +24,20 @@ Bäckerei
 Gartenpavillon
 Strandspielplatz
 Buchtterrasse
-Wasserstation Ost
-Gartenhalle Ost
-Nordpier Ost
+Offroad-Verleih
+Luxusautoverleih
+Recyclinghof
 Moai-Statuen
 Stonehenge
-Kanalhaus Ost
-Strandhaus Nord
-Hafenkiosk Nord
+Baustelle
+Kraftwerk
+Kläranlage
 Strandbühne
 Freiheitsstatue
-Fahrtenbüro Nord
+Feriengäste
 Schiefer Turm
-Bootshaus Nord
-Sonnenhof Nord
+Grandhotel Deco
+Königshotel
 Inselpiste
 Inselpiste
 Küstenflugplatz
@@ -52,28 +52,28 @@ Fernflughafen
 Fernflughafen
 Seebrücke
 Terrassenhotel
-Bootshaus West
-Sonnenhof West
-Markthalle West
+Inselpension
+Paradieshotel
+Resort der Königin
 Strandmode
 Strandplatz
 Obststand
 Eiffelturm
 Glasbistro
-Inselwerft West
+Grandrestaurant
 Markthalle
 Hotelpool
 Sportanlage
-Gartenpension Hafen
-Dünencafé Hafen
-Fahrtenbüro Hafen
-Riffbad Hafen
-Bootshaus Hafen
+Meeresclub
+Dschungelclub
+Einkaufszentrum
+Inselzoo
+Wasserpark
 Feinkostladen
 Botanischer Garten
 Strandkarussell
 Amphitheater
-Schifffahrtsmuseum
+Seefahrtsmuseum
 Blumenbeet
 Brunnenplatz
 Palmenhain
@@ -90,39 +90,39 @@ Fähranleger
 Fähranleger
 Fähranleger
 Fähranleger
-Nordpier Riff
-Leuchtturm Riff
-Inselwerft Riff
-Kanalhaus Riff
-Strandhaus Hang
-Hafenkiosk Hang
-Gartenpension Hang
-Dünencafé Hang
-Fahrtenbüro Hang
-Riffbad Hang
-Bootshaus Hang
-Sonnenhof Hang
-Markthalle Hang
-Buchtterrasse Hang
-Wasserstation Hang
-Gartenhalle Hang
+Bootssteg
+Bootssteg
+Bootssteg
+Bootssteg
+Kleinhafen
+Kleinhafen
+Kleinhafen
+Kleinhafen
+Fährterminal
+Fährterminal
+Fährterminal
+Fährterminal
+Großhafen
+Großhafen
+Großhafen
+Großhafen
 Sphinx
 Surfverleih
 Big Ben
-Kanalhaus Hang
-Strandhaus Dünen
-Hafenkiosk Dünen
-Gartenpension Dünen
-Dünencafé Dünen
-Fahrtenbüro Dünen
-Riffbad Dünen
-Bootshaus Dünen
-Sonnenhof Dünen
-Markthalle Dünen
-Buchtterrasse Dünen
-Wasserstation Dünen
-Gartenhalle Dünen
-Nordpier Dünen
+Tennisstadion
+Tennis-Inselcup
+Strandarena
+Strandarena
+Strandarena
+Strandarena
+Surfmeisterschaft
+Surfmeisterschaft
+Surfmeisterschaft
+Surfmeisterschaft
+Mode-Laufsteg
+Mode-Laufsteg
+Inselkönigin
+Inselkönigin
 Pyramide
 Brandenburger Tor
 ***
@@ -141,10 +141,10 @@ Flussbrücke
 Dünenpalme
 Hafenbungalow
 Hafenbungalow
-Gartenhütte
-Gartenhütte
-Hafenkiosk Ost
-Gartenpension Ost
+Gartenvilla
+Gartenvilla
+Herrenhaus
+Ferienvilla
 Dünencafé
 Fischbude
 Souvenirkiosk
@@ -152,20 +152,20 @@ Bäckerei
 Gartenpavillon
 Strandspielplatz
 Buchtterrasse
-Wasserstation Ost
-Gartenhalle Ost
-Nordpier Ost
+Offroad-Verleih
+Luxusautoverleih
+Recyclinghof
 Moai-Statuen
 Stonehenge
-Kanalhaus Ost
-Strandhaus Nord
-Hafenkiosk Nord
+Baustelle
+Kraftwerk
+Kläranlage
 Strandbühne
 Freiheitsstatue
-Fahrtenbüro Nord
+Feriengäste
 Schiefer Turm
-Bootshaus Nord
-Sonnenhof Nord
+Grandhotel Deco
+Königshotel
 Inselpiste
 Inselpiste
 Küstenflugplatz
@@ -180,23 +180,23 @@ Fernflughafen
 Fernflughafen
 Seebrücke
 Terrassenhotel
-Bootshaus West
-Sonnenhof West
-Markthalle West
+Inselpension
+Paradieshotel
+Resort der Königin
 Strandmode
 Strandplatz
 Obststand
 Eiffelturm
 Glasbistro
-Inselwerft West
+Grandrestaurant
 Markthalle
 Hotelpool
 Sportanlage
-Gartenpension Hafen
-Dünencafé Hafen
-Fahrtenbüro Hafen
-Riffbad Hafen
-Bootshaus Hafen
+Meeresclub
+Dschungelclub
+Einkaufszentrum
+Inselzoo
+Wasserpark
 Feinkostladen
 Botanischer Garten
 Strandkarussell
@@ -218,39 +218,39 @@ Fähranleger
 Fähranleger
 Fähranleger
 Fähranleger
-Nordpier Riff
-Leuchtturm Riff
-Inselwerft Riff
-Kanalhaus Riff
-Strandhaus Hang
-Hafenkiosk Hang
-Gartenpension Hang
-Dünencafé Hang
-Fahrtenbüro Hang
-Riffbad Hang
-Bootshaus Hang
-Sonnenhof Hang
-Markthalle Hang
-Buchtterrasse Hang
-Wasserstation Hang
-Gartenhalle Hang
+Bootssteg
+Bootssteg
+Bootssteg
+Bootssteg
+Kleinhafen
+Kleinhafen
+Kleinhafen
+Kleinhafen
+Fährterminal
+Fährterminal
+Fährterminal
+Fährterminal
+Großhafen
+Großhafen
+Großhafen
+Großhafen
 Sphinx
 Surfverleih
 Big Ben
-Kanalhaus Hang
-Strandhaus Dünen
-Hafenkiosk Dünen
-Gartenpension Dünen
-Dünencafé Dünen
-Fahrtenbüro Dünen
-Riffbad Dünen
-Bootshaus Dünen
-Sonnenhof Dünen
-Markthalle Dünen
-Buchtterrasse Dünen
-Wasserstation Dünen
-Gartenhalle Dünen
-Nordpier Dünen
+Tennisstadion
+Tennis-Inselcup
+Strandarena
+Strandarena
+Strandarena
+Strandarena
+Surfmeisterschaft
+Surfmeisterschaft
+Surfmeisterschaft
+Surfmeisterschaft
+Mode-Laufsteg
+Mode-Laufsteg
+Inselkönigin
+Inselkönigin
 Pyramide
 Brandenburger Tor
 ***
