@@ -197,6 +197,10 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
             tail = ((2.05, 10.7), (2.70, 10.7), (2.50, 11.8), (1.60, 12.8), (1.25, 12.8), (1.82, 11.8))
             draw.polygon([(round(x * scale), round(y * scale)) for x, y in tail], fill=255)
         return mask.crop((0, 0, 12 * scale, 14 * scale))
+    if scale > 1 and char == "0":
+        draw.rounded_rectangle((scale, 2 * scale, 7 * scale - 1, 11 * scale - 1),
+                               radius=5 * scale // 2, width=scale, outline=255)
+        return mask.crop((0, 0, 12 * scale, 14 * scale))
     if scale > 1 and char == "J":
         # Match the native cap height and curved hook in the enlarged proof.
         draw.rectangle((0, 2*scale, 3*scale-1, 3*scale-1), fill=255)
@@ -257,19 +261,20 @@ PIXEL_ROWS = {
     "£": (2, "...### ..#...# ..# ..# .#### ..# ..# ..# .######"),
     "M": (2, ".#......# .##....## .#.#..#.# .#.#..#.# .#..##..# .#......# .#......#"),
     "N": (2, ".#.....# .##....# .#.#...# .#.#...# .#..#..# .#...#.# .#...#.# .#....## .#.....#"),
-    "Q": (8, ".#..#..# ..#..## ...##.# .......# ."),
+    "Q": (8, ".#.....# ..#..## ...#### .......# ."),
     "X": (2, "#.....#"),
     "ß": (4, ".#..# .#.# .#..# .#...# .#....# .#....# .#.###"),
     **dict.fromkeys("bp", (4, ".#.### .##...# .#....# .#....# .#....# .##...# .#.###")),
     **dict.fromkeys("dq", (4, "..###.# .#...## .#....# .#....# .#....# .#...## ..###.#")),
     "g": (4, "..###.# .#...## .#....# .#....# .#....# .#...## ..###.# ......# .#....# ..####"),
     "m": (4, ".#.##..## .##..##..#"),
+    **dict.fromkeys("eéè", (9, ".#...# ..###")),
 }
 
 BOWL_CORNERS = {
     **dict.fromkeys("aàu", ((5, 9),)),
     "o": ((2, 5), (5, 5), (2, 9), (5, 9)),
-    **dict.fromkeys("eéè", ((2, 5), (5, 5), (2, 9))),
+    **dict.fromkeys("eéè", ((2, 5), (5, 5))),
     **dict.fromkeys("cç", ((2, 5), (2, 9))),
     "U": ((2, 9), (6, 9)),
     "2": ((5, 3),),
@@ -496,7 +501,7 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
         "haitauch": "HAI",
         "miss": "MSBIKINI",
         "oel": "OELPEST",
-        "piranhas": "SAPIRANH",
+        "piranhas": "PIRANISZ",
         "pleite": "SPPLEI",
         "ratten": "SARATTE",
         "saufbier": "ARBFAUL",

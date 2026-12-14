@@ -159,7 +159,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/FILENAME.DAT",
-    "sha256": "474c81381661ea94386dc78d4bd9dbff87e70d28947aeb88f9ea60603a521a5b"
+    "sha256": "35976a463c15c7be56f2e0418a2ed2c68a9e314ada0bc0665b13270d95921b98"
   },
   {
     "path": "DATA/FILMNAME.DAT",
@@ -500,11 +500,11 @@
     "status": "draft",
     "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
-    "source": "art/lagoon-piranhas.webp",
+    "source": "art/pool-inspection.webp",
     "preview": "browser/previews/de/FILMHI/Piranhas.webm",
     "poster": "browser/previews/de/FILMHI/Piranhas.png",
     "file": "pack/FILMHI/Piranhas.avi",
-    "sha256": "3cf31a4ee15d01b387362699c75d7d003e35c5e61d989251503b131490fce97a"
+    "sha256": "9d583f6bbb6a255e1f83ec931b8565c61871ff749b55d56b299dffc527e0482b"
   },
   {
     "path": "FILMHI/Pleite.avi",
@@ -776,11 +776,11 @@
     "status": "draft",
     "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
-    "source": "art/lagoon-piranhas.webp",
+    "source": "art/pool-inspection.webp",
     "preview": "browser/previews/de/FILMLO/Piranhas.webm",
     "poster": "browser/previews/de/FILMLO/Piranhas.png",
     "file": "pack/FILMLO/Piranhas.avi",
-    "sha256": "3cf31a4ee15d01b387362699c75d7d003e35c5e61d989251503b131490fce97a"
+    "sha256": "9d583f6bbb6a255e1f83ec931b8565c61871ff749b55d56b299dffc527e0482b"
   },
   {
     "path": "FILMLO/Pleite.avi",
@@ -925,7 +925,7 @@
     "truecolor": "hd/GRAFIK/AUKTANIM.png",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
-    "sha256": "6595197f0333bf173736b9520c75173b06d6ee9b4709f72104762aa2dbe77559"
+    "sha256": "cf4fbeed33e4c22706f3bc278fa60f33fec210e99f1ba47459780f4b454eb364"
   },
   {
     "path": "GRAFIK/AUKTBILD.BMP",
@@ -941,7 +941,7 @@
     "truecolor": "hd/GRAFIK/AUKTBILD.png",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
-    "sha256": "d00cf9328a0ab85fe1957b64094cbda3c4ea85ce8e363ed34f00539240bd71a1"
+    "sha256": "0488714252c32eaf178fd78605007e6c1a3dfe8c4883ccb6e311c7bb66cbb057"
   },
   {
     "path": "GRAFIK/AUKTFENS.BMP",
@@ -1025,7 +1025,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "b270e5d513901e7ab94fba7545204691dca360b975a0e7b2dedb0694565d57b7"
+    "sha256": "599e3ec915193273ec853809a5b2afcd766052713039fc4d3df88e270d6c0ed5"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -1063,7 +1063,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN1.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "65804756fb157085cbdfe54389a81012bcb5838334f2d6fcfcfa8c3cec7241f1"
+    "sha256": "4126b035c2317c3e3e8bac8a5d682e1ce69d90642ba34b7e03504a63ae1ee59e"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -1075,7 +1075,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN2.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "34bb77d44bd647e11de29867d0fbae802183ed87eabcbbb115fb359a1fdd5ad8"
+    "sha256": "48bc1031a333b194f6591e96d1fd1b2683b196a64a0775644e7b0f1db3c99fd0"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1253,7 +1253,7 @@
     "source": "art/control-bmbutpre.webp",
     "preview": "browser/previews/de/GRAFIK/BMBUTPRE.png",
     "file": "pack/GRAFIK/BMBUTPRE.BMP",
-    "sha256": "d126ddd66d5a3babc28ba6e83a83872c87a5eee5df479c73472838ce030b5cc7"
+    "sha256": "05491eb87870481ecf4d21354dc465362493adb08b7df1337394e6f6ef4fbce7"
   },
   {
     "path": "GRAFIK/BMDOWNPR.BMP",
@@ -1656,7 +1656,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "5b219a00f83c5536fbde5e0a103de3ea05bbae53a1f8eaec2cf97bbbb8335c51"
+    "sha256": "7679711d0c645d5fdfde34237268c03061c4e13cf3b79a40aa3d9984cdf0ed32"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -1783,7 +1783,7 @@
     "source": "art/finance-geldbil.webp",
     "preview": "browser/previews/de/GRAFIK/GELDBIL.png",
     "file": "pack/GRAFIK/GELDBIL.BMP",
-    "sha256": "4c9bc730049e96eae9f924bcc503bfd2f92dacbe039e014d92d301d17741e197"
+    "sha256": "8681b794ed89f355bcc5d6cad0d6798e1a8cd78d5ad86204a1d4d69443188310"
   },
   {
     "path": "GRAFIK/GELDCH.BMP",
@@ -1818,7 +1818,7 @@
     "truecolor": "hd/GRAFIK/GELDFIN.png",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
-    "sha256": "80bee9a31d9c80a388660bcc5d85245cba43009222c9054728e26e2474c4a994"
+    "sha256": "19aedc5df9d05d203250d03e0fd72e43a840de3c55397f341aa7a3a72b240742"
   },
   {
     "path": "GRAFIK/GELDMENU.BMP",
@@ -1830,7 +1830,7 @@
     "truecolor": "hd/GRAFIK/GELDMENU.png",
     "preview": "browser/previews/de/GRAFIK/GELDMENU.png",
     "file": "pack/GRAFIK/GELDMENU.BMP",
-    "sha256": "5dd35f9f27964245ef257be0b4244d3e69a4b3defbe9d4be5a33cd7cf36841be"
+    "sha256": "e61cb10bfaa2efe8d99575bdb28be2b16f1947185d619e858bd2d0ed84bd615a"
   },
   {
     "path": "GRAFIK/GELDMEPR.BMP",
@@ -1842,7 +1842,7 @@
     "truecolor": "hd/GRAFIK/GELDMEPR.png",
     "preview": "browser/previews/de/GRAFIK/GELDMEPR.png",
     "file": "pack/GRAFIK/GELDMEPR.BMP",
-    "sha256": "f38ae7e22745aeb5cb6b0cfae498b94d263a7fba66a6b5c620dddac7c4e48159"
+    "sha256": "8294401a22948b58ff99d205b62cddaecd58da439c29f3bfaa90c3ecb9be2ae1"
   },
   {
     "path": "GRAFIK/GELDSTAT.BMP",
@@ -1853,7 +1853,7 @@
     "source": "art/finance-geldstat.webp",
     "preview": "browser/previews/de/GRAFIK/GELDSTAT.png",
     "file": "pack/GRAFIK/GELDSTAT.BMP",
-    "sha256": "6fca749d8c75d35e5f54068308181a39aef3356e7daee144ecc3c2f1764b34a8"
+    "sha256": "409a3fd9fcee115dd6832708b900228b5185959ecc85ef0659c2216a9baa33ff"
   },
   {
     "path": "GRAFIK/GELDUEB.BMP",
@@ -1878,7 +1878,7 @@
     "truecolor": "hd/GRAFIK/GFXFLUG.png",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "d4e8863869c01085ccb624c4d9be9054c985ddd7fffd07b38c2a0da3e4c2cb29"
+    "sha256": "8dd7e4f44571e8c9b58310d91db54741c0565695b91744f227a195c51c5ee989"
   },
   {
     "path": "GRAFIK/GFXGROU2.BMP",
@@ -1939,7 +1939,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS1.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "efedcf4710e12b854867b0888aa87784444b3e65ffd56220735ada3d87ffbca4"
+    "sha256": "e5f5118dc16d7ca655e5698809c44ab597327b6d0ce520293c8e3ff2ec36844e"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1952,7 +1952,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS5.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "86ef6438395d9a01291c45ac7279b7312c7cfde89c13c9b696635c4a332e14e4"
+    "sha256": "5a2267c3ed42cc8b39ce566503fbe593581c24c9b3d879dde9927de773300267"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -1965,7 +1965,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS6.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "162ace53061bd314e6f911af1862d38c5eb034768e2eb66014f2708cb4ebfd1b"
+    "sha256": "32aa08e0ff0978c2f1b94f41e272d5c2758138f15e94d6a62329d6525f819f60"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -1981,7 +1981,7 @@
     "truecolor": "hd/GRAFIK/GFXHAUS9.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "324fc8459c8093e114dce377ea18975ca7922cc7564a730bdb33704fab10e53f"
+    "sha256": "34d9b73ad0d2fa422e7064416fc39f4bee0f29e07f0ecd296a0488fd1822d630"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -2026,7 +2026,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/GROUNDAN.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
-    "sha256": "90f332dd19aaac3cb7f0810c3c36248df7773d6a3fd1faa7875e5dea23cf2a79"
+    "sha256": "a6cf741bddb3fe498918148dfdbcab4993476db18587b96c78ce9d9d060466f2"
   },
   {
     "path": "GRAFIK/HAI.BMP",
@@ -2810,7 +2810,7 @@
     "source": "art/settings-optch.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCH.png",
     "file": "pack/GRAFIK/OPTCH.BMP",
-    "sha256": "f40b6bf2c6b3f035016808e4557b748b91846e8c0520e29b1f01be3f8666e2d1"
+    "sha256": "b4ce73f8cbb5dbbf49a6ba6a4f33f0bbf50e13c9d132ba709fe7c62be6b29c2c"
   },
   {
     "path": "GRAFIK/OPTCHPR.BMP",
@@ -2821,7 +2821,7 @@
     "source": "art/settings-optchpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTCHPR.png",
     "file": "pack/GRAFIK/OPTCHPR.BMP",
-    "sha256": "2431f3fb682d9d07d833f5ce5f72e429fd49c23e92394bdeb35a29e865c95142"
+    "sha256": "91190bd4c439bbe1728c464d7279a545e95a11dd52b4117500555d77ebd1f06a"
   },
   {
     "path": "GRAFIK/OPTIONEN.BMP",
@@ -2833,7 +2833,7 @@
     "truecolor": "hd/GRAFIK/OPTIONEN.png",
     "preview": "browser/previews/de/GRAFIK/OPTIONEN.png",
     "file": "pack/GRAFIK/OPTIONEN.BMP",
-    "sha256": "b7474688eed64441eababe6bd214bd3042d1f0242897646a6a7462e9c55419e6"
+    "sha256": "ddfd89fd11163d0fa2914c4b52228c6d348f65d4ffdff909e88c0e3aa5e745a3"
   },
   {
     "path": "GRAFIK/OPTKN.BMP",
@@ -2844,7 +2844,7 @@
     "source": "art/settings-optkn.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKN.png",
     "file": "pack/GRAFIK/OPTKN.BMP",
-    "sha256": "544e1a7bfb8ac299d86d7e285d7ccd472c5da1c0e71be14a161eadf303c12503"
+    "sha256": "fa9460e719f76e91714792c5fd4230a6e0b5d952d95eb9040dc55403492e277f"
   },
   {
     "path": "GRAFIK/OPTKNPR.BMP",
@@ -2855,7 +2855,7 @@
     "source": "art/settings-optknpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKNPR.png",
     "file": "pack/GRAFIK/OPTKNPR.BMP",
-    "sha256": "6d3219f946ceea60d18338dff1c48a23b3f0af593c50636673dde8c63bdd1003"
+    "sha256": "92052a556b2eb5a708e396bfcb083c3ec695078f99240e4f4e302d8607cfb8f7"
   },
   {
     "path": "GRAFIK/OPTLI.BMP",
@@ -2901,7 +2901,7 @@
     "source": "art/settings-optra.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRA.png",
     "file": "pack/GRAFIK/OPTRA.BMP",
-    "sha256": "9b993ef5ad975de3379a4f8834f07023ec0c720bb96640e76088820b85b9a31d"
+    "sha256": "cbe2c9cb7dfd7b42d588c37c8c0472b338d79cc062400fa5883820bef8156b6f"
   },
   {
     "path": "GRAFIK/OPTRAPR.BMP",
@@ -2912,7 +2912,7 @@
     "source": "art/settings-optrapr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTRAPR.png",
     "file": "pack/GRAFIK/OPTRAPR.BMP",
-    "sha256": "489fc9fbe9819f94dc50fbc489ca5a6b050375deab7e429ffc15f8adc522f460"
+    "sha256": "5eb0a10d188863fb58c7ae09fe72131895f94e0efc29d5d88ec4e7cd8c95a3a6"
   },
   {
     "path": "GRAFIK/OPTRE.BMP",
@@ -2957,7 +2957,7 @@
     "source": "art/settings-opttop.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOP.png",
     "file": "pack/GRAFIK/OPTTOP.BMP",
-    "sha256": "6e093412eba72c9e127339ec76f8dc74d310330e0ff4787f2009bee02b6ceadc"
+    "sha256": "ee56bdede21ef53b204e9fc73e0c0bc24d405f7b691353ef02811a86455785bd"
   },
   {
     "path": "GRAFIK/OPTTOPPR.BMP",
@@ -2968,7 +2968,7 @@
     "source": "art/settings-opttoppr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOPPR.png",
     "file": "pack/GRAFIK/OPTTOPPR.BMP",
-    "sha256": "e8e4cd2730c62c32eb757995cc5a1624f0792289c3c27aa29f583122e40c1bc4"
+    "sha256": "db199612c5c2cbc4304442a13c0ca9d890f3315c9b2a7d94a4778494dee2d025"
   },
   {
     "path": "GRAFIK/OSTER.BMP",
@@ -3029,7 +3029,7 @@
     "truecolor": "hd/GRAFIK/PIRANIA.png",
     "preview": "browser/previews/de/GRAFIK/PIRANIA.png",
     "file": "pack/GRAFIK/PIRANIA.BMP",
-    "sha256": "d847f42f9b7deb72bf75d06b1187b0ccc479d479d6d679a6e87f3921f11f4f97"
+    "sha256": "fe5b7d626c6c9e50683ee90fca96278554c3695b2053c4137bcf70c64305a205"
   },
   {
     "path": "GRAFIK/PIRANIGW.BMP",
@@ -3053,7 +3053,7 @@
     "truecolor": "hd/GRAFIK/PIRANISZ.png",
     "preview": "browser/previews/de/GRAFIK/PIRANISZ.png",
     "file": "pack/GRAFIK/PIRANISZ.BMP",
-    "sha256": "1ef1287b25ab533f4ad835344c941bcfb00bd8f3a4fa16b9dd6a32ff08096e17"
+    "sha256": "207daaf706931e8a81379c712957bad38ff07c36048a8366f1bebb38db2037b8"
   },
   {
     "path": "GRAFIK/POOLUNF.BMP",
@@ -3345,11 +3345,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/closed-shark-beach.webp",
+    "source": "art/reef-decoy.webp",
     "truecolor": "hd/GRAFIK/SAHAI.png",
     "preview": "browser/previews/de/GRAFIK/SAHAI.png",
     "file": "pack/GRAFIK/SAHAI.BMP",
-    "sha256": "f3df305d11dd20cb9ede27942843aba7a55352e04592a6815bc37a58bca245ca"
+    "sha256": "cf0a2b47e59a1c9c6226395b42ad2678b2a5474111f1ebb7661c2f7e4900e72b"
   },
   {
     "path": "GRAFIK/SAHAIGW.BMP",
@@ -3385,7 +3385,7 @@
     "truecolor": "hd/GRAFIK/SAHAITAU.png",
     "preview": "browser/previews/de/GRAFIK/SAHAITAU.png",
     "file": "pack/GRAFIK/SAHAITAU.BMP",
-    "sha256": "a4c9d886dec0ec194d8521366f6668ef2369d5c9c9a5f257a5be1256281fea41"
+    "sha256": "733dd90991c21014d630aa99887b5ec3e20059daf9b9018e3b7940c4a27ab540"
   },
   {
     "path": "GRAFIK/SAMENU.BMP",
@@ -3429,11 +3429,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/lagoon-piranhas.webp",
+    "source": "art/lagoon-splash.webp",
     "truecolor": "hd/GRAFIK/SAPIRANH.png",
     "preview": "browser/previews/de/GRAFIK/SAPIRANH.png",
     "file": "pack/GRAFIK/SAPIRANH.BMP",
-    "sha256": "cee3d4bd34dc7594b66a32a3686bd0efbb57a7258338770d204e3ede30870894"
+    "sha256": "ab98b9bd5c2a40f524436be7ee35bb25e2f238aba5f220901915c731f13bb0fb"
   },
   {
     "path": "GRAFIK/SAPIRASZ.BMP",
@@ -3625,7 +3625,7 @@
     "truecolor": "hd/GRAFIK/SCHAITAU.png",
     "preview": "browser/previews/de/GRAFIK/SCHAITAU.png",
     "file": "pack/GRAFIK/SCHAITAU.BMP",
-    "sha256": "3465f99c9cc2eb6536f38d12387db0c4962efd480f6e8456296c2097997d7487"
+    "sha256": "733dd90991c21014d630aa99887b5ec3e20059daf9b9018e3b7940c4a27ab540"
   },
   {
     "path": "GRAFIK/SCHAIVOR.BMP",
@@ -3637,7 +3637,7 @@
     "truecolor": "hd/GRAFIK/SCHAIVOR.png",
     "preview": "browser/previews/de/GRAFIK/SCHAIVOR.png",
     "file": "pack/GRAFIK/SCHAIVOR.BMP",
-    "sha256": "0c35c952e41f52aae11c7d0bfdd3231722dba6917115b45b5987c88d81149ded"
+    "sha256": "8b83c650b492c0407941fdafc8dd6c894dbfda7f00a40d6a7393acad194d0f2d"
   },
   {
     "path": "GRAFIK/SCHIEF.BMP",
@@ -4172,7 +4172,7 @@
     "source": "art/control-stkn.webp",
     "preview": "browser/previews/de/GRAFIK/STKN.png",
     "file": "pack/GRAFIK/STKN.BMP",
-    "sha256": "8e677632043909c737005ee455d0fc9ba3862b9eda5f1cbc14afe274e9bdfc40"
+    "sha256": "083db1e08988b1a3020af2aab128e25ee78ac95cb2225c2b7c52adb36d48ed89"
   },
   {
     "path": "GRAFIK/STKNPR.BMP",
@@ -4183,7 +4183,7 @@
     "source": "art/control-stknpr.webp",
     "preview": "browser/previews/de/GRAFIK/STKNPR.png",
     "file": "pack/GRAFIK/STKNPR.BMP",
-    "sha256": "8a2792c3f688f233531c7a268ff449b5a098747063a05aa786d0e608b49ec50f"
+    "sha256": "9417b78fd9d6e2ca445dae897cb0a34e187fdc224e176ba0fe8fe5464d1932a0"
   },
   {
     "path": "GRAFIK/STLILA.BMP",
@@ -4472,7 +4472,7 @@
     "truecolor": "hd/GRAFIK/TVANIM.png",
     "preview": "browser/previews/de/GRAFIK/TVANIM.png",
     "file": "pack/GRAFIK/TVANIM.BMP",
-    "sha256": "7e76182fd58486798d0e887ee788731d7f9bfab0ac29e0569a8f8796e96c3f2c"
+    "sha256": "94922cb63c2175f8ef968fc8916981d1bef329b2f818ba64237f0ded7efb5075"
   },
   {
     "path": "GRAFIK/TVBILD.BMP",
@@ -4485,7 +4485,7 @@
     "truecolor": "hd/GRAFIK/TVBILD.png",
     "preview": "browser/previews/de/GRAFIK/TVBILD.png",
     "file": "pack/GRAFIK/TVBILD.BMP",
-    "sha256": "a3efafb745ab75b39d1f698bab59744f0b1713fcb0af55181e68e0094118f91f"
+    "sha256": "c45301adeec78fe7792a5a752eaa49ed4e9c68280401bf6c05c9a1f3dd95721e"
   },
   {
     "path": "GRAFIK/TVKNOPF.BMP",
@@ -8791,7 +8791,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/FILENAME.DAT",
-    "sha256": "474c81381661ea94386dc78d4bd9dbff87e70d28947aeb88f9ea60603a521a5b"
+    "sha256": "35976a463c15c7be56f2e0418a2ed2c68a9e314ada0bc0665b13270d95921b98"
   },
   {
     "path": "DATA/FILMNAME.DAT",

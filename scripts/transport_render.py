@@ -20,6 +20,7 @@ from landmark_render import (
     render_frame,
     save_sheet,
     sphere,
+    weather_surface,
 )
 from palm_render import palm
 from resort_render import flower_box, pantiles
@@ -120,13 +121,64 @@ def entrance(m: Model, t, color):
         m.beam(color, (3.34, 0.5 * i, 4.57), (0.1, 0.5 * i, 5.21), 0.53, t, depth=0.21)
 
 
+def terminal_finishes() -> None:
+    material("marble", "#ece1c9", rough=.79, grain=1.6, vary=.12)
+    material("brick", "#b7593e", rough=.83, grain=1.4, blocks=.47)
+    material("paving", "#aca69b", rough=.87, grain=2.8, blocks=1.25)
+    material("asphalt", "#53565b", rough=.91, grain=5.2)
+    material("enamel", "#214770", rough=.34, grain=2.3, metal=.18)
+    material("zinc", "#78969b", rough=.43, grain=3.2, metal=.45)
+    material("rubber", "#202728", rough=.92, grain=3.4)
+    for name, stain, scale, amount, relief in (
+        ("paving", "#827567", .54, .25, .026),
+        ("marble", "#c5b592", .63, .16, .034),
+        ("brick", "#843d31", .94, .22, .025),
+        ("asphalt", "#777169", 1.3, .3, .019),
+    ):
+        weather_surface(name, stain, scale, amount, relief)
+
+
+def apron(m: Model, t: Matrix, apron_depth: float) -> None:
+    length = 14.5
+    m.box("rubber", (5.5, -length, -.25), (6 + apron_depth, length, .13), t)
+    m.box("paving", (5.5, -length, .1), (6 + apron_depth, length, .32), t)
+    for y in range(-int(length) + 1, int(length), 3):
+        m.box("asphalt", (8.7, y-.055, .319), (6 + apron_depth-.13, y+.055, .336), t)
+    for y in (-length + 2, length - 2):
+        m.box("asphalt", (8.7, y-1.2, .31), (6 + apron_depth-.12, y+1.2, .36), t)
+        for i in range(4):
+            m.box("golden", (8.76, y-1.02+i*.59, .36), (6+apron_depth-.22, y-.79+i*.59, .39), t)
+    for y in (-length+1, 0, length-1):
+        m.frustum("zinc", (6+apron_depth-.32, y), .32, 1.38, .24, .18, 12, t)
+        m.frustum("ivory", (6+apron_depth-.32, y), 1.37, 1.55, .21, .17, 12, t)
+
+
+def terminal_sign(m: Model, t: Matrix, z: float) -> None:
+    m.box("zinc", (0, -2.36, z-.85), (.2, 2.36, z+.85), t)
+    m.box("enamel", (.18, -2.25, z-.74), (.27, 2.25, z+.74), t)
+    # Side-on aircraft pictogram cut into a contrasting enamel panel.
+    for a, b, width in (
+        ((.28, -1.46, z-.34), (.28, 1.5, z+.21), .27),
+        ((.28, -.57, z+.63), (.28, .43, z-.49), .32),
+        ((.28, -1.37, z+.19), (.28, -.99, z-.26), .19),
+    ):
+        m.beam("ivory", a, b, width, t, depth=.14)
+
+
 def terminal(m: Model, tier: int):
     t = place(angle=0.35)
     color = ("navy", "lagoon", "clay", "ivory", "lagoon")[tier]
     m.box("paving", (-6.3, -14.5, 0), (7.4, 14.5, 0.35), t)
+    apron(m, t, 5.6 if tier >= 3 else 4.9)
+    m.box("coping", (-6.14, -14.12, .34), (6.16, 14.12, .72), t)
     m.box("brick" if tier == 2 else "marble", (-6, -14, 0.35), (6, 14, 6.85), t)
     glazing(m, t @ place(-0.3, 14, 0, pi / 2), 2, True)
+    terminal_sign(m, t @ place(6.72 if tier == 2 else 6.08), 6.1)
     if tier == 2:
+        m.box("rubber", (6.07, -5.65, .72), (6.22, 5.65, 4.22), t)
+        for y in range(-5, 6):
+            m.box("zinc", (6.11, y-.08, .7), (6.34, y+.08, 4.3), t)
+        m.box("slate", (6.16, -5.73, 4.12), (6.4, 5.73, 4.4), t)
         for y in (-6.8, 6.8):
             m.box("bronze", (6, y - 6.4, 0.3), (6.1, y + 6.4, 6), t)
             for j in range(-6, 7):
@@ -153,6 +205,12 @@ def terminal(m: Model, tier: int):
         return
     glazing(m, t @ place(6), 7, tier == 1, tier == 1)
     entrance(m, t @ place(6.02), "clay" if tier > 0 else "navy")
+    for y in (-10.85, 10.85):
+        m.box("zinc", (6.22, y-.32, .73), (6.84, y+.32, 4.93), t)
+        m.box("lamp", (6.55, y-.15, 3.92), (6.91, y+.15, 4.63), t)
+    m.box("rubber", (6.3, -1.45, .49), (7.76, 1.45, .57), t)
+    for y in (-1.25, -.04, 1.17):
+        m.box("ivory", (6.31, y, .51), (6.65, y+.1, 3.79), t)
     if tier < 2:
         roof(m, t @ place(z=7), 7, 15, 3.6, color)
         if tier == 0:
@@ -183,6 +241,9 @@ def terminal(m: Model, tier: int):
             tower(m, t @ place(0, 15.8), 11, "amber")
         return
     m.box("ivory", (-6.3, -14.4, 4.7), (7.5, 14.4, 5.1), t)
+    m.box("enamel", (6.22, -14.4, 5.25), (6.49, 14.4, 5.58), t)
+    for y in range(-12, 13, 4):
+        m.box("zinc", (6.34, y-.23, 5.59), (6.72, y+.23, 6.37), t)
     if tier == 3:
         for row in range(2):
             for j in range(3):
@@ -233,7 +294,11 @@ def vault(m, t, length):
 def hub(m):
     for angle in (0.2, 0.2 + tau / 3, 0.2 + 2 * tau / 3):
         wing = place(angle=angle)
+        m.box("paving", (-6.38, 5, -.08), (6.38, 22.2, .23), wing)
         m.box("marble", (-5.8, 4.8, 0), (5.8, 21, 5), wing)
+        terminal_sign(m, wing @ place(0, 21.1, 0, pi/2), 5.3)
+        for y in (7, 11, 15, 19):
+            m.box("zinc", (5.98, y-.23, .23), (6.2, y+.23, 4.77), wing)
         m.box("coping", (-6.1, 4.8, 4.9), (6.1, 21.2, 5.3), wing)
         glazing(m, wing @ place(0, 21, 0, pi / 2), 3)
         glazing(m, wing @ place(5.8, 13), 4)
@@ -249,6 +314,11 @@ def hub(m):
     m.frustum("ivory", (0, 0), 0, 6, 8.5, 8.5, 96)
     m.frustum("clay", (0, 0), 6, 6.6, 9, 9, 96)
     sphere(m, "sea", (0, 0, 6.6), (8.8, 8.8, 5.4), IDENTITY)
+    for j in range(1, 4):
+        a = j*pi/10
+        ring = [(8.85*cos(a)*cos(i*tau/100), 8.85*cos(a)*sin(i*tau/100), 6.62+5.43*sin(a)) for i in range(101)]
+        for left, right in pairwise(ring):
+            m.beam("zinc", left, right, .17)
     for i in range(20):
         angle = place(angle=tau * i / 20)
         arc = [(8.82 * cos(a * pi / 48), 0, 6.62 + 5.42 * sin(a * pi / 48)) for a in range(20)]
@@ -551,15 +621,22 @@ def jetty(m: Model, tier: int):
 
 def render(index: int, path: Path, w: int, h: int):
     scene = sprite_scene(64, 32, 16)
-    scene.render.threads = 4
+    airport = index < 6
+    scene.render.threads = 7 if airport else 4
     cycles = getattr(scene, "cycles")
     pier = 8 <= index < 14
     cycles.samples = 24 if pier else 48
     if pier:
         cycles.adaptive_threshold = .055
     cycles.max_bounces = 4
+    if airport:
+        cycles.samples = 112
+        cycles.adaptive_threshold = .032
+        cycles.max_bounces = 7
     scene.render.resolution_x, scene.render.resolution_y = w, h
     paints()
+    if airport:
+        terminal_finishes()
     m = Model()
     if index < 5:
         terminal(m, index)
@@ -591,6 +668,7 @@ def render(index: int, path: Path, w: int, h: int):
     camera.data.ortho_scale = span
     camera.data.shift_x = (left + right) / 2 / span
     camera.data.shift_y = (top + bottom) / 2 / span
+    assert (right - left) / span < 1 and (top - bottom) / span < h / w, index
     render_frame(path)
 
 

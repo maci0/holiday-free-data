@@ -22,6 +22,7 @@ from landmark_render import (
     render_frame,
     save_webp,
     socket,
+    weather_surface,
 )
 
 
@@ -438,6 +439,21 @@ def site(m: Model, stage: int) -> None:
                     m.box("courses", (5, y+.04, z), (rng.uniform(5.94, 6.05), y+11.98/count-.04, z+.89), turn)
 
 
+def bridge_materials() -> None:
+    material("ivory", "#fff3d9")
+    material("golden", "#ffb426", rough=.52, metal=.18)
+    material("girder", "#417377", rough=.47, grain=2.7, metal=.44)
+    material("iron", "#3e4647", rough=.58, grain=3.5, metal=.33)
+    material("asphalt", "#5f6266", rough=.91, grain=5.2)
+    material("pier", "#bdae93", rough=.83, grain=1.5, blocks=.74)
+    for name, stain, scale, amount, relief in (
+        ("girder", "#775140", .75, .22, .021),
+        ("pier", "#776d55", .57, .26, .048),
+        ("asphalt", "#817973", 1.4, .32, .036),
+    ):
+        weather_surface(name, stain, scale, amount, relief)
+
+
 def bridge(m: Model, frame: int) -> None:
     sea = frame >= 2
     start, end = ((0, 0), (0, 0), (0, 9), (9, 0), (0, 0))[frame]
@@ -446,22 +462,41 @@ def bridge(m: Model, frame: int) -> None:
     deck = Matrix(((1.125, 0, 0, 0), (.675, 1, 0, 0),
                    (0, (start-end)/(32*dz), 1, -(start+end)/(2*dz)), (0, 0, 0, 1)))
     w = 3.8 if sea else 3.5
-    structure = "slate" if sea else "teak"
+    structure = "girder" if sea else "teak"
     if sea:
         for y in (-8, 8):
-            m.box("pier", (-2, y-1.1, -5.35), (2, y+1.1, -1.4), deck)
-            m.box("granite", (-3, y-1.5, -2.6), (3, y+1.5, -1.5), deck)
-        m.box("slate", (-w, -16, -1.7), (w, 16, 0), deck)
+            # Piers stay level under the sloping approach spans.
+            pier = Matrix.Translation((0, 0, (start-end)*y/(32*dz)-(start+end)/(2*dz)))
+            m.box("granite", (-2.85, y-1.31, -5.43), (2.85, y+1.31, -4.83), pier)
+            m.taper("pier", (-2.65, y-1.18, -4.86), (2.65, y+1.18, -1.88), (.78, .82), pier)
+            m.box("granite", (-3, y-1.5, -2.45), (3, y+1.5, -1.7), pier)
+            for x in (-2.33, 2.33):
+                m.box("iron", (x-.48, y-.52, -1.89), (x+.48, y+.52, -1.35), deck)
+        m.box("girder", (-w, -16, -1.7), (w, 16, -.31), deck)
+        m.box("asphalt", (-w, -16, -.32), (w, 16, 0), deck)
+        for y in (-15.4, 0, 15.4):
+            m.box("iron", (-w, y-.11, -.06), (w, y+.11, .03), deck)
         for y in range(-14, 16, 4):
-            m.box("ivory", (-.18, y-1, 0), (.18, y+1, .05), deck)
+            m.box("ivory", (-.22, y-1, 0), (.22, y+1, .05), deck)
     else:
+        for y in (-12.5, 12.5):
+            m.box("granite", (-w, y-1.14, -3.15), (w, y+1.14, -.43), deck)
+            m.box("coping", (-w-.16, y-1.33, -.74), (w+.16, y+1.33, -.16), deck)
         for i in range(-16, 16):
-            m.box("deck" if frame else "path", (-w, i, -.59), (w, i+.95, 0), deck)
+            m.box("deck" if frame and i % 5 else "path", (-w, i, -.59), (w, i+.95, 0), deck)
             for x in (-2.65, 2.65):
                 m.frustum("bronze", (x, i+.5), 0, .06, .105, .105, 12, deck)
     for x in (-w, w):
         m.box(structure, (x-.27, -16, -2.2), (x+.27, 16, .26), deck)
         m.box("coping", (x-.39, -16, 1.74), (x+.39, 16, 2.12), deck)
+        for z in (-2.07, -.41):
+            m.box(structure, (x-.47, -16, z-.13), (x+.47, 16, z+.13), deck)
+        if sea:
+            for y in range(-14, 16, 4):
+                m.box("iron", (x-.4, y-.14, -1.98), (x+.4, y+.14, -.4), deck)
+        else:
+            for y in range(-14, 14, 4):
+                m.beam("teak", (x, y, -.52), (x, y+4, -2.05), .35, deck)
         for y in range(-15, 16, 5):
             m.box(structure, (x-.25, y-.22, 0), (x+.25, y+.22, 2.26), deck)
             m.box("golden", (x-.33, y-.3, 2.26), (x+.33, y+.3, 2.49), deck)
@@ -486,8 +521,11 @@ def main() -> None:
                 scene = sprite_scene(width, height, origin)
                 material("teak", "#78482b", grain=1.8)
                 if kind is bridge:
-                    material("ivory", "#fff3d9")
-                    material("golden", "#ffb426")
+                    bridge_materials()
+                    scene.render.threads = 7
+                    cycles = getattr(scene, "cycles")
+                    cycles.samples = 112
+                    cycles.adaptive_threshold = .024
                 else:
                     material("stucco", "#f0cd98", grain=1.7, vary=.24, rough=.82)
                     material("ivory", "#fff3d9", grain=1.4, vary=.11, rough=.66)
@@ -518,6 +556,7 @@ def main() -> None:
                      "bronze": .04, "turquoise": .035, "coral": .035, "clay": .04, "courses": .08,
                      "slate": .045, "pier": .13, "path": .035, "coping": .07, "golden": .034,
                      "gold": .025, "aqua": .02}
+                    | ({"girder": .07, "iron": .05, "granite": .1} if kind is bridge else {})
                 )
                 if kind not in (site, bridge):
                     for obj in objects.values():

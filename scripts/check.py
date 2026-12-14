@@ -590,6 +590,8 @@ def main() -> None:
                 assert set(references) - {"kein"} <= names, (overlay, folder, table_name)
             if table_name == "FILENAME":
                 assert "kein" not in references
+                assert (references[3], references[4], references[27], references[32]) == (
+                    "sapiranh.bmp", "hai.bmp", "piranisz.bmp", "sahai.bmp")
 
     graphics = ROOT / "pack" / "GRAFIK"
     with Image.open(graphics / "UEBERMA2.BMP") as overview:

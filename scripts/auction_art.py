@@ -32,24 +32,28 @@ def stage_prop(tile: Image.Image, kind: int, frame: int) -> None:
     def box(x: float, y: float, w: float, h: float) -> tuple[int, int, int, int]:
         return (round(x*scale), round(y*scale), round((x+w)*scale)-1, round((y+h)*scale)-1)
 
-    width, height = tile.size
     contact = Image.new("RGBA", layer.size)
-    ImageDraw.Draw(contact).ellipse(box(7, height-8, width-11, 7), fill=(27, 11, 6, 190))
-    layer.alpha_composite(contact.filter(ImageFilter.GaussianBlur(1.25*scale)))
+    shade = ImageDraw.Draw(contact)
     if kind == 3:
-        draw.ellipse(box(10, 24, 35, 8), fill="#4a2718", outline=SHADOW, width=scale)
-        draw.ellipse(box(10, 22, 35, 8), fill="#925432", outline="#633622", width=scale)
-        for inset, color in ((0, "#bd8751"), (2, "#e2ae70"), (5, "#aa7444"), (8, "#c59059")):
-            draw.arc(box(11+inset, 22.5+inset*.1, 33-inset*2, 6-inset*.24), 172, 355,
-                     fill=color, width=scale//2)
-        draw.arc(box(13, 24, 28, 5), 4, 148, fill="#583721", width=scale//2)
-        draw.arc(box(12, 24, 31, 7), 12, 144, fill="#bd8651", width=scale//2)
-        cy = (17, 14, 11, 9, 12, 18, 17)[frame]
-        handle = (6*scale, 23*scale, 33*scale, cy*scale)
-        draw.line(handle, fill=SHADOW, width=5*scale)
-        draw.line(handle, fill="#a86438", width=3*scale)
-        draw.line((6*scale, 22*scale, 33*scale, (cy-1)*scale), fill="#e2a063", width=scale//2)
-        draw.ellipse(box(3, 20.5, 6, 5), fill="#935332", outline=SHADOW, width=scale//2)
+        shade.ellipse(box(8, 25, 39, 7), fill=(33, 15, 8, 180))
+        layer.alpha_composite(contact.filter(ImageFilter.GaussianBlur(1.2*scale)))
+        draw.ellipse(box(10, 22, 36, 9), fill="#382017")
+        draw.ellipse(box(10, 21, 36, 7), fill="#754225", outline="#4c2d1c", width=scale//2)
+        draw.arc(box(11, 21.5, 34, 6), 179, 357, fill="#c38d55", width=scale//2)
+        draw.arc(box(12, 23, 32, 4), 6, 166, fill="#9f693e", width=scale//2)
+        draw.arc(box(14, 22.7, 29, 4), 184, 340, fill="#a26c3e", width=scale//3)
+        cx = (33, 32, 30, 28, 30, 33, 33)[frame]
+        cy = (15, 11, 9, 8, 10, 16, 15)[frame]
+        if cy >= 15:
+            draw.ellipse(box(26, 23, 14, 2.6), fill="#43261b")
+        # A low wooden cradle keeps the shaft above the block between strikes.
+        draw.rounded_rectangle(box(12, 20, 5, 5), radius=scale, fill="#4e2b1b")
+        draw.line((13*scale, 21*scale, 15*scale, 21*scale), fill="#ad7344", width=scale//2)
+        handle = (7*scale, 22*scale, cx*scale, cy*scale)
+        draw.line(handle, fill=SHADOW, width=4*scale)
+        draw.line(handle, fill="#9d5b33", width=2*scale+scale//2)
+        draw.line((7*scale, 21*scale, cx*scale, (cy-1)*scale), fill="#d99c61", width=scale//2)
+        draw.ellipse(box(4, 20, 5, 4), fill="#9b5f36", outline=SHADOW, width=scale//2)
         head = Image.new("RGBA", (20*scale, 20*scale))
         crown = ImageDraw.Draw(head)
         crown.rounded_rectangle(box(4, 2, 12, 16), radius=2*scale, fill=SHADOW)
@@ -60,30 +64,37 @@ def stage_prop(tile: Image.Image, kind: int, frame: int) -> None:
             crown.line((5*scale, (y+.5)*scale, 12*scale, (y+.5)*scale), fill=PALE, width=scale//2)
             crown.rectangle(box(6, y+1, 3, 1.3), fill=GOLD)
             crown.line((10*scale, (y+2.25)*scale, 14*scale, (y+2.25)*scale), fill="#604126", width=scale//2)
-        head = head.rotate(degrees(atan2(23-cy, 27)), Image.Resampling.BICUBIC)
-        layer.alpha_composite(head, (23*scale, (cy-10)*scale))
+        head = head.rotate(degrees(atan2(22-cy, cx-7)), Image.Resampling.BICUBIC)
+        layer.alpha_composite(head, ((cx-10)*scale, (cy-9)*scale))
+        if frame == 5:
+            for line in ((41, 24, 46, 20), (44, 25, 49, 24), (42, 26, 46, 27)):
+                draw.line(tuple(value*scale for value in line), fill="#efc47f", width=scale//2)
     else:
         x = 26 + (0, 2, 1, -2)[frame]
-        draw.ellipse(box(8, 21, 37, 8), fill="#38241a", outline=SHADOW, width=scale)
-        draw.ellipse(box(9, 21, 35, 6), fill="#a5754c", outline="#5b3c2a", width=scale//2)
-        draw.arc(box(10, 22, 33, 6), 15, 142, fill="#c99d68", width=scale//2)
-        metal = gradient((26*scale, 14*scale), "#ffe0a1", "#b77729", "#5e361b").convert("RGBA")
+        shade.ellipse(box(5, 23, 43, 6), fill=(19, 11, 10, 200))
+        layer.alpha_composite(contact.filter(ImageFilter.GaussianBlur(scale)))
+        draw.ellipse(box(7, 21, 39, 8), fill="#241b17", outline=SHADOW, width=scale//2)
+        draw.ellipse(box(8, 20, 37, 6), fill="#3f4a46", outline="#292d2b", width=scale//2)
+        draw.arc(box(9, 21, 35, 6), 13, 167, fill="#6b8274", width=scale//2)
+        metal = gradient((26*scale, 14*scale), "#ffe7a0", "#d29840", "#694517").convert("RGBA")
         mask = Image.new("L", metal.size)
         mask_draw = ImageDraw.Draw(mask)
         mask_draw.pieslice(box(0, 0, 26, 23), 180, 360, fill=255)
         mask_draw.rectangle(box(0, 10.5, 26, 3.5), fill=255)
         metal.putalpha(mask)
         layer.alpha_composite(metal, ((x-13)*scale, 7*scale))
-        draw.arc(box(x-12, 7.5, 24, 22), 182, 340, fill="#a87438", width=scale//2)
-        draw.arc(box(x-10, 9, 19, 18), 192, 256, fill="#fff2bd", width=scale//2)
-        draw.ellipse(box(x-7, 10, 3, 1.4), fill="#fff2c5")
-        draw.rounded_rectangle(box(x-15, 19, 30, 5), radius=scale, fill="#7d4d2a", outline=SHADOW)
-        draw.line(((x-13)*scale, 20*scale, (x+12)*scale, 20*scale), fill="#e9bd6d", width=scale//2)
-        draw.arc(box(x-13, 19, 26, 4), 13, 157, fill="#d59753", width=scale//2)
-        draw.rectangle(box(x-1, 5, 2, 4), fill=DARK_GOLD)
+        draw.arc(box(x-13, 7, 26, 23), 180, 358, fill="#61471f", width=scale//2)
+        draw.arc(box(x-11, 8.5, 21, 19), 198, 259, fill="#fff2bd", width=scale//2)
+        draw.arc(box(x-10, 9.5, 20, 17), 201, 239, fill="#fff6ca", width=scale//2)
+        draw.rounded_rectangle(box(x-15, 19, 30, 5), radius=scale, fill="#815c22", outline="#352b19")
+        draw.line(((x-13)*scale, 20*scale, (x+12)*scale, 20*scale), fill="#f8d17e", width=scale//2)
+        draw.arc(box(x-13, 19.5, 26, 4), 13, 157, fill="#c79746", width=scale//2)
+        draw.rectangle(box(x-1, 5, 2, 4), fill="#694a23")
         draw.rounded_rectangle(box(x-3, 3, 6, 3), radius=scale, fill=PALE, outline="#88582d")
     layer = layer.resize(tile.size, Image.Resampling.LANCZOS)
-    tile.paste(layer, mask=layer)
+    bounds = (1, 1, tile.width - 1, tile.height - 1)
+    layer = layer.crop(bounds)
+    tile.paste(layer, (1, 1), layer)
 
 
 def decoration(tile: Image.Image, kind: int, frame: int) -> None:
@@ -160,17 +171,25 @@ def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
     draw.line((50, 169, 182, 169), fill="#51341f")
     draw.line((48, 171, 185, 171), fill="#281a17")
 
-    draw.polygon(((207, 153), (240, 151), (243, 156), (240, 159), (239, 175), (242, 178),
-                  (205, 179), (205, 175), (209, 173), (209, 158)), fill=SHADOW)
-    draw.polygon(((210, 156), (239, 156), (237, 176), (211, 176)), fill="#81512f", outline="#59361f")
-    picture.paste(gradient((22, 13), "#925e38", "#5d3823", "#a77346"), (213, 159))
-    draw.rectangle((213, 159, 234, 171), outline="#9b7248")
-    draw.line((214, 160, 233, 160), fill="#3d261d")
-    draw.line((215, 171, 233, 171), fill="#c49462")
-    draw.line((211, 159, 212, 174), fill="#d19b67")
-    draw.rectangle((207, 154, 242, 157), fill="#744324", outline="#a5774a")
-    draw.line((207, 154, 240, 154), fill=GOLD)
-    draw.line((209, 176, 239, 176), fill="#b0824a")
+    for x, y in ((50, 38), (182, 38), (50, 169), (182, 169)):
+        draw.point((x, y), fill="#ffdc9e")
+    draw.line((52, 170, 181, 170), fill="#9b7045")
+
+    shadow = Image.new("L", (47, 9))
+    ImageDraw.Draw(shadow).ellipse((2, 2, 44, 7), fill=180)
+    picture.paste("#1f120d", (201, 173), shadow.filter(ImageFilter.GaussianBlur(1.1)))
+    draw.polygon(((208, 151), (239, 151), (243, 154), (242, 158), (238, 159),
+                  (237, 174), (241, 176), (241, 179), (206, 179), (206, 176),
+                  (210, 173), (210, 159), (206, 157), (206, 154)), fill="#392219")
+    picture.paste(gradient((26, 16), "#9e653c", "#754526", "#563420"), (211, 159))
+    draw.rectangle((216, 161, 232, 171), fill="#4e3022", outline="#b28351")
+    draw.rectangle((217, 162, 231, 170), fill="#73472c")
+    draw.line((217, 170, 231, 170), fill="#8e6140")
+    draw.line((212, 160, 212, 173), fill="#ba8451")
+    draw.line((235, 160, 235, 173), fill="#4b2b1d")
+    draw.line((208, 156, 240, 156), fill="#ae7743")
+    draw.line((209, 176, 238, 176), fill="#956442")
+    draw.line((206, 178, 240, 178), fill="#513220")
     draw.rectangle((0, 0, 339, 234), outline="#523925")
     draw.line((1, 233, 338, 233), fill="#946744")
     draw.line((1, 234, 338, 234), fill="#26180f")

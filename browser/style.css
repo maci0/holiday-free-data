@@ -81,6 +81,8 @@ h2 { font-size: 1.2rem; margin: 0; overflow-wrap: anywhere; }
 }
 .artwork-comparison label { display: flex; align-items: center; cursor: pointer; color: var(--accent); }
 .artwork-comparison input { width: 1rem; min-height: 1rem; margin: 0; accent-color: var(--accent); }
+.preview-illustration { gap: .4rem; max-width: 100%; }
+.preview-illustration select { min-height: 2rem; padding: .2rem .4rem; }
 .preview-size { color: var(--soft); font-weight: 400; font-variant-numeric: tabular-nums; }
 .preview-frame {
   display: grid; place-items: center; min-height: 13rem;

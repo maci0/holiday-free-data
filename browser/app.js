@@ -17,6 +17,13 @@ const sceneAnimations = {
   "GRAFIK/AUKTBILD.BMP": {
     label: "Auctioneer",
     sheet: "GRAFIK/AUKTANIM.BMP",
+    illustrationY: 42,
+    illustrations: {
+      OSTER: "Moai statues", STONE: "Stonehenge", EIFEL: "Eiffel Tower",
+      FREI: "Statue of Liberty", SCHIEF: "Leaning Tower", SPHINX: "Sphinx",
+      PYRAMI: "Pyramid", BRANDEN: "Brandenburg Gate", BIGBEN: "Big Ben",
+      SURFWM: "Surfing championship",
+    },
     patches: [
       [240, 77, 20, 18, 0], [237, 53, 24, 8, 18], [234, 37, 32, 15, 26],
       [194, 124, 54, 34, [[0, 41], [54, 41], [108, 41], [0, 75], [54, 75], [108, 75], [0, 109]]],
@@ -32,6 +39,11 @@ const sceneAnimations = {
   "GRAFIK/TVBILD.BMP": {
     label: "News presenter",
     sheet: "GRAFIK/TVANIM.BMP",
+    illustrationY: 72,
+    illustrations: {
+      SAPIRANH: "Piranha report", PIRANISZ: "Piranha incident",
+      SAHAI: "Shark scare", SURFWM: "Surfing championship", HAI: "Shark sighting",
+    },
     patches: [[242, 117, 40, 16, 0], [243, 91, 40, 20, 16]],
     phases(tick) {
       const step = tick % 26;
@@ -66,44 +78,66 @@ function previewPanel(label, asset) {
 function scenePreview(row, panel, still, colorToggle) {
   const scene = sceneAnimations[row.path];
   if (!scene) return;
-  const sprite = rows.find(asset => asset.path === scene.sheet && asset.edition === row.edition) ||
-    rows.find(asset => asset.path === scene.sheet && asset.edition === "Shared");
+  const findAsset = (path) => rows.find(asset => asset.path === path && asset.edition === row.edition) ||
+    rows.find(asset => asset.path === path && asset.edition === "Shared");
+  const sprite = findAsset(scene.sheet);
   if (!sprite?.file) return;
 
   const play = create("button", {type: "button", className: "preview-playback", textContent: "Play animation"});
   const canvas = create("canvas", {id: "scene-preview", className: "scene-preview", hidden: true});
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", `${scene.label} animation at game size`);
   play.setAttribute("aria-controls", canvas.id);
+  const illustrations = new Map();
+  const select = document.createElement("select");
+  select.add(create("option", {value: "", textContent: "None"}));
+  for (const [name, label] of Object.entries(scene.illustrations)) {
+    const asset = findAsset(`GRAFIK/${name}.BMP`);
+    if (!asset?.file) continue;
+    illustrations.set(name, asset);
+    select.add(create("option", {value: name, textContent: label}));
+  }
+  select.setAttribute("aria-controls", canvas.id);
+  const label = create("label", {className: "preview-illustration", textContent: "Illustration"});
+  label.append(select);
   const status = create("span", {className: "preview-error"});
   status.setAttribute("role", "status");
-  panel.querySelector("figcaption").append(play, status);
+  panel.querySelector("figcaption").append(play, label, status);
   panel.querySelector(".preview-frame").append(canvas);
 
   let timer, playing = false, generation = 0, tick = 0;
   function pause() {
     playing = false;
-    generation++;
     clearInterval(timer);
     play.textContent = "Play animation";
   }
 
-  async function start() {
+  async function renderFrame() {
     const request = ++generation;
-    playing = true;
-    play.textContent = "Pause animation";
+    clearInterval(timer);
     status.textContent = "";
+    const illustration = illustrations.get(select.value);
+    if (!playing && !illustration) {
+      canvas.hidden = true;
+      still.hidden = false;
+      return;
+    }
+    const load = (asset) => create("img", {
+      src: url((colorToggle?.checked && asset.truecolor) || asset.preview || asset.file),
+    });
+    const sheet = playing ? load(sprite) : undefined;
+    const photo = illustration ? load(illustration) : undefined;
     try {
-      const path = colorToggle?.checked ? sprite.truecolor : sprite.preview || sprite.file;
-      if (!path) throw Error("Animation strip missing");
-      const sheet = create("img", {src: url(path)});
-      await Promise.all([still.decode(), sheet.decode()]);
+      await Promise.all([still.decode(), sheet?.decode(), photo?.decode()]);
       if (request !== generation) return;
       canvas.width = still.naturalWidth;
       canvas.height = still.naturalHeight;
+      const description = illustration ? ` with ${select.selectedOptions[0].textContent}` : "";
+      canvas.setAttribute("aria-label", `${scene.label}${description} at game size`);
       const ctx = canvas.getContext("2d");
       function draw() {
         ctx.drawImage(still, 0, 0);
+        if (photo) ctx.drawImage(photo, 0, 0, 125, 125, 54, scene.illustrationY, 125, 125);
+        if (!sheet) return;
         scene.phases(tick++).forEach((phase, i) => {
           const [x, y, w, h, origin] = scene.patches[i];
           const [sx, sy] = Array.isArray(origin) ? origin[phase] : [phase * w, origin];
@@ -114,24 +148,35 @@ function scenePreview(row, panel, still, colorToggle) {
       draw();
       canvas.hidden = false;
       still.hidden = true;
-      timer = setInterval(draw, 100);
+      if (playing) timer = setInterval(draw, 100);
     } catch {
       if (request !== generation) return;
       pause();
-      status.textContent = "Animation unavailable.";
+      canvas.hidden = true;
+      still.hidden = false;
+      status.textContent = illustration ? "Illustrated preview unavailable." : "Animation unavailable.";
     }
   }
 
-  play.onclick = () => { if (playing) pause(); else start(); };
+  play.onclick = () => {
+    if (playing) {
+      pause();
+      return;
+    }
+    playing = true;
+    play.textContent = "Pause animation";
+    renderFrame();
+  };
+  select.onchange = renderFrame;
   colorToggle?.addEventListener("change", () => {
-    const resume = playing;
-    pause();
     canvas.hidden = true;
     still.hidden = false;
-    status.textContent = "";
-    if (resume) start();
+    renderFrame();
   });
-  return pause;
+  return () => {
+    generation++;
+    pause();
+  };
 }
 
 async function fontPreview(comparison, artwork, game) {

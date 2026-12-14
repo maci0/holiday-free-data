@@ -1,13 +1,12 @@
 """Build menu choices and the geometry shared with its button and panel art."""
 from pathlib import Path
-from random import Random
 
 from PIL import Image, ImageDraw, ImageOps
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
-from control_art import bevel, inset_panel, panel_badge, scaled_bounds, surface
-from main_toolbar import native_icon, title_bar
+from control_art import bevel, panel_badge, scaled_bounds, surface
+from main_toolbar import gradient, inlay, native_icon, title_bar
 from terrain_art import MATERIAL_COLORS, land_material
 
 MODE_CHOICES = (
@@ -77,19 +76,23 @@ def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     rows = bounds(*size)
     w, h = size
     menu = surface(size, scale)
-    # Short horizontal strokes keep the brushed finish out of the lettering.
-    brush = Image.frombytes("L", (w, h*scale), Random(12).randbytes(w*h*scale))
-    menu = Image.blend(menu, brush.resize(menu.size).convert("RGB"), .045)
+    light = gradient(menu.size, "#f6dba8", "#c39b67", "#a37346")
+    menu = Image.blend(ImageOps.colorize(menu.convert("L"), "#4f371f", "#fff2d1", "#ae8252",
+                                        midpoint=167), light, .24)
     draw = ImageDraw.Draw(menu)
     for index in (8, 9, 11, 12):
         left, top, right, bottom = rows[index]
-        inset_panel(draw, (left-2, top-2, right+2, bottom+2), scale)
-    menu = ImageOps.colorize(menu.convert("L"), "#4f371f", "#fff2d1", "#ae8252", midpoint=167)
-    draw = ImageDraw.Draw(menu)
+        draw.rectangle(scaled_bounds((left-2, top-2, right+2, bottom+2), scale),
+                       fill="#cfad81", outline="#efcb96", width=scale)
+        draw.rectangle(scaled_bounds((left-1, top-1, right+1, bottom+1), scale), outline="#62472f", width=scale)
     menu.paste(title_bar((w-16,16),scale), (16*scale,0))
-    # Selected rows use white text and the other choices use black.
-    for index, color in ((8, "#84745f"), (11, "#5e4329")):
-        draw.rectangle(scaled_bounds(rows[index], scale), fill=color)
+    for y, shade in ((16, "#f2d4a0"), (17, "#8f6440"), (h-3, "#ebc18a"), (h-2, "#805433")):
+        draw.rectangle(scaled_bounds((1, y, w-2, y), scale), fill=shade)
+    # The list uses black and white text over the same pixels.
+    draw.rectangle(scaled_bounds(rows[8], scale), fill="#84745f")
+    left, top, right, bottom = rows[11]
+    label = gradient(((right-left+1)*scale, (bottom-top+1)*scale), "#674932", "#79583a", "#66482f")
+    menu.paste(label, (left*scale, top*scale))
     for index, icon in ((9, "cabin"), (12, "ledger")):
         left,_,right,_ = rows[index]
         panel_badge(menu, icon, left, right, 30, scale)
@@ -99,17 +102,26 @@ def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
             for offset, shade in enumerate(("#865f3b", "#ffeabd")):
                 draw.rectangle(scaled_bounds((start,y+9+offset,end,y+9+offset),scale), fill=shade)
     left,top,right,bottom = rows[12]
+    paper_width = (right-left+1)*scale
+    papers = (
+        gradient((paper_width, 15*scale), "#ebd4ae", "#e4c89e", "#e7cda7"),
+        gradient((paper_width, 15*scale), "#faefd6", "#f2e3c8", "#edddc2"),
+    )
     for row in range(7):
-        shade = "#f1dfbd" if row%2 else "#dfc298"
         y = top+1+15*row
-        draw.rectangle(scaled_bounds((left, y, right, y+14), scale), fill=shade)
+        menu.paste(papers[row % 2], (left*scale, y*scale))
+        draw.rectangle(scaled_bounds((left+1, y+14, right-1, y+14), scale), fill="#ceb38c")
     horizon = top + 108
     if h == 252:
         # The tall layout has an unused panel below the seven native price rows.
         with Image.open(Path(__file__).resolve().parents[1] / "art/headland-light.webp") as light:
             print_size = ((right-left+1)*scale, (bottom-horizon+1)*scale)
             coast = ImageOps.fit(light.convert("L"), print_size, Image.Resampling.LANCZOS, centering=(.5,.18))
-        menu.paste(ImageOps.colorize(coast, "#643818", "#fff0b9"), (left*scale, horizon*scale))
+        menu.paste(ImageOps.colorize(coast, "#513722", "#fff2c6", "#bb9568", midpoint=129),
+                   (left*scale, horizon*scale))
+        draw.rectangle(scaled_bounds((left, horizon, right, bottom), scale), outline="#976f47", width=scale)
+        draw.rectangle(scaled_bounds((left+1, horizon+1, right-1, bottom-1), scale), outline="#e9ca94",
+                       width=max(1, scale//2))
     for index, label in ((1,"CLOSE"), (4,"UP"), (6,"DOWN"), (10,"BMDR"), (28,"BUTT"), (30,"BUTT")):
         x, y, right, bottom = rows[index]
         image = construction_button((right-x+1, bottom-y+1), ("BUILD" if index == 30 else label), scale)
@@ -144,8 +156,8 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
     bevel(image, (0, 0, width - 1, height - 1), pressed, scale, primary=name == "BUILD")
     if name in {"STKN", "STKNPR"}:
         for x in (10, width-10):
-            draw.polygon([((x+u)*scale, (height//2+v)*scale)
-                          for u,v in ((-2,0), (0,-2), (2,0), (0,2))], fill="#805835")
+            pin = inlay(7, 6*scale)
+            image.paste(pin, ((x-3)*scale, (height//2-3)*scale), pin)
     symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
                "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
     symbol = symbols.get(name)
@@ -153,4 +165,8 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
         image = native_icon(symbol, size, pressed, scale=scale)
     if symbol in {"up", "down"} or name in {"BUTT", "BMBUTPRE"}:
         image = ImageOps.colorize(image.convert("L"), "#422511", "#fff9dc", "#c69a62", midpoint=162)
+    if name in {"BUTT", "BUILD", "BMBUTPRE"}:
+        draw = ImageDraw.Draw(image)
+        draw.rectangle(scaled_bounds((3, height-3, width-4, height-3), scale),
+                       fill="#e1bd84" if pressed else "#9f754c")
     return image

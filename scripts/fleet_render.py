@@ -147,57 +147,219 @@ def sail(m, foot, head, clew, colors):
     m.beam("chrome", head, clew, .055)
 
 
-def vessel(m, tier):
-    color = ("navy", "coppercoat", "lagoon")[tier]
-    wake(m, 2.32)
-    outline = [(-5.96, -1.85), (-5.19, -2.31), (-1.65, -2.46), (1.54, -2.25),
-               (3.47, -1.86), (5.46, -1.03), (6.84, -.1)]
-    outline += [(x, -y) for x, y in reversed(outline)]
-    for mat, lo, hi, a, b in (("coral", .02, .31, .86, .9), (color, .31, 1.24, .9, 1),
-                                ("pearl", 1.24, 1.46, 1, 1.015), ("deck", 1.45, 1.51, .97, .97)):
-        m.loft(mat, [[(x * scale, y * scale, z) for x, y in outline] for scale, z in ((a, lo), (b, hi))],
-               smooth=False)
-    for i, (x, y) in enumerate(outline):
-        u, v = outline[i - 1]
-        m.beam("chrome", (x, y, 1.4), (x, y, 2.1), .059)
-        for h in (1.77, 2.1):
-            m.beam("pearl", (x, y, h), (u, v, h), .068)
-    for s in (-1, 1):
-        for i in range(5):
-            x = -4.52 + 1.47 * i
-            y = s * (2.31 - .033 * (x + 1.66) ** 2)
-            sphere(m, "chrome", (x, y, .91), (.23, .12, .23), IDENTITY)
-            sphere(m, "pane", (x, y + s * .07, .91), (.18, .08, .18), IDENTITY)
-        for x in (-4.89, 3.46):
-            m.frustum("bronze", (x, s * 1.44), 1.49, 1.85, .14, .2)
+def marine_outline(tier: int) -> list[tuple[float, float]]:
+    stern, beam = ((-5.75, 2.36), (-5.32, 2.17), (-5.52, 2.01))[tier]
+    half = [(stern, 0), (stern, -beam * .58), (stern + .58, -beam * .91),
+            (stern + 2.3, -beam), (-.52, -beam), (1.86, -beam * .9),
+            (3.85, -beam * .67), (5.55, -beam * .36), (6.69, 0)]
+    knots = half + [(x, -y) for x, y in reversed(half[1:-1])]
+    outline = []
+    for i, (x, y) in enumerate(knots):
+        before, after, following = (knots[j % len(knots)] for j in (i - 1, i + 1, i + 2))
+        for j in range(8):
+            t = j / 8
+            px, py = (
+                b + .5 * t * (c - a + t * (2*a - 5*b + 4*c - d + t * (3*b - a - 3*c + d)))
+                for a, b, c, d in zip(before, (x, y), after, following, strict=True)
+            )
+            outline.append((px, py))
+    return outline
+
+
+def marine_wake(m: Model, width: float) -> None:
+    material("marine-surf", "#93d8dc", rough=.43, grain=6, vary=.19)
+    material("marine-froth", "#e0f7eb", rough=.51, grain=8, vary=.14)
+    for side in (-1, 1):
+        for streak, name in enumerate(("marine-surf", "marine-froth", "marine-surf")):
+            rings = []
+            for j in range(65):
+                t = j / 64
+                x = 4.8 - (12.85 - streak*.6)*t
+                y = side * (width * (.54 + .51 * math.sin(t*2.3)) + 1.1*t + streak*.235*t)
+                y += .075 * math.sin(19*t + side + streak)
+                spread = math.sin(math.pi*t) ** .7 * (.1 + .1*math.cos(31*t+streak) ** 2)
+                if streak == 0:
+                    spread *= 1.78
+                rings.append([(x, y + max(.008, spread)*math.cos(a), .012 + .045*math.sin(a)*math.sin(math.pi*t))
+                              for a in (k*math.tau/10 for k in range(10))])
+            m.loft(name, rings)
+        for i in range(21):
+            t = i / 22
+            x = 3.5 - 11.25*t
+            y = side * (width * (.59 + .48 * math.sin(t*2.22)) + 1.05*t + .12*math.sin(i*2.3))
+            sphere(m, "marine-froth" if i % 3 else "marine-surf", (x, y, .028),
+                   (.12+.14*math.sin(i*2.49)**2, .067+.065*math.cos(i*1.24)**2, .038), IDENTITY)
+
+
+def marine_hull(m: Model, tier: int) -> None:
+    outline = marine_outline(tier)
+    hull = ("marine-blue", "marine-red", "marine-green")[tier]
+
+    def rings(layers):
+        return [[(x * length, y * beam, z + sheer * max(0, x / 6.7) ** 3) for x, y in outline]
+                for length, beam, z, sheer in layers]
+
+    m.loft("marine-keel", rings(((.82, .42, -.08, .19), (.89, .73, .10, .17), (.938, .865, .30, .15))))
+    m.loft("marine-ivory", rings(((.938, .865, .30, .15), (.949, .899, .39, .19))))
+    m.loft(hull, rings(((.949, .899, .39, .19), (.975, .963, .68, .28),
+                       (.995, 1, 1.03, .36), (1.006, 1.007, 1.29, .41))))
+    m.loft("marine-ivory", rings(((1.006, 1.007, 1.25, .41), (1.012, 1.019, 1.34, .43),
+                                 (1.006, 1.002, 1.44, .39))))
+    m.loft("marine-teak", rings(((.964, .949, 1.43, .39), (.964, .949, 1.48, .39))), smooth=False)
+    # The deck seams follow the sheer and end inside the gunwale.
+    for i in range(-8, 9):
+        y = i * .238
+        crossings = [a + (c - a) * (y - b) / (d - b)
+                     for (a, b), (c, d) in zip(outline[-1:] + outline[:-1], outline, strict=True)
+                     if min(b, d) <= y < max(b, d)]
+        if not crossings:
+            continue
+        back, front = min(crossings)*.948 + .09, max(crossings)*.948 - .09
+        for j in range(8):
+            a, b = (back + (front - back) * k / 8 for k in (j, j + 1))
+            m.beam("marine-caulk", (a, y, 1.482 + .39 * max(0, a / 6.5) ** 3),
+                   (b, y, 1.482 + .39 * max(0, b / 6.5) ** 3), .024)
+
+    rim = [(x * .97, y * .96, 1.47 + .39 * max(0, x / 6.7) ** 3) for x, y in outline[::4]]
+    for i, (x, y, z) in enumerate(rim):
+        a, b, c = rim[i-1]
+        rail_height = .67 if tier == 0 else .50
+        if i % 2 == 0:
+            m.frustum("marine-steel", (x, y), z, z + .12, .082, .066, 12)
+            m.frustum("marine-steel", (x, y), z + .08, z + rail_height, .040, .039, 12)
+        for height, width in ((rail_height * .48, .036), (rail_height, .065)):
+            m.beam("marine-steel", (a, b, c + height), (x, y, z + height), width)
+
+    for side in (-1, 1):
+        for x in (-4.59, 4.4):
+            y = side * (1.24 if x < 0 else 1.02)
+            m.box("marine-steel", (x-.18, y-.09, 1.55), (x+.18, y+.09, 1.63))
+            for offset in (-.12, .12):
+                m.frustum("marine-steel", (x+offset, y), 1.58, 1.79, .061, .051, 12)
+            m.beam("marine-steel", (x-.24, y, 1.77), (x+.24, y, 1.77), .105)
+        for x in (-3.69, -2.38, -1.06, .27, 1.52):
+            a, b = next(((a, b), (c, d)) for (a, b), (c, d) in zip(outline, outline[1:])
+                        if a <= x < c and b < 0 and d <= 0)
+            y = side * abs(a[1] + (x-a[0]) / (b[0]-a[0]) * (b[1]-a[1])) * .981
+            rim_radius = .153 if tier == 2 else .191
+            socket_frame = Matrix.Translation((x, y, .905)) @ Matrix.Rotation(-side * math.pi / 2, 4, "X")
+            m.frustum("marine-steel", (0, 0), -.07, .048, rim_radius, rim_radius * .96, m=socket_frame)
+            m.frustum("pane", (0, 0), .045, .059, rim_radius*.72, rim_radius*.72, m=socket_frame)
+
+    m.box("marine-keel", (4.56, -.30, 1.5), (5.30, .30, 1.74))
+    m.frustum("marine-steel", (4.91, 0), 1.7, 1.85, .234, .189)
+    m.beam("marine-steel", (4.95, 0, 1.77), (6.19, 0, 1.82), .13)
+
+
+def marine_cabin(m: Model, paint: str, back: float, front: float, half: float,
+                 base: float, roof: float, windows: int) -> None:
+    rear, nose, upper = back + .32, front - .55, half - .22
+    m.loft("marine-glass", [[(a, -w, h), (b, -w, h), (b, w, h), (a, w, h)]
+                            for a, b, w, h in ((back, front, half, base), (rear, nose, upper, roof))], smooth=False)
+    m.taper(paint, (rear-.25, -upper-.24, roof-.07), (nose+.24, upper+.24, roof+.23), (.97, .88))
+    for side in (-1, 1):
+        for i in range(windows + 1):
+            t = i / windows
+            m.beam(paint, (back+t*(front-back), side*(half+.01), base),
+                   (rear+t*(nose-rear), side*(upper+.01), roof), .12)
+        m.beam("marine-steel", (back, side*half, base), (front, side*half, base), .107)
+    for lower, upper_x, side in ((front, nose, 1), (back, rear, -1)):
+        for t in (-.34, .34):
+            m.beam(paint, (lower+side*.028, t*half, base),
+                   (upper_x+side*.028, t*upper, roof), .117)
+
+
+def marine_sail(m: Model, tack: tuple[float, float, float], peak: tuple[float, float, float],
+                clew: tuple[float, float, float], colors: tuple[str, ...], draft: float) -> None:
+    def point(t: float, u: float) -> tuple[float, float, float]:
+        x, y, z = (a + (b-a)*t + (c-a)*(1-t)*u for a, b, c in zip(tack, peak, clew, strict=True))
+        sag = math.sin(math.pi*u) * (1-t)
+        return x, y - draft*sag*(1+.08*math.cos(math.tau*t*4)), z + .12*sag
+
+    for i, color in enumerate(colors):
+        rings = [[point(min(.998, (i+j/8)/len(colors)), k/32) for k in range(33)] for j in range(9)]
+        faces = [(a, a+1, a+34, a+33) for j in range(8) for a in range(j*33, j*33+32)]
+        m.solid(color, sum(rings, []), faces, smooth=True)
+        for a, b in zip(rings[0], rings[0][1:]):
+            m.beam("marine-thread", a, b, .031)
+    for path in ([point(t/28, 1) for t in range(29)], [point(t/28, 0) for t in range(29)]):
+        for a, b in zip(path, path[1:]):
+            m.beam("marine-thread", a, b, .041)
+
+
+def vessel(m: Model, tier: int) -> None:
+    for name, color, rough, metal in (
+        ("marine-blue", "#0f4773", .27, .19), ("marine-red", "#c85424", .28, .15),
+        ("marine-green", "#008a8c", .26, .14), ("marine-keel", "#8b3032", .43, .12),
+        ("marine-ivory", "#faf3d8", .31, .17), ("marine-teak", "#bb8654", .58, 0),
+        ("marine-caulk", "#654538", .68, 0), ("marine-steel", "#c6d4d7", .23, .72),
+        ("marine-glass", "#123c55", .18, .31), ("marine-thread", "#ded6b5", .56, 0),
+    ):
+        material(name, color, rough=rough, metal=metal, grain=4.4, vary=.085)
+    material("marine-cloth", "#f9eccd", rough=.78, grain=17, vary=.08, bands=.14)
+    marine_wake(m, (2.29, 2.11, 1.88)[tier])
+    marine_hull(m, tier)
     if tier == 2:
-        m.taper("pearl", (-3.79, -1.37, 1.5), (1.27, 1.37, 2.12), (.84, .87))
-        m.box("pane", (-2.14, -.82, 2.1), (-.37, .82, 2.21))
-        sail(m, (1.14, 0, 2.4), (.63, 0, 10.45), (-5.37, 1.16, 2.82),
-             ("coral", "sun", "canvas", "canvas", "canvas", "lagoon"))
-        sail(m, (1.59, 0, 2.3), (.68, 0, 9.74), (6.12, -.49, 2.11),
-             ("lagoon", "canvas", "canvas", "canvas"))
-        m.beam("chrome", (1.2, 0, 1.5), (1.14, 0, 2.41), .18)
+        m.taper("marine-ivory", (-3.67, -1.36, 1.49), (1.74, 1.36, 2.16), (.84, .78))
+        m.box("marine-glass", (-3.22, -.86, 2.15), (-1.64, .86, 2.29))
+        m.box("marine-teak", (-4.91, -.74, 1.54), (-3.64, .74, 1.78))
+        for side in (-1, 1):
+            m.box("marine-teak", (-4.76, side*.92-.19, 1.62), (-2.94, side*.92+.19, 1.85))
+            m.frustum("marine-steel", (-2.87, side*1.38), 1.48, 1.86, .128, .176)
+            m.beam("marine-thread", (.54, 0, 8.78), (.38, side*1.67, 1.59), .045)
+            m.beam("marine-thread", (-5.11, 1.39, 2.62), (-3.27, side*1.39, 1.85), .047)
+        limb(m, "marine-steel", (1.18, 0, 1.5), (.49, 0, 10.45), .136, .074)
+        limb(m, "marine-steel", (1.12, 0, 2.46), (-5.34, 1.38, 2.65), .077, .051)
+        m.beam("marine-thread", (.49, 0, 10.42), (-5.17, 0, 1.93), .038)
+        marine_sail(m, (1.08, 0, 2.51), (.50, 0, 10.39), (-5.11, 1.39, 2.69),
+                    ("coral", "sun", "marine-cloth", "marine-cloth", "marine-cloth", "lagoon"), .96)
+        marine_sail(m, (5.93, 0, 2.06), (.54, 0, 9.88), (1.83, -1.23, 2.56),
+                    ("lagoon", "marine-cloth", "marine-cloth", "marine-cloth"), .62)
         return
-    cabin(m, "pearl" if not tier else "lagoon", -3.82, 2.89, 1.68, 1.67, 3.43, .59, 5)
-    m.box("pearl", (-3.91, -1.78, 1.48), (3.05, 1.78, 2.26))
-    for s in (-1, 1):
-        for x in (-2.65, 1.89):
-            ring = Matrix.Translation((x, s * 1.8, 2.19)) @ Matrix.Rotation(math.pi / 2, 4, "X")
-            for i in range(24):
-                turn = ring @ Matrix.Rotation(i * math.tau / 24, 4, "Z")
-                m.box("pearl" if i % 6 < 2 else "coral", (.29, -.075, -.095), (.49, .075, .095), turn)
-    if not tier:
-        cabin(m, "pearl", -.51, 2.03, 1.26, 3.66, 4.59, .26, 2)
-        for h, end, mat in ((3.65, 4.24, "navy"), (4.24, 5.19, "coral"), (5.19, 5.52, "graphite")):
-            m.frustum(mat, (-2.14, 0), h, end, .82, .82, 48)
-        m.frustum("rubber", (-2.14, 0), 5.5, 5.56, .64, .64)
+
+    ferry = tier == 0
+    paint = "marine-ivory" if ferry else "marine-green"
+    m.taper("marine-ivory", (-3.91, -1.7, 1.47), (3.21, 1.7, 2.19), (.94, .95))
+    marine_cabin(m, paint, -3.77, 3.06, 1.62, 2.17, 3.40 if ferry else 3.29, 6)
+    for side in (-1, 1):
+        for x in (-2.72, 1.85):
+            ring = Matrix.Translation((x, side*1.74, 2.26)) @ Matrix.Rotation(math.pi / 2, 4, "X")
+            for i in range(36):
+                angle = math.tau*i/36
+                turn = ring @ Matrix.Rotation(angle, 4, "Z")
+                m.box("marine-ivory" if i % 9 < 3 else "coral", (.272, -.041, -.064), (.414, .041, .064), turn)
+        for x in (-4.35, 2.77):
+            sphere(m, "rubber", (x, side*(1.92 if ferry else 1.82), 1.30), (.18, .12, .33), IDENTITY)
+        m.box(paint, (.65, side*1.45-.13, 3.40), (.99, side*1.45+.13, 3.59))
+        sphere(m, "stop" if side == 1 else "lagoon", (.84, side*1.47, 3.61), (.105, .12, .108), IDENTITY)
+    if ferry:
+        marine_cabin(m, "marine-ivory", -.59, 2.03, 1.11, 3.67, 4.49, 3)
+        for lo, hi, name, radius in ((3.61, 4.18, "marine-blue", .71), (4.18, 5.05, "coral", .68),
+                                      (5.05, 5.14, "graphite", .73), (5.14, 5.15, "rubber", .59)):
+            m.frustum(name, (-2.12, 0), lo, hi, radius, radius - .025, 48)
+        # Sweep the rolled rim around the open, recessed funnel.
+        radii = ((.715, 5.10), (.742, 5.22), (.698, 5.29), (.579, 5.26), (.555, 5.14))
+        points = [(-2.12+r*math.cos(i*math.tau/48), r*math.sin(i*math.tau/48), h)
+                  for r, h in radii for i in range(48)]
+        faces = [(j*48+i, j*48+(i+1)%48, (j+1)*48+(i+1)%48, (j+1)*48+i)
+                 for j in range(len(radii)-1) for i in range(48)]
+        m.solid("graphite", points, faces, smooth=True)
+        m.frustum("marine-steel", (1.33, 0), 4.72, 5.02, .083, .078, 16)
+        m.box("marine-ivory", (1.24, -.49, 5.0), (1.42, .49, 5.11))
+        for side in (-1, 1):
+            m.beam("marine-steel", (-3.32, side*1.31, 4.16), (-.78, side*1.31, 4.16), .056)
+            for x in (-3.31, -2.43, -1.54, -.79):
+                m.frustum("marine-steel", (x, side*1.31), 3.58, 4.16, .039, .034, 12)
+            m.frustum("marine-steel", (.84, side*.66), 4.73, 5.08, .075, .047, 16)
+            sphere(m, "lamp", (.84, side*.66, 5.1), (.11, .11, .14), IDENTITY)
     else:
-        for x in (-2.4, -1.33, -.26):
-            m.box("deck", (x, -.96, 3.67), (x + .89, .96, 3.85))
-        m.frustum("pearl", (1.23, 0), 3.67, 5.23, .14, .096)
-        m.box("chrome", (1.11, -1.21, 4.8), (1.36, 1.21, 5.06))
-        sphere(m, "lamp", (1.23, 0, 5.32), (.24, .24, .23), IDENTITY)
+        for x in (-2.41, -1.32, -.23):
+            m.taper("marine-steel", (x, -.83, 3.52), (x+.89, .83, 3.66), (.95, .96))
+            m.box("marine-glass", (x+.1, -.71, 3.65), (x+.79, .71, 3.69))
+        m.frustum("marine-ivory", (1.2, 0), 3.5, 4.88, .122, .076)
+        m.box("marine-steel", (1.07, -.99, 4.55), (1.33, .99, 4.71))
+        sphere(m, "marine-ivory", (1.20, 0, 4.89), (.29, .32, .16), IDENTITY)
+        m.beam("marine-steel", (1.2, 0, 4.89), (.96, 0, 5.42), .043)
 
 
 def limb(m, paint, start, end, r0, r1):
@@ -473,7 +635,7 @@ def aircraft_finish(scene: bpy.types.Scene) -> None:
 
 
 def render(builder, variant, shift, row, output):
-    setup(48 if builder is aircraft else 32)
+    setup(48 if builder in (aircraft, vessel) else 32)
     paints()
     scene = bpy.context.scene
     assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
@@ -491,7 +653,9 @@ def render(builder, variant, shift, row, output):
         if not direction or animated:
             m = Model()
             builder(m, direction if animated else variant)
-            objects = m.finish({key: .075 if key in {"chrome", "rubber", "graphite"} else .12 for key in m.parts})
+            objects = m.finish({key: (.02 if builder is vessel else
+                                      .075 if key in {"chrome", "rubber", "graphite"} else .12)
+                                for key in m.parts})
         for obj in objects.values():
             obj.rotation_euler.z = math.radians(111 if animated else -90 - 45 * direction)
         render_frame(output / f"{row:02}-{direction}.png")

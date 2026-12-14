@@ -107,7 +107,11 @@ def studio_backdrop(art: Path) -> Image.Image:
         scenery = ImageOps.fit(coast.convert("L"), size, method=Image.Resampling.LANCZOS)
     muted = ImageOps.colorize(scenery, "#0c263a", "#5d9293", "#296077")
     glass = gradient(size, "#163447", "#225568", "#112c39")
-    studio = Image.blend(glass, muted, .58)
+    studio = Image.blend(glass, muted, .52)
+    falloff = Image.radial_gradient("L").resize(size, Image.Resampling.BICUBIC).point(
+        lambda value: max(0, (value - 85) // 2)
+    )
+    studio.paste("#0b242d", (0, 0, *size), falloff)
     reflection = Image.new("L", studio.size)
     draw = ImageDraw.Draw(reflection)
     draw.polygon([(x*s, y*s) for x, y in ((0, 0), (237, 0), (156, 46), (0, 105))], fill=47)
@@ -199,10 +203,12 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
     for x, y, side in ((54, 72, 125), (*STUDIO, STUDIO_SIZE)):
         draw.rounded_rectangle(box((x-5, y-4, x+side+5, y+side+6)), radius=3*s, fill="#11262c")
         draw.rounded_rectangle(box((x-4, y-4, x+side+4, y+side+4)), radius=2*s,
-                               fill="#a17e55", outline="#e0ba7e", width=s)
+                               fill="#ad895d", outline="#8d6744", width=s)
         draw.rectangle(box((x-2, y-2, x+side+2, y+side+2)), fill="#10282e", outline="#513d2d", width=s)
-        draw.line((x*s, (y-3)*s, (x+side)*s-1, (y-3)*s), fill="#f5d7a1", width=s//3)
-        draw.line(((x+side+2)*s, (y-1)*s, (x+side+2)*s, (y+side)*s), fill="#66503b", width=s//2)
+        draw.line(((x-3)*s, (y+side+1)*s, (x-3)*s, (y-3)*s, (x+side+2)*s, (y-3)*s),
+                  fill="#edc991", width=s//2, joint="curve")
+        draw.line(((x+side+2)*s, (y-2)*s, (x+side+2)*s, (y+side+2)*s,
+                   (x-2)*s, (y+side+2)*s), fill="#5e4735", width=s//2, joint="curve")
     paste(image, studio, *STUDIO)
 
     # Keep the headline field clear through four lines at y=214, 228, 242 and 256.
@@ -217,14 +223,15 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
     for left in (17, 265):
         draw.rounded_rectangle(box((left, 282, left+70, 309)), radius=5*s,
                                fill="#4d3527", outline="#deaf7c", width=s)
-        draw.rounded_rectangle(box((left+2, 284, left+68, 307)), radius=3*s, fill="#2b2927")
+        draw.rounded_rectangle(box((left+2, 284, left+68, 307)), radius=3*s, fill="#3d352d",
+                               outline="#211e1a", width=s//2)
         for y in range(286, 306, 4):
             draw.rounded_rectangle(box((left+4, y, left+66, y+3)), radius=s, fill="#140f0d")
             draw.rounded_rectangle(box((left+7, y+1, left+63, y+2)), radius=s//2, fill="#090e0e")
             draw.line(((left+7)*s, (y+3)*s-1, (left+63)*s, (y+3)*s-1),
                       fill="#9e8061", width=s//2)
-            for x in range(left+10, left+64, 4):
-                draw.line((x*s, y*s+s, x*s, y*s+2*s), fill="#4f4438", width=s//3)
+            for x in range(left+9, left+62, 3):
+                draw.ellipse(box((x, y+1, x+1, y+2)), fill="#554b3b")
     for left in (6, 338):
         pin = inlay(7, 8*s)
         image.paste(pin, (left*s, 292*s), pin)
@@ -241,6 +248,10 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
             side = STUDIO_SIZE * NEWS_SCALE
             studio = portrait.convert("RGB").resize((side, side), Image.Resampling.LANCZOS)
             studio = studio.filter(ImageFilter.UnsharpMask(radius=3.3, percent=35, threshold=4))
+            edge = Image.radial_gradient("L").resize(studio.size, Image.Resampling.BICUBIC).point(
+                lambda value: max(0, (value - 112) // 3)
+            )
+            studio.paste("#14282d", (0, 0, side, side), edge)
         poses = [studio_pose(studio, phase) for phase in range(5)]
         background = monitor_background(studio, art)
         native_poses = [pose.resize((STUDIO_SIZE, STUDIO_SIZE), Image.Resampling.LANCZOS) for pose in poses]

@@ -3,7 +3,7 @@
 PHOTOS = """
 osterv oster ostern sapiranh hai oelpest erdbeben surfwm tennis
 stonev stone stonen eifelv eifel eifeln freiv frei frein schiefv schief schiefn
-spverk spplei explos arbfaul rufdoof strkaput sapiranh sageldwe sabomb
+spverk spplei explos arbfaul rufdoof strkaput piranisz sageldwe sabomb
 sabau saruf sahai poolunf sabausz sarufgw sageldwe surfwm oelpest erdbeben
 tennis spverk spplei sturm sturm geld urlauber stink saratte scflugab
 sphinxv sphinx sphinxn pyramiv pyrami pyramin brandenv branden brandenn
