@@ -1653,12 +1653,12 @@
     "path": "GRAFIK/FONT.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Hand-fitted 12 px type with an 8× antialiased master",
+    "method": "Hand-fitted 12 px type with distinct figures, accents and an 8× antialiased master",
     "edition": "Shared",
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "7679711d0c645d5fdfde34237268c03061c4e13cf3b79a40aa3d9984cdf0ed32"
+    "sha256": "4eeff93ccf5cec650e8d89f17e687ac57a434b77bbcaab148f7a835eaa90580f"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -1880,7 +1880,7 @@
     "truecolor": "hd/GRAFIK/GFXFLUG.png",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "216472ef1a61cc7f843bc56bc16335d0a3fccf919155bdc8d3fd7f9aaa800344"
+    "sha256": "c4dfe7d8c211c0829612c428f5fc7ffd738b71a52bc4d0f3df0ab227266cf3a7"
   },
   {
     "path": "GRAFIK/GFXGROU2.BMP",
@@ -1961,7 +1961,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS1.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "bc1e5af277fc85dbe3d97d0f814ed43a9e01221b5b1b68a94ceb4f8d5c128845"
+    "sha256": "fc9abadb7d0497908b6a7ce1c4061ac94ce951f8d154af6a414c07992a97fb00"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1979,7 +1979,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS5.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "1f9bbe9ee98519be79634368569e0656eefe1a6556c5e0022abde9090b118af7"
+    "sha256": "b2fb5fc808ae93ad1449f23a144efebae18223558c8a42cea57298bce76d16cc"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -1997,7 +1997,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS6.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "75be9885ebc3cf8a27dbaccfc98fd54246f8d3593a8ced581ebfc27ffae43ecd"
+    "sha256": "f4cc33b9629319d8bf556fc6469669e34a2acbd4434d405c53ef54bd0600fe60"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -2021,7 +2021,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS9.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "611e06ee9ae2f8e8f303f8347443d4135c872cf444536b9a95dab51561ace865"
+    "sha256": "adf1dbf058ad1a13954b3f2c2f4559bdc40491a6336cb7784093d7dc4a976d8a"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -2052,7 +2052,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/GRANIM2.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "cee4dba9bf2273d9df22bc4fa566d3993af818f2dcd548a2781c4cb8eac96cc9"
+    "sha256": "26fa73cdd21c9db221c67ee2c29115623f05cfd793266f644328908569238f25"
   },
   {
     "path": "GRAFIK/GROUNDAN.BMP",

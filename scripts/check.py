@@ -1075,9 +1075,13 @@ def check_render_tables(directory: Path) -> None:
     for base, marked in zip("aouAOU", "äöüÄÖÜ", strict=True):
         pixels = glyph_pixels(base)
         dots = glyph_pixels(marked) - pixels
-        assert pixels <= glyph_pixels(marked) and len(dots) == 2, marked
+        assert pixels <= glyph_pixels(marked) and {x for x, _ in dots} == {1, 2, 5, 6}, marked
         assert len({y for _, y in dots}) == 1 and max(y for _, y in dots) + 1 < min(y for _, y in pixels), marked
-        assert max(x for x, _ in dots) - min(x for x, _ in dots) >= 3, marked
+    for base, marked, accent in (("e", "é", {(4, 1), (5, 1), (3, 2)}),
+                                 ("e", "è", {(2, 1), (3, 1), (4, 2)}),
+                                 ("a", "à", {(2, 1), (3, 1), (4, 2)}),
+                                 ("c", "ç", {(3, 11), (4, 12), (2, 13), (3, 13)})):
+        assert glyph_pixels(marked) == glyph_pixels(base) | accent, marked
 
     for stop, extended in ((".", ","), (":", ";")):
         tail = glyph_pixels(extended) - glyph_pixels(stop)
@@ -1086,6 +1090,10 @@ def check_render_tables(directory: Path) -> None:
     for similar in ("Il1", "O0"):
         masks = [frozenset(glyph_pixels(char)) for char in similar]
         assert all(masks) and len(set(masks)) == len(similar), similar
+    assert glyph_pixels("l") == {(0, y) for y in range(1, 10)} | {(1, 10)}
+    zero = glyph_pixels("0")
+    assert zero & {(x, y) for x in range(3, 6) for y in range(5, 8)} == {(4, 6)}
+    assert {(x, 6) for x in range(1, 6)} <= glyph_pixels("£")
 
     with Image.open(ROOT / "art" / "font-atlas.webp") as master:
         assert master.size == (glyph_strip.width * 8, 168 * 8)

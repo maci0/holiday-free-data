@@ -11,7 +11,7 @@ from random import Random
 from tempfile import TemporaryDirectory
 
 import bpy
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from garden_render import sprite_scene
@@ -42,7 +42,11 @@ def finishes() -> None:
     material("jade", "#1b6664", grain=2.1, metal=.28, rough=.46)
     material("vermilion", "#9f4935", grain=1.4, vary=.38, rough=.72)
     material("patina", "#368982", grain=1.6, vary=.38, metal=.28, rough=.53)
+    material("port_stone", "#a29276", grain=1.5, blocks=.67)
+    material("port_trim", "#ecd6ad", grain=2.4, rough=.78)
+    material("port_shutter", "#48766b", grain=2.2, rough=.63)
     weather_surface("concrete", "#a9957b", .71, .31, .039)
+    weather_surface("port_trim", "#b49a70", 1.75, .23, .028)
 
 
 def timber(m: Model, x: float, y: float, half: float, length: int) -> None:
@@ -125,6 +129,68 @@ def seats(m: Model, x: float, y: float, angle: float) -> None:
         m.box("wood", (-2.61, -.96, 1.59+.29*j), (2.61, -.69, 1.84+.29*j), t)
 
 
+def arched_opening(m: Model, t: Matrix, half_width: float, sill: float, crown: float, *, door: bool = False) -> None:
+    rise = half_width*.72
+    spring = crown-rise
+    angles = [i*pi/16 for i in range(17)]
+    glass = [(.19, half_width*cos(a), spring+rise*sin(a)) for a in angles]
+    glass += [(.19, -half_width, sill), (.19, half_width, sill)]
+    m.solid("jade" if door else "sea", glass, [tuple(range(len(glass)))], t)
+    transom = [(.215, y, z) for _, y, z in glass[:len(angles)]]
+    m.solid("sky", transom, [tuple(range(len(transom)))], t)
+    profile = ((.01, .37), (.26, .37), (.36, .25), (.36, -.09), (.18, -.09))
+    arch = [(depth, (half_width+lip)*cos(a), spring+(rise+lip)*sin(a)) for depth, lip in profile for a in angles]
+    stride = len(angles)
+    m.solid("port_trim", arch, [(i, i+1, i+stride+1, i+stride)
+                              for start in range(0, len(arch)-stride, stride) for i in range(start, start+stride-1)], t)
+    for side in (-1, 1):
+        jamb = side*(half_width+.105)
+        m.box("port_trim", (.02, jamb-.21, sill), (.36, jamb+.21, spring+.014), t)
+    m.box("port_trim", (.17, -.18, crown-.13), (.42, .18, crown+.47), t)
+    m.box("jade", (.20, -.09, sill), (.27, .09, crown), t)
+    m.box("jade", (.21, -half_width, spring-.095), (.29, half_width, spring+.095), t)
+    if door:
+        for side in (-1, 1):
+            u = side*half_width/2
+            m.box("port_shutter", (.18, u-.28*half_width, sill+.45),
+                  (.24, u+.28*half_width, spring-.5), t)
+            m.box("golden", (.23, side*.34-.08, spring*.56), (.39, side*.34+.08, spring*.56+.58), t)
+        m.box("port_trim", (-.09, -half_width-.48, .17), (.67, half_width+.48, sill+.12), t)
+    else:
+        m.box("port_trim", (.03, -half_width-.48, sill-.24), (.57, half_width+.48, sill+.05), t)
+        m.beam("sky", (.215, -half_width*.76, sill+.42), (.215, -half_width*.25, spring-.18), .15, t)
+
+
+def landward_wall(m: Model, t: Matrix, half: int, depth: int, eave: float) -> None:
+    rear = t @ place(y=-depth+.08, angle=-pi/2)
+    edge = half-.35
+    m.box("port_stone", (-.06, -edge, .31), (.16, edge, 1.56), rear)
+    m.box("port_trim", (.05, -edge, 1.51), (.25, edge, 1.73), rear)
+    m.box("port_shutter", (.02, -edge, eave-1.03), (.18, edge, eave-.72), rear)
+    m.box("port_trim", (.02, -edge, eave-.75), (.32, edge, eave-.49), rear)
+    bays = 2 if half == 7 else 3 if half < 16 else 5
+    pitch = (2*half-1.7)/bays
+    for index in range(bays):
+        offset = (index-(bays-1)/2)*pitch
+        door = half >= 13 and index == bays//2
+        width = min(2.14, pitch*.26)
+        arched_opening(m, rear @ place(y=offset), width, .36 if door else 2.63, eave-1.89, door=door)
+        if half >= 9 and not door:
+            height = eave-1.86-width*.72-2.68
+            for side in (-1, 1):
+                u = offset+side*(width+.83)
+                m.box("jade", (.01, u-.39, 2.68), (.22, u+.39, 2.68+height), rear)
+                for slat in range(5):
+                    z = 2.77+slat*height/5
+                    m.box("port_shutter", (.20, u-.32, z), (.32, u+.32, z+height*.12), rear)
+    for side in (-1, 1):
+        u = side*(edge-.34)
+        m.box("port_trim", (-.17, u-.31, .33), (.32, u+.31, eave-.47), rear)
+        side_wall = t @ place(side*(half-.42), -depth+3, angle=0 if side == 1 else pi)
+        m.box("port_stone", (-.36, -1.9, 1.59), (0, 1.9, eave-.47), side_wall)
+        arched_opening(m, side_wall, 1.49, 2.32, eave-1.55)
+
+
 def waiting_room(m: Model, x: float, y: float, half: int, depth: int, eave: float, color: str) -> None:
     t = place(x, y, DECK)
     m.box("marble", (-half, -depth, 0), (half, depth, .32), t)
@@ -146,6 +212,7 @@ def waiting_room(m: Model, x: float, y: float, half: int, depth: int, eave: floa
     for dx in (-half+.7, half-.7):
         m.box("ivory", (dx-.31, depth-.33, .3), (dx+.31, depth+.27, eave+.06), t)
         m.beam("teak", (dx, depth, eave-1.68), (dx*.79, depth, eave-.12), .26, t)
+    landward_wall(m, t, half, depth, eave)
     roof(m, t @ place(z=eave), half+1.13, depth+1.18, min(5.8, half*.43), color)
     ferry_sign(m, x, y+depth+1.24, DECK+eave-.39)
     seats(m, x-(half-3), y-depth+1.94, 0)
@@ -282,7 +349,7 @@ def render(kind: int, path: Path) -> None:
     width = (96, 128, 128, 160)[tier]
     scene = sprite_scene(width, width, width//2)
     scene.render.resolution_x = scene.render.resolution_y = CELL
-    scene.render.threads = 5
+    scene.render.threads = 11
     cycles = scene.cycles  # ty: ignore[missing-attribute]  # Registered by Cycles.
     cycles.samples = 56
     cycles.adaptive_threshold = .064
@@ -294,7 +361,7 @@ def render(kind: int, path: Path) -> None:
         harbor(model)
     else:
         terminal(model, grand=tier == 3)
-    objects = model.finish({part: .055 for part in ("concrete", "coping", "ivory", "teak", "deck", "golden")})
+    objects = model.finish({part: .055 for part in ("concrete", "coping", "ivory", "teak", "deck", "golden", "port_trim")})
     # The landing and grand port have their long axes on Y and X respectively.
     for obj in objects.values():
         obj.rotation_euler.z = orientation*pi/2

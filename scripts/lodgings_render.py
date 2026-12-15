@@ -1,6 +1,6 @@
 """Render the nine lodging lots with the map camera.
 
-    blender -b --factory-startup -t 6 --python-exit-code 1 --python scripts/lodgings_render.py
+    blender -b --factory-startup --python-exit-code 1 --python scripts/lodgings_render.py
 """
 
 import math
@@ -108,10 +108,29 @@ def tropical(m: Model, rng: Random, trees: tuple[tuple[float, float, float], ...
         garden(m, x + 1.0, y - .8, 2.55, rng, "coral")
 
 
-def edging(m: Model, x: float, y: float, hx: float, hy: float, mat: str, z: float) -> None:
-    for side in (-1, 1):
-        block(m, mat, x, y + side * hy, hx, .3, z, z + .44)
-        block(m, mat, x + side * hx, y, .3, hy, z, z + .44)
+def terrace(m: Model, perimeter: tuple[tuple[float, float], ...], z: float,
+            rail: str = "") -> None:
+    m.prism("paving", perimeter, z - .08, z + .09)
+    for a, b in pairwise((*perimeter, perimeter[0])):
+        m.beam("ivory", (*a, z + .24), (*b, z + .24), .48)
+        if rail:
+            m.beam(rail, (*a, z + .98), (*b, z + .98), .19)
+            count = max(1, round(math.dist(a, b) / 3.2))
+            for i in range(count):
+                x = a[0] + (b[0] - a[0]) * i / count
+                y = a[1] + (b[1] - a[1]) * i / count
+                m.beam(rail, (x, y, z + .34), (x, y, z + .98), .16)
+
+
+def skylight(m: Model, x: float, y: float, hx: float, hy: float, z: float) -> None:
+    block(m, "coping", x, y, hx + .27, hy + .27, z, z + .32)
+    m.taper("sea", (x - hx, y - hy, z + .28), (x + hx, y + hy, z + 1.08), (.95, .21))
+    m.beam("turquoise", (x - hx * .95, y, z + 1.08), (x + hx * .95, y, z + 1.08), .22)
+    for i in range(-2, 3):
+        at = x + i * hx * .39
+        for side in (-1, 1):
+            m.beam("turquoise", (at, y + side * hy, z + .32),
+                   (at, y + side * hy * .21, z + 1.10), .18)
 
 
 def hip(m: Model, x: float, y: float, hx: float, hy: float, z: float,
@@ -327,10 +346,12 @@ def holiday_villa(m: Model) -> None:
     court(m, 5, 4, 23, 25, "court")
     rooms(m, -11.7, -5.7, 10.9, 16.6, .48, 2, (5, 3), "whitewash", 6.2)
     block(m, "ivory", -11.7, -5.7, 12, 17.7, 12.82, 13.58)
-    block(m, "deck", -11.7, -5.7, 11.45, 17.15, 13.57, 13.72)
-    edging(m, -11.7, -5.7, 11.42, 17.12, "ivory", 13.71)
+    terrace(m, outline(-11.7, -5.7, 11.42, 17.12, .55), 13.66)
+    loungers(m, -6.1, -13.7, 3, "turquoise", z=13.75)
     rooms(m, 4.15, -13.2, 6.8, 8.7, .47, 1, (3, 2), "ochre", 6.2)
     block(m, "ivory", 4.15, -13.2, 7.85, 9.6, 6.66, 7.23)
+    terrace(m, outline(4.15, -13.2, 7.34, 9.12, .55), 7.3)
+    skylight(m, 4.15, -13.2, 2.5, 1.7, 7.39)
     swim(m, 14.75, 13.55, 9.1, 10.6, water_mat="lagoon", deck="deck")
     loungers(m, 16, -1.32, 3, "turquoise")
     umbrella(m, 23.9, -.55, "aqua", .27)
@@ -338,6 +359,8 @@ def holiday_villa(m: Model) -> None:
         for y in (3.1, 10.45):
             m.frustum("teak", (x, y), 13.7, 17.21, .28, .25, 10)
         m.beam("teak", (x, 2.85, 17.18), (x, 10.65, 17.18), .34)
+    for y in (3.1, 10.45):
+        m.beam("teak", (-22.65, y, 17.17), (-11.8, y, 17.17), .36)
     for i in range(9):
         x = -22.4 + i * 1.28
         m.beam("teak", (x, 2.45, 17.37), (x, 11.08, 17.37), .24)
@@ -381,10 +404,24 @@ def grand_hotel(m: Model) -> None:
         for low in (5.85, 11.94, 17.75, 22.77):
             for dy in (-2.3, 0, 2.3):
                 opening(m, 12.1, y + dy, low, 1.75, 2.86, IDENTITY)
+        for side in (-1, 1):
+            facing = translation(-4, y) @ Matrix.Rotation(side * math.pi / 2, 4, "Z")
+            corner = translation(10, y + side * 4.9) @ Matrix.Rotation(side * math.pi / 4, 4, "Z")
+            for sill in (2.17, 8.3, 14.25, 22.77):
+                for at in (-9.32, -2.66, 4, 10.44):
+                    opening(m, 7, side * at, sill, 2.52, 2.46, facing)
+                opening(m, 0, 0, sill, 2.08, 2.46, corner)
+        terrace(m, outline(-4, y, 14.42, 5.3, 3.16), 27.97, "turquoise")
+        skylight(m, -3.9, y, 4.42, 1.46, 28.06)
+        for x in (-12.7, 5.0):
+            block(m, "coping", x, y, 1.7, .9, 28.06, 28.62)
+            for dx in (-.88, 0, .88):
+                planting(m, x + dx, y, .72, 28.61)
     for floor, (hx, hy) in enumerate(((13.9, 15.5), (11.0, 11.7), (8.0, 7.3), (5.0, 4.65))):
         bottom = 19.9 + floor * 4.6
         m.prism("blush", outline(-1.1, -9, hx, hy, 1.3), bottom, bottom + 4.65)
         m.prism("ivory", outline(-1.1, -9, hx + .27, hy + .27, 1.35), bottom + 4.42, bottom + 4.86)
+        terrace(m, outline(-1.1, -9, hx - .22, hy - .22, 1.2), bottom + 4.9)
         for j in range(-2, 3):
             opening(m, hx - 1.1, -9 + j * (hy - 1.6) / 3, bottom + .9,
                     min(hy / 4, 2.5), 2.64, IDENTITY)
@@ -488,15 +525,18 @@ def paradise_hotel(m: Model) -> None:
     court(m, 5, 0, 39.5, 39.5, "deck")
     rooms(m, -10.6, -6.8, 18.5, 25.8, .84, 2, (7, 5), "paradise", 6.1, gallery=True, accent="turquoise")
     block(m, "deck", -10.6, -6.8, 19.05, 26.4, 12.88, 13.48)
+    terrace(m, outline(-10.6, -6.8, 17.45, 24.8, .55), 13.55, "painted_iron")
     rooms(m, -15.1, -9.4, 13.5, 20.9, 13.35, 2, (6, 4), "paradise", 5.77,
           gallery=True, accent="turquoise")
     block(m, "deck", -15.1, -9.4, 14.7, 22.05, 24.81, 25.23)
+    terrace(m, outline(-15.1, -9.4, 13.6, 20.95, .55), 25.3, "painted_iron")
     rooms(m, -18.35, -12.5, 9.5, 14.8, 25.13, 1, (4, 3), "cream", 5.75, accent="turquoise")
     hip(m, -18.35, -12.5, 11, 16.1, 31.15, 5.5, "verdigris")
-    for x, y, z in ((.0, -30.0, 13.42), (1, 13.2, 13.42), (-4, -24, 25.22), (-8, 8.1, 25.22)):
+    for x, y, z in ((0, -30, 13.42), (1, 13.2, 13.42), (-4, -24, 25.22), (-8, 8.1, 25.22)):
         block(m, "coping", x, y, 1.12, 2.09, z, z + .59)
         for offset in (-1.26, 0, 1.26):
             planting(m, x, y + offset, .76, z + .55)
+    loungers(m, 3.8, -14.8, 3, "turquoise", z=13.64)
     for y in (-21, -5.8, 8.9):
         x = 10.1
         for dy in (-4.75, 4.75):
@@ -564,7 +604,7 @@ def frame(kind: Callable[[Model], None], width: int, turn: int, destination: Pat
     assert scene.camera
     camera = scene.camera.data
     assert isinstance(camera, bpy.types.Camera)
-    scene.render.threads = 6
+    scene.render.threads = 10
     scene.render.resolution_x = scene.render.resolution_y = CELL
     cycles = scene.cycles  # ty: ignore[missing-attribute]  # Registered by Cycles.
     cycles.samples = 20 if kind is queen_resort else 32
@@ -572,6 +612,9 @@ def frame(kind: Callable[[Model], None], width: int, turn: int, destination: Pat
     cycles.max_bounces = 4
     palette()
     resort_materials(scene)
+    sun = bpy.data.lights["sun"]
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.energy = 3.2
     palm_materials()
     for mat, color, options in (
         ("foundation", "#ab9563", {"blocks": .76}),

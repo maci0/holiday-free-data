@@ -1,7 +1,8 @@
 """Paint the airfield plan and project it onto the native tile footprints."""
 from pathlib import Path
+from random import Random
 
-from PIL import Image, ImageDraw, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 from art_export import save_gallery
 from terrain_art import MATERIAL_COLORS
@@ -17,6 +18,7 @@ AIRFIELD_TIERS = (
 AIRFIELD_SPRITES = tuple(kind for _, _, kinds in AIRFIELD_TIERS for kind in kinds)
 SURFACE_TILE_HEIGHT = 48
 SURFACE_LIFT = 16
+TERMINAL_BASE = 38
 STARTER_SLOTS = {40: 0, 41: 6, 42: 12, 43: 24, 81: 36, 82: 42}
 AIRFIELD_FIRST_SLOT = {}
 frame_count = 48
@@ -42,29 +44,63 @@ def airfield_atlas_position(kind: int, frame: int) -> tuple[int, int]:
 
 def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image.Image:
     plane = ImageOps.fit(texture, (width * CELL, rows * CELL), Image.Resampling.LANCZOS).convert("RGBA")
-    plane = Image.blend(plane, Image.new("RGBA", plane.size, MATERIAL_COLORS[1]), .68)
+    plane = Image.blend(plane, Image.new("RGBA", plane.size, MATERIAL_COLORS[1]), .61)
     draw = ImageDraw.Draw(plane)
+    random = Random(tier)
+
+    def grain(samples: int) -> Image.Image:
+        grid = (width * samples, rows * samples)
+        return Image.frombytes("L", grid, random.randbytes(grid[0] * grid[1])).resize(
+            plane.size, Image.Resampling.BICUBIC
+        )
+
+    aggregate = Image.blend(Image.blend(grain(4), grain(23), .55), grain(110), .35)
+    gravel = ImageOps.colorize(aggregate, "#7f7356", "#bead83", "#a4916b")
+    asphalt = ImageOps.colorize(aggregate, "#44494a", "#6a716f", "#565c5c")
+    taxi = ImageOps.colorize(aggregate, "#60655d", "#898a81", "#747971")
+    concrete = ImageOps.colorize(aggregate, "#a39a88", "#d3cab3", "#b8af9b")
 
     def rectangle(bounds: tuple[float, float, float, float], fill: str) -> None:
         draw.rectangle(tuple(round(value * CELL) for value in bounds), fill=fill)
+
+    def pave(bounds: tuple[float, float, float, float], material: Image.Image) -> None:
+        x0, y0, x1, y1 = (round(value * CELL) for value in bounds)
+        box = (x0, y0, x1 + 1, y1 + 1)
+        plane.paste(material.crop(box), box)
 
     near, far, inset = (
         (.18, .98, .17), (.52, 1.60, .30), (.15, .91, .18),
         (.24, 1.40, .26), (.27, 1.48, .24), (.30, 1.66, .30),
     )[tier]
     center = (near + far) / 2
-    rectangle((inset-.07, near-.06, width-inset+.07, far+.10), "#b09d70")
-    rectangle((inset, near, width-inset, far), "#424d50")
-    rectangle((inset+.03, near+.08, width-inset-.03, far-.08), "#535c5d")
+    mown = Image.new("L", plane.size)
+    mowing = ImageDraw.Draw(mown)
+    for y in range(round((far + .16) * CELL), round((rows - .24) * CELL), round(.31 * CELL)):
+        mowing.rectangle((round(.15 * CELL), y, round((width - .15) * CELL), y + round(.15 * CELL)), fill=28)
+    plane.paste("#b6b968", (0, 0, *plane.size), mown.filter(ImageFilter.GaussianBlur(.035 * CELL)))
+
+    pave((inset-.07, near-.06, width-inset+.07, far+.10), gravel)
+    rectangle((inset, near, width-inset, far), "#454c4c")
+    pave((inset+.025, near+.05, width-inset-.025, far-.05), asphalt)
     for i in range(1, width * 2):
         u = i / 2
-        rectangle((u, near+.08, u+.008, far-.08), "#424949")
+        rectangle((u, near+.05, u+.006, far-.05), "#4b5150")
         for v in (near-.04, far+.04):
             rectangle((u-.035, v-.032, u+.035, v+.032), "#674d33")
             rectangle((u-.027, v-.04, u+.027, v+.009), "#fff2a8")
-    for offset in (-.115, .075):
-        for u in (inset+.30, width-inset-.93):
-            rectangle((u, center+offset, u+.63, center+offset+.04), "#41494b")
+
+    rubber = Image.new("L", plane.size)
+    streaks = ImageDraw.Draw(rubber)
+    for end, direction in ((inset + .28, 1), (width - inset - .28, -1)):
+        for side in (-1, 1):
+            for _ in range(14):
+                start = end + direction * random.uniform(0, .39)
+                stop = start + direction * random.uniform(.12, .42)
+                y = center + side * random.uniform(.065, .125)
+                bounds = (min(start, stop), y, max(start, stop), y + random.uniform(.007, .024))
+                streaks.ellipse(tuple(round(value * CELL) for value in bounds), fill=random.randint(68, 160))
+    plane.paste("#252b2c", (0, 0, *plane.size), rubber.filter(ImageFilter.GaussianBlur(.008 * CELL)))
+
     rectangle((inset+.06, near+.03, width-inset-.06, near+.06), "#c9d0c4")
     rectangle((inset+.06, far-.06, width-inset-.06, far-.03), "#c9d0c4")
     for dash in range(2, width * 3 - 2):
@@ -75,28 +111,31 @@ def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image
             stripe = near+.10 + index * (far-near-.13)/4
             rectangle((end, stripe, end+.16, stripe+.052), "#eee5cc")
     stand = width // 2 + .5
-    rectangle((stand-.25, far-.06, stand+.25, rows-.29), "#7b7e71")
-    rectangle((stand-.71, rows-.86, stand+.47, rows-.16), "#b3a68b")
-    rectangle((stand-.022, far+.10, stand+.022, rows-.58), "#e0bb69")
-    stand_width = .47
+    pave((stand-.25, far-.06, stand+.25, rows-.29), taxi)
+    apron_left, apron_top, apron_right = stand-.71, rows-.86, stand+.47
     if tier >= 3:
         taxiway = rows - 1.07
         stand_width = (1.15, 1.4, 1.85)[tier-3]
-        rectangle((inset+.36, taxiway-.14, width-inset-.36, taxiway+.14), "#777c72")
+        apron_left, apron_top, apron_right = stand-stand_width, rows-.90, stand+stand_width
+        pave((inset+.36, taxiway-.14, width-inset-.36, taxiway+.14), taxi)
         for edge in (inset+.51, width-inset-.51):
-            rectangle((edge-.12, far, edge+.12, taxiway), "#777c72")
-        rectangle((stand-stand_width, rows-.90, stand+stand_width, rows-.16), "#b3a68b")
+            pave((edge-.12, far, edge+.12, taxiway), taxi)
         rectangle((inset+.51, taxiway-.015, width-inset-.51, taxiway+.015), "#ebbc63")
         for edge in (inset+.51, width-inset-.51):
             rectangle((edge-.015, far+.02, edge+.015, taxiway), "#ebbc63")
+    pave((apron_left, apron_top, apron_right, rows-.16), concrete)
+    for i in range(1, int((apron_right - apron_left) / .25) + 1):
+        u = apron_left + .25 * i
+        rectangle((u, apron_top, u+.010, rows-.16), "#9c9280")
+    for y in (rows-.69, rows-.44):
+        rectangle((apron_left, y, apron_right, y+.011), "#9c9280")
+    rectangle((apron_left, rows-.17, apron_right, rows-.16), "#938979")
+    centerline_end = rows - (1.21 if tier >= 3 else .58)
+    rectangle((stand-.019, far+.10, stand+.019, centerline_end), "#e5bc6d")
+    if tier >= 3:
         for gate in range(-1, 2):
             offset = stand + gate * .64
             rectangle((offset-.015, rows-.87, offset+.015, rows-.48), "#f0ca79")
-    for i in range(-int(stand_width*4), int(stand_width*4)+1):
-        u = stand + .25*i + .09
-        rectangle((u, rows-.86, u+.012, rows-.17), "#968e7e")
-    for y in (rows-.69, rows-.44, rows-.20):
-        rectangle((stand-stand_width, y, stand+stand_width, y+.012), "#948973")
     # Red and white boundary boards flank the approaches.
     for x in (inset*.5, width-inset*.5):
         for i in range(5):
@@ -109,6 +148,30 @@ def terminal_sprite(cutout: Image.Image, width: int = 45, height: int = 26) -> I
     bounds = cutout.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
     assert bounds is not None
     return ImageOps.contain(cutout.crop(bounds), (width * SCALE, height * SCALE), Image.Resampling.LANCZOS)
+
+
+def paint_terminal_shadow(plan: Image.Image, terminal: Image.Image, stand: tuple[int, int]) -> Image.Image:
+    alpha = terminal.getchannel("A")
+    left = CELL - terminal.width // 2
+    base = (TERMINAL_BASE - SURFACE_LIFT) * SCALE
+    shadows = []
+    for skew, rise, softness, opacity in ((.56, .28, 1.0, .34), (.09, .19, .35, .43)):
+        # Squash the silhouette to the ground, with taller features casting farther right.
+        shadow = alpha.transform(
+            (3 * CELL, CELL), Image.Transform.AFFINE,
+            (1, skew / rise, -left - base * skew / rise, 0, 1 / rise, terminal.height - base / rise),
+            Image.Resampling.BICUBIC,
+        ).filter(ImageFilter.GaussianBlur(softness * SCALE))
+        shadows.append(shadow.point(lambda value: round(value * opacity)))
+
+    col, row = stand
+    # Paint in plan coordinates so shadows can cross tile seams.
+    shadow = ImageChops.lighter(*shadows).transform(
+        plan.size, Image.Transform.AFFINE,
+        (1, -1, (row - col + 1) * CELL, .5, .5, -(row + col) * CELL / 2),
+        Image.Resampling.BICUBIC,
+    )
+    return Image.composite(Image.new("RGBA", plan.size, "#283129"), plan, shadow)
 
 
 def surface_mask(overlap: int = 0) -> Image.Image:
@@ -168,6 +231,7 @@ def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, i
             plan = plan.transpose(rotation)
         if turn % 2:
             terminal = ImageOps.mirror(terminal)
+        plan = paint_terminal_shadow(plan, terminal, stand)
         width, rows = plan.width // CELL, plan.height // CELL
         preview_size = ((width+rows)*CELL, (width+rows)*CELL//2 + SURFACE_LIFT*SCALE)
         preview = None if master_tiles else Image.new("RGBA", preview_size)
@@ -175,7 +239,7 @@ def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, i
             for col in range(width):
                 tile = surface_tile(plan, col, row, ground_mask)
                 if (col, row) == stand:
-                    tile.alpha_composite(terminal, ((tile.width-terminal.width)//2, 38*SCALE-terminal.height))
+                    tile.alpha_composite(terminal, ((tile.width-terminal.width)//2, TERMINAL_BASE*SCALE-terminal.height))
                 x, y = airfield_atlas_position(kind, row*width+col)
                 if preview is None:
                     tiles.append((x, y, tile))

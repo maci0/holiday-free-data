@@ -180,11 +180,12 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
         mask = glyph_mask(UMLAUT_BASES[char], font, scale)
         dots = ImageDraw.Draw(mask)
         top = (0 if char.isupper() else 2) * scale + scale // 8
-        for x in (2, 6 if char in "ÖÜ" else 5):
+        inset = scale // 8
+        for x in (1, 5):
             if scale == 1:
-                dots.point((x, top), fill=255)
+                dots.line((x, top, x + 1, top), fill=255)
             else:
-                dots.ellipse((x * scale, top, (x + 1) * scale - 1, top + scale - 1), fill=255)
+                dots.ellipse((x * scale + inset, top, (x + 2) * scale - inset - 1, top + scale - 1), fill=255)
         return mask
     # Leave a full bearing on both sides until the outline has been rasterized.
     mask = Image.new("1" if scale == 1 else "L", (14 * scale, 14 * scale))
@@ -201,6 +202,12 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
     if scale > 1 and char == "0":
         draw.rounded_rectangle((scale, 2 * scale, 7 * scale - 1, 11 * scale - 1),
                                radius=5 * scale // 2, width=scale, outline=255)
+        draw.ellipse((7 * scale // 2, 6 * scale, 9 * scale // 2 - 1, 7 * scale - 1), fill=255)
+        return mask.crop((0, 0, 12 * scale, 14 * scale))
+    if scale > 1 and char == "l":
+        stem = scale // 4
+        draw.rectangle((stem, scale, stem + scale - 1, 19 * scale // 2), fill=255)
+        draw.arc((stem, 8 * scale, 3 * scale - 1, 11 * scale - 1), 90, 180, fill=255, width=scale)
         return mask.crop((0, 0, 12 * scale, 14 * scale))
     if scale > 1 and char == "J":
         # Match the native cap height and curved hook in the enlarged proof.
@@ -220,9 +227,12 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
     shift = min(scale, bounds[0]) if bounds else 0
     mask = mask.crop((shift, 0, shift + 12 * scale, 14 * scale))
     if scale == 1:
-        # Keep the hinted accents above the redrawn stems.
-        if char in PIXEL_ROWS:
-            top, pattern = PIXEL_ROWS[char]
+        if char in NATIVE_ACCENTS:
+            base, top, pattern = NATIVE_ACCENTS[char]
+            mask = glyph_mask(base, font, scale)
+        else:
+            top, pattern = PIXEL_ROWS.get(char, (0, ""))
+        if pattern:
             rows = pattern.split()
             mask.paste(0, (0, top, 12, top + len(rows)))
             for y, row in enumerate(rows, top):
@@ -254,29 +264,37 @@ PIXEL_ROWS = {
     "y": (6, "#....# .#..# .#..# ..#.# ...# ..# ..# ##"),
     "J": (2, "### ..# ..# ..# ..# ..# ..# #.# .## . ."),
     "j": (12, ".# #"),
-    "0": (3, ".#....# " * 7),
+    "0": (3, ".#....# .#....# .#....# .#..#.# .#....# .#....# .#....#"),
     "1": (2, "...# ..## .#.#"),
     "4": (2, ".....# ....## ...#.# ..#..# ..#..#"),
     "6": (2, "...### ..# .# .#.### .##...# .#....# .#....# .#....# ..####"),
     "9": (2, "..#### .#....# .#....# .#....# .#...## ..###.# ......# .....# ..###"),
-    "£": (2, "...### ..#...# ..# ..# .#### ..# ..# ..# .######"),
+    "£": (2, "...### ..#...# ..# ..# .##### ..# ..# ..# .######"),
     "M": (2, ".#......# .##....## .#.#..#.# .#.#..#.# .#..##..# .#......# .#......#"),
     "N": (2, ".#.....# .##....# .#.#...# .#.#...# .#..#..# .#...#.# .#...#.# .#....## .#.....#"),
     "Q": (8, ".#.....# ..#..## ...#### .......# ."),
     "X": (2, "#.....#"),
-    "ß": (4, ".#..# .#.# .#..# .#...# .#....# .#....# .#.###"),
+    "ß": (4, ".#...# .#.## .#...# .#....# .#....# .#....# .#.###"),
     **dict.fromkeys("bp", (4, ".#.### .##...# .#....# .#....# .#....# .##...# .#.###")),
     **dict.fromkeys("dq", (4, "..###.# .#...## .#....# .#....# .#....# .#...## ..###.#")),
     "g": (4, "..###.# .#...## .#....# .#....# .#....# .#...## ..###.# ......# .#....# ..####"),
+    "l": (1, "# # # # # # # # # .#"),
     "m": (4, ".#.##..## .##..##..#"),
-    **dict.fromkeys("eéè", (9, ".#...# ..###")),
+    "e": (9, ".#...# ..###"),
+}
+
+NATIVE_ACCENTS = {
+    "é": ("e", 1, "....## ...#"),
+    "è": ("e", 1, "..## ....#"),
+    "à": ("a", 1, "..## ....#"),
+    "ç": ("c", 11, "...# ....# ..##"),
 }
 
 BOWL_CORNERS = {
-    **dict.fromkeys("aàu", ((5, 9),)),
+    **dict.fromkeys("au", ((5, 9),)),
     "o": ((2, 5), (5, 5), (2, 9), (5, 9)),
-    **dict.fromkeys("eéè", ((2, 5), (5, 5))),
-    **dict.fromkeys("cç", ((2, 5), (2, 9))),
+    "e": ((2, 5), (5, 5)),
+    "c": ((2, 5), (2, 9)),
     "U": ((2, 9), (6, 9)),
     "2": ((5, 3),),
     "5": ((5, 6), (5, 9)),
@@ -745,7 +763,7 @@ def build(entry: Entry) -> dict[str, object]:
             im, master = font_atlases((w, h))
             master.save(ART / "font-atlas.webp", lossless=True)
             row["source"] = "art/font-atlas.webp"
-            row["method"] = "Hand-fitted 12 px type with an 8× antialiased master"
+            row["method"] = "Hand-fitted 12 px type with distinct figures, accents and an 8× antialiased master"
         elif name == "pause1":
             source = ART / "pause-window.webp"
             paused = painting("PAUSE1", (w*PANEL_SCALE,h*PANEL_SCALE), ART)
@@ -874,6 +892,8 @@ def build(entry: Entry) -> dict[str, object]:
             swatch = ImageOps.expand(im, (0, 0, 96, 0))
             swatch.paste(im.crop((31, 48, 47, 96)).resize((96, 288), Image.Resampling.NEAREST), (im.width, 0))
             indexed = im.quantize(palette=swatch.quantize(colors=256), dither=Image.Dither.NONE)
+        elif name.upper() in BUILDING_PREVIEW_KINDS or name == "granim2":
+            indexed = im.quantize(colors=256, kmeans=2)
         else:
             indexed = im if im.mode == "P" else im.quantize(colors=256)
         if name.upper() in BACKGROUNDS or (

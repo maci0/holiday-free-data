@@ -16,7 +16,7 @@ from utility_animation import (
 )
 from venue_animation import (
     BLANK_FRAMES, FRAME_SIZES as RENDER_SIZES, RENDER_SCALE, RESORT_SEQUENCES, SEQUENCES as VENUE_SEQUENCES,
-    SHEETS as VENUE_SHEETS, sign_text,
+    SHEETS as VENUE_SHEETS, sign_glow, sign_text,
 )
 from resort_animation import FRAME_SIZES as WIRE_SIZES, WIREFRAMES, wireframe
 
@@ -294,7 +294,7 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
             else:
                 master = secondary[frame]
             gallery_x, gallery_y = SECONDARY_POSITIONS[frame]
-            secondary_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
+            secondary_master.paste(sign_glow(master, frame), (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
             color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in secondary else None)
         elif sport_master is not None and frame in SPORT_POSITIONS:
             left, top = SPORT_POSITIONS[frame]
