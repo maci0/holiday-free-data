@@ -65,3 +65,22 @@ def flight_sheets(art: Path, size: tuple[int, int]) -> tuple[Image.Image, Image.
         mask = ImageOps.invert(native.crop((mx,my,mx+size[0],my+size[1])).convert("L"))
         native.paste(tile.convert("RGB").resize(size, Image.Resampling.LANCZOS), (x,y), mask)
     return native, master
+
+
+def flight_sheet_hd2(master: Image.Image) -> Image.Image:
+    """Sample each flight frame and mask from the 8× master into a 2× RGB atlas."""
+    sheet = Image.new("RGB", (2 * (master.width // SCALE), 2 * (master.height // SCALE)))
+    for height, width, x, y, mx, my, _, _ in LAYOUT:
+        target = (2 * width, 2 * height)
+        mask = master.crop((mx * SCALE, my * SCALE, (mx + width) * SCALE, (my + height) * SCALE))
+        alpha = ImageOps.invert(mask.convert("L"))
+        # Ground frames meet on native diamond edges.
+        mask_size = (width, height) if height == 32 else target
+        shape = alpha.resize(mask_size, Image.Resampling.BOX).point(lambda value: 255 if value >= 128 else 0)
+        shape = shape.resize(target, Image.Resampling.NEAREST)
+        tile = master.crop((x * SCALE, y * SCALE, (x + width) * SCALE, (y + height) * SCALE))
+        tile.putalpha(alpha)
+        color = tile.resize(target, Image.Resampling.LANCZOS).convert("RGB")
+        sheet.paste(ImageOps.invert(shape), (2 * mx, 2 * my))
+        sheet.paste(color, (2 * x, 2 * y), shape)
+    return sheet

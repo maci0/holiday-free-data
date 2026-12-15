@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 from PIL import Image
 
-from hd import ROOT, install
+from hd import ROOT, install, install_bitmaps
 from original_text import import_language, rows
 
 
@@ -58,7 +58,9 @@ class InstallTest(unittest.TestCase):
     def test_bilingual_bitmap_profiles(self) -> None:
         catalog = json.loads((ROOT / "catalog.json").read_text())
         masters = [row for row in catalog if "truecolor" in row]
+        sidecars = {row["path"].split("/")[-1]: row["truecolor2"] for row in catalog if "truecolor2" in row}
         self.assertTrue(masters)
+        self.assertTrue(sidecars)
         for executable, rgb in (("HOLIDAY32.EXE", False), ("HOLIDAY32HD.EXE", False),
                                 ("HOLIDAYHD.EXE", True), ("HOLIDAY32HD.EXE", True),
                                 ("HOLIDAY32MP.EXE", False), ("HOLIDAY32MP.EXE", True)):
@@ -81,9 +83,41 @@ class InstallTest(unittest.TestCase):
                         if not original.exists():
                             original = ROOT / "pack" / row["path"]
                         self.assertEqual(data, original.read_bytes(), bitmap)
+                doubled = game / "GRAFIK2"
+                if rgb:
+                    self.assertEqual({path.name for path in doubled.iterdir()}, sidecars.keys())
+                    for name, source in sidecars.items():
+                        self.assertEqual(int.from_bytes((doubled / name).read_bytes()[28:30], "little"), 24, name)
+                        with Image.open(doubled / name) as installed, Image.open(ROOT / source) as master:
+                            self.assertEqual(installed.size, master.size, name)
+                            self.assertEqual(installed.tobytes(), master.tobytes(), name)
+                else:
+                    self.assertFalse(doubled.exists())
                 self.assertIn(f"{executable} /de", (game / "README.TXT").read_text(encoding="cp1252"))
                 self.assertEqual((game / "Deutsch/credits.bmp").read_bytes(),
                                  (game / "GRAFIK/CREDITS.BMP").read_bytes())
+
+    def test_bitmap_profile_switch_removes_only_shipped_sidecars(self) -> None:
+        catalog = json.loads((ROOT / "catalog.json").read_text())
+        road = next(row for row in catalog if row["path"] == "GRAFIK/GFXGROUN.BMP")
+        with TemporaryDirectory() as temp:
+            game = Path(temp)
+            bitmap = game / road["path"]
+            bitmap.parent.mkdir()
+            shutil.copyfile(ROOT / road["file"], bitmap)
+            sidecar = game / "GRAFIK2/GFXGROUN.BMP"
+            install_bitmaps(game, [road], rgb=True)
+            self.assertTrue(sidecar.is_file())
+            custom = sidecar.with_name("extra.dat")
+            custom.write_bytes(b"custom")
+            install_bitmaps(game, [{key: value for key, value in road.items() if key != "truecolor2"}], rgb=True)
+            self.assertFalse(sidecar.exists())
+            install_bitmaps(game, [road], rgb=True)
+            self.assertTrue(sidecar.is_file())
+            install_bitmaps(game, [road], rgb=False)
+            self.assertEqual(bitmap.read_bytes(), (ROOT / road["file"]).read_bytes())
+            self.assertFalse(sidecar.exists())
+            self.assertEqual(custom.read_bytes(), b"custom")
 
 
 if __name__ == "__main__":

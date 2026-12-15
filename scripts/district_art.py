@@ -2,7 +2,9 @@
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 
-from PIL import Image, ImageOps
+from PIL import Image
+
+from commercial_art import fit_cutout
 
 CELL_SIZE = 1024
 VISITOR_KIND = 36
@@ -21,7 +23,8 @@ GROUND_LIFT = 7
 COMPACT_PREVIEW_KINDS = (15, 16, 26, 27, 28, 32, 33, *range(92, 100))
 
 
-def district_models(art: Path, footprints: Sequence[tuple[int, int]]) -> Iterator[tuple[int, Image.Image]]:
+def district_models(art: Path, footprints: Sequence[tuple[int, int]],
+                    *, scale: int = 1) -> Iterator[tuple[int, Image.Image]]:
     for _, name, columns, kinds in DISTRICT_SHEETS:
         rows = (len(kinds) + columns - 1) // columns
         with Image.open(art / f"{name}.webp") as master:
@@ -42,40 +45,49 @@ def district_models(art: Path, footprints: Sequence[tuple[int, int]]) -> Iterato
                 cell = cell.crop(bounds)
                 width = sum(footprints[kind]) * TILE_WIDTH // 2
                 if kind == VISITOR_KIND:
-                    scale = CELL_SIZE // TILE_WIDTH
-                    sprite = cell.resize((round(cell.width / scale), round(cell.height / scale)), Image.Resampling.LANCZOS)
+                    reduction = CELL_SIZE // TILE_WIDTH
+                    sprite = cell.resize((round(cell.width / reduction) * scale, round(cell.height / reduction) * scale),
+                                         Image.Resampling.LANCZOS)
                 else:
                     size = (width - 4, width - 8)
                     if kind in COMPACT_PREVIEW_KINDS:
                         size = (min(size[0], 100), min(size[1], 88))
-                    sprite = ImageOps.contain(cell, size, Image.Resampling.LANCZOS)
-                model = Image.new("RGBA", (width, max(2 * TILE_DEPTH, sprite.height + 1)))
-                model.paste(sprite, ((width - sprite.width) // 2, model.height - sprite.height - 1))
+                    sprite = fit_cutout(cell, size, scale)
+                model = Image.new("RGBA", (width * scale, max(2 * TILE_DEPTH * scale, sprite.height + scale)))
+                left = (model.width - sprite.width) // (2 * scale) * scale
+                model.paste(sprite, (left, model.height - sprite.height - scale))
                 yield kind, model
 
 
-def district_pieces(model: Image.Image, columns: int, rows: int) -> Iterator[tuple[int, Image.Image]]:
+def district_pieces(model: Image.Image, columns: int, rows: int, *, scale: int = 1,
+                    extents: Sequence[tuple[int, int]] = ()) -> Iterator[tuple[int, Image.Image]]:
     # Each 32-pixel map strip is drawn from back to front. A pixel at or below
     # the next tile's upper terrain edge belongs to that nearer tile.
-    anchors = [((column - row + rows - 1) * TILE_WIDTH // 2, (column + row) * TILE_DEPTH)
+    width, depth, ground_lift = TILE_WIDTH * scale, TILE_DEPTH * scale, GROUND_LIFT * scale
+    anchors = [((column - row + rows - 1) * width // 2, (column + row) * depth)
                for row in range(rows) for column in range(columns)]
-    model_top = (columns + rows) * TILE_DEPTH - GROUND_LIFT - model.height
-    pieces = [Image.new("RGBA", (TILE_WIDTH, model.height)) for _ in anchors]
+    model_top = (columns + rows) * depth - ground_lift - model.height
+    pieces = [Image.new("RGBA", (width, model.height)) for _ in anchors]
     for x in range(model.width):
         candidates = sorted((y, left, index) for index, (left, y) in enumerate(anchors)
-                            if left <= x < left + TILE_WIDTH)
-        edges = [min(model.height, max(0, y + abs(2 * (x - left) + 1 - TILE_WIDTH) // 4 - model_top))
+                            if left <= x < left + width)
+        edges = [min(model.height, max(0, y + abs(2 * (x - left) + 1 - width) // 4 - model_top))
                  for y, left, _ in candidates[1:]]
         for (_, left, index), top, bottom in zip(candidates, [0, *edges], [*edges, model.height], strict=True):
             if top < bottom:
                 pieces[index].paste(model.crop((x, top, x + 1, bottom)), (x - left, top))
     for index, ((_, ground_y), piece) in enumerate(zip(anchors, pieces, strict=True)):
+        ground = ground_y - model_top
+        if extents:
+            lift, height = extents[index]
+            top = ground - lift * scale
+            yield lift, piece.crop((0, top, width, top + height * scale))
+            continue
         alpha = piece.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
         bounds = alpha.getbbox()
         assert bounds is not None, (columns, rows, index)
-        ground = ground_y - model_top
         # BAUMENU uses the first tile's lift to center the entire building.
         top = min(bounds[1] if index else 0, ground)
         # The offscreen tile pass can blit past the last opaque row down to the ground.
-        bottom = max(bounds[3], ground + 2 * TILE_DEPTH - GROUND_LIFT)
-        yield ground - top, piece.crop((0, top, TILE_WIDTH, bottom))
+        bottom = max(bounds[3], ground + 2 * depth - ground_lift)
+        yield ground - top, piece.crop((0, top, width, bottom))

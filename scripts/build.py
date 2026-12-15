@@ -17,7 +17,7 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 
 from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
-from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheet
+from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheets
 from auction_art import auction_art, auction_paddles, auction_stage
 from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, building_preview, building_sheet, construction_weights, district_atlas, palm_sheet, positions
 from content import CAPTIONS, TABLES
@@ -33,10 +33,10 @@ from settings_art import SETTINGS_ART, settings_art
 from painted_art import ENDING_SCENES, START_BACKDROPS, ILLUSTRATED_PANELS, LANDMARK_PANELS, NEWS_SCENES, painting
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
-from flight_art import flight_sheets
+from flight_art import flight_sheet_hd2, flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
 from interface_sounds import CUES, SAMPLE_RATE, finish_effect, render_cue
-from terrain_art import ground_atlas
+from terrain_art import ground_atlas, terrain_atlas_2x
 from terrain_preview import TERRAIN_ATLASES, TERRAIN_MASTER, terrain_master, terrain_preview
 from transport_sounds import TRANSPORT_DURATIONS, transport_sound
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT
@@ -47,6 +47,7 @@ OUT = ROOT / "pack"
 PREVIEWS = ROOT / "browser/previews"
 ART = ROOT / "art"
 SPEECH_MASTERS = ROOT / "speech"
+MAP_ATLASES_2X = TERRAIN_ATLASES | BUILDING_PREVIEW_KINDS.keys() | {*SHEETS.values(), "GFXFLUG", "GFXPALM2"}
 
 MENU_ICON_PANELS = {
     "BAUWIN1", "BAUWIN2", "BMDOWNPR", "BMDRBUPR", "BMDREHBU", "BMLINK", "BMLINKPR",
@@ -356,7 +357,7 @@ def bitmap(size: tuple[int, int], name: str, key: int, scale: int = 1) -> Image.
     if name.startswith("GFXHAUS"):
         return building_sheet(size, key, ART, name)
     if name in SHEETS.values():
-        return actor_sheet(name, ART)
+        return actor_sheets(name, ART)[0]
     if name.startswith(("START", "SCHLUSS", "NH")):
         return postcard(size, key)
     if name in {"GELDMENU", "GELDMEPR"}:
@@ -1092,6 +1093,40 @@ def build(entry: Entry) -> dict[str, object]:
     return row
 
 
+def build_map_sidecars(rows: list[dict[str, object]]) -> None:
+    with TemporaryDirectory(prefix=".map-2x-", dir=ROOT) as temporary:
+        staged = Path(temporary)
+        outputs = []
+        for row in rows:
+            relative = Path(str(row["path"]))
+            name = relative.stem
+            if relative.parent != Path("GRAFIK") or relative.suffix != ".BMP" or name not in MAP_ATLASES_2X:
+                continue
+            native = ROOT / str(row["file"])
+            with Image.open(native) as image:
+                size = image.size
+            if name in TERRAIN_ATLASES:
+                sheet = terrain_atlas_2x(size, ART / "terrain-materials.webp")
+            elif name in BUILDING_PREVIEW_KINDS:
+                sheet = building_sheet(size, seed(name), ART, name, scale=2)
+            elif name == "GFXPALM2":
+                sheet = palm_sheet(size, ART / "palm-grove.webp", scale=2)
+            elif name == "GFXFLUG":
+                with Image.open(ART / "flight-harbor-atlas.webp") as master:
+                    sheet = flight_sheet_hd2(master)
+            else:
+                _, sheet = actor_sheets(name, ART, write_gallery=False)
+            assert sheet.mode == "RGB" and sheet.size == (2 * size[0], 2 * size[1]), relative
+            path = (Path("hd2") / relative).with_suffix(".png")
+            sheet.save(staged / path.name)
+            outputs.append((row, path))
+        assert len(outputs) == len(MAP_ATLASES_2X) and {path.stem for _, path in outputs} == MAP_ATLASES_2X
+        (ROOT / "hd2/GRAFIK").mkdir(parents=True, exist_ok=True)
+        for row, path in outputs:
+            (staged / path.name).replace(ROOT / path)
+            row["truecolor2"] = path.as_posix()
+
+
 def main() -> None:
     district_atlas(ART)
     save_gallery(symbol_gallery(), ART / "menu-symbols.webp")
@@ -1103,6 +1138,7 @@ def main() -> None:
     assert len({(r.get("edition"), r["path"].casefold()) for r in inventory}) == len(inventory)
     with ThreadPoolExecutor(max_workers=6) as workers:
         rows = list(workers.map(build,inventory))
+    build_map_sidecars(rows)
     (ROOT / "catalog.json").write_text(json.dumps(rows,indent=2,ensure_ascii=False)+"\n")
     print(f"{sum(row['status']=='draft' for row in rows)} drafts / {len(rows)} entries")
 

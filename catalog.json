@@ -1025,7 +1025,8 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "10ce3d1628f75fdfcc5e77eeac2d5ee3467104baf7d1169f57fff634e830da22"
+    "sha256": "10ce3d1628f75fdfcc5e77eeac2d5ee3467104baf7d1169f57fff634e830da22",
+    "truecolor2": "hd2/GRAFIK/AUTO.png"
   },
   {
     "path": "GRAFIK/BACKGRAS.BMP",
@@ -1880,7 +1881,8 @@
     "truecolor": "hd/GRAFIK/GFXFLUG.png",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "c4dfe7d8c211c0829612c428f5fc7ffd738b71a52bc4d0f3df0ab227266cf3a7"
+    "sha256": "c4dfe7d8c211c0829612c428f5fc7ffd738b71a52bc4d0f3df0ab227266cf3a7",
+    "truecolor2": "hd2/GRAFIK/GFXFLUG.png"
   },
   {
     "path": "GRAFIK/GFXGROU2.BMP",
@@ -1899,7 +1901,8 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU2.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723"
+    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723",
+    "truecolor2": "hd2/GRAFIK/GFXGROU2.png"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1918,7 +1921,8 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU3.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723"
+    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723",
+    "truecolor2": "hd2/GRAFIK/GFXGROU3.png"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1937,7 +1941,8 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROUN.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723"
+    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723",
+    "truecolor2": "hd2/GRAFIK/GFXGROUN.png"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -1961,7 +1966,8 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS1.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "fc9abadb7d0497908b6a7ce1c4061ac94ce951f8d154af6a414c07992a97fb00"
+    "sha256": "fc9abadb7d0497908b6a7ce1c4061ac94ce951f8d154af6a414c07992a97fb00",
+    "truecolor2": "hd2/GRAFIK/GFXHAUS1.png"
   },
   {
     "path": "GRAFIK/GFXHAUS5.BMP",
@@ -1979,7 +1985,8 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS5.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "b2fb5fc808ae93ad1449f23a144efebae18223558c8a42cea57298bce76d16cc"
+    "sha256": "b2fb5fc808ae93ad1449f23a144efebae18223558c8a42cea57298bce76d16cc",
+    "truecolor2": "hd2/GRAFIK/GFXHAUS5.png"
   },
   {
     "path": "GRAFIK/GFXHAUS6.BMP",
@@ -1997,7 +2004,8 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS6.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "f4cc33b9629319d8bf556fc6469669e34a2acbd4434d405c53ef54bd0600fe60"
+    "sha256": "f4cc33b9629319d8bf556fc6469669e34a2acbd4434d405c53ef54bd0600fe60",
+    "truecolor2": "hd2/GRAFIK/GFXHAUS6.png"
   },
   {
     "path": "GRAFIK/GFXHAUS9.BMP",
@@ -2021,7 +2029,8 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS9.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "adf1dbf058ad1a13954b3f2c2f4559bdc40491a6336cb7784093d7dc4a976d8a"
+    "sha256": "adf1dbf058ad1a13954b3f2c2f4559bdc40491a6336cb7784093d7dc4a976d8a",
+    "truecolor2": "hd2/GRAFIK/GFXHAUS9.png"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
@@ -2034,7 +2043,8 @@
     "truecolor": "hd/GRAFIK/GFXPALM2.png",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "3f2975a32d19575a5563ce09a28c946d85b61dafd13c6707842089d2e4f4ce2b"
+    "sha256": "3f2975a32d19575a5563ce09a28c946d85b61dafd13c6707842089d2e4f4ce2b",
+    "truecolor2": "hd2/GRAFIK/GFXPALM2.png"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -2052,7 +2062,8 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/GRANIM2.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "26fa73cdd21c9db221c67ee2c29115623f05cfd793266f644328908569238f25"
+    "sha256": "26fa73cdd21c9db221c67ee2c29115623f05cfd793266f644328908569238f25",
+    "truecolor2": "hd2/GRAFIK/GRANIM2.png"
   },
   {
     "path": "GRAFIK/GROUNDAN.BMP",
@@ -2066,7 +2077,8 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/GROUNDAN.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GROUNDAN.png",
     "file": "pack/GRAFIK/GROUNDAN.BMP",
-    "sha256": "3688768121b7cb632857fbb3c436f84f49a9687693096dc2678ac19abecef61c"
+    "sha256": "3688768121b7cb632857fbb3c436f84f49a9687693096dc2678ac19abecef61c",
+    "truecolor2": "hd2/GRAFIK/GROUNDAN.png"
   },
   {
     "path": "GRAFIK/HAI.BMP",

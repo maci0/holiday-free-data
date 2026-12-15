@@ -292,6 +292,9 @@ async function details(row) {
   const hd = byId("hd-artwork");
   hd.hidden = !row.truecolor;
   if (row.truecolor) hd.href = url(row.truecolor);
+  const hd2 = byId("hd2-artwork");
+  hd2.hidden = !row.truecolor2;
+  if (row.truecolor2) hd2.href = url(row.truecolor2);
   const detailSource = byId("detail-source");
   detailSource.hidden = !row.detailSource;
   if (row.detailSource) detailSource.href = url(row.detailSource);

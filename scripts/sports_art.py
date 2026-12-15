@@ -12,32 +12,32 @@ def sports_position(kind: int, frame: int) -> tuple[int, int]:
     return slot % 2 * 128, 336 + slot // 2 * SURFACE_TILE_HEIGHT
 
 
-def facility_tiles(sheet: Image.Image, size: int, index: int) -> list[Image.Image]:
+def facility_tiles(sheet: Image.Image, size: int, index: int, *, scale: int = 1) -> list[Image.Image]:
     width, height = 64 * size, 32 * size + SURFACE_LIFT
     left = (0 if size == 3 else 64) + width * index
     top = sum(32 * n + SURFACE_LIFT for n in range(1, size))
     region = (left * SCALE, top * SCALE, (left + width) * SCALE, (top + height) * SCALE)
-    sprite = sheet.crop(region).resize((width, height), Image.Resampling.LANCZOS)
+    sprite = sheet.crop(region).resize((width * scale, height * scale), Image.Resampling.LANCZOS)
     tiles = []
     for row in range(size):
         for col in range(size):
-            x, y = (size - 1 - row + col) * 32, (row + col) * 16
-            tile = sprite.crop((x, y, x + 64, y + SURFACE_TILE_HEIGHT))
+            x, y = (size - 1 - row + col) * 32 * scale, (row + col) * 16 * scale
+            tile = sprite.crop((x, y, x + 64 * scale, y + SURFACE_TILE_HEIGHT * scale))
             mask = Image.new("L", tile.size)
             draw = ImageDraw.Draw(mask)
             # Preserve raised silhouettes above the two back edges.
             alpha = tile.getchannel("A")
             if col == 0:
-                mask.paste(alpha.crop((0, 0, 32, 32)), (0, 0))
+                mask.paste(alpha.crop((0, 0, 32 * scale, 32 * scale)), (0, 0))
             if row == 0:
-                mask.paste(alpha.crop((32, 0, 64, 32)), (32, 0))
-            for line in range(32):
+                mask.paste(alpha.crop((32 * scale, 0, 64 * scale, 32 * scale)), (32 * scale, 0))
+            for line in range(32 * scale):
                 # Match the one-pixel terrain overlap only on shared edges.
-                inset = abs(2 * line + 1 - 32)
-                left_edge = col > 0 if line < 16 else row < size - 1
-                right_edge = row > 0 if line < 16 else col < size - 1
-                draw.line((inset - left_edge, SURFACE_LIFT + line,
-                           63 - inset + right_edge, SURFACE_LIFT + line), fill=255)
+                inset = abs(2 * line + 1 - 32 * scale)
+                left_edge = col > 0 if line < 16 * scale else row < size - 1
+                right_edge = row > 0 if line < 16 * scale else col < size - 1
+                draw.line((inset - left_edge * scale, SURFACE_LIFT * scale + line,
+                           64 * scale - 1 - inset + right_edge * scale, SURFACE_LIFT * scale + line), fill=255)
             tile.putalpha(mask)
             tiles.append(tile)
     return tiles

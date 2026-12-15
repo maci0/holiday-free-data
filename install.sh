@@ -4,6 +4,7 @@ set -eu
 usage() {
     echo 'Usage: ./install.sh german|english|classic32|hd|hd32|mp32 SOURCE_EXE NEW_DIRECTORY [free|rgb]' >&2
     echo 'The hd, hd32 and mp32 editions default to rgb and also accept free.' >&2
+    echo 'The rgb profile includes 2× map sprites in GRAFIK2.' >&2
     exit 2
 }
 

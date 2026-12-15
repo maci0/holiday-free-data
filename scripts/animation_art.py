@@ -139,7 +139,7 @@ SHADOW_FRAMES = {frame for row in SHADOW_ROWS for frame in VEHICLE_SEQUENCES[row
 SHADOW_COLOR = (71, 81, 73)
 
 
-def fleet_frames(art: Path) -> dict[int, Image.Image]:
+def fleet_frames(art: Path, *, write_gallery: bool = True) -> dict[int, Image.Image]:
     frames = {}
     sequences = VEHICLE_SEQUENCES + BICYCLES
     with Image.open(art / "fleet-renders.webp") as sheet:
@@ -157,23 +157,24 @@ def fleet_frames(art: Path) -> dict[int, Image.Image]:
                 frames[frame] = tile
             if row not in SHADOW_ROWS:
                 top += 640
-    side = 20 * HARBOR_SCALE
-    thumbnails = Image.new("RGBA", (8 * side, len(VEHICLE_SEQUENCES) * side))
-    for row, group in enumerate(VEHICLE_SEQUENCES):
-        for column, frame in enumerate(group):
-            tile = frames[frame]
-            if frame in SHADOW_FRAMES:
-                preview = Image.new("RGBA", (side, side), SHADOW_COLOR)
-                preview.putalpha(tile.getchannel("A").resize((side, side), Image.Resampling.LANCZOS))
-            else:
-                preview = tile.resize((side, side), Image.Resampling.LANCZOS)
-            preview.putalpha(preview.getchannel("A").point(lambda a: a if a > 3 else 0))
-            thumbnails.paste(preview, (column*side, row*side))
-    # Preserve transparent RGB so the shared harbor rows match in both WebPs.
-    with staged_art(art / "harbor-fleet.webp") as output:
-        thumbnails.crop((0, 0, side * 8, side * 3)).save(output, lossless=True, exact=True)
-    with staged_art(art / "vehicle-effects.webp") as output:
-        thumbnails.save(output, lossless=True, exact=True)
+    if write_gallery:
+        side = 20 * HARBOR_SCALE
+        thumbnails = Image.new("RGBA", (8 * side, len(VEHICLE_SEQUENCES) * side))
+        for row, group in enumerate(VEHICLE_SEQUENCES):
+            for column, frame in enumerate(group):
+                tile = frames[frame]
+                if frame in SHADOW_FRAMES:
+                    preview = Image.new("RGBA", (side, side), SHADOW_COLOR)
+                    preview.putalpha(tile.getchannel("A").resize((side, side), Image.Resampling.LANCZOS))
+                else:
+                    preview = tile.resize((side, side), Image.Resampling.LANCZOS)
+                preview.putalpha(preview.getchannel("A").point(lambda a: a if a > 3 else 0))
+                thumbnails.paste(preview, (column*side, row*side))
+        # Preserve transparent RGB in the shared harbor rows.
+        with staged_art(art / "harbor-fleet.webp") as output:
+            thumbnails.crop((0, 0, side * 8, side * 3)).save(output, lossless=True, exact=True)
+        with staged_art(art / "vehicle-effects.webp") as output:
+            thumbnails.save(output, lossless=True, exact=True)
     for frame, tile in frames.items():
         w, h = FIELD_SIZES[frame]
         size = (w * UTILITY_SCALE, h * UTILITY_SCALE)
@@ -230,16 +231,14 @@ def venue_renders(art: Path) -> dict[int, Image.Image]:
     return frames
 
 
-def native_sprite(
-    master: Image.Image, size: int | tuple[int, int], *, rendered_frame: int | None = None,
+def actor_sprite(
+    master: Image.Image, size: tuple[int, int], scale: int, rendered_frame: int | None,
 ) -> tuple[Image.Image, Image.Image]:
-    if isinstance(size, int):
-        size = (size, size)
-    native = master.resize(size, Image.Resampling.LANCZOS)
+    sprite = master.resize((size[0] * scale, size[1] * scale), Image.Resampling.LANCZOS)
     # A narrow rotor or a line of foam can cover less than half a pixel.
-    alpha = native.getchannel("A")
+    alpha = sprite.getchannel("A")
     coverage = 128 if rendered_frame is None else 96
-    ink = native.convert("RGB") if rendered_frame is None else sprite_color(native)
+    ink = sprite.convert("RGB") if rendered_frame is None else sprite_color(sprite)
     if rendered_frame in HARBOR_FRAMES or rendered_frame in WINDSURF_FRAMES:
         coverage = 64
         ink.paste((84, 174, 196), mask=alpha.point(lambda a: max(0, 250 - a * 2)))
@@ -247,21 +246,27 @@ def native_sprite(
         # The twin hoist cables cover as little as a tenth of a pixel.
         coverage = 24
     elif rendered_frame in SHADOW_FRAMES:
-        ink = Image.new("RGB", native.size, SHADOW_COLOR)
+        ink = Image.new("RGB", sprite.size, SHADOW_COLOR)
     if rendered_frame in RENDER_SIZES:
-        sign_text(ink, rendered_frame)
+        if scale == 1:
+            sign_text(ink, rendered_frame)
+        else:
+            ink = sign_glow(ink, rendered_frame)
     silhouette = alpha.point(lambda a: 255 if a >= coverage else 0)
-    color = Image.new("RGB", native.size)
+    color = Image.new("RGB", sprite.size)
     color.paste(ink, mask=silhouette)
-    mask = Image.new("RGB", native.size, "white")
+    mask = Image.new("RGB", sprite.size, "white")
     mask.paste("black", mask=silhouette)
     return color, mask
 
 
-def actor_sheet(name: str, art: Path) -> Image.Image:
+def actor_sheets(name: str, art: Path, *, write_gallery: bool = True) -> tuple[Image.Image, Image.Image]:
     bank = next(index for index,filename in SHEETS.items() if filename==name)
-    sheet = Image.new("RGB",EXTENTS[bank])
-    fleet = fleet_frames(art) if bank == 5 else {}
+    width, height = EXTENTS[bank]
+    native = Image.new("RGB", (width, height))
+    hd2 = Image.new("RGB", (width * 2, height * 2))
+    atlases = ((1, native), (2, hd2))
+    fleet = fleet_frames(art, write_gallery=write_gallery) if bank == 5 else {}
     secondary = utility_renders(art) | venue_renders(art) if bank == 3 else {}
     gallery_width, gallery_height = SECONDARY_GALLERY_SIZE
     secondary_master = None
@@ -280,38 +285,44 @@ def actor_sheet(name: str, art: Path) -> Image.Image:
         if frame == 0 or height == 0 or bank != row_bank:
             continue
         if frame in EMPTY_MASKS:
-            sheet.paste("white", (mx, my, mx + width, my + height))
+            for scale, sheet in atlases:
+                sheet.paste("white", (mx * scale, my * scale, (mx + width) * scale, (my + height) * scale))
             continue
+        rendered_frame = frame
         if field_master is not None and frame in FIELD_POSITIONS:
-            master = fleet[frame] if frame in fleet else field_frame(frame)
+            if frame in fleet:
+                master = fleet[frame]
+            else:
+                master = field_frame(frame)
+                rendered_frame = None
             gallery_x, gallery_y = FIELD_POSITIONS[frame]
             field_master.paste(master, (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in fleet else None)
         elif secondary_master is not None and frame in SECONDARY_POSITIONS:
             if frame in WIRE_SIZES:
                 group = next(i for i, frames in enumerate(WIREFRAMES) if frame in frames)
                 master = wireframe(group, frame-WIREFRAMES[group].start).image
+                rendered_frame = None
             else:
                 master = secondary[frame]
             gallery_x, gallery_y = SECONDARY_POSITIONS[frame]
             secondary_master.paste(sign_glow(master, frame), (gallery_x * UTILITY_SCALE, gallery_y * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height), rendered_frame=frame if frame in secondary else None)
         elif sport_master is not None and frame in SPORT_POSITIONS:
             left, top = SPORT_POSITIONS[frame]
             master = sport_master.crop((left * UTILITY_SCALE, top * UTILITY_SCALE,
                                         (left + width) * UTILITY_SCALE, (top + height) * UTILITY_SCALE))
-            color, mask = native_sprite(master, (width, height), rendered_frame=frame)
         else:
             raise ValueError(f"No artwork for animation frame {frame}")
-        sheet.paste(color,(x,y))
-        sheet.paste(mask,(mx,my))
-    if field_master is not None:
+        for scale, sheet in atlases:
+            color, mask = actor_sprite(master, (width, height), scale, rendered_frame)
+            sheet.paste(color, (x * scale, y * scale))
+            sheet.paste(mask, (mx * scale, my * scale))
+    if write_gallery and field_master is not None:
         save_gallery(field_master, art / "transport-and-map-animations.webp")
-    if sport_master is not None:
+    if write_gallery and sport_master is not None:
         save_gallery(sport_master, art / "sport-animations.webp")
-    if secondary_master is not None:
+    if write_gallery and secondary_master is not None:
         save_gallery(secondary_master, art / "secondary-animations.webp")
-    return sheet
+    return native, hd2
 
 
 def actor_preview(name: str, sheet: Image.Image) -> Image.Image:

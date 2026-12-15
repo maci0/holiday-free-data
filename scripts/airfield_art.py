@@ -195,7 +195,7 @@ def surface_tile(plan: Image.Image, col: int, row: int, ground_mask: Image.Image
     return tile
 
 
-def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, int, Image.Image]]:
+def airport_tiles(art: Path, *, master_tiles: bool = False, scale: int = 1) -> list[tuple[int, int, Image.Image]]:
     with Image.open(art / "grass.webp") as source:
         turf = source.convert("RGB")
     with Image.open(art / "airfield-terminals.webp") as source:
@@ -234,21 +234,22 @@ def airport_tiles(art: Path, *, master_tiles: bool = False) -> list[tuple[int, i
         plan = paint_terminal_shadow(plan, terminal, stand)
         width, rows = plan.width // CELL, plan.height // CELL
         preview_size = ((width+rows)*CELL, (width+rows)*CELL//2 + SURFACE_LIFT*SCALE)
-        preview = None if master_tiles else Image.new("RGBA", preview_size)
+        preview = Image.new("RGBA", preview_size) if not master_tiles and scale == 1 else None
         for row in range(rows):
             for col in range(width):
                 tile = surface_tile(plan, col, row, ground_mask)
                 if (col, row) == stand:
                     tile.alpha_composite(terminal, ((tile.width-terminal.width)//2, TERMINAL_BASE*SCALE-terminal.height))
                 x, y = airfield_atlas_position(kind, row*width+col)
-                if preview is None:
+                if master_tiles:
                     tiles.append((x, y, tile))
                 else:
-                    preview.alpha_composite(tile, ((rows-1-row+col)*CELL, (row+col)*CELL//2))
-                    tiles.append((x, y, tile.resize((64, SURFACE_TILE_HEIGHT), Image.Resampling.LANCZOS)))
+                    if preview is not None:
+                        preview.alpha_composite(tile, ((rows-1-row+col)*CELL, (row+col)*CELL//2))
+                    tiles.append((x, y, tile.resize((64 * scale, SURFACE_TILE_HEIGHT * scale), Image.Resampling.LANCZOS)))
         if preview is not None:
             previews.append(preview)
-    if master_tiles:
+    if not previews:
         return tiles
     width = max(image.width for image in previews)
     height = sum(max(previews[i].height, previews[i+1].height) for i in range(0, len(previews), 2))

@@ -8,7 +8,7 @@ import shutil
 
 from PIL import Image
 
-from build import speech_audio
+from build import MAP_ATLASES_2X, speech_audio
 from english import SPEECH_ALIASES
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,6 +21,41 @@ CHALLENGES = [
     "Gezeiten", "Bleibe bis 2001 zahlungsfähig.",
     "Fernes Ufer", "Gewinne vor 2026 auf jeder Insel über 50 % der Übernachtungsgäste.",
 ]
+
+
+def install_bitmaps(game: Path, catalog: list[dict[str, str]], *, rgb: bool) -> None:
+    sidecars = game / "GRAFIK2"
+    if sidecars.is_symlink() or (sidecars.exists() and not sidecars.is_dir()):
+        raise ValueError(f"Expected an install directory at {sidecars}")
+    for row in catalog:
+        relative = Path(row["path"])
+        target = game / relative
+        if "truecolor" in row:
+            with Image.open(target) as current:
+                size, mode = current.size, current.mode
+            if rgb:
+                with Image.open(ROOT / row["truecolor"]) as master:
+                    if master.size != size or master.mode != "RGB":
+                        raise ValueError(f"Invalid HD bitmap for {target.name}")
+                    master.save(target, format="BMP")
+            elif mode != "P":
+                shutil.copyfile(ROOT / row["file"], target)
+        if relative.parent != Path("GRAFIK") or relative.suffix != ".BMP" or relative.stem not in MAP_ATLASES_2X:
+            continue
+        target2 = sidecars / relative.name
+        if not rgb or "truecolor2" not in row:
+            target2.unlink(missing_ok=True)
+            continue
+        source = (Path("hd2") / relative).with_suffix(".png")
+        with Image.open(target) as current, Image.open(ROOT / source) as master:
+            if (row["truecolor2"] != source.as_posix() or master.format != "PNG" or master.mode != "RGB"
+                    or master.size != (2 * current.width, 2 * current.height)):
+                raise ValueError(f"Invalid 2× bitmap for {target.name}")
+            sidecars.mkdir(exist_ok=True)
+            target2.unlink(missing_ok=True)
+            master.save(target2, format="BMP")
+    if sidecars.is_dir() and not any(sidecars.iterdir()):
+        sidecars.rmdir()
 
 
 def install(game: Path, executable: str, *, rgb: bool) -> None:
@@ -38,15 +73,7 @@ def install(game: Path, executable: str, *, rgb: bool) -> None:
     german = game / "Deutsch"
     german.mkdir()
     catalog = json.loads((ROOT / "catalog.json").read_text())
-    if rgb:
-        for row in (row for row in catalog if "truecolor" in row):
-            target = game / row["path"]
-            with Image.open(target) as indexed:
-                size = indexed.size
-            with Image.open(ROOT / row["truecolor"]) as master:
-                if master.size != size or master.mode != "RGB":
-                    raise ValueError(f"Invalid HD bitmap for {target.name}")
-                master.save(target, format="BMP")
+    install_bitmaps(game, catalog, rgb=rgb)
 
     # Use the same twelve scenarios and save format in both languages.
     for path in (game / "UPGRADE").iterdir():

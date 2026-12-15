@@ -6,7 +6,7 @@ At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf
 
 1. **Cinematics** can use the current AVI player. For repeatable builds, teach [`movie()`](scripts/build.py#L539) to accept rendered frame sequences. Start with one news clip and check both `FILMHI` and `FILMLO` in game before animating the remaining scenes. The 62 AVI files share 29 source illustrations.
 2. **UI** can ship as an asset update. Review the TV and auction overlays, construction menus and financial charts at 640 × 480, then check both HD control scales.
-3. **Native HD sprites** need a separate renderer change. A 4K window shows more of the map. The [24-bit assets](hd/) improve color at the existing sprite dimensions. Drawing the extra detail in the [large masters](art/) requires the game to understand a second pixel scale.
+3. **HD map** now offers [1×](screenshots/hd-bay-4k-en.png) and [2×](screenshots/hd-map-2x-4k-en.png) at 4K. Check animated sprites and placement previews in busy saves, including the edges of the window.
 
 ## Which changes need code?
 
@@ -17,7 +17,7 @@ At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf
 | Area | Priority | Assets only | Game or playback code required |
 | --- | --- | --- | --- |
 | Cinematics | Highest | Supply pre-rendered 3D action in Cinepak AVIs with the existing dimensions, timing and audio cues. | Interactive sequences, new event triggers or a different video playback backend. |
-| HD graphics | Highest | Refine lighting, color gradients and edge masks at the current output size. | Load larger sprites and scale map drawing, clipping, masks and mouse picking together. |
+| HD graphics | Polish | [12 double-size sheets](hd2/GRAFIK/) cover the map. Review edge masks, lighting and animation in crowded resorts. | HD supports 1× and 2× map rendering independent of interface scale. Changing zoom during play or adding fractional scales requires renderer and input changes. |
 | UI and menus | High | Redraw icons, button states, scrollbars, settings, construction panels, chart backgrounds and TV overlays within their click areas. | New controls, moving hardcoded click areas or laying out dialogs dynamically. |
 | Terrain | Polish | [Coasts, slopes, road shoulders and river mouths](screenshots/hd-estuary-en.png) now use the expanded [215-frame gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP). Check long stretches of repeated water and hills on more maps at [4K](screenshots/hd-bay-4k-en.png). | Vary open water by map position, blend tiles at runtime, cast moving shadows or change how overlapping pixels are drawn. |
 | Voices | High | Review all 551 speech paths (271 German, 280 English). Re-record weak delivery, correct pronunciation and balance levels against music. | Add dialogue branches, new playback cues or speaker selection rules. |

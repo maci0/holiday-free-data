@@ -25,7 +25,7 @@ from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, FOOTPRINTS
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
-from build import CONSTRUCTION_DURATIONS, MENU_ICON_PANELS
+from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
@@ -67,6 +67,7 @@ SCENARIO_IDS = {
 SCENARIO_OFFSET = 654033
 
 ROOT = Path(__file__).resolve().parents[1]
+BUILDING_ATLAS_BANKS = {1: "GFXHAUS1", 2: "GFXHAUS6", 4: "GFXHAUS5", 9: "GFXHAUS9"}
 EFFECT_DURATIONS = ({key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
                     | FIELD_RECORDINGS | CONSTRUCTION_DURATIONS | {"brandung": 3.0})
 
@@ -217,6 +218,52 @@ def check_ground_colors(atlas: Image.Image, ground: list[list[int]], positions: 
                 assert top[0] > top[1] > top[2] and bottom[0] < min(bottom[1:]), (path, terrain, top, bottom)
             else:
                 assert top[1] > max(top[0], top[2]) and bottom[0] > bottom[1] > bottom[2], (path, terrain, top, bottom)
+
+
+def check_map_sidecars(rows: list[dict[str, Any]]) -> None:
+    sources = [row for row in rows if "truecolor2" in row]
+    expected = {ROOT / "hd2/GRAFIK" / f"{name}.png" for name in MAP_ATLASES_2X}
+    assert len(sources) == len(expected)
+    assert {ROOT / row["truecolor2"] for row in sources} == expected == set((ROOT / "hd2").rglob("*.png"))
+
+    data = ROOT / "pack/DATA"
+    building_frames = [tuple(map(int, line.split())) for line in (data / "HAUSPOS.DAT").read_text().splitlines()]
+    layouts: dict[str, set[tuple[int, ...]]] = {name: set() for name in MAP_ATLASES_2X}
+    for line in (data / "HAUSNR.DAT").read_text().splitlines():
+        _, _, first, _, _, _, count, bank = map(int, line.split())
+        layouts[BUILDING_ATLAS_BANKS[bank]].update(row[:6] for row in building_frames[first:first + count])
+    layouts["GFXPALM2"].update(tuple(map(int, line.split()))[:6]
+                               for line in (data / "PALMEPOS.DAT").read_text().splitlines() if line)
+    layouts["GFXFLUG"].update(tuple(row[:6]) for row in FLIGHT_LAYOUT)
+    for frame, row in enumerate(metrics()):
+        if frame and row[0]:
+            layouts[SHEETS[row[-1]]].add(row[:6])
+    for name in TERRAIN_ATLASES:
+        layouts[name].update((height, width, x, y, mx, my) for height, x, y, width, mx, my in RECTANGLES.values())
+
+    for row in sources:
+        relative = Path(row["path"])
+        source = ROOT / row["truecolor2"]
+        assert row["kind"] == "bmp" and relative.parent == Path("GRAFIK") and relative.suffix == ".BMP", relative
+        assert source == ROOT / (Path("hd2") / relative).with_suffix(".png"), source
+        with source.open("rb") as stream:
+            assert stream.read(26)[24:26] == b"\x08\x02", source
+        with Image.open(ROOT / row.get("truecolor", row["file"])) as native, Image.open(source) as sheet:
+            assert sheet.format == "PNG" and sheet.mode == "RGB" and sheet.size == (2 * native.width, 2 * native.height), source
+            nearest = sheet.resize(native.size, Image.Resampling.NEAREST).resize(sheet.size, Image.Resampling.NEAREST)
+            assert ImageChops.difference(sheet, nearest).getbbox() is not None, (source, "pixel-doubled artwork")
+            name = relative.stem
+            assert layouts[name], source
+            for height, width, x, y, mx, my in layouts[name]:
+                assert max(x, mx) + width <= native.width and max(y, my) + height <= native.height, (source, x, y)
+                mask = sheet.crop((2 * mx, 2 * my, 2 * (mx + width), 2 * (my + height)))
+                colors = mask.getcolors(2)
+                assert colors and all(color in {(0, 0, 0), (255, 255, 255)} for _, color in colors), (source, mx, my)
+                sprite = sheet.crop((2 * x, 2 * y, 2 * (x + width), 2 * (y + height)))
+                assert ImageChops.multiply(sprite, mask).getbbox() is None, (source, x, y)
+                if name in TERRAIN_ATLASES or (name == "GFXFLUG" and height == 32):
+                    base_mask = native.crop((mx, my, mx + width, my + height)).convert("RGB")
+                    assert base_mask.resize(mask.size, Image.Resampling.NEAREST).tobytes() == mask.tobytes(), (source, mx, my)
 
 
 def check_effect_master(path: Path, duration: float) -> None:
@@ -414,6 +461,7 @@ def main() -> None:
     assert rgb_files == set((ROOT / "hd").rglob("*.png")), "HD catalog mismatch"
     for name in (*sorted(TERRAIN_ATLASES), "GFXHAUS1", "GFXPALM2", "BUTTOFF"):
         assert ROOT / "hd/GRAFIK" / f"{name}.png" in rgb_files, name
+    check_map_sidecars(rows)
     files = {row["file"] for row in rows}
     assert len(files) == len(rows), "Multiple catalog rows use the same replacement"
     paths = {path.relative_to(ROOT).as_posix()
@@ -680,8 +728,7 @@ def main() -> None:
                     lines = raw.splitlines()
                     assert len(lines) == 673 and all(len(line) == 60 for line in lines), path
                     footprints = (path.parent / "HAUSNR.DAT").read_text().splitlines()
-                    bank_names = {1: "GFXHAUS1", 2: "GFXHAUS6", 4: "GFXHAUS5", 9: "GFXHAUS9"}
-                    sprites_by_bank: dict[int, set[bytes]] = {bank: set() for bank in bank_names}
+                    sprites_by_bank: dict[int, set[bytes]] = {bank: set() for bank in BUILDING_ATLAS_BANKS}
                     for footprint in footprints:
                         _, _, first, _, _, _, count, bank = (
                             int(footprint[i:i+5]) for i in range(0, 40, 5)
@@ -765,7 +812,7 @@ def main() -> None:
                         assert bank == 2 and count == (4 if kind in LANDSCAPE_SQUARES else 1)
                         landscape_frames.update(lines[first:first+count])
                     assert len(landscape_frames) == 10
-                    for bank, sheet in bank_names.items():
+                    for bank, sheet in BUILDING_ATLAS_BANKS.items():
                         with Image.open(ROOT / "pack" / "GRAFIK" / (sheet+".BMP")) as image:
                             for line in sprites_by_bank[bank]:
                                 height,width,x,y,mx,my,_,_,_,roof,ground,_ = (int(line[i:i+5]) for i in range(0,60,5))

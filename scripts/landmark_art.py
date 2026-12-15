@@ -32,34 +32,34 @@ def atlas_position(kind: int, frame: int) -> tuple[int, int]:
     return slot % ROW_LENGTH * 128, FIRST_Y + slot // ROW_LENGTH * HEIGHT
 
 
-def square_building_tiles(art: Image.Image) -> list[Image.Image]:
+def square_building_tiles(art: Image.Image, *, scale: int = 1) -> list[Image.Image]:
     # The front cell redraws its ground before the sprite, including a one-pixel overlap.
-    split = art.height - CELL_HEIGHT - 1
+    split = art.height - (CELL_HEIGHT + 1) * scale
     bounds = (
-        (48, 0, 80, split),
-        (80, 0, 128, art.height),
-        (0, 0, 48, art.height),
-        (32, split, 96, art.height),
+        (48 * scale, 0, 80 * scale, split),
+        (80 * scale, 0, 128 * scale, art.height),
+        (0, 0, 48 * scale, art.height),
+        (32 * scale, split, 96 * scale, art.height),
     )
     tiles = []
     for region, origin in zip(bounds, (32, 64, 0, 32), strict=True):
-        tile = Image.new("RGBA", (64, art.height))
-        tile.paste(art.crop(region), (region[0] - origin, region[1]))
+        tile = Image.new("RGBA", (64 * scale, art.height))
+        tile.paste(art.crop(region), (region[0] - origin * scale, region[1]))
         tiles.append(tile)
-    tiles[1].paste((0, 0, 0, 0), (16, split, 32, art.height))
-    tiles[2].paste((0, 0, 0, 0), (32, split, 48, art.height))
+    tiles[1].paste((0, 0, 0, 0), (16 * scale, split, 32 * scale, art.height))
+    tiles[2].paste((0, 0, 0, 0), (32 * scale, split, 48 * scale, art.height))
     return tiles
 
 
-def landmark_tiles(master: Image.Image, kind: int) -> list[Image.Image]:
-    art = master.resize((master.width // SCALE, HEIGHT), Image.Resampling.LANCZOS)
+def landmark_tiles(master: Image.Image, kind: int, *, scale: int = 1) -> list[Image.Image]:
+    art = master.resize((master.width // SCALE * scale, HEIGHT * scale), Image.Resampling.LANCZOS)
     if kind == 110:
         return [art]
-    tiles = square_building_tiles(art)
+    tiles = square_building_tiles(art, scale=scale)
     if FRAME_COUNTS[kind] == 4:
         return tiles
     # Both large landmarks occupy nine map cells. Keep terrain visible beyond the plinth.
-    blank = Image.new("RGBA", (64, HEIGHT))
+    blank = Image.new("RGBA", (64 * scale, HEIGHT * scale))
     rendered = iter(tiles)
     return [
         blank if frame in EMPTY_LARGE_FRAMES else next(rendered) for frame in range(9)

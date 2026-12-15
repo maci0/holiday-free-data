@@ -18,21 +18,22 @@ def landscape_position(kind: int, frame: int) -> tuple[int, int]:
     return slot % 2 * 128, SPORTS_ATLAS_HEIGHT + slot // 2 * 64
 
 
-def landscape_artwork(art: Path) -> tuple[dict[int, Image.Image], list[tuple[int, int, Image.Image]]]:
+def landscape_artwork(art: Path, *, scale: int = 1) -> tuple[dict[int, Image.Image], list[tuple[int, int, Image.Image]]]:
     with Image.open(art / "landscape-features.webp") as image:
         ornaments = image.convert("RGBA")
     with Image.open(art / "sports-facilities.webp") as image:
         sports = image.convert("RGBA")
-    width = max(ornaments.width, sports.width)
-    gallery = Image.new("RGBA", (width, sports.height + ornaments.height))
-    gallery.alpha_composite(sports, ((width-sports.width)//2, 0))
-    gallery.alpha_composite(ornaments, ((width-ornaments.width)//2, sports.height))
-    save_gallery(gallery, art / "sports-landscaping.webp")
+    if scale == 1:
+        width = max(ornaments.width, sports.width)
+        gallery = Image.new("RGBA", (width, sports.height + ornaments.height))
+        gallery.alpha_composite(sports, ((width-sports.width)//2, 0))
+        gallery.alpha_composite(ornaments, ((width-ornaments.width)//2, sports.height))
+        save_gallery(gallery, art / "sports-landscaping.webp")
     tiles = []
     for size, kinds in enumerate((tuple(SPORTS_SLOTS)[:4], tuple(SPORTS_SLOTS)[4:], tuple(PARK_SLOTS)), 1):
         position = landscape_position if size == 3 else sports_position
         for index, kind in enumerate(kinds):
-            for frame, tile in enumerate(facility_tiles(sports, size, index)):
+            for frame, tile in enumerate(facility_tiles(sports, size, index, scale=scale)):
                 x, y = position(kind, frame)
                 tiles.append((x, y, tile))
-    return sized_cutouts(ornaments, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, 2), tiles
+    return sized_cutouts(ornaments, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, 2, scale=scale), tiles

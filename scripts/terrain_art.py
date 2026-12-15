@@ -888,3 +888,24 @@ def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = 
     with _atlas_lock:
         atlases = _ground_atlases(size, master_path)
     return atlases[truecolor].copy()
+
+
+@cache
+def _terrain_atlas_2x(size: tuple[int, int], master_path: Path) -> Image.Image:
+    width, height = size
+    native = _ground_atlases(size, master_path)[1]
+    sheet = native.resize((2 * width, 2 * height), Image.Resampling.NEAREST)
+    for tile in (*GROUND_FRAMES, *ROAD_FRAMES, *range(RIVER_START, INDICATORS)):
+        height, x, y, width, mx, my = RECTANGLES[tile]
+        # Keep the native overlap at shared edges and replace only the color samples.
+        mask = native.crop((mx, my, mx + width, my + height)).convert("L")
+        shape = ImageOps.invert(mask.resize((2 * width, 2 * height), Image.Resampling.NEAREST))
+        color, _, _ = terrain_sprite(master_path, tile, scale=8)
+        sheet.paste(color.resize(shape.size, Image.Resampling.BOX), (2 * x, 2 * y), shape)
+    return sheet
+
+
+def terrain_atlas_2x(size: tuple[int, int], master_path: Path) -> Image.Image:
+    """Render an RGB 2× sidecar from the native atlas dimensions."""
+    with _atlas_lock:
+        return _terrain_atlas_2x(size, master_path).copy()

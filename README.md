@@ -6,6 +6,12 @@ The [remaster roadmap](ROADMAP.md) separates asset replacements, offline build t
 
 ## In-game screenshots
 
+| [2× map · English · Bay Resort](screenshots/hd-map-2x-en.png) | [2× map · German · River Gardens](screenshots/hd-map-2x-de.png) |
+| --- | --- |
+| [![Blue tennis court, beach cabins and curved roads at double map scale](screenshots/hd-map-2x-en.png)](screenshots/hd-map-2x-en.png) | [![Riverside paths, pavilions and fountains at double map scale](screenshots/hd-map-2x-de.png)](screenshots/hd-map-2x-de.png) |
+
+[Open the 4K view with 2× map and controls](screenshots/hd-map-2x-4k-en.png). The [12 double-size sheets](hd2/GRAFIK/) use the larger artwork for terrain, buildings, palms, vehicles and animated objects. Compare the same maps below at 1×.
+
 | [Bay Resort · English](screenshots/hd-bay-en.png) | [River Gardens · German](screenshots/hd-gardens-de.png) |
 | --- | --- |
 | [![Seaside cabins, tennis courts and a boat landing](screenshots/hd-bay-en.png)](screenshots/hd-bay-en.png) | [![A river crossing between flower gardens, gazebos and lookout decks](screenshots/hd-gardens-de.png)](screenshots/hd-gardens-de.png) |
@@ -94,6 +100,7 @@ Choose an **Illustration** and select **Play animation** in the [auction](https:
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
 - `hd/` contains lossless RGB images at the game’s sprite and panel dimensions.
+- `hd2/` contains the 2× RGB map sheets. Open a [map entry](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) and choose **Download 2× map PNG** for its color and mask rectangles.
 - `art/` contains high-resolution artwork and lossless sound-effect masters.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
@@ -162,7 +169,9 @@ For experimental Win32, set `DELPHI32` to the local Delphi 6 SDK root with `BIN/
 ./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ./game-32-hd
 ```
 
-The bilingual installers need Python 3 and Pillow. Win16 HD and Win32 HD also need FFmpeg. Both default to `rgb`, which installs 24-bit BMPs from the RGB masters. Add `free` as the last argument to keep indexed graphics. HD converts news recordings in both languages to 24 kHz, 16-bit mono. Effects use 8-bit PCM.
+The bilingual installers need Python 3 and Pillow. Win16 HD and Win32 HD also need FFmpeg. Both default to `rgb`, which installs 24-bit BMPs in `GRAFIK` and double-size map sheets in `GRAFIK2`. Add `free` as the last argument to keep indexed graphics. HD converts news recordings in both languages to 24 kHz, 16-bit mono. Effects use 8-bit PCM.
+
+With a current HD build, choose **Free · HD** and **Map scale → 2×** in the launcher or pass `/mapscale=2`. The default `/mapscale=1` shows a wider area. Set `/scale=2` separately for larger controls. Missing double-size sheets fall back to enlarged 1× artwork. Keep both graphics folders and the placement tables from the same release.
 
 Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
 
