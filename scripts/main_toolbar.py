@@ -3,7 +3,7 @@ from functools import cache, lru_cache
 from pathlib import Path
 from xml.etree import ElementTree
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 # DATEN.ModeBarGeometry and DARSTELL's 25-pixel blit use these left edges.
 LEFTS = (0, 25, 50, 88, 113, 138, 176, 201, 226, 264, 289, 314,
@@ -115,7 +115,12 @@ def symbol_gallery() -> Image.Image:
     cell = 432
     canvas = Image.new("RGB", (8*cell, 7*cell), "#553b27")
     for i, name in enumerate(SYMBOLS):
-        tile = icon_tile(name, (25, 25), scale=16) if i < 50 else application_icon(name).resize((400, 400))
+        if name in TOOLBAR_SYMBOLS:
+            tile = toolbar_icon(name, scale=16, pressed=False)
+        elif i < 50:
+            tile = icon_tile(name, (25, 25), scale=16)
+        else:
+            tile = application_icon(name).resize((400, 400))
         x = (i % 8) * cell + (2*cell if i >= 48 else 0)
         canvas.paste(tile, (x+16, i//8*cell+16))
     return canvas
@@ -144,6 +149,44 @@ def walnut_strip(size: tuple[int, int], scale: int) -> Image.Image:
     return strip
 
 
+@cache
+def toolbar_key(scale: int, pressed: bool) -> Image.Image:
+    side = 25 * scale
+    metal = (
+        ("#ccd3d9", "#a9b3bd", "#8c9aa5"),
+        ("#4e5d6a", "#637280", "#758492"),
+    )[pressed]
+    face = gradient((side, side), *metal)
+    face = Image.blend(face, control_face((25, 25), scale, "silver"), .10 if pressed else .32)
+    draw = ImageDraw.Draw(face)
+    draw.rectangle((0, 0, side-1, side-1), outline="#313941", width=scale)
+    near, far = scale, side - scale - 1
+    inner_near, inner_far = 2*scale-1, side - 2*scale
+    top, bottom = ("#27333e", "#a0aeb9") if pressed else ("#f3f7fa", "#626d77")
+    draw.polygon([(near, near), (far, near), (inner_far, inner_near),
+                  (inner_near, inner_near), (inner_near, inner_far), (near, far)], fill=top)
+    draw.polygon([(far, near), (far, far), (near, far),
+                  (inner_near, inner_far), (inner_far, inner_far), (inner_far, inner_near)], fill=bottom)
+    return face
+
+
+def toolbar_icon(name: str, scale: int, pressed: bool) -> Image.Image:
+    key = toolbar_key(scale, pressed).copy()
+    side = 22 * scale
+    x = (key.width-side)//2
+    y = x + (scale//2 if pressed else -scale//4)
+    badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
+    alpha = badge.getchannel("A")
+    # A narrow silhouette separates the silver highlights from the key face.
+    outline = alpha.filter(ImageFilter.MaxFilter(2*(3*scale//8)+1))
+    outline = outline.filter(ImageFilter.GaussianBlur(scale*.28)).point(lambda a: a*4//5)
+    key.paste("#272c31", (x, y+scale//4), outline)
+    colors = ImageEnhance.Contrast(badge.convert("RGB")).enhance(1.12)
+    colors = colors.filter(ImageFilter.UnsharpMask(radius=scale*.55, percent=75, threshold=4))
+    key.paste(colors, (x, y), alpha)
+    return key
+
+
 def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
     scale = 8
     canvas = walnut_strip(size, scale)
@@ -154,7 +197,7 @@ def toolbar(size: tuple[int, int], active: bool) -> Image.Image:
             assert gap == 13
             canvas.paste(rose, (left*scale - (gap+12)*scale//2, 13*scale//2), rose)
     for left, name in zip(LEFTS, TOOLBAR_SYMBOLS, strict=True):
-        canvas.paste(icon_tile(name, (25,25), active, scale), (left*scale, 0))
+        canvas.paste(toolbar_icon(name, scale, active), (left*scale, 0))
     return canvas
 
 

@@ -41,6 +41,10 @@ def palette() -> None:
         material(name, color)
     for i, color in enumerate(("#094e40", "#137744", "#43a130", "#88c82e", "#cadd42")):
         material(f"blade{i}", color, grain=2, vary=0.28, rough=0.38, glow=0.045)
+    material("weatherboard", "#93bdb4", rough=.63, grain=3.3, vary=.17)
+    material("blue-shingle", "#315989", rough=.68, grain=2.1, vary=.23)
+    material("roof-clay", "#b6391c", rough=.69, grain=3.8, vary=.2)
+    material("grill-ember", "#ff660c", rough=.51, glow=.47)
     material("sea", "#114d67", rough=0.2, metal=0.28)
     material("painted-iron", "#31474c", rough=.43, metal=.32, grain=1.65)
     material("glazed-ceramic", "#edf2db", rough=.24, grain=3.2, vary=.09)
@@ -64,7 +68,7 @@ def forecourt(m: Model, surface: str = "paving") -> None:
 
 def cabin(m: Model, style: int) -> None:
     forecourt(m, "lawn" if style != 15 else "paving")
-    color = {1: "clay", 2: "blue", 15: "turquoise"}[style]
+    color = "clay" if style == 1 else "turquoise"
     m.box("plinth", (-8, -10, 0), (8, 10, 0.75))
     m.box("stucco" if style == 1 else "ivory", (-8, -10, 0.75), (8, 10, 9))
     roof(m, 0, 9.4, 10, 12, color)
@@ -114,6 +118,18 @@ def cabin(m: Model, style: int) -> None:
             m.beam(color, (x, 12.02, 9.43), (x * 0.05, 8.68, 14.18), 0.28)
     m.beam("coping", (.4, 0, 15.39), (8.4, 0, 15.39), .3)
     if style == 1:
+        m.box("plaster-trim", (-7.88, -9.92, 8.48), (8.24, 10.22, 8.87))
+        for y in (-10.13, 10.13):
+            m.box("teak", (7.76, y-.18, 1.3), (8.36, y+.18, 8.75))
+        for j in range(5):
+            y = -3.4 + 1.7*j
+            m.beam("teak", (8.42, y, 7.51), (11.71, y, 7.01), .28)
+        m.beam("teak", (11.25, -4.42, 6.91), (11.25, 4.42, 6.91), .35)
+        for side in (-1, 1):
+            m.beam("teak", (11, side*4.2, 6.02), (11.25, side*2.82, 7.03), .28)
+        for i in range(5):
+            z = 11.3 + .82*i
+            m.box("roof-clay", (-3.91, 3.29, z), (-3.74, 5.39, z+.42))
         m.box("courses", (-6.2, 3.2, 11), (-3.85, 5.48, 15.85))
         m.box("coping", (-6.5, 2.9, 15.6), (-3.55, 5.75, 16.13))
         m.box("shadow", (-6.12, 3.31, 16.12), (-3.96, 5.35, 16.18))
@@ -121,13 +137,6 @@ def cabin(m: Model, style: int) -> None:
         for y in (6.72, 8.22):
             m.frustum("clay", (9.85, y), .62, 1.63, .41, .6, 16)
             planting(m, 9.85, y, .58, 1.55)
-    elif style == 2:
-        for y in (3.8, 7.5):
-            m.box("deck", (9.2, y-.65, .64), (11.45, y+.65, .97))
-            m.beam("ivory", (9.29, y-.61, .97), (8.92, y-.61, 1.66), .19)
-            m.beam("ivory", (9.29, y+.61, .97), (8.92, y+.61, 1.66), .19)
-            for j in range(3):
-                m.box("blue", (9.02-j*.11, y-.63, 1.17+j*.25), (9.2-j*.11, y+.63, 1.31+j*.25))
     else:
         m.box("teak", (9.8, 7.15, .15), (10.18, 10.14, 3.35))
         m.box("sea", (10.18, 7.32, .88), (10.27, 9.97, 3.17))
@@ -149,6 +158,56 @@ def cabin(m: Model, style: int) -> None:
     else:
         palm(m, Random(style), Vector((-10, 10 if style == 1 else -10, 0)), 14, 0.27, 7, False)
 
+
+def coastal_house(m: Model) -> None:
+    forecourt(m, "lawn")
+    m.box("sandstone", (-8.3, -9.8, 0), (8.3, 9.8, 1.18))
+    m.box("weatherboard", (-8, -9.5, 1.18), (8, 9.5, 9.45))
+    for z in range(2, 10):
+        m.box("weatherboard", (7.98, -9.5, z-.41), (8.17, 9.5, z-.28))
+        m.box("weatherboard", (-8, 9.48, z-.41), (8, 9.68, z-.28))
+    for y in (-9.5, 9.5):
+        m.box("ivory", (7.91, y-.32, 1.15), (8.32, y+.32, 9.49))
+    for x in (-8, 8):
+        m.box("ivory", (x-.32, 9.43, 1.15), (x+.32, 9.85, 9.49))
+    m.taper("weatherboard", (-8, -9.5, 9.41), (8, 9.5, 15.8), (1, .001))
+    for side in (-1, 1):
+        m.beam("blue-shingle", (0, 0, 16.15), (0, side*10.72, 9.09), 19.7, depth=.35)
+        m.beam("ivory", (9.86, 0, 16.15), (9.86, side*10.81, 9.12), .5)
+        for row in range(1, 9):
+            y = side*row*1.13
+            z = 16.39-abs(y)*.659
+            m.beam("blue", (-9.78, y, z), (9.78, y, z), .18)
+            for col in range(-8, 9, 2):
+                x = col + .78*(row % 2)
+                m.beam("blue", (x, y, z), (x, y+side*.97, z-.64), .10)
+    m.beam("coping", (-9.95, 0, 16.24), (9.95, 0, 16.24), .37)
+    dial = Matrix.Translation((8.17, 0, 12.7)) @ Matrix.Rotation(pi / 2, 4, "Y")
+    m.frustum("ivory", (0, 0), 0, .23, 1.71, 1.71, 36, dial)
+    m.frustum("sea", (0, 0), .23, .29, 1.25, 1.25, 36, dial)
+    m.beam("ivory", (-1.21, 0, .3), (1.21, 0, .3), .21, dial)
+    m.beam("ivory", (0, -1.21, .3), (0, 1.21, .3), .21, dial)
+    windows(m, 8.2, (-5.8, 5.8), 2.95, 0)
+    windows(m, 9.7, (-4, 4), 2.95, pi / 2)
+    m.box("ivory", (8, -2.04, 1.15), (8.32, 2.04, 7.13))
+    m.box("blue", (8.31, -1.65, 1.18), (8.47, 1.65, 6.76))
+    m.box("sky", (8.46, -1.21, 4.22), (8.53, 1.21, 6.28))
+    m.box("gold", (8.47, .98, 3.27), (8.62, 1.31, 3.62))
+    for j in range(-9, 10):
+        m.box("deck", (7.85, j-.47, .82), (12.6, j+.47, 1.18))
+    for z, reach in ((.35, 13.89), (.72, 13.41)):
+        m.box("sandstone", (12.28, -2.62, 0), (reach, 2.62, z))
+    m.beam("blue", (10.41, 0, 7.29), (8, 0, 8.62), 20.16, depth=.37)
+    m.beam("ivory", (10.6, -10.1, 7.21), (10.6, 10.1, 7.21), .48)
+    for y in (-9.35, -3.1, 3.1, 9.35):
+        m.box("ivory", (10.19, y-.28, 1.18), (10.75, y+.28, 7.27))
+    for side in (-1, 1):
+        for i in range(6):
+            y = side*(3.54 + i*1.1)
+            m.box("ivory", (11.64, y-.1, 1.18), (11.86, y+.1, 2.8))
+        m.beam("ivory", (11.75, side*3.1, 2.8), (11.75, side*9.35, 2.8), .32)
+        flower_box(m, 10.9, side*7.25, 1.18, IDENTITY)
+    palm(m, Random(2), Vector((-10, -10, 0)), 14, .27, 7, False)
 
 def terrace_hotel(m: Model) -> None:
     hotel(m)
@@ -313,6 +372,32 @@ def camp(m: Model) -> None:
     lantern(m, 4, -1, 0)
 
 
+def grill_pavilion(m: Model) -> None:
+    forecourt(m, "lawn")
+    pavilion(m)
+    m.box("courses", (9.1, -7.5, .45), (12.34, -2.1, 3.12))
+    m.box("coping", (8.9, -7.76, 2.99), (12.78, -1.9, 3.46))
+    m.box("painted-iron", (9.05, -7.63, 3.42), (12.66, -2.06, 3.88))
+    m.box("grill-ember", (9.37, -7.28, 3.82), (12.34, -2.41, 3.94))
+    for j in range(8):
+        y = -7.25 + j*.67
+        m.beam("iron", (9.28, y, 4.04), (12.47, y, 4.04), .24)
+    for y in (-6.63, -4.94, -3.14):
+        m.beam("clay", (10.43, y, 4.21), (12.02, y+.24, 4.21), .43)
+        m.beam("golden", (10.48, y+.2, 4.16), (12.33, y+.5, 4.16), .19)
+    m.box("courses", (-7, -7, 2.07), (-3, -3, 16.11))
+    for z in range(9, 17):
+        m.box("roof-clay", (-3.02, -6.94, z-.5), (-2.91, -3.06, z-.02))
+    m.box("coping", (-7.5, -7.5, 16.04), (-2.5, -2.5, 16.7))
+    m.box("painted-iron", (-7, -7, 16.7), (-3, -3, 16.8))
+    m.beam("bronze", (11.84, -7.55, 1.11), (11.84, -2.35, 1.11), .22)
+    for j in (-6, 1, 8):
+        m.frustum("teak", (j, 11.9), .19, 1.72, .4, .31, 16)
+        m.frustum("deck", (j, 11.9), 1.7, 2, 1.75, 1.75, 28)
+        m.frustum("ivory", (j+.56, 11.75), 2, 2.22, .53, .59, 20)
+        m.frustum("coral", (j-.47, 12.15), 2, 2.57, .21, .16, 16)
+    lantern(m, 11.5, 6.5, .16)
+
 def marina(m: Model) -> None:
     for j in range(-15, 15):
         m.box("deck" if j % 3 else "path", (-13, j, 2), (13, j + 0.94, 2.4))
@@ -358,6 +443,36 @@ def marina(m: Model) -> None:
             0.85,
         )
 
+
+    for j in range(4):
+        z = 3.15 + 1.44*j
+        m.box("weatherboard", (-7.94, 8.04, z), (5.96, 8.27, z+.14))
+    m.box("blue", (-6.6, 8.29, 9.34), (4.79, 8.58, 10.65))
+    for x in (-5.93, -4.85, -3.77, -2.69, -1.61, -.53):
+        m.box("ivory", (x, 8.56, 9.73), (x+.63, 8.63, 10.18))
+    m.beam("ivory", (-7.97, 8.36, 10.94), (6.03, 8.36, 10.94), .33)
+    for y in (-10.3, 7.99):
+        m.box("ivory", (5.78, y-.2, 2.46), (6.37, y+.2, 11.09))
+    # The lapstrake tender sits off the front edge, below the dock.
+    hull = [
+        [(x, y, z) for x, y in ((-.8*w, -3.93), (w, -3.46), (1.14*w, .53),
+                                    (.58*w, 3.49), (0, 4.28), (-.58*w, 3.49),
+                                    (-1.14*w, .53), (-w, -3.46))]
+        for z, w in ((-.96, .75), (-.42, 1.17), (.27, 1.52), (.64, 1.66))
+    ]
+    boat = Matrix.Translation((4.57, 15.65, 0)) @ Matrix.Rotation(pi / 2 - .08, 4, "Z")
+    m.loft("blue", hull[:2], boat)
+    for low, high in zip(hull[1:], hull[2:]):
+        for i, a in enumerate(low):
+            j = (i+1) % len(low)
+            m.solid("ivory" if i % 2 else "glazed-ceramic",
+                    [a, low[j], high[j], high[i]], [(0, 1, 2, 3)], boat)
+    m.solid("teak", hull[2], [tuple(range(len(hull[2])))], boat)
+    for i, a in enumerate(hull[-1]):
+        m.beam("coral", a, hull[-1][(i+1) % len(hull[-1])], .24, boat)
+    for y in (-1.96, .29, 2.28):
+        m.box("deck", (-1.18, y-.31, .24), (1.18, y+.31, .46), boat)
+    m.beam("straw", (4.94, 14.68, 2.49), (8.9, 15.46, .74), .16)
 
 def conservatory(m: Model) -> None:
     forecourt(m)
@@ -593,8 +708,10 @@ def building_site(m: Model) -> None:
 def model_for(m: Model, slot: int) -> None:
     if slot == 0:
         camp(m)
-    elif slot in (1, 2, 15):
+    elif slot in (1, 15):
         cabin(m, slot)
+    elif slot == 2:
+        coastal_house(m)
     elif slot in (3, 4, 5):
         stalls(m, slot)
     elif slot == 6:
@@ -607,19 +724,7 @@ def model_for(m: Model, slot: int) -> None:
         for y in (-7, 5):
             umbrella(m, 8.7, y, "coral")
     elif slot == 8:
-        forecourt(m, "lawn")
-        pavilion(m)
-        m.box("courses", (-7, -7, 0.5), (0, 0, 3.5))
-        m.box("bronze", (-7.5, -7.5, 3.5), (0.5, 0.5, 4))
-        for i in range(-7, 1):
-            m.beam("iron", (i, -7.4, 4.1), (i, 0.3, 4.1), 0.31)
-        m.box("courses", (-7, -7, 4), (-3, -3, 16))
-        m.box("teak", (-7.5, -7.5, 16), (-2.5, -2.5, 16.7))
-        m.box("shadow", (-7, -7, 16.7), (-3, -3, 16.8))
-        for j in (-6, 1, 8):
-            m.frustum("teak", (j, 12), 0, 1.75, 0.35, 0.4)
-            m.frustum("deck", (j, 12), 1.75, 2, 1.94, 1.94)
-            m.frustum("ivory", (j, 12), 2, 2.2, 0.84, 0.84)
+        grill_pavilion(m)
     elif slot == 9:
         pavilion(m)
         for y in (-7, 7):

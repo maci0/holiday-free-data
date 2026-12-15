@@ -11,7 +11,7 @@ import sys
 from typing import Any
 import wave
 
-from PIL import IcoImagePlugin, Image, ImageChops, ImageStat
+from PIL import IcoImagePlugin, Image, ImageChops, ImageFilter, ImageStat
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from control_art import hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
@@ -94,6 +94,22 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
             assert set(sheets) == {"art/grass.webp", "art/coast.webp"}
     missing = {f"art/{name}.webp" for name in blender_sheets} - artwork
     assert not missing, f"Unlinked Blender sheets: {', '.join(sorted(missing))}"
+
+
+def check_render_dark_patches(path: Path, limit: int) -> None:
+    dark = [255] * 4 + [0] * 252
+    opaque = [0] * 231 + [255] * 25
+    centers = 0
+    with Image.open(path) as sheet:
+        for top in range(3, sheet.height - 3, 256):
+            bottom = min(top + 256, sheet.height - 3)
+            r, g, b, a = sheet.crop((0, top - 3, sheet.width, bottom + 3)).convert("RGBA").split()
+            brightest = ImageChops.lighter(ImageChops.lighter(r, g), b)
+            mask = ImageChops.darker(brightest.point(dark), a.point(opaque))
+            # A white center after averaging marks a solid 7×7 patch.
+            patch = mask.filter(ImageFilter.BoxBlur(3)).crop((3, 3, sheet.width - 3, bottom - top + 3))
+            centers += patch.histogram()[255]
+    assert centers <= limit, (path.name, "opaque near-black patch centers", centers, limit)
 
 
 def check_terrain_master() -> None:
@@ -339,6 +355,12 @@ def main() -> None:
     assert all("file" in row and row["status"] != "missing" for row in rows), "Incomplete catalog"
     assert all(row.get("source") for row in rows if row["kind"] == "bmp"), "Bitmap master missing"
     check_catalog_artwork(rows)
+    for name, limit in (
+        ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),
+        ("island-lodgings", 32), ("island-enterprises", 32),
+        ("menu-renders", 180),  # Dark recesses raise the baseline in the menu scenes.
+    ):
+        check_render_dark_patches(ROOT / "art" / f"{name}.webp", limit)
     check_terrain_master()
     rgb_files = {ROOT / row["truecolor"] for row in rows if "truecolor" in row}
     assert rgb_files == set((ROOT / "hd").rglob("*.png")), "HD catalog mismatch"

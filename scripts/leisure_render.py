@@ -1,7 +1,7 @@
 """Render leisure and landscape miniatures with the resort camera in Blender."""
 
 import sys
-from math import cos, pi, sin, sqrt, tau
+from math import cos, pi, sin, sqrt, tan, tau
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
@@ -67,16 +67,17 @@ def tile_ring(m, colors, count, inner, outer, z, frame=IDENTITY):
 def bed(m):
     for i in range(3):
         x, y = 3.72 * cos(i * tau / 3), 3.72 * sin(i * tau / 3)
-        m.frustum("sandstone", (x, y), -0.6, 0.79, 3.74, 3.94, 64)
-        m.frustum("coping", (x, y), 0.79, 1, 4, 4, 64)
-        m.frustum("shadow", (x, y), 1, 1.04, 3.61, 3.61, 64)
-        trim = Matrix.Translation((x, y, 0))
+        level = i * 0.11
+        m.frustum("sandstone", (x, y), -0.6, 0.79 + level, 3.74, 3.94, 64)
+        m.frustum("coping", (x, y), 0.79 + level, 1 + level, 4, 4, 64)
+        m.frustum("shadow", (x, y), 1 + level, 1.04 + level, 3.61, 3.61, 64)
+        trim = Matrix.Translation((x, y, level))
         tile_ring(m, ("terracotta", "marble"), 32, 3.66, 3.92, 1.01, trim)
         color = ("coral", "pink", "lilac")[i]
-        flowers(m, (x, y, 1), (2.62, 2.41, 3.45)[i], color)
+        flowers(m, (x, y, 1 + level), (2.62, 2.41, 3.45)[i], color)
         for angle in (-0.48, 0.12, 0.68):
             t = i * tau / 3 + angle
-            flowers(m, (x + 2.87 * cos(t), y + 2.87 * sin(t), 1.02), 0.52, "ivory" if i != 2 else "pink")
+            flowers(m, (x + 2.87 * cos(t), y + 2.87 * sin(t), 1.02 + level), 0.52, "ivory" if i != 2 else "pink")
 
 
 def fountain(m, scale):
@@ -163,7 +164,8 @@ def lookout(m):
     for i in range(16):
         m.box("teak", (-7.5, i * 0.95 - 7.6, 0), (7.5, i * 0.95 - 6.69, 1.35))
     for i in range(3):
-        m.box("sandstone", (7.5, -2.7, 0), (9.12 - i * 0.54, 2.7, 0.45 * (i + 1)))
+        heel = 8.58 - i * 0.54
+        m.box("sandstone", (heel, -2.7, 0), (heel + 0.54, 2.7, 0.45 * (i + 1)))
     for s in range(4):
         frame = turn(s * pi / 2)
         for y in (-7, -2.82, 2.82):
@@ -254,6 +256,8 @@ def gazebo(m):
     m.frustum("fort", (0, 0), -0.6, 0.85, 7.7, 7.7, 8, smooth=False, turn=pi / 8)
     m.frustum("marble", (0, 0), 0.85, 1.07, 7.81, 7.81, 8, smooth=False, turn=pi / 8)
     stairs(m, 7, 2.69, 3, 1.07, TURN)
+    m.frustum("teak", (0, 0), 1.065, 1.108, 7.39, 7.39, 8, smooth=False, turn=pi / 8)
+    slope = tan(pi / 8)
     for i in range(8):
         frame = turn(i * pi / 4)
         for z, h, r0, r1 in ((1, 2, 0.54, 0.45), (2, 7.89, 0.28, 0.23), (7.89, 8.73, 0.23, 0.61)):
@@ -263,9 +267,24 @@ def gazebo(m):
             m.beam("gold", (5.78, side * 2.4, 6.96), (5.78, side * 0.7, 8.43), 0.12, frame)
         m.beam("bronze", (5.78, 0, 8.69), (5.78, 0, 7.6), .12, frame)
         orb(m, "lamp", (5.78, 0, 7.56), (.29, .29, .4), frame)
-        m.box("deck", (2.68, -2.17, 1.07), (5.76, 2.17, 1.12), frame)
-        for j in range(5):
-            m.beam("gold", (2.68+j*.63, -2.17, 1.121), (2.68+j*.63, 2.17, 1.121), .04, frame)
+        for j in range(6):
+            x0 = 2.77 + j * 0.58
+            x1 = x0 + 0.55
+            for u, v in ((-1, 0), (0, 1)):
+                m.prism(
+                    "deck" if (i + j + v) % 3 else "teak",
+                    ((x0, u * (x0 * slope - 0.09) + 0.035), (x1, u * (x1 * slope - 0.09) + 0.035),
+                     (x1, v * (x1 * slope - 0.09) - 0.035), (x0, v * (x0 * slope - 0.09) - 0.035)),
+                    1.106, 1.15, frame,
+                )
+        m.beam("brushed_brass", (2.77, 2.77 * slope, 1.139), (6.27, 6.27 * slope, 1.139), 0.065, frame)
+        for x, z, color in ((6.49, 1.16, "brushed_brass"), (7.09, 0.78, "bronze"), (7.16, 0.91, "gold")):
+            end = x * slope - 0.02
+            m.beam(color, (x, -end, z), (x, end, z), 0.106, frame)
+        for z, radius in ((1.5, 0.515), (2.02, 0.313), (7.88, 0.269)):
+            m.frustum("brushed_brass", (5.78, -2.394), z - 0.044, z + 0.044, radius, radius, 24, frame)
+        for z, radius in ((7.34, 0.21), (7.8, 0.21)):
+            m.frustum("bronze", (5.78, 0), z, z + 0.088, radius, radius, 16, frame)
         if i != 1:
             for z in (1.36, 3.12):
                 m.box("marble", (5.61, -2.42, z), (5.96, 2.42, z + 0.21), frame)
@@ -276,11 +295,15 @@ def gazebo(m):
                 m.box("teak", (5.17, end, 1), (5.43, end + 0.23, 2.1), frame)
             x, y, _ = frame @ Vector((6.16, 0, 0))
             flowers(m, (x, y, 1.05), 1.33, "pink" if i % 2 else "lilac")
-    tile_ring(m, ("cobalt_glaze", "marble", "sea_glaze", "marble"), 24, 1.55, 2.58, 1.09)
-    tile_ring(m, ("gold",), 24, 2.59, 2.73, 1.09)
-    for i in range(4):
-        axis = turn(i * pi / 2)
-        m.prism("plum", ((.12, 0), (1.13, -.35), (1.7, 0), (1.13, .35)), 1.096, 1.13, axis)
+    tile_ring(m, ("cobalt_glaze", "marble", "sea_glaze", "marble"), 24, 1.57, 2.58, 1.112)
+    tile_ring(m, ("gold",), 24, 2.59, 2.73, 1.112)
+    for i in range(8):
+        axis = turn(i * pi / 4)
+        m.prism(
+            "deck" if i % 2 else "ivory",
+            ((0.24, 0), (0.82, -0.25), (1.55, 0), (0.82, 0.25)), 1.106, 1.15, axis,
+        )
+    m.frustum("gold", (0, 0), 1.11, 1.15, 0.27, 0.27, 8)
     for i in range(8):
         axis = turn(i * pi / 4)
         if i != 1:
