@@ -70,3 +70,13 @@ The baseline was [089995e](https://github.com/maci0/holiday-free-data/commit/089
 Under Wine, the installed Win32 WaveMix DLL played all 78 files into an isolated audio sink. Every expected sample was present in order. Five first-pass captures (CHIKLI8B, ELEFANT, ELEKTRIZ, FLIEGST2 and HUBLOP8B) had 10 ms of extra silence between buffers. All five played continuously on retest. Native Windows and extended sessions remain unchecked.
 
 Run `python3 scripts/check.py --decode-video` to verify cue coverage, distinct PCM, format, duration, level bounds, endpoints and the hammer’s silent lead-in. Each trigger still plays the same take. The variations are within the sound files. Random take selection would require game code.
+
+## News and auction voices
+
+Each language has three fictional presenters. The [scripts and 24 kHz mono FLAC masters](speech/) cover 271 German paths and 280 English paths. Nine English CD aliases and four `PYARAMID.WAV` slots play the same takes as their canonical filenames.
+
+Opening reports vary by facility. Auction calls distinguish upcoming sales, open bidding and results. The transcript review prompted retakes for the Stonehenge and piranha bulletins and the German closing call.
+
+The presenter references came from voice descriptions using [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3). The dialogue masters use those references with [Qwen3-TTS Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3). Both checkpoints carry Apache-2.0 licenses. The pack dedicates the dialogue text and recordings under [CC0](LICENSE).
+
+The export compresses peaks before loudness matching and moves excess lead-in to the tail. Both Win16 editions opened and played a test bulletin through the news monitor under Wine. Run `python3 scripts/check.py` to verify classic formats, onset within 200 ms, presenter mappings and alias parity.

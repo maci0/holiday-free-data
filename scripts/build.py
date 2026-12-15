@@ -514,7 +514,9 @@ def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
 
 def speech_audio(master: Path, path: Path, *, hd: bool = False) -> None:
     rate = 24000 if hd else 22050
-    ffmpeg("-i",str(master),"-af","highpass=f=75,loudnorm=I=-18:TP=-2:LRA=6",
+    ffmpeg("-i", str(master), "-af",
+           "highpass=f=75,acompressor=threshold=0.06:ratio=3.2:attack=1:release=65:detection=peak,"
+           "loudnorm=I=-18:TP=-3:LRA=6",
            "-ac","1","-ar",str(rate),"-c:a","pcm_s16le" if hd else "pcm_u8",str(path))
     with wave.open(str(path), "rb") as audio:
         params = audio.getparams()
@@ -525,7 +527,7 @@ def speech_audio(master: Path, path: Path, *, hd: bool = False) -> None:
         onset = next((i for i, (s,) in enumerate(struct.iter_unpack("<h", samples)) if abs(s) > 100), params.nframes)
     else:
         onset = next((i for i, sample in enumerate(samples) if abs(sample - 128) > 3), params.nframes)
-    if (rate // 5 if hd else rate // 2) < onset < params.nframes:
+    if rate // 5 < onset < params.nframes:
         shift = (onset - rate // 8) * params.sampwidth
         # Move quiet lead-in to the end without shortening the monitor's playback.
         with wave.open(str(path), "wb") as audio:

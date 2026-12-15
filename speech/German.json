@@ -22,92 +22,92 @@
   {
     "path": "SPRADEU1/NEUGEB1.WAV",
     "voice": 1,
-    "text": "Der Kiosk am Ostpier ist eröffnet."
+    "text": "Der Kiosk am Ostpier hat geöffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB10.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Inselwerft West."
+    "text": "Die Inselwerft im Westen nimmt ihre Arbeit auf."
   },
   {
     "path": "SPRADEU1/NEUGEB11.WAV",
     "voice": 1,
-    "text": "Das Schwimmbad am Hafen ist eröffnet."
+    "text": "Das Schwimmbad am Hafen ist jetzt geöffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB12.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Bootshaus Hafen."
+    "text": "Das neue Bootshaus am Hafen nimmt den Betrieb auf."
   },
   {
     "path": "SPRADEU1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "Der Hangarflugplatz ist eröffnet."
+    "text": "Der Flugplatz mit Hangar hat den Betrieb aufgenommen."
   },
   {
     "path": "SPRADEU1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "Der Regionalflughafen ist eröffnet."
+    "text": "Der Regionalflughafen ist für den Flugverkehr geöffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "Der Inselflughafen ist eröffnet."
+    "text": "Der Inselflughafen hat den Betrieb aufgenommen."
   },
   {
     "path": "SPRADEU1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "Der Fernflughafen ist eröffnet."
+    "text": "Der Fernflughafen ist jetzt in Betrieb."
   },
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
     "voice": 1,
-    "text": "Das Ausflugsbüro am Hang ist eröffnet."
+    "text": "Das Ausflugsbüro am Hang hat eröffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB18.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Markthalle Hang."
+    "text": "Die Markthalle am Hang ist geöffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB2.WAV",
     "voice": 1,
-    "text": "Die Pension im Osten ist eröffnet."
+    "text": "Die Pension im Osten empfängt ihre ersten Gäste."
   },
   {
     "path": "SPRADEU1/NEUGEB3.WAV",
     "voice": 1,
-    "text": "Das Bootshaus im Norden ist eröffnet."
+    "text": "Das Bootshaus im Norden nimmt den Betrieb auf."
   },
   {
     "path": "SPRADEU1/NEUGEB4.WAV",
     "voice": 1,
-    "text": "Der Sonnenhof im Norden ist eröffnet."
+    "text": "Der Sonnenhof im Norden empfängt seine ersten Gäste."
   },
   {
     "path": "SPRADEU1/NEUGEB5.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Sonnenhof West."
+    "text": "Ab heute empfängt der Sonnenhof im Westen Gäste."
   },
   {
     "path": "SPRADEU1/NEUGEB6.WAV",
     "voice": 1,
-    "text": "Neu eröffnet: Markthalle West."
+    "text": "Die Markthalle im Westen hat ihre Tore geöffnet."
   },
   {
     "path": "SPRADEU1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "Die Pension am Hafen ist eröffnet."
+    "text": "Die Pension am Hafen nimmt jetzt Gäste auf."
   },
   {
     "path": "SPRADEU1/NEUGEB8.WAV",
     "voice": 1,
-    "text": "Das Dünencafé am Hafen ist eröffnet."
+    "text": "Im Dünencafé am Hafen werden die ersten Gäste bedient."
   },
   {
     "path": "SPRADEU1/NEUGEB9.WAV",
     "voice": 1,
-    "text": "Das Ausflugsbüro am Hafen ist eröffnet."
+    "text": "Das Ausflugsbüro am Hafen ist ab heute geöffnet."
   },
   {
     "path": "SPRADEU1/SAgeldwe.wav",
@@ -137,47 +137,47 @@
   {
     "path": "SPRADEU1/bigben.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Big Ben."
+    "text": "Ab jetzt kann für Big Ben geboten werden."
   },
   {
     "path": "SPRADEU1/bigbenn.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Big Ben."
+    "text": "Big Ben ist versteigert."
   },
   {
     "path": "SPRADEU1/bigbenv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Big Ben."
+    "text": "Big Ben kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/branden.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Brandenburger Tor."
+    "text": "Ab jetzt kann für das Brandenburger Tor geboten werden."
   },
   {
     "path": "SPRADEU1/brandenn.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Brandenburger Tor."
+    "text": "Das Brandenburger Tor ist versteigert."
   },
   {
     "path": "SPRADEU1/brandenv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Brandenburger Tor."
+    "text": "Das Brandenburger Tor kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/eifel.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Eiffelturm."
+    "text": "Ab jetzt kann für den Eiffelturm geboten werden."
   },
   {
     "path": "SPRADEU1/eifeln.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Eiffelturm."
+    "text": "Der Eiffelturm ist versteigert."
   },
   {
     "path": "SPRADEU1/eifelv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Eiffelturm."
+    "text": "Der Eiffelturm kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/erdbeben.wav",
@@ -197,17 +197,17 @@
   {
     "path": "SPRADEU1/frei.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Freiheitsstatue."
+    "text": "Ab jetzt kann für die Freiheitsstatue geboten werden."
   },
   {
     "path": "SPRADEU1/frein.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Freiheitsstatue."
+    "text": "Die Freiheitsstatue ist versteigert."
   },
   {
     "path": "SPRADEU1/freiv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Freiheitsstatue."
+    "text": "Die Freiheitsstatue kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/geld.wav",
@@ -237,17 +237,17 @@
   {
     "path": "SPRADEU1/oster.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Moai-Statuen."
+    "text": "Ab jetzt kann für die Moai-Statuen geboten werden."
   },
   {
     "path": "SPRADEU1/ostern.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Moai-Statuen."
+    "text": "Die Moai-Statuen sind versteigert."
   },
   {
     "path": "SPRADEU1/osterv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Moai-Statuen."
+    "text": "Die Moai-Statuen kommen als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/piraniSZ.wav",
@@ -262,17 +262,17 @@
   {
     "path": "SPRADEU1/pyramid.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Pyramide."
+    "text": "Ab jetzt kann für die Pyramide geboten werden."
   },
   {
     "path": "SPRADEU1/pyramidn.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Pyramide."
+    "text": "Die Pyramide ist versteigert."
   },
   {
     "path": "SPRADEU1/pyramidv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Pyramide."
+    "text": "Die Pyramide kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/ratte.wav",
@@ -317,17 +317,17 @@
   {
     "path": "SPRADEU1/schief.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Schiefer Turm."
+    "text": "Ab jetzt kann für den Schiefen Turm geboten werden."
   },
   {
     "path": "SPRADEU1/schiefn.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Schiefer Turm."
+    "text": "Der Schiefe Turm ist versteigert."
   },
   {
     "path": "SPRADEU1/schiefv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Schiefer Turm."
+    "text": "Der Schiefe Turm kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/schmier.wav",
@@ -337,17 +337,17 @@
   {
     "path": "SPRADEU1/sphinx.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Sphinx."
+    "text": "Ab jetzt kann für die Sphinx geboten werden."
   },
   {
     "path": "SPRADEU1/sphinxn.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Sphinx."
+    "text": "Die Sphinx ist versteigert."
   },
   {
     "path": "SPRADEU1/sphinxv.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Sphinx."
+    "text": "Die Sphinx kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/spplei.wav",
@@ -377,17 +377,17 @@
   {
     "path": "SPRADEU1/stone.wav",
     "voice": 1,
-    "text": "Die Auktion beginnt. Angebot: Stonehenge."
+    "text": "Ab jetzt kann für Stonehenge geboten werden."
   },
   {
     "path": "SPRADEU1/stonen.wav",
     "voice": 1,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Stonehenge."
+    "text": "Die Auktion für Stonehenge ist beendet. Das Wahrzeichen hat einen neuen Eigentümer."
   },
   {
     "path": "SPRADEU1/stonev.wav",
     "voice": 1,
-    "text": "Versteigerung angekündigt: Stonehenge."
+    "text": "Die Versteigerung von Stonehenge steht bevor."
   },
   {
     "path": "SPRADEU1/strkaput.wav",
@@ -452,47 +452,47 @@
   {
     "path": "SPRADEU2/BIGBEN.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Big Ben."
+    "text": "Ab jetzt kann für Big Ben geboten werden."
   },
   {
     "path": "SPRADEU2/BIGBENN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Big Ben."
+    "text": "Big Ben ist versteigert."
   },
   {
     "path": "SPRADEU2/BIGBENV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Big Ben."
+    "text": "Big Ben kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/BRANDEN.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Brandenburger Tor."
+    "text": "Ab jetzt kann für das Brandenburger Tor geboten werden."
   },
   {
     "path": "SPRADEU2/BRANDENN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Brandenburger Tor."
+    "text": "Das Brandenburger Tor ist versteigert."
   },
   {
     "path": "SPRADEU2/BRANDENV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Brandenburger Tor."
+    "text": "Das Brandenburger Tor kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/EIFEL.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Eiffelturm."
+    "text": "Ab jetzt kann für den Eiffelturm geboten werden."
   },
   {
     "path": "SPRADEU2/EIFELN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Eiffelturm."
+    "text": "Der Eiffelturm ist versteigert."
   },
   {
     "path": "SPRADEU2/EIFELV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Eiffelturm."
+    "text": "Der Eiffelturm kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/ERDBEBEN.WAV",
@@ -517,17 +517,17 @@
   {
     "path": "SPRADEU2/FREI.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Freiheitsstatue."
+    "text": "Ab jetzt kann für die Freiheitsstatue geboten werden."
   },
   {
     "path": "SPRADEU2/FREIN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Freiheitsstatue."
+    "text": "Die Freiheitsstatue ist versteigert."
   },
   {
     "path": "SPRADEU2/FREIV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Freiheitsstatue."
+    "text": "Die Freiheitsstatue kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/GELD.WAV",
@@ -567,92 +567,92 @@
   {
     "path": "SPRADEU2/NEUGEB1.WAV",
     "voice": 2,
-    "text": "Der Kiosk am Ostpier ist eröffnet."
+    "text": "Der Kiosk am Ostpier hat geöffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB10.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Inselwerft West."
+    "text": "Die Inselwerft im Westen nimmt ihre Arbeit auf."
   },
   {
     "path": "SPRADEU2/NEUGEB11.WAV",
     "voice": 2,
-    "text": "Das Schwimmbad am Hafen ist eröffnet."
+    "text": "Das Schwimmbad am Hafen ist jetzt geöffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB12.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Bootshaus Hafen."
+    "text": "Das neue Bootshaus am Hafen nimmt den Betrieb auf."
   },
   {
     "path": "SPRADEU2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "Der Hangarflugplatz ist eröffnet."
+    "text": "Der Flugplatz mit Hangar hat den Betrieb aufgenommen."
   },
   {
     "path": "SPRADEU2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "Der Regionalflughafen ist eröffnet."
+    "text": "Der Regionalflughafen ist für den Flugverkehr geöffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "Der Inselflughafen ist eröffnet."
+    "text": "Der Inselflughafen hat den Betrieb aufgenommen."
   },
   {
     "path": "SPRADEU2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "Der Fernflughafen ist eröffnet."
+    "text": "Der Fernflughafen ist jetzt in Betrieb."
   },
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
     "voice": 2,
-    "text": "Das Ausflugsbüro am Hang ist eröffnet."
+    "text": "Das Ausflugsbüro am Hang hat eröffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB18.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Markthalle Hang."
+    "text": "Die Markthalle am Hang ist geöffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB2.WAV",
     "voice": 2,
-    "text": "Die Pension im Osten ist eröffnet."
+    "text": "Die Pension im Osten empfängt ihre ersten Gäste."
   },
   {
     "path": "SPRADEU2/NEUGEB3.WAV",
     "voice": 2,
-    "text": "Das Bootshaus im Norden ist eröffnet."
+    "text": "Das Bootshaus im Norden nimmt den Betrieb auf."
   },
   {
     "path": "SPRADEU2/NEUGEB4.WAV",
     "voice": 2,
-    "text": "Der Sonnenhof im Norden ist eröffnet."
+    "text": "Der Sonnenhof im Norden empfängt seine ersten Gäste."
   },
   {
     "path": "SPRADEU2/NEUGEB5.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Sonnenhof West."
+    "text": "Ab heute empfängt der Sonnenhof im Westen Gäste."
   },
   {
     "path": "SPRADEU2/NEUGEB6.WAV",
     "voice": 2,
-    "text": "Neu eröffnet: Markthalle West."
+    "text": "Die Markthalle im Westen hat ihre Tore geöffnet."
   },
   {
     "path": "SPRADEU2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "Die Pension am Hafen ist eröffnet."
+    "text": "Die Pension am Hafen nimmt jetzt Gäste auf."
   },
   {
     "path": "SPRADEU2/NEUGEB8.WAV",
     "voice": 2,
-    "text": "Das Dünencafé am Hafen ist eröffnet."
+    "text": "Im Dünencafé am Hafen werden die ersten Gäste bedient."
   },
   {
     "path": "SPRADEU2/NEUGEB9.WAV",
     "voice": 2,
-    "text": "Das Ausflugsbüro am Hafen ist eröffnet."
+    "text": "Das Ausflugsbüro am Hafen ist ab heute geöffnet."
   },
   {
     "path": "SPRADEU2/OELPEST.WAV",
@@ -667,17 +667,17 @@
   {
     "path": "SPRADEU2/OSTER.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Moai-Statuen."
+    "text": "Ab jetzt kann für die Moai-Statuen geboten werden."
   },
   {
     "path": "SPRADEU2/OSTERN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Moai-Statuen."
+    "text": "Die Moai-Statuen sind versteigert."
   },
   {
     "path": "SPRADEU2/OSTERV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Moai-Statuen."
+    "text": "Die Moai-Statuen kommen als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/PIRANISZ.WAV",
@@ -692,22 +692,22 @@
   {
     "path": "SPRADEU2/PYARAMID.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Pyramide."
+    "text": "Ab jetzt kann für die Pyramide geboten werden."
   },
   {
     "path": "SPRADEU2/PYRAMID.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Pyramide."
+    "text": "Ab jetzt kann für die Pyramide geboten werden."
   },
   {
     "path": "SPRADEU2/PYRAMIDN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Pyramide."
+    "text": "Die Pyramide ist versteigert."
   },
   {
     "path": "SPRADEU2/PYRAMIDV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Pyramide."
+    "text": "Die Pyramide kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/RATTE.WAV",
@@ -757,17 +757,17 @@
   {
     "path": "SPRADEU2/SCHIEF.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Schiefer Turm."
+    "text": "Ab jetzt kann für den Schiefen Turm geboten werden."
   },
   {
     "path": "SPRADEU2/SCHIEFN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Schiefer Turm."
+    "text": "Der Schiefe Turm ist versteigert."
   },
   {
     "path": "SPRADEU2/SCHIEFV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Schiefer Turm."
+    "text": "Der Schiefe Turm kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/SCHMIER.WAV",
@@ -777,17 +777,17 @@
   {
     "path": "SPRADEU2/SPHINX.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Sphinx."
+    "text": "Ab jetzt kann für die Sphinx geboten werden."
   },
   {
     "path": "SPRADEU2/SPHINXN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Sphinx."
+    "text": "Die Sphinx ist versteigert."
   },
   {
     "path": "SPRADEU2/SPHINXV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Sphinx."
+    "text": "Die Sphinx kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/SPPLEI.WAV",
@@ -817,17 +817,17 @@
   {
     "path": "SPRADEU2/STONE.WAV",
     "voice": 2,
-    "text": "Die Auktion beginnt. Angebot: Stonehenge."
+    "text": "Ab jetzt kann für Stonehenge geboten werden."
   },
   {
     "path": "SPRADEU2/STONEN.WAV",
     "voice": 2,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Stonehenge."
+    "text": "Die Auktion für Stonehenge ist beendet. Das Wahrzeichen hat einen neuen Eigentümer."
   },
   {
     "path": "SPRADEU2/STONEV.WAV",
     "voice": 2,
-    "text": "Versteigerung angekündigt: Stonehenge."
+    "text": "Die Versteigerung von Stonehenge steht bevor."
   },
   {
     "path": "SPRADEU2/STRASS.WAV",
@@ -907,47 +907,47 @@
   {
     "path": "SPRADEU3/BIGBEN.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Big Ben."
+    "text": "Ab jetzt kann für Big Ben geboten werden."
   },
   {
     "path": "SPRADEU3/BIGBENN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Big Ben."
+    "text": "Big Ben ist versteigert."
   },
   {
     "path": "SPRADEU3/BIGBENV.WAV",
     "voice": 3,
-    "text": "Big Ben kommt unter den Hammer."
+    "text": "Big Ben kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/BRANDEN.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Brandenburger Tor."
+    "text": "Ab jetzt kann für das Brandenburger Tor geboten werden."
   },
   {
     "path": "SPRADEU3/BRANDENN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Brandenburger Tor."
+    "text": "Das Brandenburger Tor ist versteigert."
   },
   {
     "path": "SPRADEU3/BRANDENV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Brandenburger Tor."
+    "text": "Das Brandenburger Tor kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/EIFEL.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Eiffelturm."
+    "text": "Ab jetzt kann für den Eiffelturm geboten werden."
   },
   {
     "path": "SPRADEU3/EIFELN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Eiffelturm."
+    "text": "Der Eiffelturm ist versteigert."
   },
   {
     "path": "SPRADEU3/EIFELV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Eiffelturm."
+    "text": "Der Eiffelturm kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/ERDBEBEN.WAV",
@@ -972,17 +972,17 @@
   {
     "path": "SPRADEU3/FREI.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Freiheitsstatue."
+    "text": "Ab jetzt kann für die Freiheitsstatue geboten werden."
   },
   {
     "path": "SPRADEU3/FREIN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Freiheitsstatue."
+    "text": "Die Freiheitsstatue ist versteigert."
   },
   {
     "path": "SPRADEU3/FREIV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Freiheitsstatue."
+    "text": "Die Freiheitsstatue kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/GELD.WAV",
@@ -1022,92 +1022,92 @@
   {
     "path": "SPRADEU3/NEUGEB1.WAV",
     "voice": 3,
-    "text": "Der Kiosk am Ostpier ist eröffnet."
+    "text": "Der Kiosk am Ostpier hat geöffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB10.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Inselwerft West."
+    "text": "Die Inselwerft im Westen nimmt ihre Arbeit auf."
   },
   {
     "path": "SPRADEU3/NEUGEB11.WAV",
     "voice": 3,
-    "text": "Das Schwimmbad am Hafen ist eröffnet."
+    "text": "Das Schwimmbad am Hafen ist jetzt geöffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB12.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Bootshaus Hafen."
+    "text": "Das neue Bootshaus am Hafen nimmt den Betrieb auf."
   },
   {
     "path": "SPRADEU3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "Der Hangarflugplatz ist eröffnet."
+    "text": "Der Flugplatz mit Hangar hat den Betrieb aufgenommen."
   },
   {
     "path": "SPRADEU3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "Der Regionalflughafen ist eröffnet."
+    "text": "Der Regionalflughafen ist für den Flugverkehr geöffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "Der Inselflughafen ist eröffnet."
+    "text": "Der Inselflughafen hat den Betrieb aufgenommen."
   },
   {
     "path": "SPRADEU3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "Der Fernflughafen ist eröffnet."
+    "text": "Der Fernflughafen ist jetzt in Betrieb."
   },
   {
     "path": "SPRADEU3/NEUGEB17.WAV",
     "voice": 3,
-    "text": "Das Ausflugsbüro am Hang ist eröffnet."
+    "text": "Das Ausflugsbüro am Hang hat eröffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB18.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Markthalle Hang."
+    "text": "Die Markthalle am Hang ist geöffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB2.WAV",
     "voice": 3,
-    "text": "Die Pension im Osten ist eröffnet."
+    "text": "Die Pension im Osten empfängt ihre ersten Gäste."
   },
   {
     "path": "SPRADEU3/NEUGEB3.WAV",
     "voice": 3,
-    "text": "Das Bootshaus im Norden ist eröffnet."
+    "text": "Das Bootshaus im Norden nimmt den Betrieb auf."
   },
   {
     "path": "SPRADEU3/NEUGEB4.WAV",
     "voice": 3,
-    "text": "Der Sonnenhof im Norden ist eröffnet."
+    "text": "Der Sonnenhof im Norden empfängt seine ersten Gäste."
   },
   {
     "path": "SPRADEU3/NEUGEB5.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Sonnenhof West."
+    "text": "Ab heute empfängt der Sonnenhof im Westen Gäste."
   },
   {
     "path": "SPRADEU3/NEUGEB6.WAV",
     "voice": 3,
-    "text": "Neu eröffnet: Markthalle West."
+    "text": "Die Markthalle im Westen hat ihre Tore geöffnet."
   },
   {
     "path": "SPRADEU3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "Die Pension am Hafen ist eröffnet."
+    "text": "Die Pension am Hafen nimmt jetzt Gäste auf."
   },
   {
     "path": "SPRADEU3/NEUGEB8.WAV",
     "voice": 3,
-    "text": "Das Dünencafé am Hafen ist eröffnet."
+    "text": "Im Dünencafé am Hafen werden die ersten Gäste bedient."
   },
   {
     "path": "SPRADEU3/NEUGEB9.WAV",
     "voice": 3,
-    "text": "Das Ausflugsbüro am Hafen ist eröffnet."
+    "text": "Das Ausflugsbüro am Hafen ist ab heute geöffnet."
   },
   {
     "path": "SPRADEU3/OELPEST.WAV",
@@ -1122,17 +1122,17 @@
   {
     "path": "SPRADEU3/OSTER.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Moai-Statuen."
+    "text": "Ab jetzt kann für die Moai-Statuen geboten werden."
   },
   {
     "path": "SPRADEU3/OSTERN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Moai-Statuen."
+    "text": "Die Moai-Statuen sind versteigert."
   },
   {
     "path": "SPRADEU3/OSTERV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Moai-Statuen."
+    "text": "Die Moai-Statuen kommen als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/PIRANISZ.WAV",
@@ -1147,22 +1147,22 @@
   {
     "path": "SPRADEU3/PYARAMID.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Pyramide."
+    "text": "Ab jetzt kann für die Pyramide geboten werden."
   },
   {
     "path": "SPRADEU3/PYRAMID.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Pyramide."
+    "text": "Ab jetzt kann für die Pyramide geboten werden."
   },
   {
     "path": "SPRADEU3/PYRAMIDN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Pyramide."
+    "text": "Die Pyramide ist versteigert."
   },
   {
     "path": "SPRADEU3/PYRAMIDV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Pyramide."
+    "text": "Die Pyramide kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/RATTE.WAV",
@@ -1212,17 +1212,17 @@
   {
     "path": "SPRADEU3/SCHIEF.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Schiefer Turm."
+    "text": "Ab jetzt kann für den Schiefen Turm geboten werden."
   },
   {
     "path": "SPRADEU3/SCHIEFN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Schiefer Turm."
+    "text": "Der Schiefe Turm ist versteigert."
   },
   {
     "path": "SPRADEU3/SCHIEFV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Schiefer Turm."
+    "text": "Der Schiefe Turm kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/SCHMIER.WAV",
@@ -1232,17 +1232,17 @@
   {
     "path": "SPRADEU3/SPHINX.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Sphinx."
+    "text": "Ab jetzt kann für die Sphinx geboten werden."
   },
   {
     "path": "SPRADEU3/SPHINXN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Sphinx."
+    "text": "Die Sphinx ist versteigert."
   },
   {
     "path": "SPRADEU3/SPHINXV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Sphinx."
+    "text": "Die Sphinx kommt als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/SPPLEI.WAV",
@@ -1272,17 +1272,17 @@
   {
     "path": "SPRADEU3/STONE.WAV",
     "voice": 3,
-    "text": "Die Auktion beginnt. Angebot: Stonehenge."
+    "text": "Ab jetzt kann für Stonehenge geboten werden."
   },
   {
     "path": "SPRADEU3/STONEN.WAV",
     "voice": 3,
-    "text": "Die Versteigerung ist beendet. Verkauft wurde: Stonehenge."
+    "text": "Die Auktion für Stonehenge ist beendet. Das Wahrzeichen hat einen neuen Eigentümer."
   },
   {
     "path": "SPRADEU3/STONEV.WAV",
     "voice": 3,
-    "text": "Versteigerung angekündigt: Stonehenge."
+    "text": "Die Versteigerung von Stonehenge steht bevor."
   },
   {
     "path": "SPRADEU3/STRASS.WAV",
