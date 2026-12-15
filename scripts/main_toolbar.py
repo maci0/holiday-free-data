@@ -85,23 +85,31 @@ def control_face(size: tuple[int, int], scale: int, face: str) -> Image.Image:
     return canvas
 
 
+def draw_relief(canvas: Image.Image, badge: Image.Image, position: tuple[int, int],
+                scale: int, pressed: bool, edge: str) -> None:
+    x, y = position
+    alpha = badge.getchannel("A")
+    offset = scale//4 if pressed else 3*scale//4
+    # The raised relief casts a longer shadow than the seated key.
+    shadow = alpha.filter(ImageFilter.GaussianBlur(scale*.52)).point(lambda a: a*3//5)
+    canvas.paste("#291d14", (x+offset//2, y+offset), shadow)
+    outline = alpha.filter(ImageFilter.MaxFilter(2*(scale//3)+1))
+    outline = outline.filter(ImageFilter.GaussianBlur(scale*.23)).point(lambda a: a*3//4)
+    canvas.paste(edge, (x, y), outline)
+    colors = ImageEnhance.Color(badge.convert("RGB")).enhance(1.12)
+    colors = colors.filter(ImageFilter.UnsharpMask(radius=scale*.52, percent=66, threshold=5))
+    canvas.paste(colors, position, alpha)
+
+
 def icon_tile(name: str, size: tuple[int, int], pressed: bool = False, scale: int = 8) -> Image.Image:
     w, h = (value * scale for value in size)
     face = ("red", "dark-red") if name == "close" else ("silver", "amber")
     canvas = control_face(size, scale, face[pressed]).copy()
     s = scale
-    side = min(w,h) - (3 if min(size) <= 16 else 4)*s
+    side = min(w,h) - 3*s
     x, y = (w-side)//2, (h-side)//2 + (s//2 if pressed else -s//4)
     badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
-    # Preserve fine edges on painted metal after the last reduction to 25 pixels.
-    alpha = badge.getchannel("A")
-    badge = badge.convert("RGB").filter(ImageFilter.UnsharpMask(radius=s*.55, percent=58, threshold=5))
-    shadow = alpha.filter(ImageFilter.GaussianBlur(s*.48)).point(lambda a: a*3//5)
-    offset = s//4 if pressed else s*3//4
-    canvas.paste("#372817", (x+offset//2, y+offset, x+offset//2+side, y+offset+side), shadow)
-    contact = alpha.filter(ImageFilter.GaussianBlur(s*.31)).point(lambda a: a*2//3)
-    canvas.paste("#211914", (x, y, x+side, y+side), contact)
-    canvas.paste(badge, (x, y), alpha)
+    draw_relief(canvas, badge, (x, y), s, pressed, "#38281b")
     return canvas
 
 
@@ -152,38 +160,36 @@ def walnut_strip(size: tuple[int, int], scale: int) -> Image.Image:
 @cache
 def toolbar_key(scale: int, pressed: bool) -> Image.Image:
     side = 25 * scale
-    metal = (
-        ("#ccd3d9", "#a9b3bd", "#8c9aa5"),
-        ("#4e5d6a", "#637280", "#758492"),
+    size = (side, side)
+    collar, bevel, enamel = (
+        (("#302219", "#68503a", "#211a14"),
+         ("#fff0c9", "#ae8654", "#765132"),
+         ("#eddfc5", "#d4bfa0", "#bba68a")),
+        (("#201a13", "#3a2a1e", "#5f4730"),
+         ("#18362d", "#4a755d", "#af9b6b"),
+         ("#234b40", "#386956", "#5a7e62")),
     )[pressed]
-    face = gradient((side, side), *metal)
-    face = Image.blend(face, control_face((25, 25), scale, "silver"), .10 if pressed else .32)
-    draw = ImageDraw.Draw(face)
-    draw.rectangle((0, 0, side-1, side-1), outline="#313941", width=scale)
-    near, far = scale, side - scale - 1
-    inner_near, inner_far = 2*scale-1, side - 2*scale
-    top, bottom = ("#27333e", "#a0aeb9") if pressed else ("#f3f7fa", "#626d77")
-    draw.polygon([(near, near), (far, near), (inner_far, inner_near),
-                  (inner_near, inner_near), (inner_near, inner_far), (near, far)], fill=top)
-    draw.polygon([(far, near), (far, far), (near, far),
-                  (inner_near, inner_far), (inner_far, inner_far), (inner_far, inner_near)], fill=bottom)
-    return face
+    key = gradient(size, *collar)
+    metal = control_face((25, 25), scale, "silver")
+    for inset, radius, surface in (
+        (scale, 3*scale, gradient(size, *bevel)),
+        (3*scale, 2*scale, Image.blend(gradient(size, *enamel), metal, .14)),
+    ):
+        mask = Image.new("L", size)
+        ImageDraw.Draw(mask).rounded_rectangle(
+            (inset, inset, side-1-inset, side-1-inset), radius=radius, fill=255,
+        )
+        key.paste(surface, (0, 0), mask)
+    return key
 
 
 def toolbar_icon(name: str, scale: int, pressed: bool) -> Image.Image:
     key = toolbar_key(scale, pressed).copy()
-    side = 22 * scale
+    side = 23 * scale
     x = (key.width-side)//2
     y = x + (scale//2 if pressed else -scale//4)
     badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
-    alpha = badge.getchannel("A")
-    # A narrow silhouette separates the silver highlights from the key face.
-    outline = alpha.filter(ImageFilter.MaxFilter(2*(3*scale//8)+1))
-    outline = outline.filter(ImageFilter.GaussianBlur(scale*.28)).point(lambda a: a*4//5)
-    key.paste("#272c31", (x, y+scale//4), outline)
-    colors = ImageEnhance.Contrast(badge.convert("RGB")).enhance(1.12)
-    colors = colors.filter(ImageFilter.UnsharpMask(radius=scale*.55, percent=75, threshold=4))
-    key.paste(colors, (x, y), alpha)
+    draw_relief(key, badge, (x, y), scale, pressed, "#1d2b24" if pressed else "#3b2b20")
     return key
 
 

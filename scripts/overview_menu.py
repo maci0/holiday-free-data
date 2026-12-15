@@ -1,7 +1,7 @@
 """Map overview layout shared by the native table and matching control art."""
 from PIL import Image, ImageDraw, ImageOps
 
-from control_art import bevel, control, scaled_bounds, surface, PLAYER_MAP
+from control_art import PLAYER_MAP, bevel, control, navigation_icon, scaled_bounds, surface
 from main_toolbar import icon_tile, native_icon, title_bar
 
 LAYERS = ("ownership", "structures", "appeal", "building classes", "condition")
@@ -64,9 +64,20 @@ def map_menu_bitmap(size: tuple[int,int], pressed_atlas: bool, scale: int = 1) -
     top = 0 if pressed_atlas else 19
     draw = ImageDraw.Draw(image)
     if not pressed_atlas:
-        draw.rectangle(scaled_bounds((0,0,size[0]-1,15),scale), fill="#d0d0d0", outline="#757575", width=scale)
+        right, bottom = size[0]-1, size[1]-1
+        draw.rectangle(scaled_bounds((0, 0, right, 15), scale), fill="#bdad90", outline="#77664c", width=scale)
+        draw.rectangle(scaled_bounds((1, 1, right-1, 2), scale), fill="#9a876a")
+        draw.rectangle(scaled_bounds((1, 13, right-1, 14), scale), fill="#e9d9b7")
+        draw.rectangle(scaled_bounds((0, 16, right, 16), scale), fill="#fff2d5")
+        draw.rectangle(scaled_bounds((left-4, top-2, left+278, top+33), scale), fill="#bbab8b",
+                       outline="#887454", width=scale)
+        draw.rectangle(scaled_bounds((left-3, top+32, left+277, top+32), scale), fill="#e7d8b8")
+        draw.rectangle(scaled_bounds((2, bottom-1, right-2, bottom-1), scale), fill="#9a794e")
     for icon, (x, y, _, _) in zip(LAYER_ICONS, layer_row(left, top), strict=True):
-        image.paste(native_icon(icon, (32,32), pressed_atlas, scale=scale), (x*scale, y*scale))
+        tile = native_icon(icon, (32, 32), pressed_atlas, scale=scale)
+        if pressed_atlas:
+            ImageDraw.Draw(tile).rectangle(scaled_bounds((4, 28, 27, 29), scale), fill="#36665a")
+        image.paste(tile, (x*scale, y*scale))
     bevel(image, (left+180,top,left+274,top+31), pressed_atlas, scale)
     return image
 
@@ -74,13 +85,22 @@ def map_menu_bitmap(size: tuple[int,int], pressed_atlas: bool, scale: int = 1) -
 def map_window_bitmap(name: str, size: tuple[int,int], scale: int = 1) -> Image.Image:
     w,h = size
     if name in {"UEBIGUEB", "UESMAUEB"}:
-        image = ImageOps.colorize(title_bar(size, scale).convert("L"), "#a68ebc", "#f3eafd")
-        image.paste(control((16,16), "CLOSE", scale), (0,0))
-        image.paste(native_icon("minimize", (16,16), scale=scale), ((w-16)*scale,0))
+        image = ImageOps.colorize(title_bar(size, scale).convert("L"), "#8c795a", "#fff6de",
+                                  "#e8d6ab", midpoint=100)
+        draw = ImageDraw.Draw(image)
+        draw.rectangle(scaled_bounds((16, 0, w-17, 0), scale), fill="#fff2cf")
+        draw.rectangle(scaled_bounds((16, h-1, w-17, h-1), scale), fill="#8b7047")
+        image.paste(control((16, 16), "CLOSE", scale), (0, 0))
+        image.paste(navigation_icon("minimize", (16, 16), False, scale), ((w-16)*scale, 0))
     else:
         image = surface(size, scale)
-        for top, direction in ((0,"up"), (h-16,"down")):
-            image.paste(native_icon(direction, (16,16), scale=scale), (0,top*scale))
+        draw = ImageDraw.Draw(image)
+        for x, color in enumerate(("#8b795a", "#dbcaa9", "#fff2d4", "#a38e6c")):
+            draw.rectangle(scaled_bounds((x, 16, x, h-17), scale), fill=color)
+            draw.rectangle(scaled_bounds((w-1-x, 16, w-1-x, h-17), scale), fill=color)
+        draw.rectangle(scaled_bounds((4, 16, w-5, h-17), scale), fill="#c9b696")
+        for top, direction in ((0, "up"), (h-16, "down")):
+            image.paste(navigation_icon(direction, (16, 16), False, scale), (0, top*scale))
     return image
 
 
@@ -147,14 +167,15 @@ def map_thumb(size: tuple[int, int], scale: int = 1) -> Image.Image:
         mask = Image.new("RGB", dimensions, "white")
         mask.paste("black", (0, 0, *dimensions), shape)
         color = Image.new("RGB", dimensions)
-        color.paste("#b9b8ba", (0, 0, *dimensions), shape)
+        color.paste(surface((w, h), scale), (0, 0), shape)
         draw = ImageDraw.Draw(color)
-        draw.rounded_rectangle(bounds, radius=3 * scale, outline="#f1f1f1", width=scale)
-        draw.rectangle(scaled_bounds((4,2,w-5,2),scale), fill="#ffffff")
-        draw.rectangle(scaled_bounds((4,h-3,w-5,h-3),scale), fill="#666367")
+        draw.rounded_rectangle(bounds, radius=3 * scale, outline="#685740", width=scale)
+        draw.rectangle(scaled_bounds((4, 2, w-5, 2), scale), fill="#fff3d8")
+        draw.rectangle(scaled_bounds((4, h-3, w-5, h-3), scale), fill="#9a794e")
         for offset in (-3, 0, 3):
             x = w // 2 + offset
-            draw.rectangle(scaled_bounds((x, h // 2 - 2, x, h // 2 + 2), scale), fill="#49474a")
+            draw.rectangle(scaled_bounds((x, h//2-2, x, h//2+2), scale), fill="#455d52")
+            draw.rectangle(scaled_bounds((x+1, h//2-2, x+1, h//2+2), scale), fill="#e9d9b7")
         atlas.paste(mask, (mask_at[0] * scale, mask_at[1] * scale))
         atlas.paste(color, (color_at[0] * scale, color_at[1] * scale))
     return atlas

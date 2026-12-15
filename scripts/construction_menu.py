@@ -5,8 +5,8 @@ from PIL import Image, ImageDraw, ImageOps
 
 from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
-from control_art import bevel, panel_badge, scaled_bounds, surface
-from main_toolbar import gradient, inlay, native_icon, title_bar
+from control_art import bevel, navigation_icon, panel_badge, scaled_bounds, surface
+from main_toolbar import gradient, inlay, title_bar
 from terrain_art import MATERIAL_COLORS, land_material
 
 MODE_CHOICES = (
@@ -76,22 +76,26 @@ def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     rows = bounds(*size)
     w, h = size
     menu = surface(size, scale)
-    light = gradient(menu.size, "#f6dba8", "#c39b67", "#a37346")
-    menu = Image.blend(ImageOps.colorize(menu.convert("L"), "#4f371f", "#fff2d1", "#ae8252",
-                                        midpoint=167), light, .24)
+    light = gradient(menu.size, "#ece1c7", "#d2bd97", "#b49b73")
+    menu = Image.blend(menu, light, .52)
     draw = ImageDraw.Draw(menu)
     for index in (8, 9, 11, 12):
         left, top, right, bottom = rows[index]
         draw.rectangle(scaled_bounds((left-2, top-2, right+2, bottom+2), scale),
-                       fill="#cfad81", outline="#efcb96", width=scale)
-        draw.rectangle(scaled_bounds((left-1, top-1, right+1, bottom+1), scale), outline="#62472f", width=scale)
-    menu.paste(title_bar((w-16,16),scale), (16*scale,0))
-    for y, shade in ((16, "#f2d4a0"), (17, "#8f6440"), (h-3, "#ebc18a"), (h-2, "#805433")):
+                       fill="#c6af89", outline="#f2e2bc", width=scale)
+        draw.rectangle(scaled_bounds((left-1, top-1, right+1, bottom+1), scale), outline="#665641", width=scale)
+    title = title_bar((w-16,16),scale).convert("L")
+    menu.paste(ImageOps.colorize(title, "#142d24", "#f9dfa4", "#43614c", midpoint=112), (16*scale,0))
+    for y, shade in ((16, "#e8cda0"), (17, "#8b7351"), (h-3, "#e0cba3"), (h-2, "#8d7251")):
         draw.rectangle(scaled_bounds((1, y, w-2, y), scale), fill=shade)
-    # The list uses black and white text over the same pixels.
-    draw.rectangle(scaled_bounds(rows[8], scale), fill="#84745f")
+    # The game repaints each row with black or white ink on the same backing.
+    left, top, right, bottom = rows[8]
+    draw.rectangle(scaled_bounds(rows[8], scale), fill="#787769")
+    for row, y in enumerate(range(top+2, bottom, 15)):
+        draw.rectangle(scaled_bounds((left, y, right, min(y+14, bottom)), scale),
+                       fill="#7d7662" if row % 2 == 0 else "#6e7a68")
     left, top, right, bottom = rows[11]
-    label = gradient(((right-left+1)*scale, (bottom-top+1)*scale), "#674932", "#79583a", "#66482f")
+    label = gradient(((right-left+1)*scale, (bottom-top+1)*scale), "#455347", "#374a3e", "#2d3c31")
     menu.paste(label, (left*scale, top*scale))
     for index, icon in ((9, "cabin"), (12, "ledger")):
         left,_,right,_ = rows[index]
@@ -104,8 +108,8 @@ def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     left,top,right,bottom = rows[12]
     paper_width = (right-left+1)*scale
     papers = (
-        gradient((paper_width, 15*scale), "#ebd4ae", "#e4c89e", "#e7cda7"),
-        gradient((paper_width, 15*scale), "#faefd6", "#f2e3c8", "#edddc2"),
+        gradient((paper_width, 15*scale), "#e9dcc0", "#e3d3b6", "#dac6a6"),
+        gradient((paper_width, 15*scale), "#f8eed9", "#f0e5cb", "#eadcbf"),
     )
     for row in range(7):
         y = top+1+15*row
@@ -151,22 +155,19 @@ CONSTRUCTION_CONTROLS = {"BMBUTPRE", "STKN", "STKNPR"}
 def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     width, height = size
     pressed = name.endswith(("PR", "PRE", "PRES"))
+    symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
+               "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
+    if name in symbols:
+        return navigation_icon(symbols[name], size, pressed, scale)
+
     image = Image.new("RGB", (width * scale, height * scale))
-    draw = ImageDraw.Draw(image)
     bevel(image, (0, 0, width - 1, height - 1), pressed, scale, primary=name == "BUILD")
     if name in {"STKN", "STKNPR"}:
         for x in (10, width-10):
             pin = inlay(7, 6*scale)
             image.paste(pin, ((x-3)*scale, (height//2-3)*scale), pin)
-    symbols = {"UP": "up", "BMUPPRES": "up", "DOWN": "down", "BMDOWNPR": "down",
-               "BMDR": "rotate", "BMDREHBU": "rotate", "BMDRBUPR": "rotate", "CLOSE": "close"}
-    symbol = symbols.get(name)
-    if symbol is not None:
-        image = native_icon(symbol, size, pressed, scale=scale)
-    if symbol in {"up", "down"} or name in {"BUTT", "BMBUTPRE"}:
-        image = ImageOps.colorize(image.convert("L"), "#422511", "#fff9dc", "#c69a62", midpoint=162)
-    if name in {"BUTT", "BUILD", "BMBUTPRE"}:
+    if name == "BUILD":
         draw = ImageDraw.Draw(image)
-        draw.rectangle(scaled_bounds((3, height-3, width-4, height-3), scale),
-                       fill="#e1bd84" if pressed else "#9f754c")
+        for x in (5, width-6):
+            draw.ellipse(scaled_bounds((x-1, height//2-1, x+1, height//2+1), scale), fill="#526b53")
     return image

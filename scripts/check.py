@@ -30,7 +30,7 @@ from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
-from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, native_icon, symbol, title_bar
+from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, symbol, title_bar
 from news_media import AUCTION_LANDMARKS
 from music import SCORES, arrange, midi
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
@@ -559,8 +559,13 @@ def main() -> None:
                         assert list(image.size) == expected, path
                         if path.stem.upper() in {"STRAKN2", "STRAKN2P"}:
                             pressed = path.stem.upper() == "STRAKN2P"
-                            button = native_icon("checked" if pressed else "unchecked", (13, 13), pressed)
-                            assert image.convert("RGB").crop((0, 0, 13, 13)).tobytes() == button.tobytes(), path
+                            button = image.convert("L")
+                            padding = button.getpixel((15, 15))
+                            assert button.crop((13, 0, 16, 16)).getextrema() == (padding, padding), path
+                            assert button.crop((0, 13, 13, 16)).getextrema() == (padding, padding), path
+                            tick, well = button.getpixel((5, 8)), button.getpixel((7, 4))
+                            assert isinstance(tick, int) and isinstance(well, int)
+                            assert tick > 200 and (well < 95 if pressed else well > 190), path
                         if path.stem.upper() in {"HIGHSCOR", "HIGHSCO2"}:
                             with Image.open(ROOT / row["truecolor"]) as full:
                                 for y in (48, 64, 80):
@@ -1132,8 +1137,8 @@ def main() -> None:
         ("MENULEI3", (1,), ((320, 8),)),
         ("BAUWIN1", (9,), ((259, 130), (289, 170), (371, 170))),
         ("BAUWIN2", (9,), ((331, 130), (361, 232), (441, 232))),
-        ("BAUWIN1", (9, 10), ((15, 78),)),
-        ("BAUWIN2", (9, 10), ((15, 78),)),
+        ("BAUWIN1", (9, 10), ((15, 54), (15, 69))),
+        ("BAUWIN2", (9, 10), ((15, 54), (15, 69))),
         ("START1", (9, 10), ((80, 241),)),
         ("STARTSZE", (9, 10), ((86, 230), (270, 261))),
         ("DATLISTE", (9, 10), tuple((48, y) for y in range(7, 108, 15))),

@@ -1,13 +1,16 @@
 """Shared finance window geometry and button artwork."""
 
-from PIL import Image, ImageDraw, ImageOps
-from control_art import HIGHLIGHT, INK, bevel, scaled_bounds, surface
+from PIL import Image, ImageDraw
+from control_art import bevel, scaled_bounds, surface
 from main_toolbar import gradient, icon_tile, native_icon, title_bar
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
 CLOSE = (346, 5, 441, 36)
-RULE = "#817983"
-ACCENT = "#83548f"
+RULE = "#84745d"
+BRASS = "#a37a42"
+EMERALD = "#36665a"
+PAPER = "#fffefa"
+PAPER_ALT = "#fffdf9"
 FINANCE_SCALE = 8
 FINANCE_PANELS = {
     "GELDFIN", "GELDBIL", "GELDSTAT", "GELDUEB", "GELDB1PR", "GELDB2PR",
@@ -61,8 +64,7 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     pressed = name.endswith("PR")
     if name == "GELDUEB":
         return title_bar(size, scale)
-    image = ImageOps.colorize(surface(size, scale).convert("L"), "#605a62", "#faf7f2", "#b9b5b6",
-                              midpoint=141)
+    image = surface(size, scale)
     draw = ImageDraw.Draw(image)
 
     def rectangle(bounds: tuple[int, int, int, int], *, fill: str | None = None,
@@ -75,69 +77,80 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         image.paste(face, (x*scale, y*scale))
 
     rectangle((0, 0, width - 1, height - 1), outline=RULE)
-    rectangle((1, 1, width - 2, 1), fill=INK if pressed else "#f7f7f7")
-    rectangle((1, height - 2, width - 2, height - 2), fill=HIGHLIGHT if pressed else INK)
+    rectangle((1, 1, width - 2, 1), fill="#fff4d8")
+    rectangle((1, height - 2, width - 2, height - 2), fill="#62513d")
 
     if name in {"CLOSE", "GELDB1PR", "GELDB3PR", "GELDB5", "GELDB5PR"}:
-        bevel(image, (0, 0, width-1, height-1), pressed, scale)
+        bevel(image, (0, 0, width-1, height-1), pressed, scale, primary=name == "GELDB5")
     if name in {"GELDB2PR", "GELDB7PR"}:
         return finance_icon("plus" if name == "GELDB2PR" else "minus", size, pressed, scale)
 
-    if name in {"GELDFIN", "GELDBIL", "GELDSTAT"}:
-        rows = finance_rectangles()
-        if name == "GELDFIN":
-            for top, bottom in ((24, 74), (76, 106)):
-                rectangle((8, top, 440, bottom), fill="#fcfaf5", outline="#9d9296")
-                rectangle((9, top+1, 439, top+1), fill="white")
-            for index in (25, 26, 27):
-                left, top, right, bottom = rows[index]
-                plate((left-1, top-1, right+1, bottom+1), "#dfdedf", "#f8f7f6", "#fffdf9")
-                rectangle((left-1, top-1, right+1, bottom+1), outline="#a7a0a7")
-            for index in (18, 19, 20, 21, 23, 24):
-                left, top, right, bottom = rows[index]
-                if index <= 21:
-                    icon = finance_icon("plus" if index in (19, 21) else "minus",
-                                        (right - left + 1, bottom - top + 1), False, scale)
-                    image.paste(icon, (left * scale, top * scale))
-                else:
-                    bevel(image, (left, top, right, bottom), False, scale)
-            rectangle((10, 113, width - 11, 113), fill="#9a8f94")
-            rectangle((10, 114, width - 11, 114), fill="#eeeae8")
-        elif name == "GELDBIL":
-            last = rows[94][3]
-            rectangle((7, 7, 442, last+1), fill="#fffefa", outline=RULE)
-            plate((8, 8, 441, 30), "#faf8f7", "#e8e2e8", "#d8cfd9")
-            for _, top, _, bottom in rows[82:95:2]:
-                rectangle((8, top - 1, 441, bottom), fill="white")
-            expense_start, expense_end = rows[41][1], rows[41][3]
-            plate((8, expense_start, 441, expense_end), "#eee9ee", "#f3eff1", "#eee9eb")
-            for x in (144, 294):
-                rectangle((x, 8, x, last), fill="#b8abb8")
-            for top in (33, expense_start-1, rows[94][1]-1):
-                rectangle((8, top, 441, top), fill="#b8a5b9")
-            for index in (36, 41):
-                _, top, _, bottom = rows[index]
-                rectangle((8, top, 9, bottom), fill=ACCENT)
-        else:
-            left, top, right, bottom = rows[111]
-            # The two-pixel series reach the outermost plot pixels.
-            rectangle((left-3, top-3, right+3, bottom+3), fill="#9b919d", outline="#ebe7e5")
-            rectangle((left-1, top-1, right+1, bottom+1), fill="#655d6c")
-            plate((left, top, right, bottom), "#eaebf1", "#ffffff", "#f5efe5")
-            for division in range(1, 6):
-                x = left + (right - left) * division // 6
-                y = top + (bottom - top) * division // 6
-                rectangle((x, top, x, bottom), fill="#d3d6d8")
-                rectangle((left, y, right, y), fill="#c9ccce" if division == 3 else "#d3d6d8")
-                rectangle((x, bottom+2, x, bottom+5), fill=RULE)
-                rectangle((left-5, y, left-2, y), fill=RULE)
-        if name != "GELDSTAT":
-            # Balance, loan and change rows: items 51, 52 and 81.
-            first, middle, last = rows[51][1], rows[52][3], rows[81]
-            divide = (middle + last[1]) // 2
-            rectangle((8, first-4, 232, last[3]+4), fill="#fffefa", outline=RULE)
-            plate((9, divide+1, 83, last[3]+3), "#fdf8ef", "#f6efe4", "#eee4d5")
-            rectangle((9, divide, 231, divide), fill="#a794a5")
+    rows = finance_rectangles()
+    if name == "GELDFIN":
+        for top, bottom in ((24, 74), (76, 106)):
+            rectangle((8, top, 440, bottom), fill=PAPER, outline=RULE)
+            rectangle((9, top+1, 10, bottom-1), fill=EMERALD)
+        for index in (25, 26, 27):
+            left, top, right, bottom = rows[index]
+            plate((left-1, top-1, right+1, bottom+1), "#ece5d2", "#fffaf0", PAPER)
+            rectangle((left-1, top-1, right+1, bottom+1), outline=RULE)
+        for index in (18, 19, 20, 21, 23, 24):
+            left, top, right, bottom = rows[index]
+            if index <= 21:
+                icon = finance_icon("plus" if index in (19, 21) else "minus",
+                                    (right-left+1, bottom-top+1), False, scale)
+                image.paste(icon, (left*scale, top*scale))
+            else:
+                bevel(image, (left, top, right, bottom), False, scale)
+        rectangle((10, 113, width-11, 113), fill=BRASS)
+        rectangle((10, 114, width-11, 114), fill="#fff4d8")
+    elif name == "GELDBIL":
+        last = rows[94][3]
+        rectangle((7, 7, 442, last+1), fill=PAPER, outline=RULE)
+        plate((8, 8, 441, 33), "#fcf5e4", "#efdfbc", "#e4cea2")
+        plate((296, 8, 441, 33), "#f1f4df", "#dfebd3", "#ccddc4")
+        for _, top, _, bottom in rows[37:41:2] + rows[42:50:2]:
+            rectangle((8, top, 441, bottom), fill=PAPER_ALT)
+        for _, top, _, _ in rows[37:41] + rows[42:51]:
+            rectangle((9, top-1, 441, top-1), fill="#f0e8d9")
+        expense_top, expense_bottom = rows[41][1], rows[41][3]
+        plate((8, expense_top, 441, expense_bottom), "#f8efdb", "#f2e6c9", "#e9d9b6")
+        total_top = rows[94][1]
+        rectangle((8, total_top, 141, last), fill="#e4eddb")
+        for x in (144, 294):
+            rectangle((x, 8, x, last), fill="#c7b18e")
+        for y in (34, expense_top, total_top-1):
+            rectangle((8, y, 441, y), fill=BRASS)
+        for index, color in ((36, EMERALD), (41, BRASS), (50, EMERALD)):
+            _, top, _, bottom = rows[index]
+            rectangle((8, top, 9, bottom), fill=color)
+    elif name == "GELDSTAT":
+        left, top, right, bottom = rows[111]
+        rectangle((left-4, top-4, right+4, bottom+4), fill="#e5d5b4", outline=RULE)
+        rectangle((left-1, top-1, right+1, bottom+1), fill="#605543")
+        plate((left, top, right, bottom), "#f9f4e7", "#fffefa", "#f9f5ea")
+        for division in range(1, 6):
+            x = left + (right-left)*division//6
+            y = top + (bottom-top)*division//6
+            rectangle((x, top, x, bottom), fill="#e9e2d1")
+            rectangle((left, y, right, y), fill="#d3d7c6" if division == 3 else "#e9e2d1")
+            rectangle((x, bottom+2, x, bottom+4), fill=RULE)
+            if division == 3:
+                rectangle((left-4, y, left-2, y), fill=EMERALD)
+        for index in (112, 113, 114, 115, 116, 117):
+            x, y, end, lower = rows[index]
+            plate((x, y-1, end, lower+1), "#fff9e9", "#f6ebd3", "#ead9b7")
+            rectangle((x, lower+2, end, lower+2), fill=BRASS)
+        rectangle((103, 4, 428, 4), fill=EMERALD)
+
+    if name in {"GELDFIN", "GELDBIL"}:
+        first, middle, last = rows[51][1], rows[52][3], rows[81]
+        divide = (middle + last[1]) // 2
+        rectangle((8, first-4, 232, last[3]+4), fill=PAPER, outline=RULE)
+        rectangle((9, first+16, 231, first+16), fill="#efe5d3")
+        plate((9, divide+1, 83, last[3]+3), "#edf1dd", "#e3e9d2", "#dbe3cc")
+        rectangle((9, divide, 231, divide), fill=BRASS)
+        rectangle((9, divide+1, 10, last[3]+3), fill=EMERALD)
     return image
 
 
@@ -148,13 +161,13 @@ def finance_menu_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Ima
     for symbol, (left, top, right, bottom) in zip(symbols, TABS, strict=True):
         tab = finance_icon(symbol, (right - left + 1, bottom - top + 1), pressed, scale)
         if pressed:
-            ImageDraw.Draw(tab).rectangle(scaled_bounds((4, 27, 27, 28), scale), fill="#513255")
+            ImageDraw.Draw(tab).rectangle(scaled_bounds((4, 27, 27, 28), scale), fill=EMERALD)
         x, y = (left - TABS[0][0], 0) if pressed else (left, top)
         image.paste(tab, (x * scale, y * scale))
     if not pressed:
         image.paste(finance_panel((96, 32), "CLOSE", scale), (CLOSE[0] * scale, CLOSE[1] * scale))
         draw = ImageDraw.Draw(image)
-        for y, color in ((2, "#f2eeeb"), (39, "#a49aa3"), (40, "#6b5f70"), (41, HIGHLIGHT)):
+        for y, color in ((2, "#fff1d2"), (39, BRASS), (40, "#66523b"), (41, "#f7ebd3")):
             draw.rectangle(scaled_bounds((0, y, size[0]-1, y), scale), fill=color)
     return image
 

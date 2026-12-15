@@ -44,10 +44,18 @@ def console_key(icon: str, active: bool) -> Image.Image:
                            fill="#896642" if active else "#c9a170")
     draw.line((4*s, 30*s, 28*s, 30*s), fill="#d9ae71" if active else "#503818", width=s)
     face = gradient((28*s, 28*s), *colors)
+    glow = Image.radial_gradient("L").resize(face.size, Image.Resampling.BICUBIC).point(
+        lambda value: max(0, 32 - value // 5)
+    )
+    face.paste("#d4baa0", (0, 0, *face.size), glow)
     mask = Image.new("L", face.size)
     ImageDraw.Draw(mask).rounded_rectangle(box((0, 0, 28, 28)), radius=2*s, fill=255)
     tile.paste(face, (2*s, 2*s), mask)
-    draw.line((4*s, 2*s, 28*s, 2*s), fill="#1d292a" if active else "#ddc292", width=s//2)
+    draw.rounded_rectangle(box((2, 2, 30, 30)), radius=2*s,
+                           outline="#23302f" if active else "#70583c", width=s//2)
+    draw.arc(box((2, 2, 10, 10)), 180, 270, fill="#1d292a" if active else "#edd1a0", width=s//2)
+    draw.line((6*s, 2*s, 26*s, 2*s), fill="#1d292a" if active else "#edd1a0", width=s//2)
+    draw.line((5*s, 29*s, 27*s, 29*s), fill="#b89a70" if active else "#201e1c", width=s//2)
 
     badge = symbol(icon).resize((22*s, 22*s), Image.Resampling.LANCZOS)
     alpha = badge.getchannel("A")
@@ -88,15 +96,29 @@ def glass_bezel(image: Image.Image, bounds: tuple[int, int, int, int]) -> None:
 def broadcast_seal(image: Image.Image) -> None:
     s = NEWS_SCALE
     d = ImageDraw.Draw(image)
-    for y, taper, light in ((31, 0, "#588a92"), (36, 5, GOLD), (41, 10, "#a18460"), (46, 16, "#588a92")):
-        d.rectangle(box((26+taper, y, 177-taper, y+1)), fill=light)
-    for inset, color in enumerate(("#13282e", GOLD, "#8c694b", "#315e70", "#173648")):
-        d.ellipse(box((78+inset, 15+inset, 127-inset, 64-inset)), fill=color)
-    d.arc(box((83, 20, 122, 59)), 198, 344, fill="#71a1a7", width=s)
-    d.ellipse(box((95, 26, 110, 41)), fill="#f2ce84")
-    d.polygon([(x*s, y*s) for x, y in ((86, 44), (95, 39), (102, 45), (112, 37), (119, 43),
-                                       (119, 49), (86, 49))], fill="#407b7f")
-    for y, x, color in ((45, 89, "#d9ba81"), (49, 92, "#88b8b0"), (53, 96, "#467e87")):
+    for left, direction in ((78, -1), (127, 1)):
+        for y, length, color in ((31, 51, "#416d77"), (36, 47, "#c8a477"),
+                                 (41, 41, "#9e825d"), (46, 33, "#527783")):
+            end = left + direction*length
+            d.line((left*s, y*s, end*s, y*s), fill=color, width=s)
+            d.ellipse(box((end-1, y-1, end+1, y+1)), fill=color)
+    d.ellipse(box((76, 15, 129, 66)), fill="#102a37")
+    for inset, color in enumerate(("#795f46", "#e8bf86", "#9d784e", "#315e70", "#162f3e")):
+        d.ellipse(box((77+inset, 13+inset, 128-inset, 64-inset)), fill=color)
+    d.arc(box((78, 14, 127, 63)), 176, 301, fill="#ffe4aa", width=s//2)
+    d.arc(box((81, 17, 124, 60)), 8, 152, fill="#382a22", width=s)
+    enamel = gradient((41*s, 41*s), "#527884", "#255462", "#102e3c")
+    mask = Image.new("L", enamel.size)
+    ImageDraw.Draw(mask).ellipse(box((0, 0, 41, 41)), fill=255)
+    image.paste(enamel, (82*s, 18*s), mask)
+    for x, y in ((91, 26), (102, 22), (113, 26), (88, 32), (117, 32)):
+        d.line((x*s, y*s, (x+.5)*s, (y+.75)*s), fill="#9a9374", width=s//2)
+    d.ellipse(box((94, 25, 111, 42)), fill="#a77a49")
+    d.ellipse(box((95, 25, 110, 40)), fill="#eed092")
+    d.arc(box((96, 26, 109, 39)), 181, 315, fill="#fff1b8", width=s//2)
+    d.polygon([(x*s, y*s) for x, y in ((85, 42), (94, 36), (101, 42), (112, 35), (120, 41),
+                                       (120, 45), (85, 45))], fill="#152f36")
+    for y, x, color in ((44, 87, "#81a79e"), (48, 89, "#dcb88a"), (52, 94, "#91b4a7")):
         d.arc(box((x, y-3, 205-x, y+3)), 5, 175, fill=color, width=s)
 
 
@@ -222,16 +244,18 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
 
     for left in (17, 265):
         draw.rounded_rectangle(box((left, 282, left+70, 309)), radius=5*s,
-                               fill="#4d3527", outline="#deaf7c", width=s)
-        draw.rounded_rectangle(box((left+2, 284, left+68, 307)), radius=3*s, fill="#3d352d",
-                               outline="#211e1a", width=s//2)
+                               fill="#452c22", outline="#e3b483", width=s)
+        draw.rounded_rectangle(box((left+2, 284, left+68, 307)), radius=3*s, fill="#4e3e31",
+                               outline="#201b17", width=s)
         for y in range(286, 306, 4):
-            draw.rounded_rectangle(box((left+4, y, left+66, y+3)), radius=s, fill="#140f0d")
-            draw.rounded_rectangle(box((left+7, y+1, left+63, y+2)), radius=s//2, fill="#090e0e")
-            draw.line(((left+7)*s, (y+3)*s-1, (left+63)*s, (y+3)*s-1),
-                      fill="#9e8061", width=s//2)
-            for x in range(left+9, left+62, 3):
-                draw.ellipse(box((x, y+1, x+1, y+2)), fill="#554b3b")
+            slot = gradient((62*s, 3*s), "#1b1a17", "#0e1311", "#5b4c36")
+            mask = Image.new("L", slot.size)
+            ImageDraw.Draw(mask).rounded_rectangle(box((0, 0, 62, 3)), radius=s, fill=255)
+            image.paste(slot, ((left+4)*s, y*s), mask)
+            for x in range(left+8, left+64, 3):
+                draw.line((x*s, (y+1)*s, x*s, (y+2.5)*s), fill="#605543", width=s//2)
+            draw.line(((left+6)*s, (y+3)*s-1, (left+64)*s, (y+3)*s-1),
+                      fill="#b79871", width=s//3)
     for left in (6, 338):
         pin = inlay(7, 8*s)
         image.paste(pin, (left*s, 292*s), pin)

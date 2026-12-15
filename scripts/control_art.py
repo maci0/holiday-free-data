@@ -2,7 +2,7 @@
 from functools import cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
 from main_toolbar import application_icon, control_face, gradient, inlay, native_icon, symbol, title_bar
 
@@ -55,19 +55,23 @@ def hardware(size: int) -> tuple[Image.Image, ...]:
 
 def navigation_icon(name: str, size: tuple[int, int], pressed: bool, scale: int) -> Image.Image:
     s = max(scale, PANEL_SCALE)
-    face = ("red", "dark-red") if name == "close" else ("silver", "amber")
-    button = control_face(size, s, face[pressed]).copy()
+    width, height = size
+    if name == "close":
+        button = control_face(size, s, "dark-red" if pressed else "red").copy()
+    else:
+        button = Image.new("RGB", (width*s, height*s))
+        bevel(button, (0, 0, width-1, height-1), pressed, s)
     w, h = button.size
-    side = (min(size) - (5 if name == "close" else 4)) * s
+    side = (min(size) - (5 if name == "close" else 3)) * s
     badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
     alpha = badge.getchannel("A")
     x = (w - side) // 2
     y = (h - side) // 2 + (s // 2 if pressed else -s // 4)
-    if name != "close":
-        badge = ImageOps.colorize(badge.convert("L"), "#142020", "#ffefd1", "#264249", midpoint=93)
+    if name in {"up", "down", "left", "right", "rotate", "minimize"}:
+        badge = ImageOps.colorize(badge.convert("L"), "#161e17", "#7c947c", "#254436", midpoint=146)
     shadow = alpha.filter(ImageFilter.GaussianBlur(s * .35))
     offset = s // 4 if pressed else s * 3 // 4
-    button.paste("#433323", (x, y + offset), shadow)
+    button.paste("#6d5941", (x, y + offset), shadow.point(lambda alpha: alpha * 2 // 3))
     button.paste(badge, (x, y), alpha)
     if scale != s:
         button = button.resize((size[0] * scale, size[1] * scale), Image.Resampling.LANCZOS)
@@ -81,7 +85,8 @@ def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
         return navigation_icon(direction, size, pressed, scale)
     if name in SCROLL_THUMBS:
         assert size == (16, 16)
-        return hardware(16 * scale)[3].convert("RGB")
+        grip = hardware(16 * scale)[3].convert("L")
+        return ImageOps.colorize(grip, "#282e26", "#fff0ce", "#a59b80", midpoint=147)
     w, h = (value * scale for value in size)
     vertical = size[0] < size[1]
     length, width = (h, w) if vertical else (w, h)
@@ -91,6 +96,8 @@ def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
         left = (rail.width - span) // 2
         track = rail.crop((left, 0, left + span, rail.height)).convert("RGB").resize(
             (length, width), Image.Resampling.LANCZOS)
+    lining = ImageOps.colorize(track.convert("L"), "#232b25", "#c8af89", "#636e5c", midpoint=108)
+    track = Image.blend(track, lining, .62)
     if vertical:
         track = track.transpose(Image.Transpose.TRANSPOSE)
     if name in MAP_SCROLL_TRACKS:
@@ -124,23 +131,56 @@ def bevel(image: Image.Image, box: tuple[int, int, int, int], pressed: bool,
     size = (right-left+1, bottom-top+1)
     if pressed:
         face = "steel"
-        palette = ("#2a3d3e", "#d4e6db", "#94aba4")
-        top_edge, bottom_edge = "#586a67", "#bbcabc"
+        palette = ("#999881", "#adad92", "#c2c2a7")
+        light, bevel_left, shade, bevel_right = "#726b54", "#8a8269", "#e9d8ae", "#bba986"
     elif primary:
         face = "gold"
-        palette = ("#5c4430", "#fff0bf", "#d2aa68")
-        top_edge, bottom_edge = "#fff1c4", "#926237"
+        palette = ("#f9edd3", "#e4cea1", "#cdb181")
+        light, bevel_left, shade, bevel_right = "#fff5da", "#e2c295", "#9b7950", "#ad8b60"
     else:
         face = "silver"
-        palette = ("#51423a", "#fff5e2", "#c4b7a1")
-        top_edge, bottom_edge = "#fff3dc", "#92836e"
-    material = control_face(size, scale, face).convert("L")
-    image.paste(ImageOps.colorize(material, *palette, midpoint=136), (left*scale, top*scale))
+        palette = ("#f0e7d5", "#ddd0b7", "#c0b298")
+        light, bevel_left, shade, bevel_right = "#fff6e3", "#ded0b6", "#8b775e", "#9c8b72"
+    grain = control_face(size, scale, face).convert("L")
+    grain = ImageOps.colorize(grain, "#786653", "#fff9ec")
+    field = Image.blend(gradient(grain.size, *palette), grain, .28)
+    image.paste(field, (left*scale, top*scale))
     d = ImageDraw.Draw(image)
-    # The native blitter crops the padding. Draw the rim inside the visible bounds.
-    d.rectangle(scaled_bounds(box, scale), outline="#4f463d", width=scale)
-    for y, color in ((top+1, top_edge), (bottom-1, bottom_edge)):
+    d.rounded_rectangle(scaled_bounds(box, scale), radius=scale,
+                        outline="#554732", width=scale)
+    for y, color in ((top+1, light), (bottom-1, shade)):
         d.rectangle(scaled_bounds((left+2, y, right-2, y), scale), fill=color)
+    for x, color in ((left+1, bevel_left), (right-1, bevel_right)):
+        d.rectangle(scaled_bounds((x, top+2, x, bottom-2), scale), fill=color)
+
+
+def toggle_button(side: int, selected: bool, scale: int, *, radio: bool = False) -> Image.Image:
+    s = max(scale, PANEL_SCALE)
+    image = Image.new("RGB", (side*s, side*s))
+    bevel(image, (0, 0, side-1, side-1), selected, s)
+    draw = ImageDraw.Draw(image)
+    socket = scaled_bounds((2, 2, side-3, side-3), s)
+    well = (socket[0]+s, socket[1]+s, socket[2]-s, socket[3]-s)
+    fill = "#294c3e" if selected else "#f0e6cd"
+    if radio:
+        draw.ellipse(socket, fill="#63543d")
+        draw.ellipse(well, fill=fill, outline="#adc3a7" if selected else "#c7b694", width=s//2)
+        if selected:
+            center = image.width // 2
+            radius = s * 2
+            draw.ellipse((center-radius, center-radius, center+radius, center+radius),
+                         fill="#f8eec7", outline="#aaa178", width=s//2)
+    else:
+        draw.rounded_rectangle(socket, radius=s, fill="#63543d")
+        draw.rounded_rectangle(well, radius=s//2, fill=fill)
+        if selected:
+            stroke = [(int(x*side*s), int(y*side*s))
+                      for x, y in ((.29, .50), (.44, .65), (.72, .34))]
+            draw.line(stroke, fill="#162f25", width=5*s//2, joint="curve")
+            draw.line(stroke, fill="#fff5d5", width=3*s//2, joint="curve")
+    if s != scale:
+        image = image.resize((side*scale, side*scale), Image.Resampling.LANCZOS)
+    return image
 
 
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
@@ -190,14 +230,19 @@ def auction_button(scale: int, *, pressed: bool = False, primary: bool = False) 
         rim, shade, glint = "#aa7d4c", "#291813", "#dfb485"
         colors = ("#694839", "#4e3025", "#301e19")
     button = gradient((102*scale, 26*scale), *colors)
+    sheen = Image.radial_gradient("L").resize(button.size, Image.Resampling.BICUBIC).point(
+        lambda value: max(0, 14 - value // 10)
+    )
+    button.paste(glint, (0, 0, *button.size), sheen)
     draw = ImageDraw.Draw(button)
-    draw.rectangle(scaled_bounds((0, 0, 101, 25), scale), outline=shade, width=scale)
-    for x, color in ((1, rim), (2, shade), (99, rim if pressed else shade), (100, shade)):
-        draw.rectangle(scaled_bounds((x, 1, x, 24), scale), fill=color)
-    for y, color in ((0, shade if pressed else colors[0]), (24, rim if pressed else shade)):
-        draw.rectangle(scaled_bounds((3, y, 98, y), scale), fill=color)
-    for x in (1, 99):
-        draw.rectangle(scaled_bounds((x, 2 if pressed else 3, x, 8), scale), fill=glint)
+    draw.rounded_rectangle(scaled_bounds((0, 0, 101, 25), scale), radius=2*scale, outline=shade, width=scale)
+    draw.rounded_rectangle(scaled_bounds((1, 1, 100, 24), scale), radius=2*scale, outline=rim,
+                           width=max(1, scale//2))
+    draw.line((4*scale, scale, 98*scale, scale), fill=colors[0], width=max(1, scale//2))
+    draw.line((4*scale, 24*scale, 98*scale, 24*scale), fill=glint if pressed else shade, width=scale)
+    for x in (2, 99):
+        draw.line((x*scale, 4*scale, x*scale, 20*scale), fill=shade, width=scale)
+        draw.line((x*scale, 3*scale, x*scale, 8*scale), fill=glint, width=max(1, scale//2))
     return button
 
 
@@ -221,7 +266,9 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
 
     grain = control_face(size, scale, "walnut")
     stain = ImageOps.colorize(grain.convert("L"), "#26160e", "#d6a06b", "#75482d", midpoint=109)
-    image = Image.blend(grain, stain, .72)
+    grain = Image.blend(grain, stain, .72)
+    wash = gradient(grain.size, "#9c704b", "#5b3829", "#38231d")
+    image = Image.blend(grain, wash, .38)
     draw = ImageDraw.Draw(image)
     for y, color in ((0, "#21150e"), (1, "#bf8d5d"), (2, "#72472d"),
                      (62, "#4a2a1a"), (63, "#ae7c52"), (64, "#21150e")):
@@ -229,7 +276,14 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
     # The status text spans x 46–173, including the auction result and bidding phase.
     draw.rounded_rectangle(scaled_bounds((9, 5, 182, 59), scale), radius=4*scale, fill="#251b16",
                            outline="#bd9764", width=scale)
-    image.paste(gradient((168*scale, 49*scale), "#273630", "#22312d", "#13221e"), (12*scale, 8*scale))
+    glass = gradient((168*scale, 49*scale), "#182820", "#263d33", "#132820")
+    reflection = Image.new("L", glass.size)
+    ImageDraw.Draw(reflection).polygon([(x*scale, y*scale) for x, y in
+                                         ((0, 0), (168, 0), (168, 11), (0, 30))], fill=36)
+    glass.paste("#567568", (0, 0, *glass.size), reflection.filter(ImageFilter.GaussianBlur(scale)))
+    mask = Image.new("L", glass.size)
+    ImageDraw.Draw(mask).rounded_rectangle(scaled_bounds((0, 0, 167, 48), scale), radius=2*scale, fill=255)
+    image.paste(glass, (12*scale, 8*scale), mask)
     for y, color in ((7, "#100f0b"), (57, "#6c593e")):
         draw.rectangle(scaled_bounds((13, y, 178, y), scale), fill=color)
     draw.rectangle(scaled_bounds((41, 10, 42, 54), scale), fill="#493d2d")
@@ -243,6 +297,12 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
                            outline="#97754d", width=scale)
     image.paste(auction_button(scale, primary=True), (197*scale, 7*scale))
     image.paste(auction_button(scale), (197*scale, 35*scale))
+    for x in (307, 328):
+        draw.line((x*scale, 12*scale, x*scale, 53*scale), fill="#39271d", width=max(1, scale//2))
+        draw.line(((x+1)*scale, 12*scale, (x+1)*scale, 53*scale), fill="#a17a50", width=max(1, scale//2))
+    for y in (25, 32, 39):
+        draw.polygon([(x*scale, v*scale) for x, v in
+                      ((317, y-3), (321, y), (317, y+3), (313, y))], fill="#4c3527", outline="#c69a66")
     for x in (5, 188, 333):
         for y in (6, 56):
             draw.ellipse(scaled_bounds((x-1, y-1, x+1, y+1), scale), fill="#2e2114")
@@ -499,7 +559,7 @@ def control(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     if name.startswith("STRAKN") or name in {"GELDCH", "GELDCHPR"}:
         # TBitmapToggle.Draw copies a square by height, 13×13 in the English scenario and records lists.
         side = 13 if name.startswith("STRAKN2") else h
-        image.paste(native_icon("checked" if pressed else "unchecked", (side, side), pressed, scale=scale))
+        image.paste(toggle_button(side, pressed, scale))
         return image
     if name == "KOMP":
         # The compass window is 60 by 76 (KOMPASS.PAS); the game draws the close and arrow buttons.
