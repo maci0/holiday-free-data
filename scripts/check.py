@@ -64,6 +64,8 @@ SCENARIO_IDS = {
 SCENARIO_OFFSET = 654033
 
 ROOT = Path(__file__).resolve().parents[1]
+EFFECT_DURATIONS = ({key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
+                    | FIELD_RECORDINGS | CONSTRUCTION_DURATIONS | {"brandung": 3.0})
 
 
 def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
@@ -386,6 +388,7 @@ def main() -> None:
     assert all(row.get("source","").startswith("speech/") for row in speech_rows)
     media = []
     intro_audio = {}
+    effect_digests: dict[str, dict[str, bytes]] = {"SOUND": {}, "SOUNDLO": {}}
     for row in rows:
         for key in ("preview","poster","design"):
             if key in row:
@@ -515,16 +518,28 @@ def main() -> None:
                         assert any(abs(sample - 128) > 3 for sample in frames[:audio.getframerate() // 2 + 1]), path
                     else:
                         name = path.stem.lower()
-                        durations = ({key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS
-                                     | ISLAND_DURATIONS | FIELD_RECORDINGS)
-                        duration = durations.get(name, CONSTRUCTION_DURATIONS.get(name, 3.))
+                        assert name in EFFECT_DURATIONS and path.parent.name in effect_digests, path
+                        duration = EFFECT_DURATIONS[name]
                         assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
                         assert row["source"] == f"art/{name}.flac", path
                         if audio.getframerate() == 22050:
                             check_effect_master(ROOT / row["source"], duration)
                         frames = audio.readframes(audio.getnframes())
-                        assert min(frames) > 0 and max(frames) < 255, path
-                        assert max(frames) - min(frames) >= 35, path
+                        assert len(frames) == audio.getnframes(), path
+                        low, high = min(frames), max(frames)
+                        assert high - low >= 35, path
+                        peak = max(128 - low, high - 128)
+                        assert peak <= round(128 * 10 ** (-5 / 20)), (path, "peak", peak)
+                        rms = (sum((sample - 128) ** 2 for sample in frames) / len(frames)) ** .5
+                        assert 128 * 10 ** (-33 / 20) <= rms <= 128 * 10 ** (-19 / 20), (path, "RMS", rms)
+                        assert max(abs(frames[0] - 128), abs(frames[-1] - 128)) <= 4, (path, "edges")
+                        if name == "hammer":
+                            lead_in = 40 * audio.getframerate() // 1000
+                            assert frames[:lead_in] == b"\x80" * lead_in, (path, "leading silence")
+                        digests = effect_digests[path.parent.name]
+                        digest = hashlib.sha256(frames).digest()
+                        assert name not in digests and digest not in digests.values(), (path, "duplicate effect")
+                        digests[name] = digest
             case "mid":
                 assert raw[:4] == b"MThd" and raw[14:18] == b"MTrk", path
                 assert int.from_bytes(raw[18:22], "big") == len(raw) - 22
@@ -747,6 +762,9 @@ def main() -> None:
                     lines = raw.splitlines()
                     assert len(lines) == 271 and all(line.endswith(b"*") for line in lines[1:]), path
                 assert not raw.replace(b"\r\n",b"").count(b"\n"), path
+
+    for bank, digests in effect_digests.items():
+        assert digests.keys() == EFFECT_DURATIONS.keys(), (bank, sorted(EFFECT_DURATIONS.keys() - digests.keys()))
 
     upgrade = ROOT / "english-overlay" / "UPGRADE"
     for name in ("sonstige.txt", "schluss.txt", "szenario.txt"):

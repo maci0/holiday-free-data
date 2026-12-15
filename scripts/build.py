@@ -35,7 +35,7 @@ from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_wind
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
-from interface_sounds import CUES, SAMPLE_RATE, render_cue
+from interface_sounds import CUES, SAMPLE_RATE, finish_effect, render_cue
 from terrain_art import ground_atlas
 from terrain_preview import TERRAIN_ATLASES, TERRAIN_MASTER, terrain_master, terrain_preview
 from transport_sounds import TRANSPORT_DURATIONS, transport_sound
@@ -385,21 +385,24 @@ def write_icon(path: Path, artwork: Image.Image) -> None:
 
 def surf_audio(key: int) -> bytes:
     rng = random.Random(key)
-    samples = bytearray()
-    swell = foam = spray = 0.
+    signal: list[float] = []
+    swell = wash = foam = 0.
     for index in range(3 * SAMPLE_RATE):
         t = index / SAMPLE_RATE
         noise = rng.uniform(-1, 1)
-        swell += .007 * (noise - swell)
-        foam += .13 * (noise - foam)
-        spray += .53 * (noise - spray)
-        breaker = math.exp(-((t - .92) / .35) ** 2) + .45 * math.exp(-((t - 1.46) / .26) ** 2)
-        wash = math.exp(-((t - 1.58) / .93) ** 2)
-        value = (1.3 + 2.1 * wash) * swell + (.28 + 1.23 * breaker) * (foam - swell)
-        value += .32 * wash * (spray - foam)
-        fade = min(1, t / .15, (3 - t) / .25)
-        samples.extend(struct.pack("<h", round(25000 * fade * math.tanh(value))))
-    return bytes(samples)
+        swell += .006 * (noise - swell)
+        wash += .043 * (noise - wash)
+        foam += .18 * (noise - foam)
+        rise = math.exp(-((t - .66) / .44) ** 2)
+        breakers = (math.exp(-((t - .91) / .21) ** 2)
+                    + .60 * math.exp(-((t - 1.30) / .19) ** 2)
+                    + .29 * math.exp(-((t - 1.89) / .27) ** 2))
+        retreat = math.exp(-((t - 1.69) / .93) ** 2)
+        value = (.48 + 2.2 * rise + .8 * retreat) * swell
+        value += (.10 + .63 * breakers + .38 * retreat) * (wash - swell)
+        value += (.24 * breakers + .13 * retreat) * (foam - wash)
+        signal.append(value * min(1., t / .19, (3 - t - 1 / SAMPLE_RATE) / .46))
+    return finish_effect(signal, -25.5)
 
 
 CONSTRUCTION_DURATIONS = {
@@ -407,66 +410,100 @@ CONSTRUCTION_DURATIONS = {
     "pressl": 1.623, "kranku": 1.604, "crashku1": 1.234,
 }
 
+# Onset, resonance, decay and level of each impact.
+CONSTRUCTION_IMPACTS = {
+    "hammer": ((.067, 198, .044, .86), (.346, 233, .027, .62),
+               (.585, 171, .054, 1.), (1.032, 203, .039, .77)),
+    "abris18b": ((.09, 82, .094, .76), (.31, 65, .126, 1.), (.425, 112, .048, .37),
+                 (.69, 74, .104, .79), (.98, 115, .046, .45), (1.18, 91, .075, .55),
+                 (1.29, 132, .036, .33), (1.52, 107, .092, .39)),
+    "crashku1": ((.043, 710, .013, .81), (.072, 482, .020, .56), (.122, 1050, .008, .49),
+                (.209, 186, .092, 1.), (.30, 550, .019, .40), (.48, 148, .118, .68),
+                (.561, 363, .021, .34), (.735, 192, .097, .45)),
+}
+
 
 def construction_audio(name: str, key: int) -> bytes:
     rate = SAMPLE_RATE
     duration = CONSTRUCTION_DURATIONS[name]
     rng = random.Random(key)
-    samples = bytearray()
-    low = mid = 0.0
-    impacts = {
-        "hammer": (.04, .32, .66, 1.09),
-        "abris18b": (.04, .27, .62, 1.12, 1.53),
-        "crashku1": (.03, .07, .23, .44, .73),
-    }.get(name, ())
-    phase = 0.0
-    for index in range(round(duration * rate)):
+    signal: list[float] = []
+    low = mid = high = phase = 0.
+    impacts = CONSTRUCTION_IMPACTS.get(name, ())
+    sharp_contact = name in ("hammer", "crashku1")
+    length = round(duration * rate)
+    for index in range(length):
         t = index / rate
         noise = rng.uniform(-1, 1)
-        low += .028 * (noise - low)
-        mid += .20 * (noise - mid)
+        low += .018 * (noise - low)
+        mid += .095 * (noise - mid)
+        high += .30 * (noise - high)
+        body = mid - low
+        grit = high - mid
         if name == "saege":
-            stroke = max(0.0, t - .1) % .56
-            stroke_gain = math.sin(math.pi * stroke / .56) ** 2
-            level = min(1.0, t / .16, max(0.0, (duration - t) / .24))
-            teeth = .7 + .3 * math.sin(TAU * (49 * t + 1.2 * math.sin(TAU * t / .56)))
-            value = level * stroke_gain * teeth * (.63 * (noise - low) + 1.15 * mid)
+            stroke, age = divmod(t, .46)
+            travel = math.sin(math.pi * age / .46)
+            pressure = .72 if int(stroke) % 2 else 1.
+            teeth = .76 + .24 * math.sin(TAU * (33 * t - .74 * math.cos(TAU * age / .46)))
+            drag = .83 * body + (.13 + .15 * travel) * grit + .40 * low
+            value = pressure * travel ** 1.5 * teeth * drag
         elif name == "kreisse":
-            speed = min(1.0, t / .28, max(0.0, (duration - t) / .5))
-            phase += TAU * (90 + 540 * speed) / rate
-            motor = math.sin(phase) + .32 * math.sin(phase * 3.0)
-            value = speed * (.29 * motor + .42 * (noise - low))
+            speed = min(1., t / .3, (duration - t) / .45)
+            load = math.exp(-((t - .55) / .17) ** 2) + .77 * math.exp(-((t - .94) / .19) ** 2)
+            phase += TAU * (92 + 264 * speed - 49 * load) / rate
+            motor = .066 * math.sin(phase) + .035 * math.sin(2 * phase) + .016 * math.sin(5 * phase)
+            cut = (1.04 * body + .67 * grit) * (.72 + .28 * math.sin(7 * phase)) + .78 * low
+            value = math.tanh(speed * (motor + (.23 + 1.55 * load) * cut) / .77)
         elif name == "pressl":
-            pulse = math.sin(TAU * 6.5 * t)
-            burst = math.exp(-((t - .33) / .19) ** 2) + .8 * math.exp(-((t - 1.03) / .29) ** 2)
-            value = burst * (.59 * (noise - mid) + .30 * low * pulse)
+            value = 0.
+            for onset, strokes, period, pressure in ((.079, 7, .053, .87), (.543, 9, .044, 1.),
+                                                      (1.106, 7, .056, .76)):
+                age = t - onset
+                if 0. <= age < strokes * period:
+                    stroke, age = divmod(age, period)
+                    pitch = 268 + 22 * math.sin(2.9 * stroke)
+                    piston = .54 * math.sin(TAU * (pitch * age - 1470 * age ** 2))
+                    piston += .28 * math.sin(TAU * 2.37 * pitch * age)
+                    exhaust = (.58 * body + .28 * grit) * math.exp(-age / .020)
+                    value = pressure * min(1., age / .0015, (period - age) / .005) * (
+                        piston * math.exp(-age / .017) + exhaust + .38 * low
+                    )
+                    break
         elif name == "kranku":
-            load = min(1.0, t / .26, max(0.0, (duration - t) / .38))
-            rotation = TAU * (119 * t + .9 * math.sin(TAU * .65 * t))
-            ratchet = math.sin(TAU * 21 * t) ** 6
-            value = load * (.24 * math.sin(rotation) + .16 * math.sin(2 * rotation) + .35 * mid * ratchet)
+            load = min(1., t / .24, (duration - t) / .36)
+            phase += TAU * (46 + 21 * load + 3 * math.sin(TAU * .79 * t)) / rate
+            age = ((10 * t - .32 * math.sin(TAU * .89 * t)) % 1.) / 10
+            gear = .17 * math.sin(phase) + .10 * math.sin(phase * 2) + .94 * low + .15 * body
+            pawl = (.66 * grit + .18 * math.sin(TAU * 942 * age)) * math.exp(-age / .012)
+            value = load * (gear + min(1., age / .0018) * pawl)
         else:
-            value = 0.0
-            for strike, start in enumerate(impacts):
+            value = 0.
+            for start, pitch, decay, level in impacts:
                 age = t - start
-                if not 0 <= age < .9:
+                if not 0. <= age < .98:
                     continue
-                gain = (1.0 - .12 * strike) * min(1.0, age / .002)
+                ring = TAU * pitch * age
+                gain = level * min(1., age / .0018, (.98 - age) / .08)
                 if name == "hammer":
-                    knock = (.50 * math.sin(TAU * 185 * age) + .23 * math.sin(TAU * 510 * age)
-                             + .11 * math.sin(TAU * 1220 * age))
-                    value += gain * (knock * math.exp(-32 * age) + .30 * noise * math.exp(-110 * age))
+                    knock = (.27 * math.sin(ring) + .12 * math.sin(ring * 2.77)) * math.exp(-age / .023)
+                    knock += .96 * body + 1.13 * low
+                    contact = 1.36 * grit + .26 * (noise - high) + .15 * math.sin(ring * 6.13)
+                    impact = contact * math.exp(-age / .009)
                 elif name == "crashku1":
-                    snap = .66 * (noise - mid) * math.exp(-50 * age)
-                    rubble = (1.5 * low + .25 * math.sin(TAU * 65 * age)) * math.exp(-7 * age)
-                    value += gain * (snap + rubble)
+                    vibration = (.17 * math.sin(ring) + .072 * math.sin(ring * 2.61)) * math.exp(-age / .018)
+                    rattle = .67 + .33 * math.sin(TAU * (43 + pitch / 9) * age)
+                    knock = vibration + rattle * (1.31 * body + .62 * low + .57 * grit)
+                    impact = (1.23 * grit + .20 * (noise - high)) * math.exp(-age / .008)
                 else:
-                    thump = .47 * math.sin(TAU * (78 * age - 30 * age * age))
-                    grit = (.38 * noise + 1.25 * low) * math.exp(-8 * age)
-                    value += gain * (thump * math.exp(-11 * age) + grit)
-        value *= min(1., t / .006, (duration - t) / .045)
-        samples.extend(struct.pack("<h", round(24576 * max(-1, min(1, value)))))
-    return bytes(samples)
+                    knock = .49 * math.sin(ring / (1. + 2.4 * age)) + .13 * math.sin(ring * 2.25)
+                    scatter = .65 + .35 * math.sin(TAU * (29 + pitch / 8) * age)
+                    impact = (1.30 * low + .57 * body + .24 * grit) * scatter * math.exp(-age / (2.3 * decay))
+                value += gain * (knock * math.exp(-age / decay) + impact)
+            if sharp_contact:
+                value = math.tanh(value / .26)
+        signal.append(value * min(1., t / .008, (length - 1 - index) / (.075 * rate)))
+    rms_db = -24.3 if sharp_contact else (-25. if impacts else -23.)
+    return finish_effect(signal, rms_db)
 
 
 def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
@@ -946,7 +983,8 @@ def build(entry: Entry) -> dict[str, object]:
                 row["method"] = "Wildlife field recording from a 48 kHz lossless master"
             elif name in CUES:
                 samples = render_cue(name, key)
-                row["method"] = "Original interface cue from a 48 kHz lossless master"
+                row["method"] = ("Original bicycle bell from a 48 kHz lossless master" if name == "chikli8b" else
+                                 "Original interface cue from a 48 kHz lossless master")
             elif name in TRANSPORT_DURATIONS:
                 samples = transport_sound(name, key)
                 row["method"] = "Original transport sound from a 48 kHz lossless master"
@@ -966,7 +1004,13 @@ def build(entry: Entry) -> dict[str, object]:
                 pcm_input = ("-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0")
                 if relative.parts[0] == "SOUND":
                     ffmpeg(*pcm_input, str(master), input_data=samples)
-            ffmpeg(*pcm_input, "-af", f"aresample={rate}:osf=u8:dither_method=triangular",
+            # Float conversion keeps silence centered when quantizing to unsigned PCM.
+            audio_filter = (f"aformat=sample_fmts=fltp,aresample={rate}:osf=u8:"
+                            "dither_method=triangular:dither_scale=0.5")
+            if name in FIELD_RECORDINGS:
+                gain_db = {"moew2": -2, "elefant": -5}.get(name, -4)
+                audio_filter = f"volume={gain_db}dB,{audio_filter}"
+            ffmpeg(*pcm_input, "-af", audio_filter,
                    "-c:a", "pcm_u8", str(path), input_data=samples)
             row["source"] = master.relative_to(ROOT).as_posix()
     elif kind == "mid":

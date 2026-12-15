@@ -4,7 +4,7 @@ At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf
 
 ## What to tackle next
 
-1. **Cinematics** can use the current AVI player. For repeatable builds, teach [`movie()`](scripts/build.py#L484) to accept rendered frame sequences. Start with one news clip and check both `FILMHI` and `FILMLO` in game before animating the remaining scenes. The 62 AVI files share 29 source illustrations.
+1. **Cinematics** can use the current AVI player. For repeatable builds, teach [`movie()`](scripts/build.py#L539) to accept rendered frame sequences. Start with one news clip and check both `FILMHI` and `FILMLO` in game before animating the remaining scenes. The 62 AVI files share 29 source illustrations.
 2. **Terrain and UI** can ship as asset updates. Prioritize coastlines and sloped riverbanks, then the TV and auction overlays, construction menus and financial charts. Judge each at 640 × 480 before reviewing the HD version.
 3. **Native HD sprites** need a separate renderer change. A 4K window shows more of the map. The [24-bit assets](hd/) improve color at the existing sprite dimensions. Drawing the extra detail in the [large masters](art/) requires the game to understand a second pixel scale.
 
@@ -22,7 +22,7 @@ At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf
 | Terrain | High | Blend shoreline colors, vary vegetation, paint water depth and bake shadows into existing slope and river tiles. | Blend tiles at runtime, cast moving shadows or change how overlapping pixels are drawn. |
 | Voices | High | Review all 551 speech paths (271 German, 280 English). Re-record weak delivery, correct pronunciation and balance levels against music. | Add dialogue branches, new playback cues or speaker selection rules. |
 | Illustrations | Medium | Refine incident and ending art, auction portraits and landmark close-ups. Check faces and captions in the final crop. | Add portrait states or event screens the game cannot currently select. |
-| Sound effects | Medium | Rework 39 lossless masters, then check all 78 WAV exports for clipping, abrupt tails and repetition. | Change WaveMix channel limits or select random takes for a single cue. |
+| Sound effects | Polish | [Reviewed all 39 effects and both WAV banks](SOUND-REVIEW.md). Check long sessions for fatigue when the same cue repeats. | Change WaveMix channel limits or select random takes for a single cue. |
 | Music | Medium | Improve phrasing, dynamics and instrumentation in all 10 MIDI arrangements. | Play recorded orchestral tracks directly in place of MIDI or adapt arrangements to game events. |
 | Buildings and visitors | Polish | Review the remaining buildings in play after the hotel, port, runway and animated sign updates. All 127 entries use refined indexed palettes. Preserve footprints and strip offsets. | Add new animation states, change placement rules or light models in real time. |
 | Fonts | Polish | Check the revised [bitmap face](https://maci0.github.io/holiday-free-data/browser/?font) in more dialogs, especially accented names and tight currency columns. | HD draws [outline text](screenshots/hd-finance-en.png) at 1× and 2×. Independent text sizing beyond those scales needs control reflow and hit testing. |

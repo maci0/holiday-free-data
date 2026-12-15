@@ -136,6 +136,7 @@ high-quality media. Launch the installed executable from its game directory.
 The replacement WaveMix library mixes up to four sound effects through one
 Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
 News speech, MIDI and movie audio use the game's existing playback paths.
+The [sound review](SOUND-REVIEW.md) covers all 39 effects and both game rates. Compare the [bicycle bell](https://maci0.github.io/holiday-free-data/browser/?asset=CHIKLI8B.WAV) or [disco](https://maci0.github.io/holiday-free-data/browser/?asset=DISCO.WAV) with its lossless master.
 
 ### Bilingual HD preview
 

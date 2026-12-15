@@ -4898,7 +4898,7 @@
     "edition": "Shared",
     "source": "art/abris18b.flac",
     "file": "pack/SOUND/ABRIS18B.WAV",
-    "sha256": "05a05d1813b67835f098e688292ec325c19ba53885c3a865936bc20e5dcac2c9"
+    "sha256": "31880fb1f8b2acef450d81be9a18fc7a2203efb7e6b1b4fc5e298f1de16d8597"
   },
   {
     "path": "SOUND/AUF8B.WAV",
@@ -4908,7 +4908,7 @@
     "edition": "Shared",
     "source": "art/auf8b.flac",
     "file": "pack/SOUND/AUF8B.WAV",
-    "sha256": "73a2dbd6f10ad2276b06df0c5e3245328d9973ae145c2b3b6be54a96a0ef9f4d"
+    "sha256": "1614a4d471b4e8b2dfaf4d85a858ef41a225bea4604ae42415878f7912c12e81"
   },
   {
     "path": "SOUND/AUKHA8B.WAV",
@@ -4918,7 +4918,7 @@
     "edition": "Shared",
     "source": "art/aukha8b.flac",
     "file": "pack/SOUND/AUKHA8B.WAV",
-    "sha256": "4e5eb6c5dbcd053692e9fa4fddb8fdf53cf62546ec0122fae475b573c305e499"
+    "sha256": "0a84102e54775a72e6b5cec3ee461d8237f9c884e8a71f8de24757f7d09c8ff3"
   },
   {
     "path": "SOUND/BIKE38B.WAV",
@@ -4928,7 +4928,7 @@
     "edition": "Shared",
     "source": "art/bike38b.flac",
     "file": "pack/SOUND/BIKE38B.WAV",
-    "sha256": "869e05dee6aff8e445f7e4dc8d929f805b1dbd5cc796fe378810c5aea4530a33"
+    "sha256": "f65fafd8b7a651b944d756aefbcf2d705d57fb810725e093133038b94a10a120"
   },
   {
     "path": "SOUND/BRANDUNG.WAV",
@@ -4938,7 +4938,7 @@
     "edition": "Shared",
     "source": "art/brandung.flac",
     "file": "pack/SOUND/BRANDUNG.WAV",
-    "sha256": "e8411e9d7f9259b248d0b7495e35ddfd59363ea4361a994a8a89c3e14a2f369c"
+    "sha256": "39c2887d6304b7a9e2eec069528940b63388aa6ff6c5a12b287c965ec9bfc8af"
   },
   {
     "path": "SOUND/BREMS8B.WAV",
@@ -4948,7 +4948,7 @@
     "edition": "Shared",
     "source": "art/brems8b.flac",
     "file": "pack/SOUND/BREMS8B.WAV",
-    "sha256": "7462301264e27b693edfe2dff4695f4ae31f96587df4262fdcf6e26ae22307e2"
+    "sha256": "df965d39682a8bb5ad868c2d471c55397b649aa698bc20cbfc6a45d56bf2853e"
   },
   {
     "path": "SOUND/BUTTHI8B.WAV",
@@ -4958,7 +4958,7 @@
     "edition": "Shared",
     "source": "art/butthi8b.flac",
     "file": "pack/SOUND/BUTTHI8B.WAV",
-    "sha256": "752e4e1fcf7d9ecf00a00a374b8f24bc05a224c4e457751b5b1878b466e6b130"
+    "sha256": "917b8c1405fe75a7ba37a72506ff98c29895c55c4d2f90ef57112904a123b3d5"
   },
   {
     "path": "SOUND/BUTTLO8B.WAV",
@@ -4968,7 +4968,7 @@
     "edition": "Shared",
     "source": "art/buttlo8b.flac",
     "file": "pack/SOUND/BUTTLO8B.WAV",
-    "sha256": "190ae9fbe711814d059936c923898974fa2204a18e2a7b598763bffe537ef2a5"
+    "sha256": "d5bf547574c30406fe91d218fe8b75774217a5f31832845d50a8a94c34af67fa"
   },
   {
     "path": "SOUND/BUTTMI8B.WAV",
@@ -4978,17 +4978,17 @@
     "edition": "Shared",
     "source": "art/buttmi8b.flac",
     "file": "pack/SOUND/BUTTMI8B.WAV",
-    "sha256": "03b0deddab3b80fbce303ad92f8748906ff621794cb6d31294190d99db8f64c3"
+    "sha256": "81f81b675bec88f624680bb869891c1593f2cf47001323a021fbaff5f8cb07f2"
   },
   {
     "path": "SOUND/CHIKLI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original interface cue from a 48 kHz lossless master",
+    "method": "Original bicycle bell from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/chikli8b.flac",
     "file": "pack/SOUND/CHIKLI8B.WAV",
-    "sha256": "4367418b99834d67b50dba159380a5b99f0b83234ebbf5ad1aa21cc2680f594c"
+    "sha256": "2ff6d0c1e783ecfbab9d39ebe9a8fa676ef6b9ac92577580df39d92ee3722522"
   },
   {
     "path": "SOUND/CLICLA8B.WAV",
@@ -4998,7 +4998,7 @@
     "edition": "Shared",
     "source": "art/clicla8b.flac",
     "file": "pack/SOUND/CLICLA8B.WAV",
-    "sha256": "afca0f9751641b086116ff3b5e845ac72402537b730badd1aaf78deeb9b22fc0"
+    "sha256": "b4be06e9d969facb7ea827be5e92ef4dd9401dc43697ab659bd6e582c2667f5f"
   },
   {
     "path": "SOUND/CRASHKU1.WAV",
@@ -5008,7 +5008,7 @@
     "edition": "Shared",
     "source": "art/crashku1.flac",
     "file": "pack/SOUND/CRASHKU1.WAV",
-    "sha256": "e5af7d18d860ebd42f3b301f219a8a15a0a870582a3fd02dc0561d05618dc2ea"
+    "sha256": "d2c11756ca453aee0eb95c52e5503634f75ffd0f59a5abbe846913bb92a36722"
   },
   {
     "path": "SOUND/DISCO.WAV",
@@ -5018,7 +5018,7 @@
     "edition": "Shared",
     "source": "art/disco.flac",
     "file": "pack/SOUND/DISCO.WAV",
-    "sha256": "be6a0de16ef1c8dca256bd8bccaabc534cc80a4428d4856910f086bd64aa8e0a"
+    "sha256": "f51b0ba3f2cb4a12eb4ef4da8a54f033142affddd5896d417c1655e68332405e"
   },
   {
     "path": "SOUND/DUCK8B.WAV",
@@ -5028,7 +5028,7 @@
     "edition": "Shared",
     "source": "art/duck8b.flac",
     "file": "pack/SOUND/DUCK8B.WAV",
-    "sha256": "b2458cd47565f0df825020756eb0c4566d8dd990a2870e22d5d23ef5a0f611f4"
+    "sha256": "480c5c56e675be64f3fee0903c93851a0794293a44d4c4c83b010752fc29f7e0"
   },
   {
     "path": "SOUND/ELEFANT.WAV",
@@ -5038,7 +5038,7 @@
     "edition": "Shared",
     "source": "art/elefant.flac",
     "file": "pack/SOUND/ELEFANT.WAV",
-    "sha256": "ae28014e1e1b040e51e961a6c49fc5cbd9be80eee3ebc655a56eda53e7ce0c8d"
+    "sha256": "bd1e30b908b39bb2382ab82b9cfb014b62452f328a6c14f30687b5824cfba89a"
   },
   {
     "path": "SOUND/ELEKTRIZ.WAV",
@@ -5048,7 +5048,7 @@
     "edition": "Shared",
     "source": "art/elektriz.flac",
     "file": "pack/SOUND/ELEKTRIZ.WAV",
-    "sha256": "667a0ff6a5c90e74e4c77564ca82e265eacb36cd8b7d96954f1479448dac8bd8"
+    "sha256": "b0daaab7f81e1dda244f54fa50fd2a4beb692339d0e47da18169bd148ce06ef4"
   },
   {
     "path": "SOUND/EXPLOKU1.WAV",
@@ -5058,7 +5058,7 @@
     "edition": "Shared",
     "source": "art/exploku1.flac",
     "file": "pack/SOUND/EXPLOKU1.WAV",
-    "sha256": "9c015b1d980cbc370b0d23410a49551af512f20eb312ad02a7c5830bfc603aba"
+    "sha256": "423320427686cffa2bcb56c59cb2f54b014c10bedb96b0622c7e710d3be85023"
   },
   {
     "path": "SOUND/EXPLOKU2.WAV",
@@ -5068,7 +5068,7 @@
     "edition": "Shared",
     "source": "art/exploku2.flac",
     "file": "pack/SOUND/EXPLOKU2.WAV",
-    "sha256": "52ab6c56a2c2c53ea9ce64023c485b20894dc9b0fafdc65900b1bfe5e83cedfc"
+    "sha256": "4b0029cacf1758696b3acca9ae4ada40954911b694942cdb40ad37f415deb447"
   },
   {
     "path": "SOUND/FLIEGST2.WAV",
@@ -5078,7 +5078,7 @@
     "edition": "Shared",
     "source": "art/fliegst2.flac",
     "file": "pack/SOUND/FLIEGST2.WAV",
-    "sha256": "b27cefb63de645672ba9602cce3110940be0d68661c670697db235a1a42574a9"
+    "sha256": "5c6beab50febbc2bafc2f781d7139f284a90e4a56081d6aec8391f1cf4eb00cb"
   },
   {
     "path": "SOUND/HAMMER.WAV",
@@ -5088,7 +5088,7 @@
     "edition": "Shared",
     "source": "art/hammer.flac",
     "file": "pack/SOUND/HAMMER.WAV",
-    "sha256": "ee643fab0d22a4302be0cf1a69ab804f15fcd03b7f9e957fe71317e67180944b"
+    "sha256": "28c30e234cb1478b78b8afca0bde132866df016cfaacaf288333bf88d69b8697"
   },
   {
     "path": "SOUND/HIGHSCOR.WAV",
@@ -5107,7 +5107,7 @@
     "edition": "Shared",
     "source": "art/hole-in.flac",
     "file": "pack/SOUND/HOLE-IN.WAV",
-    "sha256": "16378a0d64757bdc73dbe23d4c4f2a546a755ee4b990bff50b0ff792a4ac7836"
+    "sha256": "4f9c1ebe94d22c750ff8f7a75322ee10357e771d7a3382e7f921ad747675f0e8"
   },
   {
     "path": "SOUND/HUBLOP8B.WAV",
@@ -5117,7 +5117,7 @@
     "edition": "Shared",
     "source": "art/hublop8b.flac",
     "file": "pack/SOUND/HUBLOP8B.WAV",
-    "sha256": "3dafc9f68e077db8b92f9fb798c35a08c12c67670d12ffbb87d4a975258e8558"
+    "sha256": "bf54f71cdad526e4034687b068dd104cb1d96b3b18ee3dd2013a9f35acad1c4f"
   },
   {
     "path": "SOUND/HUPE.WAV",
@@ -5127,7 +5127,7 @@
     "edition": "Shared",
     "source": "art/hupe.flac",
     "file": "pack/SOUND/HUPE.WAV",
-    "sha256": "a292af35a60bc7682307a2bd55762296c83f0c00cd82882915ee8847c0fa0381"
+    "sha256": "334c7dfa8090a030cd539987b086660b353749751cc8abae99a0b30030042415"
   },
   {
     "path": "SOUND/HUPE3.WAV",
@@ -5137,7 +5137,7 @@
     "edition": "Shared",
     "source": "art/hupe3.flac",
     "file": "pack/SOUND/HUPE3.WAV",
-    "sha256": "488a23cb000c7ccaf0f84b93be746f0ae1b7fe5b42bee5318ea3c78cfe96ba5e"
+    "sha256": "aee714dec895a6c88091d8fbe7ed074fc1cee68e14c125a3c25251d0f179b648"
   },
   {
     "path": "SOUND/KLAERKU.WAV",
@@ -5147,7 +5147,7 @@
     "edition": "Shared",
     "source": "art/klaerku.flac",
     "file": "pack/SOUND/KLAERKU.WAV",
-    "sha256": "9b093a3070c4106733d73b8e286aa0edc4d5c9e6faa5ffbc97a288eb6b3813ff"
+    "sha256": "7f1e063e33cfa4ec3c8ba90246ace34dda9c803e91de795b9827af11180dcae0"
   },
   {
     "path": "SOUND/KLONGA8B.WAV",
@@ -5157,7 +5157,7 @@
     "edition": "Shared",
     "source": "art/klonga8b.flac",
     "file": "pack/SOUND/KLONGA8B.WAV",
-    "sha256": "cf65821f633d3a7ca076ea438617bc139a68074eee5aa4cc938f47f35f11ce2b"
+    "sha256": "c7cfd61dd664240708a65651d005449c3d5e6aa5c478b073c7ff3eb0b5ec0d00"
   },
   {
     "path": "SOUND/KRANKU.WAV",
@@ -5167,7 +5167,7 @@
     "edition": "Shared",
     "source": "art/kranku.flac",
     "file": "pack/SOUND/KRANKU.WAV",
-    "sha256": "31f777e54100cf8dcfc22818a268209b159c703f737cd4f1e90c4c6b1c268ad8"
+    "sha256": "e8baec060a17b31095d9c3c64ed9ce080f1cc0a99ddfc10c2d383922dc5e1271"
   },
   {
     "path": "SOUND/KREISSE.WAV",
@@ -5177,7 +5177,7 @@
     "edition": "Shared",
     "source": "art/kreisse.flac",
     "file": "pack/SOUND/KREISSE.WAV",
-    "sha256": "b93e6476682c62ec45fe92ff1d03bc1f73fa33931295f39a5af0b98532121ac3"
+    "sha256": "3d371405f86f059efb9920aeabacaa76d63a4f93b0ed18b369d4ce9a2a2a2895"
   },
   {
     "path": "SOUND/LOEWE8B.WAV",
@@ -5187,7 +5187,7 @@
     "edition": "Shared",
     "source": "art/loewe8b.flac",
     "file": "pack/SOUND/LOEWE8B.WAV",
-    "sha256": "aff9fb93dd178896e4c84e4c58c18dbf5af37b5b6d2c0e40e6542284e2dc853c"
+    "sha256": "b7e07a314d69e432c175b60ecda909d909c50c68770251032075cc42cbecb913"
   },
   {
     "path": "SOUND/MOEW2.WAV",
@@ -5197,7 +5197,7 @@
     "edition": "Shared",
     "source": "art/moew2.flac",
     "file": "pack/SOUND/MOEW2.WAV",
-    "sha256": "d0fcbd7d0535096dcf7d66f31bd7f16fb70b972bb2c62906b90fa2bb063fe698"
+    "sha256": "d1db1bba76593cd425bd1782ad1c8ee2c8246cc0584ccf866209bce82c434643"
   },
   {
     "path": "SOUND/NEBEL48B.WAV",
@@ -5207,7 +5207,7 @@
     "edition": "Shared",
     "source": "art/nebel48b.flac",
     "file": "pack/SOUND/NEBEL48B.WAV",
-    "sha256": "9edb2600be5bf1d77c7c535395e76ff3619a8e2092a5e8e2b7b36e997ce618fd"
+    "sha256": "b953e1dfc7c9f8271191b6ead7b257f5f8677e7982e0da2361a6312f3693619f"
   },
   {
     "path": "SOUND/NEWSKURZ.WAV",
@@ -5217,7 +5217,7 @@
     "edition": "Shared",
     "source": "art/newskurz.flac",
     "file": "pack/SOUND/NEWSKURZ.WAV",
-    "sha256": "41a7521ef2576c84e23304587da2cb2e58b7d44b2df8ac5848d723ee3829b31f"
+    "sha256": "21ba5187fe27473cf458a324c91d9aafebc125c878173074779dc828c73cc319"
   },
   {
     "path": "SOUND/PAYEDIT2.WAV",
@@ -5227,7 +5227,7 @@
     "edition": "Shared",
     "source": "art/payedit2.flac",
     "file": "pack/SOUND/PAYEDIT2.WAV",
-    "sha256": "34ddc711dabc9f7ac3f2c299ada1612a50132f4709f7914e09b3ba85d5595c79"
+    "sha256": "711e3ce85b1b401ad9a581df9b1311df8cb6d05adaeaf1246f0670b173af397b"
   },
   {
     "path": "SOUND/PRESSL.WAV",
@@ -5237,7 +5237,7 @@
     "edition": "Shared",
     "source": "art/pressl.flac",
     "file": "pack/SOUND/PRESSL.WAV",
-    "sha256": "83df290b99243edf66498907643a39a6c903741ef68775c887ca0f8664888c17"
+    "sha256": "f532c83668648de9e4df0da3584e8480d8bd8fdbd760380218694c97ca9fd6d8"
   },
   {
     "path": "SOUND/PUTT.WAV",
@@ -5247,7 +5247,7 @@
     "edition": "Shared",
     "source": "art/putt.flac",
     "file": "pack/SOUND/PUTT.WAV",
-    "sha256": "c7a40c5a83b09c091077dc7fdd79d0c7acab037225163ffa281ab5bb2ac5f705"
+    "sha256": "daf21498336df4930675e608874bd6e626ca4b37298b7f892d0254babbd67b23"
   },
   {
     "path": "SOUND/SAEGE.WAV",
@@ -5257,7 +5257,7 @@
     "edition": "Shared",
     "source": "art/saege.flac",
     "file": "pack/SOUND/SAEGE.WAV",
-    "sha256": "e93b2f7c81b5ceb5b90a3fc4fd75b93da4e8906699e2c6d859a3627fd0f0b2ca"
+    "sha256": "6076cf457567ce62285c8ecf9e199617611c7fd21f3c5932bee327f4d1bf0dae"
   },
   {
     "path": "SOUND/STRASB8B.WAV",
@@ -5267,7 +5267,7 @@
     "edition": "Shared",
     "source": "art/strasb8b.flac",
     "file": "pack/SOUND/STRASB8B.WAV",
-    "sha256": "3eac8605252e2da5daf3b5cec6fc4ec368336d7e36000b39718de333703c11e0"
+    "sha256": "9fd766acccda7565525524b48310e307e9220314a6583bae3a58c976c41e5fd9"
   },
   {
     "path": "SOUND/WAAL.WAV",
@@ -5277,7 +5277,7 @@
     "edition": "Shared",
     "source": "art/waal.flac",
     "file": "pack/SOUND/WAAL.WAV",
-    "sha256": "4ef2aa3ed248f2267e301b39a770fd47af08a3d5a1be16e224eeab18e2ae031a"
+    "sha256": "8addcac714a37bfea85d1f39c8a29e33bcd84d009e4cf15bead27c0c42c2124c"
   },
   {
     "path": "SOUND/ZU8B.WAV",
@@ -5287,7 +5287,7 @@
     "edition": "Shared",
     "source": "art/zu8b.flac",
     "file": "pack/SOUND/ZU8B.WAV",
-    "sha256": "0bd8d1ea9b9f3432ce276e881fc43160fd84955f0a30d1fde92878bd8a61597d"
+    "sha256": "158de5d0b73d3f35b06eec5418dc394e28959422d217972f26559a321f7ce93d"
   },
   {
     "path": "SOUNDLO/ABRIS18B.WAV",
@@ -5297,7 +5297,7 @@
     "edition": "Shared",
     "source": "art/abris18b.flac",
     "file": "pack/SOUNDLO/ABRIS18B.WAV",
-    "sha256": "2d46300844ec341a6d3b56abb36c9d5be6a0effe10aa08ac93447dd525ff2b78"
+    "sha256": "3905c24facd415bea81717396b6d0e8f95632c8f59e9fe2e827e31f71d0c3e1c"
   },
   {
     "path": "SOUNDLO/AUF8B.WAV",
@@ -5307,7 +5307,7 @@
     "edition": "Shared",
     "source": "art/auf8b.flac",
     "file": "pack/SOUNDLO/AUF8B.WAV",
-    "sha256": "e49727bb530c51c565e6b08c846e6e71803a54999a55d10f7e3090efbf0f694c"
+    "sha256": "53b5828cf3bab2edf5227381fa070c920e679c99c3c65f612b7d98f8ad63e762"
   },
   {
     "path": "SOUNDLO/AUKHA8B.WAV",
@@ -5317,7 +5317,7 @@
     "edition": "Shared",
     "source": "art/aukha8b.flac",
     "file": "pack/SOUNDLO/AUKHA8B.WAV",
-    "sha256": "ecf432c7386387c0276f143cc4ab22f886ed427b9d998cd642b52ecf654e4fc1"
+    "sha256": "b56f79335565b0c148912d0decca4b2fb4fc0a58997328eb3e2d1e05355c62de"
   },
   {
     "path": "SOUNDLO/BIKE38B.WAV",
@@ -5327,7 +5327,7 @@
     "edition": "Shared",
     "source": "art/bike38b.flac",
     "file": "pack/SOUNDLO/BIKE38B.WAV",
-    "sha256": "c52284ab09021ed102ef56bffae1cb765f358566515ca8fb20f1ec1080d274b2"
+    "sha256": "884a89071548babadf0b32bd4b33a76bd9c12b7dc8c0afcb8b59377d477b012f"
   },
   {
     "path": "SOUNDLO/BRANDUNG.WAV",
@@ -5337,7 +5337,7 @@
     "edition": "Shared",
     "source": "art/brandung.flac",
     "file": "pack/SOUNDLO/BRANDUNG.WAV",
-    "sha256": "126ce55f2fb8476a01754e012a4734e55a113dcbe24a5f051ccc8f7b6c53c7bb"
+    "sha256": "9bd6a602be31208e60947d7e6679ad783a9ea5c71430d8f12bc4ba4a67807856"
   },
   {
     "path": "SOUNDLO/BREMS8B.WAV",
@@ -5347,7 +5347,7 @@
     "edition": "Shared",
     "source": "art/brems8b.flac",
     "file": "pack/SOUNDLO/BREMS8B.WAV",
-    "sha256": "4e7f928154b850fcddc56b4b7134f7165708ae48f628c7aa625ae23531b9358f"
+    "sha256": "00954f6eae44ab004172f585eadd396f7205559693dd9d8bd987ffece2fe68aa"
   },
   {
     "path": "SOUNDLO/BUTTHI8B.WAV",
@@ -5357,7 +5357,7 @@
     "edition": "Shared",
     "source": "art/butthi8b.flac",
     "file": "pack/SOUNDLO/BUTTHI8B.WAV",
-    "sha256": "a22b9cead5f461708289e36d1f10945452c1240c23bd6d4a4fb4939c94aefd9c"
+    "sha256": "870f56656fe61bd7676682b06ebbc7ac798c0732f8e0206f8c9b6c0c55112169"
   },
   {
     "path": "SOUNDLO/BUTTLO8B.WAV",
@@ -5367,7 +5367,7 @@
     "edition": "Shared",
     "source": "art/buttlo8b.flac",
     "file": "pack/SOUNDLO/BUTTLO8B.WAV",
-    "sha256": "117ea19320722e92fb24380aaa2b932d5faffe1952de1f5780132e3a831ed9e1"
+    "sha256": "38fdfb4d1edf8100d89210356419e4de5f4a24b5d6def9025b4aa1091c13a7bb"
   },
   {
     "path": "SOUNDLO/BUTTMI8B.WAV",
@@ -5377,17 +5377,17 @@
     "edition": "Shared",
     "source": "art/buttmi8b.flac",
     "file": "pack/SOUNDLO/BUTTMI8B.WAV",
-    "sha256": "9004870acb72bb7055e395b0a59a255ea2949eb0952a1a7398c423c63fcabf6c"
+    "sha256": "5fe01b277ae4e4dc4c1bcd8279d61df79ed196284777ee43ebd2ac5ae88f716c"
   },
   {
     "path": "SOUNDLO/CHIKLI8B.WAV",
     "kind": "wav",
     "status": "draft",
-    "method": "Original interface cue from a 48 kHz lossless master",
+    "method": "Original bicycle bell from a 48 kHz lossless master",
     "edition": "Shared",
     "source": "art/chikli8b.flac",
     "file": "pack/SOUNDLO/CHIKLI8B.WAV",
-    "sha256": "0845f7257ababedef6faee1f2248134a7b3cade7304e4a0b5ec319edeca4576f"
+    "sha256": "93b992425a5f996564c386436456fdce45209ca59db6befe4e14a62e5603df44"
   },
   {
     "path": "SOUNDLO/CLICLA8B.WAV",
@@ -5397,7 +5397,7 @@
     "edition": "Shared",
     "source": "art/clicla8b.flac",
     "file": "pack/SOUNDLO/CLICLA8B.WAV",
-    "sha256": "a20f1c75858ff118d745732a5c0192e2c4508bc0ff366a845f0616c29684a545"
+    "sha256": "1f0e99033d16f7773cdc47d1809c4f31a85cb532a6d915e1366346448c284583"
   },
   {
     "path": "SOUNDLO/CRASHKU1.WAV",
@@ -5407,7 +5407,7 @@
     "edition": "Shared",
     "source": "art/crashku1.flac",
     "file": "pack/SOUNDLO/CRASHKU1.WAV",
-    "sha256": "ea82a4d7e67a85eeef6fd24d7337571740d061d710396d6dd67af722084e2ba9"
+    "sha256": "5d47d3a012bc5d75a97afd67f7da5f9a7b6eaa45bdd6f54a75c23c990ea8cda8"
   },
   {
     "path": "SOUNDLO/DISCO.WAV",
@@ -5417,7 +5417,7 @@
     "edition": "Shared",
     "source": "art/disco.flac",
     "file": "pack/SOUNDLO/DISCO.WAV",
-    "sha256": "70ade2ef159bccb0ffd24494c9ed91e48e1d3c55992296e3b3011a32e0da1865"
+    "sha256": "8fb89105ca13895da5b9ffbb5af2f5831e52f32a5de74bae311ebfe6cf5e7051"
   },
   {
     "path": "SOUNDLO/DUCK8B.WAV",
@@ -5427,7 +5427,7 @@
     "edition": "Shared",
     "source": "art/duck8b.flac",
     "file": "pack/SOUNDLO/DUCK8B.WAV",
-    "sha256": "2367c287c866ccc39cd5d6692b36baf80a2c8dfe3526f854dbaf037adf237ddd"
+    "sha256": "c7cf4d849a15778a16dda4c0c5f23dc59c425533fd17b950f1b014a952802314"
   },
   {
     "path": "SOUNDLO/ELEFANT.WAV",
@@ -5437,7 +5437,7 @@
     "edition": "Shared",
     "source": "art/elefant.flac",
     "file": "pack/SOUNDLO/ELEFANT.WAV",
-    "sha256": "b6ea9db270c3346ffd92b14942742d5c0cbb3803c585da6a4cb8f01c4441b740"
+    "sha256": "5c72ae7632fb8b84cc24b524aa419aef27f0248e090e50fcf63c0ac53892cff8"
   },
   {
     "path": "SOUNDLO/ELEKTRIZ.WAV",
@@ -5447,7 +5447,7 @@
     "edition": "Shared",
     "source": "art/elektriz.flac",
     "file": "pack/SOUNDLO/ELEKTRIZ.WAV",
-    "sha256": "0dce7dbd399979079e98489813fd11d7ca9332a12b10916eec430aaab403b422"
+    "sha256": "094ee4c7fe7e42379f567b081b428fba4cc2536056760f89409175cad95eaf3c"
   },
   {
     "path": "SOUNDLO/EXPLOKU1.WAV",
@@ -5457,7 +5457,7 @@
     "edition": "Shared",
     "source": "art/exploku1.flac",
     "file": "pack/SOUNDLO/EXPLOKU1.WAV",
-    "sha256": "e90ac13fbf4e99dd2daaff0db8cc8c4ae76865a5d1b8eff77b0cdd304c794bb2"
+    "sha256": "70227b6e117c77075ebfecda2b86a14cdfd4fb6998af0068f88fdbe19c7551c1"
   },
   {
     "path": "SOUNDLO/EXPLOKU2.WAV",
@@ -5467,7 +5467,7 @@
     "edition": "Shared",
     "source": "art/exploku2.flac",
     "file": "pack/SOUNDLO/EXPLOKU2.WAV",
-    "sha256": "135918793b40ad1921a64d51097d2990fa9225e85eedc7e10ef91fe0b2ebd152"
+    "sha256": "9150987ff7efeae7133368a3876aec27b382af6f84c29f11f82628587775b5a0"
   },
   {
     "path": "SOUNDLO/FLIEGST2.WAV",
@@ -5477,7 +5477,7 @@
     "edition": "Shared",
     "source": "art/fliegst2.flac",
     "file": "pack/SOUNDLO/FLIEGST2.WAV",
-    "sha256": "2b9c0c816abbeb7a171f8e536a946931f2ffbb62fd2fab6f71ed6484a2c01142"
+    "sha256": "a5f9c269cde3788553931c9eb91b51bc1bb697819490039281e04d19412d7563"
   },
   {
     "path": "SOUNDLO/HAMMER.WAV",
@@ -5487,7 +5487,7 @@
     "edition": "Shared",
     "source": "art/hammer.flac",
     "file": "pack/SOUNDLO/HAMMER.WAV",
-    "sha256": "be60ac7a02c134ca376cdcbc29e42d81fef8c29c645755244c1279f5b2bfec62"
+    "sha256": "bdaf90648a494296acd5b75234ba9348721b7a6cdfabc8ae77bfff6da7f876bc"
   },
   {
     "path": "SOUNDLO/HIGHSCOR.WAV",
@@ -5506,7 +5506,7 @@
     "edition": "Shared",
     "source": "art/hole-in.flac",
     "file": "pack/SOUNDLO/HOLE-IN.WAV",
-    "sha256": "2328418b6f728b0b6f810037fea60c383ceb98a43ff6dae334d294c5e1c0d367"
+    "sha256": "734e01f0ad193c6d8e962ad86a828542ddbfb89750ea89c457a1a80b6dd71520"
   },
   {
     "path": "SOUNDLO/HUBLOP8B.WAV",
@@ -5516,7 +5516,7 @@
     "edition": "Shared",
     "source": "art/hublop8b.flac",
     "file": "pack/SOUNDLO/HUBLOP8B.WAV",
-    "sha256": "cc38666f92e9359f092697ba7cf7ad4b3b5208c06caf4098f9c16cd80256de85"
+    "sha256": "1134b155b7c660e8fce62d988d7330e3114be4a0c0d48405dd62eae1df2c1716"
   },
   {
     "path": "SOUNDLO/HUPE.WAV",
@@ -5526,7 +5526,7 @@
     "edition": "Shared",
     "source": "art/hupe.flac",
     "file": "pack/SOUNDLO/HUPE.WAV",
-    "sha256": "1aafe91a855b0e541a066b4211b34b6c8fa9befd45235cca9f73c584986c1644"
+    "sha256": "15c10dd79216310ef2622096aab0742df15d2186f542ce973313d46c4eb33f93"
   },
   {
     "path": "SOUNDLO/HUPE3.WAV",
@@ -5536,7 +5536,7 @@
     "edition": "Shared",
     "source": "art/hupe3.flac",
     "file": "pack/SOUNDLO/HUPE3.WAV",
-    "sha256": "59b2266acbd5682ee5fb0ba7a34da98a8f27b900f95fa0e04c41b8c94248c223"
+    "sha256": "df6d3fbea8e7aaac0a0d4fe8a36ce0fe8b2869740f88c74d2ebae67ab5ab1851"
   },
   {
     "path": "SOUNDLO/KLAERKU.WAV",
@@ -5546,7 +5546,7 @@
     "edition": "Shared",
     "source": "art/klaerku.flac",
     "file": "pack/SOUNDLO/KLAERKU.WAV",
-    "sha256": "105fe52ce401dac7a67c17b1f98f7af67393306848f5f68a65372582805a3239"
+    "sha256": "290025f920596647271ef36fc5f7308290b386748e48c51d4126ec5b5a8beedd"
   },
   {
     "path": "SOUNDLO/KLONGA8B.WAV",
@@ -5556,7 +5556,7 @@
     "edition": "Shared",
     "source": "art/klonga8b.flac",
     "file": "pack/SOUNDLO/KLONGA8B.WAV",
-    "sha256": "ea126ae1986ee3c4269b6c9f2d3077f4e31d70bbf4048106284344247e83bbba"
+    "sha256": "5476e745f22c7df48cc7622a7c1a18cbc34b421ffc7fac0ddc0c9395c82e8a61"
   },
   {
     "path": "SOUNDLO/KRANKU.WAV",
@@ -5566,7 +5566,7 @@
     "edition": "Shared",
     "source": "art/kranku.flac",
     "file": "pack/SOUNDLO/KRANKU.WAV",
-    "sha256": "2b573c6910ce2ade529a94a891cc4f0862dc2a81884c947a81dd5b34448e0109"
+    "sha256": "14a67616df190023c022bd31d62c62936c3cfb8b0cb6fcd4c875d74d7286ceec"
   },
   {
     "path": "SOUNDLO/KREISSE.WAV",
@@ -5576,7 +5576,7 @@
     "edition": "Shared",
     "source": "art/kreisse.flac",
     "file": "pack/SOUNDLO/KREISSE.WAV",
-    "sha256": "9b2c9c5a6466736933f902ea5ab10669c9def55e1d16ff5bdb16faebb43b3105"
+    "sha256": "34d51f8efcb32fddb3f5763346adff0727ae6a30a952994da7392f5a594a06e3"
   },
   {
     "path": "SOUNDLO/LOEWE8B.WAV",
@@ -5586,7 +5586,7 @@
     "edition": "Shared",
     "source": "art/loewe8b.flac",
     "file": "pack/SOUNDLO/LOEWE8B.WAV",
-    "sha256": "d31e67996c204f3eb8d89e8cf8cc7dab365b43103d89f596dfbff65a3e842198"
+    "sha256": "e11a2cf019ac2f4804ece828dece516f563245903a4d7ebb40f4e5f9fbdd0ca0"
   },
   {
     "path": "SOUNDLO/MOEW2.WAV",
@@ -5596,7 +5596,7 @@
     "edition": "Shared",
     "source": "art/moew2.flac",
     "file": "pack/SOUNDLO/MOEW2.WAV",
-    "sha256": "ef4839017d75563c8d2706db33afeedd885a9da4ea24180836dda9a9d48f8f13"
+    "sha256": "5866d234902403877a14b34716b7f065c0aa55edc9ef2c74cc044a1e3ea95c30"
   },
   {
     "path": "SOUNDLO/NEBEL48B.WAV",
@@ -5606,7 +5606,7 @@
     "edition": "Shared",
     "source": "art/nebel48b.flac",
     "file": "pack/SOUNDLO/NEBEL48B.WAV",
-    "sha256": "f72d6c39c401ee362e398358b4537af8c227e01e32a70a80e3849b021de9ddc0"
+    "sha256": "bdd9dd3e83b7167de45659fdbe04e1746dcd8efe198091e1854ba7df72ccf9d8"
   },
   {
     "path": "SOUNDLO/NEWSKURZ.WAV",
@@ -5616,7 +5616,7 @@
     "edition": "Shared",
     "source": "art/newskurz.flac",
     "file": "pack/SOUNDLO/NEWSKURZ.WAV",
-    "sha256": "0c515a3bcca1a7940f81500a1d5ace35351ec7f9e7c4093d97a79ffc9c26a2d4"
+    "sha256": "e0d12254957e9f41bcc8ccc6838070b76929103a4c9d83ade60d4aff3a59adb1"
   },
   {
     "path": "SOUNDLO/PAYEDIT2.WAV",
@@ -5626,7 +5626,7 @@
     "edition": "Shared",
     "source": "art/payedit2.flac",
     "file": "pack/SOUNDLO/PAYEDIT2.WAV",
-    "sha256": "bcc1011f3947f0ebb43b9ba442dd22baa607d93ca97faeed2f03068ee059370e"
+    "sha256": "401a6b073148d0b87cd2f8cb4d66ce98be0ab64becbc95f952a4e179ae02338f"
   },
   {
     "path": "SOUNDLO/PRESSL.WAV",
@@ -5636,7 +5636,7 @@
     "edition": "Shared",
     "source": "art/pressl.flac",
     "file": "pack/SOUNDLO/PRESSL.WAV",
-    "sha256": "6d6dc286d2680e632741a746a4a576892410f3d263717d7f9868ac633ce7a63f"
+    "sha256": "f9ec4f3794329815393293db2b666ce68c9463d8cc6889415900b912172d0ae2"
   },
   {
     "path": "SOUNDLO/PUTT.WAV",
@@ -5646,7 +5646,7 @@
     "edition": "Shared",
     "source": "art/putt.flac",
     "file": "pack/SOUNDLO/PUTT.WAV",
-    "sha256": "c95b90ae87d1d8d38966401cb726d289320624b592d93a96fa4353273c62810b"
+    "sha256": "329acb39ec3a8a4446871d0063d492263b01fb9d76e72fa943bae4b058ab84fe"
   },
   {
     "path": "SOUNDLO/SAEGE.WAV",
@@ -5656,7 +5656,7 @@
     "edition": "Shared",
     "source": "art/saege.flac",
     "file": "pack/SOUNDLO/SAEGE.WAV",
-    "sha256": "92b21020fade5486aa00751ca96f25e4c0ab410c171632a13cceda1702f57dc6"
+    "sha256": "3b3274e2b88c2ef4432e9f131c91457793e83e347aa2a04dc5edb2b81bf231c3"
   },
   {
     "path": "SOUNDLO/STRASB8B.WAV",
@@ -5666,7 +5666,7 @@
     "edition": "Shared",
     "source": "art/strasb8b.flac",
     "file": "pack/SOUNDLO/STRASB8B.WAV",
-    "sha256": "4ceaa278e7328ded37f86d4383c56e5a7fbe1f69064e29f370cbda96f2c43b70"
+    "sha256": "a3920a5b409c60e50eabdb912acae9b254a54447b16e259b6f3f63ba98c17738"
   },
   {
     "path": "SOUNDLO/WAAL.WAV",
@@ -5676,7 +5676,7 @@
     "edition": "Shared",
     "source": "art/waal.flac",
     "file": "pack/SOUNDLO/WAAL.WAV",
-    "sha256": "2f49720a9333c7a86c169241ccdbdddb42e5dd06fa5b2939c5fb530d50d2d818"
+    "sha256": "8d15b7f150ff365f61cc88ecc3295c329ea10825f14b30f76e505fca389da41c"
   },
   {
     "path": "SOUNDLO/ZU8B.WAV",
@@ -5686,7 +5686,7 @@
     "edition": "Shared",
     "source": "art/zu8b.flac",
     "file": "pack/SOUNDLO/ZU8B.WAV",
-    "sha256": "d6aa8f5a1b1788f89711b8985085b38d420dedb27a418930269d8b7a3c010ace"
+    "sha256": "cf07fbcf83991c16b9591a21208d8b9d778105ca926b41fc00b09da3913a2dac"
   },
   {
     "path": "SPRADEU1/FLUGAB.WAV",
