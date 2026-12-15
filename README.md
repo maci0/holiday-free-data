@@ -44,6 +44,8 @@ The [German challenge menu](screenshots/hd-challenges-de.png) and [English finan
 | **HD showcase map · Queen’s Resort and Marine Club** | **HD showcase map · Seaside villas and tennis stadium** |
 | [![Queen’s Resort and the Marine Club beside a river bend](screenshots/hd-resort-en.png)](screenshots/hd-resort-en.png) | [![Seaside villas, a tennis stadium, restaurant and boat landing](screenshots/hd-villas-en.png)](screenshots/hd-villas-en.png) |
 
+Compare [all nine landmarks at 2×](screenshots/hd-landmarks-2x-de.png) with the [1× map](screenshots/hd-landmarks-de.png). The Win16 HD captures use a staged save with room between the towers. At 2×, look for Liberty’s tablet and star fort, the open ironwork on the Eiffel Tower and the stones lining the Moai platform.
+
 | English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
 | --- | --- |
 | [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |

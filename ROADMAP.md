@@ -24,10 +24,12 @@ At [8927c6e](https://github.com/maci0/holiday-free-data/commit/8927c6e5), all 1,
 | Illustrations | Polish | All 25 incident panels have distinct paintings. Seven of 15 endings have new scenes. Check the other eight during play and review the auctioneer’s new expressions alongside speech. | Add portrait states or event screens the game cannot currently select. |
 | Sound effects | Polish | [Reviewed all 39 effects and both WAV banks](SOUND-REVIEW.md). Check long sessions for fatigue when the same cue repeats. | Change WaveMix channel limits or select random takes for a single cue. |
 | Music | Medium | Improve phrasing, dynamics and instrumentation in all 10 MIDI arrangements. | Play recorded orchestral tracks directly in place of MIDI or adapt arrangements to game events. |
-| Buildings and visitors | Polish | Review the remaining buildings in play after the hotel, port, runway and animated sign updates. All 127 entries use refined indexed palettes. Preserve footprints and strip offsets. | Add new animation states, change placement rules or light models in real time. |
+| Buildings and visitors | Polish | Check crowded sites after the [nine landmark revisions](screenshots/hd-landmarks-2x-de.png), hotel, port, runway and animated sign updates. All 127 entries use refined indexed palettes. Preserve footprints and strip offsets. | Add new animation states, change placement rules or light models in real time. |
 | Fonts | Polish | Check the revised [bitmap face](https://maci0.github.io/holiday-free-data/browser/?font) in more dialogs, especially accented names and tight currency columns. | HD draws [outline text](screenshots/hd-finance-en.png) at 1× and 2×. Independent text sizing beyond those scales needs control reflow and hit testing. |
 
 The [river edge artifact](README.md#known-issue-with-river-tile-edges) is a drawing issue. HD already offers `/fixes` and `/original` for comparison. Roads share the drawing sequence, but only rivers have a confirmed example. Keep this separate from repainting the banks.
+
+Under Wine, Win32 HD reported `Division by zero.` while loading the older Word Travels landmark screenshot save. Win16 HD displayed the staged layout at both map scales. The cause and impact on other saves remain unverified.
 
 ## Verification before marking work complete
 
