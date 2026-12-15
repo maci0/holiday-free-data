@@ -29,7 +29,7 @@ At [8927c6e](https://github.com/maci0/holiday-free-data/commit/8927c6e5), all 1,
 
 The [river edge artifact](README.md#known-issue-with-river-tile-edges) is a drawing issue. HD already offers `/fixes` and `/original` for comparison. Roads share the drawing sequence, but only rivers have a confirmed example. Keep this separate from repainting the banks.
 
-Under Wine, Win32 HD reported `Division by zero.` while loading the older Word Travels landmark screenshot save. Win16 HD displayed the staged layout at both map scales. The cause and impact on other saves remain unverified.
+Under Wine, Win32 HD intermittently reported a division by zero or an access violation while loading the Word Travels screenshot saves. The same 2× build and artwork displayed the restaged layout on retry. Bay Resort loaded normally. Win16 HD displayed the staged layout at both scales. The cause and impact on other saves remain unverified.
 
 ## Verification before marking work complete
 
