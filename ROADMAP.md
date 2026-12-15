@@ -1,6 +1,6 @@
 # Holiday Island remaster roadmap
 
-At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf3ba551bd2364535af06fda4), all 1,190 files in the [catalog](catalog.json) matched their recorded hashes. All remain drafts. Individual in-game checks and a fresh listening pass in German and English are still open.
+At [8927c6e](https://github.com/maci0/holiday-free-data/commit/8927c6e5), all 1,190 files in the [catalog](catalog.json) matched their recorded hashes. All remain drafts. Individual in-game checks and a full listening pass in German and English are still open.
 
 ## What to tackle next
 
@@ -20,7 +20,7 @@ At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf
 | HD graphics | Polish | [12 double-size sheets](hd2/GRAFIK/) cover the map. Review edge masks, lighting and animation in crowded resorts. | HD supports 1× and 2× map rendering independent of interface scale. Changing zoom during play or adding fractional scales requires renderer and input changes. |
 | UI and menus | High | Redraw icons, button states, scrollbars, settings, construction panels, chart backgrounds and TV overlays within their click areas. | New controls, moving hardcoded click areas or laying out dialogs dynamically. |
 | Terrain | Polish | [Coasts, slopes, road shoulders and river mouths](screenshots/hd-estuary-en.png) now use the expanded [215-frame gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP). Check long stretches of repeated water and hills on more maps at [4K](screenshots/hd-bay-4k-en.png). | Vary open water by map position, blend tiles at runtime, cast moving shadows or change how overlapping pixels are drawn. |
-| Voices | High | Review all 551 speech paths (271 German, 280 English). Re-record weak delivery, correct pronunciation and balance levels against music. | Add dialogue branches, new playback cues or speaker selection rules. |
+| Voices | Polish | [All 551 speech paths](SOUND-REVIEW.md#news-and-auction-voices) were rebuilt and checked against their scripts, including 19 retakes. Listen for delivery, pronunciation and balance against music during extended play in both languages. | Add dialogue branches, new playback cues or speaker selection rules. |
 | Illustrations | Polish | All 25 incident panels have distinct paintings. Seven of 15 endings have new scenes. Check the other eight during play and review the auctioneer’s new expressions alongside speech. | Add portrait states or event screens the game cannot currently select. |
 | Sound effects | Polish | [Reviewed all 39 effects and both WAV banks](SOUND-REVIEW.md). Check long sessions for fatigue when the same cue repeats. | Change WaveMix channel limits or select random takes for a single cue. |
 | Music | Medium | Improve phrasing, dynamics and instrumentation in all 10 MIDI arrangements. | Play recorded orchestral tracks directly in place of MIDI or adapt arrangements to game events. |
