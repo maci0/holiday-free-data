@@ -1,13 +1,13 @@
 """Fit reviewed paintings to individual native uses."""
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFont, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
 from control_art import surface
-from main_toolbar import gradient, symbol
+from main_toolbar import symbol
 
 # The coordinates are focal points in the painting, as fractions of its dimensions.
-SCENES: dict[str, tuple[str, float, float]] = {
+OTHER_NEWS_SCENES = {
     "EXPLOS": ("gas-explosion", .49, .61),
     "ARBFAUL": ("work-stoppage", .61, .58),
     "URLAUBER": ("guest-arrivals", .5, .50),
@@ -79,37 +79,14 @@ LANDMARK_PANELS = {
     for stem, filename in LANDMARKS.items()
     for suffix, panel in (("V", 0), ("", 2), ("N", 1))
 }
-SCENES.update(NEWS_SCENES)
-
-
 INCIDENT_PANELS = {
-    "PIRANIA": ("lagoon-splash", .5, .5),
-    "PIRANIGW": ("lagoon-piranhas", .34, .43),
-    "PIRANISZ": ("pool-inspection", .5, .5),
-    "SABAUGW": ("construction-bribery", .45, .63),
-    "SABOMBGW": ("security-cordon", .36, .63),
-    "SABOMBSZ": ("security-cordon", .68, .55),
-    "SAGEGLUE": ("construction-bribery", .62, .52),
-    "SAGEHEIM": ("departing-suspect", .54, .56),
-    "SAHAIGW": ("shark-sighting", .36, .6),
-    "SAHAISZ": ("closed-shark-beach", .68, .55),
-    "SAHAITAU": ("reef-decoy", .5, .5),
-    "SAPIRAGW": ("lagoon-piranhas", .27, .55),
-    "SAPIRASZ": ("lagoon-piranhas", .72, .54),
-    "SARUFSZ": ("resort-criticism", .52, .55),
-    "SASABTYP": ("hotel-investigation", .64, .60),
-    "SASPRENG": ("construction-stoppage", .59, .57),
-    "SASTURM": ("damaged-footbridge", .53, .56),
-    "SCHAITAU": ("reef-decoy", .5, .5),
-    "SCHAIVOR": ("beach-patrol", .5, .5),
-    "SCPIRANH": ("lagoon-piranhas", .58, .71),
-    "SCRATTE": ("resort-rats", .52, .62),
-    "SCSABTYP": ("departing-suspect", .66, .56),
-    "SCSPRENG": ("gas-explosion", .49, .61),
-    "SCSTINK": ("hotel-disturbance", .50, .55),
-    "SCSTURM": ("coastal-storm", .50, .55),
+    "PIRANIA", "PIRANIGW", "PIRANISZ", "SABAUGW", "SABOMBGW", "SABOMBSZ",
+    "SAGEGLUE", "SAGEHEIM", "SAHAIGW", "SAHAISZ", "SAHAITAU", "SAPIRAGW",
+    "SAPIRASZ", "SARUFSZ", "SASABTYP", "SASPRENG", "SASTURM", "SCHAITAU",
+    "SCHAIVOR", "SCPIRANH", "SCRATTE", "SCSABTYP", "SCSPRENG", "SCSTINK",
+    "SCSTURM",
 }
-SCENES.update(INCIDENT_PANELS)
+
 
 ADDITIONAL_LANDMARK_PANELS = {
     "PYARAMI": LANDMARK_PANELS["PYRAMI"],
@@ -122,7 +99,7 @@ CAMERA_MARKS = {"KAMERA2": "", "KAMERA2A": "?", "KAMERA2B": "!"}
 ADDITIONAL_LANDMARK_PANELS.update(dict.fromkeys(CAMERA_MARKS, ("moai", 2)))
 LANDMARK_PANELS.update(ADDITIONAL_LANDMARK_PANELS)
 
-ILLUSTRATED_PANELS = dict.fromkeys(INCIDENT_PANELS, 8) | dict.fromkeys(ADDITIONAL_LANDMARK_PANELS, 5)
+ILLUSTRATED_PANELS = NEWS_SCENES.keys() | OTHER_NEWS_SCENES.keys() | INCIDENT_PANELS | LANDMARK_PANELS.keys()
 
 # SCHLUSS selects a separate movie for each challenge and game outcome.
 ENDING_SCENES = {
@@ -142,12 +119,11 @@ ENDING_SCENES = {
     "abhurry": "turning-tide",
     "abchalle": "far-shore",
 }
-SCENES.update({name.upper(): (filename, .5, .55) for name, filename in ENDING_SCENES.items()})
+SCENES = OTHER_NEWS_SCENES | NEWS_SCENES | {
+    name: (f"illustration-{name.lower()}", .5, .5) for name in INCIDENT_PANELS
+} | {name.upper(): (filename, .5, .55) for name, filename in ENDING_SCENES.items()}
 
 START_BACKDROPS = {"START1", "STARTSZE", "STARTSZ1"}
-
-QUADRANTS = {"iso-hotel":(0,0), "iso-harbor":(1,0), "iso-airfield":(0,1), "iso-villas":(1,1)}
-
 
 def start_backdrop(size: tuple[int, int], source: Image.Image, scenarios: bool) -> Image.Image:
     # The visible client is 500 pixels wide. START draws its first centered label at y=60.
@@ -214,51 +190,62 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
         path = art / "resort-bay.webp"
         with Image.open(path) as source:
             return start_backdrop(size, source.convert("RGB"), name != "START1"), path
-    landmark = LANDMARK_PANELS.get(name)
-    if landmark is not None:
-        filename, panel = landmark
-        path = art / (filename + ".webp")
-        with Image.open(path) as source:
-            left = round(source.width * panel / 3) + 3
-            right = round(source.width * (panel + 1) / 3) - 3
-            tile = source.crop((left, 0, right, source.height)).convert("RGB")
-        image = ImageOps.fit(tile, size, Image.Resampling.LANCZOS)
-        if name in CAMERA_MARKS:
-            width, height = size
-            s = width//128
-            draw = ImageDraw.Draw(image)
-            for x,dx in ((5,1),(122,-1)):
-                for y,dy in ((5,1),(119,-1)):
-                    draw.line(((x+dx*13)*s,y*s,x*s,y*s,x*s,(y+dy*13)*s),fill="#fff6ce",width=2*s)
-            badge = symbol("camera").resize((23*s,23*s),Image.Resampling.LANCZOS)
-            image.paste(badge,(10*s,89*s),badge)
-            if mark := CAMERA_MARKS[name]:
-                for radius,color in ((25,"#06172a"),(23,"#ffd46b"),(21,"#0e355b")):
-                    draw.ellipse(((95-radius)*s,(61-radius)*s,(95+radius)*s,(61+radius)*s),fill=color)
-                font = ImageFont.truetype("DejaVuSans-Bold.ttf", 36*s)
-                draw.text((95*s,60*s),mark,anchor="mm",font=font,fill="#ffdb74")
-        return image, path
-
     scene = SCENES.get(name)
     if name.startswith(("BCK","TIT")):
         scene = ("airstrip", .88, .43)
     if not scene or min(size) < 64:
         return None
-    filename,x,y = scene
-    quadrant = QUADRANTS.get(filename)
-    path = art / (("structures" if quadrant is not None else filename)+".webp")
+    filename, x, y = scene
+    path = art / (filename + ".webp")
     with Image.open(path) as source:
         image = source.convert("RGB")
-        if quadrant is not None:
-            w,h = image.width//2,image.height//2
-            u,v = quadrant[0]*w,quadrant[1]*h
-            trim_x,trim_y = max(1,w//65),max(1,h//65)
-            image = image.crop((u+trim_x,v+trim_y,u+w-trim_x,v+h-trim_y))
-        if name in INCIDENT_PANELS:
-            w, h = image.size
-            left, top = round(w * .20 * x), round(h * .20 * y)
-            image = image.crop((left, top, left + round(w * .80), top + round(h * .80)))
+    if name in ILLUSTRATED_PANELS and size in {(128, 125), (128, 128)}:
+        im = fit_panel(image, size, centering=(x, y))
+    else:
         im = ImageOps.fit(image, size, Image.Resampling.LANCZOS, centering=(x, y))
     if name.startswith("TIT"):
         im = ImageEnhance.Brightness(im).enhance(.57)
     return im,path
+
+
+def landmark_panel(name: str, art: Path) -> tuple[Image.Image, Path]:
+    filename, panel = LANDMARK_PANELS[name]
+    path = art / (filename + ".webp")
+    with Image.open(path) as source:
+        left = round(source.width * panel / 3) + 3
+        right = round(source.width * (panel + 1) / 3) - 3
+        image = source.crop((left, 0, right, source.height)).convert("RGB")
+    if name in CAMERA_MARKS:
+        image = ImageOps.fit(image, (image.width, image.width), Image.Resampling.LANCZOS)
+        s = image.width / 125
+        draw = ImageDraw.Draw(image)
+        for x, dx in ((5, 1), (122, -1)):
+            for y, dy in ((5, 1), (119, -1)):
+                draw.line(((x+dx*13)*s, y*s, x*s, y*s, x*s, (y+dy*13)*s),
+                          fill="#fff6ce", width=round(2*s))
+        badge_size = round(23*s)
+        badge = symbol("camera").resize((badge_size, badge_size), Image.Resampling.LANCZOS)
+        image.paste(badge, (round(10*s), round(89*s)), badge)
+        if mark := CAMERA_MARKS[name]:
+            for radius, color in ((25, "#06172a"), (23, "#ffd46b"), (21, "#0e355b")):
+                draw.ellipse(((95-radius)*s, (61-radius)*s, (95+radius)*s, (61+radius)*s), fill=color)
+            font = ImageFont.truetype("DejaVuSans-Bold.ttf", round(36*s))
+            draw.text((95*s, 60*s), mark, anchor="mm", font=font, fill="#ffdb74")
+    return image, path
+
+
+def fit_panel(
+    image: Image.Image, size: tuple[int, int], *, centering: tuple[float, float] = (.5, .5),
+) -> Image.Image:
+    width, height = size
+    panel = ImageOps.fit(image, (height, height), Image.Resampling.LANCZOS, centering=centering)
+    panel = ImageEnhance.Color(panel).enhance(1.06)
+    panel = panel.filter(ImageFilter.UnsharpMask(radius=.85, percent=115, threshold=4))
+    if width == height:
+        return panel
+    # The news and auction windows display the left 125 columns.
+    canvas = Image.new("RGB", size)
+    canvas.paste(panel)
+    edge = panel.crop((height - 1, 0, height, height))
+    canvas.paste(edge.resize((width - height, height), Image.Resampling.NEAREST), (height, 0))
+    return canvas

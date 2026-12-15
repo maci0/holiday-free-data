@@ -384,7 +384,7 @@
     "preview": "browser/previews/de/FILMHI/Abgeld.webm",
     "poster": "browser/previews/de/FILMHI/Abgeld.png",
     "file": "pack/FILMHI/Abgeld.avi",
-    "sha256": "d34e2f42356c8724b06ad0f919908a0f33a01b0c11ac59f183eaf0b34204ba26"
+    "sha256": "3820cd7a685ed4fdf94a79081123f2c3864dcccc933cc263c01c16ebd4870c18"
   },
   {
     "path": "FILMHI/Abking.avi",
@@ -396,7 +396,7 @@
     "preview": "browser/previews/de/FILMHI/Abking.webm",
     "poster": "browser/previews/de/FILMHI/Abking.png",
     "file": "pack/FILMHI/Abking.avi",
-    "sha256": "7e5a54c0f9e4e49a0c291a5350e9eaaa538a0521199b07959a8a7c12b463b5e1"
+    "sha256": "eac13e39a70be2ab3c9ce3e1f7d119cab0dd200b31594380e4ad5407a3dd7f92"
   },
   {
     "path": "FILMHI/Ableute.avi",
@@ -408,7 +408,7 @@
     "preview": "browser/previews/de/FILMHI/Ableute.webm",
     "poster": "browser/previews/de/FILMHI/Ableute.png",
     "file": "pack/FILMHI/Ableute.avi",
-    "sha256": "913d61d4d3b7b6487de056671e77464cb9a44413c55858726cf705fd3b02e6aa"
+    "sha256": "c68820ff700eb68803ba7ad84f20bf70519cc33506903fcba2758137bc3c213d"
   },
   {
     "path": "FILMHI/Abluxus.avi",
@@ -444,7 +444,7 @@
     "preview": "browser/previews/de/FILMHI/Abpleite.webm",
     "poster": "browser/previews/de/FILMHI/Abpleite.png",
     "file": "pack/FILMHI/Abpleite.avi",
-    "sha256": "e65ad2886b0ca503e7e03c6e9ef757efd96a7bf43110272017ca0b788c396ce7"
+    "sha256": "77a772b17f13efc03ea8656782fd2a72e21f9292dfedcc9dff5f53b2baa6d800"
   },
   {
     "path": "FILMHI/Absurfer.avi",
@@ -456,7 +456,7 @@
     "preview": "browser/previews/de/FILMHI/Absurfer.webm",
     "poster": "browser/previews/de/FILMHI/Absurfer.png",
     "file": "pack/FILMHI/Absurfer.avi",
-    "sha256": "265aaf567dbcfc273e863f2861109e7d8865a1c7b9772fb05661a6618a13f559"
+    "sha256": "9f79cd4efb729d522b595c1a945ad3abc76c078c8cbeb6b9abda3f1dcaaf9911"
   },
   {
     "path": "FILMHI/Haitauch.avi",
@@ -500,11 +500,11 @@
     "status": "draft",
     "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
-    "source": "art/pool-inspection.webp",
+    "source": "art/illustration-piranisz.webp",
     "preview": "browser/previews/de/FILMHI/Piranhas.webm",
     "poster": "browser/previews/de/FILMHI/Piranhas.png",
     "file": "pack/FILMHI/Piranhas.avi",
-    "sha256": "9d583f6bbb6a255e1f83ec931b8565c61871ff749b55d56b299dffc527e0482b"
+    "sha256": "edb39057a705e43b2cd1c89d1474f18926f356f83fc0348946e8d86127887174"
   },
   {
     "path": "FILMHI/Pleite.avi",
@@ -660,7 +660,7 @@
     "preview": "browser/previews/de/FILMLO/Abgeld.webm",
     "poster": "browser/previews/de/FILMLO/Abgeld.png",
     "file": "pack/FILMLO/Abgeld.avi",
-    "sha256": "d34e2f42356c8724b06ad0f919908a0f33a01b0c11ac59f183eaf0b34204ba26"
+    "sha256": "3820cd7a685ed4fdf94a79081123f2c3864dcccc933cc263c01c16ebd4870c18"
   },
   {
     "path": "FILMLO/Abking.avi",
@@ -672,7 +672,7 @@
     "preview": "browser/previews/de/FILMLO/Abking.webm",
     "poster": "browser/previews/de/FILMLO/Abking.png",
     "file": "pack/FILMLO/Abking.avi",
-    "sha256": "7e5a54c0f9e4e49a0c291a5350e9eaaa538a0521199b07959a8a7c12b463b5e1"
+    "sha256": "eac13e39a70be2ab3c9ce3e1f7d119cab0dd200b31594380e4ad5407a3dd7f92"
   },
   {
     "path": "FILMLO/Ableute.avi",
@@ -684,7 +684,7 @@
     "preview": "browser/previews/de/FILMLO/Ableute.webm",
     "poster": "browser/previews/de/FILMLO/Ableute.png",
     "file": "pack/FILMLO/Ableute.avi",
-    "sha256": "913d61d4d3b7b6487de056671e77464cb9a44413c55858726cf705fd3b02e6aa"
+    "sha256": "c68820ff700eb68803ba7ad84f20bf70519cc33506903fcba2758137bc3c213d"
   },
   {
     "path": "FILMLO/Abluxus.avi",
@@ -720,7 +720,7 @@
     "preview": "browser/previews/de/FILMLO/Abpleite.webm",
     "poster": "browser/previews/de/FILMLO/Abpleite.png",
     "file": "pack/FILMLO/Abpleite.avi",
-    "sha256": "e65ad2886b0ca503e7e03c6e9ef757efd96a7bf43110272017ca0b788c396ce7"
+    "sha256": "77a772b17f13efc03ea8656782fd2a72e21f9292dfedcc9dff5f53b2baa6d800"
   },
   {
     "path": "FILMLO/Absurfer.avi",
@@ -732,7 +732,7 @@
     "preview": "browser/previews/de/FILMLO/Absurfer.webm",
     "poster": "browser/previews/de/FILMLO/Absurfer.png",
     "file": "pack/FILMLO/Absurfer.avi",
-    "sha256": "265aaf567dbcfc273e863f2861109e7d8865a1c7b9772fb05661a6618a13f559"
+    "sha256": "9f79cd4efb729d522b595c1a945ad3abc76c078c8cbeb6b9abda3f1dcaaf9911"
   },
   {
     "path": "FILMLO/Haitauch.avi",
@@ -776,11 +776,11 @@
     "status": "draft",
     "method": "Original news illustration with animated camera, Cinepak",
     "edition": "Shared",
-    "source": "art/pool-inspection.webp",
+    "source": "art/illustration-piranisz.webp",
     "preview": "browser/previews/de/FILMLO/Piranhas.webm",
     "poster": "browser/previews/de/FILMLO/Piranhas.png",
     "file": "pack/FILMLO/Piranhas.avi",
-    "sha256": "9d583f6bbb6a255e1f83ec931b8565c61871ff749b55d56b299dffc527e0482b"
+    "sha256": "edb39057a705e43b2cd1c89d1474f18926f356f83fc0348946e8d86127887174"
   },
   {
     "path": "FILMLO/Pleite.avi",
@@ -912,7 +912,7 @@
     "truecolor": "hd/GRAFIK/ARBFAUL.png",
     "preview": "browser/previews/de/GRAFIK/ARBFAUL.png",
     "file": "pack/GRAFIK/ARBFAUL.BMP",
-    "sha256": "aa2bdea0fdb1c8230addc2e092980a4d15b6ece204b0d35febfd21ae28d83f3f"
+    "sha256": "4a261d553f142d6810d5fe99c711a6837236d93f89b3deb1dbd746c956e90d7c"
   },
   {
     "path": "GRAFIK/AUKTANIM.BMP",
@@ -925,7 +925,7 @@
     "truecolor": "hd/GRAFIK/AUKTANIM.png",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
-    "sha256": "cf4fbeed33e4c22706f3bc278fa60f33fec210e99f1ba47459780f4b454eb364"
+    "sha256": "d6b75cb17b308c240c65f0ccabea128be23c101bb508b6b4fa2131a41ae304ef"
   },
   {
     "path": "GRAFIK/AUKTBILD.BMP",
@@ -941,7 +941,7 @@
     "truecolor": "hd/GRAFIK/AUKTBILD.png",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
-    "sha256": "0488714252c32eaf178fd78605007e6c1a3dfe8c4883ccb6e311c7bb66cbb057"
+    "sha256": "cf65fc50c0c68736dc787055ae45e797b2af330cef315cdfc854a59382abba4a"
   },
   {
     "path": "GRAFIK/AUKTFENS.BMP",
@@ -1142,37 +1142,40 @@
     "path": "GRAFIK/BIGBEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/clock-tower.webp",
+    "source": "art/illustration-bigben.webp",
+    "detailSource": "art/clock-tower.webp",
     "truecolor": "hd/GRAFIK/BIGBEN.png",
     "preview": "browser/previews/de/GRAFIK/BIGBEN.png",
     "file": "pack/GRAFIK/BIGBEN.BMP",
-    "sha256": "87d4e286c3af214064596fb1793cfccce09ae00f63566be975ce7acf1a4ed2ae"
+    "sha256": "e3b7d3e2b41589bedcd2ede53b06ec90e23b1cff7b7c1b69522ed8ad51eca927"
   },
   {
     "path": "GRAFIK/BIGBENN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/clock-tower.webp",
+    "source": "art/illustration-bigbenn.webp",
+    "detailSource": "art/clock-tower.webp",
     "truecolor": "hd/GRAFIK/BIGBENN.png",
     "preview": "browser/previews/de/GRAFIK/BIGBENN.png",
     "file": "pack/GRAFIK/BIGBENN.BMP",
-    "sha256": "0ddcee0476e321841512b546c0cc391beb31d87df1abf5d4adafb0884beb4551"
+    "sha256": "8457b126147bbe75d33649a133e2f965554079f79494ba020c73774076e1f0a4"
   },
   {
     "path": "GRAFIK/BIGBENV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/clock-tower.webp",
+    "source": "art/illustration-bigbenv.webp",
+    "detailSource": "art/clock-tower.webp",
     "truecolor": "hd/GRAFIK/BIGBENV.png",
     "preview": "browser/previews/de/GRAFIK/BIGBENV.png",
     "file": "pack/GRAFIK/BIGBENV.BMP",
-    "sha256": "e8f3aa8b4c897acf86551f85e3442e97bb603bb86dbe33429d582d8a83397a58"
+    "sha256": "80f25a1f73de4fffb0c20d94fb587ceef2f02235eda4ddff0ec493a6aa248463"
   },
   {
     "path": "GRAFIK/BILANZ3.BMP",
@@ -1348,37 +1351,40 @@
     "path": "GRAFIK/BRANDEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/brandenburg-gate.webp",
+    "source": "art/illustration-branden.webp",
+    "detailSource": "art/brandenburg-gate.webp",
     "truecolor": "hd/GRAFIK/BRANDEN.png",
     "preview": "browser/previews/de/GRAFIK/BRANDEN.png",
     "file": "pack/GRAFIK/BRANDEN.BMP",
-    "sha256": "c899d989842e858271b2255011c7af02f07ef6fd3cd1d4d1b777ae1279f4a910"
+    "sha256": "f968098e30fe201914a08d8dbe3e3427304bef953bcf02cedc41ad7780061db7"
   },
   {
     "path": "GRAFIK/BRANDENN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/brandenburg-gate.webp",
+    "source": "art/illustration-brandenn.webp",
+    "detailSource": "art/brandenburg-gate.webp",
     "truecolor": "hd/GRAFIK/BRANDENN.png",
     "preview": "browser/previews/de/GRAFIK/BRANDENN.png",
     "file": "pack/GRAFIK/BRANDENN.BMP",
-    "sha256": "e0d2c1fb19ddefc2ed2202778649f485085c21676505ce7fa882cdb18d45f5ad"
+    "sha256": "a526c6103b9b8ef699b89d2f3ebb80cb11b336b987e5d3dc88b1f9240b4ebf0c"
   },
   {
     "path": "GRAFIK/BRANDENV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/brandenburg-gate.webp",
+    "source": "art/illustration-brandenv.webp",
+    "detailSource": "art/brandenburg-gate.webp",
     "truecolor": "hd/GRAFIK/BRANDENV.png",
     "preview": "browser/previews/de/GRAFIK/BRANDENV.png",
     "file": "pack/GRAFIK/BRANDENV.BMP",
-    "sha256": "191a855f5ca0da5005303d87131156a91a4946c25bced3c21a799c539c9e409d"
+    "sha256": "ea522883d1f5051fdaf969df270547b2a97d8ecb1b831fd6565ee8ac821bbee5"
   },
   {
     "path": "GRAFIK/BUTTOFF.BMP",
@@ -1571,37 +1577,40 @@
     "path": "GRAFIK/EIFEL.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/lattice-tower.webp",
+    "source": "art/illustration-eifel.webp",
+    "detailSource": "art/lattice-tower.webp",
     "truecolor": "hd/GRAFIK/EIFEL.png",
     "preview": "browser/previews/de/GRAFIK/EIFEL.png",
     "file": "pack/GRAFIK/EIFEL.BMP",
-    "sha256": "33db22aaa2610eef70fe9964a7665e8d7afd0dccaa898ce42473c9f28748944d"
+    "sha256": "f980c1c1fed3d595eb003bb2e1dd13f95194806bc59fb962b0af301ec005fe2d"
   },
   {
     "path": "GRAFIK/EIFELN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/lattice-tower.webp",
+    "source": "art/illustration-eifeln.webp",
+    "detailSource": "art/lattice-tower.webp",
     "truecolor": "hd/GRAFIK/EIFELN.png",
     "preview": "browser/previews/de/GRAFIK/EIFELN.png",
     "file": "pack/GRAFIK/EIFELN.BMP",
-    "sha256": "cf682602cc685c8d51f3d5370a1eece5e846041e608e2451512d60655ec9ffc6"
+    "sha256": "550cb37e6ff9265722461e6b25783eaa97b2b1d4952afc885605f40773d72c90"
   },
   {
     "path": "GRAFIK/EIFELV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/lattice-tower.webp",
+    "source": "art/illustration-eifelv.webp",
+    "detailSource": "art/lattice-tower.webp",
     "truecolor": "hd/GRAFIK/EIFELV.png",
     "preview": "browser/previews/de/GRAFIK/EIFELV.png",
     "file": "pack/GRAFIK/EIFELV.BMP",
-    "sha256": "af472de5d991fc3e75febeccc99afe6cf874da6b745795aa4537b96b6c621f00"
+    "sha256": "721520a7af5cc49d4cb857d7694a47234de3a503352e6a23f9e77f3936689a03"
   },
   {
     "path": "GRAFIK/ERDBEBEN.BMP",
@@ -1613,7 +1622,7 @@
     "truecolor": "hd/GRAFIK/ERDBEBEN.png",
     "preview": "browser/previews/de/GRAFIK/ERDBEBEN.png",
     "file": "pack/GRAFIK/ERDBEBEN.BMP",
-    "sha256": "31c452e1837cec3e21be3e5226f92ea8aeaed090e8837f524ba964f7a55acd5b"
+    "sha256": "8356b63a906d73ee5ebd862e7f783a92e57d35c1516346f2da40d357e60a567d"
   },
   {
     "path": "GRAFIK/EXITBUPR.BMP",
@@ -1648,7 +1657,7 @@
     "truecolor": "hd/GRAFIK/EXPLOS.png",
     "preview": "browser/previews/de/GRAFIK/EXPLOS.png",
     "file": "pack/GRAFIK/EXPLOS.BMP",
-    "sha256": "0881629699bd895421cc987356e1d08c50eff703e219642d194173fb8579833e"
+    "sha256": "0611701a680cf71a23ae82c11133c7b8d94409ec05296fe47ffc03c4169526f3"
   },
   {
     "path": "GRAFIK/FONT.BMP",
@@ -1665,37 +1674,40 @@
     "path": "GRAFIK/FREI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/liberty-statue.webp",
+    "source": "art/illustration-frei.webp",
+    "detailSource": "art/liberty-statue.webp",
     "truecolor": "hd/GRAFIK/FREI.png",
     "preview": "browser/previews/de/GRAFIK/FREI.png",
     "file": "pack/GRAFIK/FREI.BMP",
-    "sha256": "8878f93828b1e21f9726fec30c82367bca7c64bee082491c25c986404c41b3f7"
+    "sha256": "9cf493b7723c333b0f406fe5aacbce8781d273d0b38d8b465b12a58af36d5bc4"
   },
   {
     "path": "GRAFIK/FREIN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/liberty-statue.webp",
+    "source": "art/illustration-frein.webp",
+    "detailSource": "art/liberty-statue.webp",
     "truecolor": "hd/GRAFIK/FREIN.png",
     "preview": "browser/previews/de/GRAFIK/FREIN.png",
     "file": "pack/GRAFIK/FREIN.BMP",
-    "sha256": "48783c03ed383baa26aeae980e64e557c6c16ee81d7910a74f59e0b67d003976"
+    "sha256": "5952265bac9103a52d25986b1a0d5e593f38a92ff78b1a640432f852e4b93fb3"
   },
   {
     "path": "GRAFIK/FREIV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/liberty-statue.webp",
+    "source": "art/illustration-freiv.webp",
+    "detailSource": "art/liberty-statue.webp",
     "truecolor": "hd/GRAFIK/FREIV.png",
     "preview": "browser/previews/de/GRAFIK/FREIV.png",
     "file": "pack/GRAFIK/FREIV.BMP",
-    "sha256": "cf08b904a10f05e6025dd0a72cf068f91ab9dee9dc8c0b02f436cd63f8ba34c4"
+    "sha256": "22950df076f2d3866dfafa07ec59b514a0d5673fc2d1dc46c8be9f218a3d2f10"
   },
   {
     "path": "GRAFIK/GELD.BMP",
@@ -1707,7 +1719,7 @@
     "truecolor": "hd/GRAFIK/GELD.png",
     "preview": "browser/previews/de/GRAFIK/GELD.png",
     "file": "pack/GRAFIK/GELD.BMP",
-    "sha256": "0788fc7f6ebad6a7fd761b2b85680691cdfc31c165c578c07837cefef8078e05"
+    "sha256": "32f84a27c6258b6cf634729763545342f945fdb8e8bb2f3c2d1eb06c1543eb34"
   },
   {
     "path": "GRAFIK/GELDB1PR.BMP",
@@ -2090,7 +2102,7 @@
     "truecolor": "hd/GRAFIK/HAI.png",
     "preview": "browser/previews/de/GRAFIK/HAI.png",
     "file": "pack/GRAFIK/HAI.BMP",
-    "sha256": "7f989c43daf326b002f401b48564032a20cfcc223f0de0cb49467199b9af468b"
+    "sha256": "9a6bf6d749527b2dd9ca63b4652b79d36b0e6549bac9d0a2ecce1552a3b32242"
   },
   {
     "path": "GRAFIK/HELP.BMP",
@@ -2242,37 +2254,40 @@
     "path": "GRAFIK/KAMERA2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-kamera2.webp",
+    "detailSource": "art/moai.webp",
     "truecolor": "hd/GRAFIK/KAMERA2.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2.png",
     "file": "pack/GRAFIK/KAMERA2.BMP",
-    "sha256": "3f89c0661ce6ffe730593a004898552e68177659d0ac2ebb49a0d39bbc9c9879"
+    "sha256": "47256bcd3153e00efb3f11ad50b8210e6efbfcb28f663bfff03e0cf8adace297"
   },
   {
     "path": "GRAFIK/KAMERA2A.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-kamera2a.webp",
+    "detailSource": "art/moai.webp",
     "truecolor": "hd/GRAFIK/KAMERA2A.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2A.png",
     "file": "pack/GRAFIK/KAMERA2A.BMP",
-    "sha256": "ad41c5d62e7c5228d23a85284aec1e19dbbe39405ce1451a5c783e855648697e"
+    "sha256": "247c62b3170aeaa4e1cc33b79491cda9188f206e427ff3844f1ffbda98ffbf2b"
   },
   {
     "path": "GRAFIK/KAMERA2B.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-kamera2b.webp",
+    "detailSource": "art/moai.webp",
     "truecolor": "hd/GRAFIK/KAMERA2B.png",
     "preview": "browser/previews/de/GRAFIK/KAMERA2B.png",
     "file": "pack/GRAFIK/KAMERA2B.BMP",
-    "sha256": "6971069cbbcb115ce1fee70faa3da8627af5627eddef854e17b74ece962de4a0"
+    "sha256": "0adc00135cca16d63ea3eeb234405a7ffa4924f2586b2c397dfb0ec7557233ce"
   },
   {
     "path": "GRAFIK/KANNWEG.BMP",
@@ -2611,7 +2626,7 @@
     "truecolor": "hd/GRAFIK/MSBIKINI.png",
     "preview": "browser/previews/de/GRAFIK/MSBIKINI.png",
     "file": "pack/GRAFIK/MSBIKINI.BMP",
-    "sha256": "b020dc15bb50e966cd7d36cbdf77ced5a60d7be42200f7904920145ff5849259"
+    "sha256": "a69ea1f02cd850d662271bfac62f37b7746f5a453cd8c3621ebb259c4d1ffecc"
   },
   {
     "path": "GRAFIK/NHBIGSTO.BMP",
@@ -2623,7 +2638,7 @@
     "truecolor": "hd/GRAFIK/NHBIGSTO.png",
     "preview": "browser/previews/de/GRAFIK/NHBIGSTO.png",
     "file": "pack/GRAFIK/NHBIGSTO.BMP",
-    "sha256": "75b8c08af5c86026294bf5aeabeb04f4cc779c574125dd5b0bce8fef99b3663a"
+    "sha256": "8623d4a46bc41bdd6a0a950bdbaa452ae535e65cdf9805bce72d28386b70ea2d"
   },
   {
     "path": "GRAFIK/NHCASINO.BMP",
@@ -2635,7 +2650,7 @@
     "truecolor": "hd/GRAFIK/NHCASINO.png",
     "preview": "browser/previews/de/GRAFIK/NHCASINO.png",
     "file": "pack/GRAFIK/NHCASINO.BMP",
-    "sha256": "546c32a1a6a65543a506f6fa5013b67304503bb5cb36ab9b5c062d422298dd2d"
+    "sha256": "8fd5dd93c4a906d2464c08a4d5b620489ff170fabd259d3d915f5fb3d23df07d"
   },
   {
     "path": "GRAFIK/NHCLUB1.BMP",
@@ -2647,7 +2662,7 @@
     "truecolor": "hd/GRAFIK/NHCLUB1.png",
     "preview": "browser/previews/de/GRAFIK/NHCLUB1.png",
     "file": "pack/GRAFIK/NHCLUB1.BMP",
-    "sha256": "261b574ef1027a18d9cdfd5163e052394d2848272d6871954ff7a00baeed83b0"
+    "sha256": "72f719023c7233cf917c2d235322deab599298d3a6e9cc679e8a250ac8f6ef70"
   },
   {
     "path": "GRAFIK/NHCLUB2.BMP",
@@ -2659,7 +2674,7 @@
     "truecolor": "hd/GRAFIK/NHCLUB2.png",
     "preview": "browser/previews/de/GRAFIK/NHCLUB2.png",
     "file": "pack/GRAFIK/NHCLUB2.BMP",
-    "sha256": "df84796d0a1d2ceec9a6d1dd430267965124a553baa7147d675444c451028f08"
+    "sha256": "cd5940ec2eb594a46dccfce7309a5747417de183823735c76c035f4029f130a8"
   },
   {
     "path": "GRAFIK/NHFLUG1.BMP",
@@ -2671,7 +2686,7 @@
     "truecolor": "hd/GRAFIK/NHFLUG1.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG1.png",
     "file": "pack/GRAFIK/NHFLUG1.BMP",
-    "sha256": "6760096e81b1388d5c8541639953f94951c1f466785381e488443b7a04818224"
+    "sha256": "21eb389a51e4a01d9b897569185f53fb8260ccb6be110a13e59d8fad77f141ca"
   },
   {
     "path": "GRAFIK/NHFLUG2.BMP",
@@ -2683,7 +2698,7 @@
     "truecolor": "hd/GRAFIK/NHFLUG2.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG2.png",
     "file": "pack/GRAFIK/NHFLUG2.BMP",
-    "sha256": "567cadbb2f1202505c327a0555a160c5b1bf22bc320cdd5873c28476ea669a4b"
+    "sha256": "f9894dd94bd47b6c014cc63a1c0c756e8584b29ac756904a0c557465d77a27df"
   },
   {
     "path": "GRAFIK/NHFLUG3.BMP",
@@ -2695,7 +2710,7 @@
     "truecolor": "hd/GRAFIK/NHFLUG3.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG3.png",
     "file": "pack/GRAFIK/NHFLUG3.BMP",
-    "sha256": "112672acb76861a43a36820cf0f1d3adc1df9de14271dcb49c5fd98412eb7015"
+    "sha256": "226f1b4f9f631db627049c4e51c78783bf5da7ad7d8c59dfa6f1b465a956ca43"
   },
   {
     "path": "GRAFIK/NHFLUG4.BMP",
@@ -2707,7 +2722,7 @@
     "truecolor": "hd/GRAFIK/NHFLUG4.png",
     "preview": "browser/previews/de/GRAFIK/NHFLUG4.png",
     "file": "pack/GRAFIK/NHFLUG4.BMP",
-    "sha256": "2605f15b4c2c88ce591566fce431d278d887a24756786ca5aed206ce516f3844"
+    "sha256": "4ffee258bb084e70e4622a800aa9edce5c880f9b6567d2565072a582d24d68a8"
   },
   {
     "path": "GRAFIK/NHGOURME.BMP",
@@ -2719,7 +2734,7 @@
     "truecolor": "hd/GRAFIK/NHGOURME.png",
     "preview": "browser/previews/de/GRAFIK/NHGOURME.png",
     "file": "pack/GRAFIK/NHGOURME.BMP",
-    "sha256": "10061e86864cb60224fb5602ffa89d68b6341c109670062de572ff8ee1c330a7"
+    "sha256": "012c187ed02a30ed9d20953b3748052a2ad5875230de9e60ced4fbeacde2f017"
   },
   {
     "path": "GRAFIK/NHHAFEN1.BMP",
@@ -2731,7 +2746,7 @@
     "truecolor": "hd/GRAFIK/NHHAFEN1.png",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN1.png",
     "file": "pack/GRAFIK/NHHAFEN1.BMP",
-    "sha256": "d070087ea7b8bb824ea3c20a4224b811c4e5af0e891028c3c1361fcacbac7312"
+    "sha256": "17fb63850b58b3443bcafdf1361fd4b0f7324b0a8e1c68cf467f370c2c1a6155"
   },
   {
     "path": "GRAFIK/NHHAFEN2.BMP",
@@ -2743,7 +2758,7 @@
     "truecolor": "hd/GRAFIK/NHHAFEN2.png",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN2.png",
     "file": "pack/GRAFIK/NHHAFEN2.BMP",
-    "sha256": "100196fcdb09bd2a14278f6941c44f211c42ce9c711bc843b26cbdcf3adb21cf"
+    "sha256": "d9d63e8a1b7cb84586d628087ae0b0214fc0f06af11561426540048b60435bb3"
   },
   {
     "path": "GRAFIK/NHHOTEL1.BMP",
@@ -2755,7 +2770,7 @@
     "truecolor": "hd/GRAFIK/NHHOTEL1.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL1.png",
     "file": "pack/GRAFIK/NHHOTEL1.BMP",
-    "sha256": "51292519d5e8f770c1fcecfd4ed5c8e2ea27bb87a805e97bfc2ba5ccef16e260"
+    "sha256": "5d098718a28793d11908f99dd0e6e1663719ea16b6441ed50cace405593b5e08"
   },
   {
     "path": "GRAFIK/NHHOTEL2.BMP",
@@ -2767,7 +2782,7 @@
     "truecolor": "hd/GRAFIK/NHHOTEL2.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL2.png",
     "file": "pack/GRAFIK/NHHOTEL2.BMP",
-    "sha256": "e3624ce81ab34e54e2631644508508a90d79fa8bae97d7f5503f87030b15ac4c"
+    "sha256": "a0d577e0a0c5b1bec33b5f9503080a85cd094728d5e072d4743fc67c24b5d082"
   },
   {
     "path": "GRAFIK/NHHOTEL3.BMP",
@@ -2779,7 +2794,7 @@
     "truecolor": "hd/GRAFIK/NHHOTEL3.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL3.png",
     "file": "pack/GRAFIK/NHHOTEL3.BMP",
-    "sha256": "c2d56124066b422e434662d7cb67c6de556fcac24ecfa4d75aac01359f1a0836"
+    "sha256": "6b6e8642b0ff032a8d658254f6a9b2cbc6cb83357a6db475af8ba9f9254df873"
   },
   {
     "path": "GRAFIK/NHHOTEL4.BMP",
@@ -2791,7 +2806,7 @@
     "truecolor": "hd/GRAFIK/NHHOTEL4.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL4.png",
     "file": "pack/GRAFIK/NHHOTEL4.BMP",
-    "sha256": "87ffbec815c89fb3b0d3c7d6a661a3a643be8f582569cfe48542154729bfe01d"
+    "sha256": "5c9b6c860a3cc08dc29575963d7a52d05f7d46a95231f18be2067dce8892fbff"
   },
   {
     "path": "GRAFIK/NHVILLA.BMP",
@@ -2803,7 +2818,7 @@
     "truecolor": "hd/GRAFIK/NHVILLA.png",
     "preview": "browser/previews/de/GRAFIK/NHVILLA.png",
     "file": "pack/GRAFIK/NHVILLA.BMP",
-    "sha256": "eeda3687224d417a9c4ffcd9d469a3f7beb98895f3de85140799edb8cfacf82d"
+    "sha256": "2106d58087a095a92629b5e94874f109dc84d8c11c94b9e6edd9fe303d19c5b2"
   },
   {
     "path": "GRAFIK/NHVILLA1.BMP",
@@ -2815,7 +2830,7 @@
     "truecolor": "hd/GRAFIK/NHVILLA1.png",
     "preview": "browser/previews/de/GRAFIK/NHVILLA1.png",
     "file": "pack/GRAFIK/NHVILLA1.BMP",
-    "sha256": "e85ac242e3e33c612c2fe3561c0ee613e7e9ed2606c293aa67f3a35bae5336ac"
+    "sha256": "7d29536253b166c01e3a26d8798b5a9b39f8a4c8d92665861eca06de51cb4f7a"
   },
   {
     "path": "GRAFIK/NHWASSER.BMP",
@@ -2827,7 +2842,7 @@
     "truecolor": "hd/GRAFIK/NHWASSER.png",
     "preview": "browser/previews/de/GRAFIK/NHWASSER.png",
     "file": "pack/GRAFIK/NHWASSER.BMP",
-    "sha256": "cfe9144a2186e879b9650875ca6259404983b82cb25e3c4ad8800b4855413cd4"
+    "sha256": "06d46f80d75c2ad1fc4e834fc6049dfe488c89b95001e2b03bf3fa9021e6e88d"
   },
   {
     "path": "GRAFIK/NHZOO.BMP",
@@ -2839,7 +2854,7 @@
     "truecolor": "hd/GRAFIK/NHZOO.png",
     "preview": "browser/previews/de/GRAFIK/NHZOO.png",
     "file": "pack/GRAFIK/NHZOO.BMP",
-    "sha256": "e4b352039f76e10cb68af6c56dfea802d3a254dfdfbbf8b9ad82918d07937df8"
+    "sha256": "b34f24950b127c0e3225fa3d9c2a3529906e2f5de23fd981073db7977ce6560d"
   },
   {
     "path": "GRAFIK/OELPEST.BMP",
@@ -2851,7 +2866,7 @@
     "truecolor": "hd/GRAFIK/OELPEST.png",
     "preview": "browser/previews/de/GRAFIK/OELPEST.png",
     "file": "pack/GRAFIK/OELPEST.BMP",
-    "sha256": "61a9fb4ab11b33d8cb8f704626298e4d5dad10b55b2f233eb1944e6babd45622"
+    "sha256": "faa8f7a30aff5cfeff5b16128e28f6264370b94fde4aef4955c5e3d35e08d4df"
   },
   {
     "path": "GRAFIK/OPTCH.BMP",
@@ -3026,37 +3041,40 @@
     "path": "GRAFIK/OSTER.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/moai.webp",
+    "source": "art/illustration-oster.webp",
+    "detailSource": "art/moai.webp",
     "truecolor": "hd/GRAFIK/OSTER.png",
     "preview": "browser/previews/de/GRAFIK/OSTER.png",
     "file": "pack/GRAFIK/OSTER.BMP",
-    "sha256": "b436f77b612f70f541c19a8ad11296eda843bd4e6d4c5a87b45f3e8b8b739056"
+    "sha256": "2bf6216124f959af7c48139381b5b67ee5884ac2a032b1399f2a2f38f9dbdd2b"
   },
   {
     "path": "GRAFIK/OSTERN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/moai.webp",
+    "source": "art/illustration-ostern.webp",
+    "detailSource": "art/moai.webp",
     "truecolor": "hd/GRAFIK/OSTERN.png",
     "preview": "browser/previews/de/GRAFIK/OSTERN.png",
     "file": "pack/GRAFIK/OSTERN.BMP",
-    "sha256": "8cffd7a109ac2d027af1513fe58f6c949681addd16541fa0b2ed73c2f3f330a7"
+    "sha256": "b11ebeeffcefe81546930a92edc8908fa2374fae5b4c7fabe3f3b961fa7e4244"
   },
   {
     "path": "GRAFIK/OSTERV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/moai.webp",
+    "source": "art/illustration-osterv.webp",
+    "detailSource": "art/moai.webp",
     "truecolor": "hd/GRAFIK/OSTERV.png",
     "preview": "browser/previews/de/GRAFIK/OSTERV.png",
     "file": "pack/GRAFIK/OSTERV.BMP",
-    "sha256": "b8943d4d81b4efcdbf808ea2f75c6e7f4ef0b8132f2652c9cf801be7a7349acd"
+    "sha256": "860fa92240c0b99584e7fe4c2f9e30ccce71bdb10586d79617d97a3dd0c87e39"
   },
   {
     "path": "GRAFIK/PAUSE1.BMP",
@@ -3075,37 +3093,37 @@
     "path": "GRAFIK/PIRANIA.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-pirania.webp",
     "truecolor": "hd/GRAFIK/PIRANIA.png",
     "preview": "browser/previews/de/GRAFIK/PIRANIA.png",
     "file": "pack/GRAFIK/PIRANIA.BMP",
-    "sha256": "fe5b7d626c6c9e50683ee90fca96278554c3695b2053c4137bcf70c64305a205"
+    "sha256": "15cd0e24d18395d7e33b67eb4c8428c91aef8205d484bc1975116f86d6b664de"
   },
   {
     "path": "GRAFIK/PIRANIGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-piranigw.webp",
     "truecolor": "hd/GRAFIK/PIRANIGW.png",
     "preview": "browser/previews/de/GRAFIK/PIRANIGW.png",
     "file": "pack/GRAFIK/PIRANIGW.BMP",
-    "sha256": "d66d5c2bab98979f47203b4f3b9e8865b89644af5ab197f7f1467e244d2c7815"
+    "sha256": "ac1e73572b14cb8faa495b2772a9792756d60a687b080669c5ff6f559a82c18a"
   },
   {
     "path": "GRAFIK/PIRANISZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-piranisz.webp",
     "truecolor": "hd/GRAFIK/PIRANISZ.png",
     "preview": "browser/previews/de/GRAFIK/PIRANISZ.png",
     "file": "pack/GRAFIK/PIRANISZ.BMP",
-    "sha256": "207daaf706931e8a81379c712957bad38ff07c36048a8366f1bebb38db2037b8"
+    "sha256": "78685b70ef5898fd06d98ca6fa3c47e1a93282906580a8c2aa505d1d5e6b0395"
   },
   {
     "path": "GRAFIK/POOLUNF.BMP",
@@ -3117,7 +3135,7 @@
     "truecolor": "hd/GRAFIK/POOLUNF.png",
     "preview": "browser/previews/de/GRAFIK/POOLUNF.png",
     "file": "pack/GRAFIK/POOLUNF.BMP",
-    "sha256": "6b771a66e867fe5bf75eda8d800a112f54f82037c6d761c82602818ca0cb3b32"
+    "sha256": "a90bfc70db3711c6a228bee7fd208c04f3731bfc58d070ae1d4060035789dd3a"
   },
   {
     "path": "GRAFIK/PROZENT.BMP",
@@ -3145,73 +3163,79 @@
     "path": "GRAFIK/PYARAMI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-pyarami.webp",
+    "detailSource": "art/pyramid.webp",
     "truecolor": "hd/GRAFIK/PYARAMI.png",
     "preview": "browser/previews/de/GRAFIK/PYARAMI.png",
     "file": "pack/GRAFIK/PYARAMI.BMP",
-    "sha256": "6d11b1c784ea98b3ccb1b02bb23dbec1d9ef8f7dafc1076b59cfacf8bf3d368e"
+    "sha256": "a446e7059160654a3a456ec1984e82fae9f658c66cc69fa79f5b72c048d0c80e"
   },
   {
     "path": "GRAFIK/PYARAMIN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-pyaramin.webp",
+    "detailSource": "art/pyramid.webp",
     "truecolor": "hd/GRAFIK/PYARAMIN.png",
     "preview": "browser/previews/de/GRAFIK/PYARAMIN.png",
     "file": "pack/GRAFIK/PYARAMIN.BMP",
-    "sha256": "8f66d4b529143b7058f0c2074ec53ad797dd5ef09b460415a196de4af9b3c586"
+    "sha256": "8a065f0816b4f533d7d7f607bf7d36059395d7c3197c2706bb752f9089023af1"
   },
   {
     "path": "GRAFIK/PYARAMIV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-pyaramiv.webp",
+    "detailSource": "art/pyramid.webp",
     "truecolor": "hd/GRAFIK/PYARAMIV.png",
     "preview": "browser/previews/de/GRAFIK/PYARAMIV.png",
     "file": "pack/GRAFIK/PYARAMIV.BMP",
-    "sha256": "5e55864ce2a54a13d57955bd97caccf2ea40fe560f8eb207d1c57d73baec3249"
+    "sha256": "b760d41d646f734252eacebb396d83f56f84cfdc0dd57b1a5a48ca625858ef4c"
   },
   {
     "path": "GRAFIK/PYRAMI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/pyramid.webp",
+    "source": "art/illustration-pyrami.webp",
+    "detailSource": "art/pyramid.webp",
     "truecolor": "hd/GRAFIK/PYRAMI.png",
     "preview": "browser/previews/de/GRAFIK/PYRAMI.png",
     "file": "pack/GRAFIK/PYRAMI.BMP",
-    "sha256": "a9a96e2259c16172274cd137b8ed6bf744d253b3b48864848565207ec4726548"
+    "sha256": "a446e7059160654a3a456ec1984e82fae9f658c66cc69fa79f5b72c048d0c80e"
   },
   {
     "path": "GRAFIK/PYRAMIN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/pyramid.webp",
+    "source": "art/illustration-pyramin.webp",
+    "detailSource": "art/pyramid.webp",
     "truecolor": "hd/GRAFIK/PYRAMIN.png",
     "preview": "browser/previews/de/GRAFIK/PYRAMIN.png",
     "file": "pack/GRAFIK/PYRAMIN.BMP",
-    "sha256": "89a61787849d8c0855821474e75da959bd1998c6b5fcc12604654845950c49f4"
+    "sha256": "8a065f0816b4f533d7d7f607bf7d36059395d7c3197c2706bb752f9089023af1"
   },
   {
     "path": "GRAFIK/PYRAMIV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/pyramid.webp",
+    "source": "art/illustration-pyramiv.webp",
+    "detailSource": "art/pyramid.webp",
     "truecolor": "hd/GRAFIK/PYRAMIV.png",
     "preview": "browser/previews/de/GRAFIK/PYRAMIV.png",
     "file": "pack/GRAFIK/PYRAMIV.BMP",
-    "sha256": "37657b749f2efd1a3f9d4a3a93f09817b905751ef0838c18e4a4a738c910e689"
+    "sha256": "b760d41d646f734252eacebb396d83f56f84cfdc0dd57b1a5a48ca625858ef4c"
   },
   {
     "path": "GRAFIK/RECHTECK.BMP",
@@ -3234,7 +3258,7 @@
     "truecolor": "hd/GRAFIK/RUFDOOF.png",
     "preview": "browser/previews/de/GRAFIK/RUFDOOF.png",
     "file": "pack/GRAFIK/RUFDOOF.BMP",
-    "sha256": "104d7ee98d1ff5a6eaf2888f7bcd1d5a69b0eedf29980f40692e0fd54645ebcb"
+    "sha256": "95a767ca8c6248ace4622c6cdffc72ceda924e0e464ad229236c68806dedcc6b"
   },
   {
     "path": "GRAFIK/SABAU.BMP",
@@ -3246,19 +3270,19 @@
     "truecolor": "hd/GRAFIK/SABAU.png",
     "preview": "browser/previews/de/GRAFIK/SABAU.png",
     "file": "pack/GRAFIK/SABAU.BMP",
-    "sha256": "dfc1595bb9d48ece7952267cc714e601ef4076ff2aaf53b77014ce5f8575b5fe"
+    "sha256": "0265c33d743c6f0d1b06f8991a5f46f6481013cde93bce3ead8017aa3634c3c4"
   },
   {
     "path": "GRAFIK/SABAUGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sabaugw.webp",
     "truecolor": "hd/GRAFIK/SABAUGW.png",
     "preview": "browser/previews/de/GRAFIK/SABAUGW.png",
     "file": "pack/GRAFIK/SABAUGW.BMP",
-    "sha256": "5a89faa938ba5bbd92cd3ab1944e8f13077324741549d29f420b5392a7ab21e1"
+    "sha256": "93822ee982110cef6a14f51714cf63eaddc4a5fc6a72e0e3001dd0a0ed3aadab"
   },
   {
     "path": "GRAFIK/SABAUSZ.BMP",
@@ -3270,7 +3294,7 @@
     "truecolor": "hd/GRAFIK/SABAUSZ.png",
     "preview": "browser/previews/de/GRAFIK/SABAUSZ.png",
     "file": "pack/GRAFIK/SABAUSZ.BMP",
-    "sha256": "014b9d0e177542363f5ef3a179071234a5f6441f470b91a96b4a289fa0275040"
+    "sha256": "89f0f9eff91e5a605dd0ac445e961d104333156f1aea5676c175b98f1700cd66"
   },
   {
     "path": "GRAFIK/SABOMB.BMP",
@@ -3282,31 +3306,31 @@
     "truecolor": "hd/GRAFIK/SABOMB.png",
     "preview": "browser/previews/de/GRAFIK/SABOMB.png",
     "file": "pack/GRAFIK/SABOMB.BMP",
-    "sha256": "ad41bcca4ea7a87fcbc93c83be82f85f27691b7f1c65a3235b17ab52dc4f442a"
+    "sha256": "84febdbc786a5ea1e5740ccefd6dfa1d273f3d0003bf0bfa5a411f6574956635"
   },
   {
     "path": "GRAFIK/SABOMBGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sabombgw.webp",
     "truecolor": "hd/GRAFIK/SABOMBGW.png",
     "preview": "browser/previews/de/GRAFIK/SABOMBGW.png",
     "file": "pack/GRAFIK/SABOMBGW.BMP",
-    "sha256": "59750e595a735317f02b536c2c95d4a2a71bbc38c9693cacf2183fd14ce95a28"
+    "sha256": "c66376d333cb75de7cb042f2ab401c5ab902549c3eac88865bbb91b651260aab"
   },
   {
     "path": "GRAFIK/SABOMBSZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sabombsz.webp",
     "truecolor": "hd/GRAFIK/SABOMBSZ.png",
     "preview": "browser/previews/de/GRAFIK/SABOMBSZ.png",
     "file": "pack/GRAFIK/SABOMBSZ.BMP",
-    "sha256": "dab4d8c444710e30ddf3d96db63fd5520dff331005b93f6a3722d3d04b6b5ed5"
+    "sha256": "60bb0c12856b27c42e5e8214ad6e9f8cf68af40333c7db964a14a59e83d1b0e2"
   },
   {
     "path": "GRAFIK/SABOWIN2.BMP",
@@ -3359,25 +3383,25 @@
     "path": "GRAFIK/SAGEGLUE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sageglue.webp",
     "truecolor": "hd/GRAFIK/SAGEGLUE.png",
     "preview": "browser/previews/de/GRAFIK/SAGEGLUE.png",
     "file": "pack/GRAFIK/SAGEGLUE.BMP",
-    "sha256": "3852dd49d679537b2eafcf99d9486beaf698ad23f0444b57a1b4b402662e380c"
+    "sha256": "8b0fd72d2c2f497478933b625195132e474eb6b72dc0fafe6ddc80c3ff9aaa75"
   },
   {
     "path": "GRAFIK/SAGEHEIM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sageheim.webp",
     "truecolor": "hd/GRAFIK/SAGEHEIM.png",
     "preview": "browser/previews/de/GRAFIK/SAGEHEIM.png",
     "file": "pack/GRAFIK/SAGEHEIM.BMP",
-    "sha256": "27cefe82964f48dd8a9a27a15dacc00fe1cef488cbbface564c934489733c332"
+    "sha256": "c22b931b88e02a2c93829fd5a45c8b0df7d92f03d68736bb709777ba50c56d00"
   },
   {
     "path": "GRAFIK/SAGELDWE.BMP",
@@ -3389,7 +3413,7 @@
     "truecolor": "hd/GRAFIK/SAGELDWE.png",
     "preview": "browser/previews/de/GRAFIK/SAGELDWE.png",
     "file": "pack/GRAFIK/SAGELDWE.BMP",
-    "sha256": "e083149772dff6555dce5de6a0463121e607a7471dc31a5d5c19ba944aa465c2"
+    "sha256": "8859ca4cc187c74dbea560f8de5db0758adc83b801c1ca846f8a31235d4f927a"
   },
   {
     "path": "GRAFIK/SAHAI.BMP",
@@ -3401,43 +3425,43 @@
     "truecolor": "hd/GRAFIK/SAHAI.png",
     "preview": "browser/previews/de/GRAFIK/SAHAI.png",
     "file": "pack/GRAFIK/SAHAI.BMP",
-    "sha256": "cf0a2b47e59a1c9c6226395b42ad2678b2a5474111f1ebb7661c2f7e4900e72b"
+    "sha256": "f2db30c4b6fe011014d806155348b90d9ad2671e223fe379aac93c6ade3db59a"
   },
   {
     "path": "GRAFIK/SAHAIGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sahaigw.webp",
     "truecolor": "hd/GRAFIK/SAHAIGW.png",
     "preview": "browser/previews/de/GRAFIK/SAHAIGW.png",
     "file": "pack/GRAFIK/SAHAIGW.BMP",
-    "sha256": "01c8b3ead2635d06e62cd4c751be2dc3fb41d1c14cedc0cbfc9bc333280f988d"
+    "sha256": "eec17030038953e1aeb0ad07b81197dca823854164ef8436640be95f2b02154d"
   },
   {
     "path": "GRAFIK/SAHAISZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sahaisz.webp",
     "truecolor": "hd/GRAFIK/SAHAISZ.png",
     "preview": "browser/previews/de/GRAFIK/SAHAISZ.png",
     "file": "pack/GRAFIK/SAHAISZ.BMP",
-    "sha256": "592a7044404b9471b22b4a83fc387691013c7f68e2d2c55b71b8187a5021fac4"
+    "sha256": "f3e97d1caf6a2548905f0651ebe6b40e8ca14f2c08aef45d8be9317855b5a029"
   },
   {
     "path": "GRAFIK/SAHAITAU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sahaitau.webp",
     "truecolor": "hd/GRAFIK/SAHAITAU.png",
     "preview": "browser/previews/de/GRAFIK/SAHAITAU.png",
     "file": "pack/GRAFIK/SAHAITAU.BMP",
-    "sha256": "733dd90991c21014d630aa99887b5ec3e20059daf9b9018e3b7940c4a27ab540"
+    "sha256": "85ed3db5bebb458a9f1fb346f6ab6a6b40c65a806135530aebc037fe20bbf7e2"
   },
   {
     "path": "GRAFIK/SAMENU.BMP",
@@ -3461,19 +3485,19 @@
     "truecolor": "hd/GRAFIK/SAOELAUF.png",
     "preview": "browser/previews/de/GRAFIK/SAOELAUF.png",
     "file": "pack/GRAFIK/SAOELAUF.BMP",
-    "sha256": "2f75951059070c872f816167bab5c1c591220f21f780080c859d8274302837ed"
+    "sha256": "a207714e47210109d3c5891a841991c6d33426c671c4a6f006c38283df60d948"
   },
   {
     "path": "GRAFIK/SAPIRAGW.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sapiragw.webp",
     "truecolor": "hd/GRAFIK/SAPIRAGW.png",
     "preview": "browser/previews/de/GRAFIK/SAPIRAGW.png",
     "file": "pack/GRAFIK/SAPIRAGW.BMP",
-    "sha256": "e2d34899174226271b515fe389917f55ad51a979554fd4d475607e8d4ca2d3f3"
+    "sha256": "4e060adc118f19ea7a3ba9cbae689b9c5cbe4ae11f789de06ec522b947bd713c"
   },
   {
     "path": "GRAFIK/SAPIRANH.BMP",
@@ -3485,19 +3509,19 @@
     "truecolor": "hd/GRAFIK/SAPIRANH.png",
     "preview": "browser/previews/de/GRAFIK/SAPIRANH.png",
     "file": "pack/GRAFIK/SAPIRANH.BMP",
-    "sha256": "ab98b9bd5c2a40f524436be7ee35bb25e2f238aba5f220901915c731f13bb0fb"
+    "sha256": "ff64d7f5c64861b0cfb24d54b833553980ffb0f8d75bf463d364f10c95435491"
   },
   {
     "path": "GRAFIK/SAPIRASZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sapirasz.webp",
     "truecolor": "hd/GRAFIK/SAPIRASZ.png",
     "preview": "browser/previews/de/GRAFIK/SAPIRASZ.png",
     "file": "pack/GRAFIK/SAPIRASZ.BMP",
-    "sha256": "6f9dd2eadef09fe0ffba5644b98938029d6d2d0ae0fab81aa55dcb17be692b94"
+    "sha256": "12fd89d736a260e1a978ddcb643fbbbbc994ad47ca93d647ee62a95bab5040ca"
   },
   {
     "path": "GRAFIK/SARATTE.BMP",
@@ -3509,7 +3533,7 @@
     "truecolor": "hd/GRAFIK/SARATTE.png",
     "preview": "browser/previews/de/GRAFIK/SARATTE.png",
     "file": "pack/GRAFIK/SARATTE.BMP",
-    "sha256": "4715a4e4811c97825597ec85c941ede67b48de619ef64e444d23637563676ecf"
+    "sha256": "3d4596c690f966f30153feb4c5cd81d9f26fbd77b801f612a1254af7a017d394"
   },
   {
     "path": "GRAFIK/SARUF.BMP",
@@ -3521,7 +3545,7 @@
     "truecolor": "hd/GRAFIK/SARUF.png",
     "preview": "browser/previews/de/GRAFIK/SARUF.png",
     "file": "pack/GRAFIK/SARUF.BMP",
-    "sha256": "2264a69d6c420a048bddacb4c95a9fe44a34f6f069907554432c4d5b866e070b"
+    "sha256": "20f61829a667caf9d53ecc963cbef30870ee1b9639cd28bd644d96de5c4ae3d2"
   },
   {
     "path": "GRAFIK/SARUFGW.BMP",
@@ -3533,43 +3557,43 @@
     "truecolor": "hd/GRAFIK/SARUFGW.png",
     "preview": "browser/previews/de/GRAFIK/SARUFGW.png",
     "file": "pack/GRAFIK/SARUFGW.BMP",
-    "sha256": "48740c72eb9a9ab8ee43ca0dd0a79f7767770853c32a5112781b4a1a952a6252"
+    "sha256": "ad076d0c4798a44d14d2944552c48b102cc300e0b6d58f9015fe42a297b4d7e2"
   },
   {
     "path": "GRAFIK/SARUFSZ.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sarufsz.webp",
     "truecolor": "hd/GRAFIK/SARUFSZ.png",
     "preview": "browser/previews/de/GRAFIK/SARUFSZ.png",
     "file": "pack/GRAFIK/SARUFSZ.BMP",
-    "sha256": "29f955fa57646c0a7bf7e79d3df06b77dabb0bdd722c583fd8debfd05bda1960"
+    "sha256": "1906433d86dfba3859df7bcc41806ec758d6aefd9ccdc13d60b7bb0de05fc0cb"
   },
   {
     "path": "GRAFIK/SASABTYP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sasabtyp.webp",
     "truecolor": "hd/GRAFIK/SASABTYP.png",
     "preview": "browser/previews/de/GRAFIK/SASABTYP.png",
     "file": "pack/GRAFIK/SASABTYP.BMP",
-    "sha256": "17283e4f9b7b5df33fbfe5dcb96d0162fddf30553a7baf7e40c45893757ac8a1"
+    "sha256": "7062518515491d68b47db4d6af20d3ce84e21a2f8ae92c1731a7cdf15e4ec1d2"
   },
   {
     "path": "GRAFIK/SASPRENG.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-saspreng.webp",
     "truecolor": "hd/GRAFIK/SASPRENG.png",
     "preview": "browser/previews/de/GRAFIK/SASPRENG.png",
     "file": "pack/GRAFIK/SASPRENG.BMP",
-    "sha256": "7b98d660d08d971d09b7e195329f57c3f890e9aff6e3d220cbfd03bd70a6c77b"
+    "sha256": "eca71227e749146781a373ffaeb8d7c381947c3b364318bfcced67ec9354d89d"
   },
   {
     "path": "GRAFIK/SASTINK.BMP",
@@ -3581,7 +3605,7 @@
     "truecolor": "hd/GRAFIK/SASTINK.png",
     "preview": "browser/previews/de/GRAFIK/SASTINK.png",
     "file": "pack/GRAFIK/SASTINK.BMP",
-    "sha256": "b9f177dc8e1ffb4bb232d8af59ca21c0f904e8a1b918b45c5f5a43eb9f148c4f"
+    "sha256": "517b766aeda6293039ee7047a32c8429673b0d7dd3184164acfee9a8d2204874"
   },
   {
     "path": "GRAFIK/SASTRASS.BMP",
@@ -3593,19 +3617,19 @@
     "truecolor": "hd/GRAFIK/SASTRASS.png",
     "preview": "browser/previews/de/GRAFIK/SASTRASS.png",
     "file": "pack/GRAFIK/SASTRASS.BMP",
-    "sha256": "00b76a3c1bb445411cade3a72cef2ecf6ad3417a560d06dc5f85a961cb73fd6e"
+    "sha256": "45b99e837ee43435f35feb2c2cffab804983470fba2647094729e6883312e224"
   },
   {
     "path": "GRAFIK/SASTURM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-sasturm.webp",
     "truecolor": "hd/GRAFIK/SASTURM.png",
     "preview": "browser/previews/de/GRAFIK/SASTURM.png",
     "file": "pack/GRAFIK/SASTURM.BMP",
-    "sha256": "0d814b0c09f2f9126144e05f71c7bdcbb452cacf397c7fd1c983c15ad3cbe944"
+    "sha256": "7b0962b056c62aaf2840ce67c5bf619790d5d850c8a55563a06da6be778ac9d0"
   },
   {
     "path": "GRAFIK/SAUPPR.BMP",
@@ -3635,13 +3659,14 @@
     "path": "GRAFIK/SCEIFFEL.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-sceiffel.webp",
+    "detailSource": "art/lattice-tower.webp",
     "truecolor": "hd/GRAFIK/SCEIFFEL.png",
     "preview": "browser/previews/de/GRAFIK/SCEIFFEL.png",
     "file": "pack/GRAFIK/SCEIFFEL.BMP",
-    "sha256": "2b8eb2f229b114e9a49afd511ae0d8b6736eb9f18c54e698377143fc64324bd1"
+    "sha256": "f980c1c1fed3d595eb003bb2e1dd13f95194806bc59fb962b0af301ec005fe2d"
   },
   {
     "path": "GRAFIK/SCFLUGAB.BMP",
@@ -3653,79 +3678,83 @@
     "truecolor": "hd/GRAFIK/SCFLUGAB.png",
     "preview": "browser/previews/de/GRAFIK/SCFLUGAB.png",
     "file": "pack/GRAFIK/SCFLUGAB.BMP",
-    "sha256": "8b0c8c75ceb0a8b4223510beac63a28c0c89b73c0e7533e906a4ccacf2684c6d"
+    "sha256": "f4e4d47d7ea229610e1723dda478c0c27cc49b6da0255868d9aaa59b380667c5"
   },
   {
     "path": "GRAFIK/SCFREI.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
     "source": "art/illustration-scfrei.webp",
+    "detailSource": "art/liberty-statue.webp",
     "truecolor": "hd/GRAFIK/SCFREI.png",
     "preview": "browser/previews/de/GRAFIK/SCFREI.png",
     "file": "pack/GRAFIK/SCFREI.BMP",
-    "sha256": "471993a23893b7fd04e58564ff75fced17acbfcaf0d0f936b539b047c5dc7a1f"
+    "sha256": "9cf493b7723c333b0f406fe5aacbce8781d273d0b38d8b465b12a58af36d5bc4"
   },
   {
     "path": "GRAFIK/SCHAITAU.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-schaitau.webp",
     "truecolor": "hd/GRAFIK/SCHAITAU.png",
     "preview": "browser/previews/de/GRAFIK/SCHAITAU.png",
     "file": "pack/GRAFIK/SCHAITAU.BMP",
-    "sha256": "733dd90991c21014d630aa99887b5ec3e20059daf9b9018e3b7940c4a27ab540"
+    "sha256": "83589f731e1afc1a358f711aa204bb24660b2871e1dc8d6e2acedc5982230087"
   },
   {
     "path": "GRAFIK/SCHAIVOR.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-schaivor.webp",
     "truecolor": "hd/GRAFIK/SCHAIVOR.png",
     "preview": "browser/previews/de/GRAFIK/SCHAIVOR.png",
     "file": "pack/GRAFIK/SCHAIVOR.BMP",
-    "sha256": "8b83c650b492c0407941fdafc8dd6c894dbfda7f00a40d6a7393acad194d0f2d"
+    "sha256": "c3d9003be131e026e8f9d79910529ed3658eefd990a3f9250e6752f891da8dae"
   },
   {
     "path": "GRAFIK/SCHIEF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/leaning-tower.webp",
+    "source": "art/illustration-schief.webp",
+    "detailSource": "art/leaning-tower.webp",
     "truecolor": "hd/GRAFIK/SCHIEF.png",
     "preview": "browser/previews/de/GRAFIK/SCHIEF.png",
     "file": "pack/GRAFIK/SCHIEF.BMP",
-    "sha256": "f48c244a6592a42025b6be27b092d35536a3783697c4fd639c5627405f08f55b"
+    "sha256": "2ddf4868d1b161701ad9e6088eab66f6fda3e66aed377de7a2fd71c653429644"
   },
   {
     "path": "GRAFIK/SCHIEFN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/leaning-tower.webp",
+    "source": "art/illustration-schiefn.webp",
+    "detailSource": "art/leaning-tower.webp",
     "truecolor": "hd/GRAFIK/SCHIEFN.png",
     "preview": "browser/previews/de/GRAFIK/SCHIEFN.png",
     "file": "pack/GRAFIK/SCHIEFN.BMP",
-    "sha256": "395ddb0cabbc2449ec5a60a63bb0c5427c4c70f7e7182c1248e17813361063a2"
+    "sha256": "ab23cb37e650d8b6d965ef139d0a95446c3a94ddf5ec0dcedcb201d3a5a461b9"
   },
   {
     "path": "GRAFIK/SCHIEFV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/leaning-tower.webp",
+    "source": "art/illustration-schiefv.webp",
+    "detailSource": "art/leaning-tower.webp",
     "truecolor": "hd/GRAFIK/SCHIEFV.png",
     "preview": "browser/previews/de/GRAFIK/SCHIEFV.png",
     "file": "pack/GRAFIK/SCHIEFV.BMP",
-    "sha256": "04de254a19706f9a372118ae5fa57dc3bc2f0a829063fc080ddf9760956123c6"
+    "sha256": "40bff9fe26f6b0f5eb4f254d00136142d50b66132f96a7b179c392e65dc9d93e"
   },
   {
     "path": "GRAFIK/SCHLKN.BMP",
@@ -3776,25 +3805,25 @@
     "path": "GRAFIK/SCPIRANH.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-scpiranh.webp",
     "truecolor": "hd/GRAFIK/SCPIRANH.png",
     "preview": "browser/previews/de/GRAFIK/SCPIRANH.png",
     "file": "pack/GRAFIK/SCPIRANH.BMP",
-    "sha256": "8ef7ed667c33a6f9f3693a34af4349a87939b28028688825fa6bb363b1f4ed21"
+    "sha256": "dbf80e20fe6a7d5eac829389d8fc509cb1495ebd0b117f6e8bc198d6f6c95773"
   },
   {
     "path": "GRAFIK/SCRATTE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-scratte.webp",
     "truecolor": "hd/GRAFIK/SCRATTE.png",
     "preview": "browser/previews/de/GRAFIK/SCRATTE.png",
     "file": "pack/GRAFIK/SCRATTE.BMP",
-    "sha256": "bf5fe1976077fdd9101e9177a1a8d5a1ae112ff0ed80285ab7808e19915fceb2"
+    "sha256": "3d43248b41d0dbdad1e62b673c367c6cb65a9fbfe6fb26edf7cb2613dc676e12"
   },
   {
     "path": "GRAFIK/SCRBUTNO.BMP",
@@ -3950,49 +3979,49 @@
     "path": "GRAFIK/SCSABTYP.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-scsabtyp.webp",
     "truecolor": "hd/GRAFIK/SCSABTYP.png",
     "preview": "browser/previews/de/GRAFIK/SCSABTYP.png",
     "file": "pack/GRAFIK/SCSABTYP.BMP",
-    "sha256": "8af27496f004313014211222f9a789f11fb36af15aaa42efac641c6a653cde22"
+    "sha256": "6a182172eab342143cb406139afb719341ac71c50cfffa8e3311f663420ec5de"
   },
   {
     "path": "GRAFIK/SCSPRENG.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-scspreng.webp",
     "truecolor": "hd/GRAFIK/SCSPRENG.png",
     "preview": "browser/previews/de/GRAFIK/SCSPRENG.png",
     "file": "pack/GRAFIK/SCSPRENG.BMP",
-    "sha256": "67a653f26e429630baa6961545570e7be538976723c2380530f6172fd0d36e35"
+    "sha256": "8e1056408f087395b3346e2235240ea521731ae31e3a79b0d55cdc1b858bdcec"
   },
   {
     "path": "GRAFIK/SCSTINK.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-scstink.webp",
     "truecolor": "hd/GRAFIK/SCSTINK.png",
     "preview": "browser/previews/de/GRAFIK/SCSTINK.png",
     "file": "pack/GRAFIK/SCSTINK.BMP",
-    "sha256": "5f3e813a25a5fc5e4066cefe4270e0ff95f9d3c0b179f07f21b7de835c42785e"
+    "sha256": "1cdf94d6a7ba44c712a8b08badb4126c7ef66db35c2d1ae7fcd84f8a80f4bd1e"
   },
   {
     "path": "GRAFIK/SCSTURM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original illustration cropped for the native incident or landmark panel",
+    "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
     "source": "art/illustration-scsturm.webp",
     "truecolor": "hd/GRAFIK/SCSTURM.png",
     "preview": "browser/previews/de/GRAFIK/SCSTURM.png",
     "file": "pack/GRAFIK/SCSTURM.BMP",
-    "sha256": "dbf33223b3e976e0b54fa515d25c24ca3bb2c78b414d833bcab08a097d7b61c1"
+    "sha256": "0fcff2d0f80fee93a88c504278ef8af8a2bd44d51ef128dd67cd569d059a2cc4"
   },
   {
     "path": "GRAFIK/SECOND.BMP",
@@ -4010,37 +4039,40 @@
     "path": "GRAFIK/SPHINX.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/sphinx.webp",
+    "source": "art/illustration-sphinx.webp",
+    "detailSource": "art/sphinx.webp",
     "truecolor": "hd/GRAFIK/SPHINX.png",
     "preview": "browser/previews/de/GRAFIK/SPHINX.png",
     "file": "pack/GRAFIK/SPHINX.BMP",
-    "sha256": "b6eee80f715e121b8bbfcb27b3ddc2a1b663ac03a5ad77cc55e6c736414b84c2"
+    "sha256": "138516e48ca33a9d347fc8a99f1e9cb41d3bc9144f8cb536fb0761f0fc938446"
   },
   {
     "path": "GRAFIK/SPHINXN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/sphinx.webp",
+    "source": "art/illustration-sphinxn.webp",
+    "detailSource": "art/sphinx.webp",
     "truecolor": "hd/GRAFIK/SPHINXN.png",
     "preview": "browser/previews/de/GRAFIK/SPHINXN.png",
     "file": "pack/GRAFIK/SPHINXN.BMP",
-    "sha256": "7e999be4449ab7f873604ab1e650c770488fdeb178b2a5d7195983b308757170"
+    "sha256": "48dddc8b6b95e7afbf5434c86d7b04e9967045222609e20ed513b90e2036139d"
   },
   {
     "path": "GRAFIK/SPHINXV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/sphinx.webp",
+    "source": "art/illustration-sphinxv.webp",
+    "detailSource": "art/sphinx.webp",
     "truecolor": "hd/GRAFIK/SPHINXV.png",
     "preview": "browser/previews/de/GRAFIK/SPHINXV.png",
     "file": "pack/GRAFIK/SPHINXV.BMP",
-    "sha256": "c615ef1f5762fa7a04863c7dc17ef7210c85f9ff33b8fdb47607fe40b2b511b1"
+    "sha256": "93b69632e2fe6e26d185880887f11cd9b569ba463c1fbbbfbb9422baeeed1c94"
   },
   {
     "path": "GRAFIK/SPIELER.BMP",
@@ -4063,7 +4095,7 @@
     "truecolor": "hd/GRAFIK/SPPLEI.png",
     "preview": "browser/previews/de/GRAFIK/SPPLEI.png",
     "file": "pack/GRAFIK/SPPLEI.BMP",
-    "sha256": "20b8c30d9c425164def4b346d14db815f7a65724a59e461c51c18bf34f13160a"
+    "sha256": "556e767844c7dd86dd787d0a510559842385eb2f161b4c123d2dc72402a686fa"
   },
   {
     "path": "GRAFIK/SPVERK.BMP",
@@ -4075,7 +4107,7 @@
     "truecolor": "hd/GRAFIK/SPVERK.png",
     "preview": "browser/previews/de/GRAFIK/SPVERK.png",
     "file": "pack/GRAFIK/SPVERK.BMP",
-    "sha256": "c84efea116fa1b598ecd0cf59ccb800f6274dfa0e35c274a3805cdb9ee090d27"
+    "sha256": "145894e4dec20fe2c0161e5a072810e3be3eb80254a9b6eefb69a81d26a5dab9"
   },
   {
     "path": "GRAFIK/START1.BMP",
@@ -4213,7 +4245,7 @@
     "truecolor": "hd/GRAFIK/STINK.png",
     "preview": "browser/previews/de/GRAFIK/STINK.png",
     "file": "pack/GRAFIK/STINK.BMP",
-    "sha256": "9581204d4f83cac67ad864654d2b0c1d556fa51f5b34cf0516f368ff18706300"
+    "sha256": "6217e5d329fde18d5d1bb91349720455dc51dd4cff21683a4af112181b124e20"
   },
   {
     "path": "GRAFIK/STKN.BMP",
@@ -4263,37 +4295,40 @@
     "path": "GRAFIK/STONE.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/stone-circle.webp",
+    "source": "art/illustration-stone.webp",
+    "detailSource": "art/stone-circle.webp",
     "truecolor": "hd/GRAFIK/STONE.png",
     "preview": "browser/previews/de/GRAFIK/STONE.png",
     "file": "pack/GRAFIK/STONE.BMP",
-    "sha256": "864016b920725439ad226819ac3c2e11be8c38fedf6f84ae503c999dc8b6a24f"
+    "sha256": "5467cb87e9389d165c2a68a7196b9f52a6c8c0e781606faedd01ac58b3ede758"
   },
   {
     "path": "GRAFIK/STONEN.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/stone-circle.webp",
+    "source": "art/illustration-stonen.webp",
+    "detailSource": "art/stone-circle.webp",
     "truecolor": "hd/GRAFIK/STONEN.png",
     "preview": "browser/previews/de/GRAFIK/STONEN.png",
     "file": "pack/GRAFIK/STONEN.BMP",
-    "sha256": "018f4eb6430d50a73bb68cdb019818f6423d7f4f02aeebb1b0a997150bd685a1"
+    "sha256": "50e54282c93c0d500715b641366345e105ee269eb5849425f2c59e72e721ae4a"
   },
   {
     "path": "GRAFIK/STONEV.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Full-resolution landmark panel fitted to the native viewport",
     "edition": "Shared",
-    "source": "art/stone-circle.webp",
+    "source": "art/illustration-stonev.webp",
+    "detailSource": "art/stone-circle.webp",
     "truecolor": "hd/GRAFIK/STONEV.png",
     "preview": "browser/previews/de/GRAFIK/STONEV.png",
     "file": "pack/GRAFIK/STONEV.BMP",
-    "sha256": "71a1396634da2bfeb9243f80dd2c5612d56d5ea0a4938e3af98d3c52ab8d2a55"
+    "sha256": "de6290eac22945c496f0395c92e58145ab1d2a229cfe5f2c1ecf10bb739a5035"
   },
   {
     "path": "GRAFIK/STORAN.BMP",
@@ -4349,7 +4384,7 @@
     "truecolor": "hd/GRAFIK/STRKAPUT.png",
     "preview": "browser/previews/de/GRAFIK/STRKAPUT.png",
     "file": "pack/GRAFIK/STRKAPUT.BMP",
-    "sha256": "56e550204c3a068029e33b8b570891fa3ad771518a6ed56fd229ac393b276f06"
+    "sha256": "f2ba21beaba609a48c26dd194fc42ce0daa6a3d8e444bb77a6b045e1d214a910"
   },
   {
     "path": "GRAFIK/STROSA.BMP",
@@ -4427,7 +4462,7 @@
     "truecolor": "hd/GRAFIK/STURM.png",
     "preview": "browser/previews/de/GRAFIK/STURM.png",
     "file": "pack/GRAFIK/STURM.BMP",
-    "sha256": "3c3a5a25d87f4f64fe730e482e25a0a4fa131c5784ff0649620958f49c07c6e5"
+    "sha256": "977e587de396f436766c4b6c78a3481bcaabaf6fef5386126861ba6e09746b81"
   },
   {
     "path": "GRAFIK/SURFWM.BMP",
@@ -4439,7 +4474,7 @@
     "truecolor": "hd/GRAFIK/SURFWM.png",
     "preview": "browser/previews/de/GRAFIK/SURFWM.png",
     "file": "pack/GRAFIK/SURFWM.BMP",
-    "sha256": "4c295b7495f2db6ea491554a0eb88a8950dec9eeabfa97ba8451a2520ccdcffb"
+    "sha256": "c27779a691a9f2306397bcfcbc82be94ed3184330add117577ea92341808a32c"
   },
   {
     "path": "GRAFIK/TENNIS.BMP",
@@ -4451,7 +4486,7 @@
     "truecolor": "hd/GRAFIK/TENNIS.png",
     "preview": "browser/previews/de/GRAFIK/TENNIS.png",
     "file": "pack/GRAFIK/TENNIS.BMP",
-    "sha256": "1357d688202e7dc40ac3274b3bc01c2ec0f4be7d45b9fd7ed0ee378e581bb032"
+    "sha256": "a2b55798db5c3e01154f502e290c13f76719f19afa93e3f02091060aa32f5e77"
   },
   {
     "path": "GRAFIK/TIT10X76.BMP",
@@ -4757,7 +4792,7 @@
     "truecolor": "hd/GRAFIK/URLAUBER.png",
     "preview": "browser/previews/de/GRAFIK/URLAUBER.png",
     "file": "pack/GRAFIK/URLAUBER.BMP",
-    "sha256": "43c8582ca2ac16edbaf878a1d660089dd74fdf0274c6368b53d42b77b7182972"
+    "sha256": "68166f07d78aa340c36d5c487ffeb441f9cadb818cabac234f52f54a1fc7f937"
   },
   {
     "path": "GRAFIK/WASNUN.BMP",
@@ -9068,7 +9103,7 @@
     "preview": "browser/previews/en/FILMHI/ABChalle.webm",
     "poster": "browser/previews/en/FILMHI/ABChalle.png",
     "file": "english-overlay/FILMHI/ABChalle.avi",
-    "sha256": "35f3bed8f5a6fbda6cfaaf81fab1dd1713c76a34a5525e237d18b114a5b565f8"
+    "sha256": "6c6f380f97af3c154398c24108e1c6e80f5f04a0a87c6d8c5e56dfea5217b217"
   },
   {
     "path": "FILMHI/ABFries.avi",
@@ -9104,7 +9139,7 @@
     "preview": "browser/previews/en/FILMHI/ABPRWund.webm",
     "poster": "browser/previews/en/FILMHI/ABPRWund.png",
     "file": "english-overlay/FILMHI/ABPRWund.avi",
-    "sha256": "0df0fa9e6e2f829084a9f8784d623fbefd0fc135315ae01185eb54f4291af146"
+    "sha256": "be30c27119ae2f256a7ea31572316fa34668f51b38d145f634706c1651d59269"
   },
   {
     "path": "FILMLO/ABBBonly.avi",
@@ -9140,7 +9175,7 @@
     "preview": "browser/previews/en/FILMLO/ABChalle.webm",
     "poster": "browser/previews/en/FILMLO/ABChalle.png",
     "file": "english-overlay/FILMLO/ABChalle.avi",
-    "sha256": "35f3bed8f5a6fbda6cfaaf81fab1dd1713c76a34a5525e237d18b114a5b565f8"
+    "sha256": "6c6f380f97af3c154398c24108e1c6e80f5f04a0a87c6d8c5e56dfea5217b217"
   },
   {
     "path": "FILMLO/ABFries.avi",
@@ -9176,7 +9211,7 @@
     "preview": "browser/previews/en/FILMLO/ABPRWund.webm",
     "poster": "browser/previews/en/FILMLO/ABPRWund.png",
     "file": "english-overlay/FILMLO/ABPRWund.avi",
-    "sha256": "0df0fa9e6e2f829084a9f8784d623fbefd0fc135315ae01185eb54f4291af146"
+    "sha256": "be30c27119ae2f256a7ea31572316fa34668f51b38d145f634706c1651d59269"
   },
   {
     "path": "INSTALL.ICO",

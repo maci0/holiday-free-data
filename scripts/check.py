@@ -39,7 +39,10 @@ from landmark_art import FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEI
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
-from painted_art import ILLUSTRATED_PANELS, START_BACKDROPS
+from painted_art import (
+    ENDING_SCENES, ILLUSTRATED_PANELS, INCIDENT_PANELS, LANDMARK_PANELS, START_BACKDROPS,
+    fit_panel, landmark_panel, painting,
+)
 from terrain_art import (
     GROUND_TILES, RECTANGLES, RIVERS, RIVER_START, ROADS, ROAD_SLOTS, SLOPES, SLOPE_CORNERS, WATER,
     frames, group_tiles, land_tile, water_tile,
@@ -83,6 +86,7 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
         *(name for _, name, _, _ in DISTRICT_SHEETS),
     }
     artwork: set[str] = set()
+    incident_masters: set[bytes] = set()
     for row in rows:
         sources = [row[key] for key in ("source", "detailSource") if key in row]
         sheets = list(row.get("renderSheets", {}).values())
@@ -92,12 +96,28 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
             path = ROOT / filename
             assert path.is_file() and path.stat().st_size > 0, (row["path"], filename)
         artwork.update(links)
+        native = Path(row["path"])
+        stem = native.stem.upper()
+        if native.suffix.lower() == ".bmp" and stem in INCIDENT_PANELS:
+            assert row["source"] == f"art/illustration-{stem.lower()}.webp", native
+            master_path = ROOT / row["source"]
+            with Image.open(master_path) as master:
+                assert master.format == "WEBP" and master.width == master.height >= 590, native
+                incident_masters.add(hashlib.sha256(master.convert("RGB").tobytes()).digest())
+            with master_path.open("rb") as stream:
+                assert stream.read(16)[12:] == b"VP8L", native
+        if native.suffix.lower() == ".avi":
+            if stem == "PIRANHAS":
+                assert row["source"] == "art/illustration-piranisz.webp", native
+            elif stem.lower() in ENDING_SCENES:
+                assert row["source"] == f"art/{ENDING_SCENES[stem.lower()]}.webp", native
         if row["path"] == "GRAFIK/GRANIM2.BMP":
             assert set(sheets) == {f"art/{name}.webp" for name, _ in VENUE_SHEETS}
         if Path(row["path"]).stem in TERRAIN_ATLASES:
             assert row["source"] == f"art/{TERRAIN_MASTER}"
             assert row["detailSource"] == "art/terrain-materials.webp"
             assert set(sheets) == {"art/grass.webp", "art/coast.webp"}
+    assert len(incident_masters) == len(INCIDENT_PANELS), "Incident masters must be distinct"
     missing = {f"art/{name}.webp" for name in blender_sheets} - artwork
     assert not missing, f"Unlinked Blender sheets: {', '.join(sorted(missing))}"
 
@@ -552,14 +572,24 @@ def main() -> None:
                             with Image.open(ROOT / row["source"]) as master:
                                 assert master.size == tuple(side * scale for side in image.size), path
                         if path.stem.upper() in ILLUSTRATED_PANELS:
-                            scale = ILLUSTRATED_PANELS[path.stem.upper()]
-                            with Image.open(ROOT / row["source"]) as master:
-                                assert master.size == (image.width * scale, image.height * scale), path
-                                native = master.resize(image.size, Image.Resampling.LANCZOS)
-                                expected_bitmap = native.quantize(
-                                    palette=native.quantize(colors=256), dither=Image.Dither.FLOYDSTEINBERG,
-                                )
-                                assert expected_bitmap.tobytes() == image.tobytes(), path
+                            name = path.stem.upper()
+                            if name in LANDMARK_PANELS:
+                                panel, triptych = landmark_panel(name, ROOT / "art")
+                                assert row["source"] == f"art/illustration-{name.lower()}.webp", path
+                                assert row["detailSource"] == triptych.relative_to(ROOT).as_posix(), path
+                                with Image.open(ROOT / row["source"]) as master:
+                                    assert master.size == panel.size and master.tobytes() == panel.tobytes(), path
+                                native = fit_panel(panel, image.size)
+                            else:
+                                painted = painting(name, image.size, ROOT / "art")
+                                assert painted is not None, path
+                                native, source = painted
+                                assert row["source"] == source.relative_to(ROOT).as_posix(), path
+                            expected_bitmap = native.quantize(colors=256, kmeans=2).convert("RGB")
+                            assert image.convert("RGB").tobytes() == expected_bitmap.tobytes(), path
+                            if image.size == (128, 125):
+                                edge = native.crop((124, 0, 125, 125))
+                                assert native.crop((125, 0, 128, 125)).tobytes() == edge.resize((3, 125)).tobytes(), path
                         if path.stem.upper() in SCROLL_ART | SETTINGS_ART | START_BACKDROPS | {"BUTTON", "BUTTOFF"}:
                             name = path.stem.upper()
                             if name in START_BACKDROPS:

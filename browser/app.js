@@ -315,6 +315,15 @@ async function details(row) {
     "art/fleet-renders.webp": "View 640 × 640 transport renders",
     "art/auctioneer.webp": "View auctioneer portrait (1024 × 1536)",
     "art/news-presenter.webp": "View news presenter portrait (1254 × 1254)",
+    "art/moai.webp": "View the landmark triptych",
+    "art/stone-circle.webp": "View the landmark triptych",
+    "art/lattice-tower.webp": "View the landmark triptych",
+    "art/liberty-statue.webp": "View the landmark triptych",
+    "art/leaning-tower.webp": "View the landmark triptych",
+    "art/sphinx.webp": "View the landmark triptych",
+    "art/pyramid.webp": "View the landmark triptych",
+    "art/brandenburg-gate.webp": "View the landmark triptych",
+    "art/clock-tower.webp": "View the landmark triptych",
   })[row.detailSource] || "View individual artwork";
   dialog.querySelectorAll(".render-sheet").forEach(link => link.remove());
   const renderSheets = Object.entries(row.renderSheets || {});

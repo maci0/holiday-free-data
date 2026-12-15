@@ -103,27 +103,51 @@ def decoration(tile: Image.Image, kind: int, frame: int) -> None:
         return
     if frame == 0:
         return
-    # Refit the painted lip, eyelids and brows inside their independent blits.
     scale = 4
     w, h = tile.size
-    if kind == 0:
-        opening = (5.5, 6.9, 3.2, 8.2, 4.2, 7.5)[frame-1]
-        source = (0, 1.5, 6.5, h)
-        target = (0, 1.5, opening, h)
-    elif kind == 1:
-        lid = (1.6, .8, .35, 1.25)[frame-1]
-        source = (0, 2, 5.5, h)
-        target = (0, 3.7-lid, 3.7+lid, h)
-    else:
-        lift = (.6, 1.2, 1.8, .9)[frame-1]
-        source = (0, 7.5, 12.5, h)
-        target = (0, 7.5, 12.5-lift, h)
     original = tile.resize((w*scale, h*scale), Image.Resampling.BICUBIC)
     pose = original.copy()
-    for y1, y2, top, bottom in zip(source[:-1], source[1:], target[:-1], target[1:], strict=True):
-        band = original.crop((0, round(y1*scale), w*scale, round(y2*scale)))
-        y, height = round(top*scale), round(bottom*scale)-round(top*scale)
-        pose.paste(band.resize((w*scale, height), Image.Resampling.BICUBIC), (0, y))
+    draw = ImageDraw.Draw(pose)
+
+    def points(*coords: tuple[float, float]) -> list[tuple[int, int]]:
+        return [(round(x*scale), round(y*scale)) for x, y in coords]
+
+    if kind == 0:
+        left, right, depth, teeth = (
+            (3.7, 16.2, 4.6, 1.25), (3.0, 16.8, 6.8, 1.4), (4.5, 15.5, 2.8, .6),
+            (5.7, 14.6, 7.2, .75), (4.0, 16.1, 3.9, .85), (3.4, 16.5, 5.8, 1.5),
+        )[frame-1]
+        # Keep the painted moustache, cheek and chin anchored around the moving lips.
+        draw.polygon(points((2.5, 1.7), (5.8, 2.1), (10, 2.55), (14.5, 2.3), (17.3, 1.65),
+                            (16.6, 4.25), (14.8, 6.7), (11.1, 7.9), (7.5, 7.1), (4.3, 5.2)),
+                     fill="#a95336")
+        draw.polygon(points((left, 1.5), (7.6, 1.95), (12.5, 1.95), (right, 1.5),
+                            (right-1.1, depth-.4), (12.1, depth+.85), (8.2, depth+.65),
+                            (left+1.3, depth-.6)), fill="#3f1c13")
+        draw.line(points((left+1.3, depth-.6), (8.2, depth+.65), (12.1, depth+.85), (right-1.1, depth-.4)),
+                  fill="#c47955", width=round(.8*scale), joint="curve")
+        draw.polygon(points((left+1.3, 1.65), (10.1, 1.95), (right-1.7, 1.65),
+                            (right-2.5, 1.7+teeth), (10.2, 1.85+teeth), (left+2, 1.55+teeth)),
+                     fill="#d7a274")
+    elif kind == 1:
+        closure = (.48, .83, 1, .65)[frame-1]
+        for left, right, skin, glint in ((.5, 8.5, "#98532f", "#cf8753"), (16.2, 23, "#8f4b2a", "#c77e4a")):
+            center = (left + right)/2
+            draw.polygon(points((left, 3.25), (center-2, 2.65), (center+.65, 2.65), (right, 4.45),
+                                (center+1, 5.55), (center-1.7, 5.65), (left, 4.7)), fill=skin)
+            draw.line(points((left+.15, 4.0), (center-1.8, 4.5), (center+.7, 4.6), (right-.15, 4.4)),
+                      fill="#4b2417", width=round(.85*scale), joint="curve")
+            draw.line(points((center-2.2, 5.15), (center+.5, 5.35), (right-2.5, 5.0)),
+                      fill=glint, width=round(.65*scale), joint="curve")
+        pose = Image.blend(original, pose, closure)
+    else:
+        lift = (.55, 1, 1.55, .8)[frame-1]
+        source = (0, 7.5, 12.5, h)
+        target = (0, 7.5, 12.5-lift, h)
+        for y1, y2, top, bottom in zip(source[:-1], source[1:], target[:-1], target[1:], strict=True):
+            band = original.crop((0, round(y1*scale), w*scale, round(y2*scale)))
+            y, height = round(top*scale), round(bottom*scale)-round(top*scale)
+            pose.paste(band.resize((w*scale, height), Image.Resampling.BICUBIC), (0, y))
     mask = Image.new("L", tile.size)
     if kind == 1:
         ImageDraw.Draw(mask).rectangle((1, 1, w-2, h-2), fill=255)
@@ -150,7 +174,9 @@ def auction_stage(path: Path, scale: int = 1) -> Image.Image:
                                    matrix, Image.Resampling.BICUBIC)
     if render != scale:
         actor = actor.resize((w*scale, 179*scale), Image.Resampling.LANCZOS)
-    picture.paste(actor, mask=actor)
+    alpha = actor.getchannel("A")
+    actor = actor.convert("RGB").filter(ImageFilter.UnsharpMask(radius=.65*scale, percent=55, threshold=4))
+    picture.paste(actor, mask=alpha)
     return picture
 
 

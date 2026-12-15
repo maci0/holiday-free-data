@@ -30,7 +30,7 @@ from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound
 from main_toolbar import TOOLBAR_STRIPS, application_icon, symbol, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
-from painted_art import ENDING_SCENES, START_BACKDROPS, ILLUSTRATED_PANELS, LANDMARK_PANELS, NEWS_SCENES, painting
+from painted_art import ENDING_SCENES, START_BACKDROPS, ILLUSTRATED_PANELS, LANDMARK_PANELS, fit_panel, landmark_panel, painting
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheet_hd2, flight_sheets
@@ -667,7 +667,7 @@ def build(entry: Entry) -> dict[str, object]:
             h = ACTIVITY_ATLAS_HEIGHT
         elif name == "auto":
             h = FIELD_ATLAS_HEIGHT
-        panel_scale = 4 if name.upper() in START_BACKDROPS else ILLUSTRATED_PANELS.get(name.upper(), 1)
+        panel_scale = 4 if name.upper() in START_BACKDROPS else 1
         painted = painting(name.upper(), (w * panel_scale, h * panel_scale), ART)
         if name == "aukthand":
             im, master = auction_paddles((w, h))
@@ -822,14 +822,14 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["detailSource"] = scene.relative_to(ROOT).as_posix()
             row["method"] = "Coastal start window and scenario selector with native text clearance"
-        elif name.upper() in ILLUSTRATED_PANELS:
-            assert painted is not None, name
-            master, _ = painted
+        elif name.upper() in LANDMARK_PANELS:
+            master, triptych = landmark_panel(name.upper(), ART)
             source = ART / f"illustration-{name}.webp"
             master.save(source, lossless=True)
-            im = master.resize((w, h), Image.Resampling.LANCZOS)
+            im = fit_panel(master, (w, h))
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Original illustration cropped for the native incident or landmark panel"
+            row["detailSource"] = triptych.relative_to(ROOT).as_posix()
+            row["method"] = "Full-resolution landmark panel fitted to the native viewport"
         elif painted is not None:
             im, source = painted
             row["source"] = source.relative_to(ROOT).as_posix()
@@ -930,13 +930,11 @@ def build(entry: Entry) -> dict[str, object]:
             swatch = ImageOps.expand(im, (0, 0, 96, 0))
             swatch.paste(im.crop((31, 48, 47, 96)).resize((96, 288), Image.Resampling.NEAREST), (im.width, 0))
             indexed = im.quantize(palette=swatch.quantize(colors=256), dither=Image.Dither.NONE)
-        elif name.upper() in BUILDING_PREVIEW_KINDS or name == "granim2":
+        elif name.upper() in BUILDING_PREVIEW_KINDS or name.upper() in ILLUSTRATED_PANELS or name == "granim2":
             indexed = im.quantize(colors=256, kmeans=2)
         else:
             indexed = im if im.mode == "P" else im.quantize(colors=256)
-        if name.upper() in BACKGROUNDS or (
-            painted is not None and (name.startswith(("bck", "tit")) or name.upper() in NEWS_SCENES or name.upper() in LANDMARK_PANELS or name.upper() in ILLUSTRATED_PANELS)
-        ):
+        if name.upper() in BACKGROUNDS or (painted is not None and name.startswith(("bck", "tit"))):
             indexed = im.quantize(palette=indexed, dither=Image.Dither.FLOYDSTEINBERG)
         indexed.save(path)
         if name in {"auto", "groundan", "granim2"}:
