@@ -2,28 +2,37 @@
 from collections.abc import Callable
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFont, ImageOps, ImageStat
+from PIL import Image, ImageDraw, ImageFont, ImageOps
 
-from terrain_art import (
-    GROUND_TILES, MATERIAL_COLORS, RECTANGLES, RIVERS, RIVER_START, ROADS, SLOPES,
-    SLOPE_CORNERS, WATER, WIDTH, land_material, light_grass, route_overlay, water_tile,
-)
+from terrain_art import GROUND_SLOTS, RECTANGLES, RIVERS, RIVER_START, ROAD_FRAMES, WIDTH, frames, terrain_sprite
 
 TERRAIN_ATLASES = {"GFXGROUN", "GFXGROU2", "GFXGROU3"}
 TERRAIN_MASTER = "terrain-tiles.webp"
 MASTER_SCALE = 8
-WATER_TILES = tuple(terrain * SLOPES + 16 for terrain in WATER)
-GROUND_SAMPLES = (0, SLOPES + 4, SLOPES + 8, SLOPES + 10, 3 * SLOPES + 8)
+
+
+def ground_samples(material: int) -> tuple[tuple[int, str], ...]:
+    tiles = []
+    for terrain, slope, count, _ in sorted(frames(), key=lambda frame: (frame[1] != 16, frame[1])):
+        if terrain == material:
+            name = "Flat" if slope == 16 else f"Slope {slope}"
+            for variant in range(count):
+                label = f"{name} · {variant + 1}" if count > 1 else name
+                tiles.append((GROUND_SLOTS[terrain, slope, variant], label))
+    return tuple(tiles)
+
+
 SECTIONS = (
-    ("Roads", tuple((tile, str(tile - GROUND_TILES + 1)) for tile in range(GROUND_TILES, RIVER_START))),
-    ("Rivers", tuple((RIVER_START + index, str(index + 1)) for index in range(len(RIVERS)))),
-    ("Water", tuple(zip(WATER_TILES, ("Shallow", "Deep"), strict=True))),
-    ("Land slopes", tuple(zip(GROUND_SAMPLES, ("Sand", "Grass", "Grass", "Grass", "Basalt"), strict=True))),
+    *((heading, ground_samples(terrain)) for terrain, heading in
+      enumerate(("Sand", "Grass", "Shallow water and shore", "Terrain transitions", "Deep water"))),
+    *((heading, tuple((tile, str(road + 1)) for tile, (bank, road) in ROAD_FRAMES.items() if bank == terrain))
+      for terrain, heading in ((1, "Roads on grass"), (0, "Roads on sand"), (3, "Roads on transition slopes"))),
+    ("Rivers and springs", tuple((RIVER_START + index, str(index + 1)) for index in range(len(RIVERS)))),
 )
 
 
 def gallery_layout() -> tuple[tuple[int, int], list[tuple[str, int]], list[tuple[int, str, int, int]]]:
-    columns, gap = 5, 10
+    columns, gap = 10, 10
     top = gap
     headings = []
     sprites = []
@@ -66,42 +75,10 @@ def terrain_preview(atlas: Image.Image) -> Image.Image:
 
 
 def terrain_master(art: Path) -> Image.Image:
-    scale = MASTER_SCALE
-    materials = {terrain: land_material(art, terrain) for terrain in (0, 1, 3)}
-    backgrounds: dict[tuple[int, int], Image.Image] = {}
-
     def render(tile: int) -> Image.Image:
-        route = ()
-        river = tile >= RIVER_START
-        if river:
-            slope, terrain, route = RIVERS[tile - RIVER_START]
-        elif tile >= GROUND_TILES:
-            terrain = 1
-            slope, route = ROADS[tile - GROUND_TILES]
-        else:
-            terrain, slope = divmod(tile, SLOPES)
-        left, right, bottom = SLOPE_CORNERS[slope]
-        size = WIDTH * scale, bottom * scale
-        if (terrain, slope) not in backgrounds:
-            if terrain in WATER:
-                color = water_tile(art / "terrain-materials.webp", terrain, slope, scale=scale)
-            else:
-                source = ImageOps.fit(materials[terrain], size, Image.Resampling.LANCZOS)
-                tint = ImageColor.getrgb(MATERIAL_COLORS[terrain])
-                color = Image.merge("RGB", [
-                    band.point([round(base + .8 * (value - mean)) for value in range(256)])
-                    for band, base, mean in zip(source.split(), tint, ImageStat.Stat(source).mean, strict=True)
-                ])
-                light = light_grass(Image.new("RGB", (WIDTH, bottom), (128, 128, 128)), slope)
-                color = ImageChops.add(color, light.resize(size, Image.Resampling.BICUBIC), offset=-128)
-            backgrounds[terrain, slope] = color
-        color = backgrounds[terrain, slope].copy()
-        if route:
-            route_overlay(color, slope, route, river)
-        shape = Image.new("L", size)
-        ImageDraw.Draw(shape).polygon(((WIDTH * scale // 2, 0), (size[0] - 1, right * scale),
-                                       (WIDTH * scale // 2, size[1] - 1), (0, left * scale)), fill=255)
+        sprite, shape, _ = terrain_sprite(art / "terrain-materials.webp", tile, MASTER_SCALE)
+        color = sprite.convert("RGBA")
         color.putalpha(shape)
         return color
 
-    return gallery(render, scale)
+    return gallery(render, MASTER_SCALE)

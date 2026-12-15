@@ -10,7 +10,11 @@ The [remaster roadmap](ROADMAP.md) separates asset replacements, offline build t
 | --- | --- |
 | [![Seaside cabins, tennis courts and a boat landing](screenshots/hd-bay-en.png)](screenshots/hd-bay-en.png) | [![A river crossing between flower gardens, gazebos and lookout decks](screenshots/hd-gardens-de.png)](screenshots/hd-gardens-de.png) |
 
-Both showcase maps were staged in the HD game at 1280 × 720. Compare [village and garden sprites](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS6.BMP) and the [gazebo](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) with their full-resolution renders.
+Both showcase maps were staged in HD at 1280 × 720. [Open Bay Resort at 3840 × 2160](screenshots/hd-bay-4k-en.png) to see the coast from the runway to the river mouths with 2× controls. Compare [village and garden sprites](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS6.BMP) and the [gazebo](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) with their full-resolution renders.
+
+| [Estuary · German · 640 × 480 · 256 colors](screenshots/island-estuary-de.png) | [Estuary · English · 1280 × 720 · 24-bit](screenshots/hd-estuary-en.png) |
+| --- | --- |
+| [![A road on sand leads to a landing beside the river mouth](screenshots/island-estuary-de.png)](screenshots/island-estuary-de.png) | [![The same river runs downhill through grass and sand to the surf](screenshots/hd-estuary-en.png)](screenshots/hd-estuary-en.png) |
 
 The [auctioneer](art/auctioneer.webp) calls bids, blinks and raises his brows behind the [auction room’s](screenshots/auction-de.png) brass bid panel, numbered paddles, bell and moving gavel. [Island Dispatch](screenshots/news-en.png) frames the presenter and harbor in curved glass above a recessed headline display and twin speakers. The [lagoon splash](art/lagoon-splash.webp), [pool inspection](art/pool-inspection.webp), [reef decoy](art/reef-decoy.webp) and [beach patrol](art/beach-patrol.webp) each have their own illustration. Both windows keep the original control positions. The [resorts](art/resort-renders.webp) have ridged tile roofs, curved awnings, pool steps and pier ladders.
 
@@ -70,7 +74,9 @@ The 270 [venue](art/venue-renders.webp) and [resort](art/resort-animations.webp)
 
 Ten [coconut palms](art/palm-renders.webp) rendered at 1638 × 1638 have folded fronds, curved ribs, fibrous trunks and exposed roots. The [8192 × 4096 grass render](art/grass.webp) supplies 180,000 folded blades in 30,000 clumps, clover and seed heads to the map, airfield verges and construction preview. Front-left lighting fades toward gentle slope edges and keeps steep hills in relief. The [8192 × 2048 coast sheet](art/coast.webp) pairs wind-rippled sand and ribbed shells with fractured volcanic rock and rounded stones.
 
-The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs all 15 road and 40 river tiles with [8× artwork](art/terrain-tiles.webp). Stone curbs follow the asphalt around bends. Riverbanks curve around pools and rapids. Shallow and deep water share a wave pattern that repeats across both tile axes.
+The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs 141 ground frames, 34 road sprites and 40 river sprites with [8× artwork](art/terrain-tiles.webp). Height controls the transition from grass to sand, wet beach and broken surf. The 15 road shapes have sand and grass shoulders, with four more sprites for mixed slopes. Riverbanks have rocks and reeds, and four river mouths widen into the sea.
+
+Update all three `GFXGROU*.BMP` files together with `GFXPOS.DAT`, `GROUNPOS.DAT` and `STRASPOS.DAT`. The atlases keep their original dimensions by sharing identical slope masks. Older tables point to different rectangles.
 
 ## Browse the catalog
 

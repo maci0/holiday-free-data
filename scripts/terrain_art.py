@@ -4,8 +4,9 @@ from functools import cache
 from math import ceil, cos, floor, hypot, pi, sin, sqrt, tau
 from pathlib import Path
 from random import Random
+from threading import Lock
 
-from PIL import Image, ImageColor, ImageDraw, ImageEnhance, ImageOps, ImageStat
+from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter, ImageOps, ImageStat
 
 WIDTH = 64
 SLOPES = 19
@@ -20,10 +21,10 @@ def _water_surface(master_path: Path, terrain: int, scale: int) -> Image.Image:
         source = master.crop((round(terrain * band) + 9, 0,
                               round((terrain + 1) * band) - 9, master.height)).convert("RGB")
     stats = ImageStat.Stat(source)
-    tint = ImageColor.getrgb(MATERIAL_COLORS[terrain])
-    tone = tuple(.84 * base + .16 * mean for base, mean in zip(tint, stats.mean, strict=True))
+    tint = ImageColor.getrgb("#278b9f" if terrain == 2 else "#18516b")
+    tone = tuple(.91 * base + .09 * mean for base, mean in zip(tint, stats.mean, strict=True))
     spread = stats.stddev
-    clarity = .40 if terrain == 2 else .24
+    clarity = 1. if terrain == 2 else .68
     sample = max(2, scale)
     width = WIDTH * sample
     rows = []
@@ -33,16 +34,15 @@ def _water_surface(master_path: Path, terrain: int, scale: int) -> Image.Image:
         for x in range(width):
             # The two phases are reciprocal to the (64, 0), (32, 16) tile lattice.
             a = tau * (x + .5) / width - b / 2
-            bend = .71*sin(a+b+.7) + .36*sin(2*a-b+2.4) + .27*sin(a-2*b-1.1)
-            depth = .47*cos(a+2*b+.4) + .34*sin(2*a+b-.8) + .19*cos(3*a+2*b+1.7)
-            caustics = (1 - abs(.59*cos(3*a+b+bend) + .41*sin(2*a-b-.65*bend)))**3
-            crest = .65*cos(2*a+3*b+bend+1.4) + .35*cos(3*a+4*b-.55*bend-.7)
-            wavelet = .72*cos(4*a+7*b+1.4*bend+.9) + .28*cos(7*a+9*b-.8*bend)
-            sky = crest * (.57 + .12*cos(a-b+1.2) + .13*sin(2*a+b-1.4)) + .15*wavelet
-            glint = max(0., .45*crest + .40*wavelet + .15*cos(a-b+.8) - .36)**2
-            relief = .19*depth + clarity*(caustics-.38) + .23*sky
-            row.extend(max(0, min(255, round(base + variation*relief + reflection*sky + sun*glint)))
-                       for base, variation, reflection, sun in zip(tone, spread, (1, 3, 7), (24, 21, 17), strict=True))
+            bend = .58*sin(3*a+b+.8) + .42*sin(2*a+3*b-1.1)
+            depth = (.35*cos(5*a+3*b+.72*bend+.4) + .27*sin(3*a+3*b-.63*bend-.8)
+                     + .24*cos(4*a+b+.52*bend+1.2) + .14*sin(a+2*b-.4*bend))
+            crest = .62*cos(3*a+4*b+bend+1.4) + .38*sin(5*a-3*b-.7*bend)
+            film = .58*cos(8*a+9*b+1.3*bend+.9) + .42*cos(11*a+6*b-.7*bend)
+            glint = max(0., .44*crest + .56*film - .40)**2
+            relief = .15*depth + .11*crest + .08*film
+            row.extend(max(0, min(255, round(base + clarity * ((variation + reflection)*relief + sun*glint))))
+                       for base, variation, reflection, sun in zip(tone, spread, (3, 8, 9), (28, 34, 31), strict=True))
         rows.append(bytes(row))
     half = 3 * width // 2
     pixels = b"".join(rows + [row[half:] + row[:half] for row in rows])
@@ -51,34 +51,76 @@ def _water_surface(master_path: Path, terrain: int, scale: int) -> Image.Image:
 
 
 def water_tile(master_path: Path, terrain: int, slope: int, scale: int = 1) -> Image.Image:
-    """Render water and slope lighting before applying the terrain mask."""
-    surface = _water_surface(master_path, terrain, scale)
+    """Project the lagoon and its shore before applying the terrain mask."""
     left, right, bottom = SLOPE_CORNERS[slope]
     if (left, right, bottom) == (16, 16, 32):
-        return surface.copy()
+        return _water_surface(master_path, terrain, scale).copy()
 
+    sample = max(2, scale)
+    surface = _water_surface(master_path, terrain, sample)
     bend = bottom - left - right
-    shade = 1 + (left - right) / 180 + (bottom - 32) / 200
+    rise_u, rise_v = left - 16, right - 16
+    high = max(0, rise_u, rise_v, bottom - 32)
+    aqua, wet, foam_color = (102, 195, 183), (156, 151, 118), (245, 249, 232)
+    dry_sand = _terrain_background(master_path, 0, slope, sample).tobytes() if terrain == 2 else b""
     width = surface.width
     pixels = surface.tobytes()
     projected = bytearray()
+
+    def ease(start: float, end: float, value: float) -> float:
+        factor = max(0., min(1., (value - start) / (end - start)))
+        return factor * factor * (3 - 2 * factor)
+
     for x in range(width):
-        dx = (x + .5) / (32 * scale) - 1
-        offset = max(0., dx) * right - min(0., dx) * left
+        dx = (x + .5) / (32 * sample) - 1
+        start_u, start_v = -min(dx, 0.), max(dx, 0.)
+        offset = start_u * left + start_v * right
         linear = left + right + bend * abs(dx)
         limit = 1 - abs(dx)
-        for y in range(bottom * scale):
-            dy = (y + .5) / scale - offset
-            # Unproject along the column so crests meet the same lattice phase at a shared edge.
-            t = 2 * dy / (linear + sqrt(max(0., linear**2 + 4*bend*dy)))
-            row = (32 * min(limit, max(0., t)) + 16 * abs(dx)) * scale - .5
+        for y in range(bottom * sample):
+            dy = (y + .5) / sample - offset
+            # The projected surface uses the same wave phase at a shared edge.
+            t = min(limit, max(0., 2 * dy / (linear + sqrt(max(0., linear**2 + 4*bend*dy)))))
+            row = (32 * t + 16 * abs(dx)) * sample - .5
             lower = floor(row)
             blend = row - lower
             start = 3 * ((lower % surface.height) * width + x)
             end = 3 * (((lower + 1) % surface.height) * width + x)
-            projected.extend(min(255, round(shade * ((1-blend)*pixels[start+i] + blend*pixels[end+i])))
-                             for i in range(3))
-    return Image.frombytes("RGB", (bottom * scale, width), bytes(projected)).transpose(Image.Transpose.TRANSPOSE)
+            color = tuple((1-blend)*pixels[start+i] + blend*pixels[end+i] for i in range(3))
+            if terrain == 2:
+                u, v = t + start_u, t + start_v
+                height = (high - rise_u*u - rise_v*v - bend*u*v) / 9
+                shallows = ease(.02, .68, height)
+                shore, foam = height, 0.
+                detail = .78 * (color[1] - 142)
+                if .16 < height < .96:
+                    a, b = tau*u, tau*v
+                    swell = sin(3*a+2*b+.7)
+                    crest = cos(tau*7*height + .90*swell + .54*sin(5*a-6*b))
+                    flecks = .52 + .48*sin(7*a+4*b+.5)
+                    wavelets = ease(.16, .36, height) * (1 - ease(.61, .78, height))
+                    detail += wavelets * (24*flecks*max(0., crest - .26)**2 - 4*crest)
+                    if .49 < height:
+                        shore += .025*swell + .016*cos(5*a-4*b)
+                        segment = .68*cos(2*a+3*b+.3) + .32*sin(5*a-4*b + .8*swell)
+                        fragments = ease(-.40, .27, segment)
+                        # Measure the crest across the projected slope in native pixels.
+                        du, dv = left + bend*v, right + bend*u
+                        gradient = hypot((du-dv) / 18, (32-du-dv) / 9) / (du+dv)
+                        distance = abs(shore - .724) / max(.019, gradient)
+                        foam = .93 * fragments * (1 - ease(.24, .84 + .32*fragments, distance))
+                sand = ease(.75, .86, shore)
+                upper = ease(.84, 1., height)
+                offset_sand = 3 * (y * width + x)
+                dry = dry_sand[offset_sand:offset_sand + 3]
+                color = tuple(
+                    (1 - foam) * ((1 - sand) * (water + shallows * (shoal - water + detail))
+                                  + sand * ((1 - upper) * (damp + detail) + upper * beach)) + foam * crest
+                    for water, shoal, damp, beach, crest in zip(color, aqua, wet, dry, foam_color, strict=True)
+                )
+            projected.extend(round(channel) for channel in color)
+    image = Image.frombytes("RGB", (bottom * sample, width), bytes(projected)).transpose(Image.Transpose.TRANSPOSE)
+    return image.resize((WIDTH * scale, bottom * scale), Image.Resampling.BOX) if sample != scale else image
 
 
 
@@ -127,6 +169,21 @@ RIVERS = (
       for edges in ((direction,), (direction, (direction + 2) % 4))),
 )
 INDICATORS = RIVER_START + len(RIVERS)
+GROUND_FRAMES = {terrain * SLOPES + slope: (terrain, slope, 0)
+                 for terrain, slope, _, _ in frames()}
+GROUND_FRAMES.update(enumerate(
+    ((terrain, slope, variant) for terrain, slope, count, _ in frames() for variant in range(1, count)),
+    INDICATORS + 19,
+))
+GROUND_SLOTS = {frame: tile for tile, frame in GROUND_FRAMES.items()}
+ROAD_FRAMES = {GROUND_TILES + road: (1, road) for road in range(len(ROADS))}
+ROAD_FRAMES.update(enumerate(
+    ((terrain, road) for terrain in (0, 3) for road, (slope, _) in enumerate(ROADS)
+     if terrain == 0 or slope != 16),
+    max(GROUND_FRAMES) + 1,
+))
+ROAD_SLOTS = {frame: tile for tile, frame in ROAD_FRAMES.items()}
+ROAD_SLOTS.update({(3, road): ROAD_SLOTS[0, road] for road, (slope, _) in enumerate(ROADS) if slope == 16})
 
 
 def layout() -> dict[int, tuple[int, int, int, int, int, int]]:
@@ -149,6 +206,29 @@ def layout() -> dict[int, tuple[int, int, int, int, int, int]]:
         mx, my = result[slope][4:6]
         result[tile] = (height, x, y, WIDTH, mx, my)
         tops[column] += height
+
+    # Preserve the existing sprite, route-mask and indicator coordinates. Fill the
+    # column ends first, then point redundant ground masks at the shared slope masks.
+    off_map = WATER[0] * SLOPES + 16
+    spare_masks = {
+        height: [tile for tile in reversed(range(SLOPES, GROUND_TILES))
+                 if result[tile][0] == height and tile != off_map]
+        for height in set(heights)
+    }
+    extra = [(tile, slope) for tile, (_, slope, variant) in GROUND_FRAMES.items() if variant]
+    extra.extend((tile, ROADS[road][0]) for tile, (_, road) in ROAD_FRAMES.items() if tile >= INDICATORS)
+    for tile, slope in sorted(extra, key=lambda entry: heights[entry[1]], reverse=True):
+        height = heights[slope]
+        column = max((i for i, top in enumerate(tops) if top + height <= 610),
+                     key=tops.__getitem__, default=None)
+        if column is None:
+            donor = spare_masks[height].pop(0)
+            x, y = result[donor][4:6]
+            result[donor] = (*result[donor][:4], *result[donor % SLOPES][4:6])
+        else:
+            x, y = column * WIDTH, tops[column]
+            tops[column] += height
+        result[tile] = (height, x, y, WIDTH, *result[slope][4:6])
     assert max(tops) <= 610, tops
     return result
 
@@ -162,8 +242,9 @@ def fields(rows: Iterable[Iterable[int]]) -> list[str]:
 
 def group_tiles() -> list[int]:
     return [
-        terrain*SLOPES+slope for terrain,slope,count,_ in frames()
-        for _ in range(count)
+        GROUND_SLOTS[terrain, slope, variant]
+        for terrain, slope, count, _ in frames()
+        for variant in range(count)
     ]
 
 
@@ -233,62 +314,77 @@ def terrain_tables() -> dict[str, list[str]]:
         "GFXPOS": fields(graphics),
         "GROUNDNR": fields((count,first) for _,_,count,first in frames()),
         "GROUNPOS": fields(RECTANGLES[tile] for tile in group_tiles()),
-        "STRASPOS": fields(RECTANGLES[GROUND_TILES + i] for _ in range(3) for i in range(len(ROADS))),
+        "STRASPOS": fields(RECTANGLES[ROAD_SLOTS[terrain, road]] for terrain in (0, 1, 3)
+                           for road in range(len(ROADS))),
         "FLUSSPOS": fields(RECTANGLES[RIVER_START + i] for i in range(40)),
     }
 
 
-def seamless_land(material: Image.Image, *, grass: bool = False) -> Image.Image:
-    """Crossfade four samples along the two ground axes (32,16) and (-32,16)."""
-    source = ImageOps.fit(material, (128, 64), Image.Resampling.LANCZOS)
+def seamless_land(material: Image.Image, *, grass: bool = False, scale: int = 1) -> Image.Image:
+    """Crossfade four samples along the projected ground axes."""
+    width, half = WIDTH * scale, 16 * scale
+    source = ImageOps.fit(material, (2 * width, 4 * half), Image.Resampling.LANCZOS)
     pixels = source.tobytes()
     mean = ImageStat.Stat(source).mean
-    tile = Image.new("RGB", (64, 32))
-    for y in range(16):
-        for x in range(64):
-            u, v = (y/32 + x/64) % 1, (y/32 - x/64) % 1
+    rows = []
+    for y in range(half):
+        row = bytearray()
+        for x in range(width):
+            u, v = (y / (2 * half) + x / width) % 1, (y / (2 * half) - x / width) % 1
+            cu, cv = cos(pi * u), cos(pi * v)
             rgb = [0., 0., 0.]
-            for i in (u, u-1):
-                for j in (v, v-1):
-                    weight = (1+cos(pi*i)) * (1+cos(pi*j)) / 4
-                    index = (32 + round(16*(i+j))) * 128 + 64 + round(32*(i-j))
+            for i, a in ((u, 1 + cu), (u - 1, 1 - cu)):
+                for j, b in ((v, 1 + cv), (v - 1, 1 - cv)):
+                    weight = a * b / 4
+                    sy = min(source.height - 1, 2 * half + round(half * (i + j)))
+                    sx = min(source.width - 1, width + round(width / 2 * (i - j)))
+                    index = sy * source.width + sx
                     for channel, value in enumerate(pixels[3 * index : 3 * index + 3]):
                         rgb[channel] += value * weight
             if grass:
-                # Counteract the loss of variance where independent samples overlap.
-                gain = 1.5 / sqrt((1 + cos(pi*u)**2) * (1 + cos(pi*v)**2))
-                rgb = [m + gain*(c-m) for c, m in zip(rgb, mean, strict=True)]
-            color = tuple(map(round, rgb))
-            tile.putpixel((x, y), color)
-            tile.putpixel(((x+32) % 64, y+16), color)
-    return tile
+                gain = 1.45 / sqrt((1 + cu ** 2) * (1 + cv ** 2))
+                rgb = [m + gain * (c - m) for c, m in zip(rgb, mean, strict=True)]
+            row.extend(max(0, min(255, round(value))) for value in rgb)
+        rows.append(bytes(row))
+    shift = 3 * width // 2
+    return Image.frombytes("RGB", (width, 2 * half), b"".join(rows + [row[shift:] + row[:shift] for row in rows]))
 
 
-def river_overlay(color: Image.Image, slope: int, route: tuple[int, ...]) -> None:
+def river_overlay(
+    color: Image.Image, slope: int, route: tuple[int, ...], *, terrain: int = 1, variant: int = 0,
+) -> None:
     left, right, bottom = SLOPE_CORNERS[slope]
+    bend = bottom - left - right
     scale = max(8, color.width // WIDTH)
     layer = Image.new("RGBA", (WIDTH * scale, bottom * scale))
     draw = ImageDraw.Draw(layer)
     edges = ((1., .5), (.5, 1.), (0., .5), (.5, 0.))
     normals = ((1, 0), (0, 1), (-1, 0), (0, -1))
     spring = len(route) == 1
+    mouth = terrain == 2
     (a, b), (ex, ey) = edges[route[-1]], normals[route[-1]]
-    (x, y), (sx, sy) = ((.49 - .05 * ex, .49 - .05 * ey), (-ex, -ey)) if spring else (
+    (x, y), (sx, sy) = ((.5 - .09 * ex, .5 - .09 * ey), (-ex, -ey)) if spring else (
         edges[route[0]], normals[route[0]])
-    rand = Random(2011 + sum((i + 1) * direction for i, direction in enumerate(route)))
-    sway = rand.choice((-.048, .048))
-    phase = rand.uniform(0, 2 * pi)
-    steps = 64
+    start_rise = (left - 16) * x + (right - 16) * y + bend * x * y
+    end_rise = (left - 16) * a + (right - 16) * b + bend * a * b
+    # Ground height falls as the projected displacement below the level plane increases.
+    flow = 1 if end_rise >= start_rise else -1
+    rand = Random(2011 + 419 * variant + sum((i + 1) * edge for i, edge in enumerate(route)))
+    phase = rand.uniform(0., tau)
+    pool = spring or variant in (4, 5, 6, 7, 33, 35, 37, 39)
+    sway = rand.uniform(-.055, .055) if pool else rand.uniform(-.021, .021)
     c, d = x - .29 * sx, y - .29 * sy
     e, f = a - .29 * ex, b - .29 * ey
+    steps, pad = 72, 17
+    origin = 0 if spring else pad
+    samples = []
 
     def project(u: float, v: float) -> tuple[float, float]:
         return (32 * (1 + v - u) * scale,
-                (left * u + right * v + (bottom - left - right) * u * v) * scale)
+                (left * u + right * v + bend * u * v) * scale)
 
-    # At an open end the centerline, cross section and bed continue onto the adjacent tile.
-    samples = []
-    for index in range(0 if spring else -16, steps + 17):
+    # Hold the centerline and section steady through each open edge.
+    for index in range(-origin, steps + pad + 1):
         t = index / steps
         if t < 0:
             u, v, du, dv = x - t * sx, y - t * sy, -sx, -sy
@@ -296,98 +392,153 @@ def river_overlay(color: Image.Image, slope: int, route: tuple[int, ...]) -> Non
             u, v, du, dv = a + (t - 1) * ex, b + (t - 1) * ey, ex, ey
         else:
             p = 1 - t
-            bend = sin(pi * t) ** 2
-            ripple = sway * bend * sin(2 * pi * t + phase)
-            derivative = pi * sway * (sin(2 * pi * t) * sin(2 * pi * t + phase)
-                                      + 2 * bend * cos(2 * pi * t + phase))
-            u = p**3 * x + 3 * p*p * t * c + 3 * p * t*t * e + t**3 * a - sy * ripple
-            v = p**3 * y + 3 * p*p * t * d + 3 * p * t*t * f + t**3 * b + sx * ripple
-            du = 3 * (p*p * (c - x) + 2 * p*t * (e - c) + t*t * (a - e)) - sy * derivative
-            dv = 3 * (p*p * (d - y) + 2 * p*t * (f - d) + t*t * (b - f)) + sx * derivative
-        transverse = hypot(du, dv)
-        cap = sqrt(max(0., 1 - (1 - min(t / .23, 1.))**2)) if spring else 1.
-        blend = sin(pi * t)**2 if 0 < t < 1 else 0.
-        width = cap * (1 + blend * (.095 * sin(15 * t + phase) + .055 * sin(29 * t)))
-        shift = .018 * blend * sin(19 * t + phase)
-        bank = blend * .017
-        samples.append((u, v, -dv / transverse, du / transverse, width, shift,
-                        bank * sin(46 * t + phase), bank * sin(39 * t - phase)))
+            offset = sway * 16 * t*t * p*p
+            turn = sway * 32 * t * p * (1 - 2*t)
+            u = p**3 * x + 3 * p*p * t * c + 3 * p * t*t * e + t**3 * a - sy * offset
+            v = p**3 * y + 3 * p*p * t * d + 3 * p * t*t * f + t**3 * b + sx * offset
+            du = 3 * (p*p * (c - x) + 2 * p*t * (e - c) + t*t * (a - e)) - sy * turn
+            dv = 3 * (p*p * (d - y) + 2 * p*t * (f - d) + t*t * (b - f)) + sx * turn
+        length = hypot(du, dv)
+        cap = sqrt(1 - (1 - min(t / .22, 1.))**2) if spring else 1.
+        center = sin(pi * t)**2 if 0. < t < 1. else 0.
+        coast = min(1., max(0., ((t if flow == 1 else 1 - t) - .12) / .48)) if mouth else 0.
+        width = cap * (1 + center * ((.22 if pool else .105) + .065 * sin(8 * t + phase)) + 1.60 * coast**1.5)
+        near = center * (.018 * sin(11 * t + phase) + .009 * sin(27 * t + phase))
+        far = center * (.015 * cos(9 * t + phase) + .010 * sin(23 * t - phase))
+        samples.append((u, v, -dv / length, du / length, width, near, far, center))
+
+    count = len(samples)
 
     def point(index: int, offset: float) -> tuple[float, float]:
-        u, v, du, dv, width, shift, near_bank, far_bank = samples[index]
-        fringe = max(0., abs(offset) - .13) / .096
-        lateral = (offset + shift + fringe * (near_bank if offset < 0 else far_bank)) * width
+        u, v, du, dv, width, near, far, _ = samples[index]
+        fringe = min(1., abs(offset) / .20)**2
+        lateral = (offset + fringe * (near if offset < 0 else far)) * width
         return project(u + du * lateral, v + dv * lateral)
 
-    for lo, hi, ink in (
-        (-.226, .226, (47, 64, 37, 60)), (-.213, .213, (61, 70, 44, 104)),
-        (-.197, .197, (93, 91, 59, 153)), (-.178, .178, (122, 118, 74, 220)),
-        (-.166, .166, (100, 130, 97, 255)), (-.156, .156, (77, 147, 121, 255)),
-        (-.144, .144, (63, 160, 143, 255)), (-.127, .127, (55, 155, 145, 255)),
-        (-.109, .109, (46, 145, 142, 255)), (-.088, .088, (40, 135, 139, 255)),
-        (-.064, .064, (35, 127, 136, 255)), (-.040, .040, (32, 121, 133, 255)),
-    ):
-        draw.polygon([point(i, lo) for i in range(len(samples))]
-                     + [point(i, hi) for i in reversed(range(len(samples)))], fill=ink)
+    def ribbon(lo: float, hi: float, ink: tuple[int, ...], start: int = 0, end: int = count) -> None:
+        draw.polygon([point(i, lo) for i in range(start, end)]
+                     + [point(i, hi) for i in reversed(range(start, end))], fill=ink)
 
-    origin = 0 if spring else 16
-    for _ in range(42):
-        n = origin + rand.randrange(5, 60)
-        side = rand.choice((-1, 1)) * rand.uniform(.140, .194)
-        px, py = point(n, side)
-        rx = rand.uniform(.08, .33) * scale
-        inks = ("#64ab91", "#76ac8d", "#519b87") if abs(side) < .164 else ("#86855e", "#a0976f", "#737954")
-        draw.ellipse((px - rx, py - rx * .48, px + rx, py + rx * .48), fill=rand.choice(inks))
+    if mouth:
+        for width, opacity in ((.272, 32), (.245, 47), (.213, 63), (.192, 104)):
+            ribbon(-width, width, (87, 178, 155, opacity))
+    else:
+        soil, high, shade = {
+            0: ((156, 130, 84), (192, 164, 105), (94, 88, 63)),
+            1: ((106, 111, 62), (161, 154, 81), (55, 70, 43)),
+            3: ((118, 109, 83), (154, 144, 109), (77, 77, 66)),
+        }[terrain]
+        ribbon(-.239, .239, (*shade, 57))
+        ribbon(-.224, .224, (*soil, 164))
+        ribbon(-.207, .207, (*soil, 242))
+        for i in range(count - 1):
+            for side in (-1, 1):
+                outer, inner = .207 * side, .173 * side
+                facing = (point(i, outer)[0] - point(i, inner)[0]) / (2. * scale)
+                sun = min(1., max(0., .48 + .78 * facing))
+                rgb = tuple(round(a + (b - a) * sun) for a, b in zip(shade, high, strict=True))
+                patch = [point(i, outer), point(i + 1, outer), point(i + 1, inner), point(i, inner)]
+                draw.polygon(patch, fill=rgb + (255,))
 
-    for _ in range(23):
-        start = origin + rand.randrange(5, 52)
-        length = rand.randrange(3, 12)
-        side = rand.uniform(-.128, .128)
-        streak = rand.uniform(.006, .017)
-        arc = [point(start + i, side + .015 * sin(i / length * pi)) for i in range(length + 1)]
-        arc += [point(start + i, side + (.015 + streak) * sin(i / length * pi))
-                for i in range(length - 1, 0, -1)]
-        draw.polygon(arc, fill=rand.choice(("#4ba49d", "#62b8a6", "#6fbfaa", "#3b9595")))
+    # Nested soft colors leave a deep run between the bright sediment shelves.
+    shallow = (104, 191, 160) if not mouth else (78, 180, 161)
+    deep = (38, 139, 152)
+    for band in reversed(range(1, 17)):
+        radius = .182 * band / 16
+        level = (band / 16)**2.3
+        rgb = tuple(round(d + (s - d) * level) for d, s in zip(deep, shallow, strict=True))
+        opacity = round(255 - 189 * max(0., level - .16)) if mouth else 255
+        ribbon(-radius, radius, rgb + (opacity,))
 
+    detail = Image.new("RGBA", layer.size)
+    draw = ImageDraw.Draw(detail)
+    for band in reversed(range(1, 10)):
+        radius = .125 * band / 9
+        for i in range(origin + 4, origin + steps - 4):
+            opacity = round((1 - .9 * band / 9) * 160 * samples[i][-1])
+            patch = [point(i, -radius), point(i + 1, -radius), point(i + 1, radius), point(i, radius)]
+            draw.polygon(patch, fill=(17, 83, 108, opacity))
+    layer = Image.alpha_composite(layer, detail)
+    detail = Image.new("RGBA", layer.size)
+    draw = ImageDraw.Draw(detail)
+
+    def wake(index: int, span: int, lateral: float, width: float, ink: tuple[int, int, int, int]) -> None:
+        curl = rand.uniform(-.034, .039)
+        arc = [point(index + flow * j, lateral + curl * (j / span)**2) for j in range(span + 1)]
+        arc.extend(point(index + flow * j, lateral + curl * (j / span)**2 - width * sin(pi * j / span))
+                   for j in reversed(range(1, span)))
+        draw.polygon(arc, fill=ink)
+
+    for _ in range(10):
+        n = origin + rand.randrange(15, 56)
+        wake(n, rand.randrange(7, 12), rand.uniform(-.144, .148), rand.uniform(.012, .029),
+             rand.choice(((154, 223, 193, 130), (97, 175, 168, 151), (167, 211, 171, 95))))
     if slope != 16:
-        downhill = project(a, b)[1] > project(x, y)[1]
-        flow = 1 if downhill else -1
-        for step in (13, 31, 49):
-            center = origin + step + rand.randrange(-3, 4)
-            for _ in range(6):
-                n = center + rand.randrange(-4, 5)
-                side = rand.uniform(-.105, .11)
-                foam = [point(n + flow * j, side + .022 * sin(j * pi / 4)) for j in range(5)]
-                draw.line(foam, fill=rand.choice(("#8bcdb9", "#a0d7c3", "#6ebbb0")), width=max(1, scale // 3))
+        for step in (18, 36, 53):
+            for _ in range(3):
+                n = origin + step + rand.randrange(-4, 5)
+                wake(n, rand.randrange(5, 11), rand.uniform(-.125, .097), rand.uniform(.013, .023),
+                     rand.choice(((209, 243, 221, 177), (131, 203, 192, 193), (106, 179, 182, 134))))
 
-    sides = (-1, 1) if spring or (route[-1] - route[0]) % 2 else (rand.choice((-1, 1)),)
-    for side in sides:
-        start = origin + rand.randrange(16, 46)
-        for i in range(rand.randrange(2, 5)):
-            px, py = point(start + i * 2, side * rand.uniform(.152, .212))
-            rx, ry = rand.uniform(.25, .76) * scale, rand.uniform(.20, .52) * scale
-            draw.ellipse((px - rx, py - ry, px + rx, py + ry), fill="#6c7365")
-            draw.ellipse((px - rx, py - ry, px + .40 * rx, py + .28 * ry), fill="#a2a188")
-        if spring:
-            for i in range(4):
-                px, py = point(start + i, side * rand.uniform(.195, .221))
-                draw.line((px, py, px + rand.uniform(-1, .8) * scale, py - 1.3 * scale),
-                          fill=rand.choice(("#546a38", "#7a914d")), width=max(1, scale // 3))
+    if not mouth:
+        sides = (-1, 1) if spring or pool or (route[-1] - route[0]) % 2 else (rand.choice((-1, 1)),)
+        for side in sides:
+            n = origin + rand.randrange(18, 51)
+            for j in range(rand.randrange(3, 5)):
+                px, py = point(n + 2 * j, side * rand.uniform(.155, .215))
+                radius = scale * (rand.uniform(1.04, 1.61) if j == 0 else rand.uniform(.41, .86))
+                draw.ellipse((px - .73 * radius, py - .18 * radius, px + 1.42 * radius, py + .61 * radius),
+                             fill=(33, 62, 55, 165))
+                left_edge, right_edge = (px - radius, py), (px + .94 * radius, py - .26 * radius)
+                top, heel = (px - .23 * radius, py - .88 * radius), (px + .35 * radius, py + .30 * radius)
+                ridge = (px - .16 * radius, py - .18 * radius)
+                draw.polygon((left_edge, top, right_edge, heel), fill="#727d6b")
+                draw.polygon((left_edge, top, (px + .51 * radius, py - .62 * radius), ridge), fill="#d7d3b1")
+                draw.polygon((ridge, top, right_edge, heel), fill="#a4aa90")
+            if terrain == 1 and (pool or slope == 16):
+                for j in range(rand.randrange(5, 9)):
+                    px, py = point(n - 5 + j, side * rand.uniform(.187, .215))
+                    reach = rand.uniform(-1.13, 1.) * scale
+                    rise = rand.uniform(1.18, 2.48) * scale
+                    draw.line((px, py, px + reach * .35, py - .6 * rise, px + reach, py - rise),
+                              fill=rand.choice(("#405d33", "#63873f", "#c2c97b")), width=max(1, scale // 3))
 
+    layer = Image.alpha_composite(layer, detail)
+    if mouth:
+        # Coast slopes are planar. Unproject the flow axis to dissolve the plume before the sea edge.
+        assert not bend
+        weights = bytearray()
+        columns = [(px + .5) / (32 * scale) - 1 for px in range(layer.width)]
+        for py in range(layer.height):
+            rise = (py + .5) / scale
+            for dx in columns:
+                u = (rise - right * dx) / bottom
+                v = u + dx
+                along = (u - x) * (a - x) + (v - y) * (b - y)
+                progress = along if flow == 1 else 1 - along
+                t = min(1., max(0., (progress - .22) / .60))
+                weights.append(round(255 * (1 - t*t * (3 - 2*t))))
+        fade = Image.frombytes("L", layer.size, bytes(weights))
+        layer.putalpha(ImageChops.multiply(layer.getchannel("A"), fade))
     overlay = layer if layer.size == color.size else layer.resize(color.size, Image.Resampling.LANCZOS)
     color.paste(overlay, (0, 0), overlay)
 
 
-def route_overlay(color: Image.Image, slope: int, route: tuple[int, ...], river: bool) -> None:
-    draw_route = river_overlay if river else road_overlay
-    draw_route(color, slope, route)
+def route_overlay(color: Image.Image, slope: int, route: tuple[int, ...], river: bool,
+                  *, terrain: int = 1, variant: int = 0) -> None:
+    if river:
+        river_overlay(color, slope, route, terrain=terrain, variant=variant)
+    else:
+        road_overlay(color, slope, route)
 
 
-def road_overlay(color: Image.Image, slope: int, route: tuple[int, ...]) -> None:
-    """Project one road surface and its stone gutters from the ground plane."""
+@cache
+def _road_layer(slope: int, route: tuple[int, ...], scale: int) -> Image.Image:
+    """Project the paved road, curb stones and graded shoulders."""
     left, right, bottom = SLOPE_CORNERS[slope]
+    if scale != 8:
+        return _road_layer(slope, route, 8).resize((WIDTH * scale, bottom * scale), Image.Resampling.LANCZOS)
     assert left + right == bottom
-    scale = 8
     width = .181
     radius = .25
     directions = ((1, 0), (0, 1), (-1, 0), (0, -1))
@@ -395,6 +546,8 @@ def road_overlay(color: Image.Image, slope: int, route: tuple[int, ...]) -> None
     junction = len(route) > 2
     corner = len(route) == 2 and sum(a * b for a, b in zip(first, second, strict=True)) == 0
     grain = Random(1995).randbytes(256 * 256)
+    pattern = sum(1 << direction for direction in route)
+    slope_light = .48 * (left - right) + .08 * (bottom - 32)
     render_width = WIDTH * scale
     pixels = bytearray(render_width * bottom * scale * 4)
     columns = [(x + .5) / (32 * scale) - 1 for x in range(render_width)]
@@ -415,14 +568,18 @@ def road_overlay(color: Image.Image, slope: int, route: tuple[int, ...]) -> None
                     inset = length - fillet
                     nu, nv = (du / length, dv / length) if length else (0., 0.)
                     along, lateral = (a, b) if a >= b else (b, a)
+                    arm = axis_u if a >= b else axis_v
                 elif has_u:
                     inset, nu, nv = width - b, 0., 1.
                     along, lateral = a, b
+                    arm = axis_u
                 else:
                     inset, nu, nv = width - a, 1., 0.
                     along, lateral = b, a
+                    arm = axis_v
                 nu = nu if u < 0 else -nu
                 nv = nv if v < 0 else -nv
+                bank = 2 * arm + (nv > 0 if arm % 2 == 0 else nu > 0)
                 mark = abs(along - .374) < .056
                 wear = min(1., max(0., (along - .22) * 10))
             elif corner:
@@ -447,41 +604,73 @@ def road_overlay(color: Image.Image, slope: int, route: tuple[int, ...]) -> None
                 facing = 1 if cross < 0 else -1
                 nu = facing * (first[0] * da + second[0] * db)
                 nv = facing * (first[1] * da + second[1] * db)
+                bank = int(cross > 0)
             else:
                 along, cross = (u, v) if first[0] else (v, u)
                 lateral = abs(cross)
                 inset, wear = width - lateral, 1.
                 facing = 1. if cross < 0 else -1.
                 nu, nv = (0., facing) if first[0] else (facing, 0.)
+                bank = int(cross > 0)
                 mark = abs((along + .5) % .25 - .125) < .054
 
             if inset <= -.022:
                 continue
-            texture = grain[(floor(u * 256) & 255) * 256 + (floor(v * 256) & 255)] % 19 - 9
+            # Fade local detail at the open edges so every road joins the same cross section.
+            detail = min(1., max(0., (.46 - max(abs(u), abs(v))) * 11))
+            hill = round(slope_light * detail)
+            grit = grain[((floor(u * 256) & 255) << 8) + (floor(v * 256) & 255)]
+            mottle = grain[((floor(u * 62) & 255) << 8) + (floor(v * 62) & 255)] // 26 - 5
             stone_light = round(15 * (-.36 * nu + .93 * nv))
-            seam = abs(along % .125 - .060) < .005
             alpha = 255
             if inset < 0:
-                rgb = (63, 68, 45)
-                alpha = round((1 + inset / .022) * (112 - stone_light))
+                shoulder = 1 + inset / .022
+                contact = round(31 * shoulder**2)
+                dirt = mottle + grit // 64 + hill
+                rgb = (90 - contact + dirt, 81 - contact + dirt, 53 - contact // 2 + dirt)
+                alpha = round(shoulder * (86 + 55 * shoulder - stone_light))
             elif inset < .012:
-                rgb = tuple(c + stone_light + texture // 4 for c in (105, 99, 81))
+                lip = 103 + stone_light + hill + mottle + grit // 64
+                rgb = (lip, lip - 6, lip - 22)
             elif inset < .045:
-                level = (12 if inset < .021 else 0) - (24 if seam else 0)
-                rgb = tuple(c + stone_light + level + texture // 3 for c in (179, 169, 148))
+                block = (along + .065) * 8
+                phase = block % 1
+                joint = min(phase, 1 - phase)
+                rim = min(inset - .012, .045 - inset)
+                chamfer = .030 + max(0., .009 - rim) * 6
+                mortar = max(0., min(1., (chamfer - joint) * 38))
+                stone = grain[(floor(block) + 32 * bank + 19 * pattern) & 255] // 20 - 6
+                bevel = max(0., 1 - rim / .009) * (11 if inset < .028 else -9)
+                level = round(175 + stone_light + hill + stone + bevel + mottle + grit // 56 - 27 * mortar)
+                rgb = (level, level - 10, level - 30)
             elif inset < .059:
-                rgb = tuple(c + stone_light // 2 + texture // 3 for c in (88, 88, 79))
+                drain = (corner and bank == 0 or junction and bank == 2 * route[0]) and abs(along - .28) < .023
+                gutter = 88 + stone_light // 2 + hill + mottle + grit // 75
+                if drain:
+                    gutter = 67 if along % .009 < .004 else 91
+                rgb = (gutter, gutter, gutter - 9)
             elif mark and lateral < .019:
-                rgb = tuple(c + texture for c in (230, 200, 129))
+                paint = round((grit // 13 - 10 + mottle) * detail) + hill
+                rgb = (230 + paint, 200 + paint, 129 + paint)
             else:
-                tire_wear = round(wear * max(0., 5 - 1900 * (lateral - .064) ** 2))
-                weathering = round(3 * cos(2 * pi * (3 * u + 2 * v)) + 2 * cos(2 * pi * (u - 5 * v)))
-                rgb = tuple(c + texture + weathering - tire_wear for c in (71, 76, 76))
+                drift = .005 * sin(19 * along + pattern)
+                groove = max(0., 6 - 3600 * (lateral - .059 - drift) ** 2)
+                groove += max(0., 3 - 4200 * (lateral - .098 - drift) ** 2)
+                scuff = 0.
+                if junction or corner:
+                    scuff = max(0., 3 - 95 * abs(along - .13) - 100 * abs(lateral - .088))
+                aggregate = grit // 19 - 6 + (4 if grit > 242 else 0)
+                weathering = 3 * cos(tau * (3 * u + 2 * v)) + 2 * cos(tau * (u - 5 * v)) + mottle
+                asphalt = 71 + hill + grit // 64 - 2 + round(detail * (aggregate + weathering - wear * groove - scuff))
+                rgb = (asphalt, asphalt + 5, asphalt + 5)
             offset = (y * render_width + x) * 4
             pixels[offset:offset + 4] = bytes((*rgb, alpha))
 
-    layer = Image.frombytes("RGBA", (render_width, bottom * scale), bytes(pixels))
-    overlay = layer.resize(color.size, Image.Resampling.LANCZOS)
+    return Image.frombytes("RGBA", (render_width, bottom * scale), bytes(pixels))
+
+
+def road_overlay(color: Image.Image, slope: int, route: tuple[int, ...]) -> None:
+    overlay = _road_layer(slope, route, color.width // WIDTH)
     color.paste(overlay, (0, 0), overlay)
 
 
@@ -497,104 +686,166 @@ def land_material(art: Path, terrain: int) -> Image.Image:
 
 
 @cache
-def land_tile(art: Path, terrain: int) -> Image.Image:
-    return seamless_land(land_material(art, terrain), grass=terrain == 1)
+def land_tile(art: Path, terrain: int, scale: int = 1) -> Image.Image:
+    if scale < 8:
+        return land_tile(art, terrain, 8).resize((WIDTH * scale, 32 * scale), Image.Resampling.BOX)
+    material = land_material(art, terrain)
+    portion = (.56, .38, 0., .46)[terrain]
+    inset_x = round(material.width * (1 - portion) / 2)
+    inset_y = round(material.height * (1 - portion) / 2)
+    patch = material.crop((inset_x, inset_y, material.width - inset_x, material.height - inset_y))
+    tile = seamless_land(patch, grass=terrain == 1, scale=scale)
+    tint = ImageColor.getrgb("#837b6c" if terrain == 3 else MATERIAL_COLORS[terrain])
+    contrast = (.65, .56, 0., .95)[terrain]
+    return Image.merge("RGB", [
+        band.point([round(base + contrast * (value - mean)) for value in range(256)])
+        for band, base, mean in zip(tile.split(), tint, ImageStat.Stat(tile).mean, strict=True)
+    ])
 
 
-def light_grass(texture: Image.Image, slope: int) -> Image.Image:
-    """Project a rounded slope over the two ground axes."""
+def unproject_land(dx: float, sample_y: float, left: int, right: int, bend: int) -> tuple[float, float]:
+    # Invert y=left*u+right*v+bend*u*v with v-u fixed by the screen column.
+    dy = sample_y - max(0., dx) * right + min(0., dx) * left
+    linear = left + right + bend * abs(dx)
+    depth = 2 * dy / (linear + sqrt(max(0., linear ** 2 + 4 * bend * dy)))
+    depth = min(1 - abs(dx), max(0., depth))
+    return depth - min(dx, 0.), depth + max(dx, 0.)
+
+
+def _land_shade(u: float, v: float, left: int, right: int, bend: int) -> float:
+    du = (left - 16 + bend * (.24 + .52 * v)) * (1 - .68 * abs(2 * u - 1) ** 3)
+    dv = (right - 16 + bend * (.24 + .52 * u)) * (1 - .68 * abs(2 * v - 1) ** 3)
+    return .014 * du + .005 * dv
+
+
+def land_surface(art: Path, terrain: int, slope: int, scale: int = 1, variant: int = 0) -> Image.Image:
+    """Project a material onto the native slope, with moisture tied to elevation."""
     left, right, bottom = SLOPE_CORNERS[slope]
     bend = bottom - left - right
-    if left == right == 16 and bottom == 32:
-        return texture
+    width, period = WIDTH * scale, 32 * scale
+    base = land_tile(art, 0 if terrain == 3 else terrain, scale)
+    if slope == 16 and (not variant or terrain == 3):
+        return base.copy()
+    texture = base.tobytes()
+    turf = land_tile(art, 1, scale).tobytes() if terrain == 3 else b""
+    basalt = land_tile(art, 3, scale).tobytes() if terrain == 3 else b""
+    lowest = min(0, 16 - left, 16 - right, 32 - bottom)
+    base_level = 1 if variant == 1 and 8 <= slope <= 11 else 2
+    shift_x, shift_y = 17 * variant * scale, 4 * variant * scale
+    edge_weight = tuple(32 / hypot(32, rise) for rise in (left, right, bottom - left, bottom - right))
 
-    steep = 8 <= slope <= 11
+    def sample(layer: bytes, x: int, y: int, fraction: float) -> tuple[float, ...]:
+        a = (y % period * width + x) * 3
+        b = ((y + 1) % period * width + x) * 3
+        return tuple(lo + fraction * (hi - lo) for lo, hi in zip(layer[a:a + 3], layer[b:b + 3], strict=True))
 
-    def falloff(t: float) -> float:
-        return 1 - (.18 if steep else .78) * abs(2*t - 1)**3
+    def smooth(t: float) -> float:
+        t = min(1., max(0., t))
+        return t * t * (3 - 2 * t)
 
-    # Keep the two-level hills strongly lit. Gentler slopes often alternate with level ground.
-    strength = .014 if steep else .012
-    rgb = iter(texture.tobytes())
     pixels = bytearray()
-    for y in range(bottom):
-        for x in range(WIDTH):
-            # Invert x=32(1+v-u), y=left*u+right*v+bend*u*v at the pixel centre.
-            dx = (x + .5 - 32) / 32
-            dy = y + .5 - max(0, dx) * right + min(0, dx) * left
-            linear = left + right + bend * abs(dx)
-            t = 2 * dy / (linear + sqrt(max(0., linear**2 + 4*bend*dy)))
-            t = min(1 - abs(dx), max(0., t))
-            u, v = t - min(dx, 0), t + max(dx, 0)
-            # Soften each gradient across its own pair of edges. Blend twisted
-            # patches with their centre gradient to avoid dimples on repeated slopes.
-            du = (left - 16 + bend*v) * falloff(u)
-            dv = (right - 16 + bend*u) * falloff(v)
-            if bend:
-                du = (du + left - 16 + bend*.5) / 2
-                dv = (dv + right - 16 + bend*.5) / 2
-            shade = 1 + du*strength + dv*.004
-            for _ in range(3):
-                pixels.append(min(255, round(next(rgb)*shade)))
-    return Image.frombytes("RGB", texture.size, bytes(pixels))
+    columns = [2 * (x + .5) / width - 1 for x in range(width)]
+    for y in range(bottom * scale):
+        rise = (y + .5) / scale
+        for x, dx in enumerate(columns):
+            u, v = unproject_land(dx, rise, left, right, bend)
+            row = y if slope == 16 else (u + v) * 16 * scale - .5
+            start = floor(row)
+            fraction = row - start
+            rgb = sample(texture, x, start, fraction)
+            shade = _land_shade(u, v, left, right, bend)
+            if terrain == 3:
+                elevation = base_level - (lowest + (left - 16) * u + (right - 16) * v + bend * u * v) / 9
+                grain = (.49 * sin(tau * (2 * u + v) + .6) + .31 * cos(tau * (u - 3 * v) - .9)
+                         + .20 * sin(tau * (4 * u + 5 * v) + 1.2))
+                green = sample(turf, x, start, fraction)
+                tuft = .048 * max(-1., min(1., (green[1] - 185) / 40))
+                meadow = smooth((elevation - 2.20 + .15 * grain + tuft) / .60)
+                stone = sample(basalt, x, start, fraction)
+                shore = smooth((elevation - 2.08) / .23) * (1 - smooth((elevation - 2.43) / .24))
+                rock = .59 * shore * smooth((stone[0] - 141) / 39)
+                rgb = tuple((sand + meadow * (grass - sand)) * (1 - rock) + gray * rock
+                            for sand, grass, gray in zip(rgb, green, stone, strict=True))
+                shade *= .70 + .30 * meadow
+            elif variant:
+                edge = min((rise + left * dx) * edge_weight[0], (rise - right * dx) * edge_weight[1],
+                           (bottom + (bottom - left) * dx - rise) * edge_weight[2],
+                           (bottom - (bottom - right) * dx - rise) * edge_weight[3])
+                weight = smooth((edge - 2.4) / 3.4)
+                if weight:
+                    alternate = sample(texture, (x + shift_x) % width, start + shift_y, fraction)
+                    rgb = tuple(a + weight * (b - a) for a, b in zip(rgb, alternate, strict=True))
+                    shade += .027 * weight * cos(tau * (u + v + .28 * variant))
+            if terrain == 0:
+                shade *= .60
+            pixels.extend(max(0, min(255, round(channel * (1 + shade)))) for channel in rgb)
+    return Image.frombytes("RGB", (width, bottom * scale), bytes(pixels))
 
 
-def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = False) -> Image.Image:
+@cache
+def _terrain_mask(slope: int, scale: int) -> Image.Image:
+    left, right, bottom = (height * scale for height in SLOPE_CORNERS[slope])
+    width = WIDTH * scale
+    shape = Image.new("L", (width, bottom))
+    outline = ImageDraw.Draw(shape)
+    for row in range(bottom):
+        sample = row + .5
+        left_inset = width / 2 * ((left - sample) / left if sample < left else (sample - left) / (bottom - left))
+        right_inset = width / 2 * ((right - sample) / right if sample < right else (sample - right) / (bottom - right))
+        # Native masks cover the shared edge even when neighboring slopes round differently.
+        outline.line((max(0, floor(left_inset) - (scale == 1)), row,
+                      min(width - 1, ceil(width - right_inset)), row), fill=255)
+    return shape
+
+
+@cache
+def _terrain_background(master_path: Path, terrain: int, slope: int, scale: int) -> Image.Image:
+    if terrain in WATER:
+        return water_tile(master_path, terrain, slope, scale=scale)
+    return land_surface(master_path.parent, terrain, slope, scale=scale)
+
+
+def terrain_sprite(master_path: Path, tile: int, scale: int = 1) -> tuple[Image.Image, Image.Image, int]:
+    """Return the terrain color, its shared mask and the material index."""
+    ground = GROUND_FRAMES.get(tile)
+    route = ()
+    river = False
+    route_variant = 0
+    if ground is not None:
+        terrain, slope, variant = ground
+    else:
+        variant = 0
+        if tile in ROAD_FRAMES:
+            terrain, road = ROAD_FRAMES[tile]
+            slope, route = ROADS[road]
+        else:
+            river = True
+            route_variant = tile - RIVER_START
+            slope, terrain, route = RIVERS[route_variant]
+    color = (land_surface(master_path.parent, terrain, slope, scale=scale, variant=variant) if variant else
+             _terrain_background(master_path, terrain, slope, scale).copy())
+    if route:
+        route_overlay(color, slope, route, river, terrain=terrain, variant=route_variant)
+    return color, _terrain_mask(slope, scale), terrain
+
+
+@cache
+def _ground_atlases(size: tuple[int, int], master_path: Path) -> tuple[Image.Image, Image.Image]:
     sheet = Image.new("RGB", size)
     tiles = []
-    for tile in range(INDICATORS):
-        height, x, y, _, mx, my = RECTANGLES[tile]
-        if tile < GROUND_TILES:
-            terrain, slope = divmod(tile, SLOPES)
-        elif tile < RIVER_START:
-            terrain, slope = 1, ROADS[tile - GROUND_TILES][0]
-        else:
-            slope, terrain, _ = RIVERS[tile - RIVER_START]
-        left, right, bottom = SLOPE_CORNERS[slope]
-        shape = Image.new("L", (WIDTH, height))
-        outline = ImageDraw.Draw(shape)
-        for row in range(height):
-            # Cover the shared edge even when adjacent slopes round it differently.
-            sample = row + .5
-            left_inset = 32 * ((left - sample) / left if sample < left else (sample - left) / (bottom - left))
-            right_inset = 32 * ((right - sample) / right if sample < right else (sample - right) / (bottom - right))
-            outline.line((max(0, floor(left_inset) - 1), row,
-                          min(WIDTH - 1, ceil(WIDTH - right_inset)), row), fill=255)
-
-        if terrain in WATER:
-            color = water_tile(master_path, terrain, slope)
-        else:
-            source = land_tile(master_path.parent, terrain).resize((WIDTH, height), Image.Resampling.BICUBIC)
-            edge_color = ImageColor.getrgb(MATERIAL_COLORS[terrain])
-            material_mean = ImageStat.Stat(source).mean
-            contrast = .84 if terrain in (0, 3) else .62
-            texture = Image.merge("RGB", [
-                band.point([round(tint + contrast * (value - mean)) for value in range(256)])
-                for band, tint, mean in zip(source.split(), edge_color, material_mean, strict=True)
-            ])
-            if terrain == 1:
-                color = light_grass(texture, slope)
-            else:
-                # Light comes from the left and slightly in front.
-                shade = 1 + (left - right) / 105 + (bottom - 32) / 120
-                color = ImageEnhance.Brightness(texture).enhance(shade)
-        if tile >= GROUND_TILES:
-            river = tile >= RIVER_START
-            route = RIVERS[tile - RIVER_START][2] if river else ROADS[tile - GROUND_TILES][1]
-            route_overlay(color, slope, route, river)
+    masks = {}
+    for tile in (*GROUND_FRAMES, *ROAD_FRAMES, *range(RIVER_START, INDICATORS)):
+        _, x, y, _, mx, my = RECTANGLES[tile]
+        color, shape, terrain = terrain_sprite(master_path, tile)
         sheet.paste(color, (x, y), shape)
-        tiles.append((color, shape, x, y, mx, my, tile < GROUND_TILES, terrain in WATER))
+        tiles.append((color, shape, x, y, terrain))
+        masks[mx, my] = shape
 
     draw_indicators(sheet)
-    if truecolor:
-        for color, shape, x, y, mx, my, write_mask, _ in tiles:
-            if write_mask:
-                sheet.paste("white", (mx, my, mx + color.width, my + color.height))
-                sheet.paste("black", (mx, my, mx + color.width, my + color.height), shape)
-        return sheet
     # Keep rare grass shadows and highlights from dithering to rock and sand.
     grass_stops = (.77, .83, 1.17, 1.23, 1.30)
-    adaptive = 249 - len(grass_stops)
+    surf_stops = ((213, 229, 196), (152, 204, 188))
+    adaptive = 249 - len(grass_stops) - len(surf_stops)
     palette = sheet.quantize(colors=adaptive)
     colors = palette.getpalette()
     assert colors is not None
@@ -604,17 +855,36 @@ def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = 
     triples = (tuple(colors[3 * index:3 * index + 3]) for index in range(adaptive))
     shared = [channel for rgb in triples for channel in (edges[:3] if rgb in reserved else rgb)]
     shared.extend(round(channel * factor) for factor in grass_stops for channel in ImageColor.getrgb(MATERIAL_COLORS[1]))
+    shared.extend(channel for rgb in surf_stops for channel in rgb)
     palette.putpalette(shared + edges + [0, 0, 0, 255, 255, 255])
     tile_palette = Image.new("P", (1, 1))
     tile_palette.putpalette(shared + edges)
     indexed = sheet.quantize(palette=palette, dither=Image.Dither.NONE)
-    for color, shape, x, y, mx, my, write_mask, water in tiles:
+    for color, shape, x, y, terrain in tiles:
         # Water quantization preserves the shared lattice phase across tile boundaries.
         bounds = (x, y, x + color.width, y + color.height)
         indexed.paste(254, bounds)
-        dither = Image.Dither.NONE if water else Image.Dither.FLOYDSTEINBERG
-        indexed.paste(color.quantize(palette=tile_palette, dither=dither), (x, y), shape)
-        if write_mask:
-            indexed.paste(255, (mx, my, mx + color.width, my + color.height))
-            indexed.paste(254, (mx, my, mx + color.width, my + color.height), shape)
-    return indexed
+        dither = Image.Dither.NONE if terrain in WATER else Image.Dither.FLOYDSTEINBERG
+        colored = color.quantize(palette=tile_palette, dither=dither)
+        if dither:
+            # Dither only inside the mask so an interior variant cannot change its shared edge.
+            interior = ImageOps.expand(shape, 1).filter(ImageFilter.MinFilter(3))
+            edge = ImageChops.subtract(shape, interior.crop((1, 1, shape.width + 1, shape.height + 1)))
+            colored.paste(color.quantize(palette=tile_palette, dither=Image.Dither.NONE), mask=edge)
+        indexed.paste(colored, (x, y), shape)
+    for (mx, my), shape in masks.items():
+        bounds = (mx, my, mx + shape.width, my + shape.height)
+        indexed.paste(255, bounds)
+        indexed.paste(254, bounds, shape)
+        sheet.paste("white", bounds)
+        sheet.paste("black", bounds, shape)
+    return indexed, sheet
+
+
+_atlas_lock = Lock()
+
+
+def ground_atlas(size: tuple[int, int], master_path: Path, *, truecolor: bool = False) -> Image.Image:
+    with _atlas_lock:
+        atlases = _ground_atlases(size, master_path)
+    return atlases[truecolor].copy()

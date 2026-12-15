@@ -213,7 +213,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GFXPOS.DAT",
-    "sha256": "ff097d34d585cbdef8d2e2d5db8476ec4baab15222f663cc3d087e1a57faa942"
+    "sha256": "479565c0f14ad6b8c428674c9d2930d10735e0e1d506744958ecefbb423dadd2"
   },
   {
     "path": "DATA/GROUNDNR.DAT",
@@ -231,7 +231,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/GROUNPOS.DAT",
-    "sha256": "97ae9f61f35f3ca5885e41c52a42309058d85b625fdc35b4e54b12780e2b9958"
+    "sha256": "5776d3ff54e7997d5c8e95eb0611744901afdad25ae33f8a5852be2501b01928"
   },
   {
     "path": "DATA/HAUSDATA.DAT",
@@ -339,7 +339,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/STRASPOS.DAT",
-    "sha256": "599efebcef960f8dcf24ddec6759e09e2e08b495eb90e855513586c2f46afa5a"
+    "sha256": "51f3d6433b12624ca6e7a0fecd57cfd65a832fcfe2831e60d7c1852f2ddc1ace"
   },
   {
     "path": "DATA/UEBERMAP.DAT",
@@ -1899,7 +1899,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU2.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "c472803bb5bafd17a25f1330e5850040d5285c1eeedf8cf109bbaa68bbb8a6c3"
+    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723"
   },
   {
     "path": "GRAFIK/GFXGROU3.BMP",
@@ -1918,7 +1918,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU3.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "c472803bb5bafd17a25f1330e5850040d5285c1eeedf8cf109bbaa68bbb8a6c3"
+    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723"
   },
   {
     "path": "GRAFIK/GFXGROUN.BMP",
@@ -1937,7 +1937,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROUN.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "c472803bb5bafd17a25f1330e5850040d5285c1eeedf8cf109bbaa68bbb8a6c3"
+    "sha256": "e299b6dfe22adc1bb4d3df4d97c36b9ccb7041ec73d94f340f12d8623ea60723"
   },
   {
     "path": "GRAFIK/GFXHAUS1.BMP",
@@ -8885,7 +8885,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GFXPOS.DAT",
-    "sha256": "ff097d34d585cbdef8d2e2d5db8476ec4baab15222f663cc3d087e1a57faa942"
+    "sha256": "479565c0f14ad6b8c428674c9d2930d10735e0e1d506744958ecefbb423dadd2"
   },
   {
     "path": "DATA/GROUNDNR.DAT",
@@ -8903,7 +8903,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/GROUNPOS.DAT",
-    "sha256": "97ae9f61f35f3ca5885e41c52a42309058d85b625fdc35b4e54b12780e2b9958"
+    "sha256": "5776d3ff54e7997d5c8e95eb0611744901afdad25ae33f8a5852be2501b01928"
   },
   {
     "path": "DATA/HAUSDATA.DAT",
@@ -9011,7 +9011,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/STRASPOS.DAT",
-    "sha256": "599efebcef960f8dcf24ddec6759e09e2e08b495eb90e855513586c2f46afa5a"
+    "sha256": "51f3d6433b12624ca6e7a0fecd57cfd65a832fcfe2831e60d7c1852f2ddc1ace"
   },
   {
     "path": "DATA/UEBERMAP.DAT",

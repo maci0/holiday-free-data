@@ -40,7 +40,10 @@ from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_S
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
 from painted_art import ILLUSTRATED_PANELS, START_BACKDROPS
-from terrain_art import GROUND_TILES, RIVERS, RIVER_START, ROADS, SLOPES, SLOPE_CORNERS, WATER, land_tile, water_tile
+from terrain_art import (
+    GROUND_TILES, RECTANGLES, RIVERS, RIVER_START, ROADS, ROAD_SLOTS, SLOPES, SLOPE_CORNERS, WATER,
+    frames, group_tiles, land_tile, water_tile,
+)
 from terrain_preview import MASTER_SCALE, TERRAIN_ATLASES, TERRAIN_MASTER, gallery_layout, terrain_preview
 from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE, appended_gallery
@@ -116,7 +119,8 @@ def check_render_dark_patches(path: Path, limit: int) -> None:
 
 def check_terrain_master() -> None:
     (width, height), _, sprites = gallery_layout()
-    assert [tile for tile, _, _, _ in sprites if tile >= GROUND_TILES] == list(range(GROUND_TILES, RIVER_START + len(RIVERS)))
+    route_end = RIVER_START + len(RIVERS)
+    assert [tile for tile, _, _, _ in sprites if GROUND_TILES <= tile < route_end] == list(range(GROUND_TILES, route_end))
     water = ROOT / "art/terrain-materials.webp"
     scale = MASTER_SCALE
     with Image.open(ROOT / "art" / TERRAIN_MASTER) as master:
@@ -132,7 +136,8 @@ def check_terrain_master() -> None:
             assert center.tobytes() == expected.tobytes(), terrain
 
 
-def check_terrain_joins(atlas: Image.Image, roads: list[list[int]], rivers: list[list[int]], water: list[list[int]]) -> None:
+def check_terrain_joins(atlas: Image.Image, road_banks: list[list[list[int]]], rivers: list[list[int]],
+                        water: list[list[int]]) -> None:
     rgb = atlas.convert("RGB")
 
     def edge_pixels(rect: list[int], slope: int, direction: int, offsets: range) -> tuple[int, dict[tuple[int, int], tuple[int, ...]]]:
@@ -151,13 +156,26 @@ def check_terrain_joins(atlas: Image.Image, roads: list[list[int]], rivers: list
                     samples[offset, dy] = pixel
         return rise, samples
 
-    # Match the overlapping native pixels at each channel center against a level neighbor.
-    road_tiles = [(rect, slope, route) for rect, (slope, route) in zip(roads, ROADS, strict=True)]
-    river_tiles = [(rect, slope, route) for rect, (slope, _, route) in zip(rivers, RIVERS, strict=True)]
-    groups = [(road_tiles, 16), (river_tiles, 16)]
-    groups.extend(([(rect, 16, (0, 1, 2, 3))], 0) for rect in water)
-    for tiles, tolerance in groups:
-        offsets = range(14, 19) if tolerance else range(1, 32)
+    routes: list[list[tuple[list[int], int, tuple[int, ...]]]] = [
+        [(rect, slope, route) for rect, (slope, route) in zip(bank, ROADS, strict=True)] for bank in road_banks
+    ]
+    river_tiles: list[tuple[list[int], int, tuple[int, ...]]] = []
+    mouths: list[tuple[list[int], int, tuple[int, ...]]] = []
+    for rect, (slope, terrain, route) in zip(rivers, RIVERS, strict=True):
+        if terrain == 2:
+            left, right, bottom = SLOPE_CORNERS[slope]
+            # Twice the projected drop at each edge midpoint.
+            drop = (left + bottom - 48, right + bottom - 48, right - 16, left - 16)
+            upstream, downstream = sorted(route, key=drop.__getitem__)
+            assert drop[upstream] < drop[downstream], (slope, route)
+            mouths.append((rect, slope, (downstream,)))
+            route = (upstream,)
+        river_tiles.append((rect, slope, route))
+    groups = [(tiles, range(14, 19), 16) for tiles in (*routes, river_tiles)]
+    sea_tiles = [(rect, 16, (0, 1, 2, 3)) for rect in water]
+    groups.extend(([tile], range(1, 32), 0) for tile in sea_tiles)
+    groups.append(([sea_tiles[WATER.index(2)], *mouths], range(1, 32), 16))
+    for tiles, offsets, tolerance in groups:
         for direction in range(4):
             opposite = (direction + 2) % 4
             neighbor = next(rect for rect, slope, route in tiles if slope == 16 and opposite in route)
@@ -171,6 +189,34 @@ def check_terrain_joins(atlas: Image.Image, roads: list[list[int]], rivers: list
                 assert len(overlap) >= len(offsets), (rect, direction)
                 assert all(abs(a - b) <= tolerance for key in overlap
                            for a, b in zip(actual[key], expected[key], strict=True)), (rect, direction)
+
+
+def check_ground_colors(atlas: Image.Image, ground: list[list[int]], positions: list[list[int]], path: Path) -> None:
+    for terrain in (0, 1):
+        count, first = ground[terrain * SLOPES + 16]
+        height, _, _, width, mx, my = positions[first]
+        mask = atlas.crop((mx, my, mx + width, my + height)).convert("L")
+        edge = ImageChops.difference(mask.filter(ImageFilter.MaxFilter(3)), mask).convert("RGB")
+        variants = [atlas.crop((x, y, x + width, y + height)).convert("RGB")
+                    for _, x, y, _, _, _ in positions[first:first + count]]
+        center = (width // 4, height // 3, 3 * width // 4, 2 * height // 3)
+        assert len({tile.crop(center).tobytes() for tile in variants}) == count, (path, terrain, "flat interiors")
+        for variant in variants[1:]:
+            difference = ImageChops.difference(variants[0], variant)
+            assert ImageChops.multiply(difference, edge).getbbox() is None, (path, terrain, "flat edges")
+
+    # Slope 8 descends through the center of the tile from top to bottom.
+    for terrain in (2, 3):
+        count, first = ground[terrain * SLOPES + 8]
+        for height, x, y, width, _, _ in positions[first:first + count]:
+            center_x = x + width // 2
+            top = ImageStat.Stat(atlas.crop((center_x - 3, y + 3, center_x + 3, y + 8)).convert("RGB")).mean
+            bottom = ImageStat.Stat(atlas.crop((center_x - 3, y + height - 8, center_x + 3, y + height - 3))
+                                    .convert("RGB")).mean
+            if terrain == 2:
+                assert top[0] > top[1] > top[2] and bottom[0] < min(bottom[1:]), (path, terrain, top, bottom)
+            else:
+                assert top[1] > max(top[0], top[2]) and bottom[0] > bottom[1] > bottom[2], (path, terrain, top, bottom)
 
 
 def check_effect_master(path: Path, duration: float) -> None:
@@ -366,7 +412,7 @@ def main() -> None:
     check_terrain_master()
     rgb_files = {ROOT / row["truecolor"] for row in rows if "truecolor" in row}
     assert rgb_files == set((ROOT / "hd").rglob("*.png")), "HD catalog mismatch"
-    for name in ("GFXGROUN", "GFXHAUS1", "GFXPALM2", "BUTTOFF"):
+    for name in (*sorted(TERRAIN_ATLASES), "GFXHAUS1", "GFXPALM2", "BUTTOFF"):
         assert ROOT / "hd/GRAFIK" / f"{name}.png" in rgb_files, name
     files = {row["file"] for row in rows}
     assert len(files) == len(rows), "Multiple catalog rows use the same replacement"
@@ -1267,56 +1313,74 @@ def check_render_tables(directory: Path) -> None:
         tile = land_tile(ROOT / "art", terrain)
         assert tile.tobytes() == ImageChops.offset(tile, 32, 16).tobytes()
 
-    ground = table("GROUNDNR",95,10)
-    for count,first in ground:
-        assert count > 0 and first+count <= 141
+    groups = frames()
+    ground = table("GROUNDNR", 95, 10)
+    assert ground == [[count, first] for _, _, count, first in groups], directory
     group_positions = table("GROUNPOS", 141, 30)
+    assert group_positions == [list(RECTANGLES[tile]) for tile in group_tiles()], directory
+    assert len({(x, y) for _, x, y, _, _, _ in group_positions}) == len(group_positions), directory
     road_positions = table("STRASPOS", 45, 30)
+    road_banks = [road_positions[start:start + len(ROADS)] for start in range(0, len(road_positions), len(ROADS))]
+    assert road_positions == [list(RECTANGLES[ROAD_SLOTS[terrain, index]])
+                              for terrain in (0, 1, 3) for index in range(len(ROADS))], directory
+    for index, (slope, _) in enumerate(ROADS):
+        assert (road_banks[2][index] == road_banks[0][index]) == (slope == 16), (directory, index)
     river_positions = table("FLUSSPOS", 40, 30)
     flat_water = [group_positions[ground[terrain * SLOPES + 16][1]] for terrain in WATER]
     heights = (41, 23, 23, 41, 41, 32, 23, 32, 50, 32, 14, 32, 41, 32, 23, 32, 32, 32, 32)
-    for index, (count, first) in enumerate(ground):
-        assert all(row[0] == heights[index % 19] for row in group_positions[first:first+count])
-    with (
-        Image.open(ROOT / "pack/GRAFIK/GFXGROUN.BMP") as image,
-        Image.open(ROOT / "hd/GRAFIK/GFXGROUN.png") as hd_atlas,
-    ):
-        for atlas in (image, hd_atlas):
-            check_terrain_joins(atlas, road_positions[:len(ROADS)], river_positions, flat_water)
-        for name, positions in (("GROUNPOS", group_positions), ("STRASPOS", road_positions), ("FLUSSPOS", river_positions)):
-            if name in {"STRASPOS", "FLUSSPOS"}:
-                route_slopes = [slope for slope, _ in ROADS] * 3 if name == "STRASPOS" else [
-                    slope for slope, _, _ in RIVERS
-                ]
-                assert [row[0] for row in positions] == [heights[slope] for slope in route_slopes]
-                unique = len(ROADS) if name == "STRASPOS" else len(positions)
-                assert len({(x, y) for _, x, y, _, _, _ in positions}) == unique
+    ground_slopes = [slope for _, slope, count, _ in groups for _ in range(count)]
+    assert [row[0] for row in group_positions] == [heights[slope] for slope in ground_slopes], directory
+    for terrain, slope, _, first in groups:
+        assert tuple(group_positions[first]) == RECTANGLES[terrain * SLOPES + slope], (terrain, slope)
+    routes = ((road_positions, [slope for slope, _ in ROADS] * 3, 34),
+              (river_positions, [slope for slope, _, _ in RIVERS], len(RIVERS)))
+    for positions, route_slopes, unique in routes:
+        assert [row[0] for row in positions] == [heights[slope] for slope in route_slopes]
+        assert len({(x, y) for _, x, y, _, _, _ in positions}) == unique
+    graphics = table("GFXPOS", 133, 30)
+    # The off-map sea copies row 54 without a mask.
+    assert graphics[54] == group_positions[ground[2 * SLOPES + 16][1]], graphics[54]
+
+    slope_masks: dict[int, bytes] = {}
+    for atlas_name in sorted(TERRAIN_ATLASES):
+        native_path = ROOT / "pack/GRAFIK" / f"{atlas_name}.BMP"
+        hd_path = ROOT / "hd/GRAFIK" / f"{atlas_name}.png"
+        with Image.open(native_path) as image, Image.open(hd_path) as hd_atlas:
+            assert image.mode == "P" and hd_atlas.mode == "RGB" and image.size == hd_atlas.size, native_path
+            for atlas, path in ((image, native_path), (hd_atlas, hd_path)):
+                check_terrain_joins(atlas, road_banks, river_positions, flat_water)
+                check_ground_colors(atlas, ground, group_positions, path)
+            for positions, route_slopes, _ in routes:
                 for (height, _, _, width, mx, my), slope in zip(positions, route_slopes, strict=True):
                     _, first = ground[slope]
                     _, _, _, _, expected_x, expected_y = group_positions[first]
                     actual = image.crop((mx, my, mx + width, my + height))
                     expected = image.crop((expected_x, expected_y, expected_x + width, expected_y + height))
-                    assert actual.tobytes() == expected.tobytes(), (slope, mx, my)
-            for height,x,y,width,mx,my in positions:
-                assert max(x,mx)+width <= image.width and max(y,my)+height <= image.height
-                mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
-                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
-                sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
-                assert ImageChops.multiply(sprite, mask).getbbox() is None, (name, x, y)
-                assert hd_atlas.crop((mx,my,mx+width,my+height)).tobytes() == mask.tobytes(), (name, mx, my)
-                hd_sprite = hd_atlas.crop((x,y,x+width,y+height))
-                assert ImageChops.multiply(hd_sprite, mask).getbbox() is None, (name, x, y)
-                # Pure white inside a shape shows as a hole in the game; only masks may use it.
-                assert not any(pixel == (255,255,255) and keep == (0,0,0) for pixel, keep in
-                               zip(sprite.get_flattened_data(), mask.get_flattened_data())), (name, x, y)
-        graphics = table("GFXPOS",133,30)
-        # The off-map sea blits row 54 unmasked, so it must be the flat sea tile itself.
-        assert graphics[54] == group_positions[ground[2 * SLOPES + 16][1]], graphics[54]
-        for height,x,y,width,mx,my in graphics:
-            assert max(x,mx)+width <= image.width and max(y,my)+height <= image.height
-            mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
-            sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
-            assert ImageChops.multiply(sprite, mask).getbbox() is None, ("GFXPOS", x, y)
+                    assert actual.tobytes() == expected.tobytes(), (native_path, slope, mx, my)
+            tables = (("GROUNPOS", group_positions), ("STRASPOS", road_positions), ("FLUSSPOS", river_positions))
+            for name, positions in tables:
+                for index, (height, x, y, width, mx, my) in enumerate(positions):
+                    assert max(x, mx) + width <= image.width and max(y, my) + height <= image.height
+                    color_box = (x, y, x + width, y + height)
+                    mask_box = (mx, my, mx + width, my + height)
+                    mask = image.crop(mask_box).convert("RGB")
+                    assert {color for _, color in (mask.getcolors() or [])} == {(0, 0, 0), (255, 255, 255)}
+                    if name == "GROUNPOS":
+                        pixels = mask.tobytes()
+                        slope = ground_slopes[index]
+                        assert slope_masks.setdefault(slope, pixels) == pixels, (native_path, slope, index)
+                    sprite = image.crop(color_box).convert("RGB")
+                    assert ImageChops.multiply(sprite, mask).getbbox() is None, (native_path, name, x, y)
+                    assert hd_atlas.crop(mask_box).tobytes() == mask.tobytes(), (hd_path, name, mx, my)
+                    assert ImageChops.multiply(hd_atlas.crop(color_box), mask).getbbox() is None, (hd_path, name, x, y)
+                    # White sprite pixels show as holes in the game.
+                    assert not any(pixel == (255, 255, 255) and keep == (0, 0, 0) for pixel, keep in
+                                   zip(sprite.get_flattened_data(), mask.get_flattened_data())), (native_path, name, x, y)
+            for height, x, y, width, mx, my in graphics:
+                assert max(x, mx) + width <= image.width and max(y, my) + height <= image.height
+                mask = image.crop((mx, my, mx + width, my + height)).convert("RGB")
+                sprite = image.crop((x, y, x + width, y + height)).convert("RGB")
+                assert ImageChops.multiply(sprite, mask).getbbox() is None, (native_path, "GFXPOS", x, y)
 
     render = (directory / "DARSTELL.DAT").read_text().splitlines()
     assert len(render) == 114

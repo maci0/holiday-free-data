@@ -5,7 +5,7 @@ At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf
 ## What to tackle next
 
 1. **Cinematics** can use the current AVI player. For repeatable builds, teach [`movie()`](scripts/build.py#L539) to accept rendered frame sequences. Start with one news clip and check both `FILMHI` and `FILMLO` in game before animating the remaining scenes. The 62 AVI files share 29 source illustrations.
-2. **Terrain and UI** can ship as asset updates. Prioritize coastlines and sloped riverbanks, then the TV and auction overlays, construction menus and financial charts. Judge each at 640 × 480 before reviewing the HD version.
+2. **UI** can ship as an asset update. Review the TV and auction overlays, construction menus and financial charts at 640 × 480, then check both HD control scales.
 3. **Native HD sprites** need a separate renderer change. A 4K window shows more of the map. The [24-bit assets](hd/) improve color at the existing sprite dimensions. Drawing the extra detail in the [large masters](art/) requires the game to understand a second pixel scale.
 
 ## Which changes need code?
@@ -19,7 +19,7 @@ At [4a01a4e](https://github.com/maci0/holiday-free-data/commit/4a01a4e8bc988c6cf
 | Cinematics | Highest | Supply pre-rendered 3D action in Cinepak AVIs with the existing dimensions, timing and audio cues. | Interactive sequences, new event triggers or a different video playback backend. |
 | HD graphics | Highest | Refine lighting, color gradients and edge masks at the current output size. | Load larger sprites and scale map drawing, clipping, masks and mouse picking together. |
 | UI and menus | High | Redraw icons, button states, scrollbars, settings, construction panels, chart backgrounds and TV overlays within their click areas. | New controls, moving hardcoded click areas or laying out dialogs dynamically. |
-| Terrain | High | Blend shoreline colors, vary vegetation, paint water depth and bake shadows into existing slope and river tiles. | Blend tiles at runtime, cast moving shadows or change how overlapping pixels are drawn. |
+| Terrain | Polish | [Coasts, slopes, road shoulders and river mouths](screenshots/hd-estuary-en.png) now use the expanded [215-frame gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP). Check long stretches of repeated water and hills on more maps at [4K](screenshots/hd-bay-4k-en.png). | Vary open water by map position, blend tiles at runtime, cast moving shadows or change how overlapping pixels are drawn. |
 | Voices | High | Review all 551 speech paths (271 German, 280 English). Re-record weak delivery, correct pronunciation and balance levels against music. | Add dialogue branches, new playback cues or speaker selection rules. |
 | Illustrations | Medium | Refine incident and ending art, auction portraits and landmark close-ups. Check faces and captions in the final crop. | Add portrait states or event screens the game cannot currently select. |
 | Sound effects | Polish | [Reviewed all 39 effects and both WAV banks](SOUND-REVIEW.md). Check long sessions for fatigue when the same cue repeats. | Change WaveMix channel limits or select random takes for a single cue. |
