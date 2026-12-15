@@ -239,8 +239,9 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/venue_render.
 Use `python scripts/inventory.py GAME_DIR --building-geometry` to audit original building geometry. Both editions report the same footprints, frame counts, sprite sizes and offsets, and palm dimensions. The build uses those footprints and palm dimensions. Building atlas rectangles still use the replacement layout.
 
 The build crops masters to the game's canvas sizes and writes indexed BMPs. It sharpens building sprites with an alpha-weighted blur to keep tile boundaries clear. The original control dimensions and playback regions remain in use.
-Lossless dialogue masters are filtered, level-matched, and converted to the
-game's 22,050 Hz mono 8-bit PCM format.
+The [news and auction voice review](SOUND-REVIEW.md#news-and-auction-voices)
+covers both languages. Classic installs use mono 22,050 Hz unsigned 8-bit PCM.
+HD installs use mono 24,000 Hz signed 16-bit PCM.
 
 ## Wildlife recordings
 

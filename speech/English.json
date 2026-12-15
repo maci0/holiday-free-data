@@ -22,92 +22,92 @@
   {
     "path": "SPRACHE1/NEUGEB1.WAV",
     "voice": 1,
-    "text": "Now open: Pier Kiosk East."
+    "text": "The kiosk on the east pier is open."
   },
   {
     "path": "SPRACHE1/NEUGEB10.WAV",
     "voice": 1,
-    "text": "Now open: Island Yard West."
+    "text": "The shipyard on the west side has opened."
   },
   {
     "path": "SPRACHE1/NEUGEB11.WAV",
     "voice": 1,
-    "text": "Now open: Reef Pool Port."
+    "text": "The pool by the harbor is open for swimming."
   },
   {
     "path": "SPRACHE1/NEUGEB12.WAV",
     "voice": 1,
-    "text": "Now open: Boat House Port."
+    "text": "The harbor boathouse has opened."
   },
   {
     "path": "SPRACHE1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "The hangar airfield is now open."
+    "text": "The hangar airfield is now in operation."
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "The regional airport is now open."
+    "text": "The regional airport is open to flights."
   },
   {
     "path": "SPRACHE1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "The island airport hub is now open."
+    "text": "The island airport hub has opened."
   },
   {
     "path": "SPRACHE1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "The overseas airport is now open."
+    "text": "The overseas airport is now in service."
   },
   {
     "path": "SPRACHE1/NEUGEB17.WAV",
     "voice": 1,
-    "text": "Now open: Tour Office Hill."
+    "text": "The hillside tour office has opened."
   },
   {
     "path": "SPRACHE1/NEUGEB18.WAV",
     "voice": 1,
-    "text": "Now open: Market Hall Hill."
+    "text": "The hillside market hall is open."
   },
   {
     "path": "SPRACHE1/NEUGEB2.WAV",
     "voice": 1,
-    "text": "Now open: Garden Inn East."
+    "text": "The Garden Inn on the east side is taking guests."
   },
   {
     "path": "SPRACHE1/NEUGEB3.WAV",
     "voice": 1,
-    "text": "Now open: Boat House North."
+    "text": "The north boathouse has opened."
   },
   {
     "path": "SPRACHE1/NEUGEB4.WAV",
     "voice": 1,
-    "text": "Now open: Sun Court North."
+    "text": "Sun Court North is welcoming its first guests."
   },
   {
     "path": "SPRACHE1/NEUGEB5.WAV",
     "voice": 1,
-    "text": "Now open: Sun Court West."
+    "text": "Sun Court West is now taking guests."
   },
   {
     "path": "SPRACHE1/NEUGEB6.WAV",
     "voice": 1,
-    "text": "Now open: Market Hall West."
+    "text": "The west market hall has opened its doors."
   },
   {
     "path": "SPRACHE1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "The Garden Inn by the harbor is now open."
+    "text": "The Garden Inn by the harbor is welcoming guests."
   },
   {
     "path": "SPRACHE1/NEUGEB8.WAV",
     "voice": 1,
-    "text": "Now open: Dune Cafe Port."
+    "text": "The Dune Café is serving its first customers by the harbor."
   },
   {
     "path": "SPRACHE1/NEUGEB9.WAV",
     "voice": 1,
-    "text": "Now open: Tour Office Port."
+    "text": "The harbor tour office is open from today."
   },
   {
     "path": "SPRACHE1/SAgeldwe.wav",
@@ -137,47 +137,47 @@
   {
     "path": "SPRACHE1/bigben.wav",
     "voice": 1,
-    "text": "Auction now open for Big Ben."
+    "text": "Bidding is open for Big Ben."
   },
   {
     "path": "SPRACHE1/bigbenn.wav",
     "voice": 1,
-    "text": "Bidding has closed for Big Ben."
+    "text": "Big Ben has been sold."
   },
   {
     "path": "SPRACHE1/bigbenv.wav",
     "voice": 1,
-    "text": "Big Ben is coming up for auction."
+    "text": "Coming up for auction: Big Ben."
   },
   {
     "path": "SPRACHE1/branden.wav",
     "voice": 1,
-    "text": "Auction now open for Brandenburg Gate."
+    "text": "Bidding is open for the Brandenburg Gate."
   },
   {
     "path": "SPRACHE1/brandenn.wav",
     "voice": 1,
-    "text": "Bidding has closed for Brandenburg Gate."
+    "text": "The Brandenburg Gate has been sold."
   },
   {
     "path": "SPRACHE1/brandenv.wav",
     "voice": 1,
-    "text": "Brandenburg Gate is coming up for auction."
+    "text": "Coming up for auction: the Brandenburg Gate."
   },
   {
     "path": "SPRACHE1/eifel.wav",
     "voice": 1,
-    "text": "Auction now open for Eiffel Tower."
+    "text": "Bidding is open for the Eiffel Tower."
   },
   {
     "path": "SPRACHE1/eifeln.wav",
     "voice": 1,
-    "text": "Bidding has closed for Eiffel Tower."
+    "text": "The Eiffel Tower has been sold."
   },
   {
     "path": "SPRACHE1/eifelv.wav",
     "voice": 1,
-    "text": "Eiffel Tower is coming up for auction."
+    "text": "Coming up for auction: the Eiffel Tower."
   },
   {
     "path": "SPRACHE1/erdbeben.wav",
@@ -197,17 +197,17 @@
   {
     "path": "SPRACHE1/frei.wav",
     "voice": 1,
-    "text": "Auction now open for Statue of Liberty."
+    "text": "Bidding is open for the Statue of Liberty."
   },
   {
     "path": "SPRACHE1/frein.wav",
     "voice": 1,
-    "text": "Bidding has closed for Statue of Liberty."
+    "text": "The Statue of Liberty has been sold."
   },
   {
     "path": "SPRACHE1/freiv.wav",
     "voice": 1,
-    "text": "Statue of Liberty is coming up for auction."
+    "text": "Coming up for auction: the Statue of Liberty."
   },
   {
     "path": "SPRACHE1/geld.wav",
@@ -237,22 +237,22 @@
   {
     "path": "SPRACHE1/oster.wav",
     "voice": 1,
-    "text": "Auction now open for Moai statues."
+    "text": "Bidding is open for the Moai statues."
   },
   {
     "path": "SPRACHE1/ostern.wav",
     "voice": 1,
-    "text": "Bidding has closed for Moai statues."
+    "text": "The Moai statues have been sold."
   },
   {
     "path": "SPRACHE1/osterv.wav",
     "voice": 1,
-    "text": "The Moai statues are coming up for auction."
+    "text": "Coming up for auction: the Moai statues."
   },
   {
     "path": "SPRACHE1/piraniSZ.wav",
     "voice": 1,
-    "text": "Piranhas found before the pool opened."
+    "text": "Piranhas were spotted before the swimming pool opened."
   },
   {
     "path": "SPRACHE1/poolunf.wav",
@@ -262,17 +262,17 @@
   {
     "path": "SPRACHE1/pyramid.wav",
     "voice": 1,
-    "text": "Auction now open for Pyramid."
+    "text": "Bidding is open for the Pyramid."
   },
   {
     "path": "SPRACHE1/pyramidn.wav",
     "voice": 1,
-    "text": "Bidding has closed for Pyramid."
+    "text": "The Pyramid has been sold."
   },
   {
     "path": "SPRACHE1/pyramidv.wav",
     "voice": 1,
-    "text": "Pyramid is coming up for auction."
+    "text": "Coming up for auction: the Pyramid."
   },
   {
     "path": "SPRACHE1/ratte.wav",
@@ -302,7 +302,7 @@
   {
     "path": "SPRACHE1/sabombSZ.wav",
     "voice": 1,
-    "text": "Resort security has foiled an attack."
+    "text": "Security staff have foiled an attack at a resort."
   },
   {
     "path": "SPRACHE1/sahaitau.wav",
@@ -317,17 +317,17 @@
   {
     "path": "SPRACHE1/schief.wav",
     "voice": 1,
-    "text": "Auction now open for Leaning Tower."
+    "text": "Bidding is open for the Leaning Tower."
   },
   {
     "path": "SPRACHE1/schiefn.wav",
     "voice": 1,
-    "text": "Bidding has closed for Leaning Tower."
+    "text": "The Leaning Tower has been sold."
   },
   {
     "path": "SPRACHE1/schiefv.wav",
     "voice": 1,
-    "text": "Leaning Tower is coming up for auction."
+    "text": "Coming up for auction: the Leaning Tower."
   },
   {
     "path": "SPRACHE1/schmier.wav",
@@ -337,17 +337,17 @@
   {
     "path": "SPRACHE1/sphinx.wav",
     "voice": 1,
-    "text": "Auction now open for Sphinx."
+    "text": "Bidding is open for the Sphinx."
   },
   {
     "path": "SPRACHE1/sphinxn.wav",
     "voice": 1,
-    "text": "Bidding has closed for Sphinx."
+    "text": "The Sphinx has been sold."
   },
   {
     "path": "SPRACHE1/sphinxv.wav",
     "voice": 1,
-    "text": "Sphinx is coming up for auction."
+    "text": "Coming up for auction: the Sphinx."
   },
   {
     "path": "SPRACHE1/spplei.wav",
@@ -372,22 +372,22 @@
   {
     "path": "SPRACHE1/stinknic.wav",
     "voice": 1,
-    "text": "Resort cleanup clears the air."
+    "text": "The cleanup has cleared the air at the resort."
   },
   {
     "path": "SPRACHE1/stone.wav",
     "voice": 1,
-    "text": "Auction now open for Stonehenge."
+    "text": "Bidding is open for Stonehenge."
   },
   {
     "path": "SPRACHE1/stonen.wav",
     "voice": 1,
-    "text": "Bidding has closed for Stonehenge."
+    "text": "Stonehenge has been sold."
   },
   {
     "path": "SPRACHE1/stonev.wav",
     "voice": 1,
-    "text": "Stonehenge is coming up for auction."
+    "text": "Coming up for auction: Stonehenge."
   },
   {
     "path": "SPRACHE1/strkaput.wav",
@@ -452,47 +452,47 @@
   {
     "path": "SPRACHE2/BIGBEN.WAV",
     "voice": 2,
-    "text": "Auction now open for Big Ben."
+    "text": "Bidding is open for Big Ben."
   },
   {
     "path": "SPRACHE2/BIGBENN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Big Ben."
+    "text": "Big Ben has been sold."
   },
   {
     "path": "SPRACHE2/BIGBENV.WAV",
     "voice": 2,
-    "text": "Big Ben is coming up for auction."
+    "text": "Coming up for auction: Big Ben."
   },
   {
     "path": "SPRACHE2/BRANDEN.WAV",
     "voice": 2,
-    "text": "Auction now open for Brandenburg Gate."
+    "text": "Bidding is open for the Brandenburg Gate."
   },
   {
     "path": "SPRACHE2/BRANDENN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Brandenburg Gate."
+    "text": "The Brandenburg Gate has been sold."
   },
   {
     "path": "SPRACHE2/BRANDENV.WAV",
     "voice": 2,
-    "text": "Brandenburg Gate is coming up for auction."
+    "text": "Coming up for auction: the Brandenburg Gate."
   },
   {
     "path": "SPRACHE2/EIFEL.WAV",
     "voice": 2,
-    "text": "Auction now open for Eiffel Tower."
+    "text": "Bidding is open for the Eiffel Tower."
   },
   {
     "path": "SPRACHE2/EIFELN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Eiffel Tower."
+    "text": "The Eiffel Tower has been sold."
   },
   {
     "path": "SPRACHE2/EIFELV.WAV",
     "voice": 2,
-    "text": "Eiffel Tower is coming up for auction."
+    "text": "Coming up for auction: the Eiffel Tower."
   },
   {
     "path": "SPRACHE2/ERDBEBEN.WAV",
@@ -517,17 +517,17 @@
   {
     "path": "SPRACHE2/FREI.WAV",
     "voice": 2,
-    "text": "Auction now open for Statue of Liberty."
+    "text": "Bidding is open for the Statue of Liberty."
   },
   {
     "path": "SPRACHE2/FREIN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Statue of Liberty."
+    "text": "The Statue of Liberty has been sold."
   },
   {
     "path": "SPRACHE2/FREIV.WAV",
     "voice": 2,
-    "text": "Statue of Liberty is coming up for auction."
+    "text": "Coming up for auction: the Statue of Liberty."
   },
   {
     "path": "SPRACHE2/GELD.WAV",
@@ -567,92 +567,92 @@
   {
     "path": "SPRACHE2/NEUGEB1.WAV",
     "voice": 2,
-    "text": "Now open: Pier Kiosk East."
+    "text": "The kiosk on the east pier is open."
   },
   {
     "path": "SPRACHE2/NEUGEB10.WAV",
     "voice": 2,
-    "text": "Now open: Island Yard West."
+    "text": "The shipyard on the west side has opened."
   },
   {
     "path": "SPRACHE2/NEUGEB11.WAV",
     "voice": 2,
-    "text": "Now open: Reef Pool Port."
+    "text": "The pool by the harbor is open for swimming."
   },
   {
     "path": "SPRACHE2/NEUGEB12.WAV",
     "voice": 2,
-    "text": "Now open: Boat House Port."
+    "text": "The harbor boathouse has opened."
   },
   {
     "path": "SPRACHE2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "The hangar airfield is now open."
+    "text": "The hangar airfield is now in operation."
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "The regional airport is now open."
+    "text": "The regional airport is open to flights."
   },
   {
     "path": "SPRACHE2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "The island airport hub is now open."
+    "text": "The island airport hub has opened."
   },
   {
     "path": "SPRACHE2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "The overseas airport is now open."
+    "text": "The overseas airport is now in service."
   },
   {
     "path": "SPRACHE2/NEUGEB17.WAV",
     "voice": 2,
-    "text": "Now open: Tour Office Hill."
+    "text": "The hillside tour office has opened."
   },
   {
     "path": "SPRACHE2/NEUGEB18.WAV",
     "voice": 2,
-    "text": "Now open: Market Hall Hill."
+    "text": "The hillside market hall is open."
   },
   {
     "path": "SPRACHE2/NEUGEB2.WAV",
     "voice": 2,
-    "text": "Now open: Garden Inn East."
+    "text": "The Garden Inn on the east side is taking guests."
   },
   {
     "path": "SPRACHE2/NEUGEB3.WAV",
     "voice": 2,
-    "text": "Now open: Boat House North."
+    "text": "The north boathouse has opened."
   },
   {
     "path": "SPRACHE2/NEUGEB4.WAV",
     "voice": 2,
-    "text": "Now open: Sun Court North."
+    "text": "Sun Court North is welcoming its first guests."
   },
   {
     "path": "SPRACHE2/NEUGEB5.WAV",
     "voice": 2,
-    "text": "Now open: Sun Court West."
+    "text": "Sun Court West is now taking guests."
   },
   {
     "path": "SPRACHE2/NEUGEB6.WAV",
     "voice": 2,
-    "text": "Now open: Market Hall West."
+    "text": "The west market hall has opened its doors."
   },
   {
     "path": "SPRACHE2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "The Garden Inn by the harbor is now open."
+    "text": "The Garden Inn by the harbor is welcoming guests."
   },
   {
     "path": "SPRACHE2/NEUGEB8.WAV",
     "voice": 2,
-    "text": "Now open: Dune Cafe Port."
+    "text": "The Dune Café is serving its first customers by the harbor."
   },
   {
     "path": "SPRACHE2/NEUGEB9.WAV",
     "voice": 2,
-    "text": "Now open: Tour Office Port."
+    "text": "The harbor tour office is open from today."
   },
   {
     "path": "SPRACHE2/OELPEST.WAV",
@@ -667,22 +667,22 @@
   {
     "path": "SPRACHE2/OSTER.WAV",
     "voice": 2,
-    "text": "Auction now open for Moai statues."
+    "text": "Bidding is open for the Moai statues."
   },
   {
     "path": "SPRACHE2/OSTERN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Moai statues."
+    "text": "The Moai statues have been sold."
   },
   {
     "path": "SPRACHE2/OSTERV.WAV",
     "voice": 2,
-    "text": "The Moai statues are coming up for auction."
+    "text": "Coming up for auction: the Moai statues."
   },
   {
     "path": "SPRACHE2/PIRANISZ.WAV",
     "voice": 2,
-    "text": "Piranhas found before the pool opened."
+    "text": "Piranhas were spotted before the swimming pool opened."
   },
   {
     "path": "SPRACHE2/POOLUNF.WAV",
@@ -692,22 +692,22 @@
   {
     "path": "SPRACHE2/PYARAMID.WAV",
     "voice": 2,
-    "text": "Auction now open for Pyramid."
+    "text": "Bidding is open for the Pyramid."
   },
   {
     "path": "SPRACHE2/PYRAMID.WAV",
     "voice": 2,
-    "text": "Auction now open for Pyramid."
+    "text": "Bidding is open for the Pyramid."
   },
   {
     "path": "SPRACHE2/PYRAMIDN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Pyramid."
+    "text": "The Pyramid has been sold."
   },
   {
     "path": "SPRACHE2/PYRAMIDV.WAV",
     "voice": 2,
-    "text": "Pyramid is coming up for auction."
+    "text": "Coming up for auction: the Pyramid."
   },
   {
     "path": "SPRACHE2/RATTE.WAV",
@@ -737,7 +737,7 @@
   {
     "path": "SPRACHE2/SABOMBSZ.WAV",
     "voice": 2,
-    "text": "Resort security has foiled an attack."
+    "text": "Security staff have foiled an attack at a resort."
   },
   {
     "path": "SPRACHE2/SAGELDWE.WAV",
@@ -757,17 +757,17 @@
   {
     "path": "SPRACHE2/SCHIEF.WAV",
     "voice": 2,
-    "text": "Auction now open for Leaning Tower."
+    "text": "Bidding is open for the Leaning Tower."
   },
   {
     "path": "SPRACHE2/SCHIEFN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Leaning Tower."
+    "text": "The Leaning Tower has been sold."
   },
   {
     "path": "SPRACHE2/SCHIEFV.WAV",
     "voice": 2,
-    "text": "Leaning Tower is coming up for auction."
+    "text": "Coming up for auction: the Leaning Tower."
   },
   {
     "path": "SPRACHE2/SCHMIER.WAV",
@@ -777,17 +777,17 @@
   {
     "path": "SPRACHE2/SPHINX.WAV",
     "voice": 2,
-    "text": "Auction now open for Sphinx."
+    "text": "Bidding is open for the Sphinx."
   },
   {
     "path": "SPRACHE2/SPHINXN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Sphinx."
+    "text": "The Sphinx has been sold."
   },
   {
     "path": "SPRACHE2/SPHINXV.WAV",
     "voice": 2,
-    "text": "The Sphinx is coming up for auction."
+    "text": "Coming up for auction: the Sphinx."
   },
   {
     "path": "SPRACHE2/SPPLEI.WAV",
@@ -812,22 +812,22 @@
   {
     "path": "SPRACHE2/STINKNIC.WAV",
     "voice": 2,
-    "text": "Resort cleanup clears the air."
+    "text": "The cleanup has cleared the air at the resort."
   },
   {
     "path": "SPRACHE2/STONE.WAV",
     "voice": 2,
-    "text": "Auction now open for Stonehenge."
+    "text": "Bidding is open for Stonehenge."
   },
   {
     "path": "SPRACHE2/STONEN.WAV",
     "voice": 2,
-    "text": "Bidding has closed for Stonehenge."
+    "text": "Stonehenge has been sold."
   },
   {
     "path": "SPRACHE2/STONEV.WAV",
     "voice": 2,
-    "text": "Stonehenge is coming up for auction."
+    "text": "Coming up for auction: Stonehenge."
   },
   {
     "path": "SPRACHE2/STRASS.WAV",
@@ -907,47 +907,47 @@
   {
     "path": "SPRACHE3/BIGBEN.WAV",
     "voice": 3,
-    "text": "Auction now open for Big Ben."
+    "text": "Bidding is open for Big Ben."
   },
   {
     "path": "SPRACHE3/BIGBENN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Big Ben."
+    "text": "Big Ben has been sold."
   },
   {
     "path": "SPRACHE3/BIGBENV.WAV",
     "voice": 3,
-    "text": "Big Ben is coming up for auction."
+    "text": "Coming up for auction: Big Ben."
   },
   {
     "path": "SPRACHE3/BRANDEN.WAV",
     "voice": 3,
-    "text": "Auction now open for Brandenburg Gate."
+    "text": "Bidding is open for the Brandenburg Gate."
   },
   {
     "path": "SPRACHE3/BRANDENN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Brandenburg Gate."
+    "text": "The Brandenburg Gate has been sold."
   },
   {
     "path": "SPRACHE3/BRANDENV.WAV",
     "voice": 3,
-    "text": "Brandenburg Gate is coming up for auction."
+    "text": "Coming up for auction: the Brandenburg Gate."
   },
   {
     "path": "SPRACHE3/EIFEL.WAV",
     "voice": 3,
-    "text": "Auction now open for Eiffel Tower."
+    "text": "Bidding is open for the Eiffel Tower."
   },
   {
     "path": "SPRACHE3/EIFELN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Eiffel Tower."
+    "text": "The Eiffel Tower has been sold."
   },
   {
     "path": "SPRACHE3/EIFELV.WAV",
     "voice": 3,
-    "text": "Eiffel Tower is coming up for auction."
+    "text": "Coming up for auction: the Eiffel Tower."
   },
   {
     "path": "SPRACHE3/ERDBEBEN.WAV",
@@ -972,17 +972,17 @@
   {
     "path": "SPRACHE3/FREI.WAV",
     "voice": 3,
-    "text": "Auction now open for Statue of Liberty."
+    "text": "Bidding is open for the Statue of Liberty."
   },
   {
     "path": "SPRACHE3/FREIN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Statue of Liberty."
+    "text": "The Statue of Liberty has been sold."
   },
   {
     "path": "SPRACHE3/FREIV.WAV",
     "voice": 3,
-    "text": "Statue of Liberty is coming up for auction."
+    "text": "Coming up for auction: the Statue of Liberty."
   },
   {
     "path": "SPRACHE3/GELD.WAV",
@@ -1022,92 +1022,92 @@
   {
     "path": "SPRACHE3/NEUGEB1.WAV",
     "voice": 3,
-    "text": "Now open: Pier Kiosk East."
+    "text": "The kiosk on the east pier is open."
   },
   {
     "path": "SPRACHE3/NEUGEB10.WAV",
     "voice": 3,
-    "text": "Now open: Island Yard West."
+    "text": "The shipyard on the west side has opened."
   },
   {
     "path": "SPRACHE3/NEUGEB11.WAV",
     "voice": 3,
-    "text": "Now open: Reef Pool Port."
+    "text": "The pool by the harbor is open for swimming."
   },
   {
     "path": "SPRACHE3/NEUGEB12.WAV",
     "voice": 3,
-    "text": "Now open: Boat House Port."
+    "text": "The harbor boathouse has opened."
   },
   {
     "path": "SPRACHE3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "The hangar airfield is now open."
+    "text": "The hangar airfield is now in operation."
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "The regional airport is now open."
+    "text": "The regional airport is open to flights."
   },
   {
     "path": "SPRACHE3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "The island airport hub is now open."
+    "text": "The island airport hub has opened."
   },
   {
     "path": "SPRACHE3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "The overseas airport is now open."
+    "text": "The overseas airport is now in service."
   },
   {
     "path": "SPRACHE3/NEUGEB17.WAV",
     "voice": 3,
-    "text": "Now open: Tour Office Hill."
+    "text": "The hillside tour office has opened."
   },
   {
     "path": "SPRACHE3/NEUGEB18.WAV",
     "voice": 3,
-    "text": "Now open: Market Hall Hill."
+    "text": "The hillside market hall is open."
   },
   {
     "path": "SPRACHE3/NEUGEB2.WAV",
     "voice": 3,
-    "text": "Now open: Garden Inn East."
+    "text": "The Garden Inn on the east side is taking guests."
   },
   {
     "path": "SPRACHE3/NEUGEB3.WAV",
     "voice": 3,
-    "text": "Now open: Boat House North."
+    "text": "The north boathouse has opened."
   },
   {
     "path": "SPRACHE3/NEUGEB4.WAV",
     "voice": 3,
-    "text": "Now open: Sun Court North."
+    "text": "Sun Court North is welcoming its first guests."
   },
   {
     "path": "SPRACHE3/NEUGEB5.WAV",
     "voice": 3,
-    "text": "Now open: Sun Court West."
+    "text": "Sun Court West is now taking guests."
   },
   {
     "path": "SPRACHE3/NEUGEB6.WAV",
     "voice": 3,
-    "text": "Now open: Market Hall West."
+    "text": "The west market hall has opened its doors."
   },
   {
     "path": "SPRACHE3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "The Garden Inn by the harbor is now open."
+    "text": "The Garden Inn by the harbor is welcoming guests."
   },
   {
     "path": "SPRACHE3/NEUGEB8.WAV",
     "voice": 3,
-    "text": "Now open: Dune Cafe Port."
+    "text": "The Dune Café is serving its first customers by the harbor."
   },
   {
     "path": "SPRACHE3/NEUGEB9.WAV",
     "voice": 3,
-    "text": "Now open: Tour Office Port."
+    "text": "The harbor tour office is open from today."
   },
   {
     "path": "SPRACHE3/OELPEST.WAV",
@@ -1122,22 +1122,22 @@
   {
     "path": "SPRACHE3/OSTER.WAV",
     "voice": 3,
-    "text": "Auction now open for Moai statues."
+    "text": "Bidding is open for the Moai statues."
   },
   {
     "path": "SPRACHE3/OSTERN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Moai statues."
+    "text": "The Moai statues have been sold."
   },
   {
     "path": "SPRACHE3/OSTERV.WAV",
     "voice": 3,
-    "text": "The Moai statues are coming up for auction."
+    "text": "Coming up for auction: the Moai statues."
   },
   {
     "path": "SPRACHE3/PIRANISZ.WAV",
     "voice": 3,
-    "text": "Piranhas found before the pool opened."
+    "text": "Piranhas were spotted before the swimming pool opened."
   },
   {
     "path": "SPRACHE3/POOLUNF.WAV",
@@ -1147,22 +1147,22 @@
   {
     "path": "SPRACHE3/PYARAMID.WAV",
     "voice": 3,
-    "text": "Auction now open for Pyramid."
+    "text": "Bidding is open for the Pyramid."
   },
   {
     "path": "SPRACHE3/PYRAMID.WAV",
     "voice": 3,
-    "text": "Auction now open for Pyramid."
+    "text": "Bidding is open for the Pyramid."
   },
   {
     "path": "SPRACHE3/PYRAMIDN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Pyramid."
+    "text": "The Pyramid has been sold."
   },
   {
     "path": "SPRACHE3/PYRAMIDV.WAV",
     "voice": 3,
-    "text": "Pyramid is coming up for auction."
+    "text": "Coming up for auction: the Pyramid."
   },
   {
     "path": "SPRACHE3/RATTE.WAV",
@@ -1192,7 +1192,7 @@
   {
     "path": "SPRACHE3/SABOMBSZ.WAV",
     "voice": 3,
-    "text": "Resort security has foiled an attack."
+    "text": "Security staff have foiled an attack at a resort."
   },
   {
     "path": "SPRACHE3/SAGELDWE.WAV",
@@ -1212,17 +1212,17 @@
   {
     "path": "SPRACHE3/SCHIEF.WAV",
     "voice": 3,
-    "text": "Auction now open for Leaning Tower."
+    "text": "Bidding is open for the Leaning Tower."
   },
   {
     "path": "SPRACHE3/SCHIEFN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Leaning Tower."
+    "text": "The Leaning Tower has been sold."
   },
   {
     "path": "SPRACHE3/SCHIEFV.WAV",
     "voice": 3,
-    "text": "Leaning Tower is coming up for auction."
+    "text": "Coming up for auction: the Leaning Tower."
   },
   {
     "path": "SPRACHE3/SCHMIER.WAV",
@@ -1232,17 +1232,17 @@
   {
     "path": "SPRACHE3/SPHINX.WAV",
     "voice": 3,
-    "text": "Auction now open for Sphinx."
+    "text": "Bidding is open for the Sphinx."
   },
   {
     "path": "SPRACHE3/SPHINXN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Sphinx."
+    "text": "The Sphinx has been sold."
   },
   {
     "path": "SPRACHE3/SPHINXV.WAV",
     "voice": 3,
-    "text": "Sphinx is coming up for auction."
+    "text": "Coming up for auction: the Sphinx."
   },
   {
     "path": "SPRACHE3/SPPLEI.WAV",
@@ -1267,22 +1267,22 @@
   {
     "path": "SPRACHE3/STINKNIC.WAV",
     "voice": 3,
-    "text": "Resort cleanup clears the air."
+    "text": "The cleanup has cleared the air at the resort."
   },
   {
     "path": "SPRACHE3/STONE.WAV",
     "voice": 3,
-    "text": "Auction now open for Stonehenge."
+    "text": "Bidding is open for Stonehenge."
   },
   {
     "path": "SPRACHE3/STONEN.WAV",
     "voice": 3,
-    "text": "Bidding has closed for Stonehenge."
+    "text": "Stonehenge has been sold."
   },
   {
     "path": "SPRACHE3/STONEV.WAV",
     "voice": 3,
-    "text": "Stonehenge is coming up for auction."
+    "text": "Coming up for auction: Stonehenge."
   },
   {
     "path": "SPRACHE3/STRASS.WAV",
@@ -1357,7 +1357,7 @@
   {
     "path": "SPRACHE1/beugeb9.wav",
     "voice": 1,
-    "text": "Now open: Tour Office Port."
+    "text": "The harbor tour office is open from today."
   },
   {
     "path": "SPRACHE1/strum.wav",

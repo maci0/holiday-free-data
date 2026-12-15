@@ -5743,7 +5743,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/FLUGAB.flac",
     "file": "pack/SPRADEU1/FLUGAB.WAV",
-    "sha256": "223c502442fc4fd6d13052b5b040c05649331025a34ffe381c6c864f399a51bb"
+    "sha256": "c3a5ea1d8e09b28b57d46fab8631353905d306db405f48b80049b233f93c0518"
   },
   {
     "path": "SPRADEU1/MSHONACH.WAV",
@@ -5753,7 +5753,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/MSHONACH.flac",
     "file": "pack/SPRADEU1/MSHONACH.WAV",
-    "sha256": "f069dfae1aee515fd4e2e90c05dbde647762a78a7739afade4adc807555f03cd"
+    "sha256": "74988ecb901a37cc9790c562c20986af9094e1b6af8e07e28d8cfadc086a78e4"
   },
   {
     "path": "SPRADEU1/MSHOSTAT.WAV",
@@ -5763,7 +5763,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/MSHOSTAT.flac",
     "file": "pack/SPRADEU1/MSHOSTAT.WAV",
-    "sha256": "338325dfe3d47c3814835b73ff5174150da3b86f3450fb1be9eab0be41e755ed"
+    "sha256": "3be68e26ebeec53db6900ee95b1dd5b56f6900bea64aaf5877dc9c04ec712cca"
   },
   {
     "path": "SPRADEU1/MSHOVOR.WAV",
@@ -5773,7 +5773,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/MSHOVOR.flac",
     "file": "pack/SPRADEU1/MSHOVOR.WAV",
-    "sha256": "91061c21eccb15a776f49607791d86b301c7529c4d0ac52c3a2742074458d834"
+    "sha256": "08165b6bbabc55a132036165ee1e1a27ee3a10061b15acf6b3317d159ff54db2"
   },
   {
     "path": "SPRADEU1/NEUGEB1.WAV",
@@ -5783,7 +5783,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB1.flac",
     "file": "pack/SPRADEU1/NEUGEB1.WAV",
-    "sha256": "c3b13e8556e24e5e2eab21d0bbc925cb464a4be9b794bb579eb2b9daaa77eebf"
+    "sha256": "69d6739dff202c26f47c0a86c5b80a1dffa3907960dc4aead6bb54c626810181"
   },
   {
     "path": "SPRADEU1/NEUGEB10.WAV",
@@ -5793,7 +5793,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB10.flac",
     "file": "pack/SPRADEU1/NEUGEB10.WAV",
-    "sha256": "03b70e0c18f1a27547b13d0f1a212187cc18a8d389e4eb51eabe3e59ff25fc1d"
+    "sha256": "3654889e0f8217ddbdce682e4b79e366c3921b806cf3f37439c3c04ea3ba604c"
   },
   {
     "path": "SPRADEU1/NEUGEB11.WAV",
@@ -5803,7 +5803,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB11.flac",
     "file": "pack/SPRADEU1/NEUGEB11.WAV",
-    "sha256": "b280d12835797d77abfe5d1ab05b9adc41b704a254fc10443f4b8c6692e9067c"
+    "sha256": "dc298ca75b7e3ed9ea92e0a381ec9717552b867ea4c03dc2ae0153184a803575"
   },
   {
     "path": "SPRADEU1/NEUGEB12.WAV",
@@ -5813,7 +5813,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB12.flac",
     "file": "pack/SPRADEU1/NEUGEB12.WAV",
-    "sha256": "59ba811511052e47519b7363052053556c8a8d08519ac52a1e21502cda59c11d"
+    "sha256": "51341074f73a844d5406cf075fce7ae2003aea74af48d3078a02ee681ed4c43f"
   },
   {
     "path": "SPRADEU1/NEUGEB13.WAV",
@@ -5823,7 +5823,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB13.flac",
     "file": "pack/SPRADEU1/NEUGEB13.WAV",
-    "sha256": "963a42b679f77178af16e6c2cc1c475500a773255a8ef9750f7be2cec00a3e8e"
+    "sha256": "08642e18b9544dd6a3317a2a56bda3df2967d9439babe1ea43da086c1868d6fc"
   },
   {
     "path": "SPRADEU1/NEUGEB14.WAV",
@@ -5833,7 +5833,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB14.flac",
     "file": "pack/SPRADEU1/NEUGEB14.WAV",
-    "sha256": "2cd9b6530febd76c8a3f5a063a3d9dff38cb629a6ff0412cdaace453b1c91057"
+    "sha256": "1ae2c5fbfd59362abf3defbf73797a94aec3b1c54affc0a3d4cb2708792922d5"
   },
   {
     "path": "SPRADEU1/NEUGEB15.WAV",
@@ -5843,7 +5843,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB15.flac",
     "file": "pack/SPRADEU1/NEUGEB15.WAV",
-    "sha256": "acb6bf488b3dd0537cacc49fc3360acd6b143aa2f13640c295119bc659c1e0b1"
+    "sha256": "0f0b73e71bbc194aff4a7458ed1cc594b709b760717ea5d275f4627ec845e206"
   },
   {
     "path": "SPRADEU1/NEUGEB16.WAV",
@@ -5853,7 +5853,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB16.flac",
     "file": "pack/SPRADEU1/NEUGEB16.WAV",
-    "sha256": "de94685be025c93b65a01701bacc868e9b3b2c8c1ca7a4e206904e0680adba11"
+    "sha256": "4b6e8af245e2bcd865ed93b4ee19b221f6bf3d8b3d21f8812bff5b56eff283ea"
   },
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
@@ -5863,7 +5863,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB17.flac",
     "file": "pack/SPRADEU1/NEUGEB17.WAV",
-    "sha256": "458a4e643c8b0a9f99730d4435c96b5fe8247940173580e6458fe82f6f65c34b"
+    "sha256": "10df281bdde685c1f6252fb23fb4e35682caacbffbc4c5970f998a35d81d5e29"
   },
   {
     "path": "SPRADEU1/NEUGEB18.WAV",
@@ -5873,7 +5873,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB18.flac",
     "file": "pack/SPRADEU1/NEUGEB18.WAV",
-    "sha256": "425ade3c43ba20809f5fa017284db40a6c4662ee3c6c54a21a0efa200fa002b8"
+    "sha256": "b18cdbad54d8790ab3edc6a7136a072707c3c0210778c0ff158e720753120631"
   },
   {
     "path": "SPRADEU1/NEUGEB2.WAV",
@@ -5883,7 +5883,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB2.flac",
     "file": "pack/SPRADEU1/NEUGEB2.WAV",
-    "sha256": "137d6bbd8b6187d51c080d5218653c7039d4d020adadc6575090c0ae79e21e69"
+    "sha256": "c92b967a508b06e6b0e52c4ae74834903d83532329e67168b22f9756d759b82b"
   },
   {
     "path": "SPRADEU1/NEUGEB3.WAV",
@@ -5893,7 +5893,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB3.flac",
     "file": "pack/SPRADEU1/NEUGEB3.WAV",
-    "sha256": "7003d151097db9e9046f03373689e9dc02354c74d993fa2599ddc0871f021f20"
+    "sha256": "919c0383a31fdeeea20ee72cf4d7260abee0f254f835a45e8f553b3a0f65c612"
   },
   {
     "path": "SPRADEU1/NEUGEB4.WAV",
@@ -5903,7 +5903,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB4.flac",
     "file": "pack/SPRADEU1/NEUGEB4.WAV",
-    "sha256": "df758115344730f2d5bb9629e3032c5893e4eda9c286ac83f2ce762a6ce35712"
+    "sha256": "45828ba0f1d6f54d367e83870637defd7f4e8df13ad95826717ae3722371c4b6"
   },
   {
     "path": "SPRADEU1/NEUGEB5.WAV",
@@ -5913,7 +5913,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB5.flac",
     "file": "pack/SPRADEU1/NEUGEB5.WAV",
-    "sha256": "322849961c39508d369021ca4136d92a74b4a56f2e69ee7cd5df3ea789289435"
+    "sha256": "1869e24f3a164b529241f16055d94a4ba565e89c4936dc612aa5e46d78395626"
   },
   {
     "path": "SPRADEU1/NEUGEB6.WAV",
@@ -5923,7 +5923,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB6.flac",
     "file": "pack/SPRADEU1/NEUGEB6.WAV",
-    "sha256": "4de0996f2de9f2fbe1a39615a9e85768974d4000620591649e86b86d98a5224f"
+    "sha256": "cea0aed0e5e97c0dc5748984690ceb6c4c215482dbc0261584a265b9c82b8bf3"
   },
   {
     "path": "SPRADEU1/NEUGEB7.WAV",
@@ -5933,7 +5933,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB7.flac",
     "file": "pack/SPRADEU1/NEUGEB7.WAV",
-    "sha256": "b71911a5171edfdceea817486adb4536f9fb9a1888c41669fbdd6944fd9d48cd"
+    "sha256": "6f43ba083b0b8d99dfcc3337669946fbadae7a686c163d93e8cd85e34af6f9f2"
   },
   {
     "path": "SPRADEU1/NEUGEB8.WAV",
@@ -5943,7 +5943,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB8.flac",
     "file": "pack/SPRADEU1/NEUGEB8.WAV",
-    "sha256": "e288862e15450d36eb285ca36dbe6eb8fa328d7e3d1facf47309378fe99504d6"
+    "sha256": "8ae865b01b873b405e9622ce8700e53655829cf1be6ca74e7dcfb767eba618f7"
   },
   {
     "path": "SPRADEU1/NEUGEB9.WAV",
@@ -5953,7 +5953,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB9.flac",
     "file": "pack/SPRADEU1/NEUGEB9.WAV",
-    "sha256": "652b82c335192a82dbe90e3598188e6a9bc0404c8548ce0f95d2e7bbfe1db157"
+    "sha256": "a0b149dceb41d1a31cb9398665a144e8e3edb389182c6888d17fca2ae4d950c5"
   },
   {
     "path": "SPRADEU1/SAgeldwe.wav",
@@ -5963,7 +5963,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/SAgeldwe.flac",
     "file": "pack/SPRADEU1/SAgeldwe.wav",
-    "sha256": "1a954482af90e20200d0caf18dd029575f6a047510d4b7b14900300c85bcaa97"
+    "sha256": "cfc8a3aafb03dab2a38b6b6d74bf9da0d7518d302d84f68033df19d7cfc6076b"
   },
   {
     "path": "SPRADEU1/STRASS.WAV",
@@ -5973,7 +5973,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/STRASS.flac",
     "file": "pack/SPRADEU1/STRASS.WAV",
-    "sha256": "e8146aadff4bc808a6e9ef784b2ec7bc4dc1d1dc846b04d37425c4cd562bf707"
+    "sha256": "3c83c4b573000357921a8c97eddf0e24357490d10e471f00a0594d41e4d80054"
   },
   {
     "path": "SPRADEU1/SURFSTAT.WAV",
@@ -5983,7 +5983,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/SURFSTAT.flac",
     "file": "pack/SPRADEU1/SURFSTAT.WAV",
-    "sha256": "2cdf1de18101aa190e716c3107be5cada794d446dad1e79d9c8803e8de2dc796"
+    "sha256": "105ccf2e886cc556a88f734f6fbfc5d530c3fe62104667fba0a110af6aebcd28"
   },
   {
     "path": "SPRADEU1/TENNSTAT.WAV",
@@ -5993,7 +5993,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/TENNSTAT.flac",
     "file": "pack/SPRADEU1/TENNSTAT.WAV",
-    "sha256": "a9d098575bc50a6d2794d761f221e9d263d4fc16b1ddd355830885766698c5d2"
+    "sha256": "5a6569f9fe669ce17fd76f04021830531ae30a9c78ca35ec7d7b494f789cf4b6"
   },
   {
     "path": "SPRADEU1/arbfaul.wav",
@@ -6003,7 +6003,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/arbfaul.flac",
     "file": "pack/SPRADEU1/arbfaul.wav",
-    "sha256": "4deb99bc09cc8f6be7926ecbce967d8a8090062a511e79b5fd23c426d82c1509"
+    "sha256": "32b58438936693ccd13e5f0cecdd5b6b2844e9cc796c1ed2261bfb4d4ce9b576"
   },
   {
     "path": "SPRADEU1/bigben.wav",
@@ -6013,7 +6013,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/bigben.flac",
     "file": "pack/SPRADEU1/bigben.wav",
-    "sha256": "caf729c13a2f4e45cb49348eb9561d51e6d4e846f53311089b0a711341f7f43b"
+    "sha256": "5199b5682a3fe158a612e723e8350beab063fef51943c21af857ba336278a1f9"
   },
   {
     "path": "SPRADEU1/bigbenn.wav",
@@ -6023,7 +6023,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/bigbenn.flac",
     "file": "pack/SPRADEU1/bigbenn.wav",
-    "sha256": "27dc4a131780eb9934b128d0bffaaf23f2c0267afffea0e005227f3979a7d349"
+    "sha256": "7813b8aa8265cc858030b8796e69de168a1adb9f359b0958cf16e6dfce0f668e"
   },
   {
     "path": "SPRADEU1/bigbenv.wav",
@@ -6033,7 +6033,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/bigbenv.flac",
     "file": "pack/SPRADEU1/bigbenv.wav",
-    "sha256": "36f045809ad3c6811a7dd929e4bc66053d9082b88dc2ade6482bee1fca4c5831"
+    "sha256": "dffdbeac0bf0895e1c9863e9c12cd35f257ce6f33313b67bb903912f15b3157c"
   },
   {
     "path": "SPRADEU1/branden.wav",
@@ -6043,7 +6043,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/branden.flac",
     "file": "pack/SPRADEU1/branden.wav",
-    "sha256": "5426e02c4b135130a74af51c3284b5b72fba0c559af6a4b69d1f291f29bdcdad"
+    "sha256": "c9db0504c3e39e41afabd32a1fa530ad7a9af4b3f546a2579dc661785f761c95"
   },
   {
     "path": "SPRADEU1/brandenn.wav",
@@ -6053,7 +6053,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/brandenn.flac",
     "file": "pack/SPRADEU1/brandenn.wav",
-    "sha256": "3e7508f4348a6150b49b7628f181a32e9519b27ad173b4fe4a41376440f2fcb1"
+    "sha256": "1dd909883c11fcd90bfd1768283706603163621f0daf758b7c588557029623a4"
   },
   {
     "path": "SPRADEU1/brandenv.wav",
@@ -6063,7 +6063,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/brandenv.flac",
     "file": "pack/SPRADEU1/brandenv.wav",
-    "sha256": "316a8b5375d803fa13b524af7f9e5b1aabde03a884cc59878020fa1badc4e3d1"
+    "sha256": "50d6f0d9b9d81da0d1e8c4c9e10f87ce1e33310e41ef0e6b2e3f0482197dabb0"
   },
   {
     "path": "SPRADEU1/eifel.wav",
@@ -6073,7 +6073,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/eifel.flac",
     "file": "pack/SPRADEU1/eifel.wav",
-    "sha256": "c421eab631f795fadedc8a8dc13a2712cf39ef29e4d8434cb55517a6abb40d1b"
+    "sha256": "720fa9c311f478a608abd30267489ce556a90159e4bf14d08a05f901c1c65f28"
   },
   {
     "path": "SPRADEU1/eifeln.wav",
@@ -6083,7 +6083,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/eifeln.flac",
     "file": "pack/SPRADEU1/eifeln.wav",
-    "sha256": "24e0d034ed8b5251d1e198f7240fcff2e94a887b492c16519286b17049d7d89a"
+    "sha256": "62d471ffaaba630e5bbbb6b3394a4ffe7ffaac6a8ca299d017a4362ca8ff40e4"
   },
   {
     "path": "SPRADEU1/eifelv.wav",
@@ -6093,7 +6093,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/eifelv.flac",
     "file": "pack/SPRADEU1/eifelv.wav",
-    "sha256": "a73af6e7ce503fe5f6c16255a2d407d72f1c8e309c69864f415e8a8b5306b2ca"
+    "sha256": "8ea2bdc8a6b64fc6d780ac59859105ae749097b79fd59facccdded45e9d0117e"
   },
   {
     "path": "SPRADEU1/erdbeben.wav",
@@ -6103,7 +6103,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/erdbeben.flac",
     "file": "pack/SPRADEU1/erdbeben.wav",
-    "sha256": "7febbfaf5a9e289c2aab34e313a0f5c422cefc79ded790155740743d0a3b0c82"
+    "sha256": "b005c2d2c50edfc87404fb32842e15cc59312879a259e40ecd7d5154f8f2a12e"
   },
   {
     "path": "SPRADEU1/erdvor.wav",
@@ -6113,7 +6113,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/erdvor.flac",
     "file": "pack/SPRADEU1/erdvor.wav",
-    "sha256": "e609d10ff7a93d2908a20cabc3cb6479385b25c88d2f740476548c5cf793d418"
+    "sha256": "0980a038bf10bfb5910722c08684e664920abbd4edb1e65c76d215e99c8eb72b"
   },
   {
     "path": "SPRADEU1/explos.wav",
@@ -6123,7 +6123,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/explos.flac",
     "file": "pack/SPRADEU1/explos.wav",
-    "sha256": "8b7fda024a6616e3b39c43a87ea899d11cd96fa35cac0dada00bbde9077edd25"
+    "sha256": "3d5ca41f7b8575649a2c1a7c9c48c2f71703e74ebd379bbf7b972068d1a42835"
   },
   {
     "path": "SPRADEU1/frei.wav",
@@ -6133,7 +6133,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/frei.flac",
     "file": "pack/SPRADEU1/frei.wav",
-    "sha256": "c880fa0427fe62b23f19c426656a0d18d89bbd71e29d7354772c27963f856455"
+    "sha256": "7fbfcce27f1126287513cf946cf9b20576e914a09e85c37ca0ec64379e7d26a3"
   },
   {
     "path": "SPRADEU1/frein.wav",
@@ -6143,7 +6143,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/frein.flac",
     "file": "pack/SPRADEU1/frein.wav",
-    "sha256": "286f1bd26ecd712fd90755e9df08da6b81a920a7f5d5e4fc3ff95f5ad0c96a60"
+    "sha256": "1ddfc03c0df0ec2571b7f392abed8d12d989990badb6f08b1bbd7c54ccac6326"
   },
   {
     "path": "SPRADEU1/freiv.wav",
@@ -6153,7 +6153,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/freiv.flac",
     "file": "pack/SPRADEU1/freiv.wav",
-    "sha256": "318e659b893f704b247d073f03dd73ffdd69a53ce0937eadb77a1a8576396a81"
+    "sha256": "5381f013de090aee075ba82a624bb48326626077a94af6927a4f7553a8fcabe2"
   },
   {
     "path": "SPRADEU1/geld.wav",
@@ -6163,7 +6163,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/geld.flac",
     "file": "pack/SPRADEU1/geld.wav",
-    "sha256": "64299fc9bc2f43ae81116af60bf7f2922eb15982c22558770517d29fd2ceb052"
+    "sha256": "32890de58be8d6dc4ae2f5c7ef308fb23e184844a9ff81c400323e7dea165b6e"
   },
   {
     "path": "SPRADEU1/haie.wav",
@@ -6173,7 +6173,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/haie.flac",
     "file": "pack/SPRADEU1/haie.wav",
-    "sha256": "e1471394578a3fe5b2609ff6acdaaeeceb5d919474a037246627c583ba7f53fd"
+    "sha256": "2b3c0b9b6571427b96572c73859c2db654e05bc210c9a0b7fb3878feda4ed70d"
   },
   {
     "path": "SPRADEU1/nachlas.wav",
@@ -6183,7 +6183,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/nachlas.flac",
     "file": "pack/SPRADEU1/nachlas.wav",
-    "sha256": "16ae8e93dc2ceb4d727178c100f916109cb21f006705414a4eec10a168f89bd6"
+    "sha256": "2bb9950fa5482488e73d6f8f5d88aee3d2e27ba19648171c024843d6fc6056e7"
   },
   {
     "path": "SPRADEU1/oelpest.wav",
@@ -6193,7 +6193,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/oelpest.flac",
     "file": "pack/SPRADEU1/oelpest.wav",
-    "sha256": "cb2d429c658837cf22aa66ce85c93b755e6ddd69b09d7954de659e4c23e0b174"
+    "sha256": "4d8a8c036bdeb3a1113b0769efcba34874c1297954ebd31b66d76276384db36b"
   },
   {
     "path": "SPRADEU1/oelvor.wav",
@@ -6203,7 +6203,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/oelvor.flac",
     "file": "pack/SPRADEU1/oelvor.wav",
-    "sha256": "4da261038372c0dea3a2b80d8f01bc802eeb3c8818650a5a9ee37b8032cf275d"
+    "sha256": "22f49fe2878ded58eec3c7b0cc31cadf6d582b039e1969b678b4e83e4cfe0fbe"
   },
   {
     "path": "SPRADEU1/oster.wav",
@@ -6213,7 +6213,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/oster.flac",
     "file": "pack/SPRADEU1/oster.wav",
-    "sha256": "0d406505cd63b0728de0e9f9fff749a91ba08e41ed68c83912f3d246be439579"
+    "sha256": "f8392a39111c3999a10f981e5473a0e4541a0a314be965835a86cfcf2dd0d711"
   },
   {
     "path": "SPRADEU1/ostern.wav",
@@ -6223,7 +6223,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/ostern.flac",
     "file": "pack/SPRADEU1/ostern.wav",
-    "sha256": "49d036297c8380a4eaae5a24f67cbc1550f39ad437c808311b972d951394965b"
+    "sha256": "9c9b8de70c9d08e9460a29e1665d63ad04bdfa7a37a00f1a88bc7a4f6388a1df"
   },
   {
     "path": "SPRADEU1/osterv.wav",
@@ -6233,7 +6233,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/osterv.flac",
     "file": "pack/SPRADEU1/osterv.wav",
-    "sha256": "a4595aeb61fae447ec1d9a2f9a64a76092cfef8d95b1c51c00963d993bb76271"
+    "sha256": "c80ef94cac2814e4b50f220e03f0c6fe39da02825faec27c984a6f1958dc4f6c"
   },
   {
     "path": "SPRADEU1/piraniSZ.wav",
@@ -6243,7 +6243,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/piraniSZ.flac",
     "file": "pack/SPRADEU1/piraniSZ.wav",
-    "sha256": "b312c5f71bf5d8578dc32a54c8f71d2a48836eedf7ecaf4544ae983c5bd887f7"
+    "sha256": "3da442c526569e08d053d03e81099c823d65adce8e18a145f086e46c1eccd80c"
   },
   {
     "path": "SPRADEU1/poolunf.wav",
@@ -6253,7 +6253,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/poolunf.flac",
     "file": "pack/SPRADEU1/poolunf.wav",
-    "sha256": "19a9c04a5c546890af301523e6a60b22c6e827b8b324928aa2f8d5b3ea7b5207"
+    "sha256": "54af4e27218ba41aa2059d3cb1eada3803e6b8442074368699e6365d4c51cadb"
   },
   {
     "path": "SPRADEU1/pyramid.wav",
@@ -6263,7 +6263,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/pyramid.flac",
     "file": "pack/SPRADEU1/pyramid.wav",
-    "sha256": "d51e3d4daeba4e805cfcf1f89fb3375c596c0021280491194f328098b6c0bda4"
+    "sha256": "13d8ba7041bb94b1e635f463058d1bc26ff6c4323e45aa5721f714dccaedf342"
   },
   {
     "path": "SPRADEU1/pyramidn.wav",
@@ -6273,7 +6273,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/pyramidn.flac",
     "file": "pack/SPRADEU1/pyramidn.wav",
-    "sha256": "eb991bd0d0dc711ee94082b77f8e57d4391c2e778b0ea9036050924d79f5bd59"
+    "sha256": "9a640fc8f29d87a107861c34f1bdc57a82121187d93fcaa5b9b513a1490cbc72"
   },
   {
     "path": "SPRADEU1/pyramidv.wav",
@@ -6283,7 +6283,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/pyramidv.flac",
     "file": "pack/SPRADEU1/pyramidv.wav",
-    "sha256": "e3375231350d7434df9d170f332e4fb1dbff27837e61f44fd5b7f88dbe81f60d"
+    "sha256": "04012438f35e4e0a3837e49ec1def8f679f793dcf020c2f72666cd7e35bd2842"
   },
   {
     "path": "SPRADEU1/ratte.wav",
@@ -6293,7 +6293,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/ratte.flac",
     "file": "pack/SPRADEU1/ratte.wav",
-    "sha256": "81fd395540774a0e855c2b9d1aeafeaaa0f2ffbb43cf618b85a846aa0c122bb1"
+    "sha256": "e2ed0b18c64f158b56953086528b89596667962e136276c438fe16f960d60114"
   },
   {
     "path": "SPRADEU1/rufdoof.wav",
@@ -6303,7 +6303,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/rufdoof.flac",
     "file": "pack/SPRADEU1/rufdoof.wav",
-    "sha256": "f6ef08ac1e652c4d12eb41adb4c399b242f338721cccc53e7c42357da5b495db"
+    "sha256": "52ea1abb7af35a3010dd80546b28026710da1d503b5f886b8e157c6af4f410b7"
   },
   {
     "path": "SPRADEU1/rutsch.wav",
@@ -6313,7 +6313,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/rutsch.flac",
     "file": "pack/SPRADEU1/rutsch.wav",
-    "sha256": "ccd3e0666496f77008eac00286838690798d3023dd7605d2644a743986aae9ff"
+    "sha256": "4ee9f9ff62fd89c67f8ed5c9c25b359ad6236e09656297adf56be8285f826fd8"
   },
   {
     "path": "SPRADEU1/sabauSZ.wav",
@@ -6323,7 +6323,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sabauSZ.flac",
     "file": "pack/SPRADEU1/sabauSZ.wav",
-    "sha256": "2f17724121dd64fe409ab94fc46b3ce4184e4e5cf90e642ea3551f94f2e5c82c"
+    "sha256": "9ffd37fdbc34f11d3be29bebff1cf24a632bc207c09e055b702f13a3e09476b3"
   },
   {
     "path": "SPRADEU1/sabent.wav",
@@ -6333,7 +6333,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sabent.flac",
     "file": "pack/SPRADEU1/sabent.wav",
-    "sha256": "52d1e84b4698ffb5bb88a2f9299be98b699d9d9bf8246af80a0ee22f8e342c9c"
+    "sha256": "005f92dff8b4c6a9a8e78ac51d1675df030f09f2a660f983c818919ca48afeee"
   },
   {
     "path": "SPRADEU1/sabombSZ.wav",
@@ -6343,7 +6343,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sabombSZ.flac",
     "file": "pack/SPRADEU1/sabombSZ.wav",
-    "sha256": "8202aa02a692cd0c90f4c532c2d3984acc53a6415adaa29f53b0be306a433097"
+    "sha256": "47d8c2748c6c14261eab011fd07eb92d72544ed63d3e9c18b57edcda359f10ec"
   },
   {
     "path": "SPRADEU1/sahaitau.wav",
@@ -6353,7 +6353,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sahaitau.flac",
     "file": "pack/SPRADEU1/sahaitau.wav",
-    "sha256": "cd5b1112d0e7ee90a76533a7f1f125894547714372f706b14d9f0ef4f9205a60"
+    "sha256": "bd3bebd492b30e33cb64bb95888b3be458d3c34cc3e81ba559cae18044dad10d"
   },
   {
     "path": "SPRADEU1/sarufSZ.wav",
@@ -6363,7 +6363,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sarufSZ.flac",
     "file": "pack/SPRADEU1/sarufSZ.wav",
-    "sha256": "48d9b28d9b0ca76538bc23c10f075c300e5905d1fe8695c76d9eae5b4e28564c"
+    "sha256": "0c9bfaac7b01cb232069672475822d1d9a8f02b83f29c6e7bd53792a53e2244a"
   },
   {
     "path": "SPRADEU1/schief.wav",
@@ -6373,7 +6373,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/schief.flac",
     "file": "pack/SPRADEU1/schief.wav",
-    "sha256": "41f73dec6633c59ccadcfda4bde032064e9048248b12314985e54c7a23a0d1f5"
+    "sha256": "6905bd655dc84d3864c60fd2f9d4ad31e9c031f1e126b79c68c9b6a458b78e08"
   },
   {
     "path": "SPRADEU1/schiefn.wav",
@@ -6383,7 +6383,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/schiefn.flac",
     "file": "pack/SPRADEU1/schiefn.wav",
-    "sha256": "4d8a7a70904053c77f158233584f6d04efa88e2df4a535fdacf498ac80315972"
+    "sha256": "1cf6c9846fa562acda5e394ca2c06f5183df1b6b0a3ce71db3b203a08948ed05"
   },
   {
     "path": "SPRADEU1/schiefv.wav",
@@ -6393,7 +6393,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/schiefv.flac",
     "file": "pack/SPRADEU1/schiefv.wav",
-    "sha256": "0b14e882be1d163d6c14658504e5b5cee95907c7f3d8e1515e8b00bc45f8b6b2"
+    "sha256": "866b512ce8b6089d73a1a5615df0866c9f510dd249027470875ef79b00ec7ddf"
   },
   {
     "path": "SPRADEU1/schmier.wav",
@@ -6403,7 +6403,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/schmier.flac",
     "file": "pack/SPRADEU1/schmier.wav",
-    "sha256": "5e811acaae66cc15a685ee28c70c35bffa7c4a8175d0a2fadc90985802c39b47"
+    "sha256": "5fba9602977f40a0e5235115b3608ff52142fb2ccd0e68d1f23324f8e05f6443"
   },
   {
     "path": "SPRADEU1/sphinx.wav",
@@ -6413,7 +6413,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sphinx.flac",
     "file": "pack/SPRADEU1/sphinx.wav",
-    "sha256": "53481a53f431f6898f7840312d3a89a1fd30125e1cd3d755c85befea99a7547a"
+    "sha256": "e4e935aa3c696d35cce7fa88c1b5e4cf6163c7d4424e698fc8dab476d7ddf346"
   },
   {
     "path": "SPRADEU1/sphinxn.wav",
@@ -6423,7 +6423,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sphinxn.flac",
     "file": "pack/SPRADEU1/sphinxn.wav",
-    "sha256": "c775476ca18304374f36c889e75a11e8bc2565d0b26b072de2c4d56f35692d9f"
+    "sha256": "388fba481040e5860cb88842498e1d503faab007325ab4326d0addd764dcd647"
   },
   {
     "path": "SPRADEU1/sphinxv.wav",
@@ -6433,7 +6433,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sphinxv.flac",
     "file": "pack/SPRADEU1/sphinxv.wav",
-    "sha256": "6814712016b50f40557f4097ebee4baf704d45405468070fcbb80be040b62099"
+    "sha256": "de29a2656500da09937414894aa28e896d9359e5e45d0388a2dac65a3dfaaacb"
   },
   {
     "path": "SPRADEU1/spplei.wav",
@@ -6443,7 +6443,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/spplei.flac",
     "file": "pack/SPRADEU1/spplei.wav",
-    "sha256": "56cb4daa7a2a63f0f128a56e680001cc4cfc4ef0e522e5b1c95ed5b4012c40ff"
+    "sha256": "00f8b330c378e49f93a04c9090671acfa9d694ba6ddf632ea2e5ab4f06b9e96d"
   },
   {
     "path": "SPRADEU1/spverk.wav",
@@ -6453,7 +6453,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/spverk.flac",
     "file": "pack/SPRADEU1/spverk.wav",
-    "sha256": "18ee96a15e52676216276400f2c1f27747fb6495d70b0b0f508e558d8983ca5f"
+    "sha256": "9035defc87d7a5894312becd79784d4659d157f95a3514d406b12596d23ecb50"
   },
   {
     "path": "SPRADEU1/spverk2.wav",
@@ -6463,7 +6463,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/spverk2.flac",
     "file": "pack/SPRADEU1/spverk2.wav",
-    "sha256": "106e737767e24c56afd6b45e25c20496d31ce9c4fefa4f64dd6beb22d583da8d"
+    "sha256": "2b43329ea92fc5be606217fc962345f129ce758026c78061b0f8447b26e79222"
   },
   {
     "path": "SPRADEU1/stink.wav",
@@ -6473,7 +6473,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/stink.flac",
     "file": "pack/SPRADEU1/stink.wav",
-    "sha256": "554dc3fd3ddfe5da3dd25000bef9f8d2ab6cb675fa0156d7c1b91d17088e6c6b"
+    "sha256": "12afa30668c0653ba3075008cc244e26f40f3254fd986a763d002c868dd7bc9d"
   },
   {
     "path": "SPRADEU1/stinknic.wav",
@@ -6483,7 +6483,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/stinknic.flac",
     "file": "pack/SPRADEU1/stinknic.wav",
-    "sha256": "a789ce34bef0ea12e61a4a521bb16644dfe8b85ec0ae191522393383be09e58e"
+    "sha256": "70dd4a424f4c8561133a5abfbc6daa09a9e367e47bd71a8a683edc4cf16dead6"
   },
   {
     "path": "SPRADEU1/stone.wav",
@@ -6493,7 +6493,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/stone.flac",
     "file": "pack/SPRADEU1/stone.wav",
-    "sha256": "f2cbe35cdbfeaf8f614a2f4ada6cd562cf1c3f225fd2e8aef6d54fd8307ce6b4"
+    "sha256": "da13330fdf20ea69f58c41dbacc2641315e84966333cc4d9a02c1fecb4668065"
   },
   {
     "path": "SPRADEU1/stonen.wav",
@@ -6503,7 +6503,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/stonen.flac",
     "file": "pack/SPRADEU1/stonen.wav",
-    "sha256": "daca63dd64e109cc9a09ab82299cca15188996c838b72e51fe6a32aecf0ea64a"
+    "sha256": "72b6348629fb776b2cf3e73635f99f07c7ddb757823d83437fc5a5842d046465"
   },
   {
     "path": "SPRADEU1/stonev.wav",
@@ -6513,7 +6513,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/stonev.flac",
     "file": "pack/SPRADEU1/stonev.wav",
-    "sha256": "914725137700e4a20f0483c452fa91d770c79c1a10e3a0818483d056bbf10585"
+    "sha256": "12deec2a52cd3af17414bece9775f23d607a7211819c00539bd203e9fe6dcd17"
   },
   {
     "path": "SPRADEU1/strkaput.wav",
@@ -6523,7 +6523,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/strkaput.flac",
     "file": "pack/SPRADEU1/strkaput.wav",
-    "sha256": "765a3b498592dad0f9dad4bbe4daded610d8c24b6f396188427826e45e937196"
+    "sha256": "77497820271b5ca11c7e7a25490675d14e7e34899cdbbaac8d85c37a8bface7e"
   },
   {
     "path": "SPRADEU1/sturm.wav",
@@ -6533,7 +6533,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sturm.flac",
     "file": "pack/SPRADEU1/sturm.wav",
-    "sha256": "1efe7840a1609006b8e105fc44c5fa7ea51dc8d39fc9e3097043194b325e4a72"
+    "sha256": "bd1841ab06846b1ec3b64e8d24769d269ceede8dafb787c58a6ac47b73c7fc36"
   },
   {
     "path": "SPRADEU1/sturmvor.wav",
@@ -6543,7 +6543,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/sturmvor.flac",
     "file": "pack/SPRADEU1/sturmvor.wav",
-    "sha256": "47701039cd6aaa12d5b9ce1b59c56fcc7edbc0f552ac689252dac6d5b252afb4"
+    "sha256": "1dc6be3be958acd7dc09bd4396ae00d59962151e798a586db9e5753f9a6ec786"
   },
   {
     "path": "SPRADEU1/surfver.wav",
@@ -6553,7 +6553,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/surfver.flac",
     "file": "pack/SPRADEU1/surfver.wav",
-    "sha256": "06309ef5f482e2e866fce5cc3a0c45e5e1c923fdca2454827efc92263b14a00d"
+    "sha256": "ebd08c8d39e0008158d59279d85af83d7a988701798eff849055f563edc30590"
   },
   {
     "path": "SPRADEU1/surfwm.wav",
@@ -6563,7 +6563,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/surfwm.flac",
     "file": "pack/SPRADEU1/surfwm.wav",
-    "sha256": "6a309116fb41798fd1da1979a4bb52e7645827089483eb95019d739af883d1dd"
+    "sha256": "46bb4d49c7fb9002aabfd35de2bb336bc99b3675e4caa4784e87a4217bfcee52"
   },
   {
     "path": "SPRADEU1/tennis.wav",
@@ -6573,7 +6573,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/tennis.flac",
     "file": "pack/SPRADEU1/tennis.wav",
-    "sha256": "af2f32524feace5c939216acd697e9798c11df65886f7a0c68d4b6f104572808"
+    "sha256": "91e6ec71756b324b9107f0161d6c3fd585f656f304603102c1288d37d02ad4ec"
   },
   {
     "path": "SPRADEU1/tennisve.wav",
@@ -6583,7 +6583,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/tennisve.flac",
     "file": "pack/SPRADEU1/tennisve.wav",
-    "sha256": "1712a92e46b3cd1dc4351a9e434be5e2e6e2c855d1d29c9317ca577960dd3045"
+    "sha256": "41a50ff0c4152aea2aec5425f3293e4eff97aa16bdea9d6fce85e7971b5a2aef"
   },
   {
     "path": "SPRADEU1/urlauber.wav",
@@ -6593,7 +6593,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/urlauber.flac",
     "file": "pack/SPRADEU1/urlauber.wav",
-    "sha256": "e77a2537bf2628a1a442c93c3eebeda303cb68e81d950da380e0d3adb8e8e73b"
+    "sha256": "c7d515743e607564faabd8bfb4683f7351a40bbad9cc78f699d4e226dd633a31"
   },
   {
     "path": "SPRADEU1/zum1.wav",
@@ -6603,7 +6603,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/zum1.flac",
     "file": "pack/SPRADEU1/zum1.wav",
-    "sha256": "c69a38213d898ce988d9e3fc6e10592c9504e61762bbd5891ba5cafd00ab67e8"
+    "sha256": "87953c77c539b2b70e138f27154de910cd353fbdc7bc34e8cfb93c10768449ea"
   },
   {
     "path": "SPRADEU1/zum2.wav",
@@ -6613,7 +6613,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/zum2.flac",
     "file": "pack/SPRADEU1/zum2.wav",
-    "sha256": "1790954e6a9d70af86cab29e6e096a8f052795d5725fa99941c87ffa85173657"
+    "sha256": "3ac87181545bd5108d90698dc09af7efe3cbf878b5776da5027c4c0ab33808f5"
   },
   {
     "path": "SPRADEU1/zum3.wav",
@@ -6623,7 +6623,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/zum3.flac",
     "file": "pack/SPRADEU1/zum3.wav",
-    "sha256": "2c669a31f4c99e48215bdfe9b5a1c5286c9778e43d802e09924f4470a9764ec0"
+    "sha256": "c55c3e03319d7c9e898a9d29ec3e1237721ffcc6b68643fea84fbf0e080f3cfa"
   },
   {
     "path": "SPRADEU2/ARBFAUL.WAV",
@@ -6633,7 +6633,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/ARBFAUL.flac",
     "file": "pack/SPRADEU2/ARBFAUL.WAV",
-    "sha256": "1a157a40a5344ef18ffd5b30688a242e016f304d17a5926912bb9763ea562eca"
+    "sha256": "659e982def677c5c0cec850cdcc8a63e8594fd3423c4f527d8e40f3593aca1da"
   },
   {
     "path": "SPRADEU2/BIGBEN.WAV",
@@ -6643,7 +6643,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/BIGBEN.flac",
     "file": "pack/SPRADEU2/BIGBEN.WAV",
-    "sha256": "5df6c2a8773dbdf307ff96db271f071fdbe69045a6fed2827ceb7b35129c112a"
+    "sha256": "5c3b8992a4116b1df7d46f3c89dcb86f820459b5eb6cb9a85f982e12f0d0c94c"
   },
   {
     "path": "SPRADEU2/BIGBENN.WAV",
@@ -6653,7 +6653,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/BIGBENN.flac",
     "file": "pack/SPRADEU2/BIGBENN.WAV",
-    "sha256": "76fb394c2ea80d6b2e0ef7ecf9701261ca3a8511fb8188e8e3eae0105159847c"
+    "sha256": "58fff209718527f0be174f2949d67d6da053a61ea5564b86e6cdcdde2c07bba9"
   },
   {
     "path": "SPRADEU2/BIGBENV.WAV",
@@ -6663,7 +6663,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/BIGBENV.flac",
     "file": "pack/SPRADEU2/BIGBENV.WAV",
-    "sha256": "0d4ee7eba4fcfcbd5ffa537d975e1cae66be238d816b4fcca5f1d8ba922bc7b2"
+    "sha256": "d82af26baf97867ea211a10ac348582150b0677581539fa4e84bd63850d898fa"
   },
   {
     "path": "SPRADEU2/BRANDEN.WAV",
@@ -6673,7 +6673,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/BRANDEN.flac",
     "file": "pack/SPRADEU2/BRANDEN.WAV",
-    "sha256": "45455bb15f50e581b924c0dffcf579270f59f15785a27cdc6cd8710fc82f2672"
+    "sha256": "409758ff3731838ff7348fefbbfc3d0c07b4919d4a698e94815b3da8708d3d1d"
   },
   {
     "path": "SPRADEU2/BRANDENN.WAV",
@@ -6683,7 +6683,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/BRANDENN.flac",
     "file": "pack/SPRADEU2/BRANDENN.WAV",
-    "sha256": "02587f22d536d2cec22a02a7d13790d5da9332cc26a3970bae1ed0201ea6581a"
+    "sha256": "90de7cdb9c4b75df7ff3566f4aa739ea3f5a42abb56e72fe1138bcb8fc920b38"
   },
   {
     "path": "SPRADEU2/BRANDENV.WAV",
@@ -6693,7 +6693,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/BRANDENV.flac",
     "file": "pack/SPRADEU2/BRANDENV.WAV",
-    "sha256": "82f7964b0dd38ddec171ebd622a7ba8f2a408d2cd0824022efec28916fefc771"
+    "sha256": "eec59736bdd02d791051b649240877518b0350a4958dca41b24a589a2d2326ab"
   },
   {
     "path": "SPRADEU2/EIFEL.WAV",
@@ -6703,7 +6703,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/EIFEL.flac",
     "file": "pack/SPRADEU2/EIFEL.WAV",
-    "sha256": "d4a296051635a7d8f99d9dd7e5f935ab8f96268a631831f89f3726670c879e94"
+    "sha256": "64f54b5e5f84d243c1a5578442e326aa822e65cc2e564bf0c1d873412c9698ab"
   },
   {
     "path": "SPRADEU2/EIFELN.WAV",
@@ -6713,7 +6713,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/EIFELN.flac",
     "file": "pack/SPRADEU2/EIFELN.WAV",
-    "sha256": "78107d03a258c16e09f37cd97000f8ecc54dcddb8175b70dfd237dd5a4ec9d45"
+    "sha256": "bb3d2cd33b219e7c57594f4f5e7a587a34a94949d4625769777098a9729644b8"
   },
   {
     "path": "SPRADEU2/EIFELV.WAV",
@@ -6723,7 +6723,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/EIFELV.flac",
     "file": "pack/SPRADEU2/EIFELV.WAV",
-    "sha256": "4b9beb5c746b0c15d4fd7396e3aec2ff25f6a768ce0e072bf91382fea5b5cdaa"
+    "sha256": "6cee17e9ca72fbdcb45fa52da6c7c6891c039fda657af6d1ce3e5a685758b40a"
   },
   {
     "path": "SPRADEU2/ERDBEBEN.WAV",
@@ -6733,7 +6733,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/ERDBEBEN.flac",
     "file": "pack/SPRADEU2/ERDBEBEN.WAV",
-    "sha256": "ae77f8eb7ca17bd78f8090afea9d0f179aee4cf9ed67b1f8f1cfdf67ae333309"
+    "sha256": "f8c8cdcd81b8f313daeabd3782ffb3ce9d0ed0bdf47906c3f3c0260ee22d9820"
   },
   {
     "path": "SPRADEU2/ERDVOR.WAV",
@@ -6743,7 +6743,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/ERDVOR.flac",
     "file": "pack/SPRADEU2/ERDVOR.WAV",
-    "sha256": "57c03c1482c2d68dc6da760111c468a513a1042aa20a28b8ee53f64e4c30401d"
+    "sha256": "62c2af4690a4dda31f7b0142a436cc536c4be0a3f85a15af3bba6f08666528ae"
   },
   {
     "path": "SPRADEU2/EXPLOS.WAV",
@@ -6753,7 +6753,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/EXPLOS.flac",
     "file": "pack/SPRADEU2/EXPLOS.WAV",
-    "sha256": "ec2a2acd180a3e8710526ec1482e38c93b8b9734f42a240c249e0e9f978d7cd1"
+    "sha256": "6196d555a425666aa4baa34170ddb97ebfc85b4cc18a1626617d5fe41a2828a6"
   },
   {
     "path": "SPRADEU2/FLUGAB.WAV",
@@ -6763,7 +6763,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/FLUGAB.flac",
     "file": "pack/SPRADEU2/FLUGAB.WAV",
-    "sha256": "58564d7eb7a576cda8fb798bc1e4a09ea2b8507f2b2d4df32d27362a2921cad7"
+    "sha256": "843e92659f44a276bce2ff6dd9e888b7066cdfaebb5ff153061a12aead7ffb20"
   },
   {
     "path": "SPRADEU2/FREI.WAV",
@@ -6773,7 +6773,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/FREI.flac",
     "file": "pack/SPRADEU2/FREI.WAV",
-    "sha256": "553715966e603a9b56d31816ab1e7d5b5b6814cf1e95e95a9f86ee6beebbe8fc"
+    "sha256": "71482cacecae6d77f57f7df675eb895c5981210cff452f7027c9f6fd0ced6720"
   },
   {
     "path": "SPRADEU2/FREIN.WAV",
@@ -6783,7 +6783,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/FREIN.flac",
     "file": "pack/SPRADEU2/FREIN.WAV",
-    "sha256": "3a8a64d829459daa49641fc1b3556594769cb662bdfabc2d8b095b0bb281f2a3"
+    "sha256": "4662ae13dad147cde6c36ecb68c97110f93faa9a9da3cd9368e204d1589e774b"
   },
   {
     "path": "SPRADEU2/FREIV.WAV",
@@ -6793,7 +6793,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/FREIV.flac",
     "file": "pack/SPRADEU2/FREIV.WAV",
-    "sha256": "4ba5d1b32fa07b3275170e120325a41c5c354b2da28f3f278a5c36bfc262243d"
+    "sha256": "078ac60f6894defeb77d3b91780d856e3153d223ccfbee5ee1301cc38a506da8"
   },
   {
     "path": "SPRADEU2/GELD.WAV",
@@ -6803,7 +6803,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/GELD.flac",
     "file": "pack/SPRADEU2/GELD.WAV",
-    "sha256": "6600753f6e692435f1db07e5ae58030f004a498f85ea23905cb63fe6ae0e3085"
+    "sha256": "578f8e17cb9f4a658c7360a4f9a34722707bdf23c7770e0d3806adfd4cbc92d9"
   },
   {
     "path": "SPRADEU2/HAIE.WAV",
@@ -6813,7 +6813,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/HAIE.flac",
     "file": "pack/SPRADEU2/HAIE.WAV",
-    "sha256": "99ab8d2cc2bf6df398ba31a450824513a6fa417d09247184647d859577450826"
+    "sha256": "265be6dabec56b64ce6cc52bf2e848bf6cd89ceb087f30f64c2c5d41ecdb9c66"
   },
   {
     "path": "SPRADEU2/MSHONACH.WAV",
@@ -6823,7 +6823,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/MSHONACH.flac",
     "file": "pack/SPRADEU2/MSHONACH.WAV",
-    "sha256": "f48b6c7300c775fb56d4355eddccc2aabf86fb629e86ecd421c969f897e5fc12"
+    "sha256": "3db1e57de85b44f7c4d274b07066ea69c83481e17ab4bbfedda671336b7bbbeb"
   },
   {
     "path": "SPRADEU2/MSHOSTAT.WAV",
@@ -6833,7 +6833,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/MSHOSTAT.flac",
     "file": "pack/SPRADEU2/MSHOSTAT.WAV",
-    "sha256": "f29d34a5c84c3f0d17fe3ead4b18b99d8dd665dee0300450172929e4cadaa72b"
+    "sha256": "b52851e434dbcd353d0337f641e57ee68c2abd4c57da439c3da554b78844fb77"
   },
   {
     "path": "SPRADEU2/MSHOVOR.WAV",
@@ -6843,7 +6843,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/MSHOVOR.flac",
     "file": "pack/SPRADEU2/MSHOVOR.WAV",
-    "sha256": "e3cd75775b790bbc8ec6075800d56afee630912ffcb8805db8e987ae912bb1ef"
+    "sha256": "3b04c6ef6029209a07b22894e2095507c1be656d8207c774497b3c6ae570a1e1"
   },
   {
     "path": "SPRADEU2/NACHLAS.WAV",
@@ -6853,7 +6853,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NACHLAS.flac",
     "file": "pack/SPRADEU2/NACHLAS.WAV",
-    "sha256": "73e031a0156219f51308fd0e2c8289ab07e0b360899f31aa81b103181a754e02"
+    "sha256": "861b0494779faa4e33efb7716e12ab2d53499c3c9c37c3bc3274a96e4b2e3dc3"
   },
   {
     "path": "SPRADEU2/NEUGEB.WAV",
@@ -6863,7 +6863,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB.flac",
     "file": "pack/SPRADEU2/NEUGEB.WAV",
-    "sha256": "04fb8d5c4931cdd2ffc7168d9d64c03e6f54a621edb0605143f585efe005690c"
+    "sha256": "83576676932451f49a6c657219abf58b1f62b687ed5d980023727892f840c301"
   },
   {
     "path": "SPRADEU2/NEUGEB1.WAV",
@@ -6873,7 +6873,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB1.flac",
     "file": "pack/SPRADEU2/NEUGEB1.WAV",
-    "sha256": "e8beb1afcfb8aaca376061b3c1254056745bb373ddff94843f645aa453bf6133"
+    "sha256": "51e664d3778d1fa7335c55a9ba8d08af012f8a1d318fcc87840ba1a92f1daa04"
   },
   {
     "path": "SPRADEU2/NEUGEB10.WAV",
@@ -6883,7 +6883,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB10.flac",
     "file": "pack/SPRADEU2/NEUGEB10.WAV",
-    "sha256": "b6ecc08ddf36acf71f38ad26b7a1b10e61f6e9221cfabbc54f86f756c828c46a"
+    "sha256": "ceef4c2e1041b031dad4e546e1ff4be4fb28b79f5bb47a32f7c078dadbf49d07"
   },
   {
     "path": "SPRADEU2/NEUGEB11.WAV",
@@ -6893,7 +6893,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB11.flac",
     "file": "pack/SPRADEU2/NEUGEB11.WAV",
-    "sha256": "ae3adea7cfb3fcc8379e96a076b9ad2d0745d718697ad14fe9eb0eec274c68b4"
+    "sha256": "09adbb47cfda30eaa2e42e4641a3f9afb84325209f3f510717f457303200a94b"
   },
   {
     "path": "SPRADEU2/NEUGEB12.WAV",
@@ -6903,7 +6903,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB12.flac",
     "file": "pack/SPRADEU2/NEUGEB12.WAV",
-    "sha256": "54ec99bb4e9403edbe121ef4b677f332cbc5e0a831fb8497048be66c9bd53a9a"
+    "sha256": "9f6d3a9b4c7f4b5a2b72fb7ab314f7d949120725c1a03ff76511c807efd98909"
   },
   {
     "path": "SPRADEU2/NEUGEB13.WAV",
@@ -6913,7 +6913,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB13.flac",
     "file": "pack/SPRADEU2/NEUGEB13.WAV",
-    "sha256": "e892885f8392e5c546b5325f4fcbce45f93bf5e1f38c5336d2065bd5d86d6027"
+    "sha256": "3ce33b0bcce3543b94f3ea72c8a54710ce38575292c17a8546a10e3017553e1c"
   },
   {
     "path": "SPRADEU2/NEUGEB14.WAV",
@@ -6923,7 +6923,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB14.flac",
     "file": "pack/SPRADEU2/NEUGEB14.WAV",
-    "sha256": "076cd4398a666458ead7e3079bc9e9c12ac3c019624fdb1a49ca45dbdb4780fd"
+    "sha256": "2774b536304006eb9f49f52c006b94d20a9edb7d82f414e1d15e6d4a76850eb0"
   },
   {
     "path": "SPRADEU2/NEUGEB15.WAV",
@@ -6933,7 +6933,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB15.flac",
     "file": "pack/SPRADEU2/NEUGEB15.WAV",
-    "sha256": "9238beb9d2b536f97dca710044a64764c533a307807739d4598e57b32c736464"
+    "sha256": "1aa8ef9bdb18aa1cc6b6bee7f803df5e32bf7d88f8726101fcce17581974fea0"
   },
   {
     "path": "SPRADEU2/NEUGEB16.WAV",
@@ -6943,7 +6943,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB16.flac",
     "file": "pack/SPRADEU2/NEUGEB16.WAV",
-    "sha256": "c88ec21a2155da7b4c5bea1951ad82bc504f9f454f0c8cbea829c2885cb7a824"
+    "sha256": "c19e919e7ab3ba6837d196dc7e925a59683820c96080ebb90900ede515e5c8f9"
   },
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
@@ -6953,7 +6953,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB17.flac",
     "file": "pack/SPRADEU2/NEUGEB17.WAV",
-    "sha256": "f332ecfc67c4362369b34739fb6a4a070a152f0feac955032e986bd96ea0e04d"
+    "sha256": "b15ba0e456a9063f89cd9dd2e9d0e5367afc39ffa84696c5f692e956b018c966"
   },
   {
     "path": "SPRADEU2/NEUGEB18.WAV",
@@ -6963,7 +6963,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB18.flac",
     "file": "pack/SPRADEU2/NEUGEB18.WAV",
-    "sha256": "c2088a8ae606c8c0aefda0148f0a6aafe28783e44cde0af44c2ba59c34e647d9"
+    "sha256": "02c8523d5ce36720cf4ba5fdc6ab2a3178005464042f39cb5e3eb4259b63dc3f"
   },
   {
     "path": "SPRADEU2/NEUGEB2.WAV",
@@ -6973,7 +6973,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB2.flac",
     "file": "pack/SPRADEU2/NEUGEB2.WAV",
-    "sha256": "5c33342ea81d7020b21e049b57cdd161bbb1706faef376f0ac196f94ad1cf800"
+    "sha256": "ebefab6317ee76d4a2784bd9bdb6cfba7722ab84bcad07f50fc4875fb402b713"
   },
   {
     "path": "SPRADEU2/NEUGEB3.WAV",
@@ -6983,7 +6983,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB3.flac",
     "file": "pack/SPRADEU2/NEUGEB3.WAV",
-    "sha256": "ac5af665f7b4064ebd01d15b18cecda97854ab9948eddf050f00fca1dcb03e76"
+    "sha256": "8d533807bf5c8f8579322057c25b8bea1d1cb04e8eb31924c8e74a912ebc92c9"
   },
   {
     "path": "SPRADEU2/NEUGEB4.WAV",
@@ -6993,7 +6993,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB4.flac",
     "file": "pack/SPRADEU2/NEUGEB4.WAV",
-    "sha256": "6c7c948b9d315d6d24a6c7493e3c742ea148f8811ac30be0e800c212c6b8392b"
+    "sha256": "0bb896f584b32cfde33ad0b8b7dadeaf0dcc1110f5bd8ffc5bca12130a6b3dda"
   },
   {
     "path": "SPRADEU2/NEUGEB5.WAV",
@@ -7003,7 +7003,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB5.flac",
     "file": "pack/SPRADEU2/NEUGEB5.WAV",
-    "sha256": "c3ab996db5bc134231688d4bdfe60256dd7dcb07bd879c84117cd6f5102deb15"
+    "sha256": "8953733cd23f0240d9936ef27ebe7fcade00c4e23092d0094865d7f81a45e403"
   },
   {
     "path": "SPRADEU2/NEUGEB6.WAV",
@@ -7013,7 +7013,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB6.flac",
     "file": "pack/SPRADEU2/NEUGEB6.WAV",
-    "sha256": "b6a7fe9fc81b65c40ac9c540fc7a5ce7f268e47518e8f397f7d037b447afdce6"
+    "sha256": "1df942226575ac14f21b19e4f02b8a3a97a22e8c3cf66851024a9062bc2ad8d2"
   },
   {
     "path": "SPRADEU2/NEUGEB7.WAV",
@@ -7023,7 +7023,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB7.flac",
     "file": "pack/SPRADEU2/NEUGEB7.WAV",
-    "sha256": "f2ea16237cab89130c4a43cd20c8aae34800f87de0aa609d53ff6b697167db61"
+    "sha256": "69ac82c4397fbe1ebcc9f3c87700ed96d7461247eaa7896a354dccbd14f1d1c7"
   },
   {
     "path": "SPRADEU2/NEUGEB8.WAV",
@@ -7033,7 +7033,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB8.flac",
     "file": "pack/SPRADEU2/NEUGEB8.WAV",
-    "sha256": "292c84148111041cdff28fbbc7a3b65c7cee721bac60e172248864a0248dbcac"
+    "sha256": "3923deff7f67c3a46e617f3b131cdfd5f7ddcc55897cdfd16106c266975b1cfb"
   },
   {
     "path": "SPRADEU2/NEUGEB9.WAV",
@@ -7043,7 +7043,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB9.flac",
     "file": "pack/SPRADEU2/NEUGEB9.WAV",
-    "sha256": "2960abd754345f305e14d920af42750bb33ba02cbabb8a7a62b9f9e81cea5b83"
+    "sha256": "153828ba30545e73cd356c5f71ef874b95f07e85a583dfc44bd883f9bc19919c"
   },
   {
     "path": "SPRADEU2/OELPEST.WAV",
@@ -7053,7 +7053,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OELPEST.flac",
     "file": "pack/SPRADEU2/OELPEST.WAV",
-    "sha256": "41f6a4b0cde312616abde798a28328d377c4e50601952034a80efacfeb7b20da"
+    "sha256": "77b2d1af0680c4ba85a11a43811b7231423a2ac7b4daa7e9d67cdd03434718d5"
   },
   {
     "path": "SPRADEU2/OELVOR.WAV",
@@ -7063,7 +7063,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OELVOR.flac",
     "file": "pack/SPRADEU2/OELVOR.WAV",
-    "sha256": "900be71d101bdbc30ef44ea388bc5c5b5f37c4aa2650a9e8551d4f70dabc49a0"
+    "sha256": "e63b0ed80c70cc998a949f1c3f80d338ef925653a5026efa068e0f85883d603e"
   },
   {
     "path": "SPRADEU2/OSTER.WAV",
@@ -7073,7 +7073,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OSTER.flac",
     "file": "pack/SPRADEU2/OSTER.WAV",
-    "sha256": "90c76b9058b656114e8b08e6221e8e86539621b7fc69466546ada7544a02dcd4"
+    "sha256": "73fb417bda607f3e5ebd14294eccf10e96801a87d0d32d23658b72ad4e353638"
   },
   {
     "path": "SPRADEU2/OSTERN.WAV",
@@ -7083,7 +7083,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OSTERN.flac",
     "file": "pack/SPRADEU2/OSTERN.WAV",
-    "sha256": "833f42e9db639fcb6523d04207b8ade5a4e58bda9a54298b201af1405b18d317"
+    "sha256": "9ac1d03b2032a29da35adf64939f1fba09a4abc3d48fb326db543fe9b98b02df"
   },
   {
     "path": "SPRADEU2/OSTERV.WAV",
@@ -7093,7 +7093,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OSTERV.flac",
     "file": "pack/SPRADEU2/OSTERV.WAV",
-    "sha256": "946862920082ffd0b762a66f8dd04fe857d0d51d3a0d08bf7360c9a245687796"
+    "sha256": "31c5251711b81be17ff20320b4ead5c16a00048a9d80084f60f922f541c02bbd"
   },
   {
     "path": "SPRADEU2/PIRANISZ.WAV",
@@ -7103,7 +7103,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/PIRANISZ.flac",
     "file": "pack/SPRADEU2/PIRANISZ.WAV",
-    "sha256": "03735d51340c6b49f0b835e3a9d618ac715e7e77338a20d8774f42c454ce66ee"
+    "sha256": "209d4bc5a63ef0017e7d47900cea87bb5f9064e06fbd86a61daadbc02c6c4d41"
   },
   {
     "path": "SPRADEU2/POOLUNF.WAV",
@@ -7113,7 +7113,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/POOLUNF.flac",
     "file": "pack/SPRADEU2/POOLUNF.WAV",
-    "sha256": "933f04f0fc1e425470dec3fdc6a6226ad3890cb2a5102bdb41397013eb3a7dd2"
+    "sha256": "7e360585d1387d319649b460c3d735ee40da1291b4f1e7cfc75c7765b3524626"
   },
   {
     "path": "SPRADEU2/PYARAMID.WAV",
@@ -7123,7 +7123,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/PYARAMID.flac",
     "file": "pack/SPRADEU2/PYARAMID.WAV",
-    "sha256": "67732023d16f6326dfe086234f567cc081033a3759f5c61b6a9f8bf4a1490846"
+    "sha256": "1d202ba1815ca803a5b7745b03623d714ed647c55574000cd399e5359b8049d8"
   },
   {
     "path": "SPRADEU2/PYRAMID.WAV",
@@ -7133,7 +7133,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/PYRAMID.flac",
     "file": "pack/SPRADEU2/PYRAMID.WAV",
-    "sha256": "82c65ae0012d16e520ebc5da29314186e5a091916ff40fc2f45f1d2f3dfcc941"
+    "sha256": "1d202ba1815ca803a5b7745b03623d714ed647c55574000cd399e5359b8049d8"
   },
   {
     "path": "SPRADEU2/PYRAMIDN.WAV",
@@ -7143,7 +7143,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/PYRAMIDN.flac",
     "file": "pack/SPRADEU2/PYRAMIDN.WAV",
-    "sha256": "5939e376191f4e216433c7de9a3a1ef9d3fa79783edb5f80cf09b6acf5fd4d9f"
+    "sha256": "b7a7f4f290f9bf7b1d9eddef8b1b9808da6cd69cf4766363d1a8e725cac2fcc1"
   },
   {
     "path": "SPRADEU2/PYRAMIDV.WAV",
@@ -7153,7 +7153,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/PYRAMIDV.flac",
     "file": "pack/SPRADEU2/PYRAMIDV.WAV",
-    "sha256": "ea5e1c99f5241be2d452e8761ff1d7df2e4aa236fece7a2942846b0a610521f3"
+    "sha256": "7171397ebdf43eb8b406782b710e1adaec42ea7991ad4c6a68c8d22221eafbaa"
   },
   {
     "path": "SPRADEU2/RATTE.WAV",
@@ -7163,7 +7163,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/RATTE.flac",
     "file": "pack/SPRADEU2/RATTE.WAV",
-    "sha256": "8f2e3134d867133fa59319ae6688473bfe21617cfecc94f4b33257d7b50329ef"
+    "sha256": "f0bed39d7a1b45029fa5864748ab65fc0d23b2f55b4348735914ef224f1527fb"
   },
   {
     "path": "SPRADEU2/RUFDOOF.WAV",
@@ -7173,7 +7173,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/RUFDOOF.flac",
     "file": "pack/SPRADEU2/RUFDOOF.WAV",
-    "sha256": "3e048dfae8422a0e675c19a8fb9e8fb2b4510379651ecbe8e548d0b1ab43ee28"
+    "sha256": "fe5065771305791ca452d1c08afe81445847c5d81d9cf13bc1c2bd1041f023db"
   },
   {
     "path": "SPRADEU2/RUTSCH.WAV",
@@ -7183,7 +7183,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/RUTSCH.flac",
     "file": "pack/SPRADEU2/RUTSCH.WAV",
-    "sha256": "4b94dd1bb9c4d1e528d02188b8a62ac281a92c6896075749006661952a65b7ba"
+    "sha256": "50eb75200371243899318a3174cdb9f74cf1ca88013ba8fff482db262ba05077"
   },
   {
     "path": "SPRADEU2/SABAUSZ.WAV",
@@ -7193,7 +7193,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SABAUSZ.flac",
     "file": "pack/SPRADEU2/SABAUSZ.WAV",
-    "sha256": "c18a2495e3136b82cf2cd83962a4aa320bbf93fcb98fd56ce008adf4b47abff6"
+    "sha256": "bdf19157ba1473a01b6660a9d7bb0a720a2a892c6da97307995ac8ef6607e68e"
   },
   {
     "path": "SPRADEU2/SABENT.WAV",
@@ -7203,7 +7203,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SABENT.flac",
     "file": "pack/SPRADEU2/SABENT.WAV",
-    "sha256": "99f8cf7bd637499ff1710587c5a03196ee076ae3e9ead331dcd1c4670c3179f9"
+    "sha256": "e514dd871ea8f634583e4001c74e75d9fe655a5c350a23641e6f5b49f9e5d1d7"
   },
   {
     "path": "SPRADEU2/SABOMBSZ.WAV",
@@ -7213,7 +7213,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SABOMBSZ.flac",
     "file": "pack/SPRADEU2/SABOMBSZ.WAV",
-    "sha256": "5d41a2622c923c905f5db0570c25b2f371c81177faaa2999a5619f838b9c9f76"
+    "sha256": "a72fcdd058184de5e8649a2905f1ddc1a41aceb6b787bc227d3115ba7b9324e8"
   },
   {
     "path": "SPRADEU2/SAGELDWE.WAV",
@@ -7223,7 +7223,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SAGELDWE.flac",
     "file": "pack/SPRADEU2/SAGELDWE.WAV",
-    "sha256": "d87ca948b1540214991df6e67e3dafb0bf47b009849a84cd3f3ea5d0c873b4ba"
+    "sha256": "9a8fbc510bfdcdd4dac88d287b6dbe3638668e0e2e2dd176dbf231cff6e96fdf"
   },
   {
     "path": "SPRADEU2/SAHAITAU.WAV",
@@ -7233,7 +7233,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SAHAITAU.flac",
     "file": "pack/SPRADEU2/SAHAITAU.WAV",
-    "sha256": "40d6af5ce1cfacb40681f8064afcf95d485bd3e789ca5f75523ce89b51a17963"
+    "sha256": "d32b5162c287bcd6cb70fdf26e90a9e500addf2de04943ba6158f048be16000d"
   },
   {
     "path": "SPRADEU2/SARUFSZ.WAV",
@@ -7243,7 +7243,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SARUFSZ.flac",
     "file": "pack/SPRADEU2/SARUFSZ.WAV",
-    "sha256": "9d22fee52832a60631ddd189d772c5fdd11d53ca988666f309b978885d0a86f3"
+    "sha256": "919d7c2682224f79229200af393dead4d7656f4970977a17513aa6353e3c5845"
   },
   {
     "path": "SPRADEU2/SCHIEF.WAV",
@@ -7253,7 +7253,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SCHIEF.flac",
     "file": "pack/SPRADEU2/SCHIEF.WAV",
-    "sha256": "7659a995b770d24674ab79adb94a5b4ba93727c49381fab96cda1778d2a06fd4"
+    "sha256": "7c108b77d16ba0312eb3bfd309b49f8d994cea8276449225df34b9af652f4c69"
   },
   {
     "path": "SPRADEU2/SCHIEFN.WAV",
@@ -7263,7 +7263,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SCHIEFN.flac",
     "file": "pack/SPRADEU2/SCHIEFN.WAV",
-    "sha256": "6d419b3fce735239d6c63f2c59c6be111755c106518e6ca039c394a7dc152554"
+    "sha256": "d73e361c1bada78fa8f23f16ef19e442d2e606967ee4675eaff93daf08ecaf9b"
   },
   {
     "path": "SPRADEU2/SCHIEFV.WAV",
@@ -7273,7 +7273,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SCHIEFV.flac",
     "file": "pack/SPRADEU2/SCHIEFV.WAV",
-    "sha256": "874a54e23c5e0a10b116bdf8f912c38f85eba888ac35ba1001b33e8bdff513a4"
+    "sha256": "a229685cd5e652307c3b4828295599c9f2112269309d6fa61658537e4657b753"
   },
   {
     "path": "SPRADEU2/SCHMIER.WAV",
@@ -7283,7 +7283,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SCHMIER.flac",
     "file": "pack/SPRADEU2/SCHMIER.WAV",
-    "sha256": "6ec8e83a72b6a567e0a6f29104ce31783ab8becde3646aa96d325cb96b04f878"
+    "sha256": "14a54337839bf8ce593c7280a0faca1dd64f15ac9f4b682eaedcf89790474520"
   },
   {
     "path": "SPRADEU2/SPHINX.WAV",
@@ -7293,7 +7293,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SPHINX.flac",
     "file": "pack/SPRADEU2/SPHINX.WAV",
-    "sha256": "345517e0d8cb1fdcc5518359558cef79950aa9af1a0b1e0ddbf7d188c85ca164"
+    "sha256": "f6bdeb24e26eb14f1a096a9a86b8c3b073ad8ed489b5dd5ce81d1883821503c3"
   },
   {
     "path": "SPRADEU2/SPHINXN.WAV",
@@ -7303,7 +7303,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SPHINXN.flac",
     "file": "pack/SPRADEU2/SPHINXN.WAV",
-    "sha256": "0cd4d7a9ab98b83a8b1a3c6188c617e8dec2339e420b1667157fcf4c5dd2d1ca"
+    "sha256": "bcc095f14a9c316255ef38afbf8e7248a94aead90d65688a7a770c7182340445"
   },
   {
     "path": "SPRADEU2/SPHINXV.WAV",
@@ -7313,7 +7313,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SPHINXV.flac",
     "file": "pack/SPRADEU2/SPHINXV.WAV",
-    "sha256": "137dff5a7657cae8d4199ee03a86c7a19c14353abed9859cb77810453e7ac7a1"
+    "sha256": "7c273ee0a3a4c361c68d0b1d39884327c3e92bdbead4ccfea521b90d23cab6ee"
   },
   {
     "path": "SPRADEU2/SPPLEI.WAV",
@@ -7323,7 +7323,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SPPLEI.flac",
     "file": "pack/SPRADEU2/SPPLEI.WAV",
-    "sha256": "fcd0dee83dc65cfab199cbc671d1ff1fdf1c2d81883933462edb1ec8fb688b44"
+    "sha256": "a08cf468c615610ce16ccaf81324c5aee83ce23d9659aba3f81e72aeb1e0635d"
   },
   {
     "path": "SPRADEU2/SPVERK.WAV",
@@ -7333,7 +7333,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SPVERK.flac",
     "file": "pack/SPRADEU2/SPVERK.WAV",
-    "sha256": "1379ca0e4905f43475110d8ea7dd57e1fe421b557b28d852e48edc42bc7bffb4"
+    "sha256": "22eb007ea03ccbad89b24b2a928385b067f1ab56316b6ca194c3afee20ee2ccd"
   },
   {
     "path": "SPRADEU2/SPVERK2.WAV",
@@ -7343,7 +7343,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SPVERK2.flac",
     "file": "pack/SPRADEU2/SPVERK2.WAV",
-    "sha256": "1340f7c1673f50710af78d13840b223309d45e648855a2bf82603e009cb6c4c5"
+    "sha256": "85d45cde7d563373f0138a3d4bd0b790d5ae3761374aed1b7d8edc70a57dcbe2"
   },
   {
     "path": "SPRADEU2/STINK.WAV",
@@ -7353,7 +7353,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STINK.flac",
     "file": "pack/SPRADEU2/STINK.WAV",
-    "sha256": "f22fe4df597fd4dc461516aa523360490c00f43ca881c36072dbad3e3b6a6b8e"
+    "sha256": "832315b6c09b70a774bcdc5207d73f14f60fae6fe6a9320efe251265a55868f7"
   },
   {
     "path": "SPRADEU2/STINKNIC.WAV",
@@ -7363,7 +7363,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STINKNIC.flac",
     "file": "pack/SPRADEU2/STINKNIC.WAV",
-    "sha256": "946490eea762dae31904e697565c333a2776961bc056f031db9e326fb3dbd059"
+    "sha256": "7d8a3b3b7e5fbcbe84758eb1e3f7362a239878aa47d3073c17ae0d58f3db582f"
   },
   {
     "path": "SPRADEU2/STONE.WAV",
@@ -7373,7 +7373,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STONE.flac",
     "file": "pack/SPRADEU2/STONE.WAV",
-    "sha256": "d9808408c6c18f6ae2b730fbcb83968b915f80ca507b4657f78535e5b624b0bc"
+    "sha256": "c02140aae40d808dbb2e12c26cba0407580a72927c0d278ad8d8ce87f7d4ccc6"
   },
   {
     "path": "SPRADEU2/STONEN.WAV",
@@ -7383,7 +7383,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STONEN.flac",
     "file": "pack/SPRADEU2/STONEN.WAV",
-    "sha256": "3945339a65e4e994304da7a6d7ffa3437d602f5e9f2103ee2a992eae03e5e432"
+    "sha256": "3e001763b5c781e90e6da231a11d0843f2d40c52dc17cbadd1bfc953937311f3"
   },
   {
     "path": "SPRADEU2/STONEV.WAV",
@@ -7393,7 +7393,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STONEV.flac",
     "file": "pack/SPRADEU2/STONEV.WAV",
-    "sha256": "e48fc1ad33fab64459cc5f0d164ac41f122ffe1e7223e6f1e74493ce64ac77f2"
+    "sha256": "f5c3e9778f34aa534ab357335b079cd7e7402d21734fb6eeb909acf883db854f"
   },
   {
     "path": "SPRADEU2/STRASS.WAV",
@@ -7403,7 +7403,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STRASS.flac",
     "file": "pack/SPRADEU2/STRASS.WAV",
-    "sha256": "c778fdc4403c61130a731a71be75354923c9ccc1236dde5d673cfb5d4249364d"
+    "sha256": "955d79027d445054fb85dec69c4420528a7e46f09faf67f40eb84c1069500214"
   },
   {
     "path": "SPRADEU2/STRKAPUT.WAV",
@@ -7413,7 +7413,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STRKAPUT.flac",
     "file": "pack/SPRADEU2/STRKAPUT.WAV",
-    "sha256": "4aaa4cb797c4eb4231e56d8f3667b45f380d3e0d7ddc3531c39c36062fabb0b6"
+    "sha256": "cb41a446f40a28d1ed49603281ec49e31639ac03ece6ca3703397ab995e9b2e7"
   },
   {
     "path": "SPRADEU2/STURM.WAV",
@@ -7423,7 +7423,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STURM.flac",
     "file": "pack/SPRADEU2/STURM.WAV",
-    "sha256": "29b7fd68a3e218a45901bda5a7ef2b2b820a7a56e39af015cc732bdf5fe84cc4"
+    "sha256": "74c21cde047bb743a669870af7d478fb0c2c792233a77b01d2b4e52129aced10"
   },
   {
     "path": "SPRADEU2/STURMVOR.WAV",
@@ -7433,7 +7433,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/STURMVOR.flac",
     "file": "pack/SPRADEU2/STURMVOR.WAV",
-    "sha256": "4c9cc602fc923cc640e757a6ad3af564a0e30750ccf620dc3940a4a891261318"
+    "sha256": "b6c5906f20fca8b450ac50a515fa25abbda2523022471693b30099d9c3b527ef"
   },
   {
     "path": "SPRADEU2/SURFSTAT.WAV",
@@ -7443,7 +7443,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SURFSTAT.flac",
     "file": "pack/SPRADEU2/SURFSTAT.WAV",
-    "sha256": "5f4fd04bfaf51001a8cff30911d6a23528fc5242ef2105e450f3ce60ee27cb4b"
+    "sha256": "c376fc909d3e223dede0f5280a0b14f59117de58a04daaedf4c99b3467e54490"
   },
   {
     "path": "SPRADEU2/SURFVER.WAV",
@@ -7453,7 +7453,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SURFVER.flac",
     "file": "pack/SPRADEU2/SURFVER.WAV",
-    "sha256": "df243158b12dd435d853d0266cbf10d86a87625a8d7a67a36bb1735f2f9b8413"
+    "sha256": "9dd07ae653dca8242e83999736be32cac679de3e6e528a8c3e839cde8eaa7677"
   },
   {
     "path": "SPRADEU2/SURFWM.WAV",
@@ -7463,7 +7463,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/SURFWM.flac",
     "file": "pack/SPRADEU2/SURFWM.WAV",
-    "sha256": "4e93455b25a83aae5d3791c36d3894d4d08ca1de10cae07d6c3122bab1312bb5"
+    "sha256": "fcec50109cfa833c027356be392732e4fb8b60fcdf3b2aa8c91d194a85919f85"
   },
   {
     "path": "SPRADEU2/TENNIS.WAV",
@@ -7473,7 +7473,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/TENNIS.flac",
     "file": "pack/SPRADEU2/TENNIS.WAV",
-    "sha256": "df846d6b13c8944c14eaf2cb34c51548b6587ee9b712062f39f757fc9c702561"
+    "sha256": "9b42fe109f2213ae4066660fea244666a6a706c97ccb1cc84f5be1a6c0f165b0"
   },
   {
     "path": "SPRADEU2/TENNISVE.WAV",
@@ -7483,7 +7483,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/TENNISVE.flac",
     "file": "pack/SPRADEU2/TENNISVE.WAV",
-    "sha256": "139546481d9c9dce3ba7e9c1ba68f89fd3c4d6770951bcdab03bf9fb74d13b60"
+    "sha256": "9653c649a68138a0a530cb3bc3a494a20e3c89c83030acb2a6dd5b7ef723e870"
   },
   {
     "path": "SPRADEU2/TENNSTAT.WAV",
@@ -7493,7 +7493,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/TENNSTAT.flac",
     "file": "pack/SPRADEU2/TENNSTAT.WAV",
-    "sha256": "d059a2a0ff9815080a289c68151871bb5901a330ad76b7dbf6a6497bcafc0574"
+    "sha256": "9c0526f729d6a2fc4b70334a5df2ca86c808583ada23e513fcb018eb1b9142b3"
   },
   {
     "path": "SPRADEU2/URLAUBER.WAV",
@@ -7503,7 +7503,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/URLAUBER.flac",
     "file": "pack/SPRADEU2/URLAUBER.WAV",
-    "sha256": "2575d8f40ac355ed968c638b387ec17a91f602281d246e75583350065dbef358"
+    "sha256": "6acef392559a884e104e07f8962baa92857d10425c6aca395db391c220e73a33"
   },
   {
     "path": "SPRADEU2/ZUM1.WAV",
@@ -7513,7 +7513,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/ZUM1.flac",
     "file": "pack/SPRADEU2/ZUM1.WAV",
-    "sha256": "d7660feac8bec68915fddbe7fc79666bd389b42f53620198475ab78438a603fb"
+    "sha256": "f41be98d8c3a9c40e258f1e184736f192e1dca9b7d21fad3d7d390c2b2698d2c"
   },
   {
     "path": "SPRADEU2/ZUM2.WAV",
@@ -7523,7 +7523,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/ZUM2.flac",
     "file": "pack/SPRADEU2/ZUM2.WAV",
-    "sha256": "577d41903a3ace87817a21bd454ed61599cd1fb91514318bf88909df31b9d1fc"
+    "sha256": "6f169e9f15858813500047ee4c10313f1b286d5144e96904873d52bb5943e1c9"
   },
   {
     "path": "SPRADEU2/ZUM3.WAV",
@@ -7533,7 +7533,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/ZUM3.flac",
     "file": "pack/SPRADEU2/ZUM3.WAV",
-    "sha256": "75c2292027f157410e7c030bbf3d827f89251baaec0505bc6294b7123fa6d7f4"
+    "sha256": "c4b4c7b56d15289d757ec11b43385a06ce6c697007c741be1eb0875e0542f82a"
   },
   {
     "path": "SPRADEU3/ARBFAUL.WAV",
@@ -7543,7 +7543,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/ARBFAUL.flac",
     "file": "pack/SPRADEU3/ARBFAUL.WAV",
-    "sha256": "9ecf5ed037543e4209799a4b4287ba4a153a8ed9513735573152c3ee6b1cc9fc"
+    "sha256": "6d5fac4b1956386efd9c0540f2db5792d2a844c5b71e42269b4bd754c3b76ef8"
   },
   {
     "path": "SPRADEU3/BIGBEN.WAV",
@@ -7553,7 +7553,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/BIGBEN.flac",
     "file": "pack/SPRADEU3/BIGBEN.WAV",
-    "sha256": "8b90e91d184fe30dd6d0f360b3f698297845c0ce4399688d6ded616a7d2529d1"
+    "sha256": "17238a134c8cad11a3a94403e8a46fce5ba2e014a06417b802dec6a22650b95b"
   },
   {
     "path": "SPRADEU3/BIGBENN.WAV",
@@ -7563,7 +7563,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/BIGBENN.flac",
     "file": "pack/SPRADEU3/BIGBENN.WAV",
-    "sha256": "e1bb28deb8da8400edcefa3b6c99bf160ecb5d2ed1ac8d2b7cf20da4ea8e1087"
+    "sha256": "178faf21289feac016487655849f913b6488d53bdfedd22afcf26fc1ccf36f5c"
   },
   {
     "path": "SPRADEU3/BIGBENV.WAV",
@@ -7573,7 +7573,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/BIGBENV.flac",
     "file": "pack/SPRADEU3/BIGBENV.WAV",
-    "sha256": "9aaa6e749665cedabe85f5663a1001f21d29a496f0eb0d449b115adf96e28ebf"
+    "sha256": "59866a1df3af63c70623e6dd77619d7e57f6146755e9d226c1415ecff6cda315"
   },
   {
     "path": "SPRADEU3/BRANDEN.WAV",
@@ -7583,7 +7583,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/BRANDEN.flac",
     "file": "pack/SPRADEU3/BRANDEN.WAV",
-    "sha256": "c2c803da94e7243e2715bbcc9b4b3154ed95b823c75409030932e878678646c4"
+    "sha256": "efb29e7ca90231ab3c2b5e908cc0b73e697ebeb194b54f3c89a6a90eee7db8b4"
   },
   {
     "path": "SPRADEU3/BRANDENN.WAV",
@@ -7593,7 +7593,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/BRANDENN.flac",
     "file": "pack/SPRADEU3/BRANDENN.WAV",
-    "sha256": "29a40809c420306e1c70696f25d6a75a559023a9229fb511a4ef51d5211c99a4"
+    "sha256": "0b276b9915af08c32f906b4ec55068ef65f6e13caa948356173562c226f1d97a"
   },
   {
     "path": "SPRADEU3/BRANDENV.WAV",
@@ -7603,7 +7603,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/BRANDENV.flac",
     "file": "pack/SPRADEU3/BRANDENV.WAV",
-    "sha256": "93a18ffa48a17f75e25db555e5e276942b938b8f73f00134fdb2913e8f9a24b0"
+    "sha256": "a89ed9f3409f8812c54dc5dfcc4445438d3f42b28a1cd83bf76a255398c4547a"
   },
   {
     "path": "SPRADEU3/EIFEL.WAV",
@@ -7613,7 +7613,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/EIFEL.flac",
     "file": "pack/SPRADEU3/EIFEL.WAV",
-    "sha256": "67701da97d46807112f1d3a85b7251e62e20982ea5b2bdc9fdcf407d8af6c552"
+    "sha256": "004a9a669805b0341d22b57e9f3da57f7a63ec2ad6b6ce2cdaf4f4156a79a656"
   },
   {
     "path": "SPRADEU3/EIFELN.WAV",
@@ -7623,7 +7623,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/EIFELN.flac",
     "file": "pack/SPRADEU3/EIFELN.WAV",
-    "sha256": "77a9b9561752fbe00cbed215cb02f9ea4a218e19a7e8f1887a6112276123792a"
+    "sha256": "0a89e7d8f31582c6efba4974b6b19805c8655b30ded13de8f0f4cd7ef1ce2491"
   },
   {
     "path": "SPRADEU3/EIFELV.WAV",
@@ -7633,7 +7633,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/EIFELV.flac",
     "file": "pack/SPRADEU3/EIFELV.WAV",
-    "sha256": "cf2af8e2aa22342317c9eb5f677ebf494a854806742d39b23380340f7da77cb6"
+    "sha256": "05f548c802c8246b92b7b132e6201f068e88f92fc9415e49ecb57a50d955e58b"
   },
   {
     "path": "SPRADEU3/ERDBEBEN.WAV",
@@ -7643,7 +7643,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/ERDBEBEN.flac",
     "file": "pack/SPRADEU3/ERDBEBEN.WAV",
-    "sha256": "3853f2267b4610a7c754b449fbc956bc20d66ace32d8d3ad27c95dc2d961a3df"
+    "sha256": "c797791f865803a6fa03fc109d45cfa683f5aaecbf5eb7023327b46c78849c41"
   },
   {
     "path": "SPRADEU3/ERDVOR.WAV",
@@ -7653,7 +7653,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/ERDVOR.flac",
     "file": "pack/SPRADEU3/ERDVOR.WAV",
-    "sha256": "aa3863296e6fcd30da9ecf60968a9534494a026ee8db4da31496fa29f7730f0a"
+    "sha256": "027ec6e16c33a8adbcd1256d5f5650f65cc84fe7e6c68517113a1e6130534945"
   },
   {
     "path": "SPRADEU3/EXPLOS.WAV",
@@ -7663,7 +7663,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/EXPLOS.flac",
     "file": "pack/SPRADEU3/EXPLOS.WAV",
-    "sha256": "76387a9bef881d178cb8d6cbffdd9c03b3e194d19319fad2c39d623b64329708"
+    "sha256": "7cafde8d8479b85066938acb3f3a77e591ea41cb5f45edc2e8a329ec1aeff893"
   },
   {
     "path": "SPRADEU3/FLUGAB.WAV",
@@ -7673,7 +7673,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/FLUGAB.flac",
     "file": "pack/SPRADEU3/FLUGAB.WAV",
-    "sha256": "689c9a0161088b68da72ebe2b26de25a5af21cf818ae2d4d8bb8fd8e8b790c6b"
+    "sha256": "040126ebad8b57e331ea10c7dd45655a3f33c27d9e0f9ef31c2b7db46e8c9857"
   },
   {
     "path": "SPRADEU3/FREI.WAV",
@@ -7683,7 +7683,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/FREI.flac",
     "file": "pack/SPRADEU3/FREI.WAV",
-    "sha256": "d41daff2352008340e99bdf9e5ad450035b49b0d5f406496f34d1cce6aef9cbc"
+    "sha256": "471b223ad1b0bbc11cbec868bd10e46b7bde2d3f40fea9858da80c7957f31400"
   },
   {
     "path": "SPRADEU3/FREIN.WAV",
@@ -7693,7 +7693,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/FREIN.flac",
     "file": "pack/SPRADEU3/FREIN.WAV",
-    "sha256": "d41e0021f133304b1add10daaa811ef48c52712cc7b3006fdc2499f80e43e736"
+    "sha256": "2c8712e4ea4a69491acd267b39fcb58ce57fdb863b828d4d1bfdc30484379e25"
   },
   {
     "path": "SPRADEU3/FREIV.WAV",
@@ -7703,7 +7703,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/FREIV.flac",
     "file": "pack/SPRADEU3/FREIV.WAV",
-    "sha256": "a83df173368609a6a9248aaabeb29b22366dd589d1850c006c7c8f7d212675cc"
+    "sha256": "6ed60f3406f240ac308929ea49cc0e7f96a51700ea6658df6cd388521b9f7e9c"
   },
   {
     "path": "SPRADEU3/GELD.WAV",
@@ -7713,7 +7713,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/GELD.flac",
     "file": "pack/SPRADEU3/GELD.WAV",
-    "sha256": "4c1658049e8b4a8cbcd899fc77d445caba98b25b9b1ceb30272599186350ee46"
+    "sha256": "f03a1e410bc27f19e179067517c9bdcaa92447cc0a0a79c9f35d535dfcc0c535"
   },
   {
     "path": "SPRADEU3/HAIE.WAV",
@@ -7723,7 +7723,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/HAIE.flac",
     "file": "pack/SPRADEU3/HAIE.WAV",
-    "sha256": "641b0914caa8f65b50bf96806688a92163a7ee6fce0570d125fc585949bca492"
+    "sha256": "58487730da2e2e19affcd41daee77cdd606556befeaf5f947b0f665477c616cf"
   },
   {
     "path": "SPRADEU3/MSHONACH.WAV",
@@ -7733,7 +7733,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/MSHONACH.flac",
     "file": "pack/SPRADEU3/MSHONACH.WAV",
-    "sha256": "269b8085bec83ec5e4a13a79ed679fe62cc3c8ffa3f5f61788cce01de55c5895"
+    "sha256": "7adab32cdec0fa59aab954b7b513654e316ff7543e69c1a92bbef1adf26960a2"
   },
   {
     "path": "SPRADEU3/MSHOSTAT.WAV",
@@ -7743,7 +7743,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/MSHOSTAT.flac",
     "file": "pack/SPRADEU3/MSHOSTAT.WAV",
-    "sha256": "466fb1ea1f906fd4331d9377a4aa50ae09c87370b7784080ea1664d3574b6965"
+    "sha256": "99f5a60dbb51ff6d5a320b8d38ed8acbe0961ec9ea90f05c6425c6356a3e92cf"
   },
   {
     "path": "SPRADEU3/MSHOVOR.WAV",
@@ -7753,7 +7753,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/MSHOVOR.flac",
     "file": "pack/SPRADEU3/MSHOVOR.WAV",
-    "sha256": "ccb1cf705c549b3e4afa21cd7b4ccaed5df4fd31a7d48cabac10c08b9eebd7b2"
+    "sha256": "3c1c322dcf60a655f64c20770e6972fb00eb6ce9cdefbb99c827e257d01eb362"
   },
   {
     "path": "SPRADEU3/NACHLAS.WAV",
@@ -7763,7 +7763,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NACHLAS.flac",
     "file": "pack/SPRADEU3/NACHLAS.WAV",
-    "sha256": "49fb43289c227ba85916c5360584a91c4360a127f6b0a7d9415f4f703788b146"
+    "sha256": "b83161778c6a4970a6ddaf48226384ac5ec5d5d64705aff874d4e1a67f361623"
   },
   {
     "path": "SPRADEU3/NEUGEB.WAV",
@@ -7773,7 +7773,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB.flac",
     "file": "pack/SPRADEU3/NEUGEB.WAV",
-    "sha256": "6a2dd60940c1f848f9cd6c18b57060d6e746c22475e3efb0de3017eeadbc2a23"
+    "sha256": "898f42b00ef641cc3929ee9b0c647052ff1f0941f4b29028e028c0e4baf4abf9"
   },
   {
     "path": "SPRADEU3/NEUGEB1.WAV",
@@ -7783,7 +7783,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB1.flac",
     "file": "pack/SPRADEU3/NEUGEB1.WAV",
-    "sha256": "ea5926ab9c33681cd924a9babc42c943c3abd744aa645471e847f992278c7d1d"
+    "sha256": "ae82f7a071d135f7d5e2f4edbbc3e7e1aefd8741146472a3de610ae92c465603"
   },
   {
     "path": "SPRADEU3/NEUGEB10.WAV",
@@ -7793,7 +7793,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB10.flac",
     "file": "pack/SPRADEU3/NEUGEB10.WAV",
-    "sha256": "51ed5bf397026156639f79510c86bca2c35f49b80edad6efdccdfbeb3fcae519"
+    "sha256": "a0e4abf775545c35e4c1a2011f02ca17482d6da22a20ee6b0b58bf21c91e654f"
   },
   {
     "path": "SPRADEU3/NEUGEB11.WAV",
@@ -7803,7 +7803,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB11.flac",
     "file": "pack/SPRADEU3/NEUGEB11.WAV",
-    "sha256": "05535725d382381ed896bd5d7082b39ea3eeda4692f59e8844096a37f2609e7f"
+    "sha256": "e026184141382799685e934851fd4c66a09177a7c5893974b1210ffb4124cffe"
   },
   {
     "path": "SPRADEU3/NEUGEB12.WAV",
@@ -7813,7 +7813,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB12.flac",
     "file": "pack/SPRADEU3/NEUGEB12.WAV",
-    "sha256": "aa4691ba468508ca7d3fb9f96e4c7e0fac0eaeffb454c212ac09cd719c1001b9"
+    "sha256": "9057a518cbcc43b3ad6577c0b3f73bfca3e81a9e8af6af4b5261a2e6cdf32649"
   },
   {
     "path": "SPRADEU3/NEUGEB13.WAV",
@@ -7823,7 +7823,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB13.flac",
     "file": "pack/SPRADEU3/NEUGEB13.WAV",
-    "sha256": "9f695ac8c0f4de9e4270eeda51e48832d13b10abae5ff3c4c27ea0300c56c737"
+    "sha256": "9ae40ceaac9fabfc422b3e2b1205a2046a2de215017f3601eb1f1b03f2849404"
   },
   {
     "path": "SPRADEU3/NEUGEB14.WAV",
@@ -7833,7 +7833,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB14.flac",
     "file": "pack/SPRADEU3/NEUGEB14.WAV",
-    "sha256": "7139026fa23aa081ecc1717a2ae6d8201e80b3b40aa9a86c431e7ad4d8fb08cd"
+    "sha256": "325c59ec5a706d3fbccfeaf20761642352563edd8183f7943d3b9745df6e4147"
   },
   {
     "path": "SPRADEU3/NEUGEB15.WAV",
@@ -7843,7 +7843,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB15.flac",
     "file": "pack/SPRADEU3/NEUGEB15.WAV",
-    "sha256": "6264dfeca86b868bb434599df312ee840dd07ff2c07f083df41e048d73bb7a5a"
+    "sha256": "af30ff99674c491dc7fb4bb656efe2d544741f518c229da4aac26524173c7e8c"
   },
   {
     "path": "SPRADEU3/NEUGEB16.WAV",
@@ -7853,7 +7853,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB16.flac",
     "file": "pack/SPRADEU3/NEUGEB16.WAV",
-    "sha256": "5927785e130d68676ae9ace1bd97a76b3e888cbfa3f3950da9f4722e81d0a84a"
+    "sha256": "62a7f2ab19e197906134bc0718ea2e423dbe263e8d66106d9d1a70d78328d3a0"
   },
   {
     "path": "SPRADEU3/NEUGEB17.WAV",
@@ -7863,7 +7863,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB17.flac",
     "file": "pack/SPRADEU3/NEUGEB17.WAV",
-    "sha256": "e2bd11d647d004a0cc867ffe6463e054dc4d39d91b0fbcebce80862d3643eb7d"
+    "sha256": "45568f5f784fcbf2e5bc2c8416f5d2cb0708ffb213132eac5a56854cc488d110"
   },
   {
     "path": "SPRADEU3/NEUGEB18.WAV",
@@ -7873,7 +7873,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB18.flac",
     "file": "pack/SPRADEU3/NEUGEB18.WAV",
-    "sha256": "10562f11b3e398d6d723d87076c55626f01e96a34a870bc395f1f3cdb4475afe"
+    "sha256": "7bfbc8977da85f39f381f2580a34ba19dc7c6969e959b1ab88ac742ec61740bb"
   },
   {
     "path": "SPRADEU3/NEUGEB2.WAV",
@@ -7883,7 +7883,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB2.flac",
     "file": "pack/SPRADEU3/NEUGEB2.WAV",
-    "sha256": "42c5da820b6c7c37aea05baded8c6c199165d6ac85fe9720b2e51634d89e25d2"
+    "sha256": "fb4d535fe56c89f81f7baef7fc73a4974ad528f113564f874e0da2fa97acfe51"
   },
   {
     "path": "SPRADEU3/NEUGEB3.WAV",
@@ -7893,7 +7893,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB3.flac",
     "file": "pack/SPRADEU3/NEUGEB3.WAV",
-    "sha256": "6156d851c9d538e7a7f1a1141846f51e871344090c4f494894ab6d9727a3aaf9"
+    "sha256": "f7451c21106a0c653bf4a6c73bf5c77aec6829d16bad219c7dfcb639c138f5c6"
   },
   {
     "path": "SPRADEU3/NEUGEB4.WAV",
@@ -7903,7 +7903,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB4.flac",
     "file": "pack/SPRADEU3/NEUGEB4.WAV",
-    "sha256": "b4c950672c9c5bd540861933a680fee299fc29e8d9745231ad0155ef30711260"
+    "sha256": "6d6ed3d00166c7884d9d3d8af57f19c212b7a0b731cfd14c9b2099387e75b001"
   },
   {
     "path": "SPRADEU3/NEUGEB5.WAV",
@@ -7913,7 +7913,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB5.flac",
     "file": "pack/SPRADEU3/NEUGEB5.WAV",
-    "sha256": "c7f4d73b495ae8cae15e093c40419001f67aaa4e599c675bf872342713172fce"
+    "sha256": "a1dc130f98d6d4c943135f1f42e1159867f2dc137fc0310652d00bc953ba6d04"
   },
   {
     "path": "SPRADEU3/NEUGEB6.WAV",
@@ -7923,7 +7923,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB6.flac",
     "file": "pack/SPRADEU3/NEUGEB6.WAV",
-    "sha256": "e72de1a583e302bb6a0b35d1b10910d3f3fc924cda2898938607436778510e38"
+    "sha256": "66771d5dc00036fd99736de848e01f92fd0af0cbf14e39920860c3cf6ffa2406"
   },
   {
     "path": "SPRADEU3/NEUGEB7.WAV",
@@ -7933,7 +7933,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB7.flac",
     "file": "pack/SPRADEU3/NEUGEB7.WAV",
-    "sha256": "53e7e88f71c091996064ca7466a261a55346a7ef697872c5ba525cd44b08fbdc"
+    "sha256": "3cfae892ebe96e25b06b5a7bc8de4c7d3a72e4c53eaf701f2d721e9825972e58"
   },
   {
     "path": "SPRADEU3/NEUGEB8.WAV",
@@ -7943,7 +7943,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB8.flac",
     "file": "pack/SPRADEU3/NEUGEB8.WAV",
-    "sha256": "a491cd3c0801215ac3e3def1ebf753fa72e3f20045c3bc6ba79bf3662a4ebd48"
+    "sha256": "c16e35ab8ac0c00fb8e719d67d36b53c6412e8b09d9be5973273fe7ccf05425d"
   },
   {
     "path": "SPRADEU3/NEUGEB9.WAV",
@@ -7953,7 +7953,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB9.flac",
     "file": "pack/SPRADEU3/NEUGEB9.WAV",
-    "sha256": "582416754f2cb615e18f2812eaa2cbc5177f92175c2608b4e0c48fb9fde60602"
+    "sha256": "b329c1b9a47be6ca31337e577889612f5461b3220339bddcde312f3b30965cca"
   },
   {
     "path": "SPRADEU3/OELPEST.WAV",
@@ -7963,7 +7963,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OELPEST.flac",
     "file": "pack/SPRADEU3/OELPEST.WAV",
-    "sha256": "10f05e1a846a22f9a0e23ec053f97aec120df27c0d4d5f1b5b8a2652e701ed90"
+    "sha256": "272c3444a8e13d80c3677c98e78e103ce3ee7633a7bcbc7a3cef4ca8e504a3bc"
   },
   {
     "path": "SPRADEU3/OELVOR.WAV",
@@ -7973,7 +7973,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OELVOR.flac",
     "file": "pack/SPRADEU3/OELVOR.WAV",
-    "sha256": "037bde5db11d8a984684f9915648be343dd68630c065c4e5c7aa841fa8034328"
+    "sha256": "f71423ff5ae27887456941914c7425d7abe0c54b3df9138dce05e08bbc408122"
   },
   {
     "path": "SPRADEU3/OSTER.WAV",
@@ -7983,7 +7983,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OSTER.flac",
     "file": "pack/SPRADEU3/OSTER.WAV",
-    "sha256": "067e7f9ffa70bbc90700a6cc31731b8a652a335c55f9499ded0eeeb276e66cbf"
+    "sha256": "1b4f13eb00ce55ead13c44266acbb79edcbec797bab5048faef762a3f6bcabfe"
   },
   {
     "path": "SPRADEU3/OSTERN.WAV",
@@ -7993,7 +7993,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OSTERN.flac",
     "file": "pack/SPRADEU3/OSTERN.WAV",
-    "sha256": "e1515e00edce50f00f07abd30ffb4d1914569c45e960a9d92cf355397fd2989a"
+    "sha256": "509122884a6418dd7955bb8a679f3396e98ad36a63eed72c97044e1892aaa72a"
   },
   {
     "path": "SPRADEU3/OSTERV.WAV",
@@ -8003,7 +8003,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OSTERV.flac",
     "file": "pack/SPRADEU3/OSTERV.WAV",
-    "sha256": "f500616035f3d125b1d056de3ad8f5a8fb40ccb7862e5d98f69df0e21ae18063"
+    "sha256": "63c8e182a3a116e2ab9952a6c0c508a143330502b053a8e05af312219e3140bb"
   },
   {
     "path": "SPRADEU3/PIRANISZ.WAV",
@@ -8013,7 +8013,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/PIRANISZ.flac",
     "file": "pack/SPRADEU3/PIRANISZ.WAV",
-    "sha256": "d5a0af3d518754b3e08345a13738c9d93162a362286868bb9148760233c6baa0"
+    "sha256": "ea43cf3443fafeabc0bea4fbb75d45396c1db9fd9f71826281f1b406a0940a87"
   },
   {
     "path": "SPRADEU3/POOLUNF.WAV",
@@ -8023,7 +8023,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/POOLUNF.flac",
     "file": "pack/SPRADEU3/POOLUNF.WAV",
-    "sha256": "b79fd364e3f669a49249dae9e100bb539ae2794261cda323e179ba628d59d096"
+    "sha256": "fb5dda0ed056fa462f049d913c1b7fe0db5e88f4c673a770130e94046655aaa7"
   },
   {
     "path": "SPRADEU3/PYARAMID.WAV",
@@ -8033,7 +8033,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/PYARAMID.flac",
     "file": "pack/SPRADEU3/PYARAMID.WAV",
-    "sha256": "eeceb4c4257c192c74c285e07250acad788797dcec496e9317fd747d6a65a652"
+    "sha256": "75f934bb928a43fcfac1390e6204e00628ca28cc25ba326293d556a8a282f488"
   },
   {
     "path": "SPRADEU3/PYRAMID.WAV",
@@ -8043,7 +8043,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/PYRAMID.flac",
     "file": "pack/SPRADEU3/PYRAMID.WAV",
-    "sha256": "e87ebaedb4ec9decf01abcec4f30759fa60cab76d88bfddcc929b5d6470acea5"
+    "sha256": "75f934bb928a43fcfac1390e6204e00628ca28cc25ba326293d556a8a282f488"
   },
   {
     "path": "SPRADEU3/PYRAMIDN.WAV",
@@ -8053,7 +8053,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/PYRAMIDN.flac",
     "file": "pack/SPRADEU3/PYRAMIDN.WAV",
-    "sha256": "2f828aa6d935dc761ccaf499a25fdb50071c00550466003d4e56388ba5701ca5"
+    "sha256": "f32627ff9da21477517462ec7d99aa92a6acf6b55061be9cd1cd9a6556b4ebb8"
   },
   {
     "path": "SPRADEU3/PYRAMIDV.WAV",
@@ -8063,7 +8063,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/PYRAMIDV.flac",
     "file": "pack/SPRADEU3/PYRAMIDV.WAV",
-    "sha256": "080355635bb41b613dbdf62b4ced4218234bcd40b2a621f2a5cd07830c0cdcaa"
+    "sha256": "ce49b5b02e3ce7315b8710168b0b2df90bf06b823568073a1fb46af456c761e7"
   },
   {
     "path": "SPRADEU3/RATTE.WAV",
@@ -8073,7 +8073,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/RATTE.flac",
     "file": "pack/SPRADEU3/RATTE.WAV",
-    "sha256": "8d113335b98884935230ac63aa23dfef6736836082fe1669dd66b40f3143b9c3"
+    "sha256": "3a1087706798e3fb62cbd50d6a9723aa904a7e1455449486cfc83ad604ae7d6b"
   },
   {
     "path": "SPRADEU3/RUFDOOF.WAV",
@@ -8083,7 +8083,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/RUFDOOF.flac",
     "file": "pack/SPRADEU3/RUFDOOF.WAV",
-    "sha256": "b21891fff3aa93beca110224a675876c87b08511af9dd6b557a7f7be5c18ff9c"
+    "sha256": "2450af99001ddfbab5c359edf538058fbf385125a1805b01334afed746a5732b"
   },
   {
     "path": "SPRADEU3/RUTSCH.WAV",
@@ -8093,7 +8093,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/RUTSCH.flac",
     "file": "pack/SPRADEU3/RUTSCH.WAV",
-    "sha256": "1962dbbd7de39e2d76239a4294f3179de0bcd556af84d190bd82c9c3503b9416"
+    "sha256": "2db5ca673a03c29b43bca6fb0156a0c0a0738527d0922a170c7c1846009444d1"
   },
   {
     "path": "SPRADEU3/SABAUSZ.WAV",
@@ -8103,7 +8103,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SABAUSZ.flac",
     "file": "pack/SPRADEU3/SABAUSZ.WAV",
-    "sha256": "db472ac6a987d35ca2378f97f26fa418d807b7cab4998f23a10233dfff6764db"
+    "sha256": "5bcc882308779e7f822839b1262b69e26f164fc9acc788c2b0658a1a508ba675"
   },
   {
     "path": "SPRADEU3/SABENT.WAV",
@@ -8113,7 +8113,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SABENT.flac",
     "file": "pack/SPRADEU3/SABENT.WAV",
-    "sha256": "5f3ec599f2b954f3d3cd64b82963a2cb30458d2fd80821cabb78ea6ab56665b8"
+    "sha256": "036684dcd4907722e8b28ebd571c6bd93615042d2d4631deebdb17bf72da49ee"
   },
   {
     "path": "SPRADEU3/SABOMBSZ.WAV",
@@ -8123,7 +8123,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SABOMBSZ.flac",
     "file": "pack/SPRADEU3/SABOMBSZ.WAV",
-    "sha256": "f72afe6f6d732b480eb39c22462fe964519491b19f9108ad7ca3f13c6d49876d"
+    "sha256": "3424d9629fb3029e51d3b1e24bc34193b72892c93a1ac603441f5d5ef7153ca5"
   },
   {
     "path": "SPRADEU3/SAGELDWE.WAV",
@@ -8133,7 +8133,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SAGELDWE.flac",
     "file": "pack/SPRADEU3/SAGELDWE.WAV",
-    "sha256": "931771f607456fc1bbd9144b15da799e9b8e0ff7e80ff8d1bb19a6b13bd9f816"
+    "sha256": "1c7ca339aaeb805579edea14e09f153c685d3ea3c98356aa665b7aa322091bab"
   },
   {
     "path": "SPRADEU3/SAHAITAU.WAV",
@@ -8143,7 +8143,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SAHAITAU.flac",
     "file": "pack/SPRADEU3/SAHAITAU.WAV",
-    "sha256": "4546a66b675f0fe3ce5172737c541d7b49ac7ecf26a673f804f7023680591959"
+    "sha256": "62b235467d09743e60f6ae14b8f719b39e2862ca843b1356e6ad7d14726f4788"
   },
   {
     "path": "SPRADEU3/SARUFSZ.WAV",
@@ -8153,7 +8153,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SARUFSZ.flac",
     "file": "pack/SPRADEU3/SARUFSZ.WAV",
-    "sha256": "3871c7ac3b4333d34271f5d88da153e8e1fdb80a85e9757c3746d2511c24b254"
+    "sha256": "38ef759852aae17126db743c7c4d2167bb0e5cf891d724a77cd354a14637c2a2"
   },
   {
     "path": "SPRADEU3/SCHIEF.WAV",
@@ -8163,7 +8163,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SCHIEF.flac",
     "file": "pack/SPRADEU3/SCHIEF.WAV",
-    "sha256": "39cacd8b50c309873b4fff9f1b64958d6d1a3ccf3858cf99d73c49129d08dda2"
+    "sha256": "c615e7a797c1324683e775e889b536b9736a65865ecc50ed55dbb925c36ffffd"
   },
   {
     "path": "SPRADEU3/SCHIEFN.WAV",
@@ -8173,7 +8173,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SCHIEFN.flac",
     "file": "pack/SPRADEU3/SCHIEFN.WAV",
-    "sha256": "20c7b7447cfb1e733ac8ff87c71d168f1e9b07c10d56553e2d2ab43dd861e21c"
+    "sha256": "469860961e7c6e27dbb6953e77a0dfab7363740f445a3d4b7d0e6929262c32b1"
   },
   {
     "path": "SPRADEU3/SCHIEFV.WAV",
@@ -8183,7 +8183,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SCHIEFV.flac",
     "file": "pack/SPRADEU3/SCHIEFV.WAV",
-    "sha256": "1aede84ed86e2f940c677bde8cc465e77c22095597d939f5ffe3220483d01fe9"
+    "sha256": "41bcc5c5c5199ef10e340a996837f30e1d9bae26ffe71773ccbc63c1654343f7"
   },
   {
     "path": "SPRADEU3/SCHMIER.WAV",
@@ -8193,7 +8193,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SCHMIER.flac",
     "file": "pack/SPRADEU3/SCHMIER.WAV",
-    "sha256": "294805ea986408d8fe524e09f59d96cda75051161668304370211b376883bc72"
+    "sha256": "73e10678157aa9c38b9e2758a0de1448a4a6debd3acfcdb1eee6645e342ddc77"
   },
   {
     "path": "SPRADEU3/SPHINX.WAV",
@@ -8203,7 +8203,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SPHINX.flac",
     "file": "pack/SPRADEU3/SPHINX.WAV",
-    "sha256": "0c1636b027b3ce46a8eaf6b9b7f0299a3a785ba0d81de9a14c92a0b1171777f1"
+    "sha256": "50997f5d3b966cecbd9ebecc327d9e93e9c87bc4f3fb9bc0b16927d4479eae8c"
   },
   {
     "path": "SPRADEU3/SPHINXN.WAV",
@@ -8213,7 +8213,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SPHINXN.flac",
     "file": "pack/SPRADEU3/SPHINXN.WAV",
-    "sha256": "ff0172eeeb8523b3dde266fa39755ae07a8d65c822a99ec9525289a71c5e2e2a"
+    "sha256": "0f3b86cd02f1d9c9e470d690f765d92f9516bf97b3cd29166c9d07710783675c"
   },
   {
     "path": "SPRADEU3/SPHINXV.WAV",
@@ -8223,7 +8223,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SPHINXV.flac",
     "file": "pack/SPRADEU3/SPHINXV.WAV",
-    "sha256": "840aff92ecad17b77534009974fa40b4d82dc8b57d8da493f194182153663275"
+    "sha256": "68782470a229e14c4b2a72aee956c0cc46be9df9f974bbcfa44d9253ab250426"
   },
   {
     "path": "SPRADEU3/SPPLEI.WAV",
@@ -8233,7 +8233,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SPPLEI.flac",
     "file": "pack/SPRADEU3/SPPLEI.WAV",
-    "sha256": "78cb89c828624f2e9f3cbc8e7358d833592fc70dc41c676c43f15a43d95ff8e7"
+    "sha256": "1286ab78507d4dde0e2bf7dbb1a561c877cb9507f74c8d10034d145f7897922f"
   },
   {
     "path": "SPRADEU3/SPVERK.WAV",
@@ -8243,7 +8243,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SPVERK.flac",
     "file": "pack/SPRADEU3/SPVERK.WAV",
-    "sha256": "811490cc1ac102a61fe8d57bf13f57db39b1a593b6741792ccf8a42a713ec83b"
+    "sha256": "24093aff15021f6e1e4a7f85b5ecffb5304c669e9d1753602b212845d79fdbc2"
   },
   {
     "path": "SPRADEU3/SPVERK2.WAV",
@@ -8253,7 +8253,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SPVERK2.flac",
     "file": "pack/SPRADEU3/SPVERK2.WAV",
-    "sha256": "9148c9b52dd7fb6bb73452e32fe71d54ed0e309f6cf294dad58765deac6e31cb"
+    "sha256": "3cbaa78a3abe6a0187939c13f4f0914bcafa0f69868fb397244ca7d66259a66b"
   },
   {
     "path": "SPRADEU3/STINK.WAV",
@@ -8263,7 +8263,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STINK.flac",
     "file": "pack/SPRADEU3/STINK.WAV",
-    "sha256": "d9a964002487a0512e134c88ba63ceb473985233e709d0d6e734b436a5f98e8e"
+    "sha256": "04e010bd4c2e6c88ea977644b35f2f02b9f1692208f29bc7070cb15942a51f9f"
   },
   {
     "path": "SPRADEU3/STINKNIC.WAV",
@@ -8273,7 +8273,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STINKNIC.flac",
     "file": "pack/SPRADEU3/STINKNIC.WAV",
-    "sha256": "0eb4d29f20406fd33bcf5bd009875b4b5424eca7423ee5e7b55a9f4add8e5df9"
+    "sha256": "3ba63f8092aefa61f24efe1c8bd0ed4168beb8676409df3aa92251757b5e1bcf"
   },
   {
     "path": "SPRADEU3/STONE.WAV",
@@ -8283,7 +8283,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STONE.flac",
     "file": "pack/SPRADEU3/STONE.WAV",
-    "sha256": "2fe659d91a619fcb6535da6d37eb1dada848625cf69e7814311350e7e71fc20e"
+    "sha256": "385778ec980bc265f44ffd249bfb444d56e51ab5ad873abd1a4b31da7081cff8"
   },
   {
     "path": "SPRADEU3/STONEN.WAV",
@@ -8293,7 +8293,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STONEN.flac",
     "file": "pack/SPRADEU3/STONEN.WAV",
-    "sha256": "6d0d6ebfe5b044937ba66b5fee7bf0ae359f0c317c18749f07db5765d8dd16a3"
+    "sha256": "dfadbc8a2ee375bca16e0e53955b721309915f6a2c51804c7c401159b71098fa"
   },
   {
     "path": "SPRADEU3/STONEV.WAV",
@@ -8303,7 +8303,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STONEV.flac",
     "file": "pack/SPRADEU3/STONEV.WAV",
-    "sha256": "83302edcb19bb5ce8bfeec97a30231c4489d5720a5ed755b6dd563e7cb5ebefa"
+    "sha256": "004ab3f4a83f76f9c8f6e87a893edd94c140be0cc28acb3d41402f556467b42f"
   },
   {
     "path": "SPRADEU3/STRASS.WAV",
@@ -8313,7 +8313,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STRASS.flac",
     "file": "pack/SPRADEU3/STRASS.WAV",
-    "sha256": "fd3972ce00546e5c9b8a3c70efa1f1fed5640d4fc5cb1d2e713a76d8326d40c3"
+    "sha256": "c1d220accf07302203a25a4ae9c1cf143f4c6820ab836a55d733114c07882368"
   },
   {
     "path": "SPRADEU3/STRKAPUT.WAV",
@@ -8323,7 +8323,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STRKAPUT.flac",
     "file": "pack/SPRADEU3/STRKAPUT.WAV",
-    "sha256": "bcd57a80d49714755d33920e478ec13621b6692e5ac42d7560d1a7d14f0760c7"
+    "sha256": "b01c186a1b55b21a0737f1f9bc2268d10a8140c810597e1b8c696c51920bc23b"
   },
   {
     "path": "SPRADEU3/STURM.WAV",
@@ -8333,7 +8333,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STURM.flac",
     "file": "pack/SPRADEU3/STURM.WAV",
-    "sha256": "9d5e84e3c48a6640964dbaecf3af1fd1aebdab042bb919da56b2ccca748478aa"
+    "sha256": "f62b182e583d2d49ac0c74c909c5d3979546d83f7b935e2e023a5ef7e54e0365"
   },
   {
     "path": "SPRADEU3/STURMVOR.WAV",
@@ -8343,7 +8343,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/STURMVOR.flac",
     "file": "pack/SPRADEU3/STURMVOR.WAV",
-    "sha256": "88309792afdf4027bbe56eea11c8a98d12ebadd002052ddab4adc47dfb816d03"
+    "sha256": "d5f6ee854cd1d778d45014d0fdf04f176120a1c39f369997719e2f586a137a46"
   },
   {
     "path": "SPRADEU3/SURFSTAT.WAV",
@@ -8353,7 +8353,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SURFSTAT.flac",
     "file": "pack/SPRADEU3/SURFSTAT.WAV",
-    "sha256": "6bebd73932e06e1d55337c46c534960554438f5e64173d86787a226bb7b73d8c"
+    "sha256": "207d1d6610c2aea6596b8863f9d41dc1bcd2193bc9ac200030f27ece198d6169"
   },
   {
     "path": "SPRADEU3/SURFVER.WAV",
@@ -8363,7 +8363,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SURFVER.flac",
     "file": "pack/SPRADEU3/SURFVER.WAV",
-    "sha256": "6a1b1f23a27a07adc83f9c21341ec081bfbb7d932f32aac733ba360c23546847"
+    "sha256": "42788aacbcdddb09329425cd19e66b078c17e826264688c16f664ead71bb609d"
   },
   {
     "path": "SPRADEU3/SURFWM.WAV",
@@ -8373,7 +8373,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/SURFWM.flac",
     "file": "pack/SPRADEU3/SURFWM.WAV",
-    "sha256": "79930e73c835ada8d7f77b5ad4bdcbdbf785dbc5fc0290844b7c77c1ff94036c"
+    "sha256": "9f24630dd80bd0ca1ba04dee32e059d3e063fa814518b9202768a714530ea282"
   },
   {
     "path": "SPRADEU3/TENNIS.WAV",
@@ -8383,7 +8383,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/TENNIS.flac",
     "file": "pack/SPRADEU3/TENNIS.WAV",
-    "sha256": "5874f4dd61ca16781ccc7ce40474435da51195c3e95f93bb6269718ae55c6c30"
+    "sha256": "43964fa3e835d8818e68c07987c9c66d05aec7b2a450e781a874b031e1ccf40f"
   },
   {
     "path": "SPRADEU3/TENNISVE.WAV",
@@ -8393,7 +8393,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/TENNISVE.flac",
     "file": "pack/SPRADEU3/TENNISVE.WAV",
-    "sha256": "72c9f98f5e44b036794198e2d94aee937bf3c74e0880a54bfa01bce6ac95aeed"
+    "sha256": "dde1fa0ca95f49c9ab129a6740768e1f29a4fa71d5142d3ff66c8c83361c502a"
   },
   {
     "path": "SPRADEU3/TENNSTAT.WAV",
@@ -8403,7 +8403,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/TENNSTAT.flac",
     "file": "pack/SPRADEU3/TENNSTAT.WAV",
-    "sha256": "eb5501840372a09881cf96033978749780c3a725d461c4296e39a7764d1055d8"
+    "sha256": "148ce5d83325a30c018930e538effaa1dddaca4fa4127b5cbbe9344665a4d45f"
   },
   {
     "path": "SPRADEU3/URLAUBER.WAV",
@@ -8413,7 +8413,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/URLAUBER.flac",
     "file": "pack/SPRADEU3/URLAUBER.WAV",
-    "sha256": "1878f8ca9529b9e1ee151ecea96c6eaa46265de8839595a7a30d142abf04cff2"
+    "sha256": "006c48f9ad6b382677fe7dff161ef79566adac1c1392bfab34bd482810612086"
   },
   {
     "path": "SPRADEU3/ZUM1.WAV",
@@ -8423,7 +8423,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/ZUM1.flac",
     "file": "pack/SPRADEU3/ZUM1.WAV",
-    "sha256": "7e20d0d6345c69c801e2c9baa7db3c61616c480f6b57bdd87ccee9bf31697009"
+    "sha256": "185891c3de493821c19b6d9f6a8f29d65e5c9101105e9c5d8dbbea89544f3b9b"
   },
   {
     "path": "SPRADEU3/ZUM2.WAV",
@@ -8433,7 +8433,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/ZUM2.flac",
     "file": "pack/SPRADEU3/ZUM2.WAV",
-    "sha256": "cc25723a8fef8d15451a90d66d9c0e6d36b398d96c2e1ae03beda80cee0bb90e"
+    "sha256": "7bd9b48a19203492d0ae58308df562299f20bd456f6e1431e1943140cd0f4faf"
   },
   {
     "path": "SPRADEU3/ZUM3.WAV",
@@ -8443,7 +8443,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/ZUM3.flac",
     "file": "pack/SPRADEU3/ZUM3.WAV",
-    "sha256": "60579fde445667acdd7b9ec5e7dc98e81d58803a79bd624bd18abd8596a3b6b3"
+    "sha256": "9842645fb4788771c145d29de2cf51a0c4aa5e945f5ec9e8d4c90d40f49aa963"
   },
   {
     "path": "SZENARIO/GELD.HIS",
@@ -9243,7 +9243,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/FLUGAB.flac",
     "file": "english-overlay/SPRACHE1/FLUGAB.WAV",
-    "sha256": "9110e973494598acef8aef0669e7b51277ec670fd43ab89e60c10861348bec8e"
+    "sha256": "18e7c4834e676dbc68e40f7e822410c4be7f54cb4c967c7906982982f2fe3e40"
   },
   {
     "path": "SPRACHE1/MSHONACH.WAV",
@@ -9253,7 +9253,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/MSHONACH.flac",
     "file": "english-overlay/SPRACHE1/MSHONACH.WAV",
-    "sha256": "a66dab7d63c5e7a9c54c34691cb412048067a718ed5130b4baad1d4ae4e28352"
+    "sha256": "9186f4ab2b613327b1beaee2e66bb7b08a5ca4214058811cd6bf32fc9ca89e4c"
   },
   {
     "path": "SPRACHE1/MSHOSTAT.WAV",
@@ -9263,7 +9263,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/MSHOSTAT.flac",
     "file": "english-overlay/SPRACHE1/MSHOSTAT.WAV",
-    "sha256": "022c30e1c805b0124b622a1c2ac158e67c45da87de528a254e95c229acda8965"
+    "sha256": "eb025b53174189307c0b507647e0174af886f1b46d1d19c4f90a0d05b2e4743e"
   },
   {
     "path": "SPRACHE1/MSHOVOR.WAV",
@@ -9273,7 +9273,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/MSHOVOR.flac",
     "file": "english-overlay/SPRACHE1/MSHOVOR.WAV",
-    "sha256": "c3f80649ed24123cc0acad878241d4c10ac3d8aa3d63d53e2e887209bc329e15"
+    "sha256": "56277f996d3da24a631c66b8bd4348916d9f596be853115c1eb2cf07320f3a2e"
   },
   {
     "path": "SPRACHE1/NEUGEB1.WAV",
@@ -9283,7 +9283,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB1.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB1.WAV",
-    "sha256": "f7a803a659726cce6007c0901824c1eed4381cb5568beeb11af2210917962204"
+    "sha256": "27ce8779a4528705cab82c77fb1318b819a6cb00f999a7d050c8858b439113cf"
   },
   {
     "path": "SPRACHE1/NEUGEB10.WAV",
@@ -9293,7 +9293,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB10.WAV",
-    "sha256": "a14c185253d3d5ffa455d826a1083ae5fba6850889422241554f3bab66c79b8d"
+    "sha256": "1ad048786bb0b4ed9084d3408fdd76186d67075c77c7e2f01fa2bb7c95650694"
   },
   {
     "path": "SPRACHE1/NEUGEB11.WAV",
@@ -9303,7 +9303,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB11.WAV",
-    "sha256": "f1e855e4d0a3215c936467911b6cf22b0a2ecd95bc37be08929357c0968f6b91"
+    "sha256": "0a729997cd05c92c30f31fa447139572fae33d002f20619470c4a8d20bdb8395"
   },
   {
     "path": "SPRACHE1/NEUGEB12.WAV",
@@ -9313,7 +9313,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB12.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB12.WAV",
-    "sha256": "cc2ca31aba411e76ef4efc2666e5113864c3116e5cc93bb665596d38044dbc96"
+    "sha256": "9dba3043d3daf71b8f22b4efa3964863f2466d24b4ddc4120073885a95805627"
   },
   {
     "path": "SPRACHE1/NEUGEB13.WAV",
@@ -9323,7 +9323,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB13.WAV",
-    "sha256": "9ac0fc59634b055e103757bb10a7a99c80ae0810a49415e91f4f93f7dd4e7b04"
+    "sha256": "dcce0a42c0b74bf1d2ee09a47a51efc8d56cbfa2721e8b97f221acf35d3f9e37"
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
@@ -9333,7 +9333,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB14.WAV",
-    "sha256": "35b457ce4f51e361d0b1802c6b1b6aacf2ad45be5535ebb5217612716bdc5496"
+    "sha256": "be8d7a5155cddd2afad01690cf4bbb1a84e27afbddfdb107ccc0d5eda1d25c4c"
   },
   {
     "path": "SPRACHE1/NEUGEB15.WAV",
@@ -9343,7 +9343,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB15.WAV",
-    "sha256": "876b486a8cffc8e6243d00430820ef6fdeeffe0adc577290cfc04155044d1137"
+    "sha256": "4c12f19c47d084d0637e7ba8c2a126e7364072fec6dc19ba400880cf29ad2ede"
   },
   {
     "path": "SPRACHE1/NEUGEB16.WAV",
@@ -9353,7 +9353,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB16.WAV",
-    "sha256": "6f4fb68fafb9464b4273a1963f6a97df8d98c059122e729224ea48a8ab96effd"
+    "sha256": "908eaa2cd8721e296971ed87febc1662a5278c60e15cd9c94c5c3e415f69dc83"
   },
   {
     "path": "SPRACHE1/NEUGEB17.WAV",
@@ -9363,7 +9363,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB17.WAV",
-    "sha256": "2c306e8171d071121fc0d517077cd3c4192b7cf81d26af4974b98c6794c0f689"
+    "sha256": "9fd2944f00c1a3c98b96f41c99cb23c08b51197396f238b38410cc4eb71bdd4c"
   },
   {
     "path": "SPRACHE1/NEUGEB18.WAV",
@@ -9373,7 +9373,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB18.WAV",
-    "sha256": "11e64f6b9f5168471d3153efe7b75cb7d3f063dc7f60b6db843a5253caa510a6"
+    "sha256": "6f4b4fdb8624b76fdda680fe1a7566d17e285c7d35ed596541528734265cac0c"
   },
   {
     "path": "SPRACHE1/NEUGEB2.WAV",
@@ -9383,7 +9383,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB2.WAV",
-    "sha256": "366e734136732ec021d502724f6b9b98466241032d99ae6b2ff65f6b020ff9bc"
+    "sha256": "c790ac093f2018541be15923c51c27e69bd756711f6fbbc59be0fe762c587f54"
   },
   {
     "path": "SPRACHE1/NEUGEB3.WAV",
@@ -9393,7 +9393,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB3.WAV",
-    "sha256": "cf7e3b5db316a13d42af48f16fe69d5dead996ba46ea65746245643e3245b9dc"
+    "sha256": "33105dad1289264bad3490bc5aaf96d29f1a4d93aea37fed637e135aecb4249e"
   },
   {
     "path": "SPRACHE1/NEUGEB4.WAV",
@@ -9403,7 +9403,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB4.WAV",
-    "sha256": "1d25da26e5a024fa11b1295db7fcfc9257bf176843437b62580535034f3842ad"
+    "sha256": "7fe8d5d523757aa4d8e9ce3030066964318e532b6d10fefee442274821c7a156"
   },
   {
     "path": "SPRACHE1/NEUGEB5.WAV",
@@ -9413,7 +9413,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB5.WAV",
-    "sha256": "ef860c998b32ada2b72042743d9355e21c6a472a96460f22acc3ac7728f99b1e"
+    "sha256": "ffaab92e1b86c939b184661e7a9bc932cd2571453eae1d8bc204fdeec2be5fe6"
   },
   {
     "path": "SPRACHE1/NEUGEB6.WAV",
@@ -9423,7 +9423,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB6.WAV",
-    "sha256": "2d2ede872bc696b858f4c94a691cd84beb3d1050f41032c6c16eb9dd550db02a"
+    "sha256": "4848bc82f57d49fcb37368e74d7078d3c6e67008fc94fd3d2d34b19b112ffb75"
   },
   {
     "path": "SPRACHE1/NEUGEB7.WAV",
@@ -9433,7 +9433,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB7.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB7.WAV",
-    "sha256": "74569696af00a524c4ce920dfefa92fd9e20da5b6335670a98548cc42c2c197a"
+    "sha256": "b200d198587b2b295ed4e6010a9cf3e5100846ea6835f45492302d229b17e5fa"
   },
   {
     "path": "SPRACHE1/NEUGEB8.WAV",
@@ -9443,7 +9443,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB8.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB8.WAV",
-    "sha256": "069abd2362ba5a784c953ce80a20e213bf7207ffa8d33daa441382bcb1d199a3"
+    "sha256": "bbdbf6d1be274898350cb00367291124afd88a58ed8ff1287cfb15950d3ad459"
   },
   {
     "path": "SPRACHE1/NEUGEB9.WAV",
@@ -9453,7 +9453,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB9.WAV",
-    "sha256": "75821b3c09a61e1d5b760bfc0bd271bfe897c0020f186aab6727267d5f9bcabe"
+    "sha256": "d05ec899ef4d451e03c67f06920b70fb600a853e3c77ef5bd642eb4b97dd550b"
   },
   {
     "path": "SPRACHE1/SAgeldwe.wav",
@@ -9463,7 +9463,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/SAgeldwe.flac",
     "file": "english-overlay/SPRACHE1/SAgeldwe.wav",
-    "sha256": "ce0dd4a696ff0fe1202d2542a546737a1a9338b739df9416ee0d5fdadaa26162"
+    "sha256": "9df6e4fd0d357765e2d667309d66508fc97577ecd21933644ea9a609b080267c"
   },
   {
     "path": "SPRACHE1/STRASS.WAV",
@@ -9473,7 +9473,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/STRASS.flac",
     "file": "english-overlay/SPRACHE1/STRASS.WAV",
-    "sha256": "81a5a874983a7079f1488ac3b3b9c55fc62b6a0bef9d6b812ed6321a0f20aac9"
+    "sha256": "3c5f4498b0ffb6ff411acffbb1525975979b4fca0b60bb5a726619caf875b10f"
   },
   {
     "path": "SPRACHE1/SURFSTAT.WAV",
@@ -9483,7 +9483,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/SURFSTAT.flac",
     "file": "english-overlay/SPRACHE1/SURFSTAT.WAV",
-    "sha256": "3481001680978c3137e26e2fc32d4dd93bc6782fc107be8975e6a7ab7f1f71d8"
+    "sha256": "caae649001183bc16e996d6e7a1d06a2a42e2343533c6c50018886e6501e28fb"
   },
   {
     "path": "SPRACHE1/TENNSTAT.WAV",
@@ -9493,7 +9493,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/TENNSTAT.flac",
     "file": "english-overlay/SPRACHE1/TENNSTAT.WAV",
-    "sha256": "387b120277c80d3d10dcf902d83fc23daadb6bc4ee974229f3a12123863ba92d"
+    "sha256": "2e185a4205e6b6fccde75d5b7088dc627f8cb0a9fd2c4c75aaeb0f50e3c22398"
   },
   {
     "path": "SPRACHE1/arbfaul.wav",
@@ -9503,7 +9503,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/arbfaul.flac",
     "file": "english-overlay/SPRACHE1/arbfaul.wav",
-    "sha256": "cbcdd4c1bfc1afe02666778dbdad96c0e4041533da5e001f94d17ece78064f3a"
+    "sha256": "7c892f47c4b7d39824c9b7e1df070d1fea630f77f01b71592aff347e44075a59"
   },
   {
     "path": "SPRACHE1/bigben.wav",
@@ -9513,7 +9513,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/bigben.flac",
     "file": "english-overlay/SPRACHE1/bigben.wav",
-    "sha256": "0fbcf57097e158d983a64e30e9a07c225746de6b30d4fc1a327c46f70bdb4d36"
+    "sha256": "4cf0047b7f1e435d8cc490170abf73a26ab9253a48ee0e37bf3e90dc1a20384e"
   },
   {
     "path": "SPRACHE1/bigbenn.wav",
@@ -9523,7 +9523,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/bigbenn.flac",
     "file": "english-overlay/SPRACHE1/bigbenn.wav",
-    "sha256": "0b056f393307cc1149b8442d821d06c573aa7b6b29696f5c80ac777b1a7b3b9a"
+    "sha256": "dc71486941ca4ff8e5e66c553e4c7b474c30c6ac59c0201a71d9621c00e0a2cc"
   },
   {
     "path": "SPRACHE1/bigbenv.wav",
@@ -9533,7 +9533,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/bigbenv.flac",
     "file": "english-overlay/SPRACHE1/bigbenv.wav",
-    "sha256": "907a99699e4625088f762d21abab707dafaa6b18ff3c0ee6b480dca8bef57558"
+    "sha256": "3f70032a33c8aac02a6255bdd87c8e184ffd3ee1b3f4bf70b3717f7cf61fe508"
   },
   {
     "path": "SPRACHE1/branden.wav",
@@ -9543,7 +9543,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/branden.flac",
     "file": "english-overlay/SPRACHE1/branden.wav",
-    "sha256": "fbe9ff291a7a24f9b963d82b7a7a39bff50c970133a2e42ced70cef5c784cd11"
+    "sha256": "f81c47467857c52ee6377337152c2f12ac73a1120383808a2d0ce62644e53c43"
   },
   {
     "path": "SPRACHE1/brandenn.wav",
@@ -9553,7 +9553,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/brandenn.flac",
     "file": "english-overlay/SPRACHE1/brandenn.wav",
-    "sha256": "950b7aa2f7b8f698b2fa3421291ca7afe512895d0937de1a5b460273b4301273"
+    "sha256": "5b355fa6fc55d7f44946bcf2adde9d3909cfeae55fc65f59d58b56684cb26bb5"
   },
   {
     "path": "SPRACHE1/brandenv.wav",
@@ -9563,7 +9563,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/brandenv.flac",
     "file": "english-overlay/SPRACHE1/brandenv.wav",
-    "sha256": "249764700e945b386222daada5edf11690cb55fba82c294e266cd020545aaa90"
+    "sha256": "79bc2d8b5ad96d0316de380651ab1d438595283d05e2f07b506b658d8bf6cb1f"
   },
   {
     "path": "SPRACHE1/eifel.wav",
@@ -9573,7 +9573,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/eifel.flac",
     "file": "english-overlay/SPRACHE1/eifel.wav",
-    "sha256": "d021952c4888037cef052f0500379b2b99da89bcb752117f9cb36882feceb6bc"
+    "sha256": "e749745d099090d419aff544a0feb7c157c6f1b08eb291c477a7ed9f0ba2c78a"
   },
   {
     "path": "SPRACHE1/eifeln.wav",
@@ -9583,7 +9583,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/eifeln.flac",
     "file": "english-overlay/SPRACHE1/eifeln.wav",
-    "sha256": "6a7ac762d3f4697479c9eec501065ec55a29ec64abb279a472d6df21d762cbe8"
+    "sha256": "2a4ad3e6f31b88407b814f0089f3304c413012f0f92de9164a24ed12950b3e51"
   },
   {
     "path": "SPRACHE1/eifelv.wav",
@@ -9593,7 +9593,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/eifelv.flac",
     "file": "english-overlay/SPRACHE1/eifelv.wav",
-    "sha256": "e54d1e7ea1dec83bcb625230d84b8d02cb601ca372438be638c25be9f87ef985"
+    "sha256": "a1174e82e1222fcec100e2a98486fd6eeb3e3d39485fd6bb7d60ba78d27605e1"
   },
   {
     "path": "SPRACHE1/erdbeben.wav",
@@ -9603,7 +9603,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/erdbeben.flac",
     "file": "english-overlay/SPRACHE1/erdbeben.wav",
-    "sha256": "45148cf9657319237a61e202652ae0c7323c3ee1f4db52c8f7d6f45fc31f2993"
+    "sha256": "806fbdfacf9100b3277e4f508684f2d12e2805036f441146f166fd91114dfd84"
   },
   {
     "path": "SPRACHE1/erdvor.wav",
@@ -9613,7 +9613,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/erdvor.flac",
     "file": "english-overlay/SPRACHE1/erdvor.wav",
-    "sha256": "cd3d6098309c55f51a708dc60ebab37224e9ede25d4f22fc5fa292b2021a1ea8"
+    "sha256": "c9187d626465b9e7f0c46046dd3dfbb84d88bed5de715e30e9a2905d39815fc4"
   },
   {
     "path": "SPRACHE1/explos.wav",
@@ -9623,7 +9623,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/explos.flac",
     "file": "english-overlay/SPRACHE1/explos.wav",
-    "sha256": "e2e85fc1b39a4661d8bcc66885255911667f641e47ab91e7225267ecdd646408"
+    "sha256": "ff8739c1acea2e4cec5755ec21318113168686231ba3431ff0664402302cdc96"
   },
   {
     "path": "SPRACHE1/frei.wav",
@@ -9633,7 +9633,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/frei.flac",
     "file": "english-overlay/SPRACHE1/frei.wav",
-    "sha256": "f074e32b3a12a3296b15278575e66949170ef394f92ca6d7fd081904e8a446c9"
+    "sha256": "52696a58d858772808b018ffeba45d40fd1b1427def44294e34564e6d5fa54fd"
   },
   {
     "path": "SPRACHE1/frein.wav",
@@ -9643,7 +9643,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/frein.flac",
     "file": "english-overlay/SPRACHE1/frein.wav",
-    "sha256": "50f4eb26b144bc9638434f0020fd2dea90c4b9708e1488d84cef08d776de9a3a"
+    "sha256": "507f65afaceb039e140973b1da7b3057d15b33072dd8219e5124cfbc1f5fc294"
   },
   {
     "path": "SPRACHE1/freiv.wav",
@@ -9653,7 +9653,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/freiv.flac",
     "file": "english-overlay/SPRACHE1/freiv.wav",
-    "sha256": "b669f17805c10db46ac0837b580f2049ad1fa7538b47798b08f5e9a4b43ab702"
+    "sha256": "4b49a3e22ec39a102c0654b1288692be40402fb85b2e1096230b275f1d575f19"
   },
   {
     "path": "SPRACHE1/geld.wav",
@@ -9663,7 +9663,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/geld.flac",
     "file": "english-overlay/SPRACHE1/geld.wav",
-    "sha256": "b690d4d82d62d2299f930f30719c0494049565c5cd70fada16a7651bbf92eeb9"
+    "sha256": "0f7010fbac05c1054130e2b62cd03136173d32c3fba3eb0822e803d47a631528"
   },
   {
     "path": "SPRACHE1/haie.wav",
@@ -9673,7 +9673,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/haie.flac",
     "file": "english-overlay/SPRACHE1/haie.wav",
-    "sha256": "03f4f175a41e3dc4bb21c555fb11ee904410486481280cd0c11646d395e19832"
+    "sha256": "267739dd3bfdcb48c03b12f4b99f61c3f750887f581feb0dad6a36660855d9d2"
   },
   {
     "path": "SPRACHE1/nachlas.wav",
@@ -9683,7 +9683,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/nachlas.flac",
     "file": "english-overlay/SPRACHE1/nachlas.wav",
-    "sha256": "b3ba197dcdfec7b97ff6b93bf348a294214db45ea9964dc34c69d82fb2f4b340"
+    "sha256": "e26dfde2ac76a81caf109130d59955667237f5704100632bc37fb8742aef4784"
   },
   {
     "path": "SPRACHE1/oelpest.wav",
@@ -9693,7 +9693,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/oelpest.flac",
     "file": "english-overlay/SPRACHE1/oelpest.wav",
-    "sha256": "581535531bf835227b2d6a3a6bae358cd2852650ffa201fe0e4d9106ac033b02"
+    "sha256": "971d2761cd85ebd157b18da4fc2840e890dcfc4d45585a8e9ac15f776d4a064b"
   },
   {
     "path": "SPRACHE1/oelvor.wav",
@@ -9703,7 +9703,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/oelvor.flac",
     "file": "english-overlay/SPRACHE1/oelvor.wav",
-    "sha256": "4249abe274be24b53dbe34482d39b179adfa589e62ed7acd51d52d847f7dc001"
+    "sha256": "43aab3644b996f86499693af41a0e911259fecd2bdd465d9da74f6c4386ca5dc"
   },
   {
     "path": "SPRACHE1/oster.wav",
@@ -9713,7 +9713,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/oster.flac",
     "file": "english-overlay/SPRACHE1/oster.wav",
-    "sha256": "5d350c86d3b006e9827a9b86523e57543b62105acef9dd0e0cf873caad706ce6"
+    "sha256": "552db03e5b5966c9860fca09194ae5f576efc7be3b3abeb7d2aa4dd2a0f8e912"
   },
   {
     "path": "SPRACHE1/ostern.wav",
@@ -9723,7 +9723,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/ostern.flac",
     "file": "english-overlay/SPRACHE1/ostern.wav",
-    "sha256": "84314e5e0d79e0cea29084a6876ea1bcada4d421601d3208bbd59cba317afacc"
+    "sha256": "6f1f1a9093ce87a3583e61630f064d0a360ac8a5c8f3ad9c3401545b8302caef"
   },
   {
     "path": "SPRACHE1/osterv.wav",
@@ -9733,7 +9733,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/osterv.flac",
     "file": "english-overlay/SPRACHE1/osterv.wav",
-    "sha256": "a81342afef4e4077d492bbcdfaad4829acfe514352a19ddbe272d8814019c18f"
+    "sha256": "176d9a58d5e640082dfc158ccc0a3f29f02390e03e9d18efe2f3a2350dd30798"
   },
   {
     "path": "SPRACHE1/piraniSZ.wav",
@@ -9743,7 +9743,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/piraniSZ.flac",
     "file": "english-overlay/SPRACHE1/piraniSZ.wav",
-    "sha256": "42785dace6857fcc5bcd77aaf547588fbb705f305a7ec52de987e6aed9964b9e"
+    "sha256": "4ba1306d7360fb01f0916dc30638f414aece820c6a2f564c96d43a5e94cace4e"
   },
   {
     "path": "SPRACHE1/poolunf.wav",
@@ -9753,7 +9753,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/poolunf.flac",
     "file": "english-overlay/SPRACHE1/poolunf.wav",
-    "sha256": "7a7688b720c3cb1d7d20eac12be341391bfe29e9d136d5787860f03cbb13bd1c"
+    "sha256": "27fd2dcec72dced99415f60062ce781a9f2953f1af7d00ed6317831c1a358ffe"
   },
   {
     "path": "SPRACHE1/pyramid.wav",
@@ -9763,7 +9763,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/pyramid.flac",
     "file": "english-overlay/SPRACHE1/pyramid.wav",
-    "sha256": "b266934601590ec3f58b06c1c53de77768bf5c063ac5f274207fc084024a951e"
+    "sha256": "61aa6a9c664ba65994fa4cc766d03997760c29203a0b0c430f55b1d4c4a33521"
   },
   {
     "path": "SPRACHE1/pyramidn.wav",
@@ -9773,7 +9773,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/pyramidn.flac",
     "file": "english-overlay/SPRACHE1/pyramidn.wav",
-    "sha256": "e9fac8a5e8db4288a2a8a980d147982ca0d056f8162ed301336e4657f1db5b50"
+    "sha256": "2fef10c1bb3e6203a18b53fa45ef1a6e0a688d03a152d03afb146e1ce7839231"
   },
   {
     "path": "SPRACHE1/pyramidv.wav",
@@ -9783,7 +9783,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/pyramidv.flac",
     "file": "english-overlay/SPRACHE1/pyramidv.wav",
-    "sha256": "c4e0856796cf986001aed63da8f58440e6702c30922b7be1ed091b857a6d7453"
+    "sha256": "9babff35799edabf06817cebed30a5edf1231a2fe917e7b472089343e90cfd47"
   },
   {
     "path": "SPRACHE1/ratte.wav",
@@ -9793,7 +9793,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/ratte.flac",
     "file": "english-overlay/SPRACHE1/ratte.wav",
-    "sha256": "714dd39d5741a2248bcf92f4a455019f76501ed8e0ce16f8fe67e01f53e8060d"
+    "sha256": "915accae7530599d911cf131ba0b5dd83168699a9adbf3225112955994352ca3"
   },
   {
     "path": "SPRACHE1/rufdoof.wav",
@@ -9803,7 +9803,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/rufdoof.flac",
     "file": "english-overlay/SPRACHE1/rufdoof.wav",
-    "sha256": "5b46e744cb541618a8bcd20dec4bffb80f985820612b1444b37dd6aacf4badf4"
+    "sha256": "b3f49d6e3c0330d257b12e2f6e9fc3b082f3647d93c549bc2501b9d0f70145d6"
   },
   {
     "path": "SPRACHE1/rutsch.wav",
@@ -9813,7 +9813,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/rutsch.flac",
     "file": "english-overlay/SPRACHE1/rutsch.wav",
-    "sha256": "69817192e4ac63a61ef6a836884a6c096545784deec078f078a10df8496bf401"
+    "sha256": "7d7a50d5417dcc36dbcbdadd2469d600f8409a964b83d5df05dcb9df7ad5f8b3"
   },
   {
     "path": "SPRACHE1/sabauSZ.wav",
@@ -9823,7 +9823,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sabauSZ.flac",
     "file": "english-overlay/SPRACHE1/sabauSZ.wav",
-    "sha256": "0bddc291f33fd0ce3d2e49d51a9f56dcb4136cb50b1750179cf20a06a947c9fe"
+    "sha256": "bea87b182b1b265ad250d702350438eab4d8b4ae4eb08534176a661f4376bbca"
   },
   {
     "path": "SPRACHE1/sabent.wav",
@@ -9833,7 +9833,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sabent.flac",
     "file": "english-overlay/SPRACHE1/sabent.wav",
-    "sha256": "67278aac9ba8bccfa299d3b383e122760a857ba86c06aed1b6e6a39042b58490"
+    "sha256": "4f0aba0fb33781a390b3d8d9bff8f4226f310c2c90293c1f632e601fadb1e691"
   },
   {
     "path": "SPRACHE1/sabombSZ.wav",
@@ -9843,7 +9843,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sabombSZ.flac",
     "file": "english-overlay/SPRACHE1/sabombSZ.wav",
-    "sha256": "935b1fcc233247db9f9b5c87514e31e36c7be246f842dea5da89a902caff1094"
+    "sha256": "0ef21d38e19b5ca5a38cad392a7a9523eb4faa03b55656a65df8a9e71926a066"
   },
   {
     "path": "SPRACHE1/sahaitau.wav",
@@ -9853,7 +9853,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sahaitau.flac",
     "file": "english-overlay/SPRACHE1/sahaitau.wav",
-    "sha256": "11c9dd6667fedf5be2d795bd2cc8dbc4e807bdf63b5393e26d77334873533057"
+    "sha256": "e8b2afcec4d68ef33007a016388e550c677088df3609404933ea4003af86fe03"
   },
   {
     "path": "SPRACHE1/sarufSZ.wav",
@@ -9863,7 +9863,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sarufSZ.flac",
     "file": "english-overlay/SPRACHE1/sarufSZ.wav",
-    "sha256": "0bfbc47fb1730bcbac0cb8006743f594cebe03f2d7f8993b7e1f6e11eef57914"
+    "sha256": "c14b1eba270bea6478b863770207a4f296c3138400e2e1f34c8760ba0ff6ae3d"
   },
   {
     "path": "SPRACHE1/schief.wav",
@@ -9873,7 +9873,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/schief.flac",
     "file": "english-overlay/SPRACHE1/schief.wav",
-    "sha256": "87752418385a762af8a1a73f3bbbebb6d6140e8f8e890811ef12a4da0f0342ac"
+    "sha256": "6b4471490b4258f353eaae1762f14d5088c767a7a8a47a7da34bf96fec16466f"
   },
   {
     "path": "SPRACHE1/schiefn.wav",
@@ -9883,7 +9883,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/schiefn.flac",
     "file": "english-overlay/SPRACHE1/schiefn.wav",
-    "sha256": "b10196bc94cede52b0791944a5998364576ae15bc4433e1ef6117047197f0e30"
+    "sha256": "207be27b396d2112573b39d9f67b73e3a55c7b164b267e7f02c329b2cfd68e09"
   },
   {
     "path": "SPRACHE1/schiefv.wav",
@@ -9893,7 +9893,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/schiefv.flac",
     "file": "english-overlay/SPRACHE1/schiefv.wav",
-    "sha256": "9caf87363e4dc4fc2abee3bde97b9f79501e69cd650c40f37d9a687bee77a63e"
+    "sha256": "5ed7433f9e3f9539ddde606c5ce2c66fefc4ac3454ec76178fb1d0e13aac777e"
   },
   {
     "path": "SPRACHE1/schmier.wav",
@@ -9903,7 +9903,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/schmier.flac",
     "file": "english-overlay/SPRACHE1/schmier.wav",
-    "sha256": "b69d4e4359d270a88432ece7544655cf5ca027164c037c27f3e20805ff21c2ca"
+    "sha256": "66cde6930daee8c36347f1f2e7f01d56d67b852d3cfe69d4dce20fbfb3e82128"
   },
   {
     "path": "SPRACHE1/sphinx.wav",
@@ -9913,7 +9913,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sphinx.flac",
     "file": "english-overlay/SPRACHE1/sphinx.wav",
-    "sha256": "c32e885c786835ff85d452aa216024e9e077fba42b88a17ab8bdfd1e3100bb03"
+    "sha256": "c63c477ba844c799c464b00bfbea38201c0eabdae35fc4ae5fb79d9bfa648554"
   },
   {
     "path": "SPRACHE1/sphinxn.wav",
@@ -9923,7 +9923,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sphinxn.flac",
     "file": "english-overlay/SPRACHE1/sphinxn.wav",
-    "sha256": "a19a50d695cfd9927df48ffa7e295d072c80b3fae94adeef1833b86e2483703f"
+    "sha256": "9757b4763ca22d7c8fc9d684fbd25fb9435f26679683f63dde7ac8a1a408f68b"
   },
   {
     "path": "SPRACHE1/sphinxv.wav",
@@ -9933,7 +9933,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sphinxv.flac",
     "file": "english-overlay/SPRACHE1/sphinxv.wav",
-    "sha256": "beeadb5a2f62be179b2ffa3f42b948685138ecb53690914852d61a956c95f114"
+    "sha256": "2d8954a0f068f17b8dbf1bb55505276a829cedc1ce3bd0467cff18091e3be55a"
   },
   {
     "path": "SPRACHE1/spplei.wav",
@@ -9943,7 +9943,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/spplei.flac",
     "file": "english-overlay/SPRACHE1/spplei.wav",
-    "sha256": "abe41f81fb597b3aa013747d5bbb01072b95d80aa3334c52ad3b55010ca71801"
+    "sha256": "a07d04889a0fff3ca7696a09114a0b8a5f590731726ce493a5738b76296a4d2b"
   },
   {
     "path": "SPRACHE1/spverk.wav",
@@ -9953,7 +9953,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/spverk.flac",
     "file": "english-overlay/SPRACHE1/spverk.wav",
-    "sha256": "e6b628ab71b7380acaa1ca68fdd4c4564361ca011693ac79104b246039ea1958"
+    "sha256": "c0459d75be73d5e2750aa4ea514233ae106ae2874cd93206458d8787613e1b45"
   },
   {
     "path": "SPRACHE1/spverk2.wav",
@@ -9963,7 +9963,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/spverk2.flac",
     "file": "english-overlay/SPRACHE1/spverk2.wav",
-    "sha256": "7090c9cb988984cefb58a4b032ba1f043f30b5a9a1b637df88311f0fb88c21aa"
+    "sha256": "cf7cfc47a683262dd076165efd8a1dac02d0b619ced4c38e49343b9f3b639d04"
   },
   {
     "path": "SPRACHE1/stink.wav",
@@ -9973,7 +9973,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/stink.flac",
     "file": "english-overlay/SPRACHE1/stink.wav",
-    "sha256": "1213288acc6e7a2b92106b80d09f89c04b602e8fc242116099be22aab0e2634a"
+    "sha256": "0c0f5c08056d1baf207f720e6c94db2bcc260df635516b47cf6f206344f3f147"
   },
   {
     "path": "SPRACHE1/stinknic.wav",
@@ -9983,7 +9983,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/stinknic.flac",
     "file": "english-overlay/SPRACHE1/stinknic.wav",
-    "sha256": "d244b6d6652c2911db7d7c31899f78bac5a882a77870cb67cb62e0d0d2cdb027"
+    "sha256": "cfe7d683f07d1c611d30cb0ab367ff8a4ae62abb80121e010d0f438ac69162ad"
   },
   {
     "path": "SPRACHE1/stone.wav",
@@ -9993,7 +9993,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/stone.flac",
     "file": "english-overlay/SPRACHE1/stone.wav",
-    "sha256": "54dc8fa1bc2157b0496a072d125b93107cd7ab35261b09caf2b951a68a05caf8"
+    "sha256": "95eb807f610926c7f1af029b284449702efc67308d3809f68d192b9c9ead688f"
   },
   {
     "path": "SPRACHE1/stonen.wav",
@@ -10003,7 +10003,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/stonen.flac",
     "file": "english-overlay/SPRACHE1/stonen.wav",
-    "sha256": "4b0f68e1d13112f782473d3558085ddcb8baed99938bf5ad9527719c45d7ea1f"
+    "sha256": "163eef2c3f57a17730abd4f0e6e6d53b25e5d622b10a42ba5bb9be93b19ee447"
   },
   {
     "path": "SPRACHE1/stonev.wav",
@@ -10013,7 +10013,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/stonev.flac",
     "file": "english-overlay/SPRACHE1/stonev.wav",
-    "sha256": "31616d708e55ee27125a3b61456c08cb4a21c1cecfdf6b6c571f31e0ec17d3f6"
+    "sha256": "9489d60bc0d76f569ff956ddb86147b2df2d0d278ff9455f3970e60db413f321"
   },
   {
     "path": "SPRACHE1/strkaput.wav",
@@ -10023,7 +10023,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/strkaput.flac",
     "file": "english-overlay/SPRACHE1/strkaput.wav",
-    "sha256": "b5f5a8f6558d5de4e2ea8b2d8d80e556be36f4e64b0480938378bcd69358f640"
+    "sha256": "a2e0bce08c0dc78966eb665ee9f813203fd2680913576bfde01a290f91e6beb4"
   },
   {
     "path": "SPRACHE1/sturm.wav",
@@ -10033,7 +10033,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sturm.flac",
     "file": "english-overlay/SPRACHE1/sturm.wav",
-    "sha256": "17d3fbd23811ab8115b194d6731dec2e3850822f1f1537891ea41c0994a1cf2c"
+    "sha256": "f35cbd6eb986cfdb8f0a2e5b1bca9c9207eb475c4bdf4023bdefba32725d4719"
   },
   {
     "path": "SPRACHE1/sturmvor.wav",
@@ -10043,7 +10043,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sturmvor.flac",
     "file": "english-overlay/SPRACHE1/sturmvor.wav",
-    "sha256": "237d32844c09ae70a9cf261e35e95d7bb21d233e526687cd7ff6a0e0db7e87bb"
+    "sha256": "3212c90f775579b9a8318322017a04fc6fdb454d45157621643bcf5f40e2618f"
   },
   {
     "path": "SPRACHE1/surfver.wav",
@@ -10053,7 +10053,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/surfver.flac",
     "file": "english-overlay/SPRACHE1/surfver.wav",
-    "sha256": "ba78d4823e7dc46378adccd7f7dc84aefc84b4cb041d3bb5f875077f30aed068"
+    "sha256": "96958e0987f9909e7b3cea768e034a17a3a54b348febe4f7defcab49a6e79690"
   },
   {
     "path": "SPRACHE1/surfwm.wav",
@@ -10063,7 +10063,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/surfwm.flac",
     "file": "english-overlay/SPRACHE1/surfwm.wav",
-    "sha256": "0b82df689961a41bf44c107090ce81f9084a20a396192feedff3d42d9190d411"
+    "sha256": "2f25e86a30239a5a40832dc75678d92fdc2d1e3c2654d080e4f4fd56e59f079b"
   },
   {
     "path": "SPRACHE1/tennis.wav",
@@ -10073,7 +10073,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/tennis.flac",
     "file": "english-overlay/SPRACHE1/tennis.wav",
-    "sha256": "5656d5d542e86a31ff739c62ea539c8f8c00dff795f5a1414be63f9bd3b78539"
+    "sha256": "a69e54f9e89f992bf621bf95a2b2948ffb09b7f893cb2f5e8723de5641914bbf"
   },
   {
     "path": "SPRACHE1/tennisve.wav",
@@ -10083,7 +10083,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/tennisve.flac",
     "file": "english-overlay/SPRACHE1/tennisve.wav",
-    "sha256": "d6b3fd06712152854e2b76de89f0887024ec9f7a5fe45f5adbbfd0517232a9bb"
+    "sha256": "1b5af6194c7b5216256c6b4de95f98e97649aa94b03fe306581f543b7c84167a"
   },
   {
     "path": "SPRACHE1/urlauber.wav",
@@ -10093,7 +10093,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/urlauber.flac",
     "file": "english-overlay/SPRACHE1/urlauber.wav",
-    "sha256": "da0ba235e6ff0f8e9e14a549e645527bb056c93b78ac9161c8990ce54d581dfa"
+    "sha256": "254a2aa21958f8f6f2f08ccc1367a69cc704948c54d7902b3a46fc8a97cec139"
   },
   {
     "path": "SPRACHE1/zum1.wav",
@@ -10103,7 +10103,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/zum1.flac",
     "file": "english-overlay/SPRACHE1/zum1.wav",
-    "sha256": "715a363eeaecd8162499c181fb9ee743ff81720e548e3bea1609b2028ec5532f"
+    "sha256": "2d1bd49f2dd2030638d48b00c2c539f7600ffb30af69252a8e5c9a34d3fcbf21"
   },
   {
     "path": "SPRACHE1/zum2.wav",
@@ -10113,7 +10113,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/zum2.flac",
     "file": "english-overlay/SPRACHE1/zum2.wav",
-    "sha256": "f097a07fd073abb21aee967e5378cd82a452379a671060c7e944e8196b592ef1"
+    "sha256": "3330c4e3a1af6e3cc4be89c5705090959bc3ca2d75174d6853e22cc67446c8ab"
   },
   {
     "path": "SPRACHE1/zum3.wav",
@@ -10123,7 +10123,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/zum3.flac",
     "file": "english-overlay/SPRACHE1/zum3.wav",
-    "sha256": "5e3943193f57a51edb21d4962a8e983783d35bc5b74167c6eeab2e3484d55ca9"
+    "sha256": "b99d6ef23d9d7b7b54e1be25bfe77b20488ab4b68d1ee911c38dc58e8831f75d"
   },
   {
     "path": "SPRACHE2/ARBFAUL.WAV",
@@ -10133,7 +10133,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/ARBFAUL.flac",
     "file": "english-overlay/SPRACHE2/ARBFAUL.WAV",
-    "sha256": "ad43ec64248edef00e6f3a5fa1455540754d8a30d24f50dbe3d0b3ed15eb30bb"
+    "sha256": "bd0274537dc63a293b2be521941511db87f8459394aeb9bc242c6076e8fa279a"
   },
   {
     "path": "SPRACHE2/BIGBEN.WAV",
@@ -10143,7 +10143,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/BIGBEN.flac",
     "file": "english-overlay/SPRACHE2/BIGBEN.WAV",
-    "sha256": "a33964310e83c904323690c6a23d29b020c7dd6cd17228db6b8c37b53a2f7622"
+    "sha256": "85b1f2fb006b01fe9b1f5025242ad439fb6aa286ef500f46d3d14f86130172f1"
   },
   {
     "path": "SPRACHE2/BIGBENN.WAV",
@@ -10153,7 +10153,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/BIGBENN.flac",
     "file": "english-overlay/SPRACHE2/BIGBENN.WAV",
-    "sha256": "5c668e0e7f23cbf2588cb0d3e7e2e56069055cd7de91afb5c63e6ae66308c070"
+    "sha256": "e911d4e92bf7f97fc191fc5e9d028059dcf7d450cec34621264c9353d539bcf5"
   },
   {
     "path": "SPRACHE2/BIGBENV.WAV",
@@ -10163,7 +10163,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/BIGBENV.flac",
     "file": "english-overlay/SPRACHE2/BIGBENV.WAV",
-    "sha256": "394895772c592fd53837c1e150f174e1ea5bc3e90e432f6b0780a5995e86eb1f"
+    "sha256": "27243342fd8bee8f0396ab0afb0275c33d5b1f138ceffdcc3eea0a4c628012f8"
   },
   {
     "path": "SPRACHE2/BRANDEN.WAV",
@@ -10173,7 +10173,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/BRANDEN.flac",
     "file": "english-overlay/SPRACHE2/BRANDEN.WAV",
-    "sha256": "29f90e6febd695e8d0e676be9a4e001c2343b9e8f40d14ea87728c2bf74babca"
+    "sha256": "e80699d9794aebfcd678c97797b34bfe65e18f84a50f45f905c6049ef88f61eb"
   },
   {
     "path": "SPRACHE2/BRANDENN.WAV",
@@ -10183,7 +10183,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/BRANDENN.flac",
     "file": "english-overlay/SPRACHE2/BRANDENN.WAV",
-    "sha256": "601d785caa8d10b331f74fc57185ff32ae5294fe211756a967c2f8105602fe18"
+    "sha256": "9a4602898a12f54d4200134e7c70fa0c958444d971e2993b650bff543de0292c"
   },
   {
     "path": "SPRACHE2/BRANDENV.WAV",
@@ -10193,7 +10193,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/BRANDENV.flac",
     "file": "english-overlay/SPRACHE2/BRANDENV.WAV",
-    "sha256": "03207cf483dbe2b6d09eea654b46c41294aef8da85ed2194d858a18068121e3b"
+    "sha256": "f99953b57ea3cafd9a57d4648afaabf7d4caaead4335486ef0e48777de06bd84"
   },
   {
     "path": "SPRACHE2/EIFEL.WAV",
@@ -10203,7 +10203,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/EIFEL.flac",
     "file": "english-overlay/SPRACHE2/EIFEL.WAV",
-    "sha256": "dfd947ae79815c75ca65b0e8622269e9c65b90bf900587f95c816ff73c8a5744"
+    "sha256": "d5d6f685b8d6ac1ed031f7dfe802f8f50d7a19bca06f393c805f46937575ae76"
   },
   {
     "path": "SPRACHE2/EIFELN.WAV",
@@ -10213,7 +10213,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/EIFELN.flac",
     "file": "english-overlay/SPRACHE2/EIFELN.WAV",
-    "sha256": "6206b9c578169a9f6b467b7d883f6728c06debbd4250d82d31302b4b37c41591"
+    "sha256": "fbe1c84795af08c701169a7d8daa7e0acb83ac09b0ef20d109d553cdf6431e26"
   },
   {
     "path": "SPRACHE2/EIFELV.WAV",
@@ -10223,7 +10223,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/EIFELV.flac",
     "file": "english-overlay/SPRACHE2/EIFELV.WAV",
-    "sha256": "618c98484aeb497d884dd5597a9d7e10eb3624a8a76a8edf1698a2e2cca97949"
+    "sha256": "cadde5edc16024ddc4ca929c7ae2425ef45ba5ac3d59fd592643942f6ddd9962"
   },
   {
     "path": "SPRACHE2/ERDBEBEN.WAV",
@@ -10233,7 +10233,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/ERDBEBEN.flac",
     "file": "english-overlay/SPRACHE2/ERDBEBEN.WAV",
-    "sha256": "1cff70ba4bb6f4f2a25bbdbed802a13748ddf53e40e2b1208c3ba4888e7d9c4d"
+    "sha256": "0faacb3f0f5cb4be1bcf9e734eecb8b4c67b54f4dda1b0b4133e44e597195349"
   },
   {
     "path": "SPRACHE2/ERDVOR.WAV",
@@ -10243,7 +10243,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/ERDVOR.flac",
     "file": "english-overlay/SPRACHE2/ERDVOR.WAV",
-    "sha256": "35ea2ee49fe4f65947f19410c1e0b0b47faba6d6e4a8c9b2ce6d07c90b71ac2f"
+    "sha256": "63f6177d2149028fc2198198d54b1363b5659a1e351500020286716a335aca77"
   },
   {
     "path": "SPRACHE2/EXPLOS.WAV",
@@ -10253,7 +10253,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/EXPLOS.flac",
     "file": "english-overlay/SPRACHE2/EXPLOS.WAV",
-    "sha256": "078aed6c78e3e95c480567c04527989ef5b985a74fe39800f3e4d8fb546e6c3e"
+    "sha256": "013dd406732f4f3ff30e71b9f4ed9078075a6907852d2ca91bcf921128fd76c8"
   },
   {
     "path": "SPRACHE2/FLUGAB.WAV",
@@ -10263,7 +10263,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/FLUGAB.flac",
     "file": "english-overlay/SPRACHE2/FLUGAB.WAV",
-    "sha256": "76699d958263b99030ab34d89c7435f185308eceb645a9064946f05533c9bc49"
+    "sha256": "3826a916202dca64e7c6e2c7ab5a37e50a18fc6c6984de6e81fa6084ff6f35e6"
   },
   {
     "path": "SPRACHE2/FREI.WAV",
@@ -10273,7 +10273,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/FREI.flac",
     "file": "english-overlay/SPRACHE2/FREI.WAV",
-    "sha256": "99eb36242f74e8fbdc08f47c80becfc0f259c5b54a75eff06ad8c0f50cbbb606"
+    "sha256": "e6bc872573e9aa592f22c741f56a03399293614931ae107d17d757d6331c0e6c"
   },
   {
     "path": "SPRACHE2/FREIN.WAV",
@@ -10283,7 +10283,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/FREIN.flac",
     "file": "english-overlay/SPRACHE2/FREIN.WAV",
-    "sha256": "9eaf8ce4c7fffef9ceefb18912fbc8dc55b878bb5b14c63d5fe6d910b05540a7"
+    "sha256": "9f7a426b495b8d21cb39164e12d12d5b78a0a07195f4ad51c00605fee852f502"
   },
   {
     "path": "SPRACHE2/FREIV.WAV",
@@ -10293,7 +10293,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/FREIV.flac",
     "file": "english-overlay/SPRACHE2/FREIV.WAV",
-    "sha256": "d5e19d051bf7e0e5fe6de5454d6c397ccb4e809e3a418af4a55250f22d18dfd0"
+    "sha256": "bf5aa0d619b69054147ecb78f207638e6c690b631a6ed073403add0839fcddf2"
   },
   {
     "path": "SPRACHE2/GELD.WAV",
@@ -10303,7 +10303,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/GELD.flac",
     "file": "english-overlay/SPRACHE2/GELD.WAV",
-    "sha256": "c7dbb179ac5edaf5dafd53be4c18f8a34917b15bded65f4c4c1edcee24fd5d59"
+    "sha256": "df9fa14f7c1f083b6f71d010dab191c297385de3ca771ac0698e10c137966a86"
   },
   {
     "path": "SPRACHE2/HAIE.WAV",
@@ -10313,7 +10313,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/HAIE.flac",
     "file": "english-overlay/SPRACHE2/HAIE.WAV",
-    "sha256": "de2759ba7dde081cc34ae54d220fa484d4f6ac0632eb69ced525dfa237da7d58"
+    "sha256": "85bafb12ba507a00e4999e2bc3e8604c5d0ace3c107128bba85042036a228ca3"
   },
   {
     "path": "SPRACHE2/MSHONACH.WAV",
@@ -10323,7 +10323,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/MSHONACH.flac",
     "file": "english-overlay/SPRACHE2/MSHONACH.WAV",
-    "sha256": "63b739c40a201f038dbbce4594286347c090330ce467b3dc5f387e3c2034b85d"
+    "sha256": "4caae080744177a6179e32f8496931c68d29fb7468f9d5d965f72f85ed06ccd6"
   },
   {
     "path": "SPRACHE2/MSHOSTAT.WAV",
@@ -10333,7 +10333,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/MSHOSTAT.flac",
     "file": "english-overlay/SPRACHE2/MSHOSTAT.WAV",
-    "sha256": "093a0f2a4355cb12454780fa9efed6ed1ff65693a7e9c1bf82ab3e603e91861d"
+    "sha256": "f2e196855ec3a68e28aaa712c6083ca10c2f3e275705093928758fcdd355826c"
   },
   {
     "path": "SPRACHE2/MSHOVOR.WAV",
@@ -10343,7 +10343,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/MSHOVOR.flac",
     "file": "english-overlay/SPRACHE2/MSHOVOR.WAV",
-    "sha256": "cff8984a646be7d781634c5699d16cf9882d985273c0358030671c6372557628"
+    "sha256": "882ab90ee770a1bf58f2162160bcfc20acf0e4c3715edda84ec33ab9f44c3076"
   },
   {
     "path": "SPRACHE2/NACHLAS.WAV",
@@ -10353,7 +10353,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NACHLAS.flac",
     "file": "english-overlay/SPRACHE2/NACHLAS.WAV",
-    "sha256": "a57be2462971e026fe784c69ce815bc98bf60cb510078227331b6f6d6496a9ea"
+    "sha256": "09ffe0c8bdaf1a3db1eae7e20c288ee3047dca7caf19239133d86d3494d5708e"
   },
   {
     "path": "SPRACHE2/NEUGEB.WAV",
@@ -10363,7 +10363,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB.WAV",
-    "sha256": "069a3c058b1e0ecd0b160656105e16ea86afcfacc536bcd466611574f65c8be5"
+    "sha256": "cd5b88dc29f582c37fb5b051e79276e75baef60b395807c8cad40afc72a6d453"
   },
   {
     "path": "SPRACHE2/NEUGEB1.WAV",
@@ -10373,7 +10373,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB1.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB1.WAV",
-    "sha256": "89b530d86576d025cca7ae22c5472a7e1a648b738af259f56d513958d4754734"
+    "sha256": "53d330cfd2e6fdbfbf4d7141597ce4229b0957a1b42a67d993939530cc227650"
   },
   {
     "path": "SPRACHE2/NEUGEB10.WAV",
@@ -10383,7 +10383,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB10.WAV",
-    "sha256": "338113751e371c032bd0a6e3352ac1743a19a303cde410b141c1db5f3828f785"
+    "sha256": "2acc69946875768dea7685ccb3aadfcdee3d9d625175ef8c0c94e4381d28745b"
   },
   {
     "path": "SPRACHE2/NEUGEB11.WAV",
@@ -10393,7 +10393,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB11.WAV",
-    "sha256": "1ff8ed631dddcfbd82da572949d0f16dda0f6b0bd9259852008c44c830442d91"
+    "sha256": "bb3ec99ded3819a767258fbf6b153a4064f490292d28670ec3c302312a4bf7c3"
   },
   {
     "path": "SPRACHE2/NEUGEB12.WAV",
@@ -10403,7 +10403,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB12.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB12.WAV",
-    "sha256": "bdc8882fc778f7b35d7b990b98bcdd9cc269bb371024fd9fb5796ee5d169d8a6"
+    "sha256": "26a44affe21f1dde4b3c93c4bb33a81bc88e3a9fbb4aef02ac55366bf3aa083c"
   },
   {
     "path": "SPRACHE2/NEUGEB13.WAV",
@@ -10413,7 +10413,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB13.WAV",
-    "sha256": "1b98c4109ba963f75086781fbaf4e1950d4ab1790404d688c6cd320c485e2732"
+    "sha256": "eabc72db162169f3edf4cbfac140789563f4e8db4391f548f3ae7825e7fd7fc4"
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
@@ -10423,7 +10423,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB14.WAV",
-    "sha256": "4bb6dd862c3bf32d8447e04f84361bf4652cf4f6b6578055eadd47681a2d7b9d"
+    "sha256": "b5b99ecacbbc33389c9b3204d3c1df024a84677dd38d110300ae91f9e127fc88"
   },
   {
     "path": "SPRACHE2/NEUGEB15.WAV",
@@ -10433,7 +10433,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB15.WAV",
-    "sha256": "41f296bca52924cd6647e934f174b5a491aec690c7ab07229f36a5f313dcbbbb"
+    "sha256": "1aeab3e02fbddc411cd37b25a0ef6a759ff4d69588232a32d03b28886fb879a7"
   },
   {
     "path": "SPRACHE2/NEUGEB16.WAV",
@@ -10443,7 +10443,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB16.WAV",
-    "sha256": "79e3fe9ed73c8afd92755f7cecb06f7f2ef581b5cb556707d796aa9a89916bca"
+    "sha256": "a939d48d1470cb80db63cc009054b927de00de1afb98862905616ffd9584cf7f"
   },
   {
     "path": "SPRACHE2/NEUGEB17.WAV",
@@ -10453,7 +10453,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB17.WAV",
-    "sha256": "cdd904406d8de106a84b4bf772bb3a0b64d02674e483269b018151cbf4b5c977"
+    "sha256": "beee0d3a432ec79d105fc53aedcda8612300910deb57b1e2dbdb954a51369bbb"
   },
   {
     "path": "SPRACHE2/NEUGEB18.WAV",
@@ -10463,7 +10463,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB18.WAV",
-    "sha256": "4210f49882f70abe256de58dc7e6b83a453c5dfd00c4f84363bfffeccf821ce4"
+    "sha256": "c84dd979afe94dd12f949a376bca439b871f94cca627e98007f4f14c981c21ef"
   },
   {
     "path": "SPRACHE2/NEUGEB2.WAV",
@@ -10473,7 +10473,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB2.WAV",
-    "sha256": "93442d84fe4dacadbbed32f23e5854d0cd369ade7086843e5a4431037744b216"
+    "sha256": "89b13725870b933e7f760ff4a3ff7726cca5f6a2d56c1740240b6d8b69496294"
   },
   {
     "path": "SPRACHE2/NEUGEB3.WAV",
@@ -10483,7 +10483,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB3.WAV",
-    "sha256": "31feabcf632185301f596ed0a86e611ba8017387cab1eadd32c49e61f7a4f401"
+    "sha256": "9190482f7da076f7206b2a074c88342a22c5cf6ccff27bd42049b883e01eadd0"
   },
   {
     "path": "SPRACHE2/NEUGEB4.WAV",
@@ -10493,7 +10493,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB4.WAV",
-    "sha256": "0e77bbda861d950299193d234293c7e496ae690c9e6f74a5155b9f13ef4df953"
+    "sha256": "406fc05c44597b97556c195bb2bc1f0532dd44a8a2b95a11077ed61b127142d5"
   },
   {
     "path": "SPRACHE2/NEUGEB5.WAV",
@@ -10503,7 +10503,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB5.WAV",
-    "sha256": "1d1f94e5f50900d368b94565487ac52607334963c5e2a825ddc7c302b7df726b"
+    "sha256": "61391104e50ed6b5408efc7c0f84ff43714f126282a7d42bc71665ee78b6fd84"
   },
   {
     "path": "SPRACHE2/NEUGEB6.WAV",
@@ -10513,7 +10513,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB6.WAV",
-    "sha256": "11ba5892a710e7c1acaa6eb3ee8af663b2aabe4faadbdaaedccd3d45e1a493a2"
+    "sha256": "d4a3070011df366648120121bc61969d0fcdd9234423929c30b3fcec34e67860"
   },
   {
     "path": "SPRACHE2/NEUGEB7.WAV",
@@ -10523,7 +10523,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB7.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB7.WAV",
-    "sha256": "b9007603cc08b00ecd1af5963809cd4b562b6bfa8744d41741a5cd27913dd960"
+    "sha256": "e9c48b4c47c381f2b0de8b7c2c8351c65c4af23234d5134ce56d645cf10e39ad"
   },
   {
     "path": "SPRACHE2/NEUGEB8.WAV",
@@ -10533,7 +10533,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB8.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB8.WAV",
-    "sha256": "6fd018cbc9736928a6981553d7551516a361670f8aa703838138446fa4623cfd"
+    "sha256": "a45f8dcaae5eba2f1beb757082f1b26952322dfdaf9a61da9fe7826d30a2ed4a"
   },
   {
     "path": "SPRACHE2/NEUGEB9.WAV",
@@ -10543,7 +10543,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB9.WAV",
-    "sha256": "09934ebe4c735389bb4c3ac6104e4725ce4904a58f2d1176c7fdd0b7f2c59749"
+    "sha256": "bd83996bfad48f5067128ea84130001c9bb25acba2c9e4dbc2b3efb76880d4a9"
   },
   {
     "path": "SPRACHE2/OELPEST.WAV",
@@ -10553,7 +10553,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OELPEST.flac",
     "file": "english-overlay/SPRACHE2/OELPEST.WAV",
-    "sha256": "db2c90e64ef2e61d7ac41ecdd51c06d3799fd89176a2aa52ce040dc2c3cd0f83"
+    "sha256": "3a685087f51b9d85d1151452f9e04acc4491af21df31587dbd841819c422333a"
   },
   {
     "path": "SPRACHE2/OELVOR.WAV",
@@ -10563,7 +10563,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OELVOR.flac",
     "file": "english-overlay/SPRACHE2/OELVOR.WAV",
-    "sha256": "646bed15172cabaac3c1b4142c9e5cf80fe517ff3b4051bd714a02ad55bb1280"
+    "sha256": "e456d24fafe2ddc070c8b8a37f8b320531f0640b7ec591039e8fb14a6743acae"
   },
   {
     "path": "SPRACHE2/OSTER.WAV",
@@ -10573,7 +10573,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OSTER.flac",
     "file": "english-overlay/SPRACHE2/OSTER.WAV",
-    "sha256": "2737b07211fd29e704b2c47c308a6c5466ebe1b9369d89a536a55f4acfcf891a"
+    "sha256": "98717680209ac3f90e4ebf8480ddfaa64b41cde5de348856d00abed82fa65754"
   },
   {
     "path": "SPRACHE2/OSTERN.WAV",
@@ -10583,7 +10583,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OSTERN.flac",
     "file": "english-overlay/SPRACHE2/OSTERN.WAV",
-    "sha256": "181b16808c70698512d9b4491b942a9c72dd9cdc8e038ddec9fb121dad82c038"
+    "sha256": "f46b065943d4d022a97d7f1c3e02a530507bb03b3cd20db962a96b9c665b1eef"
   },
   {
     "path": "SPRACHE2/OSTERV.WAV",
@@ -10593,7 +10593,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OSTERV.flac",
     "file": "english-overlay/SPRACHE2/OSTERV.WAV",
-    "sha256": "3c98afb63aff33c8c7b4a0eb7b92bbe3838f2269709468eb2ec66e0a8bf9871a"
+    "sha256": "922f48e986a12a1010a560a9fa87b1fc5c9577100aedc7b458d1c93a566df696"
   },
   {
     "path": "SPRACHE2/PIRANISZ.WAV",
@@ -10603,7 +10603,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/PIRANISZ.flac",
     "file": "english-overlay/SPRACHE2/PIRANISZ.WAV",
-    "sha256": "16ddf5e758789263d7d8d24ab4fbe62784f89b735ec37a2f65f08e0cb71937fa"
+    "sha256": "97db8d26f0cbd5b5dc76266075168ba31e616c14ce72c6cbcf25d0ad3f5ec140"
   },
   {
     "path": "SPRACHE2/POOLUNF.WAV",
@@ -10613,7 +10613,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/POOLUNF.flac",
     "file": "english-overlay/SPRACHE2/POOLUNF.WAV",
-    "sha256": "f09545477db3ceac03b4c621a612e891c68aa8cd410d53b6dd2376cd5ef5564a"
+    "sha256": "d3a0e185135802a41a1551c16081b9b3703a036a989d0c680d5559abd16ec20d"
   },
   {
     "path": "SPRACHE2/PYARAMID.WAV",
@@ -10623,7 +10623,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/PYARAMID.flac",
     "file": "english-overlay/SPRACHE2/PYARAMID.WAV",
-    "sha256": "b1cd827be3dd23430867b58abc41b97d77b6cc7d48d5990035b76e4c670ae7ab"
+    "sha256": "14727f2094d3867003d550ac334386c8f1bb816f593cafa8ab17a819e35b81bc"
   },
   {
     "path": "SPRACHE2/PYRAMID.WAV",
@@ -10633,7 +10633,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/PYRAMID.flac",
     "file": "english-overlay/SPRACHE2/PYRAMID.WAV",
-    "sha256": "cc7e5f5d283f9bcfb8e9cb7f302a9bfeeacf014796222f7e58bb597b9f0974e9"
+    "sha256": "14727f2094d3867003d550ac334386c8f1bb816f593cafa8ab17a819e35b81bc"
   },
   {
     "path": "SPRACHE2/PYRAMIDN.WAV",
@@ -10643,7 +10643,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/PYRAMIDN.flac",
     "file": "english-overlay/SPRACHE2/PYRAMIDN.WAV",
-    "sha256": "5468f69576538eb279ea5536313ecaea73a579f86632bbcd89151f75af62a648"
+    "sha256": "229dfc016aebc7e53e73c7b2071bef7d370540b58dd88a7b5d96dcf105eb091e"
   },
   {
     "path": "SPRACHE2/PYRAMIDV.WAV",
@@ -10653,7 +10653,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/PYRAMIDV.flac",
     "file": "english-overlay/SPRACHE2/PYRAMIDV.WAV",
-    "sha256": "e73b4d6886e33f32d588c5789ddd6fd6c0e2acf8db7ed5640c0901fa4c3034d4"
+    "sha256": "eecd529a44d7030e26726a4f38e4d541edabede8218ff5b5fd4e94a74606eae3"
   },
   {
     "path": "SPRACHE2/RATTE.WAV",
@@ -10663,7 +10663,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/RATTE.flac",
     "file": "english-overlay/SPRACHE2/RATTE.WAV",
-    "sha256": "3ce5286c7b8ce91c0cb9754ac4399339ec2a0e58803340191de9dfd94f44c9f6"
+    "sha256": "c2a9d1378eb01edd0ba0f1c15d4dc924e463bf0a7165130f6bdfa859d1b5c62e"
   },
   {
     "path": "SPRACHE2/RUFDOOF.WAV",
@@ -10673,7 +10673,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/RUFDOOF.flac",
     "file": "english-overlay/SPRACHE2/RUFDOOF.WAV",
-    "sha256": "601703ec6d290d721088a62605b063641c6ccbc054d4f942c754a508b656d26f"
+    "sha256": "35cf399a4b02f48ec73d4e1360d727ae050abe7ed7900398988868f544a634dd"
   },
   {
     "path": "SPRACHE2/RUTSCH.WAV",
@@ -10683,7 +10683,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/RUTSCH.flac",
     "file": "english-overlay/SPRACHE2/RUTSCH.WAV",
-    "sha256": "244802763c8d782fbc06b7d0387e7d5a6e4ab86ab76a3044e26341b8c2cd4463"
+    "sha256": "68f58958eb22cbab4bbcf5d28561488fc90f7d5bd8deaba14b33a84e30cf7958"
   },
   {
     "path": "SPRACHE2/SABAUSZ.WAV",
@@ -10693,7 +10693,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SABAUSZ.flac",
     "file": "english-overlay/SPRACHE2/SABAUSZ.WAV",
-    "sha256": "28b6e62f0b9433a48f087a1a050f3c4c2831c7606b521a5e3220667b67a1cdec"
+    "sha256": "0450b2013622331f63536d0ffa3dc54af2804b5dbdb9a72ac66ea46621afde0c"
   },
   {
     "path": "SPRACHE2/SABENT.WAV",
@@ -10703,7 +10703,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SABENT.flac",
     "file": "english-overlay/SPRACHE2/SABENT.WAV",
-    "sha256": "eab60e7de4f66269f1e732fe33bdee9d3d2be3d3c644bd7b81d922f3631085b3"
+    "sha256": "d5e750dab6b7cf730f26fe827aab8098625df9d5ec050cd6ace91862249d811b"
   },
   {
     "path": "SPRACHE2/SABOMBSZ.WAV",
@@ -10713,7 +10713,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SABOMBSZ.flac",
     "file": "english-overlay/SPRACHE2/SABOMBSZ.WAV",
-    "sha256": "156de497e1a4f33bb4040da4f3c5d85d9b4b08dd686931f2fc9f49b86efd9fe5"
+    "sha256": "bcea6158617a0c1dc5350da1690d2ade04b0fdc6c1d776bfe013c5180df8717b"
   },
   {
     "path": "SPRACHE2/SAGELDWE.WAV",
@@ -10723,7 +10723,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SAGELDWE.flac",
     "file": "english-overlay/SPRACHE2/SAGELDWE.WAV",
-    "sha256": "8b79591f73934c2451baae1a2a1a175b4625633fdd700fdf867ac5a057364b56"
+    "sha256": "47014e523eca1eb9cbfc288659764d5ad4eb1cc4cca22cac0f5e9e4edde6c9d7"
   },
   {
     "path": "SPRACHE2/SAHAITAU.WAV",
@@ -10733,7 +10733,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SAHAITAU.flac",
     "file": "english-overlay/SPRACHE2/SAHAITAU.WAV",
-    "sha256": "3fc1ad23fff7b3d9b6d6278be29fa1b28c8809ec80f73e146917041e1c434a0c"
+    "sha256": "ca900f1006aa5ec125dac3a6c6f55491ec25571d8283e02bc396ca8fc15e7c03"
   },
   {
     "path": "SPRACHE2/SARUFSZ.WAV",
@@ -10743,7 +10743,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SARUFSZ.flac",
     "file": "english-overlay/SPRACHE2/SARUFSZ.WAV",
-    "sha256": "306523494cf655117adbea11c83771b93bb337bf763e134876be3a910084a737"
+    "sha256": "76e3ee3df2fb8e95a7e2d4f5fd714e405f6bbc0817405dc748d343267f2d44ac"
   },
   {
     "path": "SPRACHE2/SCHIEF.WAV",
@@ -10753,7 +10753,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SCHIEF.flac",
     "file": "english-overlay/SPRACHE2/SCHIEF.WAV",
-    "sha256": "aad0747f550c345e59c85546c38546384b519d60ad37db9ef2a784561265845f"
+    "sha256": "269bc1fb74cce1c7b6c1be67dddcfbc3c1e313db4260df81e10474a339429ec6"
   },
   {
     "path": "SPRACHE2/SCHIEFN.WAV",
@@ -10763,7 +10763,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SCHIEFN.flac",
     "file": "english-overlay/SPRACHE2/SCHIEFN.WAV",
-    "sha256": "8d0d236058673ce1fc0f2aafc571b4d27851c43985120d43abf3f6de45e8f0f5"
+    "sha256": "6e3439a94ec89b022279ab77f6cc2b709b76b18e5b0ca3c0431203d5104a7501"
   },
   {
     "path": "SPRACHE2/SCHIEFV.WAV",
@@ -10773,7 +10773,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SCHIEFV.flac",
     "file": "english-overlay/SPRACHE2/SCHIEFV.WAV",
-    "sha256": "4d02cf84d8c8e1ae8af2b8c03252c048b337f85dd20362e048cf78d41e810938"
+    "sha256": "a7446336a9d316212491e9ac5d2b49b221806e426471abf2797b77c1a1de8da8"
   },
   {
     "path": "SPRACHE2/SCHMIER.WAV",
@@ -10783,7 +10783,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SCHMIER.flac",
     "file": "english-overlay/SPRACHE2/SCHMIER.WAV",
-    "sha256": "67729016b6ad120d9cee5a2774e5b99931451082cb271c3bffb1088c44ad9ce8"
+    "sha256": "757db803d3a0d4c67b07a6c4c4c7bc156b2226da591693a001fa410cf33bf29d"
   },
   {
     "path": "SPRACHE2/SPHINX.WAV",
@@ -10793,7 +10793,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SPHINX.flac",
     "file": "english-overlay/SPRACHE2/SPHINX.WAV",
-    "sha256": "79edccc6b94c4bb8c76512ab6adca195dedd3bf5446344c714eba3f4e33b9cd6"
+    "sha256": "11053185dc617a45357127fe5c8a1a18bd50bb19f04266c637fda2ec77f385c9"
   },
   {
     "path": "SPRACHE2/SPHINXN.WAV",
@@ -10803,7 +10803,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SPHINXN.flac",
     "file": "english-overlay/SPRACHE2/SPHINXN.WAV",
-    "sha256": "329048927b6106805efaf7901935580ae7884f34491ea8dbae5bed0abefac985"
+    "sha256": "ff7106e2996df45b0f4100dbadc7413ad4c3f57251937f014416734c3084147b"
   },
   {
     "path": "SPRACHE2/SPHINXV.WAV",
@@ -10813,7 +10813,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SPHINXV.flac",
     "file": "english-overlay/SPRACHE2/SPHINXV.WAV",
-    "sha256": "282256fa27b9ea577b43b2673c307ecea533ec473697e8b331d0d798e5c2b62b"
+    "sha256": "e58c076971bed98fdbb86fef03b75efb6e1615257cccd994e9a8d57f1c621302"
   },
   {
     "path": "SPRACHE2/SPPLEI.WAV",
@@ -10823,7 +10823,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SPPLEI.flac",
     "file": "english-overlay/SPRACHE2/SPPLEI.WAV",
-    "sha256": "2943b1f8b90463309c7e60f0a2565d3c51beb16029a65ec55e54093c9de5903f"
+    "sha256": "365a4db60f10afe48b8dbce2320798fae04c8f440514d8df3ef309375e3cde40"
   },
   {
     "path": "SPRACHE2/SPVERK.WAV",
@@ -10833,7 +10833,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SPVERK.flac",
     "file": "english-overlay/SPRACHE2/SPVERK.WAV",
-    "sha256": "37df7cb6a72ee4884746f42ee2267e2163a3b7318ca8ea1f873a2c72a340e03f"
+    "sha256": "381851a1b3389bcf6cf926a05705b1deafc648c12be8fdd1e43db0a4b905bfde"
   },
   {
     "path": "SPRACHE2/SPVERK2.WAV",
@@ -10843,7 +10843,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SPVERK2.flac",
     "file": "english-overlay/SPRACHE2/SPVERK2.WAV",
-    "sha256": "60f45d9013f3539e218fb860c97b132709242f2936f827fda61d6a648c1ef12d"
+    "sha256": "4773f02788f9d47ecf94f6cc06479dbbd1f0664433cf59e3c88cf602031c475a"
   },
   {
     "path": "SPRACHE2/STINK.WAV",
@@ -10853,7 +10853,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STINK.flac",
     "file": "english-overlay/SPRACHE2/STINK.WAV",
-    "sha256": "f5bd4ece19c19d00a6f4f07b9d7203b04d8dfa304027eec80bb2a9fa9cc495a9"
+    "sha256": "faa3d39eaf8416b81a05f3ac6bf657b58bb963f701646495696f2e951f393a9a"
   },
   {
     "path": "SPRACHE2/STINKNIC.WAV",
@@ -10863,7 +10863,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STINKNIC.flac",
     "file": "english-overlay/SPRACHE2/STINKNIC.WAV",
-    "sha256": "61f78e3b1b80bcd126bdeb62e0929eedae390b739142337e39b34ebfef7e1308"
+    "sha256": "fb6519dba5d90ccceeb829efe55fddeaac275fc3748e46ce55491318fcc27b37"
   },
   {
     "path": "SPRACHE2/STONE.WAV",
@@ -10873,7 +10873,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STONE.flac",
     "file": "english-overlay/SPRACHE2/STONE.WAV",
-    "sha256": "31d5e75dc6fa4712205bf321cf0565d839add4dc7e0f083fa45cf62ef923b74c"
+    "sha256": "41efa3014ccda142e2ad1492e25fc9dc4eaf6c0a944d2e48e6f203824f3a0a5b"
   },
   {
     "path": "SPRACHE2/STONEN.WAV",
@@ -10883,7 +10883,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STONEN.flac",
     "file": "english-overlay/SPRACHE2/STONEN.WAV",
-    "sha256": "7b8fcd248715cf985d22df55d45493aa0203db139f3e527b155db9e63b3abd08"
+    "sha256": "05acfaed4d122aa9a043344920f9ff9989ba14f463f5bd1b83200c6a6a0a2905"
   },
   {
     "path": "SPRACHE2/STONEV.WAV",
@@ -10893,7 +10893,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STONEV.flac",
     "file": "english-overlay/SPRACHE2/STONEV.WAV",
-    "sha256": "7f51a693a5a6b8503c77f222cdccf213154088e607865f92256106ae339e0a09"
+    "sha256": "bc480c71d1c774f9a694ee53c350bdcf78b48b6fe53d2e65b9305eac319b3d8a"
   },
   {
     "path": "SPRACHE2/STRASS.WAV",
@@ -10903,7 +10903,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STRASS.flac",
     "file": "english-overlay/SPRACHE2/STRASS.WAV",
-    "sha256": "86ef40efe72fab0703c4160479254ce1ba576237419381717b0b8bc4d5c4639d"
+    "sha256": "2bd109dd9a51dd24bae147254eb9c570a60337c53b492804029cdf1b57df0fb0"
   },
   {
     "path": "SPRACHE2/STRKAPUT.WAV",
@@ -10913,7 +10913,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STRKAPUT.flac",
     "file": "english-overlay/SPRACHE2/STRKAPUT.WAV",
-    "sha256": "15dbb89b46c84ad6a6c52b04e572145fa35b33bbd13e01ddd8e6032892d33236"
+    "sha256": "4057766d7ef307ee850015d349f66c157f91a228f0f4b1dc0241cd6089da9ce7"
   },
   {
     "path": "SPRACHE2/STURM.WAV",
@@ -10923,7 +10923,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STURM.flac",
     "file": "english-overlay/SPRACHE2/STURM.WAV",
-    "sha256": "7ede67e408853eccbb52d0d679aa532a471dfb971907e9217b6cd70818ab9357"
+    "sha256": "c3788b3a66a094dee97123b8f3aed17930c304ebfda26aa722bb05058bd86988"
   },
   {
     "path": "SPRACHE2/STURMVOR.WAV",
@@ -10933,7 +10933,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STURMVOR.flac",
     "file": "english-overlay/SPRACHE2/STURMVOR.WAV",
-    "sha256": "a1a22f7aed54b717f73564ac0adee6d47ef6308a620b4850661635e91f16cc06"
+    "sha256": "f9defce5110275cafb94c8dde1e5aaa0cd1908b9e1dce6ef461d2b05e2cfa9b8"
   },
   {
     "path": "SPRACHE2/SURFSTAT.WAV",
@@ -10943,7 +10943,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SURFSTAT.flac",
     "file": "english-overlay/SPRACHE2/SURFSTAT.WAV",
-    "sha256": "0bd2231a912f3078300f64ef4cd6dc0265afc904f81d7e750187d345602638fe"
+    "sha256": "8573763022978d7170e9c308651c5a7dcceea0144a11cc80de32a8eff83d35dc"
   },
   {
     "path": "SPRACHE2/SURFVER.WAV",
@@ -10953,7 +10953,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SURFVER.flac",
     "file": "english-overlay/SPRACHE2/SURFVER.WAV",
-    "sha256": "45fb74be9a42ad570bfd70ae6b6377c5e98d87dd0659be36563bd26973b512b1"
+    "sha256": "facaf6930662617f2f802295eeb375e13387aebcf2c328fe125088c3e38c373d"
   },
   {
     "path": "SPRACHE2/SURFWM.WAV",
@@ -10963,7 +10963,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/SURFWM.flac",
     "file": "english-overlay/SPRACHE2/SURFWM.WAV",
-    "sha256": "cb52b11d36d3d2fac6f4be4af2fe79fbb5ec8b28302354bcf81d788247bc6175"
+    "sha256": "31a502c44a6a3448c22e0b23e88a081c4da6288b4843aa3c4bdcd5803176034f"
   },
   {
     "path": "SPRACHE2/TENNIS.WAV",
@@ -10973,7 +10973,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/TENNIS.flac",
     "file": "english-overlay/SPRACHE2/TENNIS.WAV",
-    "sha256": "05c230f2991976b8801c74f127082c7bdcf013e73cce324117711abcaa82ae7a"
+    "sha256": "2b0c0a855384b9131af05827d376ddff4674b8b812b66eae5b288c7113cda4e0"
   },
   {
     "path": "SPRACHE2/TENNISVE.WAV",
@@ -10983,7 +10983,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/TENNISVE.flac",
     "file": "english-overlay/SPRACHE2/TENNISVE.WAV",
-    "sha256": "87c44a23a85b2fa3627d426c3473caa8f91e243c27bdf03473ea1893f4795189"
+    "sha256": "5d838749dbf04668afbaedc219d5c2c277b94aa2c92622478d259a7837bf995a"
   },
   {
     "path": "SPRACHE2/TENNSTAT.WAV",
@@ -10993,7 +10993,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/TENNSTAT.flac",
     "file": "english-overlay/SPRACHE2/TENNSTAT.WAV",
-    "sha256": "195476871ff9eab9c3afded6fe2bca3b68e6ad6d4566b8e102b7f09506e0cfb8"
+    "sha256": "962b352758f64d46228e31ad09714dd02851e46a00f33a0a93b91e88ca597319"
   },
   {
     "path": "SPRACHE2/URLAUBER.WAV",
@@ -11003,7 +11003,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/URLAUBER.flac",
     "file": "english-overlay/SPRACHE2/URLAUBER.WAV",
-    "sha256": "5bed8017efd58a83a8458a0ab91eb422af8c5680c99f18e72211594a39c13672"
+    "sha256": "d6814923c057628c35a973715d334e9930d4732fea7b0158d7a84538d41b6f90"
   },
   {
     "path": "SPRACHE2/ZUM1.WAV",
@@ -11013,7 +11013,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/ZUM1.flac",
     "file": "english-overlay/SPRACHE2/ZUM1.WAV",
-    "sha256": "fa194a87476e7186d48d57bc9e2e53709fc13b47a9edfc8dae06d420782c1a7f"
+    "sha256": "64338a27bc9c9b0a814fb105f4d037c9999a436b92cd18c25383d8f40a4bce6e"
   },
   {
     "path": "SPRACHE2/ZUM2.WAV",
@@ -11023,7 +11023,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/ZUM2.flac",
     "file": "english-overlay/SPRACHE2/ZUM2.WAV",
-    "sha256": "1af5c8ebdd0f7d68ef2a21d9b7afc8ea739098fdaaa8c5f9c488d690391b9a9b"
+    "sha256": "43e8cb2c8f992aaf3c134baecfaa817490295c68cf81ca11134e8d172263641b"
   },
   {
     "path": "SPRACHE2/ZUM3.WAV",
@@ -11033,7 +11033,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/ZUM3.flac",
     "file": "english-overlay/SPRACHE2/ZUM3.WAV",
-    "sha256": "65359b0380c3a6ed90f806c1a6611669c42e7086445e7ced1cb069cf744a11db"
+    "sha256": "1b5ecbfe93f9faddc200ecc06d59ff6a082cf36f4a2d311b7c057f41b02d8f1b"
   },
   {
     "path": "SPRACHE3/ARBFAUL.WAV",
@@ -11043,7 +11043,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/ARBFAUL.flac",
     "file": "english-overlay/SPRACHE3/ARBFAUL.WAV",
-    "sha256": "616cb4d5c8883a6ab112666f00b408cca1a95444b313488ea6d8779bb5a98818"
+    "sha256": "1a2ff68a12c70ba4bdd94ddfff66f793465f5a96ab906b98a8d8c23807154173"
   },
   {
     "path": "SPRACHE3/BIGBEN.WAV",
@@ -11053,7 +11053,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/BIGBEN.flac",
     "file": "english-overlay/SPRACHE3/BIGBEN.WAV",
-    "sha256": "1d14ef38d7394d5644fc038fa91be7f2116b19c5062059abb18ad3f820797609"
+    "sha256": "4e9255ec55f17c6ab06f0b87a8f6068503c1fc0538abe205115cfe0a3ac19231"
   },
   {
     "path": "SPRACHE3/BIGBENN.WAV",
@@ -11063,7 +11063,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/BIGBENN.flac",
     "file": "english-overlay/SPRACHE3/BIGBENN.WAV",
-    "sha256": "df5930c893bd131198ea1384d172d696842580248f15a10ac22da5e86d76f6f5"
+    "sha256": "53f0502673324e284d15ac48a1a8d3621bad9c0ae90ad8d85cf55b3eab3a1bc9"
   },
   {
     "path": "SPRACHE3/BIGBENV.WAV",
@@ -11073,7 +11073,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/BIGBENV.flac",
     "file": "english-overlay/SPRACHE3/BIGBENV.WAV",
-    "sha256": "bccf95dc5cf617b61a4641d1e00b0a40de6c8537d3470ca7c698e05a9673b3f1"
+    "sha256": "53faf27a44d10eb5ef8432ac48445cc445009a3b4e6bd801c6109e30c1578f40"
   },
   {
     "path": "SPRACHE3/BRANDEN.WAV",
@@ -11083,7 +11083,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/BRANDEN.flac",
     "file": "english-overlay/SPRACHE3/BRANDEN.WAV",
-    "sha256": "fcc5ddc900fc88be2336570c1ee2247c21665532761e63de44a5a2991ca20b09"
+    "sha256": "3714e67ffcc681af29328bed6374a4c54228675f25c9eb99130df64e06b34e4f"
   },
   {
     "path": "SPRACHE3/BRANDENN.WAV",
@@ -11093,7 +11093,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/BRANDENN.flac",
     "file": "english-overlay/SPRACHE3/BRANDENN.WAV",
-    "sha256": "dc7b84bc567b544b1892f659fe7bc7ca7603d5f9ea098e8e2c4be938b0c18b21"
+    "sha256": "bd2a6488c1b16106bcf342536c6fd1686ecb4c5800e66d770513ab5aa4a8ec75"
   },
   {
     "path": "SPRACHE3/BRANDENV.WAV",
@@ -11103,7 +11103,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/BRANDENV.flac",
     "file": "english-overlay/SPRACHE3/BRANDENV.WAV",
-    "sha256": "8c5fee7ad855863c60c2441c1ccab124e2eb57bf58ad3c1ce749fe8c410a5108"
+    "sha256": "d38683090a4d7d57059e0c6d17e2ae9d054667f02e3e41cb3bfb15031535ddb3"
   },
   {
     "path": "SPRACHE3/EIFEL.WAV",
@@ -11113,7 +11113,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/EIFEL.flac",
     "file": "english-overlay/SPRACHE3/EIFEL.WAV",
-    "sha256": "e17fcfb2565bbc453e854eee7f22d6356e44ac12cd44013d58cd58d47a1d4ed5"
+    "sha256": "a3e365408cf878ac96c820df13a256d2beaaa260dd14251ae5849a4e4f18a62f"
   },
   {
     "path": "SPRACHE3/EIFELN.WAV",
@@ -11123,7 +11123,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/EIFELN.flac",
     "file": "english-overlay/SPRACHE3/EIFELN.WAV",
-    "sha256": "3433faf5aefbc79612941edadcd34c73583baec17d5df4fc69aec37e620d372e"
+    "sha256": "4f8447e1b2fd93e55f31fcfa9f927445873962412fcffde87a1607b2fbe2abac"
   },
   {
     "path": "SPRACHE3/EIFELV.WAV",
@@ -11133,7 +11133,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/EIFELV.flac",
     "file": "english-overlay/SPRACHE3/EIFELV.WAV",
-    "sha256": "769f0da50dae7f311baea3825cba44b5ed4407d279526e8f93290b0feb09d994"
+    "sha256": "a812e204f984377d686acc112626e3e473c476b1bebad529953d9053c2c90957"
   },
   {
     "path": "SPRACHE3/ERDBEBEN.WAV",
@@ -11143,7 +11143,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/ERDBEBEN.flac",
     "file": "english-overlay/SPRACHE3/ERDBEBEN.WAV",
-    "sha256": "af9431bdd4f384d69b30c265d55a2caef66f3e012412e2ab70766b680c671bc4"
+    "sha256": "cc62131a619ef15f103b426e147f8f77f312f68445438360199d6878e02f8b3b"
   },
   {
     "path": "SPRACHE3/ERDVOR.WAV",
@@ -11153,7 +11153,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/ERDVOR.flac",
     "file": "english-overlay/SPRACHE3/ERDVOR.WAV",
-    "sha256": "8e7a999a2faf95b37df98b3c78eb1bec33936551cf2500f8f21329308787f9ba"
+    "sha256": "1a75473899dcf772fe9d689f5e0f6751c1e0b025dcf919527437dcafab601566"
   },
   {
     "path": "SPRACHE3/EXPLOS.WAV",
@@ -11163,7 +11163,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/EXPLOS.flac",
     "file": "english-overlay/SPRACHE3/EXPLOS.WAV",
-    "sha256": "2435201a98f5c6a487e85363be5fb3c51ce6caa6b5257dfc1dc64e6003d00afe"
+    "sha256": "6054662e0bdf675e5e9fa6b2333ca69d16c75e86cf536962e856878628652828"
   },
   {
     "path": "SPRACHE3/FLUGAB.WAV",
@@ -11173,7 +11173,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/FLUGAB.flac",
     "file": "english-overlay/SPRACHE3/FLUGAB.WAV",
-    "sha256": "6c7e657036463154f81a4cac30184825194f02f5a53870e8bb346d32c1cb7265"
+    "sha256": "0e7f0c88b2de1062ccac198da3a22575e6043ee9a8764f4233208856cfd59a26"
   },
   {
     "path": "SPRACHE3/FREI.WAV",
@@ -11183,7 +11183,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/FREI.flac",
     "file": "english-overlay/SPRACHE3/FREI.WAV",
-    "sha256": "e4c7c61c9405725cc546a9c0b571894723035f16ac6d41387a4619e876e47c05"
+    "sha256": "ce1ad53d0e14cd0b8aa007223f45d177efb556ff969f9c64c55411aa5c2196af"
   },
   {
     "path": "SPRACHE3/FREIN.WAV",
@@ -11193,7 +11193,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/FREIN.flac",
     "file": "english-overlay/SPRACHE3/FREIN.WAV",
-    "sha256": "34747f7ed1bcf99b3116a285af781a0fcfc4329dbac8ccb3eb170cb7bbdac7d5"
+    "sha256": "953afc3791883467df0d7b0a4d5e42d800d13b19fa7da8bd0abd15dd08138189"
   },
   {
     "path": "SPRACHE3/FREIV.WAV",
@@ -11203,7 +11203,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/FREIV.flac",
     "file": "english-overlay/SPRACHE3/FREIV.WAV",
-    "sha256": "bf3146a96f10b7666ce65048a86744ee0ecf5cc7960ebbaca0cf2a7e7815f128"
+    "sha256": "bd600c5b8b2ca84c3d617a9d49e52eaaa6b7e76f944781e3eddb0c521876cc22"
   },
   {
     "path": "SPRACHE3/GELD.WAV",
@@ -11213,7 +11213,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/GELD.flac",
     "file": "english-overlay/SPRACHE3/GELD.WAV",
-    "sha256": "027d0679cb961f45111996e67c5a59b4c9525ba9c3b983a9a18fc5e4749109b7"
+    "sha256": "eb3f14be88a85e920b97de719e209da7279c6f8b5fe3beea9166294daab9321f"
   },
   {
     "path": "SPRACHE3/HAIE.WAV",
@@ -11223,7 +11223,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/HAIE.flac",
     "file": "english-overlay/SPRACHE3/HAIE.WAV",
-    "sha256": "6a980b6f8723257578a8ddb9de69414821c7ed46960f3f4356d4978023fafbd8"
+    "sha256": "feaa3509fb83f8491e2dedf5cc3a93fc8032eb8b260e4514c2dca569d87b1cb8"
   },
   {
     "path": "SPRACHE3/MSHONACH.WAV",
@@ -11233,7 +11233,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/MSHONACH.flac",
     "file": "english-overlay/SPRACHE3/MSHONACH.WAV",
-    "sha256": "9b2ecbde36edf52e254274acccb78a9195244c1abbddb0a0e1310536348934bf"
+    "sha256": "ae0d676f1492f200f32b7ba03eaa51671e82992edd29459682e89137c16dd099"
   },
   {
     "path": "SPRACHE3/MSHOSTAT.WAV",
@@ -11243,7 +11243,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/MSHOSTAT.flac",
     "file": "english-overlay/SPRACHE3/MSHOSTAT.WAV",
-    "sha256": "9bfe7082649056e56bc4159c20db354315cdcb587be0c4faaab0a3ec433f3ade"
+    "sha256": "b4fba779d2c0a39c9ef86748fb6161f6b0b29b5404f218e9cdf556864ec3986b"
   },
   {
     "path": "SPRACHE3/MSHOVOR.WAV",
@@ -11253,7 +11253,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/MSHOVOR.flac",
     "file": "english-overlay/SPRACHE3/MSHOVOR.WAV",
-    "sha256": "7871ed3d9e572ae8f3e54c436bc8deed0cd6442d6eb492431a4832b5c3163464"
+    "sha256": "24513aa2d401f8d712227ee7451b83d6c36dc5aa7f775efbb420012ccd277833"
   },
   {
     "path": "SPRACHE3/NACHLAS.WAV",
@@ -11263,7 +11263,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NACHLAS.flac",
     "file": "english-overlay/SPRACHE3/NACHLAS.WAV",
-    "sha256": "31327c1a825778147e2b4f65572b118caa9d3bfd4f9c1b5788666110db3662bc"
+    "sha256": "21b814251b0972234078830ebf5eb1e8d76752167a36b23f7b8f6502317731ab"
   },
   {
     "path": "SPRACHE3/NEUGEB.WAV",
@@ -11273,7 +11273,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB.WAV",
-    "sha256": "7fa7240814e0ed0b6e3863995e03a46d7e97bf54dc5cafd17ac0b18da1089b3c"
+    "sha256": "39d7afa3d341460b250691dfd841e3aba463e6bb01cd40428fec04c15879cf68"
   },
   {
     "path": "SPRACHE3/NEUGEB1.WAV",
@@ -11283,7 +11283,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB1.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB1.WAV",
-    "sha256": "c62cf57509b0501ecb4f912ea4978cd4316c156144ec6116d3710c9151ed18c3"
+    "sha256": "c54f45377d999198797f28c8ca7f6fd238b7a68b9e085fed6523e337b9aedaff"
   },
   {
     "path": "SPRACHE3/NEUGEB10.WAV",
@@ -11293,7 +11293,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB10.WAV",
-    "sha256": "fb9356a8b41bbc9df89717facf6efbbfde855e1417934a86c34f876dd39e33e3"
+    "sha256": "d5270c248714fef0315a83f62476fa11f4188a4d7192fee5c7a5006d7f7d7f48"
   },
   {
     "path": "SPRACHE3/NEUGEB11.WAV",
@@ -11303,7 +11303,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB11.WAV",
-    "sha256": "202176e94abd36b9277fbf429dc59f8df7912c0533c4534c55be90893fab9cc2"
+    "sha256": "71aade3c3f4e560bb88911f8e5bbd0820ca1815cedf70d552b0d7c3d3e4a33a6"
   },
   {
     "path": "SPRACHE3/NEUGEB12.WAV",
@@ -11313,7 +11313,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB12.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB12.WAV",
-    "sha256": "0b5041351a10bdfd153b3819958c9d708d7d4fe179ac9ad280f7f8e65681d160"
+    "sha256": "1b6afc1769b1d6e62391f7638acfd4ee1b18573d475c2df6e52fc0f2c12f3a45"
   },
   {
     "path": "SPRACHE3/NEUGEB13.WAV",
@@ -11323,7 +11323,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB13.WAV",
-    "sha256": "a08352de76147a101ebacdc278d3feaf5b8ab9460cd558ddade338b8f4f00255"
+    "sha256": "b029278629d0b29f177dd4baa5869666eeafa6aa459f82f2a44e2f1de782413c"
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
@@ -11333,7 +11333,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB14.WAV",
-    "sha256": "7f5d5bf657925b210e3e3c70ecb332975938fc2e5bf810b660de412c39541721"
+    "sha256": "df7b8fe8ea9b7f4fe81691d565802d5eb1d2829d464d644aa91309d5e284c0c4"
   },
   {
     "path": "SPRACHE3/NEUGEB15.WAV",
@@ -11343,7 +11343,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB15.WAV",
-    "sha256": "e64e3f5ac23a6fd851aaf9e4f3d676b6e1aa893288bb2b1b1c87eeb9b9f068ce"
+    "sha256": "cee4484983d55e92ef8c7f15b8fd7baea46405584193a772b8cff18275fd9094"
   },
   {
     "path": "SPRACHE3/NEUGEB16.WAV",
@@ -11353,7 +11353,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB16.WAV",
-    "sha256": "90cb7929aba9d53e6e8bbb7fe44515e29a834ab4e1c47f642f31a5feb5df5cab"
+    "sha256": "67d1809e175076abfc7eae6dc3d6a602ad7fb6f920d761626cddb3bb8d240c99"
   },
   {
     "path": "SPRACHE3/NEUGEB17.WAV",
@@ -11363,7 +11363,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB17.WAV",
-    "sha256": "0ac04ffe8ccc41d8e79e1d93b07bd40b8b490fa4d64473386dba5101fbd190dc"
+    "sha256": "6cbe451a8c696dd04b686f6bfe5552b89fd229ad9a2fbaf9a1c91b8482dbdeb1"
   },
   {
     "path": "SPRACHE3/NEUGEB18.WAV",
@@ -11373,7 +11373,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB18.WAV",
-    "sha256": "5957b2a4d70148101d8b79fc32970c9e27fed2fce3d7d9d0b116febdf6f23d4d"
+    "sha256": "7963cd0494eff5d92ac4e158675eacb734dccf30aea9f2148d2a2671a64dcf88"
   },
   {
     "path": "SPRACHE3/NEUGEB2.WAV",
@@ -11383,7 +11383,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB2.WAV",
-    "sha256": "0cd5fc34c023df386975178560092b29ae5e411c79e3bd7b8c57e84755801bf1"
+    "sha256": "536212680aa595557b624180c99ce064068e11695c234f95330fceec4d8d0fd3"
   },
   {
     "path": "SPRACHE3/NEUGEB3.WAV",
@@ -11393,7 +11393,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB3.WAV",
-    "sha256": "a0c84cedbfec1f350c550e0d7678575c84d2b2da15afda688a2c9e7259421e10"
+    "sha256": "e980d06fb589ac82e2ddbf189040b499487de4a58bb307dc5cae0687dcf9d5da"
   },
   {
     "path": "SPRACHE3/NEUGEB4.WAV",
@@ -11403,7 +11403,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB4.WAV",
-    "sha256": "56baef83ae5b1c4a5d63a8a2c044f12827ee28804e1b3712e78d95b47d534cab"
+    "sha256": "d8901700efe6b877e30bc26dea6637e00e5525b3fb9e7601c0437eb163bc787c"
   },
   {
     "path": "SPRACHE3/NEUGEB5.WAV",
@@ -11413,7 +11413,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB5.WAV",
-    "sha256": "6f28d3cb0d7adcc79fa5bdf1f8235e684fd32e5f07b6f106971f8634c85becdf"
+    "sha256": "5588b032e0231230b24164ee0b95ee25e74fcdd96f215cb7b03b7badfb02a0c0"
   },
   {
     "path": "SPRACHE3/NEUGEB6.WAV",
@@ -11423,7 +11423,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB6.WAV",
-    "sha256": "f20a5c394d5c18c5e78551b63be7e8688521c6ca595f191d5d560d649ff9e0d6"
+    "sha256": "8a1e89ff3eeb2d00ecc6607cde38f1e370f20e02a59045e0420a26815c1b5f2f"
   },
   {
     "path": "SPRACHE3/NEUGEB7.WAV",
@@ -11433,7 +11433,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB7.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB7.WAV",
-    "sha256": "c7c4f88aaacb578bd95bc35526dfd672d4c34a24b0cb677fbcce244369fce515"
+    "sha256": "eb5311e3da76a685f6d66fbfd4df34dffb27239a04eb4b4bd400cdb3c1411763"
   },
   {
     "path": "SPRACHE3/NEUGEB8.WAV",
@@ -11443,7 +11443,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB8.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB8.WAV",
-    "sha256": "01de409c20c5dfbaee433819a9144157f8827ee1abc2a60a9fbe1b6a19f2b568"
+    "sha256": "e38f8ccb5ac01fc41a32be2b3c24400848d54c9f74fe124c0c4a82a40809ed73"
   },
   {
     "path": "SPRACHE3/NEUGEB9.WAV",
@@ -11453,7 +11453,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB9.WAV",
-    "sha256": "416a2df1b275eb077a29e95aa9788edc2451f5c4eb62eed6a10932688d8f78c5"
+    "sha256": "40dd845fb6513d99914054dd32d78ebbe5f0f823c0d7901e884c1a396a6d9559"
   },
   {
     "path": "SPRACHE3/OELPEST.WAV",
@@ -11463,7 +11463,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OELPEST.flac",
     "file": "english-overlay/SPRACHE3/OELPEST.WAV",
-    "sha256": "dbb678f8131c6cf978475146e04d3ba48cef1b95604b17994675ea69e2edc90d"
+    "sha256": "e194a6d48074467038bac8750ec17f92b24bd1aa249ed71ed39e435685f27af7"
   },
   {
     "path": "SPRACHE3/OELVOR.WAV",
@@ -11473,7 +11473,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OELVOR.flac",
     "file": "english-overlay/SPRACHE3/OELVOR.WAV",
-    "sha256": "ad2ebf40332ac12f9314fcd51f1c023017ac1e3db12beda0f6e18b62ec2d6e6d"
+    "sha256": "d7bb80e9b8affaed2e8a38cbe04bdf8536611d6892a966757b2b9809e6c7b461"
   },
   {
     "path": "SPRACHE3/OSTER.WAV",
@@ -11483,7 +11483,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OSTER.flac",
     "file": "english-overlay/SPRACHE3/OSTER.WAV",
-    "sha256": "c37269a02c1c516263a194ce74b4ccd35675e98ff29e1b7bdac1b7f2ffa64d4f"
+    "sha256": "afc3a3cd7889bf1d720010288c42730c12a374f51cc4327d98d30a02143f8ffc"
   },
   {
     "path": "SPRACHE3/OSTERN.WAV",
@@ -11493,7 +11493,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OSTERN.flac",
     "file": "english-overlay/SPRACHE3/OSTERN.WAV",
-    "sha256": "367cbf6805bf19dbd195bfe173ca381cf9de37bbb8ccc8f30774d3e04fed89bf"
+    "sha256": "2f5da2643dcd4783341ec285dc54f27b0d661912fdddf4dcdcd40b4c2c6a8987"
   },
   {
     "path": "SPRACHE3/OSTERV.WAV",
@@ -11503,7 +11503,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OSTERV.flac",
     "file": "english-overlay/SPRACHE3/OSTERV.WAV",
-    "sha256": "79b9f848a19239b13a4d842b8a3a94e4bde817843bb469e352850f26698a4a7e"
+    "sha256": "efae17c2448f68316ab7451335d9e1f5c78e748a45e81b0385d7c582d208db38"
   },
   {
     "path": "SPRACHE3/PIRANISZ.WAV",
@@ -11513,7 +11513,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/PIRANISZ.flac",
     "file": "english-overlay/SPRACHE3/PIRANISZ.WAV",
-    "sha256": "a8f3865b5923aec223a2b6d95fa5a4bd7bd628f97ab6859747dd0c18a9c77389"
+    "sha256": "2914eec47feba8ecc26e218076beb8a3237637aa574caf6456be3d48e5491021"
   },
   {
     "path": "SPRACHE3/POOLUNF.WAV",
@@ -11523,7 +11523,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/POOLUNF.flac",
     "file": "english-overlay/SPRACHE3/POOLUNF.WAV",
-    "sha256": "d98a6d0de696313cfbf7e4accb4383b223182cd95ea810e040a8dbf33043d695"
+    "sha256": "b46ba88906797a210e2e261da93d83693b74bbd10a63420735a45b53100b824e"
   },
   {
     "path": "SPRACHE3/PYARAMID.WAV",
@@ -11533,7 +11533,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/PYARAMID.flac",
     "file": "english-overlay/SPRACHE3/PYARAMID.WAV",
-    "sha256": "c650f070087e83b4765cee405704cb37d48b2bb8a72bb77c623e4e9c0d379a04"
+    "sha256": "724555b1672c0c3c5cb9efe6009221d5c6249f175aedcf8319bca1f6c3476ab9"
   },
   {
     "path": "SPRACHE3/PYRAMID.WAV",
@@ -11543,7 +11543,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/PYRAMID.flac",
     "file": "english-overlay/SPRACHE3/PYRAMID.WAV",
-    "sha256": "d51123ce113203c607c6a94d41a4058c6d7d4e96a71a2888a32571aad7c7408d"
+    "sha256": "724555b1672c0c3c5cb9efe6009221d5c6249f175aedcf8319bca1f6c3476ab9"
   },
   {
     "path": "SPRACHE3/PYRAMIDN.WAV",
@@ -11553,7 +11553,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/PYRAMIDN.flac",
     "file": "english-overlay/SPRACHE3/PYRAMIDN.WAV",
-    "sha256": "b5a610c8936be1e74183c4f045fdd9158809702848cd66eb38fd823b7e4c1ad7"
+    "sha256": "491b2d6886c5a805d1487b8b391c4bc4a3f9c76598deb427a7adc635098cf5b2"
   },
   {
     "path": "SPRACHE3/PYRAMIDV.WAV",
@@ -11563,7 +11563,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/PYRAMIDV.flac",
     "file": "english-overlay/SPRACHE3/PYRAMIDV.WAV",
-    "sha256": "f035130944878d14329494390042f6441b1452c0c3aa0185fd5f0c58991094e9"
+    "sha256": "2be4f4d7122480d45d26deff31041ebc49fd39da447ccca6619c9c4eec63e567"
   },
   {
     "path": "SPRACHE3/RATTE.WAV",
@@ -11573,7 +11573,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/RATTE.flac",
     "file": "english-overlay/SPRACHE3/RATTE.WAV",
-    "sha256": "270380f4ca307b15a8b96fcb4161655cfdf725530bf55f3bcad089f487c4062d"
+    "sha256": "72a076a8f7bc3893667bd8e2652ece6bc8a469056038fe5ae9e02fb9051aceb1"
   },
   {
     "path": "SPRACHE3/RUFDOOF.WAV",
@@ -11583,7 +11583,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/RUFDOOF.flac",
     "file": "english-overlay/SPRACHE3/RUFDOOF.WAV",
-    "sha256": "8869a7d8bf1637af513f93e03a7e32c6128fff13071fe4292337a66cc7824e69"
+    "sha256": "99da8f98f3300ff76cfa03bca0a9b6b640ce8a7a18289ddddec71eddcfb6acdb"
   },
   {
     "path": "SPRACHE3/RUTSCH.WAV",
@@ -11593,7 +11593,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/RUTSCH.flac",
     "file": "english-overlay/SPRACHE3/RUTSCH.WAV",
-    "sha256": "34bbe6948442354c865c4f137fdf4cb2678ba0cb9829fa53cdac8690ac590d75"
+    "sha256": "073fb8b8b289df53d11519bc1a24bde4669a56e7605dc96b761e30e1927d698a"
   },
   {
     "path": "SPRACHE3/SABAUSZ.WAV",
@@ -11603,7 +11603,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SABAUSZ.flac",
     "file": "english-overlay/SPRACHE3/SABAUSZ.WAV",
-    "sha256": "5ccbe334373e3c14f4ae415b8bd6bb6843a1ec8760e8568e576db3ad62a58bd5"
+    "sha256": "03cf556441506bbb9c77bac0ed5252ba90cc92767e276e0fcfb5c90a0b4219ce"
   },
   {
     "path": "SPRACHE3/SABENT.WAV",
@@ -11613,7 +11613,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SABENT.flac",
     "file": "english-overlay/SPRACHE3/SABENT.WAV",
-    "sha256": "9ed6f50e75b68fd513e4eb36dfaed553afe5f99e61ec3128cc8b49ac412e47bf"
+    "sha256": "9ee145f20a5fc6fefdc8f694d5017ea0d704ab58a8b81aa71e667dd8f4f996c7"
   },
   {
     "path": "SPRACHE3/SABOMBSZ.WAV",
@@ -11623,7 +11623,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SABOMBSZ.flac",
     "file": "english-overlay/SPRACHE3/SABOMBSZ.WAV",
-    "sha256": "4a9de7bb03dc3ad884661f26cfa683c512f0e12386a68e49b5dcfa477bc53631"
+    "sha256": "8697a532d0941da81b8477b484c38afd4874a98e94928ec369ba367ccd5a3bfa"
   },
   {
     "path": "SPRACHE3/SAGELDWE.WAV",
@@ -11633,7 +11633,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SAGELDWE.flac",
     "file": "english-overlay/SPRACHE3/SAGELDWE.WAV",
-    "sha256": "69f746809530f81e42e6122844ba8cf05191781d36dd00bc148e45ab82689d91"
+    "sha256": "13ae6238466b487bc94f66733c44cd2b948fdcd16ca64886889671135bb68a07"
   },
   {
     "path": "SPRACHE3/SAHAITAU.WAV",
@@ -11643,7 +11643,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SAHAITAU.flac",
     "file": "english-overlay/SPRACHE3/SAHAITAU.WAV",
-    "sha256": "99b2ba672647e6d08dfde9cb0e32c5d2ac9536e780669bf39117081694846955"
+    "sha256": "5486ac9504d1810b07aa974e93433e9b23d38e2dcf53e5d175be1db890ea3e00"
   },
   {
     "path": "SPRACHE3/SARUFSZ.WAV",
@@ -11653,7 +11653,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SARUFSZ.flac",
     "file": "english-overlay/SPRACHE3/SARUFSZ.WAV",
-    "sha256": "a66e774ed59cb7e73058649ab185f247efc02caa11d08b77dfef0b8c304c964f"
+    "sha256": "44fa47f74d14a58104c2a6fc89a16574e39f57eade58610c165b1d15df9df7f8"
   },
   {
     "path": "SPRACHE3/SCHIEF.WAV",
@@ -11663,7 +11663,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SCHIEF.flac",
     "file": "english-overlay/SPRACHE3/SCHIEF.WAV",
-    "sha256": "e570ab2aaf6bf5591d39afbe0f5e607463b28a51e8ed96226e8ec9fc663e3b0e"
+    "sha256": "b2a451fb65479267a87f5c7bc87b6d7795eb853582ac14f155d1558fd065d067"
   },
   {
     "path": "SPRACHE3/SCHIEFN.WAV",
@@ -11673,7 +11673,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SCHIEFN.flac",
     "file": "english-overlay/SPRACHE3/SCHIEFN.WAV",
-    "sha256": "0b26e8b0b2e5b0f7b799553a6f7dd797b4e1a64545ddd2bb61712e347603572b"
+    "sha256": "b37b7ced31b79a825eca4952d7c4439ccb8282d5dc9859cd0256bd80997bf7d1"
   },
   {
     "path": "SPRACHE3/SCHIEFV.WAV",
@@ -11683,7 +11683,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SCHIEFV.flac",
     "file": "english-overlay/SPRACHE3/SCHIEFV.WAV",
-    "sha256": "8e56b64062640a2bb7f1c276e6d4345fe418159409d49e617206db320f7e5e80"
+    "sha256": "9c87e57e58dad982b96a7be60e41f31179af3614153342c906fd91acc64d5220"
   },
   {
     "path": "SPRACHE3/SCHMIER.WAV",
@@ -11693,7 +11693,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SCHMIER.flac",
     "file": "english-overlay/SPRACHE3/SCHMIER.WAV",
-    "sha256": "066bece057b58efa51d964a41814d18f66e15d4764f81c39d66fc771bd52d167"
+    "sha256": "8f9d609810e584cda36954ab3ec61336c957a83aeca108a6bca5ba9ec047302d"
   },
   {
     "path": "SPRACHE3/SPHINX.WAV",
@@ -11703,7 +11703,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SPHINX.flac",
     "file": "english-overlay/SPRACHE3/SPHINX.WAV",
-    "sha256": "677eaa0f6cf4292f12b7c61d450f6139daaa1ad5e8c2f41028df211c30beec9f"
+    "sha256": "ccfeb1335aae0b09408307a8374ced34c4d77b4551ae54c912d0a344f2a8193e"
   },
   {
     "path": "SPRACHE3/SPHINXN.WAV",
@@ -11713,7 +11713,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SPHINXN.flac",
     "file": "english-overlay/SPRACHE3/SPHINXN.WAV",
-    "sha256": "7a843d1817139059fc650378b48e3d366d50754383ef283dd2633f6873188ecb"
+    "sha256": "6224460b4b82697cf726831be7bfc724b55c75469496d9d93010647f35d91c94"
   },
   {
     "path": "SPRACHE3/SPHINXV.WAV",
@@ -11723,7 +11723,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SPHINXV.flac",
     "file": "english-overlay/SPRACHE3/SPHINXV.WAV",
-    "sha256": "6546b618921a35bf57a5c43f7a0e92c0ab7b60b7ece202d589e186a062fcabe4"
+    "sha256": "648eaf4cee0f7bd1d1977a0f58cd40042ac033ff81ab109da92813275dde9c85"
   },
   {
     "path": "SPRACHE3/SPPLEI.WAV",
@@ -11733,7 +11733,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SPPLEI.flac",
     "file": "english-overlay/SPRACHE3/SPPLEI.WAV",
-    "sha256": "23cb9abcd63c3fb75c58c202034cc88c554f506f70d41f7f2f2469602c7f184f"
+    "sha256": "c80d56a6afee6c21eea119850fd152e6c88e2953c7960b820439d7c54d9a7933"
   },
   {
     "path": "SPRACHE3/SPVERK.WAV",
@@ -11743,7 +11743,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SPVERK.flac",
     "file": "english-overlay/SPRACHE3/SPVERK.WAV",
-    "sha256": "6456db1f6bb84074285bb803e8225d3248d1d077aa464481e1363a35e949d024"
+    "sha256": "7327db490f9d8e8c48fcf238f6f1a93ede7aa770aa47b06c3fa7fb56742696df"
   },
   {
     "path": "SPRACHE3/SPVERK2.WAV",
@@ -11753,7 +11753,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SPVERK2.flac",
     "file": "english-overlay/SPRACHE3/SPVERK2.WAV",
-    "sha256": "e09c2f7988ad13af0517db7f1840b4da5f0574380744c1c3e094ecc04e5426fd"
+    "sha256": "322dc50e2c56fe420b7b4639a73d341f8d61d56d69fe0c29212742a8c5735cf6"
   },
   {
     "path": "SPRACHE3/STINK.WAV",
@@ -11763,7 +11763,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STINK.flac",
     "file": "english-overlay/SPRACHE3/STINK.WAV",
-    "sha256": "0bc59deb3697f116362645c20784c06c67a123504c523720f777a2ac9a020c92"
+    "sha256": "49c9b3d4f6ccc6f752ab4b6cb3c597f31bf26a2d25605e1436449a59759eb32f"
   },
   {
     "path": "SPRACHE3/STINKNIC.WAV",
@@ -11773,7 +11773,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STINKNIC.flac",
     "file": "english-overlay/SPRACHE3/STINKNIC.WAV",
-    "sha256": "d27ff33ba19bf9db9ae3180d7d18ad9905fa81f5c5f6f7c76dfd9a2cb075ea1f"
+    "sha256": "46c1402b8b49fbbc8e4bad95ca0363a80c907a3dca13e4846db9e8adce10b7d7"
   },
   {
     "path": "SPRACHE3/STONE.WAV",
@@ -11783,7 +11783,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STONE.flac",
     "file": "english-overlay/SPRACHE3/STONE.WAV",
-    "sha256": "d88aa523286f4700097755e2438ca41550c2fe549d75e0531122f935a01f0586"
+    "sha256": "b20a95b4e6e91152ff39daaa3181e98f71ae5c4002d41b889700bea447606f3b"
   },
   {
     "path": "SPRACHE3/STONEN.WAV",
@@ -11793,7 +11793,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STONEN.flac",
     "file": "english-overlay/SPRACHE3/STONEN.WAV",
-    "sha256": "3144fa6e91166f797c691df5991f5a7affd8845bc4112dbe5743ad3194275dd9"
+    "sha256": "f54aacabc30746638e28082702f48959bf45cb737c2151920f32ab382e8cc5a2"
   },
   {
     "path": "SPRACHE3/STONEV.WAV",
@@ -11803,7 +11803,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STONEV.flac",
     "file": "english-overlay/SPRACHE3/STONEV.WAV",
-    "sha256": "3a20dfdb2f8f18a84713437e3cdea1f639979d070513ea4713c6657143b091c4"
+    "sha256": "587ce9c65d044560eca6e4410e3a5009cf83557b335b9d4ba040004d0b0bec57"
   },
   {
     "path": "SPRACHE3/STRASS.WAV",
@@ -11813,7 +11813,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STRASS.flac",
     "file": "english-overlay/SPRACHE3/STRASS.WAV",
-    "sha256": "7f19d3466dd134add487db4fc8320e12844c80ae1d90cbf6eb6f3b1b07ac5f56"
+    "sha256": "615c0daae83c1d73803f5a5e72868297094b08f35d2cf7589148c317d262aa61"
   },
   {
     "path": "SPRACHE3/STRKAPUT.WAV",
@@ -11823,7 +11823,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STRKAPUT.flac",
     "file": "english-overlay/SPRACHE3/STRKAPUT.WAV",
-    "sha256": "fcdbead46ea18342182ece1af64f76b791c9e2825dcb2289e42f8e2e0d70f887"
+    "sha256": "e0adba8916da651ae829586d736470161299a927870f963d0287cbf1455ff46e"
   },
   {
     "path": "SPRACHE3/STURM.WAV",
@@ -11833,7 +11833,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STURM.flac",
     "file": "english-overlay/SPRACHE3/STURM.WAV",
-    "sha256": "cb1e88c17f291b3319ee9c3137cdb21fcef0e531afd755ec6a66a623a1e5a876"
+    "sha256": "044bac7b676e62b2e08651a37f7ad31518c63c3e3c48df2f62ecb952abc5d61c"
   },
   {
     "path": "SPRACHE3/STURMVOR.WAV",
@@ -11843,7 +11843,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STURMVOR.flac",
     "file": "english-overlay/SPRACHE3/STURMVOR.WAV",
-    "sha256": "b119f3587dc933b4073bf745c13e37177ae958c566a4c12b466cac7470fa54ca"
+    "sha256": "53e517fc99b95a65ec38eb12fc021788668f6ef3263194da661b2487c42e400b"
   },
   {
     "path": "SPRACHE3/SURFSTAT.WAV",
@@ -11853,7 +11853,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SURFSTAT.flac",
     "file": "english-overlay/SPRACHE3/SURFSTAT.WAV",
-    "sha256": "d457aec13d9c07e6f04cfcde55c4857d6234845c3658babc96a1d789a58ab609"
+    "sha256": "01aeaef1176016e4a96c66d76d55fb5fedbd18b250eee7723f8e2c401d1a3ffa"
   },
   {
     "path": "SPRACHE3/SURFVER.WAV",
@@ -11863,7 +11863,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SURFVER.flac",
     "file": "english-overlay/SPRACHE3/SURFVER.WAV",
-    "sha256": "0a9bf26071d80c52091a76225c5c09e39ddd86c411774ad8d28ddad3f0273da0"
+    "sha256": "3149bff878e57d6f177e8a03b3f3cbf2d691b5f03439a05a675940b6016b2875"
   },
   {
     "path": "SPRACHE3/SURFWM.WAV",
@@ -11873,7 +11873,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/SURFWM.flac",
     "file": "english-overlay/SPRACHE3/SURFWM.WAV",
-    "sha256": "79d0794b5ba6295c953381e475051e684304940fc9f1615f3b437b918d9fa232"
+    "sha256": "5914c5a1ad66c7e0a38ee82b07d300a78b907d1dd046cf26cee7d6bae0c531de"
   },
   {
     "path": "SPRACHE3/TENNIS.WAV",
@@ -11883,7 +11883,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/TENNIS.flac",
     "file": "english-overlay/SPRACHE3/TENNIS.WAV",
-    "sha256": "a9caa290c261bc05ec3aa570990950639bfe2abf37a73ced2f5070983633fb87"
+    "sha256": "cbd9499cf3309bed8e9dbdd8df5abac4669df6957882e3999b7972cd70bece40"
   },
   {
     "path": "SPRACHE3/TENNISVE.WAV",
@@ -11893,7 +11893,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/TENNISVE.flac",
     "file": "english-overlay/SPRACHE3/TENNISVE.WAV",
-    "sha256": "bfc8d6dce471f5710aa5be00e90b6bdfb848a644d1bc31a9ef894b8b9150bc4e"
+    "sha256": "dc2aaca50af97c6655386d4c0ff941df0d5dbbf7551d6a93c2d8a90749472c16"
   },
   {
     "path": "SPRACHE3/TENNSTAT.WAV",
@@ -11903,7 +11903,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/TENNSTAT.flac",
     "file": "english-overlay/SPRACHE3/TENNSTAT.WAV",
-    "sha256": "178108d907ec62dafb637ca5b6522199246eeef60a9736c154bee488b06c3cb0"
+    "sha256": "450782d713f3dd9b7330120134063e92a19f402a75c2f5eff11c6635ee62c027"
   },
   {
     "path": "SPRACHE3/URLAUBER.WAV",
@@ -11913,7 +11913,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/URLAUBER.flac",
     "file": "english-overlay/SPRACHE3/URLAUBER.WAV",
-    "sha256": "cb2473f54873cd43828b970646998def7d5a16e63c0573b5072cba7a9026d165"
+    "sha256": "3a235005dda20d37e8d76861c45907f5585cdf65c12c0e9455de9c888ec42ff4"
   },
   {
     "path": "SPRACHE3/ZUM1.WAV",
@@ -11923,7 +11923,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/ZUM1.flac",
     "file": "english-overlay/SPRACHE3/ZUM1.WAV",
-    "sha256": "658dcf64dbc0004e604b4b614db7a436d5835dd22bc3871235c25bfb965aa71f"
+    "sha256": "8ff996df60d67cefd8482235f4e8202e4c1b43faebd4902522086885073bab8c"
   },
   {
     "path": "SPRACHE3/ZUM2.WAV",
@@ -11933,7 +11933,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/ZUM2.flac",
     "file": "english-overlay/SPRACHE3/ZUM2.WAV",
-    "sha256": "68112eccb92cdae1c76a3788cf746f8c4bc798a348971dd17063ca5fcd51f91f"
+    "sha256": "6954848797e7501a1fd3593409c9edc170a177feb37bcca12b539ad6a2d3936d"
   },
   {
     "path": "SPRACHE3/ZUM3.WAV",
@@ -11943,7 +11943,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/ZUM3.flac",
     "file": "english-overlay/SPRACHE3/ZUM3.WAV",
-    "sha256": "639d2ec33560b1de7bd9b4974aa0728aebe447fbf37b54e0b113d06e9a0ce57a"
+    "sha256": "e347dfcf68cf474dee162fdc2e5883f10c9e87c76d32b1518257c39eb232d86f"
   },
   {
     "path": "SZENARIO/GELD.HIS",
@@ -12529,7 +12529,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE1/beugeb9.wav",
-    "sha256": "75821b3c09a61e1d5b760bfc0bd271bfe897c0020f186aab6727267d5f9bcabe"
+    "sha256": "d05ec899ef4d451e03c67f06920b70fb600a853e3c77ef5bd642eb4b97dd550b"
   },
   {
     "path": "SPRACHE1/strum.wav",
@@ -12539,7 +12539,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sturm.flac",
     "file": "english-overlay/SPRACHE1/strum.wav",
-    "sha256": "17d3fbd23811ab8115b194d6731dec2e3850822f1f1537891ea41c0994a1cf2c"
+    "sha256": "f35cbd6eb986cfdb8f0a2e5b1bca9c9207eb475c4bdf4023bdefba32725d4719"
   },
   {
     "path": "SPRACHE1/strumvor.wav",
@@ -12549,7 +12549,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/sturmvor.flac",
     "file": "english-overlay/SPRACHE1/strumvor.wav",
-    "sha256": "237d32844c09ae70a9cf261e35e95d7bb21d233e526687cd7ff6a0e0db7e87bb"
+    "sha256": "3212c90f775579b9a8318322017a04fc6fdb454d45157621643bcf5f40e2618f"
   },
   {
     "path": "SPRACHE2/rudoof.wav",
@@ -12559,7 +12559,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/RUFDOOF.flac",
     "file": "english-overlay/SPRACHE2/rudoof.wav",
-    "sha256": "601703ec6d290d721088a62605b063641c6ccbc054d4f942c754a508b656d26f"
+    "sha256": "35cf399a4b02f48ec73d4e1360d727ae050abe7ed7900398988868f544a634dd"
   },
   {
     "path": "SPRACHE2/strum.wav",
@@ -12569,7 +12569,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STURM.flac",
     "file": "english-overlay/SPRACHE2/strum.wav",
-    "sha256": "7ede67e408853eccbb52d0d679aa532a471dfb971907e9217b6cd70818ab9357"
+    "sha256": "c3788b3a66a094dee97123b8f3aed17930c304ebfda26aa722bb05058bd86988"
   },
   {
     "path": "SPRACHE2/strumvor.wav",
@@ -12579,7 +12579,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/STURMVOR.flac",
     "file": "english-overlay/SPRACHE2/strumvor.wav",
-    "sha256": "a1a22f7aed54b717f73564ac0adee6d47ef6308a620b4850661635e91f16cc06"
+    "sha256": "f9defce5110275cafb94c8dde1e5aaa0cd1908b9e1dce6ef461d2b05e2cfa9b8"
   },
   {
     "path": "SPRACHE3/rudoof.wav",
@@ -12589,7 +12589,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/RUFDOOF.flac",
     "file": "english-overlay/SPRACHE3/rudoof.wav",
-    "sha256": "8869a7d8bf1637af513f93e03a7e32c6128fff13071fe4292337a66cc7824e69"
+    "sha256": "99da8f98f3300ff76cfa03bca0a9b6b640ce8a7a18289ddddec71eddcfb6acdb"
   },
   {
     "path": "SPRACHE3/strum.wav",
@@ -12599,7 +12599,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STURM.flac",
     "file": "english-overlay/SPRACHE3/strum.wav",
-    "sha256": "cb1e88c17f291b3319ee9c3137cdb21fcef0e531afd755ec6a66a623a1e5a876"
+    "sha256": "044bac7b676e62b2e08651a37f7ad31518c63c3e3c48df2f62ecb952abc5d61c"
   },
   {
     "path": "SPRACHE3/strumvor.wav",
@@ -12609,6 +12609,6 @@
     "edition": "English",
     "source": "speech/SPRACHE3/STURMVOR.flac",
     "file": "english-overlay/SPRACHE3/strumvor.wav",
-    "sha256": "b119f3587dc933b4073bf745c13e37177ae958c566a4c12b466cac7470fa54ca"
+    "sha256": "53e517fc99b95a65ec38eb12fc021788668f6ef3263194da661b2487c42e400b"
   }
 ]

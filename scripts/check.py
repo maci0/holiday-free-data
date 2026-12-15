@@ -15,6 +15,7 @@ from PIL import IcoImagePlugin, Image, ImageChops, ImageFilter, ImageStat
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
 from control_art import hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
+from english import SPEECH_ALIASES
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
@@ -496,10 +497,16 @@ def main() -> None:
     for plan in sorted((ROOT / "speech").glob("*.json")):
         for clip in json.loads(plan.read_text()):
             assert clip["path"] not in dialogue and clip["text"].strip(), clip
+            assert Path(clip["path"]).parent.name[-1] == str(clip["voice"]), clip
             dialogue[clip["path"]] = clip["text"]
     speech_rows = [row for row in rows if row["path"].startswith(("SPRACHE","SPRADEU"))]
     assert {row["path"] for row in speech_rows} == set(dialogue)
-    assert all(row.get("source","").startswith("speech/") for row in speech_rows)
+    speech_by_path = {row["path"]: row for row in speech_rows}
+    for path, row in speech_by_path.items():
+        master = SPEECH_ALIASES.get(path, path)
+        assert row["source"] == (Path("speech") / master).with_suffix(".flac").as_posix(), path
+        assert dialogue[path] == dialogue[master], path
+        assert row["sha256"] == speech_by_path[master]["sha256"], path
     media = []
     intro_audio = {}
     effect_digests: dict[str, dict[str, bytes]] = {"SOUND": {}, "SOUNDLO": {}}
@@ -637,9 +644,10 @@ def main() -> None:
                     if row["path"] in dialogue:
                         assert .5 <= audio.getnframes()/audio.getframerate() <= 20, path
                         frames = audio.readframes(audio.getnframes())
-                        assert min(frames) > 0 and max(frames) < 255, path
-                        assert max(frames)-min(frames) >= 35, path
-                        assert any(abs(sample - 128) > 3 for sample in frames[:audio.getframerate() // 2 + 1]), path
+                        low, high = min(frames), max(frames)
+                        assert max(128 - low, high - 128) <= 94, path
+                        assert high - low >= 35, path
+                        assert any(abs(sample - 128) > 3 for sample in frames[:audio.getframerate() // 5 + 1]), path
                     else:
                         name = path.stem.lower()
                         assert name in EFFECT_DURATIONS and path.parent.name in effect_digests, path
