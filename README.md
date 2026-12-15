@@ -2,6 +2,8 @@
 
 Replacement asset drafts for the German and English editions of [Holiday Island](https://github.com/maci0/holidaydecomp). The pack uses new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
 
+The [remaster roadmap](ROADMAP.md) separates asset replacements, offline build tools and changes that need game or playback code.
+
 ## In-game screenshots
 
 | [Bay Resort · English](screenshots/hd-bay-en.png) | [River Gardens · German](screenshots/hd-gardens-de.png) |
