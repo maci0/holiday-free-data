@@ -241,14 +241,16 @@ def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, sc
 def auction_button(scale: int, *, pressed: bool = False, primary: bool = False) -> Image.Image:
     if pressed:
         rim, shade, glint = "#654a37", "#2a1e19", "#a17c54"
-        colors = ("#212523", "#39443d", "#2d3733")
+        colors = ("#1b2623", "#213630", "#283f36")
     elif primary:
         rim, shade, glint = "#c7985e", "#142c25", "#ebc990"
-        colors = ("#3e695f", "#284c44", "#18362f")
+        colors = ("#36554f", "#24453f", "#18342e")
     else:
         rim, shade, glint = "#aa7d4c", "#291813", "#dfb485"
-        colors = ("#694839", "#4e3025", "#301e19")
+        colors = ("#533a34", "#412820", "#2e1d18")
     button = gradient((102*scale, 26*scale), *colors)
+    grain = ImageOps.colorize(control_face((102, 26), scale, "steel").convert("L"), "#152520", "#6e7353")
+    button = Image.blend(button, grain, .13)
     sheen = Image.radial_gradient("L").resize(button.size, Image.Resampling.BICUBIC).point(
         lambda value: max(0, 14 - value // 10)
     )
@@ -262,6 +264,9 @@ def auction_button(scale: int, *, pressed: bool = False, primary: bool = False) 
     for x in (2, 99):
         draw.line((x*scale, 4*scale, x*scale, 20*scale), fill=shade, width=scale)
         draw.line((x*scale, 3*scale, x*scale, 8*scale), fill=glint, width=max(1, scale//2))
+    for x in (5, 96):
+        draw.ellipse(scaled_bounds((x-1, 11, x+1, 13), scale), fill="#33251a")
+        draw.arc(scaled_bounds((x-1, 11, x+1, 13), scale), 175, 290, fill=glint, width=max(1, scale//2))
     return button
 
 
@@ -269,13 +274,21 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
     width, height = size
     if name == "AUKTLEIS":
         image = gradient((width*scale, height*scale), "#38605c", "#234743", "#152e2b")
+        grain = ImageOps.colorize(control_face(size, scale, "steel").convert("L"), "#142820", "#54735f")
+        image = Image.blend(image, grain, .18)
         draw = ImageDraw.Draw(image)
         for y, color in ((0, "#be9663"), (14, "#785536"), (15, "#281a16")):
             draw.rectangle(scaled_bounds((16, y, 339, y), scale), fill=color)
-        for left, right in ((27, 110), (230, 312)):
-            draw.rectangle(scaled_bounds((left, 7, right, 7), scale), fill="#668273")
+        for left, right in ((26, 103), (237, 311)):
+            for y, color in ((4, "#22423b"), (7, "#9c845b"), (10, "#173c34")):
+                draw.rectangle(scaled_bounds((left, y, right, y), scale), fill=color)
             for x in (left, right):
-                draw.ellipse(scaled_bounds((x-1, 6, x+1, 8), scale), fill="#bca06b")
+                draw.polygon([(a*scale, b*scale) for a, b in ((x-2,7), (x,5), (x+2,7), (x,9))],
+                             fill="#d1a96c")
+        for x in (114, 225):
+            draw.ellipse(scaled_bounds((x-2, 6, x+2, 9), scale), fill="#6e573a")
+            draw.arc(scaled_bounds((x-2, 6, x+2, 9), scale), 180, 288,
+                     fill="#dab887", width=max(1, scale//2))
         image.paste(close_icon((16, 16), scale), (0, 0))
         return image
     if name == "AUKTKNOP":
@@ -319,9 +332,13 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
     for x in (307, 328):
         draw.line((x*scale, 12*scale, x*scale, 53*scale), fill="#39271d", width=max(1, scale//2))
         draw.line(((x+1)*scale, 12*scale, (x+1)*scale, 53*scale), fill="#a17a50", width=max(1, scale//2))
-    for y in (25, 32, 39):
-        draw.polygon([(x*scale, v*scale) for x, v in
-                      ((317, y-3), (321, y), (317, y+3), (313, y))], fill="#4c3527", outline="#c69a66")
+    draw.rounded_rectangle(scaled_bounds((310, 13, 325, 52), scale), radius=3*scale,
+                           fill="#36251d", outline="#bb9263", width=max(1, scale//2))
+    for y in (22, 32, 42):
+        draw.ellipse(scaled_bounds((314, y-3, 321, y+3), scale), fill="#50382a", outline="#6f553a")
+        draw.ellipse(scaled_bounds((315, y-2, 320, y+2), scale), fill="#8e6b43")
+        draw.arc(scaled_bounds((315, y-2, 320, y+2), scale), 181, 290,
+                 fill="#e8bd83", width=max(1, scale//2))
     for x in (5, 188, 333):
         for y in (6, 56):
             draw.ellipse(scaled_bounds((x-1, y-1, x+1, y+1), scale), fill="#2e2114")

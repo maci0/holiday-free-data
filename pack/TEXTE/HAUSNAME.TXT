@@ -4,11 +4,11 @@ Riffbungalow
 Eiskiosk
 Grillstand
 Pavilloncafé
-Tennisplatz
+Fußball
+Tennis
+Alter Park
 Freibad
-Grillpavillon
-Sportpavillon
-Marinahütte
+Radverleih
 Flussbrücke
 Dünenpalme
 Hafenbungalow
@@ -21,8 +21,8 @@ Dünencafé
 Fischbude
 Souvenirkiosk
 Bäckerei
-Gartenpavillon
-Strandspielplatz
+Rundflüge
+Strandkörbe
 Buchtterrasse
 Offroad-Verleih
 Luxusautoverleih
@@ -32,7 +32,7 @@ Stonehenge
 Baustelle
 Kraftwerk
 Kläranlage
-Strandbühne
+Strandwacht
 Freiheitsstatue
 Feriengäste
 Schiefer Turm
@@ -55,7 +55,7 @@ Terrassenhotel
 Inselpension
 Paradieshotel
 Resort der Königin
-Strandmode
+Juwelier
 Strandplatz
 Obststand
 Eiffelturm
@@ -63,17 +63,17 @@ Glasbistro
 Grandrestaurant
 Markthalle
 Hotelpool
-Sportanlage
+Minigolf
 Meeresclub
 Dschungelclub
 Einkaufszentrum
 Inselzoo
 Wasserpark
-Feinkostladen
-Botanischer Garten
-Strandkarussell
-Amphitheater
-Seefahrtsmuseum
+Champagnerbar
+Spielhalle
+Casino
+Disco
+Theater
 Blumenbeet
 Brunnenplatz
 Palmenhain
@@ -123,7 +123,7 @@ Mode-Laufsteg
 Mode-Laufsteg
 Inselkönigin
 Inselkönigin
-Pyramide
+Maya-Pyramide
 Brandenburger Tor
 ***
 Dünenzeltplatz
@@ -132,11 +132,11 @@ Riffbungalow
 Eiskiosk
 Grillstand
 Pavilloncafé
+Fußballplatz
 Tennisplatz
+Park am Teich
 Freibad
-Grillpavillon
-Sportpavillon
-Marinahütte
+Fahrradverleih
 Flussbrücke
 Dünenpalme
 Hafenbungalow
@@ -149,8 +149,8 @@ Dünencafé
 Fischbude
 Souvenirkiosk
 Bäckerei
-Gartenpavillon
-Strandspielplatz
+Heli-Rundflüge
+Strandkörbe
 Buchtterrasse
 Offroad-Verleih
 Luxusautoverleih
@@ -160,7 +160,7 @@ Stonehenge
 Baustelle
 Kraftwerk
 Kläranlage
-Strandbühne
+Rettungsturm
 Freiheitsstatue
 Feriengäste
 Schiefer Turm
@@ -183,7 +183,7 @@ Terrassenhotel
 Inselpension
 Paradieshotel
 Resort der Königin
-Strandmode
+Inseljuwelier
 Strandplatz
 Obststand
 Eiffelturm
@@ -191,17 +191,17 @@ Glasbistro
 Grandrestaurant
 Markthalle
 Hotelpool
-Sportanlage
+Insel-Minigolf
 Meeresclub
 Dschungelclub
 Einkaufszentrum
 Inselzoo
 Wasserpark
-Feinkostladen
-Botanischer Garten
-Strandkarussell
-Amphitheater
-Schifffahrtsmuseum
+Champagnerbar
+Video-Spielhalle
+Roulette-Casino
+Neon-Disco
+Inseltheater
 Blumenbeet
 Brunnenplatz
 Palmenhain
@@ -251,6 +251,6 @@ Mode-Laufsteg
 Mode-Laufsteg
 Inselkönigin
 Inselkönigin
-Pyramide
+Maya-Pyramide
 Brandenburger Tor
 ***

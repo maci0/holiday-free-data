@@ -2,7 +2,7 @@
   {
     "path": "SPRADEU1/FLUGAB.WAV",
     "voice": 1,
-    "text": "Ein Flugzeugunglück wurde gemeldet."
+    "text": "Ein Flugzeugabsturz hat das Gelände am Flughafen verwüstet."
   },
   {
     "path": "SPRADEU1/MSHONACH.WAV",
@@ -22,92 +22,92 @@
   {
     "path": "SPRADEU1/NEUGEB1.WAV",
     "voice": 1,
-    "text": "Das neue Herrenhaus ist eröffnet."
+    "text": "Neu im Baumenü: Herrenhaus."
   },
   {
     "path": "SPRADEU1/NEUGEB10.WAV",
     "voice": 1,
-    "text": "Das neue Grandrestaurant empfängt jetzt Gäste."
+    "text": "Neu im Baumenü: Grandrestaurant."
   },
   {
     "path": "SPRADEU1/NEUGEB11.WAV",
     "voice": 1,
-    "text": "Der Inselzoo ist eröffnet."
+    "text": "Neu im Baumenü: Inselzoo."
   },
   {
     "path": "SPRADEU1/NEUGEB12.WAV",
     "voice": 1,
-    "text": "Der neue Wasserpark hat eröffnet."
+    "text": "Neu im Baumenü: Wasserpark."
   },
   {
     "path": "SPRADEU1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "Der Flugplatz mit Hangar hat den Betrieb aufgenommen."
+    "text": "Neu im Baumenü: Hangarflugplatz."
   },
   {
     "path": "SPRADEU1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "Der Regionalflughafen ist für den Flugverkehr geöffnet."
+    "text": "Neu im Baumenü: Regionalflughafen."
   },
   {
     "path": "SPRADEU1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "Der Inselflughafen hat den Betrieb aufgenommen."
+    "text": "Neu im Baumenü: Inselflughafen."
   },
   {
     "path": "SPRADEU1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "Der Fernflughafen ist jetzt in Betrieb."
+    "text": "Neu im Baumenü: Fernflughafen."
   },
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
     "voice": 1,
-    "text": "Am neuen Fährterminal legen jetzt Fähren an."
+    "text": "Neu im Baumenü: Fährterminal."
   },
   {
     "path": "SPRADEU1/NEUGEB18.WAV",
     "voice": 1,
-    "text": "Der Großhafen ist eröffnet."
+    "text": "Neu im Baumenü: Großhafen."
   },
   {
     "path": "SPRADEU1/NEUGEB2.WAV",
     "voice": 1,
-    "text": "Die neue Ferienvilla empfängt jetzt Gäste."
+    "text": "Im Baumenü gibt es jetzt die Ferienvilla."
   },
   {
     "path": "SPRADEU1/NEUGEB3.WAV",
     "voice": 1,
-    "text": "Das Grandhotel Deco hat eröffnet."
+    "text": "Neu im Baumenü: Grandhotel Deco."
   },
   {
     "path": "SPRADEU1/NEUGEB4.WAV",
     "voice": 1,
-    "text": "Das Königshotel hat eröffnet."
+    "text": "Neu im Baumenü: Königshotel."
   },
   {
     "path": "SPRADEU1/NEUGEB5.WAV",
     "voice": 1,
-    "text": "Das Paradieshotel hat eröffnet."
+    "text": "Neu im Baumenü: Paradieshotel."
   },
   {
     "path": "SPRADEU1/NEUGEB6.WAV",
     "voice": 1,
-    "text": "Das Resort der Königin ist eröffnet."
+    "text": "Neu im Baumenü: Resort der Königin."
   },
   {
     "path": "SPRADEU1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "Der Meeresclub ist eröffnet."
+    "text": "Neu im Baumenü: Meeresclub."
   },
   {
     "path": "SPRADEU1/NEUGEB8.WAV",
     "voice": 1,
-    "text": "Der Dschungelclub ist eröffnet."
+    "text": "Neu im Baumenü: Dschungelclub."
   },
   {
     "path": "SPRADEU1/NEUGEB9.WAV",
     "voice": 1,
-    "text": "Das neue Einkaufszentrum hat eröffnet."
+    "text": "Neu im Baumenü: Einkaufszentrum."
   },
   {
     "path": "SPRADEU1/SAgeldwe.wav",
@@ -117,7 +117,7 @@
   {
     "path": "SPRADEU1/STRASS.WAV",
     "voice": 1,
-    "text": "Die Inselstraße ist wieder frei."
+    "text": "Ein Sabotageversuch an der Straße wurde gerade noch verhindert."
   },
   {
     "path": "SPRADEU1/SURFSTAT.WAV",
@@ -142,7 +142,7 @@
   {
     "path": "SPRADEU1/bigbenn.wav",
     "voice": 1,
-    "text": "Big Ben ist versteigert."
+    "text": "Big Ben ist verkauft. In London werden die Nächte ruhiger."
   },
   {
     "path": "SPRADEU1/bigbenv.wav",
@@ -187,7 +187,7 @@
   {
     "path": "SPRADEU1/erdvor.wav",
     "voice": 1,
-    "text": "Das Erdbeben ist vorbei. Die Schäden werden geprüft."
+    "text": "Nach dem schweren Erdbeben gibt es jetzt Entwarnung."
   },
   {
     "path": "SPRADEU1/explos.wav",
@@ -232,7 +232,7 @@
   {
     "path": "SPRADEU1/oelvor.wav",
     "voice": 1,
-    "text": "Der Ölteppich in der Bucht ist eingedämmt."
+    "text": "Die Tiere können aufatmen. Der Ölteppich wurde beseitigt."
   },
   {
     "path": "SPRADEU1/oster.wav",
@@ -252,7 +252,7 @@
   {
     "path": "SPRADEU1/piraniSZ.wav",
     "voice": 1,
-    "text": "Piranhas wurden rechtzeitig entdeckt."
+    "text": "Ein Anschlag mit Piranhas wurde gerade noch verhindert."
   },
   {
     "path": "SPRADEU1/poolunf.wav",
@@ -262,17 +262,17 @@
   {
     "path": "SPRADEU1/pyramid.wav",
     "voice": 1,
-    "text": "Ab jetzt kann für die Pyramide geboten werden."
+    "text": "Die Versteigerung der Maya-Pyramide läuft. Gebote sind jetzt möglich."
   },
   {
     "path": "SPRADEU1/pyramidn.wav",
     "voice": 1,
-    "text": "Die Pyramide ist versteigert."
+    "text": "Die Maya-Pyramide ist verkauft. Weitere Verkäufe sind im Gespräch."
   },
   {
     "path": "SPRADEU1/pyramidv.wav",
     "voice": 1,
-    "text": "Die Pyramide kommt als Nächstes zur Versteigerung."
+    "text": "Eine Maya-Pyramide kommt unter den Hammer. Archäologen sind besorgt."
   },
   {
     "path": "SPRADEU1/ratte.wav",
@@ -282,12 +282,12 @@
   {
     "path": "SPRADEU1/rufdoof.wav",
     "voice": 1,
-    "text": "Die Hotelleitung steht in der Kritik."
+    "text": "Der Besitzer eines Ferienresorts steht in der Kritik."
   },
   {
     "path": "SPRADEU1/rutsch.wav",
     "voice": 1,
-    "text": "Nach einem Erdrutsch ist die Zufahrt zum Flugplatz gesperrt."
+    "text": "Mit Schmierseife wurde eine Landebahn sabotiert."
   },
   {
     "path": "SPRADEU1/sabauSZ.wav",
@@ -297,7 +297,7 @@
   {
     "path": "SPRADEU1/sabent.wav",
     "voice": 1,
-    "text": "Eine verdächtige Person wurde festgenommen."
+    "text": "Die Polizei hat einen Saboteur beim Anschlagsversuch gefasst."
   },
   {
     "path": "SPRADEU1/sabombSZ.wav",
@@ -332,7 +332,7 @@
   {
     "path": "SPRADEU1/schmier.wav",
     "voice": 1,
-    "text": "Die Startbahn ist gereinigt und wieder frei."
+    "text": "Die Schmierseife auf der Landebahn wurde entfernt."
   },
   {
     "path": "SPRADEU1/sphinx.wav",
@@ -367,12 +367,12 @@
   {
     "path": "SPRADEU1/stink.wav",
     "voice": 1,
-    "text": "Starker Geruch stört den Hotelbetrieb."
+    "text": "Urlaubsgäste klagen über einen üblen Geruch."
   },
   {
     "path": "SPRADEU1/stinknic.wav",
     "voice": 1,
-    "text": "Die belästigenden Gerüche sind beseitigt."
+    "text": "Die Polizei hat die Stinkbombenserie aufgeklärt."
   },
   {
     "path": "SPRADEU1/stone.wav",
@@ -392,7 +392,7 @@
   {
     "path": "SPRADEU1/strkaput.wav",
     "voice": 1,
-    "text": "Die Strecke ist beschädigt und bleibt gesperrt."
+    "text": "Einige Inselstraßen sind in sehr schlechtem Zustand."
   },
   {
     "path": "SPRADEU1/sturm.wav",
@@ -402,7 +402,7 @@
   {
     "path": "SPRADEU1/sturmvor.wav",
     "voice": 1,
-    "text": "Die Sturmflut ist vorüber."
+    "text": "Die Sturmflut an der Küste ist vorüber."
   },
   {
     "path": "SPRADEU1/surfver.wav",
@@ -427,7 +427,7 @@
   {
     "path": "SPRADEU1/urlauber.wav",
     "voice": 1,
-    "text": "Die Insel erwartet neue Feriengäste."
+    "text": "Ein Hotelier meldet einen Gästerekord."
   },
   {
     "path": "SPRADEU1/zum1.wav",
@@ -457,7 +457,7 @@
   {
     "path": "SPRADEU2/BIGBENN.WAV",
     "voice": 2,
-    "text": "Big Ben ist versteigert."
+    "text": "Big Ben hat einen Käufer. Bald schläft London besser."
   },
   {
     "path": "SPRADEU2/BIGBENV.WAV",
@@ -502,7 +502,7 @@
   {
     "path": "SPRADEU2/ERDVOR.WAV",
     "voice": 2,
-    "text": "Das Erdbeben ist vorbei. Die Schäden werden geprüft."
+    "text": "Das Erdbeben ist vorbei. Der Schaden geht in die Millionen."
   },
   {
     "path": "SPRADEU2/EXPLOS.WAV",
@@ -512,7 +512,7 @@
   {
     "path": "SPRADEU2/FLUGAB.WAV",
     "voice": 2,
-    "text": "Ein Flugzeugunglück wurde gemeldet."
+    "text": "Nach einem Flugzeugabsturz ist das Flughafengelände verwüstet."
   },
   {
     "path": "SPRADEU2/FREI.WAV",
@@ -567,92 +567,92 @@
   {
     "path": "SPRADEU2/NEUGEB1.WAV",
     "voice": 2,
-    "text": "Das neue Herrenhaus ist eröffnet."
+    "text": "Neu in der Bauauswahl: Herrenhaus."
   },
   {
     "path": "SPRADEU2/NEUGEB10.WAV",
     "voice": 2,
-    "text": "Das neue Grandrestaurant empfängt jetzt Gäste."
+    "text": "Neu in der Bauauswahl: Grandrestaurant."
   },
   {
     "path": "SPRADEU2/NEUGEB11.WAV",
     "voice": 2,
-    "text": "Der Inselzoo ist eröffnet."
+    "text": "Neu in der Bauauswahl: Inselzoo."
   },
   {
     "path": "SPRADEU2/NEUGEB12.WAV",
     "voice": 2,
-    "text": "Der neue Wasserpark hat eröffnet."
+    "text": "Neu in der Bauauswahl: Wasserpark."
   },
   {
     "path": "SPRADEU2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "Der Flugplatz mit Hangar hat den Betrieb aufgenommen."
+    "text": "Neu in der Bauauswahl: Hangarflugplatz."
   },
   {
     "path": "SPRADEU2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "Der Regionalflughafen ist für den Flugverkehr geöffnet."
+    "text": "Neu in der Bauauswahl: Regionalflughafen."
   },
   {
     "path": "SPRADEU2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "Der Inselflughafen hat den Betrieb aufgenommen."
+    "text": "Neu in der Bauauswahl: Inselflughafen."
   },
   {
     "path": "SPRADEU2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "Der Fernflughafen ist jetzt in Betrieb."
+    "text": "Neu in der Bauauswahl: Fernflughafen."
   },
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
     "voice": 2,
-    "text": "Am neuen Fährterminal legen jetzt Fähren an."
+    "text": "Neu in der Bauauswahl: Fährterminal."
   },
   {
     "path": "SPRADEU2/NEUGEB18.WAV",
     "voice": 2,
-    "text": "Der Großhafen ist eröffnet."
+    "text": "Neu in der Bauauswahl: Großhafen."
   },
   {
     "path": "SPRADEU2/NEUGEB2.WAV",
     "voice": 2,
-    "text": "Die neue Ferienvilla empfängt jetzt Gäste."
+    "text": "Neu in der Bauauswahl: Ferienvilla."
   },
   {
     "path": "SPRADEU2/NEUGEB3.WAV",
     "voice": 2,
-    "text": "Das Grandhotel Deco hat eröffnet."
+    "text": "Neu in der Bauauswahl: Grandhotel Deco."
   },
   {
     "path": "SPRADEU2/NEUGEB4.WAV",
     "voice": 2,
-    "text": "Das Königshotel hat eröffnet."
+    "text": "Neu in der Bauauswahl: Königshotel."
   },
   {
     "path": "SPRADEU2/NEUGEB5.WAV",
     "voice": 2,
-    "text": "Das Paradieshotel hat eröffnet."
+    "text": "Neu in der Bauauswahl: Paradieshotel."
   },
   {
     "path": "SPRADEU2/NEUGEB6.WAV",
     "voice": 2,
-    "text": "Das Resort der Königin ist eröffnet."
+    "text": "Neu in der Bauauswahl: Resort der Königin."
   },
   {
     "path": "SPRADEU2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "Der Meeresclub ist eröffnet."
+    "text": "Neu in der Bauauswahl: Meeresclub."
   },
   {
     "path": "SPRADEU2/NEUGEB8.WAV",
     "voice": 2,
-    "text": "Der Dschungelclub ist eröffnet."
+    "text": "Neu in der Bauauswahl: Dschungelclub."
   },
   {
     "path": "SPRADEU2/NEUGEB9.WAV",
     "voice": 2,
-    "text": "Das neue Einkaufszentrum hat eröffnet."
+    "text": "Neu in der Bauauswahl: Einkaufszentrum."
   },
   {
     "path": "SPRADEU2/OELPEST.WAV",
@@ -662,7 +662,7 @@
   {
     "path": "SPRADEU2/OELVOR.WAV",
     "voice": 2,
-    "text": "Der Ölteppich in der Bucht ist eingedämmt."
+    "text": "Die Küste ist wieder sauber. Die Arbeiten sind abgeschlossen."
   },
   {
     "path": "SPRADEU2/OSTER.WAV",
@@ -682,7 +682,7 @@
   {
     "path": "SPRADEU2/PIRANISZ.WAV",
     "voice": 2,
-    "text": "Piranhas wurden rechtzeitig entdeckt."
+    "text": "Ein Sabotageversuch am Hotelpool wurde vereitelt."
   },
   {
     "path": "SPRADEU2/POOLUNF.WAV",
@@ -692,22 +692,22 @@
   {
     "path": "SPRADEU2/PYARAMID.WAV",
     "voice": 2,
-    "text": "Ab jetzt kann für die Pyramide geboten werden."
+    "text": "Die Gebote für die Maya-Pyramide laufen. Archäologen protestieren."
   },
   {
     "path": "SPRADEU2/PYRAMID.WAV",
     "voice": 2,
-    "text": "Ab jetzt kann für die Pyramide geboten werden."
+    "text": "Die Gebote für die Maya-Pyramide laufen. Archäologen protestieren."
   },
   {
     "path": "SPRADEU2/PYRAMIDN.WAV",
     "voice": 2,
-    "text": "Die Pyramide ist versteigert."
+    "text": "Die Maya-Pyramide hat einen Käufer. Forscher sehen den Verkauf kritisch."
   },
   {
     "path": "SPRADEU2/PYRAMIDV.WAV",
     "voice": 2,
-    "text": "Die Pyramide kommt als Nächstes zur Versteigerung."
+    "text": "Auf dem Immobilienmarkt ist jetzt eine Maya-Pyramide im Angebot."
   },
   {
     "path": "SPRADEU2/RATTE.WAV",
@@ -717,12 +717,12 @@
   {
     "path": "SPRADEU2/RUFDOOF.WAV",
     "voice": 2,
-    "text": "Die Hotelleitung steht in der Kritik."
+    "text": "Gegen einen Resortbesitzer wurden schwere Vorwürfe erhoben."
   },
   {
     "path": "SPRADEU2/RUTSCH.WAV",
     "voice": 2,
-    "text": "Nach einem Erdrutsch ist die Zufahrt zum Flugplatz gesperrt."
+    "text": "Jemand hat die Startbahn mit Schmierseife sabotiert."
   },
   {
     "path": "SPRADEU2/SABAUSZ.WAV",
@@ -732,7 +732,7 @@
   {
     "path": "SPRADEU2/SABENT.WAV",
     "voice": 2,
-    "text": "Eine verdächtige Person wurde festgenommen."
+    "text": "Ein gesuchter Saboteur sitzt jetzt in Polizeigewahrsam."
   },
   {
     "path": "SPRADEU2/SABOMBSZ.WAV",
@@ -772,7 +772,7 @@
   {
     "path": "SPRADEU2/SCHMIER.WAV",
     "voice": 2,
-    "text": "Die Startbahn ist gereinigt und wieder frei."
+    "text": "Die Landebahn ist wieder frei. Die Schmierseife ist beseitigt."
   },
   {
     "path": "SPRADEU2/SPHINX.WAV",
@@ -807,12 +807,12 @@
   {
     "path": "SPRADEU2/STINK.WAV",
     "voice": 2,
-    "text": "Starker Geruch stört den Hotelbetrieb."
+    "text": "In einem bekannten Ferienresort stinkt es gewaltig."
   },
   {
     "path": "SPRADEU2/STINKNIC.WAV",
     "voice": 2,
-    "text": "Die belästigenden Gerüche sind beseitigt."
+    "text": "Die Ermittlungen zu den Stinkbomben sind abgeschlossen."
   },
   {
     "path": "SPRADEU2/STONE.WAV",
@@ -832,12 +832,12 @@
   {
     "path": "SPRADEU2/STRASS.WAV",
     "voice": 2,
-    "text": "Die Inselstraße ist wieder frei."
+    "text": "Bei einem Anschlag auf die Inselstraße wurde ein Saboteur gefasst."
   },
   {
     "path": "SPRADEU2/STRKAPUT.WAV",
     "voice": 2,
-    "text": "Die Strecke ist beschädigt und bleibt gesperrt."
+    "text": "Die Insel prüft, wie ihre beschädigten Straßen saniert werden können."
   },
   {
     "path": "SPRADEU2/STURM.WAV",
@@ -847,7 +847,7 @@
   {
     "path": "SPRADEU2/STURMVOR.WAV",
     "voice": 2,
-    "text": "Die Sturmflut ist vorüber."
+    "text": "Die Sturmflut ist vorbei. Die Aufräumarbeiten beginnen."
   },
   {
     "path": "SPRADEU2/SURFSTAT.WAV",
@@ -882,7 +882,7 @@
   {
     "path": "SPRADEU2/URLAUBER.WAV",
     "voice": 2,
-    "text": "Die Insel erwartet neue Feriengäste."
+    "text": "Ein Inselhotel hatte dieses Jahr besonders viele Gäste."
   },
   {
     "path": "SPRADEU2/ZUM1.WAV",
@@ -912,7 +912,7 @@
   {
     "path": "SPRADEU3/BIGBENN.WAV",
     "voice": 3,
-    "text": "Big Ben ist versteigert."
+    "text": "Big Ben hat einen neuen Besitzer. London hört schon die Stille."
   },
   {
     "path": "SPRADEU3/BIGBENV.WAV",
@@ -957,7 +957,7 @@
   {
     "path": "SPRADEU3/ERDVOR.WAV",
     "voice": 3,
-    "text": "Das Erdbeben ist vorbei. Die Schäden werden geprüft."
+    "text": "Das Beben der Stärke sechs ist endlich vorbei."
   },
   {
     "path": "SPRADEU3/EXPLOS.WAV",
@@ -967,7 +967,7 @@
   {
     "path": "SPRADEU3/FLUGAB.WAV",
     "voice": 3,
-    "text": "Ein Flugzeugunglück wurde gemeldet."
+    "text": "Ein Flugzeugabsturz hat die Debatte um die Landebahn neu entfacht."
   },
   {
     "path": "SPRADEU3/FREI.WAV",
@@ -1022,92 +1022,92 @@
   {
     "path": "SPRADEU3/NEUGEB1.WAV",
     "voice": 3,
-    "text": "Das neue Herrenhaus ist eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Herrenhaus."
   },
   {
     "path": "SPRADEU3/NEUGEB10.WAV",
     "voice": 3,
-    "text": "Das neue Grandrestaurant empfängt jetzt Gäste."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Grandrestaurant."
   },
   {
     "path": "SPRADEU3/NEUGEB11.WAV",
     "voice": 3,
-    "text": "Der Inselzoo ist eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Inselzoo."
   },
   {
     "path": "SPRADEU3/NEUGEB12.WAV",
     "voice": 3,
-    "text": "Der neue Wasserpark hat eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Wasserpark."
   },
   {
     "path": "SPRADEU3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "Der Flugplatz mit Hangar hat den Betrieb aufgenommen."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Hangarflugplatz."
   },
   {
     "path": "SPRADEU3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "Der Regionalflughafen ist für den Flugverkehr geöffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Regionalflughafen."
   },
   {
     "path": "SPRADEU3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "Der Inselflughafen hat den Betrieb aufgenommen."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Inselflughafen."
   },
   {
     "path": "SPRADEU3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "Der Fernflughafen ist jetzt in Betrieb."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Fernflughafen."
   },
   {
     "path": "SPRADEU3/NEUGEB17.WAV",
     "voice": 3,
-    "text": "Am neuen Fährterminal legen jetzt Fähren an."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Fährterminal."
   },
   {
     "path": "SPRADEU3/NEUGEB18.WAV",
     "voice": 3,
-    "text": "Der Großhafen ist eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Großhafen."
   },
   {
     "path": "SPRADEU3/NEUGEB2.WAV",
     "voice": 3,
-    "text": "Die neue Ferienvilla empfängt jetzt Gäste."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Ferienvilla."
   },
   {
     "path": "SPRADEU3/NEUGEB3.WAV",
     "voice": 3,
-    "text": "Das Grandhotel Deco hat eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Grandhotel Deco."
   },
   {
     "path": "SPRADEU3/NEUGEB4.WAV",
     "voice": 3,
-    "text": "Das Königshotel hat eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Königshotel."
   },
   {
     "path": "SPRADEU3/NEUGEB5.WAV",
     "voice": 3,
-    "text": "Das Paradieshotel hat eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Paradieshotel."
   },
   {
     "path": "SPRADEU3/NEUGEB6.WAV",
     "voice": 3,
-    "text": "Das Resort der Königin ist eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Resort der Königin."
   },
   {
     "path": "SPRADEU3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "Der Meeresclub ist eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Meeresclub."
   },
   {
     "path": "SPRADEU3/NEUGEB8.WAV",
     "voice": 3,
-    "text": "Der Dschungelclub ist eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Dschungelclub."
   },
   {
     "path": "SPRADEU3/NEUGEB9.WAV",
     "voice": 3,
-    "text": "Das neue Einkaufszentrum hat eröffnet."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Einkaufszentrum."
   },
   {
     "path": "SPRADEU3/OELPEST.WAV",
@@ -1117,7 +1117,7 @@
   {
     "path": "SPRADEU3/OELVOR.WAV",
     "voice": 3,
-    "text": "Der Ölteppich in der Bucht ist eingedämmt."
+    "text": "Die Umweltgruppe meldet: Der Ölteppich vor der Küste ist beseitigt."
   },
   {
     "path": "SPRADEU3/OSTER.WAV",
@@ -1137,7 +1137,7 @@
   {
     "path": "SPRADEU3/PIRANISZ.WAV",
     "voice": 3,
-    "text": "Piranhas wurden rechtzeitig entdeckt."
+    "text": "Piranhas im Hotelpool. Der Sabotageversuch wurde rechtzeitig entdeckt."
   },
   {
     "path": "SPRADEU3/POOLUNF.WAV",
@@ -1147,22 +1147,22 @@
   {
     "path": "SPRADEU3/PYARAMID.WAV",
     "voice": 3,
-    "text": "Ab jetzt kann für die Pyramide geboten werden."
+    "text": "Die Maya-Pyramide ist jetzt zur Auktion freigegeben. Wer bietet mit?"
   },
   {
     "path": "SPRADEU3/PYRAMID.WAV",
     "voice": 3,
-    "text": "Ab jetzt kann für die Pyramide geboten werden."
+    "text": "Die Maya-Pyramide ist jetzt zur Auktion freigegeben. Wer bietet mit?"
   },
   {
     "path": "SPRADEU3/PYRAMIDN.WAV",
     "voice": 3,
-    "text": "Die Pyramide ist versteigert."
+    "text": "Die Maya-Pyramide hat einen neuen Besitzer. Nächster Halt: die Karibik."
   },
   {
     "path": "SPRADEU3/PYRAMIDV.WAV",
     "voice": 3,
-    "text": "Die Pyramide kommt als Nächstes zur Versteigerung."
+    "text": "Die nächste Auktion hat ein ungewöhnliches Los: eine Maya-Pyramide."
   },
   {
     "path": "SPRADEU3/RATTE.WAV",
@@ -1172,12 +1172,12 @@
   {
     "path": "SPRADEU3/RUFDOOF.WAV",
     "voice": 3,
-    "text": "Die Hotelleitung steht in der Kritik."
+    "text": "Vorwürfe gegen einen Resortbesitzer erschüttern die Hotelbranche."
   },
   {
     "path": "SPRADEU3/RUTSCH.WAV",
     "voice": 3,
-    "text": "Nach einem Erdrutsch ist die Zufahrt zum Flugplatz gesperrt."
+    "text": "Die Polizei ermittelt, wie Schmierseife auf die Landebahn kam."
   },
   {
     "path": "SPRADEU3/SABAUSZ.WAV",
@@ -1187,7 +1187,7 @@
   {
     "path": "SPRADEU3/SABENT.WAV",
     "voice": 3,
-    "text": "Eine verdächtige Person wurde festgenommen."
+    "text": "Ein Saboteur wurde nach einem vereitelten Anschlag gefasst."
   },
   {
     "path": "SPRADEU3/SABOMBSZ.WAV",
@@ -1227,7 +1227,7 @@
   {
     "path": "SPRADEU3/SCHMIER.WAV",
     "voice": 3,
-    "text": "Die Startbahn ist gereinigt und wieder frei."
+    "text": "Die Startbahn wurde gereinigt und wieder freigegeben."
   },
   {
     "path": "SPRADEU3/SPHINX.WAV",
@@ -1262,12 +1262,12 @@
   {
     "path": "SPRADEU3/STINK.WAV",
     "voice": 3,
-    "text": "Starker Geruch stört den Hotelbetrieb."
+    "text": "Der Gestank vertreibt bereits erste Urlaubsgäste."
   },
   {
     "path": "SPRADEU3/STINKNIC.WAV",
     "voice": 3,
-    "text": "Die belästigenden Gerüche sind beseitigt."
+    "text": "Die Polizei hat den Täter der Stinkbombenserie gefasst."
   },
   {
     "path": "SPRADEU3/STONE.WAV",
@@ -1287,12 +1287,12 @@
   {
     "path": "SPRADEU3/STRASS.WAV",
     "voice": 3,
-    "text": "Die Inselstraße ist wieder frei."
+    "text": "Die Polizei verhinderte einen Anschlag auf die Straße."
   },
   {
     "path": "SPRADEU3/STRKAPUT.WAV",
     "voice": 3,
-    "text": "Die Strecke ist beschädigt und bleibt gesperrt."
+    "text": "An mehreren Stellen muss das Straßennetz dringend repariert werden."
   },
   {
     "path": "SPRADEU3/STURM.WAV",
@@ -1302,7 +1302,7 @@
   {
     "path": "SPRADEU3/STURMVOR.WAV",
     "voice": 3,
-    "text": "Die Sturmflut ist vorüber."
+    "text": "Die Küste kann aufatmen. Das schwere Unwetter ist vorüber."
   },
   {
     "path": "SPRADEU3/SURFSTAT.WAV",
@@ -1337,7 +1337,7 @@
   {
     "path": "SPRADEU3/URLAUBER.WAV",
     "voice": 3,
-    "text": "Die Insel erwartet neue Feriengäste."
+    "text": "Ein Hotelier freut sich über steigende Besucherzahlen."
   },
   {
     "path": "SPRADEU3/ZUM1.WAV",

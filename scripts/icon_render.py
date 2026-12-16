@@ -261,14 +261,21 @@ def tools(m: Badge, name):
         for i in range(3):
             m.rod("sand", -8.9+i*2.65, -6.72-i*.71, -7.1+i*2.65, -7.20-i*.71, .31, 1.09)
     elif name == "demolish":
-        for i in range(3):
-            m.bar("tile", "rim", -6+i*3.3, -7+i%2*2.9, 6.1, 2.75)
-        m.rod("walnut", -3, 5, 7, -7, 3.1, 2)
-        m.rod("steel", -8, 1, 2, 9, 5, 3)
-        m.rod("tin", -8, 1, -6.5, 2.2, 5.8, 3.4)
-        m.rod("rim", 3.9, -3.28, 6.75, -6.7, 3.32, 2.22)
-        m.rivet(-2, 5, 4.18, .79)
-        m.rod("silver", -7.55, .63, -4.18, 3.43, .31, 4.25)
+        for x, y, angle in ((-5.8, -7, -.08), (-1, -8.4, .25), (-3.9, -3.9, .37)):
+            m.bar("tile", "rim", 0, 0, 6.05, 2.8, 0, 1.55,
+                  Matrix.Translation((x, y, 0)) @ turn(angle))
+        frame = turn(-.55)
+        m.taper("walnut", (-1.48, -10.3, .1), (1.48, 5.9, 2.95), (.86, .984), frame)
+        m.bar("leather", "rim", 0, -7.2, 3.12, 5.45, .3, 2.85, frame)
+        for y in (-9.18, -8.3, -7.43, -6.56, -5.68):
+            m.plate("rim", 0, y, 2.32, .24, 3.17, .13, frame)
+        head = [(-8.05, 3.6), (5.65, 3.6), (7.04, 4.6), (7.04, 8.12),
+                (5.66, 9.34), (-8.04, 9.34), (-8.84, 8.6), (-8.84, 4.3)]
+        m.prism("gunmetal", head, .9, 4.17, frame)
+        m.bar("tin", "steel", -6.64, 6.43, 4.48, 6.17, 1.07, 3.75, frame)
+        m.bar("silver", "gunmetal", 5.64, 6.44, 3.28, 5.1, 1, 3.44, frame)
+        m.plate("gunmetal", 0, 6.45, 3.54, 2.1, 4.16, .34, frame)
+        m.plate("gold-edge", 0, 6.4, 2.58, .78, 4.5, .12, frame)
     elif name == "dining":
         m.disc("steel", 6.19, depth=.75)
         m.disc("paper", 5.91, .58, depth=.56)
@@ -302,22 +309,28 @@ def tools(m: Badge, name):
                 m.beam("white", p*.997, q*.997, 1.02)
                 sphere(m, "white", p*.997, (.51, .51, .51), IDENTITY)
     elif name == "leisure":
-        m.rod("walnut", -3, -8, 2, 5, 1.4)
-        sphere(m, "sand", (-2, -7, -1), (7.5, 2.17, 0.55), IDENTITY)
-        m.rod("brass", -7, -7.5, 4, -7.5, 0.4, -0.6)
-        for i in range(8):
-            a = i * math.pi / 8
-            b = a + math.pi / 8
-            m.prism(
-                "scarlet" if i % 2 else "paper",
-                [(0, 1), (10 * math.cos(a), 1 + 7 * math.sin(a)), (10 * math.cos(b), 1 + 7 * math.sin(b))],
-                1,
-                2.2,
-                turn(-0.23),
-            )
-            m.beam("paper", (0, 1.16, 2.21), (9.6*math.cos(a), 1+6.73*math.sin(a), 2.21),
-                   .25, turn(-.23))
-        m.disc("brass", 0.8, 2, 1.8, 8)
+        m.frustum("rim", (0, 0), -.35, .72, 7.01, 6.88, 64)
+        m.frustum("sand", (0, 0), .7, 1.15, 6.83, 6.55, 64)
+        m.beam("walnut", (0, 0, 1), (0, 0, 12.65), .92)
+        count = 8
+        for panel in range(count):
+            color = "scarlet" if panel % 2 else "paper"
+            start = math.tau * panel / count
+            angles = [start + math.tau * i / (count*10) for i in range(11)]
+            radii = (.0, .3, .58, .8, 1)
+            points = [(9.7*r*math.cos(a), 9.7*r*math.sin(a),
+                       12.35 - 5.5*r**1.6 + .28*r*math.sin(i*math.pi/10))
+                      for r in radii for i, a in enumerate(angles)]
+            faces = [(p, p+11, p+12, p+1) for p in range(len(points)-11) if p%11 < 10]
+            m.solid(color, points, faces, smooth=True)
+            for row in range(len(radii)-1):
+                m.beam("paper", points[row*11], points[(row+1)*11], .17)
+            for i in range(10):
+                a, b = points[-11+i], points[-10+i]
+                m.beam("cloth" if color == "scarlet" else "sand", a, b, .19)
+                m.solid(color, [a, b, (b[0], b[1], b[2]-.83), (a[0], a[1], a[2]-.83)],
+                        [(0, 1, 2, 3)], smooth=True)
+        sphere(m, "brass", (0, 0, 12.45), (.78, .78, .45), IDENTITY)
     elif name == "path":
         for w, mat, z in [(5, "sand", 0), (3.6, "asphalt", 1)]:
             m.prism(
@@ -342,22 +355,37 @@ def tools(m: Badge, name):
     elif name == "rental":
         car(m)
     elif name == "plane":
-        t = turn(-0.68)
-        sphere(m, "paper", (0, 0, 1), (2, 10, 2.1), t)
-        for i in (-1, 1):
-            m.prism("tin", [(0, 3), (10 * i, -1), (10 * i, -3.2), (0, -1)], 0, 1.2, t)
-            m.prism("scarlet", [(0, -5), (4 * i, -8), (4 * i, -9.6), (0, -8.6)], 1, 2.5, t)
-            sphere(m, "ocean", (5 * i, 1, 0.35), (0.86, 2.3, 1), t)
-            sphere(m, "tin", (5*i, 1.57, .59), (.85, .57, .83), t)
-            m.beam("silver", (i*1.8, 2.03, 1.17), (i*8.86, -.77, 1.17), .33, t)
-            m.beam("steel", (i*2, -.29, 1.2), (i*8.1, -2.32, 1.2), .135, t)
-            m.beam("paper", (i*5, 1.46, 1.24), (i*5, -.52, 1.31), .24, t)
-        m.plate("ocean", 0, 6.1, 3.2, 1.7, 2.2, 0.6, t)
-        for i in (-1, 1):
-            m.plate("tile", 9 * i, -1.9, 1.65, 2.2, 1.21, 0.3, t)
-            for j in range(5):
-                m.frustum("ocean", (i * 1.34, 3 - j * 1.37), 2.32, 2.7, 0.28, 0.28, 12, t)
-    elif name in ("harbor", "sailboat"):
+        frame = turn(-.62)
+        fuselage = ((-10, .26), (-8.8, .79), (-6.1, 1.25), (-3.4, 1.86), (5.5, 1.96),
+                    (7.74, 1.8), (9.3, 1.23), (10.32, .51), (10.46, .13))
+        m.loft("white", [[(r*math.cos(a*math.tau/48), y, 1.9+r*math.sin(a*math.tau/48))
+                          for a in range(48)] for y, r in fuselage], frame)
+        m.prism("ocean", [(-1.2, 6.07), (1.2, 6.07), (.96, 7.79),
+                          (0, 8.06), (-.96, 7.79)], 3.46, 3.79, frame)
+        for side in (-1, 1):
+            wing = [(side*x, y) for x, y in ((0, 2.52), (10.2, -1.95), (10.31, -3.36), (0, -.88))]
+            m.prism("steel", wing, -.05, .62, frame)
+            m.prism("silver", wing, .6, .94, frame)
+            m.prism("scarlet", [(side*x, y) for x, y in ((7.82, -.9), (10.2, -1.95),
+                                                         (10.31, -3.36), (7.87, -2.77))], .92, 1.2, frame)
+            tail = [(side*x, y) for x, y in ((0, -5.91), (4.55, -8.45), (4.52, -9.68), (0, -8.68))]
+            m.prism("scarlet", tail, 1.05, 1.93, frame)
+            x = side*4.9
+            for mat, sleeve in (
+                ("ocean", ((.6, .87), (1.35, .8), (1.6, .51))),
+                ("tin", ((-2.74, .53), (-1.35, .75), (.8, .89), (1.18, .84))),
+            ):
+                m.loft(mat, [[(x+r*math.cos(a*math.tau/32), y, r*math.sin(a*math.tau/32)+.59)
+                              for a in range(32)] for y, r in sleeve], frame)
+            for window in range(6):
+                y = 4.1-window*1.33
+                sphere(m, "ocean", (side*1.34, y, 3.27), (.34, .4, .15), frame)
+        m.solid("scarlet", [(0, -9.75, 2), (0, -6.13, 3.35), (0, -8.46, 5.23),
+                            (.43, -8.52, 3.08), (-.43, -8.52, 3.08)],
+                [(0, 2, 3), (2, 1, 3), (0, 4, 2), (2, 4, 1)], frame)
+    elif name == "harbor":
+        ferry(m)
+    elif name == "sailboat":
         stern = [(-8.3, -5.4), (-5.75, -7), (6, -7), (8, -5.35), (10, -2), (-10, -2)]
         m.loft("ocean", [[(x * taper, -4 + (y+4)*taper, z) for x, y in stern]
                          for z, taper in ((-.4, .86), (.32, .94), (1.85, 1), (2.25, .99))], smooth=False)
@@ -370,26 +398,42 @@ def tools(m: Badge, name):
         for i in range(-5, 6):
             m.rod("tin", i*1.86, -1.4, i*1.86, -.48, .13, 2.1)
         m.rod("tin", -9.33, -.48, 9.33, -.48, .14, 2.12)
-        if name == "harbor":
-            m.plate("paper", -1, 1.1, 14, 5.4, 0, 2)
-            for i in range(4):
-                x = i*3.3-6
-                m.bar("ocean", "silver", x, 1.2, 2.6, 2.55, 2, 1)
-                m.plate("sky", x, 1.74, 1.56, .42, 3, .12)
-            for i in (-5, 0):
-                m.plate("tile", i, 5.9, 3, 4)
-                m.plate("ink", i, 7.7, 3.2, 1.4, 1)
-        else:
-            m.plate("walnut", 1, 4, 0.75, 12)
-            for sail, tip, foot, clew in (("paper", (-.1, 10), (-.1, -.1), (-9, -.1)),
-                                         ("scarlet", (2, 8.7), (2, -.1), (9, -.1))):
-                centre = tuple((a+b+c)/3 for a, b, c in zip(tip, foot, clew))
-                m.solid(sail, [(*tip, .8), (*clew, 1), (*foot, 1.17), (*centre, 3.12)],
-                        [(0, 1, 3), (1, 2, 3), (2, 0, 3)], smooth=True)
-                m.beam("gold-edge", (*tip, .82), (*clew, 1.02), .31)
-                m.beam("rim", (*clew, 1.03), (*foot, 1.2), .34)
+        m.plate("walnut", 1, 4, 0.75, 12)
+        for sail, tip, foot, clew in (("paper", (-.1, 10), (-.1, -.1), (-9, -.1)),
+                                     ("scarlet", (2, 8.7), (2, -.1), (9, -.1))):
+            centre = tuple((a+b+c)/3 for a, b, c in zip(tip, foot, clew))
+            m.solid(sail, [(*tip, .8), (*clew, 1), (*foot, 1.17), (*centre, 3.12)],
+                    [(0, 1, 3), (1, 2, 3), (2, 0, 3)], smooth=True)
+            m.beam("gold-edge", (*tip, .82), (*clew, 1.02), .31)
+            m.beam("rim", (*clew, 1.03), (*foot, 1.2), .34)
     else:
         raise KeyError(name)
+
+
+def ferry(m: Badge) -> None:
+    outline = [(-10.5, -2.5), (-9, -4), (5.5, -4), (8.5, -2.66), (11.4, 0),
+               (8.5, 2.66), (5.5, 4), (-9, 4), (-10.5, 2.5)]
+    m.loft("ocean", [[(x*taper, y*taper, z) for x, y in outline]
+                     for z, taper in ((-1.4, .86), (.05, .94), (2.38, 1))], smooth=False)
+    m.loft("scarlet", [[(x*taper, y*taper, z) for x, y in outline]
+                       for z, taper in ((-.2, .93), (.69, .973))], smooth=False)
+    m.prism("paper", outline, 2.37, 2.96)
+    m.taper("white", (-8.73, -3.19, 2.91), (5.71, 3.19, 5.64), (.94, .92))
+    m.taper("white", (-7.21, -2.8, 5.6), (4.02, 2.8, 7.85), (.92, .9))
+    m.bar("sky", "ocean", -1.53, 0, 10.66, 5.02, 7.84, .48)
+    m.frustum("scarlet", (-4.72, 0), 8.27, 10.59, 1.24, .95, 40)
+    m.frustum("ink", (-4.72, 0), 10.16, 10.68, .99, .96, 40)
+    for side in (-1, 1):
+        m.beam("gold-edge", (-9.2, 3.96*side, 3.1), (5.48, 3.96*side, 3.1), .19)
+        m.beam("tin", (5.48, 3.96*side, 3.1), (11.35, 0, 3.1), .23)
+        for i in range(6):
+            x = -7.53 + 2.19*i
+            m.box("ocean", (x, 2.86*side-.34, 4.06), (x+1.52, 2.86*side+.34, 5.07))
+        for i in range(5):
+            x = -6.53 + 1.91*i
+            m.box("ocean", (x, 2.61*side-.26, 6.56), (x+1.18, 2.61*side+.26, 7.2))
+        sphere(m, "scarlet", (-3, 3.34*side, 5.44), (1.93, .58, .46), IDENTITY)
+        m.beam("paper", (-4.11, 3.51*side, 5.76), (-1.89, 3.51*side, 5.76), .23)
 
 
 def car(m: Badge) -> None:
@@ -512,16 +556,16 @@ def controls(m: Badge, name):
         m.bar("ink", "rim", 0, .66, 2.3, 6.2, 2.6, 1.32)
         sphere(m, "ink", (0, -4.2, 3.2), (1.2, 1.2, .71), IDENTITY)
     elif name == "power":
-        m.prism("rim", [(-1, 10), (7, 10), (1, 2), (8, 2), (-5, -11), (-2, -1), (-8, -1)], 0, 2.6)
-        m.prism(
-            "honey",
-            [(-0.5, 9.5), (5.7, 9.5), (-0.5, 1.3), (6.4, 1.3), (-3.9, -9), (-1, -0.5), (-7, -0.5)],
-            2.6,
-            3.1,
-        )
-        m.rod("gold-edge", -.65, 9.25, 4.31, 9.25, .41, 3.12)
-        m.rod("paper", -2.71, 2.45, -.81, 5.57, .46, 3.12)
-        m.rod("brass", -1.02, 1.13, 6.03, 1.13, .49, 3.12)
+        m.taper("gunmetal", (-7.92, -10.4, -.35), (7.92, 10.4, 1.2), (.95, .94))
+        m.bar("ocean", "steel", 0, 0, 14.54, 18.8, 1.14, 1.18)
+        for x in (-6.18, 6.18):
+            for y in (-8.22, 8.22):
+                m.rivet(x, y, 2.35, .59)
+        bolt = [(-1.7, 8), (4.85, 8), (1.15, 1.3), (5.87, 1.3), (-4.45, -8.12),
+                (-1.77, -.86), (-5.6, -.86)]
+        m.prism("rim", bolt, 2.32, 3.13)
+        m.prism("honey", [(x*.92, y*.95) for x, y in bolt], 3.09, 3.77)
+        m.rod("paper", -1.2, 7.15, 3.44, 7.15, .45, 3.8)
     elif name == "appeal":
         star = []
         for i in range(10):
@@ -558,16 +602,21 @@ def controls(m: Badge, name):
         m.plate("steel", -6, -9, 7, 1.5, 1, 0.55)
     elif name in ("classes", "bars", "growth"):
         if name == "classes":
+            m.bar("paper", "gunmetal", 0, 0, 21.35, 21.35, -.7, 1.38)
             for i, mat in enumerate(("tile", "brass", "pine", "ocean")):
-                x, y = (i%2-.5)*10, (.5-i//2)*10
-                m.bar(mat, "gunmetal", x, y, 8.8, 8.8, 0, 2)
-                m.plate("silver", x, y+2.95, 5.9, .32, 2.02, .14)
+                x, y = (i%2-.5)*9.4, (.5-i//2)*9.4
+                m.bar(mat, "gunmetal", x, y, 8.79, 8.79, .6, 1.74)
+                for row in range(i+1):
+                    m.plate("paper", x, y+(row-i*.5)*1.2, 3.66, .51, 2.34, .17)
         elif name == "bars":
-            for i, mat in enumerate(("lagoon", "tile", "brass")):
-                x, h = (i-1)*6.5, 6+i*6
-                m.bar(mat, "gunmetal", x, -9+h/2, 5.6, h, 0, 2.6)
-                m.plate("silver", x, -9+h*.9, 3.9, .43, 2.62, .16)
-            m.bar("steel", "ink", 0, -9, 20, 1.6)
+            m.bar("ocean", "gunmetal", 0, 0, 21.7, 20.8, -1, 1.6)
+            for y in (-4.7, .26, 5.31):
+                m.plate("steel", 0, y, 18.39, .29, .6, .08)
+            for i, (mat, highlight) in enumerate((("lagoon", "sky"), ("tile", "scarlet"), ("brass", "honey"))):
+                x, h = (i-1)*5.75, 5.7+i*5.15
+                m.bar(mat, "gunmetal", x, -7.75+h/2, 4.9, h, .63, 2.4)
+                m.plate(highlight, x, -7.75+h*.9, 3.05, .54, 3.06, .16)
+            m.bar("paper", "steel", 0, -7.85, 18.5, 1.18, .62, 1)
         else:
             m.plate("paper", 0, 0, 19, 16)
             for y in (-5, 0, 5):
@@ -772,6 +821,11 @@ def render(name: str, path: Path) -> None:
     else:
         enamel_materials()
         scene.camera.data.ortho_scale = 32
+        if name in {"harbor", "leisure"}:
+            scene.camera.rotation_euler = Euler((1.24 if name == "leisure" else 1.18, 0, -.25))
+            centre = Vector((0, 0, 5.5))
+            scene.camera.location = centre + scene.camera.rotation_euler.to_matrix() @ Vector((0, 0, 100))
+            scene.objects["sun"].rotation_euler = Vector((-3, -4, 7)).to_track_quat("Z", "Y").to_euler()
         if name == "rental":
             scene.camera.rotation_euler = Euler((1.12, 0, -.48))
             scene.camera.location = Vector((0, 0, 2.8)) + scene.camera.rotation_euler.to_matrix() @ Vector((0, 0, 100))

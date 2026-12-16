@@ -5,7 +5,7 @@ from PIL import Image
 
 from art_export import save_gallery
 from commercial_art import sized_cutouts
-from sports_art import SPORTS_ATLAS_HEIGHT, SPORTS_SLOTS, facility_tiles, sports_position
+from sports_art import SPORTS_ATLAS_HEIGHT, SPORTS_GROUPS, facility_tiles, sports_position
 
 LANDSCAPE_CUTOUTS = {76: 0, 77: 1, 78: 5, 87: 9}
 LANDSCAPE_SQUARES = (77, 78)
@@ -30,10 +30,10 @@ def landscape_artwork(art: Path, *, scale: int = 1) -> tuple[dict[int, Image.Ima
         gallery.alpha_composite(ornaments, ((width-ornaments.width)//2, sports.height))
         save_gallery(gallery, art / "sports-landscaping.webp")
     tiles = []
-    for size, kinds in enumerate((tuple(SPORTS_SLOTS)[:4], tuple(SPORTS_SLOTS)[4:], tuple(PARK_SLOTS)), 1):
+    for size, kinds in enumerate((*SPORTS_GROUPS, tuple(PARK_SLOTS)), 1):
         position = landscape_position if size == 3 else sports_position
         for index, kind in enumerate(kinds):
-            for frame, tile in enumerate(facility_tiles(sports, size, index, scale=scale)):
+            for frame, tile in enumerate(facility_tiles(sports, size, index, len(kinds), scale=scale)):
                 x, y = position(kind, frame)
                 tiles.append((x, y, tile))
     return sized_cutouts(ornaments, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, 2, scale=scale), tiles

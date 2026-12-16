@@ -2,7 +2,7 @@
   {
     "path": "SPRACHE1/FLUGAB.WAV",
     "voice": 1,
-    "text": "A plane crash has been reported."
+    "text": "A plane crash devastated the area around the airport."
   },
   {
     "path": "SPRACHE1/MSHONACH.WAV",
@@ -22,92 +22,92 @@
   {
     "path": "SPRACHE1/NEUGEB1.WAV",
     "voice": 1,
-    "text": "The new mansion is open."
+    "text": "New in the build menu: Mansion."
   },
   {
     "path": "SPRACHE1/NEUGEB10.WAV",
     "voice": 1,
-    "text": "The Grand Restaurant is now open."
+    "text": "New in the build menu: Grand Restaurant."
   },
   {
     "path": "SPRACHE1/NEUGEB11.WAV",
     "voice": 1,
-    "text": "The island zoo is now open."
+    "text": "New in the build menu: Island zoo."
   },
   {
     "path": "SPRACHE1/NEUGEB12.WAV",
     "voice": 1,
-    "text": "The new water park is open."
+    "text": "New in the build menu: Water park."
   },
   {
     "path": "SPRACHE1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "The hangar airfield is now in operation."
+    "text": "New in the build menu: Hangar airfield."
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "The regional airport is open to flights."
+    "text": "New in the build menu: Regional airport."
   },
   {
     "path": "SPRACHE1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "The island airport hub has opened."
+    "text": "New in the build menu: Island airport hub."
   },
   {
     "path": "SPRACHE1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "The overseas airport is now in service."
+    "text": "New in the build menu: Overseas airport."
   },
   {
     "path": "SPRACHE1/NEUGEB17.WAV",
     "voice": 1,
-    "text": "The ferry terminal is now open."
+    "text": "New in the build menu: Ferry terminal."
   },
   {
     "path": "SPRACHE1/NEUGEB18.WAV",
     "voice": 1,
-    "text": "The grand port is now open."
+    "text": "New in the build menu: Grand port."
   },
   {
     "path": "SPRACHE1/NEUGEB2.WAV",
     "voice": 1,
-    "text": "The new holiday villa is open."
+    "text": "New in the build menu: Holiday villa."
   },
   {
     "path": "SPRACHE1/NEUGEB3.WAV",
     "voice": 1,
-    "text": "The Deco Grand Hotel is now open."
+    "text": "New in the build menu: Deco Grand Hotel."
   },
   {
     "path": "SPRACHE1/NEUGEB4.WAV",
     "voice": 1,
-    "text": "The King's Hotel is now open."
+    "text": "New in the build menu: King's Hotel."
   },
   {
     "path": "SPRACHE1/NEUGEB5.WAV",
     "voice": 1,
-    "text": "The Paradise Hotel is now open."
+    "text": "New in the build menu: Paradise Hotel."
   },
   {
     "path": "SPRACHE1/NEUGEB6.WAV",
     "voice": 1,
-    "text": "The Queen's Resort is now open."
+    "text": "New in the build menu: Queen's Resort."
   },
   {
     "path": "SPRACHE1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "The Marine Club is now open."
+    "text": "New in the build menu: Marine Club."
   },
   {
     "path": "SPRACHE1/NEUGEB8.WAV",
     "voice": 1,
-    "text": "The Jungle Club is now open."
+    "text": "New in the build menu: Jungle Club."
   },
   {
     "path": "SPRACHE1/NEUGEB9.WAV",
     "voice": 1,
-    "text": "The new shopping centre is open."
+    "text": "New in the build menu: Shopping centre."
   },
   {
     "path": "SPRACHE1/SAgeldwe.wav",
@@ -117,7 +117,7 @@
   {
     "path": "SPRACHE1/STRASS.WAV",
     "voice": 1,
-    "text": "Coastal road reopens."
+    "text": "A plot to sabotage an island road was stopped at the last minute."
   },
   {
     "path": "SPRACHE1/SURFSTAT.WAV",
@@ -142,7 +142,7 @@
   {
     "path": "SPRACHE1/bigbenn.wav",
     "voice": 1,
-    "text": "Big Ben has been sold."
+    "text": "Big Ben has sold. London can look forward to quieter nights."
   },
   {
     "path": "SPRACHE1/bigbenv.wav",
@@ -187,7 +187,7 @@
   {
     "path": "SPRACHE1/erdvor.wav",
     "voice": 1,
-    "text": "The earthquake has passed. Damage is being assessed."
+    "text": "The all-clear has been given after the earthquake."
   },
   {
     "path": "SPRACHE1/explos.wav",
@@ -232,7 +232,7 @@
   {
     "path": "SPRACHE1/oelvor.wav",
     "voice": 1,
-    "text": "The oil spill in the bay has been contained."
+    "text": "Wildlife can breathe again. The oil slick has been cleared."
   },
   {
     "path": "SPRACHE1/oster.wav",
@@ -252,7 +252,7 @@
   {
     "path": "SPRACHE1/piraniSZ.wav",
     "voice": 1,
-    "text": "Piranhas were spotted before the swimming pool opened."
+    "text": "A piranha sabotage attempt was stopped just in time."
   },
   {
     "path": "SPRACHE1/poolunf.wav",
@@ -262,17 +262,17 @@
   {
     "path": "SPRACHE1/pyramid.wav",
     "voice": 1,
-    "text": "Bidding is open for the Pyramid."
+    "text": "Bidding is open for the Maya Pyramid. The auction is underway."
   },
   {
     "path": "SPRACHE1/pyramidn.wav",
     "voice": 1,
-    "text": "The Pyramid has been sold."
+    "text": "The Maya Pyramid has sold. There is talk of more sales to come."
   },
   {
     "path": "SPRACHE1/pyramidv.wav",
     "voice": 1,
-    "text": "Coming up for auction: the Pyramid."
+    "text": "A Maya Pyramid is coming up for auction. Archaeologists are worried."
   },
   {
     "path": "SPRACHE1/ratte.wav",
@@ -282,12 +282,12 @@
   {
     "path": "SPRACHE1/rufdoof.wav",
     "voice": 1,
-    "text": "Resort management faces criticism."
+    "text": "A resort owner has come under fire."
   },
   {
     "path": "SPRACHE1/rutsch.wav",
     "voice": 1,
-    "text": "A landslide blocks access to the airfield."
+    "text": "Someone has sabotaged a runway with liquid soap."
   },
   {
     "path": "SPRACHE1/sabauSZ.wav",
@@ -297,7 +297,7 @@
   {
     "path": "SPRACHE1/sabent.wav",
     "voice": 1,
-    "text": "A suspect has been arrested."
+    "text": "Police arrested a saboteur during an attempted attack."
   },
   {
     "path": "SPRACHE1/sabombSZ.wav",
@@ -332,7 +332,7 @@
   {
     "path": "SPRACHE1/schmier.wav",
     "voice": 1,
-    "text": "The runway has been cleaned and reopened."
+    "text": "Crews cleared the liquid soap from the runway."
   },
   {
     "path": "SPRACHE1/sphinx.wav",
@@ -367,12 +367,12 @@
   {
     "path": "SPRACHE1/stink.wav",
     "voice": 1,
-    "text": "A foul smell disrupts the resort."
+    "text": "Holidaymakers are complaining about a foul smell."
   },
   {
     "path": "SPRACHE1/stinknic.wav",
     "voice": 1,
-    "text": "The cleanup has cleared the air at the resort."
+    "text": "Police have solved the stink-bomb attacks."
   },
   {
     "path": "SPRACHE1/stone.wav",
@@ -392,7 +392,7 @@
   {
     "path": "SPRACHE1/strkaput.wav",
     "voice": 1,
-    "text": "The damaged route remains closed."
+    "text": "Several island roads are in poor condition."
   },
   {
     "path": "SPRACHE1/sturm.wav",
@@ -402,7 +402,7 @@
   {
     "path": "SPRACHE1/sturmvor.wav",
     "voice": 1,
-    "text": "The storm surge has passed."
+    "text": "The storm surge that battered the coast has passed."
   },
   {
     "path": "SPRACHE1/surfver.wav",
@@ -427,7 +427,7 @@
   {
     "path": "SPRACHE1/urlauber.wav",
     "voice": 1,
-    "text": "New holiday guests are expected on the island."
+    "text": "A hotelier reports a record number of guests."
   },
   {
     "path": "SPRACHE1/zum1.wav",
@@ -457,7 +457,7 @@
   {
     "path": "SPRACHE2/BIGBENN.WAV",
     "voice": 2,
-    "text": "Big Ben has been sold."
+    "text": "Big Ben has a buyer. Londoners might get some sleep at last."
   },
   {
     "path": "SPRACHE2/BIGBENV.WAV",
@@ -502,7 +502,7 @@
   {
     "path": "SPRACHE2/ERDVOR.WAV",
     "voice": 2,
-    "text": "The earthquake has passed. Damage is being assessed."
+    "text": "The earthquake is over. Damage runs into the millions."
   },
   {
     "path": "SPRACHE2/EXPLOS.WAV",
@@ -512,7 +512,7 @@
   {
     "path": "SPRACHE2/FLUGAB.WAV",
     "voice": 2,
-    "text": "A plane crash has been reported."
+    "text": "The area around the airport was devastated by a plane crash."
   },
   {
     "path": "SPRACHE2/FREI.WAV",
@@ -567,92 +567,92 @@
   {
     "path": "SPRACHE2/NEUGEB1.WAV",
     "voice": 2,
-    "text": "The new mansion is open."
+    "text": "Island builders have a new option: Mansion."
   },
   {
     "path": "SPRACHE2/NEUGEB10.WAV",
     "voice": 2,
-    "text": "The Grand Restaurant is now open."
+    "text": "Island builders have a new option: Grand Restaurant."
   },
   {
     "path": "SPRACHE2/NEUGEB11.WAV",
     "voice": 2,
-    "text": "The island zoo is now open."
+    "text": "Island builders have a new option: Island zoo."
   },
   {
     "path": "SPRACHE2/NEUGEB12.WAV",
     "voice": 2,
-    "text": "The new water park is open."
+    "text": "Island builders have a new option: Water park."
   },
   {
     "path": "SPRACHE2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "The hangar airfield is now in operation."
+    "text": "Island builders have a new option: Hangar airfield."
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "The regional airport is open to flights."
+    "text": "Island builders have a new option: Regional airport."
   },
   {
     "path": "SPRACHE2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "The island airport hub has opened."
+    "text": "Island builders have a new option: Island airport hub."
   },
   {
     "path": "SPRACHE2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "The overseas airport is now in service."
+    "text": "Island builders have a new option: Overseas airport."
   },
   {
     "path": "SPRACHE2/NEUGEB17.WAV",
     "voice": 2,
-    "text": "The ferry terminal is now open."
+    "text": "Island builders have a new option: Ferry terminal."
   },
   {
     "path": "SPRACHE2/NEUGEB18.WAV",
     "voice": 2,
-    "text": "The grand port is now open."
+    "text": "Island builders have a new option: Grand port."
   },
   {
     "path": "SPRACHE2/NEUGEB2.WAV",
     "voice": 2,
-    "text": "The new holiday villa is open."
+    "text": "Island builders have a new option: Holiday villa."
   },
   {
     "path": "SPRACHE2/NEUGEB3.WAV",
     "voice": 2,
-    "text": "The Deco Grand Hotel is now open."
+    "text": "Island builders have a new option: Deco Grand Hotel."
   },
   {
     "path": "SPRACHE2/NEUGEB4.WAV",
     "voice": 2,
-    "text": "The King's Hotel is now open."
+    "text": "Island builders have a new option: King's Hotel."
   },
   {
     "path": "SPRACHE2/NEUGEB5.WAV",
     "voice": 2,
-    "text": "The Paradise Hotel is now open."
+    "text": "Island builders have a new option: Paradise Hotel."
   },
   {
     "path": "SPRACHE2/NEUGEB6.WAV",
     "voice": 2,
-    "text": "The Queen's Resort is now open."
+    "text": "Island builders have a new option: Queen's Resort."
   },
   {
     "path": "SPRACHE2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "The Marine Club is now open."
+    "text": "Island builders have a new option: Marine Club."
   },
   {
     "path": "SPRACHE2/NEUGEB8.WAV",
     "voice": 2,
-    "text": "The Jungle Club is now open."
+    "text": "Island builders have a new option: Jungle Club."
   },
   {
     "path": "SPRACHE2/NEUGEB9.WAV",
     "voice": 2,
-    "text": "The new shopping centre is open."
+    "text": "Island builders have a new option: Shopping centre."
   },
   {
     "path": "SPRACHE2/OELPEST.WAV",
@@ -662,7 +662,7 @@
   {
     "path": "SPRACHE2/OELVOR.WAV",
     "voice": 2,
-    "text": "The oil spill in the bay has been contained."
+    "text": "Crews have finished cleaning up the coast."
   },
   {
     "path": "SPRACHE2/OSTER.WAV",
@@ -682,7 +682,7 @@
   {
     "path": "SPRACHE2/PIRANISZ.WAV",
     "voice": 2,
-    "text": "Piranhas were spotted before the swimming pool opened."
+    "text": "An attempt to sabotage a hotel pool has been foiled."
   },
   {
     "path": "SPRACHE2/POOLUNF.WAV",
@@ -692,22 +692,22 @@
   {
     "path": "SPRACHE2/PYARAMID.WAV",
     "voice": 2,
-    "text": "Bidding is open for the Pyramid."
+    "text": "Bids are open for the Maya Pyramid despite protests from archaeologists."
   },
   {
     "path": "SPRACHE2/PYRAMID.WAV",
     "voice": 2,
-    "text": "Bidding is open for the Pyramid."
+    "text": "Bids are open for the Maya Pyramid despite protests from archaeologists."
   },
   {
     "path": "SPRACHE2/PYRAMIDN.WAV",
     "voice": 2,
-    "text": "The Pyramid has been sold."
+    "text": "The Maya Pyramid has a buyer. Researchers are questioning the sale."
   },
   {
     "path": "SPRACHE2/PYRAMIDV.WAV",
     "voice": 2,
-    "text": "Coming up for auction: the Pyramid."
+    "text": "The latest listing on the property market is a Maya Pyramid."
   },
   {
     "path": "SPRACHE2/RATTE.WAV",
@@ -717,12 +717,12 @@
   {
     "path": "SPRACHE2/RUFDOOF.WAV",
     "voice": 2,
-    "text": "Resort management faces criticism."
+    "text": "A resort owner faces serious accusations."
   },
   {
     "path": "SPRACHE2/RUTSCH.WAV",
     "voice": 2,
-    "text": "A landslide blocks access to the airfield."
+    "text": "A runway has been sabotaged. Someone covered it in liquid soap."
   },
   {
     "path": "SPRACHE2/SABAUSZ.WAV",
@@ -732,7 +732,7 @@
   {
     "path": "SPRACHE2/SABENT.WAV",
     "voice": 2,
-    "text": "A suspect has been arrested."
+    "text": "A wanted saboteur is now in police custody."
   },
   {
     "path": "SPRACHE2/SABOMBSZ.WAV",
@@ -772,7 +772,7 @@
   {
     "path": "SPRACHE2/SCHMIER.WAV",
     "voice": 2,
-    "text": "The runway has been cleaned and reopened."
+    "text": "The runway is open again after a liquid soap attack."
   },
   {
     "path": "SPRACHE2/SPHINX.WAV",
@@ -807,12 +807,12 @@
   {
     "path": "SPRACHE2/STINK.WAV",
     "voice": 2,
-    "text": "A foul smell disrupts the resort."
+    "text": "The drains at a well-known resort stink to high heaven."
   },
   {
     "path": "SPRACHE2/STINKNIC.WAV",
     "voice": 2,
-    "text": "The cleanup has cleared the air at the resort."
+    "text": "Investigators have closed the case on the stink-bomb attacks."
   },
   {
     "path": "SPRACHE2/STONE.WAV",
@@ -832,12 +832,12 @@
   {
     "path": "SPRACHE2/STRASS.WAV",
     "voice": 2,
-    "text": "Coastal road reopens."
+    "text": "A saboteur was caught during an attempt to damage an island road."
   },
   {
     "path": "SPRACHE2/STRKAPUT.WAV",
     "voice": 2,
-    "text": "The damaged route remains closed."
+    "text": "The island is considering repairs to its damaged roads."
   },
   {
     "path": "SPRACHE2/STURM.WAV",
@@ -847,7 +847,7 @@
   {
     "path": "SPRACHE2/STURMVOR.WAV",
     "voice": 2,
-    "text": "The storm surge has passed."
+    "text": "The storm surge is over. Cleanup crews are getting to work."
   },
   {
     "path": "SPRACHE2/SURFSTAT.WAV",
@@ -882,7 +882,7 @@
   {
     "path": "SPRACHE2/URLAUBER.WAV",
     "voice": 2,
-    "text": "New holiday guests are expected on the island."
+    "text": "An island hotel had an exceptionally busy year."
   },
   {
     "path": "SPRACHE2/ZUM1.WAV",
@@ -912,7 +912,7 @@
   {
     "path": "SPRACHE3/BIGBENN.WAV",
     "voice": 3,
-    "text": "Big Ben has been sold."
+    "text": "Big Ben has a new owner. London is already enjoying the quiet."
   },
   {
     "path": "SPRACHE3/BIGBENV.WAV",
@@ -957,7 +957,7 @@
   {
     "path": "SPRACHE3/ERDVOR.WAV",
     "voice": 3,
-    "text": "The earthquake has passed. Damage is being assessed."
+    "text": "The magnitude six earthquake has finally ended."
   },
   {
     "path": "SPRACHE3/EXPLOS.WAV",
@@ -967,7 +967,7 @@
   {
     "path": "SPRACHE3/FLUGAB.WAV",
     "voice": 3,
-    "text": "A plane crash has been reported."
+    "text": "A plane crash has reignited debate over the planned runway."
   },
   {
     "path": "SPRACHE3/FREI.WAV",
@@ -1022,92 +1022,92 @@
   {
     "path": "SPRACHE3/NEUGEB1.WAV",
     "voice": 3,
-    "text": "The new mansion is open."
+    "text": "The plans are ready. Now available to build: Mansion."
   },
   {
     "path": "SPRACHE3/NEUGEB10.WAV",
     "voice": 3,
-    "text": "The Grand Restaurant is now open."
+    "text": "The plans are ready. Now available to build: Grand Restaurant."
   },
   {
     "path": "SPRACHE3/NEUGEB11.WAV",
     "voice": 3,
-    "text": "The island zoo is now open."
+    "text": "The plans are ready. Now available to build: Island zoo."
   },
   {
     "path": "SPRACHE3/NEUGEB12.WAV",
     "voice": 3,
-    "text": "The new water park is open."
+    "text": "The plans are ready. Now available to build: Water park."
   },
   {
     "path": "SPRACHE3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "The hangar airfield is now in operation."
+    "text": "The plans are ready. Now available to build: Hangar airfield."
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "The regional airport is open to flights."
+    "text": "The plans are ready. Now available to build: Regional airport."
   },
   {
     "path": "SPRACHE3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "The island airport hub has opened."
+    "text": "The plans are ready. Now available to build: Island airport hub."
   },
   {
     "path": "SPRACHE3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "The overseas airport is now in service."
+    "text": "The plans are ready. Now available to build: Overseas airport."
   },
   {
     "path": "SPRACHE3/NEUGEB17.WAV",
     "voice": 3,
-    "text": "The ferry terminal is now open."
+    "text": "The plans are ready. Now available to build: Ferry terminal."
   },
   {
     "path": "SPRACHE3/NEUGEB18.WAV",
     "voice": 3,
-    "text": "The grand port is now open."
+    "text": "The plans are ready. Now available to build: Grand port."
   },
   {
     "path": "SPRACHE3/NEUGEB2.WAV",
     "voice": 3,
-    "text": "The new holiday villa is open."
+    "text": "The plans are ready. Now available to build: Holiday villa."
   },
   {
     "path": "SPRACHE3/NEUGEB3.WAV",
     "voice": 3,
-    "text": "The Deco Grand Hotel is now open."
+    "text": "The plans are ready. Now available to build: Deco Grand Hotel."
   },
   {
     "path": "SPRACHE3/NEUGEB4.WAV",
     "voice": 3,
-    "text": "The King's Hotel is now open."
+    "text": "The plans are ready. Now available to build: King's Hotel."
   },
   {
     "path": "SPRACHE3/NEUGEB5.WAV",
     "voice": 3,
-    "text": "The Paradise Hotel is now open."
+    "text": "The plans are ready. Now available to build: Paradise Hotel."
   },
   {
     "path": "SPRACHE3/NEUGEB6.WAV",
     "voice": 3,
-    "text": "The Queen's Resort is now open."
+    "text": "The plans are ready. Now available to build: Queen's Resort."
   },
   {
     "path": "SPRACHE3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "The Marine Club is now open."
+    "text": "The plans are ready. Now available to build: Marine Club."
   },
   {
     "path": "SPRACHE3/NEUGEB8.WAV",
     "voice": 3,
-    "text": "The Jungle Club is now open."
+    "text": "The plans are ready. Now available to build: Jungle Club."
   },
   {
     "path": "SPRACHE3/NEUGEB9.WAV",
     "voice": 3,
-    "text": "The new shopping centre is open."
+    "text": "The plans are ready. Now available to build: Shopping centre."
   },
   {
     "path": "SPRACHE3/OELPEST.WAV",
@@ -1117,7 +1117,7 @@
   {
     "path": "SPRACHE3/OELVOR.WAV",
     "voice": 3,
-    "text": "The oil spill in the bay has been contained."
+    "text": "An environmental group says the coastal cleanup is complete."
   },
   {
     "path": "SPRACHE3/OSTER.WAV",
@@ -1137,7 +1137,7 @@
   {
     "path": "SPRACHE3/PIRANISZ.WAV",
     "voice": 3,
-    "text": "Piranhas were spotted before the swimming pool opened."
+    "text": "Investigators uncovered a plot to put piranhas in a hotel pool."
   },
   {
     "path": "SPRACHE3/POOLUNF.WAV",
@@ -1147,22 +1147,22 @@
   {
     "path": "SPRACHE3/PYARAMID.WAV",
     "voice": 3,
-    "text": "Bidding is open for the Pyramid."
+    "text": "Real estate is triangular today. The Maya Pyramid is open for bids."
   },
   {
     "path": "SPRACHE3/PYRAMID.WAV",
     "voice": 3,
-    "text": "Bidding is open for the Pyramid."
+    "text": "Real estate is triangular today. The Maya Pyramid is open for bids."
   },
   {
     "path": "SPRACHE3/PYRAMIDN.WAV",
     "voice": 3,
-    "text": "The Pyramid has been sold."
+    "text": "The Maya Pyramid has a new owner. Next stop: the Caribbean."
   },
   {
     "path": "SPRACHE3/PYRAMIDV.WAV",
     "voice": 3,
-    "text": "Coming up for auction: the Pyramid."
+    "text": "The auction house has an unusual lot coming up: a Maya Pyramid."
   },
   {
     "path": "SPRACHE3/RATTE.WAV",
@@ -1172,12 +1172,12 @@
   {
     "path": "SPRACHE3/RUFDOOF.WAV",
     "voice": 3,
-    "text": "Resort management faces criticism."
+    "text": "Allegations against a resort owner have shaken fellow hoteliers."
   },
   {
     "path": "SPRACHE3/RUTSCH.WAV",
     "voice": 3,
-    "text": "A landslide blocks access to the airfield."
+    "text": "Police are investigating how liquid soap ended up on a runway."
   },
   {
     "path": "SPRACHE3/SABAUSZ.WAV",
@@ -1187,7 +1187,7 @@
   {
     "path": "SPRACHE3/SABENT.WAV",
     "voice": 3,
-    "text": "A suspect has been arrested."
+    "text": "Police arrested a saboteur after foiling an attack."
   },
   {
     "path": "SPRACHE3/SABOMBSZ.WAV",
@@ -1227,7 +1227,7 @@
   {
     "path": "SPRACHE3/SCHMIER.WAV",
     "voice": 3,
-    "text": "The runway has been cleaned and reopened."
+    "text": "The runway has been cleaned and cleared for takeoff."
   },
   {
     "path": "SPRACHE3/SPHINX.WAV",
@@ -1262,12 +1262,12 @@
   {
     "path": "SPRACHE3/STINK.WAV",
     "voice": 3,
-    "text": "A foul smell disrupts the resort."
+    "text": "The stench is driving some holidaymakers off the island."
   },
   {
     "path": "SPRACHE3/STINKNIC.WAV",
     "voice": 3,
-    "text": "The cleanup has cleared the air at the resort."
+    "text": "Police caught the culprit behind the stink-bomb attacks."
   },
   {
     "path": "SPRACHE3/STONE.WAV",
@@ -1287,12 +1287,12 @@
   {
     "path": "SPRACHE3/STRASS.WAV",
     "voice": 3,
-    "text": "Coastal road reopens."
+    "text": "Police foiled an attempt to sabotage the road."
   },
   {
     "path": "SPRACHE3/STRKAPUT.WAV",
     "voice": 3,
-    "text": "The damaged route remains closed."
+    "text": "Parts of the island road network are badly in need of repair."
   },
   {
     "path": "SPRACHE3/STURM.WAV",
@@ -1302,7 +1302,7 @@
   {
     "path": "SPRACHE3/STURMVOR.WAV",
     "voice": 3,
-    "text": "The storm surge has passed."
+    "text": "The coast can breathe again now that the storm has passed."
   },
   {
     "path": "SPRACHE3/SURFSTAT.WAV",
@@ -1337,7 +1337,7 @@
   {
     "path": "SPRACHE3/URLAUBER.WAV",
     "voice": 3,
-    "text": "New holiday guests are expected on the island."
+    "text": "An island hotelier reports a steady rise in visitors."
   },
   {
     "path": "SPRACHE3/ZUM1.WAV",
@@ -1357,7 +1357,7 @@
   {
     "path": "SPRACHE1/beugeb9.wav",
     "voice": 1,
-    "text": "The new shopping centre is open."
+    "text": "New in the build menu: Shopping centre."
   },
   {
     "path": "SPRACHE1/strum.wav",
@@ -1367,12 +1367,12 @@
   {
     "path": "SPRACHE1/strumvor.wav",
     "voice": 1,
-    "text": "The storm surge has passed."
+    "text": "The storm surge that battered the coast has passed."
   },
   {
     "path": "SPRACHE2/rudoof.wav",
     "voice": 2,
-    "text": "Resort management faces criticism."
+    "text": "A resort owner faces serious accusations."
   },
   {
     "path": "SPRACHE2/strum.wav",
@@ -1382,12 +1382,12 @@
   {
     "path": "SPRACHE2/strumvor.wav",
     "voice": 2,
-    "text": "The storm surge has passed."
+    "text": "The storm surge is over. Cleanup crews are getting to work."
   },
   {
     "path": "SPRACHE3/rudoof.wav",
     "voice": 3,
-    "text": "Resort management faces criticism."
+    "text": "Allegations against a resort owner have shaken fellow hoteliers."
   },
   {
     "path": "SPRACHE3/strum.wav",
@@ -1397,6 +1397,6 @@
   {
     "path": "SPRACHE3/strumvor.wav",
     "voice": 3,
-    "text": "The storm surge has passed."
+    "text": "The coast can breathe again now that the storm has passed."
   }
 ]

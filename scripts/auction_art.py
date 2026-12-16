@@ -1,5 +1,6 @@
 """Draw the auction scene and the patches copied by the Win16 animation."""
 
+from functools import cache
 from math import atan2, cos, degrees, sin
 from pathlib import Path
 
@@ -24,9 +25,9 @@ PALE = "#ffdd93"
 SHADOW = "#302018"
 
 
-def stage_prop(tile: Image.Image, kind: int, frame: int) -> None:
-    scale = 4
-    layer = Image.new("RGBA", (tile.width*scale, tile.height*scale))
+def stage_prop(tile: Image.Image, kind: int, frame: int, output_scale: int) -> None:
+    scale = max(4, output_scale)
+    layer = Image.new("RGBA", (tile.width*scale//output_scale, tile.height*scale//output_scale))
     draw = ImageDraw.Draw(layer)
 
     def box(x: float, y: float, w: float, h: float) -> tuple[int, int, int, int]:
@@ -95,19 +96,19 @@ def stage_prop(tile: Image.Image, kind: int, frame: int) -> None:
         draw.ellipse(box(x-3, 3, 6, 3.5), fill="#ddb26d", outline="#805426", width=scale//2)
         draw.arc(box(x-2.5, 3.2, 5, 2), 188, 315, fill="#fff0b1", width=scale//2)
     layer = layer.resize(tile.size, Image.Resampling.LANCZOS)
-    bounds = (1, 1, tile.width - 1, tile.height - 1)
+    bounds = (output_scale, output_scale, tile.width - output_scale, tile.height - output_scale)
     layer = layer.crop(bounds)
-    tile.paste(layer, (1, 1), layer)
+    tile.paste(layer, (output_scale, output_scale), layer)
 
 
-def decoration(tile: Image.Image, kind: int, frame: int) -> None:
+def decoration(tile: Image.Image, kind: int, frame: int, output_scale: int) -> None:
     if kind >= 3:
-        stage_prop(tile, kind, frame)
+        stage_prop(tile, kind, frame, output_scale)
         return
     if frame == 0:
         return
-    scale = 4
-    w, h = tile.size
+    scale = max(4, output_scale)
+    w, h = tile.width//output_scale, tile.height//output_scale
     original = tile.resize((w*scale, h*scale), Image.Resampling.BICUBIC)
     pose = original.copy()
     draw = ImageDraw.Draw(pose)
@@ -152,12 +153,13 @@ def decoration(tile: Image.Image, kind: int, frame: int) -> None:
             y, height = round(top*scale), round(bottom*scale)-round(top*scale)
             pose.paste(band.resize((w*scale, height), Image.Resampling.BICUBIC), (0, y))
     mask = Image.new("L", tile.size)
+    border = (output_scale, output_scale, tile.width-output_scale-1, tile.height-output_scale-1)
     if kind == 1:
-        ImageDraw.Draw(mask).rectangle((1, 1, w-2, h-2), fill=255)
+        ImageDraw.Draw(mask).rectangle(border, fill=255)
     else:
-        ImageDraw.Draw(mask).rounded_rectangle((1, 1, w-2, h-2), radius=3, fill=255)
-    mask = mask.filter(ImageFilter.GaussianBlur(.43))
-    ImageDraw.Draw(mask).rectangle((0, 0, w-1, h-1), outline=0)
+        ImageDraw.Draw(mask).rounded_rectangle(border, radius=3*output_scale, fill=255)
+    mask = mask.filter(ImageFilter.GaussianBlur(.43*output_scale))
+    ImageDraw.Draw(mask).rectangle((0, 0, tile.width-1, tile.height-1), outline=0, width=output_scale)
     tile.paste(pose.resize(tile.size, Image.Resampling.LANCZOS), mask=mask)
 
 
@@ -183,61 +185,85 @@ def auction_stage(path: Path, scale: int = 1) -> Image.Image:
     return picture
 
 
-def auction_scene(path: Path) -> tuple[Image.Image, Image.Image]:
-    picture = auction_stage(path)
+def stage_fittings(path: Path, scale: int) -> Image.Image:
+    picture = auction_stage(path, scale)
     draw = ImageDraw.Draw(picture)
-    # A mitred frame follows the edges of the lot bitmap at (54, 42, 125, 125).
-    draw.rectangle((47, 35, 187, 174), fill="#2c1b12")
-    draw.rectangle((49, 36, 184, 171), fill="#292f29", outline="#512c1e")
-    draw.polygon(((50, 37), (183, 37), (179, 41), (54, 41)), fill="#c29762")
-    draw.polygon(((50, 37), (54, 41), (54, 167), (50, 170)), fill="#a17648")
-    draw.polygon(((54, 167), (178, 167), (183, 170), (50, 170)), fill="#845431")
-    draw.polygon(((178, 41), (183, 37), (183, 170), (178, 167)), fill="#62452c")
-    draw.rectangle((52, 39, 181, 168), outline="#e3b575")
-    draw.rectangle((53, 41, 179, 167), outline="#211a17")
-    draw.line((50, 38, 181, 38), fill="#f7d59b")
-    draw.line((182, 39, 182, 168), fill="#453221")
-    draw.line((50, 169, 182, 169), fill="#51341f")
-    draw.line((48, 171, 185, 171), fill="#281a17")
 
-    for x, y in ((50, 38), (182, 38), (50, 169), (182, 169)):
-        draw.point((x, y), fill="#ffdc9e")
-    draw.line((52, 170, 181, 170), fill="#9b7045")
+    def bounds(left: int, top: int, right: int, bottom: int) -> tuple[int, int, int, int]:
+        return left*scale, top*scale, (right+1)*scale-1, (bottom+1)*scale-1
 
-    podium = Image.new("RGBA", (48*4, 32*4))
-    def edge(bounds: tuple[int, int, int, int]) -> tuple[int, int, int, int]:
-        left, top, right, bottom = bounds
-        return (left*4, top*4, right*4, bottom*4)
+    def coordinates(*points: tuple[int, int]) -> list[tuple[int, int]]:
+        return [(x*scale, y*scale) for x, y in points]
 
-    lathe = ImageDraw.Draw(podium)
-    lathe.ellipse(edge((1, 23, 47, 31)), fill="#26160fb0")
-    podium = podium.filter(ImageFilter.GaussianBlur(4))
-    lathe = ImageDraw.Draw(podium)
-    lathe.rounded_rectangle(edge((4, 23, 43, 29)), radius=8, fill="#352119")
-    lathe.rounded_rectangle(edge((6, 23, 41, 27)), radius=9, fill="#a4673a")
-    lathe.rounded_rectangle(edge((9, 3, 38, 25)), radius=10, fill="#41271e")
-    podium.paste(gradient((20*4, 27*4), "#ac7247", "#744528", "#44291f").transpose(
-        Image.Transpose.TRANSPOSE), (10*4, 5*4))
-    for x in (11, 15, 33, 36):
-        lathe.line(edge((x, 9, x, 23)), fill="#ad7850" if x < 20 else "#573528", width=3)
-    lathe.rounded_rectangle(edge((16, 10, 31, 23)), radius=7, fill="#5d3928", outline="#c39762", width=3)
-    lathe.ellipse(edge((20, 12, 27, 20)), fill="#342720", outline="#ad895b", width=3)
-    lathe.polygon([(x*4, y*4) for x, y in ((23, 13), (26, 16), (23, 19), (21, 16))], fill="#c49a63")
-    lathe.rounded_rectangle(edge((4, 1, 43, 8)), radius=8, fill="#4b2b1d")
-    lathe.ellipse(edge((4, 0, 43, 6)), fill="#bc8959", outline="#5b3723", width=3)
-    lathe.arc(edge((6, 1, 40, 5)), 172, 337, fill="#e2b080", width=3)
-    lathe.line(edge((7, 26, 28, 26)), fill="#c4925b", width=3)
-    podium = podium.resize((48, 32), Image.Resampling.LANCZOS)
-    picture.paste(podium, (200, 150), podium)
-    draw.rectangle((0, 0, 339, 234), outline="#523925")
-    draw.line((1, 233, 338, 233), fill="#946744")
-    draw.line((1, 234, 338, 234), fill="#26180f")
-    base = picture.copy()
-    for kind, (x, y, w, h) in enumerate(PATCHES):
-        tile = base.crop((x, y, x + w, y + h))
-        decoration(tile, kind, 0)
-        picture.paste(tile, (x, y))
-    return picture, base
+    shadow = Image.new("L", picture.size)
+    ink = ImageDraw.Draw(shadow)
+    ink.rectangle(bounds(47, 38, 188, 177), fill=192)
+    picture.paste("#1d1512", (0, 0, *picture.size), shadow.filter(ImageFilter.GaussianBlur(2*scale)))
+
+    # The 125-pixel lot picture starts at (54, 42) and overwrites the green-black recess.
+    for frame, color in ((0, "#332019"), (1, "#b18254"), (2, "#633c26"), (3, "#b0834c"),
+                         (4, "#deb47a"), (5, "#785935"), (6, "#33231d")):
+        draw.rectangle(bounds(47+frame, 35+frame, 185-frame, 173-frame), fill=color)
+    for points, color in (
+        (((48, 36), (184, 36), (181, 39), (51, 39)), "#c99d66"),
+        (((48, 36), (52, 40), (52, 168), (48, 172)), "#ad8155"),
+        (((184, 36), (181, 39), (181, 169), (184, 172)), "#735438"),
+        (((49, 172), (52, 169), (181, 169), (184, 172)), "#8b613b"),
+    ):
+        draw.polygon(coordinates(*points), fill=color)
+    draw.rectangle(bounds(52, 40, 180, 168), outline="#ebbe78", width=max(1, scale//2))
+    draw.rectangle(bounds(53, 41, 179, 167), fill="#172522", outline="#251916", width=scale)
+    for x, y in ((50, 38), (182, 38), (50, 170), (182, 170)):
+        draw.ellipse(bounds(x-1, y-1, x+1, y+1), fill="#60442b", outline="#e4b977", width=max(1, scale//2))
+        draw.line(coordinates((x-1, y), (x+1, y-1)), fill="#2f231d", width=max(1, scale//3))
+
+    # Restrained brass inlay on the podium and walnut rail keeps the moving paddles legible.
+    for y, color in ((179, "#d49d61"), (180, "#7e442f"), (182, "#351e18"),
+                     (190, "#2c1a16"), (192, "#8f6039"), (193, "#b67c46"),
+                     (229, "#2e1c17"), (232, "#9a6b44"), (234, "#372219")):
+        draw.line(coordinates((1, y), (338, y)), fill=color, width=max(1, scale//2))
+    for x in (8, 94, 170, 246, 331):
+        for y in (192, 232):
+            draw.ellipse(bounds(x-1, y-1, x+1, y+1), fill="#553522")
+            draw.arc(bounds(x-1, y-1, x+1, y+1), 167, 298, fill="#ddad6c", width=max(1, scale//2))
+    for center in (96, 245):
+        for offset, color in ((0, "#996943"), (1, "#3c2920")):
+            y = 219 + offset
+            draw.line(coordinates((center-29, y), (center-8, y), (center, y-4),
+                                   (center+8, y), (center+29, y)), fill=color, width=max(1, scale//2))
+        draw.polygon(coordinates((center-4, 219), (center, 217), (center+4, 219), (center, 221)),
+                     fill="#b8844b")
+    # The gavel animation ends at y=157. Only the stationary face of its plinth is inlaid below it.
+    draw.rounded_rectangle(bounds(205, 158, 241, 178), radius=3*scale,
+                           fill="#542f24", outline="#30201b", width=scale)
+    draw.rounded_rectangle(bounds(209, 160, 237, 175), radius=2*scale,
+                           fill="#754b31", outline="#bc8d52", width=max(1, scale//2))
+    draw.ellipse(bounds(218, 161, 228, 172), fill="#493125", outline="#d3a360", width=max(1, scale//2))
+    draw.polygon(coordinates((220, 166), (223, 163), (226, 166), (223, 170)), fill="#dcb57a")
+    draw.line(coordinates((211, 173), (235, 173)), fill="#563725", width=max(1, scale//2))
+    draw.rectangle(bounds(0, 0, 339, 234), outline="#523925", width=max(1, scale//2))
+    return picture
+
+
+@cache
+def auction_images(path: Path, scale: int) -> tuple[Image.Image, Image.Image]:
+    render = max(4, scale)
+    base = stage_fittings(path, render)
+    if render != scale:
+        base = base.resize((SCENE_SIZE[0]*scale, SCENE_SIZE[1]*scale), Image.Resampling.LANCZOS)
+    picture = base.copy()
+    sheet = Image.new("RGB", (160*scale, 174*scale))
+    for kind, ((x, y, w, h), positions) in enumerate(zip(PATCHES, FRAME_POSITIONS, strict=True)):
+        bounds = (x*scale, y*scale, (x+w)*scale, (y+h)*scale)
+        for frame, (left, top) in enumerate(positions):
+            # The native gavel layout clips two pixels from the rightmost frames.
+            assert left + w <= 162 and top + h <= 174
+            tile = base.crop(bounds)
+            decoration(tile, kind, frame, scale)
+            sheet.paste(tile, (left*scale, top*scale))
+            if frame == 0:
+                picture.paste(tile, (x*scale, y*scale))
+    return picture, sheet
 
 
 PADDLE_SCALE = 8
@@ -261,7 +287,7 @@ def auction_paddles(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     native = Image.new("RGB", size, "black")
     native.paste(ImageOps.invert(mask).convert("RGB"), (0, 0))
 
-    font = ImageFont.truetype("DejaVuSans-Bold.ttf", 11 * scale)
+    font = ImageFont.truetype("DejaVuSans-Bold.ttf", 12 * scale)
     colors = ("#387c76", "#a45140", "#45648b", "#705288", "#966521", "#52723a", "#9a527a", "#3b6989")
     for seat, color in enumerate(colors, 1):
         tile = Image.new("RGB", silhouette.size, "#3e2a20")
@@ -275,6 +301,7 @@ def auction_paddles(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
             draw.line((11*scale, top*scale, 11*scale, (top+3)*scale), fill=PALE, width=scale//2)
         draw.ellipse(box(3, 4, 21, 22), fill=GOLD, outline="#715033", width=scale//2)
         draw.arc(box(3, 4, 21, 22), 158, 303, fill=PALE, width=scale)
+        draw.arc(box(3, 4, 21, 22), 20, 145, fill="#8f6734", width=scale//2)
         enamel = ImageOps.colorize(Image.linear_gradient("L"), color, "#151c1b")
         enamel = enamel.resize((16*scale, 16*scale), Image.Resampling.BICUBIC)
         inset = Image.new("L", enamel.size)
@@ -289,15 +316,7 @@ def auction_paddles(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
 
 
 def auction_art(name: str, size: tuple[int, int], path: Path, *, truecolor: bool = False) -> Image.Image:
-    picture, base = auction_scene(path)
-    sheet = Image.new("RGB", (160, 174))
-    for kind, ((x, y, w, h), positions) in enumerate(zip(PATCHES, FRAME_POSITIONS, strict=True)):
-        for frame, (left, top) in enumerate(positions):
-            # The native gavel layout clips two pixels from the rightmost frames.
-            assert left + w <= sheet.width + 2 and top + h <= sheet.height
-            tile = base.crop((x, y, x + w, y + h))
-            decoration(tile, kind, frame)
-            sheet.paste(tile, (left, top))
+    picture, sheet = auction_images(path, 1)
     result = picture if name == "AUKTBILD" else sheet
     assert result.size == size
     if truecolor:

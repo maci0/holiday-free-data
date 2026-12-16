@@ -74,15 +74,15 @@ Gasexplosion in einer Ferienanlage.*
 Streik unterbricht die Bauarbeiten.*
 Streik unterbricht die Bauarbeiten.*
 Streik unterbricht die Bauarbeiten.*
-Die Hotelleitung steht in der Kritik.*
-Die Hotelleitung steht in der Kritik.*
-Die Hotelleitung steht in der Kritik.*
-Die beschädigte Strecke bleibt gesperrt.*
-Die beschädigte Strecke bleibt gesperrt.*
-Die beschädigte Strecke bleibt gesperrt.*
-Piranhas wurden rechtzeitig entdeckt.*
-Piranhas wurden rechtzeitig entdeckt.*
-Piranhas wurden rechtzeitig entdeckt.*
+Der Besitzer eines Ferienresorts steht in der Kritik.*
+Gegen einen Resortbesitzer wurden schwere Vorwürfe erhoben.*
+Vorwürfe gegen einen Resortbesitzer erschüttern die Hotelbranche.*
+Einige Inselstraßen sind in sehr schlechtem Zustand.*
+Die Insel prüft, wie ihre beschädigten Straßen saniert werden können.*
+An mehreren Stellen muss das Straßennetz dringend repariert werden.*
+Ein Anschlag mit Piranhas wurde gerade noch verhindert.*
+Ein Sabotageversuch am Hotelpool wurde vereitelt.*
+Piranhas im Hotelpool. Der Sabotageversuch wurde rechtzeitig entdeckt.*
 Verdächtige Person hat die Insel verlassen.*
 Verdächtige Person hat die Insel verlassen.*
 Verdächtige Person hat die Insel verlassen.*
@@ -113,12 +113,12 @@ Die Ermittlungen auf der Insel dauern an.*
 Die Surfmeisterschaft hat einen Sponsor.*
 Die Surfmeisterschaft hat einen Sponsor.*
 Die Surfmeisterschaft hat einen Sponsor.*
-Der Ölteppich in der Bucht ist eingedämmt.*
-Der Ölteppich in der Bucht ist eingedämmt.*
-Der Ölteppich in der Bucht ist eingedämmt.*
-Das Erdbeben ist vorbei. Die Schäden werden geprüft.*
-Das Erdbeben ist vorbei. Die Schäden werden geprüft.*
-Das Erdbeben ist vorbei. Die Schäden werden geprüft.*
+Die Tiere können aufatmen. Der Ölteppich wurde beseitigt.*
+Die Küste ist wieder sauber. Die Arbeiten sind abgeschlossen.*
+Die Umweltgruppe meldet: Der Ölteppich vor der Küste ist beseitigt.*
+Nach dem schweren Erdbeben gibt es jetzt Entwarnung.*
+Das Erdbeben ist vorbei. Der Schaden geht in die Millionen.*
+Das Beben der Stärke sechs ist endlich vorbei.*
 Die Inselmeisterschaft kann stattfinden.*
 Die Inselmeisterschaft kann stattfinden.*
 Die Inselmeisterschaft kann stattfinden.*
@@ -131,24 +131,24 @@ Die Übernahme des Ferienbetriebs ist abgeschlossen.*
 Eine Sturmflut trifft die Küste.*
 Eine Sturmflut trifft die Küste.*
 Eine Sturmflut trifft die Küste.*
-Die Sturmflut ist vorüber.*
-Die Sturmflut ist vorüber.*
-Die Sturmflut ist vorüber.*
+Die Sturmflut an der Küste ist vorüber.*
+Die Sturmflut ist vorbei. Die Aufräumarbeiten beginnen.*
+Die Küste kann aufatmen. Das schwere Unwetter ist vorüber.*
 Der Finanzbericht liegt im Inselbüro aus.*
 Der Finanzbericht liegt im Inselbüro aus.*
 Der Finanzbericht liegt im Inselbüro aus.*
-Die Insel erwartet neue Feriengäste.*
-Die Insel erwartet neue Feriengäste.*
-Die Insel erwartet neue Feriengäste.*
-Starker Geruch stört den Hotelbetrieb.*
-Starker Geruch stört den Hotelbetrieb.*
-Starker Geruch stört den Hotelbetrieb.*
+Ein Hotelier meldet einen Gästerekord.*
+Ein Inselhotel hatte dieses Jahr besonders viele Gäste.*
+Ein Hotelier freut sich über steigende Besucherzahlen.*
+Urlaubsgäste klagen über einen üblen Geruch.*
+In einem bekannten Ferienresort stinkt es gewaltig.*
+Der Gestank vertreibt bereits erste Urlaubsgäste.*
 Ratten wurden in einer Ferienanlage gesichtet.*
 Ratten wurden in einer Ferienanlage gesichtet.*
 Ratten wurden in einer Ferienanlage gesichtet.*
-Ein Erdrutsch blockiert die Zufahrt zum Flugplatz.*
-Ein Erdrutsch blockiert die Zufahrt zum Flugplatz.*
-Ein Erdrutsch blockiert die Zufahrt zum Flugplatz.*
+Mit Schmierseife wurde eine Landebahn sabotiert.*
+Jemand hat die Startbahn mit Schmierseife sabotiert.*
+Die Polizei ermittelt, wie Schmierseife auf die Landebahn kam.*
 Versteigerung angekündigt: Sphinx.*
 Versteigerung angekündigt: Sphinx.*
 Versteigerung angekündigt: Sphinx.*
@@ -158,15 +158,15 @@ Die Auktion beginnt. Angebot: Sphinx.*
 &1 erhält den Zuschlag für Sphinx.*
 &1 erhält den Zuschlag für Sphinx.*
 &1 erhält den Zuschlag für Sphinx.*
-Versteigerung angekündigt: Pyramide.*
-Versteigerung angekündigt: Pyramide.*
-Versteigerung angekündigt: Pyramide.*
-Die Auktion beginnt. Angebot: Pyramide.*
-Die Auktion beginnt. Angebot: Pyramide.*
-Die Auktion beginnt. Angebot: Pyramide.*
-&1 erhält den Zuschlag für Pyramide.*
-&1 erhält den Zuschlag für Pyramide.*
-&1 erhält den Zuschlag für Pyramide.*
+Eine Maya-Pyramide kommt unter den Hammer. Archäologen sind besorgt.*
+Auf dem Immobilienmarkt ist jetzt eine Maya-Pyramide im Angebot.*
+Die nächste Auktion hat ein ungewöhnliches Los: eine Maya-Pyramide.*
+Die Versteigerung der Maya-Pyramide läuft. Gebote sind jetzt möglich.*
+Die Gebote für die Maya-Pyramide laufen. Archäologen protestieren.*
+Die Maya-Pyramide ist jetzt zur Auktion freigegeben. Wer bietet mit?*
+&1 ersteigert die Maya-Pyramide. Weitere Verkäufe sind im Gespräch.*
+&1 ersteigert die Maya-Pyramide. Forscher sehen den Verkauf kritisch.*
+&1 ersteigert die Maya-Pyramide. Nächster Halt: die Karibik.*
 Versteigerung angekündigt: Brandenburger Tor.*
 Versteigerung angekündigt: Brandenburger Tor.*
 Versteigerung angekündigt: Brandenburger Tor.*
@@ -182,78 +182,78 @@ Versteigerung angekündigt: Big Ben.*
 Die Auktion beginnt. Angebot: Big Ben.*
 Die Auktion beginnt. Angebot: Big Ben.*
 Die Auktion beginnt. Angebot: Big Ben.*
-&1 erhält den Zuschlag für Big Ben.*
-&1 erhält den Zuschlag für Big Ben.*
-&1 erhält den Zuschlag für Big Ben.*
-Die belästigenden Gerüche sind beseitigt.*
-Die belästigenden Gerüche sind beseitigt.*
-Die belästigenden Gerüche sind beseitigt.*
-Eine verdächtige Person wurde festgenommen.*
-Eine verdächtige Person wurde festgenommen.*
-Eine verdächtige Person wurde festgenommen.*
-Die Startbahn ist gereinigt und wieder frei.*
-Die Startbahn ist gereinigt und wieder frei.*
-Die Startbahn ist gereinigt und wieder frei.*
-Die Inselstraße ist wieder frei.*
-Die Inselstraße ist wieder frei.*
-Die Inselstraße ist wieder frei.*
-Ein Flugzeugunglück wurde gemeldet.*
-Ein Flugzeugunglück wurde gemeldet.*
-Ein Flugzeugunglück wurde gemeldet.*
-Neu eröffnet: Herrenhaus.*
-Neu eröffnet: Herrenhaus.*
-Neu eröffnet: Herrenhaus.*
-Neu eröffnet: Ferienvilla.*
-Neu eröffnet: Ferienvilla.*
-Neu eröffnet: Ferienvilla.*
-Neu eröffnet: Grandhotel Deco.*
-Neu eröffnet: Grandhotel Deco.*
-Neu eröffnet: Grandhotel Deco.*
-Neu eröffnet: Königshotel.*
-Neu eröffnet: Königshotel.*
-Neu eröffnet: Königshotel.*
-Neu eröffnet: Paradieshotel.*
-Neu eröffnet: Paradieshotel.*
-Neu eröffnet: Paradieshotel.*
-Neu eröffnet: Resort der Königin.*
-Neu eröffnet: Resort der Königin.*
-Neu eröffnet: Resort der Königin.*
-Neu eröffnet: Meeresclub.*
-Neu eröffnet: Meeresclub.*
-Neu eröffnet: Meeresclub.*
-Neu eröffnet: Dschungelclub.*
-Neu eröffnet: Dschungelclub.*
-Neu eröffnet: Dschungelclub.*
-Neu eröffnet: Einkaufszentrum.*
-Neu eröffnet: Einkaufszentrum.*
-Neu eröffnet: Einkaufszentrum.*
-Neu eröffnet: Grandrestaurant.*
-Neu eröffnet: Grandrestaurant.*
-Neu eröffnet: Grandrestaurant.*
-Neu eröffnet: Inselzoo.*
-Neu eröffnet: Inselzoo.*
-Neu eröffnet: Inselzoo.*
-Neu eröffnet: Wasserpark.*
-Neu eröffnet: Wasserpark.*
-Neu eröffnet: Wasserpark.*
-Neu eröffnet: Hangarflugplatz.*
-Neu eröffnet: Hangarflugplatz.*
-Neu eröffnet: Hangarflugplatz.*
-Neu eröffnet: Regionalflughafen.*
-Neu eröffnet: Regionalflughafen.*
-Neu eröffnet: Regionalflughafen.*
-Neu eröffnet: Inselflughafen.*
-Neu eröffnet: Inselflughafen.*
-Neu eröffnet: Inselflughafen.*
-Neu eröffnet: Fernflughafen.*
-Neu eröffnet: Fernflughafen.*
-Neu eröffnet: Fernflughafen.*
-Neu eröffnet: Fährterminal.*
-Neu eröffnet: Fährterminal.*
-Neu eröffnet: Fährterminal.*
-Neu eröffnet: Großhafen.*
-Neu eröffnet: Großhafen.*
-Neu eröffnet: Großhafen.*
+&1 ersteigert Big Ben. In London werden die Nächte ruhiger.*
+&1 ersteigert Big Ben. Bald schläft London besser.*
+&1 ersteigert Big Ben. London hört schon die Stille.*
+Die Polizei hat die Stinkbombenserie aufgeklärt.*
+Die Ermittlungen zu den Stinkbomben sind abgeschlossen.*
+Die Polizei hat den Täter der Stinkbombenserie gefasst.*
+Die Polizei hat einen Saboteur beim Anschlagsversuch gefasst.*
+Ein gesuchter Saboteur sitzt jetzt in Polizeigewahrsam.*
+Ein Saboteur wurde nach einem vereitelten Anschlag gefasst.*
+Die Schmierseife auf der Landebahn wurde entfernt.*
+Die Landebahn ist wieder frei. Die Schmierseife ist beseitigt.*
+Die Startbahn wurde gereinigt und wieder freigegeben.*
+Ein Sabotageversuch an der Straße wurde gerade noch verhindert.*
+Bei einem Anschlag auf die Inselstraße wurde ein Saboteur gefasst.*
+Die Polizei verhinderte einen Anschlag auf die Straße.*
+Ein Flugzeugabsturz hat das Gelände am Flughafen verwüstet.*
+Nach einem Flugzeugabsturz ist das Flughafengelände verwüstet.*
+Ein Flugzeugabsturz hat die Debatte um die Landebahn neu entfacht.*
+Neu im Baumenü: Herrenhaus.*
+Neu im Baumenü: Herrenhaus.*
+Neu im Baumenü: Herrenhaus.*
+Neu im Baumenü: Ferienvilla.*
+Neu im Baumenü: Ferienvilla.*
+Neu im Baumenü: Ferienvilla.*
+Neu im Baumenü: Grandhotel Deco.*
+Neu im Baumenü: Grandhotel Deco.*
+Neu im Baumenü: Grandhotel Deco.*
+Neu im Baumenü: Königshotel.*
+Neu im Baumenü: Königshotel.*
+Neu im Baumenü: Königshotel.*
+Neu im Baumenü: Paradieshotel.*
+Neu im Baumenü: Paradieshotel.*
+Neu im Baumenü: Paradieshotel.*
+Neu im Baumenü: Resort der Königin.*
+Neu im Baumenü: Resort der Königin.*
+Neu im Baumenü: Resort der Königin.*
+Neu im Baumenü: Meeresclub.*
+Neu im Baumenü: Meeresclub.*
+Neu im Baumenü: Meeresclub.*
+Neu im Baumenü: Dschungelclub.*
+Neu im Baumenü: Dschungelclub.*
+Neu im Baumenü: Dschungelclub.*
+Neu im Baumenü: Einkaufszentrum.*
+Neu im Baumenü: Einkaufszentrum.*
+Neu im Baumenü: Einkaufszentrum.*
+Neu im Baumenü: Grandrestaurant.*
+Neu im Baumenü: Grandrestaurant.*
+Neu im Baumenü: Grandrestaurant.*
+Neu im Baumenü: Inselzoo.*
+Neu im Baumenü: Inselzoo.*
+Neu im Baumenü: Inselzoo.*
+Neu im Baumenü: Wasserpark.*
+Neu im Baumenü: Wasserpark.*
+Neu im Baumenü: Wasserpark.*
+Neu im Baumenü: Hangarflugplatz.*
+Neu im Baumenü: Hangarflugplatz.*
+Neu im Baumenü: Hangarflugplatz.*
+Neu im Baumenü: Regionalflughafen.*
+Neu im Baumenü: Regionalflughafen.*
+Neu im Baumenü: Regionalflughafen.*
+Neu im Baumenü: Inselflughafen.*
+Neu im Baumenü: Inselflughafen.*
+Neu im Baumenü: Inselflughafen.*
+Neu im Baumenü: Fernflughafen.*
+Neu im Baumenü: Fernflughafen.*
+Neu im Baumenü: Fernflughafen.*
+Neu im Baumenü: Fährterminal.*
+Neu im Baumenü: Fährterminal.*
+Neu im Baumenü: Fährterminal.*
+Neu im Baumenü: Großhafen.*
+Neu im Baumenü: Großhafen.*
+Neu im Baumenü: Großhafen.*
 Gesucht wird ein Sponsor für Miss Holiday.*
 Gesucht wird ein Sponsor für Miss Holiday.*
 Gesucht wird ein Sponsor für Miss Holiday.*

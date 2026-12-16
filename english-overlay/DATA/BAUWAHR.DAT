@@ -4,11 +4,11 @@
     5    7    8    9   10   11   12 Ice cream kiosk           3
     6    7    8    9   10   11   12 Grill stall               4
     7    7    8    9   10   11   12 Pavilion café             5
-    8    7    8    9   10   11   12 Tennis court              6
-    2    7    8    9   10   11   12 Outdoor pool              7
-    3    7    8    9   10   11   12 Grill pavilion            8
-    4    7    8    9   10   11   12 Sports pavilion           9
-    5    7    8    9   10   11   12 Marina hut               10
+    8    7    8    9   10   11   12 Soccer pitch              6
+    2    7    8    9   10   11   12 Tennis court              7
+    3    7    8    9   10   11   12 Pondside park             8
+    4    7    8    9   10   11   12 Swimming pool             9
+    5    7    8    9   10   11   12 Bicycle rental           10
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0
    10    6    7    8    9   10   11 Harbor bungalow          13
@@ -21,8 +21,8 @@
     8    7    8    9   10   11   12 Fish bar                 20
     2    7    8    9   10   11   12 Souvenir stall           21
     3    7    8    9   10   11   12 Bakery                   22
-    4    7    8    9   10   11   12 Garden gazebo            23
-    5    7    8    9   10   11   12 Beach playground         24
+    4    7    8    9   10   11   12 Helicopter tours         23
+    5    7    8    9   10   11   12 Beach chairs             24
    12    4    5    6    7    8    9 Bay terrace              25
    13    4    5    6    7    8    9 4x4 rental               26
    14    4    5    6    7    8    9 Luxury car rental        27
@@ -32,7 +32,7 @@
     0    0    0    0    0    0    0
    12    4    5    6    7    8    9 Power station            32
    13    4    5    6    7    8    9 Sewage plant             33
-    8    7    8    9   10   11   12 Beach bandstand          34
+    8    7    8    9   10   11   12 Lifeguard tower          34
     8    4    5    6    7    8    9 Statue of Liberty        35
     0    0    0    0    0    0    0
    10    4    5    6    7    8    9 Leaning Tower            37
@@ -55,7 +55,7 @@
    13    4    5    6    7    8    9 Budget inn               54
    24    1    1    1    2    3    4 Paradise Hotel           55
    32    1    1    1    1    1    1 Queen's Resort           56
-    3    7    8    9   10   11   12 Beachwear shop           57
+    3    7    8    9   10   11   12 Island jeweller          57
     4    7    8    9   10   11   12 Beach court              58
     5    7    8    9   10   11   12 Produce stand            59
    22    1    1    1    2    3    4 Eiffel Tower             60
@@ -63,17 +63,17 @@
    14    4    5    6    7    8    9 Grand Restaurant         62
     8    4    5    6    7    8    9 Market hall              63
     9    4    5    6    7    8    9 Resort pool              64
-   10    4    5    6    7    8    9 Sports complex           65
+   10    4    5    6    7    8    9 Island mini golf         65
    21    1    1    1    2    3    4 Marine Club              66
    22    1    1    1    2    3    4 Jungle Club              67
    23    1    1    1    2    3    4 Shopping centre          68
    24    1    1    1    2    3    4 Island zoo               69
    18    1    1    1    2    3    4 Water park               70
-    3    7    8    9   10   11   12 Delicatessen             71
-   10    4    5    6    7    8    9 Botanical garden         72
-   11    4    5    6    7    8    9 Seaside carousel         73
-   12    4    5    6    7    8    9 Amphitheatre             74
-   13    4    5    6    7    8    9 Maritime museum          75
+    3    7    8    9   10   11   12 Champagne bar            71
+   10    4    5    6    7    8    9 Video arcade             72
+   11    4    5    6    7    8    9 Roulette casino          73
+   12    4    5    6    7    8    9 Neon disco               74
+   13    4    5    6    7    8    9 Island theatre           75
     8    7    8    9   10   11   12 Flowerbed                76
     8    4    5    6    7    8    9 Fountain court           77
     9    4    5    6    7    8    9 Palm grove               78
@@ -123,7 +123,7 @@
     6    6    7    8    9   10   11 Fashion catwalk         122
     8    6    7    8    9   10   11 Island pageant          123
     8    6    7    8    9   10   11 Island pageant          124
-   14    4    5    6    7    8    9 Pyramid                 125
+   14    4    5    6    7    8    9 Maya Pyramid            125
     8    4    5    6    7    8    9 Brandenburg Gate        126
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0

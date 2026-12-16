@@ -74,15 +74,15 @@ Gas explosion reported at a resort.*
 A strike halts construction work.*
 A strike halts construction work.*
 A strike halts construction work.*
-Resort management faces criticism.*
-Resort management faces criticism.*
-Resort management faces criticism.*
-The damaged route remains closed.*
-The damaged route remains closed.*
-The damaged route remains closed.*
-Piranhas found before the pool opened.*
-Piranhas found before the pool opened.*
-Piranhas found before the pool opened.*
+A resort owner has come under fire.*
+A resort owner faces serious accusations.*
+Allegations against a resort owner have shaken fellow hoteliers.*
+Several island roads are in poor condition.*
+The island is considering repairs to its damaged roads.*
+Parts of the island road network are badly in need of repair.*
+A piranha sabotage attempt was stopped just in time.*
+An attempt to sabotage a hotel pool has been foiled.*
+Investigators uncovered a plot to put piranhas in a hotel pool.*
 Suspect has left the island.*
 Suspect has left the island.*
 Suspect has left the island.*
@@ -113,12 +113,12 @@ The island investigation continues.*
 The surfing championship has a sponsor.*
 The surfing championship has a sponsor.*
 The surfing championship has a sponsor.*
-The oil spill in the bay has been contained.*
-The oil spill in the bay has been contained.*
-The oil spill in the bay has been contained.*
-The earthquake has passed. Damage is being assessed.*
-The earthquake has passed. Damage is being assessed.*
-The earthquake has passed. Damage is being assessed.*
+Wildlife can breathe again. The oil slick has been cleared.*
+Crews have finished cleaning up the coast.*
+An environmental group says the coastal cleanup is complete.*
+The all-clear has been given after the earthquake.*
+The earthquake is over. Damage runs into the millions.*
+The magnitude six earthquake has finally ended.*
 The Island Open has been confirmed.*
 The Island Open has been confirmed.*
 The Island Open has been confirmed.*
@@ -131,24 +131,24 @@ Resort takeover completed.*
 A storm surge is hitting the coast.*
 A storm surge is hitting the coast.*
 A storm surge is hitting the coast.*
-The storm surge has passed.*
-The storm surge has passed.*
-The storm surge has passed.*
+The storm surge that battered the coast has passed.*
+The storm surge is over. Cleanup crews are getting to work.*
+The coast can breathe again now that the storm has passed.*
 The financial report is available at the island office.*
 The financial report is available at the island office.*
 The financial report is available at the island office.*
-New holiday guests are expected on the island.*
-New holiday guests are expected on the island.*
-New holiday guests are expected on the island.*
-A foul smell disrupts the resort.*
-A foul smell disrupts the resort.*
-A foul smell disrupts the resort.*
+A hotelier reports a record number of guests.*
+An island hotel had an exceptionally busy year.*
+An island hotelier reports a steady rise in visitors.*
+Holidaymakers are complaining about a foul smell.*
+The drains at a well-known resort stink to high heaven.*
+The stench is driving some holidaymakers off the island.*
 Rats reported at a resort.*
 Rats reported at a resort.*
 Rats reported at a resort.*
-A landslide blocks access to the airfield.*
-A landslide blocks access to the airfield.*
-A landslide blocks access to the airfield.*
+Someone has sabotaged a runway with liquid soap.*
+A runway has been sabotaged. Someone covered it in liquid soap.*
+Police are investigating how liquid soap ended up on a runway.*
 Sphinx is coming up for auction.*
 Sphinx is coming up for auction.*
 Sphinx is coming up for auction.*
@@ -158,15 +158,15 @@ Auction now open for Sphinx.*
 &1 placed the winning bid for Sphinx.*
 &1 placed the winning bid for Sphinx.*
 &1 placed the winning bid for Sphinx.*
-Pyramid is coming up for auction.*
-Pyramid is coming up for auction.*
-Pyramid is coming up for auction.*
-Auction now open for Pyramid.*
-Auction now open for Pyramid.*
-Auction now open for Pyramid.*
-&1 placed the winning bid for Pyramid.*
-&1 placed the winning bid for Pyramid.*
-&1 placed the winning bid for Pyramid.*
+A Maya Pyramid is coming up for auction. Archaeologists are worried.*
+The latest listing on the property market is a Maya Pyramid.*
+The auction house has an unusual lot coming up: a Maya Pyramid.*
+Bidding is open for the Maya Pyramid. The auction is underway.*
+Bids are open for the Maya Pyramid despite protests from archaeologists.*
+Real estate is triangular today. The Maya Pyramid is open for bids.*
+&1 wins the Maya Pyramid. There is talk of more sales to come.*
+&1 wins the Maya Pyramid. Researchers are questioning the sale.*
+&1 wins the Maya Pyramid. Next stop: the Caribbean.*
 Brandenburg Gate is coming up for auction.*
 Brandenburg Gate is coming up for auction.*
 Brandenburg Gate is coming up for auction.*
@@ -182,78 +182,78 @@ Big Ben is coming up for auction.*
 Auction now open for Big Ben.*
 Auction now open for Big Ben.*
 Auction now open for Big Ben.*
-&1 placed the winning bid for Big Ben.*
-&1 placed the winning bid for Big Ben.*
-&1 placed the winning bid for Big Ben.*
-Resort cleanup clears the air.*
-Resort cleanup clears the air.*
-Resort cleanup clears the air.*
-A suspect has been arrested.*
-A suspect has been arrested.*
-A suspect has been arrested.*
-The runway has been cleaned and reopened.*
-The runway has been cleaned and reopened.*
-The runway has been cleaned and reopened.*
-Coastal road reopens.*
-Coastal road reopens.*
-Coastal road reopens.*
-A plane crash has been reported.*
-A plane crash has been reported.*
-A plane crash has been reported.*
-Now open: Mansion.*
-Now open: Mansion.*
-Now open: Mansion.*
-Now open: Holiday villa.*
-Now open: Holiday villa.*
-Now open: Holiday villa.*
-Now open: Deco Grand Hotel.*
-Now open: Deco Grand Hotel.*
-Now open: Deco Grand Hotel.*
-Now open: King's Hotel.*
-Now open: King's Hotel.*
-Now open: King's Hotel.*
-Now open: Paradise Hotel.*
-Now open: Paradise Hotel.*
-Now open: Paradise Hotel.*
-Now open: Queen's Resort.*
-Now open: Queen's Resort.*
-Now open: Queen's Resort.*
-Now open: Marine Club.*
-Now open: Marine Club.*
-Now open: Marine Club.*
-Now open: Jungle Club.*
-Now open: Jungle Club.*
-Now open: Jungle Club.*
-Now open: Shopping centre.*
-Now open: Shopping centre.*
-Now open: Shopping centre.*
-Now open: Grand Restaurant.*
-Now open: Grand Restaurant.*
-Now open: Grand Restaurant.*
-Now open: Island zoo.*
-Now open: Island zoo.*
-Now open: Island zoo.*
-Now open: Water park.*
-Now open: Water park.*
-Now open: Water park.*
-Now open: Hangar airfield.*
-Now open: Hangar airfield.*
-Now open: Hangar airfield.*
-Now open: Regional airport.*
-Now open: Regional airport.*
-Now open: Regional airport.*
-Now open: Island airport hub.*
-Now open: Island airport hub.*
-Now open: Island airport hub.*
-Now open: Overseas airport.*
-Now open: Overseas airport.*
-Now open: Overseas airport.*
-Now open: Ferry terminal.*
-Now open: Ferry terminal.*
-Now open: Ferry terminal.*
-Now open: Grand port.*
-Now open: Grand port.*
-Now open: Grand port.*
+&1 wins Big Ben. London can look forward to quieter nights.*
+&1 wins Big Ben. Londoners might get some sleep at last.*
+&1 wins Big Ben. London is already enjoying the quiet.*
+Police have solved the stink-bomb attacks.*
+Investigators have closed the case on the stink-bomb attacks.*
+Police caught the culprit behind the stink-bomb attacks.*
+Police arrested a saboteur during an attempted attack.*
+A wanted saboteur is now in police custody.*
+Police arrested a saboteur after foiling an attack.*
+Crews cleared the liquid soap from the runway.*
+The runway is open again after a liquid soap attack.*
+The runway has been cleaned and cleared for takeoff.*
+A plot to sabotage an island road was stopped at the last minute.*
+A saboteur was caught during an attempt to damage an island road.*
+Police foiled an attempt to sabotage the road.*
+A plane crash devastated the area around the airport.*
+The area around the airport was devastated by a plane crash.*
+A plane crash has reignited debate over the planned runway.*
+New in the build menu: Mansion.*
+New in the build menu: Mansion.*
+New in the build menu: Mansion.*
+New in the build menu: Holiday villa.*
+New in the build menu: Holiday villa.*
+New in the build menu: Holiday villa.*
+New in the build menu: Deco Grand Hotel.*
+New in the build menu: Deco Grand Hotel.*
+New in the build menu: Deco Grand Hotel.*
+New in the build menu: King's Hotel.*
+New in the build menu: King's Hotel.*
+New in the build menu: King's Hotel.*
+New in the build menu: Paradise Hotel.*
+New in the build menu: Paradise Hotel.*
+New in the build menu: Paradise Hotel.*
+New in the build menu: Queen's Resort.*
+New in the build menu: Queen's Resort.*
+New in the build menu: Queen's Resort.*
+New in the build menu: Marine Club.*
+New in the build menu: Marine Club.*
+New in the build menu: Marine Club.*
+New in the build menu: Jungle Club.*
+New in the build menu: Jungle Club.*
+New in the build menu: Jungle Club.*
+New in the build menu: Shopping centre.*
+New in the build menu: Shopping centre.*
+New in the build menu: Shopping centre.*
+New in the build menu: Grand Restaurant.*
+New in the build menu: Grand Restaurant.*
+New in the build menu: Grand Restaurant.*
+New in the build menu: Island zoo.*
+New in the build menu: Island zoo.*
+New in the build menu: Island zoo.*
+New in the build menu: Water park.*
+New in the build menu: Water park.*
+New in the build menu: Water park.*
+New in the build menu: Hangar airfield.*
+New in the build menu: Hangar airfield.*
+New in the build menu: Hangar airfield.*
+New in the build menu: Regional airport.*
+New in the build menu: Regional airport.*
+New in the build menu: Regional airport.*
+New in the build menu: Island airport hub.*
+New in the build menu: Island airport hub.*
+New in the build menu: Island airport hub.*
+New in the build menu: Overseas airport.*
+New in the build menu: Overseas airport.*
+New in the build menu: Overseas airport.*
+New in the build menu: Ferry terminal.*
+New in the build menu: Ferry terminal.*
+New in the build menu: Ferry terminal.*
+New in the build menu: Grand port.*
+New in the build menu: Grand port.*
+New in the build menu: Grand port.*
 Miss Holiday seeks a sponsor.*
 Miss Holiday seeks a sponsor.*
 Miss Holiday seeks a sponsor.*

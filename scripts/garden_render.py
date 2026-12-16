@@ -11,11 +11,12 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import IDENTITY, MATERIALS, PIXEL, ROOT, SCALE, Model, lantern, material, planting, render_frame, save_webp, setup, socket, sphere
+from landmark_render import IDENTITY, MATERIALS, PIXEL, ROOT, SAMPLES, SCALE, Model, lantern, material, planting, render_frame, save_webp, setup, socket, sphere
+from sports_art import OLD_PARK, SPORTS_GROUPS
 
 
-def sprite_scene(width: int, height: int, origin: int) -> bpy.types.Scene:
-    setup()
+def sprite_scene(width: int, height: int, origin: int, *, samples: int = SAMPLES) -> bpy.types.Scene:
+    setup(samples)
     scene = bpy.context.scene
     assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
     scene.render.resolution_x = width * SCALE
@@ -87,13 +88,13 @@ def bench(m: Model, x: float, y: float, angle: float) -> None:
         m.box("teak", (-2.8, y-.17, z), (2.8, y+.06, z+.27), turn)
 
 
-def pool(m: Model, x: float, y: float, w: float, h: float, lanes: int) -> None:
+def pool(m: Model, x: float, y: float, w: float, h: float, lanes: int, *, surface: str = "pool") -> None:
     if "steel" not in MATERIALS:
         material("steel", "#a8c7c5", metal=.75, rough=.28)
     m.box("paving", (x - 2, y - 2, 0), (x + w + 2, y + h + 2, 0.19))
     m.box("ivory", (x - 0.75, y - 0.75, 0.17), (x + w + 0.75, y + h + 0.75, 0.44))
     m.box("depth", (x, y, 0.42), (x + w, y + h, 0.47))
-    m.box("pool", (x + 0.6, y + 0.6, 0.46), (x + w - 0.6, y + h - 0.6, 0.5))
+    m.box(surface, (x + 0.6, y + 0.6, 0.46), (x + w - 0.6, y + h - 0.6, 0.5))
     # Stone coping sits above a blue mosaic band at the waterline.
     for ox, oy, length, angle in ((x, y, w, 0), (x+w, y+h, w, math.pi),
                                  (x+w, y, h, math.pi/2), (x, y+h, h, -math.pi/2)):
@@ -115,6 +116,8 @@ def pool(m: Model, x: float, y: float, w: float, h: float, lanes: int) -> None:
         m.box("lane", (x + 2, at - .17, .5), (x + w - 2, at + .17, .52))
         for end in (x + 2, x + w - 2):
             m.box("lane", (end - .18, at - 1.15, .5), (end + .18, at + 1.15, .53))
+    if lanes == 0:
+        return
     for entry in (x + w - 3.6, x + 4):
         for at in (entry, entry + 1.65):
             rail = [(at, y+h-1.0, .5), (at, y+h-.95, 1.82),
@@ -202,9 +205,188 @@ def pavilion(m: Model) -> None:
         bench(m, side * 5, 5, math.pi)
 
 
+def soccer_pitch(m: Model) -> None:
+    m.box("paving", (-15.5, -15.5, 0), (15.5, 15.5, .16))
+    m.box("laterite", (-14.7, -14.7, .15), (14.7, 14.7, .22))
+    m.box("worn-turf", (-10.9, -13.0, .22), (10.9, 13.0, .28))
+    for y in range(-12, 12, 6):
+        m.box("lawn", (-10.9, y, .28), (10.9, y+3, .30))
+    for y in (-12.6, 0, 12.6):
+        m.box("ivory", (-10.8, y-.22, .29), (10.8, y+.22, .34))
+    for x in (-10.6, 10.6):
+        m.box("ivory", (x-.22, -12.7, .29), (x+.22, 12.7, .34))
+    for i in range(40):
+        a, b = i*math.tau/40, (i+1)*math.tau/40
+        m.beam("ivory", (2.65*math.cos(a), 2.65*math.sin(a), .34),
+               (2.65*math.cos(b), 2.65*math.sin(b), .34), .34)
+    for side in (-1, 1):
+        mouth, back = side*12.5, side*14.4
+        penalty = side*8.5
+        m.beam("ivory", (-4.7, penalty, .34), (4.7, penalty, .34), .32)
+        for x in (-4.7, 4.7):
+            m.beam("ivory", (x, mouth, .34), (x, penalty, .34), .32)
+        for x in (-3, 3):
+            m.beam("ivory", (x, mouth, .35), (x, mouth, 3.1), .29)
+            m.beam("steel", (x, mouth, 3.1), (x, back, 1.55), .16)
+        m.beam("ivory", (-3, mouth, 3.1), (3, mouth, 3.1), .29)
+        for j in range(-6, 7):
+            x = j*.46
+            m.beam("netting", (x, mouth, 3.02), (x, back, 1.55), .075)
+            m.beam("netting", (x, back, 1.55), (x, back, .33), .075)
+        for z in (.43, .84, 1.25, 1.55):
+            m.beam("netting", (-3, back, z), (3, back, z), .07)
+        for x in (-11.5, 11.5):
+            m.beam("steel", (x, side*13.4, .22), (x, side*13.4, 1.84), .13)
+            m.solid("goldpetal", [(x, side*13.4, 1.8),
+                                  (x+.9, side*13.4, 1.53),
+                                  (x, side*13.4, 1.27)], [(0, 1, 2)])
+    bench(m, 13.05, -4, math.pi/2)
+    sphere(m, "ivory", (.7, -.95, .5), (.29, .29, .29), IDENTITY)
+
+
+def public_pool(m: Model) -> None:
+    m.box("paving", (-14.8, -14.8, 0), (14.8, 14.8, .17))
+    pool(m, -11.1, -10.7, 21, 21, 0, surface="shallow-water")
+    for y in (-12.9, 12.7):
+        for i in range(-12, 13, 2):
+            m.box("slate", (i-.67, y-.085, .165), (i+.67, y+.085, .2))
+    m.box("pool-step", (7, 4, .51), (9.35, 10, .57))
+    m.box("pool-step", (7.75, 4, .57), (9.35, 10, .62))
+    m.box("aqua", (8.55, 4, .62), (9.35, 10, .68))
+    for y in (-1.35, 1.35):
+        rail = [(8.27, y, .51), (8.35, y, 3.3), (8.65, y, 3.85),
+                (9.18, y, 4.11), (9.85, y, 4.12), (10.34, y, 3.88),
+                (10.73, y, 3.32), (10.75, y, .66)]
+        for start, end in zip(rail, rail[1:]):
+            m.beam("pool-railing", start, end, .35)
+        m.frustum("steel", (10.75, y), .43, .69, .44, .38, 16)
+    for z in (.88, 1.61, 2.36, 3.12):
+        m.beam("pool-railing", (8.36, -1.35, z), (8.36, 1.35, z), .32)
+    for y in (-8, -3, 2):
+        m.frustum("steel", (13.1, y), .17, 2.35, .11, .10, 12)
+    m.beam("blue", (13.1, -8, 2.27), (13.1, 2, 2.27), .16)
+    bench(m, 12.5, 7.1, math.pi/2)
+
+
+def old_park(m: Model) -> None:
+    m.box("path", (-15.5, -15.5, -.04), (15.5, 15.5, .12))
+    for x, y, rx, ry in ((-4.0, -2.0, 7.5, 9.4), (6.5, 8.0, 5.8, 5.1), (9.5, -9.0, 3.8, 3.2)):
+        for mat, height, inset in (("coping", .27, 0), ("depth", .30, .41), ("lagoon", .33, .66)):
+            edge = []
+            for i in range(64):
+                a = i*math.tau/64
+                r = 1.0+.075*math.cos(3*a)+.033*math.sin(5*a)
+                edge.append((x+(rx-inset)*r*math.cos(a), y+(ry-inset)*r*math.sin(a)))
+            m.prism(mat, edge, .11, height)
+    for j in range(26):
+        x = -11.7 + .64*j
+        z = .25 + 1.83*math.sin(math.pi*j/25)
+        m.box("teak", (x, -.95, z), (x+.61, .95, z+.16))
+        for y in (-.94, .94):
+            if j % 4 == 0:
+                m.frustum("vermilion", (x, y), z, z+1.06, .13, .12, 8)
+            if j < 25:
+                after = .25 + 1.83*math.sin(math.pi*(j+1)/25)
+                m.beam("vermilion", (x, y, z+.97), (x+.64, y, after+.97), .22)
+    for x, y in ((-12, 8), (-8, 11), (12, 1), (9, -2), (-11, -11), (1, -12), (13, 11), (1, 12)):
+        planting(m, x, y, 1.68, .13)
+    for i, (x, y) in enumerate(((-8, 4), (-2, 4), (-6, -6), (-4, -5), (4, 7.1), (6, 5.8))):
+        direction = i*2.4
+        outline = [(x+.8*math.cos(direction+j*.28), y+.8*math.sin(direction+j*.28))
+                   for j in range(21)]
+        m.prism("lilypad", [(x, y), *outline], .33, .37)
+        if i%2 == 0:
+            blossom(m, "ivory", x, y, .37, direction, .48)
+    bench(m, -3, 12, math.pi)
+    bench(m, 11, -1, math.pi/2)
+    m.frustum("coping", (6.5, 8), .32, .57, .85, .53, 24)
+    m.beam("foam", (6.5, 8, .54), (6.5, 8, 2.25), .17)
+
+
+def putting_lane(m: Model, x: float, y: float, angle: float, bend: float, hole: int) -> None:
+    turn = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(angle, 4, "Z")
+    center = [(-8.8, 0.0), (-5.0, 0.0), (-1.3, bend*.4), (4.3, bend), (7.1, bend)]
+    outline = [(u, v-2.1) for u, v in center] + [
+        (7.1+3.1*math.cos(a), bend+2.1*math.sin(a))
+        for a in (math.pi*j/16-math.pi/2 for j in range(1, 16))
+    ] + [(u, v+2.1) for u, v in reversed(center)]
+    m.prism("putting-green", outline, .04, .22, turn)
+    for (u, v), (a, b) in zip(outline, outline[1:] + outline[:1]):
+        pieces = max(1, round(math.hypot(u-a, v-b)/1.4))
+        for i in range(pieces):
+            start, finish = i/pieces, (i+.91)/pieces
+            m.beam("coping", (u+start*(a-u), v+start*(b-v), .28),
+                   (u+finish*(a-u), v+finish*(b-v), .28), .55, turn)
+    cup = turn @ Vector((7.3, bend, .24))
+    m.frustum("blue", cup[:2], .22, .251, .59, .59, 16)
+    m.frustum("ivory", cup[:2], .25, 2.88, .08, .07, 8)
+    m.solid(("coral", "goldpetal", "blue")[hole%3],
+            [(7.3, bend, 2.89), (9.07, bend+.28, 2.52), (7.3, bend, 2.05)], [(0, 1, 2)], turn)
+    if hole % 2:
+        for side in (-1, 1):
+            m.box("teak", (-1.7, bend*.4+side*1.42-.42, .23),
+                  (.6, bend*.4+side*1.42+.42, .72), turn)
+    else:
+        for side in (-1, 1):
+            m.beam("vermilion", (-1, bend*.4+side*1.13, .21),
+                   (-1, bend*.4+side*1.13, 1.79), .24, turn)
+        m.beam("vermilion", (-1, bend*.4-1.13, 1.79),
+               (-1, bend*.4+1.13, 1.79), .26, turn)
+
+
+def miniature_golf(m: Model) -> None:
+    m.box("paving", (-31.5, -31.5, 0), (31.5, 31.5, .12))
+    m.box("grass", (-30.6, -30.6, .11), (30.6, 30.6, .15))
+    m.box("path", (-2.0, -30.6, .15), (2, 30.6, .20))
+    for hole, (x, y, angle, bend) in enumerate((
+        (-17, -22, .14, -1.4), (16, -21, 3.28, -1.9),
+        (-17, -11, 3.51, 2), (17, -11, -.19, 2),
+        (-17, 3, -.41, 2.6), (16, 2, 2.93, -2.2),
+        (-17, 17, .26, 2.0), (16, 17, 3.07, 2.5),
+    )):
+        putting_lane(m, x, y, angle, bend, hole)
+    m.box("paving", (-8, 22, .15), (8, 30.5, .32))
+    m.box("blue", (-6.0, 24, .32), (6.0, 29.5, 4.7))
+    m.box("glass", (-4.35, 29.42, 2.0), (1.8, 29.59, 4.0))
+    m.box("teak", (-4.7, 29.47, 1.79), (2.1, 29.96, 2.04))
+    m.box("ivory", (3.25, 29.41, .34), (5.4, 29.61, 4.10))
+    m.box("coping", (6.01, 25.1, 2.4), (6.12, 28.4, 3.9))
+    m.box("glass", (6.12, 25.33, 2.6), (6.16, 28.15, 3.7))
+    m.taper("tile", (-7.1, 23.2, 4.7), (7.1, 30.2, 6.85), (.67, .36))
+    for x in (-5, -2, 1, 4):
+        m.beam("coping", (x, 30.19, 4.71), (x*.67, 27.97, 6.87), .15)
+    m.frustum("pavers", (-8.4, 7.5), .17, 3.8, 1.26, .81, 16)
+    m.frustum("tile", (-8.4, 7.5), 3.8, 5.37, 1.18, .12, 16)
+    for i in range(4):
+        a = .6+i*math.pi/2
+        x, z = math.cos(a), math.sin(a)
+        m.beam("teak", (-8.4, 8.4, 3.29), (-8.4+2.82*x, 8.4, 3.29+2.82*z), .18)
+        m.beam("ivory", (-8.4+1.11*x, 8.51, 3.29+1.11*z),
+               (-8.4+2.7*x, 8.51, 3.29+2.7*z), .52)
+    m.frustum("bronze", (-8.4, 8.4), 3.09, 3.49, .25, .21, 12)
+    for x, y, dims in ((5, -26, (1.8, 1.6, 1.24)), (7.7, -25.8, (1.35, 1.0, .91))):
+        sphere(m, "pavers", (x, y, .62), dims, IDENTITY)
+    for x, y in ((-27, -27), (27, -27), (-27, 26), (27, 26), (-26, 6), (25, 5), (6, -15), (-6, 14)):
+        planting(m, x, y, 2.3, .14)
+    for y in (-16, 9, 21):
+        lantern(m, 3.3, y, .15)
+    bench(m, -4.7, -1, -math.pi/2)
+    bench(m, 5.2, 10, math.pi/2)
+
+
 def sports(m: Model, kind: int) -> None:
-    if kind == 9:
-        pavilion(m)
+    if kind == 6:
+        soccer_pitch(m)
+        return
+    if kind == OLD_PARK:
+        old_park(m)
+        return
+    if kind == 7:
+        tennis(m, -10.5, -13.9, 21, 27.8, "hardcourt")
+        bench(m, 13.6, 1.9, math.pi/2)
+    elif kind == 9:
+        public_pool(m)
+        return
     elif kind == 64:
         pool(m, -25, -25, 20, 43, 4)
         pool(m, 8, 6, 15, 17, 2)
@@ -228,30 +410,12 @@ def sports(m: Model, kind: int) -> None:
         for y in range(-23, 25, 8):
             planting(m, 1, y, 1.9, 0)
     elif kind == 65:
-        tennis(m, -24, -27, 17, 54, "blue")
-        tennis(m, 7, -27, 17, 54, "clay")
-        m.box("paving", (-3, -30, 0), (3, 30, .1))
-        for y in (-21, -8, 8, 21):
-            bench(m, 0, y, math.copysign(math.pi / 2, y))
-            umbrella(m, -2 if y > 0 else 2, y, "coral" if y > 0 else "blue")
-        for x in (-15, 15):
-            for i in (-4, 0, 4):
-                m.frustum("bronze", (x+i, -30), 0, 8, .25, .2, 8)
-                m.box("slate", (x+i-1.6, -30.4, 7.6), (x+i+1.6, -29.7, 9.3))
-                for j in (-1, 0, 1):
-                    m.box("lamp", (x+i+j-.36, -29.7, 8), (x+i+j+.36, -29.5, 8.9))
-        for x in (-27, 27):
-            for y in (-24, 24):
-                lantern(m, x, y, 0)
-    elif kind == 7:
-        pool(m, -10, -11, 16, 22, 3)
-        umbrella(m, 10, -6, "coral")
-        bench(m, 11, 5, math.pi / 2)
+        miniature_golf(m)
+        return
     else:
-        tennis(m, -10, -13, 20, 26, "clay" if kind == 6 else "sand")
+        tennis(m, -10, -13, 20, 26, "sand")
         bench(m, 13, 0, math.pi / 2)
-        if kind == 58:
-            umbrella(m, -12, -7, "blue")
+        umbrella(m, -12, -7, "blue")
     rim = 29 if kind >= 64 else 13
     for x in (-rim, rim):
         for y in range(-rim, rim + 1, 4 if rim == 13 else 6):
@@ -432,48 +596,66 @@ def garden(m: Model, flowers: bool) -> None:
                 blossom(m, "pink" if i < 18 else "ivory", x, y, z+.08, direction, .92)
 
 
+def sports_palette() -> None:
+    for name, color in (
+        ("ivory", "#fff2d7"),
+        ("blue", "#216499"),
+        ("teak", "#86442a"),
+        ("tile", "#ce5629"),
+        ("coral", "#ef422e"),
+        ("vermilion", "#da301f"),
+        ("goldpetal", "#ffab18"),
+        ("pink", "#f51c64"),
+        ("canopy", "#4c7835"),
+        ("pollen", "#ffce49"),
+        ("aqua", "#74c9cf"),
+        ("depth", "#135472"),
+        ("foam", "#dcfafa"),
+    ):
+        material(name, color)
+    material("terracotta", "#a34c39", vary=.26, grain=2)
+    material("lilypad", "#347b4b", vary=.29, grain=1.6, rough=.4)
+    material("ripple", "#68beba", vary=.08, grain=.42, rough=.3)
+    material("clay", "#b65533", vary=.27, grain=2.1, rough=.93)
+    material("court-sand", "#e2c894", vary=.22, grain=2.35, rough=.94, bands=.12)
+    material("lane", "#197b99", rough=.3)
+    water("pool", "#0caac8", .46)
+    water("lagoon", "#148583", .17)
+    water("shallow-water", "#21a9ba", .18)
+    material("laterite", "#9c6845", vary=.36, grain=3.3)
+    material("worn-turf", "#697f39", vary=.35, grain=3)
+    material("hardcourt", "#277e63", vary=.19, grain=2.1, rough=.82)
+    material("putting-green", "#5c9a62", vary=.18, grain=2.8)
+    material("netting", "#d4d7c3", rough=.9)
+    material("steel", "#b9cbcd", metal=.7, rough=.31)
+    material("pool-step", "#30a4b0", rough=.4)
+    material("pool-railing", "#ebf2eb", metal=.23, rough=.25)
+
+
+def sports_frame(kind: int, size: int, frame: str, *, samples: int = 128, threads: int = 8) -> None:
+    scene = sprite_scene(64*size, 32*size+16, 16*size+16, samples=samples)
+    scene.render.threads = threads
+    sports_palette()
+    m = Model()
+    r = 16 * size
+    m.box("sand" if kind == 58 else "grass", (-r, -r, -0.1), (r, r, 0))
+    if size == 3:
+        garden(m, kind == 79)
+    else:
+        sports(m, kind)
+    m.finish({"paving": 0.06, "teak": 0.08, "hedge": 0.16, "ivory": 0.06, "deck": .04,
+              "vermilion": .045, "bronze": .03, "gold": .035, "slate": .04, "steel": .055})
+    render_frame(frame)
+
+
 def main() -> None:
     with TemporaryDirectory(prefix="island-gardens-") as tmp:
         strips = []
-        for size, kinds in enumerate(((6, 7, 9, 58), (64, 65), (79, 80)), 1):
+        for size, kinds in enumerate((*SPORTS_GROUPS, (79, 80)), 1):
             frames = []
             for kind in kinds:
-                sprite_scene(64*size, 32*size+16, 16*size+16)
-                for name, color in (
-                    ("ivory", "#fff2d7"),
-                    ("blue", "#216499"),
-                    ("teak", "#86442a"),
-                    ("tile", "#ce5629"),
-                    ("coral", "#ef422e"),
-                    ("vermilion", "#da301f"),
-                    ("goldpetal", "#ffab18"),
-                    ("pink", "#f51c64"),
-                    ("canopy", "#4c7835"),
-                    ("pollen", "#ffce49"),
-                    ("aqua", "#74c9cf"),
-                    ("depth", "#135472"),
-                    ("foam", "#dcfafa"),
-                ):
-                    material(name, color)
-                material("terracotta", "#a34c39", vary=.26, grain=2)
-                material("lilypad", "#347b4b", vary=.29, grain=1.6, rough=.4)
-                material("ripple", "#68beba", vary=.08, grain=.42, rough=.3)
-                material("clay", "#b65533", vary=.27, grain=2.1, rough=.93)
-                material("court-sand", "#e2c894", vary=.22, grain=2.35, rough=.94, bands=.12)
-                material("lane", "#197b99", rough=.3)
-                water("pool", "#0caac8", .46)
-                water("lagoon", "#148583", .17)
-                m = Model()
-                r = 16 * size
-                m.box("sand" if kind == 58 else "grass", (-r, -r, -0.1), (r, r, 0))
-                if size == 3:
-                    garden(m, kind == 79)
-                else:
-                    sports(m, kind)
-                m.finish({"paving": 0.06, "teak": 0.08, "hedge": 0.16, "ivory": 0.06, "deck": .04,
-                          "vermilion": .045, "bronze": .03, "gold": .035, "slate": .04, "steel": .055})
                 frame = f"{tmp}/{kind}.png"
-                render_frame(frame)
+                sports_frame(kind, size, frame)
                 frames.append(frame)
             strip = f"{tmp}/strip-{size}.png"
             subprocess.run(["magick", *frames, "+append", strip], check=True)

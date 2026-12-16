@@ -4,11 +4,11 @@
     5    7    8    9   10   11   12 Eiskiosk                  3
     6    7    8    9   10   11   12 Grillstand                4
     7    7    8    9   10   11   12 Pavilloncafé              5
-    8    7    8    9   10   11   12 Tennisplatz               6
-    2    7    8    9   10   11   12 Freibad                   7
-    3    7    8    9   10   11   12 Grillpavillon             8
-    4    7    8    9   10   11   12 Sportpavillon             9
-    5    7    8    9   10   11   12 Marinahütte              10
+    8    7    8    9   10   11   12 Fußballplatz              6
+    2    7    8    9   10   11   12 Tennisplatz               7
+    3    7    8    9   10   11   12 Park am Teich             8
+    4    7    8    9   10   11   12 Freibad                   9
+    5    7    8    9   10   11   12 Fahrradverleih           10
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0
    10    6    7    8    9   10   11 Hafenbungalow            13
@@ -21,8 +21,8 @@
     8    7    8    9   10   11   12 Fischbude                20
     2    7    8    9   10   11   12 Souvenirkiosk            21
     3    7    8    9   10   11   12 Bäckerei                 22
-    4    7    8    9   10   11   12 Gartenpavillon           23
-    5    7    8    9   10   11   12 Strandspielplatz         24
+    4    7    8    9   10   11   12 Heli-Rundflüge           23
+    5    7    8    9   10   11   12 Strandkörbe              24
    12    4    5    6    7    8    9 Buchtterrasse            25
    13    4    5    6    7    8    9 Offroad-Verleih          26
    14    4    5    6    7    8    9 Luxusautoverleih         27
@@ -32,7 +32,7 @@
     0    0    0    0    0    0    0
    12    4    5    6    7    8    9 Kraftwerk                32
    13    4    5    6    7    8    9 Kläranlage               33
-    8    7    8    9   10   11   12 Strandbühne              34
+    8    7    8    9   10   11   12 Rettungsturm             34
     8    4    5    6    7    8    9 Freiheitsstatue          35
     0    0    0    0    0    0    0
    10    4    5    6    7    8    9 Schiefer Turm            37
@@ -55,7 +55,7 @@
    13    4    5    6    7    8    9 Inselpension             54
    24    1    1    1    2    3    4 Paradieshotel            55
    32    1    1    1    1    1    1 Resort der Königin       56
-    3    7    8    9   10   11   12 Strandmode               57
+    3    7    8    9   10   11   12 Inseljuwelier            57
     4    7    8    9   10   11   12 Strandplatz              58
     5    7    8    9   10   11   12 Obststand                59
    22    1    1    1    2    3    4 Eiffelturm               60
@@ -63,17 +63,17 @@
    14    4    5    6    7    8    9 Grandrestaurant          62
     8    4    5    6    7    8    9 Markthalle               63
     9    4    5    6    7    8    9 Hotelpool                64
-   10    4    5    6    7    8    9 Sportanlage              65
+   10    4    5    6    7    8    9 Insel-Minigolf           65
    21    1    1    1    2    3    4 Meeresclub               66
    22    1    1    1    2    3    4 Dschungelclub            67
    23    1    1    1    2    3    4 Einkaufszentrum          68
    24    1    1    1    2    3    4 Inselzoo                 69
    18    1    1    1    2    3    4 Wasserpark               70
-    3    7    8    9   10   11   12 Feinkostladen            71
-   10    4    5    6    7    8    9 Botanischer Garten       72
-   11    4    5    6    7    8    9 Strandkarussell          73
-   12    4    5    6    7    8    9 Amphitheater             74
-   13    4    5    6    7    8    9 Schifffahrtsmuseum       75
+    3    7    8    9   10   11   12 Champagnerbar            71
+   10    4    5    6    7    8    9 Video-Spielhalle         72
+   11    4    5    6    7    8    9 Roulette-Casino          73
+   12    4    5    6    7    8    9 Neon-Disco               74
+   13    4    5    6    7    8    9 Inseltheater             75
     8    7    8    9   10   11   12 Blumenbeet               76
     8    4    5    6    7    8    9 Brunnenplatz             77
     9    4    5    6    7    8    9 Palmenhain               78
@@ -123,7 +123,7 @@
     6    6    7    8    9   10   11 Mode-Laufsteg           122
     8    6    7    8    9   10   11 Inselkönigin            123
     8    6    7    8    9   10   11 Inselkönigin            124
-   14    4    5    6    7    8    9 Pyramide                125
+   14    4    5    6    7    8    9 Maya-Pyramide           125
     8    4    5    6    7    8    9 Brandenburger Tor       126
     0    0    0    0    0    0    0
     0    0    0    0    0    0    0

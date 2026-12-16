@@ -9,16 +9,19 @@ from PIL import Image, ImageEnhance, ImageFilter, ImageOps
 from art_export import save_gallery
 from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, airfield_atlas_position, airport_tiles
 
-from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS, commercial_artwork, commercial_position, fit_cutout, sized_cutouts
+from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, FULL_TILE_HEIGHT, FULL_TILE_KINDS, FULL_TILE_LIFT, SHOP_SLOTS, commercial_artwork, commercial_position, fit_cutout
 from district_art import DISTRICT_KINDS, district_models, district_pieces
-from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE, atlas_position as landmark_position, landmark, landmark_tiles, square_building_tiles
+from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE, WIDTH as LANDMARK_WIDTH, atlas_position as landmark_position, landmark, landmark_strips, landmark_tiles, map_strips, split_map_strips, square_building_tiles
 from landscape_art import LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS, landscape_artwork, landscape_position
-from sports_art import SPORTS_SLOTS, sports_position
+from sports_art import OLD_PARK, SPORTS_SLOTS, sports_position
 
 WIDTH = 64
 HEIGHT = 32
 VARIANT_COUNT = 20
-VILLAGE_SLOTS = {1: 2, 2: 3, 8: 9, 10: 11}
+BIKE_HIRE = 10
+BIKE_HIRE_HEIGHT = 48
+BIKE_HIRE_LIFT = BIKE_HIRE_HEIGHT - HEIGHT
+VILLAGE_SLOTS = {1: 2, 2: 3, BIKE_HIRE: 11}
 PALM_KIND = 12
 CACTUS_FRAME = 7
 SAPLING_RECTS = ((13, 8, 320, 16, 312, 16), (16, 14, 326, 0, 312, 0))
@@ -44,6 +47,9 @@ SURF_RENTAL_Y = BUNGALOW_Y + 4 * BUNGALOW_HEIGHT
 DUNE_CAMPSITE_Y = SURF_RENTAL_Y + HEIGHT
 LEISURE_SLOTS = {23: 0, 24: 1, 34: 2, 72: 3, 73: 7, 74: 11, 75: 15}
 LEISURE_LARGE = (72, 73, 74, 75)
+LEISURE_TOP_EDGES = {23: -6, 24: -6, 34: -21, 72: -31, 73: -19, 74: -35, 75: -30}
+LEISURE_STRIPS = {kind: map_strips(2 if kind in LEISURE_LARGE else 1, top, edge_overlap=1)
+                  for kind, top in LEISURE_TOP_EDGES.items()}
 RIVER_BRIDGE_KIND = 11
 RIVER_BRIDGE_Y = 736
 RIVER_BRIDGE_HEIGHT = 40
@@ -54,7 +60,7 @@ DETAIL_ATLAS_HEIGHT = LANDMARK_ATLAS_HEIGHT
 assert SEA_BRIDGE_Y + SEA_BRIDGE_HEIGHT * 2 < DETAIL_ATLAS_HEIGHT
 
 BUILDING_PREVIEW_KINDS = {
-    "GFXHAUS1": (*DINING_SLOTS, *SHOP_SLOTS, PALM_KIND, 8, *DISTRICT_KINDS),
+    "GFXHAUS1": (*DINING_SLOTS, *SHOP_SLOTS, PALM_KIND, *DISTRICT_KINDS),
     "GFXHAUS5": (*AIRFIELD_SPRITES, 2, 10),
     "GFXHAUS6": (*SPORTS_SLOTS, *PARK_SLOTS, *LANDSCAPE_CUTOUTS, 1),
     "GFXHAUS9": (*LEISURE_SLOTS, CONSTRUCTION_KIND, *BUNGALOW_KINDS, TERRACE_HOTEL, *HARBOR_KINDS,
@@ -62,9 +68,43 @@ BUILDING_PREVIEW_KINDS = {
 }
 
 
+def pack_leisure_atlas() -> dict[tuple[int, int], tuple[int, int]]:
+    strips = [(strip.height, kind, frame)
+              for kind, venue in LEISURE_STRIPS.items() for frame, strip in enumerate(venue)]
+    ends = [480] * 5
+    locations = {}
+    for height, kind, frame in sorted(strips, reverse=True):
+        column = min(range(len(ends)), key=ends.__getitem__)
+        locations[kind, frame] = (column * 2 * WIDTH, ends[column])
+        ends[column] += height
+    assert max(ends) <= RIVER_BRIDGE_Y
+    return locations
+
+
+LEISURE_ATLAS_POSITIONS = pack_leisure_atlas()
+
+
 def leisure_position(kind: int, frame: int) -> tuple[int, int]:
-    slot = LEISURE_SLOTS[kind] + frame
-    return slot % 5 * 128, 480 + slot // 5 * HOTEL_HEIGHT
+    return LEISURE_ATLAS_POSITIONS[kind, frame]
+
+
+def leisure_model(master: Image.Image, kind: int, scale: int) -> Image.Image:
+    width, height = master.width // 4, master.height // 2
+    row, column = divmod(tuple(LEISURE_SLOTS).index(kind), 4)
+    cell = master.crop((column * width, row * height, (column + 1) * width, (row + 1) * height))
+    bounds = cell.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
+    assert bounds is not None, kind
+    sprite = cell.crop(bounds)
+    grid = 2 if kind in LEISURE_LARGE else 1
+    model_width = grid * WIDTH
+    model_height = grid * HEIGHT - LEISURE_TOP_EDGES[kind]
+    sprite_width = model_width - 2
+    sprite_height = round(sprite.height * sprite_width / sprite.width)
+    assert sprite_height <= model_height, (kind, sprite_height, model_height)
+    model = Image.new("RGBA", (model_width * scale, model_height * scale))
+    model.paste(sprite.resize((sprite_width * scale, sprite_height * scale), Image.Resampling.LANCZOS),
+                (0, (model_height - sprite_height) * scale))
+    return model
 
 
 # The German and English asset tables agree on the native map geometry.
@@ -270,11 +310,16 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
 
     with Image.open(art / "resort-buildings.webp") as master:
         buildings = [village_sprite(master, cell, 4, scale=scale) for cell in range(16)]
+        if bank == "GFXHAUS5":
+            bike, bike_mask = village_sprite(master, VILLAGE_SLOTS[BIKE_HIRE] - 1, 4,
+                                             (WIDTH - 2, BIKE_HIRE_HEIGHT), scale=scale)
     with Image.open(art / "island-services.webp") as master:
         palm, *services = [village_sprite(master, cell, 2, scale=scale) for cell in range(4)]
     sprites = [palm, *buildings, *services]
     assert len(sprites) == VARIANT_COUNT
     for index, (sprite, silhouette) in enumerate(sprites):
+        if index == VILLAGE_SLOTS[BIKE_HIRE]:
+            continue
         x, y = (coordinate * scale for coordinate in coordinates(index))
         width, height = WIDTH * scale, HEIGHT * scale
         assert x + 2 * width <= sheet.width and y + height <= sheet.height
@@ -319,11 +364,19 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
             for x, y, _, tile in frames:
                 paste(tile, x, y, sharpen=False)
     if bank == "GFXHAUS5":
+        tile = Image.new("RGBA", (WIDTH * scale, BIKE_HIRE_HEIGHT * scale))
+        x, y = coordinates(VILLAGE_SLOTS[BIKE_HIRE])
+        tile.paste(bike, (0, tile.height - bike.height), bike_mask)
+        sheet.paste("black", (x * scale, y * scale, x * scale + tile.width, y * scale + tile.height))
+        paste(tile, x, y, sharpen=False)
         for x, y, tile in airport_tiles(art, scale=scale):
             paste(tile, x, y)
     if bank == "GFXHAUS6":
         ornaments, facilities = landscape_artwork(art, scale=scale)
         for x, y, tile in facilities:
+            if (x, y) == sports_position(OLD_PARK, 0):
+                # The park occupies a former village slot. Transparent XOR pixels must be black.
+                sheet.paste("black", (x * scale, y * scale, x * scale + tile.width, y * scale + tile.height))
             paste(tile, x, y)
         for kind, sprite in ornaments.items():
             tiles = square_building_tiles(sprite, scale=scale) if kind in LANDSCAPE_SQUARES else [sprite]
@@ -333,13 +386,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
     if bank == "GFXHAUS9":
         with Image.open(art / "leisure-facilities.webp") as artwork:
             leisure_master = artwork.convert("RGBA")
-        leisure = sized_cutouts(leisure_master, LEISURE_SLOTS, LEISURE_LARGE, 4, scale=scale)
-        for kind, sprite in leisure.items():
-            tiles = square_building_tiles(sprite, scale=scale) if kind in LEISURE_LARGE else [sprite]
+        for kind, strips in LEISURE_STRIPS.items():
+            model = leisure_model(leisure_master, kind, scale)
+            x0 = model.width // (2 * scale) - WIDTH // 2
+            tiles = split_map_strips(model, strips, x0, -LEISURE_TOP_EDGES[kind], scale)
             for frame, tile in enumerate(tiles):
                 x, y = leisure_position(kind, frame)
                 paste(tile, x, y)
-        cell_width = 128 * LANDMARK_SCALE
+        cell_width = LANDMARK_WIDTH * LANDMARK_SCALE
         cell_height = LANDMARK_HEIGHT * LANDMARK_SCALE
         landmark_gallery = Image.new("RGBA", (3 * cell_width, 3 * cell_height)) if scale == 1 else None
         with Image.open(art / "landmark-renders.webp") as landmark_renders:
@@ -348,9 +402,12 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
                 if landmark_gallery is not None:
                     x = (index % 3) * cell_width + (cell_width - sprite.width) // 2
                     landmark_gallery.alpha_composite(sprite, (x, (index // 3) * cell_height))
-                for frame, tile in enumerate(landmark_tiles(sprite, kind, scale=scale)):
+                native = sprite.resize((LANDMARK_WIDTH * scale, LANDMARK_HEIGHT * scale), Image.Resampling.LANCZOS)
+                color = sprite_color(native, scale)
+                color.putalpha(native.getchannel("A"))
+                for frame, tile in enumerate(landmark_tiles(color, kind, scale=scale)):
                     x, y = landmark_position(kind, frame)
-                    paste(tile, x, y)
+                    paste(tile, x, y, sharpen=False)
         with Image.open(art / "resort-renders.webp") as source:
             resort = source.convert("RGBA")
         render_scale = LANDMARK_SCALE
@@ -449,7 +506,7 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
     for kind, (_, _, first, _, _, _, frame_count, _) in enumerate(footprints()):
         assert len(rows) == first
         for frame in range(frame_count):
-            height, lift = HEIGHT, 7
+            height, lift, shift = HEIGHT, 7, 0
             if kind == PALM_KIND:
                 x, y = palm_position(frame)
             elif kind == RIVER_BRIDGE_KIND:
@@ -477,9 +534,14 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
             elif kind in SPORTS_SLOTS:
                 height, lift = SURFACE_TILE_HEIGHT, SURFACE_LIFT
                 x, y = sports_position(kind, frame)
+            elif kind == BIKE_HIRE:
+                height, lift = BIKE_HIRE_HEIGHT, BIKE_HIRE_LIFT
+                x, y = coordinates(VILLAGE_SLOTS[BIKE_HIRE])
             elif kind in DINING_SLOTS or kind in SHOP_SLOTS:
                 x, y = commercial_position(kind, frame)
-                if kind in (*DINING_TERRACES, 63):
+                if kind in FULL_TILE_KINDS:
+                    height, lift = FULL_TILE_HEIGHT, FULL_TILE_LIFT
+                elif kind in (*DINING_TERRACES, 63):
                     height = HOTEL_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
             elif kind in district_frames:
@@ -494,20 +556,12 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
                     lift += 16 * (frame % 2 + frame // 2)
             elif kind in LANDMARK_FRAMES:
                 x, y = landmark_position(kind, frame)
-                height = LANDMARK_HEIGHT
-                if frame_count == 1:
-                    lift += height - HEIGHT
-                else:
-                    grid = 3 if frame_count == 9 else 2
-                    row, column = divmod(frame, grid)
-                    lift += height - HOTEL_HEIGHT + 16 * (row + column)
-                    if grid == 3 and (row > 1 or column > 1):
-                        lift = height - HEIGHT + 7
+                strip = landmark_strips(kind)[frame]
+                height, lift = strip.height, strip.lift
             elif kind in LEISURE_SLOTS:
                 x, y = leisure_position(kind, frame)
-                if kind in LEISURE_LARGE:
-                    height = HOTEL_HEIGHT
-                    lift += 16 * (frame % 2 + frame // 2)
+                strip = LEISURE_STRIPS[kind][frame]
+                height, lift = strip.height, strip.lift
             elif kind == TERRACE_HOTEL:
                 height = HOTEL_HEIGHT
                 lift = 7 + 16 * (frame % 2 + frame // 2)
@@ -515,7 +569,7 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
             else:
                 x, y = coordinates(VILLAGE_SLOTS[kind])
             # Preserve terrain under the transparent edges of surface sprites.
-            rows.append((height, WIDTH, x, y, x+WIDTH, y, lift, 0, 0, 0, 1, 0))
+            rows.append((height, WIDTH, x, y, x+WIDTH, y, lift, shift, 0, 0, 1, 0))
     return rows + [rows[0]] * (673 - len(rows))
 
 

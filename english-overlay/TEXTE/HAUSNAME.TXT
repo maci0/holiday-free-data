@@ -4,11 +4,11 @@ Reef bungalow
 Ice cream kiosk
 Grill stall
 Pavilion café
-Tennis court
-Outdoor pool
-Grill pavilion
-Sports pavilion
-Marina hut
+Soccer
+Tennis
+Old park
+Pool
+Bike hire
 River bridge
 Dune palm
 Harbor bungalow
@@ -21,8 +21,8 @@ Dune café
 Fish bar
 Souvenir stall
 Bakery
-Garden gazebo
-Beach playground
+Heli tours
+Beach chairs
 Bay terrace
 4x4 rental
 Luxury car rental
@@ -32,7 +32,7 @@ Stonehenge
 Construction site
 Power station
 Sewage plant
-Beach bandstand
+Lifeguard
 Statue of Liberty
 Tourists
 Leaning Tower
@@ -55,7 +55,7 @@ Terrace hotel
 Budget inn
 Paradise Hotel
 Queen's Resort
-Beachwear shop
+Jeweller
 Beach court
 Produce stand
 Eiffel Tower
@@ -63,17 +63,17 @@ Glasshouse bistro
 Grand Restaurant
 Market hall
 Resort pool
-Sports complex
+Mini golf
 Marine Club
 Jungle Club
 Shopping centre
 Island zoo
 Water park
-Delicatessen
-Botanical garden
-Seaside carousel
-Amphitheatre
-Maritime museum
+Champagne bar
+Arcade
+Casino
+Disco
+Theatre
 Flowerbed
 Fountain court
 Palm grove
@@ -123,7 +123,7 @@ Fashion catwalk
 Fashion catwalk
 Island pageant
 Island pageant
-Pyramid
+Maya Pyramid
 Brandenburg Gate
 ***
 Dune campsite
@@ -132,11 +132,11 @@ Reef bungalow
 Ice cream kiosk
 Grill stall
 Pavilion café
+Soccer pitch
 Tennis court
-Outdoor pool
-Grill pavilion
-Sports pavilion
-Marina hut
+Pondside park
+Swimming pool
+Bicycle rental
 River bridge
 Dune palm
 Harbor bungalow
@@ -149,8 +149,8 @@ Dune café
 Fish bar
 Souvenir stall
 Bakery
-Garden gazebo
-Beach playground
+Helicopter tours
+Beach chairs
 Bay terrace
 4x4 rental
 Luxury car rental
@@ -160,7 +160,7 @@ Stonehenge
 Construction site
 Power station
 Sewage plant
-Beach bandstand
+Lifeguard tower
 Statue of Liberty
 Tourists
 Leaning Tower
@@ -183,7 +183,7 @@ Terrace hotel
 Budget inn
 Paradise Hotel
 Queen's Resort
-Beachwear shop
+Island jeweller
 Beach court
 Produce stand
 Eiffel Tower
@@ -191,17 +191,17 @@ Glasshouse bistro
 Grand Restaurant
 Market hall
 Resort pool
-Sports complex
+Island mini golf
 Marine Club
 Jungle Club
 Shopping centre
 Island zoo
 Water park
-Delicatessen
-Botanical garden
-Seaside carousel
-Amphitheatre
-Maritime museum
+Champagne bar
+Video arcade
+Roulette casino
+Neon disco
+Island theatre
 Flowerbed
 Fountain court
 Palm grove
@@ -251,6 +251,6 @@ Fashion catwalk
 Fashion catwalk
 Island pageant
 Island pageant
-Pyramid
+Maya Pyramid
 Brandenburg Gate
 ***

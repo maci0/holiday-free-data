@@ -1,8 +1,9 @@
 """Render the news desk and the monitor's two independently animated face regions."""
 
+from math import cos, radians, sin
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
 
 from main_toolbar import control_face, gradient, icon_tile, inlay, symbol, title_bar
 
@@ -59,14 +60,17 @@ def console_key(icon: str, active: bool) -> Image.Image:
 
     badge = symbol(icon).resize((22*s, 22*s), Image.Resampling.LANCZOS)
     alpha = badge.getchannel("A")
-    if icon in {"left", "right"}:
-        badge = ImageOps.colorize(badge.convert("L"), "#915e38", "#fff1c4", "#e7ce9d", midpoint=89)
-    elif icon == "locate" and not active:
-        badge = ImageOps.colorize(badge.convert("L"), "#292c2b", "#a29b80")
-    y = 6 if active else 4
+    if icon == "locate":
+        badge = ImageOps.colorize(
+            badge.convert("L"), "#365151", "#f4d89f" if active else "#c5b693",
+        )
+    elif icon in {"left", "right", "close"}:
+        badge = ImageOps.colorize(badge.convert("L"), "#74513a", "#fff4d8", "#d8b67d", midpoint=86)
+    y = 5 if active else 4
     shadow = alpha.filter(ImageFilter.GaussianBlur(s*.45))
     tile.paste("#181b1a", (5*s, (y+1)*s), shadow)
     tile.paste(badge, (5*s, y*s), alpha)
+    draw.line((9*s, 27*s, 23*s, 27*s), fill="#744c36" if active else "#937555", width=s//2)
     return tile
 
 
@@ -79,6 +83,42 @@ def cabinet(size: tuple[int, int]) -> Image.Image:
     for inset, color in enumerate(("#32221c", "#e0b986", "#704528")):
         draw.rectangle(box((inset, inset, w-inset, h-inset)), outline=color, width=s)
     return image
+
+
+def speaker_grille(image: Image.Image, left: int, right: int) -> None:
+    s = NEWS_SCALE
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle(box((left, 282, right, 310)), radius=5*s,
+                           fill="#2a211c", outline="#edc58c", width=s)
+    grille = gradient(((right-left-4)*s, 24*s), "#171a19", "#524335", "#201d19")
+    mask = Image.new("L", grille.size)
+    ImageDraw.Draw(mask).rounded_rectangle((0, 0, grille.width-1, grille.height-1), radius=3*s, fill=255)
+    image.paste(grille, ((left+2)*s, 284*s), mask)
+    for row, y in enumerate(range(287, 307, 3)):
+        for x in range(left+5+row%2, right-4, 3):
+            draw.ellipse(box((x, y, x+2, y+2)), fill="#171716")
+            draw.arc(box((x, y, x+2, y+2)), 18, 153, fill="#916b45", width=s//3)
+    draw.arc(box((left+1, 283, left+10, 292)), 175, 267, fill="#f4d2a2", width=s//2)
+
+
+def brass_knob(image: Image.Image, x: int, y: int, angle: int) -> None:
+    s = NEWS_SCALE
+    draw = ImageDraw.Draw(image)
+    for radius, fill in ((10, "#2e231d"), (9, "#be915a"), (8, "#624329"), (6, "#bd8b50")):
+        draw.ellipse(box((x-radius, y-radius, x+radius+1, y+radius+1)), fill=fill)
+    for direction in range(0, 360, 22):
+        ax, ay = cos(radians(direction)), sin(radians(direction))
+        draw.line(tuple(round(value*s) for value in (x+7*ax, y+7*ay, x+8.5*ax, y+8.5*ay)),
+                  fill="#e4b77b" if direction > 176 else "#755237", width=s//2)
+    face = gradient((12*s, 12*s), "#f0d396", "#b28a50", "#69472e")
+    mask = Image.new("L", face.size)
+    ImageDraw.Draw(mask).ellipse(box((0, 0, 12, 12)), fill=255)
+    image.paste(face, ((x-6)*s, (y-6)*s), mask)
+    draw.arc(box((x-5, y-5, x+5, y+5)), 190, 291, fill="#ffe8ae", width=s//2)
+    rad = radians(angle)
+    end = (round((x+4.5*cos(rad))*s), round((y+4.5*sin(rad))*s))
+    draw.line((x*s, y*s, *end), fill="#3e2e23", width=s)
+    draw.ellipse(box((x-1, y-1, x+1, y+1)), fill="#f1cb87")
 
 
 def glass_bezel(image: Image.Image, bounds: tuple[int, int, int, int]) -> None:
@@ -214,6 +254,14 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle(box((9, 9, 341, 273)), radius=6*s, outline="#87a7a6", width=s//2)
     broadcast_seal(image)
+    # A station mark occupies the bezel above the picture blit.
+    face = ImageFont.truetype("DejaVuSans-Bold.ttf", 9*s)
+    draw.text((26*s, 22*s), "TV", font=face, anchor="lm", fill="#f2d6a0",
+              stroke_width=s//3, stroke_fill="#182730")
+    draw.line((26*s, 27*s, 46*s, 27*s), fill="#b4915a", width=s//2)
+    draw.ellipse(box((319, 19, 325, 25)), fill="#422d24", outline="#be9564", width=s//2)
+    draw.ellipse(box((320, 20, 324, 24)), fill="#b05a36")
+    draw.ellipse(box((321, 20, 323, 22)), fill="#ffe7a7")
 
     # MONITOR draws the date at (192, 38) across 135 pixels.
     draw.rounded_rectangle(box((185, 29, 334, 54)), radius=4*s, fill="#16333c", outline=GOLD, width=s)
@@ -231,6 +279,9 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
                   fill="#edc991", width=s//2, joint="curve")
         draw.line(((x+side+2)*s, (y-2)*s, (x+side+2)*s, (y+side+2)*s,
                    (x-2)*s, (y+side+2)*s), fill="#5e4735", width=s//2, joint="curve")
+        for pin_x in (x-3, x+side+3):
+            for pin_y in (y-3, y+side+2):
+                draw.ellipse(box((pin_x-1, pin_y-1, pin_x+1, pin_y+1)), fill="#d6b47f")
     paste(image, studio, *STUDIO)
 
     # Keep the headline field clear through four lines at y=214, 228, 242 and 256.
@@ -240,25 +291,18 @@ def monitor_background(studio: Image.Image, art: Path) -> Image.Image:
     ImageDraw.Draw(mask).rounded_rectangle(box((0, 0, 322, 63)), radius=3*s, fill=255)
     image.paste(caption, (15*s, 207*s), mask)
     draw.rectangle(box((22, 208, 330, 209)), fill=GOLD)
-    draw.rectangle(box((22, 269, 330, 270)), fill="#566e69")
+    draw.rectangle(box((22, 268, 330, 269)), fill="#476568")
+    for y in (213, 227, 241, 255):
+        for x in (18, 332):
+            draw.rectangle(box((x, y, x+2, y+1)), fill="#be9c6d")
 
-    for left in (17, 265):
-        draw.rounded_rectangle(box((left, 282, left+70, 309)), radius=5*s,
-                               fill="#452c22", outline="#e3b483", width=s)
-        draw.rounded_rectangle(box((left+2, 284, left+68, 307)), radius=3*s, fill="#4e3e31",
-                               outline="#201b17", width=s)
-        for y in range(286, 306, 4):
-            slot = gradient((62*s, 3*s), "#1b1a17", "#0e1311", "#5b4c36")
-            mask = Image.new("L", slot.size)
-            ImageDraw.Draw(mask).rounded_rectangle(box((0, 0, 62, 3)), radius=s, fill=255)
-            image.paste(slot, ((left+4)*s, y*s), mask)
-            for x in range(left+8, left+64, 3):
-                draw.line((x*s, (y+1)*s, x*s, (y+2.5)*s), fill="#605543", width=s//2)
-            draw.line(((left+6)*s, (y+3)*s-1, (left+64)*s, (y+3)*s-1),
-                      fill="#b79871", width=s//3)
-    for left in (6, 338):
-        pin = inlay(7, 8*s)
-        image.paste(pin, (left*s, 292*s), pin)
+    speaker_grille(image, 14, 74)
+    speaker_grille(image, 278, 338)
+    brass_knob(image, 88, 296, -78)
+    brass_knob(image, 264, 296, -115)
+    for x in (7, 344):
+        pin = inlay(7, 6*s)
+        image.paste(pin, (x*s, 293*s), pin)
     draw.rounded_rectangle(box((102, 276, 252, 313)), radius=4*s,
                            fill="#302b2a", outline="#d7ad7d", width=s)
     for index, icon in enumerate(BUTTONS):
@@ -272,6 +316,9 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
             side = STUDIO_SIZE * NEWS_SCALE
             studio = portrait.convert("RGB").resize((side, side), Image.Resampling.LANCZOS)
             studio = studio.filter(ImageFilter.UnsharpMask(radius=3.3, percent=35, threshold=4))
+            # Grade the full portrait before extracting its face patches.
+            warmth = ImageOps.colorize(studio.convert("L"), "#10242f", "#fff2cf", "#98775f", midpoint=132)
+            studio = Image.blend(studio, warmth, .14)
             edge = Image.radial_gradient("L").resize(studio.size, Image.Resampling.BICUBIC).point(
                 lambda value: max(0, (value - 112) // 3)
             )
@@ -320,4 +367,8 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
     else:
         image = cabinet(size)
         glass_bezel(image, (3, 3, width-3, height-3))
+        for x in (7, width-13):
+            for y in (7, height-13):
+                pin = inlay(7, 6*NEWS_SCALE)
+                image.paste(pin, (x*NEWS_SCALE, y*NEWS_SCALE), pin)
     return image, image.resize(size, Image.Resampling.LANCZOS)

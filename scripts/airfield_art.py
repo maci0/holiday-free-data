@@ -44,7 +44,8 @@ def airfield_atlas_position(kind: int, frame: int) -> tuple[int, int]:
 
 def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image.Image:
     plane = ImageOps.fit(texture, (width * CELL, rows * CELL), Image.Resampling.LANCZOS).convert("RGBA")
-    plane = Image.blend(plane, Image.new("RGBA", plane.size, MATERIAL_COLORS[1]), .61)
+    verge = ("#777946", "#81834d", "#71834e", MATERIAL_COLORS[1], "#6e8050", "#537557")[tier]
+    plane = Image.blend(plane, Image.new("RGBA", plane.size, verge), .56)
     draw = ImageDraw.Draw(plane)
     random = Random(tier)
 
@@ -54,63 +55,143 @@ def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image
             plane.size, Image.Resampling.BICUBIC
         )
 
-    aggregate = Image.blend(Image.blend(grain(4), grain(23), .55), grain(110), .35)
-    gravel = ImageOps.colorize(aggregate, "#7f7356", "#bead83", "#a4916b")
-    asphalt = ImageOps.colorize(aggregate, "#44494a", "#6a716f", "#565c5c")
-    taxi = ImageOps.colorize(aggregate, "#60655d", "#898a81", "#747971")
-    concrete = ImageOps.colorize(aggregate, "#a39a88", "#d3cab3", "#b8af9b")
+    aggregate = Image.blend(Image.blend(grain(4), grain(24), .54), grain(108), .27)
+
+    def material(colors: tuple[str, str, str]) -> Image.Image:
+        return ImageOps.colorize(aggregate, *colors)
+
+    gravel = material(("#72674b", "#ccbc94", "#a99b73"))
+    taxi = material(("#444b49", "#869088", "#646c65"))
+    concrete = material(("#8d8b81", "#e5dbc5", "#bcb3a2"))
+    runway = material((
+        ("#735032", "#dbb273", "#b48554"),
+        ("#675a4c", "#dcd6b6", "#b3ac8c"),
+        ("#4a4941", "#989184", "#716c60"),
+        ("#2d3438", "#68777a", "#444f54"),
+        ("#797b72", "#d9d4c3", "#aaa798"),
+        ("#252f39", "#697982", "#455563"),
+    )[tier])
 
     def rectangle(bounds: tuple[float, float, float, float], fill: str) -> None:
         draw.rectangle(tuple(round(value * CELL) for value in bounds), fill=fill)
 
-    def pave(bounds: tuple[float, float, float, float], material: Image.Image) -> None:
+    def oval(x: float, y: float, radius: float, fill: str) -> None:
+        draw.ellipse(tuple(round(v * CELL) for v in (x-radius, y-radius, x+radius, y+radius)), fill=fill)
+
+    def pave(bounds: tuple[float, float, float, float], surface: Image.Image) -> None:
         x0, y0, x1, y1 = (round(value * CELL) for value in bounds)
         box = (x0, y0, x1 + 1, y1 + 1)
-        plane.paste(material.crop(box), box)
+        plane.paste(surface.crop(box), box)
 
     near, far, inset = (
         (.18, .98, .17), (.52, 1.60, .30), (.15, .91, .18),
         (.24, 1.40, .26), (.27, 1.48, .24), (.30, 1.66, .30),
     )[tier]
     center = (near + far) / 2
+    stand = width // 2 + .5
+
     mown = Image.new("L", plane.size)
     mowing = ImageDraw.Draw(mown)
     for y in range(round((far + .16) * CELL), round((rows - .24) * CELL), round(.31 * CELL)):
-        mowing.rectangle((round(.15 * CELL), y, round((width - .15) * CELL), y + round(.15 * CELL)), fill=28)
+        mowing.rectangle((round(.15 * CELL), y, round((width - .15) * CELL), y + round(.15 * CELL)), fill=38)
     plane.paste("#b6b968", (0, 0, *plane.size), mown.filter(ImageFilter.GaussianBlur(.035 * CELL)))
 
-    pave((inset-.07, near-.06, width-inset+.07, far+.10), gravel)
-    rectangle((inset, near, width-inset, far), "#454c4c")
-    pave((inset+.025, near+.05, width-inset-.025, far-.05), asphalt)
-    for i in range(1, width * 2):
-        u = i / 2
-        rectangle((u, near+.05, u+.006, far-.05), "#4b5150")
-        for v in (near-.04, far+.04):
-            rectangle((u-.035, v-.032, u+.035, v+.032), "#674d33")
-            rectangle((u-.027, v-.04, u+.027, v+.009), "#fff2a8")
-
-    rubber = Image.new("L", plane.size)
-    streaks = ImageDraw.Draw(rubber)
-    for end, direction in ((inset + .28, 1), (width - inset - .28, -1)):
+    if tier < 2:
+        # Native approach axis inside a softly worn, irregular shoulder.
+        shoulder = Image.new("L", plane.size)
+        mask = ImageDraw.Draw(shoulder)
+        start, stop = inset - .05, width - inset + .05
+        edges = [(start+(stop-start)*i/35, near+random.uniform(-.065, .033)) for i in range(36)]
+        edges.extend((start+(stop-start)*i/35, far+random.uniform(-.03, .06)) for i in reversed(range(36)))
+        mask.polygon([(round(x*CELL), round(y*CELL)) for x, y in edges], fill=255)
+        plane.paste(runway, (0, 0), shoulder.filter(ImageFilter.GaussianBlur(.035*CELL)))
+        tracks = Image.new("L", plane.size)
+        ruts = ImageDraw.Draw(tracks)
         for side in (-1, 1):
-            for _ in range(14):
-                start = end + direction * random.uniform(0, .39)
-                stop = start + direction * random.uniform(.12, .42)
-                y = center + side * random.uniform(.065, .125)
-                bounds = (min(start, stop), y, max(start, stop), y + random.uniform(.007, .024))
-                streaks.ellipse(tuple(round(value * CELL) for value in bounds), fill=random.randint(68, 160))
-    plane.paste("#252b2c", (0, 0, *plane.size), rubber.filter(ImageFilter.GaussianBlur(.008 * CELL)))
+            for i in range(width * 8):
+                x = inset+.14 + (width - 2*inset - .31)*i/(width*8)
+                y = center + side * (.115 + random.uniform(-.013, .013))
+                ruts.ellipse(tuple(round(v*CELL) for v in (
+                    x, y-.022, min(x+.19, width-inset), y+.026,
+                )), fill=random.randint(90, 168))
+        plane.paste("#786344" if tier == 0 else "#7d7664", (0, 0, *plane.size),
+                    tracks.filter(ImageFilter.GaussianBlur(.021*CELL)))
+        for _ in range(92 + 22*tier):
+            x = random.uniform(inset, width-inset)
+            y = random.uniform(near+.04, far-.04)
+            oval(x, y, random.uniform(.003, .016), random.choice(("#907855", "#cab68e", "#b99e73")))
+        for x in (inset+.08, width-inset-.08):
+            for y in (near+.065, far-.065):
+                rectangle((x-.042, y-.048, x+.042, y+.048), "#f3ddad" if tier == 0 else "#fbf6da")
+        if tier == 1:
+            for x in (.64, 1.35, 2.04, 2.74, 3.43):
+                for y in (near+.04, far-.04):
+                    oval(x, y, .030, "#e9e1cc")
+        pave((stand-.14, far-.04, stand+.14, rows-.38), gravel)
+        apron = (stand-.52, rows-.73, stand+.41, rows-.18)
+        pave(apron, runway if tier == 0 else gravel)
+        rectangle((stand-.34, rows-.28, stand+.34, rows-.245), "#ac8e61")
+        return plane
 
-    rectangle((inset+.06, near+.03, width-inset-.06, near+.06), "#c9d0c4")
-    rectangle((inset+.06, far-.06, width-inset-.06, far-.03), "#c9d0c4")
-    for dash in range(2, width * 3 - 2):
-        start = dash / 3
-        rectangle((start, center-.022, start+.14, center+.022), "#e9dfbd")
-    for end in (inset+.08, width-inset-.24):
-        for index in range(4):
-            stripe = near+.10 + index * (far-near-.13)/4
-            rectangle((end, stripe, end+.16, stripe+.052), "#eee5cc")
-    stand = width // 2 + .5
+    pave((inset-.07, near-.06, width-inset+.07, far+.10), gravel)
+    rectangle((inset, near, width-inset, far), "#3f4544")
+    pave((inset+.025, near+.045, width-inset-.025, far-.045), runway)
+
+    if tier == 2:
+        for i in range(12):
+            x = random.uniform(inset+.1, width-inset-.43)
+            y = random.uniform(near+.05, far-.20)
+            rectangle((x, y, x+random.uniform(.12,.34), y+random.uniform(.05,.13)), "#626059")
+    elif tier == 4:
+        for i in range(1, width * 3):
+            x = i / 3
+            rectangle((x, near+.045, x+.012, far-.045), "#858276")
+            rectangle((x+.012, near+.045, x+.024, far-.045), "#bdb8a6")
+        for y in (center-.23, center+.23):
+            rectangle((inset+.04, y, width-inset-.04, y+.013), "#87857a")
+    elif tier == 5:
+        for y in (near+.082, far-.101):
+            rectangle((inset+.04, y, width-inset-.04, y+.021), "#82949a")
+        for i in range(11):
+            for end, direction in ((inset+.31, 1), (width-inset-.31, -1)):
+                x = end + i*.055*direction
+                rectangle((x, near+.17, x+.013, far-.17), "#566471")
+
+    marks = ("", "", "#d2c5a8", "#e4e8db", "#eee8d7", "#f3f3ed")[tier]
+    edge = "#b7c2bc" if tier <= 3 else "#e5ddc7"
+    if tier >= 3:
+        for y in (near+.045, far-.075):
+            rectangle((inset+.065, y, width-inset-.065, y+.027), edge)
+    for i in range(2, width * 3 - 2):
+        x = i / 3
+        length = .104 if tier == 2 else .15
+        rectangle((x, center-.020, x+length, center+.020), marks)
+
+    paint_count = (2, 4, 4, 6)[tier-2]
+    for end in (inset+.09, width-inset-.24):
+        for i in range(paint_count):
+            y = near+.12+i*(far-near-.22)/paint_count
+            rectangle((end, y, end+.15, y+.055), marks)
+    if tier >= 4:
+        for x in (inset+.58, width-inset-.81):
+            for y in (center-.245, center+.19):
+                rectangle((x, y, x+.23, y+.068), marks)
+        if tier == 5:
+            for x in (inset+1.0, width-inset-1.16):
+                for y in (center-.23, center+.18):
+                    rectangle((x, y, x+.13, y+.057), marks)
+
+    for i in range(1, width * (3 if tier == 5 else 2)):
+        x = i / (3 if tier == 5 else 2)
+        for y in (near-.028, far+.035):
+            oval(x, y, .032, "#544e3d")
+            oval(x, y, .023, "#f9d990" if tier <= 3 else "#ffefc4")
+    if tier >= 3:
+        for x in (inset+.018, width-inset-.018):
+            for i in range(4 if tier <= 4 else 6):
+                y = near+.12+i*(far-near-.22)/(3 if tier <= 4 else 5)
+                oval(x, y, .028, "#ad4332" if x > width/2 else "#ace3ab")
+
     pave((stand-.25, far-.06, stand+.25, rows-.29), taxi)
     apron_left, apron_top, apron_right = stand-.71, rows-.86, stand+.47
     if tier >= 3:
@@ -118,29 +199,34 @@ def paint_plane(width: int, rows: int, texture: Image.Image, tier: int) -> Image
         stand_width = (1.15, 1.4, 1.85)[tier-3]
         apron_left, apron_top, apron_right = stand-stand_width, rows-.90, stand+stand_width
         pave((inset+.36, taxiway-.14, width-inset-.36, taxiway+.14), taxi)
-        for edge in (inset+.51, width-inset-.51):
-            pave((edge-.12, far, edge+.12, taxiway), taxi)
-        rectangle((inset+.51, taxiway-.015, width-inset-.51, taxiway+.015), "#ebbc63")
-        for edge in (inset+.51, width-inset-.51):
-            rectangle((edge-.015, far+.02, edge+.015, taxiway), "#ebbc63")
+        for x in (inset+.51, width-inset-.51):
+            pave((x-.12, far, x+.12, taxiway), taxi)
+            rectangle((x-.015, far+.02, x+.015, taxiway), "#e8bc64")
+        rectangle((inset+.51, taxiway-.015, width-inset-.51, taxiway+.015), "#e8bc64")
+        if tier >= 4:
+            for i in range(2, width*3-2):
+                for y in (taxiway-.116, taxiway+.116):
+                    oval(i/3, y, .023, "#8bced9")
     pave((apron_left, apron_top, apron_right, rows-.16), concrete)
-    for i in range(1, int((apron_right - apron_left) / .25) + 1):
-        u = apron_left + .25 * i
-        rectangle((u, apron_top, u+.010, rows-.16), "#9c9280")
+    for i in range(1, int((apron_right - apron_left) / .29) + 1):
+        x = apron_left + .29 * i
+        rectangle((x, apron_top, x+.010, rows-.16), "#958b7d")
     for y in (rows-.69, rows-.44):
-        rectangle((apron_left, y, apron_right, y+.011), "#9c9280")
-    rectangle((apron_left, rows-.17, apron_right, rows-.16), "#938979")
+        rectangle((apron_left, y, apron_right, y+.011), "#958b7d")
+    rectangle((apron_left, rows-.17, apron_right, rows-.16), "#8b8274")
     centerline_end = rows - (1.21 if tier >= 3 else .58)
-    rectangle((stand-.019, far+.10, stand+.019, centerline_end), "#e5bc6d")
+    rectangle((stand-.020, far+.10, stand+.020, centerline_end), "#edbd68")
     if tier >= 3:
         for gate in range(-1, 2):
-            offset = stand + gate * .64
-            rectangle((offset-.015, rows-.87, offset+.015, rows-.48), "#f0ca79")
-    # Red and white boundary boards flank the approaches.
-    for x in (inset*.5, width-inset*.5):
-        for i in range(5):
-            y = center + (i-2)*.086
-            rectangle((x-.043, y, x+.043, y+.086), "#b94732" if i % 2 == 0 else "#fff4d3")
+            x = stand + gate * .64
+            rectangle((x-.015, rows-.87, x+.015, rows-.48), "#f5d381")
+            if tier >= 4:
+                rectangle((x-.12, rows-.83, x+.12, rows-.80), "#efe5d2")
+        if tier == 5:
+            for x in (apron_left+.17, apron_right-.36):
+                rectangle((x, rows-.46, x+.19, rows-.26), "#82867f")
+                rectangle((x+.023, rows-.43, x+.17, rows-.29), "#b34e3c")
+                rectangle((x+.035, rows-.418, x+.145, rows-.31), "#d9aa7e")
     return plane
 
 

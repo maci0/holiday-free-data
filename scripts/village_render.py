@@ -398,81 +398,87 @@ def grill_pavilion(m: Model) -> None:
         m.frustum("coral", (j-.47, 12.15), 2, 2.57, .21, .16, 16)
     lantern(m, 11.5, 6.5, .16)
 
-def marina(m: Model) -> None:
-    for j in range(-15, 15):
-        m.box("deck" if j % 3 else "path", (-13, j, 2), (13, j + 0.94, 2.4))
-    for x in (-12, 12):
-        for y in (-14, -7, 0, 7, 14):
-            m.frustum("teak", (x, y), -2, 4, 0.76, 0.72, 24)
-            m.frustum("ivory", (x, y), 4, 4.5, 0.77, 0.75, 24)
-            if y > -14:
-                m.beam("straw", (x, y - 7, 3.8), (x, y - 3.5, 3), 0.28)
-                m.beam("straw", (x, y - 3.5, 3), (x, y, 3.8), 0.28)
-    for y in range(-12, 14, 3):
-        for x in (-12.65, 11.9):
-            m.frustum("bronze", (x, y+.42), 2.4, 2.52, .13, .13, 12)
-    m.box("ivory", (-8, -10, 2.4), (6, 8, 11))
-    for z in range(3, 11):
-        m.box("aqua", (6, -10, z), (6.2, 8, z + 0.19))
-    windows(m, 6, (-6, 4), 5.3, 0)
-    windows(m, 8, (-3,), 5.3, pi / 2)
-    roof(m, -1, 11.4, 9, 11, "turquoise")
-    m.box("teak", (6, -3, 2.4), (6.4, 1, 9))
-    m.box("sea", (6.4, -2.4, 3), (6.6, 0.4, 8.4))
-    m.frustum("ivory", (-8, 12), 2.4, 18, 0.32, 0.2)
-    m.solid("coral", [(-8, 12, 18), (-8, 12, 14.4), (-11, 18, 16)], [(0, 1, 2)])
-    lantern(m, 8, 12, 2.4)
-    for y in (-9, 9):
-        m.frustum("painted-iron", (11.5, y), 2.41, 2.68, .38, .4, 12)
-        m.beam("bronze", (10.92, y, 2.76), (12.08, y, 2.76), .25)
-    for x in (-4.2, -1.1):
-        m.box("deck", (x-1.1, 10.1, 2.4), (x+1.1, 12.2, 3.38))
-        m.box("teak", (x-1.21, 10, 3.33), (x+1.21, 12.28, 3.56))
-        for y in (10.33, 11.95):
-            m.box("bronze", (x-1.17, y-.08, 3.53), (x+1.17, y+.08, 3.66))
-    for x in (2.4, 4.8):
-        m.beam("painted-iron", (x, 14.95, -.48), (x, 14.95, 2.35), .26)
-    for z in (0.02, .81, 1.57):
-        m.beam("bronze", (2.4, 14.94, z), (4.8, 14.94, z), .2)
-    for i in range(32):
-        a, b = i * tau / 32, (i + 1) * tau / 32
-        m.beam(
-            "coral" if i % 8 < 4 else "ivory",
-            (2 + 1.75 * cos(a), 8.6, 7 + 1.75 * sin(a)),
-            (2 + 1.75 * cos(b), 8.6, 7 + 1.75 * sin(b)),
-            0.85,
-        )
+def rental_bike(m: Model, x: float, y: float, angle: float, paint: str) -> None:
+    turn = Matrix.Translation((x, y, .18)) @ Matrix.Rotation(angle, 4, "Z")
+    rear, front = (-3.05, 0, 2.16), (3.05, 0, 2.16)
+    for cx, _, cz in (rear, front):
+        for radius, thickness, material in ((2.08, .43, "bike-rubber"), (1.80, .21, "bike-alloy")):
+            points = [(cx + radius*cos(i*tau/24), 0, cz + radius*sin(i*tau/24)) for i in range(24)]
+            for a, b in zip(points, points[1:] + points[:1], strict=True):
+                m.beam(material, a, b, thickness, turn)
+        for i in range(8):
+            a = i*tau/8 + .17
+            m.beam("bike-spoke", (cx, 0, cz), (cx+1.75*cos(a), 0, cz+1.75*sin(a)), .13, turn)
+        m.box("bike-alloy", (cx-.23, -.35, cz-.23), (cx+.23, .35, cz+.23), turn)
+    crank, seat, head = (-.46, 0, 2.32), (-1.51, 0, 4.91), (1.64, 0, 4.85)
+    for a, b in ((rear, seat), (rear, crank), (seat, crank), (head, crank), (seat, head)):
+        m.beam(paint, a, b, .51, turn)
+    for side in (-1, 1):
+        m.beam("bike-alloy", (1.82, 0, 4.54), (3.05, .25*side, 2.22), .26, turn)
+        m.beam("painted-iron", (2.12, 0, 5.59), (2.27, .86*side, 5.72), .23, turn)
+        m.box("bike-rubber", (2.13, side*.85-.23, 5.61), (2.55, side*.85+.23, 5.83), turn)
+    m.beam("bike-alloy", seat, (-1.64, 0, 5.35), .22, turn)
+    m.box("bike-rubber", (-2.2, -.31, 5.30), (-1.06, .31, 5.61), turn)
+    m.beam("bike-alloy", head, (2.12, 0, 5.59), .24, turn)
+    m.beam("bike-alloy", (-.46, -.36, 2.32), (.02, -.54, 1.91), .20, turn)
+    m.box("bike-rubber", (-.22, -.89, 1.8), (.44, -.49, 2.0), turn)
+    m.box("golden", (3.00, -.27, 3.82), (3.43, .27, 4.17), turn)
+    m.box("coral", (-3.46, -.25, 3.84), (-3.10, .25, 4.11), turn)
 
 
-    for j in range(4):
-        z = 3.15 + 1.44*j
-        m.box("weatherboard", (-7.94, 8.04, z), (5.96, 8.27, z+.14))
-    m.box("blue", (-6.6, 8.29, 9.34), (4.79, 8.58, 10.65))
-    for x in (-5.93, -4.85, -3.77, -2.69, -1.61, -.53):
-        m.box("ivory", (x, 8.56, 9.73), (x+.63, 8.63, 10.18))
-    m.beam("ivory", (-7.97, 8.36, 10.94), (6.03, 8.36, 10.94), .33)
-    for y in (-10.3, 7.99):
-        m.box("ivory", (5.78, y-.2, 2.46), (6.37, y+.2, 11.09))
-    # The lapstrake tender sits off the front edge, below the dock.
-    hull = [
-        [(x, y, z) for x, y in ((-.8*w, -3.93), (w, -3.46), (1.14*w, .53),
-                                    (.58*w, 3.49), (0, 4.28), (-.58*w, 3.49),
-                                    (-1.14*w, .53), (-w, -3.46))]
-        for z, w in ((-.96, .75), (-.42, 1.17), (.27, 1.52), (.64, 1.66))
-    ]
-    boat = Matrix.Translation((4.57, 15.65, 0)) @ Matrix.Rotation(pi / 2 - .08, 4, "Z")
-    m.loft("blue", hull[:2], boat)
-    for low, high in zip(hull[1:], hull[2:]):
-        for i, a in enumerate(low):
-            j = (i+1) % len(low)
-            m.solid("ivory" if i % 2 else "glazed-ceramic",
-                    [a, low[j], high[j], high[i]], [(0, 1, 2, 3)], boat)
-    m.solid("teak", hull[2], [tuple(range(len(hull[2])))], boat)
-    for i, a in enumerate(hull[-1]):
-        m.beam("coral", a, hull[-1][(i+1) % len(hull[-1])], .24, boat)
-    for y in (-1.96, .29, 2.28):
-        m.box("deck", (-1.18, y-.31, .24), (1.18, y+.31, .46), boat)
-    m.beam("straw", (4.94, 14.68, 2.49), (8.9, 15.46, .74), .16)
+def bicycle_hire(m: Model) -> None:
+    for name, color in (
+        ("bike-rubber", "#21262a"), ("bike-spoke", "#a0b0b2"), ("bike-alloy", "#e1e7df"),
+        ("bike-red", "#f24738"), ("bike-turquoise", "#2cc6b0"), ("bike-yellow", "#ffba33"),
+    ):
+        material(name, color, rough=.48)
+    m.prism("plinth", [(-13,-12), (12,-12), (13,-10), (13,12), (11,13), (-13,13)], -.27, 0)
+    m.box("paving", (-12,-11,0), (12,12,.13))
+    for x in range(-11, 13, 3):
+        m.box("coping", (x,-11,.13), (x+.07,12,.145))
+    for y in range(-10, 12, 3):
+        m.box("coping", (-12,y,.13), (12,y+.07,.145))
+    m.box("teak", (-11.5,-10.5,.13), (-.8,3.0,7.3))
+    m.box("weatherboard", (-11.4,-10.4,.6), (-.74,3.1,7.13))
+    for i in range(7):
+        z = 1.05+.86*i
+        m.box("aqua", (-.72,-10.37,z), (-.54,3.07,z+.11))
+        m.box("weatherboard", (-11.44,3.10,z), (-.60,3.25,z+.11))
+    m.box("painted-iron", (-.59,-8.35,2.62), (-.39,.08,5.3))
+    m.box("sea", (-.35,-7.96,2.91), (-.24,-.29,4.97))
+    m.box("teak", (-.44,-8.56,2.61), (.6,.29,2.91))
+    for i in range(4):
+        y = -7.63 + 1.90*i
+        m.beam("ivory", (-.22,y,3.05), (-.22,y,4.96), .17)
+    m.box("blue-shingle", (-12.15,-11.22,7.24), (-.26,3.78,7.69))
+    for y in range(-11, 5, 2):
+        m.beam("blue", (-12.04,y,7.73), (-.29,y,7.73), .15)
+    awning(m, -.26, -3.76, 7.25, 3.42, 1.7, "turquoise", stripes=7)
+    for y in (-9.70, 2.23):
+        m.beam("painted-iron", (2.9,y,.15), (2.9,y,6.44), .29)
+    m.box("blue", (-7.2,3.17,4.43), (-2.11,3.48,6.99))
+    # An enamel bicycle pictogram signs the counter's approach.
+    for x in (-6.26, -3.11):
+        points = [(x+.71*cos(i*tau/16), 3.53, 5.29+.71*sin(i*tau/16)) for i in range(16)]
+        for a, b in zip(points, points[1:] + points[:1], strict=True):
+            m.beam("ivory", a, b, .14)
+    for a, b in (((-6.26,5.29),(-5.50,6.29)),((-4.57,5.37),(-5.50,6.29)),
+                 ((-4.57,5.37),(-3.69,6.35)),((-5.50,6.29),(-3.69,6.35)),
+                 ((-3.69,6.35),(-3.11,5.29))):
+        m.beam("ivory", (a[0],3.53,a[1]), (b[0],3.53,b[1]), .16)
+    for x in (2.5, 6.3, 10.4):
+        for y in (3.6, 7.6):
+            m.beam("painted-iron", (x,y,.16), (x,y,1.67), .29)
+        m.beam("painted-iron", (x,3.6,1.67), (x,7.6,1.67), .31)
+    m.beam("painted-iron", (2.5,3.6,.35), (10.4,3.6,.35), .26)
+    rental_bike(m, 2.5, 6.7, -.66, "bike-turquoise")
+    rental_bike(m, 6.5, 8.8, -.66, "bike-red")
+    rental_bike(m, 8.8, .35, -.66, "bike-yellow")
+    m.box("teak", (-9.0,7.9,.15), (-5.0,9.8,.48))
+    m.box("lawn", (-8.75,8.15,.48), (-5.18,9.61,.78))
+    for x in (-8.3, -7.1, -5.9):
+        planting(m, x, 8.83, .8, .73)
+
 
 def conservatory(m: Model) -> None:
     forecourt(m)
@@ -731,7 +737,7 @@ def model_for(m: Model, slot: int) -> None:
             flower_box(m, 11, y, 0, IDENTITY)
             lantern(m, 11, y * 0.54, 0)
     elif slot == 10:
-        marina(m)
+        bicycle_hire(m)
     elif slot == 11:
         conservatory(m)
     elif slot == 12:
@@ -754,7 +760,7 @@ def frame(slot: int, directory: str) -> str:
     scale = 2 if slot == 12 else 1
     scene = sprite_scene(80 * scale, 64 * scale, 40 * scale)
     getattr(scene, "cycles").samples = 64
-    scene.render.threads = 8
+    scene.render.threads = 4 if slot == 10 else 8
     scene.render.resolution_percentage = 100 // scale
     palette()
     m = Model()

@@ -19,11 +19,11 @@ BUILDING_LABELS = {
     3: ("Eiskiosk", "Ice cream kiosk"),
     4: ("Grillstand", "Grill stall"),
     5: ("Pavilloncafé", "Pavilion café"),
-    6: ("Tennisplatz", "Tennis court"),
-    7: ("Freibad", "Outdoor pool"),
-    8: ("Grillpavillon", "Grill pavilion"),
-    9: ("Sportpavillon", "Sports pavilion"),
-    10: ("Marinahütte", "Marina hut"),
+    6: ("Fußballplatz", "Soccer pitch"),
+    7: ("Tennisplatz", "Tennis court"),
+    8: ("Park am Teich", "Pondside park"),
+    9: ("Freibad", "Swimming pool"),
+    10: ("Fahrradverleih", "Bicycle rental"),
     11: ("Flussbrücke", "River bridge"),
     12: ("Dünenpalme", "Dune palm"),
     **dict.fromkeys((13, 14), ("Hafenbungalow", "Harbor bungalow")),
@@ -34,8 +34,8 @@ BUILDING_LABELS = {
     20: ("Fischbude", "Fish bar"),
     21: ("Souvenirkiosk", "Souvenir stall"),
     22: ("Bäckerei", "Bakery"),
-    23: ("Gartenpavillon", "Garden gazebo"),
-    24: ("Strandspielplatz", "Beach playground"),
+    23: ("Heli-Rundflüge", "Helicopter tours"),
+    24: ("Strandkörbe", "Beach chairs"),
     25: ("Buchtterrasse", "Bay terrace"),
     26: ("Offroad-Verleih", "4x4 rental"),
     27: ("Luxusautoverleih", "Luxury car rental"),
@@ -43,7 +43,7 @@ BUILDING_LABELS = {
     CONSTRUCTION_KIND: ("Baustelle", "Construction site"),
     32: ("Kraftwerk", "Power station"),
     33: ("Kläranlage", "Sewage plant"),
-    34: ("Strandbühne", "Beach bandstand"),
+    34: ("Rettungsturm", "Lifeguard tower"),
     36: ("Feriengäste", "Tourists"),
     38: ("Grandhotel Deco", "Deco Grand Hotel"),
     39: ("Königshotel", "King's Hotel"),
@@ -52,24 +52,24 @@ BUILDING_LABELS = {
     54: ("Inselpension", "Budget inn"),
     55: ("Paradieshotel", "Paradise Hotel"),
     56: ("Resort der Königin", "Queen's Resort"),
-    57: ("Strandmode", "Beachwear shop"),
+    57: ("Inseljuwelier", "Island jeweller"),
     58: ("Strandplatz", "Beach court"),
     59: ("Obststand", "Produce stand"),
     61: ("Glasbistro", "Glasshouse bistro"),
     62: ("Grandrestaurant", "Grand Restaurant"),
     63: ("Markthalle", "Market hall"),
     64: ("Hotelpool", "Resort pool"),
-    65: ("Sportanlage", "Sports complex"),
+    65: ("Insel-Minigolf", "Island mini golf"),
     66: ("Meeresclub", "Marine Club"),
     67: ("Dschungelclub", "Jungle Club"),
     68: ("Einkaufszentrum", "Shopping centre"),
     69: ("Inselzoo", "Island zoo"),
     70: ("Wasserpark", "Water park"),
-    71: ("Feinkostladen", "Delicatessen"),
-    72: ("Botanischer Garten", "Botanical garden"),
-    73: ("Strandkarussell", "Seaside carousel"),
-    74: ("Amphitheater", "Amphitheatre"),
-    75: ("Schifffahrtsmuseum", "Maritime museum"),
+    71: ("Champagnerbar", "Champagne bar"),
+    72: ("Video-Spielhalle", "Video arcade"),
+    73: ("Roulette-Casino", "Roulette casino"),
+    74: ("Neon-Disco", "Neon disco"),
+    75: ("Inseltheater", "Island theatre"),
     76: ("Blumenbeet", "Flowerbed"),
     77: ("Brunnenplatz", "Fountain court"),
     78: ("Palmenhain", "Palm grove"),
@@ -105,8 +105,26 @@ for kind, (_, german_name, english_name) in AUCTION_LANDMARKS.items():
 assert BUILDING_LABELS.keys() == set(range(127))
 BUILDINGS = [BUILDING_LABELS[kind][0] for kind in range(127)]
 ENGLISH_BUILDINGS = [BUILDING_LABELS[kind][1] for kind in range(127)]
+SHORT_BUILDING_LABELS = {
+    6: ("Fußball", "Soccer"),
+    7: ("Tennis", "Tennis"),
+    8: ("Alter Park", "Old park"),
+    9: ("Freibad", "Pool"),
+    10: ("Radverleih", "Bike hire"),
+    23: ("Rundflüge", "Heli tours"),
+    34: ("Strandwacht", "Lifeguard"),
+    57: ("Juwelier", "Jeweller"),
+    65: ("Minigolf", "Mini golf"),
+    72: ("Spielhalle", "Arcade"),
+    73: ("Casino", "Casino"),
+    74: ("Disco", "Disco"),
+    75: ("Theater", "Theatre"),
+}
 SHORT_BUILDINGS = BUILDINGS.copy()
-SHORT_BUILDINGS[75] = "Seefahrtsmuseum"
+SHORT_ENGLISH_BUILDINGS = ENGLISH_BUILDINGS.copy()
+for kind, (german, english) in SHORT_BUILDING_LABELS.items():
+    SHORT_BUILDINGS[kind] = german
+    SHORT_ENGLISH_BUILDINGS[kind] = english
 
 # FEHLER rows follow MAP.Status* and the renderer's numbered message table.
 STATUS_MESSAGES = (

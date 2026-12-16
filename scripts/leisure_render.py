@@ -1,18 +1,18 @@
 """Render leisure and landscape miniatures with the resort camera in Blender."""
 
 import sys
-from math import cos, pi, sin, sqrt, tan, tau
+from math import cos, pi, sin, sqrt, tau
 from pathlib import Path
 from random import Random
 from tempfile import TemporaryDirectory
 
+import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from garden_render import sprite_scene, water
-from landmark_render import IDENTITY, ROOT, TURN, Model, lantern, material, render_frame, save_sheet, sphere
+from landmark_render import IDENTITY, MATERIALS, ROOT, Model, material, render_frame, save_sheet, sphere
 from palm_render import palm
-from resort_render import pantiles
 
 
 def turn(a: float) -> Matrix:
@@ -208,550 +208,516 @@ def lookout(m):
         flowers(m, (x, y, 4.36), 2.01, "coral")
 
 
-def canopy(m, colors, n, r, z, h, origin=IDENTITY, scalloped=True):
-    # Radial seams follow the sag in each panel.
-    for i in range(n):
-        frame = origin @ turn(tau * i / n)
-        color = colors[i % len(colors)]
-        radius = r * cos(pi / n)
-        half = r * sin(pi / n)
-        points = []
-        faces = []
-        for j in range(16):
-            t = 0.01 + j * 0.066
-            for k in range(13):
-                u = k / 6 - 1
-                height = z + h * ((1 - t) ** 1.67 - 0.046 * (1 - u * u) * t)
-                points.append((t * radius, t * u * half, height))
-                if j and k:
-                    v = len(points) - 1
-                    faces.append((v - 14, v - 1, v, v - 13))
-            if j:
-                m.beam("gold", points[-14], points[-1], 0.074, frame)
-            if not scalloped and j in (4, 7, 10, 13):
-                for a in range(len(points) - 13, len(points) - 1):
-                    m.beam("violet", points[a], points[a + 1], 0.093, frame)
-        m.solid(color, points, faces, frame, True)
-        m.beam("gold", (radius, -half, z), (radius, half, z), 0.142, frame)
-        if scalloped:
-            profile = [(radius, half * cos(j * pi / 32), z - 0.04 - 0.79 * sin(j * pi / 32)) for j in range(33)]
-            rim = [(radius, y, z + 0.04) for _, y, _ in profile]
-            m.solid(color, profile + rim, [(j, j + 1, j + 34, j + 33) for j in range(32)], frame)
-            orb(m, "flame", (radius, -half, z - 0.12), (0.19, 0.19, 0.26), frame)
-    m.frustum("gold", (0, 0), z + h - 0.46, z + h + 0.22, 0.57, 0.17, 32, origin)
-    orb(m, "gold", (0, 0, z + h + 0.34), (0.34, 0.34, 0.42), origin)
+def sign_text(
+    text: str,
+    style: str,
+    size: float,
+    position: tuple[float, float, float],
+    *,
+    facing: float = 0,
+) -> None:
+    label = bpy.data.curves.new(text, "FONT")
+    assert isinstance(label, bpy.types.TextCurve)
+    label.body = text
+    label.align_x = "CENTER"
+    label.align_y = "CENTER"
+    label.size = size
+    label.extrude = 0.008
+    label.bevel_depth = 0.012
+    label.materials.append(MATERIALS[style])
+    obj = bpy.data.objects.new(text, label)
+    obj.location = position
+    obj.rotation_euler = (
+        turn(facing) @ Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    ).to_euler()
+    scene = bpy.context.scene
+    assert scene
+    scene.collection.objects.link(obj)
 
 
-def stairs(m, start, half, n, h, frame=IDENTITY):
-    for i in range(n):
-        m.box(
-            "sandstone",
-            (start + 0.63 * (n - i - 1), -half, 0),
-            (start + 0.63 * (n - i), half, h * (i + 1) / n + 0.02),
-            frame,
-        )
+def globe_light(m: Model, x: float, y: float, z: float, color: str) -> None:
+    m.frustum("bronze", (x, y), 0, 0.33, 0.35, 0.25, 12)
+    m.frustum("navy", (x, y), 0.25, z, 0.17, 0.12, 12)
+    orb(m, color, (x, y, z), (0.35, 0.35, 0.38))
+    m.frustum("bronze", (x, y), z + 0.28, z + 0.43, 0.24, 0.09, 16)
 
 
-def gazebo(m):
-    m.frustum("fort", (0, 0), -0.6, 0.85, 7.7, 7.7, 8, smooth=False, turn=pi / 8)
-    m.frustum("marble", (0, 0), 0.85, 1.07, 7.81, 7.81, 8, smooth=False, turn=pi / 8)
-    stairs(m, 7, 2.69, 3, 1.07, TURN)
-    m.frustum("teak", (0, 0), 1.065, 1.108, 7.39, 7.39, 8, smooth=False, turn=pi / 8)
-    slope = tan(pi / 8)
-    for i in range(8):
-        frame = turn(i * pi / 4)
-        for z, h, r0, r1 in ((1, 2, 0.54, 0.45), (2, 7.89, 0.28, 0.23), (7.89, 8.73, 0.23, 0.61)):
-            m.frustum("marble", (5.78, -2.394), z, h, r0, r1, 16, frame)
-        for side in (-1, 1):
-            m.beam("marble", (5.78, side * 2.4, 6.24), (5.78, side * 0.58, 8.43), 0.26, frame)
-            m.beam("gold", (5.78, side * 2.4, 6.96), (5.78, side * 0.7, 8.43), 0.12, frame)
-        m.beam("bronze", (5.78, 0, 8.69), (5.78, 0, 7.6), .12, frame)
-        orb(m, "lamp", (5.78, 0, 7.56), (.29, .29, .4), frame)
-        for j in range(6):
-            x0 = 2.77 + j * 0.58
-            x1 = x0 + 0.55
-            for u, v in ((-1, 0), (0, 1)):
-                m.prism(
-                    "deck" if (i + j + v) % 3 else "teak",
-                    ((x0, u * (x0 * slope - 0.09) + 0.035), (x1, u * (x1 * slope - 0.09) + 0.035),
-                     (x1, v * (x1 * slope - 0.09) - 0.035), (x0, v * (x0 * slope - 0.09) - 0.035)),
-                    1.106, 1.15, frame,
-                )
-        m.beam("brushed_brass", (2.77, 2.77 * slope, 1.139), (6.27, 6.27 * slope, 1.139), 0.065, frame)
-        for x, z, color in ((6.49, 1.16, "brushed_brass"), (7.09, 0.78, "bronze"), (7.16, 0.91, "gold")):
-            end = x * slope - 0.02
-            m.beam(color, (x, -end, z), (x, end, z), 0.106, frame)
-        for z, radius in ((1.5, 0.515), (2.02, 0.313), (7.88, 0.269)):
-            m.frustum("brushed_brass", (5.78, -2.394), z - 0.044, z + 0.044, radius, radius, 24, frame)
-        for z, radius in ((7.34, 0.21), (7.8, 0.21)):
-            m.frustum("bronze", (5.78, 0), z, z + 0.088, radius, radius, 16, frame)
-        if i != 1:
-            for z in (1.36, 3.12):
-                m.box("marble", (5.61, -2.42, z), (5.96, 2.42, z + 0.21), frame)
-            for y in range(-3, 4):
-                m.frustum("marble", (5.78, y * 0.55), 1.55, 3.16, 0.083, 0.097, 12, frame)
-            m.box("deck", (4.75, -2.03, 2.08), (5.65, 2.03, 2.31), frame)
-            for end in (-1.56, 1.56):
-                m.box("teak", (5.17, end, 1), (5.43, end + 0.23, 2.1), frame)
-            x, y, _ = frame @ Vector((6.16, 0, 0))
-            flowers(m, (x, y, 1.05), 1.33, "pink" if i % 2 else "lilac")
-    tile_ring(m, ("cobalt_glaze", "marble", "sea_glaze", "marble"), 24, 1.57, 2.58, 1.112)
-    tile_ring(m, ("gold",), 24, 2.59, 2.73, 1.112)
-    for i in range(8):
-        axis = turn(i * pi / 4)
-        m.prism(
-            "deck" if i % 2 else "ivory",
-            ((0.24, 0), (0.82, -0.25), (1.55, 0), (0.82, 0.25)), 1.106, 1.15, axis,
-        )
-    m.frustum("gold", (0, 0), 1.11, 1.15, 0.27, 0.27, 8)
-    for i in range(8):
-        axis = turn(i * pi / 4)
-        if i != 1:
-            for y in (-1.62, 1.62):
-                m.beam("brushed_brass", (5.93, y - .29, 2.23), (5.93, y, 2.77), .065, axis)
-                m.beam("brushed_brass", (5.93, y, 2.77), (5.93, y + .29, 2.23), .065, axis)
-    canopy(m, ("violet", "plum"), 8, 7.52, 9.01, 3.26, scalloped=False)
-    canopy(m, ("violet",), 8, 3.55, 10.64, 2.35, scalloped=False)
+def facade_lights(
+    m: Model,
+    start: float,
+    end: float,
+    at: float,
+    z: float,
+    color: str,
+    frame: Matrix = IDENTITY,
+) -> None:
+    count = round((end - start) * 3) + 1
+    for i in range(count):
+        y = start + (end - start) * i / (count - 1)
+        orb(m, color, (at, y, z), (0.09, 0.10, 0.105), frame)
 
 
-def flag(m, x, y, z):
-    m.frustum("gold", (x, y), z, z + 2.75, 0.094, 0.076, 16)
-    orb(m, "gold", (x, y, z + 2.75), (0.17,) * 3)
-    points = [
-        (x + 0.34 * sin(t * 0.47), y + t * 0.17, z + 2.54 + 0.2 * sin(t * 0.4) - k * (1.19 - t * 0.051))
-        for k in (0, 1)
-        for t in range(19)
-    ]
-    m.solid("coral", points, [(j, j + 1, j + 20, j + 19) for j in range(18)], smooth=True)
-
-
-def playground(m):
-    terrace(m, "sand")
-    for x in (-5, -1):
-        for y in (-5, -1):
-            m.box("aqua", (x - 0.19, y - 0.19, 0), (x + 0.19, y + 0.19, 8.15))
-    for i in range(8):
-        x = -5.15 + i * 0.54
-        m.box("deck", (x, -5.2, 4.96), (x + 0.51, -0.8, 5.3))
+def helicopter_rides(m: Model) -> None:
+    terrace(m, "paving")
+    m.box("runway-charcoal", (-6.9, -6.9, 0.08), (6.9, 6.9, 0.16))
+    tile_ring(m, ("landing-gold",), 48, 5.2, 5.6, 0.16)
+    for x in (-2.2, 2.2):
+        m.box("ivory", (x - 0.36, -2.64, 0.17), (x + 0.36, 2.64, 0.21))
+    m.box("ivory", (-2.2, -0.37, 0.17), (2.2, 0.37, 0.21))
     for side in range(4):
-        frame = Matrix.Translation((-3, -3, 5.3)) @ turn(side * pi / 2)
-        for y in (-1.97, 1.97):
-            m.beam("aqua", (2, y, 1.6), (2, y * 0.6, 1.6), 0.19, frame)
-            for j in range(2):
-                m.frustum("sun", (2, y * (0.63 + j * 0.2)), 0, 1.6, 0.084, 0.084, 12, frame)
-        if side in (2, 3):
-            for j in range(-3, 4):
-                m.box("sun" if j%2 else "marble", (1.95, j*.48-.16, .17), (2.1, j*.48+.16, 1.36), frame)
-    m.taper("aqua", (-5.84, -5.84, 8.15), (-0.16, -0.16, 10.56), (0.04, 0.04))
+        frame = turn(side * pi / 2)
+        for y in (-4.8, 4.8):
+            m.box("landing-gold", (6.14, y - 0.65, 0.17), (6.75, y + 0.65, 0.23), frame)
+        m.frustum("navy", (6.95, 6.95), 0.06, 0.34, 0.22, 0.18, 12, frame)
+        orb(m, "lamp-amber", (6.95, 6.95, 0.37), (0.16, 0.16, 0.13), frame)
+    flag = Matrix.Translation((-6.18, 5.85, 0))
+    m.beam("bronze", (0, 0, 0), (0, 0, 3.4), 0.16, flag)
     for i in range(6):
-        r = 3.13 - i * 0.4
-        m.taper(
-            "aqua", (-3 - r, -3 - r, 8 + i * 0.36), (-3 + r, -3 + r, 8.45 + i * 0.36), ((r - 0.48) / r,) * 2
-        )
-    for i in range(4):
-        roof = Matrix.Translation((-3, -3, 0)) @ turn(i * pi / 2)
-        for j in (-2, -1, 0, 1, 2):
-            m.beam("jade", (2.79, 1.03 * j, 8.24), (.28, .11 * j, 10.53), .095, roof)
-        m.beam("sea_glaze", (2.93, -2.88, 8.19), (2.93, 2.88, 8.19), .18, roof)
-    flag(m, -3, -3, 10.5)
-    for y in (-4.16, -1.84):
-        m.beam("teak", (-0.94, y, 5.36), (4.1, y, 0.06), 0.25)
-    for i in range(11):
-        x = -0.94 + i * 0.5
-        m.beam("deck", (x, -4.2, 5.33 - i * 0.52), (x, -1.8, 5.33 - i * 0.52), 0.24)
-    for x, w, h, color in (
-        (-3, 1.16, 0.19, "orange"),
-        (-4.16, 0.1, 0.91, "coral"),
-        (-1.84, 0.1, 0.91, "coral"),
-    ):
-        rings = []
-        for i in range(41):
-            y = -1 + 8 * i / 40
-            z = 5.16 - 4.98 * (0.5 - 0.5 * cos(pi * i / 40))
-            rings.append([(x - w, y, z - 0.16), (x - w, y, z + h), (x + w, y, z + h), (x + w, y, z - 0.16)])
-        m.loft(color, rings, smooth=False)
-    for x in (0.18, 6.48):
-        for y in (1.91, 6.5):
-            m.beam("teak", (x, y, 0), (x, 4.2, 6.61), 0.38)
-    m.beam("aqua", (-0.24, 4.2, 6.52), (6.95, 4.2, 6.52), 0.38)
-    for x in (1.77, 4.83):
-        for side in (-0.82, 0.82):
-            m.frustum("bronze", (x + side, 4.2), 1.6, 6.56, 0.064, 0.064, 12)
-        m.box("orange", (x - 0.99, 3.69, 1.52), (x + 0.99, 4.71, 1.79))
-        for y in (3.82, 4.04, 4.28, 4.51):
-            m.beam("sun", (x-.85, y, 1.8), (x+.85, y, 1.8), .075)
-    for x, y in ((5, -6), (4, -5), (5.5, -4.3)):
-        m.frustum("courses", (x, y), 0, 1.35, 0.85, 0.64, 12)
-        for j in range(6):
-            m.frustum(
-                "sand", (x + 0.53 * cos(j * tau / 6), y + 0.53 * sin(j * tau / 6)), 1.35, 1.66, 0.134, 0.12, 8
-            )
-    for i in range(8):
-        t = i * pi / 4
-        orb(
-            m,
-            ("coral", "marble", "aqua", "sun")[i % 4],
-            (6 + 0.49 * cos(t), -1.33 + 0.49 * sin(t), 0.83),
-            (0.36, 0.36, 0.86),
-        )
-    board = Matrix.Translation((0.57, -1.46, 0.09)) @ Matrix.Rotation(-0.34, 4, "Y")
-    m.box("sun", (-0.09, -0.87, 0), (0.11, 0.87, 4.37), board)
-    for i in range(7):
-        orb(
-            m,
-            ("coral", "aqua", "blue")[i % 3],
-            (0.12, (-1) ** i * 0.42, 0.42 + i * 0.55),
-            (0.13, 0.2, 0.2),
-            board,
-        )
-    for x in (-3.65, -2.36, 1.86, 4.75):
-        y = 5.95 if x < 0 else 3.82
-        m.frustum("terracotta" if x < 0 else "jade", (x, y), 0.025, 0.125, .48, .48, 12)
-    for i in range(3):
-        m.beam(
-            "teak", (-0.95, -4.2 - i * 0.07, 5.36 + i * 0.32), (4.1, -4.2 - i * 0.07, 0.06 + i * 0.32), 0.083
-        )
-        m.beam(
-            "teak", (-0.95, -1.8 + i * 0.07, 5.36 + i * 0.32), (4.1, -1.8 + i * 0.07, 0.06 + i * 0.32), 0.083
-        )
-
-
-def curtains(m, color, frame, z, top, width):
-    for side in (-1, 1):
-        for i in range(11):
-            rings = []
-            for j in range(17):
-                t = j / 16
-                spread = 0.23 + (0.46 if t < 0.35 else 0.77) * abs(t - 0.35) / (0.35 if t < 0.35 else 0.65)
-                x = 0.23 * sin(i * 2.5) + 0.18 * sin(t * pi)
-                y = side * (width - 0.29 * width * spread * i / 10)
-                rings.append(
-                    [
-                        (x + 0.24 * cos(k * pi / 6), y + 0.23 * sin(k * pi / 6), z + (top - z) * t)
-                        for k in range(12)
-                    ]
-                )
-            m.loft(color, rings, frame)
-        orb(m, "gold", (0.11, side * (width - 0.27), z + 0.35 * (top - z)), (0.56, 0.67, 0.18), frame)
-
-
-def stage(m):
-    terrace(m, "path", 6.94)
-    m.frustum("teak", (0, 0), 0.02, 1.07, 6.61, 6.61, 64)
-    m.frustum("deck", (0, 0), 1.07, 1.34, 6.72, 6.72, 64)
-    for i in range(-10, 11):
-        y = i*.61
-        reach = sqrt(6.63**2-y*y)
-        m.beam("teak", (-reach, y, 1.342), (reach, y, 1.342), .045)
-    stairs(m, 6.14, 2.57, 4, 1.34, TURN)
-    frame = TURN @ Matrix.Translation((3, 0, 0))
-    for side in (-1, 1):
-        y = side * 5.2
-        for x in (-6, 0):
-            m.frustum("marble", (x, y), 1.16, 8.53, 0.19, 0.17, 18, frame)
-            orb(m, "gold", (x, y, 8.3), (0.26,) * 3, frame)
-        m.beam("marble", (-6, y, 2.88), (0, y, 2.88), 0.21, frame)
-        for z in (1.44, 2.88):
-            m.beam("marble", (-6, y, z), (0, y, 4.32 - z), 0.18, frame)
-        pos = frame @ Vector((1.31, y, 1.32))
-        flowers(m, pos, 1.12, "pink")
-        m.frustum("sandstone", pos, 0, 1.44, 0.85, 0.95, 24)
-        amp = frame @ Matrix.Translation((-.3, side*4.35, 1.35))
-        m.box("slate", (-.77, -.64, 0), (.77, .64, 1.58), amp)
-        cone = amp @ Matrix.Translation((.78, 0, .77)) @ Matrix.Rotation(pi/2, 4, "Y")
-        m.frustum("bronze", (0, 0), 0, .075, .43, .43, 24, cone)
-        m.frustum("shadow", (0, 0), .072, .088, .34, .34, 24, cone)
-    for i in range(32):
-        x, y = -5.87 + 0.094 * (i - 15.5) ** 2 / 10, (i - 15.5) * 0.327
-        m.frustum("velvet", (x, y), 1.28, 8.38, 0.36, 0.29, 18, TURN)
-    curtains(m, "velvet", frame, 1.34, 8.39, 5.28)
-    canopy(m, ("marble", "coping"), 16, 6.84, 8.91, 4.41)
-    drum = TURN @ Matrix.Translation((-1.65, 0, 2.6)) @ Matrix.Rotation(pi / 2, 4, "Y")
-    m.frustum("blue", (0, 0), -1, 0.92, 1.24, 1.24, 48, drum)
-    m.frustum("marble", (0, 0), 0.92, 0.99, 1.16, 1.16, 48, drum)
-    orb(m, "bronze", (0.62, 0.49, 1), (0.26, 0.26, 0.04), drum)
-    for side in (-1, 1):
-        m.frustum("blue", (-1.72, side * 0.76), 3.57, 4.45, 0.64, 0.64, 32, TURN)
-        m.frustum("marble", (-1.72, side * 0.76), 4.45, 4.55, 0.69, 0.69, 32, TURN)
-        m.frustum("bronze", (-1.82, side * 2.43), 1.34, 5.01, 0.081, 0.05, 16, TURN)
-        orb(m, "gold", (-1.82, side * 2.43, 4.87), (1, 1, 0.11), TURN)
-        for k in (-1, 1):
-            m.beam("bronze", (-1.82, side * 2.43, 2), (-1.62, side * 2.43 + 0.58 * k, 1.4), 0.063, TURN)
-    keys = TURN @ Matrix.Translation((1.07, -2.83, 1.34)) @ turn(-.38)
-    for y in (-1.15, 1.15):
-        m.beam("bronze", (-.28, y, .05), (.23, y, 1.48), .13, keys)
-    m.box("navy", (-.43, -1.42, 1.41), (.56, 1.42, 1.65), keys)
-    for i in range(12):
-        y = -.99 + i * .18
-        m.box("ivory", (.05, y, 1.65), (.57, y + .15, 1.715), keys)
-        if i % 7 in (0, 1, 3, 4, 5):
-            m.box("shadow", (.01, y + .111, 1.71), (.33, y + .19, 1.78), keys)
-    m.frustum("bronze", (2.82, -1.88), 1.34, 4.52, 0.075, 0.058, 24, TURN)
-    m.frustum("bronze", (2.82, -1.88), 1.34, 1.44, 0.47, 0.47, 32, TURN)
-    orb(m, "bronze", (2.82, -1.88, 4.52), (0.37, 0.18, 0.18), TURN)
-
-
-def botanical(m):
-    terrace(m)
-    fountain(m, 0.8)
-    for quadrant in range(4):
-        frame = turn(quadrant * pi * 0.5)
-        m.box("lawn", (2, 2, 0), (7.27, 7.27, 0.21), frame)
-        for j in range(5):
-            y = 3.47 + j * .77
-            m.prism("jade" if j % 2 else "cobalt_glaze",
-                    ((0, y - .29), (.34, y), (0, y + .29), (-.34, y)), .055, .105, frame)
-        for x, y in ((3.22, 5.75), (5.73, 3.21)):
-            m.frustum("terracotta", (x, y), .21, .65, .37, .59, 12, frame)
-            m.frustum("gold", (x, y), .64, .76, .61, .61, 12, frame)
-            m.frustum("jade", (x, y), .76, 1.89, .43, .035, 18, frame)
-        for j in range(4):
-            edge = frame @ Matrix.Translation((4.63, 4.63, 0)) @ turn(j * pi / 2)
-            m.box("hedge", (-2.64, -2.64, 0.14), (-1.94, 1.94, 1.26), edge)
-            for k in range(9):
-                orb(m, "leaf", (-2.26, -2.19 + 0.54 * k, 1.25), (0.42, 0.41, 0.32), edge)
-        x, y, _ = frame @ Vector((5.97, 5.97, 0))
-        for i in range(4):
-            m.frustum("blade1" if i % 2 else "blade2", (x, y), 0.31 + i, 2.85 + i, 1.14 - i * 0.12, 0.12, 32)
-        for x, y in ((3.65, 4.81), (4.86, 3.66)):
-            flowers(m, frame @ Vector((x, y, 0.19)), 1.12, "pink" if quadrant % 2 else "coral")
-        for s in (-1, 1):
-            m.box("marble", (s * 0.79 - 0.13, 3.11, 0.06), (s * 0.79 + 0.13, 7.61, 0.12), frame)
-
-
-def carousel(m):
-    terrace(m)
-    frame = Matrix.Translation((2.67, -2.23, 0))
-    for z, h, r0, r1, color in (
-        (0, 0.61, 5.01, 4.96, "velvet"),
-        (0.61, 0.91, 4.97, 4.97, "gold"),
-        (0.91, 1.13, 4.85, 4.85, "deck"),
-        (1.13, 6.79, 0.94, 0.94, "velvet"),
-        (6.79, 7.29, 4.71, 5.11, "gold"),
-    ):
-        m.frustum(color, (0, 0), z, h, r0, r1, 64, frame)
-    for i in range(8):
-        axis = frame @ turn(tau * i / 8)
-        m.frustum("gold", (3.48, 0), 1.1, 6.95, 0.085, 0.085, 24, axis)
-        m.frustum("gold", (0.96, 0), 1.1, 6.95, 0.079, 0.079, 16, axis)
-        horse = axis @ Matrix.Translation((3.48, 0, 2.67 + i % 2 * 0.51))
-        coat = ("marble", "teak", "coping", "marble")[i % 4]
-        orb(m, coat, (0, 0, 0), (0.37, 0.85, 0.43), horse)
-        orb(m, coat, (0, 0.63, 0.48), (0.26, 0.28, 0.64), horse)
-        orb(m, coat, (0, 0.96, 0.98), (0.26, 0.46, 0.25), horse)
-        for side in (-1, 1):
-            m.frustum(coat, (0.17 * side, 0.71), 1.09, 1.47, 0.096, 0.014, 12, horse)
-            orb(m, "shadow", (0.23 * side, 0.91, 1.07), (0.064,) * 3, horse)
-            for j in (-1, 1):
-                joint = (side * 0.22, j * 0.76, -0.61 + side * j * 0.19)
-                hoof = (side * 0.22, j * 0.93 - 0.31, -1.05 + side * j * 0.19)
-                m.beam(coat, (side * 0.21, j * 0.5, 0.12), joint, 0.18, horse)
-                m.beam(coat, joint, hoof, 0.14, horse)
-                orb(m, "shadow", hoof, (0.12, 0.17, 0.12), horse)
-        orb(m, "aqua" if i % 2 else "coral", (0, -0.04, 0.24), (0.42, 0.47, 0.31), horse)
-        orb(m, "teak", (0, -0.87, -0.18), (0.14, 0.16, 0.61), horse)
-        for j in range(6):
-            orb(m, "gold", (0, 0.26 + j * 0.056, 0.26 + j * 0.177), (0.18, 0.18, 0.15), horse)
-    canopy(m, ("coral", "sun"), 16, 5.17, 7.29, 3.83, frame)
-    for i in range(16):
-        radial = frame @ turn(tau * i / 16)
-        m.taper("cerise", (4.87, -.36, 6.99), (5.08, .36, 7.25), (.9, .84), radial)
-        orb(m, "brushed_brass", (5.14, 0, 7.14), (.12, .32, .16), radial)
-        orb(m, "optical_glass", (5.23, 0, 7.14), (.034, .15, .081), radial)
-    for i in range(48):
-        radial = frame @ turn(tau * i / 48)
-        orb(m, "flame", (4.99, 0, 0.43), (0.12,) * 3, radial)
-        if i%2 == 0:
-            orb(m, "lamp", (4.98, 0, 7.09), (0.14,) * 3, radial)
-    for y in (-2.66, 2.23):
-        x = -5.29
-        m.box("deck", (x - 1.55, y - 1.83, 0), (x + 1.62, y + 1.83, 4.41))
-        m.box("shadow", (x + 1.61, y - 1.31, 1.8), (x + 1.64, y + 1.31, 3.57))
-        m.box("marble", (x + 1.62, y - 1.56, 1.78), (x + 2.03, y + 1.55, 1.96))
-        for i in range(9):
-            m.beam(
-                "marble" if i % 2 else "coral",
-                (x + 1.51, y - 1.62 + i * 0.41, 4.15),
-                (x + 2.58, y - 1.62 + i * 0.41, 3.48),
-                0.41,
-                depth=0.19,
-            )
-        for i in range(6):
-            yslat = y - 1.32 + i * .45
-            m.box("coral" if i % 2 else "ivory", (x + 1.621, yslat, .23), (x + 1.69, yslat + .38, 1.66))
-        for yedge in (y - 1.32, y + 1.32):
-            m.box("teak", (x + 1.63, yedge - .056, 1.96), (x + 1.7, yedge + .056, 3.61))
-        kiosk = Matrix.Translation((x+.03, y, 4.41))
-        m.taper("aqua", (-1.83, -2, 0), (1.83, 2, 1.05), (0.04, 0.31), kiosk)
-        pantiles(m, "aqua", 1.83, 2, 1.05, .62, kiosk)
-        flag(m, x, y, 5.46)
-    for i in range(2):
-        lantern(m, -4 + i * 9, 6.79, 0)
-    flowers(m, (1, 6.59, 0.1), 1.21)
-
-
-def amphitheatre(m):
-    terrace(m, "paving", 8.25)
-    frame = TURN @ Matrix.Translation((-1.65, 0, 0))
-    m.box("teak", (-4.61, -5.26, 0), (0, 5.26, 1.43), frame)
-    for i in range(17):
-        m.box("deck", (-4.66, -5.24 + i * 0.62, 1.43), (0.16, -4.65 + i * 0.62, 1.58), frame)
-    m.box("navy", (-4.56, -5.16, 1.58), (-4.24, 5.16, 7.04), frame)
-    for j in range(27):
-        m.frustum("blue", (-4.2, -4.74 + j * 0.36), 1.58, 7.67, 0.26, 0.19, 18, frame)
-    curtains(m, "navy", frame, 1.51, 6.68, 4.91)
-    for side in (-1, 1):
-        m.frustum("sandstone", (0.23, 5.16 * side), 0.1, 6.83, 0.54, 0.42, 32, frame)
-        m.box("marble", (-0.48, 5.16 * side - 0.67, 6.33), (0.91, 5.16 * side + 0.67, 6.83), frame)
-        pos = frame @ Vector((1.32, side * 5.29, 0.22))
-        flowers(m, pos, 1.19)
-        flag(m, pos.x, pos.y, 5.96)
-        m.frustum("gold", pos, 0, 5.97, 0.082, 0.082, 18)
-
-    def arch(i, r, x):
-        return x, r * cos(i * pi / 36), 6.86 + r * 0.55 * sin(i * pi / 36)
-
-    for i in range(36):
+        x = i * 0.38
         m.solid(
-            "navy",
-            [arch(i, 5.82, 0.97), arch(i + 1, 5.82, 0.97), arch(i + 1, 5.82, -4.46), arch(i, 5.82, -4.46)],
-            [(0, 1, 2, 3)],
-            frame,
+            "flight-red" if i % 2 == 0 else "ivory",
+            (
+                (x, 0, 3.45 - 0.105 * i),
+                (x + 0.38, 0, 3.34 - 0.105 * i),
+                (x + 0.38, 0.1, 2.93 - 0.045 * i),
+                (x, 0.1, 2.98 - 0.045 * i),
+            ),
+            ((0, 1, 2, 3),),
+            flag,
         )
-        for r in (4.73, 5.82):
-            m.beam("gold", arch(i, r, 0.98), arch(i + 1, r, 0.98), 0.14, frame)
+    aircraft = Matrix.Translation((0.1, 0.1, 0)) @ turn(0.32)
+    for side in (-1, 1):
         m.beam(
-            "marble",
-            arch(i, 4.73 if i % 2 else 5.82, 0.98),
-            arch(i + 1, 5.82 if i % 2 else 4.73, 0.98),
-            0.094,
+            "bronze",
+            (-2.62, side * 1.44, 0.42),
+            (2.58, side * 1.44, 0.42),
+            0.25,
+            aircraft,
+        )
+        m.beam(
+            "bronze",
+            (2.58, side * 1.44, 0.42),
+            (3.01, side * 1.44, 0.65),
+            0.24,
+            aircraft,
+        )
+        for x in (-1.35, 1.6):
+            m.beam(
+                "brushed_brass",
+                (x, side * 1.44, 0.44),
+                (x, side * 0.76, 1.33),
+                0.23,
+                aircraft,
+            )
+    orb(m, "flight-red", (0.20, 0, 2.13), (3.0, 1.42, 1.26), aircraft)
+    orb(m, "ivory", (0.35, 0, 1.62), (2.73, 1.36, 0.61), aircraft)
+    orb(m, "cockpit", (1.52, 0, 2.54), (1.55, 1.29, 0.87), aircraft)
+    for y in (-1.34, 1.34):
+        orb(m, "cockpit", (-0.50, y, 2.55), (1.05, 0.085, 0.42), aircraft)
+        m.beam("ivory", (1.23, y, 2.05), (0.69, y, 3.17), 0.11, aircraft)
+        orb(m, "lamp-amber", (2.72, y * 0.49, 1.52), (0.25, 0.19, 0.13), aircraft)
+    m.beam("flight-red", (-1.9, 0, 2.33), (-6.14, 0, 3.06), 0.56, aircraft, depth=0.64)
+    m.solid(
+        "flight-red",
+        ((-6.19, 0, 2.64), (-6.19, 0, 4.15), (-5.71, 0, 4.19), (-4.98, 0, 2.86)),
+        ((0, 1, 2, 3),),
+        aircraft,
+    )
+    for blade in range(3):
+        frame = (
+            aircraft
+            @ Matrix.Translation((-6.09, 0.21, 3.38))
+            @ Matrix.Rotation(blade * tau / 3, 4, "Y")
+        )
+        m.beam("navy", (0, 0, 0), (0, 0, 1.06), 0.16, frame)
+        m.beam("ivory", (0, 0, 0.81), (0, 0, 1.06), 0.18, frame)
+    m.beam("bronze", (-0.31, 0, 3.25), (-0.31, 0, 4.22), 0.29, aircraft)
+    rotor = aircraft @ Matrix.Translation((-0.31, 0, 4.22)) @ turn(0.38)
+    for blade in range(4):
+        frame = rotor @ turn(blade * pi / 2)
+        m.prism(
+            "rotor",
+            ((0.35, -0.19), (6.2, -0.06), (6.26, 0.26), (0.35, 0.3)),
+            0,
+            0.11,
             frame,
         )
-        if i % 4 == 2:
-            m.beam("blue", arch(i, 5.85, -4.53), arch(i, 5.85, 1.03), 0.09, frame)
-            orb(m, "lamp", arch(i, 4.32, 0.14), (0.22,) * 3, frame)
-    for side in (-1, 1):
-        for i in range(6):
-            radius = 3 + i * 1.03
-            for j in range(12):
-                angle = 0.21 + j * 0.104
-                edge = frame @ turn(side * angle)
-                m.box(
-                    "sandstone",
-                    (radius, -radius * 0.051, 0),
-                    (radius + 0.99, radius * 0.051, 0.36 + i * 0.22),
-                    edge,
-                )
-                m.box(
-                    "coping",
-                    (radius, -radius * 0.05, 0.36 + i * 0.22),
-                    (radius + 0.97, radius * 0.05, 0.48 + i * 0.22),
-                    edge,
-                )
-                r = radius + .9
-                z = .48 + i * .22
-                m.box("sea_glaze" if i % 2 else "cobalt_glaze",
-                      (r - .19, -r * .038, z - .025), (r + .01, r * .038, z + .19), edge)
-    for i in range(12):
-        m.box("fort", (3 + i * 0.51, -0.51, 0.01), (3.5 + i * 0.51, 0.51, 0.36 + i * 0.11), frame)
-    for x, y in ((4.76, 6.72), (6.72, 4.76)):
-        flowers(m, (x, y, 0.01), 1.1, "coral")
-    for x, y in ((7, 2), (2, 7)):
-        lantern(m, x, y, 0.04)
-
-
-def museum(m):
-    terrace(m)
-    # Recessed round windows and voussoirs on the three public facades.
-    m.box("courses", (-7, -7.05, 0.03), (2.63, 7.05, 6.69))
-    m.box("sandstone", (-7.15, -7.21, 0.1), (2.81, 7.21, 0.49))
-    m.box("marble", (-7.21, -7.26, 6.31), (2.93, 7.26, 6.74))
-    roof = Matrix.Translation((-2.12, 0, 6.74))
-    m.taper("navy", (-5.36, -7.56, 0), (5.36, 7.56, 3.1), (3.58/5.36, 3.58/7.56), roof)
-    pantiles(m, "navy", 5.36, 7.56, 3.1, 0, roof, terrace=3.58)
-    m.box("navy", (-3.68, -3.68, 3.07), (3.68, 3.68, 3.22), roof)
-    for side in (-1, 1):
-        for end in (-1, 1):
-            m.beam("slate", (side*5.36, end*7.56, .2), (side*3.58, end*3.58, 3.24), .21, roof)
-    for i in range(8):
-        a = i*tau/8
-        m.beam("gold", (-2+1.97*cos(a), 1.97*sin(a), 11.44), (-2, 0, 13.25), .058)
-    for side in (-1, 1):
-        for x in (-5.15, -2, 0.84):
-            m.box("sandstone", (x - 0.18, side * 7.11 - 0.18, 0.3), (x + 0.18, side * 7.11 + 0.18, 6.3))
-    frames = [Matrix.Translation((2.63, y, 0)) for y in (-5.58, -3.19, 0, 3.19, 5.58)]
-    frames += [Matrix.Translation((x, 7.05, 0)) @ turn(pi / 2) for x in (-6.18, -3.55, -0.5, 1.91)]
-    for i, frame in enumerate(frames):
-        entrance = i == 2
-        z = 0.4 if entrance else 1.43
-        r = 1.34 if entrance else 0.73
-        m.box("glassblue", (-0.03, -r, z), (0.11, r, 4.04), frame)
-        m.frustum(
-            "glassblue",
-            (0, 0),
-            -0.01,
-            0.105,
-            r,
-            r,
-            48,
-            frame @ Matrix.Translation((0, 0, 4)) @ Matrix.Rotation(pi / 2, 4, "Y"),
-        )
-        for j in range(12):
-            arc = frame @ Matrix.Translation((0, 0, 4)) @ Matrix.Rotation((j + 0.5) * pi / 12, 4, "X")
-            m.box("marble", (-0.05, r, -r * 0.145), (0.29, r + 0.25, r * 0.145), arc)
-        for y in (-r, r):
-            m.box("sandstone", (-0.06, y - 0.11, z), (0.29, y + 0.11, 4), frame)
-        m.box("gold", (0.11, -0.052, z), (0.17, 0.052, 4 + r), frame)
-        for h in (2.76, 4.04):
-            m.box("gold", (0.1, -r, h), (0.19, r, h + 0.1), frame)
-    for y in (-.62, .62):
-        m.box("navy", (2.77, y - .51, .44), (2.82, y + .51, 2.65))
-        for z in (.53, 2.49):
-            m.box("brushed_brass", (2.83, y - .5, z), (2.88, y + .5, z + .08))
-        orb(m, "brushed_brass", (2.92, y * .25, 1.74), (.11, .083, .15))
-    for y in (-2.03, 2.03):
-        m.frustum("marble", (3.49, y), 0.05, 6.32, 0.32, 0.26, 32)
-        for z in (0.1, 5.93):
-            m.frustum("coping", (3.49, y), z, z + 0.38, 0.47, 0.47, 24)
-    for z, mat in ((6.31, "marble"), (6.57, "navy")):
         m.prism(
-            mat,
-            [(-2.51, z), (2.51, z), (0, z + 2.11)],
-            -0.54,
-            1.49 if mat == "marble" else 1.43,
-            Matrix.Translation((3.12, 0, 0)) @ turn(pi / 2) @ Matrix.Rotation(pi / 2, 4, "X"),
+            "ivory",
+            ((5.61, -0.07), (6.2, -0.06), (6.26, 0.26), (5.61, 0.26)),
+            0.11,
+            0.14,
+            frame,
         )
-    for i in range(8):
-        t = tau * i / 8
-        needle = Matrix.Translation((4.67, 0, 7.14)) @ Matrix.Rotation(t, 4, "X")
-        m.beam("gold", (0, 0, 0), (0, 0, 0.58 if i % 2 == 0 else 0.35), 0.106, needle)
-        m.frustum("marble", (-2 + 1.52 * cos(t), 1.52 * sin(t)), 9.84, 11.43, 0.17, 0.17, 16)
-    orb(m, "gold", (4.69, 0, 7.14), (0.14, 0.2, 0.2))
-    for z in (10.04, 11.26):
-        m.frustum("brushed_brass", (-2, 0), z, z + .11, 1.5, 1.5, 8, smooth=False)
-    m.frustum("glassblue", (-2, 0), 9.84, 11.47, 1.39, 1.39, 8)
-    m.frustum("navy", (-2, 0), 11.43, 13.17, 1.97, 0.12, 8, smooth=False)
-    orb(m, "gold", (-2, 0, 13.31), (0.26,) * 3)
-    for y in (-5.56, 5.56):
-        flowers(m, (4.35, y, 0.16), 1.49)
-    frame = Matrix.Translation((5.71, 0, 0)) @ turn(0.32)
-    m.frustum("sandstone", (0, 0), 0, 0.54, 1.62, 1.62, 32, frame)
-    m.frustum("bronze", (0, 0), 0.53, 3.84, 0.16, 0.13, 24, frame)
-    m.beam("bronze", (0, -0.91, 3.14), (0, 0.91, 3.14), 0.22, frame)
 
-    def ring(t, r, z):
-        return (0, r * cos(t), z + r * sin(t))
 
-    for i in range(24):
-        m.beam("bronze", ring(i * tau / 24, 0.42, 4.02), ring((i + 1) * tau / 24, 0.42, 4.02), 0.14, frame)
-        m.beam("bronze", ring(pi + i * pi / 24, 1.27, 2), ring(pi + (i + 1) * pi / 24, 1.27, 2), 0.23, frame)
-    for y in (-1.27, 1.27):
-        m.frustum("bronze", (0, y), 1.91, 2.51, 0.39, 0.025, 4, frame)
+def beach_chair(m: Model, x: float, y: float, angle: float, dye: str) -> None:
+    frame = Matrix.Translation((x, y, 0.10)) @ turn(angle)
+    m.taper("teak", (-1.78, -1.32, 0), (1.78, 1.32, 0.65), (0.97, 0.96), frame)
+    for side in (-1, 1):
+        y = side * 1.26
+        m.taper(
+            "wicker", (-1.62, y - 0.17, 0.59), (0.94, y + 0.17, 2.39), (0.93, 1), frame
+        )
+        for z in (0.72, 0.92, 1.12, 1.32, 1.52):
+            m.beam("straw-trim", (-1.58, y, z), (0.86, y, z), 0.075, frame)
+    m.box("wicker", (-1.75, -1.34, 0.58), (-1.53, 1.34, 2.89), frame)
+    m.box(dye, (-1.47, -1.20, 0.64), (1.08, 1.20, 0.84), frame)
+    m.box("ivory", (0.99, -0.70, 0.84), (1.32, 0.71, 1.00), frame)
+    # The striped fabric rolls into the hood above the wicker seat.
+    for i in range(7):
+        left = (i - 3.5) * 0.394
+        right = left + 0.393
+        profile = (
+            (-1.77, 2.21),
+            (-1.61, 3.23),
+            (-0.94, 3.92),
+            (-0.18, 3.97),
+            (0.62, 3.42),
+            (1.04, 2.91),
+        )
+        points = [(xx, yy, z) for xx, z in profile for yy in (left, right)]
+        m.solid(
+            dye if i % 2 == 0 else "ivory",
+            points,
+            [(2 * j, 2 * j + 2, 2 * j + 3, 2 * j + 1) for j in range(len(profile) - 1)],
+            frame,
+            True,
+        )
+        m.box(
+            dye if i % 2 == 0 else "ivory",
+            (0.86, left, 2.70),
+            (1.03, right, 2.95),
+            frame,
+        )
+    for side in (-1, 1):
+        y = side * 1.385
+        m.beam("ivory", (-1.75, y, 2.31), (-1.58, y, 3.24), 0.11, frame)
+        m.beam("ivory", (-1.58, y, 3.24), (-0.93, y, 3.93), 0.11, frame)
+        m.beam("ivory", (-0.93, y, 3.93), (-0.17, y, 3.97), 0.10, frame)
+        m.beam("ivory", (-0.17, y, 3.97), (0.61, y, 3.42), 0.10, frame)
+        m.beam("ivory", (0.61, y, 3.42), (1.03, y, 2.88), 0.11, frame)
+
+
+def beach_chairs(m: Model) -> None:
+    m.taper("beach-sand", (-7.66, -7.66, -0.29), (7.66, 7.66, 0.09), (0.985, 0.985))
+    for x, y, angle, color in (
+        (-3.6, -3.45, 0.04, "flight-red"),
+        (-3.7, 0.8, 0.10, "cobalt_glaze"),
+        (-3.42, 4.66, -0.10, "violet"),
+        (1.38, -3.35, 0.19, "canvas-orange"),
+        (1.29, 0.74, 0.21, "aqua"),
+        (1.44, 4.45, 0.16, "royal-yellow"),
+    ):
+        beach_chair(m, x, y, angle, color)
+    for x, y, z in ((4.3, -2.3, 0.12), (4.15, 1.45, 0.12), (4.41, 5.19, 0.12)):
+        m.box("teak", (x - 0.37, y - 0.52, z), (x + 0.37, y + 0.52, z + 0.48))
+        m.box("ivory", (x - 0.4, y - 0.55, z + 0.48), (x + 0.40, y + 0.55, z + 0.57))
+        orb(m, "aqua", (x, y, z + 0.72), (0.16, 0.16, 0.2))
+    for i in range(7):
+        x = 5.2 + 0.24 * (i % 2)
+        y = -5.9 + i * 0.65
+        m.box("sandstone", (x - 0.14, y - 0.2, 0.10), (x + 0.14, y + 0.2, 0.127))
+
+
+def lifeguard_tower(m: Model) -> None:
+    m.taper("beach-sand", (-7.7, -7.7, -0.28), (7.7, 7.7, 0.06), (0.98, 0.98))
+    for x in (-2.3, 2.3):
+        for y in (-2.3, 2.3):
+            m.beam("ivory", (x * 1.33, y * 1.33, 0.12), (x, y, 6.66), 0.36)
+    for y in (-2.3, 2.3):
+        m.beam("ivory", (-3.00, y * 1.3, 0.53), (2.36, y, 5.83), 0.24)
+        m.beam("ivory", (3.00, y * 1.3, 0.53), (-2.36, y, 5.83), 0.24)
+    for x in (-2.3, 2.3):
+        m.beam("ivory", (x * 1.3, -3.00, 0.53), (x, 2.36, 5.83), 0.24)
+    for i in range(14):
+        x = -3 + i * 0.48
+        m.box("teak", (x, -3.3, 6.18), (x + 0.45, 3.3, 6.41))
+    for side in range(4):
+        frame = turn(side * pi / 2)
+        m.box("ivory", (3.18, -3.23, 6.42), (3.31, 3.23, 6.65), frame)
+        m.box("ivory", (3.17, -3.23, 7.58), (3.32, 3.23, 7.78), frame)
+        for y in (-3.2, -2.1, -1.05, 0, 1.05, 2.1, 3.2):
+            m.box("ivory", (3.19, y - 0.11, 6.44), (3.31, y + 0.11, 7.7), frame)
+    m.box("ivory", (-2.48, -2.18, 6.40), (2.30, 2.18, 9.45))
+    for side in range(4):
+        frame = turn(side * pi / 2)
+        for y in (-1.59, -0.52, 0.52, 1.59):
+            m.box("cockpit", (2.29, y - 0.47, 7.73), (2.51, y + 0.47, 9.03), frame)
+            m.beam(
+                "sea_glaze",
+                (2.52, y - 0.37, 7.98),
+                (2.52, y + 0.36, 8.68),
+                0.081,
+                frame,
+            )
+        m.box("flight-red", (2.44, -2.30, 7.22), (2.52, 2.30, 7.49), frame)
+    m.taper("ivory", (-3.44, -3.22, 9.37), (3.44, 3.22, 11.42), (0.177, 0.177))
+    m.box("flight-red", (-3.46, -3.24, 9.36), (3.46, 3.24, 9.59))
+    m.beam("bronze", (-2.41, -2.28, 9.55), (-2.41, -2.28, 12.13), 0.13)
+    m.solid(
+        "flight-red",
+        ((-2.43, -2.24, 12.12), (-0.55, -2.22, 11.79), (-2.43, -2.24, 11.19)),
+        ((0, 1, 2),),
+    )
+    frame = turn(-pi / 2)
+    for i in range(12):
+        x = 6.71 - i * 0.29
+        z = 0.38 + i * 0.524
+        m.box("teak", (x - 0.21, -0.71, z), (x + 0.21, 0.71, z + 0.16), frame)
+    for y in (-0.78, 0.78):
+        m.beam("ivory", (7.0, y, 0.06), (3.44, y, 6.31), 0.23, frame)
+        m.beam("ivory", (7.0, y, 1.3), (3.44, y, 7.5), 0.15, frame)
+        for i in range(4):
+            x = 6.85 - i * 1.1
+            z = 0.64 + i * 1.65
+            m.beam("ivory", (x, y, z), (x, y, z + 0.97), 0.13, frame)
+    board = Matrix.Translation((4.9, 4.7, 0)) @ turn(0.22)
+    orb(m, "flight-red", (0, 0, 0.29), (2.14, 0.44, 0.22), board)
+    orb(m, "royal-yellow", (0, 0, 0.46), (1.71, 0.075, 0.035), board)
+
+
+def arcade_machine(m: Model, x: float, y: float, facing: float, hue: str) -> None:
+    frame = Matrix.Translation((x, y, 0.15)) @ turn(facing)
+    m.box("navy", (-0.54, -0.54, 0), (0.55, 0.54, 2.62), frame)
+    m.solid(
+        hue,
+        (
+            (-0.60, -0.61, 0),
+            (0.61, -0.61, 0),
+            (0.68, -0.61, 1.23),
+            (0.44, -0.61, 1.65),
+            (0.36, -0.61, 2.44),
+            (0.62, -0.61, 2.58),
+            (0.54, -0.61, 2.76),
+            (-0.60, -0.61, 2.76),
+        ),
+        ((0, 1, 2, 3, 4, 5, 6, 7),),
+        frame,
+    )
+    m.box(hue, (0.48, -0.59, 2.50), (0.66, 0.59, 2.73), frame)
+    m.box("monitor-glow", (0.55, -0.45, 1.66), (0.61, 0.45, 2.31), frame)
+    m.box("ivory", (0.61, -0.135, 1.87), (0.625, 0.13, 2.09), frame)
+    m.box("violet", (0.46, -0.59, 1.27), (0.84, 0.59, 1.49), frame)
+    m.beam("bronze", (0.68, -0.23, 1.48), (0.68, -0.23, 1.68), 0.09, frame)
+    orb(m, "flight-red", (0.68, -0.23, 1.70), (0.10, 0.10, 0.09), frame)
+    for y in (0.15, 0.32):
+        orb(m, "lamp-amber", (0.68, y, 1.51), (0.10, 0.07, 0.033), frame)
+
+
+def arcade(m: Model) -> None:
+    terrace(m, "runway-charcoal")
+    for x in (-6.8, 6.8):
+        for y in (-6.7, 6.7):
+            globe_light(m, x, y, 3.98, "lamp-amber")
+    m.box("aqua", (-5.63, -5.16, 0.12), (4.12, -4.69, 7.08))
+    m.box("navy", (-5.63, -5.15, 0.1), (-5.24, 5.20, 7.15))
+    m.box("navy", (-5.61, 4.64, 0.06), (0.88, 5.16, 7.05))
+    m.box("royal-yellow", (-5.48, -4.51, 0.09), (3.92, 4.53, 0.15))
+    for i in range(7):
+        y = -3.74 + i * 1.21
+        arcade_machine(m, -3.58, y, 0, ("violet", "flight-red", "aqua")[i % 3])
+    for x, y, hue in (
+        (1.41, -2.72, "violet"),
+        (1.41, -1.14, "aqua"),
+        (1.33, 2.62, "flight-red"),
+        (3.69, 2.57, "royal-yellow"),
+    ):
+        arcade_machine(m, x, y, 0, hue)
+    for y in (-4.60, 4.60):
+        m.box("brick", (4.13, y - 0.31, 0.12), (4.67, y + 0.31, 6.95))
+    for x in (-5.89, -3.6, -1.45, 0.67, 2.77):
+        m.box("aqua", (x, -5.59, 7.05), (x + 2.16, 5.58, 7.35))
+        m.box("navy", (x, -5.37, 7.35), (x + 1.96, 5.37, 7.42))
+    m.box("navy", (4.65, -5.69, 6.06), (4.92, 5.70, 7.54))
+    m.box("lamp-green", (4.90, -5.65, 6.11), (4.99, 5.66, 6.24))
+    m.box("lamp-cyan", (4.90, -5.65, 7.32), (4.99, 5.66, 7.46))
+    sign_text("ARCADE", "lamp-green", 1.98, (5.01, 0, 6.82))
+    for y in (-3.87, 0, 3.87):
+        m.box("lamp-violet", (5.11, y - 0.58, 0.16), (5.37, y + 0.57, 0.23))
+    for y in (-7.07, 7.07):
+        m.box("sandstone", (1.31, y - 0.15, 0), (5.61, y + 0.15, 0.54))
+    for y in (-1.9, -0.9, 0.1, 1.1, 2.1):
+        m.box("ivory", (6.59, y, 0.09), (7.67, y + 0.48, 0.155))
+
+
+def casino(m: Model) -> None:
+    terrace(m, "paving")
+    for y in (-5.62, 5.62):
+        m.taper("marble", (4.86, y - 1.32, 0.02), (7.24, y + 1.32, 0.58), (0.97, 0.92))
+        flowers(m, (6.10, y, 0.47), 0.95, "coral")
+    m.box("velvet", (4.40, -1.64, 0.05), (7.85, 1.64, 0.13))
+    for z, low, high, mat in (
+        (0.05, 5.52, 5.78, "sandstone"),
+        (0.34, 5.32, 5.32, "marble"),
+        (4.92, 5.30, 5.78, "marble"),
+        (5.27, 5.78, 5.78, "marble"),
+        (5.66, 5.80, 5.58, "gold"),
+    ):
+        m.frustum(mat, (0, 0), z, z + (0.29 if z < 4.9 else 0.39), low, high, 48)
+    m.frustum("casino-glass", (0, 0), 0.63, 4.92, 4.85, 5.14, 48)
+    for i in range(20):
+        angle = i * tau / 20
+        frame = turn(angle) @ Matrix.Translation((5.12, 0, 0))
+        m.frustum("ivory", (0, 0), 0.66, 4.73, 0.29, 0.23, 20, frame)
+        m.frustum("marble", (0, 0), 4.68, 4.92, 0.32, 0.32, 24, frame)
+        if i % 2 == 1:
+            m.box("lamp-amber", (-0.27, -0.33, 3.6), (-0.12, 0.33, 4.33), frame)
+    m.box("casino-glass", (4.34, -1.31, 0.49), (5.24, 1.30, 3.66))
+    for y in (-1.38, 0, 1.38):
+        m.box("gold", (5.19, y - 0.05, 0.51), (5.32, y + 0.05, 3.61))
+    m.taper("marble", (4.99, -2.36, 3.58), (6.30, 2.36, 4.39), (0.83, 0.91))
+    m.box("velvet", (5.65, -2.29, 3.61), (6.40, 2.29, 3.96))
+    facade_lights(m, -2.18, 2.18, 6.42, 3.64, "lamp-amber")
+    sign_text("CASINO", "lamp-amber", 0.91, (6.43, 0, 3.84))
+    m.frustum("roul-wood", (0, 0), 5.96, 6.18, 5.63, 5.38, 64)
+    m.frustum("roul-wood", (0, 0), 6.18, 6.24, 4.74, 4.57, 64)
+    tile_ring(m, ("gold",), 72, 4.90, 5.53, 6.23)
+    tile_ring(m, ("ivory", "roul-wood"), 36, 4.53, 4.93, 6.235)
+    tile_ring(m, ("flight-red", "roulette-black"), 36, 2.31, 4.57, 6.239)
+    tile_ring(m, ("gold",), 72, 2.24, 2.40, 6.272)
+    m.frustum("roul-wood", (0, 0), 6.27, 6.36, 2.06, 2.06, 48)
+    m.frustum("gold", (0, 0), 6.35, 7.58, 1.14, 0.31, 32)
+    orb(m, "gold", (0, 0, 7.81), (0.34, 0.34, 0.38))
+    for i in range(4):
+        frame = turn(i * pi / 2 + 0.25)
+        m.beam("gold", (0.27, 0, 7.52), (1.51, 0, 7.52), 0.13, frame)
+        orb(m, "gold", (1.56, 0, 7.52), (0.22, 0.22, 0.22), frame)
+    orb(m, "ivory", (2.99, 2.72, 6.49), (0.18, 0.18, 0.19))
+
+
+def disco(m: Model) -> None:
+    terrace(m, "disco-plaza")
+    for x in range(12):
+        for y in range(11):
+            if (3 * x + y) % 5 == 0:
+                px, py = x * 0.99 - 5.64, y * 1.25 - 6.26
+                dye = ("lamp-violet", "aqua", "navy")[(x + y) % 3]
+                m.box(dye, (px, py, 0.075), (px + 0.68, py + 0.69, 0.10))
+    m.box("navy", (-5.91, -5.66, 0.14), (4.90, 5.66, 7.49))
+    m.box("night-glass", (-5.73, -5.73, 0.65), (4.72, 5.73, 6.12))
+    for facing, wall, lower, upper in (
+        (0, 4.95, -5.57, 5.57),
+        (pi / 2, 5.79, -5.85, 4.91),
+    ):
+        frame = turn(facing)
+        for index in range(8):
+            offset = lower + 0.16 + (upper - lower - 0.32) * index / 7
+            m.box(
+                "lamp-violet",
+                (wall, offset - 0.066, 0.45),
+                (wall + 0.06, offset + 0.066, 6.4),
+                frame,
+            )
+        for z in (0.53, 5.84, 6.12, 7.45):
+            m.box(
+                "lamp-cyan",
+                (wall - 0.05, lower, z),
+                (wall + 0.06, upper, z + 0.13),
+                frame,
+            )
+    m.box("navy", (-6.21, -5.92, 7.5), (5.25, 5.92, 7.76))
+    m.box("disco-plaza", (-5.95, -5.72, 7.76), (4.98, 5.71, 7.82))
+    for x in (-4.73, -2.11, 0.51, 3.13):
+        for y in (-4.49, -2.31, -0.13, 2.05, 4.23):
+            m.box("night-glass", (x, y, 7.82), (x + 1.9, y + 1.68, 7.88))
+    m.box("velvet", (4.91, -2.06, 0.15), (6.80, 2.06, 0.205))
+    m.box("night-glass", (4.91, -1.61, 0.20), (5.00, 1.61, 3.52))
+    m.box("lamp-cyan", (5.00, -0.065, 0.45), (5.050, 0.065, 3.41))
+    m.box("navy", (4.92, -2.70, 4.37), (5.58, 2.70, 5.96))
+    facade_lights(m, -2.58, 2.58, 5.61, 4.48, "lamp-violet")
+    sign_text("DISCO", "lamp-violet", 1.38, (5.62, 0, 5.22))
+    for y in (-5.12, 5.13):
+        m.taper("brick", (5.03, y - 0.91, 0.09), (6.49, y + 0.91, 4.64), (0.91, 0.95))
+        for z, r in ((1.19, 0.56), (2.53, 0.55), (3.81, 0.39)):
+            m.frustum(
+                "night-glass",
+                (0, 0),
+                0,
+                0.19,
+                r,
+                r,
+                20,
+                Matrix.Translation((6.47, y, z)) @ Matrix.Rotation(pi / 2, 4, "Y"),
+            )
+    for x in (-4.32, 3.49):
+        for y in (-4.19, 4.19):
+            m.frustum("navy", (x, y), 7.84, 8.69, 0.42, 0.33, 12)
+            orb(m, "lamp-violet", (x, y, 8.63), (0.27, 0.27, 0.28))
+    m.frustum("chrome", (-0.38, 0.92), 7.84, 8.49, 0.14, 0.14, 12)
+    orb(m, "chrome", (-0.38, 0.92, 9.01), (0.77, 0.77, 0.77))
+    for grade in range(1, 8):
+        angle = grade * pi / 8
+        for index in range(12):
+            azimuth = index * tau / 12
+            radius = 0.76 * sin(angle)
+            point = (
+                -0.38 + radius * cos(azimuth),
+                0.92 + radius * sin(azimuth),
+                9.01 + 0.76 * cos(angle),
+            )
+            hue = ("lamp-cyan", "chrome", "lamp-violet", "chrome")[(grade + index) % 4]
+            orb(m, hue, point, (0.095, 0.095, 0.095))
+
+
+def theatre_mask(
+    m: Model,
+    center: tuple[float, float],
+    z: float,
+    dye: str,
+    smile: bool,
+    *,
+    rotation: float,
+) -> None:
+    frame = Matrix.Translation((*center, z)) @ turn(rotation) @ Matrix.Scale(1.39, 4)
+    m.taper(dye, (-0.87, -0.99, 0), (0.91, 0.99, 0.23), (0.95, 0.93), frame)
+    for x in (-0.42, 0.42):
+        orb(m, "night-glass", (x, 0.32, 0.24), (0.18, 0.25, 0.057), frame)
+    for i in range(7):
+        a = -1 + i / 3
+        yy = -0.33 + (0.23 * a * a if smile else -0.18 * a * a)
+        orb(m, "night-glass", (a * 0.52, yy, 0.243), (0.13, 0.095, 0.052), frame)
+
+
+def theatre(m: Model) -> None:
+    terrace(m,"paving")
+    for x,y in ((-5.92,6.15),(6.12,-6.1)):
+        m.taper("marble",(x-.81,y-.81,.04),(x+.81,y+.81,.60),(.97,.97))
+        flowers(m,(x,y,.51),.73,"pink")
+    outline=[(5.36*cos(i*tau/48),4.85*sin(i*tau/48)) for i in range(48)]
+    m.prism("theatre-stone",outline,.11,5.42)
+    m.prism("teal-roof",[(x*1.04,y*1.05) for x,y in outline],5.42,5.69)
+    for i in range(16):
+        angle=i*tau/16
+        frame=turn(angle) @ Matrix.Translation((5.11,0,0))
+        m.box("marble",(-.22,-.13,.50),(.21,.13,5.18),frame)
+        m.box("night-glass",(.11,-.47,2.16),(.17,.47,3.07),frame)
+    # A raked fly loft gives the theatre a taller silhouette over the lobby.
+    loft=[(-4.67,-3.8),(1.71,-3.8),(3.35,-2.32),(3.35,2.32),(1.71,3.8),(-4.67,3.8)]
+    m.prism("theatre-stone",loft,4.37,7.88)
+    m.prism("teal-roof",[(x*1.05,y*1.07) for x,y in loft],7.88,8.17)
+    for i in range(12):
+        y=(i-5.5)*.61
+        m.beam("sea_glaze",(-4.72,y,8.18),(2.62,y*.91,8.19),.065)
+    theatre_mask(m,(-1.46,-1.18),8.20,"violet",True,rotation=.35)
+    theatre_mask(m,(.49,.72),8.20,"royal-yellow",False,rotation=-.37)
+    m.box("night-glass",(3.97,-2.04,.17),(5.31,2.04,3.30))
+    for y in (-2.02,-1.04,0,1.04,2.02):
+        m.box("gold",(5.32,y-.041,.24),(5.42,y+.04,3.29))
+    m.box("marble",(4.62,-2.68,3.23),(6.50,2.68,4.46))
+    m.box("velvet",(5.31,-2.65,3.44),(6.54,2.65,4.06))
+    facade_lights(m,-2.56,2.56,6.56,3.46,"lamp-amber")
+    sign_text("THEATRE","ivory",.86,(6.57,0,3.77))
+    m.box("velvet",(5.39,-1.55,.13),(7.82,1.55,.21))
+    for y in (-3.69,3.63):
+        m.box("teak",(5.08,y-.47,.13),(5.45,y+.47,2.72))
+        m.box("lamp-amber",(5.46,y-.42,1.12),(5.49,y+.42,2.61))
+        m.box("violet",(5.49,y-.34,1.24),(5.52,y+.34,2.48))
 
 
 def render(kind: int, output: Path):
     scene = sprite_scene(36, 36, 24)
-    scene.render.resolution_x = scene.render.resolution_y = 768
+    scene.render.resolution_x = scene.render.resolution_y = 1024 if kind in LEISURE_KINDS else 768
     scene.render.threads = 4
     # Cycles registers its settings at runtime.
     cycles = getattr(scene, "cycles")
@@ -799,6 +765,8 @@ def render(kind: int, output: Path):
         ("cerise", "#9a2547", .47, .04),
     ):
         material(name, color, rough=rough, metal=metal)
+    if kind in LEISURE_KINDS:
+        venue_materials()
     water("pool", "#03aab8", 0.44)
     m = Model()
     BUILDERS[kind](m)
@@ -825,9 +793,41 @@ def render(kind: int, output: Path):
     render_frame(output)
 
 
+def venue_materials() -> None:
+    for name, color, roughness, metallic, emission in (
+        ("runway-charcoal", "#3c4043", .93, 0, 0),
+        ("flight-red", "#d91e29", .43, .13, 0),
+        ("landing-gold", "#f2bd32", .81, 0, 0),
+        ("cockpit", "#15405a", .26, .14, 0),
+        ("rotor", "#1e2b32", .42, .22, 0),
+        ("beach-sand", "#d9b581", .94, 0, 0),
+        ("wicker", "#c0884a", .86, 0, 0),
+        ("straw-trim", "#e2b97e", .85, 0, 0),
+        ("canvas-orange", "#df792c", .94, 0, 0),
+        ("royal-yellow", "#f3c224", .76, 0, 0),
+        ("brick", "#a55e43", .89, 0, 0),
+        ("disco-plaza", "#3e2c61", .81, 0, 0),
+        ("monitor-glow", "#32e8c1", .36, 0, 1.1),
+        ("lamp-amber", "#ffc34d", .34, 0, 1.3),
+        ("lamp-cyan", "#1cc4ff", .31, 0, .88),
+        ("lamp-violet", "#ec53fd", .32, 0, 1.2),
+        ("lamp-green", "#83f52c", .37, 0, .98),
+        ("casino-glass", "#a9512c", .24, .17, .18),
+        ("roul-wood", "#6f3a1f", .42, .15, 0),
+        ("roulette-black", "#1e1a28", .51, .10, 0),
+        ("night-glass", "#232a62", .26, .13, 0),
+        ("theatre-stone", "#e2decc", .70, 0, 0),
+        ("teal-roof", "#19788a", .39, .18, 0),
+        ("chrome", "#a0c5dd", .20, .84, 0),
+    ):
+        material(name, color, rough=roughness, metal=metallic, glow=emission, vary=.15, grain=2.6)
+
+
 def main():
     with TemporaryDirectory(prefix="island-leisure-") as tmp:
         for filename, columns, kinds in SHEETS:
+            if "--leisure-only" in sys.argv and kinds != LEISURE_KINDS:
+                continue
             frames = []
             for kind in kinds:
                 path = Path(tmp) / f"{kind}.png"
@@ -837,20 +837,21 @@ def main():
 
 
 BUILDERS = {
-    23: gazebo,
-    24: playground,
-    34: stage,
-    72: botanical,
-    73: carousel,
-    74: amphitheatre,
-    75: museum,
+    23: helicopter_rides,
+    24: beach_chairs,
+    34: lifeguard_tower,
+    72: arcade,
+    73: casino,
+    74: disco,
+    75: theatre,
     76: bed,
     77: court,
     78: grove,
     87: lookout,
 }
+LEISURE_KINDS = (23, 24, 34, 72, 73, 74, 75)
 SHEETS = (
-    ("leisure-facilities.webp", 4, (23, 24, 34, 72, 73, 74, 75)),
+    ("leisure-facilities.webp", 4, LEISURE_KINDS),
     ("landscape-features.webp", 2, (76, 77, 78, 87)),
 )
 

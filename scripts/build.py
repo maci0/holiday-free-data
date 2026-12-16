@@ -18,13 +18,16 @@ from PIL import Image, ImageDraw, ImageFont, ImageOps
 from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheets
-from auction_art import auction_art, auction_paddles, auction_stage
+from auction_art import auction_art, auction_images, auction_paddles
 from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, PLANT_RENDER_SHEETS, building_preview, building_sheet, construction_weights, district_atlas, palm_preview, palm_sheet, positions
 from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, LEGACY_PANEL_DESCRIPTIONS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
-from music import RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS, arrange, midi, render
+from music import (
+    PREVIEW_RATE as MUSIC_PREVIEW_RATE, RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS,
+    TITLE_SCORE, arrange, midi, render, render_arrangement,
+)
 from island_layout import design
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound, surf_noise
 from main_toolbar import TOOLBAR_STRIPS, application_icon, symbol, map_strip, symbol_gallery, toolbar
@@ -35,6 +38,9 @@ from painted_art import (
     START_BACKDROPS, fit_panel, landmark_panel, painting, splash_title_master,
 )
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
+from film_action import ACTIONS as PAINTED_FILM_ACTIONS, prepare_plate, render_action as render_painted_film
+from film_intro_action import render_action as render_intro_film
+from film_water_action import WATER_FILMS, render_action as render_water_film
 from film_sound import FILM_SECONDS, SCENES as FILM_SOUND_SCENES, soundtrack as film_soundtrack
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheet_hd2, flight_sheets
@@ -542,14 +548,22 @@ NATIVE_FILM_AUDIO = ("-ac", "1", "-ar", "22050", "-c:a", "adpcm_ms", "-block_siz
 BROWSER_FILM_AUDIO = ("-c:a", "libopus", "-b:a", "96k")
 
 
+def film_timing(name: str, bank: str) -> tuple[int, int]:
+    if name == "sunflow":
+        return 15, 6
+    if name == "titel":
+        return (12 if bank == "FILMLO" else 25), 6
+    return 16, FILM_SECONDS
+
+
 def movie_method(name: str, illustrated: bool) -> str:
     if name in {"sunflow", "titel"}:
         setting = "coastal" if name == "sunflow" else "airstrip"
         return f"Original animated {setting} scene and soundtrack, Cinepak and MS ADPCM"
     if name in ENDING_SCENES:
-        action = "Original ending illustration with animated camera"
+        action = "Original animated ending scene"
     elif illustrated:
-        action = "Original news illustration with animated camera"
+        action = "Original animated news scene"
     else:
         action = "Original animated coastal scene"
     if name in FILM_SOUND_SCENES:
@@ -566,14 +580,13 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
             ImageFont.truetype("DejaVuSans.ttf", size=font_size))
     name = path.stem.lower()
     intro = name in {"sunflow", "titel"}
-    fps = (15 if path.stem.lower()=="sunflow" else (12 if path.parent.name=="FILMLO" else 25)) if intro else 16
+    fps, duration = film_timing(name, path.parent.name)
     if intro:
         font = ImageFont.truetype("DejaVuSerif-Bold.ttf", h // 14)
         shade = Image.new("L", (1, h))
         shade.putdata([round(228 * max(0., (y/h - .68) / .32)**.85) for y in range(h)])
         dusk = Image.new("RGB", (w, h), "#102633")
         shade = shade.resize((w, h))
-    duration = 6 if intro else FILM_SECONDS
     scene_name = {
         "haitauch": "HAI",
         "miss": "MSBIKINI",
@@ -596,18 +609,27 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
         master = ART / ("resort-bay.webp" if name == "sunflow" else "airstrip.webp")
         with Image.open(master) as source:
             background = ImageOps.fit(source.convert("RGB"),(w*2,h*2),Image.Resampling.LANCZOS)
-    for i in range(fps*duration):
+    if background is not None:
+        prepare_plate(background, name)
+    for i in range(fps * duration):
+        progress = i / (fps * duration - 1)
         if background is None:
-            im = postcard((w,h), key, i)
+            im = postcard((w, h), key, i)
         else:
-            zoom = 1 + .16*i/(fps*duration-1)
-            view_w,view_h = round(w*2/zoom),round(h*2/zoom)
-            if name == "titel":
-                # Keep the entire wingspan in frame throughout the camera move.
-                x,y = round((w*2-view_w)*.94), round((h*2-view_h)*.22)
+            plate = background.copy()
+            if intro:
+                render_intro_film(plate, name, progress)
+            elif name in WATER_FILMS:
+                render_water_film(plate, name, progress)
             else:
-                x,y = (w*2-view_w)//2,(h*2-view_h)//2
-            im = background.crop((x,y,x+view_w,y+view_h)).resize((w,h),Image.Resampling.LANCZOS)
+                assert name in PAINTED_FILM_ACTIONS, name
+                render_painted_film(plate, name, progress)
+            # Keep the foreground attached to the painted set through the camera move.
+            zoom = 1 + .045 * (progress * progress * (3 - 2 * progress))
+            view_w, view_h = round(w * 2 / zoom), round(h * 2 / zoom)
+            x = round((w * 2 - view_w) * (.80 if name == "titel" else .50))
+            y = round((h * 2 - view_h) * (.26 if intro else .48))
+            im = plate.crop((x, y, x + view_w, y + view_h)).resize((w, h), Image.Resampling.LANCZOS)
         if intro:
             im = Image.composite(dusk, im, shade)
             d = ImageDraw.Draw(im)
@@ -629,11 +651,11 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     raw = b"".join(frames)
     args = ("-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r",str(fps),"-i","pipe:0")
     video = ("-vcodec","cinepak","-max_strips","2")
-    web = ("-vcodec","libvpx-vp9","-b:v","0","-crf","30","-threads","1")
+    web = ("-vcodec","libvpx-vp9","-b:v","0","-crf","30","-cpu-used","2","-threads","1")
     if intro:
         with TemporaryDirectory() as temp:
             soundtrack = Path(temp) / "score.wav"
-            score = SUNRISE if name == "sunflow" else SCORES["holiday"]
+            score = SUNRISE if name == "sunflow" else TITLE_SCORE
             notes, end = arrange(score)
             ffmpeg("-f", "s16le", "-ar", str(MUSIC_RATE), "-ac", "2", "-i", "pipe:0",
                    "-t", str(duration), "-af", f"afade=t=out:st={duration-.65}:d=0.65",
@@ -705,15 +727,19 @@ def build(entry: Entry) -> dict[str, object]:
         elif name in {"auktbild", "auktanim"}:
             room = ART / "harbor-auction.webp"
             im = auction_art(name.upper(), (w, h), room)
-            source = room
+            scene, animation = auction_images(room, 4)
             if name == "auktbild":
                 source = ART / "auction-stage.webp"
-                auction_stage(room, 4).save(source, lossless=True)
+                scene.save(source, lossless=True)
+                row["renderSheets"] = {"Harbor auction room": room.relative_to(ROOT).as_posix()}
+            else:
+                source = ART / "auction-animation.webp"
+                animation.save(source, lossless=True)
                 row["renderSheets"] = {"Harbor auction room": room.relative_to(ROOT).as_posix()}
             row["source"] = source.relative_to(ROOT).as_posix()
             row["detailSource"] = "art/auctioneer.webp"
-            row["method"] = ("Painted harbor auction stage with a separate animated portrait" if name == "auktbild"
-                             else "Palette-matched auction animation frames")
+            row["method"] = ("Painted harbor auction stage with brass fittings and an animated presenter" if name == "auktbild"
+                             else "Palette-matched 4× animation master for the presenter, gavel and bell")
         elif name.upper() in NEWS_ART:
             master, im = monitor((w, h), name.upper(), ART)
             source = ART / (NEWS_ART[name.upper()] + ".webp")
@@ -924,13 +950,16 @@ def build(entry: Entry) -> dict[str, object]:
             elif name == "gfxhaus5":
                 row["source"] = "art/airfield-layouts.webp"
                 row["detailSource"] = "art/airport-terminals.webp"
-                row["renderSheets"] = {"Small airfield terminals": "art/airfield-terminals.webp"}
-                row["method"] = "Six isometric airport tiers with dedicated runways and prerendered 3D terminals"
+                row["renderSheets"] = {
+                    "Small airfield terminals": "art/airfield-terminals.webp",
+                    "Bicycle rental and bungalows": "art/resort-buildings.webp",
+                }
+                row["method"] = "Six airport tiers and a bicycle rental kiosk with prerendered 3D details"
             elif name == "gfxhaus6":
                 row["source"] = "art/sports-landscaping.webp"
-                row["method"] = "Prerendered 3D sports grounds and gardens and landscape features"
+                row["method"] = "Prerendered soccer pitch, tennis court, pools, miniature golf, parks and landscape features"
                 row["detailSource"] = "art/landscape-features.webp"
-                row["renderSheets"] = {"Tennis courts, pools and gardens": "art/sports-facilities.webp"}
+                row["renderSheets"] = {"Soccer, tennis, swimming, miniature golf and gardens": "art/sports-facilities.webp"}
             elif name == "gfxhaus1":
                 row["source"] = "art/commercial-buildings.webp"
                 row["detailSource"] = "art/palm-renders.webp"
@@ -1062,9 +1091,9 @@ def build(entry: Entry) -> dict[str, object]:
         path.write_bytes(midi(score, notes, end))
         master = ART / f"music-{name}.flac"
         audio_preview = preview.with_suffix(".ogg")
-        ffmpeg("-f", "s16le", "-ar", str(MUSIC_RATE), "-ac", "2", "-i", "pipe:0", str(master),
-               input_data=render(score, notes, end))
-        ffmpeg("-i", str(master), "-c:a", "libopus", "-b:a", "112k", str(audio_preview))
+        ffmpeg("-f", "s16le", "-ar", str(MUSIC_PREVIEW_RATE), "-ac", "2", "-i", "pipe:0",
+               "-compression_level", "8", str(master), input_data=render_arrangement(score, notes, end))
+        ffmpeg("-i", str(master), "-c:a", "libopus", "-b:a", "64k", "-vbr", "off", str(audio_preview))
         row["preview"] = audio_preview.relative_to(ROOT).as_posix()
         row["source"] = master.relative_to(ROOT).as_posix()
         row["method"] = f"Original arrangement · {score.title}"
@@ -1113,7 +1142,7 @@ def build(entry: Entry) -> dict[str, object]:
             if name == "modatyp" and kind == "dat":
                 content = english.ECONOMY
             elif name == "bauwahr" and kind == "dat":
-                content = construction_weights(english.CAPTIONS["HAUSNAME"])
+                content = construction_weights(english.ENGLISH_BUILDINGS)
             elif kind == "txt":
                 content = english.CAPTIONS.get(name.upper())
         if content is not None:

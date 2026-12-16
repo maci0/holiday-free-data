@@ -161,33 +161,44 @@ def walnut_strip(size: tuple[int, int], scale: int) -> Image.Image:
 def toolbar_key(scale: int, pressed: bool) -> Image.Image:
     side = 25 * scale
     size = (side, side)
-    collar, bevel, enamel = (
-        (("#302219", "#68503a", "#211a14"),
-         ("#fff0c9", "#ae8654", "#765132"),
-         ("#eddfc5", "#d4bfa0", "#bba68a")),
-        (("#201a13", "#3a2a1e", "#5f4730"),
-         ("#18362d", "#4a755d", "#af9b6b"),
-         ("#234b40", "#386956", "#5a7e62")),
+    collar, lip, walls, face = (
+        (("#52382b", "#634733", "#21160e"),
+         ("#fff1c5", "#c59553", "#634024"),
+         ("#e4b97b", "#a87543", "#67412b"),
+         ("#fff0d2", "#dfcaaa", "#ac9373")),
+        (("#282018", "#473222", "#715338"),
+         ("#271e16", "#68523a", "#e7b777"),
+         ("#233628", "#456650", "#a1a778"),
+         ("#385647", "#517c62", "#648c6b")),
     )[pressed]
     key = gradient(size, *collar)
-    metal = control_face((25, 25), scale, "silver")
-    for inset, radius, surface in (
-        (scale, 3*scale, gradient(size, *bevel)),
-        (3*scale, 2*scale, Image.blend(gradient(size, *enamel), metal, .14)),
+    brushed = control_face((25, 25), scale, "silver").convert("L")
+    tone = ImageOps.colorize(brushed, face[2], face[0])
+    enamel = Image.blend(gradient(size, *face), tone, .23)
+    face_top = 4.2 if pressed else 2.1
+    face_bottom = 21.6 if pressed else 20.8
+    for bounds, radius, surface in (
+        ((.65, .62, 24.35, 24.25), 3.4, gradient(size, *lip)),
+        ((1.25, 1.34, 23.75, 23.67), 2.8, gradient(size, *walls)),
+        ((2.25, face_top, 22.75, face_bottom), 2.35, enamel),
     ):
         mask = Image.new("L", size)
         ImageDraw.Draw(mask).rounded_rectangle(
-            (inset, inset, side-1-inset, side-1-inset), radius=radius, fill=255,
+            tuple(round(value*scale) for value in bounds), radius=round(radius*scale), fill=255,
         )
         key.paste(surface, (0, 0), mask)
+    draw = ImageDraw.Draw(key)
+    glint = "#95a981" if pressed else "#fff0d1"
+    y = round((face_bottom - .33 if pressed else face_top + .33)*scale)
+    draw.line((5*scale, y, 20*scale, y), fill=glint, width=max(1, scale//3))
     return key
 
 
 def toolbar_icon(name: str, scale: int, pressed: bool) -> Image.Image:
     key = toolbar_key(scale, pressed).copy()
-    side = 23 * scale
+    side = 22 * scale
     x = (key.width-side)//2
-    y = x + (scale//2 if pressed else -scale//4)
+    y = x + (scale if pressed else -3*scale//4)
     badge = symbol(name).resize((side, side), Image.Resampling.LANCZOS)
     draw_relief(key, badge, (x, y), scale, pressed, "#1d2b24" if pressed else "#3b2b20")
     return key

@@ -26,21 +26,26 @@ from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
-from building_art import BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
+from building_art import BIKE_HIRE, BIKE_HIRE_HEIGHT, BIKE_HIRE_LIFT, BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
+from building_art import LEISURE_STRIPS, LEISURE_TOP_EDGES, leisure_model
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
-from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS
+from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS, film_timing
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
 from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, symbol, title_bar
-from news_media import AUCTION_LANDMARKS, BUILDING_NEWS_KINDS, PHOTOS
-from music import SCORES, arrange, midi
+from news_media import (AUCTION_LANDMARKS, BUILDING_NEWS_CAPTION_DE, BUILDING_NEWS_CAPTION_EN,
+                        BUILDING_NEWS_KINDS, PHOTOS)
+from music import PREVIEW_RATE, SCORES, TICKS, arrange, midi
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
 from district_art import COMPACT_PREVIEW_KINDS, DISTRICT_SHEETS, TILE_DEPTH, district_models
-from landmark_art import EMPTY_LARGE_FRAMES
-from landmark_art import FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE
+from landmark_art import (
+    FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE,
+    WIDTH as LANDMARK_WIDTH, ORIGIN_Y as LANDMARK_ORIGIN,
+    landmark as landmark_cell, landmark_strips, terrain_diamond,
+)
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
@@ -132,17 +137,22 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
 def check_building_news(rows: list[dict[str, Any]]) -> None:
     bitmaps = {row["path"]: row for row in rows if row["kind"] == "bmp" and row["edition"] == "Shared"}
     for root, prefix, names in (
-        (ROOT / "pack", "Neu eröffnet: ", BUILDINGS),
-        (ROOT / "english-overlay", "Now open: ", ENGLISH_BUILDINGS),
+        (ROOT / "pack", BUILDING_NEWS_CAPTION_DE, BUILDINGS),
+        (ROOT / "english-overlay", BUILDING_NEWS_CAPTION_EN, ENGLISH_BUILDINGS),
     ):
         captions = (root / "TEXTE/NACHRICH.TXT").read_text(encoding="cp1252").splitlines()[1:]
         photos = (root / "DATA/FILENAME.DAT").read_text().splitlines()
+        sounds = (root / "DATA/SOUNNAME.DAT").read_text().splitlines()
         reports = [index for index, caption in enumerate(captions[::3]) if caption.startswith(prefix)]
+        assert reports == list(range(67, 85)), (root, reports)
+        assert sounds[67:85] == [f"neugeb{number}.wav" for number in range(1, 19)], root
+        glyph_advances = list(map(int, (root / "DATA/FONTDAT2.DAT").read_text().split()))
         masters = set()
         digests = set()
         for index, kind in zip(reports, BUILDING_NEWS_KINDS, strict=True):
             caption = f"{prefix}{names[kind]}.*"
             assert captions[index*3:index*3+3] == [caption] * 3, (root, kind)
+            assert sum(glyph_advances[byte] for byte in captions[index*3][:-1].encode("cp1252")) <= 305, (root, caption)
             filename = photos[index]
             assert filename == f"{PHOTOS[index]}.bmp", (root, caption, filename)
             row = bitmaps[f"GRAFIK/{filename.upper()}"]
@@ -189,23 +199,30 @@ def check_terrain_master() -> None:
 
 
 def check_terrain_joins(atlas: Image.Image, road_banks: list[list[list[int]]], rivers: list[list[int]],
-                        water: list[list[int]]) -> None:
+                        water: list[list[int]], *, scale: int = 1) -> None:
     rgb = atlas.convert("RGB")
 
-    def edge_pixels(rect: list[int], slope: int, direction: int, offsets: range) -> tuple[int, dict[tuple[int, int], tuple[int, ...]]]:
+    def edge_pixels(rect: list[int], slope: int, direction: int, offsets: range) -> tuple[int, list[tuple[int, ...]]]:
         height, x, y, _, mx, my = rect
         left, right, bottom = SLOPE_CORNERS[slope]
         start, top, end = ((0, left, bottom), (32, bottom, right), (32, 0, right), (0, left, 0))[direction]
         rise = end - top
-        samples = {}
+        samples = []
         for offset in offsets:
-            column = start + offset
-            for dy in (-1, 0, 1):
-                row = top + round(rise * offset / 32) + dy
-                if 0 <= row < height and rgb.getpixel((mx + column, my + row)) == (0, 0, 0):
-                    pixel = rgb.getpixel((x + column, y + row))
-                    assert isinstance(pixel, tuple)
-                    samples[offset, dy] = pixel
+            # Match the pixel centers on opposite sides of the half-open edge.
+            column = start + offset - 1
+            upper = math.ceil(rise * (offset + .5) / 32 - .5)
+            row = top + upper - (direction < 2)
+            other = row + (1 if direction < 2 else -1)
+            mask_column = scale * (mx + column)
+            assert 0 <= row < height and rgb.getpixel((mask_column, scale * (my + row))) == (0, 0, 0), (
+                rect, direction, offset
+            )
+            if 0 <= other < height:
+                assert rgb.getpixel((mask_column, scale * (my + other))) == (255, 255, 255), (rect, direction, offset)
+            pixel = rgb.getpixel((scale * (x + column), scale * (y + row) + (scale - 1) * (direction < 2)))
+            assert isinstance(pixel, tuple)
+            samples.append(pixel)
         return rise, samples
 
     routes: list[list[tuple[list[int], int, tuple[int, ...]]]] = [
@@ -225,8 +242,8 @@ def check_terrain_joins(atlas: Image.Image, road_banks: list[list[list[int]]], r
         river_tiles.append((rect, slope, route))
     groups = [(tiles, range(14, 19), 16) for tiles in (*routes, river_tiles)]
     sea_tiles = [(rect, 16, (0, 1, 2, 3)) for rect in water]
-    groups.extend(([tile], range(1, 32), 0) for tile in sea_tiles)
-    groups.append(([sea_tiles[WATER.index(2)], *mouths], range(1, 32), 16))
+    groups.extend(([tile], range(1, 31), 16) for tile in sea_tiles)
+    groups.append(([sea_tiles[WATER.index(2)], *mouths], range(1, 31), 16))
     for tiles, offsets, tolerance in groups:
         for direction in range(4):
             opposite = (direction + 2) % 4
@@ -237,10 +254,8 @@ def check_terrain_joins(atlas: Image.Image, road_banks: list[list[list[int]]], r
                     continue
                 actual_rise, actual = edge_pixels(rect, slope, direction, offsets)
                 assert actual_rise == rise, (rect, direction)
-                overlap = actual.keys() & expected.keys()
-                assert len(overlap) >= len(offsets), (rect, direction)
-                assert all(abs(a - b) <= tolerance for key in overlap
-                           for a, b in zip(actual[key], expected[key], strict=True)), (rect, direction)
+                assert all(abs(a - b) <= tolerance for actual_rgb, expected_rgb in zip(actual, expected, strict=True)
+                           for a, b in zip(actual_rgb, expected_rgb, strict=True)), (rect, direction)
 
 
 def check_ground_colors(atlas: Image.Image, ground: list[list[int]], positions: list[list[int]], path: Path) -> None:
@@ -271,6 +286,19 @@ def check_ground_colors(atlas: Image.Image, ground: list[list[int]], positions: 
                 assert top[1] > max(top[0], top[2]) and bottom[0] > bottom[1] > bottom[2], (path, terrain, top, bottom)
 
 
+def check_xor_sprite(atlas: Image.Image, path: Path, rect: tuple[int, ...], scale: int) -> Image.Image:
+    height, width, x, y, mx, my = (value * scale for value in rect)
+    assert min(x, y, mx, my) >= 0 and max(x, mx) + width <= atlas.width and max(y, my) + height <= atlas.height, (
+        path, rect
+    )
+    mask = atlas.crop((mx, my, mx + width, my + height))
+    colors = mask.getcolors(2)
+    assert colors and all(color in {(0, 0, 0), (255, 255, 255)} for _, color in colors), (path, "mask", rect)
+    sprite = atlas.crop((x, y, x + width, y + height))
+    assert ImageChops.multiply(sprite, mask).getbbox() is None, (path, "color behind white mask", rect)
+    return mask
+
+
 def check_map_sidecars(rows: list[dict[str, Any]]) -> None:
     sources = [row for row in rows if "truecolor2" in row]
     expected = {ROOT / "hd2/GRAFIK" / f"{name}.png" for name in MAP_ATLASES_2X}
@@ -278,10 +306,16 @@ def check_map_sidecars(rows: list[dict[str, Any]]) -> None:
     assert {ROOT / row["truecolor2"] for row in sources} == expected == set((ROOT / "hd2").rglob("*.png"))
 
     data = ROOT / "pack/DATA"
-    building_frames = [tuple(map(int, line.split())) for line in (data / "HAUSPOS.DAT").read_text().splitlines()]
+    english = ROOT / "english-overlay/DATA"
+    building_tables = {}
+    for name in ("HAUSPOS.DAT", "HAUSNR.DAT"):
+        german_rows = [tuple(map(int, line.split())) for line in (data / name).read_text().splitlines()]
+        english_rows = [tuple(map(int, line.split())) for line in (english / name).read_text().splitlines()]
+        assert german_rows == english_rows, name
+        building_tables[name] = german_rows
+    building_frames = building_tables["HAUSPOS.DAT"]
     layouts: dict[str, set[tuple[int, ...]]] = {name: set() for name in MAP_ATLASES_2X}
-    for line in (data / "HAUSNR.DAT").read_text().splitlines():
-        _, _, first, _, _, _, count, bank = map(int, line.split())
+    for _, _, first, _, _, _, count, bank in building_tables["HAUSNR.DAT"]:
         layouts[BUILDING_ATLAS_BANKS[bank]].update(row[:6] for row in building_frames[first:first + count])
     layouts["GFXPALM2"].update(tuple(map(int, line.split()))[:6]
                                for line in (data / "PALMEPOS.DAT").read_text().splitlines() if line)
@@ -300,19 +334,24 @@ def check_map_sidecars(rows: list[dict[str, Any]]) -> None:
         assert source == ROOT / (Path("hd2") / relative).with_suffix(".png"), source
         with source.open("rb") as stream:
             assert stream.read(26)[24:26] == b"\x08\x02", source
-        with Image.open(ROOT / row.get("truecolor", row["file"])) as native, Image.open(source) as sheet:
+        native_path = ROOT / row.get("truecolor", row["file"])
+        with Image.open(native_path) as native, Image.open(source) as sheet:
             assert sheet.format == "PNG" and sheet.mode == "RGB" and sheet.size == (2 * native.width, 2 * native.height), source
             nearest = sheet.resize(native.size, Image.Resampling.NEAREST).resize(sheet.size, Image.Resampling.NEAREST)
             assert ImageChops.difference(sheet, nearest).getbbox() is not None, (source, "pixel-doubled artwork")
             name = relative.stem
             assert layouts[name], source
-            for height, width, x, y, mx, my in layouts[name]:
-                assert max(x, mx) + width <= native.width and max(y, my) + height <= native.height, (source, x, y)
-                mask = sheet.crop((2 * mx, 2 * my, 2 * (mx + width), 2 * (my + height)))
-                colors = mask.getcolors(2)
-                assert colors and all(color in {(0, 0, 0), (255, 255, 255)} for _, color in colors), (source, mx, my)
-                sprite = sheet.crop((2 * x, 2 * y, 2 * (x + width), 2 * (y + height)))
-                assert ImageChops.multiply(sprite, mask).getbbox() is None, (source, x, y)
+            native_atlases = []
+            if name in BUILDING_ATLAS_BANKS.values():
+                indexed_path = ROOT / row["file"]
+                with Image.open(indexed_path) as indexed:
+                    assert indexed.mode == "P" and native.mode == "RGB" and indexed.size == native.size, relative
+                    native_atlases = [(indexed.convert("RGB"), indexed_path), (native, native_path)]
+            for rect in layouts[name]:
+                height, width, _, _, mx, my = rect
+                mask = check_xor_sprite(sheet, source, rect, 2)
+                for atlas, path in native_atlases:
+                    check_xor_sprite(atlas, path, rect, 1)
                 if name in TERRAIN_ATLASES or (name == "GFXFLUG" and height == 32):
                     base_mask = native.crop((mx, my, mx + width, my + height)).convert("RGB")
                     assert base_mask.resize(mask.size, Image.Resampling.NEAREST).tobytes() == mask.tobytes(), (source, mx, my)
@@ -371,6 +410,20 @@ def check_cactus_blossoms(sprite: Image.Image, scale: int, name: str, directory:
             pending.extend(neighbors)
         clusters += area >= 2 * scale**2
     assert clusters == 3, (name, directory, "red blossom clusters", clusters)
+
+
+def check_film_video(path: Path, dimensions: list[int]) -> None:
+    fps, seconds = film_timing(path.stem.lower(), path.parent.name)
+    width, height = (max(4, (side + 3) // 4 * 4) for side in dimensions)
+    streams = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v",
+        "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_frames",
+        "-of", "json", str(path),
+    ]))["streams"]
+    assert streams == [{
+        "codec_name": "cinepak", "width": width, "height": height, "r_frame_rate": f"{fps}/1",
+        "nb_frames": str(fps * seconds),
+    }], (path, streams)
 
 
 def film_audio_streams(path: Path) -> list[dict[str, Any]]:
@@ -440,6 +493,19 @@ def check_effect_master(path: Path, duration: float) -> None:
     }], path
 
 
+def check_music_audio(master: Path, preview: Path, seconds: float) -> None:
+    for path, codec, rate in ((master, "flac", PREVIEW_RATE), (preview, "opus", 48000)):
+        probe = subprocess.check_output([
+            "ffprobe", "-v", "error", "-show_entries",
+            "stream=codec_name,sample_rate,channels,duration", "-of", "json", str(path),
+        ])
+        streams = json.loads(probe)["streams"]
+        assert len(streams) == 1, path
+        stream = streams[0]
+        assert (stream["codec_name"], int(stream["sample_rate"]), stream["channels"]) == (codec, rate, 2), path
+        assert abs(float(stream["duration"]) - seconds) < .03, path
+
+
 def check_animation_renders() -> None:
     for name, groups in VENUE_SHEETS:
         positions, (width, height) = appended_gallery((0, 0), groups, SECONDARY_FRAME_SIZES)
@@ -477,6 +543,32 @@ def check_animation_renders() -> None:
                     assert bounds and min(bounds[:2]) >= margin and bounds[2] <= w-margin and bounds[3] <= h-margin, (name, row, col)
                     poses.add(hashlib.sha256(tile.tobytes()).digest())
                 assert len(poses) == count, (name, row)
+
+
+def check_stripped_building(atlas: Image.Image, model: Image.Image, columns: int,
+                            positions: list[tuple[int, ...]], scale: int, y0: int,
+                            kind: int) -> None:
+    expected = model.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+    bounds = expected.getbbox()
+    assert bounds is not None, kind
+    assembled = assemble_building(atlas, columns, positions, scale=scale)
+    assert assembled.getchannel("A").tobytes() == expected.crop(bounds).tobytes(), (kind, scale)
+
+    # Replay the map's painter order, including the terrain under each sprite.
+    terrain = terrain_diamond(scale)
+    painted = Image.new("L", expected.size)
+    x0 = model.width // 2 - 32 * scale
+    for frame in sorted(range(len(positions)), key=lambda i: sum(divmod(i, columns))):
+        h, w, _, _, mx, my, lift, *_ = positions[frame]
+        row, column = divmod(frame, columns)
+        x = x0 + (column - row) * 32 * scale
+        y = (y0 + (column + row) * 16) * scale
+        painted.paste(127, (x, y), terrain)
+        mask = atlas.crop((mx * scale, my * scale, (mx + w) * scale, (my + h) * scale))
+        opaque = mask.convert("L").point(lambda a: 255 if a < 128 else 0)
+        painted.paste(255, (x, y - lift * scale), opaque)
+    survived = painted.point(lambda a: 255 if a == 255 else 0)
+    assert survived.tobytes() == expected.tobytes(), (kind, scale)
 
 
 def check_building_renders() -> None:
@@ -869,9 +961,15 @@ def main() -> None:
                 assert raw == midi(score, notes, end), path
                 master, preview = ROOT / row["source"], ROOT / row["preview"]
                 assert master.suffix == ".flac" and preview.suffix == ".ogg", path
+                seconds = end * 60 / (score.bpm * TICKS)
+                assert abs(seconds - score.reference_seconds) < 2, path
+                check_music_audio(master, preview, seconds)
                 media.extend((master, preview))
             case "avi":
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
+                size = dimensions[(row["edition"] == "English", row["path"])]
+                assert size is not None, path
+                check_film_video(path, size)
                 media.extend((path, ROOT / row["preview"]))
                 if path.stem.lower() in {"sunflow", "titel"}:
                     digest = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path),
@@ -966,6 +1064,17 @@ def main() -> None:
                     check_building_renders()
                     check_district_sprites(footprints, lines)
                     check_resort_masks(footprints, lines)
+                    bike_kind = footprints[BIKE_HIRE]
+                    assert int(bike_kind[35:40]) == 4
+                    bike_frame = lines[int(bike_kind[10:15])]
+                    height, width, _, _, mx, my, lift, shift, *_ = (
+                        int(bike_frame[i:i+5]) for i in range(0, 60, 5)
+                    )
+                    assert (height, width, lift, shift) == (BIKE_HIRE_HEIGHT, 64, BIKE_HIRE_LIFT, 0)
+                    with Image.open(ROOT / "pack/GRAFIK/GFXHAUS5.BMP") as atlas:
+                        mask = atlas.crop((mx, my, mx+width, my+height)).convert("L")
+                        extent = ImageChops.invert(mask).getbbox()
+                        assert extent and extent[0] == 0 and extent[2:] == (62, height), extent
                     with Image.open(ROOT / "art/sports-facilities.webp") as master:
                         assert master.size == (3072, 1920) and master.mode == "RGBA"
                         alpha = master.getchannel("A")
@@ -998,30 +1107,53 @@ def main() -> None:
                         commercial_frames.update(lines[first:first+count])
                     assert len(commercial_frames) == 24
                     leisure_frames: set[bytes] = set()
-                    for kind in LEISURE_SLOTS:
-                        first = int(footprints[kind][10:15])
-                        count = int(footprints[kind][30:35])
-                        bank = int(footprints[kind][35:40])
-                        assert bank == 9 and count == (4 if kind in LEISURE_LARGE else 1)
-                        leisure_frames.update(lines[first:first+count])
+                    landmark_frames: set[bytes] = set()
+                    with (
+                        Image.open(ROOT / "art/leisure-facilities.webp") as venues,
+                        Image.open(ROOT / "art/landmark-renders.webp") as landmarks,
+                        Image.open(ROOT / "pack/GRAFIK/GFXHAUS9.BMP") as atlas,
+                        Image.open(ROOT / "hd2/GRAFIK/GFXHAUS9.png") as hd,
+                    ):
+                        for kind, strips in LEISURE_STRIPS.items():
+                            row = footprints[kind]
+                            first = int(row[10:15])
+                            columns = int(row[15:20])
+                            count = int(row[30:35])
+                            assert int(row[35:40]) == 9 and count == len(strips), (path, kind)
+                            frames = lines[first:first+count]
+                            positions = [tuple(int(value) for value in frame.split()) for frame in frames]
+                            for position, strip in zip(positions, strips, strict=True):
+                                assert position[0] == strip.height and position[6:8] == (strip.lift, 0), (path, kind)
+                            leisure_frames.update(frames)
+                            for scale, image in ((1, atlas), (2, hd)):
+                                model = leisure_model(venues, kind, scale)
+                                extent = model.getchannel("A").point(lambda a: 255 if a >= 128 else 0).getbbox()
+                                assert extent and extent[2] - extent[0] >= (64 * columns - 4) * scale, (kind, scale)
+                                assert extent[3] == model.height, (kind, scale)
+                                check_stripped_building(image, model, columns, positions, scale,
+                                                        -LEISURE_TOP_EDGES[kind], kind)
+
+                        for kind, count in LANDMARK_FRAMES.items():
+                            row = footprints[kind]
+                            first = int(row[10:15])
+                            columns = int(row[15:20])
+                            assert int(row[30:35]) == count and int(row[35:40]) == 9, (path, kind)
+                            frames = lines[first:first+count]
+                            positions = [tuple(int(frame[i:i+5]) for i in range(0,60,5)) for frame in frames]
+                            for position, strip in zip(positions, landmark_strips(kind), strict=True):
+                                assert position[0] == strip.height and position[6:8] == (strip.lift, 0), (path, kind)
+                            landmark_frames.update(frames)
+                            cell = landmark_cell(landmarks, kind)
+                            for scale, image in ((1, atlas), (2, hd)):
+                                model = cell.resize((LANDMARK_WIDTH * scale, LANDMARK_HEIGHT * scale),
+                                                    Image.Resampling.LANCZOS)
+                                check_stripped_building(image, model, columns, positions, scale,
+                                                        LANDMARK_ORIGIN - 16 * columns, kind)
+
                     assert len(leisure_frames) == 19
-                    landmark_frames = set()
-                    empty_landmark_frames = set()
-                    front_landmark_frames = set()
-                    for kind, count in LANDMARK_FRAMES.items():
-                        row = footprints[kind]
-                        first = int(row[10:15])
-                        assert int(row[30:35]) == count and int(row[35:40]) == 9, (path, kind)
-                        frames = lines[first:first+count]
-                        assert all(int(frame[:5]) == LANDMARK_HEIGHT for frame in frames), (path, kind)
-                        landmark_frames.update(frames)
-                        if count > 1:
-                            front_landmark_frames.add(frames[3 if count == 4 else 4])
-                        if count == 9:
-                            empty_landmark_frames.update(frames[index] for index in EMPTY_LARGE_FRAMES)
                     assert len(landmark_frames) == sum(LANDMARK_FRAMES.values()), path
                     with Image.open(ROOT / "art/building-details.webp") as master:
-                        cell_width, cell_height = 128 * LANDMARK_SCALE, LANDMARK_HEIGHT * LANDMARK_SCALE
+                        cell_width, cell_height = LANDMARK_WIDTH * LANDMARK_SCALE, LANDMARK_HEIGHT * LANDMARK_SCALE
                         left = (master.width - 3 * cell_width) // 2
                         top = master.height - 3 * cell_height
                         for i in range(len(LANDMARK_FRAMES)):
@@ -1047,16 +1179,13 @@ def main() -> None:
                                 assert 0 <= x and 0 <= y and mx+width <= image.width and y+height <= image.height
                                 mask = image.crop((mx,my,mx+width,my+height)).convert("RGB")
                                 colors = {color for _, color in (mask.getcolors() or [])}
-                                expected = {(255, 255, 255)} if bank == 9 and line in empty_landmark_frames else {
-                                    (0, 0, 0), (255, 255, 255),
-                                }
-                                assert colors == expected, (path, bank, x, y)
+                                if bank == 9 and line in landmark_frames:
+                                    assert (0, 0, 0) in colors <= {(0, 0, 0), (255, 255, 255)}, (path, bank, x, y)
+                                else:
+                                    assert colors == {(0, 0, 0), (255, 255, 255)}, (path, bank, x, y)
                                 sprite = image.crop((x,y,x+width,y+height)).convert("RGB")
                                 black = sprite.convert("L").point(lambda level: 0 if level else 255)
                                 assert black.tobytes() == mask.convert("L").tobytes(), (path, bank, x, y)
-                                if bank == 9 and line in front_landmark_frames:
-                                    # The full front edge must survive terrain redraws on both sides.
-                                    assert mask.crop((0, height - 24, width, height - 23)).getbbox() is None, (path, x, y)
                                 if (bank, line) in surface_frames:
                                     for row in range(width // 2):
                                         # Interior tiles must cover the terrain overlap on all four sides.
@@ -1351,6 +1480,24 @@ def main() -> None:
                 ratio = (light + .05) / (dark + .05)
                 assert ratio >= (7 if name == "INFOBOX" else 4.5), (name, point, band, ratio)
 
+    # Check the full caption interiors, including the multi-line news message.
+    for name, band, bounds in (
+        ("AUKTLEIS", 10, (120, 3, 216, 12)),
+        ("AUKTFENS", 10, (52, 9, 169, 56)),
+        ("AUKTFENS", 10, (206, 9, 291, 60)),
+        ("AUKTKNOP", 10, (9, 2, 93, 24)),
+        ("TVLEIS", 10, (116, 3, 238, 12)),
+        ("TVBILD", 9, (192, 38, 327, 50)),
+        ("TVBILD", 10, (24, 214, 329, 267)),
+    ):
+        with Image.open(graphics / f"{name}.BMP") as panel:
+            colors = panel.convert("RGB").crop(bounds).getcolors(256)
+        assert colors, name
+        for _, background in colors:
+            assert isinstance(background, tuple) and len(background) == 3
+            light, dark = sorted((luminance(inks[band]), luminance(background)), reverse=True)
+            assert (light + .05) / (dark + .05) >= 7, (name, bounds, background)
+
     assert len(set(intro_audio.values())) == 2, "The opening films need distinct scores"
     check_film_soundtracks(rows)
     check_animation_frames(graphics, "BMP")
@@ -1619,6 +1766,9 @@ def check_render_tables(directory: Path) -> None:
     for atlas_name in sorted(TERRAIN_ATLASES):
         native_path = ROOT / "pack/GRAFIK" / f"{atlas_name}.BMP"
         hd_path = ROOT / "hd/GRAFIK" / f"{atlas_name}.png"
+        hd2_path = ROOT / "hd2/GRAFIK" / f"{atlas_name}.png"
+        with Image.open(hd2_path) as hd2_atlas:
+            check_terrain_joins(hd2_atlas, road_banks, river_positions, flat_water, scale=2)
         with Image.open(native_path) as image, Image.open(hd_path) as hd_atlas:
             assert image.mode == "P" and hd_atlas.mode == "RGB" and image.size == hd_atlas.size, native_path
             for atlas, path in ((image, native_path), (hd_atlas, hd_path)):

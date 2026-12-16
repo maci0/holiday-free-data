@@ -1,7 +1,7 @@
 """English overlay text and paths evidenced by the English executable."""
 from main_toolbar import ENGLISH_HINTS
 from news_media import headlines
-from content import CAPTIONS as GERMAN, ENGLISH_BUILDINGS, STATUS_MESSAGES, TABLES, sabotage_rows
+from content import CAPTIONS as GERMAN, ENGLISH_BUILDINGS, SHORT_ENGLISH_BUILDINGS, STATUS_MESSAGES, TABLES, sabotage_rows
 
 CLIPS = {
     "titel": "Morning on the Bay", "sunflow": "Sun Over the Reef",
@@ -66,7 +66,7 @@ CAPTIONS = {
               "Rate","£","Show","Repair","Locate"],
     "WASNUN": ["Open map", "Create island", "Prepare game", "Survey coast"],
 }
-CAPTIONS["HAUSNAME"] = [*ENGLISH_BUILDINGS, "***", *ENGLISH_BUILDINGS, "***"]
+CAPTIONS["HAUSNAME"] = [*SHORT_ENGLISH_BUILDINGS, "***", *ENGLISH_BUILDINGS, "***"]
 ECONOMY = TABLES["MODATYP"].copy()
 ECONOMY[1] = "A"
 CAPTIONS["NACHRICH"] = headlines(True, ENGLISH_BUILDINGS)

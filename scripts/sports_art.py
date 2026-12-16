@@ -3,18 +3,22 @@ from PIL import Image, ImageDraw
 
 from airfield_art import SCALE, SURFACE_LIFT, SURFACE_TILE_HEIGHT
 
-SPORTS_SLOTS = {6: 0, 7: 1, 9: 2, 58: 3, 64: 4, 65: 8}
+OLD_PARK = 8
+SPORTS_GROUPS = ((6, 7, 9, 58, OLD_PARK), (64, 65))
+SPORTS_SLOTS = {6: 0, 7: 1, 9: 2, 58: 3, 64: 4, 65: 8, OLD_PARK: 12}
 SPORTS_ATLAS_HEIGHT = 336 + 6 * SURFACE_TILE_HEIGHT
 
 
 def sports_position(kind: int, frame: int) -> tuple[int, int]:
+    if kind == OLD_PARK:
+        return 0, 256
     slot = SPORTS_SLOTS[kind] + frame
     return slot % 2 * 128, 336 + slot // 2 * SURFACE_TILE_HEIGHT
 
 
-def facility_tiles(sheet: Image.Image, size: int, index: int, *, scale: int = 1) -> list[Image.Image]:
+def facility_tiles(sheet: Image.Image, size: int, index: int, count: int, *, scale: int = 1) -> list[Image.Image]:
     width, height = 64 * size, 32 * size + SURFACE_LIFT
-    left = (0 if size == 3 else 64) + width * index
+    left = (sheet.width // SCALE - width * count) // 2 + width * index
     top = sum(32 * n + SURFACE_LIFT for n in range(1, size))
     region = (left * SCALE, top * SCALE, (left + width) * SCALE, (top + height) * SCALE)
     sprite = sheet.crop(region).resize((width * scale, height * scale), Image.Resampling.LANCZOS)
