@@ -41,20 +41,43 @@ Coverage counts include partial and missing references. Frame sampling, format c
 | Campsites and beach life | [Ridge, dome and bell tents](art/dune-campsite.webp) replace three copies of one tent. The camps now sit on the tile baseline. Ten [beach scenes](art/island-visitors.webp) feature chairs, towels, parasols, guests and a sandcastle. |
 | Startup | All five title sizes show the [enamel sign](art/splash-title.webp). The plain airstrip backgrounds remain separate. |
 | Compatibility panels | Ten alternate panels have distinct artwork, including the auction, ledger and file screens. No direct game references were found for those ten. The eleventh, `SECOND.BMP`, is the plain white background buffer used when drawing actors. |
-| News | Fourteen facility reports have new picture assignments and 84 new voice takes across three presenters per language. The remaining four reports cover airports. The [casino picture](art/news-casino-pavilion.webp) has its rooftop wheel again. Neither native news selector table calls this picture. |
-| Films | Twenty-six scenes regained sound in both film banks and browser previews. The two `ABKING` files remain silent like their references. |
+| Landmarks | [Nine new renders](art/landmark-renders.webp) fill 43 sprite strips. Both placement tables now let the Eiffel Tower and Sphinx span all nine cells. The [Maya Pyramid](art/pyramid.webp) has stepped terraces and three auction illustrations. |
+| Leisure | The [helipad, beach chairs, lifeguard tower, video arcade, casino, disco and theatre](screenshots/hd-leisure-en.webp) occupy slots 23, 24, 34 and 72–75. The casino has its rooftop roulette wheel again. |
+| Recreation | The [football pitch, tennis court, park with a pond, pool and miniature golf course](screenshots/hd-recreation-de.webp) occupy slots 6–9 and 65. Both editions use matching labels for these venues, the seven leisure buildings and the Maya Pyramid. Costs and construction availability are unchanged. |
+| Shops and rentals | The [bicycle rental](art/resort-buildings.webp), [jeweller](art/shop-facilities.webp) and [champagne bar](art/dining-facilities.webp) return to slots 10, 57 and 71 with matching short and long menu labels. |
+| Airfields | The [18 runway views](art/airfield-layouts.webp) progress from packed earth to gravel, patched seal, regional asphalt, concrete slabs and dark asphalt with precision markings. |
+| Terrain | [Ground and water](art/terrain-tiles.webp) use continuous waterlines and slope shading. Each shared edge pixel belongs to one tile. A matched grass sample went from 37 bright pixels to zero, with no black gaps. |
+| UI | The [toolbar](art/toolbar-buttoff.webp) has brushed key faces and deeper pressed states. The [auction](screenshots/auction-de.png) and [TV studio](screenshots/news-en.png) have brass fittings, speaker grilles and revised animation layers. |
+| News | All 18 construction bulletins announce newly available buildings. Another 18 cues cover tourism, sabotage, disasters and auctions. The [casino picture](art/news-casino-pavilion.webp) has its rooftop wheel, though neither edition’s news selector calls it. |
+| Films | All 62 files have timed action. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) moves the rackets and ball independently. Both sizes retain the soundtracks for 26 short scenes and the introductions. Both `ABKING` files remain silent like their references. |
+| Music | The [ten arrangements](SOUND-REVIEW.md#music) run for nearly 44 minutes. Each MIDI duration is within 1.63 seconds of its reference. |
 
-The staged [native beach](screenshots/estuary-beach-en.png) and [2× HD beach](screenshots/estuary-beach-2x-en.png) matched every opaque sprite pixel at all 22 checked placements. The test covered three campsites, ten beach scenes and nine cactus and palm placements. It used the English game in both views.
+## In-game comparisons
+
+The [native beach](screenshots/estuary-beach-en.png) and [2× HD beach](screenshots/estuary-beach-2x-en.png) matched every opaque sprite pixel at 22 staged placements. The English game showed three campsites, ten beach scenes and nine cactus and palm placements.
+
+All 159 variants retain their reference footprints. The seven leisure venues, bicycle rental, jeweller and champagne bar also match their original base positions and visible widths of 62 or 126 pixels. Heights vary with the models. The table measures the opaque bounds of six assembled sprites in native pixels.
+
+| Landmark | Original | Replacement |
+| --- | ---: | ---: |
+| Eiffel Tower | 212 | 210 |
+| Statue of Liberty | 174 | 172 |
+| Sphinx | 99 | 104 |
+| Bicycle rental | 41 | 42 |
+| Jeweller | 45 | 55 |
+| Champagne bar | 46 | 52 |
+
+In the [native](screenshots/landmarks.png) and [double-size](screenshots/hd-landmarks-2x-de.png) captures, the Eiffel Tower and Liberty matched every expected opaque pixel of the replacement sprites. The Sphinx matched 99.75% and 99.73% respectively. This compares the game with its own atlas. It tests whether redrawing the ground cuts into a building.
+
+The park’s transparent area contained 664 colored pixels. The game combined those colors with the grass and left a fluorescent patch. The [pack check](scripts/check.py) now verifies that all 671 active building rectangles have black pixels wherever the mask is white, in indexed, RGB and 2× RGB graphics.
 
 ## Differences still visible or audible
 
-| Priority | Difference | Work needed |
-| --- | --- | --- |
-| High | Liberty, Eiffel and the Sphinx occupy the right tile counts but appear smaller. Eiffel spans about 106 visible pixels vertically against 212 in the reference. Eiffel and the Sphinx leave five of nine cells blank. | Rework the offline render framing, strip split and masks. Test foreground occlusion, slopes and crowded saves at both zoom levels. |
-| High | Some functions changed. The original helipad, lifeguard tower, miniature golf and entertainment venues have different subjects in slots 23, 34, 65 and 72–75. The stepped Maya temple became a smooth pyramid. | Update models, names, descriptions, previews and linked reports together. Check game rules before changing any facility behavior. |
-| High | Three-second camera moves over paintings replace much longer animated scenes. Some endings retell the story. The introductions run six seconds. | Render character action and timed sound within the existing movie formats. Test both players through the return to the map. |
-| Medium | Some airfields have less distinct runway surfaces. Port boundaries and narrow bridge approaches differ. | Compare placement and animation in matched saves before changing the masks or offsets. |
-| Medium | The new bulletins announce openings where the original event unlocks construction. Other reports shorten jokes or omit the outcome. MIDI arrangements are shorter. | Revise text and recordings together, check presenter timing, expand the scores and listen through repeated loops. |
-| Medium | The menus use warmer panels and new symbols. The original’s green and magenta areas sometimes mark places where the game draws another layer. | Compare composed windows, long German captions, selection states and moving overlays in game. |
+| Area | What remains |
+| --- | --- |
+| Buildings and terrain | Check overlapping towers, ports, narrow bridge approaches and moving vehicles in crowded saves. A clear, level site cannot show every obstruction or slope. |
+| Films | The short scenes run three seconds and the introductions six. They combine painted backgrounds and animated layers. Longer acting sequences and some original story beats remain absent. |
+| News and music | Wording, jokes, voices and compositions differ. Check full music loops and speech against ambient sound during extended play. |
+| UI | Panel colors and symbols differ. Verify long German captions, selection states and moving overlays in Win32 HD and at 4K. |
 
 The [roadmap](ROADMAP.md) separates artwork and offline tooling from runtime changes. The [public browser](https://maci0.github.io/holiday-free-data/browser/) serves replacement media only.

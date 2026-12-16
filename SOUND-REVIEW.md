@@ -75,13 +75,21 @@ Run `python3 scripts/check.py --decode-video` to verify cue coverage, distinct P
 
 The [film mixer](scripts/film_sound.py) scores 26 three-second scenes. Both film banks use 22,050 Hz mono MS ADPCM. The browser plays Opus. The mix varies with the scene, from the departing ferry’s horn to the diver’s bubbles and tennis rally. The two `ABKING` clips retain their silence and the introductions keep their existing scores.
 
-The checker compares the two banks and verifies levels, fades, duration and agreement between the native and browser mixes. Wine MCI played the German high-resolution diving clip and the English low-resolution camping ending through to completion with captured audio. Other scenes still need in-game playback checks.
+All 62 animated AVIs retained their previous audio payloads. The checker compares the two banks and verifies levels, fades, duration and agreement between the native and browser mixes. Wine MCI tests captured audio from German high-resolution and English low-resolution clips and the German title sequence. Other scenes still need in-game playback checks.
+
+## Music
+
+The ten arrangements total 43 minutes and 51 seconds. Each has new themes and instrumental parts, with a running time within 1.63 seconds of its reference. The game reads single-track format 0 MIDI at 192 ticks per quarter note. The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) pairs 24 kHz stereo FLAC renders with full-length 64 kbps Opus previews. The [offline synthesizer](scripts/music.py) supplies the preview instruments. Playback in the game depends on the installed MIDI device.
+
+All ten scores opened, advanced and closed in Wine WinMM. Independent checks covered note releases, tempo, rendered duration, peak level and the start and end of each preview. Listening covered excerpts of all ten scores. Full in-game playlist transitions remain unchecked.
 
 ## News and auction voices
 
 Each language has three fictional presenters. The [scripts and 24 kHz mono FLAC masters](speech/) cover 271 German paths and 280 English paths. Nine English CD aliases and four `PYARAMID.WAV` slots play the same takes as their canonical filenames.
 
-Opening reports name all 18 facilities. Fourteen reports needed retakes in both languages across three presenters after comparing the pictures, scripts and captions. The four airport reports kept their recordings. Auction calls distinguish upcoming sales, open bidding and results. The transcript review also prompted retakes for the Stonehenge and piranha bulletins and the German closing call.
+All 18 construction reports now tell the player when a building becomes available to build, including four airport upgrades. Another 18 cues per language clarify tourism, sabotage, disaster outcomes and auctions. The Maya Pyramid has separate announcements before, during and after bidding. The sale caption includes the winner’s name.
+
+These 36 cues across two languages and three presenters produced 216 distinct takes. Including filename aliases, the update changed 220 FLAC files and 226 native WAVs. Listening checks sampled German and English construction and auction announcements. A full listening pass in both languages remains open.
 
 The presenter references came from voice descriptions using [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3). The dialogue masters use those references with [Qwen3-TTS Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3). Both checkpoints carry Apache-2.0 licenses. The pack dedicates the dialogue text and recordings under [CC0](LICENSE).
 

@@ -6,6 +6,22 @@ See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [si
 
 ## In-game screenshots
 
+[![All nine auction landmarks in a clearing at double map scale](screenshots/hd-landmarks-2x-de.png)](screenshots/hd-landmarks-2x-de.png)
+
+The [nine landmarks](art/landmark-renders.webp) share a clearing in the German HD game. Compare the towers, the Sphinx and the stepped [Maya Pyramid](art/pyramid.webp) at [640 × 480](screenshots/landmarks.png), [1280 × 720](screenshots/hd-landmarks-de.png) and [1920 × 1080](screenshots/hd-landmarks-2x-de.png). The staged saves keep the buildings apart so you can see the full footprint of each model.
+
+| Entertainment · [Native](screenshots/leisure-en.png) · [2× map](screenshots/hd-leisure-en.webp) | Recreation · [Native](screenshots/sports-facilities.png) · [2× map](screenshots/hd-recreation-de.webp) |
+| --- | --- |
+| [![Helicopter tours, beach chairs, a lifeguard tower, an arcade, a casino, a disco and a theatre](screenshots/hd-leisure-en.webp)](screenshots/hd-leisure-en.webp) | [![Football pitch, tennis court, pondside park, pool and miniature golf course](screenshots/hd-recreation-de.webp)](screenshots/hd-recreation-de.webp) |
+
+Open the [leisure](art/leisure-facilities.webp) and [sports](art/sports-facilities.webp) renders for a closer look at the roulette wheel on the casino roof, the helipad markings and the paths through the miniature golf course.
+
+| [Shops and rentals · 2× map](screenshots/hd-shops-en.webp) | [Shops and rentals · 640 × 480](screenshots/shops-en.png) |
+| --- | --- |
+| [![Three bicycles outside a striped kiosk, a gem on the jeweller’s roof and a champagne coupe above café tables](screenshots/hd-shops-en.webp)](screenshots/hd-shops-en.webp) | [![The shops, rental kiosk and entertainment venues in the English game](screenshots/shops-en.png)](screenshots/shops-en.png) |
+
+The [bicycles](art/resort-buildings.webp) have individual spokes, pedals and colored frames. A faceted stone identifies the [jeweller](art/shop-facilities.webp). Bubbles rise above the tables at the [champagne bar](art/dining-facilities.webp).
+
 | Coastal garden · [Native](screenshots/cactus-en.png) · [2× map](screenshots/cactus-2x-en.png) | Estuary beach · [Native](screenshots/estuary-beach-en.png) · [2× map](screenshots/estuary-beach-2x-en.png) |
 | --- | --- |
 | [![Red blossoms, sprouting coconuts and young palms beside the beach courts](screenshots/cactus-2x-en.png)](screenshots/cactus-2x-en.png) | [![Three campsites above parasols and a sandcastle at the river mouth](screenshots/estuary-beach-2x-en.png)](screenshots/estuary-beach-2x-en.png) |
@@ -22,13 +38,13 @@ These staged English saves show the [flowering cactus](art/cactus.webp), [both y
 | --- | --- |
 | [![Seaside cabins, tennis courts and a boat landing](screenshots/hd-bay-en.png)](screenshots/hd-bay-en.png) | [![A river crossing between flower gardens, gazebos and lookout decks](screenshots/hd-gardens-de.png)](screenshots/hd-gardens-de.png) |
 
-Both showcase maps were staged in HD at 1280 × 720. [Open Bay Resort at 3840 × 2160](screenshots/hd-bay-4k-en.png) to see the coast from the runway to the river mouths with 2× controls. Compare [village and garden sprites](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS6.BMP) and the [gazebo](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) with their full-resolution renders.
+Both 1280 × 720 showcase maps show an earlier build of the gardens and leisure venues. [Open Bay Resort at 3840 × 2160](screenshots/hd-bay-4k-en.png) to see the coast from the runway to the river mouths with 2× controls. Compare the current [gardens](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS6.BMP) and [leisure venues](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) with their full-resolution renders.
 
-| [Estuary · German · 640 × 480 · 256 colors](screenshots/island-estuary-de.png) | [Estuary · English · 1280 × 720 · 24-bit](screenshots/hd-estuary-en.png) |
+| [Estuary · English · 640 × 480 · 256 colors](screenshots/island-estuary-en.png) · [Earlier German build](screenshots/island-estuary-de.png) | [Estuary · English · 1280 × 720 · 24-bit](screenshots/hd-estuary-en.png) |
 | --- | --- |
-| [![A road on sand leads to a landing beside the river mouth](screenshots/island-estuary-de.png)](screenshots/island-estuary-de.png) | [![The same river runs downhill through grass and sand to the surf](screenshots/hd-estuary-en.png)](screenshots/hd-estuary-en.png) |
+| [![A road on sand leads to a landing beside the river mouth](screenshots/island-estuary-en.png)](screenshots/island-estuary-en.png) | [![The river runs downhill through grass and sand to the surf](screenshots/hd-estuary-en.png)](screenshots/hd-estuary-en.png) |
 
-The [auctioneer](art/auctioneer.webp) calls bids and blinks behind the brass bid panel, numbered paddles, bell and moving gavel. Compare the [Statue of Liberty in English](screenshots/auction-en.png) with the [Eiffel Tower in German](screenshots/auction-de.png). Both auctions were scheduled early for these captures. Each [landmark close-up](https://maci0.github.io/holiday-free-data/browser/?asset=FREI.BMP) links to the complete three-panel painting.
+The [auctioneer](art/auctioneer.webp) calls bids and blinks behind a brass bid panel. The [animation sheet](art/auction-animation.webp) shows the paddles, bell and gavel. Compare the Statue of Liberty auction in [English](screenshots/auction-en.png) and [German](screenshots/auction-de.png). Both auctions were scheduled early. Each [landmark close-up](https://maci0.github.io/holiday-free-data/browser/?asset=FREI.BMP) links to the complete three-panel painting.
 
 [Island Dispatch](screenshots/news-en.png) frames the presenter and harbor in curved glass above a recessed headline display and twin speakers. Both windows keep the original control positions. The [resorts](art/resort-renders.webp) have ridged tile roofs, curved awnings, pool steps and pier ladders.
 
@@ -50,13 +66,13 @@ The [German challenge menu](screenshots/hd-challenges-de.png) and [English finan
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
-| [![Nine landmarks on a hillside by the river](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Terrace hotels beside the river and crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
+| [![Nine landmarks in a clearing with palms and cacti](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Terrace hotels beside the river and crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
 | **HD showcase map · Queen’s Resort and Marine Club** | **HD showcase map · Seaside villas and tennis stadium** |
 | [![Queen’s Resort and the Marine Club beside a river bend](screenshots/hd-resort-en.png)](screenshots/hd-resort-en.png) | [![Seaside villas, a tennis stadium, restaurant and boat landing](screenshots/hd-villas-en.png)](screenshots/hd-villas-en.png) |
 
-Compare [all nine landmarks at 2×](screenshots/hd-landmarks-2x-de.png) with the [1× map](screenshots/hd-landmarks-de.png). The Win16 HD captures use a staged save with room between the towers. At 2×, look for Liberty’s tablet and star fort, the open ironwork on the Eiffel Tower and the stones lining the Moai platform.
+At 2×, look for Liberty’s tablet, the open ironwork on the Eiffel Tower and the stones lining the Moai platform.
 
-| English edition · Auction landmarks | Full-resolution renders · 3072 × 2688 |
+| English edition · Auction landmarks | Full-resolution renders · 4608 × 5376 |
 | --- | --- |
 | [![The nine auction landmarks in the English game at 640×480](screenshots/landmarks.png)](screenshots/landmarks.png) | [![Render sheet of the nine landmarks](art/landmark-renders.webp)](art/landmark-renders.webp) |
 | **English edition · West wind coast** | **HD preview · German · Westwind coast** |
@@ -64,7 +80,7 @@ Compare [all nine landmarks at 2×](screenshots/hd-landmarks-2x-de.png) with the
 | **Menu and application icons · 3456 × 3024** | **English edition · Finances** |
 | [![All 52 icons](art/menu-symbols.webp)](art/menu-symbols.webp) | [![Income and expenses with the finance toolbar](screenshots/finance-en.png)](screenshots/finance-en.png) |
 | **English edition · Island Dispatch** · [German press report (scheduled early)](screenshots/news-de.png) | **German edition · Business directory** |
-| [![A surfing sponsorship story on the island news broadcast](screenshots/news-en.png)](screenshots/news-en.png) | [![German directory showing bungalow occupancy, condition and earnings](screenshots/directory-de.png)](screenshots/directory-de.png) |
+| [![Island Dispatch reports a resort takeover](screenshots/news-en.png)](screenshots/news-en.png) | [![German directory showing bungalow occupancy, condition and earnings](screenshots/directory-de.png)](screenshots/directory-de.png) |
 | **English edition · Cash position** | **German edition · File menu** |
 | [![Cash history for competing companies on the English finance chart](screenshots/cash-en.png)](screenshots/cash-en.png) | [![A selected save in the German file menu](screenshots/files-de.png)](screenshots/files-de.png) |
 | **German edition · Settings** | **English edition · Island overview** |
@@ -77,8 +93,8 @@ Compare [all nine landmarks at 2×](screenshots/hd-landmarks-2x-de.png) with the
 | [![Terrace hotels with rooftop pools and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
 | **English edition · Island hills** | **English edition · Island parks** |
 | [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Flower gardens and a red footbridge over a lily pond](screenshots/island-parks.png)](screenshots/island-parks.png) |
-| **English edition · Sports facilities** | **German edition · Island runway** |
-| [![Swimming lanes, tennis courts and spectator parasols in the English game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
+| **German edition · Sports facilities** | **German edition · Island runway** |
+| [![Football pitch, swimming pool and miniature golf course in the German game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
 | **German edition · Auction (scheduled early for this capture)** | **English edition · West wind records** |
 | [![Bidding at the auction house in German](screenshots/auction-de.png)](screenshots/auction-de.png) | [![A saved West wind score in the English records table](screenshots/records-en.png)](screenshots/records-en.png) |
 | **German edition · Westwind results** | **English edition · West wind results** |
@@ -170,7 +186,7 @@ high-quality media. Launch the installed executable from its game directory.
 
 The replacement WaveMix library mixes up to four sound effects through one
 Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
-News speech, MIDI and movie audio use the game's existing playback paths.
+News speech, MIDI and movies use the game’s existing playback paths. Watch the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) or hear [Market Steps](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) from the [ten extended arrangements](SOUND-REVIEW.md#music).
 The [sound review](SOUND-REVIEW.md) covers all 39 effects and both game rates. Compare the [bicycle bell](https://maci0.github.io/holiday-free-data/browser/?asset=CHIKLI8B.WAV) or [disco](https://maci0.github.io/holiday-free-data/browser/?asset=DISCO.WAV) with its lossless master.
 
 ### Bilingual HD preview
