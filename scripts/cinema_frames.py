@@ -2,7 +2,6 @@
 
 import subprocess
 from collections.abc import Generator
-from itertools import repeat
 from math import ceil
 from pathlib import Path
 
@@ -55,20 +54,7 @@ def shot_frames(
 def cinema_frames(
     art: Path, film: str, size: tuple[int, int], fps: int, total_frames: int, *, english: bool = False,
 ) -> Generator[Image.Image, None, None]:
-    timeline = shots(film, english=english)
+    timeline = ((0., film),) if film in INSERTS else shots(film, english=english)
     boundaries = [frame_index(start, fps) for start, _ in timeline] + [total_frames]
     for (_, name), begin, end in zip(timeline, boundaries[:-1], boundaries[1:], strict=True):
         yield from shot_frames(art / "cinema" / f"{name}.webm", size, count(name), end - begin)
-
-
-def cinema_insert_frames(
-    art: Path, film: str, size: tuple[int, int], fps: int, total_frames: int,
-) -> Generator[Image.Image | None, None, None]:
-    insert = INSERTS.get(film)
-    if insert is None:
-        yield from repeat(None, total_frames)
-        return
-    begin, end = (frame_index(time, fps) for time in insert)
-    yield from repeat(None, begin)
-    yield from shot_frames(art / "cinema" / f"{film}.webm", size, count(film), end - begin)
-    yield from repeat(None, total_frames - end)

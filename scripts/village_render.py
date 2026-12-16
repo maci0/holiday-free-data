@@ -758,7 +758,7 @@ def model_for(m: Model, slot: int) -> None:
 
 def frame(slot: int, directory: str) -> str:
     scale = 2 if slot == 12 else 1
-    scene = sprite_scene(80 * scale, 64 * scale, 40 * scale)
+    scene = sprite_scene(80 * scale, 64 * scale, 94 if slot == 12 else 40)
     getattr(scene, "cycles").samples = 64
     scene.render.threads = 4 if slot == 10 else 8
     scene.render.resolution_percentage = 100 // scale

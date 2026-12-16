@@ -41,14 +41,16 @@ Coverage counts include partial and missing references. Frame sampling, format c
 | Campsites and beach life | [Ridge, dome and bell tents](art/dune-campsite.webp) replace three copies of one tent. The camps now sit on the tile baseline. Ten [beach scenes](art/island-visitors.webp) feature chairs, towels, parasols, guests and a sandcastle. |
 | Startup | All five title sizes show the [enamel sign](art/splash-title.webp). The plain airstrip backgrounds remain separate. |
 | Compatibility panels | Ten alternate panels have distinct artwork, including the auction, ledger and file screens. No direct game references were found for those ten. The eleventh, `SECOND.BMP`, is the plain white background buffer used when drawing actors. |
-| Landmarks | [Nine new renders](art/landmark-renders.webp) fill 43 sprite strips. Both placement tables now let the Eiffel Tower and Sphinx span all nine cells. The [Maya Pyramid](art/pyramid.webp) has stepped terraces and three auction illustrations. The [Statue of Liberty](screenshots/hd-landmarks-2x-de.png) has a ribbed crown, sculpted folds, a dated tablet and a masonry pedestal. |
+| Landmarks | The [nine sculptures](https://maci0.github.io/holiday-free-data/browser/?landmark=35) fill 43 strips. Both placement tables let the Eiffel Tower and Sphinx span nine cells. The [Maya Pyramid](art/pyramid.webp) has stepped terraces and three auction illustrations. The [Statue of Liberty](screenshots/hd-landmarks-2x-de.png) carries a gilded flame above her crown and holds a dated tablet against her robe. |
 | Leisure | The [helipad, beach chairs, lifeguard tower, video arcade, casino, disco and theatre](screenshots/hd-leisure-en.webp) occupy slots 23, 24, 34 and 72–75. The casino has its rooftop roulette wheel again. |
 | Recreation | The [football pitch, tennis court, park with a pond, pool and miniature golf course](screenshots/hd-recreation-de.webp) occupy slots 6–9 and 65. Both editions use matching labels for these venues, the seven leisure buildings and the Maya Pyramid. Costs and construction availability are unchanged. |
 | Shops and rentals | The [bicycle rental](art/resort-buildings.webp), [jeweller](art/shop-facilities.webp) and [champagne bar](art/dining-facilities.webp) return to slots 10, 57 and 71 with matching short and long menu labels. |
 | Airfields | The [18 runway views](art/airfield-layouts.webp) progress from packed earth to gravel, patched seal, regional asphalt, concrete slabs and dark asphalt with precision markings. |
+| Lodgings and recreation | The Terrace Hotel regains its tower and roof deck. The four ornamental parks have distinct ponds and pavilions. The sports stands have tiered seating. |
+| Transport | The [fleet](art/fleet-renders.webp) restores both stretch limousines, the twin-funnel ocean liner, the tracked wrecking ball and three sets of passenger jet silhouettes and shadows. |
 | Terrain | [Ground and water](art/terrain-tiles.webp) use continuous waterlines and slope shading. Each shared edge pixel belongs to one tile. A matched grass sample went from 37 bright pixels to zero, with no black gaps. |
 | Roads | On the flat diagonal, a vertical slice across the [new road](screenshots/resort-en.webp) shows 21 pixels of asphalt and about 27 including the shoulders. The old replacement had about eight pixels of paving. The [bridge decks](art/bridges.webp) now widen toward their ends and follow the diagonal tile edges. |
-| Airfields | The [flight sheet](art/flight-harbor-atlas.webp) now differentiates dirt runways, asphalt and concrete as the airfield grows. All 63 frames keep the same rectangles and mask layout. |
+| Airfields | The [flight sheet](art/flight-harbor-atlas.webp) adds [freestanding control towers](art/airfield-towers.webp) to the runway views. All 63 frames keep the same rectangles and mask layout. |
 | UI | The [toolbar](art/toolbar-buttoff.webp) has brushed key faces and deeper pressed states. The [auction](screenshots/auction-de.png) and [TV studio](screenshots/news-en.png) have brass fittings, speaker grilles and revised animation layers. The [construction list](screenshots/hd-construction-de.webp) keeps both black and white labels above 4.5∶1 contrast. The English 47-pixel field now reads “Income” in full. |
 | News | All 18 construction bulletins announce newly available buildings. Another 18 cues cover tourism, sabotage, disasters and auctions. The [casino picture](art/news-casino-pavilion.webp) has its rooftop wheel, though neither edition’s news selector calls it. |
 | Films | The [29 films](https://maci0.github.io/holiday-free-data/browser/?films) run 6 min 57 s in German and 7 min 8.6 s in English. The 62 files cover two localized openings, 12 reports and 15 endings. Both `ABKING` files preserve the silence of their references. |
@@ -65,35 +67,44 @@ At 640 × 480 the classic renderer combined 39 pixels on the near edge of the de
 
 The [native beach](screenshots/estuary-beach-en.png) and [2× HD beach](screenshots/estuary-beach-2x-en.png) matched every opaque sprite pixel at 22 staged placements. The English game showed three campsites, ten beach scenes and nine cactus and palm placements.
 
-All 159 variants retain their reference footprints. The seven leisure venues, bicycle rental, jeweller and champagne bar also match their original base positions and visible widths of 62 or 126 pixels. Heights vary with the models. The table measures the opaque bounds of six assembled sprites in native pixels.
+### Building dimensions
 
-| Landmark | Original | Replacement |
+All 159 assembled variants retain their reference footprints. For the nine landmarks the [pack check](scripts/check.py) also measures the opaque width and height in the native atlas after applying the masks. The two original editions agree on these measurements.
+
+| Landmark | Original (px) | Replacement (px) |
 | --- | ---: | ---: |
-| Eiffel Tower | 212 | 210 |
-| Statue of Liberty | 174 | 172 |
-| Sphinx | 99 | 104 |
-| Bicycle rental | 41 | 42 |
-| Jeweller | 45 | 55 |
-| Champagne bar | 46 | 52 |
+| Moai | 126 × 67 | 126 × 67 |
+| Stonehenge | 126 × 67 | 126 × 67 |
+| Statue of Liberty | 126 × 174 | 126 × 174 |
+| Leaning Tower of Pisa | 126 × 103 | 126 × 103 |
+| Eiffel Tower | 190 × 212 | 190 × 212 |
+| Sphinx | 190 × 99 | 190 × 99 |
+| Big Ben | 62 × 118 | 62 × 118 |
+| Maya Pyramid | 126 × 74 | 126 × 74 |
+| Brandenburg Gate | 126 × 85 | 126 × 85 |
 
-In the [native](screenshots/landmarks.png) and [double-size](screenshots/hd-landmarks-2x-de.png) captures, the Eiffel Tower and Liberty matched every expected opaque pixel of the replacement sprites. The Sphinx matched 99.75% and 99.73% respectively. This compares the game with its own atlas. It tests whether redrawing the ground cuts into a building.
+The seven leisure venues, bicycle rental, jeweller and champagne bar also keep their original base positions and widths of 62 or 126 pixels. The last three are 42, 55 and 52 pixels tall, compared with 41, 45 and 46. The Terrace Hotel now measures 124 × 117 against 126 × 119 pixels.
+
+Across the [classic](screenshots/landmarks.png), [HD](screenshots/hd-landmarks-de.png) and [2× HD](screenshots/hd-landmarks-2x-de.png) captures, eight landmarks match every opaque pixel of their packed sprites. A palm covers part of the Sphinx’s base, leaving 99.66% visible at 1× and 99.69% at 2×. Trimming the two front edges of the double-size bases stops grass from breaking up the outline. In the [4K crossing](screenshots/hd-resort-4k-en.webp), every opaque pixel of the Eiffel Tower, Statue of Liberty and Brandenburg Gate matches the atlas.
+
+The [German](screenshots/construction-de.png) and [English](screenshots/construction-en.png) construction menus each draw all 8,378 opaque pixels in the Terrace Hotel preview. A fully visible hotel in [Reef View](screenshots/terrace-hotels.png) matches all 8,575 opaque map pixels.
 
 The park’s transparent area contained 664 colored pixels. The game combined those colors with the grass and left a fluorescent patch. The [pack check](scripts/check.py) now verifies that all 671 active building rectangles have black pixels wherever the mask is white, in indexed, RGB and 2× RGB graphics.
 
 ## Film timing
 
-The [timing table](scripts/film_timing.py) gives the 27 reports and endings individual running times of 6–23 seconds. Each is within 0.44 seconds of its high-resolution reference. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) follows the ball between players for 12 seconds. The [oil spill](https://maci0.github.io/holiday-free-data/browser/?asset=Oel.avi) runs 18 seconds. [Camera moves](scripts/film_camera.py), [incident action](scripts/film_incidents.py) and [music cues](SOUND-REVIEW.md#film-soundtracks) follow each scene’s own clock.
+The [timing table](scripts/film_timing.py) gives the 27 reports and endings individual running times of 6–23 seconds. Each is within 0.44 seconds of its high-resolution reference. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) follows the ball between players for 12 seconds. The [soap gag](https://maci0.github.io/holiday-free-data/browser/?asset=Oel.avi) runs 18 seconds. Each [score and sound cue](SOUND-REVIEW.md#film-soundtracks) follows the action.
 
-The German `SUNFLOW` runs 23 seconds across five shots, compared with 22.67 on disc. Two extra 5.8-second shots bring the [English version](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) to the disc’s 34.60 seconds. The [reef garden](art/reef-garden.webp) and [lagoon landing](art/lagoon-landing.webp) paintings guided the Blender sets. Both editions of `TITEL` run 41 seconds across seven shots, including the runway approach. Their references run about 40.92 seconds.
+The German `SUNFLOW` follows a seabird past a headland in four shots over 23 seconds, compared with 22.67 seconds on disc. The five-shot [English version](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) follows the eclipse into the corona and blue rays over 34.60 seconds, matching its reference. Both versions of `TITEL` follow the pilot through seven shots from open sea to a beach hut. They run 41 seconds against 40.92 on disc. The title cards use new lettering and omit the original publisher marks.
 
-The [cut list](scripts/cinema_shots.py) maps the openings and the 27 illustrated stories to 40 original Blender takes. Each report and ending uses one 3D shot between existing cut points. The exporter preserves the original frame dimensions in each bank. Editing, performances and frame rates differ.
+The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. Each report and ending uses 3D animation for its entire runtime at 16 fps. The exporter keeps the frame dimensions of each bank. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
 
 ## Differences still visible or audible
 
 | Area | What remains |
 | --- | --- |
 | Buildings and terrain | The [staged resort](screenshots/hd-resort-de.webp) covers a bridge, pier and three landmarks on level ground. It cannot show every obstruction or slope. |
-| Films | The paintings and animated layers tell new stories. Matching a runtime does not reproduce every beat of a performance. |
+| Films | Side-by-side checks used samples through each film. Faces and figures remain stylized. Framing, performances, cuts and frame rates differ. |
 | News and music | Wording, jokes, voices and compositions differ. [In-game checks](SOUND-REVIEW.md#music) cover two playlist transitions with one MIDI setup. |
 | UI | Panel colors and symbols differ. Long captions and moving overlays passed in Win16 HD, with a [2× video sizing issue](ROADMAP.md#in-game-checks-and-open-issues) under Wine. |
 

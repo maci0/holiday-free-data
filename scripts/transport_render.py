@@ -550,6 +550,62 @@ def signal_tower(m: Model, height: int, radar: bool) -> None:
                (3.83*cos(tau/16), 3.83*sin(tau/16), height+.44), .2, frame)
 
 
+def freestanding_control(m: Model, tier: int) -> None:
+    if tier == 0:
+        for x in (-1.40, 1.40):
+            for y in (-1.40, 1.40):
+                m.beam("teak", (x, y, 0), (x * .82, y * .82, 6.15), .36)
+                m.box("coping", (x-.29, y-.29, -.08), (x+.29, y+.29, .33))
+                m.beam("wood", (x, y, .66), (-x*.82, y*.82, 5.65), .18)
+        for z in (1.24, 1.96, 2.68, 3.40, 4.12, 4.84, 5.56):
+            m.beam("wood", (1.49, -.64, z), (1.49, .58, z), .16)
+        m.box("teak", (-2.36, -2.29, 5.75), (2.36, 2.29, 6.05))
+        m.box("ivory", (-2.03, -1.96, 5.99), (2.03, 1.96, 8.65))
+        for face in range(4):
+            t = place(angle=face*pi/2)
+            m.box("sea", (2.025, -1.66, 6.38), (2.08, 1.66, 8.37), t)
+            m.box("sky", (2.078, -1.61, 7.85), (2.09, 1.61, 8.32), t)
+            for y in (-1.7, -.54, .54, 1.7):
+                m.beam("wood", (2.08, y, 6.13), (2.08, y, 8.64), .145, t)
+        roof(m, place(z=8.68), 2.45, 2.42, 2.29, "golden")
+        m.beam("bronze", (0, 0, 10.91), (0, 0, 12.15), .084)
+        sphere(m, "beacon", (0, 0, 12.17), (.17,)*3, IDENTITY)
+        return
+
+    wide = tier == 2
+    stem = 10.7 if wide else 12.0
+    radius = 2.66 if wide else 1.96
+    crown = 4.78 if wide else 3.42
+    m.frustum("marble", (0, 0), -.03, stem, radius, radius*.89, 32)
+    for offset in (0, 1.03, 4.42):
+        m.frustum("coping", (0, 0), offset, offset+.19, radius*1.02, radius*1.02, 32)
+    m.box("rubber", (radius*.94, -.53, .36), (radius*1.04, .53, 2.8))
+    for z in (4.7, 7.3):
+        m.box("sea", (radius*.94, -.27, z), (radius*1.015, .27, z+1.19))
+    layers = (
+        ("zinc", -.42, .12, radius*.9, crown*.89),
+        ("ivory", .12, .48, crown*.89, crown),
+        ("sea", .48, 2.99, crown*.84, crown*.97),
+        ("sky", 2.34, 3.02, crown*.93, crown*.975),
+        ("ivory", 3.02, 3.34, crown, crown),
+        ("zinc", 3.34, 3.68, crown*.94, crown*.81),
+        ("zinc", 3.68, 4.08, crown*.81, crown*.58),
+    )
+    for name, lo, hi, bottom, top in layers:
+        m.frustum(name, (0, 0), stem+lo, stem+hi, bottom, top, 36)
+    for j in range(12):
+        a = j*tau/12
+        t = place(z=stem, angle=a)
+        m.beam("ivory", (crown*.85, 0, .48), (crown*.98, 0, 3.04), .133, t)
+        if wide:
+            m.beam("ivory", (crown*.91, 0, .48), (crown*.84, 0, 1.13), .12, t)
+    for j, x in enumerate((-.72, 0, .68)):
+        h = stem + 4.06 + .28*(j == 1)
+        m.beam("zinc", (x, 0, h), (x, 0, h + 1.3 + .45*(j == 1)), .084)
+        m.beam("zinc", (x-.24, 0, h+1.14), (x+.24, 0, h+1.14), .062)
+    sphere(m, "beacon", (0, 0, stem+6.04), (.16,)*3, IDENTITY)
+
+
 def jetty(m: Model, tier: int):
     """A timber landing with fenders, mooring posts and a sheltered ticket office."""
     rng = Random(553)
@@ -652,7 +708,7 @@ def render(index: int, path: Path, w: int, h: int):
         cycles.max_bounces = 7
     scene.render.resolution_x, scene.render.resolution_y = w, h
     paints()
-    if airport:
+    if airport or index >= 16:
         terminal_finishes()
     else:
         waterfront_finishes()
@@ -665,8 +721,10 @@ def render(index: int, path: Path, w: int, h: int):
         surf(m)
     elif index < 14:
         jetty(m, index-8)
-    else:
+    elif index < 16:
         signal_tower(m, 18 if index == 15 else 12, radar=index == 15)
+    else:
+        freestanding_control(m, index - 16)
     rounded = ({"bronze", "deck", "ivory", "paving", "teak", "wood", "zinc", "enamel"} if pier else
                {key for key in m.parts if not key.startswith("blade")})
     objects = m.finish({key: 0.065 for key in m.parts if key in rounded})
@@ -682,6 +740,8 @@ def render(index: int, path: Path, w: int, h: int):
     left, right = min(p.x for p in coords), max(p.x for p in coords)
     bottom, top = min(p.y for p in coords), max(p.y for p in coords)
     span = max(right - left, (top - bottom) * w / h) * 1.05
+    # Match the width-based framing calculation for portrait tower cells, too.
+    camera.data.sensor_fit = "HORIZONTAL"
     camera.data.ortho_scale = span
     camera.data.shift_x = (left + right) / 2 / span
     camera.data.shift_y = (top + bottom) / 2 / span
@@ -695,6 +755,7 @@ def main():
         for name, cols, width, height, models in (
             ("airfield-terminals", 1, 1774, 887, (0, 1)),
             ("airport-terminals", 2, 1800, 1024, (2, 3, 4, 5)),
+            ("airfield-towers", 3, 560, 720, (16, 17, 18)),
             ("surf-rental", 1, 1774, 887, (6,)),
             ("port-renders", 4, 2048, 1536, range(8, 16)),
         ):

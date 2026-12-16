@@ -13,10 +13,11 @@
     <div class="masthead">
       <div>
         <h1>Holiday Free Data</h1>
-        <p class="intro">Preview and download replacement assets for the German and English editions. <a href="?asset=Sunflow.avi&amp;edition=English&amp;bank=FILMHI&amp;t=12">Watch the reef sequence</a></p>
+        <p class="intro">Preview and download replacement assets for the German and English editions. <a href="?asset=Sunflow.avi&amp;edition=English&amp;bank=FILMHI">Watch the studio opening</a></p>
       </div>
       <nav aria-label="Asset browser">
         <a id="films-link" href="?films" aria-haspopup="dialog">Films</a>
+        <a href="#resort-tour">Resort tour extras</a>
         <a href="#search">Search assets</a>
         <a href="https://github.com/maci0/holiday-free-data">GitHub repository</a>
       </nav>
@@ -31,7 +32,7 @@
             <img src="../screenshots/hd-landmarks-2x-de.png" width="1920" height="1080"
                  alt="Nine landmarks in a clearing, with the Eiffel Tower between the Maya Pyramid and the Statue of Liberty">
           </a>
-          <figcaption>Landmarks · German · 2× map · <a href="../screenshots/hd-landmarks-de.png">1× map</a> · <a href="?asset=GFXHAUS9.BMP">Model gallery</a> · <a href="?asset=PYRAMI.BMP">Maya Pyramid</a></figcaption>
+          <figcaption>Landmarks · German · 2× map · <a href="../screenshots/hd-landmarks-de.png">1× map</a> · <a href="?landmark=35">Model gallery</a> · <a href="?landmark=125">Maya Pyramid</a></figcaption>
         </figure>
         <figure>
           <a href="../screenshots/hd-shops-en.webp">
@@ -143,7 +144,7 @@
             <img src="../screenshots/landmarks.png" width="640" height="480"
                  alt="All nine auction landmarks on an island in the English game">
           </a>
-          <figcaption>English edition · Auction landmarks</figcaption>
+          <figcaption>English edition · Auction landmarks · <a href="?landmark=35">Model gallery</a></figcaption>
         </figure>
         <figure>
           <a href="../screenshots/shops-en.png">
@@ -155,9 +156,9 @@
         <figure>
           <a href="../screenshots/hd-hotels-en.png">
             <img src="../screenshots/hd-hotels-en.png" width="1280" height="720" loading="lazy"
-                 alt="Terrace hotels beside the river and crossroads">
+                 alt="Earlier Terrace Hotels beside the river and crossroads">
           </a>
-          <figcaption>Terrace hotels · English · 1× map · <a href="?asset=GFXGROUN.BMP">Road and river tiles</a></figcaption>
+          <figcaption>Terrace hotels · English · Earlier 1× map · <a href="?asset=GFXGROUN.BMP">Road and river tiles</a></figcaption>
         </figure>
         <figure>
           <a href="../screenshots/island-parks.png">
@@ -253,7 +254,7 @@
         <figure>
           <a href="../screenshots/construction-en.png">
             <img src="../screenshots/construction-en.png" width="640" height="480" loading="lazy"
-                 alt="Budget inn preview with a lighthouse engraving">
+                 alt="Terrace Hotel preview with a lighthouse engraving">
           </a>
           <figcaption>English edition · Hotel construction · <a href="../screenshots/hd-construction-en.webp">HD view</a></figcaption>
         </figure>
@@ -267,9 +268,9 @@
         <figure>
           <a href="../screenshots/terrace-hotels.png">
             <img src="../screenshots/terrace-hotels.png" width="640" height="480"
-                 alt="Terrace hotels with rooftop pools and striped balcony awnings in the English game">
+                 alt="Eight-storey Terrace Hotels with balconies in the English game">
           </a>
-          <figcaption>English edition · Terrace hotels · <a href="../art/resort-renders.webp">Full renders (1536 × 1920)</a></figcaption>
+          <figcaption>English edition · Terrace hotels · <a href="../art/resort-renders.webp">Full renders (1536 × 2368)</a></figcaption>
         </figure>
         <figure>
           <a href="../screenshots/ferry-pier.png">
@@ -328,11 +329,12 @@
           <figcaption>English edition · West wind results</figcaption>
         </figure>
         <figure>
-          <a href="../art/landmark-renders.webp">
-            <img src="../art/landmark-renders.webp" width="4608" height="5376" loading="lazy"
-                 alt="Full-resolution render sheet of all nine landmarks">
+          <a class="landmark-gallery-preview" href="?landmark=35" aria-label="Browse individual landmark models">
+            <img src="../browser/previews/landmarks/60.png" width="192" height="224" loading="lazy" alt="">
+            <img src="../browser/previews/landmarks/35.png" width="192" height="224" loading="lazy" alt="">
+            <img src="../browser/previews/landmarks/125.png" width="192" height="224" loading="lazy" alt="">
           </a>
-          <figcaption>Landmark renders · 4608 × 5376</figcaption>
+          <figcaption>Landmark models · Native sprites, 2× sprites and 8× renders</figcaption>
         </figure>
         <figure>
           <a href="../art/sports-facilities.webp">
@@ -350,10 +352,10 @@
         </figure>
         <figure>
           <a href="../art/resort-renders.webp">
-            <img src="../art/resort-renders.webp" width="1536" height="1920" loading="lazy"
+            <img src="../art/resort-renders.webp" width="1536" height="2368" loading="lazy"
                  alt="Construction stages, two harbor bungalows, the terrace hotel and four pier views">
           </a>
-          <figcaption>Lodging and transport · 1536 × 1920 · <a href="../art/bridges.webp">Bridges</a> · <a href="../art/venue-renders.webp">Cranes, slides and lights</a></figcaption>
+          <figcaption>Lodging and transport · 1536 × 2368 · <a href="../art/bridges.webp">Bridges</a> · <a href="../art/venue-renders.webp">Cranes, slides and lights</a></figcaption>
         </figure>
         <figure>
           <a href="../art/commercial-buildings.webp">
@@ -388,9 +390,14 @@
             <img src="../art/airstrip.webp" width="1448" height="1086" loading="lazy"
                  alt="A twin-engine plane over the island airstrip and bay">
           </a>
-          <figcaption>Opening artwork · 1448 × 1086</figcaption>
+          <figcaption>Resort tour airstrip artwork · 1448 × 1086</figcaption>
         </figure>
       </div>
+    </section>
+    <section id="resort-tour" aria-labelledby="resort-tour-title">
+      <h2 id="resort-tour-title">Resort tour extras</h2>
+      <p>Fly over the island, sail across the bay, and dive into the reef in thirteen standalone Blender clips.</p>
+      <ul id="tour-gallery" class="tour-gallery"></ul>
     </section>
     <form id="filters" role="search">
       <label>Search files <input type="search" id="search" placeholder="Filename or folder"></label>
@@ -427,6 +434,48 @@
       <a id="hd2-artwork" download hidden>Download 2× map PNG</a>
       <a id="detail-source" target="_blank" rel="noopener" hidden>View individual artwork</a>
       <a id="film-permalink" hidden>Link to this version</a>
+    </div>
+  </dialog>
+  <dialog id="tour-detail" aria-labelledby="tour-shot-title">
+    <form method="dialog" class="dialog-header">
+      <h2 id="tour-shot-title"></h2>
+      <button type="submit">Close</button>
+    </form>
+    <video id="tour-video" controls playsinline preload="metadata"></video>
+    <div class="asset-links">
+      <a id="tour-still" target="_blank" rel="noopener">Open HD still</a>
+    </div>
+  </dialog>
+  <dialog id="landmark-detail" aria-labelledby="landmark-name">
+    <form method="dialog" class="dialog-header">
+      <div><p class="section">Auction landmarks</p><h2 id="landmark-name"></h2></div>
+      <button type="submit">Close</button>
+    </form>
+    <nav aria-label="Landmark picker">
+      <ul id="landmark-picker"></ul>
+    </nav>
+    <div id="landmark-comparison">
+      <figure class="landmark-render">
+        <figcaption>8× render <span class="preview-size">1536 × 1792</span></figcaption>
+        <div id="landmark-viewport" tabindex="0" aria-label="Landmark render viewport">
+          <div id="landmark-crop"><img id="landmark-model" width="4608" height="5376" alt=""></div>
+        </div>
+        <button id="landmark-zoom" class="preview-playback" type="button" aria-controls="landmark-viewport" aria-pressed="false">Actual pixels</button>
+      </figure>
+      <div class="landmark-sprites">
+        <figure>
+          <figcaption>Native sprite <span class="preview-size">192 × 224</span></figcaption>
+          <div class="landmark-sprite"><img id="landmark-native" width="192" height="224" alt=""></div>
+        </figure>
+        <figure>
+          <figcaption>2× sprite <span class="preview-size">384 × 448</span></figcaption>
+          <div class="landmark-sprite"><img id="landmark-hd" width="384" height="448" alt=""></div>
+        </figure>
+        <div class="asset-links">
+          <a id="landmark-triptych" target="_blank" rel="noopener">View illustration triptych</a>
+          <a id="landmark-permalink">Link to this landmark</a>
+        </div>
+      </div>
     </div>
   </dialog>
 </body>

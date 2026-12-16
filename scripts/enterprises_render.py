@@ -204,20 +204,52 @@ def depot(m: Model) -> None:
         for z in (7.2, 7.8, 8.4, 9):
             m.box("chrome", (-1.23, y-4.72, z), (-1.12, y+4.72, z+.25))
     rng = Random(28)
-    for y, paint, goods in ((-17, "surfblue", "chrome"), (-5.9, "citrine", "coping"),
-                            (5.9, "tropic", "aqua"), (17, "papaya", "rubble")):
-        m.box(paint, (9, y-4.4, .35), (23, y+4.4, 1.78))
-        for side in (-1, 1):
-            m.box(paint, (8.96, y+side*4.42-.22, 1.61), (23.1, y+side*4.42+.22, 4.91))
-            for x in range(10, 23, 2):
-                m.box(paint, (x-.12, y+side*4.73-.08, 1.62), (x+.12, y+side*4.73+.08, 5.03))
-        m.box(paint, (22.68, y-4.41, 1.67), (23.14, y+4.41, 4.94))
-        for j in range(39):
-            x, v = rng.uniform(9.7, 22.4), y+rng.uniform(-3.75, 3.75)
-            height = rng.uniform(.6, 2.6)
-            item = frame(x, v, 1.77, rng.uniform(0, tau))
-            m.taper(goods, (-.64, -.51, 0), (.64, .51, height), (.76, .78), item)
-        m.beam("white", (23.18, y-3.45, 3.45), (23.18, y+3.45, 3.45), .29)
+    for name, color in (
+        ("tipped-earth", "#715543"), ("tipped-gravel", "#91816c"), ("tipped-shadow", "#524539"),
+    ):
+        material(name, color, grain=4.2, vary=.52, rough=.94)
+    rings, sectors = 8, 32
+
+    def mound(radius: float, angle: float) -> tuple[float, float, float]:
+        irregularity = 1 + .09*sin(angle*3+.6) + .05*cos(angle*7)
+        x = 12.0 + 13.3*radius*irregularity*cos(angle) - 2.0*(1-radius)
+        y = -4.9 + 18.2*radius*irregularity*sin(angle) + 2.9*(1-radius)
+        z = .04 + 12.4*(1-radius)**.71
+        z += (sin(angle*5+radius*13)*.72 + cos(angle*8-radius*9)*.42)*sin(pi*radius)
+        return x, y, z
+
+    ring = [(mound(k/rings, tau*i/sectors)) for k in range(1, rings+1) for i in range(sectors)]
+    for k in range(rings):
+        for i in range(sectors):
+            nxt = (i+1) % sectors
+            x, y = k*sectors+i, k*sectors+nxt
+            points = (mound(0, 0), ring[x], ring[y]) if not k else (
+                ring[x-sectors], ring[x], ring[y], ring[y-sectors])
+            mat = rng.choices(("tipped-earth", "tipped-gravel", "tipped-shadow"), (8, 3, 1))[0]
+            m.solid(mat, points, (tuple(range(len(points))),))
+    for i in range(91):
+        radius, azimuth = rng.uniform(.09,.93), rng.uniform(0,tau)
+        x, y, z = mound(radius, azimuth)
+        size = rng.uniform(.36,1.26)
+        item = frame(x, y, z-.18, rng.uniform(0,tau))
+        material_name = rng.choice(("coping", "rubble", "tipped-shadow", "white", "deck",
+                                    "surfblue", "tropic", "papaya", "citrine"))
+        m.taper(material_name, (-size, -.55*size, 0), (.74*size, .69*size, rng.uniform(.24, .76)),
+                (.78, .84), item)
+        if i % 11 == 0:
+            m.beam("chrome", (-size, -.38*size, .16), (size, .20*size, .70), .20, item)
+
+    # One separate skip keeps the recycling role readable beside the transfer pile.
+    y = 17.9
+    m.box("surfblue", (9, y-4.15, .35), (23, y+4.15, 1.72))
+    for side in (-1, 1):
+        m.box("surfblue", (8.96, y+side*4.12-.22, 1.61), (23.1, y+side*4.12+.22, 4.81))
+    m.box("surfblue", (22.68, y-4.1, 1.67), (23.14, y+4.1, 4.84))
+    for _ in range(18):
+        x, v = rng.uniform(10, 22), y+rng.uniform(-3.3, 3.3)
+        item = frame(x, v, 1.7, rng.uniform(0, tau))
+        m.taper("coping", (-.66, -.50, 0), (.68, .64, rng.uniform(.58, 2.5)), (.70, .80), item)
+    m.beam("white", (23.18, y-3.4, 3.45), (23.18, y+3.4, 3.45), .30)
     for angle in (0, tau/3, 2*tau/3):
         turn = frame(-8, 0, 15.25, angle)
         m.solid("white", [(3.3, -5.9, 0), (5.1, -4.75, 0), (5.4, -.62, 0),
@@ -598,13 +630,13 @@ BUILDERS: dict[int, Callable[[Model], None]] = {
 }
 
 
-def render(kind: int, output: Path) -> None:
+def render(kind: int, output: Path, *, resolution: int = CELL, samples: int = 48) -> None:
     width = 128 if kind < 66 else 192
     scene = sprite_scene(width, width, width//2)
-    scene.render.resolution_x = scene.render.resolution_y = CELL
-    scene.render.threads = 6
+    scene.render.resolution_x = scene.render.resolution_y = resolution
+    scene.render.threads = 4
     cycles = getattr(scene, "cycles")  # noqa: B009
-    cycles.samples = 48
+    cycles.samples = samples
     cycles.adaptive_threshold = .042
     palette()
     model = Model()

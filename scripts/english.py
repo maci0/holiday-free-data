@@ -3,14 +3,6 @@ from main_toolbar import ENGLISH_HINTS
 from news_media import headlines
 from content import CAPTIONS as GERMAN, ENGLISH_BUILDINGS, SHORT_ENGLISH_BUILDINGS, STATUS_MESSAGES, TABLES, sabotage_rows
 
-CLIPS = {
-    "titel": "Morning on the Bay", "sunflow": "Sun Over the Reef",
-    "abfries": "Light on the headland", "abcamper": "Tents in the dunes",
-    "abbbonly": "Breakfast at the pier",
-    "abprwund": "Word travels", "abhurry": "Before the tide turns",
-    "abchalle": "The far shore",
-}
-
 # The English CD has these spellings alongside the corrected bulletin paths.
 SPEECH_ALIASES = {
     "SPRACHE1/beugeb9.wav": "SPRACHE1/NEUGEB9.WAV",

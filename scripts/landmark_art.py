@@ -81,6 +81,22 @@ def landmark(master: Image.Image, kind: int) -> Image.Image:
     return master.crop((left, top, left + width, top + height))
 
 
+def map_sprite(cell: Image.Image, kind: int, scale: int) -> Image.Image:
+    from PIL import Image
+
+    sprite = cell.resize((WIDTH * scale, HEIGHT * scale), Image.Resampling.LANCZOS)
+    if scale == 2:
+        # At 2× the next tile paints every fourth pixel on the plinth's front edges.
+        # Keep both faces one HD row inside the two-pixel terrain overlap.
+        front = (ORIGIN_Y + GRID_SIZE[kind] * CELL_HEIGHT // 2) * scale
+        for y in range(ORIGIN_Y * scale, front):
+            half = max(0, 2 * (front - y - scale))
+            inset = sprite.width // 2 - half
+            sprite.paste((0, 0, 0, 0), (0, y, inset, y + 1))
+            sprite.paste((0, 0, 0, 0), (sprite.width - inset, y, sprite.width, y + 1))
+    return sprite
+
+
 def atlas_position(kind: int, frame: int) -> tuple[int, int]:
     return ATLAS_POSITIONS[kind, frame]
 

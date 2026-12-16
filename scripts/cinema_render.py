@@ -11,15 +11,18 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cinema_shots import TAKES, count, rate
 
 SETS = {
-    "table": ("abbbonly", "abluxus", "abrente"),
-    "surf": ("absurfer", "surfwm", "aboeko"),
-    "headlands": ("abfries", "abchalle", "abhurry"),
-    "sealife": ("haitauch", "piranhas", "oel"),
-    "pier": ("abende", "abgeld", "abcamper"),
-    "concierge": ("ableute", "abprwund", "abking"),
-    "closure": ("abpleite", "pleite", "tuschel"),
-    "service": ("ratten", "saufbier", "stink"),
-    "events": ("tennis", "miss", "spreng"),
+    "journey": ("horizon", "pilot", "approach", "lookout", "bank", "beach", "arrival_title", "abende"),
+    "sunrise": ("sunset", "seabird", "headland", "afterglow", "solar", "eclipse", "corona",
+                "starlight", "solar_title"),
+    "street": ("abbbonly", "abluxus", "oel"),
+    "summit": ("abking", "abprwund", "abchalle"),
+    "passengers": ("aboeko", "abpleite", "pleite"),
+    "pastures": ("abfries", "abrente", "abhurry"),
+    "beach": ("ableute", "saufbier", "haitauch", "miss"),
+    "pool": ("abgeld", "piranhas"),
+    "corridor": ("spreng", "stink", "tuschel", "ratten"),
+    "surf": ("absurfer", "surfwm"),
+    "sport": ("abcamper", "tennis"),
     "bay": ("estuary", "sailing", "coastal_title", "aerial", "crossing"),
     "reef": ("reef",),
     "lagoon": ("lagoon",),
@@ -27,7 +30,10 @@ SETS = {
     "harbor": ("port", "ferry"),
     "airfield": ("grass_strip", "flyby", "airstrip_title"),
 }
-STILL = {"flyby": .41, "crossing": .45}
+STILL = {"flyby": .41, "crossing": .45, "oel": .34, "abbbonly": .99, "abluxus": .34,
+         "lookout": .68, "horizon": .78, "abende": .24, "arrival_title": .88,
+         "abgeld": .625, "piranhas": .82, "abprwund": .24, "abking": .78, "abchalle": .79,
+         "spreng": .84, "stink": .89, "tuschel": .32, "ratten": .9}
 
 
 def render() -> None:

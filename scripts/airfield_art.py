@@ -2,9 +2,8 @@
 from pathlib import Path
 from random import Random
 
-from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
-
 from art_export import save_gallery
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 from terrain_art import MATERIAL_COLORS
 
 AIRFIELD_TIERS = (
@@ -19,6 +18,15 @@ AIRFIELD_SPRITES = tuple(kind for _, _, kinds in AIRFIELD_TIERS for kind in kind
 SURFACE_TILE_HEIGHT = 48
 SURFACE_LIFT = 16
 TERMINAL_BASE = 38
+TOWER_BASE = 34
+# Native tower cells, with shoulder offsets on the redesigned runway plan.
+# Kind 45 uses the next turf cell because the terminal occupies its native cell.
+CONTROL_TOWERS = {
+    40: (2, 0, -.40), 41: (0, 2, 0), 81: (2, 1, -.40), 82: (1, 2, 0),
+    44: (2, 0, -.41), 45: (0, 3, 0), 83: (2, 1, -.41), 84: (1, 2, 0),
+    48: (3, 0, -.37), 49: (0, 3, 0), 85: (3, 1, .23), 86: (1, 3, .23),
+}
+TOWER_BOUNDS = {0: (20, 28), 2: (21, 31), 4: (28, 36)}
 STARTER_SLOTS = {40: 0, 41: 6, 42: 12, 43: 24, 81: 36, 82: 42}
 AIRFIELD_FIRST_SLOT = {}
 frame_count = 48
@@ -236,10 +244,11 @@ def terminal_sprite(cutout: Image.Image, width: int = 45, height: int = 26) -> I
     return ImageOps.contain(cutout.crop(bounds), (width * SCALE, height * SCALE), Image.Resampling.LANCZOS)
 
 
-def paint_terminal_shadow(plan: Image.Image, terminal: Image.Image, stand: tuple[int, int]) -> Image.Image:
+def paint_terminal_shadow(plan: Image.Image, terminal: Image.Image, stand: tuple[int, int],
+                          offset: tuple[int, int] = (0, 0)) -> Image.Image:
     alpha = terminal.getchannel("A")
-    left = CELL - terminal.width // 2
-    base = (TERMINAL_BASE - SURFACE_LIFT) * SCALE
+    left = CELL - terminal.width // 2 + offset[0]
+    base = (TERMINAL_BASE - SURFACE_LIFT) * SCALE + offset[1]
     shadows = []
     for skew, rise, softness, opacity in ((.56, .28, 1.0, .34), (.09, .19, .35, .43)):
         # Squash the silhouette to the ground, with taller features casting farther right.
@@ -248,7 +257,7 @@ def paint_terminal_shadow(plan: Image.Image, terminal: Image.Image, stand: tuple
             (1, skew / rise, -left - base * skew / rise, 0, 1 / rise, terminal.height - base / rise),
             Image.Resampling.BICUBIC,
         ).filter(ImageFilter.GaussianBlur(softness * SCALE))
-        shadows.append(shadow.point(lambda value: round(value * opacity)))
+        shadows.append(shadow.point(lambda value, opacity=opacity: round(value * opacity)))
 
     col, row = stand
     # Paint in plan coordinates so shadows can cross tile seams.
@@ -295,6 +304,13 @@ def airport_tiles(art: Path, *, master_tiles: bool = False, scale: int = 1) -> l
             terminals.append(terminal_sprite(
                 source.crop((x, y, x+cell_width, y+cell_height)).convert("RGBA"), width, height
             ))
+    towers = {}
+    if not master_tiles:
+        with Image.open(art / "airfield-towers.webp") as source:
+            cell_width = source.width // 3
+            for index, tier in enumerate(TOWER_BOUNDS):
+                x = index * cell_width
+                towers[tier] = source.crop((x, 0, x + cell_width, source.height)).convert("RGBA")
     ground_mask = surface_mask(SCALE)
     rotations = (None, Image.Transpose.ROTATE_90, Image.Transpose.ROTATE_180, Image.Transpose.ROTATE_270)
     tiles = []
@@ -318,6 +334,19 @@ def airport_tiles(art: Path, *, master_tiles: bool = False, scale: int = 1) -> l
         if turn % 2:
             terminal = ImageOps.mirror(terminal)
         plan = paint_terminal_shadow(plan, terminal, stand)
+        tower = None
+        tower_stand = None
+        offset = (0, 0)
+        if towers and kind in CONTROL_TOWERS:
+            col, row, verge = CONTROL_TOWERS[kind]
+            tower_stand = col, row
+            shift_x, shift_y = ((-1, .5), (1, .5), (1, -.5), (-1, -.5))[turn]
+            offset = round(verge * shift_x * CELL), round(verge * shift_y * CELL) + (TOWER_BASE - TERMINAL_BASE) * SCALE
+            max_width, max_height = TOWER_BOUNDS[tier]
+            tower = terminal_sprite(towers[tier], max_width, min(max_height, TERMINAL_BASE + offset[1] // SCALE - 1))
+            if turn % 2:
+                tower = ImageOps.mirror(tower)
+            plan = paint_terminal_shadow(plan, tower, tower_stand, offset)
         width, rows = plan.width // CELL, plan.height // CELL
         preview_size = ((width+rows)*CELL, (width+rows)*CELL//2 + SURFACE_LIFT*SCALE)
         preview = Image.new("RGBA", preview_size) if not master_tiles and scale == 1 else None
@@ -326,6 +355,9 @@ def airport_tiles(art: Path, *, master_tiles: bool = False, scale: int = 1) -> l
                 tile = surface_tile(plan, col, row, ground_mask)
                 if (col, row) == stand:
                     tile.alpha_composite(terminal, ((tile.width-terminal.width)//2, TERMINAL_BASE*SCALE-terminal.height))
+                if tower is not None and (col, row) == tower_stand:
+                    tile.alpha_composite(tower, ((tile.width-tower.width)//2+offset[0],
+                                                 TERMINAL_BASE*SCALE-tower.height+offset[1]))
                 x, y = airfield_atlas_position(kind, row*width+col)
                 if master_tiles:
                     tiles.append((x, y, tile))

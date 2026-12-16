@@ -214,8 +214,8 @@ def wake(name, rng, particles, width, amplitude):
 
     def pose(q, path):
         for j, (time,lateral,size,seed) in enumerate(pattern):
-            age = (time+q*1.56) % 1
-            x,y = path(q-age*.31-.038)
+            age = (time+q*4.9) % 1
+            x,y = path(q-age*.109-.009)
             y += lateral*(.10+age*width)
             if j % 3:
                 radius = (.025+.092*age)*size
@@ -249,7 +249,8 @@ def race_course():
     shirt_colors = [material('Fair-weather sailing attire', color,.6)[0]
                     for color in [(.80,.18,.057),(.03,.32,.49),(.9,.72,.17),(.55,.08,.11)]]
     markers = []
-    for i,(x,y,scale) in enumerate([(-5,2.1,1),(4.4,-3.6,.81),(8.0,4.7,.75),(18,10,.67),(-13,11,.77)]):
+    for i,(x,y,scale) in enumerate([(-22,1.9,.91),(-13,11,.77),(-5,2.1,1),(4.4,-3.6,.81),
+                                         (8.0,4.7,.75),(18,10,.67),(23,-5.4,.79)]):
         buoy = empty('Floating race marker')
         buoy.location = (x,y,0)
         buoy.scale = (scale,)*3
@@ -347,43 +348,53 @@ def surfing(name):
         ((.68,.046,.42),(.90,.33,.61),(.125,.06,.18),(.18,.58,.43)),
     ]
     racers = []
-    for i in range(4 if race else 1):
-        rider = sailboard('Lead windsurfer' if i == 0 else f'Windsurf race competitor {i}',palettes[i],rng)
-        wake_pose = wake('Granular spray and planing wake',rng,680 if i == 0 else 355,
-                         1.25 if i == 0 else .83,amplitude)
-        dx, dy, rate = [(0,0,11.4),(-3.5,2.6,10.6),(-6.8,5.9,13.7),(-10,7.7,12.4)][i]
+    lanes = ((0, 0, 47), (-3.5, 2.6, 45), (-6.8, 5.9, 50), (-10, 7.7, 48)) if race else (
+        (0, 0, 53), (-4.2, 2.65, 48), (-7.6, 4.88, 51),
+    )
+    for i, (dx, dy, distance) in enumerate(lanes):
+        rider = sailboard('Lead windsurfer' if i == 0 else f'Windsurfer {i}', palettes[i], rng)
+        wake_pose = wake('Granular spray and planing wake', rng, 680 if i == 0 else 355,
+                         1.25 if i == 0 else .83, amplitude)
 
-        def path(t, dx=dx, dy=dy, rate=rate, i=i):
-            return (dx+(rate if race else 14.2)*(t-.5),
-                    dy-(2.7 if race else 1.75)*t+.43*sin(t*3.25+i*.30))
+        def path(t, dx=dx, dy=dy, distance=distance, i=i):
+            prominence = sin(t*pi)
+            return (dx + distance*(t-.5) + .70*prominence*sin(t*5.4+i),
+                    dy - (2.7 if race else 1.75)*t + .54*sin(t*5.25+i*.30))
 
-        racers.append((rider,wake_pose,path))
-    camera = lens('Tracking lens above the breakers',37 if race else 32)
+        racers.append((rider, wake_pose, path))
+    camera = lens('Tracking lens above the breakers', 35 if race else 33)
     approach = None if race else commuter_plane()
 
     def pose(q):
         sea_pose(q)
-        for i,(rider,wake_pose,path) in enumerate(racers):
-            x,y = path(q)
-            next_x,next_y = path(q+.004)
-            elevation = swell(x,y,q,amplitude)
-            rider.location = (x,y,elevation+.053)
-            rider.rotation_euler = (-.16+.11*sin(q*12+i),-.12+.103*sin(q*18+i*.76),
-                                    atan2(next_y-y,next_x-x))
-            wake_pose(q,path)
-        x,y = racers[0][2](q)
-        if approach is None:
-            point_camera(camera,(x+9.2-5.6*q,y-7.6-1.6*q,4.4-1.4*q),
-                         (x-1.55-.23*q,y+1.72,1.30),.023-.098*q)
+        for i, (rider, wake_pose, path) in enumerate(racers):
+            x, y = path(q)
+            next_x, next_y = path(q+.004)
+            elevation = swell(x, y, q, amplitude)
+            rider.location = (x, y, elevation+.053)
+            rider.rotation_euler = (-.16+.11*sin(q*21+i), -.12+.103*sin(q*28+i*.76),
+                                    atan2(next_y-y, next_x-x))
+            wake_pose(q, path)
+        x, y = racers[0][2](q)
+        if race:
+            close = min(1., q/.55)
+            close = close*close*(3-2*close)
+            camera.data.lens = 34+4*close
+            point_camera(camera, (x+10.3-8.4*close+2.3*q, y-23.0+12.3*close, 12.4-9.0*close),
+                         (x-4.6+2.5*close, y+4.2-2.2*close, 1.23), .018-.080*close)
         else:
+            assert approach is not None
             approach(q)
-            point_camera(camera,(x+3.8-4.65*q,y-5.35-.85*q,1.04+.35*q+.09*sin(q*13)),
-                         (x-.70+.36*q,y+.60,1.52),-.076+.086*q)
-        for i,(buoy,pennant) in enumerate(markers):
-            x,y = buoy.location[:2]
-            buoy.location.z = swell(x,y,q,amplitude)
-            buoy.rotation_euler = (.08*sin(q*13+i),.12*cos(q*10+i),.03*sin(q*7+i))
-            pennant.rotation_euler.z = .21*sin(q*25+i)
+            release = max(0., (q-.32)/.68)
+            lag = 26.4*release*release
+            camera.data.lens = 33-4.7*release
+            point_camera(camera, (x+3.12-2.2*q-lag, y-5.75-6.4*release, 1.47+.93*release),
+                         (x-1.48+1.36*q, y+.93-.54*release, 1.46), -.061+.08*q)
+        for i, (buoy, pennant) in enumerate(markers):
+            x, y = buoy.location[:2]
+            buoy.location.z = swell(x, y, q, amplitude)
+            buoy.rotation_euler = (.08*sin(q*20+i), .12*cos(q*17+i), .03*sin(q*13+i))
+            pennant.rotation_euler.z = .21*sin(q*37+i)
 
     pose(0)
     return pose

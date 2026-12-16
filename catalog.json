@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "1761b132ee9848b9226731d8733534a9d1c1b0b91e4373a808af4cac33bad316"
+    "sha256": "1ee9a68e4cc2b0c191a831f1011ba24625b60cc38b08d7976e97dc64b59f5deb"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -354,825 +354,817 @@
     "path": "FILMHI/ABRENTE.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      12.8,
-      15.5
+      0.0,
+      18.0
     ],
     "source": "art/harbor-retirement.webp",
     "preview": "browser/previews/de/FILMHI/ABRENTE.webm",
     "poster": "browser/previews/de/FILMHI/ABRENTE.png",
     "file": "pack/FILMHI/ABRENTE.AVI",
-    "sha256": "1da581dc934f9fd35bf72d4fbd79b55f312e94f992a10811e2c6bd9642380fc8"
+    "sha256": "c7fce21aa53823d095e92fcb0ee033ec83e3f57aaad05fd7cd272dc01340c4b2"
   },
   {
     "path": "FILMHI/Abende.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      11.0,
-      14.3
+      0.0,
+      17.0
     ],
     "source": "art/closing-ferry.webp",
     "preview": "browser/previews/de/FILMHI/Abende.webm",
     "poster": "browser/previews/de/FILMHI/Abende.png",
     "file": "pack/FILMHI/Abende.avi",
-    "sha256": "9c5ac0cafab204573036baf7a770045a29f7ed4ef217a99903516f29c31dc293"
+    "sha256": "0760d23e9dcb293eec90da6e647472376fe88c1f425d6fae3ba8826632f217d4"
   },
   {
     "path": "FILMHI/Abgeld.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      8.9,
-      13.0
+      0.0,
+      16.0
     ],
     "source": "art/pier-trade.webp",
     "preview": "browser/previews/de/FILMHI/Abgeld.webm",
     "poster": "browser/previews/de/FILMHI/Abgeld.png",
     "file": "pack/FILMHI/Abgeld.avi",
-    "sha256": "cbd4911102095b17d8066abba9441263c420ee7d0f1f4d32eb1b9e33fa99fe4c"
+    "sha256": "1a254d0a0ff825bfbca55b252feeefcd70de6ec8ea778041d57e7a148c7cfc1f"
   },
   {
     "path": "FILMHI/Abking.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway, Cinepak",
+    "method": "Blender ending, Cinepak",
     "edition": "Shared",
     "insert": [
-      7.3,
-      10.3
+      0.0,
+      14.0
     ],
     "source": "art/island-crown.webp",
     "preview": "browser/previews/de/FILMHI/Abking.webm",
     "poster": "browser/previews/de/FILMHI/Abking.png",
     "file": "pack/FILMHI/Abking.avi",
-    "sha256": "5d05abb35d43734a50a8337338d95a18f890873a19a45315f08299b59568ab11"
+    "sha256": "a0d9588b4733d8e3449de13ef8d8397046fb91400115733d0d07ff2eb590228d"
   },
   {
     "path": "FILMHI/Ableute.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      2.0,
-      6.9
+      0.0,
+      16.0
     ],
     "source": "art/guest-book.webp",
     "preview": "browser/previews/de/FILMHI/Ableute.webm",
     "poster": "browser/previews/de/FILMHI/Ableute.png",
     "file": "pack/FILMHI/Ableute.avi",
-    "sha256": "28c9e7542b99a87471875b298af44b46bbe2775496898c90fd45252a337218f0"
+    "sha256": "8f5fa424f5034c5848126c9b4fd15617735d6158208d84aa0d071bc8ee30f31f"
   },
   {
     "path": "FILMHI/Abluxus.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      7.6,
-      11.8
+      0.0,
+      16.0
     ],
     "source": "art/reef-view.webp",
     "preview": "browser/previews/de/FILMHI/Abluxus.webm",
     "poster": "browser/previews/de/FILMHI/Abluxus.png",
     "file": "pack/FILMHI/Abluxus.avi",
-    "sha256": "e15baab04dcfe221d683a7867a7c12f35208fcc25c231b748db34231f8ea4d65"
+    "sha256": "bc937c3d2d7af6e87b1089d1a48a067a47e49aff41c0c10b2e0e51dc160dc2cb"
   },
   {
     "path": "FILMHI/Aboeko.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      5.7,
-      8.8
+      0.0,
+      13.0
     ],
     "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMHI/Aboeko.webm",
     "poster": "browser/previews/de/FILMHI/Aboeko.png",
     "file": "pack/FILMHI/Aboeko.avi",
-    "sha256": "e3e2c9af952b388b4708a037f06c9b14212c3a79db3c9266bcf538fc90087ccb"
+    "sha256": "30799be6bed0a923e4ebed046c7c95b3215cb1306d6303eaa89651bc35db9a20"
   },
   {
     "path": "FILMHI/Abpleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      2.8,
-      6.9
+      0.0,
+      14.0
     ],
     "source": "art/resort-bankruptcy.webp",
     "preview": "browser/previews/de/FILMHI/Abpleite.webm",
     "poster": "browser/previews/de/FILMHI/Abpleite.png",
     "file": "pack/FILMHI/Abpleite.avi",
-    "sha256": "e1a5ba913c1b62a3b0f7838208b307f519283269f34fcd819a2604ef23dca69e"
+    "sha256": "dd8c5571bcf6b86719db16c1b1ca7a5d2e8eeb51ff245376345a8d9a05eefdb7"
   },
   {
     "path": "FILMHI/Absurfer.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      3.6,
-      7.4
+      0.0,
+      10.0
     ],
     "source": "art/west-wind.webp",
     "preview": "browser/previews/de/FILMHI/Absurfer.webm",
     "poster": "browser/previews/de/FILMHI/Absurfer.png",
     "file": "pack/FILMHI/Absurfer.avi",
-    "sha256": "b501b00ff620b41e1942c8496c9858cc2e138d367ac0c8d23119e46a77b5507b"
+    "sha256": "92ccbb1673758325bd5ec9835f3a8317dd929688d144dd3c517737a41709f1da"
   },
   {
     "path": "FILMHI/Haitauch.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      1.4,
-      3.5
+      0.0,
+      8.0
     ],
     "source": "art/shark-sighting.webp",
     "preview": "browser/previews/de/FILMHI/Haitauch.webm",
     "poster": "browser/previews/de/FILMHI/Haitauch.png",
     "file": "pack/FILMHI/Haitauch.avi",
-    "sha256": "afe2473d4b7a2495874868fe24506e7161c2968e6d391d9bd5d7856930c89413"
+    "sha256": "214baef9c35f21ccf765088e2e3dc037f3516eb2faaf821844afebd34d923568"
   },
   {
     "path": "FILMHI/Miss.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
       0.0,
-      2.8
+      6.0
     ],
     "source": "art/seaside-pageant.webp",
     "preview": "browser/previews/de/FILMHI/Miss.webm",
     "poster": "browser/previews/de/FILMHI/Miss.png",
     "file": "pack/FILMHI/Miss.avi",
-    "sha256": "619edd3ae5e555fcfd3c2262ca2844817dfc31144ad41b372b1d3ab7161bc8a7"
+    "sha256": "35943e3a36d2b3038f9d9c3c6e5d191d256d63edf54e2abb27ae6eaaad90fee8"
   },
   {
     "path": "FILMHI/Oel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      11.7,
-      15.5
+      0.0,
+      18.0
     ],
     "source": "art/oil-spill.webp",
     "preview": "browser/previews/de/FILMHI/Oel.webm",
     "poster": "browser/previews/de/FILMHI/Oel.png",
     "file": "pack/FILMHI/Oel.avi",
-    "sha256": "400b46184bf6cb085c518e01c2ba4b4d8353f5455087bba28c78d08436150970"
+    "sha256": "6337edcafd650e9605202f1dc86cf7ab77d53f224dd6832a276bb80ce29ca177"
   },
   {
     "path": "FILMHI/Piranhas.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      1.7,
-      4.2
+      0.0,
+      10.0
     ],
     "source": "art/illustration-piranisz.webp",
     "preview": "browser/previews/de/FILMHI/Piranhas.webm",
     "poster": "browser/previews/de/FILMHI/Piranhas.png",
     "file": "pack/FILMHI/Piranhas.avi",
-    "sha256": "5da03ad06731a9edeaf467d25fc5eadfb64676c782f4e35635f260218afa8622"
+    "sha256": "368561dff7a97564f61aabe603fd74fa9d616be6d10193d65d7e0e78bf4e1dfd"
   },
   {
     "path": "FILMHI/Pleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      3.25,
-      5.1
+      0.0,
+      6.0
     ],
     "source": "art/resort-closure.webp",
     "preview": "browser/previews/de/FILMHI/Pleite.webm",
     "poster": "browser/previews/de/FILMHI/Pleite.png",
     "file": "pack/FILMHI/Pleite.avi",
-    "sha256": "4605824a64ee108d1df5cd337ed065ce8334f0a794851fd344c870696db24a0a"
+    "sha256": "9becff2d1d752ac70f1744e981e34d6bb74a86da0164433105e2542056b13c46"
   },
   {
     "path": "FILMHI/Ratten.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      1.0,
-      5.1
+      0.0,
+      12.0
     ],
     "source": "art/resort-rats.webp",
     "preview": "browser/previews/de/FILMHI/Ratten.webm",
     "poster": "browser/previews/de/FILMHI/Ratten.png",
     "file": "pack/FILMHI/Ratten.avi",
-    "sha256": "54fea334265fe7f30171270c382fbf9bd0fcfb5dc4812295a69e4752d28547b0"
+    "sha256": "3405af589921e09233a97ec72bd90515b1da61c7d1abcb9a651e1ad8afdded00"
   },
   {
     "path": "FILMHI/Saufbier.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      4.4,
-      7.0
+      0.0,
+      10.0
     ],
     "source": "art/work-stoppage.webp",
     "preview": "browser/previews/de/FILMHI/Saufbier.webm",
     "poster": "browser/previews/de/FILMHI/Saufbier.png",
     "file": "pack/FILMHI/Saufbier.avi",
-    "sha256": "71b622ae3e36a512e58fe4db1dfdbdd1bb5ab4a7c0d5bbbc79a65e9bbea88694"
+    "sha256": "86da362bba765f264de945d259a2750c2b94978389bc7193cc7c500eec8825f9"
   },
   {
     "path": "FILMHI/Spreng.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      4.1,
-      6.15
+      0.0,
+      14.0
     ],
     "source": "art/security-cordon.webp",
     "preview": "browser/previews/de/FILMHI/Spreng.webm",
     "poster": "browser/previews/de/FILMHI/Spreng.png",
     "file": "pack/FILMHI/Spreng.avi",
-    "sha256": "fae51b705eb05664caee3b284ffe5cee5ae1ccd8f3a5a2adbd2b3868d9555fd5"
+    "sha256": "08aca6a2edabfe58920516a638618d4f5556c335f6532d066f1113252f6b739f"
   },
   {
     "path": "FILMHI/Stink.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      6.65,
-      8.5
+      0.0,
+      10.0
     ],
     "source": "art/hotel-disturbance.webp",
     "preview": "browser/previews/de/FILMHI/Stink.webm",
     "poster": "browser/previews/de/FILMHI/Stink.png",
     "file": "pack/FILMHI/Stink.avi",
-    "sha256": "aff55b2b4f91efed222b240da52d3054479dfb32bc83a9351c168f6deb8ba259"
+    "sha256": "60dd0d8f98724a21270862cd33d53d7af7a9af1f14a4c44b10867bdcdfc24034"
   },
   {
     "path": "FILMHI/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
     "introShots": [
       [
         0.0,
-        "cinema/estuary"
+        "cinema/sunset"
       ],
       [
-        4.25,
-        "cinema/sailing"
+        5.0,
+        "cinema/seabird"
       ],
       [
-        9.0,
-        "cinema/terrace"
-      ],
-      [
-        13.25,
-        "cinema/ferry"
+        11.0,
+        "cinema/headland"
       ],
       [
         17.5,
-        "cinema/coastal_title"
+        "cinema/afterglow"
       ]
     ],
-    "source": "art/cinema/estuary.webp",
+    "source": "art/cinema/sunset.webp",
     "preview": "browser/previews/de/FILMHI/Sunflow.webm",
     "poster": "browser/previews/de/FILMHI/Sunflow.png",
     "file": "pack/FILMHI/Sunflow.avi",
-    "sha256": "df2ab46b7c419a3b0918460b023718f2c0abdaea8e1d17c89f93267f2c34d869"
+    "sha256": "7c8b62d507baf6b161fc7d3979ca18c464a44400a64f0daa972777f4ba1b8018"
   },
   {
     "path": "FILMHI/Surfwm.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      2.9,
-      5.6
+      0.0,
+      8.0
     ],
     "source": "art/windsurf-finals.webp",
     "preview": "browser/previews/de/FILMHI/Surfwm.webm",
     "poster": "browser/previews/de/FILMHI/Surfwm.png",
     "file": "pack/FILMHI/Surfwm.avi",
-    "sha256": "acb0e8944fc74d4b037e77aa718e8f784e79857a1a2617e96ca5f618d87c5e9c"
+    "sha256": "6975a1ee447bc37367e45c7bee1aa5eb8395ce7d9764f9cbc254a04df424f358"
   },
   {
     "path": "FILMHI/TENNIS.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
       0.0,
-      2.7
+      12.0
     ],
     "source": "art/tennis-final.webp",
     "preview": "browser/previews/de/FILMHI/TENNIS.webm",
     "poster": "browser/previews/de/FILMHI/TENNIS.png",
     "file": "pack/FILMHI/TENNIS.AVI",
-    "sha256": "8d501bedf5d60f31879e64305b39410464ae6f8ca7570bcb560b62f0525382c1"
+    "sha256": "fb592fc8bf1821f6c6d993309ad5d8a703bd74aa6f2e0b18afdf1bcaf33c7cca"
   },
   {
     "path": "FILMHI/Titel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
     "introShots": [
       [
         0.0,
-        "cinema/aerial"
+        "cinema/horizon"
       ],
       [
         5.75,
-        "cinema/port"
+        "cinema/pilot"
       ],
       [
         11.0,
-        "cinema/grass_strip"
+        "cinema/approach"
       ],
       [
         16.5,
-        "cinema/flyby"
+        "cinema/lookout"
       ],
       [
         24.0,
-        "cinema/crossing"
+        "cinema/bank"
       ],
       [
         28.5,
-        "cinema/terrace"
+        "cinema/beach"
       ],
       [
         33.0,
-        "cinema/airstrip_title"
+        "cinema/arrival_title"
       ]
     ],
-    "source": "art/cinema/aerial.webp",
+    "source": "art/cinema/horizon.webp",
     "preview": "browser/previews/de/FILMHI/Titel.webm",
     "poster": "browser/previews/de/FILMHI/Titel.png",
     "file": "pack/FILMHI/Titel.avi",
-    "sha256": "d60ae7c85666051058e914b00f887079c450a5d0ab86e77d12ebaffb2eb50a0a"
+    "sha256": "b29f46e44930843e3d69cb0baf534bec7d53228fc945cac12c03480250c6cee7"
   },
   {
     "path": "FILMHI/Tuschel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
       0.0,
-      4.2
+      18.0
     ],
     "source": "art/hotel-investigation.webp",
     "preview": "browser/previews/de/FILMHI/Tuschel.webm",
     "poster": "browser/previews/de/FILMHI/Tuschel.png",
     "file": "pack/FILMHI/Tuschel.avi",
-    "sha256": "d466040db7a1756e4806e8fb7c1dd7d579cf8f09da71ee7f042f9c45464ff44e"
+    "sha256": "3f191b2734b0bae7f8ac1b895406bde383b9233ad79b94fb81dae680fa23ce06"
   },
   {
     "path": "FILMLO/ABRENTE.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      12.8,
-      15.5
+      0.0,
+      18.0
     ],
     "source": "art/harbor-retirement.webp",
     "preview": "browser/previews/de/FILMLO/ABRENTE.webm",
     "poster": "browser/previews/de/FILMLO/ABRENTE.png",
     "file": "pack/FILMLO/ABRENTE.AVI",
-    "sha256": "1da581dc934f9fd35bf72d4fbd79b55f312e94f992a10811e2c6bd9642380fc8"
+    "sha256": "c7fce21aa53823d095e92fcb0ee033ec83e3f57aaad05fd7cd272dc01340c4b2"
   },
   {
     "path": "FILMLO/Abende.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      11.0,
-      14.3
+      0.0,
+      17.0
     ],
     "source": "art/closing-ferry.webp",
     "preview": "browser/previews/de/FILMLO/Abende.webm",
     "poster": "browser/previews/de/FILMLO/Abende.png",
     "file": "pack/FILMLO/Abende.avi",
-    "sha256": "9c5ac0cafab204573036baf7a770045a29f7ed4ef217a99903516f29c31dc293"
+    "sha256": "0760d23e9dcb293eec90da6e647472376fe88c1f425d6fae3ba8826632f217d4"
   },
   {
     "path": "FILMLO/Abgeld.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      8.9,
-      13.0
+      0.0,
+      16.0
     ],
     "source": "art/pier-trade.webp",
     "preview": "browser/previews/de/FILMLO/Abgeld.webm",
     "poster": "browser/previews/de/FILMLO/Abgeld.png",
     "file": "pack/FILMLO/Abgeld.avi",
-    "sha256": "cbd4911102095b17d8066abba9441263c420ee7d0f1f4d32eb1b9e33fa99fe4c"
+    "sha256": "1a254d0a0ff825bfbca55b252feeefcd70de6ec8ea778041d57e7a148c7cfc1f"
   },
   {
     "path": "FILMLO/Abking.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway, Cinepak",
+    "method": "Blender ending, Cinepak",
     "edition": "Shared",
     "insert": [
-      7.3,
-      10.3
+      0.0,
+      14.0
     ],
     "source": "art/island-crown.webp",
     "preview": "browser/previews/de/FILMLO/Abking.webm",
     "poster": "browser/previews/de/FILMLO/Abking.png",
     "file": "pack/FILMLO/Abking.avi",
-    "sha256": "5d05abb35d43734a50a8337338d95a18f890873a19a45315f08299b59568ab11"
+    "sha256": "a0d9588b4733d8e3449de13ef8d8397046fb91400115733d0d07ff2eb590228d"
   },
   {
     "path": "FILMLO/Ableute.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      2.0,
-      6.9
+      0.0,
+      16.0
     ],
     "source": "art/guest-book.webp",
     "preview": "browser/previews/de/FILMLO/Ableute.webm",
     "poster": "browser/previews/de/FILMLO/Ableute.png",
     "file": "pack/FILMLO/Ableute.avi",
-    "sha256": "28c9e7542b99a87471875b298af44b46bbe2775496898c90fd45252a337218f0"
+    "sha256": "8f5fa424f5034c5848126c9b4fd15617735d6158208d84aa0d071bc8ee30f31f"
   },
   {
     "path": "FILMLO/Abluxus.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      7.6,
-      11.8
+      0.0,
+      16.0
     ],
     "source": "art/reef-view.webp",
     "preview": "browser/previews/de/FILMLO/Abluxus.webm",
     "poster": "browser/previews/de/FILMLO/Abluxus.png",
     "file": "pack/FILMLO/Abluxus.avi",
-    "sha256": "e15baab04dcfe221d683a7867a7c12f35208fcc25c231b748db34231f8ea4d65"
+    "sha256": "bc937c3d2d7af6e87b1089d1a48a067a47e49aff41c0c10b2e0e51dc160dc2cb"
   },
   {
     "path": "FILMLO/Aboeko.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      5.7,
-      8.8
+      0.0,
+      13.0
     ],
     "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMLO/Aboeko.webm",
     "poster": "browser/previews/de/FILMLO/Aboeko.png",
     "file": "pack/FILMLO/Aboeko.avi",
-    "sha256": "e3e2c9af952b388b4708a037f06c9b14212c3a79db3c9266bcf538fc90087ccb"
+    "sha256": "30799be6bed0a923e4ebed046c7c95b3215cb1306d6303eaa89651bc35db9a20"
   },
   {
     "path": "FILMLO/Abpleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      2.8,
-      6.9
+      0.0,
+      14.0
     ],
     "source": "art/resort-bankruptcy.webp",
     "preview": "browser/previews/de/FILMLO/Abpleite.webm",
     "poster": "browser/previews/de/FILMLO/Abpleite.png",
     "file": "pack/FILMLO/Abpleite.avi",
-    "sha256": "e1a5ba913c1b62a3b0f7838208b307f519283269f34fcd819a2604ef23dca69e"
+    "sha256": "dd8c5571bcf6b86719db16c1b1ca7a5d2e8eeb51ff245376345a8d9a05eefdb7"
   },
   {
     "path": "FILMLO/Absurfer.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      3.6,
-      7.4
+      0.0,
+      10.0
     ],
     "source": "art/west-wind.webp",
     "preview": "browser/previews/de/FILMLO/Absurfer.webm",
     "poster": "browser/previews/de/FILMLO/Absurfer.png",
     "file": "pack/FILMLO/Absurfer.avi",
-    "sha256": "b501b00ff620b41e1942c8496c9858cc2e138d367ac0c8d23119e46a77b5507b"
+    "sha256": "92ccbb1673758325bd5ec9835f3a8317dd929688d144dd3c517737a41709f1da"
   },
   {
     "path": "FILMLO/Haitauch.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      1.4,
-      3.5
+      0.0,
+      8.0
     ],
     "source": "art/shark-sighting.webp",
     "preview": "browser/previews/de/FILMLO/Haitauch.webm",
     "poster": "browser/previews/de/FILMLO/Haitauch.png",
     "file": "pack/FILMLO/Haitauch.avi",
-    "sha256": "afe2473d4b7a2495874868fe24506e7161c2968e6d391d9bd5d7856930c89413"
+    "sha256": "214baef9c35f21ccf765088e2e3dc037f3516eb2faaf821844afebd34d923568"
   },
   {
     "path": "FILMLO/Miss.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
       0.0,
-      2.8
+      6.0
     ],
     "source": "art/seaside-pageant.webp",
     "preview": "browser/previews/de/FILMLO/Miss.webm",
     "poster": "browser/previews/de/FILMLO/Miss.png",
     "file": "pack/FILMLO/Miss.avi",
-    "sha256": "619edd3ae5e555fcfd3c2262ca2844817dfc31144ad41b372b1d3ab7161bc8a7"
+    "sha256": "35943e3a36d2b3038f9d9c3c6e5d191d256d63edf54e2abb27ae6eaaad90fee8"
   },
   {
     "path": "FILMLO/Oel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      11.7,
-      15.5
+      0.0,
+      18.0
     ],
     "source": "art/oil-spill.webp",
     "preview": "browser/previews/de/FILMLO/Oel.webm",
     "poster": "browser/previews/de/FILMLO/Oel.png",
     "file": "pack/FILMLO/Oel.avi",
-    "sha256": "400b46184bf6cb085c518e01c2ba4b4d8353f5455087bba28c78d08436150970"
+    "sha256": "6337edcafd650e9605202f1dc86cf7ab77d53f224dd6832a276bb80ce29ca177"
   },
   {
     "path": "FILMLO/Piranhas.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      1.7,
-      4.2
+      0.0,
+      10.0
     ],
     "source": "art/illustration-piranisz.webp",
     "preview": "browser/previews/de/FILMLO/Piranhas.webm",
     "poster": "browser/previews/de/FILMLO/Piranhas.png",
     "file": "pack/FILMLO/Piranhas.avi",
-    "sha256": "5da03ad06731a9edeaf467d25fc5eadfb64676c782f4e35635f260218afa8622"
+    "sha256": "368561dff7a97564f61aabe603fd74fa9d616be6d10193d65d7e0e78bf4e1dfd"
   },
   {
     "path": "FILMLO/Pleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      3.25,
-      5.1
+      0.0,
+      6.0
     ],
     "source": "art/resort-closure.webp",
     "preview": "browser/previews/de/FILMLO/Pleite.webm",
     "poster": "browser/previews/de/FILMLO/Pleite.png",
     "file": "pack/FILMLO/Pleite.avi",
-    "sha256": "4605824a64ee108d1df5cd337ed065ce8334f0a794851fd344c870696db24a0a"
+    "sha256": "9becff2d1d752ac70f1744e981e34d6bb74a86da0164433105e2542056b13c46"
   },
   {
     "path": "FILMLO/Ratten.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      1.0,
-      5.1
+      0.0,
+      12.0
     ],
     "source": "art/resort-rats.webp",
     "preview": "browser/previews/de/FILMLO/Ratten.webm",
     "poster": "browser/previews/de/FILMLO/Ratten.png",
     "file": "pack/FILMLO/Ratten.avi",
-    "sha256": "54fea334265fe7f30171270c382fbf9bd0fcfb5dc4812295a69e4752d28547b0"
+    "sha256": "3405af589921e09233a97ec72bd90515b1da61c7d1abcb9a651e1ad8afdded00"
   },
   {
     "path": "FILMLO/Saufbier.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      4.4,
-      7.0
+      0.0,
+      10.0
     ],
     "source": "art/work-stoppage.webp",
     "preview": "browser/previews/de/FILMLO/Saufbier.webm",
     "poster": "browser/previews/de/FILMLO/Saufbier.png",
     "file": "pack/FILMLO/Saufbier.avi",
-    "sha256": "71b622ae3e36a512e58fe4db1dfdbdd1bb5ab4a7c0d5bbbc79a65e9bbea88694"
+    "sha256": "86da362bba765f264de945d259a2750c2b94978389bc7193cc7c500eec8825f9"
   },
   {
     "path": "FILMLO/Spreng.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      4.1,
-      6.15
+      0.0,
+      14.0
     ],
     "source": "art/security-cordon.webp",
     "preview": "browser/previews/de/FILMLO/Spreng.webm",
     "poster": "browser/previews/de/FILMLO/Spreng.png",
     "file": "pack/FILMLO/Spreng.avi",
-    "sha256": "fae51b705eb05664caee3b284ffe5cee5ae1ccd8f3a5a2adbd2b3868d9555fd5"
+    "sha256": "08aca6a2edabfe58920516a638618d4f5556c335f6532d066f1113252f6b739f"
   },
   {
     "path": "FILMLO/Stink.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      6.65,
-      8.5
+      0.0,
+      10.0
     ],
     "source": "art/hotel-disturbance.webp",
     "preview": "browser/previews/de/FILMLO/Stink.webm",
     "poster": "browser/previews/de/FILMLO/Stink.png",
     "file": "pack/FILMLO/Stink.avi",
-    "sha256": "aff55b2b4f91efed222b240da52d3054479dfb32bc83a9351c168f6deb8ba259"
+    "sha256": "60dd0d8f98724a21270862cd33d53d7af7a9af1f14a4c44b10867bdcdfc24034"
   },
   {
     "path": "FILMLO/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
     "introShots": [
       [
         0.0,
-        "cinema/estuary"
+        "cinema/sunset"
       ],
       [
-        4.25,
-        "cinema/sailing"
+        5.0,
+        "cinema/seabird"
       ],
       [
-        9.0,
-        "cinema/terrace"
-      ],
-      [
-        13.25,
-        "cinema/ferry"
+        11.0,
+        "cinema/headland"
       ],
       [
         17.5,
-        "cinema/coastal_title"
+        "cinema/afterglow"
       ]
     ],
-    "source": "art/cinema/estuary.webp",
+    "source": "art/cinema/sunset.webp",
     "preview": "browser/previews/de/FILMLO/Sunflow.webm",
     "poster": "browser/previews/de/FILMLO/Sunflow.png",
     "file": "pack/FILMLO/Sunflow.avi",
-    "sha256": "df2ab46b7c419a3b0918460b023718f2c0abdaea8e1d17c89f93267f2c34d869"
+    "sha256": "7c8b62d507baf6b161fc7d3979ca18c464a44400a64f0daa972777f4ba1b8018"
   },
   {
     "path": "FILMLO/Surfwm.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
-      2.9,
-      5.6
+      0.0,
+      8.0
     ],
     "source": "art/windsurf-finals.webp",
     "preview": "browser/previews/de/FILMLO/Surfwm.webm",
     "poster": "browser/previews/de/FILMLO/Surfwm.png",
     "file": "pack/FILMLO/Surfwm.avi",
-    "sha256": "acb0e8944fc74d4b037e77aa718e8f784e79857a1a2617e96ca5f618d87c5e9c"
+    "sha256": "6975a1ee447bc37367e45c7bee1aa5eb8395ce7d9764f9cbc254a04df424f358"
   },
   {
     "path": "FILMLO/TENNIS.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
       0.0,
-      2.7
+      12.0
     ],
     "source": "art/tennis-final.webp",
     "preview": "browser/previews/de/FILMLO/TENNIS.webm",
     "poster": "browser/previews/de/FILMLO/TENNIS.png",
     "file": "pack/FILMLO/TENNIS.AVI",
-    "sha256": "8d501bedf5d60f31879e64305b39410464ae6f8ca7570bcb560b62f0525382c1"
+    "sha256": "fb592fc8bf1821f6c6d993309ad5d8a703bd74aa6f2e0b18afdf1bcaf33c7cca"
   },
   {
     "path": "FILMLO/Titel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
     "introShots": [
       [
         0.0,
-        "cinema/aerial"
+        "cinema/horizon"
       ],
       [
         5.75,
-        "cinema/port"
+        "cinema/pilot"
       ],
       [
         11.0,
-        "cinema/grass_strip"
+        "cinema/approach"
       ],
       [
         16.5,
-        "cinema/flyby"
+        "cinema/lookout"
       ],
       [
         24.0,
-        "cinema/crossing"
+        "cinema/bank"
       ],
       [
         28.5,
-        "cinema/terrace"
+        "cinema/beach"
       ],
       [
         33.0,
-        "cinema/airstrip_title"
+        "cinema/arrival_title"
       ]
     ],
-    "source": "art/cinema/aerial.webp",
+    "source": "art/cinema/horizon.webp",
     "preview": "browser/previews/de/FILMLO/Titel.webm",
     "poster": "browser/previews/de/FILMLO/Titel.png",
     "file": "pack/FILMLO/Titel.avi",
-    "sha256": "830732302a6c5240e36d39144bd9ef193b3301a41910eeaea280099f7f9a31fd"
+    "sha256": "475bb3247fb049324f3677fc1b4417f407fa0ea1955bcf1feaf81781cf5a8682"
   },
   {
     "path": "FILMLO/Tuschel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated news scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
     "insert": [
       0.0,
-      4.2
+      18.0
     ],
     "source": "art/hotel-investigation.webp",
     "preview": "browser/previews/de/FILMLO/Tuschel.webm",
     "poster": "browser/previews/de/FILMLO/Tuschel.png",
     "file": "pack/FILMLO/Tuschel.avi",
-    "sha256": "d466040db7a1756e4806e8fb7c1dd7d579cf8f09da71ee7f042f9c45464ff44e"
+    "sha256": "3f191b2734b0bae7f8ac1b895406bde383b9233ad79b94fb81dae680fa23ce06"
   },
   {
     "path": "GRAFIK/ARBFAUL.BMP",
@@ -1302,7 +1294,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/AUTO.comparison.png",
     "preview": "browser/previews/de/GRAFIK/AUTO.png",
     "file": "pack/GRAFIK/AUTO.BMP",
-    "sha256": "10ce3d1628f75fdfcc5e77eeac2d5ee3467104baf7d1169f57fff634e830da22",
+    "sha256": "fd6d165be1329cf7a1466bef8b5b9f6f8de631f91358f32715a015a4eebbadd4",
     "truecolor2": "hd2/GRAFIK/AUTO.png"
   },
   {
@@ -2253,7 +2245,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS1.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "e84eccdc720ad3079848773b39d5b3ec9cc5c1dace3588cc699b13ae42a72e78",
+    "sha256": "bea9000a1452a09758be0779c78bfeff27ee4937463b98bd1f8ac40a63577c13",
     "truecolor2": "hd2/GRAFIK/GFXHAUS1.png"
   },
   {
@@ -2266,6 +2258,7 @@
     "detailSource": "art/airport-terminals.webp",
     "renderSheets": {
       "Small airfield terminals": "art/airfield-terminals.webp",
+      "Air traffic control towers": "art/airfield-towers.webp",
       "Bicycle rental and bungalows": "art/resort-buildings.webp"
     },
     "truecolor": "hd/GRAFIK/GFXHAUS5.png",
@@ -2273,7 +2266,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS5.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "d4401ebce40e9defa5f1ec2a3d895f0dc17cba3ababca22fcb3c67bd478ed826",
+    "sha256": "673182e52684f950f8e1789dfad00b8df7787e8caa552a9b910e09ea40622d23",
     "truecolor2": "hd2/GRAFIK/GFXHAUS5.png"
   },
   {
@@ -2292,7 +2285,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS6.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "ac992089ecc6e1d0c2ccbcd70244544701a610c3a9fd1f05b7c9b4781d819fe0",
+    "sha256": "4f56673a5eb6171517668b88cfe0623bdf65da1d635ac10e7206f728d3e8a146",
     "truecolor2": "hd2/GRAFIK/GFXHAUS6.png"
   },
   {
@@ -2317,7 +2310,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS9.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "31b5666a0a2c97ee24b06b0b460cec4b2f5b6c36c73e53c28a54aab30bab0bee",
+    "sha256": "72cb587238e6f1f4ac9a66084957b38ed78aaac99f6e98eff2750a88671be12b",
     "truecolor2": "hd2/GRAFIK/GFXHAUS9.png"
   },
   {
@@ -9258,7 +9251,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "1761b132ee9848b9226731d8733534a9d1c1b0b91e4373a808af4cac33bad316"
+    "sha256": "1ee9a68e4cc2b0c191a831f1011ba24625b60cc38b08d7976e97dc64b59f5deb"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -9354,193 +9347,193 @@
     "path": "FILMHI/ABBBonly.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      2.1,
-      6.5
+      0.0,
+      12.0
     ],
     "source": "art/pier-cafe.webp",
     "preview": "browser/previews/en/FILMHI/ABBBonly.webm",
     "poster": "browser/previews/en/FILMHI/ABBBonly.png",
     "file": "english-overlay/FILMHI/ABBBonly.avi",
-    "sha256": "9a8961da2168c3e443c1cfea88067151f8ea4898f10557caa331c29747afccf0"
+    "sha256": "b0160656c56252adab9ae0b11b9436d14816b50500bcfac520bf0441183b097b"
   },
   {
     "path": "FILMHI/ABCamper.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      8.0,
-      11.2
+      0.0,
+      14.0
     ],
     "source": "art/dune-camp.webp",
     "preview": "browser/previews/en/FILMHI/ABCamper.webm",
     "poster": "browser/previews/en/FILMHI/ABCamper.png",
     "file": "english-overlay/FILMHI/ABCamper.avi",
-    "sha256": "1a1f50e9d43f5a901b7f68714cb6cd186e4401f467116bd1933f395cfa70f22d"
+    "sha256": "7a1eb2e574a3a9c2fd58233e92e9f57eb0191781d855c862ed5d623f3ecfe9e7"
   },
   {
     "path": "FILMHI/ABChalle.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      8.5,
-      11.6
+      0.0,
+      14.0
     ],
     "source": "art/far-shore.webp",
     "preview": "browser/previews/en/FILMHI/ABChalle.webm",
     "poster": "browser/previews/en/FILMHI/ABChalle.png",
     "file": "english-overlay/FILMHI/ABChalle.avi",
-    "sha256": "686675c91be652d8fb0887b1c30e86ea9bb4749dfc3dda356c33c57a22b65d4e"
+    "sha256": "20b45d9e079de01140b2a771f4c332790f3af3d3a485b0cc4bb7920c6d7a420f"
   },
   {
     "path": "FILMHI/ABFries.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      1.8,
-      4.5
+      0.0,
+      14.0
     ],
     "source": "art/headland-light.webp",
     "preview": "browser/previews/en/FILMHI/ABFries.webm",
     "poster": "browser/previews/en/FILMHI/ABFries.png",
     "file": "english-overlay/FILMHI/ABFries.avi",
-    "sha256": "d3b1ad47949648ebc3b95dcc1dd95d0d9c90eca9892bc7accf1d0fc57e47ced8"
+    "sha256": "6a126b57b7e2f73657cd0335e15d8f494e80552a650f8fdf0b0a01ffb90509bb"
   },
   {
     "path": "FILMHI/ABHurry.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      1.5,
-      5.25
+      0.0,
+      10.0
     ],
     "source": "art/turning-tide.webp",
     "preview": "browser/previews/en/FILMHI/ABHurry.webm",
     "poster": "browser/previews/en/FILMHI/ABHurry.png",
     "file": "english-overlay/FILMHI/ABHurry.avi",
-    "sha256": "97eed16e78f047ec15ddd5d0c6d8c2a7fa8f0aa4c03275c79d95fc4403e7addd"
+    "sha256": "e805020c8dae682e4c16fbe360655ed1ad78f6eb5f045fe218d38b8645acb5b6"
   },
   {
     "path": "FILMHI/ABPRWund.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      12.0,
-      15.0
+      0.0,
+      23.0
     ],
     "source": "art/word-travels.webp",
     "preview": "browser/previews/en/FILMHI/ABPRWund.webm",
     "poster": "browser/previews/en/FILMHI/ABPRWund.png",
     "file": "english-overlay/FILMHI/ABPRWund.avi",
-    "sha256": "f6c1f33c84bc78dfa3d8c63b89b7ba39763bbdc3c338c21cb13f770bf25c0742"
+    "sha256": "7657a1fc37fcae9271f8254f7f63d42231532b9ef8c235dc921beaa477b96ae8"
   },
   {
     "path": "FILMLO/ABBBonly.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      2.1,
-      6.5
+      0.0,
+      12.0
     ],
     "source": "art/pier-cafe.webp",
     "preview": "browser/previews/en/FILMLO/ABBBonly.webm",
     "poster": "browser/previews/en/FILMLO/ABBBonly.png",
     "file": "english-overlay/FILMLO/ABBBonly.avi",
-    "sha256": "9a8961da2168c3e443c1cfea88067151f8ea4898f10557caa331c29747afccf0"
+    "sha256": "b0160656c56252adab9ae0b11b9436d14816b50500bcfac520bf0441183b097b"
   },
   {
     "path": "FILMLO/ABCamper.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      8.0,
-      11.2
+      0.0,
+      14.0
     ],
     "source": "art/dune-camp.webp",
     "preview": "browser/previews/en/FILMLO/ABCamper.webm",
     "poster": "browser/previews/en/FILMLO/ABCamper.png",
     "file": "english-overlay/FILMLO/ABCamper.avi",
-    "sha256": "1a1f50e9d43f5a901b7f68714cb6cd186e4401f467116bd1933f395cfa70f22d"
+    "sha256": "7a1eb2e574a3a9c2fd58233e92e9f57eb0191781d855c862ed5d623f3ecfe9e7"
   },
   {
     "path": "FILMLO/ABChalle.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      8.5,
-      11.6
+      0.0,
+      14.0
     ],
     "source": "art/far-shore.webp",
     "preview": "browser/previews/en/FILMLO/ABChalle.webm",
     "poster": "browser/previews/en/FILMLO/ABChalle.png",
     "file": "english-overlay/FILMLO/ABChalle.avi",
-    "sha256": "686675c91be652d8fb0887b1c30e86ea9bb4749dfc3dda356c33c57a22b65d4e"
+    "sha256": "20b45d9e079de01140b2a771f4c332790f3af3d3a485b0cc4bb7920c6d7a420f"
   },
   {
     "path": "FILMLO/ABFries.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      1.8,
-      4.5
+      0.0,
+      14.0
     ],
     "source": "art/headland-light.webp",
     "preview": "browser/previews/en/FILMLO/ABFries.webm",
     "poster": "browser/previews/en/FILMLO/ABFries.png",
     "file": "english-overlay/FILMLO/ABFries.avi",
-    "sha256": "d3b1ad47949648ebc3b95dcc1dd95d0d9c90eca9892bc7accf1d0fc57e47ced8"
+    "sha256": "6a126b57b7e2f73657cd0335e15d8f494e80552a650f8fdf0b0a01ffb90509bb"
   },
   {
     "path": "FILMLO/ABHurry.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      1.5,
-      5.25
+      0.0,
+      10.0
     ],
     "source": "art/turning-tide.webp",
     "preview": "browser/previews/en/FILMLO/ABHurry.webm",
     "poster": "browser/previews/en/FILMLO/ABHurry.png",
     "file": "english-overlay/FILMLO/ABHurry.avi",
-    "sha256": "97eed16e78f047ec15ddd5d0c6d8c2a7fa8f0aa4c03275c79d95fc4403e7addd"
+    "sha256": "e805020c8dae682e4c16fbe360655ed1ad78f6eb5f045fe218d38b8645acb5b6"
   },
   {
     "path": "FILMLO/ABPRWund.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original multishot animated ending scene with a Blender cutaway and scene audio, Cinepak and MS ADPCM",
+    "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "insert": [
-      12.0,
-      15.0
+      0.0,
+      23.0
     ],
     "source": "art/word-travels.webp",
     "preview": "browser/previews/en/FILMLO/ABPRWund.webm",
     "poster": "browser/previews/en/FILMLO/ABPRWund.png",
     "file": "english-overlay/FILMLO/ABPRWund.avi",
-    "sha256": "f6c1f33c84bc78dfa3d8c63b89b7ba39763bbdc3c338c21cb13f770bf25c0742"
+    "sha256": "7657a1fc37fcae9271f8254f7f63d42231532b9ef8c235dc921beaa477b96ae8"
   },
   {
     "path": "INSTALL.ICO",
@@ -12797,169 +12790,153 @@
     "path": "FILMHI/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "introShots": [
       [
         0.0,
-        "cinema/estuary"
-      ],
-      [
-        4.25,
-        "cinema/sailing"
+        "cinema/solar"
       ],
       [
         9.0,
-        "cinema/reef"
+        "cinema/eclipse"
       ],
       [
         14.8,
-        "cinema/lagoon"
+        "cinema/corona"
       ],
       [
         20.6,
-        "cinema/terrace"
-      ],
-      [
-        24.85,
-        "cinema/ferry"
+        "cinema/starlight"
       ],
       [
         29.1,
-        "cinema/coastal_title"
+        "cinema/solar_title"
       ]
     ],
-    "source": "art/cinema/estuary.webp",
+    "source": "art/cinema/solar.webp",
     "preview": "browser/previews/en/FILMHI/Sunflow.webm",
     "poster": "browser/previews/en/FILMHI/Sunflow.png",
     "file": "english-overlay/FILMHI/Sunflow.avi",
-    "sha256": "6ef3625bd37e14f379605e0a8a958058c7b6d355380d864376ee51503e743e2d"
+    "sha256": "1054fdd6ad96a0ef399d3a9832fc93ce454f7fb2089b22b77aa575cf4ecb93db"
   },
   {
     "path": "FILMHI/Titel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "introShots": [
       [
         0.0,
-        "cinema/aerial"
+        "cinema/horizon"
       ],
       [
         5.75,
-        "cinema/port"
+        "cinema/pilot"
       ],
       [
         11.0,
-        "cinema/grass_strip"
+        "cinema/approach"
       ],
       [
         16.5,
-        "cinema/flyby"
+        "cinema/lookout"
       ],
       [
         24.0,
-        "cinema/crossing"
+        "cinema/bank"
       ],
       [
         28.5,
-        "cinema/terrace"
+        "cinema/beach"
       ],
       [
         33.0,
-        "cinema/airstrip_title"
+        "cinema/arrival_title"
       ]
     ],
-    "source": "art/cinema/aerial.webp",
+    "source": "art/cinema/horizon.webp",
     "preview": "browser/previews/en/FILMHI/Titel.webm",
     "poster": "browser/previews/en/FILMHI/Titel.png",
     "file": "english-overlay/FILMHI/Titel.avi",
-    "sha256": "3ff24a8ea077e710f5a089d8e68e50c560d77accdba31c4d421aa954ae4311d4"
+    "sha256": "b29f46e44930843e3d69cb0baf534bec7d53228fc945cac12c03480250c6cee7"
   },
   {
     "path": "FILMLO/Sunflow.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "introShots": [
       [
         0.0,
-        "cinema/estuary"
-      ],
-      [
-        4.25,
-        "cinema/sailing"
+        "cinema/solar"
       ],
       [
         9.0,
-        "cinema/reef"
+        "cinema/eclipse"
       ],
       [
         14.8,
-        "cinema/lagoon"
+        "cinema/corona"
       ],
       [
         20.6,
-        "cinema/terrace"
-      ],
-      [
-        24.85,
-        "cinema/ferry"
+        "cinema/starlight"
       ],
       [
         29.1,
-        "cinema/coastal_title"
+        "cinema/solar_title"
       ]
     ],
-    "source": "art/cinema/estuary.webp",
+    "source": "art/cinema/solar.webp",
     "preview": "browser/previews/en/FILMLO/Sunflow.webm",
     "poster": "browser/previews/en/FILMLO/Sunflow.png",
     "file": "english-overlay/FILMLO/Sunflow.avi",
-    "sha256": "6ef3625bd37e14f379605e0a8a958058c7b6d355380d864376ee51503e743e2d"
+    "sha256": "1054fdd6ad96a0ef399d3a9832fc93ce454f7fb2089b22b77aa575cf4ecb93db"
   },
   {
     "path": "FILMLO/Titel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Blender cinematic and original score, Cinepak and MS ADPCM",
+    "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
     "introShots": [
       [
         0.0,
-        "cinema/aerial"
+        "cinema/horizon"
       ],
       [
         5.75,
-        "cinema/port"
+        "cinema/pilot"
       ],
       [
         11.0,
-        "cinema/grass_strip"
+        "cinema/approach"
       ],
       [
         16.5,
-        "cinema/flyby"
+        "cinema/lookout"
       ],
       [
         24.0,
-        "cinema/crossing"
+        "cinema/bank"
       ],
       [
         28.5,
-        "cinema/terrace"
+        "cinema/beach"
       ],
       [
         33.0,
-        "cinema/airstrip_title"
+        "cinema/arrival_title"
       ]
     ],
-    "source": "art/cinema/aerial.webp",
+    "source": "art/cinema/horizon.webp",
     "preview": "browser/previews/en/FILMLO/Titel.webm",
     "poster": "browser/previews/en/FILMLO/Titel.png",
     "file": "english-overlay/FILMLO/Titel.avi",
-    "sha256": "6880ae7875427b23889ba4eeed3a0d4f161b2cd97c81700a825ab57de2dc3278"
+    "sha256": "475bb3247fb049324f3677fc1b4417f407fa0ea1955bcf1feaf81781cf5a8682"
   },
   {
     "path": "README.TXT",

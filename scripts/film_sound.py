@@ -11,8 +11,7 @@ from typing import NamedTuple
 
 from film_timing import duration
 from interface_sounds import SAMPLE_RATE, finish_effect
-from island_sounds import island_sound, mix, surf_noise
-from transport_sounds import transport_sound
+from island_sounds import mix, surf_noise
 
 
 class Cue(NamedTuple):
@@ -32,141 +31,141 @@ class Scene:
     level: float = -22.
     style: str = "guitar"
 
+def on_take(name: str, *cues: Cue) -> tuple[Cue, ...]:
+    """Convert Blender pose fractions to seconds in the 16 fps game edit."""
+    last_frame = duration(name) - 1 / 16
+    return tuple(cue._replace(time=cue.time * last_frame) for cue in cues)
+
+
 SCENES = {
     "abbbonly": Scene(
-        surf=.42, crowd=.38, notes=(60, 64, 67, 69),
-        cues=(Cue(2.1, "wood", .36), Cue(2.17, "clink", .22), Cue(4., "pour", .54, 2.0),
-              Cue(8.4, "clink", .42), Cue(10., "wood", .19))),
+        wind=.20, crowd=.17, notes=(60, 64, 67, 69),
+        cues=on_take("abbbonly", Cue(0., "roadster", .41, 10.7), Cue(.32, "footsteps", .16, 2.2),
+                     Cue(.61, "chirp", .16), Cue(.82, "cloth", .14, .88))),
     "abcamper": Scene(
-        wind=.38, surf=.19, crowd=.21, notes=(55, 59, 62, 69),
-        cues=(Cue(.7, "chirp", .11), Cue(2.4, "tick", .32), Cue(2.46, "fire", .38, 10.9),
-              Cue(5.3, "cloth", .25, .8), Cue(8., "footsteps", .21, 2.), Cue(9., "engine", .12, 3.5))),
+        wind=.45, surf=.21, crowd=.08, notes=(55, 59, 62, 69),
+        cues=on_take("abcamper", Cue(.025, "breath", .18, 1.32), Cue(.10, "cloth", .25, 2.4),
+                     Cue(.23, "chirp", .25), Cue(.48, "insect", .145, 3.8),
+                     Cue(.63, "gull", .15), Cue(.88, "chirp", .18))),
     "abchalle": Scene(
-        surf=.50, wind=.51, notes=(57, 61, 64, 69), style="keys",
-        cues=(Cue(.02, "flyby", .80, 4.65), Cue(3.25, "cloth", .31, .8),
-              Cue(4.2, "engine", .28, 5.4), Cue(7.6, "chirp", .12), Cue(10.6, "splash", .18))),
+        surf=.44, wind=.33, crowd=.20, notes=(57, 61, 64, 69), style="keys",
+        cues=on_take("abchalle", Cue(.06, "voice", .28, 1.2), Cue(.22, "wood", .27),
+                     Cue(.29, "cloth", .31, 1.22), Cue(.47, "voice", .47, 2.15),
+                     Cue(.73, "wood", .16), Cue(.9, "gull", .14))),
     "abende": Scene(
-        surf=.68, wind=.23, notes=(55, 59, 62, 67), style="keys",
-        cues=(Cue(1.3, "chirp", .14), Cue(3.65, "splash", .27), Cue(4.98, "engine", .50, 6.7),
-              Cue(6.2, "nebel48b", .94), Cue(7.53, "splash", .27), Cue(10.37, "splash", .31),
-              Cue(13.1, "chirp", .12), Cue(14.5, "splash", .19))),
+        surf=.58, wind=.29, notes=(55, 59, 62, 67), style="keys",
+        cues=on_take("abende", Cue(0., "propeller", .63, 16.8), Cue(.07, "rattle", .14),
+                     Cue(.18, "cloth", .15, .73), Cue(.42, "flyby", .27, 8.1))),
     "abfries": Scene(
-        surf=.85, wind=.57, notes=(55, 60, 62, 67),
-        cues=(Cue(1., "splash", .33), Cue(3.3, "engine", .45, 5.8), Cue(4.12, "splash", .44),
-              Cue(6.65, "splash", .34), Cue(8.44, "splash", .24), Cue(10.4, "gull", .38),
-              Cue(12.3, "splash", .29))),
+        surf=.12, wind=.43, notes=(55, 60, 62, 67),
+        cues=on_take("abfries", Cue(.09, "chirp", .15), Cue(.28, "cloth", .22, 1.6),
+                     Cue(.40, "clink", .17), Cue(.43, "cow", .49, 1.45), Cue(.58, "footsteps", .24, .74),
+                     Cue(.72, "breath", .24, 1.), Cue(.89, "chirp", .17))),
     "abgeld": Scene(
-        surf=.18, crowd=.19, notes=(60, 64, 67, 72), style="keys",
-        cues=(Cue(2.2, "drawer", .51, .46), Cue(4.8, "coins", .49), Cue(5.2, "coins", .30),
-              Cue(9.2, "paper", .41, .75), Cue(12., "paper", .31, .5), Cue(12.19, "payedit2", .44),
-              Cue(13.4, "wood", .18))),
+        surf=.08, wind=.19, notes=(60, 64, 67, 72), style="keys",
+        cues=on_take("abgeld", Cue(.09, "footsteps", .31, 2.65), Cue(.40, "wood", .50),
+                     Cue(.535, "wood", .64), Cue(.684, "coin_splash", .85),
+                     Cue(.805, "coin_splash", .34), Cue(.94, "coins", .18))),
     "abhurry": Scene(
-        wind=.23, notes=(50, 57, 62, 65), style="keys",
-        cues=tuple(Cue(.34 + beat, "tick", .29 if beat % 2 else .40) for beat in range(10))
-        + (Cue(2., "paper", .22, 1.9), Cue(5.5, "paper", .47, .52), Cue(6.5, "bell", .71),
-           Cue(7.5, "cloth", .32, .75))),
+        wind=.07, notes=(50, 57, 62, 65), style="keys",
+        cues=on_take("abhurry", Cue(.06, "radio", .12, .64), Cue(.12, "voice", .37, 1.45),
+                     Cue(.31, "pencil", .28, 1.8), Cue(.46, "voice", .44, 2.0),
+                     Cue(.75, "pencil", .32, 1.6), Cue(.94, "wood", .18))),
     "ableute": Scene(
-        surf=.19, crowd=.62, notes=(57, 60, 64, 67), style="dance", level=-20.,
-        cues=(Cue(2.0, "cloth", .22, 2.5), Cue(5.1, "footsteps", .19, 1.2), Cue(7.8, "clink", .22),
-              Cue(9.1, "clap", .53, 2.), Cue(9.16, "cheer", .49, 1.8),
-              Cue(11.6, "clap", .68, 2.75), Cue(11.63, "cheer", .65, 2.6))),
+        surf=.52, wind=.29, crowd=.25, notes=(57, 60, 64, 67), style="dance", level=-20.,
+        cues=on_take("ableute", Cue(.05, "cloth", .16, 1.5), Cue(.20, "gull", .17),
+                     Cue(.25, "flyby", .62, 5.8), Cue(.42, "voice", .32, 1.7),
+                     Cue(.85, "cloth", .19, .82))),
     "abluxus": Scene(
-        surf=.34, crowd=.19, notes=(57, 61, 64, 71),
-        cues=(Cue(3.03, "cloth", .15, 1.7), Cue(6.1, "clink", .53), Cue(6.19, "clink", .24),
-              Cue(8.4, "sip", .28, .65), Cue(12.4, "clink", .40), Cue(14.1, "wood", .16))),
+        surf=.08, wind=.22, crowd=.11, notes=(57, 61, 64, 71),
+        cues=on_take("abluxus", Cue(0., "roadster", .66, 15.2), Cue(.22, "engine", .26, 10.9),
+                     Cue(.35, "cloth", .15, 1.45), Cue(.83, "footsteps", .13, 1.6))),
     "aboeko": Scene(
-        surf=.43, wind=.33, notes=(55, 59, 62, 69), style="keys",
-        cues=(Cue(1.3, "chirp", .22), Cue(2., "insect", .34, 2.), Cue(4.44, "chirp", .23),
-              Cue(6.3, "splash", .51), Cue(8.2, "insect", .21, .65), Cue(9.1, "chirp", .27),
-              Cue(10.52, "gull", .24), Cue(11.2, "chirp", .17))),
+        surf=.54, wind=.31, notes=(55, 59, 62, 69), style="keys",
+        cues=on_take("aboeko", Cue(.025, "chirp", .24), Cue(.16, "insect", .16, 2.1),
+                     Cue(.31, "cloth", .19, 1.2), Cue(.49, "voice", .24, 1.76),
+                     Cue(.70, "gull", .21), Cue(.86, "chirp", .15))),
     "abpleite": Scene(
-        surf=.17, wind=.46, notes=(50, 53, 57, 60), style="keys", level=-23.,
-        cues=(Cue(.05, "rain", .55, 13.8), Cue(3.2, "paper", .44, .82),
-              Cue(5.1, "paper", .35, 1.6), Cue(6.57, "splash", .19), Cue(8.2, "thunder", .61, 2.9),
-              Cue(10.1, "cloth", .28, 1.3), Cue(12.5, "splash", .16))),
+        surf=.56, wind=.37, notes=(50, 53, 57, 60), style="keys", level=-23.,
+        cues=on_take("abpleite", Cue(.08, "cloth", .23, 1.25), Cue(.25, "sigh", .36, .89),
+                     Cue(.42, "cloth", .15, .94), Cue(.62, "bell", .29),
+                     Cue(.73, "coins", .32), Cue(.88, "clink", .15))),
     "abprwund": Scene(
-        surf=.22, crowd=.27, notes=(60, 64, 69, 71), style="keys",
-        cues=(Cue(1.7, "paper", .18, .43), Cue(2., "voice", .56, 4.), Cue(6.8, "clink", .23),
-              Cue(8., "voice", .51, 4.), Cue(12., "flyby", .34, 3.), Cue(15., "voice", .46, 3.),
-              Cue(19.15, "radio", .24, 1.1), Cue(20.05, "tick", .23))),
+        surf=.20, wind=.46, crowd=.16, notes=(60, 64, 69, 71), style="keys",
+        cues=on_take("abprwund", Cue(.04, "footsteps", .26, 2.2), Cue(.16, "voice", .40, 2.2),
+                     Cue(.35, "cloth", .20, 1.32), Cue(.49, "voice", .31, 1.9),
+                     Cue(.72, "gull", .15), Cue(.9, "chirp", .18))),
     "abrente": Scene(
-        surf=.56, wind=.34, notes=(55, 59, 62, 67),
-        cues=(Cue(2., "engine", .23, 4.7), Cue(2.6, "gull", .31), Cue(5.5, "chirp", .25),
-              Cue(7.3, "cloth", .18, 1.2), Cue(9.3, "splash", .21), Cue(11.4, "cloth", .16, 1.1),
-              Cue(13.1, "clink", .27), Cue(14.4, "sip", .23, .73), Cue(15.1, "wood", .22))),
+        surf=.22, wind=.36, notes=(55, 59, 62, 67),
+        cues=on_take("abrente", Cue(.08, "wood", .31), Cue(.14, "creak", .20, 10.6),
+                     Cue(.26, "cloth", .22, 1.15), Cue(.48, "wood", .22),
+                     Cue(.72, "cloth", .32, 1.24), Cue(.81, "clink", .19), Cue(.89, "chirp", .16))),
     "absurfer": Scene(
         surf=1.12, wind=.57, notes=(55, 58, 62, 65), level=-19.,
-        cues=(Cue(.9, "splash", .24), Cue(2.65, "breaker", .56, 1.55), Cue(3.6, "splash", .94),
-              Cue(4.25, "splash", .43), Cue(6.45, "breaker", .62, 1.6), Cue(7.4, "splash", 1.0),
-              Cue(8.12, "splash", .38))),
+        cues=on_take("absurfer", Cue(.10, "flyby", .33, 3.4), Cue(.21, "breaker", .54, 1.55),
+                     Cue(.31, "splash", .91), Cue(.40, "splash", .57), Cue(.49, "splash", .79),
+                     Cue(.63, "breaker", .53, 1.58), Cue(.71, "splash", .39))),
     "haitauch": Scene(
-        surf=.19, notes=(43, 50, 53, 57), style="keys",
-        cues=(Cue(.05, "underwater", .61, 7.92), Cue(.47, "bubbles", .38), Cue(1.85, "bubbles", .29),
-              Cue(3.5, "splash", .45), Cue(3.56, "bubbles", .86), Cue(4.6, "splash", .58),
-              Cue(5.2, "bubbles", .45), Cue(6.26, "bubbles", .30), Cue(7.35, "splash", .44),
-              Cue(7.41, "bubbles", .63))),
+        surf=.62, wind=.26, notes=(43, 50, 53, 57), style="keys",
+        cues=on_take("haitauch", Cue(.12, "footsteps", .38, 2.8), Cue(.31, "cloth", .26, .75),
+                     Cue(.559, "splash", .91), Cue(.62, "bubbles", .40),
+                     Cue(.65, "underwater", .28, 1.8))),
     "miss": Scene(
-        surf=.11, crowd=.64, notes=(60, 64, 67, 72), style="dance", level=-20.,
-        cues=(Cue(.5, "footsteps", .24, .9), Cue(2.05, "clap", .32, .74), Cue(3.10, "camera", .55),
-              Cue(3.42, "camera", .41), Cue(3.9, "camera", .57), Cue(4.45, "clap", .75, 1.45),
-              Cue(4.49, "cheer", .59, 1.4))),
+        surf=.43, crowd=.14, notes=(60, 64, 67, 72), style="dance", level=-20.,
+        cues=on_take("miss", Cue(.12, "cloth", .22, .92), Cue(.27, "camera", .63),
+                     Cue(.43, "camera", .58), Cue(.61, "kiss", .35),
+                     Cue(.66, "camera", .53), Cue(.81, "camera", .48))),
     "oel": Scene(
-        surf=.83, wind=.33, notes=(48, 55, 58, 62), style="keys",
-        cues=(Cue(.46, "engine", .48, 7.5), Cue(2.3, "gull", .23), Cue(4.35, "nebel48b", .39),
-              Cue(5., "drawer", .38, .64), Cue(5.56, "splash", .43), Cue(6., "pump", .55, 9.63),
-              Cue(6.76, "bubbles", .43), Cue(9.08, "splash", .52), Cue(11.7, "bubbles", .45),
-              Cue(12.3, "splash", .41), Cue(15.05, "drawer", .34, .83), Cue(16.2, "splash", .26))),
+        surf=.23, wind=.34, notes=(48, 55, 58, 62), style="keys",
+        cues=on_take("oel", Cue(.05, "gull", .19), Cue(.22, "clink", .29),
+                     Cue(.31, "cloth", .16, .91), Cue(.51, "footsteps", .37, 6.12),
+                     Cue(.66, "rattle", .24), Cue(.85, "clink", .16))),
     "piranhas": Scene(
-        surf=.43, crowd=.19, notes=(48, 51, 55, 61), style="keys",
-        cues=(Cue(1.6, "cloth", .22, .7), Cue(2.1, "splash", .81), Cue(2.21, "rattle", .37),
-              Cue(4.8, "splash", .86), Cue(4.89, "rattle", .39), Cue(5.1, "bubbles", .48),
-              Cue(7.25, "splash", .97), Cue(7.42, "rattle", .49), Cue(8.59, "splash", .26))),
+        surf=.23, crowd=.12, notes=(48, 51, 55, 61), style="keys",
+        cues=on_take("piranhas", Cue(.12, "footsteps", .35, 1.28), Cue(.38, "rattle", .28),
+                     Cue(.486, "splash", .34), Cue(.65, "cloth", .34, .49),
+                     Cue(.815, "splash", .92), Cue(.89, "bubbles", .42))),
     "pleite": Scene(
-        wind=.40, notes=(48, 51, 55, 62), style="keys", level=-23.,
-        cues=(Cue(.6, "tick", .35), Cue(.77, "tick", .31), Cue(1.02, "paper", .34, .57),
-              Cue(2.15, "shutter", .65, .86), Cue(3.25, "paper", .37, .74),
-              Cue(4.45, "cloth", .23, .58), Cue(4.52, "sigh", .34, .78))),
+        surf=.40, wind=.33, notes=(48, 51, 55, 62), style="keys", level=-23.,
+        cues=on_take("pleite", Cue(.08, "cloth", .28, .83), Cue(.32, "voice", .25, .91),
+                     Cue(.47, "cloth", .22, .75), Cue(.68, "sigh", .36, .82),
+                     Cue(.82, "cloth", .26, .63))),
     "ratten": Scene(
-        wind=.32, notes=(53, 56, 60, 62),
-        cues=(Cue(1., "scurry", .63, 1.4), Cue(3.5, "squeak", .29), Cue(3.76, "squeak", .21),
-              Cue(5.1, "scurry", .73, 1.3), Cue(5.17, "wood", .55), Cue(6.9, "scurry", .67, .63),
-              Cue(8.95, "scurry", .84, 1.45), Cue(9.24, "squeak", .35), Cue(9.35, "scurry", .76, 1.33),
-              Cue(10.2, "rattle", .28))),
+        wind=.24, notes=(53, 56, 60, 62),
+        cues=on_take("ratten", Cue(.12, "footsteps", .34, 4.1), Cue(.41, "cloth", .20, .72),
+                     Cue(.54, "wood", .40), Cue(.58, "scurry", .72, 1.58),
+                     Cue(.64, "squeak", .29), Cue(.73, "scurry", .74, 1.4),
+                     Cue(.83, "squeak", .33), Cue(.84, "scurry", .69, 1.3))),
     "saufbier": Scene(
-        crowd=.55, wind=.19, notes=(55, 59, 62, 65),
-        cues=(Cue(1.25, "wood", .41), Cue(3.25, "clink", .68), Cue(3.45, "pour", .41, 1.0),
-              Cue(4.6, "sip", .38, .9), Cue(6.7, "wood", .50), Cue(6.71, "clink", .28),
-              Cue(8.15, "laugh", .56, 1.2))),
+        crowd=.23, wind=.27, notes=(55, 59, 62, 65),
+        cues=on_take("saufbier", Cue(.13, "wood", .33), Cue(.30, "cloth", .21, .65),
+                     Cue(.42, "sip", .39, .69), Cue(.58, "sip", .35, .62),
+                     Cue(.71, "clink", .38), Cue(.80, "wood", .45), Cue(.87, "laugh", .41, .88))),
     "spreng": Scene(
-        wind=.31, notes=(43, 46, 50, 55), style="keys", level=-20.,
-        cues=(Cue(2.3, "tick", .26), Cue(4.1, "footsteps", .32, 1.5),
-              Cue(5.34, "wire", .23, .68), Cue(6.2, "exploku2", 1.2), Cue(6.23, "thunder", .88, 3.4),
-              Cue(6.65, "debris", .78, 1.55), Cue(8.25, "debris", .32, 1.4),
-              Cue(10.3, "debris", .55, 1.45), Cue(11., "thunder", .24, 1.87))),
+        wind=.13, notes=(43, 46, 50, 55), style="keys", level=-20.,
+        cues=on_take("spreng", Cue(.035, "footsteps", .48, 5.5), Cue(.44, "cloth", .30, 1.38),
+                     Cue(.615, "case", .61), Cue(.65, "wood", .24),
+                     Cue(.72, "footsteps", .34, 2.85))),
     "stink": Scene(
-        wind=.47, crowd=.23, notes=(50, 53, 57, 59),
-        cues=(Cue(1.5, "sigh", .42, .67), Cue(3.5, "cloth", .32, .58), Cue(4.4, "cloth", .40, .45),
-              Cue(5.2, "cloth", .36, .52), Cue(6.65, "footsteps", .31, .62),
-              Cue(8.5, "cloth", .43, .82), Cue(9.05, "chirp", .16))),
+        wind=.27, notes=(50, 53, 57, 59),
+        cues=on_take("stink", Cue(.10, "footsteps", .37, 3.56), Cue(.44, "cloth", .32, .85),
+                     Cue(.52, "creak", .47, 1.32), Cue(.65, "sigh", .43, .91),
+                     Cue(.73, "cloth", .32, .73), Cue(.82, "footsteps", .33, 1.2))),
     "surfwm": Scene(
-        surf=1.02, wind=.48, crowd=.33, notes=(57, 60, 64, 67), level=-20.,
-        cues=(Cue(1.9, "breaker", .55, 1.6), Cue(2.9, "splash", .89), Cue(3.44, "clap", .32, .98),
-              Cue(4.6, "breaker", .62, 1.6), Cue(5.6, "splash", 1.), Cue(6.22, "clap", .62, 1.7),
-              Cue(6.3, "cheer", .57, 1.6))),
+        surf=1.02, wind=.48, notes=(57, 60, 64, 67), level=-20.,
+        cues=on_take("surfwm", Cue(.08, "gull", .24), Cue(.31, "breaker", .55, 1.6),
+                     Cue(.51, "splash", .67), Cue(.63, "breaker", .72, 1.85),
+                     Cue(.79, "splash", .92), Cue(.88, "splash", .57))),
     "tennis": Scene(
-        crowd=.30, wind=.25, notes=(57, 61, 64, 69),
-        cues=tuple(Cue(time, "racket", level) for time, level in (
-            (1.30, .66), (2.52, .61), (3.72, .68), (4.62, .67), (5.78, .72),
-            (6.96, .64), (8.26, .82)))
-        + tuple(Cue(time, "bounce", .44) for time in (1.98, 3.15, 4.22, 5.24, 6.4, 7.58, 9.1))
-        + (Cue(6.5, "footsteps", .27, .45), Cue(9.4, "clap", .72, 2.4),
-           Cue(9.53, "cheer", .51, 2.28))),
+        crowd=.13, wind=.34, notes=(57, 61, 64, 69),
+        cues=on_take("tennis", Cue(.07, "chirp", .20), Cue(.38, "cloth", .19, .7),
+                     Cue(.653, "footsteps", .27, .53), Cue(.729, "cloth", .44, .63),
+                     Cue(.755, "case", .60), Cue(.78, "sigh", .35, .63))),
     "tuschel": Scene(
-        crowd=.63, wind=.21, notes=(55, 58, 62, 65), style="keys",
-        cues=(Cue(2., "camera", .45), Cue(3.05, "camera", .39), Cue(4.2, "cloth", .35, .65),
-              Cue(5., "voice", .62, 3.5), Cue(10.05, "camera", .54), Cue(10.4, "camera", .38),
-              Cue(11.25, "voice", .54, 3.1), Cue(15.5, "cloth", .29, .85),
-              Cue(16.6, "camera", .47))),
+        wind=.16, notes=(55, 58, 62, 65), style="keys",
+        cues=on_take("tuschel", Cue(.095, "cloth", .25, .76), Cue(.16, "whisper", .50, 2.18),
+                     Cue(.40, "pencil", .34, 1.73), Cue(.52, "whisper", .42, .80),
+                     Cue(.64, "pencil", .29, 1.96), Cue(.81, "paper", .23, .66))),
 }
 
 
@@ -200,7 +199,7 @@ def conversation(signal: list[float], cue: Cue, rng: Random) -> None:
         gain = cue.level * rng.uniform(.55, .90)
         inflection = rng.uniform(-.08, .09)
         phase = rng.uniform(0., tau)
-        voiced = rng.uniform(.018, .057) if cue.sound != "sigh" else 0.
+        voiced = 0. if cue.sound in {"sigh", "whisper", "breath"} else rng.uniform(.018, .057)
         fast = slow = mouth = throat = 0.
         vowel_drive = 2. * sin(pi * vowel / SAMPLE_RATE)
         formant_drive = 2. * sin(pi * formant / SAMPLE_RATE)
@@ -250,28 +249,6 @@ def bubbles(signal: list[float], cue: Cue, rng: Random) -> None:
         mix(signal, onset, duration, bubble)
 
 
-def applause(signal: list[float], cue: Cue, rng: Random) -> None:
-    for _ in range(7):
-        onset = cue.time + rng.uniform(0., .20)
-        pace = rng.uniform(.13, .21)
-        for _ in range(max(2, round((cue.length or .83) / pace + rng.uniform(-1.8, .2)))):
-            level = cue.level * rng.uniform(.06, .16)
-            tone = rng.uniform(380., 820.)
-            decay = rng.uniform(.012, .029)
-            hand = 0.
-
-            def clap(t: float) -> float:
-                nonlocal hand
-                noise = rng.uniform(-1., 1.)
-                hand += .32 * (noise - hand)
-                contact = (noise - .58 * hand) * exp(-t / .0037)
-                body = .66 * hand + .30 * sin(tau * tone * t)
-                return level * min(1., t / .0011) * (contact + body * exp(-t / decay))
-
-            mix(signal, onset, .105, clap)
-            onset += pace + rng.uniform(-.037, .048)
-
-
 def splash(signal: list[float], cue: Cue, rng: Random) -> None:
     duration = rng.uniform(.62, .89)
     impact = rng.uniform(.045, .083)
@@ -302,7 +279,7 @@ def splash(signal: list[float], cue: Cue, rng: Random) -> None:
 
 def spoken_texture(signal: list[float], cue: Cue, rng: Random) -> None:
     """Suggest syllables, laughs or cheers with breath and formant envelopes."""
-    if cue.sound in {"voice", "sigh"}:
+    if cue.sound in {"voice", "sigh", "whisper", "breath"}:
         for guest in range(3 if cue.sound == "voice" else 1):
             delay = guest * rng.uniform(.12, .27)
             conversation(signal, Cue(cue.time + delay, cue.sound, cue.level * (.23 if not guest else .098),
@@ -311,11 +288,12 @@ def spoken_texture(signal: list[float], cue: Cue, rng: Random) -> None:
     until = cue.time + cue.length
     onset = cue.time
     while onset < until:
-        pitch = rng.uniform(173., 294.)
-        span = min(until - onset, rng.uniform(.10, .38))
-        drift = rng.uniform(-77., 20.)
+        cow = cue.sound == "cow"
+        pitch = rng.uniform(67., 80.) if cow else rng.uniform(173., 294.)
+        span = min(until - onset, rng.uniform(.76, 1.04) if cow else rng.uniform(.10, .38))
+        drift = -16. if cow else rng.uniform(-77., 20.)
         level = cue.level * rng.uniform(.11, .24)
-        vowel = rng.choice(((450., 810.), (695., 1320.), (370., 1480.), (560., 1660.)))
+        vowel = (295., 684.) if cow else rng.choice(((450., 810.), (695., 1320.), (370., 1480.), (560., 1660.)))
         harmonics = tuple(
             (h, (.16 + .72 * exp(-((pitch * h - vowel[0]) / 175) ** 2)
                  + .34 * exp(-((pitch * h - vowel[1]) / 320) ** 2)) / h ** .6)
@@ -334,8 +312,6 @@ def spoken_texture(signal: list[float], cue: Cue, rng: Random) -> None:
         mix(signal, onset, span, syllable)
         pause = rng.uniform(.02, .15)
         onset += span + pause
-    if cue.sound == "cheer" and cue.level > .18:
-        spoken_texture(signal, Cue(cue.time + .13, "cheer", cue.level * .45, cue.length * .83), rng)
 
 
 # Smoothing coefficients separate low pressure, body and surface noise.
@@ -343,23 +319,19 @@ def spoken_texture(signal: list[float], cue: Cue, rng: Random) -> None:
 NOISE_LAYERS = {
     "breaker": (.90, .57, .38, .42, .20, 0.),
     "cloth": (.11, .54, .27, .10, .14, 0.),
-    "debris": (.80, .54, .39, .025, .32, 43.),
-    "drawer": (.43, .54, .37, .025, .075, 103.),
+    "creak": (.20, .51, .41, .08, .13, 133.),
     "engine": (.66, .24, .12, .69, 1.17, 43.),
     "flyby": (.95, .36, .18, 1.24, 1.65, 99.),
     "footsteps": (.65, .47, .32, .04, .18, 49.),
     "insect": (.02, .21, .15, .19, .24, 114.),
     "paper": (.11, .52, .57, .035, .18, 0.),
-    "pour": (.13, .56, .47, .11, .24, 0.),
-    "pump": (.67, .37, .21, .47, .58, 55.),
+    "pencil": (.025, .29, .57, .05, .15, 0.),
+    "propeller": (.86, .37, .15, .47, 1.8, 85.),
     "radio": (.14, .32, .70, .052, .23, 131.),
-    "rain": (.25, .56, .62, .26, .62, 0.),
+    "roadster": (.87, .36, .15, .30, 1.7, 52.),
     "scurry": (.21, .54, .62, .055, .18, 0.),
-    "shutter": (.68, .59, .38, .05, .13, 64.),
     "sip": (.24, .48, .33, .13, .18, 0.),
-    "thunder": (2.1, .31, .09, .072, 1.3, 35.),
     "underwater": (1.5, .23, .08, .37, .55, 29.),
-    "wire": (.05, .41, .43, .05, .12, 155.),
 }
 
 
@@ -368,11 +340,11 @@ def moving_noise(signal: list[float], cue: Cue, rng: Random) -> None:
     phase = rng.uniform(0., tau)
     slow = mid = fast = 0.
     articulations = {
-        "breaker": (1.42, .30), "cloth": (1.1, .13), "debris": (7.25, .74), "drawer": (11.2, .50),
+        "breaker": (1.42, .30), "cloth": (1.1, .13), "creak": (3.7, .72),
         "engine": (22., .29), "flyby": (25., .34), "footsteps": (2.8, .87),
-        "insect": (28., .36), "paper": (1.9, .22), "pour": (2.4, .12), "pump": (15., .55),
-        "radio": (9.7, .78), "rain": (.49, .035), "scurry": (14., .88), "shutter": (19.2, .73),
-        "sip": (3.7, .25), "thunder": (2.1, .47), "underwater": (1.18, .46), "wire": (24., .54),
+        "insect": (28., .36), "paper": (1.9, .22), "pencil": (7.25, .73),
+        "propeller": (36.5, .44), "radio": (9.7, .78), "roadster": (25.7, .36),
+        "scurry": (14., .88), "sip": (3.7, .25), "underwater": (1.18, .46),
     }
     rate, depth = articulations[cue.sound]
     flutter = rng.uniform(.68, 1.31)
@@ -386,7 +358,15 @@ def moving_noise(signal: list[float], cue: Cue, rng: Random) -> None:
         fast += .237 * (noise - fast)
         pulse = (.5 + .5 * sin(tau * rate * t + offset + 1.6 * sin(tau * flutter * t))) ** 2
         edge = sin(pi / 2 * min(1., t / attack, (cue.length - t) / release)) ** 2
-        rate_shift = 1.16 - .44 * t / cue.length if cue.sound == "flyby" else .92 + .12 * pulse
+        progress = t / cue.length
+        if cue.sound == "flyby":
+            rate_shift = 1.16 - .44 * progress
+        elif cue.sound == "propeller":
+            rate_shift = .83 + .53 * sin(pi * .81 * progress) ** 2
+        elif cue.sound == "roadster":
+            rate_shift = .86 + .26 * sin(pi * progress) + .10 * sin(tau * .38 * t)
+        else:
+            rate_shift = .92 + .12 * pulse
         phase += tau * tone * rate_shift / SAMPLE_RATE
         resonance = (.22 * sin(phase) + .085 * sin(phase * 2.01) + .037 * sin(phase * 3.1)) if tone else 0.
         return cue.level * edge * (1 - depth + depth * pulse) * (
@@ -396,50 +376,28 @@ def moving_noise(signal: list[float], cue: Cue, rng: Random) -> None:
     mix(signal, cue.time, cue.length, motion)
 
 
-def campfire(signal: list[float], cue: Cue, rng: Random) -> None:
-    slow = mid = 0.
-
-    def ember(t: float) -> float:
-        nonlocal slow, mid
-        noise = rng.uniform(-1., 1.)
-        slow += .019 * (noise - slow)
-        mid += .125 * (noise - mid)
-        edge = min(1., t / .4, (cue.length - t) / 1.2)
-        return cue.level * edge * (.21 * slow + .096 * (mid - slow))
-
-    mix(signal, cue.time, cue.length, ember)
-    onset = cue.time + .13
-    while onset < cue.time + cue.length - .20:
-        split = rng.random() < .14
-        sparks = rng.randrange(1, 5)
-        for _ in range(sparks):
-            amplitude = cue.level * rng.uniform(.07, .19) * (2.1 if split else 1.)
-            decay = rng.uniform(.003, .019)
-            pitch = rng.uniform(390., 840.) if split else rng.uniform(1250., 3900.)
-            wood = 0.
-
-            def crack(t: float) -> float:
-                nonlocal wood
-                noise = rng.uniform(-1., 1.)
-                wood += .23 * (noise - wood)
-                snap = (noise - .65 * wood) * exp(-t / (decay * .37))
-                return amplitude * min(1., t / .0016) * (
-                    .73 * snap + exp(-t / decay) * (.49 * wood + .12 * sin(tau * pitch * t))
-                )
-
-            mix(signal, onset, decay * 5, crack)
-            onset += rng.uniform(.012, .052)
-        onset += rng.expovariate(2.6 if split else 4.6)
+def coin_splash(signal: list[float], cue: Cue, rng: Random) -> None:
+    splash(signal, Cue(cue.time, "splash", cue.level * .39), rng)
+    for hit in range(22):
+        onset = cue.time + .018 + (hit / 21) ** 1.5 * rng.uniform(.39, .53)
+        pitch = rng.uniform(970., 3460.)
+        level = cue.level * rng.uniform(.06, .15) * exp(-hit / 17)
+        decay = rng.uniform(.026, .085)
+        for delay, echo in ((0., 1.), (.081, .29), (.174, .13), (.298, .059)):
+            mix(signal, onset + delay, decay * 4, lambda t: (
+                level * echo * min(1., t / .0015) * exp(-t / decay)
+                * (.67 * sin(tau * pitch * t) + .24 * sin(tau * pitch * 1.69 * t))
+            ))
 
 
 def foley(signal: list[float], cue: Cue, rng: Random) -> None:
-    if cue.sound == "fire":
-        campfire(signal, cue, rng)
+    if cue.sound == "coin_splash":
+        coin_splash(signal, cue, rng)
         return
     if cue.sound in NOISE_LAYERS:
         moving_noise(signal, cue, rng)
         return
-    if cue.sound in {"cheer", "laugh", "sigh", "voice"}:
+    if cue.sound in {"laugh", "sigh", "voice", "whisper", "breath", "cow"}:
         spoken_texture(signal, cue, rng)
         return
     if cue.sound == "splash":
@@ -448,31 +406,16 @@ def foley(signal: list[float], cue: Cue, rng: Random) -> None:
     if cue.sound == "bubbles":
         bubbles(signal, cue, rng)
         return
-    if cue.sound == "clap":
-        applause(signal, cue, rng)
-        return
-    if cue.sound in {"payedit2", "disco", "exploku2", "nebel48b", "fliegst2"}:
-        synthesize = transport_sound if cue.sound in {"nebel48b", "fliegst2"} else island_sound
-        samples = array("h")
-        samples.frombytes(synthesize(cue.sound, rng.getrandbits(64)))
-        if byteorder == "big":
-            samples.byteswap()
-        start = round(cue.time * SAMPLE_RATE)
-        for index, sample in enumerate(samples[:len(signal) - start]):
-            signal[start + index] += cue.level * sample / 32768
-        return
-
     # Group impacts to build a cluster rather than a single repeated click.
     hits, decay, pitch, resonance = {
         "bell": (1, .194, 1318., .85),
         "camera": (2, .012, 1060., .20),
+        "case": (1, .062, 92., .48),
         "clink": (2, .063, 1820., .67),
         "coins": (7, .044, 2930., .72),
         "gull": (2, .095, 940., .83),
-        "racket": (1, .021, 257., .51),
-        "bounce": (1, .014, 168., .68),
+        "kiss": (1, .021, 574., .20),
         "rattle": (7, .015, 630., .24),
-        "tick": (1, .014, 870., .47),
         "chirp": (3, .035, 1240., .87),
         "squeak": (2, .015, 2180., .53),
         "wood": (1, .029, 139., .49),
@@ -498,15 +441,10 @@ def foley(signal: list[float], cue: Cue, rng: Random) -> None:
                 phase = tau * (tone * t - 14800. * t**2)
                 body = sin(phase) * (.61 + .39 * sin(tau * 154. * t))
                 grain += .44 * (noise - smooth)
-            if cue.sound == "racket":
-                string = .40 * sin(tau * 747. * t) * exp(-t / .020)
-                snap = .86 * noise * exp(-t / .0039)
-                grain = .28 * grain + string + snap
             attack = min(1., t / (.010 if cue.sound == "chirp" else .0012))
             return gain * attack * exp(-t / decay) * (grain * (1. - resonance) + body * resonance)
 
         mix(signal, onset, decay * 5, voice)
-
 
 
 

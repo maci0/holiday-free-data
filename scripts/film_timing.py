@@ -13,14 +13,15 @@ _SECONDS = {
 }
 
 
+STORY_FILMS = tuple(key for key in _SECONDS if key not in {"sunflow", "titel"})
+
+
 ENGLISH_SUNFLOW_SHOTS = {
-    "estuary": 0.,
-    "sailing": 4.25,
-    "reef": 9.,
-    "lagoon": 14.8,
-    "terrace": 20.6,
-    "ferry": 24.85,
-    "coastal_title": 29.1,
+    "solar": 0.,
+    "eclipse": 9.,
+    "corona": 14.8,
+    "starlight": 20.6,
+    "solar_title": 29.1,
 }
 
 

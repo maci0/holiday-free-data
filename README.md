@@ -4,13 +4,13 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
-[Browse the assets](https://maci0.github.io/holiday-free-data/browser/) · [Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Dive into the reef](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
+[Browse the assets](https://maci0.github.io/holiday-free-data/browser/) · [Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Explore the Statue of Liberty](https://maci0.github.io/holiday-free-data/browser/?landmark=35) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
 
 ## In-game screenshots
 
 [![All nine auction landmarks in a clearing at double map scale](screenshots/hd-landmarks-2x-de.png)](screenshots/hd-landmarks-2x-de.png)
 
-The [nine landmarks](art/landmark-renders.webp) share a clearing in the German HD game. Compare the towers, the Sphinx and the stepped [Maya Pyramid](art/pyramid.webp) at [640 × 480](screenshots/landmarks.png), [1280 × 720](screenshots/hd-landmarks-de.png) and [1920 × 1080](screenshots/hd-landmarks-2x-de.png). The staged saves keep the buildings apart so you can see the full footprint of each model. The [Statue of Liberty](scripts/landmark_render.py) holds an inscribed tablet above a stepped granite pedestal. The new model preserves her original placement and mask dimensions.
+The [nine landmarks](art/landmark-renders.webp) share a clearing in the German HD game. Compare [640 × 480](screenshots/landmarks.png), [1280 × 720](screenshots/hd-landmarks-de.png) and [1920 × 1080](screenshots/hd-landmarks-2x-de.png). Open the [Statue of Liberty](https://maci0.github.io/holiday-free-data/browser/?landmark=35) to inspect the torch, crown, inscribed tablet and bronze folds at 8× alongside both game sizes. Each landmark matches the [native width and height](COMPARISON.md#building-dimensions) of its counterpart in both editions.
 
 | [Resort crossing · German · 1920 × 1080](screenshots/hd-resort-de.webp) | [Bay Resort ledger · English · Win32 · 3840 × 2160](screenshots/win32-ledger-4k-en.webp) |
 | --- | --- |
@@ -56,11 +56,11 @@ The [auctioneer](art/auctioneer.webp) calls bids and blinks behind a brass bid p
 
 [Island Dispatch](screenshots/news-en.png) frames the presenter and harbor in curved glass above a recessed headline display and twin speakers. Both windows keep the original control positions. The [resorts](art/resort-renders.webp) have ridged tile roofs, curved awnings, pool steps and pier ladders.
 
-Each of the 18 building reports has a dedicated painting. Compare the [water park](art/news-water-park.webp), [Jungle Club](art/news-canopy-club.webp), [Paradise Hotel](art/news-paradise-hotel.webp) and [Grand Port](art/news-grand-port.webp). The [25 incident panels](art/illustration-sahaigw.webp) include [beach patrol](art/illustration-schaivor.webp) and a [diver with a false fin](art/illustration-sahaitau.webp). The [pool inspection](art/illustration-piranisz.webp) also appears in both sizes of the piranha movie.
+Each of the 18 building reports has a dedicated painting. Compare the [water park](art/news-water-park.webp), [Jungle Club](art/news-canopy-club.webp), [Paradise Hotel](art/news-paradise-hotel.webp) and [Grand Port](art/news-grand-port.webp). The [25 incident panels](art/illustration-sahaigw.webp) include [beach patrol](art/illustration-schaivor.webp) and a [diver with a false fin](art/illustration-sahaitau.webp). Compare the [painted pool inspection](art/illustration-piranisz.webp) with the [underwater shot](https://maci0.github.io/holiday-free-data/browser/?asset=Piranhas.avi&edition=English&bank=FILMHI&t=6).
 
-| [Guest arrivals](art/guest-book.webp) | [Island crown](art/island-crown.webp) | [End of the season](art/resort-bankruptcy.webp) |
+| The pilot | A pool of gold | The Moai |
 | --- | --- | --- |
-| [![The guest register and brass bell](browser/previews/cinema/ableute.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Ableute.avi&t=4) | [![The jeweled crown under fireworks](browser/previews/cinema/abking.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Abking.avi&t=8) | [![A chain and padlock across the hotel gates](browser/previews/cinema/abpleite.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Abpleite.avi&t=4) |
+| [![The pilot in his red monoplane](browser/previews/cinema/pilot.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=English&bank=FILMHI&t=7) | [![A diving board over a pool of coins](browser/previews/cinema/abgeld.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Abgeld.avi&edition=English&bank=FILMHI&t=10) | [![Visitors at the foot of the Moai](browser/previews/cinema/abprwund.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=ABPRWund.avi&edition=English&bank=FILMHI&t=8) |
 
 The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp) in [SVG slot order](art/menu-icons.svg). The [23 toolbar keys](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP) have champagne faces, darker icon edges and [recessed green pressed states](art/toolbar-button.webp). The cabin and hotel use a lower camera angle than their map models. A red car marks rentals. Button sizes and click areas are unchanged.
 
@@ -70,11 +70,13 @@ Compare the [ledger](screenshots/finance-en.png) and [cash chart](screenshots/ca
 
 [Try the bitmap font](https://maci0.github.io/holiday-free-data/browser/?font) at both sizes with the game’s character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) has antialiased outlines. At 12 × 14 pixels, a hooked lowercase l and dotted zero distinguish Il1 and O0. Wider umlaut dots sit above unchanged base letters. Hand-fitted curves and accents keep ß, é, è, à and ç legible. Eight-pixel digits align prices, and two-pixel tails distinguish commas from decimal points.
 
+The [classic Terrace Hotels](screenshots/terrace-hotels.png) and both classic hotel menus show the eight-storey model. The older HD hotel view, HD construction menus, finance windows, overview and challenge results show earlier buildings.
+
 The [German challenge menu](screenshots/hd-challenges-de.png) and [English finance statement](screenshots/hd-finance-en.png) show HD text at 2× on Win16 and Win32 respectively. The HD builds draw TrueType outlines at display resolution and use the bitmap font for symbols and unavailable glyphs. The operating system supplies the typeface and smoothing.
 
 | HD preview · German · 1280 × 720 | HD preview · English · 1280 × 720 |
 | --- | --- |
-| [![Nine landmarks in a clearing with palms and cacti](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Terrace hotels beside the river and crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
+| [![Nine landmarks in a clearing with palms and cacti](screenshots/hd-landmarks-de.png)](screenshots/hd-landmarks-de.png) | [![Earlier Terrace Hotels beside the river and crossroads](screenshots/hd-hotels-en.png)](screenshots/hd-hotels-en.png) |
 | **HD showcase map · Queen’s Resort and Marine Club** | **HD showcase map · Seaside villas and tennis stadium** |
 | [![Queen’s Resort and the Marine Club beside a river bend](screenshots/hd-resort-en.png)](screenshots/hd-resort-en.png) | [![Seaside villas, a tennis stadium, restaurant and boat landing](screenshots/hd-villas-en.png)](screenshots/hd-villas-en.png) |
 
@@ -96,9 +98,9 @@ At 2×, look for Liberty’s tablet, the open ironwork on the Eiffel Tower and t
 | **German edition · Hotel construction** · [Shops in HD](screenshots/hd-construction-de.webp) | **English edition · Island challenges** |
 | [![Terrace hotel preview in the German construction menu](screenshots/construction-de.png)](screenshots/construction-de.png) | [![English scenario list on the start screen](screenshots/scenarios-en.png)](screenshots/scenarios-en.png) |
 | **English edition · Hotel construction** · [HD view](screenshots/hd-construction-en.webp) | **German edition · Sabotage menu** |
-| [![Budget inn preview with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
+| [![Terrace Hotel preview with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
 | **English edition · Terrace hotels** | **English edition · Ferry pier and construction sites** |
-| [![Terrace hotels with rooftop pools and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
+| [![Terrace Hotels with rooftop pergolas and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
 | **English edition · Island hills** | **English edition · Island parks** |
 | [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Flower gardens and a red footbridge over a lily pond](screenshots/island-parks.png)](screenshots/island-parks.png) |
 | **German edition · Sports facilities** | **German edition · Island runway** |
@@ -112,11 +114,11 @@ The four building atlases cover 127 building and visitor entries. [Villas and ho
 
 The Grand Hotel’s windows wrap around its stepped wings. Paved terraces catch the sun above the balconies. Arched windows and shutters break up the port walls in the rear views. At the [airfields](art/airfield-layouts.webp), terminal shadows cross tile boundaries and tire marks darken the touchdown zones.
 
-Curved roof tiles, parasol ribs and folded leaves cast shadows. The hotel pool has a ladder and striped parasols. Tire fenders, planks and mooring posts line the piers. Procedural textures and bump maps add grain to wood, pores to stone and joints to masonry. A sky gradient, roughness maps and clear coats shape reflections on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp).
+Curved roof tiles, parasol ribs and folded leaves cast shadows. The eight-storey Terrace Hotel has recessed balconies, rooftop shade and a pool. Tire fenders, planks and mooring posts line the piers. Procedural textures and bump maps add grain to wood, pores to stone and joints to masonry. A sky gradient, roughness maps and clear coats shape reflections on glass and metal. Browse the [island buildings](art/resort-buildings.webp), [utilities](art/island-services.webp), [restaurants and shops](art/commercial-buildings.webp), [leisure venues](art/leisure-facilities.webp), [landscaping](art/landscape-features.webp), [airfields](art/airfield-terminals.webp), [airports](art/airport-terminals.webp), [bridges](art/bridges.webp), [surf rental](art/surf-rental.webp) and [campsite](art/dune-campsite.webp).
 
-The [nine landmark models](art/landmark-renders.webp) use the same 8K grass and beach textures as the map. Look for the bells behind Pisa’s arcades, the clock faces on Big Ben and the entrance in the earthworks at Stonehenge. The gardens have folded leaves, coral and ivory blossoms and cypresses with individually modeled shoots. The [sports grounds](art/sports-facilities.webp) have tiled pool edges, ladders and woven tennis nets. The [park pond](screenshots/island-parks.png) sits under a red footbridge among lily pads. The [8192 × 3072 port sheet](art/port-renders.webp) supplies five ticket offices, an open pier and two control towers for the [63 airfield and harbor frames](art/flight-harbor-atlas.webp). Their dimensions and shared masks follow the original frame table.
+The [nine landmark models](art/landmark-renders.webp) use the same 8K grass and beach textures as the map. Look for Pisa’s timber braces, the hands on Big Ben’s clocks, Eiffel’s crossed ironwork, the four bronze horses above the Brandenburg Gate and the fallen stones at Stonehenge. The gardens have folded leaves, coral and ivory blossoms and cypresses with individually modeled shoots. The [sports grounds](art/sports-facilities.webp) have tiled pool edges, ladders and woven tennis nets. The [park pond](screenshots/island-parks.png) sits under a red footbridge among lily pads. The [8192 × 3072 port sheet](art/port-renders.webp) supplies five ticket offices, an open pier and two control towers. The [freestanding towers](art/airfield-towers.webp) complete the [63 airfield and harbor frames](art/flight-harbor-atlas.webp). Their dimensions and shared masks follow the original frame table.
 
-The [transport sheet](art/fleet-renders.webp) has 160 transparent 640 × 640 renders. Six road vehicles, three boats, three planes, a helicopter, two cyclists and two windsurfers face eight directions. The boats have curved hulls and individual wakes. Wind fills the yacht’s two sails. The planes have cambered wings and glazed cockpits, the jets recessed fans. The bulldozer moves its tracks and beacon. The [game sheet](browser/previews/de/GRAFIK/AUTO.comparison.png) fits 192 frames including demolition dust and 32 shadows derived from aircraft silhouettes. All 682 sprite entries retain their original dimensions, from 5 × 12 cyclists to an 88 × 35 sailing boat. Entry zero reserves 112 × 28 pixels behind price labels for the replacement font.
+The [transport sheet](art/fleet-renders.webp) has 160 transparent 640 × 640 renders. Six road vehicles, three boats, three planes, a helicopter, two cyclists and two windsurfers face eight directions. Look for the two stretch limousines, the tracked crane and wrecking ball, the liner’s twin funnels and the passenger jets’ recessed fans. The [game sheet](browser/previews/de/GRAFIK/AUTO.comparison.png) fits 192 frames including demolition dust and 32 shadows derived from aircraft silhouettes. All 682 sprite entries retain their original dimensions, from 5 × 12 cyclists to an 88 × 35 ship. Entry zero reserves 112 × 28 pixels behind price labels for the replacement font.
 
 The island animations use lossless sheets. [Wildlife and utilities](art/utility-wildlife-animations.webp) uses 896 × 896 frames for the animals, generator arcs and treatment tanks. [Tennis and marine life](art/island-activities.webp) uses 1240 × 640 frames for three court surfaces, a shark fin, a surfacing whale and piranhas.
 
@@ -138,17 +140,17 @@ Run from the repository root.
 python -m http.server 8000 --bind 127.0.0.1
 ```
 
-Filter the [asset browser](https://maci0.github.io/holiday-free-data/) by edition or format. Choose an **Artwork sheet** to compare a full-resolution render with its game-size graphics. The catalog links to all 34 Blender sheets, including [hotels, shops and ports](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS1.BMP), [landmarks](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) and [menu icons](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP). The building and terrain galleries use the game’s tiles and masks at native size in both color modes.
+Filter the [asset browser](https://maci0.github.io/holiday-free-data/) by edition or format. Choose an **Artwork sheet** to compare a full-resolution render with its game-size graphics. The catalog links to all 35 Blender sheets, including [hotels, shops and ports](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS1.BMP), [landmarks](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) and [menu icons](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP). The building and terrain galleries use the game’s tiles and masks at native size in both color modes.
 
 Choose an **Illustration** and select **Play animation** in the [auction](https://maci0.github.io/holiday-free-data/browser/?asset=AUKTBILD.BMP) or [TV studio](https://maci0.github.io/holiday-free-data/browser/?asset=TVBILD.BMP). The ten auction lots and five news illustrations use the same 125 × 125 crop as the game. Switch **24-bit color** off for indexed graphics. Audio pairs lossless masters with game sounds or rendered music. For a checkout, start the server above and open the [local browser](http://127.0.0.1:8000/browser/).
 
 ### Films
 
-[Watch all 29 films](https://maci0.github.io/holiday-free-data/browser/?films). The two openings use 13 Blender shots. Follow the yacht into the bay, dive through the [coral garden](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) and surface beside a [windsurfer](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=17.6). The reef and windsurfer appear in the English opening. Compare the [German opening](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=German&bank=FILMHI) or follow the [aircraft over the runway](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=English&bank=FILMHI&t=20).
+[Watch all 29 films](https://maci0.github.io/holiday-free-data/browser/?films). The [German opening](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=German&bank=FILMHI) follows a gull past a lighthouse at sunset. The [English opening](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) follows a solar eclipse. In [the title sequence](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=English&bank=FILMHI&t=16.5), a pilot spots the island through binoculars, banks toward the coast and sets off on foot.
 
-Each news report and ending cuts from an illustrated story to a 3D detail or opens on that detail. **Jump to insert** finds the shot. The game preview plays beside a 2304 × 1728 still. Open the 1152 × 864 motion master to watch the shot without the game soundtrack. The time link preserves the film, language, bank and playback position.
+All 12 reports and 15 endings now use Blender animation throughout. Compare the game preview with a 2304 × 1728 still, play a silent 1152 × 864 master or copy a link to the current time, bank and language. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) preserves 13 earlier shots, including the coral garden and the windsurfer.
 
-[![Opening film and Blender still side by side, with a row of scene thumbnails](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=17.6)
+[![Opening film and Blender still side by side, with a row of scene thumbnails](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12)
 
 The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large bitmaps and artwork to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
 
@@ -258,10 +260,10 @@ The importer restores compatible player and building names, labels and messages.
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots or all 40 from the [shot list](scripts/cinema_shots.py). It needs Blender 5.3 with Cycles and Pillow available to Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer.
+The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots or all 56 (43 in the game and 13 in the tour) from the [shot list](scripts/cinema_shots.py). It needs Blender 5.3 with Cycles and Pillow available to Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer.
 
 ```sh
-python3 scripts/render_cinema.py reef lagoon
+python3 scripts/render_cinema.py pilot eclipse
 python3 scripts/render_cinema.py --device OPTIX --samples 6
 ```
 

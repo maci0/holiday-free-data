@@ -16,39 +16,39 @@ let filmReturnUrl;
 
 const filmSubjects = {
   Openings: {
-    titel: "Morning on the Bay",
-    sunflow: "Sun Over the Reef",
+    titel: "The pilot arrives",
+    sunflow: "Studio opening",
   },
   News: {
-    haitauch: "Shark sighting",
-    miss: "Seaside pageant",
-    oel: "Oil spill",
+    haitauch: "A dive off the beach",
+    miss: "The contestant",
+    oel: "Soap on the avenue",
     piranhas: "Piranhas",
-    pleite: "Resort closure",
-    ratten: "Rats at the resort",
-    saufbier: "Work stoppage",
-    spreng: "Security cordon",
-    stink: "Hotel disturbance",
-    surfwm: "Windsurfing finals",
-    tennis: "Tennis final",
-    tuschel: "Hotel investigation",
+    pleite: "The puzzled beachgoer",
+    ratten: "Rats at the hotel",
+    saufbier: "Beer break at the building site",
+    spreng: "The suitcase in the hall",
+    stink: "The green fumes",
+    surfwm: "The approaching windsurfer",
+    tennis: "The fall on the court",
+    tuschel: "A quiet tip",
   },
   Endings: {
-    abende: "The last ferry",
-    abgeld: "Trade at the pier",
+    abende: "A pilot’s farewell",
+    abgeld: "A dive into gold",
     abking: "The island crown",
-    ableute: "The guest book",
-    abluxus: "Reef view",
-    aboeko: "The protected lagoon",
-    abpleite: "Resort bankruptcy",
-    abrente: "Harbor retirement",
-    absurfer: "West Wind",
-    abbbonly: "Breakfast at the pier",
-    abcamper: "Tents in the dunes",
-    abchalle: "The far shore",
-    abfries: "Light on the headland",
-    abhurry: "Before the tide turns",
-    abprwund: "Word travels",
+    ableute: "A flyover at the beach",
+    abluxus: "Through town in a convertible",
+    aboeko: "Under the palms",
+    abpleite: "The money daydream",
+    abrente: "Retirement on the porch",
+    absurfer: "Windsurfers on the horizon",
+    abbbonly: "The house call",
+    abcamper: "The island campsite",
+    abchalle: "The beachside meeting",
+    abfries: "The farmer and the cow",
+    abhurry: "Island News forecast",
+    abprwund: "Visitors at the stone heads",
   },
 };
 const filmNames = Object.assign({}, ...Object.values(filmSubjects));
@@ -56,7 +56,7 @@ const filmBanks = {FILMHI: "High (FILMHI)", FILMLO: "Low (FILMLO)"};
 const filmName = (row) => row.path.split("/").at(-1).replace(/\.avi$/i, "").toLowerCase();
 const filmBank = (row) => row.path.split("/")[0];
 
-const introArtworkNames = {
+const resortTour = {
   estuary: "Coastal estuary",
   sailing: "Sailing the bay",
   reef: "Reef garden",
@@ -72,9 +72,29 @@ const introArtworkNames = {
   airstrip_title: "Airstrip title",
 };
 
+const introArtworkNames = {
+  ...resortTour,
+  sunset: "Sunset",
+  seabird: "Seabird",
+  headland: "Headland",
+  afterglow: "Afterglow",
+  solar: "Solar surface",
+  eclipse: "Eclipse",
+  corona: "Corona",
+  starlight: "Starlight",
+  solar_title: "Solar title",
+  horizon: "On the horizon",
+  pilot: "The pilot",
+  approach: "Head-on approach",
+  lookout: "Through the binoculars",
+  bank: "Banking turn",
+  beach: "Beach landing",
+  arrival_title: "Arrival title",
+};
+
 // The WebM stores millisecond timestamps. Choose the first frame at or after the cut.
 const firstFrameTime = (time, framesPerSecond) =>
-  Math.round(1000 * Math.ceil(time * framesPerSecond - 1e-7) / framesPerSecond) / 1000;
+  Math.max(0, Math.round(1000 * Math.ceil(time * framesPerSecond - 1e-7) / framesPerSecond) / 1000);
 
 function openingShots(row) {
   const name = filmName(row);
@@ -98,16 +118,18 @@ function filmInsert(row, title) {
   if (!row.insert || !row.source) return;
   const [start, end] = row.insert;
   const path = `cinema/${filmName(row)}`;
-  const reference = {title, still: row.source, label: "Reference painting"};
+  const reference = {title, still: row.source, label: "Concept painting"};
   const render = {
-    title, label: "HD insert still", still: `art/${path}.webp`, thumbnail: `browser/previews/${path}.webp`,
+    title, still: `art/${path}.webp`, thumbnail: `browser/previews/${path}.webp`,
     frameTime: firstFrameTime(start, 16),
   };
+  const endFrameTime = firstFrameTime(end, 16);
   return {
     motion: `art/${path}.webm`,
     reference: row.source,
     frameTime: render.frameTime,
-    shots: [{...reference, frameTime: 0}, render, {...reference, frameTime: firstFrameTime(end, 16)}],
+    endFrameTime,
+    shots: [{...reference, frameTime: 0}, render, {...reference, frameTime: endFrameTime}],
   };
 }
 
@@ -322,15 +344,26 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
   frame.append(inspect, status);
   const actions = create("div", {className: insert ? "film-artwork-actions film-insert-actions" : "film-artwork-actions"});
   const hdClip = create("a", {
-    className: "film-motion", textContent: insert ? "Play HD insert" : "Play HD shot",
-    target: "_blank", rel: "noopener", hidden: !insert,
+    className: "film-motion", textContent: "Play HD shot", target: "_blank", rel: "noopener", hidden: !insert,
   });
+  let selected = -1;
+  let fullFilm = Boolean(insert && insert.frameTime === 0);
+  const renderLabel = () => fullFilm ? "HD film still" : "HD insert still";
   if (insert) {
     const jump = create("button", {type: "button", className: "preview-playback", textContent: "Jump to insert"});
     jump.onclick = () => { player.currentTime = insert.frameTime; };
     jump.setAttribute("aria-controls", "film-playback film-artwork");
     hdClip.href = url(insert.motion);
-    hdClip.setAttribute("aria-label", "Play HD insert (opens in a new tab)");
+    function updateFilmControls() {
+      fullFilm = insert.frameTime === 0 && (!Number.isFinite(player.duration) ||
+        insert.endFrameTime >= player.duration - 1 / 16);
+      jump.hidden = fullFilm;
+      hdClip.textContent = fullFilm ? "Play HD film" : "Play HD insert";
+      hdClip.setAttribute("aria-label", `${hdClip.textContent} (opens in a new tab)`);
+      if (selected === 1) label.textContent = `${renderLabel()} · ${shots[1].title}`;
+    }
+    updateFilmControls();
+    player.addEventListener("loadedmetadata", updateFilmControls, {once: true});
     actions.append(jump);
   }
   actions.append(hdClip);
@@ -341,11 +374,10 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
   master.hidden = !insert;
   if (insert) {
     master.href = url(insert.reference);
-    master.textContent = "View reference painting";
+    master.textContent = "View concept painting";
   }
   const images = new Map();
   let active = true;
-  let selected = -1;
   let frameRequest;
 
   function load({still, title}) {
@@ -357,7 +389,7 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
   }
 
   async function showShot(time, reveal = false) {
-    const index = shots.findLastIndex(({frameTime}) => frameTime <= time);
+    const index = fullFilm ? 1 : shots.findLastIndex(({frameTime}) => frameTime <= time);
     if (index < 0) return;
     if (reveal) chapters?.reveal(index);
     if (index === selected) return;
@@ -365,7 +397,7 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
     selected = index;
     const shot = shots[index];
     const {title, still, thumbnail, motion} = shot;
-    const previewLabel = shot.label || (motion ? "HD still" : "Full-resolution artwork");
+    const previewLabel = shot.label || (insert ? renderLabel() : motion ? "HD still" : "Full-resolution artwork");
     label.textContent = `${previewLabel} · ${title}`;
     size.textContent = "";
     inspect.href = url(still);
@@ -396,8 +428,12 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
     if (shots[index + 1]) load(shots[index + 1]);
   }
 
-  const update = () => showShot(player.currentTime, true);
-  const updateTime = () => showShot(player.currentTime);
+  const currentFrameTime = () => {
+    if (insert && player.ended) return Math.min(player.currentTime, player.duration - 1 / 16);
+    return player.currentTime;
+  };
+  const update = () => showShot(currentFrameTime(), true);
+  const updateTime = () => showShot(currentFrameTime());
   const seekEvents = ["seeking", "seeked"];
   player.addEventListener("pause", updateTime);
   for (const event of seekEvents) player.addEventListener(event, update);
@@ -737,7 +773,12 @@ async function details(row, startTime, linkToTime) {
     "art/clock-tower.webp": "View the landmark triptych",
   })[row.detailSource] || "View individual artwork";
   dialog.querySelectorAll(".render-sheet").forEach(link => link.remove());
-  const renderSheets = Object.entries(row.renderSheets || {});
+  const renderSheets = Object.entries(row.renderSheets || {}).filter(([, path]) => path !== "art/landmark-renders.webp");
+  if (row.path === "GRAFIK/GFXHAUS9.BMP") {
+    detailSource.parentElement.append(create("a", {
+      className: "render-sheet", href: "?landmark=35", textContent: "Browse individual landmarks",
+    }));
+  }
   for (const [label, path] of renderSheets) {
     detailSource.parentElement.append(create("a", {
       className: "render-sheet", href: url(path), target: "_blank", rel: "noopener", textContent: label,
@@ -869,6 +910,175 @@ function render() {
   }));
 }
 
+
+const landmarks = [
+  [29, "Moai statues", "moai"],
+  [30, "Stonehenge", "stone-circle"],
+  [60, "Eiffel Tower", "lattice-tower"],
+  [35, "Statue of Liberty", "liberty-statue"],
+  [37, "Leaning Tower of Pisa", "leaning-tower"],
+  [108, "Great Sphinx", "sphinx"],
+  [125, "Maya Pyramid", "pyramid"],
+  [126, "Brandenburg Gate", "brandenburg-gate"],
+  [110, "Big Ben", "clock-tower"],
+];
+
+function setupLandmarks() {
+  const viewer = byId("landmark-detail");
+  const picker = byId("landmark-picker");
+  const model = byId("landmark-model");
+  const crop = byId("landmark-crop");
+  const viewport = byId("landmark-viewport");
+  const native = byId("landmark-native");
+  const hd = byId("landmark-hd");
+  const zoom = byId("landmark-zoom");
+  let returnUrl;
+
+  function centerViewport() {
+    viewport.scrollTo((viewport.scrollWidth - viewport.clientWidth) / 2,
+      (viewport.scrollHeight - viewport.clientHeight) / 2);
+  }
+
+  function select(index) {
+    const [id, title, triptych] = landmarks[index];
+    byId("landmark-name").textContent = title;
+    const previous = picker.querySelector("[aria-current]");
+    previous?.removeAttribute("aria-current");
+    buttons[index].setAttribute("aria-current", "true");
+    const pickerBox = picker.getBoundingClientRect();
+    const cardBox = buttons[index].getBoundingClientRect();
+    if (cardBox.left < pickerBox.left) picker.scrollLeft += cardBox.left - pickerBox.left;
+    else if (cardBox.right > pickerBox.right) picker.scrollLeft += cardBox.right - pickerBox.right;
+    crop.style.setProperty("--cell-column", index % 3);
+    crop.style.setProperty("--cell-row", Math.floor(index / 3));
+    model.alt = title;
+    native.alt = `Native sprite for ${title}`;
+    hd.alt = `HD sprite for ${title}`;
+    native.src = url(`browser/previews/landmarks/${id}.png`);
+    hd.src = url(`browser/previews/landmarks/${id}@2x.png`);
+    byId("landmark-triptych").href = url(`art/${triptych}.webp`);
+    byId("landmark-permalink").href = `?landmark=${id}`;
+    centerViewport();
+  }
+
+  const buttons = landmarks.map(([id, title], index) => {
+    const button = create("button", {className: "landmark-card", type: "button"});
+    button.setAttribute("aria-controls", "landmark-comparison");
+    button.onclick = () => {
+      select(index);
+      history.replaceState(null, "", `?landmark=${id}`);
+    };
+    const thumb = create("img", {
+      alt: "", width: 192, height: 224, decoding: "async",
+    });
+    button.append(thumb, create("span", {textContent: title}));
+    const item = create("li");
+    item.append(button);
+    picker.append(item);
+    return button;
+  });
+
+  function open(id, updateUrl) {
+    const index = landmarks.findIndex(([kind]) => id === String(kind));
+    if (index === -1) return false;
+    if (!viewer.open) {
+      const home = new URL(location.href);
+      home.searchParams.delete("landmark");
+      returnUrl = home.href;
+      viewer.showModal();
+      model.src = url("art/landmark-renders.webp");
+      for (const [index, [kind]] of landmarks.entries()) {
+        buttons[index].querySelector("img").src = url(`browser/previews/landmarks/${kind}.png`);
+      }
+    }
+    select(index);
+    if (updateUrl) history.replaceState(null, "", `?landmark=${id}`);
+    return true;
+  }
+
+  picker.addEventListener("keydown", event => {
+    const index = buttons.indexOf(event.target);
+    if (index === -1) return;
+    const next = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buttons.length - 1}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    buttons[Math.max(0, Math.min(next, buttons.length - 1))].focus();
+  });
+  zoom.onclick = () => {
+    const zoomed = viewport.classList.toggle("zoom-landmark");
+    zoom.textContent = zoomed ? "Fit model" : "Actual pixels";
+    zoom.setAttribute("aria-pressed", String(zoomed));
+    centerViewport();
+  };
+  viewer.addEventListener("close", () => {
+    if (viewer.open) return;
+    if (viewport.classList.contains("zoom-landmark")) zoom.click();
+    history.replaceState(null, "", returnUrl);
+  });
+  document.addEventListener("click", event => {
+    const link = event.target.closest("a[href^='?landmark=']");
+    if (!link || link.id === "landmark-permalink" || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const id = new URL(link.href).searchParams.get("landmark");
+    if (open(id, true)) event.preventDefault();
+  });
+  return open(new URLSearchParams(location.search).get("landmark"), false);
+}
+
+function setupResortTour() {
+  const gallery = byId("tour-gallery");
+  const viewer = byId("tour-detail");
+  const video = byId("tour-video");
+  const directShot = new URLSearchParams(location.search).get("tour");
+  let returnUrl;
+
+  function openShot(shot, updateUrl) {
+    if (!Object.hasOwn(resortTour, shot)) return;
+    const title = resortTour[shot];
+    const home = new URL(location.href);
+    home.searchParams.delete("tour");
+    home.hash = "resort-tour";
+    returnUrl = home.href;
+    byId("tour-shot-title").textContent = title;
+    video.setAttribute("aria-label", title);
+    video.poster = url(`browser/previews/cinema/${shot}.webp`);
+    video.src = url(`art/cinema/${shot}.webm`);
+    byId("tour-still").href = url(`art/cinema/${shot}.webp`);
+    viewer.showModal();
+    if (updateUrl) history.replaceState(null, "", `?tour=${shot}#resort-tour`);
+  }
+
+  for (const [shot, title] of Object.entries(resortTour)) {
+    const card = create("a", {className: "tour-card", href: `?tour=${shot}#resort-tour`});
+    card.setAttribute("aria-haspopup", "dialog");
+    const image = create("img", {
+      src: url(`browser/previews/cinema/${shot}.webp`), alt: "", loading: "lazy", decoding: "async",
+      width: 320, height: 240,
+    });
+    card.append(image, create("span", {className: "tour-card-title", textContent: title}));
+    card.onclick = event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      openShot(shot, true);
+    };
+    const item = create("li");
+    item.append(card);
+    gallery.append(item);
+  }
+
+  viewer.addEventListener("close", () => {
+    if (viewer.open) return;
+    video.pause();
+    video.removeAttribute("src");
+    video.load();
+    history.replaceState(null, "", returnUrl);
+  });
+  openShot(directShot, false);
+  return viewer.open;
+}
+
+const landmarkIsOpen = setupLandmarks();
+const tourIsOpen = setupResortTour();
+
 byId("filters").addEventListener("submit", (event) => event.preventDefault());
 byId("filters").addEventListener("input", () => { page = 0; render(); });
 byId("prev").addEventListener("click", () => { page--; render(); });
@@ -905,9 +1115,11 @@ try {
     params.has("font") ? rows.find(row => row.path === "GRAFIK/FONT.BMP") : undefined;
   const time = Number(params.get("t"));
   const startTime = time > 0 && Number.isSafeInteger(Math.round(time * 1000)) ? time : 0;
-  if (selected?.kind === "avi") openFilms(selected, false, startTime);
-  else if (params.has("films")) openFilms();
-  else if (selected) await details(selected);
+  if (!tourIsOpen && !landmarkIsOpen) {
+    if (selected?.kind === "avi") openFilms(selected, false, startTime);
+    else if (params.has("films")) openFilms();
+    else if (selected) await details(selected);
+  }
 } catch {
   byId("summary").textContent = "Catalog unavailable. Serve the repository over HTTP to use the browser.";
 }

@@ -59,6 +59,9 @@ def event_paints() -> None:
         "copperdark": "#242f36",
         "teak": "#aa673f",
         "silver": "#a0c7d0",
+        "crowd-light": "#efbb87",
+        "crowd-warm": "#b07550",
+        "crowd-dark": "#643d36",
     }.items():
         material(key, color, rough=.48 if key in {"aqua", "silver", "rose"} else .75,
                  grain=1.8, metal=.36 if key == "silver" else 0)
@@ -99,6 +102,46 @@ def stand(m: Model, x: float, a: float, b: float, rows: int, color: str, density
     m.beam("ivory", (back, a, z+1.2), (back, b, z+1.2), .27, frame)
     for edge in (a, b):
         m.beam("silver", (x, edge, 1.57), (back, edge, z+1.42), .32, frame)
+
+
+def event_stand(m: Model, start: float, a: float, b: float, cloth: str, occupied: bool,
+                rng: Random, frame: Matrix) -> None:
+    """Give the small outdoor stands a clear stepped profile at map scale."""
+    pitch = 2.30
+    rise = 1.98
+    rows = 4
+    seats = max(2, int((b-a-1) / 2.05))
+    for row in range(rows):
+        front = start + pitch * row
+        top = 1.18 + rise * row
+        m.box("navy", (front, a, .04), (front+pitch, b, top), frame)
+        m.box("cobalt", (front, a-.08, top-.86), (front+pitch, b+.08, top-.23), frame)
+        m.box("silver", (front-.07, a-.08, top-.20), (front+.43, b+.08, top+.08), frame)
+        for i in range(seats):
+            y = a + .98 + i * (b-a-1.95) / (seats-1)
+            if b-a > 23 and abs(y-(a+b)/2) < 1.0:
+                continue
+            m.box(cloth, (front+.78, y-.87, top-.01), (front+1.99, y+.87, top+.27), frame)
+            m.box("ivory", (front+1.88, y-.84, top+.14), (front+2.13, y+.84, top+.62), frame)
+            if not occupied or rng.random() < .13:
+                continue
+            jacket = rng.choice(CROWD)
+            skin = rng.choice(("crowd-light", "crowd-warm", "crowd-dark"))
+            m.frustum(jacket, (front+1.20, y), top+.21, top+1.21, .88, .63, 8, frame)
+            m.frustum(skin, (front+1.13, y), top+1.19, top+1.98, .41, .40, 8, frame)
+            if row == rows-1 and i % 4 == 1:
+                x = front + 1.02
+                m.beam("ivory", (x, y, top+1.1), (x, y, top+3.0), .14, frame)
+                m.solid(jacket, ((x, y, top+2.95), (x, y+1.4, top+2.77),
+                                 (x, y+1.19, top+2.21), (x, y, top+2.38)),
+                        ((0, 1, 2, 3),), frame)
+    rear = start + pitch * rows - .06
+    height = 1.18 + rise * (rows-1)
+    m.box("cobalt", (rear-.17, a-.10, height-.73), (rear+.12, b+.10, height+.53), frame)
+    m.beam("silver", (rear, a, height+1.05), (rear, b, height+1.05), .27, frame)
+    for i in range(max(3, int((b-a)/4))):
+        y = a + i * (b-a) / (max(3, int((b-a)/4))-1)
+        m.beam("silver", (rear, y, height), (rear, y, height+1.05), .23, frame)
 
 
 def tent(m: Model, x: float, y: float, w: float, d: float, z: float, color: str,
@@ -271,8 +314,8 @@ def beach(m: Model, surfing: bool) -> None:
     else:
         # The volleyball court uses the same net mesh, rotated into the long sand pad.
         site_parts = set(m.parts)
-        tennis(m, -9, -30, 18, 60, "sand")
-        court_turn = turn(pi/2)
+        tennis(m, -7.8, -30, 15.6, 60, "sand")
+        court_turn = Matrix.Translation((0, 1.65, 0)) @ turn(pi/2)
         for key in m.parts.keys() - site_parts:
             bm, _ = m.parts[key]
             for vertex in bm.verts:
@@ -283,9 +326,8 @@ def beach(m: Model, surfing: bool) -> None:
             umbrella(m, x+1.1, -5.5, "lemon" if x < 0 else "coral")
         for x in (-32, 32):
             large_flag(m, -13.1, x, 11.6, "coral" if x < 0 else "aqua", facing)
-    for a, b in ((-30, 1.7), (4.4, 31.5)) if surfing else ((-34, -2.1), (2.1, 34)):
-        stand(m, 9.3 if surfing else 10.0, a, b, 2, "aqua" if surfing else "cobalt",
-              .48 if surfing else .24, rng, facing, pitch=2.20)
+    for a, b in ((-30, -3.1), (1.4, 24.3)) if surfing else ((-34, -2.1), (2.1, 34)):
+        event_stand(m, 6.35, a, b, "aqua" if surfing else "court-edge", surfing, rng, facing)
     pennants(m, (-41, -14.6), (41, -14.6), 8.9, ("coral", "lemon", "aqua", "ivory"))
     for x in (-44, 44):
         m.frustum("teak", (x, -13), .05, 1.5, .95, .73, 12)
@@ -307,18 +349,17 @@ def runway(m: Model, pageant: bool) -> None:
     trim, carpet, backdrop = ("gold", "violet", "plum") if pageant else ("silver", "rose", "navy")
     m.box("navy", (-29, -11.3, .04), (-16, 11.3, 2.4))
     m.box("navy", (-16, -3.95, .04), (19, 3.95, 2.4))
-    m.box("navy", (19, -7.5, .04), (26.7, 7.5, 2.4))
+    m.frustum("navy", (22.4, 0), .04, 2.40, 6.62, 6.62, 32)
     m.box(carpet, (-28.9, -11.15, 2.39), (-16, 11.15, 2.55))
     m.box(carpet, (-16, -3.7, 2.39), (19, 3.7, 2.55))
-    m.box(carpet, (19, -7.23, 2.39), (26.55, 7.23, 2.55))
+    m.frustum(trim, (22.4, 0), 2.38, 2.53, 6.54, 6.54, 32)
+    m.frustum(carpet, (22.4, 0), 2.52, 2.58, 6.17, 6.17, 32)
     for y in (-3.97, 3.97):
         m.beam(trim, (-15.9, y, 2.41), (19, y, 2.41), .38)
         for i in range(11):
             x = i*3.28-14.3
             m.box("stage-light", (x-.19, y-.22, 2.48), (x+.19, y+.22, 2.61))
-    for end in (-1, 1):
-        m.beam(trim, (19, end*7.49, 2.4), (26.7, end*7.49, 2.4), .4)
-    stair(m, 26.7, 0, 4.7, 2.4)
+    stair(m, 28.15, 0, 2.40, 2.4)
     m.box(backdrop, (-28.5, -11.6, 2.5), (-26.75, 11.6, 12.3 if pageant else 10.7))
     for i in range(13):
         y = i*1.7-10.2
@@ -350,19 +391,19 @@ def runway(m: Model, pageant: bool) -> None:
             m.beam("stage-light", (-24, y+sign*2.5, 2.52), (-24, y+sign*.8, 10.8), .30)
     for angle in (pi/2, -pi/2):
         frame = turn(angle)
-        stand(m, 6.28, -16, 16, 2, backdrop, .88 if pageant else .35, rng, frame, pitch=2.43)
+        event_stand(m, 6.28, -15.5, 15.5, "violet" if pageant else "cobalt", pageant, rng, frame)
         u = frame @ Vector((12.88, 19.3, 0))
         umbrella(m, u.x, u.y, "violet" if pageant else "rose")
 
 
-def render(kind: int, path: Path) -> None:
+def render(kind: int, path: Path, *, resolution: int = CELL, samples: int = 80) -> None:
     scene = sprite_scene(128, 128, 64)
     camera = scene.camera
     assert camera and isinstance(camera.data, bpy.types.Camera)
-    scene.render.resolution_x = scene.render.resolution_y = CELL
-    scene.render.threads = 5
+    scene.render.resolution_x = scene.render.resolution_y = resolution
+    scene.render.threads = 6
     cycles = getattr(scene, "cycles")  # noqa: B009  # Cycles settings register at runtime.
-    cycles.samples = 80
+    cycles.samples = samples
     cycles.adaptive_threshold = .047
     cycles.max_bounces = 4
     event_paints()

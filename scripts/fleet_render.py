@@ -57,10 +57,10 @@ def wheel(m, x, y, z, radius, phase=0):
             m.frustum("body-trim", (0.313, 0), 0.446, 0.48, 0.054, 0.054, 8, turn)
 
 
-def cabin(m, paint, back, front, half, z, top, rake, windows):
+def cabin(m, paint, back, front, half, z, top, rake, windows, glazing="pane"):
     rear, nose = back + rake * 0.65, front - rake
     m.loft(
-        "pane",
+        glazing,
         [
             [(a, -w, h), (b, -w, h), (b, w, h), (a, w, h)]
             for a, b, w, h in ((back, front, half, z), (rear, nose, half - 0.21, top))
@@ -112,11 +112,16 @@ def cabin(m, paint, back, front, half, z, top, rake, windows):
 
 
 def traffic(m, kind):
+    limousine = kind in (2, 3)
+    if limousine:
+        material("limousine-red", "#d92029", rough=.29, metal=.22, vary=.045, grain=4)
+        material("limousine-magenta", "#ae258c", rough=.29, metal=.22, vary=.045, grain=4)
+        material("limousine-glass", "#205787", rough=.18, metal=.29, vary=.12)
     paint, length, half, back, nose, top, rake, windows = (
         ("coral", 5.25, 2.22, -3.65, 2.85, 3.48, 1.45, 2),
         ("sun", 6, 2.42, -4.36, 3.48, 3.7, 1.26, 2),
-        ("lagoon", 7.58, 2.7, -7.38, 7.38, 4.7, 0.32, 7),
-        ("pearl", 6.32, 2.55, 1.6, 5.94, 4.32, 0.86, 1),
+        ("limousine-red", 7.75, 2.37, -5.42, 4.09, 3.63, 1.27, 4),
+        ("limousine-magenta", 8.13, 2.31, -5.81, 4.64, 3.67, 1.01, 5),
         ("azure", 6, 2.36, -5.48, 3.24, 3.82, 1.32, 3),
         ("coppercoat", 6.56, 2.54, -0.36, 4.46, 3.91, 1.13, 1),
     )[kind]
@@ -142,7 +147,8 @@ def traffic(m, kind):
         )
     m.loft(paint, [ring[::-1] for ring in hull], smooth=False)
     m.taper(paint, (nose - 0.18, -half + 0.2, 2.16), (length - 0.24, half - 0.2, 2.48), (0.91, 0.84))
-    cabin(m, paint, back, nose, half - 0.19, 2.19, top, rake, windows)
+    cabin(m, paint, back, nose, half - 0.19, 2.19, top, rake, windows,
+          "limousine-glass" if limousine else "pane")
     m.box("graphite", (length - 0.06, -1.21, 1.32), (length + 0.045, 1.21, 1.99))
     for i in range(6):
         h = 1.39 + i * 0.103
@@ -173,7 +179,7 @@ def traffic(m, kind):
             for k in (-0.19, 0, 0.19):
                 m.box("chrome", (x - 0.123, y + k - 0.014, 1.67), (x + 0.123, y + k + 0.014, 1.94))
         y = s * half
-        m.box("navy" if kind == 3 else "chrome", (-length + 0.16, y - 0.038, 1.97), (length - 0.16, y + 0.038, 2.13))
+        m.box("chrome", (-length + 0.16, y - 0.038, 1.97), (length - 0.16, y + 0.038, 2.13))
         for i in range(windows):
             x = back + 0.24 + i * (nose - back) / windows
             m.box("body-trim", (x, y - 0.039, 1.70), (x + 0.50, y + 0.039, 1.84))
@@ -206,38 +212,6 @@ def traffic(m, kind):
                             (x, side * half - 0.026, 1.362 + j * 0.19),
                             (x + 0.48, side * half + 0.026, 1.542 + j * 0.19),
                         )
-    elif kind == 2:
-        for x in (-4, 0.5, 4):
-            m.box("pearl", (x - 1.19, -1.33, 4.93), (x + 1.19, 1.33, 5.27))
-            for i in range(8):
-                m.box("slate", (x - 0.94 + i * 0.23, -1, 5.25), (x - 0.85 + i * 0.23, 1, 5.29))
-        m.box("navy", (7.01, -2.04, 4.04), (7.22, 2.04, 4.64))
-        m.box("lamp", (7.2, -1.47, 4.25), (7.24, 1.47, 4.4))
-        for side in (-1, 1):
-            y = side * (half + 0.017)
-            for x in (4.51, 5.6):
-                m.box("body-trim", (x, y - 0.034, 1.09), (x + 0.08, y + 0.034, 2.17))
-            m.box("pearl", (-7.31, y - 0.037, 1.57), (7.17, y + 0.037, 1.75))
-            for x in (-6.28, -1.91, 1.14, 4.7):
-                m.box("sun", (x, y - 0.058, 1.49), (x + 0.21, y + 0.058, 1.63))
-        for z in (1.29, 1.48, 1.67):
-            m.box("chrome", (5.1, half - 0.23, z), (6.15, half + 0.14, z + 0.072))
-    elif kind == 3:
-        m.box("pearl", (-6.33, -2.58, 2.24), (1.42, 2.58, 5.24))
-        for s in (-1, 1):
-            y = s * 2.58
-            for i in range(17):
-                x = -6.16 + i * 0.46
-                m.box("chrome", (x, y - 0.045, 2.32), (x + 0.067, y + 0.045, 5.09))
-            m.box("azure", (-6.24, y - 0.06, 2.62), (1.34, y + 0.06, 3.3))
-            m.box("graphite", (-6.4, s * 0.97, 2.34), (-6.31, s * 0.97 + 0.1, 5.04))
-            m.box("graphite", (-6.42, s * 0.065 - 0.06, 2.31), (-6.30, s * 0.065 + 0.06, 5.17))
-            for h in (2.63, 3.62, 4.57):
-                m.box("chrome", (-6.48, s * 1.76 - 0.21, h), (-6.31, s * 1.76 + 0.21, h + 0.094))
-            for i in range(4):
-                x = -5.52 + i * 1.54
-                m.box("body-trim", (x, y - 0.031, 4.53), (x + 0.87, y + 0.031, 4.68))
-        m.box("chrome", (-6.5, -2.37, 4.94), (1.43, 2.37, 5.05))
     elif kind == 4:
         for x in (-3.82, 1.22):
             m.box("chrome", (x, -2.18, 4.05), (x + 0.16, 2.18, 4.33))
@@ -279,7 +253,7 @@ def traffic(m, kind):
 
 
 def marine_outline(tier: int) -> list[tuple[float, float]]:
-    stern, beam = ((-5.75, 2.36), (-5.32, 2.17), (-5.52, 2.01))[tier]
+    stern, beam = ((-5.75, 2.36), (-5.32, 2.17), (-6.16, 2.58))[tier]
     half = [(stern, 0), (stern, -beam * .58), (stern + .58, -beam * .91),
             (stern + 2.3, -beam), (-.52, -beam), (1.86, -beam * .9),
             (3.85, -beam * .67), (5.55, -beam * .36), (6.69, 0)]
@@ -418,34 +392,62 @@ def marine_sail(m: Model, tack: tuple[float, float, float], peak: tuple[float, f
             m.beam("marine-thread", a, b, .041)
 
 
+def cruise_liner(m: Model) -> None:
+    material("cruise-deck", "#497b47", rough=.70, vary=.12, grain=8)
+    material("cruise-pool", "#2395ac", rough=.23, metal=.12, vary=.09, grain=8)
+    material("cruise-funnel", "#dc3024", rough=.39, metal=.18, vary=.05, grain=5)
+
+    m.taper("cruise-deck", (-4.42, -2.07, 1.46), (4.03, 2.07, 1.58), (.98, .98))
+    m.taper("marine-ivory", (-4.87, -1.95, 1.53), (2.45, 1.95, 2.56), (.97, .96))
+    m.taper("marine-ivory", (-4.56, -1.67, 2.55), (1.98, 1.67, 3.72), (.95, .96))
+    m.taper("marine-ivory", (-4.6, -1.73, 3.69), (1.96, 1.73, 3.88), (.96, .94))
+    marine_cabin(m, "marine-ivory", .38, 2.57, 1.51, 2.52, 3.41, 3)
+
+    for side in (-1, 1):
+        for i in range(11):
+            x = -4.38 + .54 * i
+            for y, z in ((1.65, 3.11), (1.92, 2.11)):
+                m.taper("marine-steel", (x, side*y-.052, z), (x+.39, side*y+.052, z+.34), (.98, .94))
+                m.box("marine-glass", (x+.055, side*y-.070, z+.061), (x+.333, side*y+.070, z+.280))
+        for y, z in ((1.72, 3.75), (1.97, 2.5)):
+            m.beam("marine-steel", (-4.41, side*y, z), (1.43, side*y, z), .072)
+        for x in (-3.66, -.95):
+            sphere(m, "marine-ivory", (x, side*1.79, 2.7), (.84, .26, .19), IDENTITY)
+            m.beam("marine-steel", (x-.55, side*1.71, 2.48), (x-.55, side*1.8, 2.82), .060)
+            m.beam("marine-steel", (x+.55, side*1.71, 2.48), (x+.55, side*1.8, 2.82), .060)
+
+    # Low, broad funnel casings leave both stacks visible across the roof.
+    for x in (-3.30, -.95):
+        turn = Matrix.Translation((x, 0, 3.88)) @ Matrix.Diagonal((1.14, .93, 1, 1))
+        for paint, lo, hi, bottom, top in (
+            ("marine-steel", 0, .15, .74, .72),
+            ("cruise-funnel", .14, .81, .68, .59),
+            ("graphite", .80, .93, .62, .60),
+            ("rubber", .92, .94, .47, .46),
+        ):
+            m.frustum(paint, (0, 0), lo, hi, bottom, top, 32, turn)
+
+    for paint, height, width, length in (
+        ("sun", 1.61, .76, 1.13),
+        ("marine-ivory", 1.66, .66, 1.04),
+        ("cruise-pool", 1.69, .55, .93),
+    ):
+        sphere(m, paint, (3.14, 0, height), (length, width, .075), IDENTITY)
+
+
 def vessel(m: Model, tier: int) -> None:
     for name, color, rough, metal in (
         ("marine-blue", "#0f4773", .27, .19), ("marine-red", "#c85424", .28, .15),
         ("marine-green", "#008a8c", .26, .14), ("marine-keel", "#8b3032", .43, .12),
         ("marine-ivory", "#faf3d8", .31, .17), ("marine-teak", "#bb8654", .58, 0),
         ("marine-caulk", "#654538", .68, 0), ("marine-steel", "#c6d4d7", .23, .72),
-        ("marine-glass", "#123c55", .18, .31), ("marine-thread", "#ded6b5", .56, 0),
+        ("marine-glass", "#123c55", .18, .31),
     ):
         material(name, color, rough=rough, metal=metal, grain=4.4, vary=.085)
-    material("marine-cloth", "#f9eccd", rough=.78, grain=17, vary=.08, bands=.14)
-    marine_wake(m, (2.29, 2.11, 1.88)[tier])
+    marine_wake(m, (2.29, 2.11, 2.48)[tier])
     marine_hull(m, tier)
     if tier == 2:
-        m.taper("marine-ivory", (-3.67, -1.36, 1.49), (1.74, 1.36, 2.16), (.84, .78))
-        m.box("marine-glass", (-3.22, -.86, 2.15), (-1.64, .86, 2.29))
-        m.box("marine-teak", (-4.91, -.74, 1.54), (-3.64, .74, 1.78))
-        for side in (-1, 1):
-            m.box("marine-teak", (-4.76, side*.92-.19, 1.62), (-2.94, side*.92+.19, 1.85))
-            m.frustum("marine-steel", (-2.87, side*1.38), 1.48, 1.86, .128, .176)
-            m.beam("marine-thread", (.54, 0, 8.78), (.38, side*1.67, 1.59), .045)
-            m.beam("marine-thread", (-5.11, 1.39, 2.62), (-3.27, side*1.39, 1.85), .047)
-        limb(m, "marine-steel", (1.18, 0, 1.5), (.49, 0, 10.45), .136, .074)
-        limb(m, "marine-steel", (1.12, 0, 2.46), (-5.34, 1.38, 2.65), .077, .051)
-        m.beam("marine-thread", (.49, 0, 10.42), (-5.17, 0, 1.93), .038)
-        marine_sail(m, (1.08, 0, 2.51), (.50, 0, 10.39), (-5.11, 1.39, 2.69),
-                    ("coral", "sun", "marine-cloth", "marine-cloth", "marine-cloth", "lagoon"), .96)
-        marine_sail(m, (5.93, 0, 2.06), (.54, 0, 9.88), (1.83, -1.23, 2.56),
-                    ("lagoon", "marine-cloth", "marine-cloth", "marine-cloth"), .62)
+        cruise_liner(m)
         return
 
     ferry = tier == 0
@@ -675,11 +677,11 @@ def engine(m: Model, paint: str, span: float, side: int) -> None:
 
 def aircraft(m, tier):
     paint, span, length, sweep = (
-        ("coral", 6.35, 6.2, 0.29),
-        ("lagoon", 7.69, 7.26, 1.44),
-        ("azure", 8.64, 8.49, 3.19),
+        ("airline-violet", 6.50, 7.68, 1.96),
+        ("wing-band", 5.48, 5.66, 0.84),
+        ("airline-red", 8.20, 8.62, 2.84),
     )[tier]
-    radius = 0.94 + 0.15 * tier
+    radius = (1.08, 1.13, 1.20)[tier]
     rings = [
         (-1, 0.04, 0.56),
         (-0.93, 0.24, 0.42),
@@ -687,19 +689,20 @@ def aircraft(m, tier):
         (-0.53, 0.89, 0.06),
         (-0.39, 1, 0),
         (0.58, 1, 0),
-        (0.73, 0.97, -0.03),
-        (0.83, 0.9, -0.13),
-        (0.91, 0.7, -0.22),
-        (0.96, 0.51, -0.26),
-        (0.99, 0.28, -0.26),
-        (1, 0.04, -0.26),
+        (0.73, 0.97, 0.06),
+        (0.83, 0.9, 0.11),
+        (0.91, 0.7, 0.17),
+        (0.96, 0.51, 0.18),
+        (0.99, 0.28, 0.16),
+        (1, 0.04, 0.14),
     ]
     angles = [math.tau * i / 96 for i in range(96)]
     m.loft(
         "airframe",
         [[(u * length, w * radius * math.cos(a), z + w * radius * math.sin(a)) for a in angles] for u, w, z in rings],
     )
-    sphere(m, "cockpit", (length * 0.747, 0, 0.44), (0.133 * length, radius * 1.01, radius * 0.68), IDENTITY)
+    sphere(m, "airline-glass", (length * 0.804, 0, .54),
+           (.137 * length, radius * .98, radius * .71), IDENTITY)
     m.beam("airframe", (length * 0.895, 0, 0.27), (length * 0.79, 0, radius + 0.16), 0.106)
     for side in (-1, 1):
         m.beam(
@@ -711,13 +714,18 @@ def aircraft(m, tier):
     sphere(m, "stop", (length * -0.05, 0, radius + 0.028), (0.137, 0.13, 0.091), IDENTITY)
     sphere(m, "stop", (length * 0.31, 0, -radius - 0.028), (0.137, 0.13, 0.091), IDENTITY)
     tail = -length
-    fin(m, paint, [(tail + 0.26, 0.4), (tail + 3.83, 0.35), (tail + 1.11, 3.31), (tail + 0.09, 3.31)], 0.15)
-    fin(m, "sun", [(tail + 0.08, 2.52), (tail + 1.87, 2.52), (tail + 1.42, 3.03), (tail + 0.08, 3.03)], 0.16)
+    fin(m, "airframe", [(tail+.18, .42), (tail+3.62, .42), (tail+1.3, 3.24), (tail+.23, 3.28)], .16)
+    fin(m, paint, [(tail+.23, 1.55), (tail+2.68, 1.57), (tail+2.09, 2.27), (tail+.23, 2.25)], .171)
+    fin(m, paint, [(tail+.23, 2.59), (tail+1.83, 2.60), (tail+1.5, 3.01), (tail+.23, 3.04)], .171)
     for s in (-1, 1):
-        for i in range(6 + 3 * tier):
-            x = length * (-0.39 + i / (6 + 3 * tier))
-            sphere(m, "panel", (x, s * radius * 0.929, 0.31), (0.197, 0.129, 0.218), IDENTITY, part="window-seals")
-            sphere(m, "cockpit", (x, s * radius * 0.951, 0.31), (0.151, 0.122, 0.166), IDENTITY, part="side-windows")
+        spacing = 1.24 if tier < 2 else 1.15
+        for i in range((6, 5, 9)[tier]):
+            x = length * -.38 + i * spacing
+            y = s * radius * .955
+            sphere(m, "panel", (x, y, .28), (.37, .15, .40), IDENTITY, part="window-seals")
+            sphere(m, "airline-glass", (x, y+s*.064, .29), (.29, .13, .32), IDENTITY, part="side-windows")
+            if tier == 2:
+                m.beam(paint, (x-.45, y, -.24), (x+.46, y, -.24), .24)
         for x in (length * -0.43, length * 0.59):
             y = s * radius * 0.954
             for a, b in (
@@ -726,7 +734,6 @@ def aircraft(m, tier):
                 ((x - 0.21, y, 0.55), (x + 0.21, y, 0.55)),
             ):
                 m.beam("panel", a, b, 0.039)
-        m.beam(paint, (tail * 0.45, s * radius, -0.11), (length * 0.63, s * radius, -0.11), 0.18)
         m.beam("machined", (tail * 0.49, s * radius * 0.885, -0.44), (length * 0.58, s * radius * 0.885, -0.44), 0.062)
         hatch = length * 0.49
         for a, b in (
@@ -738,39 +745,17 @@ def aircraft(m, tier):
         m.beam("panel", (tail + 0.29, s * 3.20, 0.61), (tail + 0.73, s * 0.85, 0.62), 0.052)
         m.beam(paint, (tail * 0.45, s * radius, -0.11), (tail * 0.88, s * 0.39, 0.56), 0.18)
         m.prism(
-            paint,
+            "airframe",
             [(tail + 0.34, 0), (tail + 3.36, 0), (tail + 1.37, 3.34 * s), (tail + 0.19, 3.34 * s)][::s],
             0.34,
             0.61,
         )
         tip = 0.16 - sweep
-        wing(m, paint, span, tip, s)
+        wing(m, "airframe", span, tip, s)
         if tier == 2:
-            m.beam(paint, (tip, s * span, -0.23), (tip - 0.46, s * (span + 0.31), 0.82), 0.25, depth=0.69)
+            m.beam("airframe", (tip, s * span, -0.23), (tip - 0.46, s * (span + 0.31), 0.82), 0.25, depth=0.69)
         sphere(m, "stop" if s > 0 else "lamp", (tip + 0.64, s * span, -0.08), (0.16, 0.18, 0.16), IDENTITY)
-        if tier:
-            engine(m, paint, span, s)
-    if not tier:
-        hub = Matrix.Translation((length, 0, -0.16)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
-        m.frustum(paint, (0, 0), -0.35, 0.46, 0.68, 0.09, 48, hub)
-        for i in range(3):
-            turn = hub @ Matrix.Rotation(i * math.tau / 3, 4, "Z")
-            m.prism("graphite", [(0.2, -0.14), (1.83, -0.19), (1.9, 0.08), (0.61, 0.19), (0.2, 0.135)], 0.08, 0.2, turn)
-            m.prism(
-                "sun", [(1.78, -0.188), (2.02, -0.19), (2.11, -0.108), (2.05, 0.046), (1.86, 0.089)], 0.08, 0.2, turn
-            )
-            m.beam("machined", (0.59, -0.115, 0.202), (1.69, -0.154, 0.202), 0.076, turn)
-        for s in (-1, 1):
-            nose = length * 0.922
-            m.box("panel", (nose - 0.43, s * 0.66 - 0.064, -0.217), (nose + 0.1, s * 0.66 + 0.064, 0.092))
-            for i in range(3):
-                m.box(
-                    "machined",
-                    (nose - 0.39 + i * 0.17, s * 0.713 - 0.025, -0.17),
-                    (nose - 0.34 + i * 0.17, s * 0.713 + 0.025, 0.048),
-                )
-            cyl = Matrix.Translation((nose - 0.53, s * 0.73, -0.52)) @ Matrix.Rotation(-math.pi / 2, 4, "Y")
-            m.frustum("machined", (0, 0), 0, 0.46, 0.077, 0.087, 16, cyl)
+        engine(m, "airframe", span, s)
 
 
 def helicopter(m: Model, phase: int) -> None:
@@ -863,20 +848,20 @@ def helicopter(m: Model, phase: int) -> None:
     sphere(m, "stop", (-7.91, 0, 5.93), (0.14, 0.14, 0.16), IDENTITY)
     sphere(m, "headlight", (4.61, 0, 1.81), (0.25, 0.263, 0.166), IDENTITY)
 
-def crawler(m, phase):
-    # The cursor faces right throughout. The shoes advance one pitch per cycle.
+def crawler(m: Model, phase: int) -> None:
+    # The crawler keeps its heading as the cable swings through eight phases.
     for s in (-1, 1):
-        y = 2.35 * s
+        y = 1.79 * s
         for i in range(5):
-            wheel(m, -5.2 + i * 2.04, y, 1.39, 1.03, phase * s / 96)
-        m.box("rubber", (-5.21, y - 0.29, 0.21), (3, y + 0.29, 2.46))
-        m.box("sun", (-5.67, y - 0.69, 2.51), (3.56, y + 0.69, 2.93))
+            wheel(m, -6.06 + i * 1.46, y, 1.39, 1.03, phase * s / 96)
+        m.box("rubber", (-6.06, y - 0.29, 0.21), (-0.22, y + 0.29, 2.46))
+        m.box("sun", (-6.55, y - 0.64, 2.51), (0.27, y + 0.64, 2.93))
         for i in range(40):
-            dist = (i + phase / 8) * (8.16 + math.pi * 1.22) / 20
+            dist = (i + phase / 8) * (5.84 + math.pi * 1.22) / 20
             sign = 1 if i < 20 else -1
-            dist %= 8.16 + math.pi * 1.22
-            angle = max(0, (dist - 8.16) / 1.22)
-            x = -1.12 + sign * (min(dist, 8.16) - 4.08 + 1.22 * math.sin(angle))
+            dist %= 5.84 + math.pi * 1.22
+            angle = max(0, (dist - 5.84) / 1.22)
+            x = -3.14 + sign * (min(dist, 5.84) - 2.92 + 1.22 * math.sin(angle))
             shoe = Matrix.Translation((x, y, 1.39 + sign * 1.22 * math.cos(angle)))
             shoe @= Matrix.Rotation(angle + (math.pi if sign < 0 else 0), 4, "Y")
             m.taper("body-trim", (-0.291, -0.63, -0.106), (0.291, 0.63, 0.09), (0.94, 0.94), shoe)
@@ -885,73 +870,48 @@ def crawler(m, phase):
                 m.frustum("slate", (0.162, side * 0.459), 0.082, 0.159, 0.051, 0.048, 8, shoe)
                 hinge = shoe @ Matrix.Translation((-0.23, side * 0.562, -0.037)) @ Matrix.Rotation(math.pi / 2, 4, "X")
                 m.frustum("machined", (0, 0), -0.097, 0.097, 0.068, 0.065, 10, hinge)
-        m.beam("sun", (1.76, 3.09 * s, 1.39), (6.72, 3.09 * s, 0.86), 0.42)
-        limb(m, "body-trim", (1.06, 1.63 * s, 4.08), (4.26, 2.49 * s, 3.01), 0.245, 0.219)
-        limb(m, "machined", (4.21, 2.48 * s, 3.02), (6.45, 3.06 * s, 2.29), 0.159, 0.141)
-        for x, height in ((1.11, 4.05), (4.3, 2.99)):
-            pin_y = math.copysign(1.65 + (x - 1.11) * 0.26, s)
-            m.frustum("chrome", (x, pin_y), height - 0.18, height + 0.17, 0.30, 0.267, 16)
-        for i in range(7):
-            x = 0.7 + i * 0.47
-            m.box("body-trim", (x, y * 0.791 - 0.06, 3.84), (x + 0.19, y * 0.791 + 0.06, 4.027))
-        m.beam("body-trim", (-5.92, s * 2.014, 2.43), (3.54, s * 2.014, 2.43), 0.093)
-        for x in (-5.76, 3.39):
-            m.beam("machined", (x, s * 2.025, 2.64), (x, s * 2.025, 3.53), 0.083)
-        m.beam("body-trim", (-3.44, s * 1.83, 3.27), (-3.44, s * 2.71, 2.42), 0.092)
-        for x, z in ((-4.31, 3.07), (-4.24, 3.41), (-4.17, 3.75)):
-            m.box("machined", (x - 0.32, s * 2.11 - 0.24, z - 0.062), (x + 0.31, s * 2.11 + 0.24, z + 0.063))
-    m.taper("sun", (-6.01, -2, 1.61), (4.56, 2, 4.16), (0.979, 0.95))
-    m.taper("sun", (-0.76, -1.69, 4.13), (4.44, 1.69, 4.36), (0.964, 0.92))
+
+    m.taper("sun", (-7.23, -2.36, 2.69), (1.09, 2.36, 3.74), (.94, .95))
+    m.taper("sun", (-7.14, -2.04, 3.72), (-5.22, 2.04, 4.36), (.89, .94))
+    cabin(m, "sun", -6.15, -1.91, 1.66, 3.74, 6.1, .54, 2)
     for side in (-1, 1):
-        m.beam("body-trim", (-0.56, side * 1.63, 4.364), (4.19, side * 1.63, 4.363), 0.052)
-        for i in range(9):
-            y = side * (0.27 + i * 0.13)
-            m.box("body-trim", (0.71, y - 0.041, 4.354), (1.68, y + 0.041, 4.392))
-        for x in (-4.79, -1.03):
-            m.box("body-trim", (x - 0.05, side * 1.866 - 0.052, 4.81), (x + 0.048, side * 1.866 + 0.052, 5.57))
-            m.box("chrome", (x - 0.061, side * 1.893 - 0.052, 4.91), (x + 0.056, side * 1.893 + 0.052, 5.43))
-    m.taper("body-trim", (-4.51, -0.98, 7.14), (-1.66, 0.98, 7.22), (0.93, 0.94))
-    m.box("graphite", (4.47, -1.74, 2.2), (4.7, 1.74, 3.92))
-    for i in range(10):
-        y = -1.51 + 0.33 * i
-        m.box("chrome", (4.64, y, 2.36), (4.78, y + 0.074, 3.8))
-    cabin(m, "sun", -5.56, -0.74, 1.87, 4.13, 6.91, 0.62, 2)
-    m.frustum("graphite", (2, 1.23), 4.13, 6.62, 0.26, 0.26)
-    m.frustum("chrome", (2, 1.23), 6.53, 6.76, 0.36, 0.39)
-    m.frustum("rubber", (2, 1.23), 6.74, 6.785, 0.274, 0.264, 32)
-    m.frustum("machined", (2, 1.23), 4.21, 4.66, 0.363, 0.293)
-    for i in range(5):
-        r = 0.28
-        x, y = 2 + r * math.cos(i * math.tau / 5), 1.23 + r * math.sin(i * math.tau / 5)
-        m.frustum("chrome", (x, y), 4.44, 4.52, 0.031, 0.029, 8)
-    m.frustum("coral", (-3, 0), 7.14, 7.81, 0.47, 0.38)
-    beacon = Matrix.Translation((-3, 0, 7.51)) @ Matrix.Rotation(math.tau * phase / 8, 4, "Z")
-    sphere(m, "lamp", (0.37, 0, 0), (0.21, 0.33, 0.28), beacon)
-    blade = []
-    for i in range(25):
-        a = (i - 12) * 0.0465
-        width = 3.83 - 0.083 * math.cos(a)
-        back = 9.62 - 3.1 * math.cos(a)
-        height = 1.94 + 3.1 * math.sin(a)
-        blade.append(
-            [(back, -width, height), (back + 0.19, -width, height), (back + 0.19, width, height), (back, width, height)]
-        )
-    m.loft("sun", blade, smooth=False)
-    m.loft("machined", [[(x, y, z - 0.067) for x, y, z in ring] for ring in blade[:3]], smooth=False)
-    m.loft("body-trim", [[(x - 0.083, y, z) for x, y, z in ring] for ring in blade[22:]], smooth=False)
+        y = side * 2.08
+        m.beam("body-trim", (-6.95, y, 3.22), (.79, y, 3.22), .17)
+        for i in range(5):
+            x = -6.96 + .29 * i
+            m.box("body-trim", (x, y-.06, 3.94), (x+.12, y+.06, 4.15))
+        m.box("lamp", (-1.65, side*1.4-.23, 4.18), (-1.20, side*1.4+.23, 4.48))
+
+    root = Vector((-.66, 0, 3.78))
+    tip = Vector((7.66, 0, 9.47))
+    axis = tip - root
+    side_vector = Vector((0, 1, 0))
+    normal = axis.cross(side_vector)
+    assert isinstance(normal, Vector)
+    normal.normalize()
     for side in (-1, 1):
-        for y in (side * 0.45, side * 1.92, side * 3.42):
-            for upper, lower in zip(blade[4:20:3], blade[7:23:3], strict=True):
-                m.beam(
-                    "coppercoat", (upper[0][0] - 0.076, y, upper[0][2]), (lower[0][0] - 0.076, y, lower[0][2]), 0.136
-                )
-        for i in range(6):
-            y = side * (0.35 + i * 0.57)
-            pin = Matrix.Translation((7.066, y, 0.421)) @ Matrix.Rotation(math.pi * 0.38, 4, "Y")
-            m.frustum("body-trim", (0, 0), 0.0, 0.07, 0.077, 0.068, 12, pin)
-    for s in (-1, 1):
-        m.box("lamp", (-0.97, s * 1.64 - 0.24, 4.12), (-0.56, s * 1.64 + 0.24, 4.59))
-        m.box("sun", (6.28, 3.81 * s - 0.1, 0.22), (7.29, 3.81 * s + 0.1, 3.69))
+        for corner in (-1, 1):
+            offset = side_vector * side + normal * corner
+            m.beam("sun", root + offset*.85, tip + offset*.27, .35)
+        for panel in range(7):
+            t, end = panel/7, (panel+1)/7
+            start_centre, end_centre = root.lerp(tip, t), root.lerp(tip, end)
+            width, next_width = .85-.58*t, .85-.58*end
+            lower = start_centre + (side_vector*side-normal)*width
+            upper = start_centre + (side_vector*side+normal)*width
+            next_upper = end_centre + (side_vector*side+normal)*next_width
+            m.beam("sun", lower, upper, .24)
+            m.beam("coppercoat", lower, next_upper, .29)
+    m.beam("body-trim", (-5.18, 0, 6.05), root.lerp(tip, .7), .20)
+    axle = Matrix.Translation((tip.x, tip.y, tip.z)) @ Matrix.Rotation(math.pi/2, 4, "X")
+    m.frustum("body-trim", (0, 0), -.48, .48, .38, .38, 24, axle)
+    m.frustum("machined", (0, 0), .47, .55, .29, .29, 24, axle)
+
+    swing = math.radians(34) * math.sin((phase-2)*math.tau/8)
+    attachment = tip + Vector((3.92*math.sin(swing), 0, -3.92*math.cos(swing)))
+    m.beam("chrome", tip, attachment, .56)
+    m.frustum("chrome", (attachment.x, 0), attachment.z-.25, attachment.z+.12, .19, .17, 20)
+    sphere(m, "machined", (attachment.x, 0, attachment.z-.73), (.79, .76, .78), IDENTITY)
 
 
 def bicycle(m: Model, variant: int) -> None:
@@ -1200,16 +1160,17 @@ ROWS = ((vessel, 3, 1.9), (dust, 1, 2.9), (crawler, 1, 2.45), (aircraft, 3, 0),
 
 def aircraft_finish(scene: bpy.types.Scene) -> None:
     material("airframe", "#e6e6df", rough=.37, metal=.16, vary=.045, grain=3.5)
-    material("cockpit", "#10364f", rough=.18, metal=.34, vary=.17, grain=1.36)
+    material("airline-violet", "#733ebb", rough=.42, metal=.17, vary=.045)
+    material("airline-red", "#d63e31", rough=.38, metal=.18, vary=.05)
+    material("airline-glass", "#075487", rough=.25, metal=.15, vary=.10)
     material("wing-band", "#a5bbc3", rough=.42, metal=.28, vary=.075, grain=4.6)
     material("fan", "#5d6970", rough=.37, metal=.61, vary=.13, grain=7.2)
     material("panel", "#596b72", rough=.53, metal=.35, vary=.09, grain=5)
-    for name in ("airframe", "cockpit"):
-        tree = MATERIALS[name].node_tree
-        assert tree is not None
-        shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
-        socket(shader.inputs, "Coat Weight").default_value = .29 if name == "airframe" else .57
-        socket(shader.inputs, "Coat Roughness").default_value = .19
+    tree = MATERIALS["airframe"].node_tree
+    assert tree is not None
+    shader = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    socket(shader.inputs, "Coat Weight").default_value = .29
+    socket(shader.inputs, "Coat Roughness").default_value = .19
     sun = bpy.data.lights["sun"]
     assert isinstance(sun, bpy.types.SunLight)
     sun.energy = 3.25
@@ -1241,12 +1202,21 @@ def render(builder, variant, shift, row, output):
     scene.camera.data.shift_y = shift / 20
     if builder is aircraft:
         aircraft_finish(scene)
-        # Keep the wings distinct from the fuselage in the two broadside views.
-        scene.camera.rotation_euler.x = math.radians(38)
+        scene.camera.data.ortho_scale = 23
+    if builder is crawler:
+        scene.camera.data.ortho_scale = 23
+        scene.camera.data.shift_y = shift / scene.camera.data.ortho_scale
+        scene.camera.rotation_euler.x = math.radians(81)
         scene.camera.location = scene.camera.rotation_euler.to_matrix() @ Vector((0, 0, 300))
     animated = builder in (dust, crawler)
     objects = {}
     for direction in range(8):
+        if builder is aircraft:
+            # Preserve the retail nose-on and broadside projections.
+            broadside_tilt = (78, 65, 78)[variant]
+            tilt = broadside_tilt if direction in (3, 7) else 57
+            scene.camera.rotation_euler.x = math.radians(tilt)
+            scene.camera.location = scene.camera.rotation_euler.to_matrix() @ Vector((0, 0, 300))
         if not direction or animated:
             m = Model()
             builder(m, direction if animated else variant)
@@ -1254,7 +1224,8 @@ def render(builder, variant, shift, row, output):
             if builder is dust:
                 dust_volume(objects["dust-vapor"])
         for obj in objects.values():
-            obj.rotation_euler.z = math.radians(111 if animated else -90 - 45 * direction)
+            object_angle = 135 if builder is crawler else 111 if builder is dust else -90 - 45 * direction
+            obj.rotation_euler.z = math.radians(object_angle)
         path = output / f"{row:02}-{direction}.png"
         if builder is dust:
             # The volume has no evaluated polygons for the mesh-only check.

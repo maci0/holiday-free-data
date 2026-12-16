@@ -199,109 +199,158 @@ def bungalow(m: Model) -> None:
 
 
 def hotel(m: Model) -> None:
-    m.box("plinth", (-25, -25, 0), (25, 25, 0.9))
-    m.box("paving", (-25, -25, 0.9), (25, 25, 1.3))
-    for level in range(3):
-        wall = 19 - 2 * level
-        z = 1.3 + 6 * level
-        m.box("stucco", (-12, -12, z), (wall, wall, z + 6))
-        m.box("ivory", (-13, -13, z), (wall + 2.5, wall + 2.5, z + 0.55))
-        for face in (0, math.pi / 2):
-            angle = Matrix.Rotation(face, 4, "Z")
-            direction = 1 if face == 0 else -1
-            windows(m, wall, [direction * y for y in (-8, -1, 6, 12.5)], z + 0.9, face)
-            start, end = sorted((-12 * direction, wall * direction))
-            if level == 0 and face == 0:
-                end = 11
-            if level > 0:
-                for y in (-1, 12.5):
-                    awning(m, wall+.3, direction*y, z+5.35, 1.7, .84, "turquoise", angle)
-                for y in (-8, 6):
-                    flower_box(m, wall + 2.5, direction * y, z + 1, angle)
-            for i in range(start, end + 1, 2):
-                m.box(
-                    "bronze",
-                    (wall + 2, i - 0.12, z + 0.55),
-                    (wall + 2.3, i + 0.12, z + 2.3),
-                    angle,
-                )
-            m.box(
-                "teak", (wall + 2, start, z + 2.2), (wall + 2.5, end, z + 2.55), angle
-            )
-            m.box("coping", (wall + 1.92, start, z + .6), (wall + 2.35, end, z + .82), angle)
-            for i in range(start+2, end, 4):
-                m.box("teak", (wall + 2, i-.24, z + .5), (wall + 2.48, i+.24, z + 2.36), angle)
-                m.box("gold", (wall + 2.11, i-.16, z + 1.8), (wall + 2.48, i+.16, z + 1.98), angle)
-            for i in (-11.5, -4.5, 2.5, 9.5):
-                m.box(
-                    "ivory",
-                    (wall, direction * i - 0.26, z),
-                    (wall + 0.64, direction * i + 0.26, z + 6),
-                    angle,
-                )
-    m.box("ivory", (-12, -12, 19.3), (16, 16, 20))
-    m.taper("clay", (-12.6, -12.6, 20), (17, 17, 22), (0.71, 0.71))
-    pantiles(m, "clay", 14.8, 14.8, 2, 0, Matrix.Translation((2.2, 2.2, 20)), terrace=10.51)
-    m.box("paving", (-8.4, -8.4, 22), (12.6, 12.6, 22.5))
-    m.box("turquoise", (-6.9, -5.9, 22.5), (3.9, 9.9, 22.96))
-    m.box("pool", (-6.17, -5.17, 22.96), (3.17, 9.17, 23.05))
-    for x in (-7, 3.25):
-        m.box("ivory", (x, -6, 22.5), (x+.75, 10, 23.28))
-        for y in range(-5, 10):
-            m.box("aqua", (x+.08, y-.05, 23.27), (x+.68, y+.05, 23.29))
-    for y in (-6, 9.25):
-        m.box("ivory", (-6.25, y, 22.5), (3.25, y+.75, 23.28))
-        for x in range(-6, 4):
-            m.box("aqua", (x-.05, y+.08, 23.27), (x+.05, y+.68, 23.29))
-    for x in (-3.3, -1.8):
-        points = [(x, 8.82+.9*i/16, 23.04+.98*math.sin(math.pi*i/16)) for i in range(17)]
-        for a, b in zip(points, points[1:]):
-            m.beam("bronze", a, b, .22)
+    from itertools import pairwise
+
+    from mathutils import Vector
+    from palm_render import palm, palm_materials
+
+    material("hotel-ochre", "#dc9d32", rough=.79, grain=2.0, vary=.17)
+    material("hotel-reveal", "#ad6d29", rough=.80, grain=2.4, vary=.15)
+    material("hotel-cream", "#efd6a0", rough=.69, grain=2.8, vary=.11)
+    material("hotel-roof", "#a5a385", rough=.83, grain=3.2, blocks=.91, vary=.18)
+    material("hotel-jade", "#477e76", rough=.54, grain=2.5, metal=.22)
+    water("pool", "#14b6cd", .42)
+    palm_materials()
+    outline = ((-31, -30.55), (-30.55, -31), (30.55, -31), (31, -30.55),
+               (31, 18.7), (18.7, 31), (-30.55, 31), (-31, 30.55))
+    m.prism("plinth", outline, -.30, .65)
+    m.prism("lawn", outline, .65, 1.17)
+    for first, second in zip(outline, (*outline[1:], outline[0]), strict=True):
+        m.beam("coping", (*first, 1.08), (*second, 1.08), .20)
+    m.prism("paving", ((-28.4,-26.5), (23.85,-26.5), (28.8,-23.8),
+                       (28.8,17.2), (17.2,28.8), (-28.4,28.8)), 1.16, 1.44)
+
+    cx, cy, hx, hy = -3.65, -5.38, 19.22, 17.39
+    base, pitch, floors = 1.42, 6.45, 8
+    top = base + floors*pitch
+    m.box("hotel-ochre", (cx-hx,cy-hy,base), (cx+hx,cy+hy,top))
+    for z0, z1, mat, rim in ((base,2.58,"sandstone",.31),
+                               (top-.14,top+.54,"hotel-cream",.64),
+                               (top+.54,top+1.16,"hotel-reveal",.42),
+                               (top+1.16,top+1.64,"hotel-cream",.69),
+                               (top+1.64,top+1.88,"hotel-roof",.34)):
+        m.box(mat, (cx-hx-rim,cy-hy-rim,z0), (cx+hx+rim,cy+hy+rim,z1))
+
+    for face in range(4):
+        turn = Matrix.Translation((cx,cy,0)) @ Matrix.Rotation(face*math.pi/2,4,"Z")
+        wall, spread = (hy,hx) if face%2 else (hx,hy)
+        count = 6 if face%2 else 5
+        bay_width = 2*(spread-1.70)/count
+        for i in range(count + 1):
+            y = -spread+1.70+i*bay_width
+            m.box("hotel-cream", (wall-.10,y-.29,2.45), (wall+.30,y+.29,top-.20),turn)
+            m.box("hotel-reveal", (wall+.08,y+.30,2.45), (wall+.19,y+.44,top-.20),turn)
+        for floor in range(floors):
+            z = base + floor*pitch
+            m.box("hotel-cream", (wall-.04,-spread,z+.61), (wall+.39,spread,z+.84),turn)
+            for i in range(count):
+                y = -spread+1.70+(i+.5)*bay_width
+                w = bay_width*.31
+                m.box("hotel-reveal", (wall+.03,y-w-.20,z+1.05), (wall+.23,y+w+.20,z+5.04),turn)
+                m.box("sea", (wall+.21,y-w,z+1.51), (wall+.31,y+w,z+4.75),turn)
+                m.box("sky", (wall+.305,y-w+.12,z+3.64), (wall+.335,y+w-.12,z+4.68),turn)
+                m.box("hotel-cream", (wall+.31,y-.072,z+1.49), (wall+.44,y+.072,z+4.80),turn)
+                m.box("hotel-cream", (wall+.30,y-w-.18,z+1.34), (wall+.61,y+w+.18,z+1.58),turn)
+                if not (0 < floor < 7 and face in (0,1)):
+                    continue
+                inset = w + .59
+                projection = 1.80 if (face == 0 and i in (1,2,3)) else 1.05
+                outer = wall+projection
+                m.box("hotel-cream", (wall+.01,y-inset,z+1.12), (outer,y+inset,z+1.41),turn)
+                m.beam("hotel-jade", (outer-.09,y-inset,z+2.74), (outer-.09,y+inset,z+2.74),.13,turn)
+                for j in range(7):
+                    y0 = y+inset*(j/3-1)
+                    m.beam("bronze", (outer-.09,y0,z+1.41), (outer-.09,y0,z+2.75),.11,turn)
+                for side in (-1,1):
+                    m.beam("hotel-jade", (wall+.05,y+side*inset,z+2.74),
+                           (outer-.09,y+side*inset,z+2.74),.12,turn)
+                if (i+floor)%3 == 0:
+                    flower_box(m, outer-.79, y, z+1.41, turn)
+
+    # Two shallow service pavilions flank the entrance below the guest wing.
+    for x,y in ((15.8,16.55),(-17.7,15.88)):
+        m.box("hotel-ochre", (x-5.35,y-5.1,1.45), (x+5.35,y+5.1,10.3))
+        m.box("hotel-cream", (x-5.66,y-5.4,9.98), (x+5.66,y+5.4,10.46))
+        m.taper("clay", (x-5.60,y-5.36,10.45), (x+5.60,y+5.36,12.97), (.24,.42))
+        pantiles(m, "clay", 5.62,5.39,2.50,0,
+                 Matrix.Translation((x,y,10.45)), terrace=1.28)
+        turn=Matrix.Translation((x,y,0)) @ Matrix.Rotation(math.pi/2,4,"Z")
+        for at in (-2.45,2.45):
+            m.box("sea",(5.13,at-1.72,3.04),(5.22,at+1.72,7.67),turn)
+            m.box("hotel-cream",(5.21,at-.093,3.03),(5.34,at+.093,7.68),turn)
+            m.box("hotel-cream",(5.19,at-1.91,2.78),(5.60,at+1.91,3.09),turn)
+
+    turn=Matrix.Translation((3.0,12.04,0)) @ Matrix.Rotation(math.pi/2,4,"Z")
+    m.box("hotel-cream",(0,-4.57,1.48),(6.27,4.57,2.08),turn)
+    m.box("sea",(.048,-3.39,2.07),(.23,3.39,7.89),turn)
+    m.box("hotel-cream",(.22,-.104,2.06),(.34,.104,7.92),turn)
+    for at in (-4.18,4.18):
+        m.frustum("hotel-cream",(5.65,at),2.08,9.07,.37,.30,14,turn)
+        m.frustum("gold",(5.65,at),8.84,9.15,.40,.43,16,turn)
+    awning(m,.26,0,10.28,6.05,1.30,"coral",turn)
+
+    m.box("hotel-jade",(18.24,-21.6,1.44),(28.43,-4.84,1.67))
+    m.box("pool",(18.84,-20.96,1.65),(27.83,-5.44,1.72))
+    for x in (18.15,27.85):
+        m.box("ivory",(x,-21.67,1.48),(x+.70,-4.77,1.92))
+    for y in (-21.66,-5.48):
+        m.box("ivory",(18.77,y,1.48),(27.85,y+.71,1.92))
+    for x in (21.8,23.07):
+        rails=[(x,-5.77+.95*j/12,1.81+.94*math.sin(j*math.pi/12)) for j in range(13)]
+        for first,second in pairwise(rails):
+            m.beam("bronze",first,second,.134)
+    umbrella(m,23.43,-.4,"turquoise",1.44)
     for i in range(3):
-        y = 8.12 + .34*i
-        m.box("aqua", (-3.66, y, 23.04), (-1.44, 9.17, 23.08 + .065*i))
-        m.box("ivory", (-3.66, y, 23.078 + .065*i), (-1.44, y+.075, 23.10 + .065*i))
-    for a in range(4):
-        angle = a * math.pi / 2
-        turn = Matrix.Translation((2.1, 2.1, 0)) @ Matrix.Rotation(angle, 4, "Z")
-        for i in range(-9, 10, 2):
-            m.frustum("bronze", (9.8, i), 22.5, 23.68, .14, .11, 12, turn)
-        m.box("ivory", (9.67, -9.95, 23.59), (9.97, 9.95, 23.89), turn)
-        m.box("teak", (9.75, -9.88, 22.69), (9.9, 9.88, 22.86), turn)
-    for y in (-3, 7):
-        umbrella(m, 9, y, "coral", 22.5)
-    for y in (0, 4):
-        for side in (-.9, .9):
-            u = y + side
-            m.beam("teak", (6, u, 23), (9.1, u, 23), .23)
-            m.beam("teak", (9, u, 23), (10.95, u, 24.17), .23)
-            for x in (6.25, 9.15):
-                m.box("teak", (x-.13, u-.11, 22.5), (x+.13, u+.11, 23.06))
-        for i in range(5):
-            x = 6 + .61*i
-            m.box("ivory", (x, y-.8, 23.05), (x+.54, y+.8, 23.16))
-        for i in range(3):
-            x, z = 9.05+.625*i, 23.2+.37*i
-            m.beam("ivory", (x, y, z), (x+.57, y, z+.33), 1.62, depth=.13)
-        turn = Matrix.Translation((7.8, y+.72, 23.3)) @ Matrix.Rotation(math.pi/2, 4, "X")
-        m.frustum("turquoise", (0, 0), 0, 1.44, .245, .245, 24, turn)
-        for i in range(2):
-            x = 6.22 + i*.39
-            m.box("coral" if y else "turquoise", (x, y-.73, 23.16), (x+.22, y+.73, 23.19))
-    awning(m, 17.1, 16.5, 8.3, 6.9, 1.27, "coral")
-    for y in (12, 21):
-        m.frustum("ivory", (23.6, y), 1, 7.4, 0.38, 0.32)
-    m.box("sea", (19, 13, 1.6), (19.6, 19, 6.8))
-    m.box("teak", (19.6, 15.8, 1.6), (19.8, 16.2, 6.8))
-    for y in range(12, 21):
-        m.box("deck", (19, y+.025, 1.3), (24.9, y+.975, 1.93))
-    m.box("coping", (24.4, 11.7, 1.3), (24.97, 21.3, 1.72))
-    for x in range(-20, 17, 6):
-        planting(m, x, 22, 2.2, 1.3)
-        if x < 8:
-            planting(m, 22, x, 2.2, 1.3)
-    for x, y in ((-20, -18), (-19, 16), (22, 9)):
-        lantern(m, x, y, 1.3)
+        y=-2.1+3.1*i
+        m.box("teak",(20.0,y-.47,1.44),(23.3,y+.47,2.04))
+        m.box("ivory",(20.02,y-.42,2.02),(22.31,y+.42,2.13))
+        m.beam("ivory",(22.24,y,2.10),(23.27,y,2.86),.85,depth=.15)
+    rng = Random(53)
+    for x,y,h,lean in ((23.9,-25.0,13.2,-.17),(21.0,15.9,11.2,.27),
+                      (-24.6,21.9,13.5,.25),(-25.4,-22.0,10.5,-.21)):
+        palm(m,rng,Vector((x,y,1.44)),h,lean,h*.41,False,detailed=True)
+        planting(m,x-.60,y+.37,1.54,1.44)
+    for x,y in ((-18.0,25.4),(-12.6,25.6),(-6.7,25.7),(1.9,24.5),(14.4,22.9),(25.5,-25.9)):
+        planting(m,x,y,1.42,1.44)
+    for x,y in ((-4.2,20.03),(12.8,19.87),(-22.6,25.7)):
+        lantern(m,x,y,1.44)
+
+    # The flat roof carries an ornamental parapet and a shaded guest terrace.
+    z = top+1.88
+    for x in (cx-hx+.52,cx+hx-.52):
+        m.box("hotel-ochre",(x-.235,cy-hy+.44,z),(x+.235,cy+hy-.44,z+1.45))
+        m.box("hotel-cream",(x-.32,cy-hy+.36,z+1.39),(x+.32,cy+hy-.36,z+1.57))
+    for y in (cy-hy+.52,cy+hy-.52):
+        m.box("hotel-ochre",(cx-hx+.45,y-.235,z),(cx+hx-.45,y+.235,z+1.45))
+        m.box("hotel-cream",(cx-hx+.35,y-.32,z+1.39),(cx+hx-.35,y+.32,z+1.57))
+    for x,y in ((-19.92,-19.4),(-19.92,9.12),(12.7,-19.4),(12.7,9.12)):
+        m.box("hotel-cream",(x-.64,y-.64,z),(x+.64,y+.64,z+1.63))
+    m.box("hotel-roof",(-10.9,-12.6,z),(3.85,3.2,z+.19))
+    for x in (-9.3,1.5):
+        for y in (-9.6,-2.9):
+            m.frustum("hotel-cream",(x,y),z+.18,z+2.78,.30,.25,14)
+            plant_y = y+2.81
+            m.frustum("clay",(x,plant_y),z,z+.78,.52,.70,20)
+            planting(m,x,plant_y,.65,z+.73)
+        m.beam("hotel-jade",(x,-9.88,z+2.77),(x,-2.49,z+2.77),.35)
+    for i in range(8):
+        x=-9.48+i*1.59
+        m.beam("hotel-jade",(x,-10.25,z+2.82),(x,-2.15,z+2.82),.27)
+
+    for x,y in ((-5.4,-6.75),(-1.9,-6.75)):
+        m.frustum("hotel-jade",(x,y),z+.15,z+.99,.18,.10,12)
+        m.frustum("hotel-cream",(x,y),z+.98,z+1.11,.89,.90,20)
+        for side in (-1,1):
+            chair_y = y+side*1.40
+            m.box("teak",(x-.40,chair_y-.40,z+.15),(x+.40,chair_y+.40,z+.63))
+            m.box("hotel-cream",(x-.39,chair_y-.39,z+.61),(x+.39,chair_y+.39,z+.75))
+            back=chair_y+side*.34
+            m.box("hotel-jade",(x-.39,back-.05,z+.72),(x+.39,back+.05,z+1.27))
+    for x in (-17.8,8.36):
+        m.box("hotel-cream",(x-.49,2.75,z),(x+.49,7.96,z+.57))
+        m.box("hotel-reveal",(x-.37,3.00,z+.54),(x+.37,7.71,z+.625))
+        for y in (3.1,4.53,5.96,7.39):
+            planting(m,x,y,.62,z+.61)
 
 
 def pier(m: Model) -> None:
@@ -376,15 +425,15 @@ def pier(m: Model) -> None:
 def site(m: Model, stage: int) -> None:
     m.box("bedrock", (-14, -14, 0), (14, 14, 0.35))
     m.box("sand", (-13, -13, 0.35), (13, 13, 0.46))
-    m.box("granite", (-7, -7, 0.46), (7, 7, 1.2))
-    for x in (-6.65, 6.65):
-        m.box("coping", (x-.19, -6.88, .7), (x+.19, 6.88, 1.3))
-    for y in (-6.65, 6.65):
-        m.box("coping", (-6.46, y-.19, .7), (6.46, y+.19, 1.3))
-    for x in (-3.15, 3.15):
-        m.box("recess", (x-.086, -6.4, 1.2), (x+.086, 6.4, 1.223))
-    for y in (-3.15, 3.15):
-        m.box("recess", (-6.4, y-.086, 1.2), (6.4, y+.086, 1.223))
+    if stage < 2:
+        surface = "worksite-soil" if stage == 0 else "worksite-fill"
+        m.box(surface, (-9.83, -9.83, .46), (9.83, 9.83, .50))
+    else:
+        m.box("granite", (-7, -7, .46), (7, 7, 1.2))
+        for x in (-6.65, 6.65):
+            m.box("coping", (x-.19, -6.88, .7), (x+.19, 6.88, 1.3))
+        for y in (-6.65, 6.65):
+            m.box("coping", (-6.46, y-.19, .7), (6.46, y+.19, 1.3))
     for x in (-10, 10):
         for y in (-10, 10):
             m.frustum("teak", (x, y), 0.4, 3.4, 0.36, 0.36, 8)
@@ -411,7 +460,7 @@ def site(m: Model, stage: int) -> None:
     for y in (-10, 10):
         m.box("teak", (-10, y-.18, 2.65), (-3, y+.18, 3.1))
         m.box("teak", (3, y-.18, 2.65), (10, y+.18, 3.1))
-    if stage:
+    if stage == 2:
         for x in (-6, 6):
             for y in (-6, 6):
                 m.box("bronze", (x - 0.35, y - 0.35, 1), (x + 0.35, y + 0.35, 7))
@@ -422,7 +471,6 @@ def site(m: Model, stage: int) -> None:
             m.box("teak", (-6.4, y-.35, 7), (6.4, y+.35, 7.25))
         for x in (-6, 6):
             m.beam("deck", (x, -6, 1.4), (x, 6, 6.9), .44)
-    if stage == 2:
         for y in (-6, 0, 6):
             for x in (-6, 6):
                 m.beam("teak", (x, y, 7.25), (0, y, 9.9), .6)
@@ -468,34 +516,32 @@ def bungalow_detail(m: Model) -> None:
 
 
 def hotel_detail(m: Model) -> None:
-    for level in range(3):
-        wall, z = 19-2*level, 1.3+6*level
-        for angle, near, far in ((0, -12, wall), (math.pi/2, -wall, 12)):
-            turn = Matrix.Rotation(angle, 4, "Z")
-            m.box("sandstone", (wall-.03, near, z+5.45), (wall+.49, far, z+5.79), turn)
-            m.box("aqua", (wall+.45, near, z+5.52), (wall+.61, far, z+5.65), turn)
-            for y in range(near+2, far, 5):
-                m.box("sandstone", (wall+.2, y-.31, z+.06), (wall+1.7, y+.31, z+.47), turn)
-                m.beam("coping", (wall+.3, y, z-.41), (wall+1.64, y, z+.1), .32, turn)
-    m.box("teak", (18.98, 12.89, 1.93), (19.69, 19.11, 2.29))
-    m.box("painted_iron", (19.61, 14.28, 2.18), (19.81, 14.48, 6.8))
-    m.box("painted_iron", (19.61, 17.54, 2.18), (19.81, 17.74, 6.8))
-    for y in (15.47, 16.6):
-        m.beam("gold", (19.78, y, 3.15), (19.78, y, 4.2), .22)
-    for y in (12, 21):
-        m.frustum("sandstone", (23.6, y), 1.25, 1.85, .63, .52, 28)
-        m.frustum("gold", (23.6, y), 6.69, 6.92, .43, .46, 28)
-        m.frustum("lamp", (23.6, y), 6.87, 7.35, .39, .37, 28)
-    for y in (-4, 0, 4, 8):
-        m.box("aqua", (-5.68, y-.1, 23.04), (2.68, y+.1, 23.057))
-    for x in (-6.42, 3.43):
-        for y in range(-4, 9, 3):
-            m.box("gold", (x-.12, y-.12, 23.27), (x+.12, y+.12, 23.34))
-    for x, y in ((-6, -7.2), (10.42, 11), (-6.5, 10.85)):
-        m.frustum("clay", (x, y), 22.5, 23.28, .55, .79, 24)
-        m.frustum("coping", (x, y), 23.21, 23.34, .8, .83, 24)
-        planting(m, x, y, .82, 23.24)
+    from landmark_render import MATERIALS
 
+    scene = bpy.context.scene
+    assert scene is not None
+    for label, xyz, angle, size in (
+            ("HOTEL",(16.48,-5.15,54.12),math.pi/2,2.55),
+            ("TERRACE",(3.0,12.49,10.22),math.pi,1.65)):
+        text = bpy.data.curves.new(label,"FONT")
+        assert isinstance(text, bpy.types.TextCurve)
+        text.body = label
+        text.align_x = "CENTER"
+        text.size = size
+        text.extrude = .050
+        text.materials.append(MATERIALS["ivory"])
+        obj = bpy.data.objects.new(label,text)
+        scene.collection.objects.link(obj)
+        obj.location = xyz
+        obj.rotation_euler = (math.pi/2,0,angle)
+    m.box("hotel-reveal",(15.55,-13.35,53.68),(16.43,2.99,56.16))
+    m.box("hotel-cream",(15.78,-13.39,53.59),(16.46,3.03,53.88))
+    m.box("hotel-jade",(-.3,12.10,9.99),(6.3,12.44,11.79))
+    for x in (-8.3,-5.9,-3.5,-1.1):
+        m.box("hotel-jade",(x,-12.03,55.03),(x+.21,-10.68,55.17))
+    for i in range(5):
+        y=-19.51+i*2.86
+        m.box("sky",(19.03,y-.057,1.721),(27.62,y+.057,1.728))
 
 def pier_detail(m: Model) -> None:
     for x in (-7.75, 7.75):
@@ -531,11 +577,43 @@ def construction_detail(m: Model, stage: int) -> None:
         for side in (-.8, .21):
             m.box("bronze", (x+side, y+.32, 1.6), (x+side+.32, y+.37, 2.03))
     if stage == 0:
+        bank = [(-9.64, -8.62, 1.41), (2.17, -8.62, 1.27),
+                (2.17, 5.80, 1.31), (-9.64, 5.80, 1.48)]
+        rim = [(-8.3, -6.68, 1.33), (1.1, -6.68, 1.29),
+               (1.1, 4.15, 1.31), (-8.3, 4.15, 1.39)]
+        floor = [(-7.4, -5.79, .51), (.28, -5.79, .51), (.28, 3.29, .51), (-7.4, 3.29, .51)]
+        for i in range(4):
+            j = (i+1) % 4
+            m.solid("worksite-fill", (bank[i], bank[j], rim[j], rim[i]), ((0, 1, 2, 3),))
+            m.solid("worksite-cut", (rim[i], rim[j], floor[j], floor[i]), ((0, 3, 2, 1),))
+        m.solid("worksite-soil", floor, ((0, 1, 2, 3),))
+        x, y = 6.35, 5.68
+        m.box("painted_iron", (x-1.62, y-1.52, .50), (x+1.62, y+1.52, .94))
+        for dx in (-.78, .78):
+            for dy in (-.70, .70):
+                m.beam("golden", (x+dx, y+dy, .84), (x+dx, y+dy, 12.93), .30)
+            for i in range(4):
+                z = 1.4 + i*2.73
+                m.beam("golden", (x+dx, y-.68, z), (x+dx, y+.68, z+2.45), .18)
+                m.beam("golden", (x+dx, y-.75, z), (x+dx, y+.75, z), .24)
+        m.box("golden", (x-1.12, y-.87, 12.60), (x+1.12, y+.87, 13.45))
+        m.box("painted_iron", (x-.72, y-.90, 12.76), (x+.34, y-.85, 13.23))
+        m.beam("golden", (-3.05, y, 11.92), (x+2.21, y, 11.92), .48)
+        m.beam("golden", (-2.76, y, 12.66), (x+1.94, y, 12.66), .27)
+        for i in range(5):
+            xx = -2.59 + 2.0*i
+            m.beam("golden", (xx, y, 11.91), (xx+1.54, y, 12.67), .19)
+        m.beam("painted_iron", (-2.57, y, 11.90), (-2.57, y, 4.54), .15)
+        m.box("slate", (-3.46, y-.72, 3.78), (-1.55, y+.66, 4.60))
+    elif stage == 1:
+        for i in range(6):
+            x = -7.6+i*2.72
+            m.box("worksite-soil", (x, -7.21, .49), (x+.30, 6.48, .55))
         for x, y in ((-4.1, 4.1), (4.1, -4.1)):
-            m.box("iron", (x-1.39, y-1.28, 1.19), (x+1.39, y+1.28, 1.27))
+            m.box("granite", (x-1.39, y-1.28, .51), (x+1.39, y+1.28, .70))
             for offset in (-1.05, -.35, .35, 1.05):
-                m.beam("iron", (x-1.35, y+offset, 1.35), (x+1.35, y+offset, 1.35), .15)
-                m.beam("iron", (x+offset, y-1.25, 1.39), (x+offset, y+1.25, 1.39), .15)
+                m.beam("slate", (x-1.35, y+offset, .75), (x+1.35, y+offset, .75), .19)
+                m.beam("slate", (x+offset, y-1.25, .79), (x+offset, y+1.25, .79), .19)
     else:
         for y in (-4, .7, 5.4):
             m.frustum("painted_iron", (7.38, y), .45, 6.73, .15, .12, 12)
@@ -545,7 +623,6 @@ def construction_detail(m: Model, stage: int) -> None:
             m.beam("golden", (7.46, -4, z+1.21), (7.46, 5.4, z+1.21), .17)
             for y in (-4, .7):
                 m.beam("painted_iron", (7.38, y, z-.39), (7.38, y+4.7, z+1.13), .17)
-    if stage == 2:
         for y in (-6.24, 6.24):
             for x in (-5, -2.5, 0, 2.5, 5):
                 z = 9.85 - abs(x)*.43
@@ -663,6 +740,9 @@ def resort_materials(scene: bpy.types.Scene) -> None:
         ("coral", "#ef3626", {"grain": 2.4, "rough": .78}),
         ("pink", "#f72675", {"rough": .69}),
         ("golden", "#ffb426", {"rough": .62}),
+        ("worksite-soil", "#775037", {"grain": 2.9, "vary": .36, "rough": .94}),
+        ("worksite-fill", "#a67952", {"grain": 2.1, "vary": .28, "rough": .93}),
+        ("worksite-cut", "#4d382d", {"grain": 1.5, "vary": .25, "rough": .9}),
         ("painted_iron", "#3f6260", {"grain": 3.2, "rough": .51, "metal": .44}),
         ("sandstone", "#d9b47d", {"grain": 2.2, "rough": .78, "blocks": .83}),
     ):
@@ -686,8 +766,11 @@ def resort_materials(scene: bpy.types.Scene) -> None:
     socket(sky.inputs, "Strength").default_value = .63
 
 
-def render_resort(kind, width: int, height: int, origin: int, turn: int, path: Path) -> None:
+def render_resort(kind, width: int, height: int, origin: int, turn: int, path: Path,
+                  *, samples: int | None = None) -> None:
     scene = sprite_scene(width, height, origin)
+    if samples is not None:
+        getattr(scene, "cycles").samples = samples
     material("teak", "#78482b", grain=1.8)
     cycles = getattr(scene, "cycles")
     if kind is bridge:
@@ -728,7 +811,7 @@ def main() -> None:
             (bridge, 64, 48, 23, range(5)),
             (site, 64, 32, 16, (0, 1, 2)),
             (bungalow, 96, 48, 27, (0, 1)),
-            (hotel, 128, 64, 38, (0,)),
+            (hotel, 128, 120, 94, (0,)),
             (pier, 96, 48, 27, (0, 1)),
             (pier, 96, 48, 27, (2, -1)),
         ):

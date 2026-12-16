@@ -11,7 +11,7 @@ from airfield_art import SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT, ai
 
 from commercial_art import COMMERCIAL_ATLAS_HEIGHT, DINING_SLOTS, DINING_TERRACES, FULL_TILE_HEIGHT, FULL_TILE_KINDS, FULL_TILE_LIFT, SHOP_SLOTS, commercial_artwork, commercial_position, fit_cutout
 from district_art import DISTRICT_KINDS, district_models, district_pieces
-from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE, WIDTH as LANDMARK_WIDTH, atlas_position as landmark_position, landmark, landmark_strips, landmark_tiles, map_strips, split_map_strips, square_building_tiles
+from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, ORIGIN_Y as LANDMARK_ORIGIN, SCALE as LANDMARK_SCALE, WIDTH as LANDMARK_WIDTH, atlas_position as landmark_position, landmark, landmark_strips, landmark_tiles, map_sprite as landmark_sprite, map_strips, split_map_strips, square_building_tiles
 from landscape_art import LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS, landscape_artwork, landscape_position
 from sports_art import OLD_PARK, SPORTS_SLOTS, sports_position
 from terrain_art import _terrain_mask
@@ -37,7 +37,10 @@ BUNGALOW_HEIGHT = 48
 BUNGALOW_Y = 128
 TERRACE_HOTEL = 53
 HOTEL_X = 384
-HOTEL_HEIGHT = 64
+SQUARE_HEIGHT = 64
+HOTEL_HEIGHT = 120
+HOTEL_TOP = HEIGHT + BUNGALOW_HEIGHT
+HARBOR_TOP = HOTEL_TOP + HOTEL_HEIGHT
 HARBOR_KINDS = (88, 89, 90, 91)
 HARBOR_X = 512
 DUNE_CAMPSITE = 0
@@ -414,7 +417,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
                 if landmark_gallery is not None:
                     x = (index % 3) * cell_width + (cell_width - sprite.width) // 2
                     landmark_gallery.alpha_composite(sprite, (x, (index // 3) * cell_height))
-                native = sprite.resize((LANDMARK_WIDTH * scale, LANDMARK_HEIGHT * scale), Image.Resampling.LANCZOS)
+                native = landmark_sprite(sprite, kind, scale)
                 color = sprite_color(native, scale)
                 color.putalpha(native.getchannel("A"))
                 for frame, tile in enumerate(landmark_tiles(color, kind, scale=scale)):
@@ -423,7 +426,7 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
         with Image.open(art / "resort-renders.webp") as source:
             resort = source.convert("RGBA")
         render_scale = LANDMARK_SCALE
-        assert resort.size == (192 * render_scale, 240 * render_scale)
+        assert resort.size == (192 * render_scale, (HARBOR_TOP + 2 * BUNGALOW_HEIGHT) * render_scale)
         details = None
         if scale == 1:
             save_gallery(resort.crop((0, 0, resort.width, HEIGHT * render_scale)), art / "construction-sites.webp")
@@ -499,12 +502,12 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
         for frame in range(3):
             tile = piece(frame * WIDTH, 0, WIDTH, HEIGHT)
             paste(tile, SITE_X, frame * HEIGHT)
-        hotel = piece(32, 80, 128, HOTEL_HEIGHT)
+        hotel = piece(32, HOTEL_TOP, 128, HOTEL_HEIGHT)
         for frame, tile in enumerate(square_building_tiles(hotel, scale=scale)):
             paste(tile, HOTEL_X, frame * HOTEL_HEIGHT)
         # The second tile sits 16 pixels lower. Its descriptor lifts it to the shared roofline.
         for x, top, row, kinds in ((SITE_X, BUNGALOW_Y, 32, BUNGALOW_KINDS),
-                                    (HARBOR_X, 0, 144, HARBOR_KINDS)):
+                                    (HARBOR_X, 0, HARBOR_TOP, HARBOR_KINDS)):
             for orientation in range(len(kinds)):
                 image = piece(96 * (orientation % 2), row + BUNGALOW_HEIGHT * (orientation // 2),
                               96, BUNGALOW_HEIGHT)
@@ -561,7 +564,7 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
                 if kind in FULL_TILE_KINDS:
                     height, lift = FULL_TILE_HEIGHT, FULL_TILE_LIFT
                 elif kind in (*DINING_TERRACES, 63):
-                    height = HOTEL_HEIGHT
+                    height = SQUARE_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
             elif kind in district_frames:
                 x, y, lift, tile = district_frames[kind][frame]
@@ -571,7 +574,7 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
                 if kind in PARK_SLOTS:
                     height, lift = SURFACE_TILE_HEIGHT, SURFACE_LIFT
                 elif kind in LANDSCAPE_SQUARES:
-                    height = HOTEL_HEIGHT
+                    height = SQUARE_HEIGHT
                     lift += 16 * (frame % 2 + frame // 2)
             elif kind in LANDMARK_FRAMES:
                 x, y = landmark_position(kind, frame)
@@ -583,7 +586,8 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
                 height, lift = strip.height, strip.lift
             elif kind == TERRACE_HOTEL:
                 height = HOTEL_HEIGHT
-                lift = 7 + 16 * (frame % 2 + frame // 2)
+                # Keep the front edge at its existing ground anchor as the tower rises.
+                lift = height - SQUARE_HEIGHT + 7 + 16 * (frame % 2 + frame // 2)
                 x, y = HOTEL_X, frame * height
             else:
                 x, y = coordinates(VILLAGE_SLOTS[kind])
@@ -597,7 +601,7 @@ def positions(art: Path) -> list[str]:
 
 
 def assemble_building(sheet: Image.Image, columns: int, frames: Sequence[tuple[int, ...]],
-                      *, scale: int = 1) -> Image.Image:
+                      *, scale: int = 1, landmark_cell: bool = False) -> Image.Image:
     tiles = []
     for index, (height, width, x, y, mask_x, mask_y, lift, shift_x, *_) in enumerate(frames):
         row, column = divmod(index, columns)
@@ -612,12 +616,26 @@ def assemble_building(sheet: Image.Image, columns: int, frames: Sequence[tuple[i
     top = min(y for _, _, y in tiles)
     right = max(x + sprite.width for sprite, x, _ in tiles)
     bottom = max(y + sprite.height for sprite, _, y in tiles)
+    if landmark_cell:
+        left = (WIDTH - LANDMARK_WIDTH) // 2 * scale
+        top = (columns * HEIGHT // 2 - LANDMARK_ORIGIN) * scale
+        right, bottom = left + LANDMARK_WIDTH * scale, top + LANDMARK_HEIGHT * scale
     building = Image.new("RGBA", (right - left, bottom - top))
     for sprite, x, y in tiles:
         building.alpha_composite(sprite, (x - left, y - top))
     bounds = building.getbbox()
     assert bounds is not None
-    return building.crop(bounds)
+    return building if landmark_cell else building.crop(bounds)
+
+
+def save_landmark_previews(sheet: Image.Image, target: Path, art: Path, scale: int) -> None:
+    """Keep the original camera framing while rebuilding the visible map sprites."""
+    definitions, frames = footprints(), sprite_positions(art)
+    target.mkdir(parents=True, exist_ok=True)
+    for kind, count in LANDMARK_FRAMES.items():
+        _, _, first, columns, *_ = definitions[kind]
+        sprite = assemble_building(sheet, columns, frames[first:first+count], scale=scale, landmark_cell=True)
+        sprite.save(target / (f"{kind}.png" if scale == 1 else f"{kind}@2x.png"))
 
 
 def building_preview(name: str, sheet: Image.Image, art: Path = ROOT / "art", *, scale: int = 1) -> Image.Image:

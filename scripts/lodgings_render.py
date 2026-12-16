@@ -451,41 +451,71 @@ def grand_hotel(m: Model) -> None:
 def kings_hotel(m: Model) -> None:
     rng = ground(m, 48, 48, 39)
     court(m, 0, -1, 44.7, 43.8)
-    rooms(m, -11, -5, 18, 27.5, 1.16, 3, (7, 5), "ochre", 6.4,
-          gallery=True, accent="turquoise", arch=True)
-    hip(m, -11, -5, 19.6, 29.1, 20.66, 7.8, "indigo", cap=7.1)
-    for y in (-23.3, 12.5):
-        rooms(m, 5.2, y, 8.2, 7.45, 1.0, 3, (2, 2), "cream", 6.7, arch=True)
-        hip(m, 5.2, y, 9.15, 8.52, 21.7, 6.85, "indigo", cap=2.65)
-        m.frustum("gold", (5.2, y), 28.6, 30.4, .22, .16, 12)
-    m.frustum("ochre", (-12, -5), 27.1, 33.75, 7.05, 7.05, 8, smooth=False, turn=math.pi / 8)
-    for i in range(8):
-        frame = translation(-12, -5) @ Matrix.Rotation(i * math.pi / 4, 4, "Z")
-        opening(m, 6.53, 0, 28.0, 2.48, 3.18, frame, arch=True)
-    for low, high, r0, r1, mat in (
-        (33.55, 34.05, 7.52, 7.45, "ivory"), (34.05, 37.6, 7.45, 4.0, "indigo"),
-        (37.6, 40.6, 4.0, .64, "indigo"), (40.6, 42.4, .30, .17, "gold"),
-    ):
-        m.frustum(mat, (-12, -5), low, high, r0, r1, 8, smooth=False, turn=math.pi / 8)
-    entry(m, 7.21, -5, .87, 12.3, 8.4, "indigo")
-    block(m, "teak", 7.48, -5, .3, 6.95, 8.09, 10.35)
-    sign("KINGS HOTEL", 7.81, -5, 8.57, 1.58)
-    swim(m, 28.2, -7.3, 7.55, 17.8, deck="court")
-    loungers(m, 38.4, -20.8, 7, "indigo")
-    for y in (-24.7, -7.4, 4.1):
-        umbrella(m, 39.1, y, "indigo", .26)
-    for x, y in ((-24, -38), (-7.4, -37.8), (10, -35), (30.8, -32),
-                 (-17, 31.8), (18.5, 27.3), (29.1, 22.8), (36.8, 24.2)):
-        garden(m, x, y, 3.55, rng, "purple")
-    tropical(m, rng, ((15.2, 27.5, 16.3), (28.3, -32.3, 13), (-21, 34.1, 13.4)))
+    cx, cy = 36.5, -4.3
+    radius = 43.5
+    start, stop = 2.34, 3.96
+    wall_height = 43.15
+    angles = [start + (stop-start)*i/36 for i in range(37)]
+
+    def arc(a: float, r: float) -> tuple[float, float]:
+        return cx+r*math.cos(a), cy+r*math.sin(a)
+
+    def band(near: float, far: float) -> tuple[tuple[float, float], ...]:
+        return tuple(arc(a, far) for a in angles) + tuple(arc(a, near) for a in reversed(angles))
+
+    m.prism("ochre", band(radius, radius+12.2), .77, wall_height)
+    for z in (.85, 6.52, 12.48, 18.44, 24.4, 30.36, 36.32, wall_height-.49):
+        m.prism("ivory", band(radius-.37, radius+12.42), z, z+.32)
+    m.prism("ivory", band(radius-.58, radius+12.77), wall_height, wall_height+.69)
+    m.prism("indigo", band(radius+.16, radius+11.91), wall_height+.68, wall_height+1.23)
+    m.prism("coping", band(radius-.56, radius+.3), wall_height+.68, wall_height+1.13)
+    for i in range(15):
+        a = start + (stop-start)*(i+.5)/15
+        x, y = arc(a, radius)
+        frame = translation(x, y) @ Matrix.Rotation(a+math.pi, 4, "Z")
+        block(m, "cream", .02, 2.25, .22, .20, 1.04, wall_height-.49, frame)
+        for floor in range(7):
+            h = 1.73 + 5.96*floor
+            opening(m, .05, 0, h, 3.25, 3.77, frame)
+            if floor in (2, 4, 6):
+                balcony(m, .19, 0, h-.27, 3.59, frame, rail="bronze", depth=.68)
+        x, y = arc(a, radius+12.2)
+        frame = translation(x, y) @ Matrix.Rotation(a, 4, "Z")
+        for floor in range(7):
+            opening(m, .02, 0, 1.86+5.96*floor, 3.07, 3.51, frame)
+    for y in (-31.8, 25.5):
+        rooms(m, -.8, y, 7.55, 6.0, 1.0, 7, (2, 2), "cream", 5.92,
+              arch=False, accent="turquoise")
+        block(m, "ivory", -.8, y, 8.02, 6.49, 42.43, 43.25)
+        hip(m, -.8, y, 7.96, 6.52, 43.23, 3.75, "indigo", cap=3.41)
+        m.frustum("gold", (-.8, y), 46.98, 47.79, .24, .13, 12)
+    entry(m, 7.25, -31.8, .72, 10.1, 6.6, "indigo")
+    block(m, "teak", 7.47, -31.8, .20, 5.48, 8.05, 10.23)
+    sign("KINGS HOTEL", 7.69, -31.8, 8.49, 1.47)
+    swim(m, 19.8, -4.8, 11.6, 21.7, deck="court")
+    loungers(m, 32.4, -19.3, 7, "indigo")
+    for y in (-20.4, -5.8, 8.7):
+        umbrella(m, 37.4, y, "indigo", .26)
+    for x, y in ((-32, -37.5), (13.1, -34.9), (28.8, -30.5), (-24.1, 35.8),
+                 (15.1, 31.6), (26.8, 25.6), (37.9, 23.2)):
+        garden(m, x, y, 3.27, rng, "purple")
+    tropical(m, rng, ((15.2, 30.2, 16.3), (28.3, -32.3, 13), (-21, 34.1, 13.4)))
     bench(m, 29.8, 20.7, 0)
 
 
 def budget_inn(m: Model) -> None:
     rng = ground(m, 32, 32, 54)
     court(m, 2.5, 4.3, 25.7, 24, "asphalt")
-    rooms(m, -13, -4.1, 9.6, 20.5, .57, 2, (7, 3), "mint", 5.65, gallery=True)
-    hip(m, -13, -4.1, 11.2, 22, 12.07, 2.98, "tin")
+    rooms(m, -8.8, -3.2, 11.7, 15.9, .57, 6, (6, 5), "mint", 5.25)
+    block(m, "coping", -8.8, -3.2, 12.46, 16.70, 32.20, 32.91)
+    hip(m, -8.8, -3.2, 12.52, 16.83, 32.86, 2.46, "tin", cap=7.5)
+    for face in (0, math.pi/2):
+        turn = translation(-8.8, -3.2) @ Matrix.Rotation(face, 4, "Z")
+        wall, spread = (15.9, 11.7) if face else (11.7, 15.9)
+        for offset in (-.92, .92):
+            block(m, "cream", wall+.17, offset*(spread-1.45), .16, .35, .8, 32.12, turn)
+    block(m, "coral", 3.59, -3.2, .35, 4.84, 31.38, 33.15)
+    sign("BUDGET INN", 3.98, -3.2, 31.83, 1.18)
     rooms(m, 7.6, -17.8, 9.35, 6.8, .52, 1, (2, 3), "blush", 5.7)
     block(m, "ivory", 7.6, -17.8, 10.15, 7.54, 6.18, 6.88)
     block(m, "tin", 7.6, -17.8, 9.78, 7.16, 6.88, 7.0)
@@ -522,47 +552,78 @@ def budget_inn(m: Model) -> None:
 
 def paradise_hotel(m: Model) -> None:
     rng = ground(m, 48, 48, 55)
-    court(m, 5, 0, 39.5, 39.5, "deck")
-    rooms(m, -10.6, -6.8, 18.5, 25.8, .84, 2, (7, 5), "paradise", 6.1, gallery=True, accent="turquoise")
-    block(m, "deck", -10.6, -6.8, 19.05, 26.4, 12.88, 13.48)
-    terrace(m, outline(-10.6, -6.8, 17.45, 24.8, .55), 13.55, "painted_iron")
-    rooms(m, -15.1, -9.4, 13.5, 20.9, 13.35, 2, (6, 4), "paradise", 5.77,
+    court(m, 4.7, 1.5, 39.9, 39.4, "deck")
+    rooms(m, -5.5, -6.3, 26.1, 28.3, .84, 2, (8, 8), "paradise", 6.25,
           gallery=True, accent="turquoise")
-    block(m, "deck", -15.1, -9.4, 14.7, 22.05, 24.81, 25.23)
-    terrace(m, outline(-15.1, -9.4, 13.6, 20.95, .55), 25.3, "painted_iron")
-    rooms(m, -18.35, -12.5, 9.5, 14.8, 25.13, 1, (4, 3), "cream", 5.75, accent="turquoise")
-    hip(m, -18.35, -12.5, 11, 16.1, 31.15, 5.5, "verdigris")
-    for x, y, z in ((0, -30, 13.42), (1, 13.2, 13.42), (-4, -24, 25.22), (-8, 8.1, 25.22)):
-        block(m, "coping", x, y, 1.12, 2.09, z, z + .59)
-        for offset in (-1.26, 0, 1.26):
-            planting(m, x, y + offset, .76, z + .55)
-    loungers(m, 3.8, -14.8, 3, "turquoise", z=13.64)
-    for y in (-21, -5.8, 8.9):
-        x = 10.1
-        for dy in (-4.75, 4.75):
-            m.frustum("teak", (x + 4.95, y + dy), .31, 6.38, .36, .27, 12)
-        hip(m, x + 1.95, y, 4.5, 5.65, 6.48, 2.65, "verdigris")
-    swim(m, 29.15, 4.65, 10.35, 22, water_mat="lagoon", deck="deck")
-    swim(m, 13.5, 28.5, 7.4, 6.85, water_mat="lagoon", deck="deck")
-    loungers(m, 23.6, 33.2, 6, "aqua")
-    for x, y in ((18.8, 33.9), (33, 33.5), (38, -23.8), (9, 25)):
+    terrace(m, outline(-5.5, -6.3, 26.55, 28.75, .55), 13.45, "bronze")
+    rooms(m, -11.2, -11.45, 20.4, 23.15, 13.40, 2, (6, 7), "blush", 6.1,
+          gallery=True, accent="turquoise")
+    terrace(m, outline(-11.2, -11.45, 20.85, 23.59, .55), 25.76, "bronze")
+    rooms(m, -15.18, -14.9, 16.42, 19.7, 25.72, 2, (6, 5), "paradise", 6.05,
+          gallery=False, accent="turquoise")
+    terrace(m, outline(-15.18, -14.9, 16.85, 20.12, .58), 38.0, "bronze")
+    swim(m, -15.62, -15.78, 11.75, 14.45, z=38.08, water_mat="lagoon", deck="deck")
+    loungers(m, -1.55, -26.5, 5, "turquoise", z=38.24)
+    umbrella(m, -2.2, -.25, "turquoise", 38.24)
+    for x,y,z in ((16.6,-27.6,13.45),(16.6,12.8,13.45),(5.2,-18.5,25.75),(5.25,6.6,25.75),
+                  (-29.65,-32.0,38.1),(-29.65,1.85,38.1)):
+        block(m, "coping", x, y, .95, 1.67, z, z+.37)
+        for offset in (-.95,.95):
+            planting(m, x, y+offset, .71, z+.36)
+    entry(m, 20.65, -10.0, .58, 11.7, 5.55, "coral")
+    block(m, "teak", 20.84, -10.0, .23, 6.75, 8.04, 10.29)
+    sign("PARADISE", 21.09, -10.0, 8.64, 1.57)
+    fountain(m, 29.8, 12.65, 5.20)
+    swim(m, 19.35, 32.1, 9.2, 6.6, water_mat="lagoon", deck="deck")
+    loungers(m, 32.86, 24.9, 5, "turquoise")
+    for x,y in ((35.1,-21.8),(28.3,32.9),(8.7,32.35)):
         umbrella(m, x, y, "turquoise", .26)
-    for x, y, rad in ((17.4, -28.2, 4), (27.5, -30.2, 3.65), (31.6, -34, 3.4),
-                      (-11.2, 28.9, 3.35), (-23, 27.6, 4.55), (-30, 19, 4.15), (33.4, 37, 3.3)):
+    for x,y,rad in ((17.4,-35.8,3.4),(29.5,-33.5,3.68),(38.2,-26.2,3.31),
+                    (-11.2,28.9,3.35),(-23,27.6,4.55),(-30,19,4.15),(33.4,36.1,3.3)):
         garden(m, x, y, rad, rng, "coral")
-    tropical(m, rng, ((-14, 26, 18.5), (-29, 31.5, 15), (18.6, -30.15, 16),
+    tropical(m, rng, ((-14, 26, 18.5), (-29, 31.5, 15), (18.6, -35.15, 16),
                       (34.7, -28.6, 13.1), (37.3, 34.2, 11.5)))
+
+
+def winter_garden(m: Model, x: float, y: float, hx: float, hy: float, z: float) -> None:
+    block(m, "ivory", x, y, hx+.4, hy+.42, z-.06, z+.42)
+    angles = [i*math.pi/14 for i in range(15)]
+    bows = [(x+hx*math.cos(a), z+.40+8.40*math.sin(a)) for a in angles]
+    for j,(a,b) in enumerate(pairwise(bows)):
+        for i in range(4):
+            lo,hi=y-hy+2*hy*i/4,y-hy+2*hy*(i+1)/4
+            m.solid("winter-glass" if (i+j)%4 else "winter-glass-deep",
+                    ((a[0],lo,a[1]),(b[0],lo,b[1]),(b[0],hi,b[1]),(a[0],hi,a[1])),
+                    ((0,1,2,3),), part="winter-glass-"+str((i+j)%4))
+        for i in range(5):
+            y0=y-hy+2*hy*i/4
+            m.beam("ivory", (a[0],y0,a[1]+.06), (b[0],y0,b[1]+.06), .22)
+        if j%2==0:
+            m.beam("ivory", (a[0],y-hy,a[1]+.08), (a[0],y+hy,a[1]+.08), .20)
+    for end in (-1,1):
+        y0=y+end*hy
+        boundary=tuple((px,y0,pz) for px,pz in bows)
+        m.solid("winter-glass-deep", boundary, (tuple(range(len(boundary))),))
+        for i in range(-3,4):
+            x0=x+hx*i/4
+            z0=z+.38+8.4*math.sqrt(1-(i/4)**2)
+            m.beam("ivory", (x0,y0,z+.38), (x0,y0,z0), .19)
 
 
 def queen_resort(m: Model) -> None:
     rng = ground(m, 64, 64, 56)
     court(m, 0, 0, 58, 58)
-    rooms(m, -21, -12.4, 21.7, 33, 1.05, 3, (8, 5), "cream", 7.0, gallery=True, arch=True)
-    hip(m, -21, -12.4, 23.3, 34.6, 22.47, 9.1, "rose", cap=7.9)
+    rooms(m, -24, -12.4, 22.3, 33, 1.05, 4, (8, 5), "cream", 7.0, gallery=True, arch=True)
+    terrace(m, outline(-24, -12.4, 23, 33.75, .55), 29.25, "rose")
+    rooms(m, -25.6, -12.4, 18.35, 24.05, 29.28, 3, (6, 5), "whitewash", 6.7,
+          gallery=True, accent="turquoise", arch=True)
+    terrace(m, outline(-25.6, -12.4, 18.93, 24.63, .55), 49.53, "bronze")
+    for y in (-24.77, -.03):
+        winter_garden(m, -25.6, y, 16.85, 10.88, 49.61)
     for y in (-38.5, 14.15):
-        rooms(m, -7.9, y, 14.4, 10.4, .91, 4, (3, 4), "whitewash", 6.8, arch=True)
-        hip(m, -7.9, y, 15.2, 11.35, 28.4, 6.6, "rose", cap=4.15)
-        m.frustum("gold", (-7.9, y), 35.03, 36.62, .27, .12, 12)
+        rooms(m, -7.9, y, 14.4, 10.4, .91, 5, (3, 4), "whitewash", 6.82, arch=True)
+        hip(m, -7.9, y, 15.2, 11.35, 35.31, 6.8, "rose", cap=4.15)
+        m.frustum("gold", (-7.9, y), 42.03, 43.52, .27, .12, 12)
     rooms(m, -2.75, -12.4, 9.25, 10.0, .94, 4, (3, 2), "blush", 7.32, arch=True)
     x, y, base, radius, height = -4, -12.4, 30.3, 8.45, 13.4
     dome = ((0, 1), (.12, .99), (.37, .95), (.65, .75), (.81, .49), (.92, .25), (1, .08))
@@ -599,15 +660,16 @@ def queen_resort(m: Model) -> None:
         lantern(m, x, y, 0)
 
 
-def frame(kind: Callable[[Model], None], width: int, turn: int, destination: Path) -> None:
+def frame(kind: Callable[[Model], None], width: int, turn: int, destination: Path, *,
+          threads: int = 10, samples: int | None = None) -> None:
     scene = sprite_scene(128, 128, 64)
     assert scene.camera
     camera = scene.camera.data
     assert isinstance(camera, bpy.types.Camera)
-    scene.render.threads = 10
+    scene.render.threads = threads
     scene.render.resolution_x = scene.render.resolution_y = CELL
     cycles = scene.cycles  # ty: ignore[missing-attribute]  # Registered by Cycles.
-    cycles.samples = 20 if kind is queen_resort else 32
+    cycles.samples = samples if samples is not None else (20 if kind is queen_resort else 32)
     cycles.adaptive_threshold = .06 if kind is queen_resort else .045
     cycles.max_bounces = 4
     palette()
@@ -630,6 +692,8 @@ def frame(kind: Callable[[Model], None], width: int, turn: int, destination: Pat
         ("indigo", "#375376", {"grain": 2.2, "metal": .15}),
         ("rose", "#b85159", {"grain": 2.2}),
         ("ridge", "#cc965b", {"grain": 2, "metal": .2}),
+        ("winter-glass", "#559dbb", {"rough": .23, "metal": .35, "grain": 3.8}),
+        ("winter-glass-deep", "#3a6d8d", {"rough": .31, "metal": .27, "grain": 3.5}),
         ("tin", "#688294", {"grain": 2.4, "metal": .46}),
         ("purple", "#c343aa", {"glow": .09}),
         ("asphalt", "#827b76", {"grain": 3.1, "vary": .22}),

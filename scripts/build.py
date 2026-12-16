@@ -20,7 +20,7 @@ from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheets
 from auction_art import auction_art, auction_images, auction_paddles
-from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, PLANT_RENDER_SHEETS, building_preview, building_sheet, construction_weights, district_atlas, palm_preview, palm_sheet, positions
+from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, PLANT_RENDER_SHEETS, building_preview, building_sheet, construction_weights, district_atlas, palm_preview, palm_sheet, positions, save_landmark_previews
 from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, LEGACY_PANEL_DESCRIPTIONS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
@@ -34,14 +34,12 @@ from main_toolbar import TOOLBAR_STRIPS, application_icon, symbol, map_strip, sy
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
 from painted_art import (
-    ENDING_SCENES, ILLUSTRATED_PANELS, LANDMARK_PANELS, SPLASH_TITLES, SPLASH_TITLE_MASTER,
+    ENDING_SCENES, SCENES, ILLUSTRATED_PANELS, LANDMARK_PANELS, SPLASH_TITLES, SPLASH_TITLE_MASTER,
     START_BACKDROPS, fit_panel, landmark_panel, painting, splash_title_master,
 )
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
-from film_action import prepare_plate, render_action as render_painted_film
-from film_water_action import WATER_FILMS, render_action as render_water_film
-from film_camera import frame as frame_film
-from cinema_frames import artwork_timeline, cinema_frames, cinema_insert_frames, frame_index
+from cinema_frames import artwork_timeline, cinema_frames
+from cinema_titles import title_card, tv_rim
 from cinema_shots import INSERTS, shots as cinema_shots
 from film_intro_score import intro_audio
 from film_timing import duration as film_duration, frame_rate as film_frame_rate
@@ -85,17 +83,6 @@ WATER = "#377a8a"
 # Append letters supported by the original tables without moving existing cells.
 GLYPHS = " " + "".join(chr(i) for i in range(33, 127)) + "äöüÄÖÜßéèàç°£ÉÈÊËÀÁÇáâêîô"
 ROOFS = ("#bd5d4d", "#405f7e", "#ac793c", "#655885")
-CLIPS = {
-    "titel": "Morgen in der Bucht", "abende": "Die letzte Faehre", "abgeld": "Volle Kasse",
-    "abking": "Die Inselkrone", "ableute": "Lichter am Kai", "abluxus": "Abend am Pool",
-    "aboeko": "Lagune unter Schutz", "abpleite": "Geschlossene Saison",
-    "absurfer": "Hinter der Brandung", "abrente": "Ein ruhiger Hafen",
-    "haitauch": "Schatten im Riff", "miss": "Wahl am Strand", "oel": "Alarm vor der Bucht",
-    "piranhas": "Unruhe im Wasser", "pleite": "Ein stiller Kai", "ratten": "Spuren am Pier",
-    "saufbier": "Fest am Hafen", "spreng": "Abriss am Morgen", "stink": "Wind vom Ufer",
-    "sunflow": "Sonne über dem Riff", "surfwm": "Wellen vor der Kueste",
-    "tennis": "Finale am Meer", "tuschel": "Geruechte am Kai",
-}
 
 
 class Entry(TypedDict):
@@ -575,24 +562,14 @@ NATIVE_FILM_AUDIO = ("-ac", "1", "-ar", "22050", "-c:a", "adpcm_ms", "-block_siz
 BROWSER_FILM_AUDIO = ("-c:a", "libopus", "-b:a", "96k")
 
 
-def movie_method(name: str, illustrated: bool) -> str:
-    if name in {"sunflow", "titel"}:
-        return "Blender cinematic and original score, Cinepak and MS ADPCM"
-    if name in ENDING_SCENES:
-        action = "Original multishot animated ending scene"
-    elif illustrated:
-        action = "Original multishot animated news scene"
-    else:
-        action = "Original animated coastal scene"
-    if name in INSERTS:
-        action += " with a Blender cutaway"
-    if name in FILM_SOUND_SCENES:
-        return f"{action} and scene audio, Cinepak and MS ADPCM"
-    return f"{action}, Cinepak"
+def movie_method(name: str) -> str:
+    scene = "opening" if name not in INSERTS else "ending" if name in ENDING_SCENES else "TV news"
+    sound = ", Cinepak" if name in INSERTS and name not in FILM_SOUND_SCENES else " with original score, Cinepak and MS ADPCM"
+    return f"Blender {scene}{sound}"
 
 
 def movie(
-    path: Path, preview: Path, size: tuple[int, int], key: int, title: str, *, english: bool = False,
+    path: Path, preview: Path, size: tuple[int, int], key: int, *, english: bool = False,
 ) -> Path | None:
     # Cinepak's 4x4 blocks require whole dimensions.
     w,h = (max(4,(n+3)//4*4) for n in size)
@@ -601,24 +578,10 @@ def movie(
     fps = film_frame_rate(name, path.parent.name)
     duration = film_duration(name, english=english)
     frame_count = round(fps * duration)
-    if intro:
-        font = ImageFont.truetype("DejaVuSerif-Bold.ttf", h // 14)
-        shade = Image.new("L", (1, h))
-        shade.putdata([round(224 * max(0., (y / h - .68) / .32) ** .85) for y in range(h)])
-        dusk = Image.new("RGB", (w, h), "#102633")
-        title_card = Image.new("RGBA", (w, h))
-        draw = ImageDraw.Draw(title_card)
-        center, line = w // 2, round(h * .83)
-        for side in (-1, 1):
-            draw.line((center + side * 9, line, center + side * w // 5, line), fill=SAND)
-        draw.polygon(((center - 4, line), (center, line - 4), (center + 4, line), (center, line + 4)), fill=SAND)
-        draw.text((center, h * .90), title, font=font, anchor="mm", fill="#fff4d1", stroke_width=1, stroke_fill=INK)
-        title_start, _ = cinema_shots(name, english=english)[-1]
-        title_fade = 1.3 if name == "sunflow" else 1.7
-        if name == "sunflow" and not english:
-            title_start += .1
-        shade = shade.resize((w, h))
-
+    matte = None if intro or name in ENDING_SCENES else tv_rim((w, h))
+    card = title_card((w, h), name == "titel", english) if intro else None
+    title_start = cinema_shots(name, english=english)[-1][0] if intro else 0.
+    title_fade = 1.3 if name == "sunflow" else 1.7
     scene_name = {
         "haitauch": "HAI",
         "miss": "MSBIKINI",
@@ -635,14 +598,14 @@ def movie(
     }.get(name)
     if name in ENDING_SCENES:
         scene_name = name.upper()
-    scene = painting(scene_name, (w * 2, h * 2), ART) if scene_name else None
-    background, master = scene if scene else (None, None)
     if intro:
         _, first_shot = cinema_shots(name, english=english)[0]
         master = ART / "cinema" / f"{first_shot}.webp"
-    elif background is not None:
-        prepare_plate(background, name)
-    assert intro or background is not None, name
+    else:
+        assert scene_name
+        master = ART / f"{SCENES[scene_name][0]}.webp"
+        if not master.is_file():
+            raise FileNotFoundError(master)
     video = ("-c:v", "cinepak", "-max_strips", "1", "-max_extra_cb_iterations", "0", "-g", str(fps * 2))
     web = ("-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "31", "-cpu-used", "4", "-threads", "1",
            "-pix_fmt", "yuv420p")
@@ -669,36 +632,19 @@ def movie(
             web_audio = BROWSER_FILM_AUDIO + ("-ac", "1")
         native = Path(temp) / path.name if native_audio else path
         arguments.extend((*video, *native_audio, str(native), *web, *web_audio, str(preview.with_suffix(".webm"))))
-        if intro:
-            poster_frame = round((title_start + title_fade + .5) * fps)
-            frames = cinema_frames(ART, name, (w, h), fps, frame_count, english=english)
-        else:
-            poster_frame = fps
-            if insert := INSERTS.get(name):
-                begin, end = (frame_index(time, fps) for time in insert)
-                poster_frame = (begin + end) // 2
-            frames = cinema_insert_frames(ART, name, (w, h), fps, frame_count)
+        poster_frame = round((title_start + title_fade + .5) * fps) if intro else frame_count // 2
+        frames = cinema_frames(ART, name, (w, h), fps, frame_count, english=english)
         with closing(frames), subprocess.Popen(arguments, stdin=subprocess.PIPE) as encoder:
             assert encoder.stdin is not None
             try:
-                for i, image in enumerate(frames):
+                for i, im in enumerate(frames):
                     seconds = i / fps
-                    if image is not None:
-                        im = image
-                        if intro and seconds >= title_start:
-                            fade = min(1., (seconds - title_start) / title_fade)
-                            alpha = round(255 * fade * fade * (3 - 2 * fade))
-                            im = Image.composite(dusk, im, shade.point(lambda level: level * alpha // 255))
-                            im.paste(title_card, mask=title_card.getchannel("A").point(lambda level: level * alpha // 255))
-                    else:
-                        assert background is not None
-                        plate = background.copy()
-                        progress = i / (frame_count - 1)
-                        if name in WATER_FILMS:
-                            render_water_film(plate, name, progress)
-                        else:
-                            render_painted_film(plate, name, progress)
-                        im = frame_film(plate, (w, h), name, seconds, int(duration))
+                    if card is not None and seconds >= title_start:
+                        fade = min(1., (seconds - title_start) / title_fade)
+                        alpha = round(255 * fade * fade * (3 - 2 * fade))
+                        im.paste(card, mask=card.getchannel("A").point(lambda level: level * alpha // 255))
+                    elif matte is not None:
+                        im.paste(matte, mask=matte.getchannel("A"))
                     if i == poster_frame:
                         poster = im.copy()
                         poster.thumbnail((320, 220), Image.Resampling.LANCZOS)
@@ -992,6 +938,7 @@ def build(entry: Entry) -> dict[str, object]:
                 row["detailSource"] = "art/airport-terminals.webp"
                 row["renderSheets"] = {
                     "Small airfield terminals": "art/airfield-terminals.webp",
+                    "Air traffic control towers": "art/airfield-towers.webp",
                     "Bicycle rental and bungalows": "art/resort-buildings.webp",
                 }
                 row["method"] = "Six airport tiers and a bicycle rental kiosk with prerendered 3D details"
@@ -1140,7 +1087,7 @@ def build(entry: Entry) -> dict[str, object]:
         row["method"] = f"Original arrangement · {score.title}"
     elif kind == "avi":
         w,h = entry["size"]
-        master = movie(path, preview, (w, h), key, (english.CLIPS if en else CLIPS)[name], english=en)
+        master = movie(path, preview, (w, h), key, english=en)
         if name in {"sunflow", "titel"}:
             row["introShots"] = artwork_timeline(name, english=en)
         elif name in INSERTS:
@@ -1149,7 +1096,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = master.relative_to(ROOT).as_posix()
         row["preview"] = preview.with_suffix(".webm").relative_to(ROOT).as_posix()
         row["poster"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
-        row["method"] = movie_method(name, master is not None)
+        row["method"] = movie_method(name)
     elif kind in {"map", "his"}:
         source = ROOT / "terrain" / ("en" if en else "de") / relative.with_suffix(".json")
         source.parent.mkdir(parents=True, exist_ok=True)
@@ -1226,6 +1173,10 @@ def build_map_sidecars(rows: list[dict[str, object]]) -> None:
                 _, sheet = actor_sheets(name, ART, write_gallery=False)
             assert sheet.mode == "RGB" and sheet.size == (2 * size[0], 2 * size[1]), relative
             path = (Path("hd2") / relative).with_suffix(".png")
+            if name == "GFXHAUS9":
+                with Image.open(native) as indexed:
+                    save_landmark_previews(indexed, PREVIEWS / "landmarks", ART, 1)
+                save_landmark_previews(sheet, PREVIEWS / "landmarks", ART, 2)
             sheet.save(staged / path.name)
             outputs.append((row, path))
         assert len(outputs) == len(MAP_ATLASES_2X) and {path.stem for _, path in outputs} == MAP_ATLASES_2X

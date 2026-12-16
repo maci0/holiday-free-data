@@ -1,0 +1,592 @@
+"""Beach, construction-break, and pageant news footage."""
+
+from math import cos, exp, pi, sin, tau
+from random import Random
+
+import bpy
+from cinema_events import (
+    aim,
+    block,
+    camera_and_light,
+    cylinder,
+    grain,
+    light,
+    material,
+    mesh,
+    sphere,
+    tubes,
+)
+from cinema_harbor import atmosphere
+from cinema_service import lathe
+from cinema_surf import sea
+from mathutils import Matrix, Vector
+
+
+def ease(x):
+    x = max(0., min(1., x))
+    return x*x*(3-2*x)
+
+
+def window(q, start, end):
+    return ease((q-start)/(end-start))
+
+
+def pose_camera(camera, location, target):
+    camera.location = location
+    aim(camera, target)
+    if camera.data.dof.use_dof:
+        camera.data.dof.focus_distance = (Vector(target) - camera.location).length
+
+
+def exterior(lens, focus=0):
+    camera = camera_and_light(lens, (.65, .85, 1), .52)
+    scene = bpy.context.scene
+    assert scene is not None and scene.view_settings is not None
+    atmosphere(scene, False)
+    scene.view_settings.exposure = -.25
+    if focus:
+        camera.data.dof.use_dof = True
+        camera.data.dof.aperture_fstop = focus
+    return camera
+
+
+def shoreline(x):
+    return 1.51 + .54 * sin(x * .36) + .15 * sin(x * 1.06)
+
+
+def sand_height(x, y):
+    return max(-.83, .15 - .156 * max(0., y - shoreline(x) + .60))
+
+
+
+def distant_islets():
+    rock = material("Far shore volcanic ledges", (.165,.215,.16), .86)
+    foliage = material("Forested islands in sea haze", (.155,.286,.173), .86)
+    grain(foliage, 2.7, .46, .13)
+    for ox,oy,width,height in ((-37,63,12,5.7),(35,72,21,8.4)):
+        points = []
+        faces = []
+        for j in range(28):
+            y = oy-9+j*.69
+            for i in range(73):
+                x = ox-width+2*width*i/72
+                u,v = (x-ox)/width, (y-oy)/9
+                coast = max(0.,1-u*u-v*v)
+                ridges = .56+.34*cos(4*u-.29)+.18*sin(12*u+1.7*v)+.09*sin(u*32+v*4)
+                z = -.28+max(0.,ridges)*height*coast**1.78
+                points.append((x,y,z))
+                if i and j:
+                    k = j*73+i
+                    faces.append((k-74,k-73,k,k-1))
+        island = mesh("Hazed tropical headland",points,faces,foliage)
+        island.data.materials.append(rock)
+        for poly in island.data.polygons:
+            poly.use_smooth=True
+            poly.material_index = int(sum(points[i][2] for i in poly.vertices)/len(poly.vertices) < .48)
+
+
+def coconut_palms(plantings):
+    from landmark_render import Model
+    from palm_render import palm, palm_materials
+
+    palm_materials()
+    model = Model()
+    rng = Random(465)
+    for x,y,z,height in plantings:
+        # The sculpted palm tool uses fixed fruit dimensions in its original scene scale.
+        palm(model,rng,3*Vector((x,y,z)),3*height,rng.uniform(-.20,.18),height*1.76,
+             rng.random()<.30,detailed=y<2 and abs(x)<6)
+    for obj in model.finish({}).values():
+        obj.scale = (1/3,1/3,1/3)
+
+def shore(plantings):
+    distant_islets()
+    beach = material("Sunlit island sand", (.64, .46, .27), .88)
+    wet = material("Sea-darkened sand", (.33, .25, .16), .57)
+    foam = material("Broken surf lace", (.65, .83, .82), .49)
+    foam_tree = foam.node_tree
+    assert foam_tree is not None
+    foam_noise = foam_tree.nodes.new("ShaderNodeTexNoise")
+    foam_noise.inputs["Scale"].default_value = 24
+    foam_noise.inputs["Detail"].default_value = 4
+    breakup = foam_tree.nodes.new("ShaderNodeMapRange")
+    breakup.inputs["From Min"].default_value = .42
+    breakup.inputs["From Max"].default_value = .72
+    foam_tree.links.new(foam_noise.outputs["Fac"], breakup.inputs["Value"])
+    foam_tree.links.new(breakup.outputs["Result"], foam_tree.nodes["Principled BSDF"].inputs["Alpha"])
+    grain(beach, 66, .42, .018)
+    grain(wet, 36, .27, .022)
+    points = []
+    faces = []
+    luminous = []
+    columns, rows = 155, 38
+    for i in range(columns + 1):
+        x = -37 + 74 * i / columns
+        for j in range(rows + 1):
+            y = shoreline(x) - 20 + 25.7 * j / rows
+            z = sand_height(x, y) + .013 * cos(x * 6.8 + y) * sin(y * 4.7) + .008 * sin(x*12+y*5)
+            points.append((x, y, z))
+            if i and j:
+                index = i * (rows + 1) + j
+                faces.append((index-rows-2, index-1, index, index-rows-1))
+                luminous.append(int(y > shoreline(x) + .14))
+    bank = mesh("Eroded shell-sand bank", points, faces, beach)
+    bank.data.materials.append(wet)
+    for poly, index in zip(bank.data.polygons, luminous, strict=True):
+        poly.material_index = index
+        poly.use_smooth = True
+    animate_sea = sea("Lagoon shallows", ((.018, .19, .26), (.031, .48, .53)), .072, clear=True)
+    shells = material("Shells and coral fragments", (.68, .48, .33), .81)
+    coconut_palms([(x,y,sand_height(x,y),height) for x,y,height in plantings])
+    rng = Random(817)
+    for index in range(29):
+        x = rng.uniform(-8, 8)
+        y = shoreline(x) + rng.uniform(-.95, .52)
+        size = rng.uniform(.012, .043)
+        shell = sphere("Shell chip", (x, y, sand_height(x,y)+.012), (size*1.7, size, size*.44), shells, 10, 6)
+        shell.rotation_euler.z = rng.uniform(0, tau)
+    ribbons = []
+    for row in range(4):
+        points = []
+        faces = []
+        for i in range(221):
+            x = -18 + i*.164
+            y = shoreline(x) + 1.12 + row*.4 + .09*sin(x*1.72+row) + .022*sin(x*12.9+row*.4)
+            width = .015 + .083*(.5+.5*sin(x*1.87-row*.62))**4
+            z = .091 - row*.004 + .003*cos(x*10)
+            points.extend(((x,y-width,z),(x,y+width,z)))
+            if i:
+                k = i*2
+                faces.append((k-2,k-1,k+1,k))
+        ribbons.append(mesh("Discontinuous foam ribbons on wavelets",points,faces,foam))
+
+    def pose(q):
+        animate_sea(q)
+        for i, ribbon in enumerate(ribbons):
+            ribbon.location.y = .17*sin(q * tau*4 + i*.19) - .10
+            ribbon.location.z = .015*sin(q*tau*4 + i*.42)
+            ribbon.scale.z = .92 + .21*cos(q*tau*4+i*.29)
+
+    return pose
+
+
+def deckchair(position, colors):
+    x, y, z = position
+    wood = material("Oiled teak deckchair", (.32, .15, .063), .62)
+    paths = [[(x + side*.40, y-.65, z+.08), (x + side*.40, y+.56, z+.07),
+              (x + side*.40, y+.72, z+.89), (x + side*.40, y-.21, z+.30),
+              (x + side*.40, y-.65, z+.08)] for side in (-1, 1)]
+    tubes("Teak rails and folding legs", paths, .034, wood)
+    for i, color in enumerate(colors * 5):
+        fabric = material(f"Deckchair canvas stripe {i}", color, .79)
+        a = x - .385 + i*.077
+        vertices = [(a + off, y + yy, z + zz) for yy, zz in ((-.62, .28), (.02, .35), (.72, .84)) for off in (0, .077)]
+        mesh("Canvas sling", vertices, [(0,1,3,2), (2,3,5,4)], fabric)
+
+
+def umbrella(x, y, z, color, radius):
+    wood = material("Varnished beach umbrella pole", (.41, .225, .095), .56)
+    white = material("Ivory umbrella panels", (.83, .72, .52), .8)
+    striped = material("Dyed umbrella panels", color, .73)
+    tubes("Umbrella pole", [[(x,y,z), (x,y,z+2.64)]], .038, wood)
+    for i in range(10):
+        points = [(x,y,z+2.63)]
+        for j in range(11):
+            angle = tau*(i+j/10)/10
+            points.append((x+radius*cos(angle),y+radius*sin(angle),z+2.18+.044*sin(j*pi/10)))
+        mesh("Stitched canopy gore", points, [(0,j,j+1) for j in range(1,11)], white if i%2 else striped)
+        tubes("Umbrella stitched seam", [[points[0], points[1]]], .012, white)
+    sphere("Umbrella finial", (x, y, z+2.66), (.046,)*3, wood, 10, 6)
+
+
+def ableute():
+    from cinema_aviator import build
+    from cinema_guest import guest
+
+    camera = exterior(40, 6.3)
+    water = shore(((3.62, .36, 3.28), (5.4, .68, 3.72), (-8, -1.2, 3.42)))
+    umbrella(-3.22, .42, .11, (.56, .037, .027), 1.21)
+    deckchair((-3.33, .52, .18), ((.55,.045,.023), (.82,.71,.57)))
+    towel = [material("Coral beach towel", (.61,.057,.029), .94),
+             material("Ivory beach towel stripes", (.84,.77,.61), .92)]
+    for stripe in range(11):
+        block("Woven towel stripe", (-3.14 + stripe*.151,-1.2,.175),
+              (.154,.71,.018),towel[stripe%2],.007)
+    person_a = guest((-.80, -.34, .15), heading=-1.05, outfit="beach",
+                     skin="#bb8459", shirt="#e9a049", trousers="#35556c", hair="#291b16")
+    person_b = guest((1.46, .05, .15), heading=-2.05, outfit="beach",
+                     skin="#996145", shirt="#41a69b", trousers="#b86339", hair="#241b17")
+    reclining = guest((-1.68, -1.22, .32), heading=.05, scale=.93, outfit="beach",
+                      skin="#cc9067", shirt="#d4583a", trousers="#375e61", hair="#61412c")
+    reclining.root.rotation_euler.y = -1.42
+    plane = build()
+    plane.root.scale *= .48
+
+    def pose(q):
+        water(q)
+        watch = window(q, .27, .43)
+        gaze = watch * (1 - window(q, .71, .93))
+        pan = window(q, .29, .78)
+        person_a.pose(head=(.61*gaze - 1.18*pan*gaze, .39*gaze), right=(.82*gaze, .36*gaze, 1.36*gaze))
+        person_b.pose(head=(-.5*gaze - .69*pan*gaze, .41*gaze), left=(.73*gaze, .40*gaze, 1.27*gaze))
+        reclining.pose(head=(.26*gaze, .17*gaze), right=(.24,.10,.45), left=(.40*gaze,.12,.55))
+        plane.root.location = (-43 + 84*q, 16.5 + 5.4*q, 4.55 + 2.6*q)
+        plane.root.rotation_euler = (.072*sin(tau*q), -.061, .055)
+        plane.sample(q, throttle=.81, look=.2*sin(q*tau), time=q*9)
+        pose_camera(camera, (1.35-q*.75, -6.88+q*.24, 2.41+.12*q), (-.54+1.25*pan, .28, 1.31+.37*gaze))
+
+    return pose
+
+
+def jobsite():
+    rng = Random(148)
+    earth = material("Sun-dried building site", (.42,.275,.159), .91)
+    mortar = material("Dry mortar", (.275,.26,.223), .92)
+    bricks = [material("Limestone block", (.47+d,.45+d,.39+d), .82) for d in (-.047, -.021, .006, .046)]
+    timber = material("Unpainted scaffold boards", (.33,.189,.095), .88)
+    steel = material("Steel support tubes", (.20,.231,.228), .5, .51)
+    yellow = material("Construction yellow", (.84,.332,.031), .58, .12)
+    white = material("Weathered barrier paint", (.77,.71,.54), .71)
+    red = material("Survey red", (.72,.055,.019), .6)
+    grain(earth, 27, .6, .055)
+    for mat in bricks:
+        grain(mat, 17, .69, .041)
+    block("Coastal construction yard", (0,4,-.15), (64,55,.29), earth, .04)
+    block("Bedding mortar", (0,3.91,.59), (11,.26,1.19), mortar)
+    for row in range(5):
+        for col in range(21):
+            x = -.28 + .522*(col - 10 + (.5 if row%2 else 0))
+            z = .12 + .242*row
+            block("Scored ashlar masonry", (x,3.75,z), (.504,.37,.223), rng.choice(bricks), .018)
+    for i in range(7):
+        x = -4.5 + i*1.48
+        tubes("Exposed reinforcement", [[(x,3.85,1.17),(x+.024,3.85,1.58+.17*cos(i))]], .013, steel, 1)
+    for x in (-3.4,4.2):
+        block("Sawhorse crossbar", (x,-.34,.78), (1.12,.095,.145), white, .018)
+        for i in range(5):
+            board=block("Reflective barrier stripe", (x-.435+i*.217,-.394,.781), (.114,.018,.121), red, .014)
+            board.rotation_euler.y = .35
+        for leg in (-.45,.45):
+            tubes("Sawhorse frame", [[(x+leg,-.57,.04),(x+leg,-.34,.77),(x+leg,-.05,.04)]], .027, steel, 1)
+    for i in range(11):
+        block("Stacked lumber", (2.85,1.3,.055+.061*i), (2.2-rng.random()*.18,.47,.055), timber,.016)
+    for i in range(5):
+        block("Crate timber", (-1.66,1.2,.06+.116*i), (.81,.48,.108), timber,.012)
+    for i in range(72):
+        x, y = rng.uniform(-6,6), rng.uniform(-3,3.4)
+        dis = rng.uniform(.013,.07)
+        stone = block("Slag and sawcut offcuts", (x,y,dis*.27), (dis*1.8,dis,dis*.57), rng.choice(bricks), .006)
+        stone.rotation_euler.z = rng.uniform(0,tau)
+
+    coconut_palms(((-4.7,2.03,0,3.60),(-3.92,5.3,0,2.78),(5.8,5.8,0,3.50),(-6.4,8.5,0,4.70)))
+    tower_x, tower_y, tower_z = 1.1, 10.25, 5.15
+    paths = []
+    for x in (-.29,.29):
+        for y in (-.29,.29):
+            paths.append([(tower_x+x,tower_y+y,0), (tower_x+x,tower_y+y,tower_z)])
+    for i in range(12):
+        z = i*tower_z/12
+        h = z + tower_z/12
+        for y in (-.29,.29):
+            paths.append([(tower_x-.29,tower_y+y,z), (tower_x+.29,tower_y+y,z),
+                          (tower_x-.29,tower_y+y,h)])
+    for y in (-.16,.16):
+        paths.append([(-3.1,tower_y+y,tower_z), (8.3,tower_y+y,tower_z),
+                      (8.3,tower_y+y,tower_z+.45),(-3.1,tower_y+y,tower_z+.45)])
+    for i in range(19):
+        x = -3+i*.601
+        height = tower_z + .45
+        paths.append([(x,tower_y-.16,tower_z), (x+.58,tower_y-.16,height), (x+.58,tower_y-.16,tower_z)])
+    for x in (-2.5,6.3):
+        paths.append([(tower_x,tower_y,tower_z+1.42), (x,tower_y,tower_z+.43)])
+    tubes("Lattice tower crane and jib", paths, .029, yellow, 1)
+    tubes("Crane hoist cable", [[(5.29,tower_y,tower_z),(5.29,tower_y,4.04)]], .013, steel,1)
+    cylinder("Hoist block", (5.29,tower_y,4.04), .09, .21, yellow,12)
+    block("Cab of the crane", (tower_x+.56,tower_y-.24,tower_z-.22), (.78,.66,.58), steel, .041)
+
+
+def helmet(actor, x=0, color=(.84,.32,.027)):
+    paint = material("Hard-hat moulding", color, .43)
+    hat = sphere("Impact shell", (x,0,1.76), (.139,.14,.101), paint)
+    brim = cylinder("Hard-hat brim", (x+.012,0,1.757), .157, .018, paint, 36)
+    brim.scale.x = 1.10
+    for obj in (hat,brim):
+        obj.parent = actor.root
+
+
+def mug():
+    glass = material("Pressed glass tankard", (.91,.84,.66), .13, glass=.65)
+    assert glass.node_tree is not None
+    glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .38
+    amber = material("Amber ale", (.85,.265,.035), .24, emission=.18, glass=.24)
+    foam = material("Ale foam", (.91,.86,.69), .63)
+    grain(foam, 94, .49, .012)
+    obj = bpy.data.objects.new("Tankard rig",None)
+    scene = bpy.context.scene
+    assert scene is not None
+    scene.collection.objects.link(obj)
+    lathe("Glass tankard", (0,0,0), [(.046,0),(.058,.011),(.058,.108),(.061,.126),
+                                      (.058,.134),(.052,.134),(.050,.016),(0,.016)], glass).parent=obj
+    lathe("Amber ale column", (0,0,0), [(.049,.013),(.051,.100),(.048,.104)], amber).parent=obj
+    cylinder("Foam cap", (0,0,.108), .049, .013, foam, 26).parent=obj
+    ring = [(0,.055+.034*sin(tau*i/28),.066+.045*cos(tau*i/28)) for i in range(29)]
+    tubes("Tankard ear", [ring], .010, glass).parent=obj
+    return obj
+
+
+def saufbier():
+    from cinema_guest import guest
+
+    camera = exterior(53, 5.6)
+    jobsite()
+    east = guest((.70,.17,.014), heading=-2.22, outfit="worker", skin="#94603f",
+                 shirt="#36556b", trousers="#49545e", hair="#2a211c")
+    west = guest((-.75,-.05,.012), heading=-.87, outfit="worker", skin="#c28d5d",
+                 shirt="#466d88", trousers="#365569", hair="#4d3021")
+    helmet(east, color=(.85,.45,.041))
+    helmet(west, color=(.82,.68,.37))
+    drink = mug()
+
+    def pose(q):
+        lift = window(q,.20,.45)*(1-window(q,.57,.79))
+        reply = window(q,.42,.58)*(1-window(q,.65,.85))
+        west.pose(head=(.31-.13*lift,.13*lift), right=(.51+.35*lift,.07,.95+1.21*lift), left=(.08,.11,.33))
+        east.pose(head=(-.27,-.22*reply*(.48+.52*cos(q*35))), left=(.29*reply,.24,.53+.46*reply))
+        west.right_arm.rotation_euler.z = .23*lift
+        view = bpy.context.view_layer
+        assert view is not None
+        view.update()
+        wrist = west.right_hand.matrix_world.translation
+        drink.location = wrist + Vector((.024,-.023,-.010))
+        drink.rotation_euler = (.13+.37*lift,.054,.26)
+        pose_camera(camera, (.27+.83*q,-4.96+.27*q,1.73+.08*q), (.018,.08,1.15+.13*lift))
+
+    return pose
+
+
+def shark_fin():
+    slate = material("Wet slate dorsal fin", (.039,.085,.101), .27, .16)
+    grain(slate, 22, .52, .021)
+    points = []
+    rings = ((-.11,-.06,.52,.09), (.06,-.04,.50,.085), (.19,-.11,.42,.068),
+             (.30,-.18,.34,.049), (.42,-.25,.24,.036), (.54,-.32,.116,.019), (.62,-.36,.021,.004))
+    for z,cx,length,width in rings:
+        for i in range(25):
+            angle = tau*i/25
+            points.append((cx+length*cos(angle),width*sin(angle),z))
+    faces = [tuple(range(24,-1,-1))]
+    for j in range(len(rings)-1):
+        for i in range(25):
+            k = (i+1)%25
+            faces.append((j*25+i,j*25+k,(j+1)*25+k,(j+1)*25+i))
+    faces.append(tuple(range(len(points)-25,len(points))))
+    fin = mesh("Recurved shark fin", points, faces, slate)
+    for poly in fin.data.polygons:
+        poly.use_smooth = True
+    return fin
+
+
+def haitauch():
+    from cinema_guest import guest
+
+    camera = exterior(44)
+    water = shore(((6.8,-.42,3.33),(8.0,.24,3.67),(-8,-1,2.68)))
+    diver = guest((-.8,.46,.15), heading=1.19, outfit="beach", skin="#bd865d",
+                  shirt="#3c8172", trousers="#243d54", hair="#3b2821")
+    fin = shark_fin()
+    rng = Random(771)
+    mist = material("Entrained air and sea foam", (.62,.88,.95), .34)
+    pearl = material("Backlit spray", (.79,.91,.92), .26, glass=.39)
+    center = Vector((-.25,2.95,.07))
+    droplets = []
+    for index in range(58):
+        angle = rng.uniform(0,tau)
+        speed = rng.uniform(.35,2.7)
+        velocity = Vector((speed*cos(angle), speed*sin(angle), rng.uniform(.8,3.65)))
+        size = rng.uniform(.012,.046)
+        obj = sphere("Arcing impact spray", center, (size,size,size*.83), mist if index%3==0 else pearl,10,6)
+        droplets.append((obj,velocity))
+    pool = tubes("Foam ring at entry", [[(cos(tau*i/54),sin(tau*i/54),.025) for i in range(55)]],
+                 .026, mist,2)
+    wake = tubes("Dorsal pressure wake", [[(-.27-i*.099, d*(.10+.067*i), .005+.008*cos(i))
+                                          for i in range(14)] for d in (-1,1)], .018, mist,2)
+
+    def pose(q):
+        water(q)
+        sprint = window(q,.08,.41)
+        jump = max(0.,min(1.,(q-.38)/.20))
+        tucked = sin(pi*jump)
+        follow = window(q,.36,.64)
+        plunge = window(q,.55,.63)
+        stride = sin(tau*(sprint*2.7))
+        diver.root.location = (-1.17 + .90*sprint, .31 + 1.43*sprint + 1.22*jump, .14+1.11*tucked-.94*plunge)
+        diver.root.rotation_euler.y = .98*tucked+.65*plunge
+        diver.pose(head=(.06,-.12*plunge), left=(.44*stride+.83*tucked,.18,.53),
+                   right=(-.44*stride+1.03*tucked,.12,.49), legs=(.54*stride,-.54*stride),
+                   knees=(.60*tucked,.76*tucked))
+        for obj in diver.root.children_recursive:
+            obj.hide_render = q >= .68
+        impact = (q-.565)*5.9
+        pool.location = center
+        pool.scale = (.18+max(0,impact)*.78, .15+max(0,impact)*.44, 1)
+        pool.hide_render = not 0<=impact<=1.05
+        for obj, velocity in droplets:
+            height = velocity.z*impact - 3.95*impact**2
+            obj.location = center + Vector((velocity.x*impact,velocity.y*impact,height))
+            obj.hide_render = impact<0 or height<-.05
+        swim = window(q,.62,.988)
+        fx, fy = 3.61 - 5.70*swim, 5.14+.55*swim
+        fin.location = (fx, fy, -.63 + .60*sin(pi*swim)**.68)
+        fin.rotation_euler.z = pi-.10
+        wake.location = (fx, fy, .035)
+        wake.rotation_euler.z = fin.rotation_euler.z
+        wake.hide_render = not .71<q<.98
+        pose_camera(camera, (4.72-.95*follow,-3.91+.55*follow,2.72-.21*follow),
+                    (-.31+.23*sin(pi*swim),1.11+2.04*follow,.98-.62*follow))
+
+    return pose
+
+
+def sash(winner):
+    silk = material("Cerise pageant sash", (.61,.056,.176), .36, .12)
+    stitch = material("Pale gold braid", (.83,.535,.164), .38, .50)
+    points = []
+    for i in range(27):
+        t = i/26
+        y = .159 - .321*t
+        x = .109 + .074*sin(pi*t)
+        z = 1.51 - .517*t
+        points.extend(((x,y-.056,z-.027),(x,y+.056,z+.027)))
+    cloth = mesh("Sash fitted over swim costume", points,
+                 [(i,i+1,i+3,i+2) for i in range(0,len(points)-2,2)], silk)
+    cloth.parent = winner.root
+    edge = tubes("Ribbon edging", [points[::2], points[1::2]], .0065, stitch, 2)
+    edge.parent = winner.root
+    front = bpy.data.curves.new("Miss Holiday sash type","FONT")
+    assert isinstance(front, bpy.types.TextCurve)
+    front.body = "MISS HOLIDAY"
+    front.align_x = "CENTER"
+    front.size = .027
+    front.extrude = .001
+    front.materials.append(stitch)
+    text = bpy.data.objects.new(front.name,front)
+    scene = bpy.context.scene
+    assert scene is not None
+    scene.collection.objects.link(text)
+    text.parent = winner.root
+    text.matrix_basis = Matrix(((0,0,1,.185),(.529,-.849,0,.011),(.849,.529,0,1.255),(0,0,0,1)))
+
+
+def tiara(winner):
+    gold = material("White gold tiara", (.86,.683,.33), .23, .73)
+    gems = material("Faceted white crystal", (.82,.93,1), .08, .32, glass=.47)
+    paths = [[(.134*cos(t), .143*sin(t), .152+.014*cos(t)) for t in
+              (-1.22+i*2.44/46 for i in range(47))]]
+    for i in range(-3,4):
+        a=i*.28
+        height = .055+.054*(1-abs(i)/4)
+        paths.append([(.137*cos(a+(j-7)*.020),.144*sin(a+(j-7)*.020),
+                       .15+height*sin(pi*j/14)) for j in range(15)])
+        sphere("Crown brilliant", (.141*cos(a),.149*sin(a),.153+height), (.016,.016,.021),
+               gems,10,6).parent=winner.head
+    tubes("Open tiara scrollwork",paths,.0075,gold,3).parent=winner.head
+
+
+
+def pageant_costume(winner):
+    from cinema_guest import attach, finish, section
+    from landmark_render import Model
+
+    for obj in winner.root.children_recursive:
+        if obj.type == "MESH" and any(
+            mat and mat.name.startswith(("guest-cloth-", "guest-trim-")) for mat in obj.data.materials
+        ):
+            obj.hide_render = True
+    marine = finish("pageant satin", "#3f8a85", .43)
+    gold = finish("embroidered gold", "#d2a45c", .54)
+    skin = finish("skin", "#d69b72", .64)
+    drape = Model()
+    section(drape, marine, (
+        (.565,-.012,0,.150,.243),(.71,-.011,0,.139,.224),(.83,-.018,0,.124,.211),(.96,-.016,0,.115,.179),
+        (1.073,-.008,0,.107,.146),(1.17,-.005,0,.121,.151),(1.25,-.005,0,.153,.178),
+        (1.323,-.012,0,.145,.163),(1.362,-.014,0,.119,.151),
+    ))
+    section(drape, gold, ((.568,-.012,0,.152,.244),(.585,-.012,0,.152,.242)))
+    section(drape, skin, ((1.326,-.016,0,.112,.153),(1.395,-.014,0,.087,.181),(1.46,-.01,0,.061,.088)))
+    attach(drape,winner.root)
+    for side, arm, leg in ((-1,winner.right_arm,winner.right_leg),(1,winner.left_arm,winner.left_leg)):
+        thigh = Model()
+        section(thigh, skin, ((-.29,.012,0,.063,.064),(-.15,.009,0,.072,.069),(-.022,0,0,.086,.077)))
+        attach(thigh,leg)
+        shoulder = Model()
+        section(shoulder, skin, ((-.125,0,0,.047,.049),(-.073,-.004,0,.054,.056),
+                                (-.01,-.004,0,.064,.061),(.04,-.004,-side*.012,.046,.050)))
+        attach(shoulder,arm)
+    tubes("Satin shoulder straps", [[(.085,side*.115,1.34),(.07,side*.128,1.44),(-.038,side*.121,1.448)]
+                                    for side in (-1,1)],.018,
+          material("Sea-green strap",(.047,.28,.245),.48)).parent=winner.root
+    hair = material("Sunkissed chestnut curls", (.215,.095,.043), .63)
+    sheen = material("Honey reflecting in curls", (.354,.165,.073), .64)
+    for side in (-1,1):
+        points = []
+        for i in range(8):
+            angle = -.3 + .245*i
+            x = -.084+.042*cos(angle*2)
+            y = side*(.097+.011*sin(i*1.6))
+            z = .084-.036*i
+            lock = sphere("Falling curled hair", (x,y,z), (.066,.045,.061), hair,16,10)
+            lock.parent = winner.head
+            points.append((x+.022,y+side*.036,z+.018))
+        tubes("Glancing hair highlights", [points],.007,sheen,2).parent=winner.head
+
+def miss():
+    from cinema_guest import guest
+
+    camera = exterior(59, 6.3)
+    water = shore(((2.3, .58, 3.01),(3.7,.76,3.86),(-6.8,-.72,3.33)))
+    winner = guest((.02,.0,.18), heading=-pi/2+.12, scale=1.06, outfit="beach",
+                   skin="#d69b72", shirt="#305b89", trousers="#305b89", hair="#b67b43")
+    pageant_costume(winner)
+    sash(winner)
+    tiara(winner)
+    flash_a = light("Left press flash", (-1.08,-2.48,2.52), (0,0,1.39),0,(.86,.93,1),.29)
+    flash_b = light("Right press flash", (1.30,-2.2,2.18), (0,0,1.42),0,(.94,.96,1),.24)
+    fill = light("Portrait bounce from beach", (1.80,-3.7,2.5), (0,0,1.52), 135, (1,.86,.71),2.8)
+    rose = material("Hibiscus bouquets", (.55,.057,.092), .52)
+    leaf = material("Waxed tropical leaves", (.16,.29,.043), .56)
+    for x,y,z in ((-1.4,.92,.25),(1.35,.76,.11),(1.6,.93,.24),(-1.68,1.21,.18)):
+        for i in range(7):
+            angle=i*tau/7
+            sphere("Hibiscus petal", (x+.081*cos(angle), y+.08*sin(angle),z+.14),
+                   (.073,.051,.025), rose, 12,8)
+            sphere("Ground foliage", (x+.12*cos(angle),y+.12*sin(angle),z),(.14,.062,.09),leaf,12,8)
+    satin = material("Photographer lens housing", (.026,.034,.038), .45, .37)
+    optic = material("Front element", (.095,.167,.221), .11, .59)
+    for x,y,z,angle in ((-1.04,-1.80,1.04,-.16),(1.17,-1.52,.84,.18)):
+        camera_body = block("Foreground press camera", (x,y,z),(.37,.17,.22),satin,.047)
+        camera_body.rotation_euler.z = angle
+        lens = cylinder("Press zoom barrel", (x,y+.142,z),.091,.205,satin,28)
+        lens.rotation_euler.x=pi/2
+        lens = cylinder("Press lens front element", (x,y+.24,z),.080,.022,optic,28)
+        lens.rotation_euler.x=pi/2
+
+    def pose(q):
+        water(q)
+        wave = window(q,.12,.31)*(1-window(q,.79,.96))
+        tempo = tau*4.2*q
+        winner.pose(head=(-.14*sin(q*tau),.095*sin(q*tau*1.4)), right=(.53*wave,.96*wave,1.76*wave),
+                    left=(.17,.14,.34))
+        if wave:
+            winner.right_hand.rotation_euler.y = .33*sin(tempo)*wave
+        else:
+            winner.right_hand.rotation_euler.y = 0
+        flash_a.data.energy = 760*sum(exp(-((q-t)/.013)**2) for t in (.27,.66))
+        flash_b.data.energy = 840*sum(exp(-((q-t)/.014)**2) for t in (.43,.81))
+        fill.data.energy = 125 + 15*cos(q*tau)
+        pose_camera(camera, (-.68+.92*q,-4.38+.33*q,1.70+.08*q), (-.14-.21*wave,.08,1.40+.10*wave))
+
+    return pose
+
+
+def setup(name):
+    return {"ableute": ableute, "saufbier": saufbier, "haitauch": haitauch, "miss": miss}[name]()

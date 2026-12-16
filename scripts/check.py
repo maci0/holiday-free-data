@@ -23,15 +23,15 @@ from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from film_sound import SCENES as FILM_SOUND_SCENES
 from film_camera import SHOTS as STORY_CUTS
 from cinema_frames import artwork_timeline, frame_index
-from cinema_shots import INSERTS, TAKES, SIZE as CINEMA_SIZE, count as cinema_count, rate as cinema_rate
+from cinema_shots import INSERTS, TAKES, TOUR, SIZE as CINEMA_SIZE, count as cinema_count, rate as cinema_rate
 from film_timing import duration as film_duration, frame_rate as film_frame_rate
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
-from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
+from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, CRANE_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import BIKE_HIRE, BIKE_HIRE_HEIGHT, BIKE_HIRE_LIFT, BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
-from building_art import (LEISURE_STRIPS, LEISURE_TOP_EDGES, RIVER_BRIDGE_HEIGHT, RIVER_BRIDGE_Y,
+from building_art import (HOTEL_HEIGHT, HOTEL_TOP, HARBOR_TOP, LEISURE_STRIPS, LEISURE_TOP_EDGES, RIVER_BRIDGE_HEIGHT, RIVER_BRIDGE_Y,
                           leisure_model, river_bridge_road_overlap)
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
@@ -49,7 +49,7 @@ from district_art import COMPACT_PREVIEW_KINDS, DISTRICT_SHEETS, TILE_DEPTH, dis
 from landmark_art import (
     FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE,
     WIDTH as LANDMARK_WIDTH, ORIGIN_Y as LANDMARK_ORIGIN,
-    landmark as landmark_cell, landmark_strips, terrain_diamond,
+    landmark as landmark_cell, landmark_strips, map_sprite as landmark_sprite, terrain_diamond,
 )
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
 from sports_art import SPORTS_SLOTS
@@ -86,13 +86,18 @@ SCENARIO_OFFSET = 654033
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILDING_ATLAS_BANKS = {1: "GFXHAUS1", 2: "GFXHAUS6", 4: "GFXHAUS5", 9: "GFXHAUS9"}
+# Opaque extents of the assembled native sprites in both editions.
+LANDMARK_BOUNDS = {
+    29: (126, 67), 30: (126, 67), 35: (126, 174), 37: (126, 103), 60: (190, 212),
+    108: (190, 99), 110: (62, 118), 125: (126, 74), 126: (126, 85),
+}
 EFFECT_DURATIONS = ({key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
                     | FIELD_RECORDINGS | CONSTRUCTION_DURATIONS | {"brandung": 3.0})
 
 
 def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
     blender_sheets = {
-        "airfield-terminals", "airport-terminals", "bridges", "coast", "control-materials",
+        "airfield-terminals", "airfield-towers", "airport-terminals", "bridges", "coast", "control-materials",
         "dining-facilities", "dune-campsite", "fleet-renders", "grass", "island-activities",
         "island-services", "landmark-renders", "landscape-features", "leisure-facilities",
         "marquetry", "medals", "menu-renders", "palm-renders", "port-renders", "resort-buildings",
@@ -696,7 +701,7 @@ def check_building_renders() -> None:
         ("resort-buildings", 4, 16), ("island-services", 2, 4), ("bridges", 5, 5),
         ("dining-facilities", 4, len(DINING_SLOTS)), ("shop-facilities", 3, len(SHOP_SLOTS)),
         ("leisure-facilities", 4, len(LEISURE_SLOTS)), ("landscape-features", 2, len(LANDSCAPE_CUTOUTS)),
-        ("airfield-terminals", 1, 2), ("airport-terminals", 2, 4), ("landmark-renders", 3, len(LANDMARK_FRAMES)),
+        ("airfield-terminals", 1, 2), ("airfield-towers", 3, 3), ("airport-terminals", 2, 4), ("landmark-renders", 3, len(LANDMARK_FRAMES)),
         ("port-renders", 4, 8),
         ("surf-rental", 1, 1), ("dune-campsite", 3, 3),
     ):
@@ -757,10 +762,10 @@ def check_district_sprites(footprints: list[str], lines: list[bytes]) -> None:
 def check_resort_masks(footprints: list[str], lines: list[bytes]) -> None:
     with Image.open(ROOT / "art/resort-renders.webp") as master, \
             Image.open(ROOT / "pack/GRAFIK/GFXHAUS9.BMP") as atlas:
-        assert master.size == (1536, 1920) and master.mode == "RGBA"
+        assert master.size == (1536, 2368) and master.mode == "RGBA"
         for top, width, height, kinds in (
-            (0, 64, 32, (31, 31, 31)), (32, 96, 48, (13, 14)), (80, 128, 64, (53,)),
-            (144, 96, 48, HARBOR_KINDS[:2]), (192, 96, 48, HARBOR_KINDS[2:]),
+            (0, 64, 32, (31, 31, 31)), (32, 96, 48, (13, 14)), (HOTEL_TOP, 128, HOTEL_HEIGHT, (53,)),
+            (HARBOR_TOP, 96, 48, HARBOR_KINDS[:2]), (HARBOR_TOP + 48, 96, 48, HARBOR_KINDS[2:]),
         ):
             for column, kind in enumerate(kinds):
                 left = (192 - len(kinds) * width) // 2 + column * width
@@ -791,7 +796,7 @@ def check_resort_masks(footprints: list[str], lines: list[bytes]) -> None:
                     if kind == 53 and frame < 3:
                         mask.paste(0, (offset, 0), ImageChops.invert(tile))
                     else:
-                        start = 31 if kind == 53 else 0
+                        start = height - 33 if kind == 53 else 0
                         mask.paste(tile.crop((0, start, 64, height)), (offset, start))
                 assert mask.tobytes() == expected.tobytes(), (kind, column)
 
@@ -1258,10 +1263,18 @@ def main() -> None:
                             landmark_frames.update(frames)
                             cell = landmark_cell(landmarks, kind)
                             for scale, image in ((1, atlas), (2, hd)):
-                                model = cell.resize((LANDMARK_WIDTH * scale, LANDMARK_HEIGHT * scale),
-                                                    Image.Resampling.LANCZOS)
+                                model = landmark_sprite(cell, kind, scale)
                                 check_stripped_building(image, model, columns, positions, scale,
                                                         LANDMARK_ORIGIN - 16 * columns, kind)
+                                filename = f"{kind}.png" if scale == 1 else f"{kind}@2x.png"
+                                with Image.open(ROOT / "browser/previews/landmarks" / filename) as preview:
+                                    assert preview.size == model.size and preview.mode == "RGBA", (kind, scale)
+                                    alpha = model.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+                                    assert preview.getchannel("A").tobytes() == alpha.tobytes(), (kind, scale)
+                                    assembled = assemble_building(image, columns, positions, scale=scale)
+                                    assert preview.crop(alpha.getbbox()).tobytes() == assembled.tobytes(), (kind, scale)
+                                    if scale == 1:
+                                        assert assembled.size == LANDMARK_BOUNDS[kind], (kind, assembled.size)
 
                     assert len(leisure_frames) == 19
                     assert len(landmark_frames) == sum(LANDMARK_FRAMES.values()), path
@@ -1418,7 +1431,7 @@ def main() -> None:
                     for column in range(len(DEMOLITION_FRAMES))]
             assert all(frame.getchannel("A").getbbox() is not None for frame in dust)
             assert len({frame.tobytes() for frame in dust}) == len(DEMOLITION_FRAMES)
-            for column in range(len(BULLDOZER_FRAMES)):
+            for column in range(len(CRANE_FRAMES)):
                 cursor = effects.crop((column * side, 4 * side, (column + 1) * side, 5 * side))
                 assert cursor.getchannel("A").getbbox() is not None, column
             aircraft = []
@@ -1612,10 +1625,12 @@ def main() -> None:
             assert (light + .05) / (dark + .05) >= 7, (name, bounds, background)
 
     assert INSERTS.keys() == STORY_CUTS.keys()
-    assert cinema_artwork == {f"cinema/{name}" for name in TAKES}
+    assert not cinema_artwork.intersection(f"cinema/{name}" for name in TOUR)
+    for name in TOUR:
+        media.append(check_cinema_master(f"cinema/{name}"))
+    assert cinema_artwork == {f"cinema/{name}" for name in TAKES.keys() - TOUR.keys()}
     for name, (begin, end) in INSERTS.items():
-        cuts = [shot.start for shot in STORY_CUTS[name]] + [film_duration(name)]
-        assert (begin, end) in zip(cuts, cuts[1:]), (name, begin, end)
+        assert (begin, end) == (0., film_duration(name)), (name, begin, end)
         fps = cinema_rate(name)
         assert frame_index(end, fps) - frame_index(begin, fps) == cinema_count(name), name
     check_film_soundtracks(rows)

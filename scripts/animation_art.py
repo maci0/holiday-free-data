@@ -76,10 +76,10 @@ HELICOPTER_FRAMES = range(408, 432)
 WINDSURF_FRAMES = range(291, 307)
 HARBOR_FRAMES = range(307, 331)
 DEMOLITION_FRAMES = range(331, 339)
-BULLDOZER_FRAMES = range(60, 68)
+CRANE_FRAMES = range(60, 68)
 VEHICLE_SEQUENCES = (
     *(range(start, start + 8) for start in range(HARBOR_FRAMES.start, HARBOR_FRAMES.stop, 8)),
-    DEMOLITION_FRAMES, BULLDOZER_FRAMES,
+    DEMOLITION_FRAMES, CRANE_FRAMES,
     *(range(start, start + 8) for start in range(AIRCRAFT_FRAMES.start, BICYCLES[0].start, 8)),
     range(203, 211), range(211, 219),
     *(range(start, start + 8) for start in range(HELICOPTER_FRAMES.start, HELICOPTER_FRAMES.stop, 8)),
@@ -175,6 +175,12 @@ def fleet_frames(art: Path, *, write_gallery: bool = True) -> dict[int, Image.Im
             thumbnails.crop((0, 0, side * 8, side * 3)).save(output, lossless=True, exact=True)
         with staged_art(art / "vehicle-effects.webp") as output:
             thumbnails.save(output, lossless=True, exact=True)
+    # Fit the entire swing to one box to hold the tracked base still.
+    sweep = Image.new("L", (640, 640))
+    for phase in CRANE_FRAMES:
+        sweep = ImageChops.lighter(sweep, frames[phase].getchannel("A"))
+    crane_box = sweep.getbbox()
+    assert crane_box
     for frame, tile in frames.items():
         w, h = FIELD_SIZES[frame]
         size = (w * UTILITY_SCALE, h * UTILITY_SCALE)
@@ -182,7 +188,7 @@ def fleet_frames(art: Path, *, write_gallery: bool = True) -> dict[int, Image.Im
         if frame in DEMOLITION_FRAMES or frame in HELICOPTER_FRAMES:
             frames[frame] = tile.resize(size, Image.Resampling.LANCZOS)
         else:
-            crop = tile.crop(tile.getbbox())
+            crop = tile.crop(crane_box if frame in CRANE_FRAMES else tile.getbbox())
             inset = UTILITY_SCALE // 2 if min(w, h) <= 11 and w <= 16 else UTILITY_SCALE
             scaled = ImageOps.contain(crop, (size[0]-2*inset, size[1]-2*inset), Image.Resampling.LANCZOS)
             canvas = Image.new("RGBA", size)

@@ -64,20 +64,173 @@ def tile_ring(m, colors, count, inner, outer, z, frame=IDENTITY):
         m.prism(colors[i % len(colors)], points, z, z + 0.035, frame)
 
 
+def park_surface(m: Model, radius: float) -> None:
+    terrace(m, "park-lawn", radius)
+    for side in range(4):
+        frame = turn(side*pi/2)
+        m.box("park-grout",(radius-.69,-radius+.64,-.02),(radius-.48,radius-.64,.045),frame)
+
+
+def park_path(m: Model, samples: list[tuple[float,float]], width: float, lift: float=.0) -> None:
+    # Crosswise joints follow the bend of the path, including at its entrances.
+    edges = []
+    for i,(x,y) in enumerate(samples):
+        a = Vector(samples[max(0,i-1)])
+        b = Vector(samples[min(i+1,len(samples)-1)])
+        along = (b-a).normalized()
+        side = Vector((-along.y,along.x))*width/2
+        middle = Vector((x,y))
+        edges.append((middle-side,middle+side))
+    for i,((a,b),(c,d)) in enumerate(zip(edges,edges[1:])):
+        m.prism("park-grout", (a,c,d,b), -.016,.038+lift)
+        for j in range(3):
+            u,v = (j+.035)/3,(j+.965)/3
+            points = (a.lerp(b,u), c.lerp(d,u), c.lerp(d,v), a.lerp(b,v))
+            center = sum(points,Vector((0,0)))/4
+            slab = [point.lerp(center,.031) for point in points]
+            mat = ("park-path", "park-sett", "coralstone")[(3*i+j*j+i*j)%3]
+            m.prism(mat,slab,.037+lift,.107+lift)
+
+
+def radial_path(m: Model, bearing: float, start: float, end: float, width: float, curve: float=.0) -> None:
+    frame = turn(bearing)
+    positions = [frame @ Vector((start+(end-start)*i/12,curve*sin(pi*i/12),0)) for i in range(13)]
+    park_path(m, [(point.x,point.y) for point in positions], width)
+
+
+def park_ring(m: Model, inner: float, outer: float, sides: int=64) -> None:
+    tile_ring(m,("park-grout",),sides,inner-.12,outer+.12,.012)
+    tile_ring(m,("park-path","park-sett","park-sett","park-path"),sides,inner,outer,.054)
+    tile_ring(m,("park-curb","marble"),sides,outer-.18,outer+.09,.102)
+
+
+def park_border(m: Model, x: float, y: float, length: float, width: float, angle: float,
+                color: str, seed: int) -> None:
+    rng = Random(seed)
+    frame = Matrix.Translation((x,y,0)) @ turn(angle)
+    m.taper("park-curb",(-length/2,-width/2,-.035),(length/2,width/2,.24),(.92,.91),frame)
+    m.box("park-soil",(-length*.455,-width*.434,.235),(length*.455,width*.434,.265),frame)
+    count = max(2,round(length/1.13))
+    for i in range(count):
+        point = frame @ Vector((length*((i+.5)/count-.5),rng.uniform(-.19,.19)*width,.245))
+        r = rng.uniform(.61,.84)*min(1.25,width*.61)
+        flowers(m,point,r,color if i%5!=0 else "ivory")
+
+
+def park_seat(m: Model, x: float, y: float, angle: float) -> None:
+    frame = Matrix.Translation((x,y,0)) @ turn(angle)
+    for dx in (-.88,.88):
+        m.taper("sandstone",(dx-.15,-.35,.09),(dx+.15,.35,.70),(.78,.88),frame)
+        m.beam("bronze",(dx,.29,.44),(dx,.40,1.23),.075,frame)
+    for i in range(4):
+        y = -.33+i*.177
+        m.box("teak",(-1.16,y,.69),(1.16,y+.144,.79),frame)
+    for z in (1.,1.22):
+        m.box("teak",(-1.17,.389,z),(1.17,.483,z+.13),frame)
+
+
+def park_shrub(m: Model, x: float, y: float, radius: float, seed: int, *, topiary: bool=False) -> None:
+    rng = Random(seed)
+    height = radius*(.97 if topiary else .58)
+    for i in range(15):
+        a = i*2.4
+        r = rng.uniform(.14,.76)
+        z = .16+height*sqrt(1-r*r)*rng.uniform(.33,.84)
+        orb(m,"hedge" if i%3 else "blade1",(x+radius*r*cos(a), y+radius*r*sin(a),z),
+            (radius*.31,radius*.27,height*.40))
+    for i in range(75):
+        a = rng.uniform(0,tau)
+        r = sqrt(rng.random())
+        z = height*sqrt(1-r*r)*rng.uniform(.88,1.08)
+        tip = Vector((x+radius*r*cos(a),y+radius*r*sin(a),.22+z))
+        axis = Vector((cos(a),sin(a),rng.uniform(-.29,.39)))*radius*rng.uniform(.105,.25)
+        side = Vector((-axis.y,axis.x,.017))*rng.uniform(.29,.48)
+        arch = tip+.62*axis+Vector((0,0,.035))
+        m.solid(("hedge","blade1","blade2")[i%3],
+                (tip,tip+.40*axis+side,tip+axis,tip+.40*axis-side,arch),
+                ((0,1,4),(1,2,4),(2,3,4),(3,0,4)))
+
+
+def garden_arch(m: Model, x: float, y: float, bearing: float, seed: int) -> None:
+    frame=Matrix.Translation((x,y,0))@turn(bearing)
+    for sign in (-1,1):
+        side=sign*1.26
+        m.box("marble",(-.20,side-.18,.10),(.20,side+.18,.25),frame)
+        m.box("park-curb",(-.14,side-.129,.24),(.14,side+.129,1.70),frame)
+    for i in range(12):
+        a,b=pi*i/12,pi*(i+1)/12
+        outline=[(r*cos(t),1.62+r*sin(t)) for r,t in ((1.12,a),(1.37,a),(1.37,b),(1.12,b))]
+        vertical = frame @ Matrix.Rotation(pi/2,4,"Z") @ Matrix.Rotation(pi/2,4,"X")
+        m.prism("sandstone" if i%3 else "marble",outline,-.135,.135,vertical)
+    rng=Random(seed)
+    for i in range(17):
+        a = pi*i/20
+        pos = (0,1.39*cos(a),1.62+1.40*sin(a))
+        orb(m,"blade2" if i%3 else "hedge",pos,(.23,.24,.168),frame)
+        if i%4==1:
+            orb(m,"pink",(.11,pos[1]-.09,pos[2]+rng.uniform(-.02,.11)),(.107,.103,.072),frame)
+
+
+def pond(m: Model, radius: float, *, sides: int, pedestal: bool) -> None:
+    start = pi/sides
+    m.frustum("park-curb",(0,0),.08,.30,radius-.14,radius, sides, turn=start)
+    m.frustum("sandstone",(0,0),.30,.61,radius-.1,radius-.08,sides, turn=start)
+    m.frustum("pool",(0,0),.616,.654,radius-.33,radius-.33,sides,turn=start)
+    for mat,r0,r1,z in (("cobalt_glaze",radius-.52,radius-.18,.66),
+                         ("marble",radius-.22,radius+.04,.74)):
+        for k in range(sides):
+            a,b = start+k*tau/sides,start+(k+.995)*tau/sides
+            points = [(r*cos(t),r*sin(t)) for r,t in ((r0,a),(r1,a),(r1,b),(r0,b))]
+            m.prism(mat,points,z-.08,z+.035)
+    for i in range(7):
+        a = .31+i*2.08
+        dist = radius*(.54+.22*sin(i*5.13))
+        center = (dist*cos(a),dist*sin(a))
+        frame = Matrix.Translation((*center,.669)) @ turn(a)
+        r = radius*(.065+.013*cos(i*6.2))
+        points = [(r*cos(.37+j*tau/24),r*sin(.37+j*tau/24)) for j in range(21)]
+        m.prism("jade" if i%3 else "blade3",[(0,0),*points],0,.035,frame)
+        if i in (1,4,6):
+            orb(m,"pink",(*center,.734),(r*.32,r*.32,.11))
+    if pedestal:
+        m.frustum("park-curb",(0,0),.62,.83,.83,.75,32)
+        m.frustum("sandstone",(0,0),.83,1.80,.53,.36,32)
+        m.frustum("marble",(0,0),1.80,2.10,.41,1.49,48)
+        m.frustum("marble",(0,0),2.09,2.25,1.51,1.54,48)
+        m.frustum("pool",(0,0),2.251,2.274,1.37,1.37,48)
+        m.frustum("brushed_brass",(0,0),2.26,2.44,.23,.16,24)
+        nozzles, top, exit_radius, travel, rise = 10,2.28,1.42,1.02,.11
+    else:
+        m.frustum("brushed_brass",(0,0),.64,.81,.32,.23,24)
+        nozzles, top, exit_radius, travel, rise = 7,.79,.20,radius*.50,.93
+    for i in range(nozzles):
+        bearing=tau*i/nozzles+.23
+        frame=turn(bearing)
+        for j in range(15):
+            a,b=j/15,(j+1)/15
+            if pedestal:
+                za,zb=top+rise*sin(pi*a)-1.60*a*a,top+rise*sin(pi*b)-1.60*b*b
+            else:
+                za,zb=top+rise*sin(pi*a)-.135*a,top+rise*sin(pi*b)-.135*b
+            m.beam("foam",(exit_radius+travel*a,0,za),(exit_radius+travel*b,0,zb),.054,frame)
+        orb(m,"foam",((exit_radius+travel)*cos(bearing),(exit_radius+travel)*sin(bearing),.705),
+            (.14,.14,.043))
+
+
 def bed(m):
-    for i in range(3):
-        x, y = 3.72 * cos(i * tau / 3), 3.72 * sin(i * tau / 3)
-        level = i * 0.11
-        m.frustum("sandstone", (x, y), -0.6, 0.79 + level, 3.74, 3.94, 64)
-        m.frustum("coping", (x, y), 0.79 + level, 1 + level, 4, 4, 64)
-        m.frustum("shadow", (x, y), 1 + level, 1.04 + level, 3.61, 3.61, 64)
-        trim = Matrix.Translation((x, y, level))
-        tile_ring(m, ("terracotta", "marble"), 32, 3.66, 3.92, 1.01, trim)
-        color = ("coral", "pink", "lilac")[i]
-        flowers(m, (x, y, 1 + level), (2.62, 2.41, 3.45)[i], color)
-        for angle in (-0.48, 0.12, 0.68):
-            t = i * tau / 3 + angle
-            flowers(m, (x + 2.87 * cos(t), y + 2.87 * sin(t), 1.02 + level), 0.52, "ivory" if i != 2 else "pink")
+    park_surface(m,9.65)
+    points=[(-9.07+18.14*i/16,-1.35+1.91*sin(pi*i/16)) for i in range(17)]
+    park_path(m,points,2.34)
+    park_path(m,[(-1.25+.8*sin(pi*i/11),-8.94+8.5*i/11) for i in range(12)],1.80,.022)
+    for idx,(x,y,angle,color) in enumerate(((-4.7,4.4,.10,"pink"),(2.8,5.34,-.10,"lilac"),
+                                           (4.3,-5.75,-.16,"coral"),(-5.94,-5.26,.19,"coral"))):
+        park_border(m,x,y,4.75 if idx!=1 else 5.56,2.61,angle,color,251+idx)
+    park_seat(m,-1.73,2.85,.11)
+    park_seat(m,3.84,-2.52,pi-.11)
+    for i,(x,y,r) in enumerate(((-7.6,6.9,1.22),(-6.14,7.50,1.04),(6.30,6.73,1.1),
+                                (7.4,5.61,1.0),(6.91,-3.62,.84),(-7.45,-2.8,.98))):
+        park_shrub(m,x,y,r,11+i,topiary=i<4)
+    palm(m,Random(14),Vector((-4.94,5.19,.26)),5.3,.18,2.86,False,detailed=True)
 
 
 def fountain(m, scale):
@@ -116,97 +269,73 @@ def fountain(m, scale):
 
 
 def court(m):
-    terrace(m)
-    fountain(m, 1.16)
-    tile_ring(m, ("cobalt_glaze", "marble", "sea_glaze", "marble"), 48, 4.56, 4.99, 0.045)
+    park_surface(m,13.64)
+    fountain(m,1.29)
+    park_ring(m,4.95,7.21,sides=24)
     for side in range(4):
-        frame = turn(side * pi / 2)
-        m.box("navy", (5.97, -6.25, 0), (6.24, 5.96, 0.05), frame)
-        m.box("marble", (5.58, -2.23, 1.14), (7.14, 2.23, 1.45), frame)
-        for row in range(4):
-            m.box("marble", (5.59 + row * 0.39, -2.08, 1.45), (5.88 + row * 0.39, 2.08, 1.51), frame)
-        for y in (-1.5, 1.5):
-            m.box("sandstone", (5.84, y - 0.32, 0), (6.9, y + 0.32, 1.15), frame)
-    for i, xy in enumerate(((-5.9, 4.58), (4.58, -5.9))):
-        palm(m, Random(15 + i), Vector((*xy, 0.14)), 6.7, 0.27 if i == 0 else -0.27, 3.33,
-             False, detailed=True)
-        flowers(m, (*xy, 0.42), 1.32, "coral")
+        radial_path(m,side*pi/2,7.14,13.08,2.8)
+        for sign in (-1,1):
+            frame=turn(side*pi/2)
+            position=frame@Vector((9.53,3.18*sign,.0))
+            park_border(m,position.x,position.y,2.68,1.89,side*pi/2+.18*sign,
+                        "coral" if side%2 else "lilac",31+side*5+sign)
+        centre=turn(side*pi/2)@Vector((8.12,5.06,0))
+        park_seat(m,centre.x,centre.y,side*pi/2+pi/2)
+    rng=Random(182)
+    for i,(x,y) in enumerate(((-9.54,8.77),(9.52,9.38),(-8.75,-9.64),(9.45,-9.71))):
+        if i in (0,2):
+            palm(m,rng,Vector((x,y,.09)),5.6,.19,2.76,False,detailed=True)
+        for j,direction in enumerate((-1,1)):
+            park_shrub(m,x+direction*1.75,y+direction*.69,1.48,160+i*3+j,topiary=j==0)
+    for i,(x,y,orientation) in enumerate(((10.94,0,0),(0,10.94,pi/2),(-10.94,0,pi))):
+        garden_arch(m,x,y,orientation,913+i)
+    tile_ring(m,("cobalt_glaze","marble","sea_glaze","marble"),56,4.83,5.08,.107)
 
 
 def grove(m):
-    terrace(m, "sand")
-    rng = Random(181)
-    for x, y, h, lean in ((-2, -2, 12, 0.08), (3, -2, 8, -0.38), (-1, 3, 7, 0.3)):
-        palm(m, rng, Vector((x, y, 0.09)), h, lean, h * 0.41, False, detailed=True)
-    for i in range(7):
-        x = 5.56 - i * 1.57
-        y = 2.2 + 0.56 * sin(i * 0.84)
-        path = Matrix.Translation((x, y, 0)) @ turn(-0.25 + 0.19 * sin(i * 0.96))
-        m.prism("coralstone", ((-.62, -.72), (.47, -.9), (.67, -.48), (.54, .63), (-.44, .88), (-.68, .48)),
-                0.025, 0.148, path)
-    for x, y in ((4.7, 3.55), (2.18, -5.0), (-4.82, -2.89)):
-        for i in range(7):
-            frame = Matrix.Translation((x, y, 0.12)) @ turn(i * tau / 7)
-            m.solid("jade" if i % 2 else "blade2", ((0, 0, 0), (0.56, -0.21, 0.33), (1.54, 0, 0.9),
-                                                     (0.56, 0.21, 0.33), (0.52, 0, 0.46)),
-                    ((0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)), frame)
-    for i in range(8):
-        t = tau * i / 8
-        p = (5.14 * cos(t), 5.14 * sin(t), 0.14)
-        if i % 2 == 1:
-            flowers(m, p, 1.55, "pink" if i == 1 else "coral")
-        else:
-            orb(m, "bedrock", p, (1.42, 1.13, 0.83))
+    park_surface(m,13.57)
+    park_ring(m,6.06,8.27)
+    pond(m,5.71,sides=48,pedestal=True)
+    rng=Random(255)
+    for side in range(4):
+        radial_path(m,side*pi/2,8.05,13.07,2.93,.5)
+        for sign in (-1,1):
+            frame=turn(side*pi/2)
+            p=frame @ Vector((10.1,4.55*sign,0))
+            park_border(m,p.x,p.y,3.13,2.06,side*pi/2+.18*sign,
+                        "coral" if (side+sign)%2==0 else "pink",196+side*4+sign)
+    for i,(x,y,h,lean) in enumerate(((-8.9,8.7,7.95,.15),(-8.65,-9.37,5.65,-.26),
+                                      (8.96,8.30,5.5,.26),(9.3,-8.72,5.95,-.19))):
+        if i in (0,1,2):
+            palm(m,rng,Vector((x,y,.19)),h*.82,lean,h*.41,False,detailed=True)
+        park_shrub(m,x*.79,y*.81,1.28,149+i,topiary=i%2==0)
+        angle=pi/2 if i%2 else 0.
+        park_seat(m,x*.70,y*.70,angle+(pi if i<2 else 0))
+        for j in range(3):
+            dx,dy=rng.uniform(-.82,.82),rng.uniform(-.97,.97)
+            orb(m,"bedrock",(x+dx,y+dy,.21),(.73,.59,.29))
+    for i in range(10):
+        a=tau*i/10
+        r=5.98
+        m.frustum("cobalt_glaze",(r*cos(a),r*sin(a)),.11,.19,.139,.139,12)
 
 
 def lookout(m):
-    terrace(m)
-    for i in range(16):
-        m.box("teak", (-7.5, i * 0.95 - 7.6, 0), (7.5, i * 0.95 - 6.69, 1.35))
-    for i in range(3):
-        heel = 8.58 - i * 0.54
-        m.box("sandstone", (heel, -2.7, 0), (heel + 0.54, 2.7, 0.45 * (i + 1)))
-    for s in range(4):
-        frame = turn(s * pi / 2)
-        for y in (-7, -2.82, 2.82):
-            m.box("sandstone", (6.62, y - 0.38, 0.9), (7.38, y + 0.38, 3.84), frame)
-            m.box("marble", (6.49, y - 0.51, 3.84), (7.51, y + 0.51, 4.1), frame)
-        for a, b in ((-7, -2.82), (-2.82, 2.82), (2.82, 7)):
-            if a == -2.82 and not s:
-                continue
-            for z in (1.67, 3.41):
-                m.box("blue", (6.85, a, z), (7.15, b, z + 0.23), frame)
-                m.beam("blue", (7, a, z), (7, b, 5.08 - z), 0.21, frame)
-    for x in (-5.8, 0.4):
-        m.box("teak", (x - 0.21, -5.42, 1), (x + 0.21, -4.96, 8))
-    m.box("deck", (-5.55, -5.38, 2.6), (0.27, -3.65, 2.82))
-    for x in (-5.51, -0.09):
-        m.box("teak", (x, -4.1, 1.3), (x + 0.32, -3.74, 3.52))
-        m.box("teak", (x, -5.3, 3.45), (x + 0.32, -3.74, 3.68))
-    m.box("marble", (-5.21, -5.21, 2.82), (-0.1, -3.71, 3.2))
-    for x in (-4.54, -0.8):
-        orb(m, "aqua", (x, -4.9, 3.71), (0.71, 0.28, 0.72))
-    for i in range(12):
-        m.box("teak", (-5.5 + i * 0.48, -5.31, 1.14), (-5.12 + i * 0.48, -5.1, 4.06))
-    for i in range(8):
-        x = -6.39 + i * 0.92
-        color = "marble" if i % 2 else "aqua"
-        m.box(color, (x, -6.1, 7.63), (x + 0.92, -1.73, 7.87))
-        orb(m, color, (x + 0.46, -1.8, 7.61), (0.46, 0.09, 0.41))
-    for x in (-5.8, 0.4):
-        m.beam("teak", (x, -5.2, 5.7), (x, -2, 7.71), 0.18)
-    for x, y, bearing in ((2.8, 5.18, pi / 2), (6.15, -4.68, 0)):
-        scope = Matrix.Translation((x, y, 0)) @ turn(bearing)
-        m.frustum("bronze", (0, 0), 1.37, 1.51, 0.58, 0.53, 24, scope)
-        m.frustum("navy", (0, 0), 1.49, 3.87, 0.19, 0.13, 24, scope)
-        barrel = scope @ Matrix.Translation((0, 0, 3.83)) @ Matrix.Rotation(1.33, 4, "Y")
-        m.frustum("brushed_brass", (0, 0), -0.91, 0.87, 0.24, 0.37, 24, barrel)
-        m.frustum("optical_glass", (0, 0), 0.869, 0.89, 0.27, 0.27, 24, barrel)
-        m.frustum("navy", (0, 0), -1.01, -0.9, 0.28, 0.28, 24, barrel)
-    for x, y in ((-5, 4), (-2, 5), (4, 5)):
-        m.frustum("teak", (x, y), 1.35, 4.8, 0.29, 0.18)
-        flowers(m, (x, y, 4.36), 2.01, "coral")
-
+    park_surface(m,9.60)
+    pond(m,3.78,sides=8,pedestal=False)
+    park_ring(m,4.39,5.74,sides=48)
+    for side in range(4):
+        radial_path(m,side*pi/2,5.59,9.03,2.02,.38*(-1)**side)
+    for i,(x,y,a,c) in enumerate(((-5.81,5.34,pi*.55,"lilac"),(5.90,5.40,-.42,"coral"),
+                                  (-5.97,-5.01,.37,"pink"),(5.73,-5.71,-.28,"coral"))):
+        park_border(m,x,y,3.94,2.71,a,c,67+6*i)
+        for j in (-1,1):
+            park_shrub(m,x+.84*j,y-.78*j,1.1,227+i*3+j,topiary=j==1)
+    park_seat(m,-4.77,3.13,pi/2)
+    park_seat(m,5.14,-3.07,-pi/2)
+    rng=Random(522)
+    palm(m,rng,Vector((-5.20,6.14,.20)),6.04,.16,3.18,False,detailed=True)
+    palm(m,rng,Vector((5.87,4.87,.20)),4.06,-.25,2.21,False,detailed=True)
 
 def sign_text(
     text: str,
@@ -716,7 +845,8 @@ def theatre(m: Model) -> None:
 
 
 def render(kind: int, output: Path):
-    scene = sprite_scene(36, 36, 24)
+    park = kind in PARK_KINDS
+    scene = sprite_scene(61, 61, 42) if park else sprite_scene(36, 36, 24)
     scene.render.resolution_x = scene.render.resolution_y = 1024 if kind in LEISURE_KINDS else 768
     scene.render.threads = 4
     # Cycles registers its settings at runtime.
@@ -765,6 +895,13 @@ def render(kind: int, output: Path):
         ("cerise", "#9a2547", .47, .04),
     ):
         material(name, color, rough=rough, metal=metal)
+    if park:
+        for name,color,vary,grain in (
+            ("park-lawn","#5f894c",.22,3.8),("park-path","#c4ad87",.14,1.4),
+            ("park-sett","#a6967a",.24,2.1),("park-curb","#bca381",.18,1.2),
+            ("park-grout","#625c4f",.21,2.5),("park-soil","#64533b",.27,3.8),
+        ):
+            material(name,color,rough=.86,vary=vary,grain=grain)
     if kind in LEISURE_KINDS:
         venue_materials()
     water("pool", "#03aab8", 0.44)
@@ -850,9 +987,10 @@ BUILDERS = {
     87: lookout,
 }
 LEISURE_KINDS = (23, 24, 34, 72, 73, 74, 75)
+PARK_KINDS = (76, 77, 78, 87)
 SHEETS = (
     ("leisure-facilities.webp", 4, LEISURE_KINDS),
-    ("landscape-features.webp", 2, (76, 77, 78, 87)),
+    ("landscape-features.webp", 2, PARK_KINDS),
 )
 
 if __name__ == "__main__":

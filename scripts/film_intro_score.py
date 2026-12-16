@@ -132,32 +132,32 @@ def play(mix: Mix, phrases: tuple[Phrase, ...]) -> None:
 
 def english_sunflow(mix: Mix, length: float) -> None:
     shots = ENGLISH_SUNFLOW_SHOTS
-    dive, beach, terrace = (shots[key] for key in ("reef", "lagoon", "terrace"))
-    ferry, title = shots["ferry"], shots["coastal_title"]
+    eclipse, corona, blue, title = (shots[key] for key in ("eclipse", "corona", "starlight", "solar_title"))
+    cadence = (blue + title) / 2
     play(mix, (*FIRST_LIGHT[:2],
-               Phrase(dive, beach, ("47 54 57 62 73", "45 55 59 62 66"),
+               Phrase(eclipse, corona, ("47 54 57 62 73", "45 55 59 62 66"),
                       ("69 . . 76 . . 74 .", ". 71 . . 78 . 76 ."), 4, 0),
-               Phrase(beach, terrace, ("38 54 57 64 71", "43 55 59 62 69", "45 55 61 64 71"),
+               Phrase(corona, blue, ("38 54 57 64 71", "43 55 59 62 69", "45 55 61 64 71"),
                       ("78 . 76 . 74 . 69 .", "71 . 74 78 . 81 . .", "79 . 76 . 73 . 76 ."), 73, 2),
-               replace(FIRST_LIGHT[2], start=terrace, stop=ferry),
-               replace(FIRST_LIGHT[3], start=ferry, stop=title),
+               replace(FIRST_LIGHT[2], start=blue, stop=cadence),
+               replace(FIRST_LIGHT[3], start=cadence, stop=title),
                replace(FIRST_LIGHT[4], start=title, stop=length)))
-    # High harp notes answer the submerged theme through the water.
+    # Harp and celesta trace the advancing shadow.
     for offset, pitch, pan in ((.42, 78, .69), (1.08, 85, .72), (2.06, 81, .31),
                                (3.33, 83, .33), (4.50, 86, .73), (5.36, 88, .60)):
-        mix.note(46, pitch, dive + offset, .66, .082, pan)
+        mix.note(46, pitch, eclipse + offset, .66, .082, pan)
     for offset, pitch, pan in ((.56, 81, .71), (1.20, 83, .60), (2.33, 78, .69),
                                (3.26, 86, .64), (4.28, 83, .73), (5.14, 81, .68)):
-        mix.note(12, pitch, beach + offset, .31, .095, pan)
+        mix.note(12, pitch, corona + offset, .31, .095, pan)
 
-    # Change the score's perspective at the cuts, then add the location sounds dry.
+    # Muffle the theme while the sun is in shadow.
     rate = PREVIEW_RATE
-    first = round((dive - .07) * rate)
-    last = round((beach + .21) * rate)
+    first = round((eclipse - .07) * rate)
+    last = round((corona + .21) * rate)
     low_left, low_right = mix.left[first], mix.right[first]
     for i in range(first, last):
         t = i / rate
-        depth = min(1., (t - dive + .07) / .16, (beach + .21 - t) / .31)
+        depth = min(1., (t - eclipse + .07) / .16, (corona + .21 - t) / .31)
         cutoff = 10500 - 9900 * depth
         response = -expm1(-tau * cutoff / rate)
         low_left += response * (mix.left[i] - low_left)
@@ -166,20 +166,12 @@ def english_sunflow(mix: Mix, length: float) -> None:
         mix.left[i] = gain * (low_left + .11 * depth * (low_right - low_left))
         mix.right[i] = gain * (low_right + .11 * depth * (low_left - low_right))
 
-    foley(mix, (*SUN_SOUNDS[:4], Cue(dive - .10, .65, "breaker", .48, .44),
-                Cue(dive, beach - dive, "reef", .34, .32),
-                Cue(dive + .12, beach - dive - .12, "reef", .27, .72),
-                Cue(dive + .13, .51, "bubble", .18, .49), Cue(dive + .31, .66, "bubble", .14, .37),
-                Cue(dive + .59, .38, "bubble", .12, .64), Cue(dive + 2.42, .29, "bubble", .09, .73),
-                Cue(dive + 4.15, .48, "bubble", .075, .29), Cue(beach - .46, .55, "bubble", .10, .47),
-                Cue(beach - .09, 1.84, "breaker", .36, .43), Cue(beach + .35, 2.82, "breaker", .33, .74),
-                Cue(beach + 2.60, 3.11, "breaker", .37, .33), Cue(beach + 4.15, 2., "breaker", .25, .65),
-                Cue(beach + .94, .49, "seabird", .072, .29), Cue(beach + 1.51, .58, "seabird", .054, .35),
-                Cue(beach + 3.33, .42, "seabird", .060, .78), Cue(beach + 3.84, .33, "seabird", .038, .82),
-                Cue(terrace, ferry - terrace, "wash", .12, .30), Cue(terrace + 2.04, .60, "glass", .075, .52),
-                Cue(ferry, title - ferry, "wash", .24, .46), Cue(ferry, title - ferry, "engine", .088, .54),
-                Cue(ferry + .95, 2.5, "horn", .079, .54), Cue(title, length - title, "surf", .24, .53),
-                Cue(title + 2.25, 1.25, "gull", .043, .74)))
+    foley(mix, (
+        Cue(0., corona, "solar", .34, .46), Cue(3., 8., "solar", .14, .72),
+        Cue(eclipse - .29, .67, "glint", .055, .36), Cue(corona - .22, 5.9, "solar", .33, .58),
+        Cue(blue - 1.3, 1.85, "flare", .22, .56), Cue(blue + .12, 1.4, "glint", .092, .6),
+        Cue(title, 1.4, "glint", .064, .42),
+    ))
 
 
 @dataclass(frozen=True)
@@ -192,21 +184,21 @@ class Cue:
 
 
 SUN_SOUNDS = (
-    Cue(0, 9, "surf", .23, .37), Cue(1.8, 1.1, "gull", .071, .74),
-    Cue(4.2, 4.8, "wash", .25, .65), Cue(7.2, 1.25, "gull", .05, .41),
-    Cue(9, 4.25, "wash", .12, .3), Cue(11.04, .6, "glass", .075, .52),
-    Cue(13.25, 4.25, "wash", .24, .46), Cue(14.2, 2.5, "horn", .079, .54),
-    Cue(17.5, 5.5, "surf", .24, .53), Cue(19.75, 1.25, "gull", .043, .74),
+    Cue(0, 22.9, "surf", .24, .33), Cue(1.4, 1.1, "gull", .067, .74),
+    Cue(3.9, 8.3, "wash", .18, .66), Cue(4.7, 1.84, "breaker", .28, .69),
+    Cue(6.45, .52, "seabird", .082, .32), Cue(6.98, .46, "seabird", .076, .39),
+    Cue(9.65, .59, "seabird", .064, .64), Cue(11., 6.5, "wash", .20, .56),
+    Cue(13.62, 2.4, "breaker", .26, .52), Cue(17.45, 1.55, "glint", .051, .54),
 )
 TITLE_SOUNDS = (
-    Cue(0, 5.75, "surf", .22, .42), Cue(2.8, 1.2, "gull", .059, .74),
-    Cue(5.75, 5.25, "wash", .23, .67), Cue(7.4, 2.4, "horn", .098, .62),
-    Cue(10.9, 5.8, "wash", .15, .42), Cue(13.6, 3.1, "engine", .095, .71),
-    Cue(16.5, 7.5, "engine", .32, .56), Cue(18.1, 5.8, "surf", .14, .38),
-    Cue(24, 4.3, "engine", .085, .41), Cue(24, 4.5, "surf", .25, .54),
-    Cue(28.5, 4.5, "wash", .16, .33), Cue(30.66, .6, "glass", .07, .54),
-    Cue(33, 8, "surf", .18, .64), Cue(34, 6.6, "engine", .115, .52),
-    Cue(37.1, 1.1, "gull", .06, .69),
+    Cue(0, 6., "engine", .19, .56), Cue(4.97, 7.7, "prop", .18, .37),
+    Cue(6.1, 11., "wash", .1, .69), Cue(10.3, 6.8, "engine", .24, .62),
+    Cue(15.6, 9.4, "prop", .142, .42), Cue(18.62, .13, "click", .077, .55),
+    Cue(18.74, .13, "click", .082, .51), Cue(19.1, 6.7, "surf", .12, .32),
+    Cue(23.7, 5.25, "engine", .28, .65), Cue(27.9, 6.1, "prop", .165, .39),
+    Cue(28., 13., "surf", .24, .64), Cue(29.9, 1.72, "breaker", .17, .33),
+    Cue(33.2, 1.3, "glint", .05, .47), Cue(36.78, .66, "seabird", .073, .58),
+    Cue(37.7, .57, "seabird", .056, .65), Cue(39., 1.45, "gull", .038, .76),
 )
 
 
@@ -222,10 +214,9 @@ def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
             t = i / rate
             q = i / frames
             env = min(1., q * 14, (1 - q) * 12)
-            if cue.kind in {"surf", "wash", "engine", "reef", "breaker"}:
-                white = rng.uniform(-1, 1)
-                low += .018 * (white - low)
-                mid += .24 * (white - mid)
+            white = rng.uniform(-1, 1)
+            low += .018 * (white - low)
+            mid += .24 * (white - mid)
             if cue.kind == "surf":
                 crests = .61 + .39 * sin(2.91 * t - .8 + .36 * sin(1.2*t)) ** 2
                 sample = crests * (1.35 * low + .55 * mid + .10 * white)
@@ -244,17 +235,21 @@ def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
                 frequency = 860 + 440 * sin(pi * (2.2 * q % 1)) - 330 * q
                 carrier += tau * frequency / rate
                 sample = syllable * (.8 * sin(carrier) + .2 * sin(1.97 * carrier)) * (1 - .53 * q)
-            elif cue.kind == "reef":
-                # Diffuse rumble with sparse, short reef crackles.
-                swell += .0041 * (low - swell)
-                crackle = (white - .99) * 38 if white > .99 else 0.
-                sample = (1.9 * swell + .72 * low + .17 * mid) * (.81 + .19 * sin(3.4 * t))
-                sample += crackle * (.49 + .27 * sin(13.9 * t))
-            elif cue.kind == "bubble":
-                frequency = 530 + 620 * q + 290 * exp(-20 * t)
-                carrier += tau * frequency / rate
-                sample = exp(-8.7 * t) * (.79 * sin(carrier) + .21 * sin(2.27 * carrier))
-                env = min(1, t / .013) * (1 - q) ** 2
+            elif cue.kind == "solar":
+                swell += .005 * (low - swell)
+                carrier += tau * (48.8 + 2.6 * sin(t * 1.25)) / rate
+                sample = sin(pi * q) * (swell * 2 + .8 * low + .22 * sin(carrier)
+                                        + .13 * sin(1.502 * carrier) + .07 * sin(3 * carrier))
+            elif cue.kind == "flare":
+                sample = (low + .6 * mid + .23 * white) * exp(-43 * (q - .725) ** 2)
+            elif cue.kind == "prop":
+                carrier += tau * (56 + 4 * sin(2 * t) + 1.5 * sin(5.41 * t)) / rate
+                pulse = .76 + .24 * sin(.5 * carrier)
+                sample = pulse * (.39 * sin(carrier) + .27 * sin(2 * carrier) +
+                                  .11 * sin(4 * carrier) + .32 * mid + .33 * low)
+            elif cue.kind == "click":
+                sample = exp(-52 * t) * (.78 * white + .29 * sin(tau * 1270 * t))
+                env = min(1., t * 850)
             elif cue.kind == "breaker":
                 # The advancing crest gives way to a finer, longer foam tail.
                 swell += .003 * (low - swell)
@@ -270,12 +265,12 @@ def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
                 rasp = .82 + .11 * sin(tau * 43 * t) + .07 * sin(tau * 72 * t)
                 sample = sin(pi * q) ** .69 * rasp * (.69 * sin(carrier) + .34 * sin(2 * carrier)
                                                        + .19 * sin(3 * carrier) + .08 * sin(4.02 * carrier))
-            elif cue.kind == "glass":
-                sample = exp(-9.6*t) * (sin(tau * 2093*t) + .41 * sin(tau * 3681*t))
-                env = min(1, t / .003)
+            elif cue.kind == "glint":
+                sample = exp(-3.95 * t) * (sin(tau * 1174.66 * t) + .43 * sin(tau * 2348.7 * t)
+                                          + .21 * sin(tau * 3544.9 * t))
+                env = min(1., t / .006) * (1 - q)
             else:
-                phase = tau * (105 * t - 1.7 * t * t)
-                sample = (.69 * sin(phase) + .22 * sin(phase * 2) + .1 * sin(phase * 3)) * (1 - .73*q)
+                raise ValueError(cue.kind)
             value = cue.gain * env * sample
             target = start + i
             mix.left[target] += value * left_gain
