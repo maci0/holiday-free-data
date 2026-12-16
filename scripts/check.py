@@ -1,6 +1,8 @@
 """Check catalog coverage, file integrity, and the major native media formats."""
 import hashlib
+import math
 import json
+from array import array
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
@@ -14,15 +16,17 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops, ImageFilter, ImageStat
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from control_art import hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
+from content import BUILDINGS, ENGLISH_BUILDINGS
+from control_art import AUCTION_SWATCHES, hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
 from english import SPEECH_ALIASES
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
+from film_sound import FILM_SECONDS, SCENES as FILM_SOUND_SCENES
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
-from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, district_atlas, sprite_color
+from building_art import BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_LARGE, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
@@ -31,7 +35,7 @@ from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
 from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, symbol, title_bar
-from news_media import AUCTION_LANDMARKS
+from news_media import AUCTION_LANDMARKS, BUILDING_NEWS_KINDS, PHOTOS
 from music import SCORES, arrange, midi
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
 from district_art import COMPACT_PREVIEW_KINDS, DISTRICT_SHEETS, TILE_DEPTH, district_models
@@ -41,8 +45,8 @@ from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_S
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
 from painted_art import (
-    ENDING_SCENES, ILLUSTRATED_PANELS, INCIDENT_PANELS, LANDMARK_PANELS, START_BACKDROPS,
-    fit_panel, landmark_panel, painting,
+    ENDING_SCENES, ILLUSTRATED_PANELS, INCIDENT_PANELS, LANDMARK_PANELS, NEWS_SCENES, START_BACKDROPS,
+    SPLASH_TITLES, SPLASH_TITLE_MASTER, fit_panel, landmark_panel, painting, splash_title_master,
 )
 from terrain_art import (
     GROUND_TILES, RECTANGLES, RIVERS, RIVER_START, ROADS, ROAD_SLOTS, SLOPES, SLOPE_CORNERS, WATER,
@@ -112,6 +116,8 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
                 assert row["source"] == "art/illustration-piranisz.webp", native
             elif stem.lower() in ENDING_SCENES:
                 assert row["source"] == f"art/{ENDING_SCENES[stem.lower()]}.webp", native
+        if row["path"] in {"GRAFIK/GFXHAUS1.BMP", "GRAFIK/GFXPALM2.BMP"}:
+            assert set(PLANT_RENDER_SHEETS.values()) <= set(sheets), row["path"]
         if row["path"] == "GRAFIK/GRANIM2.BMP":
             assert set(sheets) == {f"art/{name}.webp" for name, _ in VENUE_SHEETS}
         if Path(row["path"]).stem in TERRAIN_ATLASES:
@@ -121,6 +127,30 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
     assert len(incident_masters) == len(INCIDENT_PANELS), "Incident masters must be distinct"
     missing = {f"art/{name}.webp" for name in blender_sheets} - artwork
     assert not missing, f"Unlinked Blender sheets: {', '.join(sorted(missing))}"
+
+
+def check_building_news(rows: list[dict[str, Any]]) -> None:
+    bitmaps = {row["path"]: row for row in rows if row["kind"] == "bmp" and row["edition"] == "Shared"}
+    for root, prefix, names in (
+        (ROOT / "pack", "Neu eröffnet: ", BUILDINGS),
+        (ROOT / "english-overlay", "Now open: ", ENGLISH_BUILDINGS),
+    ):
+        captions = (root / "TEXTE/NACHRICH.TXT").read_text(encoding="cp1252").splitlines()[1:]
+        photos = (root / "DATA/FILENAME.DAT").read_text().splitlines()
+        reports = [index for index, caption in enumerate(captions[::3]) if caption.startswith(prefix)]
+        masters = set()
+        digests = set()
+        for index, kind in zip(reports, BUILDING_NEWS_KINDS, strict=True):
+            caption = f"{prefix}{names[kind]}.*"
+            assert captions[index*3:index*3+3] == [caption] * 3, (root, kind)
+            filename = photos[index]
+            assert filename == f"{PHOTOS[index]}.bmp", (root, caption, filename)
+            row = bitmaps[f"GRAFIK/{filename.upper()}"]
+            source = f"art/{NEWS_SCENES[Path(filename).stem.upper()][0]}.webp"
+            assert row["source"] == source and source not in masters, (caption, source)
+            assert row["sha256"] not in digests, (caption, filename)
+            masters.add(source)
+            digests.add(row["sha256"])
 
 
 def check_render_dark_patches(path: Path, limit: int) -> None:
@@ -255,6 +285,7 @@ def check_map_sidecars(rows: list[dict[str, Any]]) -> None:
         layouts[BUILDING_ATLAS_BANKS[bank]].update(row[:6] for row in building_frames[first:first + count])
     layouts["GFXPALM2"].update(tuple(map(int, line.split()))[:6]
                                for line in (data / "PALMEPOS.DAT").read_text().splitlines() if line)
+    layouts["GFXPALM2"].update(SAPLING_RECTS)
     layouts["GFXFLUG"].update(tuple(row[:6]) for row in FLIGHT_LAYOUT)
     for frame, row in enumerate(metrics()):
         if frame and row[0]:
@@ -285,6 +316,116 @@ def check_map_sidecars(rows: list[dict[str, Any]]) -> None:
                 if name in TERRAIN_ATLASES or (name == "GFXFLUG" and height == 32):
                     base_mask = native.crop((mx, my, mx + width, my + height)).convert("RGB")
                     assert base_mask.resize(mask.size, Image.Resampling.NEAREST).tobytes() == mask.tobytes(), (source, mx, my)
+
+
+def check_map_plants() -> None:
+    for name, columns in (("cactus", 1), ("palm-saplings", 2)):
+        with Image.open(ROOT / "art" / f"{name}.webp") as source:
+            side = source.height
+            assert source.mode == "RGBA" and source.width == columns * side
+            for column in range(columns):
+                alpha = source.crop((column * side, 0, (column + 1) * side, side)).getchannel("A")
+                bounds = alpha.getbbox()
+                assert bounds and min(bounds[:2]) > 0 and max(bounds[2:]) < side, name
+
+    data = ROOT / "pack/DATA"
+    _, _, first, _, _, _, frames, bank = map(int, (data / "HAUSNR.DAT").read_text().splitlines()[PALM_KIND].split())
+    assert bank == 1 and frames == len(NATIVE_PALMS) + len(SAPLING_RECTS)
+    buildings = (data / "HAUSPOS.DAT").read_text().splitlines()
+    palms = (data / "PALMEPOS.DAT").read_text().splitlines()
+    for name, rectangles in (
+        ("GFXHAUS1", [tuple(map(int, line.split()))[:6] for line in buildings[first:first + frames]]),
+        ("GFXPALM2", [*(tuple(map(int, line.split()))[:6] for line in palms if line), *SAPLING_RECTS]),
+    ):
+        for directory, suffix, scale in (("pack", "BMP", 1), ("hd", "png", 1), ("hd2", "png", 2)):
+            with Image.open(ROOT / directory / "GRAFIK" / f"{name}.{suffix}") as atlas:
+                for frame in range(CACTUS_FRAME, frames):
+                    height, width, x, y, mx, my = (value * scale for value in rectangles[frame])
+                    sprite = atlas.crop((x, y, x + width, y + height)).convert("RGB")
+                    mask = atlas.crop((mx, my, mx + width, my + height)).convert("RGB")
+                    colors = mask.getcolors(2)
+                    assert colors and {color for _, color in colors} == {(0, 0, 0), (255, 255, 255)}, (
+                        name, directory, frame
+                    )
+                    assert ImageChops.multiply(sprite, mask).getbbox() is None, (name, directory, frame)
+                    if frame == CACTUS_FRAME:
+                        check_cactus_blossoms(sprite, scale, name, directory)
+
+
+def check_cactus_blossoms(sprite: Image.Image, scale: int, name: str, directory: str) -> None:
+    channels = iter(sprite.tobytes())
+    red = {
+        (index % sprite.width, index // sprite.width)
+        for index, (r, g, b) in enumerate(zip(channels, channels, channels))
+        if r >= 142 and r - g >= 44 and r - b >= 37
+    }
+    clusters = 0
+    while red:
+        pending = [red.pop()]
+        area = 0
+        while pending:
+            x, y = pending.pop()
+            area += 1
+            neighbors = red & {(x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)}
+            red.difference_update(neighbors)
+            pending.extend(neighbors)
+        clusters += area >= 2 * scale**2
+    assert clusters == 3, (name, directory, "red blossom clusters", clusters)
+
+
+def film_audio_streams(path: Path) -> list[dict[str, Any]]:
+    probe = subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "a",
+        "-show_entries", "stream=codec_name,sample_rate,channels", "-of", "json", str(path),
+    ])
+    return json.loads(probe)["streams"]
+
+
+def check_film_audio(avi: Path, webm: Path) -> tuple[bytes, bytes]:
+    tracks = []
+    for path, codec, source_rate in ((avi, "adpcm_ms", "22050"), (webm, "opus", "48000")):
+        assert film_audio_streams(path) == [{"codec_name": codec, "sample_rate": source_rate, "channels": 1}], path
+        raw = subprocess.check_output([
+            "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ar", "22050", "-f", "s16le", "-",
+        ])
+        samples = array("h", raw)
+        if sys.byteorder == "big":
+            samples.byteswap()
+        length = 22050 * FILM_SECONDS
+        assert abs(len(samples) - length) <= 882, (path, "soundtrack duration", len(samples))
+        assert max(map(abs, samples)) <= 26_030, (path, "soundtrack peak")
+        power = sum(value * value for value in samples) / len(samples)
+        level = 10 * math.log10(power / 32768**2)
+        assert -31 <= level <= -17, (path, "soundtrack RMS", level)
+        for edge in (samples[:441], samples[-441:]):
+            assert sum(value * value for value in edge) / len(edge) < power / 25, (path, "soundtrack fade")
+        tracks.append(samples)
+    pairs = list(zip(*tracks))
+    dot = sum(a * b for a, b in pairs)
+    norm = math.sqrt(sum(a * a for a, _ in pairs) * sum(b * b for _, b in pairs))
+    assert dot / norm >= .90, (avi, webm, "soundtracks differ")
+    return hashlib.sha256(tracks[0].tobytes()).digest(), hashlib.sha256(tracks[1].tobytes()).digest()
+
+
+def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
+    groups: dict[str, dict[str, tuple[bytes, bytes]]] = {}
+    for row in rows:
+        if row["kind"] != "avi":
+            continue
+        avi, webm = ROOT / row["file"], ROOT / row["preview"]
+        name = avi.stem.lower()
+        if name in FILM_SOUND_SCENES:
+            groups.setdefault(name, {})[avi.parent.name] = check_film_audio(avi, webm)
+        elif name == "abking":
+            assert not film_audio_streams(avi) and not film_audio_streams(webm), avi
+        else:
+            assert name in {"sunflow", "titel"}, avi
+    assert groups.keys() == FILM_SOUND_SCENES.keys()
+    takes = set()
+    for name, banks in groups.items():
+        assert banks.keys() == {"FILMHI", "FILMLO"} and banks["FILMHI"] == banks["FILMLO"], name
+        takes.add(banks["FILMHI"][0])
+    assert len(takes) == len(groups)
 
 
 def check_effect_master(path: Path, duration: float) -> None:
@@ -365,7 +506,7 @@ def check_building_renders() -> None:
         ("leisure-facilities", 4, len(LEISURE_SLOTS)), ("landscape-features", 2, len(LANDSCAPE_CUTOUTS)),
         ("airfield-terminals", 1, 2), ("airport-terminals", 2, 4), ("landmark-renders", 3, len(LANDMARK_FRAMES)),
         ("port-renders", 4, 8),
-        ("surf-rental", 1, 1), ("dune-campsite", 1, 1),
+        ("surf-rental", 1, 1), ("dune-campsite", 3, 3),
     ):
         with Image.open(ROOT / f"art/{name}.webp") as master:
             rows = (count + columns - 1) // columns
@@ -461,6 +602,27 @@ def check_resort_masks(footprints: list[str], lines: list[bytes]) -> None:
                 assert mask.tobytes() == expected.tobytes(), (kind, column)
 
 
+def check_legacy_pixels(name: str, image: Image.Image) -> None:
+    if name == "AUKTION2":
+        for index, color in enumerate(AUCTION_SWATCHES):
+            assert image.getpixel((32*index+16, 16)) == tuple(bytes.fromhex(color[1:])), (name, index)
+        return
+    box, color = {
+        "AUKTION1": ((54, 42, 179, 167), (0, 252, 0)),
+        "SABOWIN2": ((12, 30, 137, 155), (255, 0, 255)),
+        "SECOND": ((0, 0, *image.size), (255, 255, 255)),
+    }[name]
+    field = image.crop(box)
+    assert field.getcolors(1) == [(field.width * field.height, color)], name
+
+
+def check_splash_title() -> None:
+    with Image.open(ROOT / "art/airstrip.webp") as airstrip:
+        rendered = splash_title_master(airstrip)
+    with Image.open(ROOT / "art" / SPLASH_TITLE_MASTER) as master:
+        assert master.size == rendered.size and master.tobytes() == rendered.tobytes()
+
+
 def main() -> None:
     rows = json.loads((ROOT / "catalog.json").read_text())
     german = json.loads((ROOT / "inventory.json").read_text())
@@ -471,6 +633,8 @@ def main() -> None:
     assert all("file" in row and row["status"] != "missing" for row in rows), "Incomplete catalog"
     assert all(row.get("source") for row in rows if row["kind"] == "bmp"), "Bitmap master missing"
     check_catalog_artwork(rows)
+    check_building_news(rows)
+    check_splash_title()
     for name, limit in (
         ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),
         ("island-lodgings", 32), ("island-enterprises", 32),
@@ -483,6 +647,7 @@ def main() -> None:
     for name in (*sorted(TERRAIN_ATLASES), "GFXHAUS1", "GFXPALM2", "BUTTOFF"):
         assert ROOT / "hd/GRAFIK" / f"{name}.png" in rgb_files, name
     check_map_sidecars(rows)
+    check_map_plants()
     files = {row["file"] for row in rows}
     assert len(files) == len(rows), "Multiple catalog rows use the same replacement"
     paths = {path.relative_to(ROOT).as_posix()
@@ -533,7 +698,10 @@ def main() -> None:
                         if "truecolor" in row:
                             with Image.open(ROOT / row["truecolor"]) as rgb:
                                 assert rgb.mode == "RGB" and rgb.size == image.size, path
-                                assert rgb.getcolors(256) is None, path
+                                if path.stem.upper() == "SECOND":
+                                    assert rgb.getextrema() == ((255, 255),) * 3, path
+                                elif path.stem.upper() != "AUKTION2":
+                                    assert rgb.getcolors(256) is None, path
                         expected = dimensions[(row["edition"] == "English",row["path"])]
                         if path.stem.upper() == "GFXHAUS5":
                             assert expected is not None
@@ -557,6 +725,19 @@ def main() -> None:
                             assert expected is not None
                             expected = [expected[0], FIELD_ATLAS_HEIGHT]
                         assert list(image.size) == expected, path
+                        if path.stem.upper() in {"AUKTION1", "AUKTION2", "SABOWIN2", "SECOND"}:
+                            with Image.open(ROOT / row["truecolor"]) as rgb:
+                                check_legacy_pixels(path.stem.upper(), rgb)
+                            check_legacy_pixels(path.stem.upper(), image.convert("RGB"))
+                        if path.stem.upper() in SPLASH_TITLES:
+                            painted = painting(path.stem.upper(), image.size, ROOT / "art")
+                            assert painted is not None, path
+                            native, source = painted
+                            assert row["source"] == source.relative_to(ROOT).as_posix(), path
+                            with Image.open(ROOT / row["truecolor"]) as rgb:
+                                assert rgb.tobytes() == native.tobytes(), path
+                            indexed = native.quantize(palette=native.quantize(256), dither=Image.Dither.FLOYDSTEINBERG)
+                            assert image.convert("RGB").tobytes() == indexed.convert("RGB").tobytes(), path
                         if path.stem.upper() in {"STRAKN2", "STRAKN2P"}:
                             pressed = path.stem.upper() == "STRAKN2P"
                             button = image.convert("L")
@@ -619,12 +800,14 @@ def main() -> None:
                                 expected_comparison = actor_preview(path.stem.upper(), image)
                                 assert comparison.size == expected_comparison.size, path
                                 assert comparison.tobytes() == expected_comparison.tobytes(), path
-                        if path.stem.upper() in BUILDING_PREVIEW_KINDS or path.stem.upper() in TERRAIN_ATLASES:
+                        if path.stem.upper() in BUILDING_PREVIEW_KINDS.keys() | TERRAIN_ATLASES | {"GFXPALM2"}:
                             with Image.open(ROOT / row["truecolor"]) as rgb:
                                 for key, atlas in (("comparisonPreview", image), ("comparisonTruecolor", rgb)):
                                     with Image.open(ROOT / row[key]) as comparison:
                                         if path.stem.upper() in TERRAIN_ATLASES:
                                             expected_preview = terrain_preview(atlas)
+                                        elif path.stem.upper() == "GFXPALM2":
+                                            expected_preview = palm_preview(atlas)
                                         else:
                                             expected_preview = building_preview(path.stem.upper(), atlas)
                                         assert comparison.mode == "RGBA" and comparison.size == expected_preview.size, (path, key)
@@ -1169,6 +1352,7 @@ def main() -> None:
                 assert ratio >= (7 if name == "INFOBOX" else 4.5), (name, point, band, ratio)
 
     assert len(set(intro_audio.values())) == 2, "The opening films need distinct scores"
+    check_film_soundtracks(rows)
     check_animation_frames(graphics, "BMP")
     check_animation_frames(ROOT / "hd/GRAFIK", "png")
     check_render_tables(ROOT / "pack" / "DATA")

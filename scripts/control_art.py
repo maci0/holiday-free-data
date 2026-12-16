@@ -4,6 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
 
+from auction_art import auction_stage
 from main_toolbar import application_icon, control_face, gradient, inlay, native_icon, symbol, title_bar
 
 INK = "#333132"
@@ -185,10 +186,28 @@ def toggle_button(side: int, selected: bool, scale: int, *, radio: bool = False)
 
 SABOTAGE_ART = {"SAMENU", "SABUPR"}
 
+LEGACY_PANEL_DESCRIPTIONS = {
+    "AUKTION1": "Painted alternate auction stage with a 125-pixel lot opening",
+    "AUKTION2": "Eight enamel auction swatches with solid color fields",
+    "BILANZ3": "Inset accounting worksheets and totals",
+    "BILANZ4": "Twin accounting worksheets with an enamel category rail",
+    "BILANZ5": "Accounting comparison with four entries and an enamel category rail",
+    "BILANZ6": "Accounting graph with an enamel category rail",
+    "BILANZDF": "Double-entry accounting worksheet with an enamel category rail",
+    "DATWIN1B": "File selector with inset list, scroll arrows and native button positions",
+    "SABOWIN2": "Alternate sabotage panel with a 125-pixel picture opening",
+    "KANNWEG": "Compact enamel title over the airstrip painting",
+    "SECOND": "White scene buffer for saving actor backgrounds",
+}
+
+AUCTION_SWATCHES = ("#ffff00", "#ffa700", "#ff007f", "#b700ff",
+                    "#ff73ff", "#00e3e3", "#0000ff", "#00ff77")
+
+
 STANDARD_CONTROL_ART = {
-    "AUKTION1", "AUKTION2", "BILANZ3", "BILANZ4", "BILANZ5", "BILANZ6", "BILANZDF",
-    "DATB1", "DATB1PR", "DATWIN1B", "HIGHBU", "HIGHBUPR", "ICON", "KANNWEG",
-    "KNOPFRU", "KOMP", "RECHTECK", "SABOWIN2", "SECOND", "SPIELER", "STSTKN", "STSTKNPR",
+    *LEGACY_PANEL_DESCRIPTIONS,
+    "DATB1", "DATB1PR", "HIGHBU", "HIGHBUPR", "ICON",
+    "KNOPFRU", "KOMP", "RECHTECK", "SPIELER", "STSTKN", "STSTKNPR",
     *(f"ST{hue}{suffix}" for hue in PLAYER_COLORS for suffix in ("", "PR")),
 }
 
@@ -535,6 +554,114 @@ def player_toggle(color: str, size: tuple[int, int], pressed: bool, scale: int) 
     return button
 
 
+def legacy_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
+    width, height = size
+    raster = width * scale, height * scale
+    if name == "SECOND":
+        return Image.new("RGB", raster, "white")
+    if name == "KANNWEG":
+        with Image.open(ART / "splash-title.webp") as master:
+            return ImageOps.fit(master.convert("RGB"), raster, Image.Resampling.LANCZOS)
+    if name == "AUKTION1":
+        stage = auction_stage(ART / "harbor-auction.webp", scale)
+        image = Image.new("RGB", raster, "#201812")
+        image.paste(stage)
+        draw = ImageDraw.Draw(image)
+        inset_panel(draw, (49, 37, 183, 171), scale)
+        draw.rectangle(scaled_bounds((52, 40, 180, 168), scale), fill="#96703e")
+        draw.rectangle(scaled_bounds((54, 42, 178, 166), scale), fill="#00fc00")
+        return image
+    if name == "AUKTION2":
+        image = Image.new("RGB", raster, "#2c201b")
+        draw = ImageDraw.Draw(image)
+        for index, color in enumerate(AUCTION_SWATCHES):
+            left = 32 * index
+            draw.rectangle(scaled_bounds((left, 0, left+31, 31), scale), outline="#987658", width=scale)
+            draw.rectangle(scaled_bounds((left+2, 2, left+29, 29), scale), fill="#d8b881")
+            draw.rectangle(scaled_bounds((left+3, 3, left+28, 28), scale), fill=color)
+            draw.rectangle(scaled_bounds((left+4, 4, left+27, 4), scale), fill="#fff4ce")
+        return image
+
+    image = surface(size, scale)
+    draw = ImageDraw.Draw(image)
+
+    def block(box: tuple[int, int, int, int], color: str) -> None:
+        draw.rectangle(scaled_bounds(box, scale), fill=color)
+
+    draw.rectangle(scaled_bounds((0, 0, width-2, height-2), scale), outline="#70645a", width=scale)
+    image.paste(title_bar((width-3, 16), scale), (scale, scale))
+    image.paste(close_icon((16, 16), scale), (0, 0))
+    if name == "DATWIN1B":
+        panel_badge(image, "folder", 9, 193, 31, scale)
+        inset_panel(draw, (97, 44, 195, 154), scale)
+        for y in range(47, 151, 15):
+            block((100, y, 192, y+13), "#e6e9d9" if y % 2 else "#f6f0e2")
+        for y in (50, 72, 114, 136, 186):
+            bevel(image, (8, y, 85, y+16), False, scale)
+        bevel(image, (106, 186, 183, 202), False, scale, primary=True)
+        image.paste(navigation_icon("up", (29, 15), False, scale), (131*scale, 27*scale))
+        image.paste(navigation_icon("down", (29, 15), False, scale), (131*scale, 156*scale))
+        return image
+    if name == "SABOWIN2":
+        for box in ((9, 27, 139, 157), (144, 27, 267, 102), (144, 108, 294, 156)):
+            inset_panel(draw, box, scale)
+        block((12, 30, 136, 154), "#ff00ff")
+        for y in (33, 48, 63, 78):
+            block((147, y, 264, y+14), "#f5ecdb" if y % 2 else "#edded0")
+        block((147, 111, 291, 153), "#f5ecdb")
+        for y, icon in ((30, "up"), (52, "down")):
+            image.paste(navigation_icon(icon, (24, 17), False, scale), (272*scale, y*scale))
+        for x in (145, 224):
+            bevel(image, (x, 161, x+69, 175), False, scale, primary=x == 224)
+        return image
+
+    panel_badge(image, "ledger" if name in {"BILANZ3", "BILANZ4"} else "coins", 88, 390, 41, scale)
+    if name in {"BILANZ3", "BILANZ4", "BILANZDF"}:
+        colors = ("#e4ece5", "#f4f3e5") if name != "BILANZDF" else ("#e8e1c9", "#fcf2db")
+        for left, right in ((148, 274), (284, 407)):
+            inset_panel(draw, (left, 60, right, 260), scale)
+            block((left+3, 64, right-3, 83), "#bdc8ad" if name != "BILANZDF" else "#debe79")
+            for index, y in enumerate(range(85, 254, 14)):
+                block((left+3, y, right-3, y+12), colors[index % 2])
+                block((right-33, y, right-33, y+12), "#aaa590")
+        inset_panel(draw, (96, 268, 215, height-40 if name == "BILANZ3" else 340), scale)
+        for y in (272, 286, 300):
+            block((100, y, 211, y+11), "#eee8d8" if y == 286 else "#dedccd")
+        for y in (268, 292, 316):
+            bevel(image, (228, y, 304, y+16), False, scale, primary=y == 316)
+    elif name == "BILANZ5":
+        for y in (70, 116):
+            for x in (178, 304):
+                inset_panel(draw, (x, y, x+26, y+22), scale)
+                block((x+3, y+3, x+23, y+19), "#f1efde")
+            block((211, y+9, 297, y+10), "#a59983")
+        for y in (153, 191, 226):
+            bevel(image, (176, y, 284, y+20), False, scale, primary=y == 226)
+        inset_panel(draw, (26, 302, 164, 340), scale)
+        bevel(image, (320, 316, 416, 337), False, scale)
+    else:
+        inset_panel(draw, (30, 62, 418, 305), scale)
+        block((34, 65, 414, 301), "#faf3df")
+        for x in range(46, 414, 29):
+            block((x, 67, x, 291), "#dfd3b6")
+        for y in range(73, 293, 24):
+            block((37, y, 410, y), "#dfd3b6")
+        block((46, 69, 47, 291), "#97886e")
+        block((46, 290, 409, 291), "#97886e")
+        bevel(image, (321, 316, 415, 336), False, scale, primary=True)
+    if name != "BILANZ3":
+        block((1, 347, width-3, height-3), "#594735")
+        block((1, 348, width-3, 348), "#c1a274")
+        selected = {"BILANZ4": 0, "BILANZ5": 1, "BILANZ6": 2, "BILANZDF": 4}[name]
+        for index, icon in enumerate(("ledger", "guests", "flag", "map", "coins")):
+            x = 14 + 33*index
+            bevel(image, (x, 352, x+29, 380), False, scale, primary=index == selected)
+            badge = symbol(icon).resize((23*scale, 23*scale), Image.Resampling.LANCZOS)
+            image.paste(badge, ((x+3)*scale, 355*scale), badge)
+        inset_panel(draw, (190, 352, 302, 380), scale)
+    return image
+
+
 def control(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     if name == "SPIELER":
         # DrawFinanceGraphPoint reads a 2 by 2 swatch for each one-based player index.
@@ -548,6 +675,8 @@ def control(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
         return native_icon("radio-on", size, scale=scale)
     if name in CONTROL_PANELS:
         return control_panel(size, name, scale)
+    if name in LEGACY_PANEL_DESCRIPTIONS:
+        return legacy_panel(size, name, scale)
     w,h = size
     image = Image.new("RGB", (w * scale, h * scale), INK)
     d = ImageDraw.Draw(image)
@@ -581,13 +710,6 @@ def control(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None
     if swatch:
         return player_toggle(swatch, size, pressed, scale)
-    if name in {"BILANZ3","BILANZ4","BILANZ5","BILANZ6","BILANZDF","SABOWIN2","SECOND",
-                "KANNWEG","AUKTION1","AUKTION2","DATWIN1B"}:
-        image = surface(size, scale)
-        image.paste(title_bar((w-2,16),scale),(scale,scale))
-        if h > 60:
-            inset_panel(ImageDraw.Draw(image),(6,23,w-7,h-7),scale)
-        return image
     if name == "EXITBUPR":
         bevel(image, (0,0,w-1,h-1), True, scale)
         return image

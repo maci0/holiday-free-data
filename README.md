@@ -2,9 +2,15 @@
 
 Replacement asset drafts for the German and English editions of [Holiday Island](https://github.com/maci0/holidaydecomp). The pack uses new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
 
-The [remaster roadmap](ROADMAP.md) separates asset replacements, offline build tools and changes that need game or playback code.
+See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
 ## In-game screenshots
+
+| Coastal garden · [Native](screenshots/cactus-en.png) · [2× map](screenshots/cactus-2x-en.png) | Estuary beach · [Native](screenshots/estuary-beach-en.png) · [2× map](screenshots/estuary-beach-2x-en.png) |
+| --- | --- |
+| [![Red blossoms, sprouting coconuts and young palms beside the beach courts](screenshots/cactus-2x-en.png)](screenshots/cactus-2x-en.png) | [![Three campsites above parasols and a sandcastle at the river mouth](screenshots/estuary-beach-2x-en.png)](screenshots/estuary-beach-2x-en.png) |
+
+These staged English saves show the [flowering cactus](art/cactus.webp), [both young palms](art/palm-saplings.webp), [three campsites](art/dune-campsite.webp) and [ten beach scenes](art/island-visitors.webp). The [plant sheet](https://maci0.github.io/holiday-free-data/browser/?asset=GFXPALM2.BMP) includes the game sprites and full-size renders.
 
 | [2× map · English · Bay Resort](screenshots/hd-map-2x-en.png) | [2× map · German · River Gardens](screenshots/hd-map-2x-de.png) |
 | --- | --- |
@@ -26,7 +32,7 @@ The [auctioneer](art/auctioneer.webp) calls bids and blinks behind the brass bid
 
 [Island Dispatch](screenshots/news-en.png) frames the presenter and harbor in curved glass above a recessed headline display and twin speakers. Both windows keep the original control positions. The [resorts](art/resort-renders.webp) have ridged tile roofs, curved awnings, pool steps and pier ladders.
 
-The 25 incident panels have distinct paintings. Compare the [first sighting](art/illustration-sahaigw.webp), [beach patrol](art/illustration-schaivor.webp) and [diver with a false fin](art/illustration-sahaitau.webp). The [pool inspection](art/illustration-piranisz.webp) also appears in both sizes of the piranha movie.
+Each of the 18 building reports has a dedicated painting. Compare the [water park](art/news-water-park.webp), [Jungle Club](art/news-canopy-club.webp), [Paradise Hotel](art/news-paradise-hotel.webp) and [Grand Port](art/news-grand-port.webp). The [25 incident panels](art/illustration-sahaigw.webp) include [beach patrol](art/illustration-schaivor.webp) and a [diver with a false fin](art/illustration-sahaitau.webp). The [pool inspection](art/illustration-piranisz.webp) also appears in both sizes of the piranha movie.
 
 | [Guest arrivals](art/guest-book.webp) | [Island crown](art/island-crown.webp) | [End of the season](art/resort-bankruptcy.webp) |
 | --- | --- | --- |
@@ -92,7 +98,9 @@ The island animations use lossless sheets. [Wildlife and utilities](art/utility-
 
 The 270 [venue](art/venue-renders.webp) and [resort](art/resort-animations.webp) frames are rendered at 20 times their game dimensions. The crane lifts a suspended load, swimmers move between lane ropes and the disco ball uses individual mirror tiles. Highlights travel along [eight illuminated signs](art/secondary-animations.webp). The pack keeps the two empty hotel frames for timing and draws the terrain outlines separately.
 
-Ten [coconut palms](art/palm-renders.webp) rendered at 1638 × 1638 have folded fronds, curved ribs, fibrous trunks and exposed roots. The [8192 × 4096 grass render](art/grass.webp) supplies 180,000 folded blades in 30,000 clumps, clover and seed heads to the map, airfield verges and construction preview. Front-left lighting fades toward gentle slope edges and keeps steep hills in relief. The [8192 × 2048 coast sheet](art/coast.webp) pairs wind-rippled sand and ribbed shells with fractured volcanic rock and rounded stones.
+The map uses seven of the ten [coconut palm renders](art/palm-renders.webp), each 1638 × 1638 with folded fronds, curved ribs, fibrous trunks and exposed roots. The other three slots hold a flowering prickly pear, a sprouting coconut and a young palm. The 4096 × 4096 cactus master has individually modeled spines and stamens. Its three scarlet flowers stay separate at 14 × 20 pixels.
+
+The [8192 × 4096 grass render](art/grass.webp) supplies 180,000 folded blades in 30,000 clumps, clover and seed heads to the map, airfield verges and construction preview. Front-left lighting fades toward gentle slope edges and keeps steep hills in relief. The [8192 × 2048 coast sheet](art/coast.webp) pairs wind-rippled sand and ribbed shells with fractured volcanic rock and rounded stones.
 
 The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs 141 ground frames, 34 road sprites and 40 river sprites with [8× artwork](art/terrain-tiles.webp). Height controls the transition from grass to sand, wet beach and broken surf. The 15 road shapes have sand and grass shoulders, with four more sprites for mixed slopes. Riverbanks have rocks and reeds, and four river mouths widen into the sea.
 
@@ -224,6 +232,8 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.
 blender -b --factory-startup --python-exit-code 1 --python scripts/coast_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/palm_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/cactus_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/sapling_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/resort_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/village_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/lodgings_render.py

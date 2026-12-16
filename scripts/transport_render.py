@@ -11,6 +11,7 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from campsite_render import render_campsites
 from garden_render import sprite_scene
 from landmark_render import (
     IDENTITY,
@@ -22,7 +23,6 @@ from landmark_render import (
     sphere,
     weather_surface,
 )
-from palm_render import palm
 from resort_render import flower_box, pantiles
 
 
@@ -503,104 +503,6 @@ def surf(m):
         m.beam("bronze", (0, y, z), (0, 3, z), 0.13, sail)
 
 
-def tent(m, t, color):
-    m.box("shadow", (-5, -4, 0.21), (5, 4, 0.37), t)
-    for side in (-1, 1):
-        points = []
-        for i in range(21):
-            u = i / 20
-            for j in range(21):
-                v = j / 20
-                points.append(
-                    (
-                        -5 + 10 * u,
-                        side * 4 * v,
-                        0.3 + 7 * (1 - v) - sin(pi * v) * (0.38 + 0.45 * sin(pi * u)) - 0.28 * sin(pi * u),
-                    )
-                )
-        m.solid(color, points, [(i, i + 21, i + 22, i + 1) for i in range(420) if i % 21 != 20], t, True)
-        for row in (6, 13):
-            for a, b in pairwise(points[row*21:row*21+21]):
-                m.beam("ivory", (a[0], a[1], a[2]+.045), (b[0], b[1], b[2]+.045), .085, t)
-        for end in (0, 20):
-            for j in range(20):
-                i = end * 21 + j
-                m.beam("ivory", points[i], points[i + 1], 0.13, t)
-            x = end * 0.5 - 5
-            m.beam("wood", (x, side * 4, 0.31), (x, -side * 0.55, 8.32), 0.24, t)
-            m.frustum("teak", (x, side * 4.55), 0.1, 1.32, 0.24, 0.19, 20, t)
-            m.beam("ivory", (x, side * 3.6, 1), (x, side * 4.55, 1.1), 0.14, t)
-        m.solid(color, [(5, 0, 7.2), (5, side * 4, 0.32), (5.52, side * 2.3, 0.32)], [(0, 1, 2)], t)
-        for j in range(5):
-            m.box("ivory" if j % 2 else color, (j, side * 1.75 - 1, 0.4), (j + 0.99, side * 1.75 + 1, 0.65), t)
-    m.solid(color, [(-5, -4, 0.32), (-5, 4, 0.32), (-5, 0, 7.3)], [(0, 1, 2)], t)
-    m.beam("teak", (-5.5, 0, 7.28), (5.5, 0, 7.28), 0.27, t)
-    for x in (-4.9, 4.9):
-        m.box("rubber", (x-.06, -1.38, .42), (x+.06, 1.38, 1.85), t)
-        for y in (-1.4, 1.4):
-            m.beam("ivory", (x, y, .46), (x, y*.71, 1.9), .1, t)
-
-
-def camp(m):
-    m.box("plinth", (-14, -14, -0.64), (14, 14, 0.05))
-    m.box("grass", (-14, -14, 0), (14, 14, 0.28))
-    m.box("sand", (-8, -2, 0.27), (14, 2, 0.31))
-    for x in range(-7, 14, 3):
-        m.frustum("pavers", (x, -.32+.38*cos(x)), .3, .49, .91, .86, 7)
-    m.frustum("bronze", (10.5, -6), .27, .66, 1.32, 1.5, 32)
-    m.frustum("rubber", (10.5, -6), .65, .73, 1.47, 1.41, 32)
-    for j in range(10):
-        a = j*tau/10
-        m.frustum("coping", (10.5+1.32*cos(a), -6+1.32*sin(a)), .37, .93, .41, .36, 9)
-    for a in (-.4, .8, 2.1):
-        m.beam("teak", (10.5-cos(a), -6-sin(a), .84), (10.5+cos(a), -6+sin(a), 1.04), .29)
-    for x, y, angle in ((8.1, -10, .18), (11.1, -10.6, -.13)):
-        stool = place(x, y, .28, angle)
-        for side in (-.62, .62):
-            m.beam("teak", (side, -.52, 0), (side, .38, 1.18), .21, stool)
-            m.beam("teak", (side, .52, 0), (side, -.38, 1.18), .21, stool)
-        m.box("deck", (-.89, -.53, 1.08), (.89, .53, 1.31), stool)
-    tropical(m, [(-10, 8), (-11, -5), (10, 11), (11, -10)])
-    palm(m, Random(83), Vector((-10, -10, 0.23)), 14, 0.28, 8, False)
-    for i in range(68):
-        x, y = 13.54, (i % 17 - 8) * 1.56
-        if i < 17 and abs(y) < 2.3:
-            continue
-        tuft = place(angle=(i // 17) * pi / 2) @ place(x, y, 0.21)
-        for j in range(9):
-            a = j * 2.4
-            m.solid(
-                f"blade{j % 4}",
-                [(0, -0.13, 0), (0.15, 0.11, 0), (0.35 + 0.08 * (j % 4), 0.07, 0.54 + 0.15 * (j % 5))],
-                [(0, 1, 2)],
-                tuft @ place(angle=a),
-            )
-    tent(m, place(2, -7, 0.21, 0.1), "amber")
-    tent(m, place(-5, 5.2, 0.21, 0.04), "lagoon")
-    for y in (3, 9):
-        for side in (-1, 1):
-            m.beam("teak", (6 + side * 2.23, y, 0.2), (6 - side * 1.32, y, 3.5), 0.45)
-        m.beam("teak", (2.6, y, 1.52), (9.4, y, 1.52), 0.47)
-    for side in (-1, 1):
-        for i in (-1, 1):
-            m.box(
-                "wood", (6 + side * 2.95 + i * 0.45 - 0.42, 2, 1.69), (6 + side * 2.95 + i * 0.45 + 0.42, 10, 2)
-            )
-    for i in range(4, 8):
-        m.box("wood", (i, 1.8, 3.46), (i + 0.96, 10.2, 3.77))
-    for x, y in ((5, 4), (7, 8)):
-        m.frustum("ivory", (x, y), 3.79, 4.03, 0.85, 0.93, 32)
-        m.frustum("amber", (x, y), 4.04, 4.18, 0.41, 0.5, 24)
-        m.frustum("blue", (x, y - 1.32), 3.77, 4.98, 0.32, 0.44, 32)
-    roll = place(4, -12, 1.52) @ Matrix.Rotation(pi / 2, 4, "Y")
-    m.frustum("lagoon", (0, 0), -2, 2, 1.23, 1.23, 64, roll)
-    for z in (-1.4, 1.4):
-        m.frustum("teak", (0, 0), z - 0.21, z + 0.21, 1.29, 1.29, 64, roll)
-        m.box("gold", (-1.43, -0.42, z - 0.27), (-1.24, 0.42, z + 0.27), roll)
-    for i, color in enumerate(("sea", "mint", "sea", "lagoon")):
-        m.frustum(color, (0, 0), 2 + 0.02 * i, 2.03 + 0.02 * i, 1.1 - 0.26 * i, 1.1 - 0.26 * i, 64, roll)
-
-
 def dock_fittings(m: Model, tier: int) -> None:
     stripe = ("clay", "lagoon", "navy", "blue", "amber", "mint")[tier]
     for side in (-1, 1):
@@ -761,8 +663,6 @@ def render(index: int, path: Path, w: int, h: int):
         hub(m)
     elif index == 6:
         surf(m)
-    elif index == 7:
-        camp(m)
     elif index < 14:
         jetty(m, index-8)
     else:
@@ -790,12 +690,12 @@ def render(index: int, path: Path, w: int, h: int):
 
 
 def main():
+    render_campsites()
     with TemporaryDirectory(prefix="holiday-transport-") as tmp:
         for name, cols, width, height, models in (
             ("airfield-terminals", 1, 1774, 887, (0, 1)),
             ("airport-terminals", 2, 1800, 1024, (2, 3, 4, 5)),
             ("surf-rental", 1, 1774, 887, (6,)),
-            ("dune-campsite", 1, 1536, 1024, (7,)),
             ("port-renders", 4, 2048, 1536, range(8, 16)),
         ):
             paths = []

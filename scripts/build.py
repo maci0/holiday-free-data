@@ -19,19 +19,23 @@ from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheets
 from auction_art import auction_art, auction_paddles, auction_stage
-from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, building_preview, building_sheet, construction_weights, district_atlas, palm_sheet, positions
+from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, PLANT_RENDER_SHEETS, building_preview, building_sheet, construction_weights, district_atlas, palm_preview, palm_sheet, positions
 from content import CAPTIONS, TABLES
-from control_art import CONTROL_PANELS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
+from control_art import CONTROL_PANELS, LEGACY_PANEL_DESCRIPTIONS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS, arrange, midi, render
 from island_layout import design
-from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound
+from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound, surf_noise
 from main_toolbar import TOOLBAR_STRIPS, application_icon, symbol, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
-from painted_art import ENDING_SCENES, START_BACKDROPS, ILLUSTRATED_PANELS, LANDMARK_PANELS, fit_panel, landmark_panel, painting
+from painted_art import (
+    ENDING_SCENES, ILLUSTRATED_PANELS, LANDMARK_PANELS, SPLASH_TITLES, SPLASH_TITLE_MASTER,
+    START_BACKDROPS, fit_panel, landmark_panel, painting, splash_title_master,
+)
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
+from film_sound import FILM_SECONDS, SCENES as FILM_SOUND_SCENES, soundtrack as film_soundtrack
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheet_hd2, flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
@@ -387,13 +391,8 @@ def write_icon(path: Path, artwork: Image.Image) -> None:
 def surf_audio(key: int) -> bytes:
     rng = random.Random(key)
     signal: list[float] = []
-    swell = wash = foam = 0.
-    for index in range(3 * SAMPLE_RATE):
+    for index, (swell, wash, foam) in enumerate(surf_noise(rng, 3 * SAMPLE_RATE)):
         t = index / SAMPLE_RATE
-        noise = rng.uniform(-1, 1)
-        swell += .006 * (noise - swell)
-        wash += .043 * (noise - wash)
-        foam += .18 * (noise - foam)
         rise = math.exp(-((t - .66) / .44) ** 2)
         breakers = (math.exp(-((t - .91) / .21) ** 2)
                     + .60 * math.exp(-((t - 1.30) / .19) ** 2)
@@ -539,6 +538,25 @@ def speech_audio(master: Path, path: Path, *, hd: bool = False) -> None:
             path.write_bytes(raw[:4] + struct.pack("<I", len(raw) - 7) + raw[8:] + b"\0")
 
 
+NATIVE_FILM_AUDIO = ("-ac", "1", "-ar", "22050", "-c:a", "adpcm_ms", "-block_size", "512")
+BROWSER_FILM_AUDIO = ("-c:a", "libopus", "-b:a", "96k")
+
+
+def movie_method(name: str, illustrated: bool) -> str:
+    if name in {"sunflow", "titel"}:
+        setting = "coastal" if name == "sunflow" else "airstrip"
+        return f"Original animated {setting} scene and soundtrack, Cinepak and MS ADPCM"
+    if name in ENDING_SCENES:
+        action = "Original ending illustration with animated camera"
+    elif illustrated:
+        action = "Original news illustration with animated camera"
+    else:
+        action = "Original animated coastal scene"
+    if name in FILM_SOUND_SCENES:
+        return f"{action} and scene audio, Cinepak and MS ADPCM"
+    return f"{action}, Cinepak"
+
+
 def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str) -> Path | None:
     # Cinepak's 4x4 blocks require whole dimensions.
     w,h = (max(4,(n+3)//4*4) for n in size)
@@ -555,7 +573,7 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
         shade.putdata([round(228 * max(0., (y/h - .68) / .32)**.85) for y in range(h)])
         dusk = Image.new("RGB", (w, h), "#102633")
         shade = shade.resize((w, h))
-    duration = 6 if intro else 3
+    duration = 6 if intro else FILM_SECONDS
     scene_name = {
         "haitauch": "HAI",
         "miss": "MSBIKINI",
@@ -624,6 +642,13 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
                    str(path),input_data=raw)
             ffmpeg(*args,"-i",str(soundtrack),*web,"-c:a","libopus",
                    str(preview.with_suffix(".webm")),input_data=raw)
+    elif name in FILM_SOUND_SCENES:
+        with TemporaryDirectory() as temp:
+            soundtrack = Path(temp) / "scene.wav"
+            film_soundtrack(name, key, soundtrack)
+            ffmpeg(*args, "-i", str(soundtrack), *video, *NATIVE_FILM_AUDIO, str(path), input_data=raw)
+            ffmpeg(*args, "-i", str(soundtrack), *web, *BROWSER_FILM_AUDIO,
+                   str(preview.with_suffix(".webm")), input_data=raw)
     else:
         ffmpeg(*args,*video,str(path),input_data=raw)
         ffmpeg(*args,*web,str(preview.with_suffix(".webm")),input_data=raw)
@@ -718,7 +743,13 @@ def build(entry: Entry) -> dict[str, object]:
             renderer((w, h), name.upper(), PANEL_SCALE).save(source, lossless=True)
             im = renderer((w, h), name.upper())
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Full-resolution control artwork fitted to native dimensions"
+            row["method"] = LEGACY_PANEL_DESCRIPTIONS.get(
+                name.upper(), "Full-resolution control artwork fitted to native dimensions",
+            )
+            if name == "auktion1":
+                row["detailSource"] = "art/auctioneer.webp"
+            elif name == "kannweg":
+                row["detailSource"] = f"art/{SPLASH_TITLE_MASTER}"
         elif name.upper() in CONTROL_PANELS | INFO_BOX_ART:
             renderer = info_box_bitmap if name.upper() in INFO_BOX_ART else control_panel
             source = ART / f"control-{name}.webp"
@@ -835,7 +866,11 @@ def build(entry: Entry) -> dict[str, object]:
         elif painted is not None:
             im, source = painted
             row["source"] = source.relative_to(ROOT).as_posix()
-            row["method"] = "Original coastal painting, cropped to native canvas"
+            if name.upper() in SPLASH_TITLES:
+                row["detailSource"] = "art/airstrip.webp"
+                row["method"] = "Gilt enamel title lettering over the airstrip painting"
+            else:
+                row["method"] = "Original coastal painting, cropped to native canvas"
         elif name == "credits":
             im = credits_card((w, h), en)
             source = ART / f"credits-{'en' if en else 'de'}.webp"
@@ -855,7 +890,8 @@ def build(entry: Entry) -> dict[str, object]:
             elif name == "gfxpalm2":
                 row["source"] = "art/palm-grove.webp"
                 row["detailSource"] = "art/map-palms.webp"
-                row["method"] = "Eight prerendered coconut palms with ringed trunks and native masks"
+                row["renderSheets"] = PLANT_RENDER_SHEETS
+                row["method"] = "Seven coconut palms, two young palms and a flowering cactus with native masks"
             elif name == "granim2":
                 row["source"] = "art/secondary-animations.webp"
                 row["detailSource"] = "art/utility-wildlife-animations.webp"
@@ -901,9 +937,10 @@ def build(entry: Entry) -> dict[str, object]:
                 row["renderSheets"] = {
                     "Restaurants and terraces": "art/dining-facilities.webp",
                     "Island shops": "art/shop-facilities.webp",
+                    **PLANT_RENDER_SHEETS,
                     **{label: f"art/{name}.webp" for label, name, _, _ in DISTRICT_SHEETS},
                 }
-                row["method"] = "Prerendered 3D lodgings, enterprises, ports, event sites, visitors, restaurants, shops and palms"
+                row["method"] = "Prerendered 3D lodgings, enterprises, ports, event sites, beach life, restaurants, shops, palms and a flowering cactus"
             elif name.startswith("gfxhaus"):
                 row["source"] = "art/resort-buildings.webp"
                 row["method"] = "Prerendered 3D buildings with native sprite masks"
@@ -921,7 +958,7 @@ def build(entry: Entry) -> dict[str, object]:
         elif name in {"auktbild", "auktanim"}:
             rgb = auction_art(name.upper(), im.size, ART / "harbor-auction.webp", truecolor=True)
         hd = (ROOT / "hd" / relative).with_suffix(".png")
-        if rgb.getcolors(256) is None:
+        if name in {"auktion2", "second"} or rgb.getcolors(256) is None:
             hd.parent.mkdir(parents=True, exist_ok=True)
             rgb.convert("RGB").save(hd)
             row["truecolor"] = hd.relative_to(ROOT).as_posix()
@@ -943,13 +980,18 @@ def build(entry: Entry) -> dict[str, object]:
             comparison = preview.with_suffix(".comparison.png")
             actor_preview(name.upper(), indexed).save(comparison)
             row["comparisonPreview"] = comparison.relative_to(ROOT).as_posix()
-        elif terrain or name.upper() in BUILDING_PREVIEW_KINDS:
+        elif terrain or name == "gfxpalm2" or name.upper() in BUILDING_PREVIEW_KINDS:
             for key, atlas, suffix in (
                 ("comparisonPreview", indexed, ".comparison.png"),
                 ("comparisonTruecolor", rgb, ".comparison-rgb.png"),
             ):
                 comparison = preview.with_suffix(suffix)
-                rendered = terrain_preview(atlas) if terrain else building_preview(name.upper(), atlas, ART)
+                if terrain:
+                    rendered = terrain_preview(atlas)
+                elif name == "gfxpalm2":
+                    rendered = palm_preview(atlas)
+                else:
+                    rendered = building_preview(name.upper(), atlas, ART)
                 rendered.save(comparison)
                 row[key] = comparison.relative_to(ROOT).as_posix()
         (indexed.convert("RGB") if "source" in row else im).save(preview.with_suffix(".png"))
@@ -1033,15 +1075,7 @@ def build(entry: Entry) -> dict[str, object]:
             row["source"] = master.relative_to(ROOT).as_posix()
         row["preview"] = preview.with_suffix(".webm").relative_to(ROOT).as_posix()
         row["poster"] = preview.with_suffix(".png").relative_to(ROOT).as_posix()
-        if name in {"sunflow","titel"}:
-            setting = "coastal" if name == "sunflow" else "airstrip"
-            row["method"] = f"Original animated {setting} scene and soundtrack, Cinepak and MS ADPCM"
-        elif name in ENDING_SCENES:
-            row["method"] = "Original ending illustration with animated camera, Cinepak"
-        elif master is not None:
-            row["method"] = "Original news illustration with animated camera, Cinepak"
-        else:
-            row["method"] = "Original animated coastal scene, Cinepak"
+        row["method"] = movie_method(name, master is not None)
     elif kind in {"map", "his"}:
         source = ROOT / "terrain" / ("en" if en else "de") / relative.with_suffix(".json")
         source.parent.mkdir(parents=True, exist_ok=True)
@@ -1128,6 +1162,8 @@ def build_map_sidecars(rows: list[dict[str, object]]) -> None:
 
 
 def main() -> None:
+    with Image.open(ART / "airstrip.webp") as airstrip:
+        splash_title_master(airstrip).save(ART / SPLASH_TITLE_MASTER, lossless=True)
     district_atlas(ART)
     save_gallery(symbol_gallery(), ART / "menu-symbols.webp")
     save_gallery(terrain_master(ART), ART / TERRAIN_MASTER)

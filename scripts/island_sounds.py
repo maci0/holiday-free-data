@@ -1,7 +1,7 @@
 """Wildlife, venue ambience and event effects for the island."""
 
 import random
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from math import exp, pi, sin, tanh, tau
 
 from interface_sounds import SAMPLE_RATE, finish_effect
@@ -59,6 +59,16 @@ def mix(signal: list[float], onset: float, duration: float, voice: Callable[[flo
     for frame in range(length):
         edge = min(1., frame / 32, (length - 1 - frame) / 144)
         signal[start + frame] += edge * voice(frame / SAMPLE_RATE)
+
+
+def surf_noise(rng: random.Random, samples: int) -> Iterator[tuple[float, float, float]]:
+    swell = wash = foam = 0.
+    for _ in range(samples):
+        noise = rng.uniform(-1, 1)
+        swell += .006 * (noise - swell)
+        wash += .043 * (noise - wash)
+        foam += .18 * (noise - foam)
+        yield swell, wash, foam
 
 
 def disco(signal: list[float], rng: random.Random) -> None:

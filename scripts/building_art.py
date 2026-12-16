@@ -20,6 +20,12 @@ HEIGHT = 32
 VARIANT_COUNT = 20
 VILLAGE_SLOTS = {1: 2, 2: 3, 8: 9, 10: 11}
 PALM_KIND = 12
+CACTUS_FRAME = 7
+SAPLING_RECTS = ((13, 8, 320, 16, 312, 16), (16, 14, 326, 0, 312, 0))
+PLANT_RENDER_SHEETS = {
+    "Flowering cactus": "art/cactus.webp",
+    "Two young palms": "art/palm-saplings.webp",
+}
 CONSTRUCTION_KIND = 31
 SITE_X = 256
 BUNGALOW_KINDS = (13, 14)
@@ -286,7 +292,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
         with Image.open(art / "palm-renders.webp") as source:
             trees = source.convert("RGBA")
         for frame in range(10):
-            tree, tile = map_palm(trees, frame, render_scale, output_scale=scale)
+            if frame >= len(NATIVE_PALMS):
+                height, width, *_ = SAPLING_RECTS[frame - len(NATIVE_PALMS)]
+            else:
+                width, height = NATIVE_PALMS[frame][:2]
+                if frame != CACTUS_FRAME:
+                    width, height = width + 6, min(29, height)
+            plant = plant_render(trees, art, frame, width * render_scale, height * render_scale)
+            tree, tile = map_plant(plant, frame, render_scale, output_scale=scale)
             if grove is not None:
                 grove.paste(tree, (frame % 5 * tree.width, frame // 5 * tree.height))
             paste(tile, *palm_position(frame), sharpen=False)
@@ -347,25 +360,32 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
             save_gallery(resort.crop((0, 0, resort.width, HEIGHT * render_scale)), art / "construction-sites.webp")
             details = Image.new("RGBA", (resort.width, resort.height + HEIGHT * 8))
             details.paste(resort)
-        for index, (filename, sheet_y, frames) in enumerate((
-            ("surf-rental.webp", SURF_RENTAL_Y, 1),
-            ("dune-campsite.webp", DUNE_CAMPSITE_Y, NATIVE_FOOTPRINTS[DUNE_CAMPSITE][4]),
-        )):
-            with Image.open(art / filename) as source:
-                sprite = source.convert("RGBA")
-            opaque = sprite.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
-            assert opaque is not None
-            sprite = ImageOps.contain(sprite.crop(opaque), ((WIDTH - 4) * 4, (HEIGHT - 2) * 4), Image.Resampling.LANCZOS)
-            if details is not None:
-                detail_bottom = resort.height + HEIGHT * 4 * (index + 1)
-                details.paste(sprite, ((details.width - sprite.width) // 2, detail_bottom - sprite.height))
-            field = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
-            sprite = sprite.resize((round(sprite.width / 4) * scale, round(sprite.height / 4) * scale),
-                                   Image.Resampling.LANCZOS)
-            left = (field.width - sprite.width) // (2 * scale) * scale
-            field.paste(sprite, (left, field.height - sprite.height - scale))
-            for frame in range(frames):
-                paste(field, SITE_X, sheet_y + frame * HEIGHT)
+        with Image.open(art / "surf-rental.webp") as source:
+            sprite = source.convert("RGBA")
+        opaque = sprite.getchannel("A").point(lambda alpha: 255 if alpha >= 128 else 0).getbbox()
+        assert opaque is not None
+        sprite = ImageOps.contain(sprite.crop(opaque), ((WIDTH - 4) * 4, (HEIGHT - 2) * 4), Image.Resampling.LANCZOS)
+        if details is not None:
+            details.paste(sprite, ((details.width - sprite.width) // 2, resort.height + HEIGHT * 4 - sprite.height))
+        field = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
+        sprite = sprite.resize((round(sprite.width / 4) * scale, round(sprite.height / 4) * scale),
+                               Image.Resampling.LANCZOS)
+        left = (field.width - sprite.width) // (2 * scale) * scale
+        field.paste(sprite, (left, field.height - sprite.height - scale))
+        paste(field, SITE_X, SURF_RENTAL_Y)
+
+        campsite_frames = NATIVE_FOOTPRINTS[DUNE_CAMPSITE][4]
+        with Image.open(art / "dune-campsite.webp") as source:
+            assert source.mode == "RGBA" and source.width * HEIGHT == source.height * WIDTH * campsite_frames
+            cell_width = source.width // campsite_frames
+            for frame in range(campsite_frames):
+                cell = source.crop((frame * cell_width, 0, (frame + 1) * cell_width, source.height))
+                tile = cell.resize((WIDTH * scale, HEIGHT * scale), Image.Resampling.LANCZOS)
+                paste(tile, SITE_X, DUNE_CAMPSITE_Y + frame * HEIGHT)
+                if details is not None:
+                    thumbnail = cell.resize((WIDTH * 4, HEIGHT * 4), Image.Resampling.LANCZOS)
+                    x = (details.width - WIDTH * 4 * campsite_frames) // 2 + frame * WIDTH * 4
+                    details.alpha_composite(thumbnail, (x, resort.height + HEIGHT * 4))
         bridge_gallery_height = (RIVER_BRIDGE_HEIGHT + SEA_BRIDGE_HEIGHT) * 8
         bridge_y = 0
         gallery = None
@@ -447,6 +467,7 @@ def sprite_positions(art: Path = ROOT / "art") -> list[tuple[int, ...]]:
                 height, lift = BUNGALOW_HEIGHT, 7 + 16 * frame
                 x, y = HARBOR_X, (2 * HARBOR_KINDS.index(kind) + frame) * height
             elif kind == DUNE_CAMPSITE:
+                lift = 0
                 x, y = SITE_X, DUNE_CAMPSITE_Y + frame * HEIGHT
             elif kind == SURF_RENTAL:
                 x, y = SITE_X, SURF_RENTAL_Y
@@ -589,7 +610,7 @@ def palm_position(frame: int) -> tuple[int, int]:
     return 0, 320 + frame * HEIGHT
 
 
-def native_palm(tree: Image.Image, size: tuple[int, int]) -> Image.Image:
+def native_plant(tree: Image.Image, size: tuple[int, int], frame: int) -> Image.Image:
     # Bridge subpixel gaps between leaflets before reducing to the game's binary mask.
     sample = tree.resize((size[0] * 4, size[1] * 4), Image.Resampling.BOX)
     coverage = sample.getchannel("A").filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.MinFilter(9))
@@ -602,6 +623,10 @@ def native_palm(tree: Image.Image, size: tuple[int, int]) -> Image.Image:
         reduced.convert("RGB"), nearby.convert("RGBA").convert("RGB"),
         reduced.getchannel("A").point(lambda a: min(255, 2 * a)),
     )
+    if frame == CACTUS_FRAME:
+        color.putalpha(silhouette)
+        return color
+
     channels = iter(color.tobytes())
     ink = bytearray()
     for r, g, b in zip(channels, channels, channels):
@@ -615,10 +640,8 @@ def native_palm(tree: Image.Image, size: tuple[int, int]) -> Image.Image:
     return native
 
 
-def map_palm(trees: Image.Image, frame: int, scale: int, *, output_scale: int = 1) -> tuple[Image.Image, Image.Image]:
+def map_plant(tree: Image.Image, frame: int, scale: int, *, output_scale: int = 1) -> tuple[Image.Image, Image.Image]:
     tile = Image.new("RGBA", (WIDTH * scale, HEIGHT * scale))
-    width, height = NATIVE_PALMS[frame % len(NATIVE_PALMS)][:2]
-    tree = palm_tree(trees, frame, (width+6)*scale, min(29, height)*scale)
     left, base = (tile.width - tree.width) // 2, 29 * scale
     # Project each tree from its own foot, including the bend in its trunk.
     shadow = tree.getchannel("A").transform(
@@ -632,32 +655,66 @@ def map_palm(trees: Image.Image, frame: int, scale: int, *, output_scale: int = 
     size = (WIDTH * output_scale, HEIGHT * output_scale)
     native = Image.new("RGBA", size, "#506332")
     native.putalpha(shadow.resize(size, Image.Resampling.LANCZOS).point(lambda a: 255 if a >= 128 else 0))
-    native.alpha_composite(native_palm(layer, size))
+    native.alpha_composite(native_plant(layer, size, frame))
     return tile, native
 
 
-def palm_tree(master: Image.Image, index: int, width: int, height: int) -> Image.Image:
-    side = master.width // 5
-    assert master.size == (5 * side, 2 * side) and 0 <= index < 10
-    x, y = index % 5 * side, index // 5 * side
+def plant_cell(master: Image.Image, index: int, columns: int, width: int, height: int) -> Image.Image:
+    side = master.width // columns
+    assert master.width == side * columns and master.height % side == 0
+    assert 0 <= index < columns * (master.height // side)
+    x, y = index % columns * side, index // columns * side
     cell = master.crop((x, y, x+side, y+side))
     box = cell.getbbox()
     assert box and min(box[:2]) > 0 and max(box[2:]) < side, (index, box)
     return cell.crop(box).resize((width, height), Image.Resampling.LANCZOS)
 
 
+def plant_render(trees: Image.Image, art: Path, frame: int, width: int, height: int) -> Image.Image:
+    if frame == CACTUS_FRAME:
+        with Image.open(art / "cactus.webp") as source:
+            return plant_cell(source.convert("RGBA"), 0, 1, width, height)
+    if frame >= len(NATIVE_PALMS):
+        with Image.open(art / "palm-saplings.webp") as source:
+            return plant_cell(source.convert("RGBA"), frame - len(NATIVE_PALMS), 2, width, height)
+    return plant_cell(trees, frame, 5, width, height)
+
+
+PALM_ATLAS_RECTS = tuple(row[:6] for row in palm_positions()) + SAPLING_RECTS
+
+
+def palm_preview(sheet: Image.Image) -> Image.Image:
+    """Display the eight plants and two saplings using their native atlas masks."""
+    columns = 5
+    gap = 8
+    cell_width = max(width for _, width, *_ in PALM_ATLAS_RECTS) + gap
+    cell_height = max(height for height, *_ in PALM_ATLAS_RECTS) + gap
+    rows = (len(PALM_ATLAS_RECTS) + columns - 1) // columns
+    preview = Image.new("RGBA", (columns * cell_width + gap, rows * cell_height + gap))
+    for index, (height, width, x, y, mx, my) in enumerate(PALM_ATLAS_RECTS):
+        plant = sheet.crop((x, y, x + width, y + height)).convert("RGBA")
+        mask = sheet.crop((mx, my, mx + width, my + height)).convert("L")
+        plant.putalpha(ImageOps.invert(mask))
+        row, column = divmod(index, columns)
+        left = column * cell_width + (cell_width + gap - width) // 2
+        top = (row + 1) * cell_height - height
+        preview.paste(plant, (left, top))
+    return preview
+
+
 def palm_sheet(size: tuple[int, int], master_path: Path, *, scale: int = 1) -> Image.Image:
-    """Render palms into the scaled PALMEPOS color and mask rectangles."""
+    """Render the PALMEPOS rectangles and both young palms."""
     sheet = Image.new("RGB", (size[0] * scale, size[1] * scale))
     render_scale = 16
     master = Image.new("RGBA", (size[0] * render_scale // 2, size[1] * render_scale)) if scale == 1 else None
     with Image.open(master_path.with_name("palm-renders.webp")) as source:
         trees = source.convert("RGBA")
-    for index, (height, width, x, y, mx, my, *_) in enumerate(palm_positions()):
-        tree = palm_tree(trees, index, width * render_scale, height * render_scale)
+    for index, (height, width, x, y, mx, my) in enumerate(PALM_ATLAS_RECTS):
+        tree = plant_render(trees, master_path.parent, index, width * render_scale, height * render_scale)
         if master is not None:
-            master.paste(tree, (mx * render_scale // 2, (size[1] - height) * render_scale))
-        native = native_palm(tree, (width * scale, height * scale))
+            top = size[1] - height if index < len(NATIVE_PALMS) else y
+            master.paste(tree, (mx * render_scale // 2, top * render_scale))
+        native = native_plant(tree, (width * scale, height * scale), index)
         silhouette = native.getchannel("A")
         sheet.paste(ImageOps.invert(silhouette), (mx * scale, my * scale))
         sheet.paste(native.convert("RGB"), (x * scale, y * scale), silhouette)

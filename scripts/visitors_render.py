@@ -1,4 +1,4 @@
-"""Render the ten island visitor groups in 1024-pixel square cells.
+"""Render ten beach-life scenes in 1024-pixel square cells.
 
 Run with blender -b --factory-startup --python scripts/visitors_render.py.
 """
@@ -46,23 +46,6 @@ WARDROBE = (
     ("peach", "auburn", "mint", "russet", "", "visor"),
 )
 
-# Ground position in projected axes, heading, wardrobe, action, and height.
-GROUPS = (
-    ((-5, 1, 37, 0, "camera", 1.07), (4, 0, 65, 1, "tote", .97), (0, -3, 51, 2, "wave", .94)),
-    ((-6, 0, 18, 3, "towel", 1.02), (1, -2, 55, 4, "cooler", .99), (6, 2, 65, 5, "tote", 1.04)),
-    ((-5, -1, 80, 6, "map", 1.08), (2, 1, 18, 7, "point", .97), (8, -2, 58, 8, "pack", .93)),
-    ((-9, 1, 58, 9, "umbrella", 1.03), (-2, -3, 94, 10, "tote", .98),
-     (2, 3, 27, 11, "wave", .94), (8, -1, 47, 6, "camera", 1.00)),
-    ((-5, -1, 52, 5, "map", .99), (4, 2, 12, 0, "point", 1.09), (6, -3, 62, 3, "pack", .96)),
-    ((-6, -2, 58, 7, "towel", .96), (-1, 2, 22, 8, "umbrella", 1.02), (6, 0, 46, 9, "cooler", 1.06)),
-    ((-7, 2, 46, 4, "point", 1.06), (0, -3, 52, 11, "camera", .94), (6, 1, 80, 10, "pack", 1.00)),
-    ((-9, 0, 45, 1, "wave", 1.02), (-3, -2, 67, 2, "tote", .95),
-     (3, 3, 39, 3, "camera", 1.08), (9, -1, 55, 7, "towel", .94)),
-    ((-4, -2, 49, 8, "cooler", 1.03), (4, 2, 67, 10, "umbrella", .97)),
-    ((-7, 0, 72, 11, "tote", .95), (0, -2, 57, 6, "wave", 1.08), (7, 1, 24, 5, "point", 1.00)),
-)
-
-
 def palette() -> None:
     for name, color in (
         ("peach", "#eab187"), ("honey", "#b77d52"), ("rosewood", "#a26548"), ("umber", "#75442d"),
@@ -71,7 +54,10 @@ def palette() -> None:
         ("orchid", "#745c9f"), ("indigo", "#294a74"), ("mint", "#65b58d"), ("ivory", "#f3e6c5"),
         ("rose", "#f1979e"), ("russet", "#985738"), ("denim", "#355165"), ("olive", "#5f6840"),
         ("sand", "#bd9d70"), ("straw", "#d6ad60"), ("leather", "#71442d"), ("lip", "#964e42"),
-        ("lens", "#233549"),
+        ("lens", "#233549"), ("canvas-red", "#e7362b"), ("canvas-lime", "#64bd28"),
+        ("canvas-blue", "#03aacc"), ("canvas-violet", "#a652df"), ("canvas-yellow", "#f9cd30"),
+        ("canvas-white", "#fff2d7"), ("canvas-tan", "#d68c47"), ("teak", "#966741"),
+        ("castle-sand", "#d9a76d"), ("castle-damp", "#ac7543"),
     ):
         material(name, color, rough=.57 if name != "lens" else .23, vary=.06, grain=12)
 
@@ -277,31 +263,179 @@ def visitor(
     accessory(model, action, hand, other, frame)
 
 
+def beach_frame(horizontal: float, depth: float, angle: float = 0) -> Matrix:
+    position = ((depth - horizontal) * PIXEL, (depth + horizontal) * PIXEL, 0)
+    return Matrix.Translation(position) @ Matrix.Rotation(math.radians(angle), 4, "Z")
+
+
+def parasol(model: Model, x: float, y: float, dye: str, size: float = 1.0) -> None:
+    frame = beach_frame(x, y) @ Matrix.Scale(size, 4)
+    model.frustum("teak", (0, 0), 0, 8.2, .24, .21, 12, frame)
+    model.frustum("canvas-white", (0, 0), 4.2, 8.8, .26, .19, 12, frame)
+    for panel in range(12):
+        center = (panel + .5) * math.tau / 12
+        angles = [center + (index - 2) * math.tau / 48 for index in range(5)]
+        rings = [[(radius * math.cos(angle), radius * math.sin(angle),
+                   height - droop * math.cos((angle - center) * 12))
+                  for angle in angles]
+                 for radius, height, droop in ((.15, 9.5, 0), (2.2, 9.35, 0),
+                                                (5, 8.3, .08), (6.5, 7.15, .14),
+                                                (6.48, 6.44, .20))]
+        points = [vertex for ring in rings for vertex in ring]
+        faces = [(row * 5 + col, (row + 1) * 5 + col, (row + 1) * 5 + col + 1, row * 5 + col + 1)
+                 for row in range(4) for col in range(4)]
+        model.solid(dye if panel % 2 else "canvas-white", points, faces, frame, True)
+    sphere(model, dye, (0, 0, 9.63), (.4, .4, .25), frame)
+
+
+def chair(model: Model, x: float, y: float, angle: float, dye: str) -> None:
+    frame = beach_frame(x, y, angle)
+    profile = ((-3.8, 3.4), (-1, 1.25), (3.1, 1.7))
+    for edge in (-1.52, 1.52):
+        for (first_x, first_z), (last_x, last_z) in zip(profile, profile[1:]):
+            model.beam("teak", (first_x, edge, first_z), (last_x, edge, last_z), .34, frame)
+        model.beam("teak", (-2.1, edge, .1), (1.5, edge, 1.63), .34, frame)
+        model.beam("teak", (2.1, edge, .1), (-2.4, edge, 2.24), .34, frame)
+    for stripe in range(5):
+        left = (stripe - 2.5) * .56
+        right = left + .56
+        vertices = [(xx, yy, z) for xx, z in profile for yy in (left, right)]
+        model.solid(dye if stripe % 2 == 0 else "canvas-white", vertices,
+                    [(0, 2, 3, 1), (2, 4, 5, 3)], frame)
+    model.beam(dye, (-3.5, -1.12, 3.2), (-3.5, 1.12, 3.2), .52, frame)
+
+
+def towel(model: Model, x: float, y: float, angle: float, dye: str, occupied: bool = False) -> None:
+    frame = beach_frame(x, y, angle)
+    for index in range(9):
+        start = -4 + index * .88
+        cloth = "canvas-white" if index in (1, 7) else dye
+        model.box(cloth, (start, -1.63, .08), (start + .88, 1.63, .19), frame)
+    for end in (-4, 3.92):
+        for fringe in range(9):
+            offset = (fringe - 4) * .35
+            model.beam("canvas-white", (end, offset, .12),
+                       (end + math.copysign(.34, end), offset + .07, .09), .096, frame)
+    if occupied:
+        sphere(model, "honey", (-2.37, 0, .67), (.74, .57, .52), frame)
+        sphere(model, "espresso", (-2.61, 0, .87), (.48, .55, .39), frame)
+        sphere(model, "peach", (-.9, 0, .61), (1.04, .63, .40), frame)
+        sphere(model, "indigo", (.27, 0, .56), (.64, .58, .39), frame)
+        for side in (-1, 1):
+            limb(model, "honey", (.51, side*.28, .58), (2.2, side*.37, .34), .25, .16, frame)
+            limb(model, "honey", (-1.34, side*.48, .56), (-.31, side*.87, .29), .17, .12, frame)
+
+
+def beach_ball(model: Model, x: float, y: float, dye: str) -> None:
+    frame = beach_frame(x, y, 14)
+    sphere(model, dye, (0, 0, .91), (.96, .96, .96), frame)
+    sphere(model, "canvas-white", (0, 0, 1.72), (.50, .50, .20), frame)
+
+
+def bucket(model: Model, x: float, y: float, dye: str) -> None:
+    frame = beach_frame(x, y)
+    model.frustum(dye, (0, 0), 0, 1.12, .57, .84, 16, frame)
+    model.frustum("canvas-white", (0, 0), 1.05, 1.22, .88, .86, 16, frame)
+    model.frustum("castle-damp", (0, 0), 1.22, 1.25, .65, .65, 16, frame)
+
+
+def sandcastle(model: Model, x: float, y: float) -> None:
+    frame = beach_frame(x, y, 3)
+    model.frustum("castle-damp", (0, 0), .02, .25, 7.1, 6.6, 20, frame)
+    for xx in (-3.85, 3.85):
+        for yy in (-3.4, 3.4):
+            tower = 5.8 + .6 * (xx > 0)
+            model.frustum("castle-sand", (xx, yy), .20, tower, 1.57, 1.28, 20, frame)
+            model.frustum("castle-sand", (xx, yy), tower-.59, tower-.05, 1.58, 1.62, 20, frame)
+            for tooth in range(6):
+                angle = tooth * math.tau / 6
+                dx, dy = xx + 1.24 * math.cos(angle), yy + 1.24 * math.sin(angle)
+                model.box("castle-sand", (dx-.4, dy-.4, tower-.06), (dx+.4, dy+.4, tower+.65), frame)
+    for side in (-1, 1):
+        edge = 3.4 * side
+        model.box("castle-sand", (-.68, edge-.45, .16), (4.05, edge+.45, 2.95), frame)
+        wall = edge * 3.85 / 3.4
+        model.box("castle-sand", (wall-.42, -3.4, .16), (wall+.42, 3.4, 2.95), frame)
+        for i in (-1, 0, 1):
+            model.box("castle-sand", (wall-.46, i*1.33-.38, 2.89), (wall+.46, i*1.33+.38, 3.51), frame)
+    model.box("castle-sand", (-3.88, -3.83, 2.08), (-.64, -2.97, 2.98), frame)
+    model.box("castle-damp", (-3.55, 2.93, .19), (-.67, 3.82, 2.09), frame)
+    model.frustum("castle-sand", (0, 0), .19, 4.6, 2.24, 1.62, 16, frame)
+    model.frustum("castle-sand", (0, 0), 4.6, 6.8, 1.70, .07, 16, frame)
+    model.beam("teak", (0, 0, 6.5), (0, 0, 8.8), .16, frame)
+    model.solid("canvas-red", [(0, 0, 8.8), (2.12, 0, 8.51), (0, 0, 7.81)], [(0, 1, 2)], frame)
+
+
+def beach_setup(model: Model, index: int, rng: random.Random) -> None:
+    if index == 0:
+        towel(model, -8, -4, 36, "canvas-blue", True)
+        towel(model, 7, 5, 47, "canvas-red", True)
+        beach_ball(model, 12, 8, "canvas-violet")
+    elif index == 1:
+        chair(model, -5, -1, 31, "canvas-violet")
+        chair(model, 4, 3, 31, "canvas-violet")
+        bucket(model, -11, 4, "canvas-red")
+    elif index == 2:
+        parasol(model, 8, -6, "canvas-red", .85)
+        chair(model, -6, -4, 44, "canvas-yellow")
+        towel(model, -5, 5, 109, "canvas-lime", True)
+        bucket(model, 10, 6, "canvas-blue")
+    elif index == 3:
+        parasol(model, 9, -3, "canvas-violet", .80)
+        chair(model, 9, 3, 95, "canvas-blue")
+        towel(model, -8, 3, 15, "canvas-lime", True)
+        beach_ball(model, -1, -5, "canvas-red")
+    elif index == 4:
+        chair(model, 3, -4, 50, "canvas-violet")
+        towel(model, -5, 4, 72, "canvas-violet", True)
+        beach_ball(model, 11, 1, "canvas-yellow")
+    elif index == 5:
+        parasol(model, -5, -4, "canvas-lime", .78)
+        towel(model, -8, 4, 38, "canvas-blue")
+        chair(model, 6, 4, -12, "canvas-yellow")
+        bucket(model, 12, 7, "canvas-violet")
+    elif index == 6:
+        sandcastle(model, 0, 0)
+        bucket(model, -11, 5, "canvas-red")
+        visitor(model, 11, 4, 43, 7, "point", .68, rng)
+    elif index == 7:
+        parasol(model, -2, -5, "canvas-red", 1.07)
+        towel(model, -9, 3, 40, "canvas-blue", True)
+        towel(model, 7, 5, 23, "canvas-lime")
+        beach_ball(model, 12, 8, "canvas-yellow")
+    elif index == 8:
+        chair(model, -8, -1, 33, "canvas-lime")
+        chair(model, -2, 4, 83, "canvas-lime")
+        visitor(model, 9, 4, 73, 2, "wave", .86, rng)
+    else:
+        chair(model, -5, -3, 35, "canvas-yellow")
+        chair(model, 0, 3, 35, "canvas-yellow")
+        chair(model, 5, 8, 35, "canvas-yellow")
+        bucket(model, 12, 1, "canvas-red")
+
+
 def render(index: int, directory: str) -> str:
-    setup(24)
+    setup(16)
     palette()
     scene = bpy.context.scene
     assert scene and scene.camera
     camera = scene.camera.data
     assert isinstance(camera, bpy.types.Camera)
     camera.ortho_scale = SCALE * PIXEL
-    camera.shift_y = .082
-    scene.render.threads = 4
+    camera.shift_y = 0
+    scene.render.threads = 8
     scene.render.resolution_x = scene.render.resolution_y = CELL
     model = Model()
-    rng = random.Random(index)
-    for person in GROUPS[index]:
-        visitor(model, *person, rng)
+    beach_setup(model, index, random.Random(index))
     model.finish({})
-    path = str(Path(directory) / f"visitors-{index:02}.png")
+    path = str(Path(directory) / f"beach-life-{index:02}.png")
     render_frame(path)
     return path
 
 
 def main() -> None:
-    assert len(GROUPS) == 2 * COLUMNS
-    with TemporaryDirectory(prefix="holiday-visitors-") as directory:
-        frames = [render(index, directory) for index in range(len(GROUPS))]
+    with TemporaryDirectory(prefix="holiday-beach-life-") as directory:
+        frames = [render(index, directory) for index in range(10)]
         save_sheet(frames, COLUMNS, ROOT / "art/island-visitors.webp")
 
 

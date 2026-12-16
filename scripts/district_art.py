@@ -13,7 +13,7 @@ DISTRICT_SHEETS = (
     ("Island enterprises", "island-enterprises", 3, (26, 27, 28, 32, 33, 62, 66, 67, 68, 69, 70)),
     ("Ferry terminals and ports", "island-ports", 4, tuple(range(92, 108))),
     ("Decorations and event sites", "island-events", 4, tuple(range(111, 125))),
-    ("Visitor groups", "island-visitors", 5, (VISITOR_KIND,) * 10),
+    ("Beach-life scenes", "island-visitors", 5, (VISITOR_KIND,) * 10),
 )
 DISTRICT_KINDS = tuple(dict.fromkeys(kind for _, _, _, kinds in DISTRICT_SHEETS for kind in kinds))
 TILE_WIDTH = 64
@@ -42,17 +42,21 @@ def district_models(art: Path, footprints: Sequence[tuple[int, int]],
                 alpha = cell.getchannel("A").point(lambda value: 255 if value >= 128 else 0)
                 bounds = alpha.getbbox()
                 assert bounds is not None, (name, slot)
+                if kind == VISITOR_KIND:
+                    # Keep the camera origin on the sand tile and retain the existing frame extents.
+                    pixels_per_map_pixel = CELL_SIZE // TILE_WIDTH
+                    top = 9 * pixels_per_map_pixel
+                    bottom = top + 2 * TILE_DEPTH * pixels_per_map_pixel
+                    assert top < bounds[1] and bounds[3] < bottom, (name, slot, bounds)
+                    cell = cell.crop((0, top, CELL_SIZE, bottom))
+                    yield kind, cell.resize((TILE_WIDTH * scale, 2 * TILE_DEPTH * scale), Image.Resampling.LANCZOS)
+                    continue
                 cell = cell.crop(bounds)
                 width = sum(footprints[kind]) * TILE_WIDTH // 2
-                if kind == VISITOR_KIND:
-                    reduction = CELL_SIZE // TILE_WIDTH
-                    sprite = cell.resize((round(cell.width / reduction) * scale, round(cell.height / reduction) * scale),
-                                         Image.Resampling.LANCZOS)
-                else:
-                    size = (width - 4, width - 8)
-                    if kind in COMPACT_PREVIEW_KINDS:
-                        size = (min(size[0], 100), min(size[1], 88))
-                    sprite = fit_cutout(cell, size, scale)
+                size = (width - 4, width - 8)
+                if kind in COMPACT_PREVIEW_KINDS:
+                    size = (min(size[0], 100), min(size[1], 88))
+                sprite = fit_cutout(cell, size, scale)
                 model = Image.new("RGBA", (width * scale, max(2 * TILE_DEPTH * scale, sprite.height + scale)))
                 left = (model.width - sprite.width) // (2 * scale) * scale
                 model.paste(sprite, (left, model.height - sprite.height - scale))

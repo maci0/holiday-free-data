@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "ed1a184fd0edc48f435da5ebe456dedf405fe59266b67be57d29e6f41bb55c05"
+    "sha256": "89d0344e439a6b022d777e4fcb1c298c987c61be9bc347986a91ae2ea1c9516b"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -354,37 +354,37 @@
     "path": "FILMHI/ABRENTE.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/harbor-retirement.webp",
     "preview": "browser/previews/de/FILMHI/ABRENTE.webm",
     "poster": "browser/previews/de/FILMHI/ABRENTE.png",
     "file": "pack/FILMHI/ABRENTE.AVI",
-    "sha256": "753bdccb685824afa2d3822f1a7d8a5eacad3f227f690050271d419c862092d9"
+    "sha256": "3cdd174742574a5074b3d8bb856937acdb1907001011d7606c9ae6853477c1a5"
   },
   {
     "path": "FILMHI/Abende.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/closing-ferry.webp",
     "preview": "browser/previews/de/FILMHI/Abende.webm",
     "poster": "browser/previews/de/FILMHI/Abende.png",
     "file": "pack/FILMHI/Abende.avi",
-    "sha256": "b91c84772c3b711ca4c5c7711a2a815c92c6012b0cc894222939f8d6ec2a7eb7"
+    "sha256": "fb064e19ac731aad84f632c34717f7f786d57e5502ec829e6e3acb6f869202c3"
   },
   {
     "path": "FILMHI/Abgeld.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/pier-trade.webp",
     "preview": "browser/previews/de/FILMHI/Abgeld.webm",
     "poster": "browser/previews/de/FILMHI/Abgeld.png",
     "file": "pack/FILMHI/Abgeld.avi",
-    "sha256": "3820cd7a685ed4fdf94a79081123f2c3864dcccc933cc263c01c16ebd4870c18"
+    "sha256": "f0d2d652467fa83d64079041144338861719edf94ab54bce53173c21d459641a"
   },
   {
     "path": "FILMHI/Abking.avi",
@@ -402,169 +402,169 @@
     "path": "FILMHI/Ableute.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/guest-book.webp",
     "preview": "browser/previews/de/FILMHI/Ableute.webm",
     "poster": "browser/previews/de/FILMHI/Ableute.png",
     "file": "pack/FILMHI/Ableute.avi",
-    "sha256": "c68820ff700eb68803ba7ad84f20bf70519cc33506903fcba2758137bc3c213d"
+    "sha256": "0ab32e66aae30f3e0f2937dbf565e0d7540b5f5527c5b32285fc1718b7077a5f"
   },
   {
     "path": "FILMHI/Abluxus.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/reef-view.webp",
     "preview": "browser/previews/de/FILMHI/Abluxus.webm",
     "poster": "browser/previews/de/FILMHI/Abluxus.png",
     "file": "pack/FILMHI/Abluxus.avi",
-    "sha256": "c104d8f494629a51aae47cdee45e6a3e372bc965db2e8c3976840eb604c6f46d"
+    "sha256": "c4e4ee0596ee63b3a2ce9017b535b253d11e5ad2fc48b98f738c80f5efe7e057"
   },
   {
     "path": "FILMHI/Aboeko.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMHI/Aboeko.webm",
     "poster": "browser/previews/de/FILMHI/Aboeko.png",
     "file": "pack/FILMHI/Aboeko.avi",
-    "sha256": "680d38f76b9552ec0043c100902d264912e4c630f31d4006a9de19278f0adae3"
+    "sha256": "e81c7f0178f8ed1f9d806f8a8e7f204162c8d36393fb26736e3defc8002f495e"
   },
   {
     "path": "FILMHI/Abpleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/resort-bankruptcy.webp",
     "preview": "browser/previews/de/FILMHI/Abpleite.webm",
     "poster": "browser/previews/de/FILMHI/Abpleite.png",
     "file": "pack/FILMHI/Abpleite.avi",
-    "sha256": "77a772b17f13efc03ea8656782fd2a72e21f9292dfedcc9dff5f53b2baa6d800"
+    "sha256": "429ff0b9bd6d047bdc02a9bf60a90a5e0c186031b9b3766f9813c54ef61969d3"
   },
   {
     "path": "FILMHI/Absurfer.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/west-wind.webp",
     "preview": "browser/previews/de/FILMHI/Absurfer.webm",
     "poster": "browser/previews/de/FILMHI/Absurfer.png",
     "file": "pack/FILMHI/Absurfer.avi",
-    "sha256": "9f79cd4efb729d522b595c1a945ad3abc76c078c8cbeb6b9abda3f1dcaaf9911"
+    "sha256": "ef15d44a33fc2a0122dd8c67c75dd44bc5262a51f07a1d2104cb7733fb9d96c7"
   },
   {
     "path": "FILMHI/Haitauch.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/shark-sighting.webp",
     "preview": "browser/previews/de/FILMHI/Haitauch.webm",
     "poster": "browser/previews/de/FILMHI/Haitauch.png",
     "file": "pack/FILMHI/Haitauch.avi",
-    "sha256": "0cfd2b2cd0b00522acc359401b6155c48ce2c2120873241e442541de9421c8ff"
+    "sha256": "4166bdae64227afbc53979a2f6da34a50f16acb082eb691eaa9e0824bc76b87d"
   },
   {
     "path": "FILMHI/Miss.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/seaside-pageant.webp",
     "preview": "browser/previews/de/FILMHI/Miss.webm",
     "poster": "browser/previews/de/FILMHI/Miss.png",
     "file": "pack/FILMHI/Miss.avi",
-    "sha256": "b5d48fddddc251a2deb9ddd47455e8eabac207d4396cffccfde68f622e905253"
+    "sha256": "c1113039aceffb9b6110515dc7ca7d3962cb4cb67a43290d15fbecaaf0ff2c21"
   },
   {
     "path": "FILMHI/Oel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/oil-spill.webp",
     "preview": "browser/previews/de/FILMHI/Oel.webm",
     "poster": "browser/previews/de/FILMHI/Oel.png",
     "file": "pack/FILMHI/Oel.avi",
-    "sha256": "7fbf50533e6513de7c93f2ac6a3d83f3fe722b0cab0088c9a2bd6f1486115513"
+    "sha256": "bf24e4abf238638da8b33cdbdfd5e3c03110205f8d4dbe28c9826ea183c33dc8"
   },
   {
     "path": "FILMHI/Piranhas.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/illustration-piranisz.webp",
     "preview": "browser/previews/de/FILMHI/Piranhas.webm",
     "poster": "browser/previews/de/FILMHI/Piranhas.png",
     "file": "pack/FILMHI/Piranhas.avi",
-    "sha256": "edb39057a705e43b2cd1c89d1474f18926f356f83fc0348946e8d86127887174"
+    "sha256": "d701e46467fd3660c68d52e2af8d543046f86054a43551cc4b71f6d8d773c2a8"
   },
   {
     "path": "FILMHI/Pleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/resort-closure.webp",
     "preview": "browser/previews/de/FILMHI/Pleite.webm",
     "poster": "browser/previews/de/FILMHI/Pleite.png",
     "file": "pack/FILMHI/Pleite.avi",
-    "sha256": "8052e6188968997f6fa9642d672e08983a46ca95073022387ae2b81f23aadc34"
+    "sha256": "c75c4fa3ad24caad29323f55dbd9228b5fbb2163819848ebb4b7ae5c6f137859"
   },
   {
     "path": "FILMHI/Ratten.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/resort-rats.webp",
     "preview": "browser/previews/de/FILMHI/Ratten.webm",
     "poster": "browser/previews/de/FILMHI/Ratten.png",
     "file": "pack/FILMHI/Ratten.avi",
-    "sha256": "b78312ad8d118a6e95c3acf12c332c0bc3c774746308dd44c29ae0467ebe52f5"
+    "sha256": "aa21ce019361be0eacf17bbcdbddbf7a5f8cad6e5417eccd28a73b1798f3d90a"
   },
   {
     "path": "FILMHI/Saufbier.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/work-stoppage.webp",
     "preview": "browser/previews/de/FILMHI/Saufbier.webm",
     "poster": "browser/previews/de/FILMHI/Saufbier.png",
     "file": "pack/FILMHI/Saufbier.avi",
-    "sha256": "942c719893f1178809dc5761319357f530ca3c5f0ee43a0442d7fd339c0c823f"
+    "sha256": "9b9135029fecc27ca7669892fa64e2ec67aac4c6419507e65f6730e264133c86"
   },
   {
     "path": "FILMHI/Spreng.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/security-cordon.webp",
     "preview": "browser/previews/de/FILMHI/Spreng.webm",
     "poster": "browser/previews/de/FILMHI/Spreng.png",
     "file": "pack/FILMHI/Spreng.avi",
-    "sha256": "4baef3b905ea3a6e86f5201f26c01598e5bf9986f257e191f62c0284e3c3eb0e"
+    "sha256": "9bdd8dcc78478f067041bef72e3878b4f38cd54c4fc6f1998e313b409bd6938b"
   },
   {
     "path": "FILMHI/Stink.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/hotel-disturbance.webp",
     "preview": "browser/previews/de/FILMHI/Stink.webm",
     "poster": "browser/previews/de/FILMHI/Stink.png",
     "file": "pack/FILMHI/Stink.avi",
-    "sha256": "eefc6c6ee133f19351646717cbd5b437e9e3c6c98f7b27a36b28396227206430"
+    "sha256": "800b99638980562e9d771c4a8010da5a1857bcc71383b93e76aa39f4333ded7a"
   },
   {
     "path": "FILMHI/Sunflow.avi",
@@ -582,25 +582,25 @@
     "path": "FILMHI/Surfwm.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/windsurf-finals.webp",
     "preview": "browser/previews/de/FILMHI/Surfwm.webm",
     "poster": "browser/previews/de/FILMHI/Surfwm.png",
     "file": "pack/FILMHI/Surfwm.avi",
-    "sha256": "cc5a5a2e66dbe43ecdadc07f2519feec7e538d6b7f3f40df178fe0c3ecc7341c"
+    "sha256": "e2cb2964ebfd8a39531d67031813f4c46bcd68ca4f6945d21d84bda447030c41"
   },
   {
     "path": "FILMHI/TENNIS.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/tennis-final.webp",
     "preview": "browser/previews/de/FILMHI/TENNIS.webm",
     "poster": "browser/previews/de/FILMHI/TENNIS.png",
     "file": "pack/FILMHI/TENNIS.AVI",
-    "sha256": "61efa5966db3804b18002e9216dabf5f2beabf1c7a636188ae0abc004da3b6ef"
+    "sha256": "b238714fe4299142b30de496ffa8d0f7b770f77a84a7d129968ce6d0dd2553a9"
   },
   {
     "path": "FILMHI/Titel.avi",
@@ -618,49 +618,49 @@
     "path": "FILMHI/Tuschel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/hotel-investigation.webp",
     "preview": "browser/previews/de/FILMHI/Tuschel.webm",
     "poster": "browser/previews/de/FILMHI/Tuschel.png",
     "file": "pack/FILMHI/Tuschel.avi",
-    "sha256": "e16ace9ae1b3bf0f7f586e63a0de5174dce7736c44dce6d789118bcf23c24c90"
+    "sha256": "5428f2260eec24f6c4011fd903e5ef24b5091ddb3f7a57880f8cfa0f35af94ca"
   },
   {
     "path": "FILMLO/ABRENTE.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/harbor-retirement.webp",
     "preview": "browser/previews/de/FILMLO/ABRENTE.webm",
     "poster": "browser/previews/de/FILMLO/ABRENTE.png",
     "file": "pack/FILMLO/ABRENTE.AVI",
-    "sha256": "753bdccb685824afa2d3822f1a7d8a5eacad3f227f690050271d419c862092d9"
+    "sha256": "3cdd174742574a5074b3d8bb856937acdb1907001011d7606c9ae6853477c1a5"
   },
   {
     "path": "FILMLO/Abende.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/closing-ferry.webp",
     "preview": "browser/previews/de/FILMLO/Abende.webm",
     "poster": "browser/previews/de/FILMLO/Abende.png",
     "file": "pack/FILMLO/Abende.avi",
-    "sha256": "b91c84772c3b711ca4c5c7711a2a815c92c6012b0cc894222939f8d6ec2a7eb7"
+    "sha256": "fb064e19ac731aad84f632c34717f7f786d57e5502ec829e6e3acb6f869202c3"
   },
   {
     "path": "FILMLO/Abgeld.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/pier-trade.webp",
     "preview": "browser/previews/de/FILMLO/Abgeld.webm",
     "poster": "browser/previews/de/FILMLO/Abgeld.png",
     "file": "pack/FILMLO/Abgeld.avi",
-    "sha256": "3820cd7a685ed4fdf94a79081123f2c3864dcccc933cc263c01c16ebd4870c18"
+    "sha256": "f0d2d652467fa83d64079041144338861719edf94ab54bce53173c21d459641a"
   },
   {
     "path": "FILMLO/Abking.avi",
@@ -678,169 +678,169 @@
     "path": "FILMLO/Ableute.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/guest-book.webp",
     "preview": "browser/previews/de/FILMLO/Ableute.webm",
     "poster": "browser/previews/de/FILMLO/Ableute.png",
     "file": "pack/FILMLO/Ableute.avi",
-    "sha256": "c68820ff700eb68803ba7ad84f20bf70519cc33506903fcba2758137bc3c213d"
+    "sha256": "0ab32e66aae30f3e0f2937dbf565e0d7540b5f5527c5b32285fc1718b7077a5f"
   },
   {
     "path": "FILMLO/Abluxus.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/reef-view.webp",
     "preview": "browser/previews/de/FILMLO/Abluxus.webm",
     "poster": "browser/previews/de/FILMLO/Abluxus.png",
     "file": "pack/FILMLO/Abluxus.avi",
-    "sha256": "c104d8f494629a51aae47cdee45e6a3e372bc965db2e8c3976840eb604c6f46d"
+    "sha256": "c4e4ee0596ee63b3a2ce9017b535b253d11e5ad2fc48b98f738c80f5efe7e057"
   },
   {
     "path": "FILMLO/Aboeko.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMLO/Aboeko.webm",
     "poster": "browser/previews/de/FILMLO/Aboeko.png",
     "file": "pack/FILMLO/Aboeko.avi",
-    "sha256": "680d38f76b9552ec0043c100902d264912e4c630f31d4006a9de19278f0adae3"
+    "sha256": "e81c7f0178f8ed1f9d806f8a8e7f204162c8d36393fb26736e3defc8002f495e"
   },
   {
     "path": "FILMLO/Abpleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/resort-bankruptcy.webp",
     "preview": "browser/previews/de/FILMLO/Abpleite.webm",
     "poster": "browser/previews/de/FILMLO/Abpleite.png",
     "file": "pack/FILMLO/Abpleite.avi",
-    "sha256": "77a772b17f13efc03ea8656782fd2a72e21f9292dfedcc9dff5f53b2baa6d800"
+    "sha256": "429ff0b9bd6d047bdc02a9bf60a90a5e0c186031b9b3766f9813c54ef61969d3"
   },
   {
     "path": "FILMLO/Absurfer.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/west-wind.webp",
     "preview": "browser/previews/de/FILMLO/Absurfer.webm",
     "poster": "browser/previews/de/FILMLO/Absurfer.png",
     "file": "pack/FILMLO/Absurfer.avi",
-    "sha256": "9f79cd4efb729d522b595c1a945ad3abc76c078c8cbeb6b9abda3f1dcaaf9911"
+    "sha256": "ef15d44a33fc2a0122dd8c67c75dd44bc5262a51f07a1d2104cb7733fb9d96c7"
   },
   {
     "path": "FILMLO/Haitauch.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/shark-sighting.webp",
     "preview": "browser/previews/de/FILMLO/Haitauch.webm",
     "poster": "browser/previews/de/FILMLO/Haitauch.png",
     "file": "pack/FILMLO/Haitauch.avi",
-    "sha256": "0cfd2b2cd0b00522acc359401b6155c48ce2c2120873241e442541de9421c8ff"
+    "sha256": "4166bdae64227afbc53979a2f6da34a50f16acb082eb691eaa9e0824bc76b87d"
   },
   {
     "path": "FILMLO/Miss.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/seaside-pageant.webp",
     "preview": "browser/previews/de/FILMLO/Miss.webm",
     "poster": "browser/previews/de/FILMLO/Miss.png",
     "file": "pack/FILMLO/Miss.avi",
-    "sha256": "b5d48fddddc251a2deb9ddd47455e8eabac207d4396cffccfde68f622e905253"
+    "sha256": "c1113039aceffb9b6110515dc7ca7d3962cb4cb67a43290d15fbecaaf0ff2c21"
   },
   {
     "path": "FILMLO/Oel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/oil-spill.webp",
     "preview": "browser/previews/de/FILMLO/Oel.webm",
     "poster": "browser/previews/de/FILMLO/Oel.png",
     "file": "pack/FILMLO/Oel.avi",
-    "sha256": "7fbf50533e6513de7c93f2ac6a3d83f3fe722b0cab0088c9a2bd6f1486115513"
+    "sha256": "bf24e4abf238638da8b33cdbdfd5e3c03110205f8d4dbe28c9826ea183c33dc8"
   },
   {
     "path": "FILMLO/Piranhas.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/illustration-piranisz.webp",
     "preview": "browser/previews/de/FILMLO/Piranhas.webm",
     "poster": "browser/previews/de/FILMLO/Piranhas.png",
     "file": "pack/FILMLO/Piranhas.avi",
-    "sha256": "edb39057a705e43b2cd1c89d1474f18926f356f83fc0348946e8d86127887174"
+    "sha256": "d701e46467fd3660c68d52e2af8d543046f86054a43551cc4b71f6d8d773c2a8"
   },
   {
     "path": "FILMLO/Pleite.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/resort-closure.webp",
     "preview": "browser/previews/de/FILMLO/Pleite.webm",
     "poster": "browser/previews/de/FILMLO/Pleite.png",
     "file": "pack/FILMLO/Pleite.avi",
-    "sha256": "8052e6188968997f6fa9642d672e08983a46ca95073022387ae2b81f23aadc34"
+    "sha256": "c75c4fa3ad24caad29323f55dbd9228b5fbb2163819848ebb4b7ae5c6f137859"
   },
   {
     "path": "FILMLO/Ratten.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/resort-rats.webp",
     "preview": "browser/previews/de/FILMLO/Ratten.webm",
     "poster": "browser/previews/de/FILMLO/Ratten.png",
     "file": "pack/FILMLO/Ratten.avi",
-    "sha256": "b78312ad8d118a6e95c3acf12c332c0bc3c774746308dd44c29ae0467ebe52f5"
+    "sha256": "aa21ce019361be0eacf17bbcdbddbf7a5f8cad6e5417eccd28a73b1798f3d90a"
   },
   {
     "path": "FILMLO/Saufbier.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/work-stoppage.webp",
     "preview": "browser/previews/de/FILMLO/Saufbier.webm",
     "poster": "browser/previews/de/FILMLO/Saufbier.png",
     "file": "pack/FILMLO/Saufbier.avi",
-    "sha256": "942c719893f1178809dc5761319357f530ca3c5f0ee43a0442d7fd339c0c823f"
+    "sha256": "9b9135029fecc27ca7669892fa64e2ec67aac4c6419507e65f6730e264133c86"
   },
   {
     "path": "FILMLO/Spreng.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/security-cordon.webp",
     "preview": "browser/previews/de/FILMLO/Spreng.webm",
     "poster": "browser/previews/de/FILMLO/Spreng.png",
     "file": "pack/FILMLO/Spreng.avi",
-    "sha256": "4baef3b905ea3a6e86f5201f26c01598e5bf9986f257e191f62c0284e3c3eb0e"
+    "sha256": "9bdd8dcc78478f067041bef72e3878b4f38cd54c4fc6f1998e313b409bd6938b"
   },
   {
     "path": "FILMLO/Stink.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/hotel-disturbance.webp",
     "preview": "browser/previews/de/FILMLO/Stink.webm",
     "poster": "browser/previews/de/FILMLO/Stink.png",
     "file": "pack/FILMLO/Stink.avi",
-    "sha256": "eefc6c6ee133f19351646717cbd5b437e9e3c6c98f7b27a36b28396227206430"
+    "sha256": "800b99638980562e9d771c4a8010da5a1857bcc71383b93e76aa39f4333ded7a"
   },
   {
     "path": "FILMLO/Sunflow.avi",
@@ -858,25 +858,25 @@
     "path": "FILMLO/Surfwm.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/windsurf-finals.webp",
     "preview": "browser/previews/de/FILMLO/Surfwm.webm",
     "poster": "browser/previews/de/FILMLO/Surfwm.png",
     "file": "pack/FILMLO/Surfwm.avi",
-    "sha256": "cc5a5a2e66dbe43ecdadc07f2519feec7e538d6b7f3f40df178fe0c3ecc7341c"
+    "sha256": "e2cb2964ebfd8a39531d67031813f4c46bcd68ca4f6945d21d84bda447030c41"
   },
   {
     "path": "FILMLO/TENNIS.AVI",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/tennis-final.webp",
     "preview": "browser/previews/de/FILMLO/TENNIS.webm",
     "poster": "browser/previews/de/FILMLO/TENNIS.png",
     "file": "pack/FILMLO/TENNIS.AVI",
-    "sha256": "61efa5966db3804b18002e9216dabf5f2beabf1c7a636188ae0abc004da3b6ef"
+    "sha256": "b238714fe4299142b30de496ffa8d0f7b770f77a84a7d129968ce6d0dd2553a9"
   },
   {
     "path": "FILMLO/Titel.avi",
@@ -894,13 +894,13 @@
     "path": "FILMLO/Tuschel.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original news illustration with animated camera, Cinepak",
+    "method": "Original news illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "Shared",
     "source": "art/hotel-investigation.webp",
     "preview": "browser/previews/de/FILMLO/Tuschel.webm",
     "poster": "browser/previews/de/FILMLO/Tuschel.png",
     "file": "pack/FILMLO/Tuschel.avi",
-    "sha256": "e16ace9ae1b3bf0f7f586e63a0de5174dce7736c44dce6d789118bcf23c24c90"
+    "sha256": "5428f2260eec24f6c4011fd903e5ef24b5091ddb3f7a57880f8cfa0f35af94ca"
   },
   {
     "path": "GRAFIK/ARBFAUL.BMP",
@@ -971,25 +971,26 @@
     "path": "GRAFIK/AUKTION1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Painted alternate auction stage with a 125-pixel lot opening",
     "edition": "Shared",
     "source": "art/control-auktion1.webp",
+    "detailSource": "art/auctioneer.webp",
     "truecolor": "hd/GRAFIK/AUKTION1.png",
     "preview": "browser/previews/de/GRAFIK/AUKTION1.png",
     "file": "pack/GRAFIK/AUKTION1.BMP",
-    "sha256": "9adc5f14c934805707247f597d2b18f868256ac0eda23301868ee5162bd50505"
+    "sha256": "9f8ada5b5ab9ebcb947f3dc6892ee7f03f9058b3f0464e80cde8ad0f46e0df00"
   },
   {
     "path": "GRAFIK/AUKTION2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Eight enamel auction swatches with solid color fields",
     "edition": "Shared",
     "source": "art/control-auktion2.webp",
     "truecolor": "hd/GRAFIK/AUKTION2.png",
     "preview": "browser/previews/de/GRAFIK/AUKTION2.png",
     "file": "pack/GRAFIK/AUKTION2.BMP",
-    "sha256": "66dfb39ddfca9cbd9827c3ac4ffdedfddfadcd973b39aaca7be5d833e684cf6b"
+    "sha256": "83206d4fd1e92e71798de1a89c5f5f09ed6b0a3fe78cd95b85371c53041f394f"
   },
   {
     "path": "GRAFIK/AUKTKNOP.BMP",
@@ -1181,61 +1182,61 @@
     "path": "GRAFIK/BILANZ3.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Inset accounting worksheets and totals",
     "edition": "Shared",
     "source": "art/control-bilanz3.webp",
     "truecolor": "hd/GRAFIK/BILANZ3.png",
     "preview": "browser/previews/de/GRAFIK/BILANZ3.png",
     "file": "pack/GRAFIK/BILANZ3.BMP",
-    "sha256": "9c888c4ab96cd5c237bc241e28f8816d7968becd84d88275f431c19e35498820"
+    "sha256": "6aa00dbb9d80a8599235aae739247c69221cf88b75b8af7050b68b21c1f2b819"
   },
   {
     "path": "GRAFIK/BILANZ4.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Twin accounting worksheets with an enamel category rail",
     "edition": "Shared",
     "source": "art/control-bilanz4.webp",
     "truecolor": "hd/GRAFIK/BILANZ4.png",
     "preview": "browser/previews/de/GRAFIK/BILANZ4.png",
     "file": "pack/GRAFIK/BILANZ4.BMP",
-    "sha256": "3c1da81faa1aa144e5a9411b76cc32fe9291fb3a7765b8d160508b306339e61b"
+    "sha256": "a075fbf81b9eed1cf2fd78df0ed94c8e7bb71c9f2c1b193672ec619acc7a245d"
   },
   {
     "path": "GRAFIK/BILANZ5.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Accounting comparison with four entries and an enamel category rail",
     "edition": "Shared",
     "source": "art/control-bilanz5.webp",
     "truecolor": "hd/GRAFIK/BILANZ5.png",
     "preview": "browser/previews/de/GRAFIK/BILANZ5.png",
     "file": "pack/GRAFIK/BILANZ5.BMP",
-    "sha256": "3c1da81faa1aa144e5a9411b76cc32fe9291fb3a7765b8d160508b306339e61b"
+    "sha256": "6e89944d76ffd52ff0d1c6cc99c1b683bf9b0169aaac0bb473a4b4f1d4719636"
   },
   {
     "path": "GRAFIK/BILANZ6.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Accounting graph with an enamel category rail",
     "edition": "Shared",
     "source": "art/control-bilanz6.webp",
     "truecolor": "hd/GRAFIK/BILANZ6.png",
     "preview": "browser/previews/de/GRAFIK/BILANZ6.png",
     "file": "pack/GRAFIK/BILANZ6.BMP",
-    "sha256": "3c1da81faa1aa144e5a9411b76cc32fe9291fb3a7765b8d160508b306339e61b"
+    "sha256": "f50cbd136ac96ec7f214cad8c4ea3f68becfc98f43ae1013381c7e924b6cf05b"
   },
   {
     "path": "GRAFIK/BILANZDF.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Double-entry accounting worksheet with an enamel category rail",
     "edition": "Shared",
     "source": "art/control-bilanzdf.webp",
     "truecolor": "hd/GRAFIK/BILANZDF.png",
     "preview": "browser/previews/de/GRAFIK/BILANZDF.png",
     "file": "pack/GRAFIK/BILANZDF.BMP",
-    "sha256": "3c1da81faa1aa144e5a9411b76cc32fe9291fb3a7765b8d160508b306339e61b"
+    "sha256": "9349b9fd1ca828c79ea6aa226c5c2816950340a3f94500dfa88033bb9c7bf434"
   },
   {
     "path": "GRAFIK/BILBUTPR.BMP",
@@ -1538,13 +1539,13 @@
     "path": "GRAFIK/DATWIN1B.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "File selector with inset list, scroll arrows and native button positions",
     "edition": "Shared",
     "source": "art/control-datwin1b.webp",
     "truecolor": "hd/GRAFIK/DATWIN1B.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN1B.png",
     "file": "pack/GRAFIK/DATWIN1B.BMP",
-    "sha256": "6b9dc4f45e37b5f977f66ceb99479565b304b5dc06b66cf4ea53b7fbb7f2a8d2"
+    "sha256": "245a447222a017f65db81e9d48f546ef1d1d5008bf1fbcb26a1208eafddf5223"
   },
   {
     "path": "GRAFIK/DATWIN1C.BMP",
@@ -1956,25 +1957,27 @@
     "path": "GRAFIK/GFXHAUS1.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Prerendered 3D lodgings, enterprises, ports, event sites, visitors, restaurants, shops and palms",
+    "method": "Prerendered 3D lodgings, enterprises, ports, event sites, beach life, restaurants, shops, palms and a flowering cactus",
     "edition": "Shared",
     "source": "art/commercial-buildings.webp",
     "detailSource": "art/palm-renders.webp",
     "renderSheets": {
       "Restaurants and terraces": "art/dining-facilities.webp",
       "Island shops": "art/shop-facilities.webp",
+      "Flowering cactus": "art/cactus.webp",
+      "Two young palms": "art/palm-saplings.webp",
       "Island lodgings": "art/island-lodgings.webp",
       "Island enterprises": "art/island-enterprises.webp",
       "Ferry terminals and ports": "art/island-ports.webp",
       "Decorations and event sites": "art/island-events.webp",
-      "Visitor groups": "art/island-visitors.webp"
+      "Beach-life scenes": "art/island-visitors.webp"
     },
     "truecolor": "hd/GRAFIK/GFXHAUS1.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXHAUS1.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS1.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "fc9abadb7d0497908b6a7ce1c4061ac94ce951f8d154af6a414c07992a97fb00",
+    "sha256": "471d8d03c24e470b45a915a9791cd77f7a56fdb02be44a0619b0d9ee9035ba6a",
     "truecolor2": "hd2/GRAFIK/GFXHAUS1.png"
   },
   {
@@ -2037,22 +2040,28 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS9.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "a43fb5f0137416dfc1205a4338478780015f95a22ad5035609af577d1797ecf4",
+    "sha256": "8e16a579eda6cf8aa62426c439b16ad6c38222abee96a79ece95b813db7c546d",
     "truecolor2": "hd2/GRAFIK/GFXHAUS9.png"
   },
   {
     "path": "GRAFIK/GFXPALM2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Eight prerendered coconut palms with ringed trunks and native masks",
+    "method": "Seven coconut palms, two young palms and a flowering cactus with native masks",
     "edition": "Shared",
     "source": "art/palm-grove.webp",
     "detailSource": "art/map-palms.webp",
+    "renderSheets": {
+      "Flowering cactus": "art/cactus.webp",
+      "Two young palms": "art/palm-saplings.webp"
+    },
     "truecolor": "hd/GRAFIK/GFXPALM2.png",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
-    "sha256": "3f2975a32d19575a5563ce09a28c946d85b61dafd13c6707842089d2e4f4ce2b",
-    "truecolor2": "hd2/GRAFIK/GFXPALM2.png"
+    "sha256": "43f191347e2aabd9902a22c9c546175b2ca83f276f5c26856eb8375a5533ba10",
+    "truecolor2": "hd2/GRAFIK/GFXPALM2.png",
+    "comparisonPreview": "browser/previews/de/GRAFIK/GFXPALM2.comparison.png",
+    "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXPALM2.comparison-rgb.png"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -2289,13 +2298,14 @@
     "path": "GRAFIK/KANNWEG.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Compact enamel title over the airstrip painting",
     "edition": "Shared",
     "source": "art/control-kannweg.webp",
+    "detailSource": "art/splash-title.webp",
     "truecolor": "hd/GRAFIK/KANNWEG.png",
     "preview": "browser/previews/de/GRAFIK/KANNWEG.png",
     "file": "pack/GRAFIK/KANNWEG.BMP",
-    "sha256": "b5f6ca31b58f67ba06a3d22a1034eebe78881eeb318cf71e9172a796defa92e1"
+    "sha256": "3aab42e6e964f4fae60df646f77103fde66a56702d1ac5cec0a142c745f63a78"
   },
   {
     "path": "GRAFIK/KNOPFRU.BMP",
@@ -2627,11 +2637,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-tour-office-port.webp",
+    "source": "art/news-shopping-centre.webp",
     "truecolor": "hd/GRAFIK/NHBIGSTO.png",
     "preview": "browser/previews/de/GRAFIK/NHBIGSTO.png",
     "file": "pack/GRAFIK/NHBIGSTO.BMP",
-    "sha256": "8623d4a46bc41bdd6a0a950bdbaa452ae535e65cdf9805bce72d28386b70ea2d"
+    "sha256": "e4d9cf05686c42ddd679ba5090990d78415ded64de015ace462e1b48c683ef6c"
   },
   {
     "path": "GRAFIK/NHCASINO.BMP",
@@ -2639,11 +2649,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/island-casino.webp",
+    "source": "art/news-casino-pavilion.webp",
     "truecolor": "hd/GRAFIK/NHCASINO.png",
     "preview": "browser/previews/de/GRAFIK/NHCASINO.png",
     "file": "pack/GRAFIK/NHCASINO.BMP",
-    "sha256": "8fd5dd93c4a906d2464c08a4d5b620489ff170fabd259d3d915f5fb3d23df07d"
+    "sha256": "18e3c4b4a068283be2072a3b91a006febb516011452278b6629882bbed4f76d4"
   },
   {
     "path": "GRAFIK/NHCLUB1.BMP",
@@ -2651,11 +2661,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-garden-inn-port.webp",
+    "source": "art/news-marine-club.webp",
     "truecolor": "hd/GRAFIK/NHCLUB1.png",
     "preview": "browser/previews/de/GRAFIK/NHCLUB1.png",
     "file": "pack/GRAFIK/NHCLUB1.BMP",
-    "sha256": "72f719023c7233cf917c2d235322deab599298d3a6e9cc679e8a250ac8f6ef70"
+    "sha256": "be5f5e446c0994e77a3adb5e912b1bda860c11b535678bfd42428485b1b73240"
   },
   {
     "path": "GRAFIK/NHCLUB2.BMP",
@@ -2663,11 +2673,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-dune-cafe-port.webp",
+    "source": "art/news-canopy-club.webp",
     "truecolor": "hd/GRAFIK/NHCLUB2.png",
     "preview": "browser/previews/de/GRAFIK/NHCLUB2.png",
     "file": "pack/GRAFIK/NHCLUB2.BMP",
-    "sha256": "cd5940ec2eb594a46dccfce7309a5747417de183823735c76c035f4029f130a8"
+    "sha256": "665cc71378f343f2c7c0314beed16d0127bfa80056de9eb00e7cecf57080dc82"
   },
   {
     "path": "GRAFIK/NHFLUG1.BMP",
@@ -2723,11 +2733,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-west-shipyard.webp",
+    "source": "art/island-restaurant.webp",
     "truecolor": "hd/GRAFIK/NHGOURME.png",
     "preview": "browser/previews/de/GRAFIK/NHGOURME.png",
     "file": "pack/GRAFIK/NHGOURME.BMP",
-    "sha256": "012c187ed02a30ed9d20953b3748052a2ad5875230de9e60ced4fbeacde2f017"
+    "sha256": "245e6cf528bae44ad30ec88335ef58a3fe9559dab8a8db542c37c8580eba34bd"
   },
   {
     "path": "GRAFIK/NHHAFEN1.BMP",
@@ -2735,11 +2745,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-tour-office-hill.webp",
+    "source": "art/news-ferry-terminal.webp",
     "truecolor": "hd/GRAFIK/NHHAFEN1.png",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN1.png",
     "file": "pack/GRAFIK/NHHAFEN1.BMP",
-    "sha256": "17fb63850b58b3443bcafdf1361fd4b0f7324b0a8e1c68cf467f370c2c1a6155"
+    "sha256": "18da5014604979df7da1223f1ffa70e96b56ec04927cc6e30079b5e2ea22112e"
   },
   {
     "path": "GRAFIK/NHHAFEN2.BMP",
@@ -2747,11 +2757,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-market-hall-hill.webp",
+    "source": "art/news-grand-port.webp",
     "truecolor": "hd/GRAFIK/NHHAFEN2.png",
     "preview": "browser/previews/de/GRAFIK/NHHAFEN2.png",
     "file": "pack/GRAFIK/NHHAFEN2.BMP",
-    "sha256": "d9d63e8a1b7cb84586d628087ae0b0214fc0f06af11561426540048b60435bb3"
+    "sha256": "528dc0b349bc27a658e1a0667428aff4da9c74c1674cd7ff5d31f44fd9415324"
   },
   {
     "path": "GRAFIK/NHHOTEL1.BMP",
@@ -2759,11 +2769,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-boat-house-north.webp",
+    "source": "art/news-deco-grand.webp",
     "truecolor": "hd/GRAFIK/NHHOTEL1.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL1.png",
     "file": "pack/GRAFIK/NHHOTEL1.BMP",
-    "sha256": "5d098718a28793d11908f99dd0e6e1663719ea16b6441ed50cace405593b5e08"
+    "sha256": "aa498029316d5cbb5cca47098896501f21c80f80f141a2f84286760f09174b6f"
   },
   {
     "path": "GRAFIK/NHHOTEL2.BMP",
@@ -2771,11 +2781,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-sun-court-north.webp",
+    "source": "art/news-kings-hotel.webp",
     "truecolor": "hd/GRAFIK/NHHOTEL2.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL2.png",
     "file": "pack/GRAFIK/NHHOTEL2.BMP",
-    "sha256": "a0d577e0a0c5b1bec33b5f9503080a85cd094728d5e072d4743fc67c24b5d082"
+    "sha256": "63d6dd5c1389800324fcbb2719b170c7b3cd96413fc4e79e3f135ad52018d8dc"
   },
   {
     "path": "GRAFIK/NHHOTEL3.BMP",
@@ -2783,11 +2793,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-sun-court-west.webp",
+    "source": "art/news-paradise-hotel.webp",
     "truecolor": "hd/GRAFIK/NHHOTEL3.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL3.png",
     "file": "pack/GRAFIK/NHHOTEL3.BMP",
-    "sha256": "6b6e8642b0ff032a8d658254f6a9b2cbc6cb83357a6db475af8ba9f9254df873"
+    "sha256": "81dc7f86a466fdf8af51b99ff55e2f865800921bdfb90720daed5dc329b44813"
   },
   {
     "path": "GRAFIK/NHHOTEL4.BMP",
@@ -2795,11 +2805,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-market-hall-west.webp",
+    "source": "art/news-queens-resort.webp",
     "truecolor": "hd/GRAFIK/NHHOTEL4.png",
     "preview": "browser/previews/de/GRAFIK/NHHOTEL4.png",
     "file": "pack/GRAFIK/NHHOTEL4.BMP",
-    "sha256": "5c9b6c860a3cc08dc29575963d7a52d05f7d46a95231f18be2067dce8892fbff"
+    "sha256": "dfe3b7b6d8855190074d51b209dedc6a4f59675e2b53d5b70b557bbbd4b51287"
   },
   {
     "path": "GRAFIK/NHVILLA.BMP",
@@ -2807,11 +2817,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-garden-inn-east.webp",
+    "source": "art/news-white-villa.webp",
     "truecolor": "hd/GRAFIK/NHVILLA.png",
     "preview": "browser/previews/de/GRAFIK/NHVILLA.png",
     "file": "pack/GRAFIK/NHVILLA.BMP",
-    "sha256": "2106d58087a095a92629b5e94874f109dc84d8c11c94b9e6edd9fe303d19c5b2"
+    "sha256": "fefd54ac8ddd2198ce837f22049a8971ea7f0ac4ff8eb607d94df294a5524734"
   },
   {
     "path": "GRAFIK/NHVILLA1.BMP",
@@ -2819,11 +2829,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-pier-kiosk-east.webp",
+    "source": "art/news-mansion.webp",
     "truecolor": "hd/GRAFIK/NHVILLA1.png",
     "preview": "browser/previews/de/GRAFIK/NHVILLA1.png",
     "file": "pack/GRAFIK/NHVILLA1.BMP",
-    "sha256": "7d29536253b166c01e3a26d8798b5a9b39f8a4c8d92665861eca06de51cb4f7a"
+    "sha256": "6335017d3cc588c6787ee27c5d883d0155623ad0fe637ac25d4d43cc95916dc5"
   },
   {
     "path": "GRAFIK/NHWASSER.BMP",
@@ -2831,11 +2841,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-harbor-boathouse.webp",
+    "source": "art/news-water-park.webp",
     "truecolor": "hd/GRAFIK/NHWASSER.png",
     "preview": "browser/previews/de/GRAFIK/NHWASSER.png",
     "file": "pack/GRAFIK/NHWASSER.BMP",
-    "sha256": "06d46f80d75c2ad1fc4e834fc6049dfe488c89b95001e2b03bf3fa9021e6e88d"
+    "sha256": "10dac9710203b709dd6de4677128d1578d700a746afdbe61078f5cb4a9704527"
   },
   {
     "path": "GRAFIK/NHZOO.BMP",
@@ -2843,11 +2853,11 @@
     "status": "draft",
     "method": "Original coastal painting, cropped to native canvas",
     "edition": "Shared",
-    "source": "art/news-reef-pool-port.webp",
+    "source": "art/island-zoo.webp",
     "truecolor": "hd/GRAFIK/NHZOO.png",
     "preview": "browser/previews/de/GRAFIK/NHZOO.png",
     "file": "pack/GRAFIK/NHZOO.BMP",
-    "sha256": "b34f24950b127c0e3225fa3d9c2a3529906e2f5de23fd981073db7977ce6560d"
+    "sha256": "b072fd3771aebe3c88e0decff7d6b7ed1495d4bffa865a5e392bab82977ca7d1"
   },
   {
     "path": "GRAFIK/OELPEST.BMP",
@@ -3329,13 +3339,13 @@
     "path": "GRAFIK/SABOWIN2.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "Alternate sabotage panel with a 125-pixel picture opening",
     "edition": "Shared",
     "source": "art/control-sabowin2.webp",
     "truecolor": "hd/GRAFIK/SABOWIN2.png",
     "preview": "browser/previews/de/GRAFIK/SABOWIN2.png",
     "file": "pack/GRAFIK/SABOWIN2.BMP",
-    "sha256": "4b396e050204437dd4ab9b81e48a0f7228671842e30bb1bb256d621597574b42"
+    "sha256": "8d91a3ca07f31343b52b691c962bc4dceff41f89e5753b825ee727ad1c3afe75"
   },
   {
     "path": "GRAFIK/SABUPR.BMP",
@@ -4016,13 +4026,13 @@
     "path": "GRAFIK/SECOND.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Full-resolution control artwork fitted to native dimensions",
+    "method": "White scene buffer for saving actor backgrounds",
     "edition": "Shared",
     "source": "art/control-second.webp",
     "truecolor": "hd/GRAFIK/SECOND.png",
     "preview": "browser/previews/de/GRAFIK/SECOND.png",
     "file": "pack/GRAFIK/SECOND.BMP",
-    "sha256": "04afa87cca575be004e6a3ef8026a9719771894e162547ba7fb9624388261e08"
+    "sha256": "3c1a491bf603ef721d9f7782bb2c3cb8dedc2660efc05f10847deb77cd5e0f8a"
   },
   {
     "path": "GRAFIK/SPHINX.BMP",
@@ -4481,61 +4491,66 @@
     "path": "GRAFIK/TIT10X76.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Gilt enamel title lettering over the airstrip painting",
     "edition": "Shared",
-    "source": "art/airstrip.webp",
+    "source": "art/splash-title.webp",
+    "detailSource": "art/airstrip.webp",
     "truecolor": "hd/GRAFIK/TIT10X76.png",
     "preview": "browser/previews/de/GRAFIK/TIT10X76.png",
     "file": "pack/GRAFIK/TIT10X76.BMP",
-    "sha256": "c28d4b86a03cb9a425d5e7b9658b4c132f2e5615407f46e6c8a185c26b481ad3"
+    "sha256": "989d2cffaf08f180d81a62b6f87580aa60304b3b54a648bd69355dee88eb2e0d"
   },
   {
     "path": "GRAFIK/TIT11X87.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Gilt enamel title lettering over the airstrip painting",
     "edition": "Shared",
-    "source": "art/airstrip.webp",
+    "source": "art/splash-title.webp",
+    "detailSource": "art/airstrip.webp",
     "truecolor": "hd/GRAFIK/TIT11X87.png",
     "preview": "browser/previews/de/GRAFIK/TIT11X87.png",
     "file": "pack/GRAFIK/TIT11X87.BMP",
-    "sha256": "d2c4fffc500f72c0d018afcaed5a66a555e5d635913e3445ac5b99404ebff21d"
+    "sha256": "069ee852362ada3d7a57794876e18553c6611ffa025002678a9a6fba917b3c08"
   },
   {
     "path": "GRAFIK/TIT12X10.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Gilt enamel title lettering over the airstrip painting",
     "edition": "Shared",
-    "source": "art/airstrip.webp",
+    "source": "art/splash-title.webp",
+    "detailSource": "art/airstrip.webp",
     "truecolor": "hd/GRAFIK/TIT12X10.png",
     "preview": "browser/previews/de/GRAFIK/TIT12X10.png",
     "file": "pack/GRAFIK/TIT12X10.BMP",
-    "sha256": "fbf860da543cf4e076f96efef7bff4ad804d3eae15f17cf1e4a955616fb16050"
+    "sha256": "701377ba39338e8e9c49b1ad50d1347b56605ee17b57f99dcda52c9c71be3769"
   },
   {
     "path": "GRAFIK/TIT64X48.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Gilt enamel title lettering over the airstrip painting",
     "edition": "Shared",
-    "source": "art/airstrip.webp",
+    "source": "art/splash-title.webp",
+    "detailSource": "art/airstrip.webp",
     "truecolor": "hd/GRAFIK/TIT64X48.png",
     "preview": "browser/previews/de/GRAFIK/TIT64X48.png",
     "file": "pack/GRAFIK/TIT64X48.BMP",
-    "sha256": "0e9acec99089e0a26f16f3623a10a2652d44d22b7cb03e729597eef7bdde640c"
+    "sha256": "7506f0aaf17c68523ddeaf45f37bc825910a6a10808b26fa2c7eb9b6b1ebbb26"
   },
   {
     "path": "GRAFIK/TIT80X60.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Original coastal painting, cropped to native canvas",
+    "method": "Gilt enamel title lettering over the airstrip painting",
     "edition": "Shared",
-    "source": "art/airstrip.webp",
+    "source": "art/splash-title.webp",
+    "detailSource": "art/airstrip.webp",
     "truecolor": "hd/GRAFIK/TIT80X60.png",
     "preview": "browser/previews/de/GRAFIK/TIT80X60.png",
     "file": "pack/GRAFIK/TIT80X60.BMP",
-    "sha256": "63db011ed307747e732055eafaf3dcfa03c946cc5f833438fe0617ff8e1b1e8e"
+    "sha256": "b71dd1169716696adb3af62057a639d07f1b643dcb93d33a818be89375908e34"
   },
   {
     "path": "GRAFIK/TVANIM.BMP",
@@ -5772,7 +5787,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB1.flac",
     "file": "pack/SPRADEU1/NEUGEB1.WAV",
-    "sha256": "69d6739dff202c26f47c0a86c5b80a1dffa3907960dc4aead6bb54c626810181"
+    "sha256": "2027716db79fab6c5bfdb63d9520327a71f33674f79d6906e2547e3ed2163619"
   },
   {
     "path": "SPRADEU1/NEUGEB10.WAV",
@@ -5782,7 +5797,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB10.flac",
     "file": "pack/SPRADEU1/NEUGEB10.WAV",
-    "sha256": "3654889e0f8217ddbdce682e4b79e366c3921b806cf3f37439c3c04ea3ba604c"
+    "sha256": "64492e67ee155b82f059fcfe9e7f4a19f6b7d1d77121a0a94952932225553d5d"
   },
   {
     "path": "SPRADEU1/NEUGEB11.WAV",
@@ -5792,7 +5807,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB11.flac",
     "file": "pack/SPRADEU1/NEUGEB11.WAV",
-    "sha256": "dc298ca75b7e3ed9ea92e0a381ec9717552b867ea4c03dc2ae0153184a803575"
+    "sha256": "f75e5f0f90f34e031f732c019155b29d2fab56435070cc6521d7a3d638c26d71"
   },
   {
     "path": "SPRADEU1/NEUGEB12.WAV",
@@ -5802,7 +5817,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB12.flac",
     "file": "pack/SPRADEU1/NEUGEB12.WAV",
-    "sha256": "51341074f73a844d5406cf075fce7ae2003aea74af48d3078a02ee681ed4c43f"
+    "sha256": "911d8e83446897c1abeea098adeead1f19ae01c8559c286d35252cd0f74af44a"
   },
   {
     "path": "SPRADEU1/NEUGEB13.WAV",
@@ -5852,7 +5867,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB17.flac",
     "file": "pack/SPRADEU1/NEUGEB17.WAV",
-    "sha256": "10df281bdde685c1f6252fb23fb4e35682caacbffbc4c5970f998a35d81d5e29"
+    "sha256": "a5a874ee5f0ee7946f5a926d6fb9ab8eff6db30c06b90f00719ccf18cc3b7760"
   },
   {
     "path": "SPRADEU1/NEUGEB18.WAV",
@@ -5862,7 +5877,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB18.flac",
     "file": "pack/SPRADEU1/NEUGEB18.WAV",
-    "sha256": "b18cdbad54d8790ab3edc6a7136a072707c3c0210778c0ff158e720753120631"
+    "sha256": "87006c7731cc1c0ecac0bdbdc8df37a2b89dd80d6f1cf5cb7e22057174080529"
   },
   {
     "path": "SPRADEU1/NEUGEB2.WAV",
@@ -5872,7 +5887,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB2.flac",
     "file": "pack/SPRADEU1/NEUGEB2.WAV",
-    "sha256": "c92b967a508b06e6b0e52c4ae74834903d83532329e67168b22f9756d759b82b"
+    "sha256": "e63c1e42b82969423c263493739dfa625abbaa2a59ce09f8cd67ed25c55ffadd"
   },
   {
     "path": "SPRADEU1/NEUGEB3.WAV",
@@ -5882,7 +5897,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB3.flac",
     "file": "pack/SPRADEU1/NEUGEB3.WAV",
-    "sha256": "919c0383a31fdeeea20ee72cf4d7260abee0f254f835a45e8f553b3a0f65c612"
+    "sha256": "c31f433351017c6a01a9b1b28bb3577008db43c0a0cb05cac95c544fba5a51b5"
   },
   {
     "path": "SPRADEU1/NEUGEB4.WAV",
@@ -5892,7 +5907,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB4.flac",
     "file": "pack/SPRADEU1/NEUGEB4.WAV",
-    "sha256": "45828ba0f1d6f54d367e83870637defd7f4e8df13ad95826717ae3722371c4b6"
+    "sha256": "451712743c8879fd65977f67c84ff019a1c5f78b63b88c6ca51876417c229ed9"
   },
   {
     "path": "SPRADEU1/NEUGEB5.WAV",
@@ -5902,7 +5917,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB5.flac",
     "file": "pack/SPRADEU1/NEUGEB5.WAV",
-    "sha256": "1869e24f3a164b529241f16055d94a4ba565e89c4936dc612aa5e46d78395626"
+    "sha256": "a87b99dabbfc3b8d28c48a48d44acafe34c46d3df915bfa50077cc7e5bcf3cc2"
   },
   {
     "path": "SPRADEU1/NEUGEB6.WAV",
@@ -5912,7 +5927,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB6.flac",
     "file": "pack/SPRADEU1/NEUGEB6.WAV",
-    "sha256": "cea0aed0e5e97c0dc5748984690ceb6c4c215482dbc0261584a265b9c82b8bf3"
+    "sha256": "ec8856b71e96fd5473afb797107e63f2a98a7338ace5c3f69b4c7a6b855a9301"
   },
   {
     "path": "SPRADEU1/NEUGEB7.WAV",
@@ -5922,7 +5937,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB7.flac",
     "file": "pack/SPRADEU1/NEUGEB7.WAV",
-    "sha256": "6f43ba083b0b8d99dfcc3337669946fbadae7a686c163d93e8cd85e34af6f9f2"
+    "sha256": "6c752463b67932d96b5b181a0ce794b84ffa7bfb408892296bde2b774ac7df4e"
   },
   {
     "path": "SPRADEU1/NEUGEB8.WAV",
@@ -5932,7 +5947,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB8.flac",
     "file": "pack/SPRADEU1/NEUGEB8.WAV",
-    "sha256": "8ae865b01b873b405e9622ce8700e53655829cf1be6ca74e7dcfb767eba618f7"
+    "sha256": "06ff263b690fe80de5f7aa7fd2af1af9349835898ee7b920a861a7ad6fca257a"
   },
   {
     "path": "SPRADEU1/NEUGEB9.WAV",
@@ -5942,7 +5957,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB9.flac",
     "file": "pack/SPRADEU1/NEUGEB9.WAV",
-    "sha256": "a0b149dceb41d1a31cb9398665a144e8e3edb389182c6888d17fca2ae4d950c5"
+    "sha256": "bd6a7cc59b80afb0baede0113d66ffb9fcb8e0d8131764b2ffae5edadaa35f69"
   },
   {
     "path": "SPRADEU1/SAgeldwe.wav",
@@ -6862,7 +6877,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB1.flac",
     "file": "pack/SPRADEU2/NEUGEB1.WAV",
-    "sha256": "51e664d3778d1fa7335c55a9ba8d08af012f8a1d318fcc87840ba1a92f1daa04"
+    "sha256": "73f0b60285c622c4db1792c3c5fffb298026bece744910e853af648990c82549"
   },
   {
     "path": "SPRADEU2/NEUGEB10.WAV",
@@ -6872,7 +6887,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB10.flac",
     "file": "pack/SPRADEU2/NEUGEB10.WAV",
-    "sha256": "ceef4c2e1041b031dad4e546e1ff4be4fb28b79f5bb47a32f7c078dadbf49d07"
+    "sha256": "c08bbcc260a385e59cd3d7a391bef1d5738c5a83fee721fbde999657a88cdfe2"
   },
   {
     "path": "SPRADEU2/NEUGEB11.WAV",
@@ -6882,7 +6897,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB11.flac",
     "file": "pack/SPRADEU2/NEUGEB11.WAV",
-    "sha256": "09adbb47cfda30eaa2e42e4641a3f9afb84325209f3f510717f457303200a94b"
+    "sha256": "0969853da40afa25f208b4a956f9260d0e53d41a42e92eae77452ac155d8544b"
   },
   {
     "path": "SPRADEU2/NEUGEB12.WAV",
@@ -6892,7 +6907,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB12.flac",
     "file": "pack/SPRADEU2/NEUGEB12.WAV",
-    "sha256": "9f6d3a9b4c7f4b5a2b72fb7ab314f7d949120725c1a03ff76511c807efd98909"
+    "sha256": "bf5112de4d3381831b748cc1ee0deb61e0ef8bcece6a4c0b32fda43ec08d2ab6"
   },
   {
     "path": "SPRADEU2/NEUGEB13.WAV",
@@ -6942,7 +6957,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB17.flac",
     "file": "pack/SPRADEU2/NEUGEB17.WAV",
-    "sha256": "b15ba0e456a9063f89cd9dd2e9d0e5367afc39ffa84696c5f692e956b018c966"
+    "sha256": "22db24716a5ccdf88a0a485ae4ee06b532e140b724850bf23096b91f2e7fbcab"
   },
   {
     "path": "SPRADEU2/NEUGEB18.WAV",
@@ -6952,7 +6967,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB18.flac",
     "file": "pack/SPRADEU2/NEUGEB18.WAV",
-    "sha256": "02c8523d5ce36720cf4ba5fdc6ab2a3178005464042f39cb5e3eb4259b63dc3f"
+    "sha256": "3c07e770738b081857cec2429ec476fd11d69efb42cc72614e4f5a433f411299"
   },
   {
     "path": "SPRADEU2/NEUGEB2.WAV",
@@ -6962,7 +6977,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB2.flac",
     "file": "pack/SPRADEU2/NEUGEB2.WAV",
-    "sha256": "ebefab6317ee76d4a2784bd9bdb6cfba7722ab84bcad07f50fc4875fb402b713"
+    "sha256": "7d705883bd3c957af7ecf534305b2c56c54799b53cb92cefe0868e071bf4cb7b"
   },
   {
     "path": "SPRADEU2/NEUGEB3.WAV",
@@ -6972,7 +6987,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB3.flac",
     "file": "pack/SPRADEU2/NEUGEB3.WAV",
-    "sha256": "8d533807bf5c8f8579322057c25b8bea1d1cb04e8eb31924c8e74a912ebc92c9"
+    "sha256": "35ac645e2daf8944a45e47c2d820329fe7ad680d92744744ffa96bbb234aba3c"
   },
   {
     "path": "SPRADEU2/NEUGEB4.WAV",
@@ -6982,7 +6997,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB4.flac",
     "file": "pack/SPRADEU2/NEUGEB4.WAV",
-    "sha256": "0bb896f584b32cfde33ad0b8b7dadeaf0dcc1110f5bd8ffc5bca12130a6b3dda"
+    "sha256": "f6f1d7dab96a095daadb1b43cc5b93fe787a087ac267d530775c1de098485a20"
   },
   {
     "path": "SPRADEU2/NEUGEB5.WAV",
@@ -6992,7 +7007,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB5.flac",
     "file": "pack/SPRADEU2/NEUGEB5.WAV",
-    "sha256": "8953733cd23f0240d9936ef27ebe7fcade00c4e23092d0094865d7f81a45e403"
+    "sha256": "b70ddb1bbc1400d32e8ad76fa543ff3707d8889e4b2c10f0a0ec93f3f183bd8a"
   },
   {
     "path": "SPRADEU2/NEUGEB6.WAV",
@@ -7002,7 +7017,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB6.flac",
     "file": "pack/SPRADEU2/NEUGEB6.WAV",
-    "sha256": "1df942226575ac14f21b19e4f02b8a3a97a22e8c3cf66851024a9062bc2ad8d2"
+    "sha256": "96fa1457c4bb6ba124d7789ac875e1edbc122f0afb98f0ab7a544f1aa6661326"
   },
   {
     "path": "SPRADEU2/NEUGEB7.WAV",
@@ -7012,7 +7027,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB7.flac",
     "file": "pack/SPRADEU2/NEUGEB7.WAV",
-    "sha256": "69ac82c4397fbe1ebcc9f3c87700ed96d7461247eaa7896a354dccbd14f1d1c7"
+    "sha256": "8289cdbd0d96d1d5b38cf8c06b3e3412d8a71bd0a8a000c6f847193a542eb62c"
   },
   {
     "path": "SPRADEU2/NEUGEB8.WAV",
@@ -7022,7 +7037,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB8.flac",
     "file": "pack/SPRADEU2/NEUGEB8.WAV",
-    "sha256": "3923deff7f67c3a46e617f3b131cdfd5f7ddcc55897cdfd16106c266975b1cfb"
+    "sha256": "3db8563448f1e1aa9cb96d68edf4011fc9a4a69eb4dac412ccc4c90326c1c041"
   },
   {
     "path": "SPRADEU2/NEUGEB9.WAV",
@@ -7032,7 +7047,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB9.flac",
     "file": "pack/SPRADEU2/NEUGEB9.WAV",
-    "sha256": "153828ba30545e73cd356c5f71ef874b95f07e85a583dfc44bd883f9bc19919c"
+    "sha256": "09f9d0a7b072b267680761a31ba9e106c4806edc3c8b6165978fa64faf1e00c2"
   },
   {
     "path": "SPRADEU2/OELPEST.WAV",
@@ -7772,7 +7787,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB1.flac",
     "file": "pack/SPRADEU3/NEUGEB1.WAV",
-    "sha256": "ae82f7a071d135f7d5e2f4edbbc3e7e1aefd8741146472a3de610ae92c465603"
+    "sha256": "783d2c6c84216ae84222e00b0e3957b8d1026f0645961df123dcdf32f5979d11"
   },
   {
     "path": "SPRADEU3/NEUGEB10.WAV",
@@ -7782,7 +7797,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB10.flac",
     "file": "pack/SPRADEU3/NEUGEB10.WAV",
-    "sha256": "a0e4abf775545c35e4c1a2011f02ca17482d6da22a20ee6b0b58bf21c91e654f"
+    "sha256": "c28a66b995b0bfbabb8be6c3b25fffa3b1c0f505815b7c1146679a1d5ed63b1e"
   },
   {
     "path": "SPRADEU3/NEUGEB11.WAV",
@@ -7792,7 +7807,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB11.flac",
     "file": "pack/SPRADEU3/NEUGEB11.WAV",
-    "sha256": "e026184141382799685e934851fd4c66a09177a7c5893974b1210ffb4124cffe"
+    "sha256": "e32063ac4e056536c02de848960537f4d1a29fd7c747cda2889f97abdcd53c17"
   },
   {
     "path": "SPRADEU3/NEUGEB12.WAV",
@@ -7802,7 +7817,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB12.flac",
     "file": "pack/SPRADEU3/NEUGEB12.WAV",
-    "sha256": "9057a518cbcc43b3ad6577c0b3f73bfca3e81a9e8af6af4b5261a2e6cdf32649"
+    "sha256": "ecfcefb7f565c6c938a38b16a1ee772b634cbb9cbc5a5238aded93b6325ae7ab"
   },
   {
     "path": "SPRADEU3/NEUGEB13.WAV",
@@ -7852,7 +7867,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB17.flac",
     "file": "pack/SPRADEU3/NEUGEB17.WAV",
-    "sha256": "45568f5f784fcbf2e5bc2c8416f5d2cb0708ffb213132eac5a56854cc488d110"
+    "sha256": "02efe0fbb52c5aec42d63af560cd93bc34bdaf27de6c8ed379ed26ebed8e8aa1"
   },
   {
     "path": "SPRADEU3/NEUGEB18.WAV",
@@ -7862,7 +7877,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB18.flac",
     "file": "pack/SPRADEU3/NEUGEB18.WAV",
-    "sha256": "7bfbc8977da85f39f381f2580a34ba19dc7c6969e959b1ab88ac742ec61740bb"
+    "sha256": "064ce1c0ab3aeb1da7e36f8a9a67f071d437f4347881ef92c31bcc0ea4fc513f"
   },
   {
     "path": "SPRADEU3/NEUGEB2.WAV",
@@ -7872,7 +7887,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB2.flac",
     "file": "pack/SPRADEU3/NEUGEB2.WAV",
-    "sha256": "fb4d535fe56c89f81f7baef7fc73a4974ad528f113564f874e0da2fa97acfe51"
+    "sha256": "886fc08c57a7d074f26661a865f216ac98a9672170da5337046e2a24492f248f"
   },
   {
     "path": "SPRADEU3/NEUGEB3.WAV",
@@ -7882,7 +7897,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB3.flac",
     "file": "pack/SPRADEU3/NEUGEB3.WAV",
-    "sha256": "f7451c21106a0c653bf4a6c73bf5c77aec6829d16bad219c7dfcb639c138f5c6"
+    "sha256": "c3d425747cea81fffba275e8bcdd1c121c83be7365d548c89ccc64e279c591d2"
   },
   {
     "path": "SPRADEU3/NEUGEB4.WAV",
@@ -7892,7 +7907,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB4.flac",
     "file": "pack/SPRADEU3/NEUGEB4.WAV",
-    "sha256": "6d6ed3d00166c7884d9d3d8af57f19c212b7a0b731cfd14c9b2099387e75b001"
+    "sha256": "dd781100fd060ac71976b51ae1ff691707fe4f1e5c92afcf4dcfcfd48ebed4f8"
   },
   {
     "path": "SPRADEU3/NEUGEB5.WAV",
@@ -7902,7 +7917,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB5.flac",
     "file": "pack/SPRADEU3/NEUGEB5.WAV",
-    "sha256": "a1dc130f98d6d4c943135f1f42e1159867f2dc137fc0310652d00bc953ba6d04"
+    "sha256": "f276cd2bd94cd480b0b16811bea9e278fd0a8fb92b5c4e3aa2c581fe35e9f468"
   },
   {
     "path": "SPRADEU3/NEUGEB6.WAV",
@@ -7912,7 +7927,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB6.flac",
     "file": "pack/SPRADEU3/NEUGEB6.WAV",
-    "sha256": "66771d5dc00036fd99736de848e01f92fd0af0cbf14e39920860c3cf6ffa2406"
+    "sha256": "92a23f7208cee7771bf4e88f1a3dd02e96bdea7acd5932e33902689ed502a1b1"
   },
   {
     "path": "SPRADEU3/NEUGEB7.WAV",
@@ -7922,7 +7937,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB7.flac",
     "file": "pack/SPRADEU3/NEUGEB7.WAV",
-    "sha256": "3cfae892ebe96e25b06b5a7bc8de4c7d3a72e4c53eaf701f2d721e9825972e58"
+    "sha256": "d5ae258131a898ff9d44a59fd51622cec98188efdc51869fd19a9bf2a840cee8"
   },
   {
     "path": "SPRADEU3/NEUGEB8.WAV",
@@ -7932,7 +7947,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB8.flac",
     "file": "pack/SPRADEU3/NEUGEB8.WAV",
-    "sha256": "c16e35ab8ac0c00fb8e719d67d36b53c6412e8b09d9be5973273fe7ccf05425d"
+    "sha256": "369a6fdef01d5b7d81a33f8959f9bb8bbcca1db1607c7a7f2abc84f6b1307bc1"
   },
   {
     "path": "SPRADEU3/NEUGEB9.WAV",
@@ -7942,7 +7957,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB9.flac",
     "file": "pack/SPRADEU3/NEUGEB9.WAV",
-    "sha256": "b329c1b9a47be6ca31337e577889612f5461b3220339bddcde312f3b30965cca"
+    "sha256": "e5c9e7fedc87aa926472158777328cc7c613b698ebc710b0c6082cb0791593f6"
   },
   {
     "path": "SPRADEU3/OELPEST.WAV",
@@ -8966,7 +8981,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "ed1a184fd0edc48f435da5ebe456dedf405fe59266b67be57d29e6f41bb55c05"
+    "sha256": "89d0344e439a6b022d777e4fcb1c298c987c61be9bc347986a91ae2ea1c9516b"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -9062,145 +9077,145 @@
     "path": "FILMHI/ABBBonly.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/pier-cafe.webp",
     "preview": "browser/previews/en/FILMHI/ABBBonly.webm",
     "poster": "browser/previews/en/FILMHI/ABBBonly.png",
     "file": "english-overlay/FILMHI/ABBBonly.avi",
-    "sha256": "3dfde1d14c21338e33947bb5709bb8391a7b223f03ff198d55794f6452e2b5b6"
+    "sha256": "5b6bb381567db33463f245f22bf19abbe19ecbd0803f2207e6eb7ca63d21cf89"
   },
   {
     "path": "FILMHI/ABCamper.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/dune-camp.webp",
     "preview": "browser/previews/en/FILMHI/ABCamper.webm",
     "poster": "browser/previews/en/FILMHI/ABCamper.png",
     "file": "english-overlay/FILMHI/ABCamper.avi",
-    "sha256": "c2df50a3798d2dbd8ab507a6ee9d1c5eb63cec0d85207eeda8556c2e15977905"
+    "sha256": "bc0bae187535bfea8651cfdb4c9f339b0f9dbc708789a08fe00965c37a322b6e"
   },
   {
     "path": "FILMHI/ABChalle.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/far-shore.webp",
     "preview": "browser/previews/en/FILMHI/ABChalle.webm",
     "poster": "browser/previews/en/FILMHI/ABChalle.png",
     "file": "english-overlay/FILMHI/ABChalle.avi",
-    "sha256": "6c6f380f97af3c154398c24108e1c6e80f5f04a0a87c6d8c5e56dfea5217b217"
+    "sha256": "7837b6909181e1134a0f64cc22ed3f67f16ccc1662f9bb94cd8d2872780c5dc2"
   },
   {
     "path": "FILMHI/ABFries.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/headland-light.webp",
     "preview": "browser/previews/en/FILMHI/ABFries.webm",
     "poster": "browser/previews/en/FILMHI/ABFries.png",
     "file": "english-overlay/FILMHI/ABFries.avi",
-    "sha256": "a0935620a9c205e0e66cbe8e1a2af8b1321050a026c4dcc4c2389c566756a380"
+    "sha256": "10d2c588aba84886cfe363dad5b330893e9fb137116abaff9741cfb85d5ec42f"
   },
   {
     "path": "FILMHI/ABHurry.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/turning-tide.webp",
     "preview": "browser/previews/en/FILMHI/ABHurry.webm",
     "poster": "browser/previews/en/FILMHI/ABHurry.png",
     "file": "english-overlay/FILMHI/ABHurry.avi",
-    "sha256": "2298f23bef74e16292582571b08a8e3290d5277b41982ab4a96a2ed4104d442f"
+    "sha256": "261d297b9f91bed2f7dea0e786b26b36082a62f2c9568d4eddd2ce65020b60c4"
   },
   {
     "path": "FILMHI/ABPRWund.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/word-travels.webp",
     "preview": "browser/previews/en/FILMHI/ABPRWund.webm",
     "poster": "browser/previews/en/FILMHI/ABPRWund.png",
     "file": "english-overlay/FILMHI/ABPRWund.avi",
-    "sha256": "be30c27119ae2f256a7ea31572316fa34668f51b38d145f634706c1651d59269"
+    "sha256": "7b1013a68f2b31a2665031324cef4c3bafb4bf285e6e1aae35dcf57682a7caa3"
   },
   {
     "path": "FILMLO/ABBBonly.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/pier-cafe.webp",
     "preview": "browser/previews/en/FILMLO/ABBBonly.webm",
     "poster": "browser/previews/en/FILMLO/ABBBonly.png",
     "file": "english-overlay/FILMLO/ABBBonly.avi",
-    "sha256": "3dfde1d14c21338e33947bb5709bb8391a7b223f03ff198d55794f6452e2b5b6"
+    "sha256": "5b6bb381567db33463f245f22bf19abbe19ecbd0803f2207e6eb7ca63d21cf89"
   },
   {
     "path": "FILMLO/ABCamper.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/dune-camp.webp",
     "preview": "browser/previews/en/FILMLO/ABCamper.webm",
     "poster": "browser/previews/en/FILMLO/ABCamper.png",
     "file": "english-overlay/FILMLO/ABCamper.avi",
-    "sha256": "c2df50a3798d2dbd8ab507a6ee9d1c5eb63cec0d85207eeda8556c2e15977905"
+    "sha256": "bc0bae187535bfea8651cfdb4c9f339b0f9dbc708789a08fe00965c37a322b6e"
   },
   {
     "path": "FILMLO/ABChalle.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/far-shore.webp",
     "preview": "browser/previews/en/FILMLO/ABChalle.webm",
     "poster": "browser/previews/en/FILMLO/ABChalle.png",
     "file": "english-overlay/FILMLO/ABChalle.avi",
-    "sha256": "6c6f380f97af3c154398c24108e1c6e80f5f04a0a87c6d8c5e56dfea5217b217"
+    "sha256": "7837b6909181e1134a0f64cc22ed3f67f16ccc1662f9bb94cd8d2872780c5dc2"
   },
   {
     "path": "FILMLO/ABFries.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/headland-light.webp",
     "preview": "browser/previews/en/FILMLO/ABFries.webm",
     "poster": "browser/previews/en/FILMLO/ABFries.png",
     "file": "english-overlay/FILMLO/ABFries.avi",
-    "sha256": "a0935620a9c205e0e66cbe8e1a2af8b1321050a026c4dcc4c2389c566756a380"
+    "sha256": "10d2c588aba84886cfe363dad5b330893e9fb137116abaff9741cfb85d5ec42f"
   },
   {
     "path": "FILMLO/ABHurry.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/turning-tide.webp",
     "preview": "browser/previews/en/FILMLO/ABHurry.webm",
     "poster": "browser/previews/en/FILMLO/ABHurry.png",
     "file": "english-overlay/FILMLO/ABHurry.avi",
-    "sha256": "2298f23bef74e16292582571b08a8e3290d5277b41982ab4a96a2ed4104d442f"
+    "sha256": "261d297b9f91bed2f7dea0e786b26b36082a62f2c9568d4eddd2ce65020b60c4"
   },
   {
     "path": "FILMLO/ABPRWund.avi",
     "kind": "avi",
     "status": "draft",
-    "method": "Original ending illustration with animated camera, Cinepak",
+    "method": "Original ending illustration with animated camera and scene audio, Cinepak and MS ADPCM",
     "edition": "English",
     "source": "art/word-travels.webp",
     "preview": "browser/previews/en/FILMLO/ABPRWund.webm",
     "poster": "browser/previews/en/FILMLO/ABPRWund.png",
     "file": "english-overlay/FILMLO/ABPRWund.avi",
-    "sha256": "be30c27119ae2f256a7ea31572316fa34668f51b38d145f634706c1651d59269"
+    "sha256": "7b1013a68f2b31a2665031324cef4c3bafb4bf285e6e1aae35dcf57682a7caa3"
   },
   {
     "path": "INSTALL.ICO",
@@ -9272,7 +9287,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB1.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB1.WAV",
-    "sha256": "27ce8779a4528705cab82c77fb1318b819a6cb00f999a7d050c8858b439113cf"
+    "sha256": "27a431502201f70096563fd64263abcbb4b03b0704bcafe51e218876af39ac8d"
   },
   {
     "path": "SPRACHE1/NEUGEB10.WAV",
@@ -9282,7 +9297,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB10.WAV",
-    "sha256": "1ad048786bb0b4ed9084d3408fdd76186d67075c77c7e2f01fa2bb7c95650694"
+    "sha256": "3488316a4ca69ab5f83ac9721dc65881071abc4c30a020c1ba9876bfa893c405"
   },
   {
     "path": "SPRACHE1/NEUGEB11.WAV",
@@ -9292,7 +9307,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB11.WAV",
-    "sha256": "0a729997cd05c92c30f31fa447139572fae33d002f20619470c4a8d20bdb8395"
+    "sha256": "e23a71cc0603a697eda9989a321abcf92caf8f0da1987d6e4fb94208cc2ba02c"
   },
   {
     "path": "SPRACHE1/NEUGEB12.WAV",
@@ -9302,7 +9317,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB12.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB12.WAV",
-    "sha256": "9dba3043d3daf71b8f22b4efa3964863f2466d24b4ddc4120073885a95805627"
+    "sha256": "022cccf2b470be864fdaeddc56f793fd669b2c003f52a4e45fc35d8da24da9cb"
   },
   {
     "path": "SPRACHE1/NEUGEB13.WAV",
@@ -9352,7 +9367,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB17.WAV",
-    "sha256": "9fd2944f00c1a3c98b96f41c99cb23c08b51197396f238b38410cc4eb71bdd4c"
+    "sha256": "fc53de191629cc652e7ae4d2ede2b20ad777dd9d5d7828765d3e21f03000ce25"
   },
   {
     "path": "SPRACHE1/NEUGEB18.WAV",
@@ -9362,7 +9377,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB18.WAV",
-    "sha256": "6f4b4fdb8624b76fdda680fe1a7566d17e285c7d35ed596541528734265cac0c"
+    "sha256": "c05c2573dc09f6d84859f5084cfaf0863d415657303e7a0327935a94bfde7836"
   },
   {
     "path": "SPRACHE1/NEUGEB2.WAV",
@@ -9372,7 +9387,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB2.WAV",
-    "sha256": "c790ac093f2018541be15923c51c27e69bd756711f6fbbc59be0fe762c587f54"
+    "sha256": "fcebcd47cd6955b4b0221c3051a4405a9f7ea9939a8be4360ed8dc6f8e828734"
   },
   {
     "path": "SPRACHE1/NEUGEB3.WAV",
@@ -9382,7 +9397,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB3.WAV",
-    "sha256": "33105dad1289264bad3490bc5aaf96d29f1a4d93aea37fed637e135aecb4249e"
+    "sha256": "99cdd5157a3e27c2ed2e7b38aaeda17a602ef7934c695708e7105f8e3ae513d8"
   },
   {
     "path": "SPRACHE1/NEUGEB4.WAV",
@@ -9392,7 +9407,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB4.WAV",
-    "sha256": "7fe8d5d523757aa4d8e9ce3030066964318e532b6d10fefee442274821c7a156"
+    "sha256": "71963572545e714fcea1c5571f4b9a8d6ec7d34da9e0b808470de17f6ff50000"
   },
   {
     "path": "SPRACHE1/NEUGEB5.WAV",
@@ -9402,7 +9417,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB5.WAV",
-    "sha256": "ffaab92e1b86c939b184661e7a9bc932cd2571453eae1d8bc204fdeec2be5fe6"
+    "sha256": "24705214d34961352594a13393fa7cf2041540d2760cac648a58d6efa11aaf5a"
   },
   {
     "path": "SPRACHE1/NEUGEB6.WAV",
@@ -9412,7 +9427,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB6.WAV",
-    "sha256": "4848bc82f57d49fcb37368e74d7078d3c6e67008fc94fd3d2d34b19b112ffb75"
+    "sha256": "37f4a61ae736e100ee4c8e49cb6851e6d2ab5a292bd34bf10339e4a61eacb4cb"
   },
   {
     "path": "SPRACHE1/NEUGEB7.WAV",
@@ -9422,7 +9437,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB7.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB7.WAV",
-    "sha256": "b200d198587b2b295ed4e6010a9cf3e5100846ea6835f45492302d229b17e5fa"
+    "sha256": "6f546638a046261cbd57640c53ac3c7737c44ac5161ed4748c46e8cfc71a48f2"
   },
   {
     "path": "SPRACHE1/NEUGEB8.WAV",
@@ -9432,7 +9447,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB8.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB8.WAV",
-    "sha256": "bbdbf6d1be274898350cb00367291124afd88a58ed8ff1287cfb15950d3ad459"
+    "sha256": "dd0d3fe88f49b76a18dab5a0f0f2a0fb44196291519da7e2e829737e62b0e72f"
   },
   {
     "path": "SPRACHE1/NEUGEB9.WAV",
@@ -9442,7 +9457,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB9.WAV",
-    "sha256": "d05ec899ef4d451e03c67f06920b70fb600a853e3c77ef5bd642eb4b97dd550b"
+    "sha256": "3172dd2f40fd9afe48ae0a554985a694e1489f024f1f96af0889f86188a6ed83"
   },
   {
     "path": "SPRACHE1/SAgeldwe.wav",
@@ -10362,7 +10377,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB1.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB1.WAV",
-    "sha256": "53d330cfd2e6fdbfbf4d7141597ce4229b0957a1b42a67d993939530cc227650"
+    "sha256": "81a84996993b6cf10dafe9194d9c3801adbbcdf9fd1e0c7f83b8d0c3daacba67"
   },
   {
     "path": "SPRACHE2/NEUGEB10.WAV",
@@ -10372,7 +10387,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB10.WAV",
-    "sha256": "2acc69946875768dea7685ccb3aadfcdee3d9d625175ef8c0c94e4381d28745b"
+    "sha256": "a083194726bc7c9a2a14dc7a100aa45e6851dcbec08d1ebae6e5be25a2c75dfa"
   },
   {
     "path": "SPRACHE2/NEUGEB11.WAV",
@@ -10382,7 +10397,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB11.WAV",
-    "sha256": "bb3ec99ded3819a767258fbf6b153a4064f490292d28670ec3c302312a4bf7c3"
+    "sha256": "94c29adbb87cf5db3c795ec1160d4ad18d89247938719766419f4b3fd025f4aa"
   },
   {
     "path": "SPRACHE2/NEUGEB12.WAV",
@@ -10392,7 +10407,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB12.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB12.WAV",
-    "sha256": "26a44affe21f1dde4b3c93c4bb33a81bc88e3a9fbb4aef02ac55366bf3aa083c"
+    "sha256": "bea3df4a18d93227b8d8e4254b159a8ebd821c34889ad50d38921a1602aee9ea"
   },
   {
     "path": "SPRACHE2/NEUGEB13.WAV",
@@ -10442,7 +10457,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB17.WAV",
-    "sha256": "beee0d3a432ec79d105fc53aedcda8612300910deb57b1e2dbdb954a51369bbb"
+    "sha256": "1fb7f143bfff3c4b7ea859acd6a3b0a59b610fe285bdf8b562207e2f73f8fbe3"
   },
   {
     "path": "SPRACHE2/NEUGEB18.WAV",
@@ -10452,7 +10467,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB18.WAV",
-    "sha256": "c84dd979afe94dd12f949a376bca439b871f94cca627e98007f4f14c981c21ef"
+    "sha256": "5cf5d7028b934cc5c92449a3f81238a546166e1355d60340cd2ba6fcc3e85e32"
   },
   {
     "path": "SPRACHE2/NEUGEB2.WAV",
@@ -10462,7 +10477,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB2.WAV",
-    "sha256": "89b13725870b933e7f760ff4a3ff7726cca5f6a2d56c1740240b6d8b69496294"
+    "sha256": "aca657ffa5c8732b8d786568e40b6dda4148acccc85a6932363274519a192210"
   },
   {
     "path": "SPRACHE2/NEUGEB3.WAV",
@@ -10472,7 +10487,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB3.WAV",
-    "sha256": "9190482f7da076f7206b2a074c88342a22c5cf6ccff27bd42049b883e01eadd0"
+    "sha256": "07eb57a523879550d84090e50fe23366bb5b3640dfba081649a6903273f3baec"
   },
   {
     "path": "SPRACHE2/NEUGEB4.WAV",
@@ -10482,7 +10497,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB4.WAV",
-    "sha256": "406fc05c44597b97556c195bb2bc1f0532dd44a8a2b95a11077ed61b127142d5"
+    "sha256": "05791400414c56a14e48dbbcbb763d4d6ca36f33943e6fc8d6eeecdbb75acfb5"
   },
   {
     "path": "SPRACHE2/NEUGEB5.WAV",
@@ -10492,7 +10507,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB5.WAV",
-    "sha256": "61391104e50ed6b5408efc7c0f84ff43714f126282a7d42bc71665ee78b6fd84"
+    "sha256": "3cd31d5eef0910eddb42efd67980efdd7291353022a4a4ed81bd64e0450008b3"
   },
   {
     "path": "SPRACHE2/NEUGEB6.WAV",
@@ -10502,7 +10517,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB6.WAV",
-    "sha256": "d4a3070011df366648120121bc61969d0fcdd9234423929c30b3fcec34e67860"
+    "sha256": "69aa816f648ca8a30287f67b867f0983151822d838074eac0116a90bd63ed0e7"
   },
   {
     "path": "SPRACHE2/NEUGEB7.WAV",
@@ -10512,7 +10527,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB7.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB7.WAV",
-    "sha256": "e9c48b4c47c381f2b0de8b7c2c8351c65c4af23234d5134ce56d645cf10e39ad"
+    "sha256": "b0f529865f23a1597f23717c9bf475fb9ba5acc855214fe532032cf25aa8c4c8"
   },
   {
     "path": "SPRACHE2/NEUGEB8.WAV",
@@ -10522,7 +10537,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB8.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB8.WAV",
-    "sha256": "a45f8dcaae5eba2f1beb757082f1b26952322dfdaf9a61da9fe7826d30a2ed4a"
+    "sha256": "439e9577c05eb54727d53cc09fb38d9a6efdba2306f5c48f6b81029f04556976"
   },
   {
     "path": "SPRACHE2/NEUGEB9.WAV",
@@ -10532,7 +10547,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB9.WAV",
-    "sha256": "bd83996bfad48f5067128ea84130001c9bb25acba2c9e4dbc2b3efb76880d4a9"
+    "sha256": "76ee9adba68b9e2536ab50f8b8d2a06e28c1cd9619aa47d6dfbd81a0a5a10ecd"
   },
   {
     "path": "SPRACHE2/OELPEST.WAV",
@@ -11272,7 +11287,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB1.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB1.WAV",
-    "sha256": "c54f45377d999198797f28c8ca7f6fd238b7a68b9e085fed6523e337b9aedaff"
+    "sha256": "02cbfb68ae760d3c6f96c3fa23fe7da5647ac71571b20ed6845b2d50244f4ffc"
   },
   {
     "path": "SPRACHE3/NEUGEB10.WAV",
@@ -11282,7 +11297,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB10.WAV",
-    "sha256": "d5270c248714fef0315a83f62476fa11f4188a4d7192fee5c7a5006d7f7d7f48"
+    "sha256": "6979fdf9189a1bc35c3351f3be81e1e10b8fc9244971baf93bcd492227af763a"
   },
   {
     "path": "SPRACHE3/NEUGEB11.WAV",
@@ -11292,7 +11307,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB11.WAV",
-    "sha256": "71aade3c3f4e560bb88911f8e5bbd0820ca1815cedf70d552b0d7c3d3e4a33a6"
+    "sha256": "3e6ab5f37ee2c5221bc160f0dac39c831654c4dfa6a0368c37357eb7cb84bedd"
   },
   {
     "path": "SPRACHE3/NEUGEB12.WAV",
@@ -11302,7 +11317,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB12.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB12.WAV",
-    "sha256": "1b6afc1769b1d6e62391f7638acfd4ee1b18573d475c2df6e52fc0f2c12f3a45"
+    "sha256": "c2ebd5018edaf336f90a497adafdaf5b39e6b7793ec89992b7c40462c3998eae"
   },
   {
     "path": "SPRACHE3/NEUGEB13.WAV",
@@ -11352,7 +11367,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB17.WAV",
-    "sha256": "6cbe451a8c696dd04b686f6bfe5552b89fd229ad9a2fbaf9a1c91b8482dbdeb1"
+    "sha256": "c8e938c4dcaa83789687d11ce003b2fd68259151a5d652fd642259454b84a665"
   },
   {
     "path": "SPRACHE3/NEUGEB18.WAV",
@@ -11362,7 +11377,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB18.WAV",
-    "sha256": "7963cd0494eff5d92ac4e158675eacb734dccf30aea9f2148d2a2671a64dcf88"
+    "sha256": "5927e07b2f883c18f8bba5f4f8cda92913d5acca78aaa66bad2af6522c05cc17"
   },
   {
     "path": "SPRACHE3/NEUGEB2.WAV",
@@ -11372,7 +11387,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB2.WAV",
-    "sha256": "536212680aa595557b624180c99ce064068e11695c234f95330fceec4d8d0fd3"
+    "sha256": "251401cc374feaa2e850717d607be4daf8dc7e79a098912970582b7c0063a69d"
   },
   {
     "path": "SPRACHE3/NEUGEB3.WAV",
@@ -11382,7 +11397,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB3.WAV",
-    "sha256": "e980d06fb589ac82e2ddbf189040b499487de4a58bb307dc5cae0687dcf9d5da"
+    "sha256": "161d9574883726d1fbb3de6860b52f5f64379fecb3185f785642812c3c0e9a7e"
   },
   {
     "path": "SPRACHE3/NEUGEB4.WAV",
@@ -11392,7 +11407,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB4.WAV",
-    "sha256": "d8901700efe6b877e30bc26dea6637e00e5525b3fb9e7601c0437eb163bc787c"
+    "sha256": "04cdf1e74e40cc014ebfa43d1ee9283e1296b26d9a65ddbf27ed5be88d003eaf"
   },
   {
     "path": "SPRACHE3/NEUGEB5.WAV",
@@ -11402,7 +11417,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB5.WAV",
-    "sha256": "5588b032e0231230b24164ee0b95ee25e74fcdd96f215cb7b03b7badfb02a0c0"
+    "sha256": "e2b0084dd4c9611c227a9792ae09863e7d439fa7ef19d297fd3ca342247ec05d"
   },
   {
     "path": "SPRACHE3/NEUGEB6.WAV",
@@ -11412,7 +11427,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB6.WAV",
-    "sha256": "8a1e89ff3eeb2d00ecc6607cde38f1e370f20e02a59045e0420a26815c1b5f2f"
+    "sha256": "54d380e6a84ab012e11632f8b3006e9f8cbb748c98da210053a5d17bdfefa6dd"
   },
   {
     "path": "SPRACHE3/NEUGEB7.WAV",
@@ -11422,7 +11437,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB7.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB7.WAV",
-    "sha256": "eb5311e3da76a685f6d66fbfd4df34dffb27239a04eb4b4bd400cdb3c1411763"
+    "sha256": "9742bc04df190ef973d70d68ba8b04c91727703dbb7bcdc6fe0e4f662ec7e518"
   },
   {
     "path": "SPRACHE3/NEUGEB8.WAV",
@@ -11432,7 +11447,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB8.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB8.WAV",
-    "sha256": "e38f8ccb5ac01fc41a32be2b3c24400848d54c9f74fe124c0c4a82a40809ed73"
+    "sha256": "69f5ab69898bf4c35d04ab07a77da70cd82dd46d020491c490ff0e4a93681607"
   },
   {
     "path": "SPRACHE3/NEUGEB9.WAV",
@@ -11442,7 +11457,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB9.WAV",
-    "sha256": "40dd845fb6513d99914054dd32d78ebbe5f0f823c0d7901e884c1a396a6d9559"
+    "sha256": "afc3f5584a29de667dc572bdd0b4373b6c61e0bcff1a50b8ec0adc8750d947c1"
   },
   {
     "path": "SPRACHE3/OELPEST.WAV",
@@ -12518,7 +12533,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE1/beugeb9.wav",
-    "sha256": "d05ec899ef4d451e03c67f06920b70fb600a853e3c77ef5bd642eb4b97dd550b"
+    "sha256": "3172dd2f40fd9afe48ae0a554985a694e1489f024f1f96af0889f86188a6ed83"
   },
   {
     "path": "SPRACHE1/strum.wav",

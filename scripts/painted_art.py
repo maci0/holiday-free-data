@@ -19,21 +19,21 @@ NEWS_SCENES = {
     "NHFLUG2": ("news-regional-airport", .5, .5),
     "NHFLUG3": ("news-island-airport-hub", .5, .5),
     "NHFLUG4": ("news-overseas-airport", .5, .5),
-    "NHVILLA1": ("news-pier-kiosk-east", .5, .5),
-    "NHVILLA": ("news-garden-inn-east", .5, .5),
-    "NHHOTEL4": ("news-market-hall-west", .5, .5),
-    "NHZOO": ("news-reef-pool-port", .5, .5),
-    "NHHOTEL2": ("news-sun-court-north", .5, .5),
-    "NHCLUB2": ("news-dune-cafe-port", .5, .5),
-    "NHBIGSTO": ("news-tour-office-port", .5, .5),
-    "NHHOTEL1": ("news-boat-house-north", .5, .5),
-    "NHCLUB1": ("news-garden-inn-port", .5, .5),
-    "NHHAFEN2": ("news-market-hall-hill", .5, .5),
-    "NHHOTEL3": ("news-sun-court-west", .5, .5),
-    "NHHAFEN1": ("news-tour-office-hill", .5, .5),
-    "NHWASSER": ("news-harbor-boathouse", .5, .5),
-    "NHGOURME": ("news-west-shipyard", .5, .5),
-    "NHCASINO": ("island-casino", .5, .5),
+    "NHVILLA1": ("news-mansion", .5, .5),
+    "NHVILLA": ("news-white-villa", .5, .5),
+    "NHHOTEL4": ("news-queens-resort", .5, .5),
+    "NHZOO": ("island-zoo", .5, .5),
+    "NHHOTEL2": ("news-kings-hotel", .5, .5),
+    "NHCLUB2": ("news-canopy-club", .5, .5),
+    "NHBIGSTO": ("news-shopping-centre", .5, .5),
+    "NHHOTEL1": ("news-deco-grand", .5, .5),
+    "NHCLUB1": ("news-marine-club", .5, .5),
+    "NHHAFEN2": ("news-grand-port", .5, .5),
+    "NHHOTEL3": ("news-paradise-hotel", .5, .5),
+    "NHHAFEN1": ("news-ferry-terminal", .5, .5),
+    "NHWASSER": ("news-water-park", .5, .5),
+    "NHGOURME": ("island-restaurant", .5, .5),
+    "NHCASINO": ("news-casino-pavilion", .5, .5),
     "GELD": ("island-accounts", .5, .6),
     "MSBIKINI": ("seaside-pageant", .5, .55),
     "POOLUNF": ("pool-emergency", .5, .55),
@@ -124,6 +124,98 @@ SCENES = OTHER_NEWS_SCENES | NEWS_SCENES | {
 } | {name.upper(): (filename, .5, .55) for name, filename in ENDING_SCENES.items()}
 
 START_BACKDROPS = {"START1", "STARTSZE", "STARTSZ1"}
+SPLASH_TITLES = {"TIT64X48", "TIT80X60", "TIT10X76", "TIT11X87", "TIT12X10"}
+SPLASH_TITLE_MASTER = "splash-title.webp"
+
+
+def splash_title_master(source: Image.Image) -> Image.Image:
+    width, height = 1448, 1086
+    center = width // 2
+    image = ImageOps.fit(source.convert("RGB"), (width, height), Image.Resampling.LANCZOS)
+    image = Image.blend(image, Image.new("RGB", image.size, "#102547"), .24)
+    shade = Image.new("L", image.size, 0)
+    ImageDraw.Draw(shade).ellipse((124, 289, 1324, 825), fill=154)
+    image.paste("#081b32", (0, 0, width, height), shade.filter(ImageFilter.GaussianBlur(73)))
+
+    # The enamel escutcheon leaves the aircraft and terminal visible above it.
+    plate = Image.new("L", image.size)
+    contour = [
+        (226, 504), (252, 495), (278, 458), (330, 431), (434, 408), (575, 400),
+        (638, 384), (676, 361), (724, 354), (772, 361), (810, 384), (873, 400),
+        (1014, 408), (1118, 431), (1170, 458), (1196, 495), (1222, 504),
+        (1200, 526), (1190, 604), (1153, 641), (1076, 672), (979, 695),
+        (855, 705), (788, 721), (750, 743), (724, 748), (698, 743), (660, 721),
+        (593, 705), (469, 695), (372, 672), (295, 641), (258, 604), (248, 526),
+    ]
+    ImageDraw.Draw(plate).polygon(contour, fill=255)
+    shadow = Image.new("L", image.size)
+    shadow.paste(plate.crop((0, 0, width, height-18)), (0, 18))
+    image.paste("#081013", (0, 0, width, height), shadow.filter(ImageFilter.GaussianBlur(17)))
+    for radius, color in ((25, "#132135"), (19, "#9d5e2c"), (15, "#f6d98e"),
+                          (11, "#563126"), (7, "#d5a753"), (3, "#101b2e")):
+        image.paste(color, (0, 0, width, height), plate.filter(ImageFilter.MaxFilter(radius)))
+    glass = ImageOps.colorize(Image.linear_gradient("L"), "#21445b", "#08162b", "#101e36")
+    glass = glass.resize((width, 395), Image.Resampling.BICUBIC)
+    enamel = Image.new("RGB", image.size, "#08162b")
+    enamel.paste(glass, (0, 354))
+    image.paste(enamel, (0, 0), plate)
+
+    draw = ImageDraw.Draw(image)
+    for y in (436, 669):
+        span = 375 if y == 436 else 295
+        draw.line((center-span, y, center+span, y), fill="#77583e", width=2)
+        draw.line((center-span+34, y+2, center+span-34, y+2), fill="#e9b66a", width=1)
+    for sign in (-1, 1):
+        for index, sweep in enumerate((20, 15, 10)):
+            x = center + sign * (250 + index * 13)
+            y = 625 + index * 9
+            draw.line(((x, y), (x+sign*30, y-3), (x+sign*67, y-sweep),
+                       (x+sign*80, y-sweep-3)), fill="#a97844", width=3)
+            draw.line(((x, y-2), (x+sign*30, y-5), (x+sign*67, y-sweep-2),
+                       (x+sign*80, y-sweep-5)), fill="#ebc78a", width=1)
+        for x, y in ((337, 536), (468, 689)):
+            px = center + sign * (center-x)
+            draw.polygon(((px-5, y), (px, y-5), (px+5, y), (px, y+5)), fill="#ebbe76")
+
+    # The brass inset is a sun over a small island with a leaning palm.
+    for radius, color in ((71, "#10192a"), (66, "#d4a85b"), (62, "#f9db95"),
+                          (59, "#713f2e"), (55, "#233c4a")):
+        draw.ellipse((center-radius, 359-radius, center+radius, 359+radius), fill=color)
+    draw.ellipse((center-31, 325, center+32, 388), fill="#dc8d47")
+    draw.arc((center-31, 325, center+32, 388), 181, 336, fill="#fff1ab", width=4)
+    draw.polygon([(center+x, y) for x, y in ((-46,378),(-35,371),(-11,368),
+        (2,370),(19,363),(39,369),(48,377),(36,384),(-34,385))], fill="#122d37")
+    draw.line([(center+x, y) for x,y in ((14,371),(10,351),(3,334),(-5,324))],
+              fill="#122d37", width=7)
+    for frond in (
+        ((-5,326),(-13,314),(-27,312),(-37,317)),
+        ((-5,326),(-18,321),(-31,325),(-34,333)),
+        ((-5,326),(-5,309),(5,305),(15,310)),
+        ((-5,326),(4,314),(20,314),(28,319)),
+        ((-5,326),(8,323),(19,329),(22,339)),
+    ):
+        draw.line([(center+x,y) for x,y in frond], fill="#122d37", width=5, joint="curve")
+    for y, span in ((391, 38), (398, 29)):
+        draw.line((center-span,y,center+span,y), fill="#e9bd78", width=2)
+
+    lettering = Image.new("L", image.size)
+    letter = ImageDraw.Draw(lettering)
+    holiday = ImageFont.truetype("DejaVuSerif-BoldItalic.ttf", 154)
+    letter.text((center-12, 525), "Holiday", font=holiday, anchor="mm", fill=255)
+    island = ImageFont.truetype("DejaVuSans-Bold.ttf", 58)
+    letter.text((center+2, 638), "I S L A N D", font=island, anchor="mm", fill=255)
+    deep = Image.new("L", image.size)
+    deep.paste(lettering.crop((0, 0, width-5, height-10)), (5, 10))
+    for mask, radius, color in ((deep, 19, "#0a1422"), (deep, 13, "#634027"),
+                                (deep, 7, "#173147"), (lettering, 11, "#0b1323"),
+                                (lettering, 7, "#9e672e"), (lettering, 3, "#ffdc89")):
+        image.paste(color, (0, 0, width, height), mask.filter(ImageFilter.MaxFilter(radius)))
+    for top, bottom, dark in ((440, 607, "#c48843"), (608, 678, "#b87536")):
+        gradient = ImageOps.colorize(Image.linear_gradient("L"), "#fff9dc", dark, "#ffda84")
+        gradient = gradient.resize((width, bottom-top), Image.Resampling.BICUBIC)
+        image.paste(gradient, (0, top), lettering.crop((0, top, width, bottom)))
+    return image
+
 
 def start_backdrop(size: tuple[int, int], source: Image.Image, scenarios: bool) -> Image.Image:
     # The visible client is 500 pixels wide. START draws its first centered label at y=60.
@@ -190,8 +282,12 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
         path = art / "resort-bay.webp"
         with Image.open(path) as source:
             return start_backdrop(size, source.convert("RGB"), name != "START1"), path
+    if name in SPLASH_TITLES:
+        path = art / SPLASH_TITLE_MASTER
+        with Image.open(path) as source:
+            return ImageOps.fit(source.convert("RGB"), size, Image.Resampling.LANCZOS), path
     scene = SCENES.get(name)
-    if name.startswith(("BCK","TIT")):
+    if name.startswith("BCK"):
         scene = ("airstrip", .88, .43)
     if not scene or min(size) < 64:
         return None
@@ -203,8 +299,6 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
         im = fit_panel(image, size, centering=(x, y))
     else:
         im = ImageOps.fit(image, size, Image.Resampling.LANCZOS, centering=(x, y))
-    if name.startswith("TIT"):
-        im = ImageEnhance.Brightness(im).enhance(.57)
     return im,path
 
 

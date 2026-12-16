@@ -4,7 +4,9 @@ At [8927c6e](https://github.com/maci0/holiday-free-data/commit/8927c6e5), all 1,
 
 ## What to tackle next
 
-1. **Cinematics** can use the current AVI player. For repeatable builds, teach [`movie()`](scripts/build.py#L539) to accept rendered frame sequences. Start with one news clip and check both `FILMHI` and `FILMLO` in game before animating the remaining scenes. The 62 AVI files share 29 source illustrations.
+The [side-by-side review](COMPARISON.md) records reference coverage, changes and outstanding differences for both editions.
+
+1. **Cinematics** can use the current AVI player. For repeatable builds, teach [`movie()`](scripts/build.py) to accept rendered frame sequences. Start with one news clip and check both `FILMHI` and `FILMLO` in game before animating the remaining scenes. The 62 AVI files share 29 source illustrations. [Scene soundtracks](scripts/film_sound.py) now cover 26 news and ending clips in both film sizes.
 2. **UI** now has new toolbar faces, pressed states, panel artwork and chart backgrounds. Repeat the finance checks on Win32 HD once the Wine issue below is resolved. Check the TV and auction windows at 4K.
 3. **HD map** now offers [1×](screenshots/hd-bay-4k-en.png) and [2×](screenshots/hd-map-2x-4k-en.png) at 4K. Check animated sprites and placement previews in busy saves, including the edges of the window.
 

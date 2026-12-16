@@ -71,11 +71,17 @@ Under Wine, the installed Win32 WaveMix DLL played all 78 files into an isolated
 
 Run `python3 scripts/check.py --decode-video` to verify cue coverage, distinct PCM, format, duration, level bounds, endpoints and the hammer’s silent lead-in. Each trigger still plays the same take. The variations are within the sound files. Random take selection would require game code.
 
+## Film soundtracks
+
+The [film mixer](scripts/film_sound.py) scores 26 three-second scenes. Both film banks use 22,050 Hz mono MS ADPCM. The browser plays Opus. The mix varies with the scene, from the departing ferry’s horn to the diver’s bubbles and tennis rally. The two `ABKING` clips retain their silence and the introductions keep their existing scores.
+
+The checker compares the two banks and verifies levels, fades, duration and agreement between the native and browser mixes. Wine MCI played the German high-resolution diving clip and the English low-resolution camping ending through to completion with captured audio. Other scenes still need in-game playback checks.
+
 ## News and auction voices
 
 Each language has three fictional presenters. The [scripts and 24 kHz mono FLAC masters](speech/) cover 271 German paths and 280 English paths. Nine English CD aliases and four `PYARAMID.WAV` slots play the same takes as their canonical filenames.
 
-Opening reports vary by facility. Auction calls distinguish upcoming sales, open bidding and results. The transcript review prompted retakes for the Stonehenge and piranha bulletins and the German closing call.
+Opening reports name all 18 facilities. Fourteen reports needed retakes in both languages across three presenters after comparing the pictures, scripts and captions. The four airport reports kept their recordings. Auction calls distinguish upcoming sales, open bidding and results. The transcript review also prompted retakes for the Stonehenge and piranha bulletins and the German closing call.
 
 The presenter references came from voice descriptions using [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3). The dialogue masters use those references with [Qwen3-TTS Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3). Both checkpoints carry Apache-2.0 licenses. The pack dedicates the dialogue text and recordings under [CC0](LICENSE).
 
