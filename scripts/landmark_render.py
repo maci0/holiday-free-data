@@ -299,7 +299,8 @@ class Model:
         faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
         self.solid(mat, points, faces, m, part=part)
 
-    def loft(self, mat: str, rings, m: Matrix = IDENTITY, smooth: bool = True) -> None:
+    def loft(self, mat: str, rings, m: Matrix = IDENTITY, smooth: bool = True,
+             part: str | None = None) -> None:
         """Closed surface through rings of equal vertex count, capped at both ends."""
         count = len(rings[0])
         points = [p for ring in rings for p in ring]
@@ -308,7 +309,7 @@ class Model:
             for i in range(count):
                 j = (i + 1) % count
                 faces.append((r * count + i, r * count + j, (r + 1) * count + j, (r + 1) * count + i))
-        self.solid(mat, points, faces, m, smooth)
+        self.solid(mat, points, faces, m, smooth, part)
 
     def taper(self, mat: str, lo, hi, top_scale: tuple[float, float], m: Matrix = IDENTITY) -> None:
         """Box whose top face shrinks about its centre."""
@@ -837,66 +838,258 @@ def eiffel(model: Model) -> None:
 
 
 def liberty(model: Model) -> None:
-    material("granite-dressed", "#c9bfac", rough=.76, vary=.19, grain=1.4)
-    material("liberty-copper", "#75b5a3", rough=.59, metal=.21, vary=.22, grain=1.51)
-    weather_surface("liberty-copper", "#4c897b", .84, .51, .065)
+    material("liberty-stone", "#ae9b80", rough=.83, vary=.15, grain=1.15, blocks=1.65)
+    material("liberty-dressed", "#bfb099", rough=.78, vary=.12, grain=1.6)
+    material("liberty-recess", "#4d463e", rough=.88, vary=.14, grain=1.2)
+    material("liberty-copper", "#71aa91", rough=.61, metal=.24, vary=.12, grain=1.05)
+    material("liberty-trim", "#5c9382", rough=.58, metal=.26, vary=.1, grain=1.23)
+    material("liberty-lettering", "#467162", rough=.64, metal=.15, vary=.08)
+    material("liberty-glazing", "#263e36", rough=.48, metal=.07, vary=.1)
+    material("liberty-gilt", "#e9ad39", rough=.31, metal=.68, vary=.16, grain=2.8)
+    weather_surface("liberty-stone", "#786c52", .65, .28, .08)
+    weather_surface("liberty-copper", "#3f7364", .46, .31, .026)
     plinth(model, 23, "lawn")
-    # A low granite podium leaves the copper figure prominent on the island map.
-    model.box("granite", (-17.6, -17.6, TOP), (17.6, 17.6, TOP + 4.1))
-    model.box("granite-dressed", (-17.8, -17.8, TOP + 3.83), (17.8, 17.8, TOP + 4.36))
-    model.box("plaza", (-17.2, -17.2, TOP + 4.32), (17.2, 17.2, TOP + 4.49))
-    model.box("granite-dressed", (-8.9, -8.9, TOP + 4.49), (8.9, 8.9, TOP + 5.18))
+    liberty_pedestal(model)
+    statue(model, TOP + 27.12)
+    sculpture = model.finish({"liberty-stone": .11, "liberty-dressed": .095, "granite": .075, "coping": .065})
+    drapery = sculpture["liberty-garment"]
+    weld = drapery.modifiers.new("Join sleeves to garment", "REMESH")
+    assert isinstance(weld, bpy.types.RemeshModifier)
+    weld.mode = "VOXEL"
+    weld.voxel_size = .115
+    weld.use_smooth_shade = True
+    smooth = drapery.modifiers.new("Smooth copper joins", "SMOOTH")
+    assert isinstance(smooth, bpy.types.SmoothModifier)
+    smooth.factor = .83
+    smooth.iterations = 5
+
+
+def liberty_pedestal(model: Model) -> None:
+    stone, trim, recess = "liberty-stone", "liberty-dressed", "liberty-recess"
+    base_turn = Matrix.Rotation(math.radians(8), 4, "Z")
+    courses = (
+        (18.15, 0, .73), (17.9, .73, 1.23), (16.9, 1.23, 1.82),
+        (15.63, 1.82, 2.41), (14.34, 2.41, 3.04), (13.15, 3.04, 3.67),
+        (11.97, 3.67, 4.38), (11.18, 4.38, 5.31),
+    )
+    for half, low, high in courses:
+        mat = trim if low in (.73, 3.67, 4.38) else stone
+        model.box(mat, (-half, -half, TOP + low), (half, half, TOP + high), base_turn)
+    model.taper(stone, (-11.12, -11.12, TOP + 5.31), (11.12, 11.12, TOP + 17.73),
+                (.73, .73), base_turn)
+    for half, low, high in (
+        (8.42, 17.51, 18.12), (8.71, 18.12, 18.61), (8.26, 18.61, 22.4),
+        (8.55, 22.32, 22.79), (9.02, 22.79, 23.26), (9.3, 23.26, 23.99),
+        (8.88, 23.99, 24.77), (8.71, 24.77, 25.19), (7.72, 25.19, 26.43),
+        (8.33, 26.43, 27.14),
+    ):
+        mat = stone if low in (18.61, 23.99, 25.19) else trim
+        model.box(mat, (-half, -half, TOP + low), (half, half, TOP + high), base_turn)
     for face in range(4):
-        turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
-        model.box("granite-dressed", (17.39, -17.7, TOP + .27), (17.79, 17.7, TOP + .52), turn)
-        for index in range(11):
-            y = -16.2 + 3.24 * index
-            model.box("paving", (17.53, y, TOP + .56), (17.66, y + .082, TOP + 3.82), turn)
-    for step in range(8):
-        end = 22.6 - .63 * step
-        model.box("granite", (17.26, -3.8, TOP), (end, 3.8, TOP + (.54 * step + .54)))
+        turn = base_turn @ Matrix.Rotation(face * math.pi / 2, 4, "Z")
+        for y in (-5.54, -2.77, 0, 2.77, 5.54):
+            arch = [(y - .72, TOP + 19.02), (y + .72, TOP + 19.02)]
+            arch.extend((y + .72 * math.cos(k * math.pi / 12), TOP + 21.14 + .72 * math.sin(k * math.pi / 12))
+                        for k in range(13))
+            window = turn @ Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+            model.prism(recess, arch, 8.24, 8.29, window)
+            model.box(trim, (8.2, y - .91, TOP + 18.91), (8.53, y + .91, TOP + 19.07), turn)
+        for y in (-7.0, -4.15, -1.39, 1.39, 4.15, 7.0):
+            model.box(trim, (8.21, y - .27, TOP + 18.55), (8.59, y + .27, TOP + 22.4), turn)
+            for low, high in ((18.57, 18.76), (22.08, 22.39)):
+                model.box(trim, (8.2, y - .36, TOP + low), (8.69, y + .36, TOP + high), turn)
+        for y in (-8.48, 8.48):
+            model.beam(trim, (10.98, y, TOP + 5.45), (8.18, y * .76, TOP + 17.15),
+                       1.12, turn, depth=.46)
+        for y in (-6.6, 0, 6.6):
+            model.box(trim, (8.82, y - 1.15, TOP + 24.01), (9.12, y + 1.15, TOP + 24.65), turn)
+        for y in (-3.64, 3.64):
+            model.box(trim, (11.03, y - .55, TOP + 5.22), (11.45, y + .55, TOP + 5.96), turn)
+    model.box(recess, (10.55, -1.13, TOP + 5.25), (11.12, 1.13, TOP + 8.1), base_turn)
+    model.box(trim, (10.36, -1.56, TOP + 8.1), (11.24, 1.56, TOP + 8.41), base_turn)
+    for side in (-1, 1):
+        y = side * 2.68
+        model.box(trim, (10.35, y - .42, TOP + 5.23), (11.32, y + .42, TOP + 6.08), base_turn)
+    for step in range(13):
+        end = 21.85 - .86 * step
+        height = TOP + .403 * (step + 1)
+        model.box(trim, (10.6, -2.63, TOP), (end, 2.63, height), base_turn)
+        for side in (-1, 1):
+            y = side * 2.69
+            model.box(stone, (10.6, y - .24, TOP), (end - .12, y + .24, height + .12), base_turn)
     for side in (-1, 1):
         for x in (-19.5, 18.9):
             planting(model, x, side * 19.5, 1.08)
-        lantern(model, 21, side * 5.2, TOP)
-    statue(model, TOP + 5.12)
-    model.finish({"granite": .12, "granite-dressed": .08, "coping": .065})
+        lantern(model, 21, side * 4.4, TOP)
+
+
+def liberty_head(model: Model, m: Matrix) -> None:
+    jade, trim, glass = "liberty-copper", "liberty-trim", "liberty-glazing"
+    head_pose = (m @ Matrix.Translation((-.31, -.34, 21.22)) @ Matrix.Rotation(math.radians(3), 4, "Z")
+                 @ Matrix.Rotation(math.radians(-15), 4, "Y"))
+    head = head_pose @ Matrix.Diagonal((1.08, 1.13, 1.12, 1)) @ Matrix.Translation((0, 0, -21.22))
+    ray_pose = head_pose @ Matrix.Translation((0, 0, -21.22))
+    contour = (
+        (20.27, .50, .55, -.11), (20.62, .57, .58, -.07), (20.81, .70, .63, .025),
+        (21.02, .82, .73, .053), (21.32, .87, .846, .038), (21.66, .905, .945, .032),
+        (22.05, .879, .938, .035), (22.47, .878, .906, .014), (22.76, .854, .86, -.016),
+        (23.03, .74, .74, -.19), (23.29, .47, .51, -.20), (23.38, .10, .10, -.22),
+    )
+
+    def face_relief(y: float, z: float) -> float:
+        nose = .217 * math.exp(-((z - 21.81) / .384)**2 - (y / .17)**2)
+        nose += .182 * math.exp(-((z - 21.60) / .153)**2 - (y / .193)**2)
+        nose += .102 * math.exp(-((z - 21.55) / .107)**2 - ((abs(y) - .145) / .10)**2)
+        nose -= .027 * math.exp(-((z - 21.51) / .041)**2 - ((abs(y) - .112) / .058)**2)
+        eye_x = (abs(y) - .439) / .252
+        eye_center = 21.988 + .031 * eye_x
+        envelope = max(0., 1 - eye_x**2)
+        eye = -.073 * math.exp(-((z - eye_center) / .153)**2 - eye_x**4)
+        eye += .129 * envelope**.62 * math.exp(-((z - eye_center) / (.047 + .060 * envelope))**2)
+        eye += .029 * envelope * math.exp(-((z - eye_center - .071 * envelope) / .028)**2)
+        eye -= .022 * envelope * math.exp(-((z - eye_center - .100 * envelope) / .029)**2)
+        eye += .022 * envelope * math.exp(-((z - eye_center + .065 * envelope) / .038)**2)
+        eye -= .021 * math.exp(-((z - eye_center - .002) / .047)**2 - ((abs(y) - .419) / .055)**2)
+        brow_height = 22.155 + .06 * math.exp(-((abs(y) - .43) / .18)**2)
+        brow = .069 * math.exp(-((z - brow_height) / .116)**2 - ((abs(y) - .435) / .285)**2)
+        cheek = .10 * math.exp(-((z - 21.65) / .277)**2 - ((abs(y) - .64) / .24)**2)
+        lips = .098 * math.exp(-((z - 21.273) / .076)**2 - (y / .332)**4)
+        lips += .092 * math.exp(-((z - 21.157) / .085)**2 - (y / .285)**4)
+        lips -= .036 * math.exp(-((z - 21.218) / .033)**2 - (y / .363)**4)
+        chin = .054 * math.exp(-((z - 20.947) / .169)**2 - (y / .367)**2)
+        return nose + eye + brow + cheek + lips + chin
+
+    rings = []
+    for i, (low, high) in enumerate(pairwise(contour)):
+        p0 = Vector(contour[max(0, i - 1)][1:])
+        p1, p2 = Vector(low[1:]), Vector(high[1:])
+        p3 = Vector(contour[min(len(contour) - 1, i + 2)][1:])
+        for j in range(12):
+            t = j / 12
+            h = low[0] + (high[0] - low[0]) * t
+            rx, ry, cx = .5 * (2 * p1 + (p2 - p0) * t
+                               + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t**2
+                               + (-p0 + 3 * p1 - 3 * p2 + p3) * t**3)
+            ring = []
+            for k in range(176):
+                angle = k * math.tau / 176
+                cos = math.cos(angle)
+                y = ry * math.sin(angle)
+                # A flatter front carries planar cheeks into the rounded temples.
+                x = cx + rx * math.copysign(abs(cos)**.77, cos) + face_relief(y, h) * max(0, cos)**.85
+                ring.append((x, y, h))
+            rings.append(ring)
+    model.loft(jade, rings, head)
+    for side in (-1, 1):
+        sphere(model, jade, (-.02, side * .933, 21.48), (.214, .116, .288), head)
+        sphere(model, trim, (.11, side * 1.006, 21.54), (.064, .039, .109), head)
+
+        # Broad, center-parted rolls sweep across the forehead into ribbed temple locks.
+        points = []
+        faces = []
+        segments, strands = 27, 100
+        for i in range(segments + 1):
+            v = i / segments
+            for j in range(strands + 1):
+                u = j / strands
+                z_low = 22.78 - .59 * math.sin(u * math.pi / 2)**.78 + .028 * math.sin(9 * u)
+                z_high = 23.20 - .32 * u**2
+                z = z_low + v * (z_high - z_low)
+                y = side * (.012 + .976 * u + .13 * math.sin(v * math.pi) * u**1.8)
+                relief = math.sin(v * math.pi)**.68
+                ribbing = .014 * math.cos(math.tau * (13 * u + .39 * math.sin(v * 4 + u * 4) + .22 * math.sin(11 * u)))
+                x = .86 - .74 * u**2.6 - .24 * v + relief * (.185 + ribbing)
+                points.append((x, y, z))
+        stride = strands + 1
+        for i in range(segments):
+            for j in range(strands):
+                index = i * stride + j
+                quad = (index, index + 1, index + stride + 1, index + stride)
+                faces.append(quad if side == 1 else quad[::-1])
+        model.solid(jade, points, faces, head, True)
+        for j in range(6):
+            offset = j * .104
+            liberty_arm(model, jade, [
+                ((.37 - offset, side * .976, 22.64 + offset * .14), .111, .129),
+                ((.24 - offset, side * 1.103, 22.29), .133, .143),
+                ((.02 - offset, side * 1.136, 21.98 - offset * .21), .142, .132),
+                ((-.12 - offset, side * 1.029, 21.65 - offset * .47), .131, .135),
+                ((-.34 - offset, side * .988, 21.23 - offset * .49), .13, .135),
+                ((-.44 - offset, side * 1.011, 20.88 - offset * .32), .112, .118),
+                ((-.54 - offset, side * .91, 20.67 + offset * .03), .054, .074),
+            ], head, drapery=.033)
+    sphere(model, jade, (-.65, 0, 22.18), (.58, .856, 1.105), head)
+    sphere(model, jade, (-.96, 0, 21.43), (.42, .64, .54), head)
+
+    # The oval gallery has twenty-five recessed panes under its overhanging cornice.
+    crown = head @ Matrix.Translation((-.28, 0, 23.015)) @ Matrix.Diagonal((.89, 1.04, .90, 1))
+    for profile in (
+        ((-.042, 1.02), (.024, 1.115), (.087, 1.148), (.128, 1.138), (.151, 1.127)),
+        ((.469, 1.145), (.489, 1.175), (.533, 1.186), (.578, 1.17), (.621, 1.12),
+         (.718, .999), (.815, .873), (.906, .722), (.967, .528), (1.002, .31), (1.021, .065)),
+    ):
+        rings = [[(radius * math.cos(t), radius * math.sin(t), z)
+                  for t in (k * math.tau / 120 for k in range(120))] for z, radius in profile]
+        model.loft(jade, rings, crown)
+    model.frustum(glass, (0, 0), .15, .495, 1.081, 1.114, 72, crown)
+    for k in range(25):
+        mullion = crown @ Matrix.Rotation(math.tau * (k + .5) / 25, 4, "Z")
+        model.beam(jade, (1.102, 0, .129), (1.167, 0, .51), .085, mullion)
+    for k, length in enumerate((2.75, 3.16, 3.67, 3.86, 3.62, 3.13, 2.72)):
+        angle = math.radians(-81 + 27 * k)
+        ray = ray_pose @ Matrix.Translation((-.70, 0, 23.25)) @ Matrix.Rotation(angle, 4, "X")
+        base, shoulder = .92, 1.39
+        model.solid(jade, [(-.135, -.205, base), (.11, 0, base), (-.135, .205, base), (-.26, 0, base),
+                           (-.19, -.29, shoulder), (.135, 0, shoulder), (-.19, .29, shoulder), (-.31, 0, shoulder),
+                           (-.38, .02, length)],
+                    [(3, 2, 1, 0), (0, 1, 5, 4), (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7),
+                     (4, 5, 8), (5, 6, 8), (6, 7, 8), (7, 4, 8)], ray)
 
 
 def statue(model: Model, z: float) -> None:
-    m = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(math.radians(42), 4, "Z") @ Matrix.Diagonal((3.8, 3.8, 3.44, 1))
+    m = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(math.radians(27), 4, "Z") @ Matrix.Diagonal((3.33, 3.33, 2.635, 1))
     jade = "liberty-copper"
     profile = (
-        (.4, 2.47, 2.91, -.15, .09), (1.25, 2.53, 2.95, -.18, -.03), (3.5, 2.45, 2.65, -.26, -.19),
-        (6.5, 2.11, 2.48, -.11, -.25), (9, 1.93, 2.33, .06, -.2), (11.5, 1.67, 2.01, .16, -.02),
-        (13.5, 1.56, 1.97, .08, .13), (15.35, 1.49, 2.05, -.06, .17), (17.1, 1.64, 2.22, -.02, .13),
-        (18.4, 1.53, 2.45, -.15, -.09), (19.15, 1.25, 2.16, -.29, -.23),
-        (19.66, .75, 1.01, -.34, -.33), (20.26, .61, .58, -.31, -.32),
+        (.20, 2.2, 2.45, -.17, .14), (.77, 2.31, 2.52, -.19, .04), (2.3, 2.28, 2.48, -.17, -.09),
+        (4.65, 2.18, 2.36, -.12, -.24), (7.1, 2.1, 2.17, -.03, -.29), (9.4, 1.89, 2.11, .15, -.23),
+        (11.6, 1.73, 1.97, .18, -.03), (13.4, 1.49, 1.85, .11, .18), (15.2, 1.4, 1.86, .01, .24),
+        (17.1, 1.6, 2.06, .02, .13), (18.4, 1.42, 2.25, -.12, -.15), (19.1, 1.16, 1.93, -.28, -.28),
+        (19.62, .74, .93, -.30, -.35), (20.83, .53, .6, -.31, -.32),
     )
-    # Vertical folds follow the weight-bearing leg. The mantle gathers at the tablet shoulder.
+    # The stance opens over the forward foot, with a diagonal sweep from shoulder to hip.
     rings = []
-    folds = ((-2.68,.14,.23), (-2.02,.21,.13), (-1.3,.25,.19), (-.63,.15,.11),
-             (-.16,.23,.14), (.39,.16,.13), (.98,.22,.14), (1.66,.25,.13), (2.24,.17,.16), (2.8,.16,.17))
+    skirt = ((-2.91, .24, .17), (-2.24, .26, .16), (-1.58, .19, .17), (-.98, .27, .14),
+             (-.59, .16, .10), (-.25, .31, .14), (.30, .36, .16), (.84, .28, .14),
+             (1.28, .18, .12), (1.79, .30, .19), (2.35, .21, .15), (2.77, .18, .16))
+    mantle = ((8.45, .115, .36, .9), (10.7, .22, .43, .05), (12.4, .11, .26, -.7),
+              (13.45, .185, .40, .01), (15.82, .23, .46, -.6), (17.22, .09, .31, .6))
     for low, high in pairwise(profile):
-        steps = math.ceil((high[0]-low[0])*8)
+        steps = math.ceil((high[0] - low[0]) * 10)
         for j in range(steps):
-            h, rx, ry, cx, cy = (a+(b-a)*j/steps for a, b in zip(low, high, strict=True))
+            h, rx, ry, cx, cy = (a + (b - a) * j / steps for a, b in zip(low, high, strict=True))
             ring = []
-            for i in range(128):
-                t = i*math.tau/128-math.pi
-                longitudinal = 0.0
-                for angle, depth, width in folds:
-                    drift = .022*h*(math.sin(angle*2.1)+.3)-.22*math.sin(h*.24+angle)
-                    offset = math.remainder(t-angle-drift, math.tau)
-                    longitudinal += depth*(math.exp(-(offset/width)**2) - .36*math.exp(-((offset-.13)/(width*.58))**2))
-                # Sweeps cross the waist from the back of the raised sleeve to the opposite hip.
-                sag = h-2.8*math.sin(t)-.72*math.cos(t*2)
-                mantle = math.exp(-((sag-14.95)/4.5)**4)*(.34+.66*max(0, math.cos(t)))
-                drape = 1 + (longitudinal-.041)*max(.12, 1-h/24) + mantle*(.08+.078*math.sin(sag*4.6-t))
-                hem = .15*math.sin(t*5+.35)+.09*math.sin(t*11)
-                ring.append((cx+rx*drape*math.cos(t), cy+ry*drape*math.sin(t), h+hem*math.exp(-h*.44)))
+            for i in range(168):
+                t = i * math.tau / 168 - math.pi
+                folds = 0.0
+                for angle, depth, width in skirt:
+                    drift = .038 * h * math.sin(angle * 1.8) - .15 * math.sin(h * .31 + angle * 1.9)
+                    offset = math.remainder(t - angle - drift, math.tau)
+                    folds += depth * (math.exp(-(offset / width)**2) - .49 * math.exp(-((offset - width) / (.60 * width))**2))
+                folds *= min(1., max(.12, (16.3 - h) / 13))
+                diagonal = h - 2.88 * math.sin(t) - .6 * math.cos(2 * t)
+                mantle_weight = (.38 + .62 * max(0., math.cos(t))) * min(1., max(0., (20.1 - h) / 2))
+                for level, depth, width, sweep in mantle:
+                    offset = diagonal - level + .66 * math.sin(2 * t + sweep) + sweep * .54 * math.sin(t)
+                    gather = (.42 + .58 * math.exp(-(math.remainder(t - sweep, math.tau) / 1.34)**2))
+                    folds += mantle_weight * gather * depth * (math.exp(-(offset / width)**2)
+                                                              - .38 * math.exp(-((offset + width) / (width * .84))**2))
+                shoulder = 18.98 + .27 * math.sin(t) - .81 * math.cos(t) + .23 * math.cos(2 * t)
+                folds += .10 * math.exp(-((h - shoulder) / .19)**2) + .067 * math.exp(-((h - shoulder + .44) / .19)**2)
+                hem = (.17 * math.sin(t * 5 + .35) + .105 * math.sin(t * 11) + .18 * max(0, math.cos(t - .29)))
+                factor = 1 + folds - .052
+                ring.append((cx + rx * factor * math.cos(t), cy + ry * factor * math.sin(t), h + hem * math.exp(-h * .56)))
             rings.append(ring)
-    model.loft(jade, rings, m)
+    model.loft(jade, rings, m, part="liberty-garment")
 
     sphere(model, jade, (1.72, .91, .34), (1.11, .48, .36), m)
     for i in range(5):
@@ -908,108 +1101,126 @@ def statue(model: Model, z: float) -> None:
             model.beam("copperdark", (.36*math.cos(a), .22*math.sin(a), 0),
                        (.36*math.cos(b), .22*math.sin(b), 0), .092, link)
 
-    # Face relief keeps the nose, cheeks, brow and jaw on one continuous surface.
-    head = m @ Matrix.Translation((-.3, -.3, 0)) @ Matrix.Rotation(math.radians(4), 4, "Z")
-    rings = []
-    contour = ((20.1, .52, .56, -.035), (20.51, .61, .67, .05), (20.72, .8, .77, .12),
-               (21.04, .93, .96, .08), (21.52, .98, 1.02, .06), (22.02, .92, .98, .04),
-               (22.5, .89, .94, -.02), (22.92, .82, .83, -.04), (23.15, .36, .42, -.1))
-    for lo, hi in pairwise(contour):
-        for j in range(7):
-            h, rx, ry, cx = (a+(b-a)*j/7 for a, b in zip(lo, hi, strict=True))
-            ring = []
-            for i in range(96):
-                t = i*math.tau/96-math.pi
-                y = ry*math.sin(t)
-                nose = .32*math.exp(-((h-21.68)/.44)**2-(y/.163)**2)
-                nose += .18*math.exp(-((h-21.56)/.149)**2-(y/.27)**2)
-                eyes = math.exp(-((h-21.94)/.17)**2-((abs(y)-.45)/.23)**2)
-                cheeks = math.exp(-((h-21.51)/.28)**2-((abs(y)-.58)/.29)**2)
-                lips = .085*math.exp(-((h-21.11)/.096)**2-(y/.31)**4)
-                x = cx+rx*math.cos(t)+(nose-.14*eyes+.08*cheeks+lips)*max(0, math.cos(t))**2
-                ring.append((x, y, h))
-            rings.append(ring)
-    model.loft(jade, rings, head)
-    for side in (-1, 1):
-        sphere(model, jade, (.05, side*1.02, 21.39), (.25, .18, .38), head)
-        sphere(model, "copperdark", (.82, side*.445, 21.93), (.058, .191, .045), head)
-        sculpted_tube(model, jade, [((.97, side*.186, 22.03), .08, .07), ((.91, side*.43, 22.14), .095, .092),
-                                    ((.79, side*.69, 22.095), .077, .074)], head)
-        for k in range(6):
-            sculpted_tube(model, jade, [((-.72+k*.129, side*.84, 22.86), .128, .086),
-                                        ((-.9+k*.123, side*(.95+.014*k), 22.1), .139, .13),
-                                        ((-1.04+k*.11, side*(.87+.035*k), 21.02+.07*k), .114, .108)], head)
-    sphere(model, "copperdark", (.998, 0, 21.105), (.037, .292, .037), head)
-    sphere(model, jade, (-.68, 0, 22.18), (.63, .86, 1.1), head)
-    model.frustum(jade, (-.045, 0), 22.48, 22.63, 1.21, 1.29, 48, head)
-    model.frustum(jade, (-.045, 0), 22.63, 23.16, 1.196, 1.14, 48, head)
-    model.frustum(jade, (-.045, 0), 23.15, 23.27, 1.14, 1.08, 48, head)
-    for k in range(25):
-        arc = head @ Matrix.Rotation(math.tau*k/25, 4, "Z")
-        model.box("copperdark", (1.145, -.084, 22.67), (1.21, .084, 23.04), arc)
-    for k, length in enumerate((3.05, 3.27, 3.6, 3.86, 3.63, 3.21, 3.01)):
-        angle = math.radians(-78+26*k)
-        ray = head @ Matrix.Translation((-.51, 0, 22.64)) @ Matrix.Rotation(angle, 4, "X")
-        model.solid(jade, [(-.115, -.34, .74), (.115, -.34, .74), (.115, .34, .74), (-.115, .34, .74),
-                            (-.25, 0, length)], [(3, 2, 1, 0), (0, 1, 4), (1, 2, 4), (2, 3, 4), (3, 0, 4)], ray)
+    liberty_head(model, m)
+    liberty_arm(model, jade, [
+        ((-.14, -1.45, 18.47), .93, .83), ((.03, -1.93, 18.98), .96, .82),
+        ((.20, -2.35, 19.73), .81, .75), ((.43, -2.58, 20.61), .67, .62),
+        ((.62, -2.76, 21.46), .553, .534), ((.76, -2.82, 21.93), .524, .51),
+    ], m, drapery=.094, part="liberty-garment")
+    liberty_arm(model, jade, [
+        ((.61, -2.75, 21.45), .49, .485), ((.76, -2.82, 21.94), .529, .504),
+        ((.81, -2.88, 22.73), .562, .513), ((.77, -2.94, 23.55), .482, .437),
+        ((.68, -2.98, 24.63), .396, .35), ((.58, -2.99, 25.40), .335, .315),
+        ((.58, -2.99, 25.79), .354, .335),
+    ], m, part="liberty-garment")
+    liberty_torch(model, m @ Matrix.Translation((.62, -2.98, 0)))
 
-    sculpted_tube(model, jade, [((-.07,-1.75,18.33),.98,.94), ((.1,-2.35,18.98),1.02,.9),
-                               ((.41,-3.04,19.8),.8,.78), ((.71,-3.52,20.56),.714,.672),
-                               ((.83,-3.79,21.55),.571,.54), ((1.09,-3.87,22.16),.5,.427)], m)
-    sculpted_tube(model, jade, [((1.02,-3.82,21.78),.491,.48), ((1.06,-3.91,22.68),.483,.45),
-                               ((1.08,-4.13,23.63),.45,.39), ((1.08,-4.27,24.52),.36,.34),
-                               ((1.1,-4.37,25.12),.325,.295), ((1.13,-4.42,25.64),.34,.31)], m)
-    wrist = m @ Matrix.Translation((1.11, -4.4, 0))
-    sphere(model, jade, (.0, .0, 25.79), (.45, .47, .57), wrist)
-    for j in range(4):
-        sphere(model, jade, (.31, -.245+j*.145, 25.76+.086*math.sin(j*.8)), (.192, .095, .294), wrist)
-    sphere(model, jade, (.225, .31, 25.72), (.22, .15, .37), wrist)
-    for lo, hi, r0, r1 in ((25.5,27.18,.249,.289), (27.18,27.36,.38,.41), (27.36,27.93,.41,.674),
-                           (27.93,28.36,.674,.97), (28.36,28.47,1.035,1.04), (28.47,28.63,1.04,.93)):
-        model.frustum(jade, (0, 0), lo, hi, r0, r1, 32, wrist)
-    for k in range(11):
-        angle = math.tau*k/11
-        model.beam("gold", (.53*math.cos(angle), .53*math.sin(angle), 27.63),
-                   (.91*math.cos(angle), .91*math.sin(angle), 28.34), .095, wrist)
-    flame = []
-    for h, x, y, r in ((28.57,0,0,.63), (28.87,.04,-.02,.88), (29.26,.04,.03,.91),
-                       (29.68,-.03,.18,.74), (30.12,-.03,.17,.61), (30.61,.14,-.04,.35),
-                       (31.03,.28,-.26,.19), (31.28,.26,-.4,.025)):
-        flame.append([(x+r*math.cos(t)*(1+.14*math.sin(5*t+h)), y+r*math.sin(t)*(1+.16*math.cos(5*t+h)), h)
-                      for t in (i*math.tau/64 for i in range(64))])
-    model.loft("flame", flame, wrist)
-
-    sculpted_tube(model, jade, [((-.14,1.87,18.75),.82,.81), ((-.02,2.64,18.41),.851,.84),
-                               ((.03,3.23,17.63),.732,.71), ((.54,3.73,16.35),.633,.66),
-                               ((1.08,3.94,15.5),.63,.59), ((1.59,3.91,15.24),.51,.49),
-                               ((2.07,3.77,15.41),.401,.397), ((2.29,3.64,15.58),.343,.33)], m)
-    sphere(model, jade, (2.33,3.61,15.75), (.33,.427,.287),m)
-    tablet = m @ Matrix.Translation((1.29, 2.62, 17.71)) @ Matrix.Rotation(-.245, 4, "Y") @ Matrix.Rotation(.24, 4, "X")
+    liberty_arm(model, jade, [
+        ((-.24, 1.55, 18.62), .75, .747), ((-.06, 2.23, 18.51), .84, .8),
+        ((.12, 2.75, 17.82), .732, .695), ((.45, 3.11, 16.59), .633, .58),
+        ((.89, 3.29, 15.46), .62, .55), ((1.54, 3.26, 15.29), .49, .44),
+        ((2.04, 3.2, 15.46), .381, .358), ((2.28, 3.14, 15.64), .329, .321),
+    ], m, drapery=.085, part="liberty-garment")
+    sphere(model, jade, (2.31, 3.15, 15.79), (.31, .398, .289), m)
+    tablet = m @ Matrix.Translation((1.38, 2.23, 17.76)) @ Matrix.Rotation(-.21, 4, "Y") @ Matrix.Rotation(.31, 4, "X")
     book = tablet @ Matrix.Rotation(-math.pi/2, 4, "Y")
-    model.prism(jade, [(-2,-1.02),(1.64,-1.02),(2.02,-.73),(2.02,.73),(1.64,1.02),(-2,1.02)],
-                -.32,.32,book)
-    model.box("copperdark", (.313,-.79,-1.54), (.338,.79,1.76), tablet)
-    for side in (-1,1):
-        model.beam(jade, (.347,side*.78,-1.55), (.347,side*.78,1.68), .083, tablet)
+    model.prism(jade, [(-2.02, -1.02), (1.62, -1.02), (1.72, -.77), (2.05, -.66),
+                      (2.05, .66), (1.72, .77), (1.62, 1.02), (-2.02, 1.02)],
+                -.22, .22, book)
+    model.box("liberty-trim", (.208, -.86, -1.87), (.244, .86, 1.55), tablet)
     for k in range(4):
-        y = 3.39+.164*k
+        y = 2.85 + .155 * k
         reach = .16*math.sin((k+.5)*math.pi/4)
         sculpted_tube(model,jade,[((2.31,y,15.65),.1,.104),((2.48+reach,y,15.89),.092,.098),
                                   ((2.43+reach,y,16.15+reach),.072,.073)],m)
-    sphere(model,jade,(2.44,3.92,15.91),(.191,.13,.237),m)
-    for level, line, size in ((.58, "JULY IV", .29), (.14, "MDCCLXXVI", .218)):
+    sphere(model, jade, (2.4, 3.52, 15.95), (.19, .126, .243), m)
+    for level, line, size in ((.63, "JULY IV", .36), (.09, "MDCCLXXVI", .274)):
         lettering = bpy.data.curves.new("tablet inscription", "FONT")
         assert isinstance(lettering, bpy.types.TextCurve)
         lettering.body = line
         lettering.align_x = "CENTER"
         lettering.size = size
-        lettering.extrude = .009
-        lettering.materials.append(MATERIALS[jade])
+        lettering.extrude = .017
+        lettering.bevel_depth = .006
+        lettering.materials.append(MATERIALS["liberty-lettering"])
         inscription = bpy.data.objects.new("tablet inscription", lettering)
-        inscription.matrix_world = tablet @ Matrix(((0, 0, 1, .352), (1, 0, 0, 0), (0, 1, 0, level), (0, 0, 0, 1)))
+        inscription.matrix_world = tablet @ Matrix(((0, 0, 1, .246), (1, 0, 0, 0), (0, 1, 0, level), (0, 0, 0, 1)))
         scene = bpy.context.scene
         assert scene is not None
         scene.collection.objects.link(inscription)
+
+
+def liberty_arm(model: Model, mat: str, sections, m: Matrix, drapery: float = 0.,
+                part: str | None = None) -> None:
+    extended = [sections[0], *sections, sections[-1]]
+    interpolated = []
+    for i in range(1, len(extended) - 2):
+        previous, low, high, following = extended[i - 1:i + 3]
+        points = [Vector((*centre, width, depth)) for centre, width, depth in (previous, low, high, following)]
+        p0, p1, p2, p3 = points
+        for step in range(7):
+            t = step / 7
+            interpolated.append(.5 * ((2 * p1) + (-p0 + p2) * t
+                                       + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t ** 2
+                                       + (-p0 + 3 * p1 - 3 * p2 + p3) * t ** 3))
+    centre, width, depth = sections[-1]
+    interpolated.append(Vector((*centre, width, depth)))
+    rings = []
+    for i, (x, y, z, width, depth) in enumerate(interpolated):
+        start = interpolated[max(0, i - 1)].to_3d()
+        end = interpolated[min(len(interpolated) - 1, i + 1)].to_3d()
+        frame = (end - start).to_track_quat("Z", "Y").to_matrix()
+        ring = []
+        for k in range(56):
+            angle = math.tau * k / 56
+            twist = angle + z * .3
+            folds = drapery * (.48 * math.cos(5 * twist) + .29 * math.cos(8 * twist + .7) + .23 * math.cos(z * 7 + angle))
+            ring.append(Vector((x, y, z)) + frame @ Vector(((width + folds) * math.cos(angle),
+                                                          (depth + folds) * math.sin(angle), 0)))
+        rings.append(ring)
+    model.loft(mat, rings, m, part=part)
+
+
+def liberty_torch(model: Model, wrist: Matrix) -> None:
+    jade, trim, gilt = "liberty-copper", "liberty-trim", "liberty-gilt"
+    sphere(model, jade, (-.018, .003, 25.94), (.381, .405, .48), wrist)
+    for j in range(4):
+        y = -.224 + j * .13
+        liberty_arm(model, jade, [
+            ((.125, y, 25.71), .093, .094), ((.295, y, 25.85), .094, .095),
+            ((.326, y + .015, 26.04), .086, .087), ((.239, y + .02, 26.127), .068, .074),
+        ], wrist)
+    sphere(model, jade, (.215, .285, 26.065), (.155, .117, .295), wrist)
+    for lo, hi, low, high, mat in (
+        (25.52, 27.16, .204, .243, trim), (26.36, 26.47, .254, .269, jade),
+        (27.04, 27.17, .29, .307, jade), (27.15, 27.31, .306, .335, trim),
+        (27.3, 27.59, .335, .449, jade), (27.58, 28.13, .449, .735, jade),
+        (28.1, 28.21, .735, .798, trim), (28.2, 28.29, .848, .851, jade),
+        (28.29, 28.4, .851, .823, trim), (28.39, 28.48, .827, .801, jade),
+    ):
+        model.frustum(mat, (0, 0), lo, hi, low, high, 40, wrist)
+    for k in range(14):
+        angle = math.tau * k / 14
+        rot = wrist @ Matrix.Rotation(angle, 4, "Z")
+        model.beam(trim, (.403, 0, 27.47), (.716, 0, 28.13), .058, rot)
+        model.beam(gilt, (.412, 0, 27.52), (.727, 0, 28.12), .033, rot)
+    flame = []
+    profile = ((28.44, 0, 0, .57), (28.68, .012, -.035, .647), (29.02, .026, .009, .655),
+               (29.46, -.06, .11, .57), (29.86, -.08, .12, .47), (30.31, .04, .032, .33),
+               (30.67, .23, -.095, .205), (30.96, .26, -.27, .12), (31.25, .235, -.43, .012))
+    for low, high in pairwise(profile):
+        for j in range(6):
+            h, x, y, r = (a + (b - a) * j / 6 for a, b in zip(low, high, strict=True))
+            ring = []
+            for k in range(80):
+                t = k * math.tau / 80
+                radius = r * (1 + .13 * math.sin(5 * t + h * 1.85) + .095 * math.cos(3 * t - h * .7))
+                ring.append((x + radius * math.cos(t), y + radius * math.sin(t), h))
+            flame.append(ring)
+    model.loft(gilt, flame, wrist)
+    sculpted_tube(model, gilt, [((-.29, -.26, 28.77), .281, .252), ((-.45, -.32, 29.08), .225, .188),
+                                ((-.57, -.29, 29.56), .16, .123), ((-.55, -.26, 29.93), .088, .075),
+                                ((-.42, -.22, 30.17), .018, .02)], wrist)
 
 
 @cache
@@ -1759,9 +1970,11 @@ def setup(samples: int = SAMPLES) -> None:
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"
-    scene.view_settings.view_transform = "AgX"  # ty: ignore[invalid-assignment]  # OCIO profile.
-    scene.view_settings.look = "AgX - Medium High Contrast"  # ty: ignore[invalid-assignment]  # OCIO look.
-    scene.view_settings.exposure = .28
+    view_settings = scene.view_settings
+    assert view_settings is not None
+    view_settings.view_transform = "AgX"  # ty: ignore[invalid-assignment]  # OCIO profile.
+    view_settings.look = "AgX - Medium High Contrast"  # ty: ignore[invalid-assignment]  # OCIO look.
+    view_settings.exposure = .28
     world = bpy.data.worlds.new("sky")
     if not world.node_tree:
         world.use_nodes = True
@@ -1978,7 +2191,7 @@ def render(kind: int, path: Path, samples: int = LANDMARK_SAMPLES) -> None:
     }[kind]
     transform = Matrix.Diagonal((xy, xy, z, 1))
     for obj in scene.objects:
-        if obj.type == "MESH":
+        if obj.type in {"MESH", "FONT"}:
             obj.matrix_world = transform @ obj.matrix_world
     render_frame(path)
 

@@ -19,6 +19,6 @@ Upkeep
 Capacity
 places
 Rate
-Revenue
+Income
 Close
 Build

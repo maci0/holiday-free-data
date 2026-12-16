@@ -1,4 +1,6 @@
-"""Edition-independent film durations and native replacement frame rates."""
+"""Film durations, shot boundaries, and native replacement frame rates."""
+
+from typing import Literal, overload
 
 # Original high-bank runtimes, rounded to the nearest second.
 _SECONDS = {
@@ -11,7 +13,28 @@ _SECONDS = {
 }
 
 
-def duration(name: str) -> int:
+ENGLISH_SUNFLOW_SHOTS = {
+    "estuary": 0.,
+    "sailing": 4.25,
+    "reef": 9.,
+    "lagoon": 14.8,
+    "terrace": 20.6,
+    "ferry": 24.85,
+    "coastal_title": 29.1,
+}
+
+
+@overload
+def duration(name: str, *, english: Literal[False] = False) -> int: ...
+
+
+@overload
+def duration(name: str, *, english: bool) -> float: ...
+
+
+def duration(name: str, *, english: bool = False) -> float:
+    if name == "sunflow" and english:
+        return 34.6
     return _SECONDS[name]
 
 

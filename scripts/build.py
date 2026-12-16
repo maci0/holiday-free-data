@@ -8,6 +8,7 @@ import random
 import subprocess
 import struct
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from tempfile import TemporaryDirectory
 import wave
 from typing import TypedDict, NotRequired
@@ -40,6 +41,9 @@ from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_wind
 from film_action import prepare_plate, render_action as render_painted_film
 from film_water_action import WATER_FILMS, render_action as render_water_film
 from film_camera import frame as frame_film
+from cinema_frames import artwork_timeline, cinema_frames, cinema_insert_frames, frame_index
+from cinema_shots import INSERTS, shots as cinema_shots
+from film_intro_score import intro_audio
 from film_timing import duration as film_duration, frame_rate as film_frame_rate
 from film_sound import SCENES as FILM_SOUND_SCENES, soundtrack as film_soundtrack
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
@@ -573,26 +577,30 @@ BROWSER_FILM_AUDIO = ("-c:a", "libopus", "-b:a", "96k")
 
 def movie_method(name: str, illustrated: bool) -> str:
     if name in {"sunflow", "titel"}:
-        setting = "coastal" if name == "sunflow" else "airstrip"
-        return f"Original multishot animated {setting} scene and soundtrack, Cinepak and MS ADPCM"
+        return "Blender cinematic and original score, Cinepak and MS ADPCM"
     if name in ENDING_SCENES:
         action = "Original multishot animated ending scene"
     elif illustrated:
         action = "Original multishot animated news scene"
     else:
         action = "Original animated coastal scene"
+    if name in INSERTS:
+        action += " with a Blender cutaway"
     if name in FILM_SOUND_SCENES:
         return f"{action} and scene audio, Cinepak and MS ADPCM"
     return f"{action}, Cinepak"
 
 
-def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str) -> Path | None:
+def movie(
+    path: Path, preview: Path, size: tuple[int, int], key: int, title: str, *, english: bool = False,
+) -> Path | None:
     # Cinepak's 4x4 blocks require whole dimensions.
     w,h = (max(4,(n+3)//4*4) for n in size)
     name = path.stem.lower()
     intro = name in {"sunflow", "titel"}
     fps = film_frame_rate(name, path.parent.name)
-    duration = film_duration(name)
+    duration = film_duration(name, english=english)
+    frame_count = round(fps * duration)
     if intro:
         font = ImageFont.truetype("DejaVuSerif-Bold.ttf", h // 14)
         shade = Image.new("L", (1, h))
@@ -605,7 +613,10 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
             draw.line((center + side * 9, line, center + side * w // 5, line), fill=SAND)
         draw.polygon(((center - 4, line), (center, line - 4), (center + 4, line), (center, line + 4)), fill=SAND)
         draw.text((center, h * .90), title, font=font, anchor="mm", fill="#fff4d1", stroke_width=1, stroke_fill=INK)
-        title_start, title_fade = (17.6, 1.3) if name == "sunflow" else (33., 1.7)
+        title_start, _ = cinema_shots(name, english=english)[-1]
+        title_fade = 1.3 if name == "sunflow" else 1.7
+        if name == "sunflow" and not english:
+            title_start += .1
         shade = shade.resize((w, h))
 
     scene_name = {
@@ -627,7 +638,8 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     scene = painting(scene_name, (w * 2, h * 2), ART) if scene_name else None
     background, master = scene if scene else (None, None)
     if intro:
-        master = ART / ("resort-bay.webp" if name == "sunflow" else "airstrip.webp")
+        _, first_shot = cinema_shots(name, english=english)[0]
+        master = ART / "cinema" / f"{first_shot}.webp"
     elif background is not None:
         prepare_plate(background, name)
     assert intro or background is not None, name
@@ -643,10 +655,8 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
         ]
         sound = Path(temp) / "scene.wav"
         if intro:
-            from film_intro_action import intro_audio, render_action as render_intro_film
-
-            pcm = intro_audio(name)
-            assert len(pcm) == MUSIC_RATE * 4 * duration, name
+            pcm = intro_audio(name, english=english)
+            assert len(pcm) == 4 * round(MUSIC_RATE * duration), name
             with wave.open(str(sound), "wb") as writer:
                 writer.setparams((2, 2, MUSIC_RATE, 0, "NONE", "not compressed"))
                 writer.writeframes(pcm)
@@ -659,18 +669,23 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
             web_audio = BROWSER_FILM_AUDIO + ("-ac", "1")
         native = Path(temp) / path.name if native_audio else path
         arguments.extend((*video, *native_audio, str(native), *web, *web_audio, str(preview.with_suffix(".webm"))))
-        poster_frame = round((title_start + title_fade + .5) * fps) if intro else fps
-        with subprocess.Popen(arguments, stdin=subprocess.PIPE) as encoder:
+        if intro:
+            poster_frame = round((title_start + title_fade + .5) * fps)
+            frames = cinema_frames(ART, name, (w, h), fps, frame_count, english=english)
+        else:
+            poster_frame = fps
+            if insert := INSERTS.get(name):
+                begin, end = (frame_index(time, fps) for time in insert)
+                poster_frame = (begin + end) // 2
+            frames = cinema_insert_frames(ART, name, (w, h), fps, frame_count)
+        with closing(frames), subprocess.Popen(arguments, stdin=subprocess.PIPE) as encoder:
             assert encoder.stdin is not None
             try:
-                for i in range(fps * duration):
+                for i, image in enumerate(frames):
                     seconds = i / fps
-                    progress = i / (fps * duration - 1)
-                    if intro:
-                        plate = Image.new("RGB", (w * 2, h * 2))
-                        render_intro_film(plate, name, progress)
-                        im = plate.resize((w, h), Image.Resampling.LANCZOS)
-                        if seconds >= title_start:
+                    if image is not None:
+                        im = image
+                        if intro and seconds >= title_start:
                             fade = min(1., (seconds - title_start) / title_fade)
                             alpha = round(255 * fade * fade * (3 - 2 * fade))
                             im = Image.composite(dusk, im, shade.point(lambda level: level * alpha // 255))
@@ -678,11 +693,12 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
                     else:
                         assert background is not None
                         plate = background.copy()
+                        progress = i / (frame_count - 1)
                         if name in WATER_FILMS:
                             render_water_film(plate, name, progress)
                         else:
                             render_painted_film(plate, name, progress)
-                        im = frame_film(plate, (w, h), name, seconds, duration)
+                        im = frame_film(plate, (w, h), name, seconds, int(duration))
                     if i == poster_frame:
                         poster = im.copy()
                         poster.thumbnail((320, 220), Image.Resampling.LANCZOS)
@@ -1124,7 +1140,11 @@ def build(entry: Entry) -> dict[str, object]:
         row["method"] = f"Original arrangement · {score.title}"
     elif kind == "avi":
         w,h = entry["size"]
-        master = movie(path,preview,(w,h),key,(english.CLIPS if en else CLIPS)[name])
+        master = movie(path, preview, (w, h), key, (english.CLIPS if en else CLIPS)[name], english=en)
+        if name in {"sunflow", "titel"}:
+            row["introShots"] = artwork_timeline(name, english=en)
+        elif name in INSERTS:
+            row["insert"] = list(INSERTS[name])
         if master is not None:
             row["source"] = master.relative_to(ROOT).as_posix()
         row["preview"] = preview.with_suffix(".webm").relative_to(ROOT).as_posix()

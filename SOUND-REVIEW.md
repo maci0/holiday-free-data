@@ -75,7 +75,9 @@ Run `python3 scripts/check.py --decode-video` to verify cue coverage, distinct P
 
 The [film mixer](scripts/film_sound.py) scores 26 reports and endings with seven musical themes. Timed effects include the departing ferry’s horn, the diver’s bubbles, racket impacts and the campground fire. A second listening pass prompted softer crowd voices and less regular pulses in the fire, rain, paper and cloth sounds. The two `ABKING` clips are silent.
 
-[Separate opening scores](scripts/film_intro_score.py) follow the reef and runway sequences for 23 and 41 seconds. The exporter mixes both to mono for the game and browser. Both game banks use 22,050 Hz MS ADPCM. The browser plays Opus. The [checker](scripts/check.py) compares the banks and verifies levels, fades, duration and agreement between the native and browser mixes. See [film timing](COMPARISON.md#film-timing) for edition differences.
+The [opening scores](scripts/film_intro_score.py) follow the 23-second German and 34.6-second English reef films and the 41-second runway film. The English dive filters the melody under reef crackle and bubbles. Surf and seabirds bring the full arrangement back as the windsurfer comes into view.
+
+The exporter mixes the stereo scores to mono. Both game banks use 22,050 Hz MS ADPCM. The browser plays Opus. Standalone Blender shots are silent. The [checker](scripts/check.py) compares the banks and verifies levels, fades, duration and agreement between the native and browser mixes. See [film timing](COMPARISON.md#film-timing) for edition differences.
 
 ## Music
 

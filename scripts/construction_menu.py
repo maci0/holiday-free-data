@@ -7,7 +7,7 @@ from airfield_art import AIRFIELD_TIERS
 from building_art import SURF_RENTAL, footprints
 from control_art import bevel, navigation_icon, panel_badge, scaled_bounds, surface
 from main_toolbar import gradient, inlay, title_bar
-from terrain_art import MATERIAL_COLORS, land_material
+from terrain_art import land_material
 
 MODE_CHOICES = (
     (0,1,2,13,15), (53,54), (3,4,5,19,20,25,61,71), (21,22,57,59,63),
@@ -75,27 +75,33 @@ def build_menu_table() -> list[str]:
 def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     rows = bounds(*size)
     w, h = size
-    menu = surface(size, scale)
-    light = gradient(menu.size, "#ece1c7", "#d2bd97", "#b49b73")
-    menu = Image.blend(menu, light, .52)
+    ivory = gradient((w*scale, h*scale), "#fff5d9", "#e5d3ac", "#bca073")
+    grain = ImageOps.colorize(surface(size, scale).convert("L"), "#685037", "#fff7de")
+    menu = Image.blend(ivory, grain, .22)
     draw = ImageDraw.Draw(menu)
+    for inset, shade in enumerate(("#423525", "#c39860", "#fff1c6")):
+        draw.rectangle(scaled_bounds((inset, 15+inset, w-1-inset, h-1-inset), scale),
+                       outline=shade, width=scale)
     for index in (8, 9, 11, 12):
         left, top, right, bottom = rows[index]
         draw.rectangle(scaled_bounds((left-2, top-2, right+2, bottom+2), scale),
-                       fill="#c6af89", outline="#f2e2bc", width=scale)
-        draw.rectangle(scaled_bounds((left-1, top-1, right+1, bottom+1), scale), outline="#665641", width=scale)
-    title = title_bar((w-16,16),scale).convert("L")
-    menu.paste(ImageOps.colorize(title, "#142d24", "#f9dfa4", "#43614c", midpoint=112), (16*scale,0))
-    for y, shade in ((16, "#e8cda0"), (17, "#8b7351"), (h-3, "#e0cba3"), (h-2, "#8d7251")):
-        draw.rectangle(scaled_bounds((1, y, w-2, y), scale), fill=shade)
-    # The game repaints each row with black or white ink on the same backing.
+                       fill="#fff0c7", outline="#967246", width=scale)
+        draw.rectangle(scaled_bounds((left-1, top-1, right+1, bottom+1), scale),
+                       fill="#5b472e")
+    title = title_bar((w-16, 16), scale).convert("L")
+    menu.paste(ImageOps.colorize(title, "#0b211b", "#edce8e", "#2c4f3d", midpoint=112), (16*scale, 0))
+    draw.rectangle(scaled_bounds((0, 16, w-1, 16), scale), fill="#9d794a")
+    draw.rectangle(scaled_bounds((2, 17, w-3, 17), scale), fill="#ffe6ac")
     left, top, right, bottom = rows[8]
-    draw.rectangle(scaled_bounds(rows[8], scale), fill="#787769")
+    draw.rectangle(scaled_bounds(rows[8], scale), fill="#707a66")
+    # Match row luminance for the black and white glyphs.
     for row, y in enumerate(range(top+2, bottom, 15)):
-        draw.rectangle(scaled_bounds((left, y, right, min(y+14, bottom)), scale),
-                       fill="#7d7662" if row % 2 == 0 else "#6e7a68")
+        floor = min(y+14, bottom)
+        draw.rectangle(scaled_bounds((left, y, right, floor), scale),
+                       fill="#71796c" if row % 2 == 0 else "#817558")
+        draw.rectangle(scaled_bounds((left, floor, right, floor), scale), fill="#676d59")
     left, top, right, bottom = rows[11]
-    label = gradient(((right-left+1)*scale, (bottom-top+1)*scale), "#455347", "#374a3e", "#2d3c31")
+    label = gradient(((right-left+1)*scale, (bottom-top+1)*scale), "#294d40", "#234133", "#172d25")
     menu.paste(label, (left*scale, top*scale))
     for index, icon in ((9, "cabin"), (12, "ledger")):
         left,_,right,_ = rows[index]
@@ -108,24 +114,28 @@ def build_menu_bitmap(size: tuple[int,int], scale: int = 1) -> Image.Image:
     left,top,right,bottom = rows[12]
     paper_width = (right-left+1)*scale
     papers = (
-        gradient((paper_width, 15*scale), "#e9dcc0", "#e3d3b6", "#dac6a6"),
-        gradient((paper_width, 15*scale), "#f8eed9", "#f0e5cb", "#eadcbf"),
+        gradient((paper_width, 15*scale), "#f6ead0", "#f4e6c7", "#e8d5ad"),
+        gradient((paper_width, 15*scale), "#fff7e1", "#f5e9ce", "#eee1c2"),
     )
     for row in range(7):
         y = top+1+15*row
         menu.paste(papers[row % 2], (left*scale, y*scale))
-        draw.rectangle(scaled_bounds((left+1, y+14, right-1, y+14), scale), fill="#ceb38c")
+        draw.rectangle(scaled_bounds((left+1, y+14, right-1, y+14), scale), fill="#b6a07a")
     horizon = top + 108
     if h == 252:
         # The tall layout has an unused panel below the seven native price rows.
         with Image.open(Path(__file__).resolve().parents[1] / "art/headland-light.webp") as light:
             print_size = ((right-left+1)*scale, (bottom-horizon+1)*scale)
             coast = ImageOps.fit(light.convert("L"), print_size, Image.Resampling.LANCZOS, centering=(.5,.18))
-        menu.paste(ImageOps.colorize(coast, "#513722", "#fff2c6", "#bb9568", midpoint=129),
-                   (left*scale, horizon*scale))
-        draw.rectangle(scaled_bounds((left, horizon, right, bottom), scale), outline="#976f47", width=scale)
-        draw.rectangle(scaled_bounds((left+1, horizon+1, right-1, bottom-1), scale), outline="#e9ca94",
-                       width=max(1, scale//2))
+        print_ink = ImageOps.colorize(coast, "#21362c", "#ffe9b8", "#9b8862", midpoint=141)
+        menu.paste(print_ink, (left*scale, horizon*scale))
+        for inset, shade in enumerate(("#4e5139", "#bb955c", "#f1d5a3")):
+            draw.rectangle(scaled_bounds((left+inset, horizon+inset, right-inset, bottom-inset), scale),
+                           outline=shade, width=scale if inset < 2 else max(1, scale//2))
+        for x in (left+4, right-4):
+            for y in (horizon+4, bottom-4):
+                pin = inlay(7, 5*scale)
+                menu.paste(pin, ((x-2)*scale, (y-2)*scale), pin)
     for index, label in ((1,"CLOSE"), (4,"UP"), (6,"DOWN"), (10,"BMDR"), (28,"BUTT"), (30,"BUTT")):
         x, y, right, bottom = rows[index]
         image = construction_button((right-x+1, bottom-y+1), ("BUILD" if index == 30 else label), scale)
@@ -141,12 +151,16 @@ def construction_background(size: tuple[int, int], name: str, art: Path) -> Imag
     width, height = (value * BACKGROUND_SCALE for value in size)
     terrain = int(name == "BACKGRAS")
     texture = ImageOps.fit(land_material(art, terrain), (width, height), Image.Resampling.LANCZOS)
-    surface = Image.blend(texture, Image.new("RGB", texture.size, MATERIAL_COLORS[terrain]), .60 if terrain else .18)
-    # Both menus sample the top-left crop. Keep the light near their shared centre.
-    light = Image.radial_gradient("L").resize((width*2, height*2)).crop(
+    if terrain:
+        field = ImageOps.colorize(texture.convert("L"), "#224b33", "#9dbb79", "#60854b", midpoint=128)
+        shade = "#173a2b"
+    else:
+        field = ImageOps.colorize(texture.convert("L"), "#a98354", "#f1d6a5", "#d6b27b", midpoint=140)
+        shade = "#997044"
+    # Both layouts sample the top-left crop. Place the light near their shared center.
+    light = Image.radial_gradient("L").resize((width*2, height*2), Image.Resampling.BICUBIC).crop(
         (width*2//3, height*5//8, width*5//3, height*13//8))
-    shade = Image.new("RGB", surface.size, "#153b22" if terrain else "#684626")
-    return Image.composite(Image.blend(surface, shade, .55), surface, light)
+    return Image.composite(Image.blend(field, Image.new("RGB", field.size, shade), .55), field, light)
 
 
 CONSTRUCTION_CONTROLS = {"BMBUTPRE", "STKN", "STKNPR"}
@@ -166,8 +180,11 @@ def construction_button(size: tuple[int, int], name: str, scale: int = 1) -> Ima
         for x in (10, width-10):
             pin = inlay(7, 6*scale)
             image.paste(pin, ((x-3)*scale, (height//2-3)*scale), pin)
-    if name == "BUILD":
+    if name in {"BUILD", "BMBUTPRE"}:
         draw = ImageDraw.Draw(image)
         for x in (5, width-6):
-            draw.ellipse(scaled_bounds((x-1, height//2-1, x+1, height//2+1), scale), fill="#526b53")
+            y = height//2 + int(pressed)
+            draw.ellipse(scaled_bounds((x-2, y-2, x+2, y+2), scale),
+                         fill="#284232", outline="#987044", width=scale)
+            draw.rectangle(scaled_bounds((x, y-1, x, y-1), scale), fill="#f3d691")
     return image

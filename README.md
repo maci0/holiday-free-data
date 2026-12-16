@@ -4,13 +4,13 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
-[Browse the assets](https://maci0.github.io/holiday-free-data/browser/) · [Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
+[Browse the assets](https://maci0.github.io/holiday-free-data/browser/) · [Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Dive into the reef](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
 
 ## In-game screenshots
 
 [![All nine auction landmarks in a clearing at double map scale](screenshots/hd-landmarks-2x-de.png)](screenshots/hd-landmarks-2x-de.png)
 
-The [nine landmarks](art/landmark-renders.webp) share a clearing in the German HD game. Compare the towers, the Sphinx and the stepped [Maya Pyramid](art/pyramid.webp) at [640 × 480](screenshots/landmarks.png), [1280 × 720](screenshots/hd-landmarks-de.png) and [1920 × 1080](screenshots/hd-landmarks-2x-de.png). The staged saves keep the buildings apart so you can see the full footprint of each model.
+The [nine landmarks](art/landmark-renders.webp) share a clearing in the German HD game. Compare the towers, the Sphinx and the stepped [Maya Pyramid](art/pyramid.webp) at [640 × 480](screenshots/landmarks.png), [1280 × 720](screenshots/hd-landmarks-de.png) and [1920 × 1080](screenshots/hd-landmarks-2x-de.png). The staged saves keep the buildings apart so you can see the full footprint of each model. The [Statue of Liberty](scripts/landmark_render.py) holds an inscribed tablet above a stepped granite pedestal. The new model preserves her original placement and mask dimensions.
 
 | [Resort crossing · German · 1920 × 1080](screenshots/hd-resort-de.webp) | [Bay Resort ledger · English · Win32 · 3840 × 2160](screenshots/win32-ledger-4k-en.webp) |
 | --- | --- |
@@ -60,7 +60,7 @@ Each of the 18 building reports has a dedicated painting. Compare the [water par
 
 | [Guest arrivals](art/guest-book.webp) | [Island crown](art/island-crown.webp) | [End of the season](art/resort-bankruptcy.webp) |
 | --- | --- | --- |
-| [![A concierge welcomes a guest at the ferry dock](browser/previews/de/FILMHI/Ableute.png)](art/guest-book.webp) | [![Fireworks over the hotel](browser/previews/de/FILMHI/Abking.png)](art/island-crown.webp) | [![The hotel owner sits outside the locked gates](browser/previews/de/FILMHI/Abpleite.png)](art/resort-bankruptcy.webp) |
+| [![The guest register and brass bell](browser/previews/cinema/ableute.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Ableute.avi&t=4) | [![The jeweled crown under fireworks](browser/previews/cinema/abking.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Abking.avi&t=8) | [![A chain and padlock across the hotel gates](browser/previews/cinema/abpleite.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Abpleite.avi&t=4) |
 
 The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp) in [SVG slot order](art/menu-icons.svg). The [23 toolbar keys](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP) have champagne faces, darker icon edges and [recessed green pressed states](art/toolbar-button.webp). The cabin and hotel use a lower camera angle than their map models. A red car marks rentals. Button sizes and click areas are unchanged.
 
@@ -93,9 +93,9 @@ At 2×, look for Liberty’s tablet, the open ironwork on the Eiffel Tower and t
 | [![Cash history for competing companies on the English finance chart](screenshots/cash-en.png)](screenshots/cash-en.png) | [![A selected save in the German file menu](screenshots/files-de.png)](screenshots/files-de.png) |
 | **German edition · Settings** | **English edition · Island overview** |
 | [![German sound, news and map settings](screenshots/options-de.png)](screenshots/options-de.png) | [![Island overview with map layers in English](screenshots/overview-en.png)](screenshots/overview-en.png) |
-| **German edition · Construction** | **English edition · Island challenges** |
+| **German edition · Hotel construction** · [Shops in HD](screenshots/hd-construction-de.webp) | **English edition · Island challenges** |
 | [![Terrace hotel preview in the German construction menu](screenshots/construction-de.png)](screenshots/construction-de.png) | [![English scenario list on the start screen](screenshots/scenarios-en.png)](screenshots/scenarios-en.png) |
-| **English edition · Hotel construction** | **German edition · Sabotage menu** |
+| **English edition · Hotel construction** · [HD view](screenshots/hd-construction-en.webp) | **German edition · Sabotage menu** |
 | [![Budget inn preview with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
 | **English edition · Terrace hotels** | **English edition · Ferry pier and construction sites** |
 | [![Terrace hotels with rooftop pools and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
@@ -142,11 +142,15 @@ Filter the [asset browser](https://maci0.github.io/holiday-free-data/) by editio
 
 Choose an **Illustration** and select **Play animation** in the [auction](https://maci0.github.io/holiday-free-data/browser/?asset=AUKTBILD.BMP) or [TV studio](https://maci0.github.io/holiday-free-data/browser/?asset=TVBILD.BMP). The ten auction lots and five news illustrations use the same 125 × 125 crop as the game. Switch **24-bit color** off for indexed graphics. Audio pairs lossless masters with game sounds or rendered music. For a checkout, start the server above and open the [local browser](http://127.0.0.1:8000/browser/).
 
-Open [Films](https://maci0.github.io/holiday-free-data/browser/?films) to play a scene beside its artwork. In both openings the painting follows each cut, even when you drag the playhead. Compare the [English low-resolution opening](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=English&bank=FILMLO) with the [German high-resolution version](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=German&bank=FILMHI), or follow the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI). **Link to this version** preserves the film, edition and bank.
+### Films
 
-[![Aircraft approaching the runway at 20 seconds alongside the full-resolution airstrip painting](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?films)
+[Watch all 29 films](https://maci0.github.io/holiday-free-data/browser/?films). The two openings use 13 Blender shots. Follow the yacht into the bay, dive through the [coral garden](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) and surface beside a [windsurfer](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=17.6). The reef and windsurfer appear in the English opening. Compare the [German opening](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=German&bank=FILMHI) or follow the [aircraft over the runway](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=English&bank=FILMHI&t=20).
 
-The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large files to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
+Each news report and ending cuts from an illustrated story to a 3D detail or opens on that detail. **Jump to insert** finds the shot. The game preview plays beside a 2304 × 1728 still. Open the 1152 × 864 motion master to watch the shot without the game soundtrack. The time link preserves the film, language, bank and playback position.
+
+[![Opening film and Blender still side by side, with a row of scene thumbnails](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=17.6)
+
+The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large bitmaps and artwork to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
@@ -253,6 +257,15 @@ The importer restores compatible player and building names, labels and messages.
 ## Build
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
+
+The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots or all 40 from the [shot list](scripts/cinema_shots.py). It needs Blender 5.3 with Cycles and Pillow available to Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer.
+
+```sh
+python3 scripts/render_cinema.py reef lagoon
+python3 scripts/render_cinema.py --device OPTIX --samples 6
+```
+
+The first command renders two takes on the CPU. The second renders the full set on a compatible GPU. CPU and GPU noise patterns can differ. Run `python3 scripts/build.py` afterward to encode the game and browser editions.
 
 To regenerate the island animations, transport, icons, buildings, terrain, controls, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 

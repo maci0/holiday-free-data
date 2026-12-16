@@ -4,8 +4,8 @@ The [catalog](catalog.json) covers 1,190 replacement files. All remain drafts. T
 
 ## What to tackle next
 
-1. **Playback** — Check 2× TV video sizing and finance window stacking on Windows. Replay the remaining reports and endings through their own event triggers.
-2. **Win32** — Repeat the ferry pier accounting test with a build that includes the class table fix. Check Word Travels, Still Lagoon and a 4K press report.
+1. **Playback** — Check TV sizing and finance window stacking on Windows. Trigger the remaining reports and endings through ordinary play.
+2. **Win32** — Extend the two [accounting replays](#in-game-checks-and-open-issues) through several seasons and repeat on Windows. Check for the earlier intermittent access violation.
 3. **Sound and scenery** — Listen through a complete playlist on a second MIDI device. Check steep bridge approaches, traffic and landmark occlusion beyond the [staged resort](screenshots/hd-resort-4k-en.webp).
 
 ## Which changes need code?
@@ -16,7 +16,7 @@ The [catalog](catalog.json) covers 1,190 replacement files. All remain drafts. T
 
 | Area | Priority | Assets only | Game or playback code required |
 | --- | --- | --- | --- |
-| Cinematics | High | The [29 films](https://maci0.github.io/holiday-free-data/browser/?films) have individual timing, camera cuts and synchronized action. The English reef opening is [shorter than its reference](COMPARISON.md#film-timing). | Fit video to the 2× TV viewport. New event triggers and interactive sequences also need code. |
+| Cinematics | High | [40 Blender shots](art/cinema/) cover both openings and one cut in each of the 12 reports and 15 endings. The [English opening](COMPARISON.md#film-timing) matches its 34.60-second reference. The remaining illustrated shots can be staged in 3D without changing the game. | Fit video to the 2× TV viewport. New event triggers and interactive sequences also need code. |
 | HD graphics | Polish | [12 double-size sheets](hd2/GRAFIK/) cover the map. Review edge masks, lighting and animation in crowded resorts. | HD supports 1× and 2× map rendering independent of interface scale. Changing zoom during play or adding fractional scales requires renderer and input changes. |
 | UI and menus | Polish | The [toolbar](art/menu-symbols.webp), [settings](screenshots/options-de.png), [construction panels](screenshots/construction-en.png), [auction](screenshots/hd-auction-4k-en.webp), [TV](screenshots/hd-news-4k-de.webp) and [financial charts](screenshots/cash-en.png) keep their original geometry. | Check finance window stacking. New controls, moving hardcoded click areas and dynamic dialog layout need code. |
 | Terrain | Polish | [Coasts, slopes, road shoulders and river mouths](screenshots/hd-estuary-en.png) now use the expanded [215-frame gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP). Check long stretches of repeated water and hills on more maps at [4K](screenshots/hd-bay-4k-en.png). | Vary open water by map position, blend tiles at runtime, cast moving shadows or change how overlapping pixels are drawn. |
@@ -36,14 +36,15 @@ The UI pass changed 138 game bitmaps. Both indexed editions displayed live bids,
 | Test under Wine | Observed result |
 | --- | --- |
 | Legacy playback | All 62 final AVIs reached their last position through MCI without decode errors. All 60 soundtracks produced PCM. The two silent files stayed silent. |
-| Classic Win16 | In both languages and banks, the openings played and `TUSCHEL` and `SURFWM` returned to the map. The opening pictures were visible in a Wine virtual desktop. A bare Xvfb run advanced over a black screen. See the [gameplay listening test](SOUND-REVIEW.md#gameplay-recordings) for a separate delay. |
-| Endings | Advancing Wealth to 2017 played `ABPLEITE`, the summary and `ABENDE` before normal exit in both languages and banks. Both movies produced matching audio across all four runs after trimming endpoint silence. |
+| Classic Win16 | In both languages and banks, `SUNFLOW` reached Start and `TITEL` opened the game map. A Wine virtual desktop showed the pictures. Bare Xvfb previously advanced over a black screen. See the [gameplay listening test](SOUND-REVIEW.md#gameplay-recordings) for a separate delay. |
+| News | Earlier playbacks of `TUSCHEL`, `SURFWM` and `PLEITE` returned to the map. Scheduled news in private saves tested the remaining nine reports in both languages. Four queued sabotage tests exercised `HAITAUCH` and `SPRENG`. The accelerated oil-spill event ran from its opening bulletin through `OEL` and back to the map. These trigger tests preceded the Blender cutaways. |
+| Endings | Advancing Wealth to 2017 played `ABPLEITE`, the summary and `ABENDE` before normal exit in both languages and banks. Audio matched across all four runs after trimming endpoint silence. Staged saves also played `ABBBONLY`, `ABHURRY`, `ABPRWUND` and silent `ABKING` through the summary and exit. In the last case an auction overlapped the film until dismissed. These tests used the earlier edits. |
 | Win16 HD at 4K | Both languages and UI scales showed moving paddles, gavel and presenter, live bid changes, aligned scrollbars and a three-line test caption containing Élodie Löwe. `PLEITE` closed after playback and the toolbar reopened the presenter. |
-| TV viewport | At 1× the film filled the 332 × 256 opening. At 2× a 336 × 260 image occupied only the upper left of the 664 × 512 opening. Both film revisions behaved alike. |
-| Win32 HD at 4K | Bay Resort showed the bank, [ledger](screenshots/win32-ledger-4k-en.webp) and all four charts in German at 1× and English at 2×. The German auction accepted bids. In the X11 tests, the harness raised the finance window above the map on both HD targets. |
+| TV viewport | At 1× the film filled the 332 × 256 opening. At 2× on both Win16 and Win32 HD, the 336 × 260 film occupied only the upper left of the 664 × 512 opening. Both UI scales open the same AVI. The player must set the destination rectangle for the selected scale. |
+| Win32 HD at 4K | Bay Resort showed the bank, [ledger](screenshots/win32-ledger-4k-en.webp) and all four charts in German at 1× and English at 2×. The German auction accepted bids. A takeover report played and closed in English at 2×. The TV button reopened the presenter and caption. The X11 harness raised the finance window above the map on both HD targets. |
 | Map placement | Classic and 4K Win16 HD accepted a bakery beside the right scrollbar. The occupied pier tile rejected placement. The Eiffel Tower, Statue of Liberty and Brandenburg Gate matched the atlas in both languages. |
 
-Win32 HD build `b6ed712d` hit a division by zero during accounting in Word Travels and Still Lagoon. In a Word Travels save, the ferry pier correctly used class 10, but the executable read past its class table and selected a category with a zero divisor. The [Win32 class table fix](https://github.com/maci0/holidaydecomp/commit/f44b399cc03f8d8de5fda3a48c9729b232ead324) passed three layout tests. A runtime retest still needs a newer executable or the Delphi 6 SDK. The earlier intermittent access violation remains unexplained.
+Win32 HD build `b6ed712d` read past the class table for a class 10 ferry pier. The resulting category caused division by zero in Word Travels. Still Lagoon also failed during accounting. The [class table fix](https://github.com/maci0/holidaydecomp/commit/f44b399cc03f8d8de5fda3a48c9729b232ead324) passed three layout tests. With Delphi 6 and [source revision b1cc92e3](https://github.com/maci0/holidaydecomp/commit/b1cc92e358c08246771ef819df9a04a5c704721f), both retail builds matched their originals byte for byte. Win32 HD advanced Word Travels from December 1998 into February 1999 and Still Lagoon from January into February 1996. Neither error recurred in these runs. The earlier intermittent access violation remains unexplained.
 
 ## Verification before marking work complete
 

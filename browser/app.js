@@ -56,24 +56,69 @@ const filmBanks = {FILMHI: "High (FILMHI)", FILMLO: "Low (FILMLO)"};
 const filmName = (row) => row.path.split("/").at(-1).replace(/\.avi$/i, "").toLowerCase();
 const filmBank = (row) => row.path.split("/")[0];
 
-// Artwork changes in SUNFLOW_SHOTS and TITEL_SHOTS in scripts/film_intro_action.py.
-const introShots = {
-  sunflow: [[0, "resort-bay"], [9, "reef-view"], [13.25, "closing-ferry"], [17.5, "resort-bay"]],
-  titel: [
-    [0, "resort-bay"], [5.75, "news-grand-port"], [11, "news-hangar-airfield"],
-    [16.5, "airstrip"], [24, "resort-bay"], [28.5, "reef-view"], [33, "airstrip"],
-  ],
-};
 const introArtworkNames = {
-  "resort-bay": "Resort bay",
-  "reef-view": "Reef terrace",
-  "closing-ferry": "Closing ferry",
-  "news-grand-port": "Grand port",
-  "news-hangar-airfield": "Grass airfield",
-  airstrip: "Island airstrip",
+  estuary: "Coastal estuary",
+  sailing: "Sailing the bay",
+  reef: "Reef garden",
+  lagoon: "Lagoon landing",
+  terrace: "Reef terrace",
+  ferry: "Closing ferry",
+  coastal_title: "Coastal title",
+  aerial: "Morning aerial",
+  port: "Grand port",
+  grass_strip: "Grass airfield",
+  flyby: "Airstrip flyby",
+  crossing: "Bay crossing",
+  airstrip_title: "Airstrip title",
 };
 
-function openFilms(initial, updateUrl = false) {
+// The WebM stores millisecond timestamps. Choose the first frame at or after the cut.
+const firstFrameTime = (time, framesPerSecond) =>
+  Math.round(1000 * Math.ceil(time * framesPerSecond - 1e-7) / framesPerSecond) / 1000;
+
+function openingShots(row) {
+  const name = filmName(row);
+  const shots = row.introShots;
+  if (!shots?.length) return;
+  const framesPerSecond = name === "sunflow" ? 15 : filmBank(row) === "FILMLO" ? 12 : 25;
+  return shots.map(([start, slug]) => {
+    const name = slug.split("/").at(-1);
+    const cinema = slug.startsWith("cinema/");
+    return {
+      start,
+      title: introArtworkNames[name] || name.replaceAll(/[-_]/g, " "),
+      still: `art/${slug}.webp`,
+      thumbnail: cinema ? `browser/previews/${slug}.webp` : `art/${slug}.webp`,
+      motion: cinema ? `art/${slug}.webm` : undefined,
+      frameTime: firstFrameTime(start, framesPerSecond),
+    };
+  });
+}
+function filmInsert(row, title) {
+  if (!row.insert || !row.source) return;
+  const [start, end] = row.insert;
+  const path = `cinema/${filmName(row)}`;
+  const reference = {title, still: row.source, label: "Reference painting"};
+  const render = {
+    title, label: "HD insert still", still: `art/${path}.webp`, thumbnail: `browser/previews/${path}.webp`,
+    frameTime: firstFrameTime(start, 16),
+  };
+  return {
+    motion: `art/${path}.webm`,
+    reference: row.source,
+    frameTime: render.frameTime,
+    shots: [{...reference, frameTime: 0}, render, {...reference, frameTime: firstFrameTime(end, 16)}],
+  };
+}
+
+const filmTime = (seconds) => {
+  const milliseconds = Math.round(seconds * 1000);
+  const minutes = Math.floor(milliseconds / 60000);
+  const rest = (milliseconds % 60000 / 1000).toFixed(3);
+  return `${minutes}:${rest.padStart(6, "0").replace(/\.?0+$/, "")}`;
+};
+
+function openFilms(initial, updateUrl = false, initialTime = 0) {
   const films = rows.filter(row => row.kind === "avi" && row.file);
   if (!films.length) return;
   const subject = byId("film-subject");
@@ -95,11 +140,11 @@ function openFilms(initial, updateUrl = false) {
   let preferredBank = initial ? filmBank(initial) : "FILMHI";
   const returnUrl = new URL(location.href);
   if (!updateUrl) {
-    for (const key of ["asset", "edition", "bank", "films"]) returnUrl.searchParams.delete(key);
+    for (const key of ["asset", "edition", "bank", "films", "t"]) returnUrl.searchParams.delete(key);
   }
   filmReturnUrl = returnUrl.href;
 
-  function update() {
+  function update(startTime = 0) {
     const family = films.filter(row => filmName(row) === subject.value);
     const editions = [...new Set(family.map(row => row.edition))];
     edition.replaceChildren(...editions.map(value => new Option(value === "Shared" ? "Both editions" : value, value)));
@@ -112,8 +157,15 @@ function openFilms(initial, updateUrl = false) {
     bank.disabled = banks.length < 2;
     const row = variants.find(row => filmBank(row) === bank.value);
     const params = new URLSearchParams({asset: row.path.split("/").at(-1), edition: row.edition, bank: bank.value});
-    permalink.href = `?${params}`;
-    details(row);
+    function linkToTime(time) {
+      const seconds = Number(time.toFixed(3));
+      if (seconds > 0) params.set("t", seconds);
+      else params.delete("t");
+      permalink.href = `?${params}`;
+      permalink.textContent = params.has("t") ? `Link to ${filmTime(time)}` : "Link to this version";
+    }
+    linkToTime(startTime);
+    details(row, startTime, linkToTime);
   }
 
   function selectFilm() {
@@ -130,7 +182,7 @@ function openFilms(initial, updateUrl = false) {
     preferredBank = bank.value;
     selectFilm();
   };
-  update();
+  update(initialTime);
   if (updateUrl) history.replaceState(null, "", initial ? permalink.href : "?films");
 }
 
@@ -212,98 +264,205 @@ function previewPanel(label, asset, inspect) {
   return panel;
 }
 
-function introArtwork(player, shots) {
-  const panel = create("figure");
+function introChapters(player, shots) {
+  const nav = create("nav", {className: "film-chapters"});
+  nav.setAttribute("aria-label", "Opening shots");
+  const list = create("ol", {className: "film-chapter-list"});
+  const buttons = shots.map(({start, title, thumbnail, frameTime}) => {
+    const chapter = create("button", {className: "film-chapter", type: "button"});
+    chapter.setAttribute("aria-controls", "film-playback film-artwork");
+    const name = create("span", {className: "film-chapter-name", textContent: title});
+    const time = create("span", {className: "film-chapter-time", textContent: filmTime(start)});
+    const thumb = create("img", {alt: "", loading: "lazy", decoding: "async", src: url(thumbnail)});
+    chapter.append(thumb, name, time);
+    chapter.onclick = () => { player.currentTime = frameTime; };
+    const item = create("li");
+    item.append(chapter);
+    list.append(item);
+    return chapter;
+  });
+  list.addEventListener("keydown", (event) => {
+    const current = buttons.indexOf(event.target);
+    if (current === -1) return;
+    const next = {ArrowLeft: current - 1, ArrowRight: current + 1, Home: 0, End: buttons.length - 1}[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    buttons[Math.max(0, Math.min(next, buttons.length - 1))].focus();
+  });
+  nav.append(create("h3", {textContent: "Opening shots"}), list);
+  return {
+    nav,
+    mark(index, previous) {
+      buttons[previous]?.removeAttribute("aria-current");
+      buttons[index].setAttribute("aria-current", "step");
+    },
+    reveal(index) {
+      const rail = list.getBoundingClientRect();
+      const chapter = buttons[index].getBoundingClientRect();
+      if (chapter.left < rail.left) list.scrollLeft += chapter.left - rail.left;
+      else if (chapter.right > rail.right) list.scrollLeft += chapter.right - rail.right;
+    },
+    unload() {
+      for (const image of list.querySelectorAll("img")) {
+        if (!image.complete) image.removeAttribute("src");
+      }
+    },
+  };
+}
+
+function synchronizedArtwork(player, shots, {chapters, insert}) {
+  const panel = create("figure", {id: "film-artwork"});
   const caption = create("figcaption");
   const label = create("span", {textContent: "Full-resolution artwork"});
   const size = create("span", {className: "preview-size"});
   caption.append(label, size);
   const frame = create("div", {className: "preview-frame"});
   const inspect = create("a", {className: "artwork-inspect", target: "_blank", rel: "noopener", hidden: true});
-  const error = create("p", {className: "preview-error", textContent: "Preview unavailable.", hidden: true});
-  frame.append(inspect, error);
+  const status = create("p", {className: "preview-error", hidden: true});
+  frame.append(inspect, status);
+  const actions = create("div", {className: insert ? "film-artwork-actions film-insert-actions" : "film-artwork-actions"});
+  const hdClip = create("a", {
+    className: "film-motion", textContent: insert ? "Play HD insert" : "Play HD shot",
+    target: "_blank", rel: "noopener", hidden: !insert,
+  });
+  if (insert) {
+    const jump = create("button", {type: "button", className: "preview-playback", textContent: "Jump to insert"});
+    jump.onclick = () => { player.currentTime = insert.frameTime; };
+    jump.setAttribute("aria-controls", "film-playback film-artwork");
+    hdClip.href = url(insert.motion);
+    hdClip.setAttribute("aria-label", "Play HD insert (opens in a new tab)");
+    actions.append(jump);
+  }
+  actions.append(hdClip);
   panel.append(caption, frame);
+  if (chapters) panel.append(actions);
 
   const master = byId("master");
-  master.hidden = true;
+  master.hidden = !insert;
+  if (insert) {
+    master.href = url(insert.reference);
+    master.textContent = "View reference painting";
+  }
   const images = new Map();
   let active = true;
   let selected = -1;
   let frameRequest;
 
-  function load(name) {
-    if (!images.has(name)) {
-      const image = create("img", {alt: introArtworkNames[name], src: url(`art/${name}.webp`)});
-      images.set(name, {image, ready: image.decode().then(() => image, () => undefined)});
+  function load({still, title}) {
+    if (!images.has(still)) {
+      const image = create("img", {alt: title, src: url(still)});
+      images.set(still, {image, ready: image.decode().then(() => image, () => undefined)});
     }
-    return images.get(name).ready;
+    return images.get(still).ready;
   }
 
-  async function showShot(time) {
-    const index = shots.findLastIndex(([start]) => start <= time);
-    if (index < 0 || index === selected) return;
+  async function showShot(time, reveal = false) {
+    const index = shots.findLastIndex(({frameTime}) => frameTime <= time);
+    if (index < 0) return;
+    if (reveal) chapters?.reveal(index);
+    if (index === selected) return;
+    chapters?.mark(index, selected);
     selected = index;
-    const name = shots[index][1];
-    const image = await load(name);
-    if (!active || index !== selected) return;
-    const title = introArtworkNames[name];
-    label.textContent = `Full-resolution artwork · ${title}`;
-    size.textContent = image ? `${image.naturalWidth} × ${image.naturalHeight}` : "";
-    master.hidden = inspect.hidden = !image;
-    error.hidden = Boolean(image);
-    if (image) {
-      inspect.replaceChildren(image);
-      inspect.setAttribute("aria-label", `Open ${title} at full resolution in a new tab`);
-      master.href = inspect.href = image.src;
+    const shot = shots[index];
+    const {title, still, thumbnail, motion} = shot;
+    const previewLabel = shot.label || (motion ? "HD still" : "Full-resolution artwork");
+    label.textContent = `${previewLabel} · ${title}`;
+    size.textContent = "";
+    inspect.href = url(still);
+    if (chapters) master.href = inspect.href;
+    inspect.setAttribute("aria-label", `Open ${title} (${previewLabel.toLowerCase()}) in a new tab`);
+    if (chapters) {
+      hdClip.hidden = !motion;
+      if (motion) {
+        hdClip.href = url(motion);
+        hdClip.setAttribute("aria-label", `Play HD shot: ${title} (opens in a new tab)`);
+      }
     }
-    if (shots[index + 1]) load(shots[index + 1][1]);
+    const lowResolution = Boolean(thumbnail && thumbnail !== still);
+    inspect.hidden = !lowResolution;
+    status.hidden = lowResolution;
+    status.textContent = "Loading artwork…";
+    if (lowResolution) inspect.replaceChildren(create("img", {alt: title, src: url(thumbnail)}));
+    const image = await load(shot);
+    if (!active || index !== selected) return;
+    inspect.hidden = !image;
+    if (chapters) master.hidden = !image;
+    status.hidden = Boolean(image);
+    status.textContent = "Preview unavailable.";
+    if (image) {
+      size.textContent = `${image.naturalWidth} × ${image.naturalHeight}`;
+      inspect.replaceChildren(image);
+    }
+    if (shots[index + 1]) load(shots[index + 1]);
   }
 
-  const update = () => showShot(player.currentTime);
+  const update = () => showShot(player.currentTime, true);
+  const updateTime = () => showShot(player.currentTime);
   const seekEvents = ["seeking", "seeked"];
+  player.addEventListener("pause", updateTime);
   for (const event of seekEvents) player.addEventListener(event, update);
   if (player.requestVideoFrameCallback) {
     const updateFrame = (_, frame) => {
-      if (!player.seeking) showShot(frame.mediaTime);
+      if (!player.paused && !player.seeking) showShot(frame.mediaTime);
       frameRequest = player.requestVideoFrameCallback(updateFrame);
     };
     frameRequest = player.requestVideoFrameCallback(updateFrame);
   } else {
-    player.addEventListener("timeupdate", update);
+    player.addEventListener("timeupdate", updateTime);
   }
   update();
   stopAnimation = () => {
     active = false;
     for (const event of seekEvents) player.removeEventListener(event, update);
-    player.removeEventListener("timeupdate", update);
+    player.removeEventListener("timeupdate", updateTime);
+    player.removeEventListener("pause", updateTime);
     if (frameRequest !== undefined) player.cancelVideoFrameCallback(frameRequest);
     for (const {image} of images.values()) {
       if (!image.complete) image.removeAttribute("src");
     }
     images.clear();
+    chapters?.unload();
   };
-  return panel;
+  return {panel, actions};
 }
 
-function filmPreview(row, title) {
-  const shots = introShots[filmName(row)];
+function filmPreview(row, title, shots, startTime, linkToTime) {
   const player = create("video", {
-    src: url(row.preview || row.file), controls: true, playsInline: true, preload: "metadata",
+    id: "film-playback", src: url(row.preview || row.file), controls: true, playsInline: true, preload: "metadata",
   });
   if (row.poster && !shots) player.poster = url(row.poster);
+  if (startTime) player.currentTime = startTime;
   player.setAttribute("aria-label", `${title}, ${filmBank(row)}`);
   const filmPanel = previewPanel("Game film", player);
   player.addEventListener("loadedmetadata", () => {
     if (!Number.isFinite(player.duration)) return;
-    const time = Math.round(player.duration);
+    const time = Math.round(player.duration * 10) / 10;
     const size = filmPanel.querySelector(".preview-size");
-    size.textContent += ` · ${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}`;
+    size.textContent += ` · ${filmTime(time)}`;
   }, {once: true});
+  const updateLink = () => {
+    if (player.isConnected) linkToTime(player.currentTime);
+  };
+  player.addEventListener("seeked", updateLink);
+  player.addEventListener("pause", updateLink);
   const comparison = create("div", {className: "artwork-comparison film-comparison"});
   comparison.append(filmPanel);
   if (shots) {
-    comparison.append(introArtwork(player, shots));
-  } else if (row.source) {
+    const chapters = introChapters(player, shots);
+    const opening = create("div");
+    comparison.append(synchronizedArtwork(player, shots, {chapters}).panel);
+    opening.append(chapters.nav, comparison);
+    return opening;
+  }
+  const insert = filmInsert(row, title);
+  if (insert) {
+    const {panel, actions} = synchronizedArtwork(player, insert.shots, {insert});
+    comparison.append(panel);
+    const short = create("div");
+    short.append(actions, comparison);
+    return short;
+  }
+  if (row.source) {
     const inspect = create("a", {
       className: "artwork-inspect", href: url(row.source), target: "_blank", rel: "noopener",
     });
@@ -505,7 +664,7 @@ async function fontPreview(comparison, artwork, game) {
   input.oninput();
 }
 
-async function details(row) {
+async function details(row, startTime, linkToTime) {
   stopAnimation?.();
   stopAnimation = undefined;
   const film = row.kind === "avi";
@@ -585,11 +744,13 @@ async function details(row) {
     }));
   }
   clearMedia();
-  const compareArtwork = Boolean(row.source && row.file && ["bmp", "ico", "avi"].includes(row.kind));
+  const shots = film ? openingShots(row) : undefined;
+  const hasArtwork = row.source || shots;
+  const compareArtwork = Boolean(hasArtwork && row.file && ["bmp", "ico", "avi"].includes(row.kind));
   dialog.classList.toggle("compare-artwork", compareArtwork);
   if (!dialog.open) dialog.showModal();
   if (film) {
-    media.append(filmPreview(row, title));
+    media.append(filmPreview(row, title, shots, startTime, linkToTime));
     return;
   }
   if (row.design) {
@@ -742,7 +903,9 @@ try {
   const selected = asset !== null ? rows.find(row => row.path.split("/").at(-1) === asset &&
     (!edition || row.edition === edition) && (!bank || filmBank(row) === bank)) :
     params.has("font") ? rows.find(row => row.path === "GRAFIK/FONT.BMP") : undefined;
-  if (selected?.kind === "avi") openFilms(selected);
+  const time = Number(params.get("t"));
+  const startTime = time > 0 && Number.isSafeInteger(Math.round(time * 1000)) ? time : 0;
+  if (selected?.kind === "avi") openFilms(selected, false, startTime);
   else if (params.has("films")) openFilms();
   else if (selected) await details(selected);
 } catch {

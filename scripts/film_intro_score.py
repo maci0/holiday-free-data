@@ -1,13 +1,13 @@
 """Score and scene sound for the two resort films."""
 
 from array import array
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from functools import lru_cache
-from math import exp, pi, sin, sqrt, tau
+from math import exp, expm1, pi, sin, sqrt, tau
 from random import Random
 from sys import byteorder
 
-from film_timing import duration
+from film_timing import ENGLISH_SUNFLOW_SHOTS, duration
 from music import PREVIEW_RATE, RATE, percussion, sample_voice
 
 
@@ -52,8 +52,8 @@ ISLAND_APPROACH = (
 
 
 class Mix:
-    def __init__(self, seconds: int) -> None:
-        self.frames = seconds * PREVIEW_RATE
+    def __init__(self, seconds: float) -> None:
+        self.frames = round(seconds * PREVIEW_RATE)
         self.left = array("f", [0.]) * self.frames
         self.right = array("f", [0.]) * self.frames
 
@@ -71,17 +71,18 @@ class Mix:
         if program in {11, 46, 60, 73} and at + .14 < self.frames / PREVIEW_RATE:
             self.add(wave, at + .14, gain * .11, 1 - pan)
 
-    def pcm(self, seconds: int) -> bytes:
+    def pcm(self, seconds: float) -> bytes:
         # Interpolate at the public track rate after summing the voices and scene sounds.
         peak = max(max(map(abs, self.left)), max(map(abs, self.right)))
         volume = 24100 / max(.1, peak)
         output = array("h")
-        for index in range(seconds * RATE):
+        frames = round(seconds * RATE)
+        for index in range(frames):
             at = index * PREVIEW_RATE / RATE
             pos = int(at)
             following = min(pos + 1, self.frames - 1)
             q = at - pos
-            fade = min(1, index / (RATE * .08), (seconds * RATE - 1 - index) / (RATE * .42))
+            fade = min(1, index / (RATE * .08), (frames - 1 - index) / (RATE * .42))
             gain = volume * fade
             output.extend((round(gain * (self.left[pos] + (self.left[following] - self.left[pos]) * q)),
                            round(gain * (self.right[pos] + (self.right[following] - self.right[pos]) * q))))
@@ -129,6 +130,58 @@ def play(mix: Mix, phrases: tuple[Phrase, ...]) -> None:
                             .54 + ((pitch % 5) - 2) * .1)
 
 
+def english_sunflow(mix: Mix, length: float) -> None:
+    shots = ENGLISH_SUNFLOW_SHOTS
+    dive, beach, terrace = (shots[key] for key in ("reef", "lagoon", "terrace"))
+    ferry, title = shots["ferry"], shots["coastal_title"]
+    play(mix, (*FIRST_LIGHT[:2],
+               Phrase(dive, beach, ("47 54 57 62 73", "45 55 59 62 66"),
+                      ("69 . . 76 . . 74 .", ". 71 . . 78 . 76 ."), 4, 0),
+               Phrase(beach, terrace, ("38 54 57 64 71", "43 55 59 62 69", "45 55 61 64 71"),
+                      ("78 . 76 . 74 . 69 .", "71 . 74 78 . 81 . .", "79 . 76 . 73 . 76 ."), 73, 2),
+               replace(FIRST_LIGHT[2], start=terrace, stop=ferry),
+               replace(FIRST_LIGHT[3], start=ferry, stop=title),
+               replace(FIRST_LIGHT[4], start=title, stop=length)))
+    # High harp notes answer the submerged theme through the water.
+    for offset, pitch, pan in ((.42, 78, .69), (1.08, 85, .72), (2.06, 81, .31),
+                               (3.33, 83, .33), (4.50, 86, .73), (5.36, 88, .60)):
+        mix.note(46, pitch, dive + offset, .66, .082, pan)
+    for offset, pitch, pan in ((.56, 81, .71), (1.20, 83, .60), (2.33, 78, .69),
+                               (3.26, 86, .64), (4.28, 83, .73), (5.14, 81, .68)):
+        mix.note(12, pitch, beach + offset, .31, .095, pan)
+
+    # Change the score's perspective at the cuts, then add the location sounds dry.
+    rate = PREVIEW_RATE
+    first = round((dive - .07) * rate)
+    last = round((beach + .21) * rate)
+    low_left, low_right = mix.left[first], mix.right[first]
+    for i in range(first, last):
+        t = i / rate
+        depth = min(1., (t - dive + .07) / .16, (beach + .21 - t) / .31)
+        cutoff = 10500 - 9900 * depth
+        response = -expm1(-tau * cutoff / rate)
+        low_left += response * (mix.left[i] - low_left)
+        low_right += response * (mix.right[i] - low_right)
+        gain = 1 - .17 * depth
+        mix.left[i] = gain * (low_left + .11 * depth * (low_right - low_left))
+        mix.right[i] = gain * (low_right + .11 * depth * (low_left - low_right))
+
+    foley(mix, (*SUN_SOUNDS[:4], Cue(dive - .10, .65, "breaker", .48, .44),
+                Cue(dive, beach - dive, "reef", .34, .32),
+                Cue(dive + .12, beach - dive - .12, "reef", .27, .72),
+                Cue(dive + .13, .51, "bubble", .18, .49), Cue(dive + .31, .66, "bubble", .14, .37),
+                Cue(dive + .59, .38, "bubble", .12, .64), Cue(dive + 2.42, .29, "bubble", .09, .73),
+                Cue(dive + 4.15, .48, "bubble", .075, .29), Cue(beach - .46, .55, "bubble", .10, .47),
+                Cue(beach - .09, 1.84, "breaker", .36, .43), Cue(beach + .35, 2.82, "breaker", .33, .74),
+                Cue(beach + 2.60, 3.11, "breaker", .37, .33), Cue(beach + 4.15, 2., "breaker", .25, .65),
+                Cue(beach + .94, .49, "seabird", .072, .29), Cue(beach + 1.51, .58, "seabird", .054, .35),
+                Cue(beach + 3.33, .42, "seabird", .060, .78), Cue(beach + 3.84, .33, "seabird", .038, .82),
+                Cue(terrace, ferry - terrace, "wash", .12, .30), Cue(terrace + 2.04, .60, "glass", .075, .52),
+                Cue(ferry, title - ferry, "wash", .24, .46), Cue(ferry, title - ferry, "engine", .088, .54),
+                Cue(ferry + .95, 2.5, "horn", .079, .54), Cue(title, length - title, "surf", .24, .53),
+                Cue(title + 2.25, 1.25, "gull", .043, .74)))
+
+
 @dataclass(frozen=True)
 class Cue:
     start: float
@@ -164,12 +217,12 @@ def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
         start = round(cue.start * rate)
         frames = min(round(cue.length * rate), mix.frames - start)
         left_gain, right_gain = sqrt(1 - cue.pan), sqrt(cue.pan)
-        low, mid, carrier = 0., 0., 0.
+        low, mid, carrier, swell = 0., 0., 0., 0.
         for i in range(frames):
             t = i / rate
             q = i / frames
             env = min(1., q * 14, (1 - q) * 12)
-            if cue.kind in {"surf", "wash", "engine"}:
+            if cue.kind in {"surf", "wash", "engine", "reef", "breaker"}:
                 white = rng.uniform(-1, 1)
                 low += .018 * (white - low)
                 mid += .24 * (white - mid)
@@ -191,6 +244,32 @@ def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
                 frequency = 860 + 440 * sin(pi * (2.2 * q % 1)) - 330 * q
                 carrier += tau * frequency / rate
                 sample = syllable * (.8 * sin(carrier) + .2 * sin(1.97 * carrier)) * (1 - .53 * q)
+            elif cue.kind == "reef":
+                # Diffuse rumble with sparse, short reef crackles.
+                swell += .0041 * (low - swell)
+                crackle = (white - .99) * 38 if white > .99 else 0.
+                sample = (1.9 * swell + .72 * low + .17 * mid) * (.81 + .19 * sin(3.4 * t))
+                sample += crackle * (.49 + .27 * sin(13.9 * t))
+            elif cue.kind == "bubble":
+                frequency = 530 + 620 * q + 290 * exp(-20 * t)
+                carrier += tau * frequency / rate
+                sample = exp(-8.7 * t) * (.79 * sin(carrier) + .21 * sin(2.27 * carrier))
+                env = min(1, t / .013) * (1 - q) ** 2
+            elif cue.kind == "breaker":
+                # The advancing crest gives way to a finer, longer foam tail.
+                swell += .003 * (low - swell)
+                crest = (q / .17) ** 2 * exp(2 - 2 * q / .17)
+                foam = min(1., q * 6) * (1 - q) ** 1.45
+                sample = crest * (1.46 * swell + 1.15 * low + .54 * mid)
+                sample += foam * (.53 * mid + .27 * (white - mid))
+                env = min(1., q * 18, (1 - q) * 10)
+            elif cue.kind == "seabird":
+                # Falling nasal call with a small rasp and staggered harmonics.
+                frequency = 1390 + 570 * sin(pi * q ** .62) - 605 * q
+                carrier += tau * frequency / rate
+                rasp = .82 + .11 * sin(tau * 43 * t) + .07 * sin(tau * 72 * t)
+                sample = sin(pi * q) ** .69 * rasp * (.69 * sin(carrier) + .34 * sin(2 * carrier)
+                                                       + .19 * sin(3 * carrier) + .08 * sin(4.02 * carrier))
             elif cue.kind == "glass":
                 sample = exp(-9.6*t) * (sin(tau * 2093*t) + .41 * sin(tau * 3681*t))
                 env = min(1, t / .003)
@@ -203,12 +282,14 @@ def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
             mix.right[target] += value * right_gain
 
 
-@lru_cache(maxsize=2)
-def intro_audio(name: str) -> bytes:
+@lru_cache(maxsize=4)
+def intro_audio(name: str, *, english: bool = False) -> bytes:
     """Return a complete stereo signed 16-bit little-endian cue at music.RATE."""
-    length = duration(name)
+    length = duration(name, english=english)
     mix = Mix(length)
-    if name == "sunflow":
+    if name == "sunflow" and english:
+        english_sunflow(mix, length)
+    elif name == "sunflow":
         play(mix, FIRST_LIGHT)
         foley(mix, SUN_SOUNDS)
     elif name == "titel":

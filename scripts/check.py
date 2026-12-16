@@ -21,6 +21,9 @@ from control_art import AUCTION_SWATCHES, hardware, CONTROL_PANELS, PLAYER_GRAPH
 from english import SPEECH_ALIASES
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from film_sound import SCENES as FILM_SOUND_SCENES
+from film_camera import SHOTS as STORY_CUTS
+from cinema_frames import artwork_timeline, frame_index
+from cinema_shots import INSERTS, TAKES, SIZE as CINEMA_SIZE, count as cinema_count, rate as cinema_rate
 from film_timing import duration as film_duration, frame_rate as film_frame_rate
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
@@ -425,9 +428,10 @@ def check_cactus_blossoms(sprite: Image.Image, scale: int, name: str, directory:
     assert clusters == 3, (name, directory, "red blossom clusters", clusters)
 
 
-def check_film_video(path: Path, preview: Path, dimensions: list[int]) -> None:
+def check_film_video(path: Path, preview: Path, dimensions: list[int], *, english: bool = False) -> None:
     name = path.stem.lower()
-    fps, seconds = film_frame_rate(name, path.parent.name), film_duration(name)
+    fps = film_frame_rate(name, path.parent.name)
+    frame_count = round(fps * film_duration(name, english=english))
     width, height = (max(4, (side + 3) // 4 * 4) for side in dimensions)
     streams = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v",
@@ -436,7 +440,7 @@ def check_film_video(path: Path, preview: Path, dimensions: list[int]) -> None:
     ]))["streams"]
     assert streams == [{
         "codec_name": "cinepak", "width": width, "height": height, "r_frame_rate": f"{fps}/1",
-        "nb_frames": str(fps * seconds),
+        "nb_frames": str(frame_count),
     }], (path, streams)
     streams = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v", "-count_packets",
@@ -445,8 +449,39 @@ def check_film_video(path: Path, preview: Path, dimensions: list[int]) -> None:
     ]))["streams"]
     assert streams == [{
         "codec_name": "vp9", "width": width, "height": height, "r_frame_rate": f"{fps}/1",
-        "nb_read_packets": str(fps * seconds),
+        "nb_read_packets": str(frame_count),
     }], (preview, streams)
+
+
+def check_cinema_master(artwork: str) -> Path:
+    master = (ROOT / "art" / artwork).with_suffix(".webm")
+    still = master.with_suffix(".webp")
+    streams = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-count_packets",
+        "-show_entries", "stream=codec_type,codec_name,width,height,r_frame_rate,avg_frame_rate,"
+        "color_space,color_transfer,color_primaries,nb_read_packets",
+        "-of", "json", str(master),
+    ]))["streams"]
+    assert len(streams) == 1 and streams[0]["codec_type"] == "video", (master, streams)
+    stream = streams[0]
+    width, height = stream["width"], stream["height"]
+    assert width >= CINEMA_SIZE[0] and height >= CINEMA_SIZE[1] and 3 * width == 4 * height, (master, stream)
+    assert stream["codec_name"] == "vp9", (master, stream)
+    fps = f"{cinema_rate(master.stem)}/1"
+    assert stream["r_frame_rate"] == stream["avg_frame_rate"] == fps, (master, stream)
+    assert stream["nb_read_packets"] == str(cinema_count(master.stem)), (master, stream)
+    assert {stream.get(key) for key in ("color_space", "color_transfer", "color_primaries")} == {"bt709"}, (
+        master, stream,
+    )
+    with Image.open(still) as image:
+        assert image.format == "WEBP" and image.width >= width and image.height >= height, (still, image.size)
+        assert 3 * image.width == 4 * image.height, (still, image.size)
+        image.verify()
+    thumbnail = (ROOT / "browser/previews" / artwork).with_suffix(".webp")
+    with Image.open(thumbnail) as image:
+        assert image.format == "WEBP" and image.size == (320, 240), (thumbnail, image.size)
+        image.verify()
+    return master
 
 
 def film_audio_streams(path: Path) -> list[dict[str, Any]]:
@@ -484,7 +519,7 @@ def check_film_audio(avi: Path, webm: Path) -> tuple[bytes, bytes]:
 
 def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
     groups: dict[str, dict[str, tuple[bytes, bytes]]] = {}
-    scores: dict[tuple[str, str], bytes] = {}
+    scores: dict[tuple[str, float, str], bytes] = {}
     for row in rows:
         if row["kind"] != "avi":
             continue
@@ -496,7 +531,7 @@ def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
             assert not film_audio_streams(avi) and not film_audio_streams(webm), avi
         else:
             assert name in {"sunflow", "titel"}, avi
-            seconds = film_duration(name)
+            seconds = film_duration(name, english=row["edition"] == "English")
             for path, codec, rate in ((avi, "adpcm_ms", "22050"), (webm, "opus", "48000")):
                 assert film_audio_streams(path) == [{"codec_name": codec, "sample_rate": rate, "channels": 1}], path
                 raw = subprocess.check_output([
@@ -504,9 +539,12 @@ def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
                 ])
                 assert abs(len(raw) // 2 - seconds * 22050) <= 882, (path, "score duration")
                 digest = hashlib.sha256(raw).digest()
-                assert scores.setdefault((name, codec), digest) == digest, path
+                assert scores.setdefault((name, seconds, codec), digest) == digest, path
     for codec in ("adpcm_ms", "opus"):
-        assert scores["sunflow", codec] != scores["titel", codec], ("The opening films need distinct scores", codec)
+        german = scores["sunflow", film_duration("sunflow"), codec]
+        english = scores["sunflow", film_duration("sunflow", english=True), codec]
+        title = scores["titel", film_duration("titel"), codec]
+        assert len({german, english, title}) == 3, ("The opening films need distinct scores", codec)
     assert groups.keys() == FILM_SOUND_SCENES.keys()
     takes = set()
     for name, banks in groups.items():
@@ -829,6 +867,7 @@ def main() -> None:
         assert dialogue[path] == dialogue[master], path
         assert row["sha256"] == speech_by_path[master]["sha256"], path
     media = []
+    cinema_artwork: set[str] = set()
     effect_digests: dict[str, dict[str, bytes]] = {"SOUND": {}, "SOUNDLO": {}}
     for row in rows:
         for key in ("preview","poster","design"):
@@ -1030,9 +1069,24 @@ def main() -> None:
                 media.extend((master, preview))
             case "avi":
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
-                size = dimensions[(row["edition"] == "English", row["path"])]
+                en = row["edition"] == "English"
+                size = dimensions[(en, row["path"])]
                 assert size is not None, path
-                check_film_video(path, ROOT / row["preview"], size)
+                check_film_video(path, ROOT / row["preview"], size, english=en)
+                name = path.stem.lower()
+                artwork_paths = []
+                if name in {"sunflow", "titel"}:
+                    shots = artwork_timeline(name, english=en)
+                    assert row["introShots"] == [list(shot) for shot in shots], path
+                    assert row["source"] == f"art/{shots[0][1]}.webp", path
+                    artwork_paths.extend(artwork for _, artwork in shots)
+                elif name in INSERTS:
+                    assert row["insert"] == list(INSERTS[name]), path
+                    artwork_paths.append(f"cinema/{name}")
+                for artwork in artwork_paths:
+                    if artwork not in cinema_artwork:
+                        media.append(check_cinema_master(artwork))
+                        cinema_artwork.add(artwork)
                 media.extend((path, ROOT / row["preview"]))
             case "map" | "his":
                 version = b"\x051.100" if row["edition"] == "English" else b"\x051.000"
@@ -1557,6 +1611,13 @@ def main() -> None:
             light, dark = sorted((luminance(inks[band]), luminance(background)), reverse=True)
             assert (light + .05) / (dark + .05) >= 7, (name, bounds, background)
 
+    assert INSERTS.keys() == STORY_CUTS.keys()
+    assert cinema_artwork == {f"cinema/{name}" for name in TAKES}
+    for name, (begin, end) in INSERTS.items():
+        cuts = [shot.start for shot in STORY_CUTS[name]] + [film_duration(name)]
+        assert (begin, end) in zip(cuts, cuts[1:]), (name, begin, end)
+        fps = cinema_rate(name)
+        assert frame_index(end, fps) - frame_index(begin, fps) == cinema_count(name), name
     check_film_soundtracks(rows)
     check_animation_frames(graphics, "BMP")
     check_animation_frames(ROOT / "hd/GRAFIK", "png")
@@ -2041,6 +2102,11 @@ def check_render_tables(directory: Path) -> None:
         assert choices[0][0] >= 0 or mode == 7
         if mode == 8:
             assert choices[0][0] == SURF_RENTAL
+    captions = (directory.parent / "TEXTE" / "BAUMENU.TXT").read_bytes().splitlines()
+    assert len(captions) == 24, directory
+    # BAUMENU.PAS passes Right - Left to DrawBitmapText in both layouts.
+    caption_slots = (3,) * 12 + (13, 16, 19, 21, 22, 24, 25, 25, 28, 30)
+    text_fields = list(zip(caption_slots, captions[1:13] + captions[14:], strict=True))
     pressed = {4: "BMUPPRES", 6: "BMDOWNPR", 10: "BMDRBUPR", 28: "BMBUTPRE", 30: "BMBUTPRE"}
     for offset,width,height in ((253,424,186),(285,488,252)):
         for slot, rect in enumerate(menu[offset:offset+32]):
@@ -2049,6 +2115,11 @@ def check_render_tables(directory: Path) -> None:
             if slot in pressed:
                 with Image.open(ROOT / "pack/GRAFIK" / f"{pressed[slot]}.BMP") as button:
                     assert button.size == (right-x+1, bottom-y+1), (offset, slot)
+
+        for slot, caption in text_fields:
+            rect = menu[offset + slot]
+            available = int(rect[10:15]) - int(rect[0:5])
+            assert sum(glyph_advances[byte] for byte in caption) <= available, (directory, slot, caption, available)
 
     overview = (directory / "UEBERMAP.DAT").read_text().splitlines()
     assert len(overview) == 52
