@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday · Asset comparison</title>
+<style>
+:root {color-scheme: light; font: 16px/1.5 system-ui,sans-serif; color: #213732; background: #edf1ec}
+* {box-sizing: border-box}
+body {margin: 0}
+header, main {width: min(1200px,100%); margin: auto; padding: 1.25rem}
+header {padding-top: 2rem; padding-bottom: .5rem}
+h1 {font-size: clamp(1.5rem,4vw,2.5rem); line-height: 1.15; margin: 0 0 .4rem}
+p {margin: .3rem 0}
+.filters {display: flex; flex-wrap: wrap; gap: .75rem; padding: .85rem 0; background: #edf1ec}
+label {display: grid; gap: .25rem; font-weight: 600; font-size: .85rem}
+label:first-child {flex: 1 1 15rem}
+input,button,select {font: inherit; color: inherit; background: #fff; border: 1px solid #84968a; border-radius: .35rem; padding: .4rem .55rem}
+button {cursor: pointer}
+button:disabled {opacity: .55; cursor: default}
+a {color: #075b51}
+article {background: #fff; border: 1px solid #cad6cd; border-radius: .6rem; padding: .85rem; margin: .85rem 0; scroll-margin-top: .5rem}
+h2 {font: 650 1.02rem/1.35 ui-monospace,monospace; overflow-wrap: anywhere; margin: 0}
+h2 a {color: inherit; text-decoration: none}
+h2 a:hover {text-decoration: underline}
+.description {color: #49635b; font-size: .86rem}
+.pair {display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .65rem; margin-top: .55rem}
+figure {margin: 0; min-width: 0; background: #f1f4ef; border-radius: .35rem; padding: .6rem}
+figcaption {font-weight: 650; margin-bottom: .3rem; font-size: .9rem}
+.sub {font-size: .82rem; overflow-wrap: anywhere}
+.notice {color: #754512; font-size: .85rem}
+.media {display: grid; place-items: center; padding: .35rem; min-height: 3rem; background: #e3e9e3; border-radius: .3rem; margin: .25rem 0}
+.media img,.media video {display: block; max-width: 100%; max-height: min(40vh,22rem); object-fit: contain}
+.media img {image-rendering: pixelated}
+.media audio {width: 100%; max-width: 26rem}
+pre {white-space: pre; overflow: auto; max-height: 14rem; margin: .3rem 0; padding: .6rem; border-radius: .25rem; background: #e3e9e3; font-size: .75rem}
+.links {display: flex; gap: .25rem .75rem; flex-wrap: wrap; margin-top: .4rem}
+.paging {display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem}
+.paging div {display: flex; gap: .5rem}
+</style>
+</head>
+<body>
+<header>
+  <h1>Holiday asset comparison</h1>
+  <p>Original game files beside their Free Data replacements.</p>
+  <p><a href="buildings.html"><strong>Compare buildings and plants</strong></a></p>
+</header>
+<main>
+  <form class="filters" role="search">
+    <label>Search assets <input id="search" type="search" placeholder="Path or description" autocomplete="off"></label>
+    <label>Original edition <select id="edition"><option value="">Both editions</option><option>German</option><option>English</option></select></label>
+    <label>Format <select id="kind"><option value="">All formats</option></select></label>
+    <label>Original match <select id="match"><option value="">Any match</option><option value="missing">Missing</option><option value="alias">Alternate spelling</option><option value="installed">Installer cabinet</option><option value="unavailable">Preview unavailable</option></select></label>
+  </form>
+  <div class="paging"></div>
+  <section id="assets" aria-label="Asset comparisons"></section>
+  <div class="paging"></div>
+  <noscript>This gallery requires JavaScript to display the asset comparisons.</noscript>
+</main>
+<script id="data" type="application/json"><!-- ASSET DATA --></script>
+<script>
+const {rows, kinds} = JSON.parse(document.getElementById("data").textContent);
+const $ = (id) => document.getElementById(id);
+const search = $("search");
+const edition = $("edition");
+const kind = $("kind");
+const match = $("match");
+const assets = $("assets");
+const pageSize = 30;
+let page = 0;
+
+function element(tag, text, attrs = {}) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+  return node;
+}
+
+for (const [value, label] of Object.entries(kinds)) kind.add(element("option", label, {value}));
+
+function link(label, href, attrs = {}) {
+  return element("a", label, {href, ...attrs});
+}
+
+function figure(label, item, extra = {}) {
+  const panel = element("figure");
+  panel.append(element("figcaption", label));
+  if (!item.preview) {
+    panel.append(element("p", item.label, {class: "notice"}));
+    return panel;
+  }
+  const p = item.preview;
+  if (item.label) panel.append(element("p", item.label, {class: "notice"}));
+  if (p.note) panel.append(element("p", p.note, {class: "notice"}));
+  if (p.type) {
+    const box = element("div", "", {class: "media"});
+    if (p.type === "image") {
+      const full = link("", p.media, {target: "_blank", rel: "noopener"});
+      full.append(element("img", "", {src: p.media, loading: "lazy", decoding: "async", alt: label}));
+      box.append(full);
+    } else {
+      const media = element(p.type, "", {src: p.media, controls: "", preload: "none", "aria-label": label});
+      if (p.poster) media.poster = p.poster;
+      media.addEventListener("play", () => {
+        for (const other of document.querySelectorAll("audio,video")) if (other !== media) other.pause();
+      });
+      box.append(media);
+    }
+    panel.append(box);
+  }
+  if (p.sample) panel.append(element("pre", p.sample));
+  const details = [p.meta, `${p.size.toLocaleString()} bytes`].filter(Boolean).join(" · ");
+  panel.append(element("p", details, {class: "sub", title: `SHA-256 ${p.sha256}`}));
+  const links = element("div", "", {class: "links sub"});
+  links.append(link("Native file", p.native, {download: ""}));
+  for (const [name, url] of Object.entries(extra)) {
+    links.append(link(name, url, {target: "_blank", rel: "noopener"}));
+  }
+  panel.append(links);
+  return panel;
+}
+
+function originals(row) {
+  return Object.entries(row.originals).filter(([name]) => !edition.value || name === edition.value);
+}
+
+function card(row, available) {
+  const article = element("article", "", {id: row.id});
+  const heading = element("h2");
+  heading.append(link(row.path, `#${row.id}`));
+  article.append(heading, element("p", `${row.edition} · ${kinds[row.kind]} · ${row.method}`, {class: "description"}));
+  const pair = element("div", "", {class: "pair"});
+  const left = element("div");
+  const [[, first]] = available;
+  if (available.length === 2 && first.status === "direct" && available[1][1].status === "direct" &&
+      first.preview.sha256 === available[1][1].preview.sha256) {
+    left.append(figure("Original · German and English", first));
+  } else {
+    for (const [name, item] of available) left.append(figure(`Original · ${name}`, item));
+  }
+  pair.append(left, figure("Replacement", {preview: row.replacement}, row.links));
+  article.append(pair);
+  return article;
+}
+
+function render(jump) {
+  const query = search.value.trim().toLowerCase();
+  const filtered = rows.filter((row) => {
+    if (kind.value && row.kind !== kind.value) return false;
+    if (query && !`${row.path} ${row.method}`.toLowerCase().includes(query)) return false;
+    const available = originals(row);
+    if (match.value === "unavailable") {
+      return available.some(([, item]) => item.preview?.note) || (available.length && row.replacement.note);
+    }
+    return available.some(([, item]) => !match.value || item.status === match.value);
+  });
+  const target = jump && filtered.findIndex((row) => `#${row.id}` === location.hash);
+  if (jump && target >= 0) page = Math.floor(target / pageSize);
+  const pages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  page = Math.max(0, Math.min(page, pages - 1));
+  const start = page * pageSize;
+  assets.replaceChildren(...filtered.slice(start, start + pageSize).map((row) => card(row, originals(row))));
+  for (const panel of document.querySelectorAll(".paging")) {
+    const count = filtered.length
+      ? `${start + 1}–${Math.min(start + pageSize, filtered.length)} of ${filtered.length.toLocaleString()} assets`
+      : "No matching assets";
+    const status = element("span", count, {role: "status"});
+    const buttons = element("div");
+    for (const [label, delta] of [["Previous", -1], ["Next", 1]]) {
+      const button = element("button", label, {type: "button"});
+      button.disabled = page + delta < 0 || page + delta >= pages;
+      button.addEventListener("click", () => {
+        page += delta;
+        if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        render(false);
+        window.scrollTo(0, 0);
+      });
+      buttons.append(button);
+    }
+    panel.replaceChildren(status, buttons);
+  }
+  if (jump && target >= 0) $(location.hash.slice(1))?.scrollIntoView();
+}
+
+for (const row of rows) row.id = encodeURIComponent(`${row.edition}-${row.path}`.toLowerCase()).replaceAll("%", "_");
+document.querySelector("form").addEventListener("submit", (event) => event.preventDefault());
+for (const filter of [search, edition, kind, match]) {
+  filter.addEventListener("input", () => {
+    page = 0;
+    render(false);
+  });
+}
+window.addEventListener("hashchange", () => render(true));
+render(Boolean(location.hash));
+</script>
+</body>
+</html>
