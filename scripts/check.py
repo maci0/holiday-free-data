@@ -20,18 +20,20 @@ from content import BUILDINGS, ENGLISH_BUILDINGS
 from control_art import AUCTION_SWATCHES, hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
 from english import SPEECH_ALIASES
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
-from film_sound import FILM_SECONDS, SCENES as FILM_SOUND_SCENES
+from film_sound import SCENES as FILM_SOUND_SCENES
+from film_timing import duration as film_duration, frame_rate as film_frame_rate
 from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, BULLDOZER_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import BIKE_HIRE, BIKE_HIRE_HEIGHT, BIKE_HIRE_LIFT, BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
-from building_art import LEISURE_STRIPS, LEISURE_TOP_EDGES, leisure_model
+from building_art import (LEISURE_STRIPS, LEISURE_TOP_EDGES, RIVER_BRIDGE_HEIGHT, RIVER_BRIDGE_Y,
+                          leisure_model, river_bridge_road_overlap)
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
-from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS, film_timing
+from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
@@ -201,6 +203,17 @@ def check_terrain_master() -> None:
 def check_terrain_joins(atlas: Image.Image, road_banks: list[list[list[int]]], rivers: list[list[int]],
                         water: list[list[int]], *, scale: int = 1) -> None:
     rgb = atlas.convert("RGB")
+
+    # Traffic uses both lanes on the flat approaches. Measure clear asphalt between dashes.
+    for bank in road_banks:
+        for height, x, y, _, _, _ in bank[:2]:
+            cross_section = rgb.crop(((x + 28) * scale, y * scale, (x + 28) * scale + 1, (y + height) * scale))
+            asphalt = 0
+            for pixel in cross_section.get_flattened_data():
+                assert isinstance(pixel, tuple) and len(pixel) == 3
+                red, green, blue = pixel
+                asphalt += max(pixel) <= 110 and red <= blue and green - red <= 12
+            assert 19 * scale <= asphalt <= 24 * scale, (scale, x, y, asphalt)
 
     def edge_pixels(rect: list[int], slope: int, direction: int, offsets: range) -> tuple[int, list[tuple[int, ...]]]:
         height, x, y, _, mx, my = rect
@@ -412,8 +425,9 @@ def check_cactus_blossoms(sprite: Image.Image, scale: int, name: str, directory:
     assert clusters == 3, (name, directory, "red blossom clusters", clusters)
 
 
-def check_film_video(path: Path, dimensions: list[int]) -> None:
-    fps, seconds = film_timing(path.stem.lower(), path.parent.name)
+def check_film_video(path: Path, preview: Path, dimensions: list[int]) -> None:
+    name = path.stem.lower()
+    fps, seconds = film_frame_rate(name, path.parent.name), film_duration(name)
     width, height = (max(4, (side + 3) // 4 * 4) for side in dimensions)
     streams = json.loads(subprocess.check_output([
         "ffprobe", "-v", "error", "-select_streams", "v",
@@ -424,6 +438,15 @@ def check_film_video(path: Path, dimensions: list[int]) -> None:
         "codec_name": "cinepak", "width": width, "height": height, "r_frame_rate": f"{fps}/1",
         "nb_frames": str(fps * seconds),
     }], (path, streams)
+    streams = json.loads(subprocess.check_output([
+        "ffprobe", "-v", "error", "-select_streams", "v", "-count_packets",
+        "-show_entries", "stream=codec_name,width,height,r_frame_rate,nb_read_packets",
+        "-of", "json", str(preview),
+    ]))["streams"]
+    assert streams == [{
+        "codec_name": "vp9", "width": width, "height": height, "r_frame_rate": f"{fps}/1",
+        "nb_read_packets": str(fps * seconds),
+    }], (preview, streams)
 
 
 def film_audio_streams(path: Path) -> list[dict[str, Any]]:
@@ -444,7 +467,7 @@ def check_film_audio(avi: Path, webm: Path) -> tuple[bytes, bytes]:
         samples = array("h", raw)
         if sys.byteorder == "big":
             samples.byteswap()
-        length = 22050 * FILM_SECONDS
+        length = 22050 * film_duration(avi.stem.lower())
         assert abs(len(samples) - length) <= 882, (path, "soundtrack duration", len(samples))
         assert max(map(abs, samples)) <= 26_030, (path, "soundtrack peak")
         power = sum(value * value for value in samples) / len(samples)
@@ -453,15 +476,15 @@ def check_film_audio(avi: Path, webm: Path) -> tuple[bytes, bytes]:
         for edge in (samples[:441], samples[-441:]):
             assert sum(value * value for value in edge) / len(edge) < power / 25, (path, "soundtrack fade")
         tracks.append(samples)
-    pairs = list(zip(*tracks))
-    dot = sum(a * b for a, b in pairs)
-    norm = math.sqrt(sum(a * a for a, _ in pairs) * sum(b * b for _, b in pairs))
+    dot = sum(a * b for a, b in zip(*tracks))
+    norm = math.sqrt(math.prod(sum(value * value for value in samples) for samples in tracks))
     assert dot / norm >= .90, (avi, webm, "soundtracks differ")
     return hashlib.sha256(tracks[0].tobytes()).digest(), hashlib.sha256(tracks[1].tobytes()).digest()
 
 
 def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
     groups: dict[str, dict[str, tuple[bytes, bytes]]] = {}
+    scores: dict[tuple[str, str], bytes] = {}
     for row in rows:
         if row["kind"] != "avi":
             continue
@@ -473,6 +496,17 @@ def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
             assert not film_audio_streams(avi) and not film_audio_streams(webm), avi
         else:
             assert name in {"sunflow", "titel"}, avi
+            seconds = film_duration(name)
+            for path, codec, rate in ((avi, "adpcm_ms", "22050"), (webm, "opus", "48000")):
+                assert film_audio_streams(path) == [{"codec_name": codec, "sample_rate": rate, "channels": 1}], path
+                raw = subprocess.check_output([
+                    "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ar", "22050", "-f", "s16le", "-",
+                ])
+                assert abs(len(raw) // 2 - seconds * 22050) <= 882, (path, "score duration")
+                digest = hashlib.sha256(raw).digest()
+                assert scores.setdefault((name, codec), digest) == digest, path
+    for codec in ("adpcm_ms", "opus"):
+        assert scores["sunflow", codec] != scores["titel", codec], ("The opening films need distinct scores", codec)
     assert groups.keys() == FILM_SOUND_SCENES.keys()
     takes = set()
     for name, banks in groups.items():
@@ -571,6 +605,20 @@ def check_stripped_building(atlas: Image.Image, model: Image.Image, columns: int
     assert survived.tobytes() == expected.tobytes(), (kind, scale)
 
 
+def check_bridge_approaches(alpha: Image.Image) -> None:
+    scale = alpha.width // (5 * 64)
+    for frame, (start, end) in enumerate(((0, 0), (0, 0), (0, 9), (9, 0), (0, 0))):
+        for x in (17, 32, 47):
+            # Sample across the paving one pixel inside the approach edges.
+            height = start + (end - start) * (x - 16) / 32
+            center = 23 + (x - 32) / 2 + height
+            for offset in (-9, -4, 0, 4, 9):
+                px = (frame * 64 + x + offset) * scale
+                py = round((center - offset / 2) * scale)
+                _, coverage = alpha.crop((px - 2, py - 2, px + 3, py + 3)).getextrema()
+                assert isinstance(coverage, int) and coverage >= 180, ("bridge deck approach", frame, x, offset)
+
+
 def check_building_renders() -> None:
     atlas = Image.new("RGB", (128, 8))
     atlas.paste("white", (64, 0, 128, 8))
@@ -583,6 +631,20 @@ def check_building_renders() -> None:
     assert building.getpixel((26, 0)) == (255, 0, 0, 255)
     assert building.getpixel((0, 9)) == (0, 0, 255, 255)
     assert building.getpixel((1, 1)) == (0, 0, 0, 0)
+
+    for path, scale in (("pack/GRAFIK/GFXHAUS9.BMP", 1), ("hd/GRAFIK/GFXHAUS9.png", 1),
+                        ("hd2/GRAFIK/GFXHAUS9.png", 2)):
+        with Image.open(ROOT / path) as bridge_atlas:
+            rgb = bridge_atlas.convert("RGB")
+            overlap = river_bridge_road_overlap(scale)
+            width, height = 64 * scale, RIVER_BRIDGE_HEIGHT * scale
+            y = RIVER_BRIDGE_Y * scale
+            for frame in range(4):
+                x = frame * 2 * width
+                color = rgb.crop((x, y, x + width, y + height))
+                mask = rgb.crop((x + width, y, x + 2 * width, y + height)).convert("L")
+                assert not ImageChops.multiply(ImageChops.invert(mask), overlap).getbbox(), (path, frame)
+                assert not ImageChops.multiply(color.convert("L"), overlap).getbbox(), (path, frame)
 
     # Simulate a roof cut into two map cells. Its last opaque column must stay flat.
     patch = Image.new("RGBA", (16, 16), (200, 120, 80, 255))
@@ -609,6 +671,8 @@ def check_building_renders() -> None:
                 x, y = i % columns * w, i // columns * h
                 bounds = alpha.crop((x, y, x+w, y+h)).getbbox()
                 assert bounds and min(bounds[:2]) > 0 and bounds[2] < w and bounds[3] < h, (name, i)
+            if name == "bridges":
+                check_bridge_approaches(alpha)
 
 
 def check_district_sprites(footprints: list[str], lines: list[bytes]) -> None:
@@ -765,7 +829,6 @@ def main() -> None:
         assert dialogue[path] == dialogue[master], path
         assert row["sha256"] == speech_by_path[master]["sha256"], path
     media = []
-    intro_audio = {}
     effect_digests: dict[str, dict[str, bytes]] = {"SOUND": {}, "SOUNDLO": {}}
     for row in rows:
         for key in ("preview","poster","design"):
@@ -969,12 +1032,8 @@ def main() -> None:
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path
                 size = dimensions[(row["edition"] == "English", row["path"])]
                 assert size is not None, path
-                check_film_video(path, size)
+                check_film_video(path, ROOT / row["preview"], size)
                 media.extend((path, ROOT / row["preview"]))
-                if path.stem.lower() in {"sunflow", "titel"}:
-                    digest = subprocess.check_output(["ffmpeg", "-v", "error", "-i", str(path),
-                                                      "-map", "0:a:0", "-f", "hash", "-"])
-                    assert intro_audio.setdefault(path.stem.lower(), digest) == digest, path
             case "map" | "his":
                 version = b"\x051.100" if row["edition"] == "English" else b"\x051.000"
                 assert raw[:6] == version, path
@@ -1498,7 +1557,6 @@ def main() -> None:
             light, dark = sorted((luminance(inks[band]), luminance(background)), reverse=True)
             assert (light + .05) / (dark + .05) >= 7, (name, bounds, background)
 
-    assert len(set(intro_audio.values())) == 2, "The opening films need distinct scores"
     check_film_soundtracks(rows)
     check_animation_frames(graphics, "BMP")
     check_animation_frames(ROOT / "hd/GRAFIK", "png")
@@ -1547,9 +1605,13 @@ def check_render_tables(directory: Path) -> None:
             return [[int(line[i:i+cell_width]) for i in range(0,width,cell_width)] for line in lines]
         return [list(map(int,line.split())) for line in lines]
 
-    glyph_columns = list(map(int, (directory / "FONTDAT1.DAT").read_text().split()))
+    glyph_columns = [value for row in table("FONTDAT1", 32, 40) for value in row]
+    glyph_advances = [value for row in table("FONTDAT2", 32, 40) for value in row]
     with Image.open(ROOT / "pack" / "GRAFIK" / "FONT.BMP") as font:
         glyph_strip = font.convert("RGB").crop((0, 0, font.width, 14))
+
+    assert glyph_strip.size == (1448, 14)
+    assert all(0 <= column < glyph_strip.width // 12 for column in glyph_columns)
 
     def glyph_pixels(char: str) -> set[tuple[int, int]]:
         left = glyph_columns[char.encode("cp1252")[0]] * 12
@@ -1567,6 +1629,16 @@ def check_render_tables(directory: Path) -> None:
                                  ("a", "à", {(2, 1), (3, 1), (4, 2)}),
                                  ("c", "ç", {(3, 11), (4, 12), (2, 13), (3, 13)})):
         assert glyph_pixels(marked) == glyph_pixels(base) | accent, marked
+
+    added_accents = "ÉÈÊËÀÁÇáâêîô"
+    accent_bytes = added_accents.encode("cp1252")
+    assert all(glyph_columns[byte] for byte in accent_bytes)
+    assert len({frozenset(glyph_pixels(char)) for char in added_accents}) == len(added_accents)
+    for base, marked in zip("EEEEAACaaeo", "ÉÈÊËÀÁÇáâêô", strict=True):
+        assert glyph_pixels(base) < glyph_pixels(marked), marked
+        assert glyph_advances[ord(base)] == glyph_advances[marked.encode("cp1252")[0]], marked
+    for char, byte in zip(added_accents, accent_bytes, strict=True):
+        assert max(x for x, _ in glyph_pixels(char)) + 1 < glyph_advances[byte] <= 12, char
 
     for stop, extended in ((".", ","), (":", ";")):
         tail = glyph_pixels(extended) - glyph_pixels(stop)
@@ -1598,6 +1670,11 @@ def check_render_tables(directory: Path) -> None:
             assert (bounds := dots.getbbox()), char
             middle = (bounds[0] + bounds[2]) // 2
             assert not dots.crop((middle, 0, middle + 1, dots.height)).getbbox(), char
+        for char, byte in zip(added_accents, accent_bytes, strict=True):
+            left = glyph_columns[byte] * 96
+            top, bottom = (88, 112) if char == "Ç" else (0, 16 if char.isupper() else 30)
+            accent = master_ink.crop((left, top, left + 96, bottom))
+            assert accent.point(lambda v: v > 192).getbbox(), char
         for stop, extended in ((".", ","), (":", ";")):
             left, right = (glyph_columns[ord(char)] * 96 for char in (stop, extended))
             assert (master_ink.crop((left, 0, left + 96, 80)).tobytes() ==
@@ -1612,7 +1689,6 @@ def check_render_tables(directory: Path) -> None:
             for byte in visible:
                 assert glyph_pixels(bytes([byte]).decode("cp1252")), (path.name, byte)
 
-    glyph_advances = list(map(int, (directory / "FONTDAT2.DAT").read_text().split()))
     assert {glyph_advances[ord(c)] for c in "0123456789"} == {8}
     for c in "01469£MßgAÄVWvwy%":
         ink = glyph_pixels(c)

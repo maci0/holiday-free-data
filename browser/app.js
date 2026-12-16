@@ -1,5 +1,6 @@
 const byId = (id) => document.getElementById(id);
-const url = (path) => "../" + path.split("/").map(encodeURIComponent).join("/");
+const remoteAssets = {};
+const url = (path) => remoteAssets[path] || "../" + path.split("/").map(encodeURIComponent).join("/");
 const create = (tag, props) => Object.assign(document.createElement(tag), props);
 const pageSize = 36;
 const dialog = byId("detail");
@@ -11,6 +12,127 @@ const labels = {
 let rows = [];
 let page = 0;
 let stopAnimation;
+let filmReturnUrl;
+
+const filmSubjects = {
+  Openings: {
+    titel: "Morning on the Bay",
+    sunflow: "Sun Over the Reef",
+  },
+  News: {
+    haitauch: "Shark sighting",
+    miss: "Seaside pageant",
+    oel: "Oil spill",
+    piranhas: "Piranhas",
+    pleite: "Resort closure",
+    ratten: "Rats at the resort",
+    saufbier: "Work stoppage",
+    spreng: "Security cordon",
+    stink: "Hotel disturbance",
+    surfwm: "Windsurfing finals",
+    tennis: "Tennis final",
+    tuschel: "Hotel investigation",
+  },
+  Endings: {
+    abende: "The last ferry",
+    abgeld: "Trade at the pier",
+    abking: "The island crown",
+    ableute: "The guest book",
+    abluxus: "Reef view",
+    aboeko: "The protected lagoon",
+    abpleite: "Resort bankruptcy",
+    abrente: "Harbor retirement",
+    absurfer: "West Wind",
+    abbbonly: "Breakfast at the pier",
+    abcamper: "Tents in the dunes",
+    abchalle: "The far shore",
+    abfries: "Light on the headland",
+    abhurry: "Before the tide turns",
+    abprwund: "Word travels",
+  },
+};
+const filmNames = Object.assign({}, ...Object.values(filmSubjects));
+const filmBanks = {FILMHI: "High (FILMHI)", FILMLO: "Low (FILMLO)"};
+const filmName = (row) => row.path.split("/").at(-1).replace(/\.avi$/i, "").toLowerCase();
+const filmBank = (row) => row.path.split("/")[0];
+
+// Artwork changes in SUNFLOW_SHOTS and TITEL_SHOTS in scripts/film_intro_action.py.
+const introShots = {
+  sunflow: [[0, "resort-bay"], [9, "reef-view"], [13.25, "closing-ferry"], [17.5, "resort-bay"]],
+  titel: [
+    [0, "resort-bay"], [5.75, "news-grand-port"], [11, "news-hangar-airfield"],
+    [16.5, "airstrip"], [24, "resort-bay"], [28.5, "reef-view"], [33, "airstrip"],
+  ],
+};
+const introArtworkNames = {
+  "resort-bay": "Resort bay",
+  "reef-view": "Reef terrace",
+  "closing-ferry": "Closing ferry",
+  "news-grand-port": "Grand port",
+  "news-hangar-airfield": "Grass airfield",
+  airstrip: "Island airstrip",
+};
+
+function openFilms(initial, updateUrl = false) {
+  const films = rows.filter(row => row.kind === "avi" && row.file);
+  if (!films.length) return;
+  const subject = byId("film-subject");
+  const edition = byId("film-edition");
+  const bank = byId("film-bank");
+  const permalink = byId("film-permalink");
+  const supported = new Set(films.map(filmName));
+  subject.replaceChildren();
+  for (const [category, names] of Object.entries(filmSubjects)) {
+    const group = create("optgroup", {label: category});
+    for (const [name, title] of Object.entries(names)) {
+      if (supported.delete(name)) group.append(new Option(title, name));
+    }
+    if (group.children.length) subject.append(group);
+  }
+  for (const name of supported) subject.add(new Option(name, name));
+  subject.value = filmName(initial || films.find(row => filmName(row) === "titel") || films[0]);
+  let preferredEdition = initial?.edition === "English" ? "English" : "German";
+  let preferredBank = initial ? filmBank(initial) : "FILMHI";
+  const returnUrl = new URL(location.href);
+  if (!updateUrl) {
+    for (const key of ["asset", "edition", "bank", "films"]) returnUrl.searchParams.delete(key);
+  }
+  filmReturnUrl = returnUrl.href;
+
+  function update() {
+    const family = films.filter(row => filmName(row) === subject.value);
+    const editions = [...new Set(family.map(row => row.edition))];
+    edition.replaceChildren(...editions.map(value => new Option(value === "Shared" ? "Both editions" : value, value)));
+    edition.value = editions.includes(preferredEdition) ? preferredEdition : editions[0];
+    edition.disabled = editions.length < 2;
+    const variants = family.filter(row => row.edition === edition.value);
+    const banks = [...new Set(variants.map(filmBank))];
+    bank.replaceChildren(...banks.map(value => new Option(filmBanks[value] || value, value)));
+    bank.value = banks.includes(preferredBank) ? preferredBank : banks[0];
+    bank.disabled = banks.length < 2;
+    const row = variants.find(row => filmBank(row) === bank.value);
+    const params = new URLSearchParams({asset: row.path.split("/").at(-1), edition: row.edition, bank: bank.value});
+    permalink.href = `?${params}`;
+    details(row);
+  }
+
+  function selectFilm() {
+    update();
+    history.replaceState(null, "", permalink.href);
+  }
+
+  subject.onchange = selectFilm;
+  edition.onchange = () => {
+    preferredEdition = edition.value;
+    selectFilm();
+  };
+  bank.onchange = () => {
+    preferredBank = bank.value;
+    selectFilm();
+  };
+  update();
+  if (updateUrl) history.replaceState(null, "", initial ? permalink.href : "?films");
+}
 
 // Native destination rectangles and patch origins from AUKTION and MONITOR.
 const sceneAnimations = {
@@ -21,7 +143,7 @@ const sceneAnimations = {
     illustrations: {
       OSTER: "Moai statues", STONE: "Stonehenge", EIFEL: "Eiffel Tower",
       FREI: "Statue of Liberty", SCHIEF: "Leaning Tower", SPHINX: "Sphinx",
-      PYRAMI: "Pyramid", BRANDEN: "Brandenburg Gate", BIGBEN: "Big Ben",
+      PYRAMI: "Maya Pyramid", BRANDEN: "Brandenburg Gate", BIGBEN: "Big Ben",
       SURFWM: "Surfing championship",
     },
     patches: [
@@ -88,6 +210,117 @@ function previewPanel(label, asset, inspect) {
   panel.append(caption, frame);
   showSize();
   return panel;
+}
+
+function introArtwork(player, shots) {
+  const panel = create("figure");
+  const caption = create("figcaption");
+  const label = create("span", {textContent: "Full-resolution artwork"});
+  const size = create("span", {className: "preview-size"});
+  caption.append(label, size);
+  const frame = create("div", {className: "preview-frame"});
+  const inspect = create("a", {className: "artwork-inspect", target: "_blank", rel: "noopener", hidden: true});
+  const error = create("p", {className: "preview-error", textContent: "Preview unavailable.", hidden: true});
+  frame.append(inspect, error);
+  panel.append(caption, frame);
+
+  const master = byId("master");
+  master.hidden = true;
+  const images = new Map();
+  let active = true;
+  let selected = -1;
+  let frameRequest;
+
+  function load(name) {
+    if (!images.has(name)) {
+      const image = create("img", {alt: introArtworkNames[name], src: url(`art/${name}.webp`)});
+      images.set(name, {image, ready: image.decode().then(() => image, () => undefined)});
+    }
+    return images.get(name).ready;
+  }
+
+  async function showShot(time) {
+    const index = shots.findLastIndex(([start]) => start <= time);
+    if (index < 0 || index === selected) return;
+    selected = index;
+    const name = shots[index][1];
+    const image = await load(name);
+    if (!active || index !== selected) return;
+    const title = introArtworkNames[name];
+    label.textContent = `Full-resolution artwork · ${title}`;
+    size.textContent = image ? `${image.naturalWidth} × ${image.naturalHeight}` : "";
+    master.hidden = inspect.hidden = !image;
+    error.hidden = Boolean(image);
+    if (image) {
+      inspect.replaceChildren(image);
+      inspect.setAttribute("aria-label", `Open ${title} at full resolution in a new tab`);
+      master.href = inspect.href = image.src;
+    }
+    if (shots[index + 1]) load(shots[index + 1][1]);
+  }
+
+  const update = () => showShot(player.currentTime);
+  const seekEvents = ["seeking", "seeked"];
+  for (const event of seekEvents) player.addEventListener(event, update);
+  if (player.requestVideoFrameCallback) {
+    const updateFrame = (_, frame) => {
+      if (!player.seeking) showShot(frame.mediaTime);
+      frameRequest = player.requestVideoFrameCallback(updateFrame);
+    };
+    frameRequest = player.requestVideoFrameCallback(updateFrame);
+  } else {
+    player.addEventListener("timeupdate", update);
+  }
+  update();
+  stopAnimation = () => {
+    active = false;
+    for (const event of seekEvents) player.removeEventListener(event, update);
+    player.removeEventListener("timeupdate", update);
+    if (frameRequest !== undefined) player.cancelVideoFrameCallback(frameRequest);
+    for (const {image} of images.values()) {
+      if (!image.complete) image.removeAttribute("src");
+    }
+    images.clear();
+  };
+  return panel;
+}
+
+function filmPreview(row, title) {
+  const shots = introShots[filmName(row)];
+  const player = create("video", {
+    src: url(row.preview || row.file), controls: true, playsInline: true, preload: "metadata",
+  });
+  if (row.poster && !shots) player.poster = url(row.poster);
+  player.setAttribute("aria-label", `${title}, ${filmBank(row)}`);
+  const filmPanel = previewPanel("Game film", player);
+  player.addEventListener("loadedmetadata", () => {
+    if (!Number.isFinite(player.duration)) return;
+    const time = Math.round(player.duration);
+    const size = filmPanel.querySelector(".preview-size");
+    size.textContent += ` · ${Math.floor(time / 60)}:${String(time % 60).padStart(2, "0")}`;
+  }, {once: true});
+  const comparison = create("div", {className: "artwork-comparison film-comparison"});
+  comparison.append(filmPanel);
+  if (shots) {
+    comparison.append(introArtwork(player, shots));
+  } else if (row.source) {
+    const inspect = create("a", {
+      className: "artwork-inspect", href: url(row.source), target: "_blank", rel: "noopener",
+    });
+    inspect.setAttribute("aria-label", `Open full-resolution artwork for ${title} in a new tab`);
+    const artwork = create("img", {src: inspect.href, alt: `Illustration for ${title}`});
+    comparison.append(previewPanel("Full-resolution artwork", artwork, inspect));
+  }
+  return comparison;
+}
+
+function clearMedia() {
+  for (const player of media.querySelectorAll("audio, video")) {
+    player.pause();
+    player.removeAttribute("src");
+    player.load();
+  }
+  media.replaceChildren();
 }
 
 function artworkSwitcher(artwork, master, sources) {
@@ -275,14 +508,33 @@ async function fontPreview(comparison, artwork, game) {
 async function details(row) {
   stopAnimation?.();
   stopAnimation = undefined;
-  byId("file-title").textContent = row.path;
-  byId("file-meta").textContent = `${row.edition} · ${labels[row.kind]} · ${row.status}`;
+  const film = row.kind === "avi";
+  const title = film ? filmNames[filmName(row)] || row.path.split("/").at(-1) : row.path;
+  byId("file-title").textContent = title;
+  byId("file-meta").textContent = film ?
+    `${row.edition === "Shared" ? "Both editions" : row.edition} · ${row.path}` :
+    `${row.edition} · ${labels[row.kind]} · ${row.status}`;
+  byId("film-controls").hidden = byId("film-permalink").hidden = !film;
+  dialog.classList.toggle("film-detail", film);
   byId("method").textContent = row.method || "Replacement pending.";
   const download = byId("download");
   const downloadable = row.file || row.design;
   download.hidden = !downloadable;
   if (downloadable) download.href = url(downloadable);
-  download.textContent = row.file ? "Download native file" : "Download terrain design";
+  const remoteDownload = remoteAssets[downloadable];
+  download.onclick = remoteDownload ? async (event) => {
+    event.preventDefault();
+    try {
+      const response = await fetch(remoteDownload);
+      if (!response.ok) throw Error(response.status);
+      const src = URL.createObjectURL(await response.blob());
+      create("a", {href: src, download: downloadable.split("/").at(-1)}).click();
+      setTimeout(() => URL.revokeObjectURL(src), 1000);
+    } catch {
+      location.href = remoteDownload;
+    }
+  } : null;
+  download.textContent = film ? "Download native AVI" : row.file ? "Download native file" : "Download terrain design";
   const master = byId("master");
   master.hidden = !row.source;
   if (row.source) {
@@ -332,21 +584,23 @@ async function details(row) {
       className: "render-sheet", href: url(path), target: "_blank", rel: "noopener", textContent: label,
     }));
   }
-  media.replaceChildren();
+  clearMedia();
   const compareArtwork = Boolean(row.source && row.file && ["bmp", "ico", "avi"].includes(row.kind));
   dialog.classList.toggle("compare-artwork", compareArtwork);
-  dialog.showModal();
+  if (!dialog.open) dialog.showModal();
+  if (film) {
+    media.append(filmPreview(row, title));
+    return;
+  }
   if (row.design) {
     media.append(create("img", {src: url(row.preview), alt: `Terrain design for ${row.path}`}));
     return;
   }
   if (!row.file || row.kind === "score") return;
   const path = url(row.preview || row.file);
-  if (["bmp", "ico", "avi"].includes(row.kind)) {
+  if (["bmp", "ico"].includes(row.kind)) {
     const gameSource = row.comparisonPreview ? url(row.comparisonPreview) : path;
-    const gamePreview = row.kind === "avi" ?
-      create("video", {src: path, poster: url(row.poster), controls: true, preload: "metadata"}) :
-      create("img", {src: gameSource, alt: `Game-size preview of ${row.path}`});
+    const gamePreview = create("img", {src: gameSource, alt: `Game-size preview of ${row.path}`});
     if (compareArtwork) {
       const artwork = create("img", {alt: `Full-resolution artwork for ${row.path}`});
       let artworkPanel;
@@ -447,7 +701,7 @@ function render() {
       create("small", {textContent: `${row.path.includes("/") ? row.path.split("/")[0] + " · " : ""}${row.edition}`}),
       create("span", {className: `status ${row.status}`, textContent: row.status === "draft" ? "Draft" : "Missing"}));
     card.append(figure, info);
-    card.addEventListener("click", () => details(row));
+    card.addEventListener("click", () => row.kind === "avi" && row.file ? openFilms(row, true) : details(row));
     const item = create("li");
     item.append(card);
     return item;
@@ -458,12 +712,20 @@ byId("filters").addEventListener("submit", (event) => event.preventDefault());
 byId("filters").addEventListener("input", () => { page = 0; render(); });
 byId("prev").addEventListener("click", () => { page--; render(); });
 byId("next").addEventListener("click", () => { page++; render(); });
+byId("films-link").addEventListener("click", (event) => {
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !rows.length) return;
+  event.preventDefault();
+  openFilms(undefined, true);
+});
 dialog.addEventListener("close", () => {
   if (dialog.open) return;
   stopAnimation?.();
   stopAnimation = undefined;
-  for (const player of media.querySelectorAll("audio, video")) player.pause();
-  media.replaceChildren();
+  clearMedia();
+  if (filmReturnUrl) {
+    history.replaceState(null, "", filmReturnUrl);
+    filmReturnUrl = undefined;
+  }
 });
 
 try {
@@ -475,9 +737,14 @@ try {
   render();
   const params = new URLSearchParams(location.search);
   const asset = params.get("asset");
-  const selected = asset !== null ? rows.find(row => row.path.split("/").at(-1) === asset) :
+  const edition = params.get("edition");
+  const bank = params.get("bank");
+  const selected = asset !== null ? rows.find(row => row.path.split("/").at(-1) === asset &&
+    (!edition || row.edition === edition) && (!bank || filmBank(row) === bank)) :
     params.has("font") ? rows.find(row => row.path === "GRAFIK/FONT.BMP") : undefined;
-  if (selected) await details(selected);
+  if (selected?.kind === "avi") openFilms(selected);
+  else if (params.has("films")) openFilms();
+  else if (selected) await details(selected);
 } catch {
   byId("summary").textContent = "Catalog unavailable. Serve the repository over HTTP to use the browser.";
 }

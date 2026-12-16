@@ -73,15 +73,23 @@ Run `python3 scripts/check.py --decode-video` to verify cue coverage, distinct P
 
 ## Film soundtracks
 
-The [film mixer](scripts/film_sound.py) scores 26 three-second scenes. Both film banks use 22,050 Hz mono MS ADPCM. The browser plays Opus. The mix varies with the scene, from the departing ferry’s horn to the diver’s bubbles and tennis rally. The two `ABKING` clips retain their silence and the introductions keep their existing scores.
+The [film mixer](scripts/film_sound.py) scores 26 reports and endings with seven musical themes. Timed effects include the departing ferry’s horn, the diver’s bubbles, racket impacts and the campground fire. A second listening pass prompted softer crowd voices and less regular pulses in the fire, rain, paper and cloth sounds. The two `ABKING` clips are silent.
 
-All 62 animated AVIs retained their previous audio payloads. The checker compares the two banks and verifies levels, fades, duration and agreement between the native and browser mixes. Wine MCI tests captured audio from German high-resolution and English low-resolution clips and the German title sequence. Other scenes still need in-game playback checks.
+[Separate opening scores](scripts/film_intro_score.py) follow the reef and runway sequences for 23 and 41 seconds. The exporter mixes both to mono for the game and browser. Both game banks use 22,050 Hz MS ADPCM. The browser plays Opus. The [checker](scripts/check.py) compares the banks and verifies levels, fades, duration and agreement between the native and browser mixes. See [film timing](COMPARISON.md#film-timing) for edition differences.
 
 ## Music
 
 The ten arrangements total 43 minutes and 51 seconds. Each has new themes and instrumental parts, with a running time within 1.63 seconds of its reference. The game reads single-track format 0 MIDI at 192 ticks per quarter note. The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) pairs 24 kHz stereo FLAC renders with full-length 64 kbps Opus previews. The [offline synthesizer](scripts/music.py) supplies the preview instruments. Playback in the game depends on the installed MIDI device.
 
-All ten scores opened, advanced and closed in Wine WinMM. Independent checks covered note releases, tempo, rendered duration, peak level and the start and end of each preview. Listening covered excerpts of all ten scores. Full in-game playlist transitions remain unchecked.
+All ten scores opened, advanced and closed in Wine WinMM. Independent checks covered note releases, tempo, rendered duration, peak level and the start and end of each preview. Listening covered excerpts of all ten scores.
+
+### Gameplay recordings
+
+Both source-built Win16 editions ran Wealth in Wine 8 with default audio levels, separate FluidSynth instances and GeneralUser GS. Each 48 kHz stereo recording includes about 9 min 10 s of play. The German mix peaked at −2.74 dBFS and the English mix at −3.99 dBFS. Neither reached full scale.
+
+Both games advanced from Holiday to Dub to Floatin’. Construction sounds, the news chime, all three auction calls and the sponsor result matched their source waveforms. In excerpts from both languages, the surf championship announcement stayed clear above Dub. The fitted voice level was about 19 dB above the simultaneous music. The recordings cover a single MIDI device setup and part of the playlist.
+
+In the German run, the panel for the previous three-second surf film stayed open for about 104 seconds. Closing it let the second playlist change proceed. The same file closed normally in a scheduled replay. Repeating that test with the eight-second replacement returned to the map in both languages and film banks. The original delay remains unexplained.
 
 ## News and auction voices
 

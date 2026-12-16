@@ -113,6 +113,35 @@ audio { width: 100%; }
 pre { max-height: 50vh; overflow: auto; background: #e7eee8; padding: .75rem; }
 .asset-links { display: flex; flex-wrap: wrap; gap: .35rem 1.15rem; }
 .asset-links a { color: var(--accent); }
+#film-controls:not([hidden]) {
+  display: grid;
+  grid-template-columns: 2fr repeat(2, minmax(9rem, 1fr));
+  gap: .6rem;
+  margin-bottom: .9rem;
+}
+#film-controls label, #film-controls select { min-width: 0; }
+#film-controls select:disabled { opacity: 1; background: var(--washed); }
+.film-detail .film-comparison { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.film-detail .preview-frame {
+  aspect-ratio: 4 / 3;
+  min-height: 0;
+  max-height: 52vh;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  padding: 0;
+  overflow: hidden;
+}
+.film-detail .film-comparison figure:first-child .preview-frame { background: #18322f; }
+.film-detail .preview-frame video, .film-detail #media .preview-frame img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: contain;
+}
+.film-detail .artwork-inspect { height: 100%; }
+.film-detail .artwork-inspect:focus-visible { outline-offset: -.25rem; }
+.film-detail .preview-frame .preview-error { color: inherit; padding: .7rem; }
+.film-detail .film-comparison figure:first-child .preview-error { color: var(--paper); }
+.film-detail #method { margin-block: .75rem; color: var(--soft); font-size: .85rem; }
 @media (max-width: 42rem) {
   h1 { font-size: 2.2rem; }
   .dialog-header { display: grid; grid-template-columns: 1fr auto; gap: .25rem; align-items: center; }
@@ -122,4 +151,7 @@ pre { max-height: 50vh; overflow: auto; background: #e7eee8; padding: .75rem; }
   #filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .screenshot-grid, .artwork-comparison { grid-template-columns: minmax(0, 1fr); }
   #grid { grid-template-columns: repeat(auto-fill,minmax(min(9rem,100%),1fr)); }
+  #film-controls:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  #film-controls label:first-child { grid-column: 1 / -1; }
+  .film-detail .film-comparison { grid-template-columns: minmax(0, 1fr); }
 }

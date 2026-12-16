@@ -14,6 +14,7 @@ from district_art import DISTRICT_KINDS, district_models, district_pieces
 from landmark_art import ATLAS_HEIGHT as LANDMARK_ATLAS_HEIGHT, FRAME_COUNTS as LANDMARK_FRAMES, HEIGHT as LANDMARK_HEIGHT, SCALE as LANDMARK_SCALE, WIDTH as LANDMARK_WIDTH, atlas_position as landmark_position, landmark, landmark_strips, landmark_tiles, map_strips, split_map_strips, square_building_tiles
 from landscape_art import LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS, landscape_artwork, landscape_position
 from sports_art import OLD_PARK, SPORTS_SLOTS, sports_position
+from terrain_art import _terrain_mask
 
 WIDTH = 64
 HEIGHT = 32
@@ -270,6 +271,17 @@ def paste_masked_tile(
 
 
 @cache
+def river_bridge_road_overlap(scale: int) -> Image.Image:
+    """Mask the lower bridge pixels owned by the adjacent terrain tiles."""
+    deck_center = 23 * scale
+    size = (WIDTH * scale, RIVER_BRIDGE_HEIGHT * scale)
+    overlap = Image.new("L", size, 255)
+    overlap.paste(_terrain_mask(16, scale).point(lambda alpha: 255 - alpha), (0, 7 * scale))
+    overlap.paste(0, (0, 0, size[0], deck_center))
+    return overlap
+
+
+@cache
 def district_atlas(art: Path, *, scale: int = 1) -> tuple[dict[int, list[tuple[int, int, int, Image.Image]]], tuple[int, int]]:
     frames: dict[int, list[tuple[int, int, int, Image.Image]]] = {kind: [] for kind in DISTRICT_KINDS}
     if scale != 1:
@@ -467,7 +479,14 @@ def building_sheet(size: tuple[int, int], seed: int, art: Path, bank: str, *, sc
                     if gallery is not None:
                         gallery.alpha_composite(span, (left + frame * WIDTH * render_scale, bridge_y))
                     tile = span.resize((WIDTH * scale, height * scale), Image.Resampling.LANCZOS)
-                    paste(tile, frame % columns * WIDTH * 2, row + frame // columns * height)
+                    tile_x = frame % columns * WIDTH * 2
+                    tile_y = row + frame // columns * height
+                    paste(tile, tile_x, tile_y)
+                    if row == RIVER_BRIDGE_Y:
+                        # The classic renderer combines road and destination colors with OR.
+                        overlap = river_bridge_road_overlap(scale)
+                        sheet.paste("black", (tile_x * scale, tile_y * scale), overlap)
+                        sheet.paste("white", ((tile_x + WIDTH) * scale, tile_y * scale), overlap)
                 bridge_y += height * render_scale
         if gallery is not None and landmark_gallery is not None:
             gallery.alpha_composite(landmark_gallery, ((gallery.width - landmark_gallery.width) // 2, bridge_y))

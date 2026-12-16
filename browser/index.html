@@ -16,6 +16,7 @@
         <p class="intro">Preview and download replacement assets for the German and English editions.</p>
       </div>
       <nav aria-label="Asset browser">
+        <a id="films-link" href="?films" aria-haspopup="dialog">Films</a>
         <a href="#search">Search assets</a>
         <a href="https://github.com/maci0/holiday-free-data">GitHub repository</a>
       </nav>
@@ -38,6 +39,20 @@
                  alt="A bicycle rental kiosk, a jeweller with a pink gemstone roof and a champagne bar above the disco and theatre">
           </a>
           <figcaption>Shops and rentals · English · 2× map · <a href="../screenshots/shops-en.png">Native</a> · <a href="?asset=GFXHAUS5.BMP">Bicycle rental</a> · <a href="?asset=GFXHAUS1.BMP">Shops</a></figcaption>
+        </figure>
+        <figure>
+          <a href="../screenshots/hd-resort-de.webp">
+            <img src="../screenshots/hd-resort-de.webp" width="1920" height="1080" loading="lazy"
+                 alt="A road connects the ferry pier to a river crossing between beach shops and the Eiffel Tower">
+          </a>
+          <figcaption>Resort crossing · German · 2× map · <a href="../screenshots/resort-en.webp">Native</a> · <a href="../screenshots/hd-resort-4k-en.webp">English in 4K</a></figcaption>
+        </figure>
+        <figure>
+          <a href="../screenshots/win32-ledger-4k-en.webp">
+            <img src="../screenshots/win32-ledger-4k-en.webp" width="3840" height="2160" loading="lazy"
+                 alt="The finance window compares two periods above the tennis courts and coastline of Bay Resort">
+          </a>
+          <figcaption>Bay Resort ledger · English · Win32 HD · 4K · <a href="../screenshots/hd-auction-4k-en.webp">Auction</a> · <a href="../screenshots/hd-news-4k-de.webp">German TV bulletin</a></figcaption>
         </figure>
         <figure>
           <a href="../screenshots/hd-leisure-en.webp">
@@ -398,6 +413,11 @@
       <div><p id="file-meta" class="section"></p><h2 id="file-title"></h2></div>
       <button type="submit">Close</button>
     </form>
+    <div id="film-controls" hidden>
+      <label>Film <select id="film-subject"></select></label>
+      <label>Edition <select id="film-edition"></select></label>
+      <label>Film bank <select id="film-bank"></select></label>
+    </div>
     <div id="media"></div>
     <p id="method"></p>
     <div class="asset-links">
@@ -406,6 +426,7 @@
       <a id="hd-artwork" download hidden>Download 24-bit PNG</a>
       <a id="hd2-artwork" download hidden>Download 2× map PNG</a>
       <a id="detail-source" target="_blank" rel="noopener" hidden>View individual artwork</a>
+      <a id="film-permalink" hidden>Link to this version</a>
     </div>
   </dialog>
 </body>

@@ -25,8 +25,7 @@ from control_art import CONTROL_PANELS, LEGACY_PANEL_DESCRIPTIONS, PANEL_SCALE, 
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
 from music import (
-    PREVIEW_RATE as MUSIC_PREVIEW_RATE, RATE as MUSIC_RATE, SCORES, SUNRISE, TICKS,
-    TITLE_SCORE, arrange, midi, render, render_arrangement,
+    PREVIEW_RATE as MUSIC_PREVIEW_RATE, RATE as MUSIC_RATE, SCORES, arrange, midi, render_arrangement,
 )
 from island_layout import design
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound, surf_noise
@@ -38,10 +37,11 @@ from painted_art import (
     START_BACKDROPS, fit_panel, landmark_panel, painting, splash_title_master,
 )
 from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_window_bitmap
-from film_action import ACTIONS as PAINTED_FILM_ACTIONS, prepare_plate, render_action as render_painted_film
-from film_intro_action import render_action as render_intro_film
+from film_action import prepare_plate, render_action as render_painted_film
 from film_water_action import WATER_FILMS, render_action as render_water_film
-from film_sound import FILM_SECONDS, SCENES as FILM_SOUND_SCENES, soundtrack as film_soundtrack
+from film_camera import frame as frame_film
+from film_timing import duration as film_duration, frame_rate as film_frame_rate
+from film_sound import SCENES as FILM_SOUND_SCENES, soundtrack as film_soundtrack
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheet_hd2, flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
@@ -78,7 +78,8 @@ INK = "#182e39"
 FOAM = "#b7dfcb"
 SAND = "#efc891"
 WATER = "#377a8a"
-GLYPHS = " " + "".join(chr(i) for i in range(33,127)) + "äöüÄÖÜßéèàç°£"
+# Append letters supported by the original tables without moving existing cells.
+GLYPHS = " " + "".join(chr(i) for i in range(33, 127)) + "äöüÄÖÜßéèàç°£ÉÈÊËÀÁÇáâêîô"
 ROOFS = ("#bd5d4d", "#405f7e", "#ac793c", "#655885")
 CLIPS = {
     "titel": "Morgen in der Bucht", "abende": "Die letzte Faehre", "abgeld": "Volle Kasse",
@@ -199,7 +200,9 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
                 dots.ellipse((x * scale + inset, top, (x + 2) * scale - inset - 1, top + scale - 1), fill=255)
         return mask
     # Leave a full bearing on both sides until the outline has been rasterized.
-    mask = Image.new("1" if scale == 1 else "L", (14 * scale, 14 * scale))
+    cap_accent = scale > 1 and char in "ÉÈÊËÀÁ"
+    padding = 4 * scale if cap_accent else 0
+    mask = Image.new("1" if scale == 1 else "L", (14 * scale, 14 * scale + padding))
     draw = ImageDraw.Draw(mask)
     if scale > 1 and char in ".,:;":
         for y in ((5, 9) if char in ":;" else (9,)):
@@ -233,10 +236,17 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
                 if pixel == "1":
                     draw.rectangle((x * scale, y * scale, (x + 1) * scale - 1, (y + 1) * scale - 1), fill=255)
         return mask.crop((0, 0, 12 * scale, 14 * scale))
-    draw.text((scale, TEXT_BASELINE * scale), char, font=font, fill=255, anchor="ls")
+    draw.text((scale, TEXT_BASELINE * scale + padding), char, font=font, fill=255, anchor="ls")
     bounds = mask.getbbox()
     shift = min(scale, bounds[0]) if bounds else 0
-    mask = mask.crop((shift, 0, shift + 12 * scale, 14 * scale))
+    if cap_accent:
+        accent = mask.crop((shift, 0, shift + 12 * scale, padding + 2 * scale))
+        if accent_bounds := accent.getbbox():
+            accent = accent.crop((0, accent_bounds[1], accent.width, accent_bounds[3]))
+            accent = accent.resize((accent.width, 3 * scale // 2), Image.Resampling.LANCZOS)
+            mask.paste(0, (0, padding, mask.width, padding + 2 * scale))
+            mask.paste(accent, (shift, padding + scale // 8))
+    mask = mask.crop((shift, padding, shift + 12 * scale, 14 * scale + padding))
     if scale == 1:
         if char in NATIVE_ACCENTS:
             base, top, pattern = NATIVE_ACCENTS[char]
@@ -299,6 +309,17 @@ NATIVE_ACCENTS = {
     "è": ("e", 1, "..## ....#"),
     "à": ("a", 1, "..## ....#"),
     "ç": ("c", 11, "...# ....# ..##"),
+    "É": ("E", 0, "....## ...#"),
+    "È": ("E", 0, "..## ....#"),
+    "Ê": ("E", 0, "...## ..#..#"),
+    "Ë": ("E", 0, "..#..#"),
+    "À": ("A", 0, "..## ....#"),
+    "Á": ("A", 0, "....## ...#"),
+    "Ç": ("C", 11, "...# ....# ..##"),
+    "á": ("a", 1, "....## ...#"),
+    "â": ("a", 1, "...## ..#..#"),
+    "ê": ("e", 1, "...## ..#..#"),
+    "ô": ("o", 1, "...## ..#..#"),
 }
 
 BOWL_CORNERS = {
@@ -318,6 +339,8 @@ FONT_INKS = ("black", "#fff672", "#ffab17", "#cd1768", "#7731ae", "#ff73ff",
 
 
 def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
+    assert len(GLYPHS) == len(set(GLYPHS)) and len(GLYPHS) * 12 <= size[0]
+    assert size[1] == 14 * len(FONT_INKS)
     scale = 8
     native = Image.new("RGB", size)
     master = Image.new("RGB", (size[0] * scale, size[1] * scale))
@@ -544,26 +567,18 @@ def speech_audio(master: Path, path: Path, *, hd: bool = False) -> None:
             path.write_bytes(raw[:4] + struct.pack("<I", len(raw) - 7) + raw[8:] + b"\0")
 
 
-NATIVE_FILM_AUDIO = ("-ac", "1", "-ar", "22050", "-c:a", "adpcm_ms", "-block_size", "512")
+NATIVE_FILM_AUDIO = ("-ac", "1", "-ar", "22050", "-c:a", "adpcm_ms", "-block_size", "256")
 BROWSER_FILM_AUDIO = ("-c:a", "libopus", "-b:a", "96k")
-
-
-def film_timing(name: str, bank: str) -> tuple[int, int]:
-    if name == "sunflow":
-        return 15, 6
-    if name == "titel":
-        return (12 if bank == "FILMLO" else 25), 6
-    return 16, FILM_SECONDS
 
 
 def movie_method(name: str, illustrated: bool) -> str:
     if name in {"sunflow", "titel"}:
         setting = "coastal" if name == "sunflow" else "airstrip"
-        return f"Original animated {setting} scene and soundtrack, Cinepak and MS ADPCM"
+        return f"Original multishot animated {setting} scene and soundtrack, Cinepak and MS ADPCM"
     if name in ENDING_SCENES:
-        action = "Original animated ending scene"
+        action = "Original multishot animated ending scene"
     elif illustrated:
-        action = "Original animated news scene"
+        action = "Original multishot animated news scene"
     else:
         action = "Original animated coastal scene"
     if name in FILM_SOUND_SCENES:
@@ -574,19 +589,25 @@ def movie_method(name: str, illustrated: bool) -> str:
 def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str) -> Path | None:
     # Cinepak's 4x4 blocks require whole dimensions.
     w,h = (max(4,(n+3)//4*4) for n in size)
-    frames: list[bytes] = []
-    font_size = max(11, h // 15)
-    font = (ImageFont.load_default(size=font_size) if title.isascii() else
-            ImageFont.truetype("DejaVuSans.ttf", size=font_size))
     name = path.stem.lower()
     intro = name in {"sunflow", "titel"}
-    fps, duration = film_timing(name, path.parent.name)
+    fps = film_frame_rate(name, path.parent.name)
+    duration = film_duration(name)
     if intro:
         font = ImageFont.truetype("DejaVuSerif-Bold.ttf", h // 14)
         shade = Image.new("L", (1, h))
-        shade.putdata([round(228 * max(0., (y/h - .68) / .32)**.85) for y in range(h)])
+        shade.putdata([round(224 * max(0., (y / h - .68) / .32) ** .85) for y in range(h)])
         dusk = Image.new("RGB", (w, h), "#102633")
+        title_card = Image.new("RGBA", (w, h))
+        draw = ImageDraw.Draw(title_card)
+        center, line = w // 2, round(h * .83)
+        for side in (-1, 1):
+            draw.line((center + side * 9, line, center + side * w // 5, line), fill=SAND)
+        draw.polygon(((center - 4, line), (center, line - 4), (center + 4, line), (center, line + 4)), fill=SAND)
+        draw.text((center, h * .90), title, font=font, anchor="mm", fill="#fff4d1", stroke_width=1, stroke_fill=INK)
+        title_start, title_fade = (17.6, 1.3) if name == "sunflow" else (33., 1.7)
         shade = shade.resize((w, h))
+
     scene_name = {
         "haitauch": "HAI",
         "miss": "MSBIKINI",
@@ -607,73 +628,76 @@ def movie(path: Path, preview: Path, size: tuple[int,int], key: int, title: str)
     background, master = scene if scene else (None, None)
     if intro:
         master = ART / ("resort-bay.webp" if name == "sunflow" else "airstrip.webp")
-        with Image.open(master) as source:
-            background = ImageOps.fit(source.convert("RGB"),(w*2,h*2),Image.Resampling.LANCZOS)
-    if background is not None:
+    elif background is not None:
         prepare_plate(background, name)
-    for i in range(fps * duration):
-        progress = i / (fps * duration - 1)
-        if background is None:
-            im = postcard((w, h), key, i)
-        else:
-            plate = background.copy()
-            if intro:
-                render_intro_film(plate, name, progress)
-            elif name in WATER_FILMS:
-                render_water_film(plate, name, progress)
-            else:
-                assert name in PAINTED_FILM_ACTIONS, name
-                render_painted_film(plate, name, progress)
-            # Keep the foreground attached to the painted set through the camera move.
-            zoom = 1 + .045 * (progress * progress * (3 - 2 * progress))
-            view_w, view_h = round(w * 2 / zoom), round(h * 2 / zoom)
-            x = round((w * 2 - view_w) * (.80 if name == "titel" else .50))
-            y = round((h * 2 - view_h) * (.26 if intro else .48))
-            im = plate.crop((x, y, x + view_w, y + view_h)).resize((w, h), Image.Resampling.LANCZOS)
+    assert intro or background is not None, name
+    video = ("-c:v", "cinepak", "-max_strips", "1", "-max_extra_cb_iterations", "0", "-g", str(fps * 2))
+    web = ("-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "31", "-cpu-used", "4", "-threads", "1",
+           "-pix_fmt", "yuv420p")
+
+    with TemporaryDirectory() as temp:
+        arguments = [
+            "ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-filter_threads", "1",
+            "-f", "rawvideo", "-pixel_format", "rgb24", "-video_size", f"{w}x{h}",
+            "-framerate", str(fps), "-i", "pipe:0",
+        ]
+        sound = Path(temp) / "scene.wav"
         if intro:
-            im = Image.composite(dusk, im, shade)
-            d = ImageDraw.Draw(im)
-            center = w//2
-            line = round(h*.83)
-            for side in (-1, 1):
-                d.line((center+side*9, line, center+side*w//5, line), fill=SAND)
-            d.polygon(((center-4,line),(center,line-4),(center+4,line),(center,line+4)), fill=SAND)
-            d.text((center,h*.90), title, font=font, anchor="mm", fill="#fff4d1", stroke_width=1, stroke_fill=INK)
-        elif scene is None:
-            d = ImageDraw.Draw(im)
-            d.rectangle((0,h*.84,w,h), fill=INK)
-            d.text((w/2,h*.915), title, font=font, anchor="mm", fill=SAND)
-        if i == fps:
-            poster = im.copy()
-            poster.thumbnail((320,220))
-            poster.save(preview.with_suffix(".png"))
-        frames.append(im.tobytes())
-    raw = b"".join(frames)
-    args = ("-f","rawvideo","-pix_fmt","rgb24","-s",f"{w}x{h}","-r",str(fps),"-i","pipe:0")
-    video = ("-vcodec","cinepak","-max_strips","2")
-    web = ("-vcodec","libvpx-vp9","-b:v","0","-crf","30","-cpu-used","2","-threads","1")
-    if intro:
-        with TemporaryDirectory() as temp:
-            soundtrack = Path(temp) / "score.wav"
-            score = SUNRISE if name == "sunflow" else TITLE_SCORE
-            notes, end = arrange(score)
-            ffmpeg("-f", "s16le", "-ar", str(MUSIC_RATE), "-ac", "2", "-i", "pipe:0",
-                   "-t", str(duration), "-af", f"afade=t=out:st={duration-.65}:d=0.65",
-                   str(soundtrack), input_data=render(score, notes, min(end, round(duration * score.bpm * TICKS / 60))))
-            ffmpeg(*args,"-i",str(soundtrack),*video,"-ac","1","-ar","22050","-c:a","adpcm_ms",
-                   str(path),input_data=raw)
-            ffmpeg(*args,"-i",str(soundtrack),*web,"-c:a","libopus",
-                   str(preview.with_suffix(".webm")),input_data=raw)
-    elif name in FILM_SOUND_SCENES:
-        with TemporaryDirectory() as temp:
-            soundtrack = Path(temp) / "scene.wav"
-            film_soundtrack(name, key, soundtrack)
-            ffmpeg(*args, "-i", str(soundtrack), *video, *NATIVE_FILM_AUDIO, str(path), input_data=raw)
-            ffmpeg(*args, "-i", str(soundtrack), *web, *BROWSER_FILM_AUDIO,
-                   str(preview.with_suffix(".webm")), input_data=raw)
-    else:
-        ffmpeg(*args,*video,str(path),input_data=raw)
-        ffmpeg(*args,*web,str(preview.with_suffix(".webm")),input_data=raw)
+            from film_intro_action import intro_audio, render_action as render_intro_film
+
+            pcm = intro_audio(name)
+            assert len(pcm) == MUSIC_RATE * 4 * duration, name
+            with wave.open(str(sound), "wb") as writer:
+                writer.setparams((2, 2, MUSIC_RATE, 0, "NONE", "not compressed"))
+                writer.writeframes(pcm)
+        elif name in FILM_SOUND_SCENES:
+            film_soundtrack(name, key, sound)
+        native_audio, web_audio = (), ()
+        if sound.is_file():
+            arguments.extend(("-i", str(sound)))
+            native_audio = NATIVE_FILM_AUDIO
+            web_audio = BROWSER_FILM_AUDIO + ("-ac", "1")
+        native = Path(temp) / path.name if native_audio else path
+        arguments.extend((*video, *native_audio, str(native), *web, *web_audio, str(preview.with_suffix(".webm"))))
+        poster_frame = round((title_start + title_fade + .5) * fps) if intro else fps
+        with subprocess.Popen(arguments, stdin=subprocess.PIPE) as encoder:
+            assert encoder.stdin is not None
+            try:
+                for i in range(fps * duration):
+                    seconds = i / fps
+                    progress = i / (fps * duration - 1)
+                    if intro:
+                        plate = Image.new("RGB", (w * 2, h * 2))
+                        render_intro_film(plate, name, progress)
+                        im = plate.resize((w, h), Image.Resampling.LANCZOS)
+                        if seconds >= title_start:
+                            fade = min(1., (seconds - title_start) / title_fade)
+                            alpha = round(255 * fade * fade * (3 - 2 * fade))
+                            im = Image.composite(dusk, im, shade.point(lambda level: level * alpha // 255))
+                            im.paste(title_card, mask=title_card.getchannel("A").point(lambda level: level * alpha // 255))
+                    else:
+                        assert background is not None
+                        plate = background.copy()
+                        if name in WATER_FILMS:
+                            render_water_film(plate, name, progress)
+                        else:
+                            render_painted_film(plate, name, progress)
+                        im = frame_film(plate, (w, h), name, seconds, duration)
+                    if i == poster_frame:
+                        poster = im.copy()
+                        poster.thumbnail((320, 220), Image.Resampling.LANCZOS)
+                        poster.save(preview.with_suffix(".png"))
+                    encoder.stdin.write(im.tobytes())
+            finally:
+                encoder.stdin.close()
+            if encoder.wait() != 0:
+                raise subprocess.CalledProcessError(encoder.returncode, arguments)
+        if native_audio:
+            # Stream-copy the picture so AVI headers match the final soundtrack mux.
+            ffmpeg(
+                "-threads", "1", "-filter_threads", "1", "-i", str(native), "-i", str(sound),
+                "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", *native_audio, str(path),
+            )
     return master
 
 
@@ -1093,7 +1117,8 @@ def build(entry: Entry) -> dict[str, object]:
         audio_preview = preview.with_suffix(".ogg")
         ffmpeg("-f", "s16le", "-ar", str(MUSIC_PREVIEW_RATE), "-ac", "2", "-i", "pipe:0",
                "-compression_level", "8", str(master), input_data=render_arrangement(score, notes, end))
-        ffmpeg("-i", str(master), "-c:a", "libopus", "-b:a", "64k", "-vbr", "off", str(audio_preview))
+        ffmpeg("-i", str(master), "-c:a", "libopus", "-b:a", "64k", "-vbr", "off",
+               "-fflags", "+bitexact", str(audio_preview))
         row["preview"] = audio_preview.relative_to(ROOT).as_posix()
         row["source"] = master.relative_to(ROOT).as_posix()
         row["method"] = f"Original arrangement · {score.title}"

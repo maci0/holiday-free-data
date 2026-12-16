@@ -1,11 +1,14 @@
 """Composite articulated action and water effects over the coastal film paintings."""
 
+from bisect import bisect_right
 from functools import cache
 from math import cos, exp, pi, sin, tau
 from random import Random
 from typing import TypeAlias
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter
+
+from film_timing import duration
 
 Point: TypeAlias = tuple[float, float]
 Color: TypeAlias = tuple[int, int, int, int]
@@ -99,17 +102,19 @@ RACE_BOARD: tuple[Contour, ...] = (
 )
 
 
-def restore(image: Image.Image, mask: Image.Image, dx: int, dy: int, *, blend: bool = False) -> Image.Image:
+def restore(image: Image.Image, mask: Image.Image, dx: int, dy: int, *,
+            blend: bool = False, horizon: bool = False) -> Image.Image:
     """Repair a vacated silhouette from adjacent sky, court or water."""
     clone = ImageChops.offset(image, dx, dy)
     spread = max(3, (image.height//(49 if blend else 125)) | 1)
     feather = mask.filter(ImageFilter.MaxFilter(spread)).filter(ImageFilter.GaussianBlur(spread*.26))
     if blend:
-        clone = reconstruct(image, clone, mask)
+        clone = reconstruct(image, clone, mask, horizon=horizon)
     return Image.composite(clone, image, feather)
 
 
-def reconstruct(image: Image.Image, donor: Image.Image, mask: Image.Image) -> Image.Image:
+def reconstruct(image: Image.Image, donor: Image.Image, mask: Image.Image, *,
+                horizon: bool = False) -> Image.Image:
     """Interpolate surrounding colors while retaining fine texture from the donor."""
     image_rgb = image.convert("RGB").resize((WIDTH, HEIGHT), LANCZOS)
     guide_rgb = donor.convert("RGB").resize((WIDTH, HEIGHT), LANCZOS)
@@ -140,7 +145,8 @@ def reconstruct(image: Image.Image, donor: Image.Image, mask: Image.Image) -> Im
                 south += 1
             sample = (pixels[west, y], pixels[east, y], pixels[x, north], pixels[x, south])
             tx, ty = (x-west)/(east-west), (y-north)/(south-north)
-            wh, wv = 1/(9+min(x-west,east-x)), .64/(9+min(y-north,south-y))
+            wh = 1/(9+min(x-west,east-x))
+            wv = (.035 if horizon else .64)/(9+min(y-north,south-y))
             color, soft = detail[x,y], low[x,y]
             assert isinstance(color, tuple) and isinstance(soft, tuple)
             left_rgb, right_rgb, upper_rgb, lower_rgb = sample
@@ -157,7 +163,8 @@ def reconstruct(image: Image.Image, donor: Image.Image, mask: Image.Image) -> Im
 
 
 class Rig:
-    def __init__(self, image: Image.Image, contours: tuple[Contour, ...], donor: Point, blend: bool):
+    def __init__(self, image: Image.Image, contours: tuple[Contour, ...], donor: Point,
+                 blend: bool, horizon: bool):
         stage = Stage(image)
         alpha = Image.new("L", image.size)
         painter = ImageDraw.Draw(alpha)
@@ -169,16 +176,17 @@ class Rig:
         self.y = (bounds[1]+bounds[3]) / (2*stage.sy)
         self.actor = image.crop(bounds).convert("RGBA")
         self.actor.putalpha(alpha.crop(bounds).filter(ImageFilter.GaussianBlur(.4*stage.sy)))
-        self.clean = restore(image, alpha, *stage.point(*donor), blend=blend)
+        self.clean = restore(image, alpha, *stage.point(*donor), blend=blend, horizon=horizon)
 
 
 _RIGS: dict[tuple[str, tuple[int, int]], Rig] = {}
 
 
-def separate(stage: Stage, name: str, contours: tuple[Contour, ...], donor: Point, *, blend: bool = False) -> Rig:
+def separate(stage: Stage, name: str, contours: tuple[Contour, ...], donor: Point, *,
+             blend: bool = False, horizon: bool = False) -> Rig:
     key = name, stage.image.size
     if key not in _RIGS:
-        _RIGS[key] = Rig(stage.image, contours, donor, blend)
+        _RIGS[key] = Rig(stage.image, contours, donor, blend, horizon)
     rig = _RIGS[key]
     stage.image.paste(rig.clean)
     return rig
@@ -237,70 +245,155 @@ def wavelets(stage: Stage, field: tuple[float, float, float, float], phase: floa
         stage.line(((px-size,py+.4), (px,py), (px+size*.65,py+.5)), (*color[:3], alpha), .58+d*.72)
 
 
-def flight(stage: Stage, p: float) -> None:
+def ease(start: float, end: float, t: float) -> float:
+    u = min(1., max(0., (t-start)/(end-start)))
+    return u*u*(3-2*u)
+
+
+def cue(t: float, center: float, width: float) -> float:
+    return exp(-((t-center)/width)**2)
+
+
+def path(t: float, keys: tuple[tuple[float, ...], ...]) -> tuple[float, ...]:
+    """Interpolate a continuous course through timed positions and poses."""
+    i = min(len(keys)-2, max(0, bisect_right(tuple(key[0] for key in keys), t)-1))
+    start, end = keys[i], keys[i+1]
+    prev, following = keys[max(i-1, 0)], keys[min(i+2, len(keys)-1)]
+    span = end[0]-start[0]
+    u = min(1., max(0., (t-start[0])/span))
+    return tuple(
+        (2*u**3-3*u*u+1)*a + (u**3-2*u*u+u)*(b-before)*span/(end[0]-prev[0])
+        + (-2*u**3+3*u*u)*b + (u**3-u*u)*(after-a)*span/(following[0]-start[0])
+        for before, a, b, after in zip(prev[1:], start[1:], end[1:], following[1:], strict=True)
+    )
+
+
+def flex(stage: Stage, center: Point, radii: Point, dx: float, dy: float) -> None:
+    """Displace paint around an articulated joint, feathering into the surrounding set."""
+    x, y = center
+    rx, ry = radii
+    left, top = stage.point(max(0, x-rx), max(0, y-ry))
+    right, bottom = stage.point(min(WIDTH, x+rx), min(HEIGHT, y+ry))
+
+    def source(px: int, py: int) -> Point:
+        wx = max(0., 1-((px/stage.sx-x)/rx)**2)**2
+        wy = max(0., 1-((py/stage.sy-y)/ry)**2)**2
+        return min(right, max(left, px-dx*stage.sx*wx*wy)), min(bottom, max(top, py-dy*stage.sy*wx*wy))
+
+    step = max(4, round(14*stage.sx))
+    mesh: list[tuple[tuple[int, int, int, int], tuple[float, ...]]] = []
+    for py in range(top, bottom, step):
+        yy = min(py+step, bottom)
+        for px in range(left, right, step):
+            xx = min(px+step, right)
+            corners = source(px, py) + source(px, yy) + source(xx, yy) + source(xx, py)
+            mesh.append(((px-left, py-top, xx-left, yy-top), corners))
+    patch = stage.image.transform((right-left, bottom-top), Image.Transform.MESH, mesh, Image.Resampling.BICUBIC)
+    stage.image.paste(patch, (left, top))
+
+
+def burst(stage: Stage, x: float, y: float, elapsed: float, width: float, height: float, seed: int) -> None:
+    """Throw a one-shot sheet of droplets, then let them fall back into the water."""
+    if not 0 <= elapsed <= 1.15:
+        return
+    for a, b, c, d in motes(seed, 102):
+        age = elapsed-a*.24
+        if not 0 < age < .91:
+            continue
+        px = x+(b-.5)*width*(.18+age)
+        py = y-height*age*(2.3*c+.65-3.0*age)
+        opacity = round(210*(1-age/.91)*(.28+.72*d))
+        stage.line(((px,py), (px-(b-.5)*4,py+1.9-3*age)), (234,251,235,opacity), .6+1.4*d)
+
+def flight(stage: Stage, t: float) -> None:
     rig = separate(stage, "abchalle", PLANE, (2, -84), blend=True)
-    x, y = rig.x-33+115*p, rig.y+14-47*p+3*sin(p*tau)
-    scale = 1.05-.28*p
+    x, y, scale, bank = path(t, (
+        (0, 121, 220, .74, -2), (2.0, 172, 213, .97, 1),
+        (4.2, 231, 188, 1.03, 5), (6.1, 285, 156, .92, 12),
+        (8.5, 340, 128, .70, 6), (10.5, 378, 109, .51, -7),
+        (12.2, 401, 105, .34, -3), (14, 416, 108, .23, 1),
+    ))
+    y += 1.8*sin(t*4.6)
     shadow_x = x+18
-    stage.oval(shadow_x, y+52, 48*scale, 4.7*scale, (16, 54, 71, 86))
-    stage.oval(shadow_x-2, y+51, 21*scale, 2.4*scale, (17, 49, 65, 74))
+    shadow_y = 248-(220-y)*.23
+    shadow = 1-ease(3.6, 8.0, t)
+    stage.oval(shadow_x, shadow_y, 48*scale, 4.7*scale, (16, 54, 71, round(86*shadow)))
+    stage.oval(shadow_x-2, shadow_y-1, 21*scale, 2.4*scale, (17, 49, 65, round(74*shadow)))
     for i in range(25):
         py = 136+i*4.01
-        px = 170+.55*i+sin(p*19+i*1.3)*10
+        px = 170+.55*i+sin(t*4.9+i*1.3)*10
         length = 1.3+5.2*sin(i*1.7)**2
         stage.line(((px-length,py), (px+length,py+.3)),
-                   (255, 230, 154, 23+round(sin(i+p*28)**2*108)))
+                   (255, 230, 154, 23+round(sin(i+t*6.7)**2*108)))
     stage.flush()
-    stage.actor(rig.actor, x, y, scale=scale, tilt=2+4*sin(pi*p))
-    nose = x+91*scale
-    stage.oval(nose, y-8*scale, 3.1*scale, 19*scale, (185,215,207,49))
-    phase = p*57*tau
-    stage.line(((nose-3*sin(phase), y-8*scale-16*scale*cos(phase)),
-                (nose+3*sin(phase), y-8*scale+16*scale*cos(phase))), (220,220,185,130), 1.3)
-    stage.oval(nose-1, y-8*scale, 2.1*scale, 1.5*scale, (231,206,157,224))
-    stage.oval(x-33*scale, y-12*scale, 1.8, 1.3, (255,235,161,round(100+155*sin(17*p)**6)))
+    stage.actor(rig.actor, x, y, scale=scale, tilt=bank)
+    nose = x+scale*(91*cos(bank*pi/180)-9*sin(bank*pi/180))
+    hub_y = y-scale*(9*cos(bank*pi/180)+91*sin(bank*pi/180))
+    stage.oval(nose, hub_y, 3.1*scale, 19*scale, (185,215,207,49))
+    phase = t*11.37*tau
+    stage.line(((nose-3*sin(phase), hub_y-16*scale*cos(phase)),
+                (nose+3*sin(phase), hub_y+16*scale*cos(phase))), (220,220,185,130), 1.3)
+    stage.oval(nose-1, hub_y, 2.1*scale, 1.5*scale, (231,206,157,224))
+    stage.oval(x-33*scale, y-12*scale, 1.8, 1.3, (255,235,161,round(100+155*sin(4.7*t)**6)))
 
 
-def ferry(stage: Stage, p: float) -> None:
-    rig = separate(stage, "abende", FERRY, (-110, 0), blend=True)
-    x = rig.x+12*p
-    y = rig.y+15-12*p
-    scale = 1.12-.34*p
-    wavelets(stage, (170,225,248,70), p*1.8, 6, (255, 180, 105, 151))
+def ferry(stage: Stage, t: float) -> None:
+    rig = separate(stage, "abende", FERRY, (-132, 0), blend=True, horizon=True)
+    x, y, scale, bank = path(t, (
+        (0, 215, 187, 1.22, -3), (3.0, 234, 186, 1.20, -1),
+        (5.4, 271, 176, 1.09, 4), (8.1, 309, 172, .87, 2),
+        (11, 344, 173, .64, -3), (14.3, 364, 176, .45, -2), (17, 375, 177, .34, 0),
+    ))
+    wavelets(stage, (170,225,248,70), t*.64, 6, (255, 180, 105, 151))
+    wavelets(stage, (125,191,339,91), t*.38, 31, (253, 209, 149, 101))
     for a, b, c, d in motes(33, 104):
-        age = (a+p*.82) % 1
+        age = (a+t*.65) % 1
         py = y+53*scale+age*(73+17*d)
-        px = x-5*age+(b-.5)*(5+101*age)
+        px = x-age*(48+45*ease(4,11,t))+(b-.5)*(5+125*age)
         size = (1.8+7*d)*age
         stage.line(((px-size,py+.8), (px,py), (px+size,py+.8)),
                    (237, 218, 182, round(c*(1-age)*172)), .67+d*.9)
     stage.flush()
-    stage.actor(rig.actor, x, y, scale=scale, tilt=sin(p*15)*1.15)
+    stage.actor(rig.actor, x, y, scale=scale, tilt=bank+sin(t*3.4)*.85)
     for i in range(7):
         stage.oval(x+(-37+i*9)*scale, y+8*scale, 1.4*scale, 2.5*scale,
-                   (255, 209, 135, 70+round(91*sin(i+p*14)**2)))
-    stage.oval(x+0.5, y-46*scale, 1.7, 1.4, (255, 190, 105, round(100+150*cos(p*11)**2)))
+                   (255, 209, 135, 70+round(91*sin(i+t*3.6)**2)))
+    stage.oval(x+0.5, y-46*scale, 1.7, 1.4, (255, 190, 105, round(100+150*cos(t*2.3)**2)))
     for a, b, c, d in motes(9, 13):
-        t = (a+p*.88) % 1
-        stage.oval(x+12*t+c*6, y-34-33*t, 1.5+5*t, 1+2.5*t, (94,86,82,round(40*b*(1-t))))
+        age = (a+t*.48) % 1
+        stage.oval(x+(12*age+c*6)*scale, y-(34+33*age)*scale, 1.5+5*age, 1+2.5*age,
+                   (94,86,82,round((40+65*cue(t,6.2,.65))*b*(1-age))))
+    for a, b, c, d in motes(81, 13):
+        ripple = t*4.9+a*13
+        stage.line(((x+(-11+22*b)*scale, y+(55+10*c)*scale),
+                    (x+(-9+22*b+1.5*sin(ripple))*scale, y+(56+10*c)*scale)),
+                   (255,204,132,round(96*d*abs(sin(ripple)))), .7)
+    stage.oval(88, 78, 5.8, 9.1, (255,193,87,round(32+15*sin(t*8)+8*sin(t*13.6))))
+    for i in range(3):
+        gull(stage, -15+(t-1.8)*30+i*19, 133-i*5-10*sin(t*.9+i*.5), 5.3-i*.7, t*9.4+i)
 
 
-def gull(stage: Stage, x: float, y: float, size: float, p: float) -> None:
-    flapped = sin(p)*size*.42
-    stage.polygon(((x-size,y-1-flapped), (x-size*.65,y-2-flapped*.65), (x-size*.18,y),
-                   (x,y+size*.08), (x+size*.56,y-1-flapped*.75), (x+size*.94,y-flapped*.62),
-                   (x+size*.45,y+size*.15), (x+size*.08,y+size*.22), (x-size*.32,y+size*.11)),
-                  (247, 233, 205, 228))
-    stage.line(((x-size,y-1-flapped), (x-size*.65,y-2-flapped*.65)), (56,61,63,236), 1.15)
-    stage.line(((x+size*.66,y-flapped*.7), (x+size*.94,y-flapped*.62)), (56,61,63,236), 1.15)
+def gull(stage: Stage, x: float, y: float, size: float, phase: float, bank: float = 0.) -> None:
+    flap = sin(phase)*.46
+    span = 1-.36*abs(flap)
+
+    def wing(dx: float, dy: float) -> Point:
+        return x+size*dx*span, y+size*(dy+dx*bank)
+
+    stage.polygon((wing(-1,-.12-flap), wing(-.66,-.23-flap*.65), wing(-.18,0),
+                   wing(0,.08), wing(.56,-.10-flap*.75), wing(.94,-flap*.62),
+                   wing(.45,.15), wing(.08,.22), wing(-.32,.11)), (247,233,205,228))
+    stage.line((wing(-1,-.12-flap), wing(-.72,-.22-flap*.69)), (56,61,63,236), .95)
+    stage.line((wing(.70,-flap*.69), wing(.94,-flap*.62)), (56,61,63,236), .95)
 
 
-def launch(stage: Stage, x: float, y: float, size: float, paint: Color, p: float) -> None:
+def launch(stage: Stage, x: float, y: float, size: float, paint: Color, t: float,
+           heading: float = 1.) -> None:
     def point(dx: float, dy: float) -> Point:
-        return x+dx*size, y+dy*size
+        return x+dx*size*heading, y+dy*size
 
-    rock = sin(p*16)*1.5
-    wake(stage, x-21*size, y+2*size, 1, 72*size, p*2, (200,239,216,170))
+    rock = sin(t*4.8)*1.5
+    wake(stage, x-21*size*heading, y+2*size, heading, 72*size, t*.74, (200,239,216,170))
     stage.polygon((point(-26,-4), point(-18,rock-6), point(26,-6), point(19,2), point(8,7), point(-20,6)),
                   (27, 65, 76, 252))
     stage.polygon((point(-27,-5), point(-22,-10), point(22,-7), point(28,-9), point(20,-1), point(-22,1)),
@@ -313,82 +406,118 @@ def launch(stage: Stage, x: float, y: float, size: float, paint: Color, p: float
     stage.line((point(-18,1), point(16,-1)), (248,230,166,220), 1.0)
 
 
-def headland(stage: Stage, p: float) -> None:
-    stage.oval(256, 61, 5, 6, (255, 204, 102, 150))
+def headland(stage: Stage, t: float) -> None:
+    direction = cos((t-.7)*tau/5.8)
+    reach = 203*direction
+    alpha = round(76*abs(direction)**1.3)
+    stage.oval(256, 60, 5, 7, (255, 204, 102, 137))
     stage.flush()
-    direction = cos((p-.2)*tau)
-    reach = 178*direction
-    alpha = round(130*abs(direction))
-    for i in range(12, 0, -1):
-        fringe = 12*i/12
+    for i in range(7, 0, -1):
+        fringe = 2*i
         stage.polygon(((255,58.5-i*.12), (256+reach,52+fringe), (256+reach,51-fringe), (256,55+i*.12)),
-                      (255, 221, 151, round(alpha*(1.14-i/13))))
+                      (255, 221, 151, round(alpha*(1.19-i/8))))
         stage.flush()
     stage.oval(256, 57, 2.6, 3.7, (255,245,195,round(110+140*abs(direction))))
-    wavelets(stage, (8,282,462,70), p*1.6, 59, (255, 195, 134, 153))
-    launch(stage, 76+245*p, 326+4*sin(p*14), .65+.09*p, (197,104,62,255), p)
+    wavelets(stage, (8,282,462,70), t*.59, 59, (255, 195, 134, 153))
+    launch_x, launch_y, scale = path(t, (
+        (0,-145,333,.79), (3.3,-21,326,.81), (6.2,115,319,.92),
+        (9.8,279,330,.97), (12.1,381,313,.79), (14,464,300,.63),
+    ))
+    launch(stage, launch_x, launch_y+2.5*sin(t*5), scale, (197,104,62,255), t)
     for i in range(3):
-        gull(stage, 67+311*p+i*20, 116-i*11+sin(p*8+i)*3, 8-i, p*26+i*1.8)
+        delay = .42*i
+        x, y, size, bank = path(t-delay, (
+            (0, -40, 111, 7, -.15), (3.8, 92, 124, 7, .12), (6.3, 181, 104, 8, -.21),
+            (8.0, 236, 77, 9, -.43), (10.4, 350, 103, 13, .60), (12.1, 426, 139, 10, .30),
+            (14, 530, 129, 8, .03),
+        ))
+        flap_rate = t*7.9 + sin(t*1.4)*2.2
+        gull(stage, x, y+sin(flap_rate+i)*2, size-i, flap_rate+i*1.8, bank)
 
 
-def shark(stage: Stage, p: float) -> None:
+def shark(stage: Stage, t: float) -> None:
     separate(stage, "haitauch", FIN, (58, 0), blend=True)
-    x = 445-171*p
-    y = 152+15*p+1.5*sin(p*12)
-    bank = .67+.33*sin(pi*p)
-    # The submerged body leads the dorsal fin and banks into the breaking wave.
-    stage.oval(x-16,y+8,45*bank,7*bank,(22,82,102,112))
-    stage.oval(x-16,y+7,34*bank,4*bank,(19,72,94,86))
-    wake(stage, x+7, y+4, -1, 95*bank, p*1.9)
-    peak = y-29*bank*sin(pi*(.26+p*.7))
-    stage.polygon(((x-18*bank,y+1), (x-12*bank,y-8), (x-4*bank,peak+3), (x+8*bank,peak),
-                   (x+6*bank,peak+8), (x+8*bank,y-6), (x+13*bank,y+2)), (27,70,90,255))
-    stage.polygon(((x-18*bank,y+1), (x-12*bank,y-8), (x-4*bank,peak+3), (x+8*bank,peak),
-                   (x-4*bank,peak+9), (x-12*bank,y+1)), (74,132,146,241))
-    spray(stage, x-8, y+2, p*2.3, 71, 12, 20, count=47)
-    wavelets(stage, (276,173,198,85), p, 89, (220,255,235,175))
+    x, y, depth, heading = path(t, (
+        (0, 452,152,.83,-1), (1.35,393,149,1,-1), (2.8,311,153,1,-1),
+        (3.5,270,164,0,-1), (4,257,172,0,.2), (4.6,273,175,.16,1),
+        (5.1,299,175,.97,1), (6.1,341,177,1,1), (7,373,181,.79,1),
+        (7.35,390,187,0,1), (8,433,187,0,1),
+    ))
+    depth = max(0., depth)
+    body = .65+.26*depth
+    stage.oval(x+heading*18,y+9,46*body,8*body,(22,82,102,round(76+39*depth)))
+    stage.oval(x+heading*29,y+8,32*body,5*body,(19,72,94,round(41+35*depth)))
+    if depth > .04:
+        wake(stage, x-heading*8, y+4, heading, 87*depth, t*.84)
+        peak = y-30*depth
+        stage.polygon(((x+18*heading,y+1), (x+12*heading,y-8*depth), (x+4*heading,peak+4),
+                       (x-8*heading,peak), (x-6*heading,peak+8), (x-8*heading,y-6*depth),
+                       (x-13*heading,y+2)), (27,70,90,255))
+        stage.polygon(((x+18*heading,y+1), (x+12*heading,y-8*depth), (x+4*heading,peak+4),
+                       (x-8*heading,peak), (x+4*heading,peak+9), (x+12*heading,y+1)), (74,132,146,241))
+        spray(stage, x, y+2, t*.95, 66*depth, 9*depth, 20, count=40)
+    burst(stage, 270, 166, t-3.34, 128, 33, 18)
+    burst(stage, 291, 176, t-4.61, 73, 24, 74)
+    burst(stage, 389, 187, t-7.27, 126, 33, 32)
+    wavelets(stage, (276,173,198,85), t*.63, 89, (220,255,235,175))
+    flex(stage, (221,147), (60,86), 3*sin(t*2.8)+5*cue(t,4.75,.6), -6*cue(t,3.38,.5))
 
 
-def cleanup(stage: Stage, p: float) -> None:
-    # The work boat crosses behind the boom while the skimmer draws out dark water.
-    reflected = 4*sin(p*11)
-    launch(stage, 472-121*p, 109+reflected*.29, .42, (229,139,63,255), p)
-    arc = (sin(2.8*pi*p)*.5+.5)
-    x, y = 306+71*p, 186+37*p
-    for i in range(6):
-        grow = (i/6+2*p) % 1
-        radius = 6+grow*43
-        edge: Contour = tuple((x+radius*cos(tau*j/22), y+radius*.26*sin(tau*j/22)) for j in range(21))
-        stage.line(edge, (94,156,173,round(143*(1-grow))), .84)
-    stage.line(((281,155), (x-4,y-4)), (208,215,172,172), 1.05)
+def cleanup(stage: Stage, t: float) -> None:
+    x, y, reach = path(t, (
+        (0,309,186,12), (2.5,321,190,14), (5.0,332,191,18), (6.3,356,196,28),
+        (8.7,413,210,34), (10.5,424,227,33), (12,365,222,29),
+        (13.9,309,205,22), (16,286,180,11), (18,294,176,5),
+    ))
+    scoop = sin(t*2.85)*4
+    flex(stage, (264,149), (51,59), (x-320)*.09, -scoop-8*cue(t,16,.9))
+    flex(stage, (187,119), (32,40), 3*sin(t*2.4), -4*cue(t,5.4,.5))
+    flex(stage, (350,248), (125,35), 4*sin(t*1.5), 3*sin(t*2.4))
+    launch(stage, 553-11.3*t, 105+1.2*sin(t*4), .43, (229,139,63,255), t, -1)
+    for i in range(7):
+        grow = (i/7+t*.68) % 1
+        radius = 6+grow*reach
+        edge: Contour = tuple((x+radius*cos(tau*j/22), y+radius*.26*sin(tau*j/22)) for j in range(23))
+        stage.line(edge, (96,161,175,round(153*(1-grow))), .84)
+    stage.line(((276,159-scoop), (305+(x-315)*.43, y-10), (x-4,y-4)), (208,215,172,185), 1.05)
     stage.polygon(((x-7,y-8), (x+8,y-5), (x+14,y+2), (x+7,y+7), (x-7,y+5), (x-13,y)),
                   (231,223,183,244))
     stage.polygon(((x+2,y-4), (x+10,y+1), (x+6,y+4), (x-4,y+3), (x-4,y)), (91,113,108,255))
-    spray(stage, x+3, y+1, p*2.1, 35, 9+3*arc, 28, count=31)
-    wavelets(stage, (139,282,318,71), p*1.6, 21, (154,242,206,159))
+    spray(stage, x+3, y+1, t*.83, 36, 7+reach*.12, 28, count=31)
+    burst(stage, x, y, t-5.35, 80, 22, 14)
+    burst(stage, x, y, t-11.35, 93, 28, 41)
+    wavelets(stage, (139,282,318,71), t*.63, 21, (154,242,206,159))
 
 
-def caught_fish(stage: Stage, p: float) -> None:
-    rig = separate(stage, "piranhas", FISH, (0, 82))
-    flip = sin(p*24+1.2)*(.30+.70*sin(pi*p)**2)
-    stage.actor(rig.actor, rig.x+flip*6, rig.y-abs(flip)*11, tilt=flip*10.5)
+def caught_fish(stage: Stage, t: float) -> None:
+    rig = separate(stage, "piranhas", FISH, (0, 82), blend=True)
+    thrash = cue(t,2.1,.66)+cue(t,4.8,.56)+cue(t,7.25,.59)
+    flip = sin(t*18.7)*(.12+.84*thrash)
+    drop = 25*ease(7.75,9.80,t)
+    flex(stage, (198,143), (44,75), -7*thrash+3*sin(t*2.2), -4*thrash)
+    stage.actor(rig.actor, rig.x+flip*7, rig.y-abs(flip)*12, tilt=flip*8.5)
+    flex(stage, (365,169), (157,147), 4*flip-7*ease(7.9,9.8,t), drop)
     for a, b, c, d in motes(53, 54):
-        t = (a+p*1.55) % 1
-        x = 244+201*b+(c-.5)*34*t
-        y = 180+37*d+116*t*t
-        stage.line(((x,y), (x+.85*c,y+2.7+3*d)), (195,244,239,round(190*(1-t)*c)), .75+d)
+        age = (a+t*.69) % 1
+        x = 244+201*b+(c-.5)*(29+39*thrash)*age
+        y = 180+drop+37*d+116*age*age
+        opacity = round((90+105*thrash)*(1-age)*c)
+        stage.line(((x,y), (x+.85*c,y+2.7+3*d)), (195,244,239,opacity), .75+d)
         if d > .82:
-            stage.oval(x,y+2.6, .75, 1.2, (240,255,245,round(190*(1-t))))
-    wavelets(stage, (241,299,217,47), p, 4, (157,245,229,130))
+            stage.oval(x,y+2.6, .75, 1.2, (240,255,245,round(166*(1-age))))
+    for i, event in enumerate((2.1,4.8,7.25)):
+        burst(stage, 346, 204+drop, t-event+.08, 160, 45, 78+i)
+    wavelets(stage, (241,299,217,47), t*.52, 4, (157,245,229,130))
 
 
-def sailor(stage: Stage, x: float, y: float, size: float, color: Color, p: float) -> None:
+def sailor(stage: Stage, x: float, y: float, size: float, color: Color, t: float,
+           heading: float = 1., brace: float = 0.) -> None:
     """Pose a distant windsurfer with independent rig, limbs and board."""
-    rock = sin(17*p)*2.2
-    lean = sin(8*p+.3)
-    heel = sin(11*p+.5)
+    rock = sin(5.7*t)*2.2-3*brace
+    lean = sin(3.6*t+.3)+.8*brace
+    heel = sin(4.1*t+.5)+.5*brace
     def point(dx: float, dy: float) -> Point:
-        return x+size*dx, y+size*(dy+heel*dx*.085)
+        return x+size*dx*heading, y+size*(dy+heel*dx*.085)
 
     def poly(points: Contour, fill: Color) -> None:
         stage.polygon(tuple(point(*p) for p in points), fill)
@@ -403,7 +532,7 @@ def sailor(stage: Stage, x: float, y: float, size: float, color: Color, p: float
     shoulder = -24+rock-2*lean
     mast = 5+rock
     top = 29+7*lean
-    wake(stage, x-19*size, y+1, 1, 75*size, 2*p)
+    wake(stage, x-19*size*heading, y+1, heading, 75*size, .8*t)
     poly(((-32,-1), (-26,-4), (-12,-2), (22,-6), (34,-9), (31,-3), (18,3), (-21,5)),
          (209, 229, 192, 252))
     poly(((-28,1), (20,-2), (33,-5), (24,0), (9,4), (-22,5)), (206, 86, 47, 255))
@@ -422,61 +551,121 @@ def sailor(stage: Stage, x: float, y: float, size: float, color: Color, p: float
     stage.oval(hx, hy, 4.9*size, 5.3*size, sunlight)
     hx, hy = point(shoulder-3, -46)
     stage.oval(hx, hy, 4.8*size, 3.3*size, (63,58,49,255))
-    spray(stage, x+10*size, y, 2*p, 66*size, 20*size, 66, count=31)
+    spray(stage, x+10*size*heading, y, .86*t, 66*size, (19+17*brace)*size, 66, count=31)
 
 
-def offshore(stage: Stage, p: float) -> None:
+def offshore(stage: Stage, t: float) -> None:
     board = separate(stage, "west-board", WEST_BOARD, (4, -45), blend=True)
-    pitch = sin(p*13)
-    stage.actor(board.actor, board.x+2*pitch, board.y-3*pitch, tilt=1.7*pitch)
-    wavelets(stage, (5,302,463,50), 2*p, 48, (237,248,228,164))
-    # Another rider crosses the near break as the race leader cuts across the lens.
-    sailor(stage, -7+179*p, 324-20*sin(pi*p), .74+.17*sin(pi*p), (36,153,163,247), p)
-    spray(stage, 301+26*sin(7*p), 288-7*cos(19*p), p*4, 245, 44, 5, count=165)
-    spray(stage, 144, 282+sin(14*p)*5, p*2, 180, 35, 59, count=115)
+    cut = cue(t,3.6,.49)-cue(t,7.4,.58)
+    pitch = sin(t*4.8)*.44+1.5*cut
+    flex(stage, (239,142), (247,167), 12*sin(t*1.9)+17*cut, 4*sin(t*3.7)-9*cut)
+    stage.actor(board.actor, board.x+4*pitch, board.y-3*pitch, tilt=2.6*pitch)
+    wavelets(stage, (5,302,463,50), .64*t, 48, (237,248,228,164))
+    x, y, size, heading = path(t, (
+        (0, -33, 312, .59, 1), (2.0, 49, 290, .73, 1), (3.6, 116, 274, .89, .91),
+        (5.1, 159, 273, .81, .38), (6, 169, 282, .80, -.63),
+        (7.4, 130, 310, .88, -1), (10, 18, 349, .78, -1),
+    ))
+    sailor(stage, x, y, size, (36,153,163,247), t, heading, abs(cut))
+    spray(stage, 301+18*sin(t*3.4), 288-7*cos(t*5.2), t*1.27, 245, 35+26*abs(cut), 5, count=146)
+    spray(stage, 144, 282+sin(t*4.2)*5, t*.75, 180, 30, 59, count=97)
+    burst(stage, 310, 279, t-3.6, 254, 73, 38)
+    burst(stage, 322, 292, t-7.4, 251, 77, 85)
 
 
-def regatta(stage: Stage, p: float) -> None:
+def regatta(stage: Stage, t: float) -> None:
     board = separate(stage, "race-board", RACE_BOARD, (6, 28), blend=True)
-    pitch = sin(p*19)
-    stage.actor(board.actor, board.x+2*pitch, board.y+2*pitch, tilt=2.2*pitch)
-    wavelets(stage, (8,242,212,109), p*2.3, 97, (226,253,236,149))
-    sailor(stage, 12+163*p, 289+13*p, .75+ .18*p, (244,181,49,249), p+.13)
-    spray(stage, 348+21*sin(p*13), 310+8*sin(p*23), p*4.3, 274, 67, 35, count=203)
-    spray(stage, 152.5, 249+15*sin(p*12), p*3.2, 150, 27, 44, count=122)
+    cut = cue(t,2.9,.41)-cue(t,5.6,.43)
+    pitch = sin(t*5.1)*.37+1.5*cut
+    flex(stage, (289,145), (177,166), 13*sin(t*2.3)+14*cut, 4*sin(t*4)-9*cut)
+    flex(stage, (77,151), (94,114), -7*sin(t*2.5)+9*cut, 5*sin(t*4.7))
+    stage.actor(board.actor, board.x+4*pitch, board.y+2*pitch, tilt=2.5*pitch)
+    wavelets(stage, (8,242,212,109), t*.73, 97, (226,253,236,149))
+    x, y, size, heading = path(t, (
+        (0, 207, 235, .52, -1), (1.5,158,226,.65,-1), (2.9,97,238,.71,-1),
+        (4.1,53,261,.72,-.27), (4.8,49,268,.80,.68), (5.6,77,283,.85,1),
+        (7,141,298,.96,1), (8,204,313,1.04,1),
+    ))
+    sailor(stage, x, y, size, (100,176,133,247), t+.13, heading, abs(cut))
+    spray(stage, 348+18*sin(t*3.5), 310+8*sin(t*6.9), t*1.22, 274, 52+22*abs(cut), 35, count=170)
+    spray(stage, 152.5, 249+12*sin(t*3.8), t*1.12, 150, 27, 44, count=102)
+    burst(stage, 322, 321, t-2.9, 268, 79, 47)
+    burst(stage, 335, 315, t-5.6, 271, 83, 68)
 
 
-def rally(stage: Stage, p: float) -> None:
+# Entries are time, contact position and projected court position.
+_VOLLEY = (
+    (1.30, 227, 207, 287), (2.28, 360, 166, 166), (2.52, 337, 120, 173),
+    (3.32, 252, 257, 257), (3.72, 227, 215, 285), (4.62, 336, 126, 171),
+    (5.40, 243, 255, 255), (5.78, 224, 216, 287), (6.70, 372, 175, 175),
+    (6.96, 337, 116, 171), (8.26, 222, 191, 281), (9.10, 450, 178, 178),
+    (9.46, 498, 140, 160),
+)
+_ARCS = (59, 11, 61, 18, 36, 47, 14, 29, 12, 90, 62, 13)
+
+
+def tennis_ball(t: float) -> tuple[float, float, float]:
+    if t < _VOLLEY[0][0]:
+        x, y, floor = path(t, ((0,173,263,287), (.56,178,237,286),
+                              (.99,205,165,287), (1.30,227,207,287)))
+        return x, y, floor
+    i = min(len(_ARCS)-1, bisect_right(tuple(hit[0] for hit in _VOLLEY), t)-1)
+    start, x, y, floor = _VOLLEY[i]
+    end, xx, yy, end_floor = _VOLLEY[i+1]
+    u = min(1., (t-start)/(end-start))
+    return x+(xx-x)*u, y+(yy-y)*u-_ARCS[i]*4*u*(1-u), floor+(end_floor-floor)*u
+
+
+def racket_swing(t: float, strokes: tuple[tuple[float, float], ...]) -> float:
+    return sum(angle*(cue(t,contact+.13,.19)-.65*cue(t,contact-.29,.22))
+               for contact, angle in strokes)
+
+
+def rally(stage: Stage, t: float) -> None:
     separate(stage, "tennis", BALL, (0, 27))
     near_racket = separate(stage, "tennis-near", RACKET, (-72, 0), blend=True)
     far_racket = separate(stage, "tennis-far", RETURN_ARM, (51, 0), blend=True)
-    drive = 16*sin(tau*(p*1.65-.05))
+    drive = racket_swing(t, ((1.30,29), (3.72,-24), (5.78,24), (8.26,35)))
+    counter = racket_swing(t, ((2.52,-30), (4.62,18), (6.96,-32)))
+    react = ease(9.25,9.75,t)
+    flex(stage, (116,192), (83,120), 5*sin(t*2.85)+drive*.39, 3*sin(t*4.5)-abs(drive)*.25)
+    flex(stage, (394,115), (64,33), -7*sin(t*3.1)+counter*.25, -3*sin(t*5.8)-abs(counter)*.31)
+    flex(stage, (401,173), (65,31), 4*sin(t*3.1)-counter*.20, -2*sin(t*5.8))
+    flex(stage, (42,118), (67,37), sin(t*5.2), 1.5*sin(t*6.7)-6*react*sin(t*6.7)**2)
+    flex(stage, (236,118), (55,33), 1.8*sin(t*4.3), -5*react*sin(t*7.5+.8)**2)
     turn(stage, near_racket, (187, 258), drive)
-    turn(stage, far_racket, (381, 119), -8*sin(tau*(p*1.65-.50)))
-    # Two crossings with a court bounce and a sharply accelerating return.
-    travel = (p*1.67+.065) % 1
-    outbound = p < .56
-    t = travel if outbound else 1-travel
-    bx = 219+155*t + 9*sin(pi*t)
-    ground = 291-113*t
-    altitude = 48+56*sin(pi*t)-35*exp(-((travel-.77)/.085)**2)
-    by = ground-altitude
-    stage.oval(bx+10, ground+1, 3+.019*altitude, 1.0, (100,50,34,104))
-    for i in range(7,0,-1):
-        past = t-(.012 if outbound else -.012)*i
-        px = 219+155*past+9*sin(pi*past)
-        py = 291-113*past-(48+56*sin(pi*past)-35*exp(-((travel-.77-i*.019)/.085)**2))
-        stage.oval(px,py,(2.4- .25*i)*(1.2-.5*t),1.0,(254,238,134,round(115*(1-i/8))))
-    radius = 6.25-2.9*t
-    stage.oval(bx,by,radius,radius,(194,207,76,255),(111,133,69,238))
-    stage.oval(bx-radius*.24,by-radius*.28,radius*.59,radius*.49,(235,243,140,244))
-    stage.line(((bx-radius*.72,by-.2), (bx-radius*.42,by+radius*.38), (bx+radius*.23,by+radius*.49)),
-               (248,247,191,248), .88)
-    kick = exp(-((travel-.77)/.11)**2)
-    if kick > .055:
-        for a,b,c,d in motes(107, 30):
-            stage.oval(bx+7+(b-.5)*46*kick, ground-c*16*kick, a*1.5, d, (250,190,134,round(144*kick)))
+    turn(stage, far_racket, (381, 119), counter)
 
+    if t < 9.46:
+        bx, by, ground = tennis_ball(t)
+        altitude = max(0., ground-by)
+        scale = .51+(ground-166)/237
+        stage.oval(bx+altitude*.09, ground+1, 3.2+altitude*.017, 1.05, (87,41,32,105))
+        if t >= 1.3:
+            for i in range(5,0,-1):
+                px, py, _ = tennis_ball(max(0.,t-.014*i))
+                r = (2.9-.34*i)*scale
+                stage.oval(px,py,r,r,(255,229,137,round(90*(1-i/6))))
+        radius = 5.9*scale
+        stage.oval(bx,by,radius,radius,(194,207,76,255),(111,133,69,238))
+        stage.oval(bx-radius*.24,by-radius*.28,radius*.59,radius*.49,(235,243,140,244))
+        stage.line(((bx-radius*.72,by-.2), (bx-radius*.42,by+radius*.38), (bx+radius*.23,by+radius*.49)),
+                   (248,247,191,248), .88)
+
+    for hit in (2.28,3.32,5.40,6.70,9.10):
+        age = t-hit
+        if 0 < age < .46:
+            x, y, _ = tennis_ball(hit)
+            for a, b, c, d in motes(107, 25):
+                extent = 5+32*age
+                stage.oval(x+(b-.27)*extent, y-35*c*age*(1-age), a*1.2, d,
+                           (247,181,128,round(160*(1-age/.46))))
+    # The line judge signals only after the final shot has landed.
+    hand = (468-13*react, 117-9*react)
+    stage.line(((473,120),hand), (226,174,111,243), 2.8)
+    stage.polygon(((470,117),(475,117),(478,133),(470,133)), (240,231,193,250))
+    stage.oval(473, 111, 3, 3.8, (181,117,77,255))
+    stage.line(((469,109),(476,108),(479,109)), (241,222,166,255), 1.7)
 
 _ACTION = {
     "abchalle": flight, "abende": ferry, "abfries": headland, "absurfer": offshore,
@@ -489,5 +678,5 @@ def render_action(image: Image.Image, name: str, progress: float) -> None:
     action = _ACTION.get(name)
     if action is not None:
         stage = Stage(image)
-        action(stage, progress)
+        action(stage, progress*duration(name))
         stage.flush()

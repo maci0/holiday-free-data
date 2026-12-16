@@ -546,8 +546,9 @@ def _road_layer(slope: int, route: tuple[int, ...], scale: int) -> Image.Image:
     if scale != 8:
         return _road_layer(slope, route, 8).resize((WIDTH * scale, bottom * scale), Image.Resampling.LANCZOS)
     assert left + right == bottom
-    width = .181
-    radius = .25
+    width = .389
+    shoulder_width = .033
+    radius = .43
     directions = ((1, 0), (0, 1), (-1, 0), (0, -1))
     first, second = (directions[d] for d in route[:2])
     junction = len(route) > 2
@@ -569,7 +570,7 @@ def _road_layer(slope: int, route: tuple[int, ...], scale: int) -> Image.Image:
                 a, b = abs(u), abs(v)
                 has_u, has_v = axis_u in route, axis_v in route
                 if has_u and has_v:
-                    fillet = .066
+                    fillet = .048
                     du, dv = max(0., width + fillet - a), max(0., width + fillet - b)
                     length = hypot(du, dv)
                     inset = length - fillet
@@ -621,7 +622,7 @@ def _road_layer(slope: int, route: tuple[int, ...], scale: int) -> Image.Image:
                 bank = int(cross > 0)
                 mark = abs((along + .5) % .25 - .125) < .054
 
-            if inset <= -.022:
+            if inset <= -shoulder_width:
                 continue
             # Fade local detail at the open edges so every road joins the same cross section.
             detail = min(1., max(0., (.46 - max(abs(u), abs(v))) * 11))
@@ -631,7 +632,7 @@ def _road_layer(slope: int, route: tuple[int, ...], scale: int) -> Image.Image:
             stone_light = round(15 * (-.36 * nu + .93 * nv))
             alpha = 255
             if inset < 0:
-                shoulder = 1 + inset / .022
+                shoulder = 1 + inset / shoulder_width
                 contact = round(21 * shoulder**2)
                 chips = round(detail * (7 * cos(63 * along + pattern) + 5 * mottle))
                 dirt = mottle + grit // 64 + hill + chips
@@ -662,8 +663,8 @@ def _road_layer(slope: int, route: tuple[int, ...], scale: int) -> Image.Image:
                 rgb = (219 + paint, 196 + paint, 138 + paint)
             else:
                 drift = .005 * sin(19 * along + pattern)
-                groove = max(0., 6 - 3600 * (lateral - .059 - drift) ** 2)
-                groove += max(0., 3 - 4200 * (lateral - .098 - drift) ** 2)
+                groove = max(0., 6 - 3600 * (lateral - .114 - drift) ** 2)
+                groove += max(0., 3 - 4200 * (lateral - .182 - drift) ** 2)
                 scuff = 0.
                 if junction or corner:
                     scuff = max(0., 3 - 95 * abs(along - .13) - 100 * abs(lateral - .088))

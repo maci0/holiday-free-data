@@ -47,12 +47,21 @@ Coverage counts include partial and missing references. Frame sampling, format c
 | Shops and rentals | The [bicycle rental](art/resort-buildings.webp), [jeweller](art/shop-facilities.webp) and [champagne bar](art/dining-facilities.webp) return to slots 10, 57 and 71 with matching short and long menu labels. |
 | Airfields | The [18 runway views](art/airfield-layouts.webp) progress from packed earth to gravel, patched seal, regional asphalt, concrete slabs and dark asphalt with precision markings. |
 | Terrain | [Ground and water](art/terrain-tiles.webp) use continuous waterlines and slope shading. Each shared edge pixel belongs to one tile. A matched grass sample went from 37 bright pixels to zero, with no black gaps. |
+| Roads | On the flat diagonal, a vertical slice across the [new road](screenshots/resort-en.webp) shows 21 pixels of asphalt and about 27 including the shoulders. The old replacement had about eight pixels of paving. The [bridge decks](art/bridges.webp) now widen toward their ends and follow the diagonal tile edges. |
+| Airfields | The [flight sheet](art/flight-harbor-atlas.webp) now differentiates dirt runways, asphalt and concrete as the airfield grows. All 63 frames keep the same rectangles and mask layout. |
 | UI | The [toolbar](art/toolbar-buttoff.webp) has brushed key faces and deeper pressed states. The [auction](screenshots/auction-de.png) and [TV studio](screenshots/news-en.png) have brass fittings, speaker grilles and revised animation layers. |
 | News | All 18 construction bulletins announce newly available buildings. Another 18 cues cover tourism, sabotage, disasters and auctions. The [casino picture](art/news-casino-pavilion.webp) has its rooftop wheel, though neither edition’s news selector calls it. |
-| Films | All 62 files have timed action. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) moves the rackets and ball independently. Both sizes retain the soundtracks for 26 short scenes and the introductions. Both `ABKING` files remain silent like their references. |
+| Films | [29 scenes](https://maci0.github.io/holiday-free-data/browser/?films) span 6 min 57 s before counting language and size variants. The 62 files include two localized openings, 12 reports and 15 endings. Both `ABKING` files preserve the silence of their references. |
+| Text | A live auction dropped the É in Élodie Löwe. Twelve additional letters now occupy spare cells in the [font atlas](art/font-atlas.webp) and both editions’ width tables. Existing advances are unchanged. |
 | Music | The [ten arrangements](SOUND-REVIEW.md#music) run for nearly 44 minutes. Each MIDI duration is within 1.63 seconds of its reference. |
 
 ## In-game comparisons
+
+[![Four crops from the same 4K window show the van crossing the timber bridge and leaving on the right lane](screenshots/bridge-traffic.webp)](screenshots/hd-resort-4k-en.webp)
+
+The [Estuary crossing](screenshots/hd-resort-de.webp) combines three landmarks, a ferry pier and 23 venues, shops, beach facilities and gardens. The first traffic fixture put a van on a flat-road path over a slope. Repeating the crossing with the sloped entry still showed the van extending beyond the old deck. The wider deck now meets the road on both banks. The [pack checks](scripts/check.py) measure asphalt width and deck coverage at the approaches and midspan.
+
+At 640 × 480 the classic renderer combined 39 pixels on the near edge of the deck with the next road tile. For example, timber RGB (205, 190, 167) and asphalt (73, 77, 79) produced a bright (205, 255, 239) by bitwise OR. The river bridge mask now gives those pixels to the road. The same rule accounts for the one-pixel shift of the terrain grid when the deck faces the other way.
 
 The [native beach](screenshots/estuary-beach-en.png) and [2× HD beach](screenshots/estuary-beach-2x-en.png) matched every opaque sprite pixel at 22 staged placements. The English game showed three campsites, ten beach scenes and nine cactus and palm placements.
 
@@ -71,13 +80,19 @@ In the [native](screenshots/landmarks.png) and [double-size](screenshots/hd-land
 
 The park’s transparent area contained 664 colored pixels. The game combined those colors with the grass and left a fluorescent patch. The [pack check](scripts/check.py) now verifies that all 671 active building rectangles have black pixels wherever the mask is white, in indexed, RGB and 2× RGB graphics.
 
+## Film timing
+
+The [timing table](scripts/film_timing.py) gives the 27 reports and endings individual running times of 6–23 seconds. Each is within 0.44 seconds of its high-resolution reference. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) follows the ball between players for 12 seconds. The [oil spill](https://maci0.github.io/holiday-free-data/browser/?asset=Oel.avi) runs 18 seconds. [Camera moves](scripts/film_camera.py), [incident action](scripts/film_incidents.py) and [music cues](SOUND-REVIEW.md#film-soundtracks) follow each scene’s own clock.
+
+The five shots in `SUNFLOW` share a 23-second score across languages. The German disc plays for 22.67 seconds and the English disc for 34.60. Both editions of `TITEL` now run 41 seconds across seven shots, including the runway approach. Their references run about 40.92 seconds. The replacement films use the original frame dimensions in each bank. Editing, performances and frame rates differ.
+
 ## Differences still visible or audible
 
 | Area | What remains |
 | --- | --- |
-| Buildings and terrain | Check overlapping towers, ports, narrow bridge approaches and moving vehicles in crowded saves. A clear, level site cannot show every obstruction or slope. |
-| Films | The short scenes run three seconds and the introductions six. They combine painted backgrounds and animated layers. Longer acting sequences and some original story beats remain absent. |
-| News and music | Wording, jokes, voices and compositions differ. Check full music loops and speech against ambient sound during extended play. |
-| UI | Panel colors and symbols differ. Verify long German captions, selection states and moving overlays in Win32 HD and at 4K. |
+| Buildings and terrain | The [staged resort](screenshots/hd-resort-de.webp) covers a bridge, pier and three landmarks on level ground. It cannot show every obstruction or slope. |
+| Films | The paintings and animated layers tell new stories. Matching a runtime does not reproduce every beat of a performance. |
+| News and music | Wording, jokes, voices and compositions differ. [In-game checks](SOUND-REVIEW.md#music) cover two playlist transitions with one MIDI setup. |
+| UI | Panel colors and symbols differ. Long captions and moving overlays passed in Win16 HD, with a [2× video sizing issue](ROADMAP.md#in-game-checks-and-open-issues) under Wine. |
 
 The [roadmap](ROADMAP.md) separates artwork and offline tooling from runtime changes. The [public browser](https://maci0.github.io/holiday-free-data/browser/) serves replacement media only.

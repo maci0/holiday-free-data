@@ -553,16 +553,23 @@ def construction_detail(m: Model, stage: int) -> None:
 
 
 def bridge_materials() -> None:
-    material("ivory", "#fff3d9")
+    material("ivory", "#f5e2ad", rough=.82)
     material("golden", "#ffb426", rough=.52, metal=.18)
     material("girder", "#417377", rough=.47, grain=2.7, metal=.44)
     material("iron", "#3e4647", rough=.58, grain=3.5, metal=.33)
-    material("asphalt", "#5f6266", rough=.91, grain=5.2)
+    material("zinc", "#82918d", rough=.47, metal=.56)
+    material("asphalt", "#4c5055", rough=.91, grain=5.2)
     material("pier", "#bdae93", rough=.83, grain=1.5, blocks=.74)
+    material("plank", "#ac8c56", rough=.88, vary=.22, grain=2.2)
+    material("oak", "#9d7546", rough=.84, vary=.20, grain=1.6)
+    material("weathered_plank", "#c0a475", rough=.91, vary=.23, grain=1.8)
     for name, stain, scale, amount, relief in (
         ("girder", "#775140", .75, .22, .021),
         ("pier", "#776d55", .57, .26, .048),
-        ("asphalt", "#817973", 1.4, .32, .036),
+        ("asphalt", "#817973", 1.4, .26, .036),
+        ("plank", "#795538", .85, .27, .026),
+        ("weathered_plank", "#887359", .70, .22, .024),
+        ("oak", "#795538", .64, .28, .029),
     ):
         weather_surface(name, stain, scale, amount, relief)
 
@@ -570,52 +577,78 @@ def bridge_materials() -> None:
 def bridge(m: Model, frame: int) -> None:
     sea = frame >= 2
     start, end = ((0, 0), (0, 0), (0, 9), (9, 0), (0, 0))[frame]
-    # Across projects to (-.45, .90). The span joins tile centres 32×16 pixels apart.
+    # Run along the map diagonal and land parallel to the crossing tile edges.
     dz = math.sqrt(1.5)
-    deck = Matrix(((1.125, 0, 0, 0), (.675, 1, 0, 0),
+    deck = Matrix(((1, 0, 0, 0), (0, 1, 0, 0),
                    (0, (start-end)/(32*dz), 1, -(start+end)/(2*dz)), (0, 0, 0, 1)))
-    w = 3.8 if sea else 3.5
+    width = 11.25 if sea else 10.90
     structure = "girder" if sea else "teak"
+
+    def half_width(y: float) -> float:
+        return width + (12.35 - width) * min(1., max(0., (abs(y)-10)/6))
+
+    def course(mat: str, y0: float, y1: float, z0: float, z1: float) -> None:
+        a, b = half_width(y0), half_width(y1)
+        top = [(-a, y0, z1), (a, y0, z1), (b, y1, z1), (-b, y1, z1)]
+        points = [(x, y, z0) for x, y, _ in top] + top
+        m.solid(mat, points, [(0, 3, 2, 1), (4, 5, 6, 7), (0, 1, 5, 4),
+                              (1, 2, 6, 5), (2, 3, 7, 6), (3, 0, 4, 7)], deck)
+
     if sea:
         for y in (-8, 8):
-            # Piers stay level under the sloping approach spans.
+            # Use level masonry piers and bearings below each approach.
             pier = Matrix.Translation((0, 0, (start-end)*y/(32*dz)-(start+end)/(2*dz)))
-            m.box("granite", (-2.85, y-1.31, -5.43), (2.85, y+1.31, -4.83), pier)
-            m.taper("pier", (-2.65, y-1.18, -4.86), (2.65, y+1.18, -1.88), (.78, .82), pier)
-            m.box("granite", (-3, y-1.5, -2.45), (3, y+1.5, -1.7), pier)
-            for x in (-2.33, 2.33):
-                m.box("iron", (x-.48, y-.52, -1.89), (x+.48, y+.52, -1.35), deck)
-        m.box("girder", (-w, -16, -1.7), (w, 16, -.31), deck)
-        m.box("asphalt", (-w, -16, -.32), (w, 16, 0), deck)
-        for y in (-15.4, 0, 15.4):
-            m.box("iron", (-w, y-.11, -.06), (w, y+.11, .03), deck)
-        for y in range(-14, 16, 4):
-            m.box("ivory", (-.22, y-1, 0), (.22, y+1, .05), deck)
+            m.box("granite", (-5.81, y-1.38, -4.42), (5.81, y+1.38, -3.90), pier)
+            m.taper("pier", (-5.67, y-1.19, -3.96), (5.67, y+1.19, -1.94), (.84, .82), pier)
+            m.box("granite", (-6.11, y-1.51, -2.43), (6.11, y+1.51, -1.69), pier)
+            for x in (-4.54, 4.54):
+                m.box("iron", (x-.53, y-.62, -1.88), (x+.53, y+.62, -1.29), deck)
+        for y0, y1 in ((-15.17, -10), (-10, 10), (10, 15.17)):
+            course("girder", y0, y1, -1.42, -.24)
+        for y0, y1 in ((-16.36, -10), (-10, 10), (10, 16.36)):
+            course("asphalt", y0, y1, -.24, 0)
+        for y in (-15.42, 0., 15.42):
+            course("iron", y-.095, y+.095, -.07, .026)
+        for y in (-12, -8, -4, 4, 8, 12):
+            m.box("ivory", (-.31, y-.97, 0), (.31, y+.97, .035), deck)
     else:
-        for y in (-12.5, 12.5):
-            m.box("granite", (-w, y-1.14, -3.15), (w, y+1.14, -.43), deck)
-            m.box("coping", (-w-.16, y-1.33, -.74), (w+.16, y+1.33, -.16), deck)
+        for y in (-11.5, 11.5):
+            abutment = half_width(y) - .4
+            m.box("granite", (-abutment, y-.79, -2.1), (abutment, y+.79, -.42), deck)
+            m.box("coping", (-abutment-.14, y-.99, -.59), (abutment+.14, y+.99, -.17), deck)
+        timber = ("plank", "weathered_plank", "oak") if frame else ("plank", "plank", "weathered_plank")
+        rng = Random(12+frame)
         for i in range(-16, 16):
-            m.box("deck" if frame and i % 5 else "path", (-w, i, -.59), (w, i+.95, 0), deck)
-            for x in (-2.65, 2.65):
-                m.frustum("bronze", (x, i+.5), 0, .06, .105, .105, 12, deck)
-    for x in (-w, w):
-        m.box(structure, (x-.27, -16, -2.2), (x+.27, 16, .26), deck)
-        m.box("coping", (x-.39, -16, 1.74), (x+.39, 16, 2.12), deck)
-        for z in (-2.07, -.41):
-            m.box(structure, (x-.47, -16, z-.13), (x+.47, 16, z+.13), deck)
+            y0 = -16.36 if i == -16 else i
+            y1 = 16.36 if i == 15 else i+.969
+            course(rng.choice(timber), y0, y1, -.49, 0)
+            for x in (-1, 1):
+                nail = x*(half_width(i+.48)-.92)
+                m.frustum("iron", (nail, i+.48), 0, .04, .103, .081, 8, deck)
+    for side in (-1, 1):
+        def edge(y: float, z: float, inset: float = 0.) -> tuple[float, float, float]:
+            return side*(half_width(y)-inset), y, z
+
+        for y0, y1 in ((-15.2, -10), (-10, 10), (10, 15.2)):
+            m.beam(structure, edge(y0, -.76), edge(y1, -.76), .57, deck)
+            m.beam("iron" if sea else structure, edge(y0, -1.30), edge(y1, -1.30), .30, deck)
+        for y0, y1 in ((-13, -10), (-10, 10), (10, 13)):
+            m.beam("coping" if not sea else "zinc", edge(y0, 1.39), edge(y1, 1.39), .39, deck)
+        for y in (-13, -10, -5, 0, 5, 10, 13):
+            x = edge(y, 0.)[0]
+            m.box(structure, (x-.21, y-.21, -.43), (x+.21, y+.21, 1.61), deck)
+            m.box("golden", (x-.29, y-.27, 1.61), (x+.29, y+.27, 1.76), deck)
+        for y in (-10, -5, 0, 5):
+            m.beam(structure, edge(y, .12), edge(y+5, 1.27), .17, deck)
+            m.beam(structure, edge(y, 1.17), edge(y+5, .13), .17, deck)
+            if sea:
+                m.beam("iron", edge(y, -.52), edge(y+5, -1.28), .22, deck)
         if sea:
-            for y in range(-14, 16, 4):
-                m.box("iron", (x-.4, y-.14, -1.98), (x+.4, y+.14, -.4), deck)
-        else:
-            for y in range(-14, 14, 4):
-                m.beam("teak", (x, y, -.52), (x, y+4, -2.05), .35, deck)
-        for y in range(-15, 16, 5):
-            m.box(structure, (x-.25, y-.22, 0), (x+.25, y+.22, 2.26), deck)
-            m.box("golden", (x-.33, y-.3, 2.26), (x+.33, y+.3, 2.49), deck)
-            if y < 15:
-                for z in (.32, 1.76):
-                    m.beam(structure, (x, y, z), (x, y+5, 2.08-z), .17, deck)
+            for y in (-8, 8):
+                x = edge(y, -1.)[0]
+                m.box("iron", (x-.24, y-.21, -1.49), (x+.24, y+.21, -.10), deck)
+                for shift in (-.28, .28):
+                    m.box("zinc", (x-.25, y+shift-.085, -.91), (x+.25, y+shift+.085, -.75), deck)
 
 
 def resort_materials(scene: bpy.types.Scene) -> None:

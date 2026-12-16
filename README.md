@@ -4,11 +4,19 @@ Replacement asset drafts for the German and English editions of [Holiday Island]
 
 See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
+[Browse the assets](https://maci0.github.io/holiday-free-data/browser/) · [Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
+
 ## In-game screenshots
 
 [![All nine auction landmarks in a clearing at double map scale](screenshots/hd-landmarks-2x-de.png)](screenshots/hd-landmarks-2x-de.png)
 
 The [nine landmarks](art/landmark-renders.webp) share a clearing in the German HD game. Compare the towers, the Sphinx and the stepped [Maya Pyramid](art/pyramid.webp) at [640 × 480](screenshots/landmarks.png), [1280 × 720](screenshots/hd-landmarks-de.png) and [1920 × 1080](screenshots/hd-landmarks-2x-de.png). The staged saves keep the buildings apart so you can see the full footprint of each model.
+
+| [Resort crossing · German · 1920 × 1080](screenshots/hd-resort-de.webp) | [Bay Resort ledger · English · Win32 · 3840 × 2160](screenshots/win32-ledger-4k-en.webp) |
+| --- | --- |
+| [![Road bridge between the pier, Brandenburg Gate and Eiffel Tower](screenshots/hd-resort-de.webp)](screenshots/hd-resort-4k-en.webp) | [![Two accounting periods above the coast and tennis courts](screenshots/win32-ledger-4k-en.webp)](screenshots/win32-ledger-4k-en.webp) |
+
+Follow the road from the pier across the river in the same staged resort at [640 × 480](screenshots/resort-en.webp) and [3840 × 2160](screenshots/hd-resort-4k-en.webp). These views show the current road width and bridge decks. The ledger and older maps below show the earlier roads. The [auction](screenshots/hd-auction-4k-en.webp) and [TV bulletin](screenshots/hd-news-4k-de.webp) show 2× controls in full 4K windows with events scheduled early for testing.
 
 | Entertainment · [Native](screenshots/leisure-en.png) · [2× map](screenshots/hd-leisure-en.webp) | Recreation · [Native](screenshots/sports-facilities.png) · [2× map](screenshots/hd-recreation-de.webp) |
 | --- | --- |
@@ -134,6 +142,12 @@ Filter the [asset browser](https://maci0.github.io/holiday-free-data/) by editio
 
 Choose an **Illustration** and select **Play animation** in the [auction](https://maci0.github.io/holiday-free-data/browser/?asset=AUKTBILD.BMP) or [TV studio](https://maci0.github.io/holiday-free-data/browser/?asset=TVBILD.BMP). The ten auction lots and five news illustrations use the same 125 × 125 crop as the game. Switch **24-bit color** off for indexed graphics. Audio pairs lossless masters with game sounds or rendered music. For a checkout, start the server above and open the [local browser](http://127.0.0.1:8000/browser/).
 
+Open [Films](https://maci0.github.io/holiday-free-data/browser/?films) to play a scene beside its artwork. In both openings the painting follows each cut, even when you drag the playhead. Compare the [English low-resolution opening](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=English&bank=FILMLO) with the [German high-resolution version](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=German&bank=FILMHI), or follow the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI). **Link to this version** preserves the film, edition and bank.
+
+[![Aircraft approaching the runway at 20 seconds alongside the full-resolution airstrip painting](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?films)
+
+The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large files to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
+
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
@@ -159,7 +173,7 @@ Individual assets still need in-game verification.
 
 ### Known issue with river tile edges
 
-In the [English game at 640 × 480](screenshots/river-seams.png), orange dots trace the tile edges beside the river bend in the upper right. The [renderer](https://github.com/maci0/holidaydecomp/blob/fb92bf622ba2bc4d1754af65e247796880358503/src/main/DARSTELL.PAS#L650-L718) can combine overlapping pixels with `SRCPAINT` without first clearing the overlap. Roads use the same drawing sequence, but the artifact has only been confirmed on rivers.
+In the [English game at 640 × 480](screenshots/river-seams.png), orange dots trace the tile edges beside the river bend in the upper right. The [renderer](https://github.com/maci0/holidaydecomp/blob/fb92bf622ba2bc4d1754af65e247796880358503/src/main/DARSTELL.PAS#L650-L718) can combine overlapping pixels with `SRCPAINT` without first clearing the overlap. The [river bridge](screenshots/resort-en.webp) avoids the same problem by leaving the shared edge to the adjoining road. This mask change applies only to bridge sprites.
 
 The classic builds keep the original road and river drawing sequence. Win16 free-data builds clear land tiles first. The [hills screenshot](screenshots/island-hills.png) shows the older renderer. On Win16 HD, loading the same saved river bend with `/fixes` removed the dotted edges visible with `/original`.
 
