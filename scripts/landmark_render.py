@@ -8,11 +8,11 @@ ground axis spanning one horizontal native pixel. X runs toward the lower
 left, Y toward the lower right, and the sun comes from the upper left.
 """
 
-from argparse import ArgumentParser
 import math
 import random
 import subprocess
 import sys
+from argparse import ArgumentParser
 from functools import cache
 from itertools import pairwise
 from pathlib import Path
@@ -24,9 +24,11 @@ from mathutils import Euler, Matrix, Quaternion, Vector
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
-from art_export import staged_art  # noqa: E402
-from news_media import AUCTION_LANDMARKS  # noqa: E402
-from landmark_art import HEIGHT as LANDMARK_HEIGHT, ORIGIN_Y as LANDMARK_ORIGIN_Y, WIDTH as LANDMARK_WIDTH
+from art_export import staged_art
+from landmark_art import HEIGHT as LANDMARK_HEIGHT
+from landmark_art import ORIGIN_Y as LANDMARK_ORIGIN_Y
+from landmark_art import WIDTH as LANDMARK_WIDTH
+from news_media import AUCTION_LANDMARKS
 
 OUTPUT = ROOT / "art/landmark-renders.webp"
 SCALE = 8
@@ -35,11 +37,11 @@ HEIGHT = 112
 ORIGIN_Y = 86
 COLUMNS = 3
 SAMPLES = 256
-LANDMARK_SAMPLES = 48
+LANDMARK_SAMPLES = 72
 THREADS = 24
 PIXEL = math.sqrt(0.5)  # camera-plane units per native pixel
 TOP = 4 / math.sqrt(1.5)  # plinth top, four native pixels above the ground
-SPHINX_BASE = 1.26
+SPHINX_BASE = .91
 SUN = Vector((1.4, -0.6, 1.5)).normalized()
 IDENTITY = Matrix.Identity(4)
 TURN = Matrix.Rotation(math.radians(45), 4, "Z")
@@ -415,28 +417,58 @@ def ground_texture(surface: str) -> None:
     tree.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
 
 
-def plinth(model: Model, half: float, surface: str, *, base: float = 0.) -> None:
-    if surface in {"grass", "lawn", "sand"}:
+def plinth(model: Model, half: float, surface: str, *, base: float = 0., top: float = TOP) -> None:
+    """Keep the map edges fixed while the cut through the site follows its surface."""
+    if surface == "lawn":
         ground_texture(surface)
-    model.box("recess", (.18-half, .18-half, base), (half-.18, half-.18, TOP-.14))
-    model.box(surface, (-half+.42, -half+.42, TOP-.27), (half-.42, half-.42, TOP))
+    earth = surface in {"lawn","sphinx-sand"}
+    if earth:
+        desert = surface == "sphinx-sand"
+        material("cut-bank", "#a97640" if desert else "#655836", bands=.64, vary=.55, grain=1.21)
+        material("verge", "#d9ab72" if desert else "#70963b", vary=.64, grain=1.6)
+        weather_surface("verge", "#e4bf82" if desert else "#324d24", 1.43, .65, .088)
+        model.box(surface, (.73-half,.73-half,top-.25), (half-.73,half-.73,top))
+        rng = random.Random(149)
+        length = round(half*8)
+        for i in range(4):
+            turn = Matrix.Rotation(i*math.pi/2,4,"Z")
+            soil, turf, faces = [], [], []
+            for j in range(length+1):
+                along = j*2/length-1
+                ripple = .18*math.sin(along*23)+.07*math.sin(along*77)+rng.uniform(-.076,.076)
+                shoulder = .22+.26*abs(ripple)
+                lip = base+(top-base)*(.4+ripple*.51)
+                soil.extend(((half,along*half,base),(half,along*half,lip)))
+                turf.extend(((half,along*half,lip),
+                             (half-shoulder,along*(half-shoulder),top-.39+ripple*.61),
+                             (half-.73,along*(half-.73),top)))
+                if j:
+                    faces.append((2*j-2,2*j,2*j+1,2*j-1))
+            model.solid("cut-bank",soil,faces,turn)
+            model.solid("verge",turf,[(j,j+3,j+4,j+1) for j in range(3*length) if j%3!=2],turn)
+        return
+    # The two paved plazas have a recessed toe, staggered ashlar courses and coping.
+    gate = surface == "gate-pave"
+    material("footing", "#50575b" if gate else "#67584b", grain=1.7, vary=.27)
+    material("quoin", "#8c827b" if gate else "#ad9784", grain=1.35, vary=.38)
+    material("ashlar", "#a6a198" if gate else "#bcaea0", grain=1.53, vary=.27)
+    material("cap", "#ccc2a8" if gate else "#e6dac3", grain=2.5, vary=.16)
+    model.box("footing",(.14-half,.14-half,base),(half-.14,half-.14,top-.34))
+    model.box(surface,(.44-half,.44-half,top-.38),(half-.44,half-.44,top))
     rng = random.Random(149)
-    count = round(half/1.8)
     for i in range(4):
-        turn = Matrix.Rotation(i*math.pi/2, 4, "Z")
-        ends = [-half, *(-half+j*(2*half-.42)/count+rng.uniform(-.46, .46) for j in range(1, count)), half-.42]
-        for j, (y, end) in enumerate(pairwise(ends)):
-            mat = "plinth" if (j+i*3) % 6 else "foundation-dark"
-            model.box(mat, (half-.42, y, base), (half, end-.048, TOP-.31), turn, part="foundation-"+mat)
-            model.box("coping" if surface == "paving" else mat, (half-.51, y, TOP-.33),
-                      (half, end-.035, TOP-.07), turn, part="capstone" if surface == "paving" else "rim-"+mat)
-    if surface == "sand":
-        for _ in range(285):
-            x, y = rng.uniform(-22, 22), rng.uniform(-22, 22)
-            if max(abs(x), abs(y)) > 17:
-                radius = rng.uniform(.07, .29)
-                model.frustum(rng.choice(("bedrock", "limestone", "stele")), (x, y),
-                              TOP-.04, TOP+radius*.38, radius, radius*.56, 7, smooth=False)
+        turn = Matrix.Rotation(i*math.pi/2,4,"Z")
+        model.box("footing",(half-.39,-half,base),(half,half-.39,base+.32),turn)
+        for row in range(4):
+            h = top-.34 if row == 3 else .34+.85*row
+            end = -half
+            while end < half-.49:
+                start = end
+                end = min(half-.46, start+(1.6 if start==-half and row%2 else rng.uniform(2.55,3.74)))
+                if end > half-1.08:
+                    end = half-.46
+                mat = "cap" if row==3 else rng.choice(("quoin","ashlar","ashlar"))
+                model.box(mat,(half-.46,start,h), (half,end-.031,h+(.32 if row==3 else .82)),turn)
 
 
 def lantern(model: Model, x: float, y: float, z: float) -> None:
@@ -523,27 +555,110 @@ def dressed_stone(model: Model, mat: str, lo: tuple[float, float, float],
 
 
 def landmark_turf(model: Model, seed: int, worn: list[tuple[float, float, float]]) -> None:
-    material("grass", "#709b46", grain=.72, vary=.48, rough=.94)
-    material("meadow-blade", "#547c35", grain=10, vary=.36, rough=.94)
-    material("meadow-tip", "#88a64d", grain=13, vary=.27, rough=.94)
-    plinth(model, 23, "grass")
+    """Sculpt worn earth and grass from one elevation field, then root the plants on it."""
+    material("grass", "#63913b" if seed == 30 else "#789843", grain=.37, vary=.49, rough=.91)
+    ground_texture("grass")
+    material("meadow-blade", "#3e702d", grain=4, vary=.48, rough=.94)
+    material("meadow-tip", "#a2bb4d", grain=5, vary=.38, rough=.94)
+    material("hay", "#e5b661", grain=8, vary=.32, rough=.92)
+    material("sod", "#6e632d", grain=1.4, vary=.65, rough=.92, bands=.53)
+    tree = MATERIALS["grass"].node_tree
+    assert tree is not None
+    bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    attr = tree.nodes.new("ShaderNodeAttribute")
+    assert isinstance(attr, bpy.types.ShaderNodeAttribute)
+    attr.attribute_name = "Footfall"
+    dirt = tree.nodes.new("ShaderNodeMixRGB")
+    assert bsdf.inputs and bsdf.inputs["Base Color"].links
+    src = bsdf.inputs["Base Color"].links[0].from_socket
+    assert src is not None
+    tree.links.new(src, dirt.inputs["Color1"])
+    tree.links.new(socket(attr.outputs,"Fac"), dirt.inputs["Fac"])
+    socket(dirt.inputs, "Color2").default_value = linear("#ba995c" if seed == 30 else "#b58449")
+    tree.links.new(dirt.outputs["Color"], bsdf.inputs["Base Color"])
+
+    def ground(x: float, y: float) -> tuple[float, float]:
+        bank = max(abs(x),abs(y))
+        r = math.hypot(x,y)
+        waviness = .34*math.sin(x*.52+y*.39)+.29*math.cos(.62*y-x*.24)
+        rough = .16*math.sin(x*3.32-y*2.16)*math.sin(x*1.37+y*2.27)
+        if seed == 30:
+            path = min(abs(r-12.7+waviness), abs(x-y*.78+1.3*waviness) if x > 4 and y > 4 else 8)
+            roll = .66*math.exp(-((r-19.25+.55*waviness)/1.73)**2)
+        else:
+            path = min(abs(r-9.7+1.8*waviness), abs(x-.34*y-1.3*waviness) if y > 6 else 8)
+            roll = .49*math.sin(y*.34+.41*x)**2+.24*math.cos(.53*x+.22*y)
+        wear = max(0., 1.-abs(path+rough)/1.93)
+        for u,v,rad in worn:
+            wear = max(wear, min(1., 1.2 - (math.hypot(x-u,y-v)-rad+.48*waviness)*.71))
+        edge = min(1.,max(0.,(bank-20.1-waviness*.57)/2.87))
+        z = .09+(.2+roll+.27*waviness+.48*rough)*(1-wear)-.065*wear
+        return TOP+z-(z+TOP-.85)*edge**2, max(0., min(.95, wear*.89+rough*1.32))
+
+    grass = model.mesh("grass")
+    layer = grass.verts.layers.float.new("Footfall")
+    width = 208
+    previous = []
+    for i in range(width+1):
+        line = []
+        for j in range(width+1):
+            x,y = 46*i/width-23,46*j/width-23
+            z, wear = ground(x,y)
+            v = grass.verts.new((x,y,z))
+            v[layer] = wear
+            line.append(v)
+            if i and j:
+                face = grass.faces.new((previous[j-1],line[j-1],v,previous[j]))
+                face.smooth = True
+        previous = line
+    for side in range(4):
+        turn = Matrix.Rotation(side*math.pi/2,4,"Z")
+        edge_points = []
+        skirts = []
+        for i in range(width+1):
+            y = 46*i/width-23
+            p = turn @ Vector((23,y,0))
+            z,_ = ground(p.x,p.y)
+            edge_points.extend(((p.x,p.y,0.),(p.x,p.y,z)))
+            if i:
+                skirts.append((2*i-2,2*i,2*i+1,2*i-1))
+        model.solid("sod",edge_points,skirts)
+
     rng = random.Random(seed)
-    for _ in range(3700):
-        x, y = rng.uniform(-22.35, 22.35), rng.uniform(-22.35, 22.35)
-        density = .54 + .22*math.sin(.38*x+.48*y)+.17*math.cos(.74*y-.25*x)
-        if rng.random() > density or any((x-a)**2+(y-b)**2 < r*r for a, b, r in worn):
+    for _ in range(13500):
+        x,y = rng.uniform(-22.6,22.6),rng.uniform(-22.6,22.6)
+        z,wear = ground(x,y)
+        height = .45+.20*math.sin(.45*x+.37*y)+.20*math.sin(.62*y-.45*x)
+        if rng.random() < wear*.95 or height < .22:
             continue
-        for _ in range(rng.randint(2, 5)):
-            z = rng.uniform(.075, .36)
-            a = rng.uniform(0, math.tau)
-            face = Vector((math.cos(a), math.sin(a), 0))
-            side = Vector((-face.y, face.x, 0))*rng.uniform(.013, .033)
-            base = Vector((x, y, TOP-.006))+face*rng.uniform(.017,.19)
-            crease = base+face*z*.35+Vector((0, 0, z*.69))
-            tip = base+face*z*.78+Vector((0, 0, z))
-            model.solid("meadow-tip" if rng.random() < .37 else "meadow-blade",
-                        [base, crease-side, crease+face*.013, crease+side, tip],
-                        [(0,1,2), (0,2,3), (1,4,2), (2,4,3)])
+        for _ in range(rng.randint(3,6)):
+            a = rng.uniform(0,math.tau)
+            size = height*rng.uniform(.19,1.25)
+            face = Vector((math.cos(a),math.sin(a),0))
+            sidevec = Vector((-face.y,face.x,0))*rng.uniform(.021,.053)
+            foot = Vector((x,y,z-.044))+face*rng.uniform(.001,.12)
+            crease = foot+face*size*.29+Vector((0,0,size*.59))
+            tip = foot+face*size*.82+Vector((0,0,size))
+            mat = "hay" if wear > .45 or rng.random() > .94 else rng.choice(("meadow-blade","meadow-tip"))
+            model.solid(mat,[foot,crease-sidevec,crease+face*.023,crease+sidevec,tip],
+                        [(0,1,2),(0,2,3),(1,4,2),(2,4,3)])
+    for _ in range(90):
+        a = rng.uniform(0,math.tau)
+        r = rng.uniform(17.,21.35)
+        x,y = math.cos(a)*r,math.sin(a)*r
+        z,wear = ground(x,y)
+        if wear > .38:
+            continue
+        if rng.random() < .55:
+            for _ in range(rng.randrange(5,16)):
+                u,v = x+rng.uniform(-1.1,1.1),y+rng.uniform(-1.1,1.1)
+                p = ground(u,v)[0]+rng.uniform(.16,.46)
+                radius = rng.uniform(.075,.17)
+                model.frustum(rng.choice(("ivory","pollen","pollen")), (u,v),p-.08,p,.04,radius,6)
+        else:
+            rock = rng.uniform(.11,.49)
+            dressed_stone(model,"bluestone",(-rock,-rock*.85,-rock*.61),(rock,rock*.85,rock),
+                          Matrix.Translation((x,y,z)),rng)
 
 
 def stone_pores(name: str, scale: float, depth: float) -> None:
@@ -584,28 +699,29 @@ def stone_pores(name: str, scale: float, depth: float) -> None:
 
 
 def moai(model: Model) -> None:
-    figures = ((12.35, 6.0, 1.23, 96, False), (8.8, -12.7, .99, 78, False),
-               (-10.8, -6.6, 1.07, 45, False), (-10.05, 10.65, 1.02, -12, True))
+    figures = ((12.15, 6.0, 1.44, 64, False), (8.8, -12.7, 1.14, 84, False),
+               (-10.8, -6.6, 1.07, 26, False), (-10.05, 10.65, 1.03, 2, True))
     landmark_turf(model, 29, [(x, y, 4.3) for x, y, *_ in figures])
-    material("tuff", "#928b7b", grain=.71, vary=.29, rough=.91)
-    weather_surface("tuff", "#b4ab8c", .83, .42, .047)
+    material("tuff", "#857662", grain=.53, vary=.53, rough=.91)
+    weather_surface("tuff", "#c2ab7a", .56, .59, .079)
+    weather_surface("tuff", "#535b3a", 1.13, .74, .14)
     stone_pores("tuff", 5.6, .11)
     material("ahu", "#777265", grain=1.5, vary=.39, rough=.91)
     weather_surface("ahu", "#8a8560", 1.1, .53, .14)
-    material("scoria", "#8a6953", grain=2.2, vary=.46, rough=.92)
-    weather_surface("scoria", "#66534a", 1.2, .42, .16)
+    material("scoria", "#a0472a", grain=2.2, vary=.46, rough=.92)
+    weather_surface("scoria", "#65331f", 1.2, .42, .16)
     stone_pores("scoria", 4.6, .127)
     rng = random.Random(29)
 
     profile = [
         # Height, front, back, half-width.
         (0, 1.88, -1.62, 2.54), (.4, 1.91, -1.65, 2.63),
-        (1.3, 1.93, -1.71, 2.52), (3.62, 1.56, -1.72, 2.33),
-        (4.98, 1.53, -1.62, 2.33), (5.6, 1.34, -1.60, 2.01),
-        (6.0, 1.30, -1.57, 1.65), (6.48, 1.88, -1.61, 1.60),
-        (7.05, 1.82, -1.64, 1.65), (8.08, 1.55, -1.70, 1.65),
-        (9.27, 1.38, -1.86, 1.77), (10.72, 1.29, -1.92, 1.98),
-        (11.62, 1.49, -1.92, 2.0), (12.77, 1.55, -1.89, 1.89),
+        (1.3, 1.93, -1.71, 2.52), (3.62, 1.67, -1.72, 2.67),
+        (4.98, 1.68, -1.62, 2.84), (5.6, 1.35, -1.60, 2.17),
+        (6.0, 1.16, -1.57, 1.57), (6.48, 2.03, -1.61, 1.66),
+        (7.05, 1.92, -1.64, 1.65), (8.08, 1.55, -1.70, 1.65),
+        (9.27, 1.25, -1.86, 1.77), (10.72, 1.15, -1.92, 1.98),
+        (11.62, 1.66, -1.92, 2.0), (12.77, 1.55, -1.89, 1.89),
         (13.72, 1.39, -1.81, 1.78), (14.12, 1.04, -1.56, 1.52),
         (14.23, .78, -1.31, 1.19),
     ]
@@ -629,53 +745,61 @@ def moai(model: Model) -> None:
                 v = -2.89 + column*1.93
                 dressed_stone(model, "ahu", (u,v,.20),
                               (u+1.73,v+1.87,.50+rng.uniform(-.062,.052)), footing, rng)
-        breadth = (1.19, 1.13, 1.29, 1.17)[index]
-        depth = (1.21, 1.09, 1.11, 1.12)[index]
+        breadth = (1.16, 1.12, 1.14, 1.16)[index]
+        depth = (1.28, 1.16, 1.17, 1.17)[index]
         m = footing @ Matrix.Translation((0,0,.48)) @ Matrix.Diagonal(
             (size*depth, size*breadth, size, 1))
         rings = []
-        heights = sorted({14.23*j/118 for j in range(119)}|{row[0] for row in profile})
+        heights = sorted({14.23*j/212 for j in range(213)}|{row[0] for row in profile})
         for z in heights:
             front, back, width = section(z)
             ring = []
-            for i in range(84):
-                a = i*math.tau/84
+            for i in range(176):
+                a = i*math.tau/176
                 c, s = math.cos(a), math.sin(a)
                 xx = (front if c >= 0 else -back)*math.copysign(abs(c)**.46,c)
                 yy = width*math.copysign(abs(s)**.83,s)
                 u = abs(yy)
                 if c > 0:
                     # Plane of the brow, recessed eyes, long nose and pursed lips.
-                    brow_height = 10.87-.17*u
-                    brows = .63*ridge(u-.94,z-brow_height,.81,.31)
-                    hollow = -.23*ridge(u-.92,z-10.26,.57,.26)
-                    cheek = .16*ridge(u-1.10,z-9.57,.45,.72)
-                    nose = (.62*ridge(yy,z-9.24,.44,1.45)
-                            +.62*ridge(yy,z-8.69,.50,.42))
-                    alae = .19*ridge(u-.41,z-8.55,.19,.19)
+                    brow_height = 11.02-.12*u-.115*u*u
+                    brows = .96*ridge(u-.87,z-brow_height,.99,.37)
+                    hollow = -.43*ridge(u-.92,z-10.34,.59,.37)
+                    cheek = .28*ridge(u-1.10,z-9.49,.55,.66)
+                    nose = (.98*ridge(yy,z-9.41,.36,1.74)
+                            +.79*ridge(yy,z-8.68,.46,.37))
+                    alae = .39*ridge(u-.428,z-8.62,.205,.22)-.18*ridge(u-.33,z-8.39,.13,.11)
                     lip_height = 7.54-.10*u*u
-                    lips = (.24*ridge(yy,z-lip_height-.16,.84,.138)
-                            -.17*ridge(yy,z-lip_height,.90,.074)
-                            +.21*ridge(yy,z-lip_height+.15,.77,.127))
-                    chin = .22*ridge(yy,z-6.88,.94,.33)
-                    shoulder = .17*ridge(u-1.41,z-4.96,.56,.76)
-                    arm = .24*ridge(u-1.86,z-3.37,.30,1.76)
-                    hand = .15*ridge(u-.99,z-1.35,.68,.31)
-                    fingers = sum(.057*ridge(u-.86,z-height-.056*u,.66,.039)
+                    lips = (.36*ridge(yy,z-lip_height-.17,1.02,.155)
+                            -.29*ridge(yy,z-lip_height,1.07,.074)
+                            +.32*ridge(yy,z-lip_height+.17,.84,.143))
+                    chin = .37*ridge(yy,z-6.78,1.25,.37)
+                    shoulder = .24*ridge(u-1.65,z-4.96,.67,.54)
+                    arm = .45*ridge(u-2.19,z-3.33,.36,1.78)-.26*ridge(u-1.84,z-3.26,.12,1.67)
+                    hand = .34*ridge(u-1.29,z-1.41,1.05,.34)
+                    fingers = sum(.12*ridge(u-1.02,z-height-.096*u,.84,.053)
                                   for height in (1.11,1.24,1.37,1.50))
-                    xx += (brows+hollow+cheek+nose+alae+lips+chin+shoulder+arm+hand+fingers)*min(1,c*4)
+                    ribs = sum(.117*ridge(u-1.12,z-h-.22*u,.71,.135) for h in (3.02,3.39,3.81))
+                    waist = -.112*ridge(u,z-.79,2.3,.12)
+                    xx += (ribs+waist+brows+hollow+cheek+nose+alae+lips+chin+shoulder+arm+hand+fingers)*min(1,c*4)
                 # Long ear ridges emerge from the stone behind the cheek plane.
                 ear_envelope = ridge(xx+.19,z-9.94,.44,1.68)
-                yy += math.copysign(.27*ear_envelope+.09*ridge(xx+.34,z-8.23,.26,.34), s)
+                yy += math.copysign(.53*ear_envelope-.32*ridge(xx+.19,z-9.87,.19,1.36)+.29*ridge(xx+.34,z-8.12,.34,.44), s)
                 dent = .013*math.sin(xx*8.1+z*2.9+index)*math.cos(yy*6.6-z*3.4)
                 tool = .024*math.sin(a*7+z*1.32+index)+.008*math.sin(a*13-z*4.42)
                 cap = .066*min(1,max(0,(z-12.9)))*math.sin(a*5.0+index*.63)
-                ring.append((xx+(tool+dent)*c-.016*z, yy+(tool+dent)*s, z+cap))
+                erosion = .026*math.sin(a*9+z*.57+index)*math.sin(a*7-z*.81)
+                score = -.09*math.exp(-49*abs(math.sin(a*2+.18*math.cos(z*1.9)+.14*z+index)))
+                relief = tool+dent+erosion+score
+                # Lengthen the face from chin to forehead, with a shorter torso.
+                height = z*.825 if z <= 6 else 4.95+(z-6)*9.28/8.23
+                ring.append((xx+relief*c-.012*z, yy+relief*s, height+cap))
             rings.append(ring)
         model.loft("tuff", rings, m)
         if crown:
             drum = []
-            for z, radius in ((14.03,1.35),(14.13,1.64),(14.50,1.67),(14.76,1.51),(14.86,1.28)):
+            for z, radius in ((13.97,1.52),(14.17,2.03),(14.46,2.12),(15.52,2.06),
+                              (15.71,1.93),(15.85,1.04),(16.14,.99),(16.28,.89)):
                 drum.append([(-.30+radius*math.cos(a)+rng.uniform(-.072,.072),
                               radius*.98*math.sin(a)+rng.uniform(-.048,.048),
                               z+rng.uniform(-.063,.063)) for a in (j*math.tau/56 for j in range(56))])
@@ -686,7 +810,7 @@ def moai(model: Model) -> None:
 def weathered_sarsen(model: Model, mat: str, size: tuple[float, float, float],
                       frame: Matrix, rng: random.Random) -> None:
     width, depth, height = size
-    sides = 40
+    sides = 104
     ring_angles = [math.tau*j/sides for j in range(sides)]
     angles = [(math.cos(a), math.sin(a)) for a in ring_angles]
     seed = rng.uniform(0, math.tau)
@@ -694,14 +818,24 @@ def weathered_sarsen(model: Model, mat: str, size: tuple[float, float, float],
     shoulders = [(.974+.027*math.cos(a*8+seed), .977+.029*math.sin(a*9+seed))
                  for a in ring_angles]
     rings = []
-    for z, edge in ((0,.92),(.028,.99),(.105,1),(.21,.987),(.34,.97),(.48,.95),(.62,.97),
-                    (.75,.92),(.86,.94),(.93,.89),(.98,.83),(1,.70)):
+    shoulders_z = ((0.,.92),(.023,.99),(.105,1.),(.21,.987),(.34,.97),(.48,.95),
+                   (.62,.97),(.75,.96),(.86,.955),(.93,.928),(.98,.87),(1.,.72))
+    levels = []
+    for (z0,r0),(z1,r1) in pairwise(shoulders_z):
+        for j in range(8):
+            levels.append((z0+(z1-z0)*j/8, r0+(r1-r0)*j/8))
+    levels.append(shoulders_z[-1])
+    for z, edge in levels:
         ring = []
         for i, ((c, s), a) in enumerate(zip(angles, ring_angles, strict=True)):
             shape_x, shape_y = shoulders[i]
             # Low-frequency warping preserves broad faces and irregular natural fractures.
             ripple = .055*math.sin(a*3+z*7+seed)+.025*math.sin(a*7-z*11+seed)
-            taper = edge*(1+ripple)
+            # Cracks wander across the face and widen at the ends.
+            split = abs(math.sin(a*2+seed+.19*math.sin(7*z+seed)+.047*math.sin(z*38)))
+            split2 = abs(z-.46-.23*math.sin(2*a+seed)-.025*math.cos(15*a))
+            flake = .036*math.sin(a*9+seed+3*z)*math.sin(13*z-seed)+.008*math.sin(a*37+z*74)
+            taper = edge*(1+ripple+flake-.095*math.exp(-split*29)-.065*math.exp(-split2*92))
             cx = math.copysign(abs(c)**.30,c) * shape_x
             sy = math.copysign(abs(s)**.32,s) * shape_y
             x = width*.5*(cx*taper + lean_x*z + .047*math.sin(z*8+seed))
@@ -714,10 +848,11 @@ def weathered_sarsen(model: Model, mat: str, size: tuple[float, float, float],
 
 def stonehenge(model: Model) -> None:
     landmark_turf(model, 30, [(0,0,6.4)])
-    material("sarsen", "#aaa99f", grain=.76, vary=.51, rough=.92)
-    weather_surface("sarsen", "#797d63", .94, .47, .11)
+    material("sarsen", "#aba798", grain=.49, vary=.59, rough=.92)
+    weather_surface("sarsen", "#747039", .69, .71, .18)
+    weather_surface("sarsen", "#3b4434", .33, .64, .13)
     stone_pores("sarsen", 6.3, .091)
-    material("bluestone", "#8b8e88", grain=1.13, vary=.53, rough=.91)
+    material("bluestone", "#758386", grain=1.13, vary=.53, rough=.91)
     weather_surface("bluestone", "#666c55", .87, .43, .13)
     material("altar", "#96988b", grain=.86, vary=.46, rough=.93)
     weather_surface("altar", "#666e54", .71, .53, .16)
@@ -745,13 +880,14 @@ def stonehenge(model: Model) -> None:
         upright(x,y,direction+85,w, 2.1+rng.uniform(-.31,.39), h,lean)
 
     for x,y,yaw,h,span in ((-9.8,-4.7,-21,8.25,5.45),(5.4,-12.4,18,7.35,5.25),
-                            (-1.3,15.55,16,6.0,5.65)):
+                           (-1.3,15.55,16,6.0,5.65),(-7.28,5.3,21,9.24,5.15),
+                           (-1.65,-8.3,-39,9.12,5.32)):
         angle = math.radians(yaw)
         for side in (-1,1):
             px = x+math.cos(angle)*side*span/2
             py = y+math.sin(angle)*side*span/2
-            upright(px,py,yaw+rng.uniform(-6,6),2.39,2.39,h+rng.uniform(-.17,.16),-side*2.1)
-        weathered_sarsen(model, "sarsen", (span+2.13,2.17,1.5), at(x,y,yaw,TOP+h-.11,-1.5), rng)
+            upright(px,py,yaw+rng.uniform(-6,6),2.94,2.42,h+rng.uniform(-.17,.16),-side*2.1)
+        weathered_sarsen(model, "sarsen", (span+2.56,2.49,1.66), at(x,y,yaw,TOP+h-.11,-1.5), rng)
 
     for x,y,angle,length,width,height,mat in (
         (-1.9,-1.6,42,7.73,2.62,1.12,"sarsen"),
@@ -764,171 +900,344 @@ def stonehenge(model: Model) -> None:
         (8.27,16.48,140,4.58,2.38,.67,"sarsen"),
     ):
         fallen(x,y,angle,length,width,height,mat)
-    for x,y,angle,h in ((-7.21,8.83,54,3.2),(6.8,-8.14,-11,2.8),(-10.6,4.2,33,4.1),
-                        (-3.5,-7.62,-32,5.4),(8.45,8.14,39,2.6),(5.0,11.1,78,2.4)):
+    for x,y,angle,h in ((-6.81,10.21,54,3.2),(6.8,-8.14,-11,2.8),(-10.6,4.2,33,4.1),
+                        (-.18,-4.66,-32,3.14),(8.45,8.14,39,2.6),(5.0,11.1,78,2.4)):
         weathered_sarsen(model, "bluestone", (1.55,1.52,h), at(x,y,angle,lean=4), rng)
+    for i in range(86):
+        angle = i*math.tau/86
+        radius = rng.uniform(7.8, 9.1)
+        x,y = math.cos(angle)*radius, math.sin(angle)*radius
+        if 0 < angle < math.pi/2 or rng.random() < .33:
+            continue
+        size = rng.uniform(.14,.58)
+        dressed_stone(model,"bluestone",(-size,-size*.7,0),(size,size*.7,size*1.7),
+                      at(x,y,rng.uniform(0,180)),rng)
     model.finish({})
 
 
 def eiffel(model: Model) -> None:
-    material("iron", "#c6a678", rough=.47, metal=.22, vary=.12, grain=2.4)
-    material("iron-champagne", "#e8cda1", rough=.39, metal=.22, vary=.10, grain=2.0)
-    material("iron-angle", "#b79a6c", rough=.53, metal=.27, vary=.16)
-    material("iron-upper", "#c3a67d", rough=.49, metal=.26, vary=.12)
-    material("iron-plate", "#a58b64", rough=.55, metal=.23, vary=.15)
-    material("iron-platform", "#646859", rough=.61, metal=.16, vary=.14, grain=1.7)
-    material("iron-antenna", "#cfb17e", rough=.39, metal=.46, vary=.08)
-    material("date-trunk", "#977849", rough=.83, vary=.34, grain=5.5)
-    material("date-frond", "#539334", rough=.68, vary=.31, grain=2.7)
-    material("lawn", "#559542", rough=.89, vary=.19, grain=1.7)
-    weather_surface("iron", "#a18765", 1.15, .21, .018)
-    weather_surface("iron-angle", "#887451", 1.18, .19, .023)
-    weather_surface("iron-upper", "#a08b63", .91, .19, .024)
+    for name, colour, rough, metal, vary, grain in (
+        ("paris-iron", "#825b43", .54, .32, .17, 2.8),
+        ("paris-flange", "#b18b64", .48, .39, .13, 3.8),
+        ("paris-shadow", "#594335", .56, .32, .14, 3.5),
+        ("paris-rivets", "#b58c64", .44, .61, .12, 5.7),
+        ("paris-arch", "#c1976b", .52, .28, .12, 4.9),
+        ("paris-frieze", "#8f7455", .53, .25, .16, 3.8),
+        ("paris-zinc", "#586963", .52, .36, .21, 4.7),
+        ("paris-glass", "#2b5154", .24, .23, .20, 3.1),
+        ("paris-glass-light", "#739093", .28, .19, .14, 3.6),
+        ("paris-curtain", "#cfaa71", .64, .09, .16, 7.3),
+        ("paris-deck", "#766b59", .84, .14, .21, 3.3),
+        ("paris-cobble", "#9d9682", .87, .04, .24, 5.4),
+        ("paris-cream", "#c2ae93", .83, .02, .19, 4.1),
+        ("paris-gravel", "#b2a58d", .93, .03, .27, 8.7),
+        ("paris-basin", "#52959b", .28, .09, .22, 8.9),
+        ("paris-hedge", "#415938", .83, .02, .28, 4.0),
+        ("paris-geranium", "#ba594b", .74, 0., .17, 5.4),
+        ("date-trunk", "#806948", .83, .03, .26, 5.5),
+        ("date-frond", "#486637", .68, .02, .23, 3.8),
+    ):
+        material(name, colour, rough=rough, metal=metal, vary=vary, grain=grain)
+    weather_surface("paris-iron", "#614735", 1.21, .29, .024)
+    weather_surface("paris-flange", "#785b46", 1.63, .25, .021)
+    weather_surface("paris-zinc", "#355956", 1.42, .29, .025)
+
     plinth(model, 23, "lawn")
+    ground = TOP + .025
+    model.box("paris-gravel", (-10.74, -10.74, TOP-.03), (10.74, 10.74, ground))
+    for face in range(4):
+        turn = Matrix.Rotation(face * math.pi/2, 4, "Z")
+        model.box("paris-gravel", (10.65, -3.34, TOP-.02), (22.50, 3.34, ground), turn)
+        model.box("paris-cobble", (15.77, -5.08, TOP-.02), (21.22, 5.08, ground+.017), turn)
+        for side in (-1, 1):
+            y = side * 3.35
+            model.box("coping", (10.76, y-.13, ground), (22.57, y+.13, ground+.11), turn)
+            for j in range(8):
+                x = 12.97 + .97 * j
+                p = turn @ Vector((x, side*5.27, TOP))
+                sphere(model, "paris-hedge", p+Vector((0, 0, .36)), (.59, .63, .49), IDENTITY,
+                       part="paris-trimmed-hedges")
+                if j % 2:
+                    for dx, dy in ((-.29,-.07),(.12,.24),(.21,-.27)):
+                        flower = p + Vector((dx,dy,.80))
+                        model.frustum("paris-geranium", (flower.x, flower.y), flower.z-.07, flower.z+.063,
+                                      .12, .17, 7, smooth=False)
+            p = turn @ Vector((14.1, side*4.19, TOP))
+            lantern(model, p.x, p.y, TOP)
+            if side > 0:
+                p = turn @ Vector((18.2, 7.76, TOP))
+                date_palm(model, p.x, p.y, 3.95, face*math.pi/2+.6)
+        model.box("coping", (22.19, -22.2, TOP-.045), (22.44, 22.2, TOP+.09), turn)
+        for j in range(12):
+            y = -2.88+j*.53
+            model.box("paris-cream", (20.48, y-.233, ground+.013), (21.02, y+.235, ground+.031), turn)
+    model.frustum("paris-cobble", (0, 0), ground, ground+.065, 5.28, 5.28, 48)
+    model.frustum("paris-cream", (0, 0), ground+.051, ground+.32, 3.42, 3.42, 56)
+    model.frustum("paris-basin", (0, 0), ground+.324, ground+.338, 3.07, 3.07, 56)
+    model.frustum("paris-cream", (0, 0), ground+.36, ground+1.31, .79, .54, 22)
+    model.frustum("paris-cream", (0, 0), ground+1.31, ground+1.43, .96, .77, 28)
+    for j in range(24):
+        a = j*math.tau/24
+        t = Matrix.Rotation(a, 4, "Z")
+        model.beam("paris-cream", (3.17, 0, ground+.35), (3.18*math.cos(math.tau/24),
+                   3.18*math.sin(math.tau/24), ground+.35), .20, t)
+    model.finish({})
+
+    tower = Model()
+    base = TOP + .9
+    corners = ((-1,-1), (1,-1), (1,1), (-1,1))
+    col = ((0,13.45,2.56), (1.95,12.16,2.43), (4.25,10.79,2.26), (6.58,9.69,2.11),
+           (8.8,8.80,1.99), (11.55,7.49,1.78), (14.28,6.16,1.59), (17.14,4.96,1.43), (20,3.88,1.29))
+
+    def girder(a, b, thickness, *, width=None, outside=None):
+        tower.beam("paris-iron", a, b, thickness, depth=width)
+        if outside is not None:
+            length = (b-a).normalized()
+            normal = outside - length * outside.dot(length)
+            delta = normal.normalized() * thickness*.53
+            tower.beam("paris-flange", a+delta, b+delta, thickness*.40, depth=thickness*.80)
+
+    for sx, sy in corners:
+        x, y = sx*13.45, sy*13.45
+        tower.box("pier", (x-3.37,y-3.37,TOP), (x+3.37,y+3.37,base-.17))
+        tower.box("granite", (x-3.09,y-3.09,base-.19), (x+3.09,y+3.09,base+.15))
+        for (z0, c0, h0), (z1, c1, h1) in pairwise(col):
+            lo = [Vector((sx*c0+dx*h0, sy*c0+dy*h0, base+z0)) for dx, dy in corners]
+            hi = [Vector((sx*c1+dx*h1, sy*c1+dy*h1, base+z1)) for dx, dy in corners]
+            for i, (dx, dy) in enumerate(corners):
+                outward = Vector((dx, dy, 0)).normalized()
+                j = (i+1) % 4
+                girder(lo[i], hi[i], .62-.013*z0, outside=outward)
+                plate = hi[i] + outward*.19
+                tower.box("paris-shadow", plate-Vector((.38, .38, .26)), plate+Vector((.38, .38, .26)))
+                for rivet_z in (-.13, .13):
+                    point = plate + outward*.27 + Vector((0, 0, rivet_z))
+                    sphere(tower, "paris-rivets", point, (.091, .091, .077), IDENTITY, part="paris-leg-rivets")
+                girder(hi[i], hi[j], .255-.004*z0)
+                a, b = lo[i].lerp(hi[i], .5), lo[j].lerp(hi[j], .5)
+                middle = a.lerp(b, .5)
+                tower.beam("paris-shadow", a, b, .15)
+                for start, end in ((lo[i],middle), (lo[j],middle), (middle,hi[i]), (middle,hi[j])):
+                    tower.beam("paris-flange", start, end, .191-.003*z0)
+                for ratio in (.25, .75):
+                    tower.beam("paris-iron", lo[i].lerp(lo[j], ratio), hi[i].lerp(hi[j], ratio), .121)
+        direction = Vector((sx, sy, 0)).normalized()
+        cross = Vector((-sy, sx, 0)).normalized()
+        a = direction*(13.14*math.sqrt(2)) + Vector((0,0,base+.55))
+        b = direction*(7.5*math.sqrt(2)) + Vector((0,0,base+10.3))
+        c = direction*(3.87*math.sqrt(2)) + Vector((0,0,base+20.55))
+        for side in (-1, 1):
+            shift = side*.48*cross
+            tower.beam("paris-shadow", a+shift, b+shift, .15)
+            tower.beam("paris-shadow", b+shift, c+shift, .15)
+        position = a.lerp(b, .65)
+        spin = Matrix.Translation(position.to_tuple()) @ Matrix.Rotation(math.atan2(sy, sx), 4, "Z")
+        tower.box("paris-shadow", (-.64,-.57,-.05), (.64,.57,1.28), spin)
+        tower.box("paris-glass-light", (-.53,-.585,.27), (.53,.585,1.12), spin)
+        tower.box("paris-flange", (-.67,-.61,1.11), (.67,.61,1.29), spin)
+        tower.beam("paris-shadow", (0,-.6,.20), (0,-.6,1.13), .075, spin)
+        tower.beam("paris-shadow", (0,.6,.20), (0,.6,1.13), .075, spin)
+
+    # The exterior ribs and radial spandrels pick up the first-floor belt.
     for face in range(4):
         turn = Matrix.Rotation(face*math.pi/2, 4, "Z")
-        model.box("path", (0, -1.15, TOP-.04), (22.46, 1.15, TOP+.05), turn)
-        model.box("coping", (22.18, -22.2, TOP-.06), (22.41, 22.2, TOP+.09), turn)
-    for x in (-16.0, 16.0):
-        for y in (-16.0, 16.0):
-            model.box("path", (x-3.60,y-3.60,TOP-.05), (x+3.60,y+3.60,TOP+.045))
-    model.frustum("path", (0, 0), TOP+.053, TOP+.084, 4.15, 4.15, 48)
-    model.frustum("lawn", (0, 0), TOP+.083, TOP+.123, 3.69, 3.69, 48)
-    for x, y, height, angle in (
-            (19.2,-18.0,4.9,.32), (19.88,5.8,5.50,2.04), (19.93,11.6,5.0,.84),
-            (-18.4,19.1,5.10,1.17), (5.7,19.56,4.77,2.6), (11.5,19.70,5.24,1.24),
-            (-18.96,-11.7,5.27,.59), (-11.6,-19.05,4.85,3.4)):
-        date_palm(model, x, y, height, angle)
-    for x, y in ((18.8,-6.4), (-6.15,18.67), (-18.7,8.1), (7.64,-18.32)):
-        planting(model, x, y, .68)
-    model.finish({})
-    model = Model()
-    # Leg centre and half-width along height, then the single shaft above the second platform.
-    legs = [(0, 13.45, 2.56), (2.20, 12.36, 2.39), (4.4, 11.27, 2.25), (6.6, 10.2, 2.12),
-            (8.8, 9.16, 1.99), (11.60, 7.73, 1.78), (14.4, 6.35, 1.59),
-            (17.2, 5.10, 1.43), (20, 3.88, 1.29)]
-    shaft = [(20.0, 5.17), (23.6, 4.74), (27.2, 4.34), (30.8, 3.95), (34.4, 3.56), (38, 3.19),
-             (41.6, 2.84), (45.2, 2.50), (48.8, 2.18), (52.4, 1.89)]
-    base = TOP + .90
-    rail, brace = .56, .22
-    for sx, sy in ((1, 1), (1, -1), (-1, 1), (-1, -1)):
-        model.box("pier", (sx * 13.45 - 3.4, sy * 13.45 - 3.4, TOP), (sx * 13.45 + 3.4, sy * 13.45 + 3.4, base))
-        model.box("granite", (sx*13.45-3.23, sy*13.45-3.23, base-.24), (sx*13.45+3.23, sy*13.45+3.23, base+.17))
 
-        def corners(c: float, h: float, z: float, *, sx=sx, sy=sy) -> list[Vector]:
-            return [Vector((sx * c + dx * h, sy * c + dy * h, base + z)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
+        def arch(x_shift, rise):
+            points = []
+            for k in range(41):
+                angle = math.pi*k/40
+                h = .52 + 7.38*math.sin(angle)**.78
+                points.append(Vector((15.04-.497*h+x_shift, 11.88*math.cos(angle), base+h+rise)))
+            return points
 
-        for (z0, c0, h0), (z1, c1, h1) in pairwise(legs):
-            lo, hi = corners(c0, h0, z0), corners(c1, h1, z1)
-            for i in range(4):
-                model.beam("iron-champagne", lo[i], hi[i], rail)
-                model.box("iron-plate", hi[i]-Vector((.44, .44, .38)), hi[i]+Vector((.44, .44, .38)))
-                if z0 == 0:
-                    model.box("iron-plate", lo[i]-Vector((.52,.52,.02)), lo[i]+Vector((.52,.52,.22)))
-                for side in (-1, 1):
-                    for z in (-.23, .23):
-                        sphere(model, "iron", hi[i]+Vector((.44*side, 0, z)), (.125, .125, .125), IDENTITY, part="rivets")
-                j = (i + 1) % 4
-                outward = (hi[i]+hi[j])/2 - Vector((sx*c1, sy*c1, base+z1))
-                outward.normalize()
-                for post in (i, j):
-                    model.beam("iron-angle", lo[post]+outward*.30, hi[post]+outward*.30, .17)
-                saddle = [(lo[i]*.79+hi[j]*.21), (lo[j]*.5+lo[i]*.5), (lo[i]*.77+hi[i]*.23)]
-                model.solid("iron-plate", saddle, [(0, 1, 2)])
-                model.beam("iron", lo[i], hi[j], brace)
-                model.beam("iron-angle", lo[j], hi[i], brace)
-                model.beam("iron", hi[i], hi[j], brace)
-                a, b = (lo[i]+hi[i])/2, (lo[j]+hi[j])/2
-                model.beam("iron", a, b, .105)
-        if sx == sy:
-            a = Vector((sx*12.56, sy*12.56, base+.8))
-            b = Vector((sx*4.16, sy*4.16, base+19.75))
-            for side in (-1, 1):
-                shift = Vector((side*.42, -side*.42, 0))
-                model.beam("iron-plate", a+shift, b+shift, .16)
-            model.box("glass", (sx*6.6-.51, sy*6.6-.51, base+11.7), (sx*6.6+.51, sy*6.6+.51, base+13.07))
-    for (z0, h0), (z1, h1) in pairwise(shaft):
-        lo = [Vector((dx * h0, dy * h0, base + z0)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        hi = [Vector((dx * h1, dy * h1, base + z1)) for dx, dy in ((-1, -1), (1, -1), (1, 1), (-1, 1))]
-        for i in range(4):
+        outer, inner = arch(.0, 0), arch(-.43, .61)
+        for i, (a, b) in enumerate(pairwise(outer)):
+            c, d = inner[i:i+2]
+            tower.beam("paris-iron", a, b, .60, turn, depth=.97)
+            tower.beam("paris-arch", a+Vector((.26,0,.25)), b+Vector((.26,0,.25)), .235, turn, depth=.79)
+            tower.beam("paris-flange", a+Vector((.34,0,-.11)), b+Vector((.34,0,-.11)), .16, turn, depth=.65)
+            tower.beam("paris-iron", c, d, .30, turn, depth=.54)
+            tower.beam("paris-rivets", a if i%2 else b, d if i%2 else c, .09, turn)
+            if i % 3 == 0 and 5 <= i <= 35:
+                head = Vector((10.91, c.y*.93, base+9.32))
+                tower.beam("paris-shadow", c, head, .137, turn)
+                if i < 31:
+                    tower.beam("paris-flange", d, head, .113, turn)
+        y = 0
+        tower.box("paris-rivets", (10.85, y-.37, base+8.21), (11.46, y+.37, base+8.80), turn)
+        tower.box("paris-frieze", (11.19, y-.78, base+9.05), (11.66, y+.78, base+9.58), turn)
+        for j in range(12):
+            a, b = j*math.tau/12, (j+1)*math.tau/12
+            tower.beam("paris-rivets", (11.69,.24*math.cos(a),base+9.3+.16*math.sin(a)),
+                        (11.69,.24*math.cos(b),base+9.3+.16*math.sin(b)), .076, turn)
+
+    shaft = (
+        (20.0,5.17), (22.26,4.75), (24.58,4.36), (26.90,4.02), (29.20,3.68),
+        (31.52,3.39), (33.87,3.12), (36.20,2.87), (38.53,2.66), (40.83,2.47),
+        (43.14,2.29), (45.48,2.14), (47.80,2.02), (50.10,1.93), (52.4,1.87),
+    )
+    for panel, ((z0, h0), (z1, h1)) in enumerate(pairwise(shaft)):
+        lo = [Vector((dx*h0, dy*h0, base+z0)) for dx, dy in corners]
+        hi = [Vector((dx*h1, dy*h1, base+z1)) for dx, dy in corners]
+        weight = 1-(z0-20)/70
+        for i, (dx,dy) in enumerate(corners):
             j = (i+1) % 4
-            model.beam("iron-champagne", lo[i], hi[i], rail*.85)
-            model.beam("iron-angle", lo[i]*.84+lo[j]*.16, hi[i]*.84+hi[j]*.16, .14)
-            model.beam("iron-upper", lo[i], hi[j], brace*.9)
-            model.beam("iron-angle", lo[j], hi[i], brace*.9)
-            model.beam("iron-upper", hi[i], hi[j], brace)
-            model.box("iron-plate", hi[i]-Vector((.26,.26,.19)), hi[i]+Vector((.26,.26,.19)))
-    # Decorative arches on each face beneath the first platform.
-    for face in range(4):
-        turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
-        points = []
-        for k in range(33):
-            t = math.pi*k/32
-            y = 11.48*math.cos(t)
-            z = .32+7.81*math.sin(t)**.67
-            points.append(Vector((15.14-z*.465,y,base+z)))
-        for k, (a, b) in enumerate(pairwise(points)):
-            model.beam("iron-champagne", a, b, .43, turn, depth=.56)
-            chord = Vector((-.15, 0, .57))
-            model.beam("iron-angle", a+chord, b+chord, .24, turn)
-            model.beam("iron-plate", a if k%2 else b, b+chord if k%2 else a+chord, .13, turn)
-            if 6 <= k <= 26 and k%2 == 0:
-                model.beam("iron-angle", a+chord, (11.40, a.y, base + 8.84), .135, turn)
-    for z, half, depth in ((8.8, 11.45, .83), (20.0, 6.74, .73)):
-        model.box("iron-platform", (-half, -half, base+z+.18), (half, half, base+z+depth))
-        model.box("iron-champagne", (-half-.15,-half-.15,base+z+depth),
-                  (half+.15,half+.15,base+z+depth+.23))
-        floor = base + z + depth + .23
+            girder(lo[i], hi[i], .58*weight, outside=Vector((dx,dy,0)).normalized())
+            girder(hi[i], hi[j], .30*weight)
+            tower.beam("paris-shadow", lo[i].lerp(lo[j], .082), hi[i].lerp(hi[j], .082), .145*weight)
+            a, b = lo[i].lerp(hi[i], .5), lo[j].lerp(hi[j], .5)
+            middle = a.lerp(b, .5)
+            tower.beam("paris-shadow", a, b, .135)
+            for start, end in ((lo[i], middle), (lo[j],middle), (middle,hi[i]), (middle,hi[j])):
+                tower.beam("paris-flange" if panel%3 != 1 else "paris-iron", start, end, .235*weight)
+            if panel < 9:
+                tower.beam("paris-iron", lo[i].lerp(lo[j], .33), hi[i].lerp(hi[j], .33), .122*weight)
+                tower.beam("paris-iron", lo[i].lerp(lo[j], .67), hi[i].lerp(hi[j], .67), .122*weight)
+            p = hi[i] + Vector((dx*.16,dy*.16,0))
+            tower.box("paris-shadow", p-Vector((.20,.20,.15)), p+Vector((.20,.20,.15)))
+    for x in (-.68,.68):
+        for y in (-.57,.57):
+            tower.beam("paris-shadow", (x,y,base+20.4), (x,y,base+52.8), .157)
+    for z in (23.4,26.8,31.2,35.6,40.3,44.8,49.1):
+        tower.beam("paris-iron", (-.72,-.60,base+z), (.72,-.60,base+z), .145)
+        tower.beam("paris-iron", (-.72,.60,base+z), (.72,.60,base+z), .145)
+    tower.box("paris-frieze", (-.74,-.61,base+37.1), (.74,.61,base+38.82))
+    tower.box("paris-glass-light", (-.67,-.644,base+37.64), (.67,.644,base+38.63))
+
+    def railing(half, floor, turn, posts):
+        for level, gauge in ((.12,.13), (.42,.065), (.78,.12)):
+            tower.beam("paris-flange", (half,-half,floor+level), (half,half,floor+level), gauge, turn)
+        for i in range(posts+1):
+            y = half*(2*i/posts-1)
+            tower.beam("paris-shadow", (half,y,floor), (half,y,floor+.81), .109, turn)
+            if i < posts:
+                middle = y+half/posts
+                tower.beam("paris-rivets", (half,middle,floor+.14), (half,middle,floor+.72), .047, turn)
+
+    def pavilion(x, half, width, floor, rise, turn, pane_count):
+        front, back = x + width*.5, x - width*.5
+        rail = floor+rise
+        tower.box("paris-shadow", (back, -half, floor), (front, half, rail), turn)
+        tower.box("paris-frieze", (back-.02, -half-.05, floor+.03),
+                  (front+.04, half+.05, floor+.27), turn)
+        for i in range(pane_count):
+            step = 2*half/pane_count
+            y = -half+i*step
+            angle = (i % 5)
+            tower.box("paris-glass-light" if angle in (1,2) else "paris-glass",
+                      (front-.006, y+.076, floor+.29), (front+.031,y+step-.064,rail-.14), turn)
+            if angle in (1,4):
+                tower.box("paris-curtain", (front+.04,y+.10,floor+.36),
+                          (front+.052,y+step*.42,rail-.24), turn)
+            tower.beam("paris-rivets", (front+.06,y+.05,floor+.25), (front+.06,y+.05,rail), .083, turn)
+            tower.beam("paris-flange", (front+.058,y+.05,rail-.49),
+                       (front+.058,y+step-.06,rail-.49), .063, turn)
+        for side in (-1,1):
+            y = side*half
+            for i in range(3):
+                offset = back+width*(.05+.3*i)
+                tower.box("paris-glass", (offset,y-.021,floor+.29),
+                          (offset+width*.25,y+.021,rail-.17), turn)
+        tower.box("paris-flange", (back-.21,-half-.20,rail-.09), (front+.24,half+.20,rail+.09), turn)
+        roof_h = width*.32
+        tower.taper("paris-zinc", (back-.27,-half-.23,rail+.08), (front+.27,half+.23,rail+roof_h), (.34,.94), turn)
+        tower.beam("paris-shadow", (x,-half,rail+roof_h+.015), (x,half,rail+roof_h+.015), .14, turn)
+        for j in range(pane_count*2+1):
+            y = half*(2*j/(pane_count*2)-1)
+            for side in (-1,1):
+                tower.beam("paris-shadow", (x+side*(width*.5+.27),y,rail+.10),
+                          (x+side*(width*.17+.09),y*.95,rail+roof_h), .055, turn)
+
+    for height, half, depth, restaurant in ((8.8,11.45,1.24,True), (20.0,6.72,.91,False)):
+        floor = base+height+.97
+        tower.box("paris-deck", (-half,-half,floor-.37), (half,half,floor), part="paris-platforms")
         for face in range(4):
-            turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
-            model.beam("iron-champagne", (half, -half, floor-depth), (half, half, floor-depth), .19, turn)
-            model.beam("iron-champagne", (half, -half, floor+.68), (half, half, floor+.68), .13, turn)
-            divisions = round(half * 1.6)
-            for i in range(divisions + 1):
-                y = half * (2 * i / divisions - 1)
-                model.beam("iron-angle", (half, y, floor-depth), (half, y, floor+.83), .15, turn)
-                if i:
-                    middle = y-half/divisions
-                    model.beam("iron-plate", (half+.03, middle, floor-depth), (half+.03, middle, floor-.45), .07, turn)
-            model.beam("iron-angle", (half, -half, floor+.36), (half, half, floor+.36), .125, turn)
-    top = base + 52.4
-    model.box("iron-champagne", (-2.52,-2.52,top), (2.52,2.52,top+.23))
-    model.box("iron-platform", (-2.41,-2.41,top+.23), (2.41,2.41,top+.55))
-    model.box("glass", (-1.40,-1.40,top+.55), (1.40,1.40,top+2.36))
+            turn = Matrix.Rotation(face*math.pi/2, 4, "Z")
+            low = floor-depth
+            tower.box("paris-shadow", (half-.60,-half,low), (half+.11,half,floor+.13), turn)
+            tower.box("paris-frieze", (half-.20,-half,low+.11), (half+.14,half,floor-.17), turn)
+            panel_count = 23 if restaurant else 17
+            for i in range(panel_count):
+                y0 = half*(2*i/panel_count-1)
+                y1 = half*(2*(i+1)/panel_count-1)
+                middle = (y0+y1)*.5
+                z = (floor + low)*.5
+                for a,b in (
+                    ((half+.17,y0+.07,z), (half+.17,middle,low+.17)),
+                    ((half+.17,middle,low+.17), (half+.17,y1-.07,z)),
+                    ((half+.17,y1-.07,z), (half+.17,middle,floor-.20)),
+                    ((half+.17,middle,floor-.20), (half+.17,y0+.07,z)),
+                ):
+                    tower.beam("paris-rivets" if restaurant else "paris-flange", a, b, .073, turn)
+                tower.beam("paris-shadow", (half+.14,y0,low+.04), (half+.14,y0,floor), .085, turn)
+            for z in (low+.04,floor-.14):
+                tower.beam("paris-flange", (half+.19,-half,z), (half+.19,half,z), .106, turn)
+            railing(half+.05,floor,turn,panel_count)
+            if restaurant:
+                pavilion(9.08, 6.39, 2.42, floor+.055, 2.52, turn, 14)
+            else:
+                pavilion(4.97, 3.90, 1.56, floor+.04, 1.81, turn, 10)
+            for y in (-half+.61, half-.61):
+                tower.frustum("paris-shadow", (half-.45,y), floor, floor+.23, .20, .15, 10, turn)
+                tower.frustum("paris-rivets", (half-.45,y), floor+.22, floor+1.02, .09, .082, 10, turn)
+                tower.frustum("lamp", (half-.45,y), floor+1, floor+1.28, .13, .16, 8, turn)
+                tower.frustum("paris-shadow", (half-.45,y), floor+1.25, floor+1.43, .20, .033, 8, turn)
+
+    top = base+52.4
+    for level, half, height in ((0,2.51,.44), (2.00,2.49,.36), (4.05,1.74,.23)):
+        tower.box("paris-flange", (-half,-half,top+level), (half,half,top+level+height))
+    tower.box("paris-frieze", (-1.71,-1.71,top+.40), (1.71,1.71,top+3.88))
     for face in range(4):
-        turn = Matrix.Rotation(face*math.pi/2,4,"Z")
-        for y in (-1.63,-.82,0,.82,1.63):
-            model.beam("iron-champagne", (1.64,y,top+.46), (1.57,y,top+2.45), .14, turn)
-        model.beam("iron-champagne", (1.54,-1.65,top+1.48), (1.54,1.65,top+1.48), .11, turn)
-        for y in (-2.29,-1.15,0,1.15,2.29):
-            model.beam("iron-angle", (2.3,y,top+.4), (2.3,y,top+1.07), .10, turn)
-        model.beam("iron-angle", (2.3,-2.31,top+1.07), (2.3,2.31,top+1.07), .11, turn)
-    model.box("iron-champagne", (-1.83,-1.83,top+2.35), (1.83,1.83,top+2.55))
-    model.frustum("iron-upper", (0,0), top+2.55, top+3.25, 1.48, .60, 4, turn=math.pi/4, smooth=False)
-    model.frustum("iron-antenna", (0,0), top+3.23, top+6.98, .57, .475, 12)
-    model.frustum("iron-antenna", (0,0), top+6.98, top+9.28, .465, .42, 12)
-    model.frustum("iron-champagne", (0,0), top+9.28, top+11.76, .34, .31, 10)
-    for height, radius in ((3.26,.71), (5.35,.51), (6.98,.40), (9.22,.45), (11.35,.38)):
-        model.frustum("iron-champagne",(0,0),top+height,top+height+.10,radius,radius,16)
-    sculpture = model.finish({"pier": .20, "iron": .025, "iron-champagne": .028,
-                              "iron-angle": .02, "iron-upper": .024, "iron-platform": .045})
+        turn = Matrix.Rotation(face*math.pi/2, 4, "Z")
+        for z, width, floors in ((.56,1.65,1.13),(2.44,1.67,1.32)):
+            for j in range(5):
+                y = -width*(1-2*j/5)
+                tower.box("paris-glass-light" if j%3 else "paris-glass",
+                          (1.68,y+.08,top+z), (1.73,y+2*width/5-.06,top+z+floors), turn)
+                tower.beam("paris-flange", (1.77,y+.042,top+z-.045),
+                           (1.77,y+.042,top+z+floors+.05), .075, turn)
+        for z in (.42,2.35):
+            railing(2.42, top+z, turn, 8)
+        for y in (-1.98,1.98):
+            tower.beam("paris-iron", (2.38,y,top+.11), (1.62,y*.74,top+4.08), .17, turn)
+            tower.beam("paris-flange", (2.26,y,top+2.31), (1.59,y*.74,top+4.08), .105, turn)
+    tower.frustum("paris-zinc", (0,0), top+4.26, top+5.02, 2.39, 1.11, 4, turn=math.pi/4, smooth=False)
+    tower.frustum("paris-shadow", (0,0), top+5, top+6.15, .785, .536, 8)
+    for j in range(4):
+        turn = Matrix.Rotation(j*math.pi/2, 4, "Z")
+        tower.beam("paris-flange", (1.04,0,top+4.76), (.34,0,top+6.92), .113, turn)
+        tower.beam("paris-shadow", (1.05,0,top+4.79), (.44,0,top+5.89), .106, turn)
+    tower.frustum("paris-rivets", (0,0), top+5.79, top+6.12, .54, .39, 16)
+    tower.frustum("paris-iron", (0,0), top+5.95, top+8.8, .32, .235, 16)
+    tower.frustum("paris-flange", (0,0), top+8.8, top+10.19, .20, .15, 16)
+    tower.frustum("paris-iron", (0,0), top+10.16, top+11.76, .243, .213, 16)
+    for height, radius in ((6.24,.49),(7.92,.34),(8.87,.26),(10.18,.23),(11.14,.17)):
+        tower.frustum("paris-rivets", (0,0), top+height, top+height+.087, radius, radius, 16)
+    for side in (-1, 1):
+        tower.beam("paris-shadow", (side*.31,0,top+6.65),(side*.32,0,top+9.3), .071)
+        for z in (7.62,9.02):
+            tower.beam("paris-rivets", (-.45,side*.10,top+z), (.45,side*.10,top+z), .072)
+    sculpture = tower.finish({"pier": .16, "paris-platforms": .06, "paris-flange": .02, "paris-iron": .021,
+                              "paris-frieze": .035, "paris-shadow": .014, "paris-zinc": .028})
     spread = Matrix.Diagonal((1.19, 1.19, 1, 1))
     for obj in sculpture.values():
         obj.matrix_world = spread @ obj.matrix_world
 
 
 def liberty(model: Model) -> None:
-    material("liberty-stone", "#a29f94", rough=.85, vary=.16, grain=1.28, blocks=1.9)
-    material("liberty-dressed", "#c4bdb0", rough=.8, vary=.14, grain=1.6)
+    material("liberty-stone", "#a39681", rough=.86, vary=.17, grain=1.6, blocks=1.67)
+    material("liberty-dressed", "#bbb09e", rough=.80, vary=.13, grain=1.72)
+    material("liberty-bed", "#6e7860", rough=.87, vary=.21, grain=3.8)
     material("liberty-recess", "#4d463e", rough=.88, vary=.14, grain=1.2)
-    material("liberty-copper", "#479e99", rough=.57, metal=.25, vary=.095, grain=1.85)
-    material("liberty-trim", "#3c8480", rough=.55, metal=.26, vary=.12, grain=1.6)
+    material("liberty-copper", "#4fa797", rough=.57, metal=.28, vary=.195, grain=1.15)
+    material("liberty-trim", "#548d76", rough=.59, metal=.28, vary=.14, grain=1.65)
     material("liberty-lettering", "#255759", rough=.61, metal=.15, vary=.08)
-    material("liberty-eyes", "#457e76", rough=.65, metal=.22, vary=.12, grain=1.85)
+    material("liberty-joint", "#518777", rough=.68, metal=.31, vary=.15, grain=1.2)
+    material("liberty-crown-edge", "#73a98b", rough=.54, metal=.29, vary=.14, grain=1.35)
     material("liberty-glazing", "#203839", rough=.48, metal=.07, vary=.1)
     material("liberty-gilt", "#f2b933", rough=.34, metal=.60, vary=.15, grain=2.8, glow=.09)
-    weather_surface("liberty-stone", "#827d71", .68, .28, .08)
-    weather_surface("liberty-copper", "#326e69", .74, .335, .017)
+    weather_surface("liberty-stone", "#897a64", .78, .26, .07)
+    liberty_patina()
     plinth(model, 23, "lawn")
     liberty_pedestal(model)
     statue(model, TOP + 18.16)
@@ -938,12 +1247,44 @@ def liberty(model: Model) -> None:
     weld = drapery.modifiers.new("Join sleeves to garment", "REMESH")
     assert isinstance(weld, bpy.types.RemeshModifier)
     weld.mode = "VOXEL"
-    weld.voxel_size = .115
+    weld.voxel_size = .078
     weld.use_smooth_shade = True
     smooth = drapery.modifiers.new("Smooth copper joins", "SMOOTH")
     assert isinstance(smooth, bpy.types.SmoothModifier)
     smooth.factor = .83
-    smooth.iterations = 5
+    smooth.iterations = 4
+
+
+def liberty_patina() -> None:
+    name = "liberty-copper"
+    weather_surface(name, "#528466", .53, .29, .015)
+    tree = MATERIALS[name].node_tree
+    assert tree is not None
+    coords = next(node for node in tree.nodes if node.type == "TEX_COORD")
+    surface = next(node for node in tree.nodes if node.type == "BSDF_PRINCIPLED")
+    links = surface.inputs["Base Color"].links
+    assert links
+    color = links[0].from_socket
+    assert color is not None
+    stretch = tree.nodes.new("ShaderNodeVectorMath")
+    assert isinstance(stretch, bpy.types.ShaderNodeVectorMath)
+    stretch.operation = "MULTIPLY"
+    tree.links.new(coords.outputs["Object"], socket(stretch.inputs, "Vector"))
+    socket(stretch.inputs, "Vector_001").default_value = (1.2, 1.2, .048)
+    oxidation = tree.nodes.new("ShaderNodeTexNoise")
+    socket(oxidation.inputs, "Scale").default_value = 2.8
+    socket(oxidation.inputs, "Detail").default_value = 4
+    tree.links.new(socket(stretch.outputs, "Vector"), oxidation.inputs["Vector"])
+    amount = tree.nodes.new("ShaderNodeMapRange")
+    socket(amount.inputs, "From Min").default_value = .49
+    socket(amount.inputs, "From Max").default_value = .74
+    socket(amount.inputs, "To Max").default_value = .44
+    tree.links.new(oxidation.outputs["Fac"], amount.inputs["Value"])
+    tint = tree.nodes.new("ShaderNodeMixRGB")
+    socket(tint.inputs, "Color2").default_value = linear("#2d625b")
+    tree.links.new(color, tint.inputs["Color1"])
+    tree.links.new(amount.outputs["Result"], tint.inputs["Fac"])
+    tree.links.new(tint.outputs["Color"], surface.inputs["Base Color"])
 
 
 def liberty_pedestal(model: Model) -> None:
@@ -972,11 +1313,11 @@ def liberty_pedestal(model: Model) -> None:
         model.box(mat, (-half, -half, TOP + low), (half, half, TOP + high), base_turn)
     for face in range(4):
         turn = base_turn @ Matrix.Rotation(face * math.pi / 2, 4, "Z")
+        window = turn @ Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
         for y in (-5.54, -2.77, 0, 2.77, 5.54):
             arch = [(y - .72, TOP + 19.02), (y + .72, TOP + 19.02)]
             arch.extend((y + .72 * math.cos(k * math.pi / 12), TOP + 21.14 + .72 * math.sin(k * math.pi / 12))
                         for k in range(13))
-            window = turn @ Matrix(((0, 0, 1, 0), (1, 0, 0, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
             model.prism(recess, arch, 8.24, 8.29, window)
             model.box(trim, (8.2, y - .91, TOP + 18.91), (8.53, y + .91, TOP + 19.07), turn)
         for y in (-7.0, -4.15, -1.39, 1.39, 4.15, 7.0):
@@ -988,6 +1329,11 @@ def liberty_pedestal(model: Model) -> None:
                        1.12, turn, depth=.46)
         for y in (-6.6, 0, 6.6):
             model.box(trim, (8.82, y - 1.15, TOP + 24.01), (9.12, y + 1.15, TOP + 24.65), turn)
+        for y in range(-7, 8):
+            model.box(trim, (8.50, y-.12, TOP+22.78), (8.97,y+.12,TOP+23.26), turn)
+        for y in (-5.54, -2.77, 0, 2.77, 5.54):
+            model.prism(trim, [(y-.16,TOP+21.74),(y+.16,TOP+21.74),(y+.21,TOP+22.09),
+                               (y-.21,TOP+22.09)], 8.235,8.49, window)
         for y in (-3.64, 3.64):
             model.box(trim, (11.03, y - .55, TOP + 5.22), (11.45, y + .55, TOP + 5.96), turn)
     model.box(recess, (10.55, -1.13, TOP + 5.25), (11.12, 1.13, TOP + 8.1), base_turn)
@@ -1004,47 +1350,58 @@ def liberty_pedestal(model: Model) -> None:
             model.box(stone, (10.6, y - .24, TOP), (end - .12, y + .24, height + .12), base_turn)
     for side in (-1, 1):
         for x in (-19.5, 18.9):
-            planting(model, x, side * 19.5, 1.08)
+            flowering_hedge(model, x, side * 19.5, 1.26)
+        for center in (-17.8, 12.1):
+            model.box("liberty-bed", (center-3.7,side*20.1-1.03,TOP-.015),
+                      (center+3.7,side*20.1+1.03,TOP+.052))
+            for offset in (-2.8,-1.4,0,1.4,2.8):
+                planting(model,center+offset,side*20.1,.78+.11*math.cos(offset))
+        for y in (6.5,8.0,9.5,11.0):
+            planting(model,19.46,side*y,.83)
         lantern(model, 21, side * 4.4, TOP)
 
 
 def liberty_head(model: Model, m: Matrix) -> None:
     jade, trim, glass = "liberty-copper", "liberty-trim", "liberty-glazing"
-    head_pose = (m @ Matrix.Translation((-.36, -.34, 21.12)) @ Matrix.Rotation(math.radians(16), 4, "Z")
-                 @ Matrix.Rotation(math.radians(-22), 4, "Y"))
-    head = head_pose @ Matrix.Diagonal((1.12, 1.28, 1.18, 1)) @ Matrix.Translation((0, 0, -21.22))
+    head_pose = (m @ Matrix.Translation((-.33, -.34, 21.07)) @ Matrix.Rotation(math.radians(6), 4, "Z")
+                 @ Matrix.Rotation(math.radians(-18), 4, "Y"))
+    head = head_pose @ Matrix.Diagonal((1.12, 1.055, 1.29, 1)) @ Matrix.Translation((0, 0, -21.22))
     ray_pose = head_pose @ Matrix.Translation((0, 0, -21.22))
     contour = (
-        (20.08, .355, .39, -.15), (20.57, .481, .492, -.116), (20.81, .672, .622, -.015),
-        (21.02, .84, .73, .031), (21.32, .90, .846, .040), (21.66, .915, .945, .038),
-        (22.05, .879, .938, .035), (22.47, .878, .906, .014), (22.76, .854, .86, -.016),
-        (23.03, .74, .74, -.19), (23.29, .47, .51, -.20), (23.38, .10, .10, -.22),
+        (19.46, .365, .42, -.20), (20.08, .44, .49, -.164), (20.49, .535, .55, -.105),
+        (20.79, .65, .61, .008), (21.04, .766, .689, .029), (21.33, .806, .783, .035),
+        (21.69, .855, .885, .023), (21.99, .845, .871, .027), (22.28, .853, .846, .031),
+        (22.58, .844, .833, .016), (22.84, .813, .79, -.029), (23.08, .705, .728, -.18),
+        (23.29, .44, .49, -.20), (23.40, .09, .095, -.21),
     )
 
     def face_relief(y: float, z: float) -> float:
-        nose = .252 * math.exp(-((z - 21.846) / .421)**2 - (y / .154)**2)
-        nose += .177 * math.exp(-((z - 21.60) / .166)**2 - (y / .191)**2)
-        nose += .102 * math.exp(-((z - 21.55) / .107)**2 - ((abs(y) - .145) / .10)**2)
-        nose -= .035 * math.exp(-((z - 21.51) / .041)**2 - ((abs(y) - .112) / .058)**2)
-        eye_x = (abs(y) - .439) / .252
-        eye_center = 22.008 + .047 * eye_x
-        envelope = max(0., 1 - eye_x**2)
-        eye = -.096 * math.exp(-((z - eye_center) / .181)**2 - eye_x**4)
-        eye += .143 * envelope**.86 * math.exp(-((z - eye_center) / (.049 + .071 * envelope))**2)
-        eye += .045 * envelope * math.exp(-((z - eye_center - .109 * envelope) / .034)**2)
-        eye -= .033 * envelope * math.exp(-((z - eye_center - .147 * envelope) / .031)**2)
-        eye += .025 * envelope * math.exp(-((z - eye_center + .083 * envelope) / .042)**2)
-        iris = ((abs(y) - .426) / .073)**2 + ((z - eye_center - .014) / .078)**2
-        eye -= .028 * math.exp(-((iris - .77) / .34)**2) + .053 * math.exp(-iris * 4.6)
-        brow_height = 22.155 + .06 * math.exp(-((abs(y) - .43) / .18)**2)
-        brow = .069 * math.exp(-((z - brow_height) / .116)**2 - ((abs(y) - .435) / .285)**2)
-        cheek = .116 * math.exp(-((z - 21.69) / .245)**2 - ((abs(y) - .616) / .226)**2)
-        cheek -= .041 * math.exp(-((z - 21.37) / .28)**2 - ((abs(y) - .585) / .22)**2)
-        lips = .098 * math.exp(-((z - 21.273) / .076)**2 - (y / .332)**4)
-        lips += .092 * math.exp(-((z - 21.157) / .085)**2 - (y / .285)**4)
-        lips -= .043 * math.exp(-((z - 21.218) / .033)**2 - (y / .363)**4)
-        chin = .054 * math.exp(-((z - 20.947) / .169)**2 - (y / .367)**2)
-        return nose + eye + brow + cheek + lips + chin
+        side = abs(y)
+        # The long bridge, alae and recessed nostrils meet across the planar midface.
+        nose = .288 * math.exp(-((z - 21.904) / .515)**2 - (y / .143)**2)
+        nose += .198 * math.exp(-((z - 21.535) / .129)**2 - (y / .167)**2)
+        nose += .110 * math.exp(-((z - 21.492) / .101)**2 - ((side - .14) / .081)**2)
+        nose -= .054 * math.exp(-((z - 21.477) / .041)**2 - ((side - .112) / .057)**2)
+        eye_x = (side - .405) / .240
+        eye_height = 22.045 + .018 * eye_x
+        eye_fold = max(0., 1 - eye_x**2)
+        brow_height = 22.216 + .078 * math.exp(-((side - .422) / .184)**2)
+        brow = .108 * math.exp(-((z - brow_height) / .093)**2 - ((side - .405) / .275)**2)
+        socket_depth = -.141 * math.exp(-((z - eye_height) / .171)**2 - eye_x**4)
+        lids = .147 * eye_fold**1.06 * math.exp(-((z - eye_height) / (.048 + .062 * eye_fold))**2)
+        lids += .063 * eye_fold * math.exp(-((z - eye_height - .096 * eye_fold) / .024)**2)
+        lids -= .052 * eye_fold * math.exp(-((z - eye_height - .132 * eye_fold) / .030)**2)
+        lids += .036 * eye_fold * math.exp(-((z - eye_height + .079 * eye_fold) / .030)**2)
+        iris = ((side - .388) / .077)**2 + ((z - eye_height - .023) / .074)**2
+        lids -= .033 * math.exp(-((iris - .76) / .35)**2) + .056 * math.exp(-iris * 3.7)
+        cheek = .109 * math.exp(-((z - 21.723 + .12 * (side - .56)) / .235)**2 - ((side - .590) / .192)**2)
+        cheek -= .063 * math.exp(-((z - 21.364) / .220)**2 - ((side - .574) / .190)**2)
+        lips = .084 * math.exp(-((z - 21.234 - .022 * math.cos(y * 15)) / .070)**2 - (y / .296)**4)
+        lips += .098 * math.exp(-((z - 21.107) / .071)**2 - (y / .257)**4)
+        lips -= .056 * math.exp(-((z - 21.171 - .020 * (side / .31)**2) / .027)**2 - (y / .332)**6)
+        chin = .088 * math.exp(-((z - 20.905) / .143)**2 - (y / .319)**2)
+        glabella = .074 * math.exp(-((z - 22.25) / .17)**2 - (y / .158)**2)
+        return nose + brow + socket_depth + lids + cheek + lips + chin + glabella
 
     rings = []
     for i, (low, high) in enumerate(pairwise(contour)):
@@ -1068,15 +1425,10 @@ def liberty_head(model: Model, m: Matrix) -> None:
             rings.append(ring)
     model.loft(jade, rings, head)
     for side in (-1, 1):
-        # The incised pupils have a slightly deeper patina than the eyelids.
-        pupil_y, pupil_z = .426, 22.024
-        pupil_cos = math.sqrt(1 - (pupil_y / .938)**2)
-        pupil_x = .035 + .883 * pupil_cos**.77 + face_relief(pupil_y, pupil_z) * pupil_cos**.85
-        sphere(model, "liberty-eyes", (pupil_x + .015, side * pupil_y, pupil_z), (.018, .044, .049), head)
-        sphere(model, jade, (-.02, side * .933, 21.48), (.214, .116, .288), head)
-        sphere(model, trim, (.11, side * 1.006, 21.54), (.064, .039, .109), head)
+        sphere(model, jade, (-.07, side * .870, 21.55), (.158, .081, .228), head)
+        sphere(model, trim, (.022, side * .916, 21.57), (.058, .023, .095), head)
 
-        # Broad, center-parted rolls sweep across the forehead into ribbed temple locks.
+        # Broad carved waves continue from the part over the temples.
         points = []
         faces = []
         segments, strands = 27, 100
@@ -1084,13 +1436,13 @@ def liberty_head(model: Model, m: Matrix) -> None:
             v = i / segments
             for j in range(strands + 1):
                 u = j / strands
-                z_low = 22.87 - .58 * math.sin(u * math.pi / 2)**.78 + .028 * math.sin(9 * u)
-                z_high = 23.20 - .32 * u**2
+                z_low = 22.87 - .43 * math.sin(u * math.pi / 2)**.85 + .044 * math.sin(9 * u)
+                z_high = 23.23 - .26 * u**2
                 z = z_low + v * (z_high - z_low)
-                y = side * (.012 + .976 * u + .13 * math.sin(v * math.pi) * u**1.8)
+                y = side * (.010 + .849 * u + .10 * math.sin(v * math.pi) * u**1.8)
                 relief = math.sin(v * math.pi)**.68
-                ribbing = .014 * math.cos(math.tau * (13 * u + .39 * math.sin(v * 4 + u * 4) + .22 * math.sin(11 * u)))
-                x = .852 - .71 * u**2.6 - .23 * v + relief * (.153 + ribbing)
+                ribbing = .018 * math.cos(math.tau * (9 * u + .44 * math.sin(v * 5 + u * 3) + .26 * math.sin(12 * u)))
+                x = .822 - .62 * u**2.6 - .22 * v + relief * (.101 + ribbing)
                 points.append((x, y, z))
         stride = strands + 1
         for i in range(segments):
@@ -1100,21 +1452,21 @@ def liberty_head(model: Model, m: Matrix) -> None:
                 faces.append(quad if side == 1 else quad[::-1])
         model.solid(jade, points, faces, head, True)
         for j in range(6):
-            offset = j * .104
+            offset = j * .083
             liberty_arm(model, jade, [
-                ((.37 - offset, side * .976, 22.64 + offset * .14), .111, .129),
-                ((.24 - offset, side * 1.103, 22.29), .133, .143),
-                ((.02 - offset, side * 1.136, 21.98 - offset * .21), .142, .132),
-                ((-.12 - offset, side * 1.029, 21.65 - offset * .47), .131, .135),
-                ((-.34 - offset, side * .988, 21.23 - offset * .49), .13, .135),
-                ((-.44 - offset, side * 1.011, 20.88 - offset * .32), .112, .118),
-                ((-.54 - offset, side * .91, 20.67 + offset * .03), .054, .074),
+                ((.37 - offset, side * .828, 22.64 + offset * .14), .111, .129),
+                ((.24 - offset, side * .934, 22.29), .133, .143),
+                ((.02 - offset, side * .958, 21.98 - offset * .21), .142, .132),
+                ((-.12 - offset, side * .882, 21.65 - offset * .47), .131, .135),
+                ((-.34 - offset, side * .844, 21.23 - offset * .49), .13, .135),
+                ((-.44 - offset, side * .865, 20.88 - offset * .32), .112, .118),
+                ((-.54 - offset, side * .775, 20.67 + offset * .03), .054, .074),
             ], head, drapery=.033)
     sphere(model, jade, (-.65, 0, 22.18), (.58, .856, 1.105), head)
     sphere(model, jade, (-.96, 0, 21.43), (.42, .64, .54), head)
 
     # The oval gallery has twenty-five recessed panes under its overhanging cornice.
-    crown = head @ Matrix.Translation((-.28, 0, 23.015)) @ Matrix.Diagonal((.89, 1.04, .90, 1))
+    crown = head @ Matrix.Translation((-.28, 0, 23.052)) @ Matrix.Diagonal((.83, 1.025, .90, 1))
     for profile in (
         ((-.042, 1.02), (.024, 1.115), (.087, 1.148), (.128, 1.138), (.151, 1.127)),
         ((.469, 1.145), (.489, 1.175), (.533, 1.186), (.568, 1.17), (.592, 1.12),
@@ -1126,10 +1478,10 @@ def liberty_head(model: Model, m: Matrix) -> None:
     model.frustum(glass, (0, 0), .15, .495, 1.081, 1.114, 72, crown)
     for k in range(25):
         mullion = crown @ Matrix.Rotation(math.tau * (k + .5) / 25, 4, "Z")
-        model.beam(jade, (1.102, 0, .129), (1.167, 0, .51), .085, mullion)
+        model.beam("liberty-crown-edge", (1.102, 0, .129), (1.167, 0, .51), .072, mullion)
     for k, length in enumerate((2.75, 3.16, 3.67, 3.86, 3.62, 3.13, 2.72)):
         angle = math.radians(-81 + 27 * k)
-        ray = ray_pose @ Matrix.Translation((-.70, 0, 23.25)) @ Matrix.Rotation(angle, 4, "X")
+        ray = ray_pose @ Matrix.Translation((-.68, 0, 23.44)) @ Matrix.Rotation(angle, 4, "X")
         base, shoulder = .92, 1.39
         model.solid(jade, [(-.135, -.205, base), (.11, 0, base), (-.135, .205, base), (-.26, 0, base),
                            (-.19, -.205, shoulder), (.135, 0, shoulder), (-.19, .205, shoulder), (-.31, 0, shoulder),
@@ -1142,55 +1494,110 @@ def statue(model: Model, z: float) -> None:
     m = Matrix.Translation((0, 0, z)) @ Matrix.Rotation(math.radians(27), 4, "Z") @ Matrix.Diagonal((3.33, 3.33, 2.922, 1))
     jade = "liberty-copper"
     profile = (
-        (.20, 2.2, 2.45, -.17, .14), (.77, 2.31, 2.52, -.19, .04), (2.3, 2.28, 2.48, -.17, -.09),
-        (4.65, 2.18, 2.36, -.12, -.24), (7.1, 2.1, 2.17, -.03, -.29), (9.4, 1.89, 2.11, .15, -.23),
-        (11.6, 1.73, 1.97, .18, -.03), (13.4, 1.49, 1.85, .11, .18), (15.2, 1.4, 1.86, .01, .24),
-        (17.1, 1.6, 2.06, .02, .13), (18.4, 1.42, 2.25, -.12, -.15), (19.1, 1.16, 1.93, -.28, -.28),
-        (19.62, .74, .93, -.30, -.35), (20.83, .603, .6, -.28, -.32),
+        (.12, 2.15, 2.34, -.19, .085), (.67, 2.24, 2.42, -.20, .02), (2.5, 2.23, 2.30, -.18, -.09),
+        (4.65, 2.09, 2.19, -.07, -.14), (7.15, 1.94, 2.10, .07, -.22), (9.5, 1.80, 2.08, .18, -.20),
+        (11.6, 1.70, 1.97, .20, -.07), (13.4, 1.51, 1.81, .13, .14), (15.2, 1.40, 1.75, -.033, .19),
+        (16.7, 1.55, 1.82, .015, .10), (18.2, 1.39, 2.18, -.15, -.12), (19.12, 1.18, 1.88, -.26, -.23),
+        (19.63, .78, .99, -.311, -.312), (20.04, .566, .65, -.301, -.341), (20.77, .464, .523, -.308, -.318),
     )
-    # The stance opens over the forward foot, with a diagonal sweep from shoulder to hip.
+    channels = ((-2.95,.27,.19), (-2.22,.263,.159), (-1.65,.12,.16), (-1.23,.20,.18), (-.92,.23,.15),
+                (-.481,.116,.16), (-.14,.288,.163), (.34,.264,.161), (.76,.203,.177), (1.31,.28,.162),
+                (1.83,.28,.20), (2.33,.21,.172), (2.78,.19,.14))
+    # Individual broad folds fan from the shoulder, with a wrapped edge over the leading leg.
+    mantle = ((10.34, 5.29, -.77, .117, .61, -.49), (11.84, 4.28, .52, .163, .64, .16),
+              (13.03, 4.91, 1.07, .143, .69, .41), (15.04, 3.79, -.69, .134, .71, -.17),
+              (16.78, 2.96, -.91, .098, .56, -.33), (17.64, 1.91, .30, .061, .31, .35))
     rings = []
-    skirt = ((-2.91, .24, .17), (-2.24, .26, .16), (-1.58, .19, .17), (-.98, .27, .14),
-             (-.59, .16, .10), (-.25, .31, .14), (.30, .36, .16), (.84, .28, .14),
-             (1.28, .18, .12), (1.79, .30, .19), (2.35, .21, .15), (2.77, .18, .16))
-    mantle = ((8.65, .095, .31, .52), (10.98, .137, .46, .26), (13.15, .155, .43, -.36),
-              (15.32, .196, .42, -.55), (16.67, .082, .31, -.72))
-    for low, high in pairwise(profile):
-        steps = math.ceil((high[0] - low[0]) * 10)
+    seam_levels = (4.16, 11.43, 17.1)
+    seams: list[list[tuple[float, float, float]]] = [[], [], []]
+    for index, (low, high) in enumerate(pairwise(profile)):
+        steps = math.ceil((high[0] - low[0]) * 17)
+        p0 = Vector(profile[max(0, index - 1)][1:])
+        p1, p2 = Vector(low[1:]), Vector(high[1:])
+        p3 = Vector(profile[min(len(profile) - 1, index + 2)][1:])
         for j in range(steps):
-            h, rx, ry, cx, cy = (a + (b - a) * j / steps for a, b in zip(low, high, strict=True))
+            u = j / steps
+            h = low[0] + (high[0] - low[0]) * u
+            rx, ry, cx, cy = .5 * (2 * p1 + (p2-p0)*u + (2*p0-5*p1+4*p2-p3)*u*u
+                                   + (-p0+3*p1-3*p2+p3)*u*u*u)
             ring = []
-            for i in range(168):
-                t = i * math.tau / 168 - math.pi
-                folds = 0.0
-                for angle, depth, width in skirt:
-                    drift = .038 * h * math.sin(angle * 1.8) - .15 * math.sin(h * .31 + angle * 1.9)
-                    offset = math.remainder(t - angle - drift, math.tau)
-                    folds += depth * (math.exp(-(offset / width)**2) - .49 * math.exp(-((offset - width) / (.60 * width))**2))
-                folds *= min(1., max(.10, (16.3 - h) / 13))
-                diagonal = h - 6.01 * math.sin(t) - .78 * math.cos(2 * t)
-                margin = max(0., min(1., (20.0 - h) / 3.0))
-                mantle_weight = (.38 + .62 * max(0., math.cos(t))) * margin**.86
-                for level, depth, width, sweep in mantle:
-                    offset = diagonal - level + .66 * math.sin(2 * t + sweep) + sweep * .54 * math.sin(t)
-                    gather = (.42 + .58 * math.exp(-(math.remainder(t - sweep, math.tau) / 1.34)**2))
-                    folds += mantle_weight * gather * depth * (math.exp(-(offset / width)**2)
-                                                              - .38 * math.exp(-((offset + width) / (width * .84))**2))
-                hemline = 5.08 + 1.26 * math.sin(t + .3) + .35 * math.cos(3 * t - .11)
-                folds += .086 * math.exp(-((h - hemline) / .37)**2)
-                folds += .059 * math.exp(-((h - hemline - 1.13) / 1.17)**2)
-                shoulder = 18.98 + .27 * math.sin(t) - .81 * math.cos(t) + .23 * math.cos(2 * t)
-                folds += .073 * math.exp(-((h - shoulder) / .24)**2)
-                folds += .041 * math.exp(-((h - shoulder + .45) / .23)**2)
-                hem = (.17 * math.sin(t * 5 + .35) + .105 * math.sin(t * 11) + .18 * max(0, math.cos(t - .29)))
-                factor = 1 + folds - .052
-                ring.append((cx + rx * factor * math.cos(t), cy + ry * factor * math.sin(t), h + hem * math.exp(-h * .56)))
+            for i in range(232):
+                t = i * math.tau / 232 - math.pi
+                front = max(0., math.cos(t))
+                vertical = 0.
+                for angle, depth, width in channels:
+                    drift = .033*h*math.sin(angle*1.82) - .157*math.sin(h*.30+angle*1.63)
+                    offset = math.remainder(t-angle-drift, math.tau)
+                    vertical += depth*(math.exp(-(offset/width)**2) - .45*math.exp(-((offset-width)/(width*.61))**2))
+                    # The bronze skirt pleats split into two narrow returns at the hem.
+                    twist = .011*h*math.sin(2*angle)-.018*math.cos(h*.81+angle*3.55)
+                    narrow = (offset+width*.62+twist)/(.34*width)
+                    vertical += .32*depth*(math.exp(-(narrow-1.45)**2)-math.exp(-narrow*narrow))
+                fade = min(1., max(.035, (18.1-h)/12.7))
+                folds = vertical*fade*(1-.25*front*math.exp(-((h-11)/5.3)**2))
+                for level, slope, bend, depth, width, anchor in mantle:
+                    axis = level + slope*math.sin(t) + bend*math.sin(2*t + .3) - .49*math.cos(3*t)
+                    distance = (h-axis)/width
+                    falloff = math.exp(-(math.remainder(t-anchor,math.tau)/1.31)**4)
+                    folds += depth*falloff*(math.exp(-distance*distance)-.29*math.exp(-((distance+.88)/.93)**2))
+                # The edge of the mantle winds over the forward knee and gathers at the hip.
+                hemline = 7.37 + 3.12*math.sin(t+.43) + .85*math.sin(2*t+.06) - .50*math.cos(3*t)
+                for lift, depth, span in ((-.32,-.062,.302),(.04,.112,.362),(.59,.063,.323),
+                                          (1.41,.061,.46),(2.32,.069,.48)):
+                    run = lift+.079*math.sin(4*t+lift)
+                    folds += depth*math.exp(-((h-hemline-run)/span)**2)*(.66+.33*front)
+                for k in range(5):
+                    angle = -.89+.32*k
+                    line = angle-.045*(h-16.6)+.04*math.sin(h*.68+k*.7)
+                    pleat = math.remainder(t-line,math.tau)/.059
+                    gathers = math.exp(-((h-15.3+.61*k)/2.4)**4)
+                    folds += .076*gathers*(math.exp(-pleat*pleat)-.5*math.exp(-((pleat-.97)/.86)**2))
+                if front:
+                    # The turned neckline and the gathered cloth leave the neck and collarbones open.
+                    throat = math.sqrt(t*t + .028**2)
+                    neckline = 18.04 + 1.68*min(.99, throat) + .147*math.sin(t)
+                    line = (h-neckline)/.245
+                    collar = math.exp(-(t/.969)**8)
+                    folds += collar*(.107*math.exp(-line*line)-.072*math.exp(-((line-.94)/.70)**2))
+                    folds += collar*.043*math.exp(-((h-neckline+.30)/.211)**2)
+                    for side in (-1,1):
+                        chest = t*side
+                        for i in range(3):
+                            ridge = .73 + .193*i + (.18+.04*i)*(h-18.8) + .052*math.sin(h*1.83+i)
+                            width = .085+.017*i
+                            along = math.exp(-((h-18.55+.23*i)/(1.19+.23*i))**4)
+                            space = (chest-ridge)/width
+                            strength = (.143-.020*i)*along*(1+.075*side)
+                            folds += strength*(math.exp(-space*space)-.53*math.exp(-((space-.92)/.76)**2))
+                    bust = .106*math.exp(-((h-17.10)/.93)**2-((abs(t)-.46)/.32)**2)
+                    folds += bust + .042*math.exp(-((h-19.43)/.32)**2-((abs(t)-.44)/.23)**2)
+                # The high sleeve clears the rib cage at the underarm.
+                folds -= .076*math.exp(-((h-18.28)/.54)**2-((t+1.29)/.26)**2)
+                knee = .16*math.exp(-((h-9.2)/2.5)**2-((t-.43)/.44)**2)
+                hem = (.077*math.sin(t*7+.81)+.063*math.sin(t*11)+.40*math.exp(-((t-.54)/.55)**2))
+                radius = .971 + folds + knee
+                point = (cx+rx*radius*math.cos(t), cy+ry*radius*math.sin(t), h+hem*math.exp(-h*.48))
+                ring.append(point)
             rings.append(ring)
+            for seam, level in zip(seams,seam_levels,strict=True):
+                if h <= level:
+                    seam[:] = ring
     model.loft(jade, rings, m, part="liberty-garment")
+    for ring in seams:
+        # Thin lap joins appear only in short runs where the hammered sheets overlap.
+        for start, stop in ((20, 46),(142, 161),(201,222)):
+            for p0,p1 in pairwise(ring[start:stop]):
+                a0,b0 = Vector(p0),Vector(p1)
+                relief = Vector((.008*math.copysign(1,a0.x),.008*math.copysign(1,a0.y),.015))
+                model.beam("liberty-joint",a0+relief,b0+relief,.016,m)
 
-    sphere(model, jade, (1.72, .91, .34), (1.11, .48, .36), m)
+    sphere(model, jade, (1.94, .91, .36), (1.24, .53, .32), m)
+    sphere(model, jade, (1.26, -.99, .31), (1.05, .47, .27), m)
     for i in range(5):
-        sphere(model, jade, (2.48+.11*math.sin(i), .6+i*.133, .35), (.28, .094, .15), m)
+        length = .295 - .030*i
+        sphere(model, jade, (2.87+.10*math.sin(i*.77), .62+i*.145, .33), (length, .082, .133), m)
+    for i in range(4):
+        sphere(model, jade, (2.09+.077*math.sin(i), -1.25+i*.131, .26), (.206,.079,.117), m)
     for i in range(4):
         link = m @ Matrix.Translation((1.85+i*.64, -1.67+.19*math.sin(i*1.8), .15)) @ Matrix.Rotation(i*math.pi/2, 4, "X")
         for j in range(10):
@@ -1200,26 +1607,24 @@ def statue(model: Model, z: float) -> None:
 
     liberty_head(model, m)
     liberty_arm(model, jade, [
-        ((-.14, -1.45, 18.47), .93, .83), ((.03, -1.93, 18.98), .96, .82),
-        ((.20, -2.35, 19.73), .81, .75), ((.43, -2.58, 20.61), .67, .62),
-        ((.62, -2.76, 21.46), .553, .534), ((.76, -2.82, 21.93), .524, .51),
-    ], m, drapery=.094, part="liberty-garment")
-    liberty_arm(model, jade, [
-        ((.61, -2.75, 21.45), .49, .485), ((.76, -2.82, 21.94), .529, .504),
-        ((.81, -2.88, 22.73), .562, .513), ((.77, -2.94, 23.55), .482, .437),
-        ((.68, -2.98, 24.63), .396, .35), ((.58, -2.99, 25.40), .335, .315),
-        ((.58, -2.99, 25.79), .354, .335),
-    ], m, part="liberty-garment")
+        ((-.22,-1.51,18.60), .72,.73), ((-.12,-1.95,18.89), .698,.697),
+        ((.08,-2.35,19.34), .645,.622), ((.31,-2.64,19.87), .55,.54),
+        ((.53,-2.82,20.48), .46,.442), ((.65,-2.92,21.19), .449,.423),
+        ((.715,-2.991,21.79), .407,.398), ((.75,-3.012,22.23), .401,.384),
+        ((.76,-3.034,22.77), .442,.402), ((.73,-3.063,23.57), .389,.361),
+        ((.69,-3.057,24.54), .326,.290), ((.59,-2.995,25.39), .270,.255),
+        ((.60,-2.99,25.8), .300,.270),
+    ], m, drapery=.089, cloth_end=21.02, part="liberty-garment")
     liberty_torch(model, m @ Matrix.Translation((.62, -2.98, 0)))
 
     liberty_arm(model, jade, [
-        ((-.24, 1.55, 18.62), .75, .747), ((-.06, 2.23, 18.51), .84, .8),
-        ((.12, 2.75, 17.82), .732, .695), ((.45, 3.11, 16.59), .633, .58),
-        ((.89, 3.29, 15.46), .62, .55), ((1.41, 3.14, 15.57), .49, .44),
+        ((-.27, 1.51, 18.52), .70, .73), ((-.09, 2.17, 18.35), .76, .728),
+        ((.11, 2.72, 17.73), .675, .646), ((.45, 3.11, 16.57), .568, .534),
+        ((.89, 3.29, 15.46), .557, .519), ((1.41, 3.14, 15.57), .49, .44),
         ((1.68, 2.79, 15.65), .381, .358), ((1.82, 2.59, 15.77), .329, .321),
     ], m, drapery=.085, part="liberty-garment")
-    tablet = (m @ Matrix.Translation((1.28, 2.94, 17.56)) @ Matrix.Rotation(-.15, 4, "Y")
-              @ Matrix.Rotation(.28, 4, "Z") @ Matrix.Rotation(-.54, 4, "X"))
+    tablet = (m @ Matrix.Translation((1.28, 2.94, 17.56)) @ Matrix.Rotation(-.39, 4, "Y")
+              @ Matrix.Rotation(.07, 4, "Z") @ Matrix.Rotation(-.31, 4, "X"))
     sphere(model, jade, (.09, .48, -1.83), (.296, .412, .26), tablet)
     book = tablet @ Matrix.Rotation(-math.pi/2, 4, "Y")
     model.prism(jade, [(-2.03, -1.25), (1.61, -1.25), (1.69, -.91), (2.03, -.78),
@@ -1234,24 +1639,30 @@ def statue(model: Model, z: float) -> None:
             ((.283, y, -1.62 + reach), .080, .082), ((.252, y, -1.55 + reach), .058, .064),
         ], tablet)
     sphere(model, jade, (.249, .85, -1.78), (.115, .13, .23), tablet)
-    for level, line, size in ((.63, "JULY IV", .36), (.09, "MDCCLXXVI", .274)):
+    for level, line, size in ((.63, "JULY IV", .487), (-.01, "MDCCLXXVI", .304)):
         lettering = bpy.data.curves.new("tablet inscription", "FONT")
         assert isinstance(lettering, bpy.types.TextCurve)
         lettering.body = line
         lettering.align_x = "CENTER"
         lettering.size = size
-        lettering.extrude = .017
-        lettering.bevel_depth = .006
+        lettering.extrude = .015
+        lettering.bevel_depth = .003
         lettering.materials.append(MATERIALS["liberty-lettering"])
         inscription = bpy.data.objects.new("tablet inscription", lettering)
-        inscription.matrix_world = tablet @ Matrix(((0, 0, 1, .246), (1, 0, 0, 0), (0, 1, 0, level), (0, 0, 0, 1)))
         scene = bpy.context.scene
         assert scene is not None
         scene.collection.objects.link(inscription)
+        # Bake the lettering in tablet space so nonuniform sprite scaling preserves its plane.
+        graph = bpy.context.evaluated_depsgraph_get()
+        letters = bpy.data.meshes.new_from_object(inscription.evaluated_get(graph))
+        assert letters is not None and letters.polygons
+        letters.transform(tablet @ Matrix(((0, 0, 1, .263), (1, 0, 0, 0), (0, 1, 0, level), (0, 0, 0, 1))))
+        bpy.data.objects.remove(inscription, do_unlink=True)
+        scene.collection.objects.link(bpy.data.objects.new(line, letters))
 
 
 def liberty_arm(model: Model, mat: str, sections, m: Matrix, drapery: float = 0.,
-                part: str | None = None) -> None:
+                part: str | None = None, cloth_end: float | None = None) -> None:
     extended = [sections[0], *sections, sections[-1]]
     interpolated = []
     for i in range(1, len(extended) - 2):
@@ -1271,12 +1682,21 @@ def liberty_arm(model: Model, mat: str, sections, m: Matrix, drapery: float = 0.
         end = interpolated[min(len(interpolated) - 1, i + 1)].to_3d()
         frame = (end - start).to_track_quat("Z", "Y").to_matrix()
         ring = []
+        cloth = drapery if cloth_end is None else drapery * min(1., max(0., (cloth_end-z)/.64))
         for k in range(56):
             angle = math.tau * k / 56
             twist = angle + z * .3
-            folds = drapery * (.48 * math.cos(5 * twist) + .29 * math.cos(8 * twist + .7) + .23 * math.cos(z * 7 + angle))
-            ring.append(Vector((x, y, z)) + frame @ Vector(((width + folds) * math.cos(angle),
-                                                          (depth + folds) * math.sin(angle), 0)))
+            folds = cloth * (.48 * math.cos(5 * twist) + .29 * math.cos(8 * twist + .7) + .23 * math.cos(z * 7 + angle))
+            radial = frame @ Vector((math.cos(angle),math.sin(angle),0))
+            drape = 0.
+            if cloth_end is not None:
+                cuff = z-cloth_end + .23*math.sin(angle) + .07*math.sin(2*angle)
+                folds += .073*math.exp(-(cuff/.126)**2) - .025*math.exp(-((cuff-.15)/.091)**2)
+                lower_edge = max(0.,-radial.z)
+                sag = max(0.,1-((z-cloth_end+1.57)/1.26)**2)**1.25
+                drape = .34*sag*lower_edge**1.81
+            section = frame @ Vector(((width + folds) * math.cos(angle), (depth + folds) * math.sin(angle), 0))
+            ring.append(Vector((x,y,z-drape)) + section)
         rings.append(ring)
     model.loft(mat, rings, m, part=part)
 
@@ -1354,74 +1774,109 @@ def sphere(model: Model, mat: str, centre, axes, m: Matrix, part: str | None = N
 
 
 def pisa_court(model: Model) -> None:
-    material("court-joint", "#696c68", rough=.93, grain=1.42)
-    shades = ("#8d8e86", "#a7a59b", "#9d9c93", "#918b82", "#a29e93", "#969994")
-    for i, shade in enumerate(shades):
-        material(f"court-sett-{i}", shade, rough=.79, vary=.15, grain=1.25)
-    material("pot-clay", "#a75a3d", rough=.68, vary=.22, grain=1.64, bands=.43)
-    material("pot-band", "#cb8461", rough=.62, grain=1.18)
-    material("pot-soil", "#514437", rough=.91, grain=1.71)
-    material("citrus-branch", "#5e5140", rough=.79, vary=.17)
-    material("citrus-leaf", "#476f36", rough=.48, vary=.23, grain=2.11)
-    material("citrus-shade", "#315536", rough=.55, vary=.15)
-    material("citrus-fruit", "#f4ab2b", rough=.62, vary=.15, grain=1.5)
-    material("citrus-ripe", "#d57a2f", rough=.62, vary=.16, grain=1.9)
+    material("court-joint", "#817a67", rough=.93, grain=2)
+    for i, shade in enumerate(("#a8a28f","#b8ad96","#a29d90","#c2b9a2","#998b76")):
+        aged_masonry(f"court-sett-{i}",shade,"#777364",grain=1.5)
+    for name,color in (("pot-clay","#ab603f"),("pot-band","#c88a68"),("pot-soil","#524636"),
+                       ("citrus-branch","#5e5140"),("citrus-leaf","#517c3b"),("citrus-shade","#314f32"),
+                       ("citrus-fruit","#f4aa27"),("citrus-ripe","#d67924")):
+        material(name,color,rough=.72 if name.startswith("pot") else .59,vary=.24,grain=1.8)
     plinth(model,23,"paving")
-    model.box("court-joint",(-22.52,-22.51,TOP-.05),(22.52,22.51,TOP+.008))
+    model.box("court-joint",(-22.52,-22.52,TOP-.06),(22.52,22.52,TOP+.006))
     rng = random.Random(1064)
-    span = 1.38
-    for j in range(32):
-        y = (j-15.5)*span
-        for i in range(33):
-            x = (i-16+.42*(j%2))*span
-            if abs(x) > 21.94 or x*x+y*y < 9.54**2:
+    pitch = 1.18
+    for j in range(38):
+        y = (j-18.5)*pitch
+        for i in range(39):
+            x = (i-19+.42*(j%2))*pitch
+            if abs(x)>21.95 or x*x+y*y < 10.37**2:
                 continue
-            u,v = rng.uniform(.56,.65),rng.uniform(.56,.64)
-            mat = f"court-sett-{rng.randrange(len(shades))}"
-            z = TOP+rng.uniform(.03,.078)
-            model.prism(mat,[(x-u+.09,y-v),(x+u-.11,y-v),(x+u,y-v+.09),
-                (x+u-.04,y+v),(x-u+.11,y+v+.019),(x-u,y+v-.08)],TOP-.027,z)
-    for i in range(72):
-        turn = Matrix.Rotation(math.tau*i/72,4,"Z")
-        model.prism("court-sett-0",[(10.65,-.43),(11.11,-.45),(11.11,.45),(10.65,.43)],TOP-.014,TOP+.102,turn)
-    for x,y,size in ((16.1,-15.6,1.09),(8.8,-19.05,1.),(-12.7,16.75,1.18),(17.55,16.8,.61)):
+            u,v = rng.uniform(.52,.565),rng.uniform(.52,.566)
+            mat = f"court-sett-{rng.choices((0,1,2,3,4),(4,2,5,2,1))[0]}"
+            model.prism(mat,[(x-u,y-v+.08),(x+u-.085,y-v),(x+u,y-v+.05),
+                             (x+u-.02,y+v),(x-u+.06,y+v),(x-u,y+v-.07)],
+                        TOP-.02,TOP+rng.uniform(.018,.060))
+    for k in range(96):
+        a,b = k*math.tau/96,(k+.984)*math.tau/96
+        def sector(r0: float, r1: float, start=a, end=b):
+            return [(r*math.cos(q),r*math.sin(q)) for r,q in ((r0,start),(r1,start),(r1,end),(r0,end))]
+        model.prism("pisa-trim",sector(10.05,10.51),TOP+.020,TOP+.103)
+        model.prism("pisa-green",sector(10.51,10.77),TOP+.026,TOP+.074)
+    for x,y,size in ((16.1,-15.6,1.10),(8.8,-19.05,1.04),(-12.7,16.75,1.14),(17.55,16.8,.66)):
         citrus_planter(model,x,y,size,rng)
+    for i,(x,y,angle) in enumerate(((13.35,-12.1,.36),(-15.47,11.12,.62),(-9.04,-17.5,-.39))):
+        frame = Matrix.Translation((x,y,TOP)) @ Matrix.Rotation(angle,4,"Z")
+        for end in (-1,1):
+            model.box("pisa-stone", (end*.91-.17,-.28,.05),(end*.91+.17,.28,.51),frame)
+        model.box("pisa-trim",(-1.27,-.34,.50),(1.27,.34,.64),frame)
+        for j in range(3):
+            model.beam("pisa-green",(-1.07,-.27+.22*j,.647),(1.07,-.27+.22*j,.647),.022,frame)
+
+
+def aged_masonry(name: str, color: str, shadow: str, *, grain: float, blocks: float = 0,
+                 veins: float = 0, rough: float = .72) -> None:
+    material(name, color, rough=rough, grain=grain, vary=.28, blocks=blocks)
+    weather_surface(name, shadow, grain*.70, .45, .115 if blocks else .058)
+    if not veins:
+        return
+    tree = MATERIALS[name].node_tree
+    assert tree
+    nodes, link = tree.nodes, tree.links.new
+    shader = next(n for n in nodes if n.type == "BSDF_PRINCIPLED")
+    assert shader.inputs and shader.inputs["Base Color"].links
+    original = shader.inputs["Base Color"].links[0].from_socket
+    assert original is not None
+    coordinates = nodes.new("ShaderNodeTexCoord")
+    wave = nodes.new("ShaderNodeTexWave")
+    assert isinstance(wave, bpy.types.ShaderNodeTexWave) and wave.inputs and wave.outputs
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "DIAGONAL"
+    socket(wave.inputs, "Scale").default_value = veins
+    socket(wave.inputs, "Distortion").default_value = 8.8
+    socket(wave.inputs, "Detail").default_value = 4.1
+    socket(wave.inputs, "Detail Scale").default_value = 1.24
+    link(coordinates.outputs["Object"], wave.inputs["Vector"])
+    cutoff = nodes.new("ShaderNodeMapRange")
+    socket(cutoff.inputs, "From Min").default_value = .929
+    socket(cutoff.inputs, "From Max").default_value = .999
+    socket(cutoff.inputs, "To Max").default_value = .41
+    link(socket(wave.outputs, "Fac"), cutoff.inputs["Value"])
+    tint = nodes.new("ShaderNodeMixRGB")
+    socket(tint.inputs, "Color2").default_value = linear(shadow)
+    link(cutoff.outputs[0], tint.inputs[0])
+    link(original, tint.inputs[1])
+    link(tint.outputs[0], shader.inputs["Base Color"])
 
 
 def citrus_planter(model: Model,x: float,y: float,size: float,rng: random.Random) -> None:
-    m = Matrix.Translation((x,y,TOP+.075)) @ Matrix.Diagonal((size,size,size,1))
-    for z0,z1,r0,r1,mat in ((0,.13,.74,.79,"pot-band"),(.13,.36,.79,.87,"pot-clay"),
-            (.36,.94,.87,1.10,"pot-clay"),(.94,1.32,1.10,1.24,"pot-clay"),
-            (1.32,1.44,1.24,1.32,"pot-band"),(1.44,1.53,1.32,1.28,"pot-clay")):
-        model.frustum(mat,(0,0),z0,z1,r0,r1,28,m)
-    model.frustum("pot-soil",(0,0),1.53,1.548,1.11,1.11,28,m)
-    # Young citrus trees have a narrow trunk and an open, rounded canopy.
-    sculpted_tube(model,"citrus-branch",[((0,0,1.4),.172,.139),((.09,.02,2.3),.136,.106),
-                   ((-.06,.10,3.29),.089,.085),((.11,.20,4.72),.034,.025)],m)
-    tips = []
-    for i in range(8):
-        a = i*math.tau/8+rng.uniform(-.27,.27)
+    frame = Matrix.Translation((x,y,TOP+.055)) @ Matrix.Diagonal((size,size,size,1))
+    for lo,hi,r0,r1,mat in ((0,.14,.74,.82,"pot-band"),(.14,.31,.82,.86,"pot-clay"),
+                            (.31,.88,.86,1.14,"pot-clay"),(.88,1.27,1.14,1.28,"pot-clay"),
+                            (1.27,1.45,1.28,1.34,"pot-band"),(1.45,1.52,1.34,1.29,"pot-clay")):
+        model.frustum(mat,(0,0),lo,hi,r0,r1,32,frame)
+    model.frustum("pot-soil",(0,0),1.49,1.527,1.19,1.19,32,frame)
+    sculpted_tube(model,"citrus-branch",[((0,0,1.4),.163,.146),((.09,.02,2.3),.133,.106),
+                   ((-.06,.10,3.28),.088,.072),((.11,.20,4.72),.033,.022)],frame)
+    for i in range(10):
+        a = i*2.4+rng.uniform(-.2,.2)
         d = Vector((math.cos(a),math.sin(a),0))
-        q = Vector((0,0,2.68+.20*(i%3)))+.22*d
-        c = i%3
-        end = Vector((0,0,3.95+.53*c))+(.92+.12*math.cos(i*2))*d
-        sculpted_tube(model,"citrus-branch",[(q,.083,.069),((end+q)/2,.052,.043),(end,.021,.018)],m)
-        tips.append(end)
-    for i,tip in enumerate(tips):
-        for j in range(36):
-            a = rng.uniform(0,math.tau)
-            d = rng.uniform(.03,.84)
-            point = tip+Vector((d*math.cos(a),d*math.sin(a),rng.uniform(-.23,.69)))
-            out = Vector((math.cos(a)*.59,math.sin(a)*.59,rng.uniform(-.21,.21)))
-            edge = Vector((-out.y*.44,out.x*.44,.025))
-            model.solid("citrus-leaf" if (i+j)%4 else "citrus-shade", [point,point+.42*out+edge,
-                        point+out,point+.42*out-edge,point+.56*out+Vector((0,0,.033))],
-                        [(0,1,4),(1,2,4),(2,3,4),(3,0,4)],m)
+        origin = Vector((0,0,2.71+.19*(i%3)))+.15*d
+        end = Vector((0,0,3.99+.52*(i%3)))+(.89+.13*math.cos(i*2))*d
+        sculpted_tube(model,"citrus-branch",[(origin,.082,.066),((end+origin)/2,.048,.037),(end,.019,.014)],frame)
+        for j in range(39):
+            q = rng.uniform(0,math.tau)
+            r = rng.uniform(.03,.80)
+            point = end+Vector((r*math.cos(q),r*math.sin(q),rng.uniform(-.25,.66)))
+            out = Vector((math.cos(q)*.55,math.sin(q)*.55,rng.uniform(-.22,.20)))
+            edge = Vector((-out.y*.38,out.x*.38,.020))
+            model.solid("citrus-leaf" if (i+j)%3 else "citrus-shade",
+                        [point,point+.42*out+edge,point+out,point+.42*out-edge,point+.56*out+Vector((0,0,.038))],
+                        [(0,1,4),(1,2,4),(2,3,4),(3,0,4)],frame)
         for j in range(3):
-            a = math.tau*j/3+.42*i
-            centre = tip+Vector((.37*math.cos(a),.37*math.sin(a),-.12+.25*j))
-            r = rng.uniform(.136,.198)
-            sphere(model,"citrus-ripe" if (j+i)%3 else "citrus-fruit",centre,(r,r,r*.96),m)
+            q = math.tau*j/3+.42*i
+            centre = end+Vector((.43*math.cos(q),.43*math.sin(q),-.14+.25*j))
+            r = rng.uniform(.134,.221)
+            sphere(model,"citrus-ripe" if (j+i)%3 else "citrus-fruit",centre,(r,r,r*.96),frame)
 
 
 def lathe_section(model: Model, mat: str, rings, transform: Matrix) -> None:
@@ -1432,166 +1887,152 @@ def lathe_section(model: Model, mat: str, rings, transform: Matrix) -> None:
     model.solid(mat, points, faces, transform, smooth=True)
 
 
+def pisa_profile(model: Model, mat: str, profile, transform: Matrix, sides: int = 96) -> None:
+    rings = [[(r*math.cos(i*math.tau/sides),r*math.sin(i*math.tau/sides),z)
+              for i in range(sides)] for r,z in profile]
+    lathe_section(model,mat,rings,transform)
+
+
+def pisa_radial_stone(model: Model, mat: str, outline, front: float, depth: float, transform: Matrix) -> None:
+    points = [(math.sqrt(rad*rad-(u*rad/front)**2),u*rad/front,z)
+              for rad in (front,front-depth) for u,z in outline]
+    n = len(outline)
+    faces = [tuple(range(n)),tuple(reversed(range(n,n*2)))]
+    faces.extend((i,(i+1)%n,(i+1)%n+n,i+n) for i in range(n))
+    model.solid(mat,points,faces,transform)
+
+
+def pisa_column(model: Model, radius: float, lower: float, spring: float, frame: Matrix, thick: float) -> None:
+    model.frustum("pisa-trim",(radius,0),lower,lower+.11,thick*1.58,thick*1.58,18,frame)
+    model.frustum("pisa-stone",(radius,0),lower+.1,lower+.29,thick*1.54,thick*.99,20,frame)
+    model.frustum("pisa-vein",(radius,0),lower+.27,spring-.29,thick,thick*.81,24,frame)
+    model.frustum("pisa-green",(radius,0),spring-.33,spring-.28,thick,thick,16,frame)
+    model.frustum("pisa-trim",(radius,0),spring-.29,spring+.015,thick*.88,thick*1.55,16,frame)
+    model.box("pisa-stone",(radius-thick*1.46,-thick*1.54,spring-.03),
+                          (radius+thick*1.45,thick*1.54,spring+.107),frame)
+    for y in (-.89,.89):
+        sphere(model,"pisa-trim",(radius+thick*.53,y*thick,spring-.083),
+               (thick*.63,thick*.61,thick*.58),frame)
+
+
+def pisa_arcade(model: Model, frame: Matrix, floor: float, top: float, r: float, bays: int, level: int) -> None:
+    spring = top-(1.29 if level else 1.88)
+    edge = r*math.sin(math.pi/bays)+.018
+    opening = edge*(.756 if level else .69)
+    outer = edge*.94
+    for b in range(bays):
+        turn = frame @ Matrix.Rotation((b+.20)*math.tau/bays,4,"Z")
+        # A solid curved spandrel above, with separate full-depth wedge stones below it.
+        samples = [-edge,*(-outer*math.cos(math.pi*k/14) for k in range(15)),edge]
+        for k,(u,v) in enumerate(pairwise(samples)):
+            bottom_a = spring+1.26*math.sqrt(max(0,outer*outer-u*u))
+            bottom_b = spring+1.26*math.sqrt(max(0,outer*outer-v*v))
+            pisa_radial_stone(model,"pisa-stone" if (b+level+k)%6 else "pisa-vein",
+                             [(u,bottom_a),(v,bottom_b),(v,top),(u,top)],r,.49,turn)
+        for k in range(13):
+            a,c = math.pi*(k+.023)/13,math.pi*(k+.977)/13
+            outline=[(rr*math.cos(t),spring+1.26*rr*math.sin(t)) for rr,t in
+                      ((opening,a),(outer,a),(outer,c),(opening,c))]
+            mat="pisa-green" if not level and k in (2,7,10) else "pisa-trim" if k%5 else "pisa-vein"
+            pisa_radial_stone(model,mat,outline,r+.068,.62,turn)
+        column = turn @ Matrix.Rotation(math.pi/bays,4,"Z")
+        pisa_column(model,r-.158,floor,spring,column,.200 if level else .285)
+        if level == 0:
+            for j in range(4):
+                mat = "pisa-green" if j in (1,3) else "pisa-stone"
+                model.box(mat,(r-.47,-opening*.83,floor+.39+1.01*j),
+                          (r-.36,opening*.83,floor+.60+1.01*j),turn)
+            if b%4 == 1:
+                ornate = turn @ Matrix.Translation((r-.311,0,spring-.93)) @ Matrix.Rotation(math.pi/4,4,"X")
+                model.box("pisa-green",(-.035,-.43,-.43),(.026,.43,.43),ornate)
+                model.box("pisa-trim",(.026,-.28,-.28),(.044,.28,.28),ornate)
+            if b == 2:
+                model.box("pisa-timber",(r-.33,-.67,floor+.08),(r-.16,.67,floor+3.81),turn)
+                for j in range(7):
+                    y = .18*(j-3)
+                    model.beam("bell-lip",(r-.126,y,floor+.14),(r-.126,y,floor+3.72),.027,turn)
+        elif (b+level)%7 == 0:
+            model.box("pisa-recess",(r-1.54,-.16,floor+.91),(r-1.43,.16,floor+3.00),turn)
+
+
 def pisa(model: Model) -> None:
-    material("pisa-vein", "#cecab9", rough=.58, vary=.19, bands=.62, grain=.82)
-    material("pisa-bell", "#6b5240", rough=.38, metal=.50, vary=.20, grain=1.22)
-    material("bell-lip", "#986344", rough=.34, metal=.46, vary=.10, grain=1.18)
-    material("pisa-recess", "#635c50", rough=.82, vary=.16, blocks=.58)
-    material("pisa-timber", "#554437", rough=.66, vary=.12, bands=.34)
-    weather_surface("pisa-bell", "#496252", 1.35, .41, .029)
-    weather_surface("pisa-vein", "#969382", .77, .43, .07)
-    pisa_court(model)
-    material("pisa-prop", "#a28a63", rough=.71, bands=.72, grain=.78, vary=.16)
-    model.frustum("pisa-vein",(0,0),TOP-.1,TOP+.14,10.42,10.42,64)
-    model.frustum("marble",(0,0),TOP+.14,TOP+.54,10.12,10.12,64)
-    model.frustum("marble",(0,0),TOP+.54,TOP+.89,9.33,9.33,64)
-    for i in range(13):
-        angle = (i-6)*.036+.1
-        turn = Matrix.Rotation(angle,4,"Z")
-        model.box("pisa-vein", (9.4,-.184,TOP+.55), (10.43,.184,TOP+.64),turn)
-    for b in range(4):
-        angle = .43+.21*b
-        support = Matrix.Rotation(angle,4,"Z")
-        model.box("pisa-prop",(13.6,-.26,TOP+.07),(15.59,.26,TOP+.25),support)
-        model.beam("pisa-prop",(14.64,0,TOP+.24),(10.35,0,TOP+2.89),.30,support)
-        model.box("bronze",(10.26,-.16,TOP+2.66),(10.53,.16,TOP+2.99),support)
-    radius = 7.4
-    lean = Matrix.Translation((0, 0, TOP + 0.9)) @ Quaternion(Vector((1, 1, 0)).normalized(), math.radians(-23)).to_matrix().to_4x4() @ Matrix.Diagonal((1.37, 1.37, .86, 1))
-    floors = [(0.0, 10.4, 15, 0.45, 2.3)] + [(10.4 + k * 6.15, 10.4 + (k + 1) * 6.15, 28, 1.19, 1.24) for k in range(6)]
-    cutter = Model()
-    for z0, z1, bays, depth, opening in floors:
-        model.frustum("pisa-recess", (0, 0), z0 - 1.2 if z0 == 0 else z0, z1, radius - depth, radius - depth, 48, lean)
-        model.frustum("marble", (0, 0), z0 - 1.2 if z0 == 0 else z0, z1 - 0.45, radius, radius, 60, lean, part="arcade")
-        model.frustum("marble", (0, 0), z1 - 0.45, z1, radius + 0.35, radius + 0.35, 60, lean)
-        if z0:
-            model.frustum("pisa-vein", (0, 0), z0, z0 + .70, radius + .06, radius + .06, 60, lean)
-            model.frustum("marble", (0, 0), z0+.69, z0+.88, radius + .12, radius + .09, 60, lean)
-        for dz, r, width, mat in ((-.59,.04,.13,"pisa-recess"),(-.46,.28,.12,"pisa-vein"),
-                                  (-.31,.39,.16,"marble"),(-.12,.30,.10,"pisa-vein")):
-            model.frustum(mat, (0,0), z1+dz,z1+dz+width,radius+r,radius+r,60,lean)
-        spring = z1 - 0.45 - 0.55 - opening / 2
-        floor = z0 + (0.8 if z0 == 0 else 0.9)
-        arch = [(-opening / 2, floor), (opening / 2, floor)]
-        arch += [(opening / 2 * math.cos(math.pi * k / 20), spring + opening / 2 * math.sin(math.pi * k / 20))
-                 for k in range(21)]
-        for b in range(bays):
-            turn = lean @ Matrix.Rotation(b * math.tau / bays + 0.1, 4, "Z")
-            points = [(radius - depth - 0.1, u, v) for u, v in arch] + [(radius + 0.4, u, v) for u, v in arch]
-            n = len(arch)
-            faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))]
-            faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-            cutter.solid("marble", points, faces, turn)
-            if z0 == 0:
-                model.box("glass" if b == 0 else "slate", (6.91, -.78, floor), (7, .78, floor + 3.68), turn)
-                stone = turn @ Matrix.Translation((7, 0, spring - 1.16)) @ Matrix.Rotation(math.pi / 4, 4, "X")
-                model.box("slate", (-.09, -.61, -.61), (.08, .61, .61), stone)
-                model.box("marble", (.08, -.34, -.34), (.1, .34, .34), stone)
-                if b in {0, 5, 10}:
-                    model.beam("bronze", (7.05,0,floor), (7.05,0,floor+3.63), .10, turn)
-                    for y in (-.49,-.24,.24,.49):
-                        model.beam("pisa-timber", (7.05,y,floor), (7.05,y,floor+3.59), .06, turn)
-                for course in range(5):
-                    model.box("pisa-vein", (6.99, -.72, floor+.49+course*.56),
-                              (7.07, .72, floor+.6+course*.56), turn)
-            for side in (-1, 1):
-                ay = side*(opening/2+.07)
-                x = math.sqrt(radius**2-ay*ay)+.046
-                model.beam("pisa-vein", (x,ay,floor+.1), (x,ay,spring), .12, turn)
-                model.box("marble", (x-.11,ay-.112,floor), (x+.09,ay+.112,floor+.19), turn)
-            for k in range(9):
-                a, c = math.pi*(k+.035)/9, math.pi*(k+.965)/9
-                points = []
-                for r, angle in ((opening/2, c), (opening/2, a), (opening/2+.19, a), (opening/2+.19, c)):
-                    y = r*math.cos(angle)
-                    points.append((math.sqrt(radius**2-y*y)+.04, y, spring+r*math.sin(angle)))
-                material_name = "pisa-vein" if k in (1, 3, 5, 7) else "marble"
-                model.solid(material_name, points, [(0, 1, 2, 3)], turn, part="voussoirs-"+material_name)
-                if k in {0, 4, 8}:
-                    angle = (a+c)/2
-                    r = opening/2+.16
-                    y = r*math.cos(angle)
-                    z = spring+r*math.sin(angle)
-                    x = math.sqrt(radius**2-y*y)+.085
-                    model.box("marble",(x-.025,y-.066,z-.082),(x+.04,y+.066,z+.087),turn)
-            capital = turn @ Matrix.Rotation(math.pi / bays, 4, "Z")
-            model.frustum("marble", (radius-.18, 0), floor, spring, .33, .29, 24, capital)
-            model.frustum("marble", (radius-.18, 0), floor, floor+.35, .49, .34, 24, capital)
-            model.frustum("marble", (radius-.18, 0), spring-.26, spring+.12, .34, .53, 24, capital)
-            model.frustum("pisa-vein", (radius-.18,0), spring+.10,spring+.23,.53,.49,16,capital)
-            model.frustum("pisa-vein", (radius-.18, 0), floor+.33, floor+.4, .365, .355, 16, capital)
-            model.frustum("pisa-vein", (radius-.18, 0), spring-.34, spring-.25, .36, .35, 16, capital)
-        model.frustum("slate", (0, 0), z1 - .58, z1 - .45, radius + .09, radius + .09, 60, lean)
-        model.frustum("marbleshade", (0, 0), z1 - .3, z1 - .23, radius + .38, radius + .38, 60, lean)
-        for b in range(bays):
-            turn = lean @ Matrix.Rotation(b * math.tau / bays + .1, 4, "Z")
-            model.box("marble", (radius-.18, -.17, spring+.42), (radius+.18, .17, spring+.84), turn)
-    belfry = 10.4 + 6 * 6.15
-    model.frustum("marbleshade", (0, 0), belfry-.03, belfry+.27, 3.9, 3.9, 48, lean)
-    for b, radius_bell in enumerate((1.17, .94, .74, 1.03, .82, 1.12, .69)):
-        turn = lean @ Matrix.Rotation((b+.18)*math.tau/7, 4, "Z")
-        axis = 2.24 if b != 2 else 2.38
-        bell_base = belfry+1.75+.28*(b%3)
-        model.beam("pisa-timber", (axis,-1.18,belfry+4.84), (axis,1.18,belfry+4.84), .26, turn)
-        for axis_y in (-.81,.81):
-            model.box("bronze", (axis-.16,axis_y-.054,belfry+4.69),
-                      (axis+.16,axis_y+.054,belfry+4.96), turn)
-        rings = [(1.,0),(.88,.16),(.77,.41),(.59,.89),(.55,1.27),(.43,1.53),(.28,1.64),
-                 (.24,1.60),(.36,1.46),(.45,1.23),(.48,.86),(.65,.37),(.81,.13),(.89,0)]
-        profile = [[(axis+radius_bell*r*math.cos(a*math.tau/32),
-                     radius_bell*r*math.sin(a*math.tau/32),bell_base+radius_bell*h)
-                    for a in range(32)] for r,h in [*rings,rings[0]]]
-        for idx in range(len(rings)):
-            lathe_section(model, "bell-lip" if idx in {0,3,13} else "pisa-bell",
-                          (profile[idx],profile[idx+1]),turn)
-        head = bell_base+1.64*radius_bell
-        model.beam("bronze", (axis,0,head-.05), (axis,0,belfry+4.84), .18, turn)
-        model.beam("bronze", (axis,0,bell_base-.17), (axis,0,bell_base+radius_bell*.71), .102, turn)
-        sphere(model,"bell-lip",(axis,0,bell_base-.12),(.15,.15,.23),turn)
-    for b in range(32):
-        turn = lean @ Matrix.Rotation(b * math.tau / 32, 4, "Z")
-        model.frustum("marble", (7.12, 0), belfry, belfry + .91, .12, .09, 8, turn)
-        model.beam("marble", (7.12, -.71, belfry + .91), (7.12, .71, belfry + .91), .18, turn)
-    for part, rings in (
-        ("belfry", ((4.6, 0), (4.6, 5.9), (3.81, 5.9), (3.81, 0))),
-        ("cornice", ((4.85, 5.9), (4.85, 6.4), (3.15, 6.4), (3.81, 5.9))),
-        ("parapet", ((4.4, 6.4), (3.85, 7.3), (3.08, 7.3), (3.08, 6.4))),
+    for name,color,shadow,veins,blocks in (
+        ("pisa-stone","#d5cbb5","#877d72",.29,0),
+        ("pisa-trim","#e3d8bc","#9b8d7b",.36,0),
+        ("pisa-vein","#c4baa5","#786d65",.45,0),
+        ("pisa-green","#606b63","#444e45",.24,0),
+        ("pisa-recess","#8d806c","#5c5449",0,.71),
+        ("pisa-gallery","#9b8974","#605747",0,.58),
     ):
-        points = [(r*math.cos(a*math.tau/72), r*math.sin(a*math.tau/72), belfry+h) for r, h in rings for a in range(72)]
-        faces = [(level*72+a, level*72+(a+1)%72, ((level+1)%4)*72+(a+1)%72, ((level+1)%4)*72+a)
-                 for level in range(4) for a in range(72)]
-        model.solid("marble", points, faces, lean, smooth=True, part=part)
-    arch = [(-0.7, belfry + 0.6), (0.7, belfry + 0.6)] + [(0.7 * math.cos(math.pi * k / 10), belfry + 4.4 + 0.7 * math.sin(math.pi * k / 10)) for k in range(11)]
-    model.frustum("pisa-recess", (0,0), belfry+.20,belfry+.31,3.74,3.74,48,lean)
-    for dz,r,mat in ((5.85,4.68,"pisa-vein"),(6.10,4.84,"marble"),(6.37,4.49,"pisa-vein"),
-                     (7.10,3.96,"pisa-recess"),(7.24,3.90,"marble")):
-        ring = [[(rr*math.cos(k*math.tau/72),rr*math.sin(k*math.tau/72),belfry+height)
-                 for k in range(72)] for rr,height in ((r,dz),(r,dz+.091),(r-.13,dz+.091),(r-.13,dz),(r,dz))]
-        lathe_section(model, mat, ring,lean)
-    bells = Model()
-    for b in range(12):
-        turn = lean @ Matrix.Rotation(b * math.tau / 12, 4, "Z")
-        points = [(3.5, u, v) for u, v in arch] + [(5.0, u, v) for u, v in arch]
-        n = len(arch)
-        faces = [tuple(reversed(range(n))), tuple(range(n, 2 * n))] + [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
-        bells.solid("marble", points, faces, turn)
-        for side in (-1, 1):
-            model.frustum("marble", (4.55, side*.88), belfry+.35, belfry+4.46, .16, .124, 16, turn)
-            model.frustum("pisa-vein", (4.55, side*.88), belfry+4.31, belfry+4.49, .18, .19, 16, turn)
-            model.frustum("pisa-vein", (4.55, side*.88), belfry+.33, belfry+.54, .187, .161, 16, turn)
-        for k in range(8):
-            angle_a,angle_b = math.pi*(k+.06)/8,math.pi*(k+.94)/8
-            points = [(4.584,r*math.cos(a),belfry+4.4+r*math.sin(a))
-                      for r,a in ((.68,angle_a),(.68,angle_b),(.87,angle_b),(.87,angle_a))]
-            model.solid("pisa-vein" if k%2 else "marble", points, [(0,1,2,3)],turn)
-    objects = model.finish({"marble": .045, "coping": .04})
-    for name, cut in (("arcade", cutter), ("belfry", bells)):
-        tool = cut.finish({})["marble"]
-        tool.hide_render = True
-        mod = objects[name].modifiers.new("arches", "BOOLEAN")
-        assert isinstance(mod, bpy.types.BooleanModifier)
-        mod.operation = "DIFFERENCE"
-        mod.solver = "EXACT"
-        mod.object = tool
+        aged_masonry(name,color,shadow,grain=1.55,veins=veins,blocks=blocks,rough=.71)
+    material("pisa-bell","#6e4e39",rough=.35,metal=.53,vary=.24,grain=2.4)
+    material("bell-lip","#a57451",rough=.35,metal=.54,vary=.18)
+    material("pisa-timber","#635044",rough=.75,bands=.52,vary=.24,grain=1.7)
+    weather_surface("pisa-bell","#486355",1.83,.46,.039)
+    pisa_court(model)
+    for a,b,r0,r1,mat in ((-.11,.12,10.60,10.60,"pisa-vein"),(.12,.32,10.41,10.37,"pisa-trim"),
+                          (.32,.47,10.17,10.10,"pisa-green"),(.47,.77,10.04,9.92,"pisa-stone"),
+                          (.77,1.04,9.74,9.45,"pisa-trim")):
+        model.frustum(mat,(0,0),TOP+a,TOP+b,r0,r1,96)
+    tilt = Quaternion(Vector((1,1,0)).normalized(),math.radians(-13)).to_matrix().to_4x4()
+    tower = Matrix.Translation((0,0,TOP+.9)) @ tilt @ Matrix.Diagonal((1.32,1.32,.823,1))
+    # The four props meet actual column shafts and leave the door clear.
+    material("pisa-oak","#956c43",rough=.69,bands=.52,grain=1.1,vary=.31)
+    for i in range(4):
+        angle = (i+.70)*math.tau/16
+        column = tower @ Matrix.Rotation(angle,4,"Z")
+        model.box("pisa-oak",(7.23,-.26,3.71),(7.58,.26,4.84),column)
+        anchor = column @ Vector((7.49,0,4.29))
+        frame = Matrix.Rotation(math.atan2(anchor.y,anchor.x),4,"Z")
+        head = frame.inverted() @ anchor
+        model.box("pisa-oak",(13.56,-.30,TOP+.02),(15.6,.30,TOP+.28),frame)
+        toe = Vector((14.94,0,TOP+.27))
+        model.beam("pisa-oak",toe,head,.34,frame)
+        for begin in (.04,.87):
+            model.beam("bronze",toe.lerp(head,begin),toe.lerp(head,begin+.05),.388,frame)
+        model.beam("pisa-oak",(13.82,0,TOP+.26),toe.lerp(head,.22),.18,frame)
+    bands = (0.,10.15,16.57,22.95,29.23,35.39,41.44,47.36)
+    for j,(a,b) in enumerate(pairwise(bands)):
+        r = 7.27-.047*j
+        core = r-(.58 if j==0 else 1.73)
+        model.frustum("pisa-gallery" if j else "pisa-stone",(0,0),a-.56,b,
+                      core,core-.018,90,tower)
+        floor = a+(.74 if j==0 else .38)
+        arch_top = b-.50
+        pisa_arcade(model,tower,floor,arch_top,r,16 if j==0 else (27 if j<4 else 26),j)
+        model.frustum("pisa-stone",(0,0),a+.096,floor,r+.13,r+.13,96,tower)
+        for lo,hi,dr,mat in ((-.51,-.38,.080,"pisa-vein"),(-.38,-.24,.216,"pisa-trim"),
+                             (-.25,-.16,.235,"pisa-green"),(-.16,-.07,.278,"pisa-trim"),
+                             (-.08,.028,.248,"pisa-stone"),(.031,.119,.143,"pisa-vein")):
+            model.frustum(mat,(0,0),b+lo,b+hi,r+dr,r+dr,96,tower)
+    z = bands[-1]
+    model.frustum("pisa-gallery",(0,0),z-.1,z+.31,6.70,6.68,96,tower)
+    for i in range(38):
+        frame = tower @ Matrix.Rotation(i*math.tau/38,4,"Z")
+        model.frustum("pisa-trim",(6.64,0),z+.31,z+1.03,.103,.078,12,frame)
+        model.beam("pisa-vein",(6.64,-.57,z+1.04),(6.64,.57,z+1.04),.101,frame)
+    pisa_arcade(model,tower,z+.43,z+5.68,4.60,10,5)
+    for lo,hi,r0,r1,mat in ((.21,.46,4.71,4.71,"pisa-trim"),(5.65,5.82,4.60,4.78,"pisa-stone"),
+                            (5.81,6.01,4.78,4.84,"pisa-trim"),(6.01,6.11,4.82,4.79,"pisa-green"),
+                            (6.12,6.49,4.70,4.40,"pisa-trim"),(6.49,7.21,4.31,4.04,"pisa-stone"),
+                            (7.20,7.35,4.05,4.04,"pisa-trim")):
+        pisa_profile(model,mat,((r0,z+lo),(r1,z+hi),(r1-.48,z+hi),(r0-.48,z+lo),(r0,z+lo)),tower)
+    for i,r in enumerate((1.03,.88,.72,.98,.82,1.11,.60)):
+        anchor=.25+i*math.tau/7
+        frame=tower @ Matrix.Rotation(anchor,4,"Z")
+        x=2.58
+        start=z+1.41+.23*(i%3)
+        cross=z+4.56
+        model.beam("pisa-timber",(x,-1.47,cross),(x,1.47,cross),.207,frame)
+        model.beam("bronze",(x,0,start-.10),(x,0,cross),.116,frame)
+        profile=((1,0),(.89,.19),(.75,.40),(.59,.85),(.54,1.2),(.40,1.47),(.25,1.56),
+                 (.22,1.54),(.38,1.36),(.45,1.11),(.48,.83),(.67,.34),(.83,.10),(.87,0),(1,0))
+        rings = [[(x+scale*r*math.cos(k*math.tau/36),scale*r*math.sin(k*math.tau/36),start+h*r)
+                  for k in range(36)] for scale,h in profile]
+        for j,(first,last) in enumerate(pairwise(rings)):
+            lathe_section(model,"bell-lip" if j in (0,13) else "pisa-bell",(first,last),frame)
+        sphere(model,"pisa-bell",(x,0,start-.085),(.122,.122,.185),frame)
+    model.finish({"pisa-stone":.027,"pisa-trim":.024,"pisa-vein":.021})
 
 
 def date_palm(model: Model, x: float, y: float, size: float, angle: float) -> None:
@@ -1613,7 +2054,7 @@ def date_palm(model: Model, x: float, y: float, size: float, angle: float) -> No
             up = Vector((0,0,1))
             span = size * (.79 - .16*tier)
 
-            def rachis(t):
+            def rachis(t, span=span, out=out, up=up, tier=tier):
                 return crown + span * (out*t + up*((1.04+.54*tier)*t - 1.52*t*t))
 
             for i in range(12):
@@ -1651,56 +2092,114 @@ def sphinx_profile(rows, at):
 
 def sphinx_masonry(model, body, frame, rng):
     tones = ("sphinx-course-gold", "sphinx-course-warm", "sphinx-course-pale", "sphinx-course-gold")
-    layers = (.40, 1.14, 1.87, 2.55, 3.38, 4.32, 5.24, 6.13, 6.98, 7.84, 8.47)
+    layers = (.36,.92,1.62,2.23,2.88,3.52,4.21,4.86,5.54)
     for side in (-1, 1):
         for level, (floor, top) in enumerate(pairwise(layers)):
-            x = -17.3+level*.19
-            while x < 7.9:
-                end = min(8.06, x+rng.uniform(1.22, 3.12))
-                if end-x < .47:
+            x = -17.6+level*.22
+            while x < 6.2:
+                end = min(6.54, x+rng.uniform(1.48,3.52))
+                if end-x < .45:
                     break
-                start = x+.055
-                y_offset = rng.uniform(.055,.14)
+                offset = rng.uniform(.04,.16)
                 phase = rng.uniform(0,math.tau)
                 vertices = []
-                steps = 8
-                for row, v in enumerate((0,.11,.32,.66,.9,1)):
-                    for col in range(steps+1):
-                        t = col/steps
-                        xx = start+(end-.058-start)*t
-                        w,h,center = sphinx_profile(body, xx)
-                        z = floor+.031+(top-floor-.074)*v
-                        z += .045*math.sin(xx*.75+level*.34)+.021*math.sin(12*t+phase)
-                        a = math.asin(min(.999,max(-.885,(z-center)/h)))
-                        angle = a if side == 1 else math.pi-a
-                        layer = .054*math.sin(z*4.65+.19*math.cos(xx*.63))+.029*math.sin(z*7.8-xx*.49)
-                        texture = .022*math.sin(xx*2.8+angle*9)+.021*math.cos(angle*16-xx)
-                        y = w*math.cos(a)**.79*(1+layer+texture)
-                        roll = math.sin(v*math.pi)**.62 * math.sin(t*math.pi)**.41
-                        relief = .075+(.13+y_offset)*roll+.017*math.sin(t*16+phase)*roll
-                        if z >= center+h:
-                            relief = .015
-                        vertices.append((xx,side*(y+math.cos(a)*relief),min(z,center+h)+math.sin(a)*relief))
+                for v in (0,.13,.35,.65,.88,1):
+                    for col in range(9):
+                        t = col/8
+                        xx = x+.055+(end-x-.114)*t
+                        width,height,center = sphinx_profile(body,xx)
+                        z = floor+.035+(top-floor-.079)*v
+                        z += .07*math.sin(xx*.53+level*.63)+.034*math.sin(9*t+phase)
+                        angle = math.asin(min(.955,max(-.875,(z-center)/height)))
+                        theta = angle if side == 1 else math.pi-angle
+                        y = width*math.cos(angle)**.79*sphinx_body_ripple(xx,theta,z)
+                        roundover = math.sin(v*math.pi)**.54 * math.sin(t*math.pi)**.32
+                        relief = -.018+(.18+offset)*roundover+.029*math.cos(t*9+phase)
+                        vertices.append((xx,side*(y+relief),min(z,center+height*.955)))
                 faces = []
                 for row in range(5):
-                    for col in range(steps):
-                        a = row*(steps+1)+col
-                        face = (a,a+1,a+steps+2,a+steps+1)
-                        if abs(vertices[a][2]-vertices[a+steps+1][2]) < .018:
+                    for col in range(8):
+                        i = row*9+col
+                        face = (i,i+1,i+10,i+9)
+                        if vertices[i+9][2]-vertices[i][2] < .022:
                             continue
                         faces.append(face if side == -1 else tuple(reversed(face)))
                 if faces:
-                    model.solid(rng.choice(tones), vertices, faces, frame, smooth=True)
+                    model.solid(rng.choice(tones),vertices,faces,frame,smooth=True)
                 x = end
 
 
+def sphinx_body_ripple(x,theta,z):
+    sediment = .071*math.sin(z*4.5+.23*math.cos(x*.68))+.039*math.sin(z*6.8-x*.29)
+    chips = .013*math.sin(x*3.13+theta*9)+.018*math.cos(theta*14-x*1.21)
+    return 1+sediment+chips
+
+
+def sphinx_surface(name, *, sand=False, intensity=.55):
+    tree = MATERIALS[name].node_tree
+    assert tree is not None
+    nodes = tree.nodes
+    surface = next(node for node in nodes if node.type == "BSDF_PRINCIPLED")
+    coords = next(node for node in nodes if node.type == "TEX_COORD")
+    wave = nodes.new("ShaderNodeTexWave")
+    assert isinstance(wave, bpy.types.ShaderNodeTexWave) and wave.inputs and wave.outputs
+    wave.wave_type = "BANDS"
+    wave.bands_direction = "X" if sand else "Z"
+    socket(wave.inputs, "Scale").default_value = .74 if sand else 1.05
+    socket(wave.inputs, "Distortion").default_value = 13.7 if sand else 4.90
+    socket(wave.inputs, "Detail").default_value = 3.2 if sand else 4.1
+    socket(wave.inputs, "Detail Scale").default_value = .48 if sand else .86
+    stretch = nodes.new("ShaderNodeVectorMath")
+    assert isinstance(stretch, bpy.types.ShaderNodeVectorMath) and stretch.inputs and stretch.outputs
+    stretch.operation = "MULTIPLY"
+    socket(stretch.inputs, "Vector_001").default_value = (1.13,.22,.18) if sand else (.30,.27,1)
+    tree.links.new(coords.outputs["Object"],stretch.inputs[0])
+    tree.links.new(stretch.outputs[0],wave.inputs["Vector"])
+    colors = nodes.new("ShaderNodeValToRGB")
+    assert isinstance(colors, bpy.types.ShaderNodeValToRGB) and colors.color_ramp and colors.inputs and colors.outputs
+    ramp = colors.color_ramp
+    ramp.elements[0].position = .06
+    ramp.elements[0].color = (.59,.44,.30,1) if not sand else (.76,.63,.43,1)
+    ramp.elements[1].position = .73
+    ramp.elements[1].color = (1.0,.93,.79,1)
+    ramp.elements.new(.34).color = (.89,.76,.60,1)
+    tree.links.new(socket(wave.outputs, "Fac"),colors.inputs[0])
+    layer = nodes.new("ShaderNodeMixRGB")
+    assert isinstance(layer, bpy.types.ShaderNodeMixRGB) and layer.inputs and layer.outputs
+    layer.blend_type = "MULTIPLY"
+    dry = nodes.new("ShaderNodeTexNoise")
+    socket(dry.inputs, "Scale").default_value = .44 if sand else .67
+    socket(dry.inputs, "Detail").default_value = 4.0
+    tree.links.new(coords.outputs["Object"],dry.inputs["Vector"])
+    discontinuity = nodes.new("ShaderNodeMapRange")
+    socket(discontinuity.inputs, "From Min").default_value = .24
+    socket(discontinuity.inputs, "From Max").default_value = .69
+    socket(discontinuity.inputs, "To Min").default_value = intensity*.18
+    socket(discontinuity.inputs, "To Max").default_value = intensity
+    tree.links.new(dry.outputs["Fac"],discontinuity.inputs["Value"])
+    tree.links.new(discontinuity.outputs[0],layer.inputs[0])
+    assert surface.inputs and surface.inputs["Base Color"].links and surface.inputs["Normal"].links
+    base = surface.inputs["Base Color"].links[0].from_socket
+    normal = surface.inputs["Normal"].links[0].from_socket
+    assert base is not None and normal is not None
+    tree.links.new(base, layer.inputs[1])
+    tree.links.new(colors.outputs["Color"],layer.inputs[2])
+    tree.links.new(layer.outputs[0],surface.inputs["Base Color"])
+    grooves = nodes.new("ShaderNodeBump")
+    socket(grooves.inputs, "Strength").default_value = .22 if sand else .33*intensity
+    socket(grooves.inputs, "Distance").default_value = .077 if sand else .093*intensity
+    tree.links.new(normal, grooves.inputs["Normal"])
+    tree.links.new(socket(wave.outputs, "Fac"),grooves.inputs["Height"])
+    tree.links.new(grooves.outputs[0],surface.inputs["Normal"])
+
+
 def sphinx_cloth(model, frame):
-    crown = ((5.9,.83,2.03,2.64),(6.6,.62,2.06,3.44),(8.25,.45,2.18,3.32),(10.03,.29,2.57,2.98),
-             (12.0,.11,2.79,2.93),(14.33,.03,2.92,3.05),(15.81,-.19,2.71,2.86),
-             (16.9,-.33,2.34,2.36),(17.24,-.39,1.56,1.75),(17.48,-.39,.13,.15))
-    lapel = ((6.1,.96,3.04,.79,.59),(6.59,1.06,3.1,.92,.72),(8.1,1.12,3.06,.93,.79),
-             (10.04,1.12,2.84,1.05,.81),(12.29,.98,2.6,1.34,.76),(13.68,.95,2.49,1.55,.7),
-             (14.64,.84,2.03,1.51,.54),(15.39,.66,1.87,1.28,.38))
+    crown = ((5.9,.51,1.96,2.84),(6.7,.33,2.18,3.55),(8.25,.22,2.25,3.43),(10.03,.19,2.54,3.12),
+             (12.0,.10,2.73,2.89),(14.31,.02,2.84,2.92),(15.73,-.14,2.68,2.79),
+             (16.51,-.29,2.24,2.33),(17.02,-.43,1.57,1.55),(17.37,-.53,.59,.56),(17.47,-.55,.08,.07))
+    lapel = ((6.22,.96,3.12,.57,.62),(6.71,1.22,3.18,.93,.65),(8.1,1.29,3.00,.98,.70),
+             (10.04,1.28,2.79,1.12,.74),(12.29,1.10,2.64,1.25,.67),(13.69,.93,2.48,1.43,.66),
+             (14.64,.84,2.07,1.40,.52),(15.39,.66,1.86,1.25,.34))
     stripes = ("sphinx-nemes-honey", "sphinx-nemes-shadow", "sphinx-nemes-gold")
 
     def banded(profile, side):
@@ -1710,14 +2209,16 @@ def sphinx_cloth(model, frame):
             rings = []
             for v in (0,.10,.28,.52,.74,.90,1):
                 base_height = start+(stop-start)*(band+v)/bands
-                ridge = .165*math.sin(math.pi*v)**.58
+                ridge = .095*math.sin(math.pi*v)**.58
                 ring = []
                 for k in range(steps):
                     a = k*math.tau/steps
-                    h = base_height+.14*math.cos(a)*math.sin((base_height-start)/(stop-start)*math.pi)
+                    h = base_height+(.29 if side else .22)*math.cos(a)*math.sin((base_height-start)/(stop-start)*math.pi)
                     if side:
                         x,y,depth,width = sphinx_profile(profile, h)
-                        ring.append((x+(depth+ridge)*math.cos(a), side*y+(width+.68*ridge)*math.sin(a), h))
+                        c,d = math.cos(a),math.sin(a)
+                        ring.append((x+(depth+ridge)*math.copysign(abs(c)**.65,c),
+                                     side*y+(width+.57*ridge)*math.copysign(abs(d)**.72,d),h))
                     else:
                         x,depth,width = sphinx_profile(profile,h)
                         ring.append((x+(depth+ridge)*math.cos(a)*(1-.1*math.sin(a)),
@@ -1735,7 +2236,7 @@ def sphinx_cloth(model, frame):
                 faces.append(tuple(range((len(rings)-1)*steps,len(rings)*steps)))
             if band == 0:
                 faces.append(tuple(reversed(range(steps))))
-            model.solid(paint,sum(rings,[]),faces,frame,smooth=True)
+            model.solid(paint,[point for ring in rings for point in ring],faces,frame,smooth=True)
 
     banded(crown,0)
     for side in (-1,1):
@@ -1743,125 +2244,213 @@ def sphinx_cloth(model, frame):
 
 
 def sphinx_face(model, frame):
-    profile = ((7.8,1.16,.83,1.14),(9.38,1.62,1.50,1.42),(10.18,1.94,1.73,1.65),
-               (10.89,1.89,1.78,1.80),(11.63,1.73,1.84,1.95),(12.42,1.63,1.89,2.11),
-               (13.25,1.55,1.82,2.19),(14.34,1.58,1.92,2.16),(15.49,1.57,1.78,1.89))
+    profile = ((8.0,1.51,.86,1.14),(9.42,1.66,1.18,1.37),(10.03,1.98,1.60,1.59),
+               (10.54,2.13,1.78,1.78),(11.23,2.04,1.88,1.93),(11.94,1.90,1.97,2.08),
+               (12.63,1.77,2.02,2.20),(13.36,1.70,1.95,2.24),(14.02,1.72,1.98,2.19),
+               (14.82,1.67,1.96,2.09),(15.44,1.54,1.78,1.85))
     stone = "sphinx-face-stone"
 
-    def relief(h,y):
-        def shape(z,w,width,spread,depth):
-            return depth*math.exp(-((h-z)/width)**2-((y-w)/spread)**2)
+    def hmouth(y):
+        return 11.235+.046*math.cos(y*5.2)-.052*(abs(y)/1.13)**1.5
 
-        cheek = sum(shape(12.64,side*1.17,.60,.54,.29) for side in (-1,1))
-        brow = sum(shape(13.68,side*.89,.20,.66,.26) for side in (-1,1))
-        eyes = sum(shape(13.28,side*.93,.25,.51,-.25) for side in (-1,1))
-        nose = shape(13.11,0,.70,.31,.47)+shape(12.64,0,.30,.40,.56)
-        nose += sum(shape(12.47,side*.34,.19,.19,.26) for side in (-1,1))
-        nose += sum(shape(12.34,side*.27,.098,.124,-.20) for side in (-1,1))
-        mouth_line = 11.13+.090*math.exp(-(y/.31)**2)-.047*(abs(y)/.95)**2
-        lips = shape(mouth_line+.15,0,.16,.68,.19)+shape(mouth_line-.16,0,.18,.69,.24)
-        lips += shape(mouth_line,0,.062,.78,-.15)
-        chin = shape(10.33,0,.37,.86,.20)+shape(11.92,0,.22,.23,-.10)
-        return cheek+brow+eyes+nose+lips+chin
+    def relief(h,y):
+        def arch(z,w,height,width,depth):
+            return depth*math.exp(-((h-z)/height)**2-((y-w)/width)**2)
+
+        cheekbones = arch(12.74,1.23,.48,.50,.33)+arch(12.69,-1.20,.55,.54,.30)
+        temples = arch(13.57,1.62,.45,.29,-.16)+arch(13.59,-1.63,.42,.32,-.16)
+        brows = arch(13.88,.88,.26,.61,.27)+arch(13.86,-.91,.28,.64,.25)
+        sockets = arch(13.38,.88,.41,.49,-.32)+arch(13.39,-.90,.39,.50,-.31)
+        bridge = arch(13.48,0,.69,.28,.41)+arch(12.96,0,.60,.30,.52)
+        tip = arch(12.52,.024,.29,.42,.68)
+        nose_wings = arch(12.35,.35,.18,.19,.25)+arch(12.34,-.35,.20,.19,.24)
+        nostrils = arch(12.23,.275,.079,.113,-.24)+arch(12.23,-.269,.075,.114,-.25)
+        cheek_cut = arch(11.83,1.13,.53,.23,-.105)+arch(11.81,-1.17,.56,.27,-.099)
+        lip_h = hmouth(y)
+        mouth = arch(lip_h+.110,0,.15,.93,.236)+arch(lip_h-.154,0,.21,.92,.246)
+        mouth += arch(lip_h,0,.071,1.03,-.27)
+        chin = arch(10.52,0,.30,.82,.25)+arch(11.75,0,.35,.24,-.087)
+        return cheekbones+temples+brows+sockets+bridge+tip+nose_wings+nostrils+cheek_cut+mouth+chin
 
     def point(h,t):
-        x, rx, ry = sphinx_profile(profile,h)
-        y = ry*math.sin(t)
+        x, depth, width = sphinx_profile(profile,h)
+        y = width*math.sin(t)
         c = math.cos(t)
-        grains = .025*math.cos(h*12+t*7)+.018*math.cos(h*4.47+math.sin(t*9))
-        return (x+(rx+grains)*c+max(0,c)**1.55*(.23+relief(h,y)),y,h)
+        erosion = .027*math.cos(h*8+t*7)+.023*math.cos(h*5.62+math.sin(t*9))
+        return (x+(depth+erosion)*c+max(0,c)**1.44*(.28+relief(h,y)),y,h)
 
     def front(y,h,offset=0):
-        _,_,ry = sphinx_profile(profile,h)
-        x,_,_ = point(h,math.asin(y/ry))
+        _,_,width = sphinx_profile(profile,h)
+        x,_,_ = point(h,math.asin(y/width))
         return x+offset,y,h
 
-    neck = ((5.54,1.09,2.5,2.7),(6.6,1.16,2.2,2.4),(7.45,1.37,1.98,2.0),
-            (8.52,1.61,1.68,1.53),(9.45,1.87,1.5,1.43),(10.22,1.80,1.48,1.54))
+    neck = ((5.55,.78,2.31,2.43),(6.61,.94,2.12,2.24),(7.57,1.21,1.81,1.81),
+            (8.63,1.58,1.50,1.42),(9.55,1.84,1.54,1.40),(10.25,1.84,1.51,1.50))
     model.loft(stone,[[(x+d*math.cos(a),w*math.sin(a),h)
-                       for a in (k*math.tau/64 for k in range(64))]
-                      for h,x,d,w in neck],frame)
-    rings = [[point(7.81+(15.48-7.81)*j/88,k*math.tau/120) for k in range(120)] for j in range(89)]
+                      for a in (k*math.tau/72 for k in range(72))] for h,x,d,w in neck],frame)
+    rings = [[point(8.0+7.437*j/104,k*math.tau/148) for k in range(148)] for j in range(105)]
     model.loft(stone,rings,frame)
 
     for side in (-1,1):
-        sphere(model,stone,(1.62,side*2.14,12.56),(.42,.19,.73),frame)
-        sphere(model,"sphinx-engraving",(1.90,side*2.234,12.62),(.112,.048,.41),frame)
-        lids = []
+        sphere(model,stone,(1.72,side*2.17,12.66),(.36,.22,.72),frame)
+        sphere(model,"sphinx-engraving",(1.98,side*2.29,12.68),(.105,.048,.41),frame)
+        bulge,faces = [],[]
+        for row in range(7):
+            v = row/6
+            for col in range(25):
+                t = col/24
+                y = side*(.31+1.29*t)
+                mid = 13.40+.075*t
+                size = math.sin(math.pi*t)**.78
+                h = mid + (-.216+.559*v)*size
+                bulge.append(front(y,h,.029+.105*size*math.sin(math.pi*v)))
+                if row and col:
+                    i = row*25+col
+                    f = (i-26,i-25,i,i-1)
+                    faces.append(f if side==1 else tuple(reversed(f)))
+        model.solid("sphinx-eye-stone",bulge,faces,frame,smooth=True)
         for sign in (-1,1):
             sections = []
-            for i in range(15):
-                t = i/14
-                y = side*(.416+1.17*t)
-                h = 13.27+.105*t+sign*(.135 if sign==1 else .094)*math.sin(math.pi*t)
-                width = .035+.044*math.sin(math.pi*t)
-                p = front(y,h,.028)
-                sections.append((p,width,width*.68))
+            shade = []
+            for i in range(21):
+                t = i/20
+                y = side*(.28+1.39*t)
+                mid = 13.40+.076*t
+                h = mid + (.344 if sign==1 else -.222)*math.sin(math.pi*t)**.90
+                width = .032+.055*math.sin(math.pi*t)
+                sections.append((front(y,h,.053),width,width*.73))
+                shade.append((front(y,h+(-.069 if sign==1 else .041),.060),width*.51,width*.51))
             sculpted_tube(model,stone,sections,frame)
-            lids.append([p for p,_,_ in sections])
-        outline = [*lids[0],*reversed(lids[1])]
-        lower = [front(y,h,.038) for _,y,h in outline]
-        model.solid("sphinx-engraving",lower,[tuple(range(len(lower)))],frame,smooth=True)
-        crease = []
-        for i in range(12):
-            t = i/11
-            y = side*(.49+1.02*t)
-            h = 13.28+.092*t+.181*math.sin(math.pi*t)
-            width = .028*(.31+.69*math.sin(math.pi*t))
-            crease.append((front(y,h,.025),width,width*.90))
-        sculpted_tube(model,"sphinx-engraving",crease,frame)
-        iris = front(side*.92,13.33,.047)
-        sphere(model,"sphinx-nemes-gold",iris,(.038,.105,.067),frame)
-        nostril = front(side*.255,12.355,.034)
-        sphere(model,"sphinx-engraving",nostril,(.038,.12,.051),frame)
+            sculpted_tube(model,"sphinx-engraving",shade,frame)
+        iris = front(side*.870,13.481,.146)
+        sphere(model,"sphinx-iris",iris,(.041,.13,.151),frame)
+        sphere(model,"sphinx-engraving",(iris[0]+.034,iris[1]-.010,iris[2]-.008),(.022,.061,.074),frame)
+        nostril = front(side*.276,12.232,.041)
+        sphere(model,"sphinx-engraving",nostril,(.045,.117,.061),frame)
 
     mouth = []
-    for i in range(21):
-        y = -.87+1.74*i/20
-        h = 11.13+.09*math.exp(-(y/.31)**2)-.047*(abs(y)/.95)**2
-        width = .028*(.35+.65*math.sin(math.pi*i/20))
-        mouth.append((front(y,h,.022),width,width*.8))
+    for i in range(31):
+        t = i/30
+        y = -1.065+2.13*t
+        width = .029+.021*math.sin(t*math.pi)**1.33
+        mouth.append((front(y,hmouth(y),.022),width,width*.78))
     sculpted_tube(model,"sphinx-engraving",mouth,frame)
 
-    rim = [(2.72+.95*math.cos(a),2.34*math.sin(a),15.11+.27*math.cos(a))
+    rim = [(2.84+1.14*math.cos(a),2.35*math.sin(a),15.09+.25*math.cos(a))
            for a in (j*math.pi/24-math.pi/2 for j in range(25))]
     for a,b in pairwise(rim):
-        model.beam("sphinx-nemes-gold",a,b,.20,frame)
+        model.beam("sphinx-nemes-shadow",a,b,.21,frame)
     # The hood flares from the brow and cups the rising body of the uraeus.
-    hood = ((15.28,3.50,.08,.09),(15.61,3.67,.15,.13),(15.95,3.70,.43,.13),
-            (16.25,3.63,.47,.19),(16.53,3.54,.31,.21),(16.74,3.51,.12,.17))
+    hood = ((15.26,3.68,.082,.13),(15.57,3.87,.24,.14),(15.96,4.0,.51,.15),
+            (16.27,3.94,.57,.17),(16.61,3.83,.405,.22),(16.88,3.71,.225,.19),(17.03,3.71,.11,.15))
     model.loft("sphinx-nemes-gold", [[(x+d*math.cos(a),r*math.sin(a),h)
                  for a in (j*math.tau/36 for j in range(36))] for h,x,r,d in hood],frame)
-    sculpted_tube(model,stone,[((3.64,0,15.12),.088,.065),((3.82,0,15.60),.104,.083),
-                               ((3.91,0,16.08),.132,.103),((3.83,0,16.51),.137,.13),
-                               ((3.67,0,16.84),.155,.14),((3.83,0,16.99),.12,.13)],frame)
+    sculpted_tube(model,stone,[((3.79,0,15.18),.094,.070),((4.02,0,15.61),.119,.096),
+                               ((4.22,0,16.08),.143,.107),((4.17,0,16.59),.155,.131),
+                               ((4.06,0,16.90),.170,.15),((4.16,0,17.08),.142,.14),
+                               ((4.32,0,17.12),.091,.106)],frame)
     for side in (-1,1):
-        sphere(model,"sphinx-engraving",(3.80,side*.124,16.89),(.058,.022,.046),frame)
+        sphere(model,"sphinx-engraving",(4.17,side*.134,17.093),(.055,.035,.049),frame)
         for j in range(5):
-            h = 15.79+.15*j
-            y = side*(.27+.08*math.sin(math.pi*j/4))
-            model.beam("sphinx-nemes-shadow",(3.78,side*.16,h-.062),(3.77,y,h+.075),.088,frame)
+            h = 15.82+.163*j
+            y = side*(.35+.10*math.sin(math.pi*j/4))
+            model.beam("sphinx-nemes-shadow",(4.12,side*.181,h-.072),(4.08,y,h+.053),.093,frame)
+
+
+def sphinx_enclosure(model):
+    rng = random.Random(327)
+    # Collapsed enclosure walls enclose three sides of the old excavation.
+    for x,y,length,yaw,courses in (
+        (-16.6,-8.9,17.8,math.pi/2,4),(-15.9,7.6,8.7,math.pi/2,3),(-17.2,15.3,5.7,math.pi/2,2),
+        (-9.2,-12.25,14.25,0,3),(6.65,-12.18,13.2,0,3),(11.2,12.1,8.1,0,2),
+        (-12.6,12.1,10.4,0,3),(-1.5,11.7,8.4,0,2),
+    ):
+        frame = Matrix.Translation((x,y,TOP)) @ Matrix.Rotation(yaw,4,"Z")
+        for course in range(courses):
+            start = -length/2+.31*course+rng.uniform(0,.47)
+            while start < length/2-.66:
+                end = min(start+rng.uniform(1.03,2.48),length/2-.18*course)
+                if end-start < .56:
+                    break
+                if rng.random() > .19+.13*course:
+                    width = 1.22-.16*course+rng.uniform(-.16,.18)
+                    height = .56+rng.uniform(-.12,.12)
+                    lo = (start,-width/2+rng.uniform(-.085,.05),course*.48-.074)
+                    hi = (end,width/2+rng.uniform(-.07,.052),course*.48+height)
+                    dressed_stone(model,rng.choice(("sphinx-ruin","sphinx-course-warm","sphinx-course-pale")),lo,hi,frame,rng)
+                start = end+rng.uniform(.052,.15)
+    for x,y,direction in ((-13.7,-11.0,-.37),(-15.5,11.3,.58),(8.0,11.25,-.18),(9.3,-13.0,-.41),(14.1,10.7,.59)):
+        frame = Matrix.Translation((x,y,TOP)) @ Matrix.Rotation(direction,4,"Z")
+        for _ in range(17):
+            px,py = rng.uniform(-2.10,2.10),rng.uniform(-1.65,1.65)
+            w,d = rng.uniform(.28,.86),rng.uniform(.24,.60)
+            height = rng.uniform(.09,.28)
+            dressed_stone(model,rng.choice(("sphinx-ruin","sphinx-course-gold","sphinx-course-pale")),
+                          (px-w,py-d,-.07),(px+w,py+d,height),frame,rng)
+    # Remains of the enclosure's processional entrance and fallen lintel.
+    for x,y,width,height,yaw in ((10.65,-11.54,1.03,2.92,.018),(10.90,-7.95,1.02,1.68,-.06),
+                                   (-13.65,-12.63,.94,2.43,.09),(-11.17,11.58,1.18,1.95,.06)):
+        frame = Matrix.Translation((x,y,TOP)) @ Matrix.Rotation(yaw,4,"Z")
+        dressed_stone(model,"sphinx-ruin",(-width,-width,-.06),(width,width,.37),frame,rng)
+        for i in range(round(height/.48)):
+            z = i*.445+.32
+            w = width*(.77-.031*i)
+            dressed_stone(model,("sphinx-ruin","sphinx-course-warm","sphinx-course-pale")[i%3],
+                          (-w,-w,z),(w,w,z+.45+rng.uniform(-.07,.08)),frame,rng)
+        if height > 2.7:
+            dressed_stone(model,"sphinx-course-pale",(-.83,-.88,2.89),(.81,.87,3.12),frame,rng)
+            for level in range(3):
+                z = 1.91+level*.27
+                for band in range(4):
+                    yy = -.50+band*.28
+                    model.beam("sphinx-engraving",(.70,yy,z),(.71,yy+.059,z+.14),.047,frame)
+    for i in range(5):
+        y = -11.05+i*.49
+        dressed_stone(model,"sphinx-course-pale",(11.44,y,TOP-.085),(13.91,y+.43,TOP+.09),IDENTITY,rng)
+    lintel = Matrix.Translation((15.30,-11.38,TOP+.19)) @ Matrix.Rotation(.54,4,"Z") @ Matrix.Rotation(.21,4,"Y")
+    dressed_stone(model,"sphinx-ruin",(-1.42,-.58,-.26),(1.46,.59,.36),lintel,rng)
+    for i in range(7):
+        x = -1.1+i*.31
+        model.beam("sphinx-engraving",(x,.59,-.055),(x+.044,.603,.17),.055,lintel)
+    # Windblown drifts collect at wall gaps and feather out onto the yard.
+    for cx,cy,rx,ry,h in ((-14,-10.4,6.1,2.8,.51),(-15,11.9,5.8,3.2,.68),
+                            (10,-12.45,5.6,2.68,.39),(11.8,11.85,4.4,3.0,.40),(1.9,15.0,5.1,2.6,.45)):
+        rings = []
+        for j in range(12):
+            t = j/11
+            ring = []
+            for i in range(40):
+                a = math.tau*i/40
+                wobble = 1+.11*math.sin(a*3+cy)+.045*math.cos(a*5)
+                r = (1-t*.984)*wobble
+                point = (cx+rx*r*math.cos(a),cy+ry*r*math.sin(a),TOP-.03+h*math.sin(t*math.pi/2))
+                ring.append(point)
+            rings.append(ring)
+        model.loft("sphinx-sand",rings)
 
 
 def sphinx(model: Model) -> None:
-    material("sphinx-limestone", "#caa878", rough=.82, vary=.23, grain=.81, bands=.57)
-    material("sphinx-bedding", "#a48158", rough=.85, vary=.28, grain=1.08, bands=.65)
-    weather_surface("sphinx-limestone", "#a47c53", .75, .51, .19)
-    weather_surface("sphinx-bedding", "#80624a", 1.04, .35, .15)
-    for name, color, weather, variation in (
-        ("sphinx-sand", "#e3b970", "#c89758", .20),
-        ("sphinx-course-gold", "#be9258", "#947044", .22),
-        ("sphinx-course-warm", "#b48957", "#907048", .22),
-        ("sphinx-course-pale", "#cda470", "#a47e53", .19),
-        ("sphinx-nemes-gold", "#c9a36a", "#a77c4c", .19),
-        ("sphinx-nemes-honey", "#d5ae72", "#b88d59", .18),
-        ("sphinx-nemes-shadow", "#a67b49", "#876443", .21),
-        ("sphinx-face-stone", "#cca671", "#a77d52", .15),
-        ("sphinx-engraving", "#806044", "#77553c", .17),
+    for name,color,weather,variation,stripes in (
+        ("sphinx-limestone","#c89658","#9e572f",.28,.59),
+        ("sphinx-bedding","#a06b3f","#754029",.33,.52),
+        ("sphinx-sand","#dfb675","#be8b4b",.29,.48),
+        ("sphinx-course-gold","#be8a4b","#96582f",.29,.65),
+        ("sphinx-course-warm","#a77243","#845330",.27,.73),
+        ("sphinx-course-pale","#cba16a","#a46838",.27,.62),
+        ("sphinx-nemes-gold","#cca16b","#a36a48",.22,.32),
+        ("sphinx-nemes-honey","#d8ac68","#ad7448",.20,.24),
+        ("sphinx-nemes-shadow","#826645","#694c35",.26,.34),
+        ("sphinx-face-stone","#d4a46a","#9c5840",.17,.16),
+        ("sphinx-engraving","#71513a","#74462c",.15,.32),
+        ("sphinx-eye-stone","#d6b385","#b27852",.12,.12),
+        ("sphinx-iris","#a87946","#874c30",.12,.19),
+        ("sphinx-ruin","#ad855b","#805739",.33,.63),
     ):
-        material(name,color,rough=.79,vary=variation,grain=1.43,bands=.26)
-        weather_surface(name,weather,1.72,.38,.07)
+        material(name,color,rough=.79,vary=variation,grain=1.64,bands=.24)
+        weather_surface(name,weather,.91,.62,.13 if stripes>.40 else .046)
+        sphinx_surface(name,sand=name=="sphinx-sand",intensity=stripes)
     plinth(model, 23, "sphinx-sand", base=SPHINX_BASE)
+    sphinx_enclosure(model)
     desert = random.Random(54)
     for i in range(120):
         x,y = desert.uniform(-21,21),desert.uniform(-21,21)
@@ -1907,13 +2496,17 @@ def sphinx(model: Model) -> None:
             a = k*math.tau/148
             v = max(-.88,math.sin(a))
             elevation = z+v*h
-            layer = .054*math.sin(elevation*4.65+.19*math.cos(x*.63))+.029*math.sin(elevation*7.8-x*.49)
-            texture = .022*math.sin(x*2.8+a*9)+.021*math.cos(a*16-x)
-            y = w*math.copysign(abs(math.cos(a))**.79,math.cos(a))*(1+layer+texture)
+            y = w*math.copysign(abs(math.cos(a))**.79,math.cos(a))*sphinx_body_ripple(x,a,elevation)
             ring.append((x,y,max(.36,elevation)))
         rings.append(ring)
     model.loft("sphinx-limestone", rings, m)
-    sphinx_masonry(model, body, m, rng)
+    sphinx_masonry(model,body,m,rng)
+    for side in (-1,1):
+        tail = [((-16.64,side*2.04,1.28),.30,.31),((-16.18,side*3.33,.97),.29,.29),
+                ((-15.17,side*4.23,.69),.26,.28),((-13.43,side*4.68,.63),.22,.22),
+                ((-11.77,side*4.70,.62),.19,.19),((-10.62,side*4.52,.68),.18,.16)]
+        if side == 1:
+            sculpted_tube(model,"sphinx-limestone",tail,m)
     for side in (-1, 1):
         # Lower patchwork follows the flank and the forward reach of each paw.
         for j in range(18):
@@ -1939,7 +2532,9 @@ def sphinx(model: Model) -> None:
             edge = y+side*(1.58+.19*math.sin(j*.49))
             dressed_stone(model, rng.choice(("courses","sphinx-limestone","sphinx-limestone")),
                           (x,edge-.42,.43), (x+1.09,edge+.35,1.09+.18*math.sin(j*.76)),m,chips)
-    head = m @ Matrix.Translation((5.04,0,1.44)) @ Matrix.Rotation(.38,4,"Z") @ Matrix.Diagonal((1.02,1.16,.89,1))
+    head = (m @ Matrix.Translation((5.04,0,1.44)) @ Matrix.Rotation(.29,4,"Z")
+            @ Matrix.Diagonal((1.12,1.15,.89,1)) @ Matrix.Translation((0,0,12))
+            @ Matrix.Rotation(-.09,4,"Y") @ Matrix.Translation((0,0,-12)))
     sphinx_cloth(model,head)
     sphinx_face(model,head)
     stele_frame = m @ Matrix.Translation((1.71,0,0)) @ Matrix.Diagonal((.75,.88,.80,1))
@@ -1960,30 +2555,43 @@ def sphinx(model: Model) -> None:
             y = side * (5.80 + .16 * math.sin(j))
             dressed_stone(model, "sphinx-limestone", (x,y-.74,-.22),
                           (x+rng.uniform(1.48,2.31),y+.56,rng.uniform(.11,.35)), m, rng)
-    model.finish({"courses": .1, "limestone": .25, "headdress": .2, "face": .16, "bedrock": .19,
-                  "sphinx-limestone": .14, "sphinx-bedding": .09})
+    model.finish({"courses": .10, "bedrock": .19, "sphinx-limestone": .13,
+                  "sphinx-bedding": .09, "sphinx-ruin": .10})
 
 
 def pyramid(model: Model) -> None:
     stone = ("maya-limestone", "maya-cool-stone", "maya-warm-stone")
     for name, colour, mineral, relief in (
-        (stone[0], "#b8b8aa", "#8f906f", .063),
-        (stone[1], "#a3a69e", "#787e6b", .077),
-        (stone[2], "#b9ab94", "#95836a", .084),
-        ("maya-ledge", "#c6c3b1", "#929378", .061),
-        ("maya-mortar", "#807d6d", "#686d54", .092),
-        ("maya-roof", "#8e8f87", "#686e5c", .062),
-        ("maya-plinth", "#8c8c7e", "#717469", .071),
-        ("maya-step-face", "#a3a296", "#828473", .047),
-        ("maya-patina", "#8c8a68", "#6c7451", .056),
+        (stone[0], "#b5a78b", "#6d6850", .112),
+        (stone[1], "#918f75", "#4c5941", .102),
+        (stone[2], "#c1a47b", "#8a5e45", .099),
+        ("maya-ledge", "#cabb99", "#747350", .099),
+        ("maya-mortar", "#756752", "#505740", .091),
+        ("maya-roof", "#a39474", "#586343", .108),
+        ("maya-step-face", "#ab9b80", "#706950", .083),
+        ("maya-patina", "#848658", "#40523a", .092),
+        ("maya-jade", "#3c9597", "#767044", .069),
+        ("maya-cinnabar", "#ba593b", "#784839", .085),
+        ("maya-ochre", "#cf9a49", "#7e6747", .082),
+        ("maya-silt", "#908063", "#6b6745", .15),
+        ("maya-moss", "#536339", "#404732", .065),
+        ("maya-lichen", "#95975e", "#5e7042", .067),
     ):
-        material(name, colour, rough=.87, vary=.27, grain=1.65)
-        weather_surface(name, mineral, 1.42, .62, relief)
-    material("maya-reed", "#778548", rough=.85, vary=.37, grain=3.1)
+        material(name, colour, rough=.87, vary=.32, grain=2.45)
+        weather_surface(name, mineral, .81, .69, relief)
+    for name, colour in (
+        ("maya-reed", "#879548"), ("maya-wood", "#6a5134"),
+        ("maya-frond", "#537630"), ("maya-flush", "#849345"),
+        ("maya-underleaf", "#3c5e36"), ("maya-bromeliad", "#974f45"),
+    ):
+        material(name, colour, rough=.79, vary=.32, grain=3.8)
     lawn = TOP-.92
-    ground_texture("lawn")
-    model.box("maya-plinth", (-23,-23,0),(23,23,lawn-.19))
-    model.box("lawn", (-22.70,-22.70,lawn-.25),(22.70,22.70,lawn))
+    plinth(model,23,"lawn",top=lawn)
+    model.box("maya-silt", (-19.92,-19.92,lawn-.091),(19.92,19.92,lawn+.031))
+    for face in range(4):
+        turn = Matrix.Rotation(math.pi*face/2, 4, "Z")
+        model.prism("maya-silt", [(19.65,-3.48),(21.91,-3.36),(22.68,-3.66),
+                    (22.68,3.59),(21.87,3.12),(19.65,3.47)], lawn-.02,lawn+.048,turn)
     for face in range(4):
         turn = Matrix.Rotation(math.pi/2*face,4,"Z")
         for j in range(19):
@@ -2020,6 +2628,19 @@ def pyramid(model: Model) -> None:
                               mid+side, tip], [(0,1,2),(0,2,3),(1,4,2),(2,4,3)],
                         part="foliage-"+mat)
 
+    def spalls(turn, x, y, z, length, height, *, horizontal):
+        """Break up the joints with angular flakes and low moss mats."""
+        for j in range(2):
+            center = y+length*(j-.5)*.39
+            reach = length*rng.uniform(.15,.38)
+            mat = "maya-moss" if rng.random()<.64 else "maya-lichen"
+            shape = [(-.19,-.8), (.11,-1), (.49,-.16), (.25,.84), (-.27,1), (-.46,.14)]
+            if horizontal:
+                points = [(x+h*height, center+t*reach, z+.013+rng.uniform(0,.025)) for h,t in shape]
+            else:
+                points = [(x+.008+rng.uniform(0,.019), center+t*reach, z+h*height) for h,t in shape]
+            model.solid(mat, points, ((0,1,2,3,4,5),), turn)
+
     for tier in range(storeys):
         width = half-tier*1.48
         level = lawn+rise*tier
@@ -2033,14 +2654,21 @@ def pyramid(model: Model) -> None:
                     for begin, end in blocks(lo, hi, 1.62 if course % 2 else 2.06):
                         edge = width-.165*course+rng.uniform(-.057,.079)
                         mat = rng.choices(stone, (11,3,2))[0]
-                        if rng.random() < .03:
+                        wear = rng.random()
+                        if wear < (.13 if tier < 4 else .09):
                             mat = "maya-patina"
+                        elif wear > .93:
+                            mat = stone[2]
                         dressed_stone(model, mat, (edge-.67,begin+.022,z-.014),
                                       (edge,end-.022,z+.504),turn,rng)
+                        if rng.random() < (.27 if tier < 6 else .14):
+                            spalls(turn,edge-.015,(begin+end)*.5,z+.076,end-begin,.36,horizontal=False)
                 for begin,end in blocks(lo,hi,2.63):
                     edge = width-.45+rng.uniform(-.044,.077)
                     dressed_stone(model, ledge, (edge-.61,begin+.027,level+1.49),
                                   (edge+.051,end-.024,level+1.89),turn,rng)
+                    if rng.random() < (.46 if tier < 6 else .31):
+                        spalls(turn,edge-.15,(begin+end)*.5,level+1.90,end-begin,.44,horizontal=True)
                 model.box(mortar,(width-.84,lo,level+1.78),(width-.61,hi,level+rise),turn)
                 if tier < 6:
                     for _ in range(8):
@@ -2077,14 +2705,42 @@ def pyramid(model: Model) -> None:
                 end = a.lerp(b,(j+1)/18)+Vector((0,0,.32))
                 trim = (end-start).normalized()*.018
                 model.beam(ledge,start+trim,end-trim,.45,turn,depth=.73,part="maya-stringers")
-            if face == 0:
-                # Kukulkan heads face down the principal stair.
-                dressed_stone(model, stone[0], (20.91,y-.56,lawn-.012),(22.31,y+.56,lawn+.79),turn,rng)
-                model.taper(stone[1], (21.06,y-.53,lawn+.64),(22.10,y+.53,lawn+1.32),(.71,.85),turn)
-                model.box(mortar, (22.13,y-.39,lawn+.33),(22.33,y+.39,lawn+.51),turn)
-                for dy in (-.50,.50):
-                    sphere(model, stone[0], (21.72,y+dy,lawn+.94),(.21,.083,.123),turn)
-                    sphere(model, mortar, (21.76,y+dy*1.106,lawn+.938),(.079,.039,.052),turn)
+            if face in (0,1):
+                # Weathered serpent heads carry a snout, incised mouth, fangs and feather relief.
+                dressed_stone(model, ledge, (20.14,y-.85,lawn+.003),(22.47,y+.85,lawn+.44),turn,rng)
+                jaw = ((20.18,.46,.69,.39),(20.68,.72,.68,.45),(21.32,.71,.66,.41),
+                       (22.19,.64,.61,.28),(22.48,.44,.56,.19))
+                model.loft(stone[2], [
+                    [(x, y+w*math.cos(i*math.tau/10), lawn+h+d*math.sin(i*math.tau/10))
+                     for i in range(10)] for x,w,h,d in jaw], turn, smooth=True)
+                head = ((20.22,.48,1.66,.63),(20.63,.88,1.67,.81),(21.31,.86,1.63,.68),
+                        (21.90,.75,1.38,.47),(22.39,.64,1.23,.34),(22.52,.47,1.21,.21))
+                model.loft(stone[0], [
+                    [(x, y+w*math.cos(i*math.tau/12), lawn+h+d*math.sin(i*math.tau/12))
+                     for i in range(12)] for x,w,h,d in head], turn, smooth=True)
+                model.box(mortar,(21.33,y-.51,lawn+.885),(22.34,y+.51,lawn+1.01),turn)
+                for flank in (-1,1):
+                    yy=y+flank*.855
+                    sphere(model,"maya-cinnabar",(21.11,yy,lawn+1.68),(.35,.126,.27),turn)
+                    sphere(model,mortar,(21.16,yy+flank*.091,lawn+1.68),(.161,.052,.130),turn)
+                    sphere(model,ledge,(21.19,yy+flank*.130,lawn+1.69),(.064,.037,.065),turn)
+                    model.beam(ledge,(20.76,yy-flank*.05,lawn+1.94),(21.40,yy-flank*.07,lawn+1.87),.22,turn)
+                    model.beam("maya-jade",(20.56,yy-flank*.097,lawn+1.35),
+                               (21.17,yy-flank*.039,lawn+1.33),.17,turn)
+                    sphere(model,mortar,(22.452,y+flank*.223,lawn+1.374),(.077,.089,.058),turn)
+                    for j in range(3):
+                        model.beam(ledge,(21.66+.27*j,y+flank*.43,lawn+1.04),
+                                   (21.72+.27*j,y+flank*.47,lawn+.86),.095,turn)
+                        model.beam("maya-jade" if j!=1 else "maya-ochre",
+                                   (20.67-.18*j,y+flank*(.69-.10*j),lawn+1.44-.08*j),
+                                   (19.93-.24*j,y+flank*(.94-.10*j),lawn+.58+.03*j),.18,turn)
+                for k in range(12):
+                    x=20.43-k*1.06
+                    z=lawn+.49+(21.38-x)*(temple-lawn)/14.86
+                    mat=("maya-jade","maya-patina","maya-cinnabar","maya-ochre")[k%4]
+                    for offset in (-.22,.22):
+                        across = y+offset
+                        model.beam(mat,(x-.24,y,z+.45),(x+.28,across,z+.54),.095,turn)
             else:
                 dressed_stone(model, ledge, (21.06,y-.43,lawn),(21.89,y+.43,lawn+.69),turn,rng)
     model.box(ledge, (-7.01,-7.01,temple-.115),(7.01,7.01,temple+.27))
@@ -2123,6 +2779,33 @@ def pyramid(model: Model) -> None:
         model.box(ledge, (5.70,5.70,temple+5.74),(6.41,6.41,temple+6.06),turn)
         model.box(ledge,(5.76,-5.76,temple+4.53),(6.23,6.19,temple+4.73),turn)
         model.box(ledge,(5.76,-6.24,temple+5.57),(6.29,6.24,temple+5.80),turn)
+
+        # Raised step-frets and faded red and blue pigments follow the shrine frieze.
+        model.box("maya-cinnabar",(6.115,-5.79,temple+4.74),(6.194,5.79,temple+5.53),turn)
+        for i in range(13):
+            y=-5.36+.893*i
+            mat=("maya-jade","maya-ochre",ledge,"maya-jade")[i%4]
+            square = ((-.36,-.19),(-.36,.18),(-.15,.18),(-.15,.35),(.31,.35),
+                      (.31,-.20),(.05,-.20),(.05,.08),(.16,.08),(.16,.21),(-.02,.21))
+            points=[(6.226,y+x,temple+5.05+z) for x,z in square]
+            for a,b in pairwise(points):
+                model.beam(mat,a,b,.082,turn)
+        for sign in (-1,1):
+            y=sign*3.45
+            dressed_stone(model, ledge,(5.89,y-1.03,temple+1.17),(6.15,y+1.03,temple+3.77),turn,rng)
+            model.box("maya-cinnabar",(6.136,y-.78,temple+1.46),(6.193,y+.78,temple+3.47),turn)
+            for j in range(3):
+                off=(j-1)*.505
+                model.beam("maya-ochre", (6.27,y+off,temple+1.54),
+                           (6.29,y+off*.64,temple+2.24),.139,turn)
+                model.beam("maya-jade", (6.27,y+off*.68,temple+2.71),
+                           (6.29,y+off,temple+3.32),.141,turn)
+            for i in range(8):
+                a=i*math.tau/8
+                b=(i+1)*math.tau/8
+                model.beam(ledge,(6.265,y+.56*math.cos(a),temple+2.47+.42*math.sin(a)),
+                           (6.265,y+.56*math.cos(b),temple+2.47+.42*math.sin(b)),.124,turn)
+            sphere(model,"maya-jade",(6.27,y,temple+2.47),(.103,.291,.236),turn)
     model.box(roof,(-5.99,-5.99,temple+5.55),(5.99,5.99,temple+5.91))
     for j,(a,b) in enumerate(blocks(-5.79,5.79,1.65)):
         for y, end in blocks(-5.79,5.79,1.64 + (j%2)*.420):
@@ -2140,170 +2823,463 @@ def pyramid(model: Model) -> None:
                           size,size*rng.uniform(.45,.76),7,smooth=False)
         else:
             turf(x,y,lawn,rng.uniform(.4,.91))
+    def fern(x, y, scale, z=lawn):
+        origin=Vector((x,y,z))
+        phase=rng.uniform(0,math.tau)
+        for j in range(10):
+            a=phase+j*math.tau/10+rng.uniform(-.18,.18)
+            outward=Vector((math.cos(a),math.sin(a),0))
+            transverse=Vector((-outward.y,outward.x,0))
+            reach=scale*rng.uniform(.58,1.09)
+            lift=scale*rng.uniform(.54,.90)
+
+            def root(t, *, outward=outward,reach=reach,lift=lift):
+                return origin+outward*reach*t+Vector((0,0,lift*(1.88*t-1.57*t*t)))
+
+            for k in range(1,9):
+                q=k/9
+                a=root(q-.11)
+                mid=root(q)
+                end=root(min(1,q+.145))
+                width=reach*.27*math.sin(math.pi*q)**.66
+                for side in (-1,1):
+                    tip=end+transverse*width*side+Vector((0,0,-width*.28))
+                    mat="maya-flush" if (j+k)%5 == 0 else "maya-frond"
+                    model.solid(mat,(a,mid,tip,(mid+tip)*.5+Vector((0,0,.038*scale))),
+                                ((0,1,3),(1,2,3)),part="foliage-"+mat)
+
+    def broadleaf(x, y, scale, shade, z=lawn):
+        crown=Vector((x,y,z+scale*.63))
+        model.beam("maya-wood",(x,y,z),crown,.12*scale)
+        for j in range(11):
+            a=j*2.399963+rng.uniform(-.2,.2)
+            out=Vector((math.cos(a),math.sin(a),0))
+            across=Vector((-out.y,out.x,0))
+            span=scale*rng.uniform(.48,.82)
+            lift=scale*rng.uniform(.3,.68)
+            root=crown+Vector((0,0,scale*.14*(j%3)))
+            tip=root+out*span+Vector((0,0,lift*.74))
+            mid=root.lerp(tip,.54)+Vector((0,0,lift*.28))
+            edge=across*span*rng.uniform(.21,.30)
+            mat=shade if j%4 else "maya-flush"
+            model.solid(mat,(root,mid-edge,mid+Vector((0,0,span*.07)),mid+edge,tip),
+                        ((0,1,2),(0,2,3),(1,4,2),(2,4,3)),part="foliage-"+mat)
+
+    def forest_palm(x, y, height, reach, inward):
+        base=Vector((x,y,lawn))
+        lean=Vector((-.48*inward[0],-.51*inward[1],0))
+        sections=[]
+        for j in range(10):
+            q=j/9
+            core=base+lean*q*q+Vector((0,0,height*q))
+            r=(.17-.071*q)*(1+.11*(j%2))
+            sections.append([core+Vector((r*math.cos(i*math.tau/10),r*math.sin(i*math.tau/10),0))
+                             for i in range(10)])
+        model.loft("maya-wood",sections)
+        for j in range(11):
+            a=j*math.tau/11
+            out=Vector((math.cos(a),math.sin(a),0))
+            side=Vector((-out.y,out.x,0))
+            extent=reach*rng.uniform(.68,1.00)
+            last=core
+            for k in range(1,12):
+                q=k/11
+                point=core+out*(q*extent)+Vector((0,0,extent*(1.11*q-1.39*q*q)))
+                span=extent*.25*math.sin(math.pi*q)**.69
+                model.beam("maya-flush",last,point,.025)
+                for sign in (-1,1):
+                    tip=point+side*sign*span+out*.12*extent+Vector((0,0,-span*.62))
+                    model.solid("maya-frond" if j%3 else "maya-flush",(last,point,tip),
+                                ((0,1,2),),part="foliage-maya-frond" if j%3 else "foliage-maya-flush")
+                last=point
+
+    for x,y,h,r in ((-19.8,19.45,6.12,2.24),(19.58,-20.24,5.71,2.25),(-20.3,-20.4,5.48,2.22),
+                    (20.1,20.25,3.42,1.72)):
+        forest_palm(x,y,h,r,(math.copysign(1,x),math.copysign(1,y)))
+        broadleaf(x+.49,y-.5,1.13,"maya-underleaf")
+    for face in range(4):
+        turn=Matrix.Rotation(face*math.pi/2,4,"Z")
+        for j,y in enumerate((-18.3,-15.9,-12.5,-8.7,-5.7,5.0,7.6,10.5,14.4,17.3)):
+            x,y,_=turn @ Vector((20.62+.76*math.sin(j*2.1+face),y+.31*math.cos(j*2.6),0))
+            if j%3 == 1:
+                broadleaf(x,y,rng.uniform(.72,1.40),"maya-bromeliad" if j%2 else "maya-underleaf")
+            else:
+                fern(x,y,rng.uniform(.94,1.61))
+
+    for x, y, size in ((-21.07,-17.0,1.92),(-17.17,-21.05,1.71),(-19.04,19.86,1.87),
+                       (18.5,-21.09,1.86),(21.2,-18.01,1.65),(20.7,19.7,1.66),
+                       (14.15,21.25,1.6),(21.13,11.24,1.46),(-13.67,21.05,1.68)):
+        fern(x-.34,y+.28,size)
+        broadleaf(x+.41,y+.41,size*.73,"maya-underleaf")
+    for face, tier, y, size in ((0,0,-15.1,.81),(0,1,7.0,.84),(0,4,7.75,.56),
+                                (1,0,11.1,.95),(1,2,-8.0,.72),(1,4,-5.94,.48),
+                                (2,2,10.0,.73),(3,1,-13.0,.81)):
+        turn=Matrix.Rotation(face*math.pi/2,4,"Z")
+        x,y,z=turn @ Vector((half-tier*1.48-.67,y,lawn+rise*tier+1.91))
+        fern(x,y,size,z)
+        for i in range(4):
+            model.frustum("maya-moss",(x-.18+i*.089,y+.34-.19*i),
+                          z-.034,z+.07,.14,.10,6,smooth=False)
+    for face in range(4):
+        turn=Matrix.Rotation(face*math.pi/2,4,"Z")
+        for i in range(14):
+            y=rng.choice((-1,1))*rng.uniform(4.1,19.5)
+            x=rng.uniform(19.82,22.02)
+            size=rng.uniform(.12,.29)
+            a=rng.uniform(-.40,.40)
+            frame=turn @ Matrix.Translation((x,y,lawn+.018)) @ Matrix.Rotation(a,4,"Z")
+            dressed_stone(model,rng.choice(stone),
+                          (-size,-size*.68,-.015),(size,size*.65,size*.52),frame,rng)
     model.finish({**dict.fromkeys(stone,.040), ledge:.051, mortar:.050, roof:.030,
                   **{"maya-treads-"+mat:.022 for mat in stone}, "maya-stringers":.036,
-                  "maya-plinth":.036})
+                  "maya-ledge":.036})
 
 
 def gate(model: Model) -> None:
-    material("gate-lawn", "#4d9b37", grain=2.3, vary=.28)
-    material("gate-setts", "#8f887a", grain=2.1, vary=.17)
-    material("gate-sett-gray", "#a4a49a", grain=2.2, vary=.16)
-    material("gate-sett-warm", "#b5987e", grain=2.2, vary=.18)
-    material("gate-sett-tan", "#aeaa99", grain=2.2, vary=.14)
-    material("gate-limestone", "#e4d9bd", grain=1.6, vary=.13, blocks=.67)
-    material("gate-ashlar", "#c3b498", grain=1.6, vary=.17, blocks=.78)
-    material("gate-shaft", "#ede3c8", grain=2.2, vary=.09)
-    material("gate-relief", "#d9cbb0", grain=1.9, vary=.16)
-    material("gate-roof", "#8d9380", rough=.64, grain=1.4, vary=.18, metal=.19)
-    material("gate-patina", "#84c4a4", rough=.49, grain=2.4, vary=.20, metal=.27)
-    material("gate-patina-shadow", "#355e4e", rough=.56, grain=2.0, vary=.21, metal=.23)
-    material("gate-bronze-edge", "#9bcfac", rough=.42, grain=1.6, vary=.19, metal=.34)
-    weather_surface("gate-limestone", "#9e927b", .8, .27, .074)
-    weather_surface("gate-patina", "#467a67", 1.53, .38, .042)
     stone, ashlar, shaft, relief = "gate-limestone", "gate-ashlar", "gate-shaft", "gate-relief"
-    plinth(model, 23, "gate-lawn")
-
-    # A central processional road and a narrow stone walk under the colonnade.
-    model.box("gate-setts", (-22.55,-4.38,TOP-.035), (22.55,4.38,TOP+.043))
-    sett_rng = random.Random(126)
-    setts = ["gate-sett-gray"]*5 + ["gate-sett-tan"]*4 + ["gate-sett-warm"]*2
-    for row in range(42):
-        x = -22.50 + row*1.07
-        y = -4.35 + (row%2)*.53
-        edges = [-4.35, *(y+i*1.08 for i in range(9) if -4.34 < y+i*1.08 < 4.25), 4.35]
-        for start, end in pairwise(edges):
-            model.box(sett_rng.choice(setts),(x,start+.031,TOP+.035),
-                      (x+1.024,end-.031,TOP+.073+sett_rng.random()*.018))
-    for s in (-1, 1):
-        y = s*4.44
-        model.box(stone, (-22.56,y-.105,TOP-.035), (22.56,y+.105,TOP+.089))
-    model.box(ashlar, (-4.91,-21.91,TOP-.04), (4.91,21.91,TOP+.13))
-    for s in (-1, 1):
-        x = s*4.55
-        model.box(stone, (x-.35,-19.55,TOP+.10), (x+.35,19.55,TOP+.28))
-        model.box(ashlar, (x-.55,-19.6,TOP+.015), (x+.55,19.6,TOP+.11))
-
-    foot = TOP + .31
-    capital = foot + 11.44
-    centres = (-13.40, -8.10, -2.98, 2.98, 8.10, 13.40)
-
-    def doric(x: float, y: float, base: float, top: float, size: float) -> None:
-        # Deep concave flutes run between the plinth and the neck of each shaft.
-        profile = ((0,.92),(1.0,.90),(.80*(top-base),.812),(top-base-.66,.745))
-        rings = []
-        for dz, radius in profile:
-            ring = []
-            for i in range(120):
-                angle = i*math.tau/120
-                r = radius*size*(1-.092*(1+math.cos(20*angle))/2)
-                ring.append((x+r*math.cos(angle),y+r*math.sin(angle),base+dz))
-            rings.append(ring)
-        model.loft(shaft, rings)
-        model.box(stone, (x-1.08*size,y-1.08*size,base-.04), (x+1.08*size,y+1.08*size,base+.20))
-        for offset, height, r0, r1, mat in (
-            (.18,.11,1.018,.99,relief),(.29,.18,.99,.90,shaft),
-            (top-base-.76,.14,.79,.79,relief), (top-base-.62,.15,.80,.82,shaft),
-            (top-base-.47,.16,.82,.89,shaft), (top-base-.31,.15,.89,1.05,shaft),
-        ):
-            model.frustum(mat,(x,y),base+offset,base+offset+height,r0*size,r1*size,32)
-        model.box(stone, (x-1.112*size,y-1.112*size,top-.16), (x+1.112*size,y+1.112*size,top))
-
-    for y in centres:
-        model.box(ashlar, (-2.30,y-.46,foot-.12),(2.30,y+.46,capital))
-        for x in (-2.82, 2.82):
-            doric(x,y,foot,capital,1.0)
-    for y in centres:
-        for side in (-1,1):
-            yy = y+side*.46
-            for x in (-1.13,1.12):
-                model.box(ashlar,(x-.54,yy-.04,foot+.99),(x+.54,yy+.04,capital-1.71))
-                model.box(relief,(x-.64,yy-.07,capital-1.73),(x+.64,yy+.07,capital-1.54))
-    for left, right in pairwise(centres):
-        centre = (left+right)/2
-        for x in (-2.12,-1.06,0,1.06,2.12):
-            model.box(ashlar,(x-.071,centre-1.47,capital-.18),(x+.071,centre+1.47,capital+.02))
-
-    z = capital
-    for width, half, lo, hi, mat in (
-        (3.91,14.98,0,.23,relief), (3.82,14.92,.23,.88,stone),
-        (3.95,15.06,.88,1.09,shaft), (3.83,14.96,1.09,2.12,ashlar),
-        (4.17,15.27,2.12,2.33,shaft), (4.31,15.44,2.33,2.58,stone),
+    pale, dark = "gate-moulding", "gate-recess"
+    for name, color, grain, vary, rough, metal in (
+        (stone,"#c1a580",.65,.28,.87,0), (ashlar,"#ae9272",.84,.30,.89,0),
+        (shaft,"#c6ad89",1.08,.23,.87,0), (relief,"#d3b996",1.24,.27,.85,0),
+        (pale,"#d4bd9e",1.04,.21,.84,0), (dark,"#75624d",1.35,.20,.91,0),
+        ("gate-roof","#777975",1.33,.22,.68,.16),
+        ("gate-patina","#729c8e",1.4,.35,.47,.40),
+        ("gate-patina-shadow","#3e5551",1.67,.31,.55,.44),
+        ("gate-bronze-edge","#aac9aa",1.91,.27,.40,.49),
+        ("gate-pave","#a49a85",1.13,.25,.89,0), ("gate-dust","#8b816e",1.79,.25,.91,0),
+        ("gate-sett-gray","#a5a198",2.72,.23,.86,0),
+        ("gate-sett-warm","#b5a18a",2.45,.26,.86,0),
+        ("gate-sett-tan","#b8ad97",2.35,.20,.88,0),
+        ("gate-sett-charcoal","#6d6c66",2.86,.22,.88,0),
+        ("gate-cut-stone","#8e8374",1.28,.25,.86,0),
+        ("gate-boxwood","#3d542f",3.8,.36,.89,0),
+        ("gate-leaf","#687e3a",5.11,.35,.89,0),
+        ("gate-meadow","#6c7249",2.85,.35,.91,0),
+        ("gate-salvia","#974577",6.40,.32,.87,0),
+        ("gate-rose","#c96d4e",6.20,.31,.89,0),
+        ("gate-cushion","#77908a",4.3,.31,.92,0),
+        ("gate-iron","#414747",2.27,.15,.63,.52),
+        ("gate-lamp","#f3d59a",1.01,.12,.43,.10),
     ):
-        model.box(mat,(-width,-half,z+lo),(width,half,z+hi))
-    for face in (0, math.pi):
-        turn = Matrix.Rotation(face, 4, "Z")
-        for k in range(-12,13):
-            y = k*1.19
-            model.box(stone,(3.81,y-.24,z+1.10),(4.00,y+.24,z+2.08),turn)
-            for flute in (-.142,0,.142):
-                model.box(ashlar,(3.996,y+flute-.028,z+1.19),(4.015,y+flute+.028,z+2.015),turn)
-            if k < 12:
-                badge = turn @ Matrix.Translation((3.817,y+.60,z+1.60)) @ Matrix.Rotation(math.pi/2,4,"Y")
-                for petal in range(5):
-                    angle = petal*math.tau/5
-                    local = badge @ Matrix.Translation((.192*math.cos(angle),.192*math.sin(angle),0))
-                    model.frustum(relief,(0,0),0,.21,.115,.072,9,local,smooth=False)
-                model.frustum(shaft,(0,0),0,.23,.13,.080,10,badge,smooth=False)
-        for j in range(-27,28):
-            model.box(ashlar,(3.97,j*.52-.11,z+2.07),(4.19,j*.52+.11,z+2.22),turn)
+        material(name, color, grain=grain, vary=vary, rough=rough, metal=metal)
+    for name, mineral, scale, amount, relief_depth in (
+        (stone,"#8d7556",.47,.36,.081), (ashlar,"#8f795d",.61,.31,.079),
+        (shaft,"#8f8266",.68,.28,.064), (relief,"#a38b6c",.76,.30,.065),
+        ("gate-pave","#766855",.83,.38,.119),
+        ("gate-patina","#4a7166",1.4,.47,.054),
+        ("gate-bronze-edge","#aa8756",1.98,.42,.045),
+    ):
+        weather_surface(name,mineral,scale,amount,relief_depth)
 
-    z += 2.58
-    model.box(stone,(-3.33,-13.22,z),(3.33,13.22,z+1.51))
-    for face in (0, math.pi):
-        turn = Matrix.Rotation(face,4,"Z")
-        model.box(ashlar,(3.30,-10.78,z+.20),(3.428,10.78,z+1.29),turn)
-        for zz in (.185,1.29):
-            model.box(shaft,(3.41,-11.04,z+zz),(3.56,11.04,z+zz+.09),turn)
-        for j in range(-10, 11):
-            y = j*.986
-            lean = .14*math.sin(j*2.34)
-            body = [(3.45,y-.23,z+.27),(3.50,y+.24,z+.26),(3.58,y+lean+.12,z+.95),
-                    (3.58,y+lean-.13,z+.94)]
-            model.solid(relief,body,[(0,1,2,3)],turn)
-            head = turn @ Matrix.Translation((3.43,y+lean,z+1.06)) @ Matrix.Rotation(math.pi/2,4,"Y")
-            model.frustum(relief,(0,0),0,.22,.135,.095,10,head)
-            for side in (-1,1):
-                model.beam(relief,(3.58,y+lean+side*.06,z+.82),(3.54,y+side*.34,z+.69),.124,turn)
-                model.beam(shaft,(3.58,y+lean+side*.067,z+.73),(3.52,y+side*.16,z+.32),.061,turn)
-    model.box(shaft,(-3.67,-13.58,z+1.51),(3.67,13.58,z+1.79))
-    model.taper(stone,(-2.88,-6.91,z+1.79),(2.88,6.91,z+2.93),(.83,.69))
-    model.box("gate-patina-shadow",(-2.51,-4.46,z+2.93),(2.51,4.46,z+3.22))
-    model.box("gate-patina",(-2.44,-4.39,z+3.13),(2.44,4.39,z+3.23))
-    quadriga(model,Matrix.Translation((.41,0,z+3.22)) @ Matrix.Scale(1.46,4))
+    plinth(model,23,"gate-pave")
+    rng = random.Random(126)
+    walkstones = ("gate-sett-gray","gate-sett-gray","gate-sett-warm","gate-sett-tan","gate-sett-tan")
 
+    # Large worn paving slabs across the forecourt, laid in staggered courses.
+    for i in range(34):
+        x = -22.54+i*1.326
+        start = -22.54+(i%2)*.60
+        edges = [-22.54,*(start+j*1.23 for j in range(38) if -22.47<start+j*1.23<22.49),22.54]
+        for a,b in pairwise(edges):
+            model.box(rng.choice(walkstones),(x,a+.023,TOP-.02),
+                      (x+1.287,b-.023,TOP+.041+rng.uniform(-.011,.017)))
     for side in (-1,1):
-        wing0, wing1 = sorted((side*14.22,side*19.52))
-        model.box(stone,(-3.46,wing0,TOP+.13),(3.28,wing1,TOP+.38))
-        for y in (14.56,16.04,17.52,19.0):
-            for x in (-2.88,2.82):
-                doric(x,side*y,TOP+.33,TOP+4.51,.41)
-        model.box(ashlar,(-3.21,wing0,TOP+4.51),(3.13,wing1,TOP+4.94))
-        model.box(stone,(-3.49,wing0,TOP+4.94),(3.40,wing1,TOP+5.17))
+        u=side*22.29
+        for j in range(23):
+            v=-22.51+j*1.958
+            model.box("gate-cut-stone",(u-.30,v,TOP-.005),(u+.30,v+1.911,TOP+.087))
+            model.box("gate-cut-stone",(max(-21.96,v),u-.30,TOP-.005),
+                      (min(21.96,v+1.911),u+.30,TOP+.087))
 
-        y0,y1 = sorted((side*19.23,side*21.59))
-        house = TOP+5.55
-        model.box(ashlar,(-4.25,y0,TOP+.13),(3.72,y1,house))
-        model.box(stone,(-4.44,y0-.22,house),(3.93,y1+.22,house+.29))
-        rise = house+.87
-        mid = (y0+y1)/2
-        model.solid("gate-roof",[(-4.46,y0-.21,house+.28),(3.94,y0-.21,house+.28),
-                                 (3.94,y1+.21,house+.28),(-4.46,y1+.21,house+.28),
-                                 (-4.05,mid,rise),(3.58,mid,rise)],
-                    [(0,1,5,4),(2,3,4,5),(1,2,5),(0,4,3)])
-        for i in range(21):
-            x = -4.22+i*.39
+    turn = Matrix.Rotation(math.radians(18),4,"Z")
+    # A darker granite border distinguishes the five-bay processional apron.
+    for front in (-1,1):
+        for row in range(34):
+            y = -17.52 + row*1.03
+            x = front*5.72
+            model.box("gate-sett-charcoal",(x-.105,y,TOP+.035),(x+.105,y+1.00,TOP+.083),turn)
+            x = front*6.02
+            model.box("gate-sett-tan",(x-.12,y,TOP+.035),(x+.12,y+1.00,TOP+.085),turn)
+    for row in range(9):
+        for j in range(31):
+            x=-5.18+row*1.18
+            y=-17.53+j*1.131
+            model.box("gate-dust" if (row+2*j)%9==0 else "gate-sett-gray",
+                      (x,y,TOP+.044),(x+1.13,y+1.085,TOP+.102),turn)
+
+    # Cut setts in an oval medallion mark the central approach.
+    for front in (-1,1):
+        for ring, mat in ((3.06,"gate-sett-charcoal"),(3.25,"gate-sett-tan"),(3.55,"gate-cut-stone")):
+            for i in range(50):
+                angles=(i*math.tau/50+.009,(i+1)*math.tau/50-.009)
+                points=[(front*13.22+r*.71*math.cos(a),r*math.sin(a))
+                         for r,a in ((ring,angles[0]),(ring+.162,angles[0]),
+                                     (ring+.162,angles[1]),(ring,angles[1]))]
+                model.prism(mat,points,TOP+.062,TOP+.088,turn)
+        for i in range(8):
+            a=i*math.tau/8
+            r=2.69 if i%2==0 else 1.95
+            points=[(front*13.22+u*.71*math.cos(v),u*math.sin(v)) for u,v in
+                    ((.51,a-.24),(r,a),(.51,a+.24),(.11,a))]
+            model.prism("gate-cut-stone" if i%2==0 else "gate-sett-tan", points,
+                        TOP+.060,TOP+.086,turn)
+
+    def leaves(mat: str, position: Vector, radius: tuple[float,float,float]) -> None:
+        rings=[]
+        for i in range(7):
+            angle=math.pi*i/6
+            rings.append([(position.x+radius[0]*max(.001,math.sin(angle))*math.cos(a),
+                           position.y+radius[1]*max(.001,math.sin(angle))*math.sin(a),
+                           position.z-radius[2]*math.cos(angle))
+                          for j in range(12) for a in (j*math.tau/12,)])
+        model.loft(mat,rings)
+
+    def planter(x: float,y: float,sx: float,sy: float) -> None:
+        outline = [(x+u*sx,y+v*sy) for u,v in (
+            (-1,-.76),(-.83,-1),(.83,-1),(1,-.76),(1,.76),(.83,1),(-.83,1),(-1,.76))]
+        model.prism("gate-cut-stone",outline,TOP+.045,TOP+.40)
+        inner = [(x+(a-x)*.91,y+(b-y)*.86) for a,b in outline]
+        model.prism("gate-meadow",inner,TOP+.399,TOP+.465)
+        for a,b in pairwise([*outline, outline[0]]):
+            va,vb = Vector((*a,TOP+.42)),Vector((*b,TOP+.42))
+            model.beam(pale,va,vb,.115)
+        for j in range(25):
+            phi=j*2.4
+            r=math.sqrt((j+.3)/25)*.82
+            xx=x+sx*r*math.cos(phi)
+            yy=y+sy*r*math.sin(phi)
+            spread=rng.uniform(.22,.54)
+            leaves("gate-boxwood",Vector((xx,yy,TOP+.51)),(spread,spread*.82,spread*.39))
+            for k in range(3):
+                angle=phi+k*2.3
+                leaf = Vector((xx,yy,TOP+.64))+Vector((math.cos(angle),math.sin(angle),.3))*spread*.7
+                leaves("gate-leaf",leaf,(spread*.39,spread*.29,spread*.20))
+            if j % 2:
+                tint = "gate-salvia" if j%3 else "gate-rose"
+                for k in range(3):
+                    a=phi+k*math.tau/3
+                    tip=Vector((xx+.115*math.cos(a),yy+.115*math.sin(a),TOP+.72+spread*.37))
+                    leaves(tint,tip,(.115,.108,.119))
+    for x,y,sx,sy in ((14.75,-15.35,3.37,2.36), (14.90,14.2,3.37,2.36),
+                      (-14.58,-15.55,3.40,2.34), (-14.75,14.50,3.38,2.36)):
+        planter(x,y,sx,sy)
+
+    def street_lamp(x: float,y: float) -> None:
+        model.frustum("gate-cut-stone",(x,y),TOP,TOP+.28,.51,.44,12)
+        for z,h,r0,r1 in ((.27,.41,.35,.25),(.68,2.39,.22,.088),(3.05,.16,.17,.14)):
+            model.frustum("gate-iron",(x,y),TOP+z,TOP+z+h,r0,r1,20)
+        for side in (-1,1):
+            base=Vector((x,y,TOP+2.83))
+            points=[base+Vector((0,side*t,.23*math.sin(t*2.7))) for t in (0,.22,.47,.65)]
+            sculpted_tube(model,"gate-iron",[(p,.069,.069) for p in points])
+            cy=y+side*.65
+            model.frustum("gate-lamp",(x,cy),TOP+2.91,TOP+3.62,.193,.249,8)
+            for i in range(6):
+                a=i*math.tau/6
+                model.beam("gate-iron",(x+.19*math.cos(a),cy+.19*math.sin(a),TOP+2.91),
+                           (x+.26*math.cos(a),cy+.26*math.sin(a),TOP+3.61),.043)
+            model.frustum("gate-iron",(x,cy),TOP+3.58,TOP+3.92,.30,.044,8)
+    for x,y in ((14.8,-11.4),(14.8,10.4),(-15.15,-11.2),(-15.15,10.73)):
+        street_lamp(x,y)
+    for x,y in ((18.45,-14.7),(18.45,14.63),(-18.25,-15.09),(-18.25,14.66)):
+        for u in (-.75,.75):
+            model.box("gate-iron",(x-.35,y+u-.09,TOP+.09),(x+.32,y+u+.09,TOP+.75))
+        for i in range(4):
+            u=x-.43+i*.21
+            model.box("deck",(u,y-1.043,TOP+.69),(u+.178,y+1.043,TOP+.83))
+        model.box("deck",(x+.24,y-1.043,TOP+1.11),(x+.38,y+1.043,TOP+1.36))
+        for side in (-1,1):
+            yy=y+side*.53
+            model.box("gate-cushion",(x-.39,yy-.48,TOP+.818),(x+.20,yy+.48,TOP+.899))
+        model.box("gate-cushion",(x+.209,y-.964,TOP+1.13),(x+.283,y+.964,TOP+1.33))
+    bevels={"gate-sett-gray":.027,"gate-sett-warm":.028,"gate-sett-tan":.027,
+            "gate-sett-charcoal":.024,"gate-cut-stone":.050,"gate-iron":.022,"gate-cushion":.081}
+    model.finish(bevels)
+
+    building = Model()
+    # Open colonnades, with a wider central processional bay.
+    foot=TOP+.31
+    capital=foot+11.44
+    centres=(-13.40,-8.10,-2.95,2.95,8.10,13.40)
+
+    def steps(depth: float, width: float, z: float) -> None:
+        for j in range(3):
+            building.box(ashlar if j==0 else stone,(-depth+.17*j,-width+.10*j,z+.073*j),
+                         (depth-.17*j,width-.10*j,z+.073*(j+1)))
+    steps(4.67,15.06,TOP+.075)
+
+    def doric(x: float,y: float,base: float,top: float,size: float) -> None:
+        height=top-base
+        building.box(ashlar,(x-1.12*size,y-1.12*size,base-.05),(x+1.12*size,y+1.12*size,base+.164))
+        building.box(stone,(x-1.04*size,y-1.04*size,base+.155),(x+1.04*size,y+1.04*size,base+.224))
+        for offset, upper, r0, r1, mat in (
+            (.22,.27,1.036,1.036,pale),(.27,.36,1.036,.998,stone),
+            (.36,.45,1,.938,shaft),(.445,.48,.944,.913,pale),
+            (height-.99,height-.935,.779,.781,dark),
+            (height-.936,height-.883,.795,.795,relief),
+            (height-.884,height-.80,.788,.803,shaft),
+            (height-.80,height-.756,.811,.811,pale),
+            (height-.756,height-.66,.794,.802,shaft),
+            (height-.66,height-.547,.822,.85,relief),
+            (height-.547,height-.444,.846,.893,pale),
+            (height-.444,height-.318,.889,1.026,shaft),
+            (height-.318,height-.267,1.030,1.052,pale),
+        ):
+            building.frustum(mat,(x,y),base+offset,base+upper,r0*size,r1*size,64)
+        rings = []
+        for z,r in ((.458,.922),(.72,.923),(height*.25,.921),(height*.52,.887),
+                    (height*.76,.845),(height-.98,.784)):
+            rings.append([(x+rr*math.cos(a),y+rr*math.sin(a),base+z)
+                          for i in range(160) for a in (i*math.tau/160,)
+                          for rr in (r*size*(1-.084*(1+math.cos(20*a))*.5),)])
+        building.loft(shaft,rings)
+        for j in range(20):
+            a=j*math.tau/20
+            building.frustum(relief,(x+.84*size*math.cos(a),y+.84*size*math.sin(a)),
+                             top-.654,top-.570,.048*size,.029*size,10)
+        for r,z,h,mat in ((1.091,top-.27,.086,stone),(1.143,top-.184,.083,pale),
+                           (1.138,top-.101,.101,stone)):
+            building.box(mat,(x-r*size,y-r*size,z),(x+r*size,y+r*size,z+h))
+
+    for i,y in enumerate(centres):
+        # Narrow centre piers leave the full width of each passage legible.
+        thickness=.40 if i not in (0,5) else .58
+        for course in range(11):
+            low=foot+course*1.04
+            high=min(capital,low+1.011)
+            if high>low:
+                building.box(ashlar if course%3 else stone,(-.82,y-thickness,low),(1.01,y+thickness,high))
+        for x in (-2.80,2.80):
+            doric(x,y,foot,capital,1.0)
+        for side in (-1,1):
+            yy=y+side*(thickness+.02)
+            building.box(stone,(-.71,yy-.065,foot+.11),(.91,yy+.065,foot+.44))
+            building.box(dark,(-.52,yy-.031,foot+4.39),(.62,yy+.031,foot+7.14))
+            building.box(relief,(-.58,yy-.060,foot+7.10),(.68,yy+.060,foot+7.32))
+            for d in range(5):
+                x=-.38+.185*d
+                building.beam(relief,(x,yy,foot+4.72),(x,yy,foot+6.70),.08)
+    for left,right in pairwise(centres):
+        # Coffers and crossing beams remain visible between the open roofs and capitals.
+        centre=(left+right)/2
+        for x in (-2.27,-1.13,0,1.13,2.27):
+            building.box(ashlar,(x-.09,left+.60,capital-.14),(x+.09,right-.60,capital+.03))
+        for j in range(3):
+            y=centre+(j-1)*1.27
+            building.box(relief,(-3.02,y-.064,capital-.125),(3.02,y+.064,capital-.023))
+
+    z=capital
+    for depth,width,lo,hi,mat in (
+        (3.85,14.99,0,.19,ashlar),(3.93,15.04,.19,.29,pale),
+        (3.83,14.96,.29,.88,stone),(3.96,15.07,.88,.99,relief),
+        (3.92,15.02,.99,1.16,ashlar),(3.81,14.95,1.16,2.11,dark),
+        (4.02,15.13,2.11,2.20,pale),(4.10,15.26,2.20,2.31,stone),
+        (4.20,15.34,2.31,2.43,relief),(4.31,15.44,2.43,2.58,pale),
+    ):
+        building.box(mat,(-depth,-width,z+lo),(depth,width,z+hi))
+    for side in (0,math.pi):
+        face=Matrix.Rotation(side,4,"Z")
+        for j in range(16):
+            y=-14.80+j*1.85
+            building.box(ashlar,(3.81,y+.035,z+.316),(3.85,y+1.79,z+.867),face)
+        for k in range(-11,12):
+            y=k*1.31
+            building.box(stone,(3.80,y-.25,z+1.13),(4.02,y+.25,z+2.11),face)
+            for u in (-.166,0,.166):
+                building.beam(pale,(4.035,y+u,z+1.21),(4.035,y+u,z+2.025),.065,face)
+            if k<11:
+                u=y+.652
+                badge = face @ Matrix.Translation((3.78,u,z+1.65)) @ Matrix.Rotation(math.pi/2,4,"Y")
+                building.frustum(ashlar,(0,0),0,.083,.273,.256,18,badge)
+                for leaf in range(8):
+                    a=leaf*math.tau/8
+                    petal=badge @ Matrix.Translation((.212*math.cos(a),.212*math.sin(a),.079))
+                    building.frustum(relief,(0,0),0,.122,.093,.066,9,petal)
+                building.frustum(pale,(0,0),.015,.226,.11,.06,14,badge)
+        for j in range(-28,29):
+            y=j*.52
+            building.box(ashlar,(3.97,y-.13,z+2.09),(4.22,y+.13,z+2.24),face)
+    z+=2.58
+    building.box(ashlar,(-3.36,-13.24,z),(3.36,13.24,z+1.51))
+    for angle in (0,math.pi):
+        face=Matrix.Rotation(angle,4,"Z")
+        building.box(dark,(3.337,-11.16,z+.20),(3.42,11.16,z+1.25),face)
+        for zz,mat in ((.14,stone),(.24,pale),(1.29,pale),(1.382,stone)):
+            building.box(mat,(3.32,-11.48,z+zz),(3.62,11.48,z+zz+.09),face)
+        for j in range(-10,11):
+            y=j*.993
+            lean=.12*math.sin(j*1.82+angle)
+            sculpted_tube(building,relief,[
+                ((3.43,y,z+.31),.125,.23),((3.49,y,z+.51),.154,.22),
+                ((3.52,y+lean*.5,z+.73),.133,.154),((3.49,y+lean,z+.92),.092,.109),
+            ],face)
+            sphere(building,pale,(3.51,y+lean,z+1.01),(.105,.107,.135),face)
+            for s in (-1,1):
+                bend = .11*s*math.sin(j*.74+angle)
+                sculpted_tube(building,relief,[
+                    ((3.49,y+lean+s*.104,z+.816),.071,.065),
+                    ((3.554,y+s*.235,z+.669+bend),.043,.060),
+                    ((3.54,y+s*.37,z+.812+bend),.052,.046),
+                ],face)
+                building.beam(stone,(3.57,y+s*.043,z+.345),(3.59,y+s*.088+lean*.45,z+.698),.039,face)
+            if j in (-9,-5,0,5,9):
+                badge=face @ Matrix.Translation((3.46,y-.37,z+.29)) @ Matrix.Rotation(math.pi/2,4,"Y")
+                building.frustum(pale,(0,0),0,.185,.182,.149,16,badge)
+        for side in (-1,1):
+            u=side*12.24
+            for k in range(3):
+                building.box(stone,(3.35,u-.60,z+.13+.45*k),(3.435,u+.59,z+.53+.45*k),face)
+    building.box(pale,(-3.67,-13.58,z+1.51),(3.67,13.58,z+1.70))
+    building.box(stone,(-3.57,-13.52,z+1.70),(3.57,13.52,z+1.79))
+    building.box("gate-roof",(-3.35,-13.19,z+1.775),(3.35,13.19,z+1.82))
+    for i in range(41):
+        y=-12.99+i*.65
+        building.box("gate-cut-stone",(-3.39,y-.027,z+1.808),(3.39,y+.027,z+1.853))
+    for lo,hi,r in ((1.79,2.01,1),(2.01,2.18,.96),(2.18,2.37,.89),(2.37,2.58,.82),(2.58,2.93,.75)):
+        building.taper(stone,(-2.92*r,-6.94*r,z+lo),(2.92*r,6.94*r,z+hi),(.92,.96))
+    building.box("gate-patina-shadow",(-2.51,-4.46,z+2.93),(2.51,4.46,z+3.13))
+    building.box("gate-patina",(-2.44,-4.39,z+3.13),(2.44,4.39,z+3.23))
+    quadriga(building,Matrix.Translation((.41,0,z+3.22)) @ Matrix.Diagonal((1.46,1.46,1.428,1)))
+
+    for sign in (-1,1):
+        p0,p1=sorted((sign*14.33,sign*19.52))
+        building.box(stone,(-3.46,p0,TOP+.13),(3.28,p1,TOP+.38))
+        for y in (14.72,16.08,17.48,18.96):
+            for x in (-2.85,2.82):
+                doric(x,sign*y,TOP+.35,TOP+4.60,.42)
+        for depth,lo,hi,mat in ((3.18,4.60,4.86,ashlar),(3.34,4.86,5.02,relief),(3.48,5.02,5.20,pale)):
+            building.box(mat,(-depth,p0,TOP+lo),(depth,p1,TOP+hi))
+        y0,y1=sorted((sign*19.27,sign*21.52))
+        mid=(y0+y1)/2
+        for brick in range(8):
+            z=TOP+.33+brick*.66
+            for i in range(5):
+                x=-4.18+i*1.60
+                building.box(stone if (i+brick)%3 else ashlar,(x,y0,z),(x+1.56,y1,z+.638))
+        # Recess the wall core so each ashlar course has a single visible face.
+        building.box(ashlar,(-4.11,y0+.060,TOP+.18),(3.70,y1-.060,TOP+5.60))
+        for edge in (y0,y1):
+            for x in (-3.70,-.97,1.92):
+                building.box(dark,(x-.47,edge-.047,TOP+1.31),(x+.47,edge+.047,TOP+4.33))
+                building.box(pale,(x-.59,edge-.086,TOP+4.27),(x+.59,edge+.086,TOP+4.52))
+                building.box(relief,(x-.54,edge-.108,TOP+1.22),(x+.54,edge+.108,TOP+1.42))
+        block=TOP+5.61
+        building.box(pale,(-4.43,y0-.19,block),(3.95,y1+.19,block+.27))
+        rise=block+.91
+        building.solid("gate-roof",[(-4.46,y0-.21,block+.27),(3.97,y0-.21,block+.27),
+                                      (3.97,y1+.21,block+.27),(-4.46,y1+.21,block+.27),
+                                      (-4.10,mid,rise),(3.65,mid,rise)],
+                       [(0,1,5,4),(2,3,4,5),(1,2,5),(0,4,3)])
+        for i in range(22):
+            x=-4.34+i*.39
             for y in (y0-.20,y1+.20):
-                model.beam("gate-roof",(x,y,house+.30),(max(-4.03,min(3.57,x)),mid,rise+.035),.078)
-        for x in (-2.96,-.60,1.76):
-            for y in (y0,y1):
-                model.box("recess",(x-.39,y-.034,TOP+1.34),(x+.39,y+.035,TOP+4.43))
-                model.box(stone,(x-.51,y-.08,TOP+4.40),(x+.51,y+.079,TOP+4.61))
-                model.box(relief,(x-.44,y-.093,TOP+1.28),(x+.44,y+.093,TOP+1.44))
-        model.box("recess",(3.715,mid-.48,TOP+.40),(3.76,mid+.48,TOP+4.1))
-        model.box(shaft,(3.70,mid-.61,TOP+4.06),(3.84,mid+.61,TOP+4.31))
-    model.finish({stone:.070, ashlar:.045, relief:.032, "gate-roof":.036,
-                  "gate-sett-gray":.027, "gate-sett-warm":.024, "gate-sett-tan":.026})
+                building.beam("gate-roof",(x,y,block+.30),(max(-4.10,min(3.65,x)),mid,rise+.045),.090)
+        building.box(dark,(3.78,mid-.49,TOP+.34),(3.87,mid+.49,TOP+4.16))
+        building.box(pale,(3.78,mid-.65,TOP+4.13),(3.98,mid+.65,TOP+4.42))
+    details=building.finish({stone:.065,ashlar:.048,relief:.037,pale:.046,
+                            dark:.027,"gate-roof":.029})
+    for obj in details.values():
+        obj.matrix_world=turn @ obj.matrix_world
 
 
 def quadriga(model: Model, m: Matrix) -> None:
@@ -2377,7 +3353,17 @@ def quadriga(model: Model, m: Matrix) -> None:
             ((-1.07,y+.135,1.44),.108,.139),((-1.19,y+.17,1.07),.071,.094),
             ((-1.10,y+.22,.88),.031,.042),
         ],m)
-        model.beam(shadow,(head_x-.04,head_y,head_z-.36),(-1.53,y*.17,2.47),.075,m)
+        sculpted_tube(model,shadow,[
+            ((head_x-.04,head_y,head_z-.36),.034,.034),
+            ((.88,head_y*.84,head_z-.28),.035,.035),
+            ((-.34,y*.58,2.29),.034,.034),((-1.53,y*.17,2.47),.033,.034),
+        ],m)
+        for side in (-1,1):
+            for j in range(5):
+                a=j*math.pi/4
+                model.beam(edge,(1.01+math.cos(a)*.18,y+side*(.31+math.sin(a)*.11),1.78),
+                           (.935+math.cos(a)*.15,y+side*(.28+math.sin(a)*.10),1.70),.046,m)
+            sphere(model,shadow,(head_x+.04,head_y+side*.103,head_z-.365),(.043,.030,.039),m)
     model.beam(shadow,(.99,-2.60,1.60),(.99,2.60,1.60),.157,m)
     model.taper(bronze,(-2.49,-1.02,.41),(-1.02,1.02,1.60),(.94,1.12),m)
     for side in (-1,1):
@@ -2388,12 +3374,15 @@ def quadriga(model: Model, m: Matrix) -> None:
                        (.72*math.cos(b),.72*math.sin(b),0),.115,wheel)
             if k % 3 == 0:
                 model.beam(bronze,(0,0,0),(.72*math.cos(a),.72*math.sin(a),0),.103,wheel)
-        for j in range(7):
-            y = side*(.36+j*.135)
-            # Raised wing feathers create a readable gap between Victory and the team.
-            model.solid(bronze,[(-1.87,side*.26,2.79),(-2.09,y,3.09+j*.11),
-                               (-2.60,y+side*.19,3.41+j*.085),(-2.28,y,3.0+j*.093)],
-                        [(0,1,2),(0,2,3)],m)
+        for j in range(10):
+            y = side*(.39+j*.098)
+            root=Vector((-1.84,side*.26,2.74+j*.031))
+            shoulder=Vector((-2.0,y,3.02+j*.072))
+            tip=Vector((-2.59,y+side*.24,3.20+j*.106))
+            vane=Vector((-.011,side*.097,.021))
+            model.solid(edge if j%3==0 else bronze,[root,shoulder-vane,shoulder+Vector((.057,0,.044)),
+                                                    shoulder+vane,tip],
+                        [(0,1,2),(0,2,3),(1,4,2),(2,4,3)],m,True)
     sculpted_tube(model,bronze,[
         ((-1.82,0,1.33),.43,.45),((-1.82,0,1.66),.34,.38),((-1.74,0,2.02),.28,.31),
         ((-1.72,0,2.37),.26,.29),((-1.72,0,2.72),.36,.30),((-1.69,0,3.04),.25,.30),
@@ -2453,18 +3442,42 @@ def clock_tracery(model: Model, clock: float, centre: float, turn: Matrix, dial:
                     model.beam("gilt-edge",a,b,.050,turn)
 
 
+def gothic_lancet(model: Model, frame: Matrix, depth: float, y: float, z: float,
+                   width: float, height: float, panel: str, molding: float) -> None:
+    half = width/2
+    spring = height-width*.62
+    def curve(w: float,z0: float,h: float) -> list[tuple[float,float]]:
+        return [(y+s*w*(1-q*q),z0+h*q) for s,steps in
+                ((-1,range(11)),(1,range(9,-1,-1))) for i in steps for q in (i/10,)]
+    opening=[(y-half,z),(y+half,z),*reversed(curve(half,z+spring,height-spring))]
+    turn=frame @ Matrix.Rotation(math.pi/2,4,"Z") @ Matrix.Rotation(math.pi/2,4,"X")
+    model.prism(panel,opening,depth-.063,depth+.015,turn)
+    inner = [(y-half,z),*curve(half,z+spring,height-spring),(y+half,z)]
+    outer = [(y-half-molding,z),*curve(half+molding,z+spring-.016,height-spring+molding),
+             (y+half+molding,z)]
+    for j,((a,b),(c,d)) in enumerate(zip(pairwise(inner),pairwise(outer),strict=True)):
+        model.prism("gothic-cut" if j%5 else "gothic-mid",(a,b,d,c),depth-.07,depth+.115,turn)
+        model.beam("gothic-cut",(depth+.133,a[0],a[1]),(depth+.133,b[0],b[1]),.064,frame)
+
+
 def big_ben(model: Model) -> None:
-    material("clock-blue", "#254361", rough=.47, metal=.36, vary=.19)
+    material("clock-blue", "#163052", rough=.42, metal=.43, vary=.25)
     material("shield-red", "#a53029", rough=.52)
-    material("tower-stone", "#d2bc97", rough=.73, vary=.25, blocks=.6)
+    aged_masonry("tower-stone","#b69a74","#6b5543",grain=1.63,blocks=.81)
+    aged_masonry("gothic-cut","#dbc8a1","#8b735b",grain=2.25,blocks=.80)
+    aged_masonry("gothic-mid","#bb9e77","#78624d",grain=1.75,blocks=1.05)
+    aged_masonry("gothic-shadow","#83705a","#54493c",grain=1.9,blocks=.71)
+    material("old-bronze","#5b4c40",rough=.58,metal=.43,grain=2.1,vary=.26)
+    material("gothic-glass","#273942",rough=.31,metal=.20,vary=.28,grain=2.9)
+    material("tracery-gold","#e5b353",rough=.42,metal=.49,glow=.029,vary=.22)
+    weather_surface("tracery-gold","#825635",1.7,.30,.025)
     material("clock-black", "#101d25", rough=.37, metal=.18, vary=.06)
-    material("gilt-edge", "#edbc51", rough=.34, metal=.56, vary=.12)
-    material("gilt-shadow", "#a47b2d", rough=.54, metal=.40, vary=.13)
+    material("gilt-edge", "#efbe5e", rough=.31, metal=.48, vary=.15)
+    material("gilt-shadow", "#a57536", rough=.52, metal=.48, vary=.24)
     material("sandstone-cornice", "#dfc89e", rough=.67, bands=.48, vary=.15)
     material("window-shadow", "#38444a", rough=.46, vary=.13)
     material("lead-came", "#a58d64", rough=.60, metal=.21, vary=.08)
     material("slate-dark", "#263b4c", rough=.45, metal=.18, vary=.16)
-    weather_surface("tower-stone", "#987f63", .70, .28, .092)
     weather_surface("sandstone-cornice", "#ac9574", .64, .24, .054)
     plinth(model, 11, "lawn")
     model.box("plaza",(-10.35,-3.77,TOP),(10.45,3.77,TOP+.06))
@@ -2481,6 +3494,16 @@ def big_ben(model: Model) -> None:
             flowering_hedge(model,x,side*8.43,1.13)
         for x in range(-9,10,2):
             model.box("coping",(x-.63,side*9.91-.22,TOP),(x+.63,side*9.91+.22,TOP+.25))
+    for side in (-1,1):
+        for j in range(5):
+            x = 6.1+.77*j
+            y = side*(4.46+.27*j)
+            model.frustum("gothic-cut",(x,y),TOP-.022,TOP+.089,.235,.229,8)
+            model.beam("old-bronze",(x-.11,y,TOP+.017),(x+.11,y,TOP+.21),.054)
+        for y in (6.24*side,8.2*side):
+            model.box("gothic-mid",(-7.84,y-.49,TOP),(-5.17,y+.49,TOP+.43))
+            for dx in (-7.35,-6.58,-5.77):
+                flowering_hedge(model,dx,y,.39)
     model.finish({})
     model = Model()
     half = 4.3
@@ -2490,57 +3513,65 @@ def big_ben(model: Model) -> None:
         model.box("sandstone-cornice", (-width,-width,z+height), (width,width,z+height+.071))
     z += 2.0
     shaft_top = TOP + 30.5
-    model.box("tower-stone", (-half, -half, z), (half, half, shaft_top))
+    model.box("tower-stone",(-3.80,-3.80,z),(3.80,3.80,shaft_top))
     for face in range(4):
-        turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
-        for y in (-2.0, 0, 2.0):
-            model.box("window-shadow", (half - 0.05, y - 0.32, z + 2.5), (half + 0.04, y + 0.32, shaft_top - 1.2), turn)
-            for side in (-1, 1):
-                model.beam("sandstone-cornice", (half+.132,y+side*.31,z+2.35),
-                           (half+.132,y+side*.31,shaft_top-1.1), .115,turn)
-                model.beam("limestone", (half + .13, y + side * .48, z + 1.9),
-                           (half + .13, y + side * .48, shaft_top), .22, turn)
-            model.beam("tower-stone", (half+.14, y, z+2.4), (half+.14, y, shaft_top-1.3), .09, turn)
-        for zz in [z + 2.0 + 4.2 * k for k in range(7)]:
-            model.box("limestone", (half - 0.1, -half, zz), (half + 0.12, half, zz + 0.35), turn)
-            for y in (-2.,0.,2.):
-                model.box("sandstone-cornice", (half-.02,y-.54,zz+.24),(half+.26,y+.54,zz+.39),turn)
+        face_frame=Matrix.Rotation(face*math.pi/2,4,"Z")
+        for i in range(5):
+            lower=z+2.11+i*5.10
+            for k,y in enumerate((-2.01,0.,2.01)):
+                if i==0 and k==1:
+                    gothic_lancet(model,face_frame,4.14,y,lower-.21,1.17,3.14,"old-bronze",.15)
+                    for j in (-1,1):
+                        model.beam("gilt-shadow",(4.19,y+j*.13,lower+.44),(4.19,y+j*.13,lower+1.52),.036,face_frame)
+                else:
+                    gothic_lancet(model,face_frame,4.04,y,lower,.77,3.67,"gothic-glass",.132)
+                    model.beam("gothic-cut",(4.16,y,lower+.19),(4.16,y,lower+2.96),.076,face_frame)
+                    model.beam("old-bronze",(4.13,y-.26,lower+.87),(4.13,y+.26,lower+.87),.055,face_frame)
+                model.box("gothic-mid",(3.80,y-.59,lower-.19),(4.51,y+.59,lower+.011),face_frame)
+                model.box("gothic-cut",(3.93,y-.62,lower+.019),(4.47,y+.62,lower+.106),face_frame)
                 for side in (-1,1):
-                    model.beam("sandstone-cornice", (half+.16,y+side*.28,zz+.37),
-                               (half+.16,y,zz+.94),.081,turn)
-                    model.beam("sandstone-cornice", (half+.16,y+side*.46,zz-.43),
-                               (half+.16,y+side*.43,zz+.11),.083,turn)
-            for y in (-2.0, 0, 2.0):
-                for side in (-1, 1):
-                    model.beam("limestone", (half+.15, y+side*.38, zz-.53),
-                               (half+.15, y, zz-.09), .11, turn)
+                    spot=y+side*.57
+                    model.beam("gothic-mid",(4.19,spot,lower+.01),(4.19,spot,lower+3.58),.137,face_frame)
+            for h,w,mat in ((-.57,4.31,"gothic-shadow"),(-.44,4.62,"gothic-mid"),(-.31,4.60,"gothic-cut")):
+                model.box(mat,(3.66,-4.76,lower+h),(w,4.76,lower+h+.107),face_frame)
+        for y in (-3.38,-1.03,1.03,3.38):
+            for j in range(4):
+                low=z+1.16+j*6.55
+                depth=4.63-.09*j
+                model.taper("gothic-mid",(3.71,y-.273,low),(depth,y+.273,low+6.58),(.81,.72),face_frame)
+                model.beam("gothic-cut",(depth-.048,y,low+.20),(depth-.143,y,low+6.15),.129,face_frame)
+                model.box("gothic-shadow",(3.91,y-.305,low+.067),(depth+.07,y+.305,low+.236),face_frame)
+                model.box("gothic-cut",(4.00,y-.29,low+.218),(depth+.09,y+.29,low+.304),face_frame)
+                for k in range(6):
+                    zz=low+.51+.97*k
+                    x=depth-.105*k/6
+                    model.beam("gothic-shadow",(x-.019,y-.216,zz),(x-.019,y+.216,zz),.025,face_frame)
+            gothic_lancet(model,face_frame,4.10,y,shaft_top-1.90,.42,1.50,"gothic-shadow",.084)
         for side in (-1,1):
-            for y in (side*3.97,side*4.21):
-                model.beam("sandstone-cornice",(half+.09,y,z+.25),(half+.09,y,shaft_top-.81),.086,turn)
-            for row in range(11):
-                zz=z+.76+2.51*row
-                model.box("tower-stone",(half+.36,side*4.29-.22,zz),
-                          (half+.377,side*4.29+.22,zz+.055),turn)
-        for y in (-3.48, 3.48):
-            for level in range(6):
-                base = z + 4.1*level + 2.45
-                model.box("recess", (half-.01, y-.15, base), (half+.21, y+.15, base+2.67), turn)
-                model.beam("tower-stone", (half+.23, y-.2, base+2.67), (half+.23, y, base+2.94), .13, turn)
-                model.beam("tower-stone", (half+.23, y+.2, base+2.67), (half+.23, y, base+2.94), .13, turn)
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            model.box("limestone", (sx * half - 0.55, sy * half - 0.55, z), (sx * half + 0.45, sy * half + 0.45, shaft_top + 0.6))
+            y=side*4.05
+            model.box("gothic-mid",(3.82,y-.24,z),(4.69,y+.25,shaft_top+.2),face_frame)
+            model.beam("gothic-cut",(4.71,y,z+.2),(4.71,y,shaft_top+.1),.17,face_frame)
+            for j in range(27):
+                zz=z+.61+.99*j
+                edge=4.67+.085*(j%2)
+                model.box("gothic-shadow",(edge,y-.232,zz),(edge+.024,y+.232,zz+.048),face_frame)
+    for sx in (-1,1):
+        for sy in (-1,1):
+            model.box("gothic-cut",(sx*4.25-.24,sy*4.25-.24,z),(sx*4.25+.24,sy*4.25+.24,shaft_top+.24))
     for margin,dz,height,mat in ((.12,-.88,.12,"gilt-shadow"),(.24,-.67,.16,"sandstone-cornice"),
                                   (.44,-.49,.17,"limestone"),(.45,-.31,.12,"sandstone-cornice")):
         edge=half+margin
         model.box(mat,(-edge,-edge,shaft_top+dz),(edge,edge,shaft_top+dz+height))
     z = shaft_top
     clock = 4.8
-    model.box("limestone", (-clock, -clock, z), (clock, clock, z + 11.0))
+    model.box("gothic-mid",(-clock,-clock,z),(clock,clock,z+11.0))
     model.box("limestone", (-clock - 0.2, -clock - 0.2, z), (clock + 0.2, clock + 0.2, z + 0.6))
     centre = z + 5.4
     for face in range(4):
         turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
+        for edge in (-4.61,4.61):
+            gothic_lancet(model,turn,clock+.23,edge,z+1.24,.43,7.75,"gilt-shadow",.073)
+            model.frustum("gilt-edge",(clock+.31,edge),z+8.98,z+10.20,.146,.012,8,turn)
         model.box("clock-blue", (clock - .1, -4.75, z + .8), (clock + .015, 4.75, z + 10.2), turn)
         for side in (-1, 1):
             for i in range(6):
@@ -2550,10 +3581,18 @@ def big_ben(model: Model) -> None:
         model.box("gold", (clock - 0.05, -4.2, z + 1.1), (clock + 0.08, 4.2, z + 9.8), turn)
         model.box("clock-blue", (clock, -4.0, z + 1.3), (clock + 0.1, 4.0, z + 9.6), turn)
         dial = turn @ Matrix.Translation((clock + 0.1, 0, centre)) @ Matrix.Rotation(math.pi / 2, 4, "Y")
-        model.frustum("gilt-shadow", (0, 0), 0, .108, 3.60, 3.60, 72, dial)
+        model.frustum("gilt-shadow",(0,0),0,.108,3.73,3.73,96,dial)
+        model.frustum("gothic-shadow",(0,0),.107,.126,3.64,3.64,96,dial)
+        for k in range(60):
+            angle=k*math.tau/60
+            radial=dial @ Matrix.Rotation(angle,4,"Z")
+            model.prism("tracery-gold",[(3.51,-.062),(3.69,0),(3.51,.062),(3.54,0)],.128,.177,radial)
+            if k%5==0:
+                sphere(model,"gilt-edge",(3.66,0,.184),(.094,.084,.047),radial)
         model.frustum("gilt-edge", (0, 0), .091, .144, 3.50, 3.47, 72, dial)
         model.frustum("clock-black", (0, 0), .143, .187, 3.44, 3.44, 72, dial)
-        model.frustum("dial", (0, 0), .175, .208, 3.29, 3.29, 72, dial)
+        model.frustum("clock-black", (0, 0), .184, .194, 3.28, 3.28, 72, dial)
+        model.frustum("dial",(0,0),.194,.209,3.20,3.20,96,dial)
         model.frustum("gilt-shadow", (0, 0), .294, .361, .26, .234, 24, dial)
         model.frustum("gilt-edge", (0, 0), .363, .403, .146, .124, 16, dial)
         clock_tracery(model, clock, centre, turn, dial)
@@ -2586,35 +3625,72 @@ def big_ben(model: Model) -> None:
         for y in (-3.1,-1.86,-.62,.62,1.86,3.1):
             model.beam("gilt-shadow", (clock+.17,y,z+1.36),(clock+.17,y,z+1.69), .065,turn)
         model.beam("gilt-edge",(clock+.18,-4.15,z+1.47),(clock+.18,4.15,z+1.47),.056,turn)
-        model.solid("gold", [(clock, -4.2, z + 9.8), (clock, 4.2, z + 9.8), (clock, 0, z + 11.6),
+        model.solid("clock-blue", [(clock, -4.2, z + 9.8), (clock, 4.2, z + 9.8), (clock, 0, z + 11.6),
                              (clock + 0.1, -4.2, z + 9.8), (clock + 0.1, 4.2, z + 9.8), (clock + 0.1, 0, z + 11.6)],
                     [(0, 1, 2), (5, 4, 3), (0, 3, 4, 1), (1, 4, 5, 2), (2, 5, 3, 0)], turn)
+        for k in range(-6,7):
+            y=k*.52
+            point=z+11.32-.39*abs(y)
+            model.beam("tracery-gold",(clock+.15,y,z+9.89),(clock+.15,y,point),.053,turn)
+            model.beam("tracery-gold",(clock+.16,y-.105,point-.17),(clock+.16,y+.105,point-.17),.055,turn)
         for side in (-1, 1):
             model.beam("gold", (clock + .16, 0, z + 11.57), (clock + .16, side * 4.25, z + 9.84), .19, turn)
     z += 11.0
-    model.box("limestone", (-half, -half, z), (half, half, z + 5.0))
+    model.box("gothic-shadow",(-3.87,-3.87,z),(3.87,3.87,z+5.0))
+    for h,width,mat in ((.08,4.64,"gothic-cut"),(.27,4.54,"gothic-mid"),(4.89,4.53,"gothic-mid")):
+        model.box(mat,(-width,-width,z+h),(width,width,z+h+.143))
     for face in range(4):
         turn = Matrix.Rotation(face * math.pi / 2, 4, "Z")
         for y in (-2.2, 0, 2.2):
-            model.box("glass", (half - 0.1, y - 0.6, z + 0.9), (half + 0.05, y + 0.6, z + 4.2), turn)
-            for i in range(5):
-                model.box("gilt-shadow", (half,y-.65,z+1.12+i*.63),(half+.15,y+.65,z+1.25+i*.63),turn)
-                model.beam("window-shadow",(half+.167,y-.60,z+1.251+i*.63),
-                           (half+.167,y+.60,z+1.251+i*.63),.049,turn)
-            for side in (-1, 1):
-                model.beam("glass", (half, y, z + 4.88), (half, y + side * .51, z + 4.08), .27, turn)
-                model.beam("tower-stone", (half+.12, y, z+4.98), (half+.12, y+side*.69, z+4.15), .15, turn)
-                model.beam("tower-stone", (half+.12, y+side*.69, z+4.15), (half+.12, y+side*.69, z+.72), .15, turn)
+            gothic_lancet(model,turn,half+.16,y,z+.61,1.32,3.81,"gothic-glass",.169)
+            model.beam("gothic-cut",(half+.28,y,z+.79),(half+.28,y,z+3.41),.092,turn)
+            for i in range(6):
+                h=z+1.17+i*.377
+                model.box("old-bronze",(half+.15,y-.54,h),(half+.19,y+.54,h+.080),turn)
+            for side in (-1,1):
+                yy=y+side*.81
+                model.frustum("gothic-mid",(half+.04,yy),z+.52,z+3.81,.15,.10,12,turn)
+                model.frustum("tracery-gold",(half+.04,yy),z+3.51,z+4.04,.10,.023,12,turn)
+        for y in (-3.68,3.68):
+            model.taper("gothic-mid",(3.78,y-.31,z+.39),(4.88,y+.31,z+4.78),(.62,.81),turn)
+            for h in (1.06,2.15,3.28,4.39):
+                model.box("gothic-cut",(4.13,y-.31,z+h),(4.79,y+.31,z+h+.100),turn)
     z += 5.0
-    model.box("limestone", (-half - 0.35, -half - 0.35, z), (half + 0.35, half + 0.35, z + 1.0))
+    for h,edge,mat in ((0,4.59,"gothic-mid"),(.22,4.76,"gothic-cut"),(.47,4.65,"gothic-shadow"),
+                       (.62,4.72,"gothic-mid"),(.81,4.57,"gothic-cut")):
+        model.box(mat,(-edge,-edge,z+h),(edge,edge,z+h+.228))
+    for face in range(4):
+        frame=Matrix.Rotation(face*math.pi/2,4,"Z")
+        for k in range(-8,9):
+            y=.502*k
+            model.box("gothic-mid",(4.44,y-.112,z+.03),(4.65,y+.112,z+.67),frame)
+            model.frustum("gilt-shadow",(4.55,y),z+.83,z+1.18,.110,.013,6,frame)
+        for side in (-1,1):
+            for h in (2.0,2.8,3.55,4.25):
+                offs=.12+(4.6-h)*.145
+                y=side*(4.11+offs)
+                model.beam("gothic-cut",(4.18,y,z+h-.09),(4.48-offs,y,z+h+.23),.123,frame)
     for sx in (-1, 1):
         for sy in (-1, 1):
-            model.frustum("limestone", (sx * (half - 0.1), sy * (half - 0.1)), z + 1.0, z + 5.2, 0.6, 0.02, 4,
+            model.frustum("gothic-cut", (sx * (half - 0.1), sy * (half - 0.1)), z + 1.0, z + 5.2, 0.6, 0.02, 4,
                           turn=math.pi / 4, smooth=False)
             model.frustum("gilt-edge", (sx*(half-.1),sy*(half-.1)),z+5.0,z+5.6,.12,.02,6)
             for h,r in ((1.38,.52),(2.35,.43),(3.19,.29),(3.91,.19)):
                 model.frustum("sandstone-cornice",(sx*(half-.1),sy*(half-.1)),z+h,z+h+.17,r,r*.83,4,
                               turn=math.pi/4,smooth=False)
+    for sx in (-1,1):
+        for sy in (-1,1):
+            for swap in (False,True):
+                path=[]
+                for i in range(10):
+                    u=i/9
+                    x=4.18-1.14*u
+                    y=4.15-.73*u
+                    h=z+2.52+1.04*u+.49*math.sin(math.pi*u)
+                    path.append((sx*(y if swap else x),sy*(x if swap else y),h))
+                for i,(a,b) in enumerate(pairwise(path)):
+                    model.beam("gothic-cut",a,b,.156-.071*i/9)
+                    model.beam("gilt-shadow",(a[0],a[1],a[2]+.078),(b[0],b[1],b[2]+.078),.039)
     z += 1.0
     roof_base = z
     model.frustum("roof", (0, 0), z, z + 10.6, 3.95 * math.sqrt(2), 1.2 * math.sqrt(2), 4, turn=math.pi / 4, smooth=False)
@@ -2669,7 +3745,8 @@ def big_ben(model: Model) -> None:
     model.frustum("roof", (0, 0), z + 1.4, z + 4.4, 1.0 * math.sqrt(2), 0.02, 4, turn=math.pi / 4, smooth=False)
     model.beam("gold", (0, 0, z + 4.2), (0, 0, z + 5.6), 0.3)
     model.beam("gold", (0, -0.5, z + 5.2), (0, 0.5, z + 5.2), 0.22)
-    tower = model.finish({"limestone": .08, "gold": .024, "roof": .04, "clock-blue": .016, "gilt-edge": .015})
+    tower = model.finish({"limestone":.041,"gold":.024,"roof":.030,"clock-blue":.016,"gilt-edge":.015,
+                          "gothic-cut":.024,"gothic-mid":.031,"gothic-shadow":.019,"tracery-gold":.012})
     scale = Matrix.Diagonal((1.23, 1.23, 1, 1))
     for obj in tower.values():
         mesh = obj.data
@@ -2691,7 +3768,8 @@ def setup(samples: int = SAMPLES) -> None:
     scene = bpy.context.scene
     assert scene is not None
     scene.render.engine = "CYCLES"  # ty: ignore[invalid-assignment]  # Registered by Cycles.
-    cycles = getattr(scene, "cycles")
+    cycles = getattr(scene, "cycles", None)
+    assert cycles is not None
     cycles.device = "CPU"
     cycles.samples = samples
     cycles.seed = 0
@@ -2885,17 +3963,82 @@ def weather_surface(name: str, mineral: str, scale: float, coverage: float, reli
     tree.links.new(bump.outputs["Normal"], surface.inputs["Normal"])
 
 
-def render(kind: int, path: Path, samples: int = LANDMARK_SAMPLES) -> None:
-    setup(samples)
+def relief_shadows(scene: bpy.types.Scene) -> None:
+    """Preserve contact shadows in mortar and under cornices at sprite size."""
+    seen = set()
+    for obj in scene.objects:
+        if obj.type != "MESH":
+            continue
+        mat = obj.active_material
+        if mat is None or mat.name in seen or mat.node_tree is None:
+            continue
+        seen.add(mat.name)
+        tree = mat.node_tree
+        shader = next((n for n in tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if shader is None:
+            continue
+        colour = shader.inputs["Base Color"]
+        source = colour.links[0].from_socket if colour.links else None
+        if source is None:
+            continue
+        pocket = tree.nodes.new("ShaderNodeAmbientOcclusion")
+        assert isinstance(pocket, bpy.types.ShaderNodeAmbientOcclusion)
+        assert pocket.outputs
+        pocket.samples = 4
+        socket(pocket.inputs, "Distance").default_value = 2.55
+        shade = tree.nodes.new("ShaderNodeMixRGB")
+        assert isinstance(shade, bpy.types.ShaderNodeMixRGB)
+        assert shade.inputs and shade.outputs
+        shade.blend_type = "MULTIPLY"
+        socket(shade.inputs, "Fac").default_value = .69
+        tree.links.new(source, shade.inputs["Color1"])
+        tree.links.new(pocket.outputs["AO"], shade.inputs["Color2"])
+        tree.links.new(shade.outputs["Color"], colour)
+
+
+def gallery_light(scene: bpy.types.Scene, kind: int) -> None:
     sun = bpy.data.lights["sun"]
     assert isinstance(sun, bpy.types.SunLight)
-    sun.energy = 2.8
-    sun.color = (1, .968, .898)
-    sun.angle = math.radians(6.5)
-    world = bpy.context.scene.world if bpy.context.scene else None
-    assert world is not None and world.node_tree
+    sun.energy = 4.35
+    sun.color = (1, .886, .696)
+    sun.angle = math.radians(4)
+    bpy.data.objects["sun"].rotation_euler = Vector((1.35, -.49, 1.17)).to_track_quat("Z", "Y").to_euler()
+    world = scene.world
+    assert world and world.node_tree
     sky = next(node for node in world.node_tree.nodes if node.type == "BACKGROUND")
-    socket(sky.inputs, "Strength").default_value = .53
+    socket(sky.inputs, "Strength").default_value = .335
+    # A broad, cool reflection along the opposite edge separates overlapping forms.
+    rim = bpy.data.lights.new("Skylight", "SUN")
+    assert isinstance(rim, bpy.types.SunLight)
+    rim.energy = 1.22
+    rim.color = (.58, .81, 1.)
+    rim.angle = math.radians(22)
+    fill = bpy.data.objects.new("Skylight", rim)
+    fill.rotation_euler = Vector((-1.47, .65, .80)).to_track_quat("Z", "Y").to_euler()
+    scene.collection.objects.link(fill)
+    if kind in (60, 110):
+        # Bounce from the paving separates the shaded ironwork and clock tracery.
+        lamp = bpy.data.lights.new("Paving bounce", "SUN")
+        assert isinstance(lamp, bpy.types.SunLight)
+        lamp.energy = .88
+        lamp.color = (1., .897, .788)
+        lamp.angle = math.radians(46)
+        bounce = bpy.data.objects.new("Paving bounce", lamp)
+        bounce.rotation_euler = Vector((.32, 1.75, .36)).to_track_quat("Z", "Y").to_euler()
+        scene.collection.objects.link(bounce)
+    scene.view_settings.look = "AgX - High Contrast"  # ty: ignore[invalid-assignment]  # OCIO look.
+    scene.view_settings.exposure = .18
+    cycles = getattr(scene, "cycles", None)
+    assert cycles is not None
+    cycles.adaptive_threshold = .016
+    cycles.denoising_prefilter = "ACCURATE"
+
+
+def render(kind: int, path: Path, samples: int = LANDMARK_SAMPLES) -> None:
+    setup(samples)
+    scene = bpy.context.scene
+    assert scene and scene.camera
+    gallery_light(scene, kind)
     for name, mineral, scale, coverage, relief in (
         ("ahu", "#8d8e63", .8, .48, .17), ("tuff", "#a99a73", .69, .45, .21),
         ("sarsen", "#a8a26e", .88, .61, .19), ("bluestone", "#777c66", .78, .51, .14),
@@ -2912,8 +4055,6 @@ def render(kind: int, path: Path, samples: int = LANDMARK_SAMPLES) -> None:
     material("ivory", "#fff8cf", rough=.64)
     material("pollen", "#ffb826", rough=.76)
     material("sprig", "#40834a", grain=3.1, vary=.45)
-    scene = bpy.context.scene
-    assert scene and scene.camera
     camera = scene.camera.data
     assert isinstance(camera, bpy.types.Camera)
     camera.ortho_scale = LANDMARK_HEIGHT * PIXEL
@@ -2932,6 +4073,7 @@ def render(kind: int, path: Path, samples: int = LANDMARK_SAMPLES) -> None:
     for obj in scene.objects:
         if obj.type in {"MESH", "FONT"}:
             obj.matrix_world = transform @ obj.matrix_world
+    relief_shadows(scene)
     render_frame(path)
 
 
