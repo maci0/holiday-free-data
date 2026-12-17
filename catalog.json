@@ -1182,33 +1182,35 @@
     "path": "GRAFIK/AUKTANIM.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Palette-matched 4× animation master for the presenter, gavel and bell",
+    "method": "4× presenter animation with seven gavel poses and four bell poses rendered in Blender",
     "edition": "Shared",
     "renderSheets": {
-      "Harbor auction room": "art/harbor-auction.webp"
+      "Harbor auction room": "art/harbor-auction.webp",
+      "Gavel and bell · 16×": "art/auction-props.webp"
     },
     "source": "art/auction-animation.webp",
     "detailSource": "art/auctioneer.webp",
     "truecolor": "hd/GRAFIK/AUKTANIM.png",
     "preview": "browser/previews/de/GRAFIK/AUKTANIM.png",
     "file": "pack/GRAFIK/AUKTANIM.BMP",
-    "sha256": "538c4ad78999b99b1a12b5b275633ca36a7e971404cb815bd40184ab15801ac9"
+    "sha256": "faf5bf5807a153e010e074fa4da61718971548b2c6d75faa50be5d12a81b32f6"
   },
   {
     "path": "GRAFIK/AUKTBILD.BMP",
     "kind": "bmp",
     "status": "draft",
-    "method": "Painted harbor auction stage with brass fittings and an animated presenter",
+    "method": "Painted harbor auction stage with a 3D rosewood gavel and brass bell",
     "edition": "Shared",
     "renderSheets": {
-      "Harbor auction room": "art/harbor-auction.webp"
+      "Harbor auction room": "art/harbor-auction.webp",
+      "Gavel and bell · 16×": "art/auction-props.webp"
     },
     "source": "art/auction-stage.webp",
     "detailSource": "art/auctioneer.webp",
     "truecolor": "hd/GRAFIK/AUKTBILD.png",
     "preview": "browser/previews/de/GRAFIK/AUKTBILD.png",
     "file": "pack/GRAFIK/AUKTBILD.BMP",
-    "sha256": "df32d49ad73463a094ac4c62c742b055149ecebf3440af5aad7cf24eb80a59c4"
+    "sha256": "50b510777e37b9ea39d82827f9cc6dc2d85f834282ffae88ae084e11f3f8eb23"
   },
   {
     "path": "GRAFIK/AUKTFENS.BMP",
@@ -9437,7 +9439,7 @@
     "preview": "browser/previews/en/FILMHI/ABPRWund.webm",
     "poster": "browser/previews/en/FILMHI/ABPRWund.png",
     "file": "english-overlay/FILMHI/ABPRWund.avi",
-    "sha256": "7657a1fc37fcae9271f8254f7f63d42231532b9ef8c235dc921beaa477b96ae8"
+    "sha256": "face0b3bbfba54c8b1e13e24fd060a8973aeab8e207052d84e8a92504bfedb06"
   },
   {
     "path": "FILMLO/ABBBonly.avi",
@@ -9533,7 +9535,7 @@
     "preview": "browser/previews/en/FILMLO/ABPRWund.webm",
     "poster": "browser/previews/en/FILMLO/ABPRWund.png",
     "file": "english-overlay/FILMLO/ABPRWund.avi",
-    "sha256": "7657a1fc37fcae9271f8254f7f63d42231532b9ef8c235dc921beaa477b96ae8"
+    "sha256": "face0b3bbfba54c8b1e13e24fd060a8973aeab8e207052d84e8a92504bfedb06"
   },
   {
     "path": "INSTALL.ICO",

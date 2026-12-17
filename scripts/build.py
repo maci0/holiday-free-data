@@ -717,15 +717,17 @@ def build(entry: Entry) -> dict[str, object]:
             if name == "auktbild":
                 source = ART / "auction-stage.webp"
                 scene.save(source, lossless=True)
-                row["renderSheets"] = {"Harbor auction room": room.relative_to(ROOT).as_posix()}
             else:
                 source = ART / "auction-animation.webp"
                 animation.save(source, lossless=True)
-                row["renderSheets"] = {"Harbor auction room": room.relative_to(ROOT).as_posix()}
+            row["renderSheets"] = {
+                "Harbor auction room": room.relative_to(ROOT).as_posix(),
+                "Gavel and bell · 16×": "art/auction-props.webp",
+            }
             row["source"] = source.relative_to(ROOT).as_posix()
             row["detailSource"] = "art/auctioneer.webp"
-            row["method"] = ("Painted harbor auction stage with brass fittings and an animated presenter" if name == "auktbild"
-                             else "Palette-matched 4× animation master for the presenter, gavel and bell")
+            row["method"] = ("Painted harbor auction stage with a 3D rosewood gavel and brass bell" if name == "auktbild"
+                             else "4× presenter animation with seven gavel poses and four bell poses rendered in Blender")
         elif name.upper() in NEWS_ART:
             master, im = monitor((w, h), name.upper(), ART)
             source = ART / (NEWS_ART[name.upper()] + ".webp")

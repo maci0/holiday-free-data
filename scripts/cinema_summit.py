@@ -1,7 +1,8 @@
 """Stage the stone park, crown and beach council story shots."""
 
 import itertools
-from math import atan2, cos, exp, pi, sin, sqrt, tau
+from math import atan2, cos, pi, sin, sqrt, tau
+from typing import Any, cast
 
 import bpy
 from cinema_table import Set, ease
@@ -54,9 +55,11 @@ class Island(Set):
         self.breakers = []
         self.clouds(name == "abking")
         self.water = self.sea(village=True)
-        self.camera.data.lens = 36
-        self.camera.data.dof.aperture_fstop = 6.7
-        self.sun = self.scene.objects["Island sun"]
+        camera = cast(Any, self.camera.data)
+        camera.lens = 36
+        camera.dof.aperture_fstop = 6.7
+        assert self.scene is not None
+        self.sun = cast(Any, self.scene.objects["Island sun"])
         self.sun.rotation_euler = (
             Vector((0.40, 0.58, -0.63)).to_track_quat("-Z", "Y").to_euler()
         )
@@ -68,7 +71,8 @@ class Island(Set):
             )
 
     def clouds(self, golden):
-        tree = self.scene.world.node_tree
+        assert self.scene is not None and self.scene.world is not None
+        tree = cast(Any, self.scene.world.node_tree)
         nodes = tree.nodes
         visible = nodes["Background.001"]
         sky_color = visible.inputs["Color"].links[0].from_socket
@@ -171,7 +175,7 @@ class Island(Set):
         ]
         n = 12
         vertices = [
-            tuple(p + Vector((r * cos(i * tau / n), r * sin(i * tau / n), 0)))
+            (p + Vector((r * cos(i * tau / n), r * sin(i * tau / n), 0)))[:]
             for j, p in enumerate(points)
             for r in (h * (0.037 - 0.024 * j / 18) * (1.07 if j % 2 else 0.96),)
             for i in range(n)
@@ -403,74 +407,18 @@ def park_head(s, x, y, base_z, height, yaw, index):
     root = s.empty("Monumental carved stone figure", (x, y, base_z))
     root.rotation_euler.z = yaw
     root.scale = (height / 6.7,) * 3
-    profile = (
-        (0, 0.83, 0.72, 1.29),
-        (0.33, 0.95, 0.81, 1.34),
-        (1.46, 0.82, 0.87, 1.20),
-        (2.30, 0.73, 0.83, 1.16),
-        (2.81, 0.60, 0.79, 0.94),
-        (3.13, 0.92, 0.76, 0.85),
-        (3.66, 0.70, 0.79, 0.86),
-        (4.17, 0.65, 0.83, 0.89),
-        (4.81, 0.60, 0.91, 1.01),
-        (5.32, 0.72, 0.98, 1.02),
-        (5.98, 0.74, 0.96, 0.94),
-        (6.45, 0.61, 0.85, 0.84),
-        (6.70, 0.44, 0.64, 0.74),
-    )
+    from stone_profiles import sculpt_moai
 
-    def rock_relief(y, z, y0, z0, spread, depth):
-        return exp(-(((y - y0) / spread) ** 2) - ((z - z0) / depth) ** 2)
-
-    verts = []
-    heights = sorted({i / 79 * 6.7 for i in range(80)} | {item[0] for item in profile})
-    for z in heights:
-        lo, hi = next(
-            (a, b) for a, b in itertools.pairwise(profile) if a[0] <= z <= b[0]
-        )
-        frac = (z - lo[0]) / (hi[0] - lo[0])
-        front, back, width = [a * (1 - frac) + b * frac for a, b in zip(lo[1:], hi[1:])]
-        for i in range(58):
-            a = i * tau / 58
-            c, d = cos(a), sin(a)
-            xx = (front if c >= 0 else -back) * abs(c) ** 0.47 * (1 if c >= 0 else -1)
-            yy = width * abs(d) ** 0.85 * (1 if d >= 0 else -1)
-            u = abs(yy)
-            if c > 0:
-                brow = 0.43 * rock_relief(u, z, 0.49, 5.12 - u * 0.12, 0.51, 0.22)
-                socket = -0.24 * rock_relief(u, z, 0.51, 4.83, 0.31, 0.18)
-                nose = 0.46 * rock_relief(
-                    u, z, 0, 4.24, 0.27, 0.36
-                ) + 0.25 * rock_relief(u, z, 0, 4.6, 0.22, 0.58)
-                mouth = 0.14 * rock_relief(
-                    u, z, 0, 3.69, 0.48, 0.097
-                ) - 0.114 * rock_relief(u, z, 0, 3.61, 0.43, 0.044)
-                chin = 0.20 * rock_relief(u, z, 0, 3.36, 0.48, 0.203)
-                arms = 0.13 * rock_relief(
-                    u, z, 0.89, 1.55, 0.21, 1.03
-                ) + 0.105 * rock_relief(u, z, 0.46, 0.72, 0.47, 0.18)
-                xx += min(1, c * 3.4) * (brow + socket + nose + mouth + chin + arms)
-            yy += (
-                (1 if d >= 0 else -1)
-                * 0.14
-                * rock_relief(xx, z, -0.085, 4.72, 0.17, 0.72)
-            )
-            rough = 0.017 * sin(a * 11 + z * 6.3 + index) + 0.012 * cos(
-                a * 17 - z * 11.08 + index
-            )
-            verts.append(
-                (
-                    xx + c * rough - 0.013 * z,
-                    yy + d * rough,
-                    z + 0.019 * sin(a * 5 + index),
-                )
-            )
-    n = 58
+    rings = sculpt_moai(index % 4)
+    scale = 6.7 / 14.23
+    verts = [(u * scale, v * scale, z * scale) for ring in rings for u, v, z in ring]
+    n = len(rings[0])
     faces: list[tuple[int, ...]] = [
         (j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i)
-        for j in range(len(heights) - 1)
+        for j in range(len(rings) - 1)
         for i in range(n)
     ]
+    faces.append(tuple(reversed(range(n))))
     faces.append(tuple(range(len(verts) - n, len(verts))))
     s.mesh("Sculpted brow, nose, ears and hands", verts, faces, s.stone, True, root)
     for j in range(8):
@@ -709,7 +657,7 @@ def coronet(s):
             (0.218, -0.035, 0.133),
         ]
         vertices = [
-            tuple(mid * r + across * t + Vector((0, 0, z))) for r, t, z in shapes
+            (mid * r + across * t + Vector((0, 0, z)))[:] for r, t, z in shapes
         ]
         petal = s.mesh(
             "Pierced crown fleur-de-lis",
@@ -840,7 +788,9 @@ def summit(s):
             legs=(0.055, -0.085),
         )
         yaw = magnate.root.rotation_euler.z
-        bpy.context.view_layer.update()
+        layer = bpy.context.view_layer
+        assert layer is not None
+        layer.update()
         left = magnate.left_hand.matrix_world @ Vector((0.014, 0, -0.062))
         right = magnate.right_hand.matrix_world @ Vector((0.014, 0, -0.062))
         crown.location = (left + right) / 2 + Vector(

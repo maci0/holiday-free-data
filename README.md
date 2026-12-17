@@ -52,7 +52,7 @@ Both 1280 × 720 showcase maps show an earlier build of the gardens and leisure 
 | --- | --- |
 | [![A road on sand leads to a landing beside the river mouth](screenshots/island-estuary-en.png)](screenshots/island-estuary-en.png) | [![The river runs downhill through grass and sand to the surf](screenshots/hd-estuary-en.png)](screenshots/hd-estuary-en.png) |
 
-The [auctioneer](art/auctioneer.webp) calls bids and blinks behind a brass bid panel. The [animation sheet](art/auction-animation.webp) shows the paddles, bell and gavel. Compare the Statue of Liberty auction in [English](screenshots/auction-en.png) and [German](screenshots/auction-de.png). Both auctions were scheduled early. Each [landmark close-up](https://maci0.github.io/holiday-free-data/browser/?asset=FREI.BMP) links to the complete three-panel painting.
+The [auctioneer](art/auctioneer.webp) calls bids and blinks behind a brass bid panel. The [animation sheet](art/auction-animation.webp) includes the paddles and [eleven Blender poses](art/auction-props.webp) of the rosewood gavel and brass desk bell. Compare the Statue of Liberty auction in [English](screenshots/auction-en.png) and [German](screenshots/auction-de.png). Both auctions were scheduled early. Each [landmark close-up](https://maci0.github.io/holiday-free-data/browser/?asset=FREI.BMP) links to the complete three-panel painting.
 
 [Island Dispatch](screenshots/news-en.png) frames the presenter and harbor in curved glass above a recessed headline display and twin speakers. Both windows keep the original control positions. The [resorts](art/resort-renders.webp) have ridged tile roofs, curved awnings, pool steps and pier ladders.
 
@@ -277,6 +277,7 @@ To regenerate the island animations, transport, icons, buildings, terrain, contr
 blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/coast_render.py
+python3 scripts/auction_props.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/palm_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/cactus_render.py

@@ -1,12 +1,11 @@
 """Draw the auction scene and the patches copied by the Win16 animation."""
 
 from functools import cache
-from math import atan2, cos, degrees, sin
+from math import atan2, cos, sin
 from pathlib import Path
 
+from auction_props import PROP_SHEET, prop_box
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
-
-from main_toolbar import gradient
 
 SCENE_SIZE = (344, 235)
 STAGE_FRAMES = ((0, 41), (54, 41), (108, 41), (0, 75), (54, 75), (108, 75), (0, 109))
@@ -22,88 +21,19 @@ FRAME_POSITIONS = (
 GOLD = "#d7aa66"
 DARK_GOLD = "#896738"
 PALE = "#ffdd93"
-SHADOW = "#302018"
 
 
-def stage_prop(tile: Image.Image, kind: int, frame: int, output_scale: int) -> None:
-    scale = max(4, output_scale)
-    layer = Image.new("RGBA", (tile.width*scale//output_scale, tile.height*scale//output_scale))
-    draw = ImageDraw.Draw(layer)
-
-    def box(x: float, y: float, w: float, h: float) -> tuple[int, int, int, int]:
-        return (round(x*scale), round(y*scale), round((x+w)*scale)-1, round((y+h)*scale)-1)
-
-    contact = Image.new("RGBA", layer.size)
-    shade = ImageDraw.Draw(contact)
-    if kind == 3:
-        shade.ellipse(box(8, 25, 39, 7), fill=(33, 15, 8, 180))
-        layer.alpha_composite(contact.filter(ImageFilter.GaussianBlur(1.2*scale)))
-        draw.ellipse(box(10, 22, 36, 9), fill="#382017")
-        draw.ellipse(box(10, 21, 36, 7), fill="#754225", outline="#4c2d1c", width=scale//2)
-        draw.arc(box(11, 21.5, 34, 6), 179, 357, fill="#c38d55", width=scale//2)
-        draw.arc(box(12, 23, 32, 4), 6, 166, fill="#9f693e", width=scale//2)
-        draw.arc(box(14, 22.7, 29, 4), 184, 340, fill="#a26c3e", width=scale//3)
-        cx = (33, 32, 30, 28, 30, 33, 33)[frame]
-        cy = (15, 11, 9, 8, 10, 16, 15)[frame]
-        if cy >= 15:
-            draw.ellipse(box(26, 23, 14, 2.6), fill="#43261b")
-        # A low wooden cradle keeps the shaft above the block between strikes.
-        draw.rounded_rectangle(box(12, 20, 5, 5), radius=scale, fill="#4e2b1b")
-        draw.line((13*scale, 21*scale, 15*scale, 21*scale), fill="#ad7344", width=scale//2)
-        handle = (7*scale, 22*scale, cx*scale, cy*scale)
-        draw.line(handle, fill=SHADOW, width=4*scale)
-        draw.line(handle, fill="#9d5b33", width=2*scale+scale//2)
-        draw.line((7*scale, 21*scale, cx*scale, (cy-1)*scale), fill="#d99c61", width=scale//2)
-        draw.ellipse(box(4, 20, 5, 4), fill="#9b5f36", outline=SHADOW, width=scale//2)
-        head = Image.new("RGBA", (20*scale, 20*scale))
-        crown = ImageDraw.Draw(head)
-        crown.rounded_rectangle(box(4, 2, 12, 16), radius=2*scale, fill=SHADOW)
-        cylinder = gradient((14*scale, 10*scale), "#e2a46a", "#8b4b2d", "#3e2119").transpose(Image.Transpose.TRANSPOSE)
-        head.paste(cylinder, (5*scale, 3*scale))
-        for y in (3, 14):
-            crown.rounded_rectangle(box(4.5, y, 11, 3), radius=scale//2, fill=DARK_GOLD)
-            crown.line((5*scale, (y+.5)*scale, 12*scale, (y+.5)*scale), fill=PALE, width=scale//2)
-            crown.rectangle(box(6, y+1, 3, 1.3), fill=GOLD)
-            crown.line((10*scale, (y+2.25)*scale, 14*scale, (y+2.25)*scale), fill="#604126", width=scale//2)
-        head = head.rotate(degrees(atan2(22-cy, cx-7)), Image.Resampling.BICUBIC)
-        layer.alpha_composite(head, ((cx-10)*scale, (cy-9)*scale))
-        if frame == 5:
-            for line in ((41, 24, 46, 20), (44, 25, 49, 24), (42, 26, 46, 27)):
-                draw.line(tuple(value*scale for value in line), fill="#efc47f", width=scale//2)
-    else:
-        x = 26 + (0, 2, 1, -2)[frame]
-        shade.ellipse(box(5, 23, 43, 6), fill=(19, 11, 10, 200))
-        layer.alpha_composite(contact.filter(ImageFilter.GaussianBlur(scale)))
-        draw.ellipse(box(7, 21, 39, 8), fill="#241b17", outline=SHADOW, width=scale//2)
-        draw.ellipse(box(8, 20, 37, 6), fill="#364c46", outline="#252e28", width=scale//2)
-        draw.arc(box(9, 20.5, 35, 6), 10, 165, fill="#859981", width=scale//2)
-        metal = gradient((14*scale, 26*scale), "#c28e48", "#f4c371", "#694019").transpose(
-            Image.Transpose.TRANSPOSE).convert("RGBA")
-        mask = Image.new("L", metal.size)
-        mask_draw = ImageDraw.Draw(mask)
-        mask_draw.pieslice(box(0, 0, 26, 23), 180, 360, fill=255)
-        mask_draw.rectangle(box(0, 10.5, 26, 3.5), fill=255)
-        metal.putalpha(mask)
-        layer.alpha_composite(metal, ((x-13)*scale, 7*scale))
-        draw.arc(box(x-13, 7, 26, 23), 180, 358, fill="#805329", width=scale//2)
-        draw.arc(box(x-11, 8, 21, 19), 206, 308, fill="#fff1b9", width=scale//2)
-        draw.arc(box(x-10, 9, 15, 17), 192, 251, fill="#fae6a4", width=scale//2)
-        draw.arc(box(x-11, 10.5, 23, 14), 9, 139, fill="#a76e37", width=scale//2)
-        draw.ellipse(box(x-15, 18, 30, 6), fill="#75481e", outline="#35271d", width=scale//2)
-        draw.arc(box(x-14, 18, 28, 5), 187, 355, fill="#f9d789", width=scale//2)
-        draw.arc(box(x-12, 18.5, 24, 4.5), 16, 153, fill="#c19554", width=scale//2)
-        draw.rectangle(box(x-1, 5, 2, 3), fill="#765229")
-        draw.ellipse(box(x-3, 3, 6, 3.5), fill="#ddb26d", outline="#805426", width=scale//2)
-        draw.arc(box(x-2.5, 3.2, 5, 2), 188, 315, fill="#fff0b1", width=scale//2)
-    layer = layer.resize(tile.size, Image.Resampling.LANCZOS)
-    bounds = (output_scale, output_scale, tile.width - output_scale, tile.height - output_scale)
-    layer = layer.crop(bounds)
-    tile.paste(layer, (output_scale, output_scale), layer)
+@cache
+def prop_sheet() -> Image.Image:
+    with Image.open(Path(__file__).resolve().parents[1] / "art" / PROP_SHEET) as image:
+        return image.convert("RGBA")
 
 
 def decoration(tile: Image.Image, kind: int, frame: int, output_scale: int) -> None:
     if kind >= 3:
-        stage_prop(tile, kind, frame, output_scale)
+        index = frame if kind == 3 else len(STAGE_FRAMES) + frame
+        prop = prop_sheet().crop(prop_box(index)).resize(tile.size, Image.Resampling.LANCZOS)
+        tile.paste(prop, mask=prop.getchannel("A"))
         return
     if frame == 0:
         return
