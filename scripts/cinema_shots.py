@@ -2,7 +2,7 @@
 
 from math import ceil
 
-from film_timing import ENGLISH_SUNFLOW_SHOTS, STORY_FILMS, duration
+from film_timing import ENGLISH_SUNFLOW_SHOTS, STORY_FILMS, duration, frame_rate
 
 SIZE = (864, 648)
 # Keep the browser's half-open insert interval for older catalog readers.
@@ -42,7 +42,8 @@ def _takes() -> dict[str, tuple[int, float]]:
             previous_rate, length = takes.get(name, (0, 0.))
             takes[name] = max(previous_rate, fps), max(length, stop - start)
     for name, (start, end) in INSERTS.items():
-        takes[name] = 16, (ceil(end * 16) - ceil(start * 16)) / 16
+        fps = frame_rate(name, "FILMHI")
+        takes[name] = fps, (ceil(end * fps) - ceil(start * fps)) / fps
     return takes
 
 

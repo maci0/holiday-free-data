@@ -42,6 +42,6 @@ def duration(name: str, *, english: bool = False) -> float:
 def frame_rate(name: str, bank: str) -> int:
     if name == "sunflow":
         return 15
-    if name == "titel":
+    if name in {"titel", "abprwund"}:
         return 12 if bank == "FILMLO" else 25
     return 16

@@ -606,7 +606,10 @@ def movie(
         master = ART / f"{SCENES[scene_name][0]}.webp"
         if not master.is_file():
             raise FileNotFoundError(master)
-    video = ("-c:v", "cinepak", "-max_strips", "1", "-max_extra_cb_iterations", "0", "-g", str(fps * 2))
+    # Separate codebooks for sky, stone and beach preserve detail on the wide pullback.
+    strips = "3" if name == "abprwund" and path.parent.name == "FILMHI" else "1"
+    video = ("-c:v", "cinepak", "-min_strips", strips, "-max_strips", strips,
+             "-max_extra_cb_iterations", "0", "-g", str(fps * 2))
     web = ("-c:v", "libvpx-vp9", "-b:v", "0", "-crf", "31", "-cpu-used", "4", "-threads", "1",
            "-pix_fmt", "yuv420p")
 
@@ -1090,6 +1093,7 @@ def build(entry: Entry) -> dict[str, object]:
     elif kind == "avi":
         w,h = entry["size"]
         master = movie(path, preview, (w, h), key, english=en)
+        row["frameRate"] = film_frame_rate(name, path.parent.name)
         if name in {"sunflow", "titel"}:
             row["introShots"] = artwork_timeline(name, english=en)
         elif name in INSERTS:

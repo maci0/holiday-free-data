@@ -201,6 +201,7 @@ dialog.film-detail { max-height: 92dvh; }
 .film-chapter-time { color: var(--soft); font-size: .72rem; font-variant-numeric: tabular-nums; }
 .film-artwork-actions { display: flex; flex-wrap: wrap; gap: .4rem 1rem; align-items: center; margin-top: .45rem; }
 .film-insert-actions { margin: 0 0 .65rem; }
+.film-insert-actions button[aria-pressed="true"] { background: var(--accent); color: white; }
 .film-artwork-actions button, .film-motion { min-height: 2.75rem; font-size: .9rem; }
 .film-motion {
   display: inline-flex;

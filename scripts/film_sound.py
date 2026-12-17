@@ -9,7 +9,7 @@ from random import Random
 from sys import byteorder
 from typing import NamedTuple
 
-from film_timing import duration
+from film_timing import duration, frame_rate
 from interface_sounds import SAMPLE_RATE, finish_effect
 from island_sounds import mix, surf_noise
 
@@ -32,8 +32,8 @@ class Scene:
     style: str = "guitar"
 
 def on_take(name: str, *cues: Cue) -> tuple[Cue, ...]:
-    """Convert Blender pose fractions to seconds in the 16 fps game edit."""
-    last_frame = duration(name) - 1 / 16
+    """Time the shared soundtrack to the final pose of the motion master."""
+    last_frame = duration(name) - 1 / frame_rate(name, "FILMHI")
     return tuple(cue._replace(time=cue.time * last_frame) for cue in cues)
 
 

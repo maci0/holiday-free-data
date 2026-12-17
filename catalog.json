@@ -356,6 +356,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       18.0
@@ -372,6 +373,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       17.0
@@ -388,6 +390,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       16.0
@@ -404,6 +407,7 @@
     "status": "draft",
     "method": "Blender ending, Cinepak",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -420,6 +424,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       16.0
@@ -436,6 +441,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       16.0
@@ -452,6 +458,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       13.0
@@ -468,6 +475,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -484,6 +492,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -500,6 +509,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       8.0
@@ -516,6 +526,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       6.0
@@ -532,6 +543,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       18.0
@@ -548,6 +560,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -564,6 +577,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       6.0
@@ -580,6 +594,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       12.0
@@ -596,6 +611,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -612,6 +628,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -628,6 +645,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -644,6 +662,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
+    "frameRate": 15,
     "introShots": [
       [
         0.0,
@@ -674,6 +693,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       8.0
@@ -690,6 +710,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       12.0
@@ -706,6 +727,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
+    "frameRate": 25,
     "introShots": [
       [
         0.0,
@@ -748,6 +770,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       18.0
@@ -764,6 +787,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       18.0
@@ -780,6 +804,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       17.0
@@ -796,6 +821,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       16.0
@@ -812,6 +838,7 @@
     "status": "draft",
     "method": "Blender ending, Cinepak",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -828,6 +855,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       16.0
@@ -844,6 +872,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       16.0
@@ -860,6 +889,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       13.0
@@ -876,6 +906,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -892,6 +923,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -908,6 +940,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       8.0
@@ -924,6 +957,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       6.0
@@ -940,6 +974,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       18.0
@@ -956,6 +991,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -972,6 +1008,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       6.0
@@ -988,6 +1025,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       12.0
@@ -1004,6 +1042,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -1020,6 +1059,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -1036,6 +1076,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -1052,6 +1093,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
+    "frameRate": 15,
     "introShots": [
       [
         0.0,
@@ -1082,6 +1124,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       8.0
@@ -1098,6 +1141,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       12.0
@@ -1114,6 +1158,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "German",
+    "frameRate": 12,
     "introShots": [
       [
         0.0,
@@ -1156,6 +1201,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
+    "frameRate": 16,
     "insert": [
       0.0,
       18.0
@@ -9351,6 +9397,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       12.0
@@ -9367,6 +9414,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -9383,6 +9431,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -9399,6 +9448,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -9415,6 +9465,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -9431,6 +9482,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 25,
     "insert": [
       0.0,
       23.0
@@ -9439,7 +9491,7 @@
     "preview": "browser/previews/en/FILMHI/ABPRWund.webm",
     "poster": "browser/previews/en/FILMHI/ABPRWund.png",
     "file": "english-overlay/FILMHI/ABPRWund.avi",
-    "sha256": "face0b3bbfba54c8b1e13e24fd060a8973aeab8e207052d84e8a92504bfedb06"
+    "sha256": "e35a841d4d9d19b63347e11808ff3c15f06dd71802c9050b7c96f75c8501e592"
   },
   {
     "path": "FILMLO/ABBBonly.avi",
@@ -9447,6 +9499,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       12.0
@@ -9463,6 +9516,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -9479,6 +9533,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -9495,6 +9550,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       14.0
@@ -9511,6 +9567,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 16,
     "insert": [
       0.0,
       10.0
@@ -9527,6 +9584,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 12,
     "insert": [
       0.0,
       23.0
@@ -9535,7 +9593,7 @@
     "preview": "browser/previews/en/FILMLO/ABPRWund.webm",
     "poster": "browser/previews/en/FILMLO/ABPRWund.png",
     "file": "english-overlay/FILMLO/ABPRWund.avi",
-    "sha256": "face0b3bbfba54c8b1e13e24fd060a8973aeab8e207052d84e8a92504bfedb06"
+    "sha256": "40de6fd241f00ca785b29f0462bedc2039cc2750b9e4982f83eb3b4d88d9fcaa"
   },
   {
     "path": "INSTALL.ICO",
@@ -12794,6 +12852,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 15,
     "introShots": [
       [
         0.0,
@@ -12828,6 +12887,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 25,
     "introShots": [
       [
         0.0,
@@ -12870,6 +12930,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 15,
     "introShots": [
       [
         0.0,
@@ -12904,6 +12965,7 @@
     "status": "draft",
     "method": "Blender opening with original score, Cinepak and MS ADPCM",
     "edition": "English",
+    "frameRate": 12,
     "introShots": [
       [
         0.0,

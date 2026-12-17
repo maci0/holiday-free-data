@@ -150,7 +150,7 @@ Choose an **Illustration** and select **Play animation** in the [auction](https:
 
 [Watch all 29 films](https://maci0.github.io/holiday-free-data/browser/?films). The [German opening](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=German&bank=FILMHI) follows a gull past a lighthouse at sunset. The [English opening](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) follows a solar eclipse. In [the title sequence](https://maci0.github.io/holiday-free-data/browser/?asset=Titel.avi&edition=English&bank=FILMHI&t=16.5), a pilot spots the island through binoculars, banks toward the coast and sets off on foot.
 
-All 12 reports and 15 endings now use Blender animation throughout. Compare the game preview with a 2304 × 1728 still, play a silent 1152 × 864 master or copy a link to the current time, bank and language. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) preserves 13 earlier shots, including the coral garden and the windsurfer.
+All 12 reports and 15 endings use Blender animation throughout. Select **Compare motion** to play the game preview beside its silent 1152 × 864 master. Seek or switch banks to compare the same moment. Turn it off for the 2304 × 1728 still. Film links preserve the time, bank and language. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) preserves 13 earlier shots, including the coral garden and the windsurfer.
 
 [![Opening film and Blender still side by side, with a row of scene thumbnails](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12)
 

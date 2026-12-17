@@ -97,10 +97,8 @@ const firstFrameTime = (time, framesPerSecond) =>
   Math.max(0, Math.round(1000 * Math.ceil(time * framesPerSecond - 1e-7) / framesPerSecond) / 1000);
 
 function openingShots(row) {
-  const name = filmName(row);
   const shots = row.introShots;
   if (!shots?.length) return;
-  const framesPerSecond = name === "sunflow" ? 15 : filmBank(row) === "FILMLO" ? 12 : 25;
   return shots.map(([start, slug]) => {
     const name = slug.split("/").at(-1);
     const cinema = slug.startsWith("cinema/");
@@ -110,7 +108,7 @@ function openingShots(row) {
       still: `art/${slug}.webp`,
       thumbnail: cinema ? `browser/previews/${slug}.webp` : `art/${slug}.webp`,
       motion: cinema ? `art/${slug}.webm` : undefined,
-      frameTime: firstFrameTime(start, framesPerSecond),
+      frameTime: firstFrameTime(start, row.frameRate),
     };
   });
 }
@@ -121,13 +119,14 @@ function filmInsert(row, title) {
   const reference = {title, still: row.source, label: "Concept painting"};
   const render = {
     title, still: `art/${path}.webp`, thumbnail: `browser/previews/${path}.webp`,
-    frameTime: firstFrameTime(start, 16),
+    frameTime: firstFrameTime(start, row.frameRate),
   };
-  const endFrameTime = firstFrameTime(end, 16);
+  const endFrameTime = firstFrameTime(end, row.frameRate);
   return {
     motion: `art/${path}.webm`,
     reference: row.source,
     frameTime: render.frameTime,
+    frameDuration: 1 / row.frameRate,
     endFrameTime,
     shots: [{...reference, frameTime: 0}, render, {...reference, frameTime: endFrameTime}],
   };
@@ -202,7 +201,17 @@ function openFilms(initial, updateUrl = false, initialTime = 0) {
   };
   bank.onchange = () => {
     preferredBank = bank.value;
-    selectFilm();
+    const player = byId("film-playback");
+    const playing = !player.paused;
+    const comparing = byId("compare-motion")?.getAttribute("aria-pressed") === "true";
+    update(player.currentTime);
+    history.replaceState(null, "", permalink.href);
+    const next = byId("film-playback");
+    next.muted = player.muted;
+    next.volume = player.volume;
+    next.playbackRate = player.playbackRate;
+    if (comparing) byId("compare-motion").click();
+    if (playing) next.play().catch(() => {});
   };
   update(initialTime);
   if (updateUrl) history.replaceState(null, "", initial ? permalink.href : "?films");
@@ -356,7 +365,7 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
     hdClip.href = url(insert.motion);
     function updateFilmControls() {
       fullFilm = insert.frameTime === 0 && (!Number.isFinite(player.duration) ||
-        insert.endFrameTime >= player.duration - 1 / 16);
+        insert.endFrameTime >= player.duration - insert.frameDuration);
       jump.hidden = fullFilm;
       hdClip.textContent = fullFilm ? "Play HD film" : "Play HD insert";
       hdClip.setAttribute("aria-label", `${hdClip.textContent} (opens in a new tab)`);
@@ -429,7 +438,7 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
   }
 
   const currentFrameTime = () => {
-    if (insert && player.ended) return Math.min(player.currentTime, player.duration - 1 / 16);
+    if (insert && player.ended) return Math.min(player.currentTime, player.duration - insert.frameDuration);
     return player.currentTime;
   };
   const update = () => showShot(currentFrameTime(), true);
@@ -462,6 +471,49 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
   return {panel, actions};
 }
 
+// The game preview owns the soundtrack and clock. Fetch the silent master on demand.
+function compareMotion(player, insert, comparison, still, actions) {
+  const toggle = create("button", {
+    id: "compare-motion", type: "button", className: "preview-playback", textContent: "Compare motion",
+  });
+  toggle.setAttribute("aria-pressed", "false");
+  actions.prepend(toggle);
+  const hd = create("video", {muted: true, playsInline: true});
+  const panel = previewPanel("HD motion master", hd);
+  panel.hidden = true;
+  comparison.append(panel);
+
+  function sync() {
+    if (panel.hidden || !hd.readyState) return;
+    const time = Math.min(player.currentTime, insert.endFrameTime) - insert.frameTime;
+    const pause = player.paused || player.seeking || player.readyState < 3 || time < 0 || time >= hd.duration;
+    const drift = time - hd.currentTime;
+    if (pause) hd.pause();
+    // Repeated small seeks force the decoder back to the previous keyframe.
+    if (pause || Math.abs(drift) > .35) {
+      hd.currentTime = Math.max(0, time);
+      hd.playbackRate = player.playbackRate;
+    } else {
+      const correction = Math.abs(drift) < insert.frameDuration / 2 ? 0 : drift;
+      hd.playbackRate = Math.min(16, Math.max(.0625, player.playbackRate + correction));
+    }
+    if (!pause && hd.paused) hd.play().catch(() => {});
+  }
+
+  toggle.onclick = () => {
+    panel.hidden = !panel.hidden;
+    still.hidden = !panel.hidden;
+    toggle.setAttribute("aria-pressed", String(!panel.hidden));
+    if (panel.hidden) hd.pause();
+    else if (!hd.src) hd.src = url(insert.motion);
+    else sync();
+  };
+  hd.addEventListener("loadedmetadata", sync);
+  for (const event of ["playing", "pause", "waiting", "seeking", "seeked", "timeupdate", "ratechange"]) {
+    player.addEventListener(event, sync);
+  }
+}
+
 function filmPreview(row, title, shots, startTime, linkToTime) {
   const player = create("video", {
     id: "film-playback", src: url(row.preview || row.file), controls: true, playsInline: true, preload: "metadata",
@@ -474,7 +526,7 @@ function filmPreview(row, title, shots, startTime, linkToTime) {
     if (!Number.isFinite(player.duration)) return;
     const time = Math.round(player.duration * 10) / 10;
     const size = filmPanel.querySelector(".preview-size");
-    size.textContent += ` · ${filmTime(time)}`;
+    size.textContent += ` · ${row.frameRate} fps · ${filmTime(time)}`;
   }, {once: true});
   const updateLink = () => {
     if (player.isConnected) linkToTime(player.currentTime);
@@ -494,6 +546,7 @@ function filmPreview(row, title, shots, startTime, linkToTime) {
   if (insert) {
     const {panel, actions} = synchronizedArtwork(player, insert.shots, {insert});
     comparison.append(panel);
+    compareMotion(player, insert, comparison, panel, actions);
     const short = create("div");
     short.append(actions, comparison);
     return short;

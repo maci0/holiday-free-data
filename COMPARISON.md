@@ -97,7 +97,7 @@ The [timing table](scripts/film_timing.py) gives the 27 reports and endings indi
 
 The German `SUNFLOW` follows a seabird past a headland in four shots over 23 seconds, compared with 22.67 seconds on disc. The five-shot [English version](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) follows the eclipse into the corona and blue rays over 34.60 seconds, matching its reference. Both versions of `TITEL` follow the pilot through seven shots from open sea to a beach hut. They run 41 seconds against 40.92 on disc. The title cards use new lettering and omit the original publisher marks.
 
-The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. Each report and ending uses 3D animation for its entire runtime at 16 fps. The exporter keeps the frame dimensions of each bank. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
+The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All reports and endings use continuous 3D animation at each bank’s frame dimensions. The [Moai ending](https://maci0.github.io/holiday-free-data/browser/?asset=ABPRWund.avi&bank=FILMHI) matches the disc rates of 25 and 12 fps. Both edits run 23 seconds, one frame shorter than the high-bank reference. The other 26 run at 16 fps. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
 
 ## Differences still visible or audible
 

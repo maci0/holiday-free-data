@@ -1079,6 +1079,7 @@ def main() -> None:
                 assert size is not None, path
                 check_film_video(path, ROOT / row["preview"], size, english=en)
                 name = path.stem.lower()
+                assert row["frameRate"] == film_frame_rate(name, path.parent.name), path
                 artwork_paths = []
                 if name in {"sunflow", "titel"}:
                     shots = artwork_timeline(name, english=en)
