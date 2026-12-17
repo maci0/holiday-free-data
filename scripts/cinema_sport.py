@@ -20,6 +20,7 @@ from cinema_service import (
     mesh,
     smooth,
 )
+from film_timing import RALLY_SECONDS, RALLY_STROKES, rally_bounce
 from landmark_render import MATERIALS, Model
 from landmark_render import material as paint
 from mathutils import Matrix, Vector
@@ -65,20 +66,15 @@ def racquet(grip, graphite, string, trim):
     return root
 
 
-_STROKES = (
-    (0., -1.5, -8.4, 1.36), (1.51, 2.8, 8.1, 1.12), (3.05, 3.5, -9.2, 1.18),
-    (4.66, -3.1, 8.9, 1.29), (6.16, -.9, -8.1, 1.09), (7.73, 3.7, 9.25, 1.20),
-    (9.31, -3.7, -9.45, 1.22), (10.86, -1.8, 8.04, 1.14),
-)
-_CONTACT_TIMES = tuple(item[0] for item in _STROKES)
-_BALL_RADIUS = .059
+_CONTACT_TIMES = tuple(item[0] for item in RALLY_STROKES)
+_BALL_RADIUS = .089
 
 
 def ball_track(t):
-    index = min(len(_STROKES)-2, bisect_right(_CONTACT_TIMES, t)-1)
-    t0, x0, y0, z0 = _STROKES[index]
-    t1, x1, y1, z1 = _STROKES[index+1]
-    bounce = t0 + (t1-t0)*.687
+    index = min(len(RALLY_STROKES)-2, bisect_right(_CONTACT_TIMES, t)-1)
+    t0, x0, y0, z0 = RALLY_STROKES[index]
+    t1, x1, y1, z1 = RALLY_STROKES[index+1]
+    bounce = rally_bounce(t0, t1)
     before = t <= bounce
     axis = Vector((x0, y0, z0))
     end = Vector((x1, y1, z1))
@@ -96,7 +92,7 @@ def ball_track(t):
 
 def move_player(player, racket, t, index):
     side = 1 if index == 0 else -1
-    strokes = _STROKES[index::2]
+    strokes = RALLY_STROKES[index::2]
     strike = min(strokes, key=lambda s: abs(s[0]-t))
     time, x, y, z = strike
     delta = t-time
@@ -217,7 +213,7 @@ def tennis():
                guest((0, 0, 0), shirt="#4b8f88", trousers="#e5d8b7", skin="#aa6740", hair="#251d18"))
     racquets = tuple(racquet(dark, dark, cord, copper) for player in players)
     ball = group("Flying chartreuse ball")
-    felt = material("Fiber-rich chartreuse wool", (.56, .74, .013), .89,
+    felt = material("Fiber-rich chartreuse wool", (.72, .93, .016), .89, emission=.60,
                     grain=(61, (1, 1, 1), .37, .003))
     ellipsoid("Felt tennis ball", (0, 0, 0), (_BALL_RADIUS,)*3, felt, 28).parent = ball
     ring = [(_BALL_RADIUS*cos(h)*cos(a), _BALL_RADIUS*cos(h)*sin(a),
@@ -227,7 +223,7 @@ def tennis():
     kicker.data.dof.use_dof = False
 
     def pose(q):
-        t = 10*q
+        t = RALLY_SECONDS*q
         position, bounce = ball_track(t)
         ball.location = position
         compression = .15*max(0., 1-abs(t-bounce)*34)

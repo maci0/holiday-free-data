@@ -5,6 +5,8 @@ from random import Random
 
 import bpy
 from cinema_airfield import lighting as coastal_lighting
+from cinema_events import palm
+from cinema_guest import guest
 from cinema_lagoon import (
     box,
     empty,
@@ -108,13 +110,56 @@ def sailboard(name, colors, rng):
     cap.data.materials[0] = hair
     head = objs['Rider head']
     for _ in range(9):
-        strand = cap.location + Vector((rng.uniform(-.13,.025),rng.uniform(-.09,.09),rng.uniform(0,.072)))
-        tip = strand + Vector((rng.uniform(-.18,-.07),rng.uniform(-.08,.04),rng.uniform(-.04,.10)))
+        strand = cap.location + Vector((rng.uniform(-.094,.025),rng.uniform(-.068,.068),rng.uniform(0,.049)))
+        tip = strand + Vector((rng.uniform(-.11,-.04),rng.uniform(-.045,.04),rng.uniform(-.04,.038)))
         tube('Windblown curls', [strand, strand.lerp(tip,.55)+Vector((0,0,.047)),tip],
              [.034,.026,.009],hair,5,board)
     skin = head.data.materials[0]
     nose = head.location + Vector((.105,-.061,-.016))
-    sphere('Rider nose', nose, (.047,.032,.038), skin, board)
+    sphere('Rider nose', nose, (.034,.028,.032), skin, board)
+    lip, _ = material('Lip shadow', (.153,.041,.018), .69)
+    tube('Rider smile', [head.location+Vector(offset) for offset in
+                         ((.071,-.074,-.056),(.096,-.055,-.069),(.112,-.019,-.058))],
+         [.004,.008,.004], lip, 8, board)
+    neoprene = objs['Harness and shorts'].data.materials[0]
+    jersey = objs['Rider torso'].data.materials[0]
+    piping, _ = material('Reflective binding', (.90, .86, .70), .34)
+    lens_mat, lens_shader = material('Polarized ocean lenses', (.008, .068, .091), .13, .52)
+    lens_shader.inputs['Coat Weight'].default_value = .52
+    sphere('Harness seat', (-.641,-.523,.917), (.204,.157,.152), neoprene, board)
+    for top, knee in [((-.53,-.475,.91),(-.13,-.45,.56)),
+                      ((-.73,-.56,.92),(-.95,-.55,.53))]:
+        thigh = Vector(top)
+        hem = thigh.lerp(Vector(knee), .55)
+        tube('Board shorts', [thigh, thigh.lerp(hem,.48), hem], [.132,.128,.111], neoprene, 18, board)
+        tube('Shorts hem', [hem.lerp(thigh,.07),hem], [.115,.113], jersey, 18, board)
+        sphere('Bent knee', knee, (.087,.083,.081), skin, board)
+    sphere('Neck', (-.447,-.649,1.526), (.086,.079,.123), skin, board)
+    sphere('Collar', (-.447,-.649,1.491), (.121,.118,.043), neoprene, board)
+    for side in (-1,1):
+        sphere('Raglan sleeve', (-.45+side*.144,-.65,1.427), (.105,.108,.118), jersey, board)
+        ear = head.location + Vector((side*.057, side*.087, -.018))
+        sphere('Rider ear', ear, (.035,.032,.049), skin, board)
+        eye = head.location + Vector((.094+side*.031, -.061+side*.052, .019))
+        shades = sphere('Wraparound sunglasses', eye, (.029,.064,.043), lens_mat, board)
+        shades.rotation_euler.z = -.55 + side*.39
+        tube('Glasses temple', [ear+Vector((0,0,.03)), eye], [.009,.012], neoprene, 8, board)
+    tube('Glasses bridge', [(-.36,-.751,1.71),(-.302,-.678,1.71)], [.012,.012], neoprene, 8, board)
+    tube('Windsurf waist belt', [(-.61,-.54,.98),(-.576,-.56,1.091)], [.16,.15], neoprene, 24, board)
+    tube('Waist seam', [(-.574,-.56,1.083),(-.567,-.564,1.107)], [.152,.149], piping, 24, board)
+    tube('Harness loop', [(-.69,-.43,1.47),(-.58,-.425,1.052),(-.421,-.37,1.48)],
+         [.013,.017,.013], piping, 10, board)
+    for x in (-.92,.05):
+        tube('Padded foot strap', [(x-.11,-.18,.15),(x-.081,-.14,.24),
+                                  (x+.072,-.13,.249),(x+.115,-.095,.147)],
+             [.033,.038,.038,.033], neoprene, 12, board)
+    for level in (10, 12, 15):
+        seam = [v.co for v in sail.data.vertices[level*10:level*10+10]]
+        tube('Cross-cut sail seam', seam, [.006]*len(seam), piping, 6, board)
+    # Round close-up riders and boards while keeping the thin sail battens sharp.
+    for part in ('Planing windsurf board', 'Coral deck pad', 'Rider cap', 'Rider head'):
+        subdivision = objs[part].modifiers.new('Rounded surface', 'SUBSURF')
+        subdivision.render_levels = 2
     return board
 
 
@@ -139,7 +184,9 @@ def coast(rng, airport=False, race=False):
         if not airport and y < 76:
             hill += 2.8*exp(-((x-22)/29)**2-((y-65)/11)**2)
         ridges = sin(x*.31+sin(y*.19)*2.1)*sin(y*.27)*min(hill*.12,1.8)
-        return base+hill+ridges
+        crags = sin(.88*x+.43*y+sin(x*.31))*cos(.79*y-.52*x)
+        gullies = abs(sin(.57*x+sin(.39*y)+.12*y))**5
+        return base + hill + ridges + min(hill*.095, 1.35)*(.72*crags - gullies)
 
     def point(u,v):
         x,y = -92+190*u,36+133*v
@@ -149,11 +196,18 @@ def coast(rng, airport=False, race=False):
         x,y,z = point(u,v)
         return 2 if z < 1.26 else 0 if z > 13 and abs(height(x+.6,y)-height(x-.6,y))>.8 else 1
 
-    grid('Airport headland' if airport else 'Tropical race shore', 186, 125,
+    grid('Airport headland' if airport else 'Tropical race shore', 375, 244,
          point,[stone,forest,sand],slope)
     ivory, _ = material('Warm coastal plaster', (.71,.57,.36),.63)
     rust, _ = material('Red roof tiles', (.47,.105,.025),.54)
     windows, _ = material('Dark glazed shade', (.028,.076,.083),.38)
+    palm_wood, _ = material('Sunlit palm trunks', (.27,.15,.072), .78)
+    fronds, _ = material('Windward palm fronds', (.085,.23,.041), .55)
+    palms = Random(410)
+    for i in range(27):
+        x = -44 + 3.38*i + palms.uniform(-1.3,1.3)
+        y = 48 + 6*sin(x*.047) + palms.uniform(-1.2,.9)
+        palm('Shoreline coconut', x, y, height(x,y)-.14, palms.uniform(1.9,4.7), palm_wood, fronds)
     trees = []
     for _ in range(89 if not airport else 65):
         x = rng.uniform(-53,57)
@@ -190,8 +244,21 @@ def coast(rng, airport=False, race=False):
         for j in range(8):
             x,y = -17+j*5.1,49+j*.44
             z = height(x,y)
+            box('Stone footing', (x,y,z-.39), (3.87,2.47,.94), stone)
+            for step in range(6):
+                box('Beach stair', (x,y-1.98-.26*step,z+.132-.17*step), (1.2,.31,.22), ivory)
             box('Resort balcony hotel',(x,y,z+.8),(3.8,2.37,1.6),ivory)
-            box('Resort tile roof',(x,y,z+1.7),(4.12,2.61,.32),rust)
+            roof = mesh('Hipped terracotta roof',
+                        [(-2.12,-1.39,1.56),(2.12,-1.39,1.56),(2.12,1.39,1.56),(-2.12,1.39,1.56),
+                         (-1.08,0,2.24),(1.08,0,2.24)],
+                        [(0,1,5,4),(1,2,5),(2,3,4,5),(3,0,4)], [rust])
+            roof.location = (x,y,z)
+            box('Veranda canopy',(x,y-1.52,z+1.37),(3.9,.85,.115),rust)
+            box('Veranda floor',(x,y-1.52,z+.18),(3.98,.91,.17),ivory)
+            for i in range(5):
+                box('Deck pier',(x-1.8+.9*i,y-1.87,z-.38),(.20,.20,1.07),palm_wood)
+                box('Veranda column',(x-1.8+.9*i,y-1.87,z+.82),(.085,.085,1.17),ivory)
+            box('Front door', (x,y-1.20,z+.78), (.52,.072,1.14), palm_wood)
             for i in range(4):
                 box('Louvered resort shutters',(x-1.32+i*.88,y-1.20,z+1),(.37,.065,.49),windows)
     return forest, stone
@@ -207,33 +274,34 @@ def wake(name, rng, particles, width, amplitude):
     spray_shader.inputs['Emission Strength'].default_value = .12
     pattern = [(rng.random(),rng.uniform(-1,1),rng.uniform(.28,1.18),rng.random())
                for _ in range(particles)]
-    vertices = [(0,0,0)]*(4*particles)
-    faces = [tuple(range(k,k+4)) for k in range(0,len(vertices),4)]
+    circle = [(cos(tau*i/8), sin(tau*i/8)) for i in range(8)]
+    vertices = [(0,0,0)]*(8*particles)
+    faces = [tuple(range(k,k+8)) for k in range(0,len(vertices),8)]
     obj = mesh(name, vertices, faces, [foam,spray],
                [int(j % 3 == 0) for j in range(particles)], True)
 
     def pose(q, path):
         for j, (time,lateral,size,seed) in enumerate(pattern):
-            age = (time+q*4.9) % 1
+            age = (time+q*9.1) % 1
             x,y = path(q-age*.109-.009)
             y += lateral*(.10+age*width)
             if j % 3:
-                radius = (.025+.092*age)*size
+                radius = (.041+.059*age)*size*(1-age**4)
                 length = radius*(1.8+seed)
                 lift = .01+.028*(1-age)*(1-abs(lateral))
                 x -= seed*.28
-                shape = [(-length,0,.003),(0,-radius,0),(length,0,.004),(0,radius,0)]
+                shape = [(length*u,radius*v,.004*abs(u)) for u,v in circle]
             else:
-                life = age*5.0
+                life = age*3.4
                 air = max(0,1-(life-1)**2)
                 lift = air*(.24+.96*seed)*abs(lateral)**.63
-                radius = (.012+.034*air)*size
-                x += seed*1.4
-                shape = [(-radius,0,0),(0,-radius,radius*.92),
-                         (radius,0,radius*.34),(0,radius,-radius*.89)]
+                radius = (.007+.021*air)*size*(1-age**3)
+                x += seed*.59
+                y += .51*lateral*air
+                shape = [(radius*u,radius*v*.49,radius*v*(1.32-.48*seed)) for u,v in circle]
             z = swell(x,y,q,amplitude)+lift+.018
             for k,(dx,dy,dz) in enumerate(shape):
-                obj.data.vertices[j*4+k].co = (x+dx,y+dy,z+dz)
+                obj.data.vertices[j*8+k].co = (x+dx,y+dy,z+dz)
         obj.data.update()
 
     return pose
@@ -254,10 +322,11 @@ def race_course():
         buoy = empty('Floating race marker')
         buoy.location = (x,y,0)
         buoy.scale = (scale,)*3
-        sphere('Conical inflatable bottom',(0,0,.36),(.48,.48,.47),buoy_orange,buoy)
+        base = sphere('Conical inflatable bottom',(0,0,.36),(.48,.48,.47),buoy_orange,buoy)
+        base.modifiers.new('Welded inflatable panels','SUBSURF').render_levels = 2
         tube('Tapered inflatable marker',[(0,0,.27),(0,0,.64),(0,0,1.25)],
-             [.44,.395,.20],buoy_orange,14,buoy)
-        tube('Reflective buoy stripe',[(0,0,.71),(0,0,.88)],[.376,.324],band,14,buoy)
+             [.44,.395,.20],buoy_orange,48,buoy)
+        tube('Reflective buoy stripe',[(0,0,.71),(0,0,.88)],[.376,.324],band,48,buoy)
         tube('Race marker pennant mast',[(0,0,1.16),(0,0,1.92)],[.025,.017],ivory,7,buoy)
         pennant = mesh('Course marker pennant',[(0,0,1.89),(.42,.065,1.74),(0,0,1.59)],
                        [(0,1,2)],[red if i%2 else navy])
@@ -268,13 +337,15 @@ def race_course():
             tube('Pier pilings',[(x,y,-.48),(x,y,2.0)],[.21,.21],trim)
     box('Viewing deck', (17.5,31,1.87), (5.8,18,.25),trim)
     box('Painted pier balustrade',(14.8,31,2.55),(.11,17.8,.084),ivory)
+    shirts = ('#ee6846','#398ac6','#f4cc58','#bd4463')
     for j in range(18):
         y=22.5+j
         box('Pier railing spindle',(14.8,y,2.25),(.071,.070,.62),ivory)
         if j%2:
-            x=15.1+.4*cos(j)
-            sphere('Race spectator',(x,y,2.65),(.18,.22,.41),shirt_colors[j%4])
-            sphere('Spectator sun hat',(x,y,3.11),(.21,.19,.061),band)
+            spectator = guest((15.38+.21*cos(j),y,1.995), heading=-1.98-.32*cos(j),
+                              scale=.91+.07*sin(j), shirt=shirts[(j//2)%4], hat=j%3==0)
+            spectator.pose(head=(.34*sin(j),-.13), left=(.23,.47,.68),
+                           right=(.32,1.51+.82*sin(j),.46))
     for j in range(5):
         x=14.55
         y=23.1+j*2.45
@@ -353,7 +424,7 @@ def surfing(name):
     )
     for i, (dx, dy, distance) in enumerate(lanes):
         rider = sailboard('Lead windsurfer' if i == 0 else f'Windsurfer {i}', palettes[i], rng)
-        wake_pose = wake('Granular spray and planing wake', rng, 680 if i == 0 else 355,
+        wake_pose = wake('Granular spray and planing wake', rng, 1450 if i == 0 else 690,
                          1.25 if i == 0 else .83, amplitude)
 
         def path(t, dx=dx, dy=dy, distance=distance, i=i):

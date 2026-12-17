@@ -29,8 +29,8 @@ const filmSubjects = {
     saufbier: "Beer break at the building site",
     spreng: "The suitcase in the hall",
     stink: "The green fumes",
-    surfwm: "The approaching windsurfer",
-    tennis: "The fall on the court",
+    surfwm: "Windsurfing championship",
+    tennis: "Clay-court rally",
     tuschel: "A quiet tip",
   },
   Endings: {

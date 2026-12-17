@@ -13,6 +13,19 @@ _SECONDS = {
 }
 
 
+# Court time is normalized to the camera move for both the players and the soundtrack.
+RALLY_SECONDS = 10.
+RALLY_STROKES = (
+    (0., -1.5, -8.4, 1.36), (1.51, 2.8, 8.1, 1.12), (3.05, 3.5, -9.2, 1.18),
+    (4.66, -3.1, 8.9, 1.29), (6.16, -.9, -8.1, 1.09), (7.73, 3.7, 9.25, 1.20),
+    (9.31, -3.7, -9.45, 1.22), (10.86, -1.8, 8.04, 1.14),
+)
+
+
+def rally_bounce(start: float, end: float) -> float:
+    return start + (end - start) * .687
+
+
 STORY_FILMS = tuple(key for key in _SECONDS if key not in {"sunflow", "titel"})
 
 
@@ -42,6 +55,6 @@ def duration(name: str, *, english: bool = False) -> float:
 def frame_rate(name: str, bank: str) -> int:
     if name == "sunflow":
         return 15
-    if name in {"titel", "abprwund"}:
+    if name in {"titel", "abprwund", "tennis", "surfwm", "absurfer"}:
         return 12 if bank == "FILMLO" else 25
     return 16

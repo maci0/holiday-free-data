@@ -492,7 +492,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       10.0
@@ -501,7 +501,7 @@
     "preview": "browser/previews/de/FILMHI/Absurfer.webm",
     "poster": "browser/previews/de/FILMHI/Absurfer.png",
     "file": "pack/FILMHI/Absurfer.avi",
-    "sha256": "92ccbb1673758325bd5ec9835f3a8317dd929688d144dd3c517737a41709f1da"
+    "sha256": "184240a186cd32a9798daaf0a5108442e00f1bb54d23300c2662e94a37e2dcb2"
   },
   {
     "path": "FILMHI/Haitauch.avi",
@@ -693,7 +693,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       8.0
@@ -702,7 +702,7 @@
     "preview": "browser/previews/de/FILMHI/Surfwm.webm",
     "poster": "browser/previews/de/FILMHI/Surfwm.png",
     "file": "pack/FILMHI/Surfwm.avi",
-    "sha256": "6975a1ee447bc37367e45c7bee1aa5eb8395ce7d9764f9cbc254a04df424f358"
+    "sha256": "caf9ea737443a4e221701441a7b380080bcc0aa99b0f7044cae1bcdee1ee29b0"
   },
   {
     "path": "FILMHI/TENNIS.AVI",
@@ -710,7 +710,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       12.0
@@ -719,7 +719,7 @@
     "preview": "browser/previews/de/FILMHI/TENNIS.webm",
     "poster": "browser/previews/de/FILMHI/TENNIS.png",
     "file": "pack/FILMHI/TENNIS.AVI",
-    "sha256": "fb592fc8bf1821f6c6d993309ad5d8a703bd74aa6f2e0b18afdf1bcaf33c7cca"
+    "sha256": "d2b4fe8ae583806a68813c7c602992138d523abcd3411e71659592b98739d42b"
   },
   {
     "path": "FILMHI/Titel.avi",
@@ -923,7 +923,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       10.0
@@ -932,7 +932,7 @@
     "preview": "browser/previews/de/FILMLO/Absurfer.webm",
     "poster": "browser/previews/de/FILMLO/Absurfer.png",
     "file": "pack/FILMLO/Absurfer.avi",
-    "sha256": "92ccbb1673758325bd5ec9835f3a8317dd929688d144dd3c517737a41709f1da"
+    "sha256": "3ebe14c16bf3296c7a084880ac1373a2c0db07681f8a97826f09aafb5c32e6b9"
   },
   {
     "path": "FILMLO/Haitauch.avi",
@@ -1124,7 +1124,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       8.0
@@ -1133,7 +1133,7 @@
     "preview": "browser/previews/de/FILMLO/Surfwm.webm",
     "poster": "browser/previews/de/FILMLO/Surfwm.png",
     "file": "pack/FILMLO/Surfwm.avi",
-    "sha256": "6975a1ee447bc37367e45c7bee1aa5eb8395ce7d9764f9cbc254a04df424f358"
+    "sha256": "c14f9c98b7e10d551a3ea2397a80f4ecd94d823c4ceedc086b1639aa80690db7"
   },
   {
     "path": "FILMLO/TENNIS.AVI",
@@ -1141,7 +1141,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       12.0
@@ -1150,7 +1150,7 @@
     "preview": "browser/previews/de/FILMLO/TENNIS.webm",
     "poster": "browser/previews/de/FILMLO/TENNIS.png",
     "file": "pack/FILMLO/TENNIS.AVI",
-    "sha256": "fb592fc8bf1821f6c6d993309ad5d8a703bd74aa6f2e0b18afdf1bcaf33c7cca"
+    "sha256": "45d9b74d4daa8ffdd72ccaf069677e2433f817fb179ef92889843179f838a981"
   },
   {
     "path": "FILMLO/Titel.avi",

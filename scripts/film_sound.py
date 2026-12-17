@@ -3,13 +3,14 @@
 import wave
 from array import array
 from dataclasses import dataclass
+from itertools import pairwise
 from math import exp, pi, sin, tanh, tau
 from pathlib import Path
 from random import Random
 from sys import byteorder
 from typing import NamedTuple
 
-from film_timing import duration, frame_rate
+from film_timing import RALLY_SECONDS, RALLY_STROKES, duration, frame_rate, rally_bounce
 from interface_sounds import SAMPLE_RATE, finish_effect
 from island_sounds import mix, surf_noise
 
@@ -35,6 +36,19 @@ def on_take(name: str, *cues: Cue) -> tuple[Cue, ...]:
     """Time the shared soundtrack to the final pose of the motion master."""
     last_frame = duration(name) - 1 / frame_rate(name, "FILMHI")
     return tuple(cue._replace(time=cue.time * last_frame) for cue in cues)
+
+
+def rally_cues() -> tuple[Cue, ...]:
+    cues: list[Cue] = []
+    for start, end in pairwise(RALLY_STROKES):
+        bounce = rally_bounce(start[0], end[0])
+        if bounce < RALLY_SECONDS:
+            cues.append(Cue(bounce / RALLY_SECONDS, "clay", .36))
+        if end[0] < RALLY_SECONDS:
+            contact = end[0] / RALLY_SECONDS
+            cues.append(Cue(contact - .017, "cloth", .077, .22))
+            cues.append(Cue(contact, "racket", .62))
+    return on_take("tennis", *cues)
 
 
 SCENES = {
@@ -101,10 +115,10 @@ SCENES = {
                      Cue(.26, "cloth", .22, 1.15), Cue(.48, "wood", .22),
                      Cue(.72, "cloth", .32, 1.24), Cue(.81, "clink", .19), Cue(.89, "chirp", .16))),
     "absurfer": Scene(
-        surf=1.12, wind=.57, notes=(55, 58, 62, 65), level=-19.,
-        cues=on_take("absurfer", Cue(.10, "flyby", .33, 3.4), Cue(.21, "breaker", .54, 1.55),
-                     Cue(.31, "splash", .91), Cue(.40, "splash", .57), Cue(.49, "splash", .79),
-                     Cue(.63, "breaker", .53, 1.58), Cue(.71, "splash", .39))),
+        surf=.52, wind=.32, notes=(55, 58, 62, 65), level=-21.,
+        cues=on_take("absurfer", Cue(.02, "spray", .54, 4.8), Cue(.15, "flyby", .17, 6.3),
+                     Cue(.24, "splash", .31), Cue(.43, "splash", .18),
+                     Cue(.54, "breaker", .13, 3.3), Cue(.64, "spray", .17, 2.4))),
     "haitauch": Scene(
         surf=.62, wind=.26, notes=(43, 50, 53, 57), style="keys",
         cues=on_take("haitauch", Cue(.12, "footsteps", .38, 2.8), Cue(.31, "cloth", .26, .75),
@@ -152,15 +166,13 @@ SCENES = {
                      Cue(.52, "creak", .47, 1.32), Cue(.65, "sigh", .43, .91),
                      Cue(.73, "cloth", .32, .73), Cue(.82, "footsteps", .33, 1.2))),
     "surfwm": Scene(
-        surf=1.02, wind=.48, notes=(57, 60, 64, 67), level=-20.,
-        cues=on_take("surfwm", Cue(.08, "gull", .24), Cue(.31, "breaker", .55, 1.6),
-                     Cue(.51, "splash", .67), Cue(.63, "breaker", .72, 1.85),
-                     Cue(.79, "splash", .92), Cue(.88, "splash", .57))),
+        surf=.47, wind=.35, notes=(57, 60, 64, 67), level=-21.,
+        cues=on_take("surfwm", Cue(.05, "breaker", .14, 2.7), Cue(.27, "spray", .42, 5.6),
+                     Cue(.39, "splash", .19), Cue(.61, "splash", .32),
+                     Cue(.70, "breaker", .14, 2.1), Cue(.85, "splash", .25))),
     "tennis": Scene(
         crowd=.13, wind=.34, notes=(57, 61, 64, 69),
-        cues=on_take("tennis", Cue(.07, "chirp", .20), Cue(.38, "cloth", .19, .7),
-                     Cue(.653, "footsteps", .27, .53), Cue(.729, "cloth", .44, .63),
-                     Cue(.755, "case", .60), Cue(.78, "sigh", .35, .63))),
+        cues=rally_cues()),
     "tuschel": Scene(
         wind=.16, notes=(55, 58, 62, 65), style="keys",
         cues=on_take("tuschel", Cue(.095, "cloth", .25, .76), Cue(.16, "whisper", .50, 2.18),
@@ -390,7 +402,66 @@ def coin_splash(signal: list[float], cue: Cue, rng: Random) -> None:
             ))
 
 
+def board_spray(signal: list[float], cue: Cue, rng: Random) -> None:
+    """Water hissing along the rail with individual drops striking the deck."""
+    offset = round(cue.time * SAMPLE_RATE)
+    count = min(round(cue.length * SAMPLE_RATE), len(signal) - offset)
+    for i, (swell, wash, foam) in enumerate(surf_noise(rng, count)):
+        t = i / SAMPLE_RATE
+        envelope = sin(pi * i / count) ** .67
+        chop = .57 + .21 * sin(8.7 * t + 1.2 * sin(3 * t)) + .17 * sin(13.1 * t)
+        spray = .34 * (foam - wash) + .24 * (wash - swell)
+        signal[offset + i] += cue.level * envelope * chop * spray
+    for _ in range(round(58 * cue.length)):
+        at = rng.random()
+        pitch = rng.uniform(690., 3700.)
+        gain = cue.level * rng.uniform(.012, .054) * sin(pi * at)
+        decay = rng.uniform(.002, .009)
+        mix(signal, cue.time + at * cue.length, .037,
+            lambda t, pitch=pitch, gain=gain, decay=decay:
+                gain * exp(-t / decay) * sin(tau * pitch * t * (1. + t * 8.)))
+
+
+def tennis_impact(signal: list[float], cue: Cue, rng: Random) -> None:
+    racket = cue.sound == "racket"
+    pitch = rng.uniform(.89, 1.09)
+    body = (178 if racket else 114) * pitch
+    string = rng.uniform(468, 601)
+    force = cue.level * rng.uniform(.83, 1.19)
+    filtered = 0.
+
+    def impact(t: float) -> float:
+        nonlocal filtered
+        noise = rng.uniform(-1., 1.)
+        filtered += .39 * (noise - filtered)
+        # The ball rebounds with a short fall in pitch.
+        phase = tau * body * (t + .004 * (1 - exp(-130 * t)))
+        thump = sin(phase) * exp(-t * 67)
+        if racket:
+            ring = sin(tau * string * t) + .31 * sin(tau * string * 1.49 * t)
+            snap = (filtered + .18 * noise) * exp(-129 * t)
+            return force * (.63 * thump + .21 * ring * exp(-45 * t) + 1.32 * snap)
+        grit = (noise - filtered) * exp(-t * 54)
+        return force * (.69 * thump + .22 * grit + filtered * exp(-109 * t))
+
+    # Mix the same strike back from the fence and the club wall.
+    dry = [0.] * round(.16 * SAMPLE_RATE)
+    mix(dry, 0., .16, impact)
+    for delay, gain in ((0., 1.), (.037, .16), (.063, .10), (.092, .051)):
+        start = round((cue.time + delay) * SAMPLE_RATE)
+        if start >= len(signal):
+            break
+        for i, sample in enumerate(dry[:len(signal) - start]):
+            signal[start + i] += sample * gain
+
+
 def foley(signal: list[float], cue: Cue, rng: Random) -> None:
+    if cue.sound == "spray":
+        board_spray(signal, cue, rng)
+        return
+    if cue.sound in {"racket", "clay"}:
+        tennis_impact(signal, cue, rng)
+        return
     if cue.sound == "coin_splash":
         coin_splash(signal, cue, rng)
         return

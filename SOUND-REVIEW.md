@@ -73,7 +73,7 @@ Run `python3 scripts/check.py --decode-video` to verify cue coverage, distinct P
 
 ## Film soundtracks
 
-The [film mixer](scripts/film_sound.py) scores 26 reports and endings with seven musical themes. The cues follow each animated take, including the dive into a pool of coins, surf splashes, racket impacts and shattering glass. Both `ABKING` clips remain silent.
+The [film mixer](scripts/film_sound.py) scores 26 reports and endings with seven musical themes. Cues follow the dive into a pool of coins, surf splashes and shattering glass. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) uses the same trajectory for animation and sound. Six racket strikes and six clay bounces have distinct attacks and short court echoes. Both `ABKING` clips remain silent.
 
 The [opening scores](scripts/film_intro_score.py) pair surf and gull calls with the 23-second German sunset. The 34.6-second English score filters the melody as the moon covers the sun. Engine and propeller sounds give way to beach ambience in the 41-second title sequence.
 
