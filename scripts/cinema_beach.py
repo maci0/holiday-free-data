@@ -397,9 +397,9 @@ def haitauch():
     rng = Random(771)
     mist = material("Entrained air and sea foam", (.62,.88,.95), .34)
     pearl = material("Backlit spray", (.79,.91,.92), .26, glass=.39)
-    center = Vector((-.25,2.95,.07))
+    center = Vector((.48,3.62,.07))
     droplets = []
-    for index in range(58):
+    for index in range(154):
         angle = rng.uniform(0,tau)
         speed = rng.uniform(.35,2.7)
         velocity = Vector((speed*cos(angle), speed*sin(angle), rng.uniform(.8,3.65)))
@@ -408,41 +408,65 @@ def haitauch():
         droplets.append((obj,velocity))
     pool = tubes("Foam ring at entry", [[(cos(tau*i/54),sin(tau*i/54),.025) for i in range(55)]],
                  .026, mist,2)
-    wake = tubes("Dorsal pressure wake", [[(-.27-i*.099, d*(.10+.067*i), .005+.008*cos(i))
-                                          for i in range(14)] for d in (-1,1)], .018, mist,2)
+    wake = []
+    for side in (-1,1):
+        for _ in range(120):
+            phase = rng.random()
+            spread = rng.uniform(.27,.61)
+            fleck = sphere("Breaking bow wave", center, (1,1,1), mist, 8, 4)
+            wake.append((fleck,side,phase,spread,rng.uniform(.012,.045)))
 
     def pose(q):
         water(q)
         sprint = window(q,.08,.41)
-        jump = max(0.,min(1.,(q-.38)/.20))
-        tucked = sin(pi*jump)
-        follow = window(q,.36,.64)
-        plunge = window(q,.55,.63)
-        stride = sin(tau*(sprint*2.7))
-        diver.root.location = (-1.17 + .90*sprint, .31 + 1.43*sprint + 1.22*jump, .14+1.11*tucked-.94*plunge)
-        diver.root.rotation_euler.y = .98*tucked+.65*plunge
-        diver.pose(head=(.06,-.12*plunge), left=(.44*stride+.83*tucked,.18,.53),
-                   right=(-.44*stride+1.03*tucked,.12,.49), legs=(.54*stride,-.54*stride),
-                   knees=(.60*tucked,.76*tucked))
+        jump = max(0.,min(1.,(q-.38)/.18))
+        follow = window(q,.33,.64)
+        plunge = window(q,.55,.635)
+        stride = sin(tau*sprint*2.7)*(1-window(q,.33,.425))
+        reach = window(q,.32,.49)
+        pitch = 1.94*window(q,.365,.556)
+        # Rotate about the hips so the feet trail the diver through the entry.
+        travel = 1.66*jump+.70*plunge-.89*sin(pitch)
+        height = 1.03+2.90*jump*(1-jump)-.57*jump-1.16*plunge
+        diver.root.location = (-1.17+.90*sprint+cos(1.19)*travel,
+                               .31+1.43*sprint+sin(1.19)*travel,
+                               height-.89*cos(pitch))
+        diver.root.rotation_euler.y = pitch
+        bend = .40*(1-reach)
+        diver.pose(head=(.06,-.12*plunge),
+                   left=(3.03*reach+.55*stride,.16,bend),
+                   right=(3.03*reach-.55*stride,.16,bend),
+                   legs=(.54*stride,-.54*stride),
+                   knees=(.33*sin(pi*jump),.46*sin(pi*jump)))
         for obj in diver.root.children_recursive:
             obj.hide_render = q >= .68
-        impact = (q-.565)*5.9
+        impact = (q-.554)*7.95
         pool.location = center
         pool.scale = (.18+max(0,impact)*.78, .15+max(0,impact)*.44, 1)
         pool.hide_render = not 0<=impact<=1.05
         for obj, velocity in droplets:
-            height = velocity.z*impact - 3.95*impact**2
+            height = velocity.z*impact - 4.905*impact**2
             obj.location = center + Vector((velocity.x*impact,velocity.y*impact,height))
             obj.hide_render = impact<0 or height<-.05
         swim = window(q,.62,.988)
         fx, fy = 3.61 - 5.70*swim, 5.14+.55*swim
         fin.location = (fx, fy, -.63 + .60*sin(pi*swim)**.68)
-        fin.rotation_euler.z = pi-.10
-        wake.location = (fx, fy, .035)
-        wake.rotation_euler.z = fin.rotation_euler.z
-        wake.hide_render = not .71<q<.98
+        fin.rotation_euler = (.12*sin(42*q),.08*cos(39*q),pi-.10+.06*sin(37*q))
+        crest = window(q,.66,.75)*(1-window(q,.89,.99))
+        for fleck,side,phase,spread,size in wake:
+            age = (phase+q*11)%1
+            radius = size*crest*(1-age**2)
+            fleck.hide_render = radius<.004
+            if not fleck.hide_render:
+                dx = -.12+1.65*age
+                fleck.location = (fx+dx, fy-.10*dx+side*(.075+age*spread),
+                                  .016+sin(age*pi*4+phase)*.019)
+                fleck.scale = (radius*1.8,radius,radius*.74)
+        camera.data.lens = 48+11*window(q,.57,.75)
+        track = window(q,.60,.74)
         pose_camera(camera, (4.72-.95*follow,-3.91+.55*follow,2.72-.21*follow),
-                    (-.31+.23*sin(pi*swim),1.11+2.04*follow,.98-.62*follow))
+                    (-.31+.75*follow+track*(fx-.44)*.66,1.11+2.18*follow+1.63*track,
+                     .98-.65*follow+.60*sin(pi*jump)))
 
     return pose
 
@@ -454,27 +478,47 @@ def sash(winner):
     for i in range(27):
         t = i/26
         y = .159 - .321*t
-        x = .109 + .074*sin(pi*t)
-        z = 1.51 - .517*t
-        points.extend(((x,y-.056,z-.027),(x,y+.056,z+.027)))
+        x = .109 + .074*sin(pi*t) - .16*(1-window(t,0,.10))
+        z = 1.51 - .517*t - .08*(1-window(t,0,.08))
+        slope = .027*window(t,0,.16)
+        points.extend(((x,y-.056,z-slope),(x,y+.056,z+slope)))
     cloth = mesh("Sash fitted over swim costume", points,
                  [(i,i+1,i+3,i+2) for i in range(0,len(points)-2,2)], silk)
     cloth.parent = winner.root
     edge = tubes("Ribbon edging", [points[::2], points[1::2]], .0065, stitch, 2)
     edge.parent = winner.root
-    front = bpy.data.curves.new("Miss Holiday sash type","FONT")
-    assert isinstance(front, bpy.types.TextCurve)
-    front.body = "MISS HOLIDAY"
-    front.align_x = "CENTER"
-    front.size = .027
-    front.extrude = .001
-    front.materials.append(stitch)
-    text = bpy.data.objects.new(front.name,front)
     scene = bpy.context.scene
     assert scene is not None
-    scene.collection.objects.link(text)
-    text.parent = winner.root
-    text.matrix_basis = Matrix(((0,0,1,.185),(.529,-.849,0,.011),(.849,.529,0,1.255),(0,0,0,1)))
+    lettering = material("Ivory embroidery", (.99,.89,.63), .41, .17)
+    # Follow the ribbon's curve so the stitched letters stay above the silk.
+    for i,letter in enumerate("MISS HOLIDAY"):
+        if letter == " ":
+            continue
+        t = .5+(.5-i/11)*.72
+        front = bpy.data.curves.new("Sash monogram","FONT")
+        assert isinstance(front, bpy.types.TextCurve)
+        front.body = letter
+        front.align_x = "CENTER"
+        front.align_y = "CENTER"
+        front.size = .052
+        front.extrude = .001
+        front.materials.append(lettering)
+        text = bpy.data.objects.new(front.name,front)
+        scene.collection.objects.link(text)
+        text.parent = winner.root
+        along = Vector((-.074*pi*cos(pi*t),.321,.517)).normalized()
+        across = Vector((0,-.517,.321)).normalized()
+        normal = along.cross(across)
+        assert isinstance(normal,Vector)
+        text.matrix_basis = Matrix(((along.x,across.x,normal.x),
+                                    (along.y,across.y,normal.y),
+                                    (along.z,across.z,normal.z))).to_4x4()
+        text.location = (.114+.074*sin(pi*t),.159-.321*t,1.51-.517*t)
+    for i in range(8):
+        angle = i*tau/8
+        sphere("Gold rosette",(.127,-.15+.029*cos(angle),1.011+.029*sin(angle)),
+               (.012,.014,.014),stitch,12,8).parent=winner.root
+    sphere("Pearl clasp",(.136,-.15,1.011),(.024,.024,.024),lettering).parent=winner.root
 
 
 def tiara(winner):
@@ -545,7 +589,7 @@ def miss():
     camera = exterior(59, 6.3)
     water = shore(((2.3, .58, 3.01),(3.7,.76,3.86),(-6.8,-.72,3.33)))
     winner = guest((.02,.0,.18), heading=-pi/2+.12, scale=1.06, outfit="beach",
-                   skin="#d69b72", shirt="#305b89", trousers="#305b89", hair="#b67b43")
+                   skin="#d69b72", shirt="#305b89", trousers="#305b89", hair="#b67b43", smile=True)
     pageant_costume(winner)
     sash(winner)
     tiara(winner)
@@ -562,28 +606,32 @@ def miss():
             sphere("Ground foliage", (x+.12*cos(angle),y+.12*sin(angle),z),(.14,.062,.09),leaf,12,8)
     satin = material("Photographer lens housing", (.026,.034,.038), .45, .37)
     optic = material("Front element", (.095,.167,.221), .11, .59)
-    for x,y,z,angle in ((-1.04,-1.80,1.04,-.16),(1.17,-1.52,.84,.18)):
-        camera_body = block("Foreground press camera", (x,y,z),(.37,.17,.22),satin,.047)
-        camera_body.rotation_euler.z = angle
-        lens = cylinder("Press zoom barrel", (x,y+.142,z),.091,.205,satin,28)
-        lens.rotation_euler.x=pi/2
-        lens = cylinder("Press lens front element", (x,y+.24,z),.080,.022,optic,28)
-        lens.rotation_euler.x=pi/2
+    chrome = material("Brushed silver camera trim",(.51,.54,.58),.28,.71)
+    for x,y,z in ((-.85,-1.80,1.04),(.72,-1.52,1.00)):
+        block("Foreground press camera",(x,y,z),(.37,.17,.22),satin,.027)
+        block("Camera top plate",(x,y,z+.106),(.36,.16,.026),chrome,.008)
+        block("Viewfinder housing",(x,y,z+.142),(.124,.165,.059),satin,.012)
+        block("Viewfinder glass",(x,y-.085,z+.142),(.086,.012,.036),optic,.005)
+        cylinder("Shutter dial",(x+.124,y,z+.135),.036,.031,satin,28)
+        for offset,radius,depth,finish in ((.142,.091,.205,satin),(.218,.093,.026,chrome),
+                                           (.24,.080,.022,optic)):
+            lens = cylinder("Press zoom barrel",(x,y+offset,z),radius,depth,finish,32)
+            lens.rotation_euler.x=pi/2
 
     def pose(q):
         water(q)
         wave = window(q,.12,.31)*(1-window(q,.79,.96))
         tempo = tau*4.2*q
-        winner.pose(head=(-.14*sin(q*tau),.095*sin(q*tau*1.4)), right=(.53*wave,.96*wave,1.76*wave),
+        winner.root.rotation_euler.z = -pi/2+.06+.16*sin(q*tau)
+        winner.pose(head=(-.24*sin(q*tau),.095*sin(q*tau*1.4)),
+                    right=(.74*wave,(1.02+.16*sin(tempo))*wave,1.92*wave),
                     left=(.17,.14,.34))
-        if wave:
-            winner.right_hand.rotation_euler.y = .33*sin(tempo)*wave
-        else:
-            winner.right_hand.rotation_euler.y = 0
-        flash_a.data.energy = 760*sum(exp(-((q-t)/.013)**2) for t in (.27,.66))
-        flash_b.data.energy = 840*sum(exp(-((q-t)/.014)**2) for t in (.43,.81))
+        winner.right_elbow.rotation_euler.x = .28*wave*cos(tempo)
+        winner.right_hand.rotation_euler.x = .32*wave*sin(tempo)
+        flash_a.data.energy = 495*sum(exp(-((q-t)/.013)**2) for t in (.27,.66))
+        flash_b.data.energy = 535*sum(exp(-((q-t)/.014)**2) for t in (.43,.81))
         fill.data.energy = 125 + 15*cos(q*tau)
-        pose_camera(camera, (-.68+.92*q,-4.38+.33*q,1.70+.08*q), (-.14-.21*wave,.08,1.40+.10*wave))
+        pose_camera(camera, (-.68+.92*q,-4.38+.33*q,1.70+.08*q), (-.04-.13*wave,.08,1.40+.10*wave))
 
     return pose
 

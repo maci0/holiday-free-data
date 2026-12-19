@@ -121,9 +121,9 @@ SCENES = {
                      Cue(.54, "breaker", .13, 3.3), Cue(.64, "spray", .17, 2.4))),
     "haitauch": Scene(
         surf=.62, wind=.26, notes=(43, 50, 53, 57), style="keys",
-        cues=on_take("haitauch", Cue(.12, "footsteps", .38, 2.8), Cue(.31, "cloth", .26, .75),
-                     Cue(.559, "splash", .91), Cue(.62, "bubbles", .40),
-                     Cue(.65, "underwater", .28, 1.8))),
+        cues=on_take("haitauch", Cue(.10, "footsteps", .38, 2.18), Cue(.31, "cloth", .26, .75),
+                     Cue(.554, "splash", .91), Cue(.62, "bubbles", .40),
+                     Cue(.65, "underwater", .28, 2.3))),
     "miss": Scene(
         surf=.43, crowd=.14, notes=(60, 64, 67, 72), style="dance", level=-20.,
         cues=on_take("miss", Cue(.12, "cloth", .22, .92), Cue(.27, "camera", .63),

@@ -509,7 +509,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       8.0
@@ -518,7 +518,7 @@
     "preview": "browser/previews/de/FILMHI/Haitauch.webm",
     "poster": "browser/previews/de/FILMHI/Haitauch.png",
     "file": "pack/FILMHI/Haitauch.avi",
-    "sha256": "214baef9c35f21ccf765088e2e3dc037f3516eb2faaf821844afebd34d923568"
+    "sha256": "78ca509d6352c3df0b35a2cd83e21b5c883c1351308a8eb7234b6976bab73a5b"
   },
   {
     "path": "FILMHI/Miss.avi",
@@ -526,7 +526,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       6.0
@@ -535,7 +535,7 @@
     "preview": "browser/previews/de/FILMHI/Miss.webm",
     "poster": "browser/previews/de/FILMHI/Miss.png",
     "file": "pack/FILMHI/Miss.avi",
-    "sha256": "35943e3a36d2b3038f9d9c3c6e5d191d256d63edf54e2abb27ae6eaaad90fee8"
+    "sha256": "cbd352f25e20b23441deb0a140c7fdeb709cce1d46ebb866015ecc7586f478b8"
   },
   {
     "path": "FILMHI/Oel.avi",
@@ -940,7 +940,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       8.0
@@ -949,7 +949,7 @@
     "preview": "browser/previews/de/FILMLO/Haitauch.webm",
     "poster": "browser/previews/de/FILMLO/Haitauch.png",
     "file": "pack/FILMLO/Haitauch.avi",
-    "sha256": "214baef9c35f21ccf765088e2e3dc037f3516eb2faaf821844afebd34d923568"
+    "sha256": "a5ac1448e0926cb8a01bafeaf6c68d35210bcc182e6c49b4a58a6b3d06eb11f4"
   },
   {
     "path": "FILMLO/Miss.avi",
@@ -957,7 +957,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       6.0
@@ -966,7 +966,7 @@
     "preview": "browser/previews/de/FILMLO/Miss.webm",
     "poster": "browser/previews/de/FILMLO/Miss.png",
     "file": "pack/FILMLO/Miss.avi",
-    "sha256": "35943e3a36d2b3038f9d9c3c6e5d191d256d63edf54e2abb27ae6eaaad90fee8"
+    "sha256": "834f779ea5ecb28e34a052b4de296d6d9a63b2cf6f42b12b753c889c5fdf457e"
   },
   {
     "path": "FILMLO/Oel.avi",

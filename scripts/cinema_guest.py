@@ -88,7 +88,7 @@ def rod(model, paint, start, end, radius, tip, sides=12):
     model.frustum(paint, (0,0), 0, axis.length, radius, tip, sides, frame)
 
 
-def bust(palette, outfit, beard, hat):
+def bust(palette, outfit, beard, hat, smile=False):
     skin, hair, brows, lips, white, iris, black = (
         palette[key] for key in ("skin","hair","brows","lips","white","iris","black")
     )
@@ -109,13 +109,26 @@ def bust(palette, outfit, beard, hat):
         ellipsoid(model, iris, (.121,y,.042), (.004,.0105,.0109))
         ellipsoid(model, black, (.124,y,.043), (.003,.006,.0068))
         ellipsoid(model, white, (.127,y-.002,.047), (.002,.0025,.0025))
+        if smile:
+            ellipsoid(model, skin, (.114,y,.027), (.012,.027,.009))
+            ellipsoid(model, hair, (.116,y,.053), (.009,.025,.003))
         rod(model, hair, (.108,side*.024,.073),(.095,side*.066,.079),.0062,.004)
     ellipsoid(model, skin, (.111,0,.020), (.028,.016,.039), -.46)
     ellipsoid(model, skin, (.134,0,.002), (.021,.021,.015))
     for side in (-1,1):
         ellipsoid(model, lips, (.131,side*.013,-.007), (.009,.008,.004))
-    ellipsoid(model, lips, (.102,0,-.045), (.014,.042,.010))
-    ellipsoid(model, skin, (.113,0,-.052), (.014,.034,.008))
+    if smile:
+        for i in range(-8,9):
+            t = i/8
+            corner = t*t
+            center = (.118-.006*corner,.039*t,-.044+.013*corner)
+            ellipsoid(model, lips, center, (.009,.006,.011-.006*corner))
+            if abs(i)<8:
+                ellipsoid(model, white, (center[0]+.007,center[1],center[2]),
+                          (.004,.005,.005*(1-corner)))
+    else:
+        ellipsoid(model, lips, (.102,0,-.045), (.014,.042,.010))
+        ellipsoid(model, skin, (.113,0,-.052), (.014,.034,.008))
     ellipsoid(model, skin, (.083,0,-.073), (.036,.061,.017))
     if beard:
         ellipsoid(model, hair, (.053,0,-.077), (.068,.078,.035))
@@ -150,7 +163,7 @@ def bust(palette, outfit, beard, hat):
 def guest(
     position: tuple[float,float,float], *, heading: float = 0.0, scale: float = 1.0,
     outfit: str = "tourist", skin: str = "#c78359", shirt: str = "#63a9a6",
-    trousers: str = "#ddd0aa", hair: str = "#4a3026", beard: bool = False, hat: bool = False,
+    trousers: str = "#ddd0aa", hair: str = "#4a3026", beard: bool = False, hat: bool = False, smile: bool = False,
 ) -> Guest:
     """Create a guest facing local +X, with the object origin between their feet."""
     business = outfit == "business"
@@ -172,7 +185,7 @@ def guest(
     root.rotation_euler.z = heading
     root.scale = (scale,)*3
     head = joint("Head",root,(.011,0,1.60))
-    attach(bust(palette,outfit,beard,hat),head)
+    attach(bust(palette,outfit,beard,hat,smile),head)
     torso = Model()
     section(torso, fabric, ((.90,-.022,0,.077,.157),(.972,-.016,0,.100,.166),
                            (1.10,-.015,0,.105,.156),(1.23,-.014,0,.120,.181),
