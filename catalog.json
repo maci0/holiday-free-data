@@ -390,7 +390,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       16.0
@@ -399,7 +399,7 @@
     "preview": "browser/previews/de/FILMHI/Abgeld.webm",
     "poster": "browser/previews/de/FILMHI/Abgeld.png",
     "file": "pack/FILMHI/Abgeld.avi",
-    "sha256": "1a254d0a0ff825bfbca55b252feeefcd70de6ec8ea778041d57e7a148c7cfc1f"
+    "sha256": "66709ae23997c57d493edd59df89280b7b252b7f3e504ba2532fb8f15b62ea5f"
   },
   {
     "path": "FILMHI/Abking.avi",
@@ -450,7 +450,7 @@
     "preview": "browser/previews/de/FILMHI/Abluxus.webm",
     "poster": "browser/previews/de/FILMHI/Abluxus.png",
     "file": "pack/FILMHI/Abluxus.avi",
-    "sha256": "bc937c3d2d7af6e87b1089d1a48a067a47e49aff41c0c10b2e0e51dc160dc2cb"
+    "sha256": "a705b52483cc4b4a307cc1836973be38c231d4e23d2970a4b07a63a77633165a"
   },
   {
     "path": "FILMHI/Aboeko.avi",
@@ -560,7 +560,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       10.0
@@ -569,7 +569,7 @@
     "preview": "browser/previews/de/FILMHI/Piranhas.webm",
     "poster": "browser/previews/de/FILMHI/Piranhas.png",
     "file": "pack/FILMHI/Piranhas.avi",
-    "sha256": "368561dff7a97564f61aabe603fd74fa9d616be6d10193d65d7e0e78bf4e1dfd"
+    "sha256": "d7f2b24ef4cee6e40520187b7ea6bf9c5bd0db71f46ccfe0375f36a6c69e1b60"
   },
   {
     "path": "FILMHI/Pleite.avi",
@@ -821,7 +821,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       16.0
@@ -830,7 +830,7 @@
     "preview": "browser/previews/de/FILMLO/Abgeld.webm",
     "poster": "browser/previews/de/FILMLO/Abgeld.png",
     "file": "pack/FILMLO/Abgeld.avi",
-    "sha256": "1a254d0a0ff825bfbca55b252feeefcd70de6ec8ea778041d57e7a148c7cfc1f"
+    "sha256": "25ece8e7c0864f5dae149d91321b8d41856f4dec7acd83f0dea937d469d3eddd"
   },
   {
     "path": "FILMLO/Abking.avi",
@@ -881,7 +881,7 @@
     "preview": "browser/previews/de/FILMLO/Abluxus.webm",
     "poster": "browser/previews/de/FILMLO/Abluxus.png",
     "file": "pack/FILMLO/Abluxus.avi",
-    "sha256": "bc937c3d2d7af6e87b1089d1a48a067a47e49aff41c0c10b2e0e51dc160dc2cb"
+    "sha256": "a705b52483cc4b4a307cc1836973be38c231d4e23d2970a4b07a63a77633165a"
   },
   {
     "path": "FILMLO/Aboeko.avi",
@@ -991,7 +991,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       10.0
@@ -1000,7 +1000,7 @@
     "preview": "browser/previews/de/FILMLO/Piranhas.webm",
     "poster": "browser/previews/de/FILMLO/Piranhas.png",
     "file": "pack/FILMLO/Piranhas.avi",
-    "sha256": "368561dff7a97564f61aabe603fd74fa9d616be6d10193d65d7e0e78bf4e1dfd"
+    "sha256": "1ed4d1f269fdd06cc730556d18493c2812d037df6f959a12eba0f22e66f36f27"
   },
   {
     "path": "FILMLO/Pleite.avi",

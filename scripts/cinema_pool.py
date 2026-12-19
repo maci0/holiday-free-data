@@ -322,7 +322,7 @@ def coin_bank(rng):
             z = bed(x,y)+rng.uniform(.012,.094)
             tilt_x, tilt_y = rng.uniform(-.67,.67),rng.uniform(-.72,.72)
             rot = rng.uniform(0,tau)
-            segments = 10
+            segments = 20
             k = len(vertices)
             for height in (-.009,.009):
                 for n in range(segments):
@@ -339,7 +339,8 @@ def coin_bank(rng):
     mesh('Individually minted coins across the pool',vertices,faces,golds,indices)
     coin_template = lathe('Embossed gold medallion',[(0,-.013),(.068,-.013),(.078,-.012),(.082,-.007),
         (.083,.008),(.080,.013),(.073,.013),(.069,.009),(.057,.009),(.053,.012),
-        (.046,.012),(0,.008)],golds,[0,1,2,1,2,3,4,0,2,0,1],24)
+        (.046,.012),(.041,.009),(.032,.009),(.027,.015),(.020,.016),(.016,.012),
+        (0,.012)],golds,[0,1,2,1,2,3,4,0,2,0,1,3,2,4,2,1],48)
     coin_template.location.z=-9
     for _ in range(380):
         x,y=rng.uniform(-4.37,4.37),rng.uniform(-5.21,5.21)
@@ -420,15 +421,17 @@ def gold_dive():
             floor=bed(xx,yy)
             coin.location=(xx,yy,floor+.076+max(0,4*arm*(1-arm))*apex*(1+reach*.68))
             coin.rotation_euler=(spin+arm*11.2,spin*.9+arm*8.4,angle+arm*12.3)
-        widen=smooth(.042,.47,q)
-        overhead=smooth(.618,1,q)
-        camera_from=(8.36-1.32*widen-5.4*overhead,-2.55-8.25*widen+6.65*overhead,
-                     1.92+3.95*widen+9.40*overhead)
-        aim=blend((6.53,.75,1.08),(.67,.36,.10),widen).lerp(Vector((-.28,.10,0)),overhead)
-        close = smooth(.602,.730,q)*(1-smooth(.776,.895,q))
-        camera_from = blend(camera_from,(3.6,-6.25,4.63),close*.38)
-        aim = aim.lerp(Vector((x,y,.39)),close*.47)
-        camera.data.lens=33+3*widen-1.5*overhead+3*close
+        # Reveal the pool, track the arc from the side, then crane above the wake.
+        widen=smooth(.042,.44,q)
+        track=smooth(.423,.57,q)
+        crane=smooth(.727,1,q)
+        camera_from=blend((8.36,-2.55,1.92),(6.15,-8.57,4.86),widen)
+        aim=blend((6.53,.75,1.08),(1.82,.48,.62),widen)
+        camera_from=blend(camera_from,(x+1.10,-4.14,1.90+.73*flight),track)
+        aim=blend(aim,(x-.34,y,z+.12),track)
+        camera_from=blend(camera_from,(1.64,-4.15,15.27),crane)
+        aim=blend(aim,(-.28,.10,0),crane)
+        camera.data.lens=33+5*widen-3.5*crane
         point_camera(camera,camera_from,aim,.034-.054*q)
     pose(0)
     return pose
@@ -472,7 +475,7 @@ def chlorinated_water():
                 for i in range(2):
                     r=radius+i*.016*(1+sin(theta*8+n))
                     x,y=cx+r*cos(theta),cy+r*sin(theta)
-                    z=wave(x,y,q)+.017 if 0<=age<.33 and abs(x)<4.48 and abs(y)<5.37 else -9
+                    z=wave(x,y,q)+.017 if 0<=age<.33 else -9
                     rings.data.vertices[n*144+j*2+i].co=(x,y,z)
         rings.data.update()
     return wave,pose
@@ -531,6 +534,13 @@ def fish_bucket():
     sky.inputs[1].default_value=.75
     yard(rng,False)
     wave,water_pose=chlorinated_water()
+    fill=bpy.data.lights.new('Light scattered through the water','AREA')
+    assert isinstance(fill,bpy.types.AreaLight)
+    fill.size=5
+    fill.color=(.55,.91,1)
+    sunlight=bpy.data.objects.new('Pool skylight',fill)
+    assert bpy.context.scene is not None
+    bpy.context.scene.collection.objects.link(sunlight)
     raft=pool_floater()
     carrier,carry_pose=swimmer('Poolside guest carrying a bucket',(.39,.185,.081),
                                (.061,.18,.24),(.053,.029,.018))
@@ -561,6 +571,8 @@ def fish_bucket():
         obj=clone(template)
         drops.append((obj,rng.uniform(0,tau),rng.uniform(.19,1.52),rng.uniform(.22,1.2),
                       rng.uniform(.69,1.20),i%3,rng.uniform(0,.058)))
+    bubbles=[(clone(template),rng.uniform(0,tau),rng.uniform(.005,.021))
+             for _ in range(84)]
     bpy.data.objects.remove(template,do_unlink=True)
     camera=lens('Poolside commotion camera',33)
     resting_arms=[((.015,-.212,.157),(.06,-.143,.242)),((.021,.210,.148),(.066,.148,.232))]
@@ -613,6 +625,7 @@ def fish_bucket():
                 shell.scale=(.153+.067*delay,)*3
                 shell.rotation_euler=(.25*sin(age*61+phase),-.28*sin(age*49+phase),
                                        pi-.37*sin(age*23+phase))
+            tail.hide_render=near.hide_render=far.hide_render=shell.hide_render
             tail.rotation_euler.z=.69*sin(q*109+phase)
             near.rotation_euler.x=.58*sin(q*83+phase)
             far.rotation_euler.x=-near.rotation_euler.x
@@ -654,6 +667,16 @@ def fish_bucket():
             z=wave(cx+dx,cy+dy,q)+.012+high*4*age*(1-age)*(.47 if event==0 else .79)
             obj.location=(cx+dx,cy+dy,z)
             obj.scale=(.026*size*(1-age*.45),.026*size*(1-age*.45),.028*size*(1.12+high*.26))
+        submerged=.546 <= q < .715
+        fill.energy=85 if submerged else 0
+        for i,(bubble,phase,radius) in enumerate(bubbles):
+            bubble.hide_render=not submerged
+            if submerged:
+                x,y,z=fish[i%len(fish)][0].location
+                rise=(phase/tau+q*6)%1
+                bubble.location=(x+.16+.63*rise,y+.07*sin(phase+q*33),z+rise*.61)
+                bubble.hide_render=z+rise*.61>-.19
+                bubble.scale=(radius,radius,radius*.84)
         if .22 <= q < .546:
             t=smooth(.22,.55,q)
             # The bucket insert holds long enough to show the fish before the release.
@@ -663,15 +686,16 @@ def fish_bucket():
             point_camera(camera,eye,target,-.018)
         elif .546 <= q < .715:
             t=(q-.546)/.169
+            sunlight.location=(2.78-5.87*t,.90,-.21)
             camera.data.lens=33
             eye=(1.54-3.28*t,-1.62-.51*t,-.62+.11*sin(pi*t))
             point_camera(camera,eye,(2.78-5.87*t,.90,-.55),.029-.065*t)
         else:
             t=smooth(.715,1,q)
-            camera.data.lens=33+4*t
             cut=float(q>=.715)
+            camera.data.lens=33+19*cut+6*t
             eye=(7.60-2.45*cut-4.15*t,-8.25-1.21*t,7.15-.63*cut-1.57*t)
-            point_camera(camera,eye,(.90-.99*cut-1.25*t,.42,0),.028-.052*t)
+            point_camera(camera,eye,(.90-2.46*cut-1.12*t,.42,0),.028-.052*t)
     pose(0)
     return pose
 

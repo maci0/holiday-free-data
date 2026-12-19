@@ -425,6 +425,8 @@ def park_car(rig,wheels,x,y,heading,distance):
 
 
 def luxury(camera):
+    # The tracking camera passes through two roadside palm trunks.
+    camera.data.clip_start=1.25
     car,wheels=roadster("Ivory touring convertible",(.34,.57,.60),(.258,.107,.049))
     escort,wheels2=roadster("Dark coastal roadster",(.038,.105,.107),(.25,.134,.053))
     escort.scale=(.96,)*3

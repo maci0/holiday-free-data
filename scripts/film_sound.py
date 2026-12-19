@@ -137,7 +137,8 @@ SCENES = {
     "piranhas": Scene(
         surf=.23, crowd=.12, notes=(48, 51, 55, 61), style="keys",
         cues=on_take("piranhas", Cue(.12, "footsteps", .35, 1.28), Cue(.38, "rattle", .28),
-                     Cue(.486, "splash", .34), Cue(.65, "cloth", .34, .49),
+                     Cue(.486, "splash", .34), Cue(.546, "underwater", .34, 1.66),
+                     Cue(.56, "bubbles", .26, 1.12),
                      Cue(.815, "splash", .92), Cue(.89, "bubbles", .42))),
     "pleite": Scene(
         surf=.40, wind=.33, notes=(48, 51, 55, 62), style="keys", level=-23.,

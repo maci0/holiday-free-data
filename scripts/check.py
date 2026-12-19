@@ -2188,8 +2188,22 @@ def check_render_tables(directory: Path) -> None:
 
 
 def decode(path: Path) -> None:
-    subprocess.run(["ffmpeg","-v","error","-xerror","-threads","1","-i",str(path),
-                    "-f","null","-"],check=True)
+    command = ["ffmpeg", "-v", "error", "-xerror", "-threads", "1", "-i", str(path)]
+    if path.parent != ROOT / "art/cinema":
+        subprocess.run([*command, "-f", "null", "-"], check=True)
+        return
+
+    # A camera inside scenery can produce valid video with near-black frames.
+    pixels = subprocess.check_output([
+        *command, "-filter_threads", "1", "-vf", "scale=16:12:flags=area,format=gray",
+        "-f", "rawvideo", "-",
+    ])
+    stride = 16 * 12
+    assert len(pixels) == stride * cinema_count(path.stem), path
+    for offset in range(0, len(pixels), stride):
+        assert sum(pixels[offset:offset + stride]) >= 6 * stride, (
+            path, "near-black frame", offset // stride
+        )
 
 
 if __name__ == "__main__":
