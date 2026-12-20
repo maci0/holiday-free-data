@@ -724,11 +724,13 @@ def doorway_mist():
     edge = math_node(tree, "MAXIMUM", edge, 0.0)
     noise = tree.nodes.new("ShaderNodeTexNoise")
     tree.links.new(tex.outputs["Generated"], noise.inputs["Vector"])
-    socket(noise.inputs, "Scale").default_value = 6.3
-    socket(noise.inputs, "Detail").default_value = 4
-    variation = math_node(tree, "SUBTRACT", noise.outputs["Fac"], 0.26)
+    assert isinstance(noise, bpy.types.ShaderNodeTexNoise)
+    noise.noise_dimensions = "4D"
+    socket(noise.inputs, "Scale").default_value = 4.8
+    socket(noise.inputs, "Detail").default_value = 2
+    variation = math_node(tree, "SUBTRACT", socket(noise.outputs, "Fac"), 0.39)
     density = math_node(tree, "MULTIPLY", edge, variation)
-    density = math_node(tree, "MULTIPLY", density, 23.0)
+    density = math_node(tree, "MULTIPLY", density, 33.0)
     mist = tree.nodes.new("ShaderNodeVolumePrincipled")
     socket(mist.inputs, "Color").default_value = (0.09, 0.60, 0.032, 1)
     socket(mist.inputs, "Emission Color").default_value = (0.09, 0.46, 0.02, 1)
@@ -737,7 +739,7 @@ def doorway_mist():
     emission = math_node(tree, "MULTIPLY", density, 0.075)
     tree.links.new(emission, mist.inputs["Emission Strength"])
     tree.links.new(mist.outputs["Volume"], output.inputs["Volume"])
-    return mat
+    return mat, socket(noise.inputs, "W")
 
 
 def entrance(camera, mats):
@@ -758,6 +760,34 @@ def entrance(camera, mats):
         mats["path"],
         bevel=0.025,
     )
+    for row in range(11):
+        for col in range(5):
+            box("Porch paver", ((col-2)*.63, -.32-row*.62, -.017),
+                (.618, .609, .04), mats["stone" if col in (0,4) else "path"], bevel=.008)
+    box("Door mat", (0, -.46, .019), (1.16, .61, .032), mats["binding"])
+    for i in range(16):
+        box("Coir rib", (0, -.73+i*.036, .039), (1.10, .021, .011), mats["wood"], bevel=.004)
+    coral = material("Coral geranium", (.78,.105,.053), .58)
+    for side in (-1, 1):
+        sconce(side*.94, -.15, 2.07, mats)
+        x = side*1.36
+        lathe("Glazed planter", (x,-.54,.01),
+              [(.16,0), (.19,.04), (.244,.37), (.26,.38), (.26,.43), (.21,.43), (.20,.35)],
+              mats["shutter"])
+        for i in range(15):
+            angle = i*tau/15
+            leaf = ball("Garden croton", (x+.15*cos(angle),-.54+.15*sin(angle),.52+.058*sin(3*angle)),
+                        (.24, .077, .025), mats["garden"])
+            leaf.rotation_euler = (0, -.48-.27*sin(4*angle), angle)
+        for i in range(6):
+            angle = i*tau/6
+            cx, cy, cz = x+.13*cos(angle), -.54+.13*sin(angle), .7+.04*cos(3*angle)
+            for j in range(5):
+                a = j*tau/5+angle
+                petal = ball("Geranium petal", (cx+.035*cos(a),cy+.022*sin(a),cz+.028*sin(a)),
+                             (.041,.019,.014), coral)
+                petal.rotation_euler = (.45, -.76*sin(a), a)
+            ball("Pollen", (cx,cy-.011,cz+.012), (.018,.016,.018), mats["lamp"])
     for s in (-1, 1):
         box(
             "Garden edging",
@@ -769,15 +799,16 @@ def entrance(camera, mats):
         box("Groundcover", (s * 4.56, -3.4, -0.034), (5.77, 6.74, 0.1), mats["garden"])
         box(
             "Lime stucco wing",
-            (s * 2.85, 0.06, 1.58),
-            (4.55, 0.33, 3.16),
+            (s * 4.85, 0.06, 1.58),
+            (8.55, 0.33, 3.16),
             mats["plaster"],
         )
-        shutter_window((s * 2.07, -0.127, 1.64), mats)
+        for x in (2.07, 4.59, 7.11):
+            shutter_window((s * x, -.127, 1.64), mats)
         box(
             "Limestone plinth",
-            (s * 2.86, -0.139, 0.13),
-            (4.54, 0.124, 0.27),
+            (s * 4.86, -0.139, 0.13),
+            (8.54, 0.124, 0.27),
             mats["stone"],
         )
     box("Stucco lintel", (0, 0.06, 2.83), (1.22, 0.33, 0.89), mats["plaster"])
@@ -790,7 +821,7 @@ def entrance(camera, mats):
             mats["plaster_shadow"],
         )
     box("Interior ceiling", (0, 2.13, 3.22), (4.14, 4.26, 0.185), mats["plaster_shadow"])
-    box("Façade coping", (0, -0.085, 3.24), (10.6, 0.43, 0.25), mats["stone"])
+    box("Façade coping", (0, -0.085, 3.24), (18.6, 0.43, 0.25), mats["stone"])
     frame = empty("Service doorway")
     pivot = door_frame(frame, 1.13, 2.34, mats)
     medallion = lathe(
@@ -810,12 +841,12 @@ def entrance(camera, mats):
     ball("Enamel center", (0, -0.265, 2.73), (0.186, 0.025, 0.186), mats["glass"])
     upright("18", (-0.092, -0.291, 2.674), 0.123, mats["white"], None)
     courier, cloak = traveller(mats, (-0.23, -4, 0), pi / 2)
-    vapor = doorway_mist()
+    vapor, turbulence = doorway_mist()
     scene = bpy.context.scene
     assert scene is not None
     cycles = scene.cycles
-    cycles.volume_step_rate = 3.0
-    cycles.volume_max_steps = 128
+    cycles.volume_step_rate = 12.0
+    cycles.volume_max_steps = 12
     clouds = [ball("Convoluted theatrical puff", (0, 0, 0), (1, 1, 1), vapor) for _ in range(6)]
     mint = light(
         "Mint reflection on inner tile",
@@ -840,10 +871,10 @@ def entrance(camera, mats):
         )
         walk(
             courier,
-            q,
+            approach + .42 * retreat,
             pos,
-            pi / 2 + 0.42 * retreat,
-            5.0,
+            pi / 2 + 1.13 * retreat,
+            3.35,
             (1 - smooth((q - 0.42) / 0.09)) + 0.72 * sin(pi * retreat),
         )
         cloak.rotation_euler.y = 0.043 * sin(37 * q) * (1 - approach + retreat)
@@ -851,14 +882,15 @@ def entrance(camera, mats):
             reach = sin(pi * smooth((q - 0.42) / 0.38))
             cover = smooth((q - 0.66) / 0.14)
             courier.pose(
-                head=(-0.34 * cover, -0.07 - 0.16 * cover),
+                head=(0.48 * cover, -0.07 - 0.16 * cover),
                 left=(0.94 * cover, -0.49 * cover, 0.15 + 1.91 * cover),
                 right=(0.93 * reach, 0.27, 0.22 + 0.32 * reach),
-                legs=(0.13 * retreat, -0.19 * retreat),
+                legs=(.31*sin(tau*1.6*retreat), -.31*sin(tau*1.6*retreat)),
             )
         pivot.rotation_euler.z = 1.77 * opening
         plume = smooth((q - 0.54) / 0.32)
-        mint.data.energy = 105 * plume
+        turbulence.default_value = q * 3.6
+        mint.data.energy = 82 * plume
         for i, obj in enumerate(clouds):
             time = (q - 0.52 - i * 0.035) / (0.33 + i * 0.022)
             phase = max(0.0, time)
@@ -887,8 +919,8 @@ def entrance(camera, mats):
             u = (q - 0.47) / 0.53
             camera_at(
                 camera,
-                (-1.88 + 0.38 * u, -3.29 - 0.86 * retreat, 1.70 - 0.18 * u),
-                (0.11, -0.05, 0.99 + 0.18 * plume),
+                (-2.40 - .70*u, -3.29 - .91*retreat, 1.70 - .18*u),
+                (-.03-.27*retreat, -.19-1.21*retreat, 1.05 + .18*plume),
                 42,
             )
 
@@ -1155,19 +1187,36 @@ def hotel_arch(mats):
                 ],
                 mat,
             )
-    box(
-        "Shadowed revolving-door lobby",
-        (0, 1.06, 1.92),
-        (3.25, 0.18, 3.96),
-        mats["plaster_shadow"],
-    )
-    for x in (-0.82, 0.80):
+    checker(-1.6, 1.6, .20, 3.8, mats["tile_dark"], mats["tile_light"], mats["stone"], .4, .22)
+    box("Reception wall", (0, 3.8, 1.95), (3.6, .15, 4), mats["plaster_shadow"])
+    box("Walnut reception desk", (0, 2.62, .68), (2.3, .60, .95), mats["wood"])
+    box("Polished counter", (0, 2.62, 1.18), (2.43, .68, .085), mats["stone"])
+    for i in range(-3, 4):
+        box("Recessed panel", (i*.315, 2.31, .69), (.27, .04, .73), mats["binding"])
+        box("Panel veneer", (i*.315, 2.28, .69), (.23, .03, .68), mats["wood"])
+        for j in range(4):
+            box("Key cubby", (i*.18, 3.70, 1.46+j*.16), (.16, .12, .14), mats["wood"])
+            if (i+j)%3:
+                ball("Key fob", (i*.18, 3.62, 1.46+j*.16), (.027, .012, .046), mats["brass"])
+    for x in (-1.07, 1.07):
+        sconce(x, 3.63, 1.87, mats)
+    light("Reception downlight", (0, 2.31, 3.22), (0, 2.8, .7), 138, (1, .68, .41), 1.6)
+    box("Glazed transom", (0, .34, 3.06), (3.16, .11, 1.76), mats["glass"])
+    for i in range(-4, 5):
+        box("Transom rib", (i*.34, .26, 3.06), (.044, .07, 1.76), mats["brass"])
+    for z in (2.21, 2.63, 3.4):
+        box("Transom rail", (0, .21, z), (3.14, .08, .074), mats["brass"])
+    doors = []
+    for side in (-1, 1):
+        x = side * .62
+        leaf = empty("Sliding hotel door")
+        doors.append((leaf, side))
         box(
             "Hotel entrance glass",
             (x, 0.48, 1.12),
             (1.19, 0.10, 2.14),
             mats["glass"],
-            bevel=0.032,
+            parent=leaf, bevel=0.032,
         )
         for j in (-1, 1):
             box(
@@ -1175,15 +1224,16 @@ def hotel_arch(mats):
                 (x + j * 0.587, 0.397, 1.12),
                 (0.068, 0.078, 2.15),
                 mats["brass"],
-                bevel=0.010,
+                parent=leaf, bevel=0.010,
             )
         box(
             "Brass push bar",
             (x, 0.39, 0.99),
             (1.15, 0.076, 0.048),
             mats["brass"],
-            bevel=0.009,
+            parent=leaf, bevel=0.009,
         )
+    return doors
 
 
 def pavement(mats):
@@ -1290,8 +1340,9 @@ def rat(mats, index):
 
 
 def forecourt(camera, mats):
-    from cinema_events import palm
+    from cinema_beach import coconut_palms
 
+    palms = []
     pavement(mats)
     for side in (-1, 1):
         box(
@@ -1331,7 +1382,10 @@ def forecourt(camera, mats):
                 mats["garden"],
                 bevel=0.055,
             )
-            palm("Wind-shaped date palm", x, y, 0.34, size, mats["wood"], mats["garden"])
+            palms.append((x, y, .34, size))
+    box("Garden boundary", (0, 3.96, -.11), (32, 7.8, .21), mats["garden"])
+    palms.extend((x, 2.53, 0, height) for x, height in ((7.63, 3.6), (9.24, 4.2)))
+    coconut_palms(palms)
     box("Hotel center masonry", (0, 1.55, 4.57), (4.31, 3.24, 1.68), mats["hotel"])
     box("Hotel cornice", (0, -0.19, 5.40), (4.48, 0.34, 0.18), mats["stone"])
     box(
@@ -1342,7 +1396,7 @@ def forecourt(camera, mats):
         bevel=0.034,
     )
     upright("HOTEL BELVEDERE", (-1.340, -0.329, 4.719), 0.27, mats["brass"], None)
-    hotel_arch(mats)
+    doors = hotel_arch(mats)
     box(
         "Travertine arch step",
         (0, -0.59, 0.081),
@@ -1374,15 +1428,20 @@ def forecourt(camera, mats):
     camera.data.dof.aperture_fstop = 6.3
 
     def pose(q):
-        advance = smooth((q - 0.22) / 0.34)
-        sidestep = smooth((q - 0.64) / 0.23)
+        advance = smooth((q - .15) / .41)
+        sidestep = smooth((q - .64) / .23)
+        opening = smooth((q-.06)/.12) * (1-smooth((q-.73)/.11))
+        for leaf, side in doors:
+            leaf.location.x = side * 1.19 * opening
+        depth = .64 - 3.84 * advance
+        step = .22 - .06*smooth((-.48-depth)/.12) - .16*smooth((-1.13-depth)/.18)
         walk(
             courier,
-            q,
-            (0.91 + 1.48 * sidestep, -0.42 - 2.78 * advance, 0.11 * (1 - advance)),
-            -pi / 2 + 0.57 * sidestep,
-            6.5,
-            0.9 * sin(pi * advance) + 0.58 * sin(pi * sidestep),
+            advance + .4*sidestep,
+            (.49 + .42*advance + 1.48*sidestep, depth, step),
+            -pi / 2 + .57*sidestep,
+            3.75,
+            .9*sin(pi*advance) + .58*sin(pi*sidestep),
         )
         coat_panel.rotation_euler.y = 0.043 * sin(46 * q) * (0.10 + 0.90 * advance)
         if q > 0.68:
@@ -1394,10 +1453,10 @@ def forecourt(camera, mats):
         for index, (body, feet, tail) in enumerate(rats):
             now = (q - 0.56 - 0.038 * index) / (0.42 - 0.025 * index)
             t = max(0.0, now)
-            theta = -pi / 2 + (0.44 - 0.25 * index) * smooth(t / 0.83)
-            distance = (2.8 + 0.48 * index) * t
+            theta = -pi / 2 + (-0.17 + 0.074 * index) * smooth(t / 0.83)
+            distance = (3.64 + .22 * index) * t
             x = (index - 2) * 0.33 + cos(theta) * distance
-            y = -0.65 - sin(-theta) * distance
+            y = .36 + sin(theta) * distance
             run = tau * (10 + index * 0.8) * t
             visible = now > 0
             body.hide_render = not visible
@@ -1406,7 +1465,8 @@ def forecourt(camera, mats):
             body.location = (
                 x,
                 y,
-                0.011 + 0.031 * (1 + sin(run * 2)) + 0.112 * (1 - smooth(t / 0.26)),
+                .004 + .013*(1 + sin(run*2)) + .22
+                - .06*smooth((-.48-y)/.14) - .16*smooth((-1.13-y)/.18),
             )
             body.rotation_euler = (0, 0.15 * cos(run * 2), theta + 0.091 * cos(run))
             body.scale = (
@@ -1428,7 +1488,7 @@ def forecourt(camera, mats):
             t = smooth(q / 0.44)
             camera_at(
                 camera,
-                (-7.27 + 4.15 * t, -12.6 + 6.33 * t, 5.61 - 2.70 * t),
+                (-1.62 - 1.50*t, -11.6 + 5.33*t, 3.75 - .84*t),
                 (0, -0.22, 2.45 - 1.13 * t),
                 36 + 3 * t,
             )
@@ -1437,16 +1497,16 @@ def forecourt(camera, mats):
             camera_at(
                 camera,
                 (-3.12 + 0.73 * t, -6.27 + 0.41 * t, 2.47 - 0.50 * t),
-                (0.47, -1.25, 1.11),
+                (.47+.27*t, -1.25-.45*t, 1.11),
                 44,
             )
         else:
             t = (q - 0.61) / 0.39
             camera_at(
                 camera,
-                (-2.14 + 0.66 * t, -4.70 - 1.64 * t, 0.46 - 0.14 * t),
-                (0.15, -1.51 - 2.5 * t, 0.36 - 0.16 * t),
-                46,
+                (-1.28 + .85*t, -4.50 - 1.47*t, .63 - .38*t),
+                (-.14, -.16 - 3.50*t, .48 - .30*t),
+                48 - 19*t,
             )
 
     return pose

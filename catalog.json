@@ -594,7 +594,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       12.0
@@ -603,7 +603,7 @@
     "preview": "browser/previews/de/FILMHI/Ratten.webm",
     "poster": "browser/previews/de/FILMHI/Ratten.png",
     "file": "pack/FILMHI/Ratten.avi",
-    "sha256": "3405af589921e09233a97ec72bd90515b1da61c7d1abcb9a651e1ad8afdded00"
+    "sha256": "d572ad51d1535490cb7e1c6302472e1b801ff0ebb8ae2662413a967a528439b6"
   },
   {
     "path": "FILMHI/Saufbier.avi",
@@ -645,7 +645,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       10.0
@@ -654,7 +654,7 @@
     "preview": "browser/previews/de/FILMHI/Stink.webm",
     "poster": "browser/previews/de/FILMHI/Stink.png",
     "file": "pack/FILMHI/Stink.avi",
-    "sha256": "60dd0d8f98724a21270862cd33d53d7af7a9af1f14a4c44b10867bdcdfc24034"
+    "sha256": "9b4827b9d528f195d246fcb18d829b55c93a59e61ee02093ebab4ce582442a04"
   },
   {
     "path": "FILMHI/Sunflow.avi",
@@ -1025,7 +1025,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       12.0
@@ -1034,7 +1034,7 @@
     "preview": "browser/previews/de/FILMLO/Ratten.webm",
     "poster": "browser/previews/de/FILMLO/Ratten.png",
     "file": "pack/FILMLO/Ratten.avi",
-    "sha256": "3405af589921e09233a97ec72bd90515b1da61c7d1abcb9a651e1ad8afdded00"
+    "sha256": "c3612e3c3a776a7a7241743fc086f08e34a191e555b9236d0cc30a1d8603a3a5"
   },
   {
     "path": "FILMLO/Saufbier.avi",
@@ -1076,7 +1076,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       10.0
@@ -1085,7 +1085,7 @@
     "preview": "browser/previews/de/FILMLO/Stink.webm",
     "poster": "browser/previews/de/FILMLO/Stink.png",
     "file": "pack/FILMLO/Stink.avi",
-    "sha256": "60dd0d8f98724a21270862cd33d53d7af7a9af1f14a4c44b10867bdcdfc24034"
+    "sha256": "0a77a785d6690e25504fbd2d05d96af9eaf3f2d9afae47291bed9ca089a31971"
   },
   {
     "path": "FILMLO/Sunflow.avi",

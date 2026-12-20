@@ -147,10 +147,11 @@ SCENES = {
                      Cue(.82, "cloth", .26, .63))),
     "ratten": Scene(
         wind=.24, notes=(53, 56, 60, 62),
-        cues=on_take("ratten", Cue(.12, "footsteps", .34, 4.1), Cue(.41, "cloth", .20, .72),
-                     Cue(.54, "wood", .40), Cue(.58, "scurry", .72, 1.58),
+        cues=on_take("ratten", Cue(.15, "footsteps", .34, 4.86), Cue(.41, "cloth", .20, .72),
+                     Cue(.17, "wood", .24), Cue(.56, "scurry", .72, 1.58),
                      Cue(.64, "squeak", .29), Cue(.73, "scurry", .74, 1.4),
-                     Cue(.83, "squeak", .33), Cue(.84, "scurry", .69, 1.3))),
+                     Cue(.83, "squeak", .33), Cue(.84, "wood", .29),
+                     Cue(.84, "scurry", .69, 1.8))),
     "saufbier": Scene(
         crowd=.23, wind=.27, notes=(55, 59, 62, 65),
         cues=on_take("saufbier", Cue(.13, "wood", .33), Cue(.30, "cloth", .21, .65),
@@ -164,8 +165,8 @@ SCENES = {
     "stink": Scene(
         wind=.27, notes=(50, 53, 57, 59),
         cues=on_take("stink", Cue(.10, "footsteps", .37, 3.56), Cue(.44, "cloth", .32, .85),
-                     Cue(.52, "creak", .47, 1.32), Cue(.65, "sigh", .43, .91),
-                     Cue(.73, "cloth", .32, .73), Cue(.82, "footsteps", .33, 1.2))),
+                     Cue(.45, "creak", .47, 1.68), Cue(.68, "sigh", .43, .91),
+                     Cue(.7, "cloth", .32, .73), Cue(.71, "footsteps", .33, 1.65))),
     "surfwm": Scene(
         surf=.47, wind=.35, notes=(57, 60, 64, 67), level=-21.,
         cues=on_take("surfwm", Cue(.05, "breaker", .14, 2.7), Cue(.27, "spray", .42, 5.6),
