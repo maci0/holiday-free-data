@@ -1,6 +1,6 @@
 """Beach, construction-break, and pageant news footage."""
 
-from math import cos, exp, pi, sin, tau
+from math import cos, exp, pi, sin, sqrt, tan, tau
 from random import Random
 
 import bpy
@@ -279,7 +279,7 @@ def jobsite():
         stone.rotation_euler.z = rng.uniform(0,tau)
 
     coconut_palms(((-4.7,2.03,0,3.60),(-3.92,5.3,0,2.78),(5.8,5.8,0,3.50),(-6.4,8.5,0,4.70)))
-    tower_x, tower_y, tower_z = 1.1, 10.25, 5.15
+    tower_x, tower_y, tower_z = -.31, 10.25, 5.15
     paths = []
     for x in (-.29,.29):
         for y in (-.29,.29):
@@ -310,15 +310,20 @@ def helmet(actor, x=0, color=(.84,.32,.027)):
     hat = sphere("Impact shell", (x,0,1.76), (.139,.14,.101), paint)
     brim = cylinder("Hard-hat brim", (x+.012,0,1.757), .157, .018, paint, 36)
     brim.scale.x = 1.10
+    ribs = tubes("Helmet reinforcing ribs", [
+        [(x+.138*cos(i*pi/24),offset,.16+.101*sin(i*pi/24)) for i in range(25)]
+        for offset in (-.034,0,.034)], .007, paint, 2)
+    ribs.parent = actor.head
     for obj in (hat,brim):
-        obj.parent = actor.root
+        obj.location.z -= 1.60
+        obj.parent = actor.head
 
 
 def mug():
-    glass = material("Pressed glass tankard", (.91,.84,.66), .13, glass=.65)
+    glass = material("Pressed glass tankard", (.91,.84,.66), .10, glass=.76)
     assert glass.node_tree is not None
-    glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .38
-    amber = material("Amber ale", (.85,.265,.035), .24, emission=.18, glass=.24)
+    glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .24
+    amber = material("Amber ale", (.94,.31,.016), .19, emission=.24, glass=.12)
     foam = material("Ale foam", (.91,.86,.69), .63)
     grain(foam, 94, .49, .012)
     obj = bpy.data.objects.new("Tankard rig",None)
@@ -327,11 +332,45 @@ def mug():
     scene.collection.objects.link(obj)
     lathe("Glass tankard", (0,0,0), [(.046,0),(.058,.011),(.058,.108),(.061,.126),
                                       (.058,.134),(.052,.134),(.050,.016),(0,.016)], glass).parent=obj
-    lathe("Amber ale column", (0,0,0), [(.049,.013),(.051,.100),(.048,.104)], amber).parent=obj
-    cylinder("Foam cap", (0,0,.108), .049, .013, foam, 26).parent=obj
-    ring = [(0,.055+.034*sin(tau*i/28),.066+.045*cos(tau*i/28)) for i in range(29)]
+    angles = [tau*i/48 for i in range(48)]
+    rim = [(.048*cos(a),.048*sin(a)) for a in angles]
+    sides = [(i,(i+1)%48,48+(i+1)%48,48+i) for i in range(48)]
+    faces = sides + [tuple(range(48,96)),tuple(reversed(range(48)))]
+    liquid = mesh("Amber ale", [(x,y,z) for z in (.018,.102) for x,y in rim], faces, amber)
+    cap = mesh("Foam", [(x,y,z) for z in (.102,.116) for x,y in rim], faces, foam)
+    liquid.parent = cap.parent = obj
+    ring = [(0,-.055-.034*sin(tau*i/28),.066+.045*cos(tau*i/28)) for i in range(29)]
     tubes("Tankard ear", [ring], .010, glass).parent=obj
-    return obj
+    tubes("Pressed facets", [[(.057*cos(a),.057*sin(a),z) for z in (.016,.094)]
+                            for a in angles[::3]], .0024, glass, 2).parent=obj
+
+    def pour(tilt, swallowed):
+        # Keep the free surface level in world space as the tankard turns.
+        for i,(x,y) in enumerate(rim):
+            z = .107-.028*swallowed-x*tan(tilt)
+            liquid.data.vertices[i+48].co.z = z
+            cap.data.vertices[i].co.z = z
+            cap.data.vertices[i+48].co.z = z+.013+.0015*sin(i*pi/4)
+        liquid.data.update()
+        cap.data.update()
+    return obj,pour
+
+
+def hold_tankard(worker, grip):
+    arm, forearm = worker.right_arm, worker.right_elbow
+    shoulder = arm.location
+    offset = grip-shoulder
+    direction = offset.normalized()
+    down = Vector((0,-.56,-1))
+    pole = (down-direction*down.dot(direction)).normalized()
+    hand = worker.right_hand.location + Vector((.01,0,-.05))
+    a, b = forearm.location.length, hand.length
+    projection = (a*a-b*b+offset.length_squared)/(2*offset.length)
+    elbow = shoulder + projection*direction + sqrt(max(0,a*a-projection**2))*pole
+    arm.rotation_mode = forearm.rotation_mode = "QUATERNION"
+    arm.rotation_quaternion = forearm.location.rotation_difference(elbow-shoulder)
+    forearm.rotation_quaternion = hand.rotation_difference(
+        arm.rotation_quaternion.inverted() @ (grip-elbow))
 
 
 def saufbier():
@@ -340,26 +379,33 @@ def saufbier():
     camera = exterior(53, 5.6)
     jobsite()
     east = guest((.70,.17,.014), heading=-2.22, outfit="worker", skin="#94603f",
-                 shirt="#36556b", trousers="#49545e", hair="#2a211c")
+                 shirt="#36556b", trousers="#49545e", hair="#2a211c", smile=True)
     west = guest((-.75,-.05,.012), heading=-.87, outfit="worker", skin="#c28d5d",
                  shirt="#466d88", trousers="#365569", hair="#4d3021")
     helmet(east, color=(.85,.45,.041))
     helmet(west, color=(.82,.68,.37))
-    drink = mug()
+    drink,pour = mug()
+    drink.parent = west.root
+    scale = 1.27
+    drink.scale = (scale,)*3
 
     def pose(q):
-        lift = window(q,.20,.45)*(1-window(q,.57,.79))
+        lift = window(q,.18,.42)*(1-window(q,.65,.82))
         reply = window(q,.42,.58)*(1-window(q,.65,.85))
-        west.pose(head=(.31-.13*lift,.13*lift), right=(.51+.35*lift,.07,.95+1.21*lift), left=(.08,.11,.33))
-        east.pose(head=(-.27,-.22*reply*(.48+.52*cos(q*35))), left=(.29*reply,.24,.53+.46*reply))
-        west.right_arm.rotation_euler.z = .23*lift
-        view = bpy.context.view_layer
-        assert view is not None
-        view.update()
-        wrist = west.right_hand.matrix_world.translation
-        drink.location = wrist + Vector((.024,-.023,-.010))
-        drink.rotation_euler = (.13+.37*lift,.054,.26)
-        pose_camera(camera, (.27+.83*q,-4.96+.27*q,1.73+.08*q), (.018,.08,1.15+.13*lift))
+        sip = window(q,.41,.59)
+        tilt = (.21+.45*sip)*lift
+        west.pose(head=(.4*(1-lift),.18*lift), left=(.08,.11,.33))
+        east.pose(head=(-.42,-.22*reply*(.48+.52*cos(q*35))), left=(.29*reply,.24,.53+.46*reply))
+        lip = west.head.location + west.head.rotation_euler.to_matrix() @ Vector((.125,0,-.044))
+        drink.rotation_euler = (0,-tilt,0)
+        rotation = Matrix.Rotation(-tilt, 3, "Y")
+        base = lip - rotation @ Vector((-.055*scale,0,.134*scale))
+        drink.location = Vector((.32,-.125,1.03)).lerp(base,lift)
+        hold_tankard(west,drink.location + rotation @ Vector((0,-.087*scale,.066*scale)))
+        pour(tilt,sip)
+        close = window(q,.14,.39)*(1-window(q,.65,.86))
+        pose_camera(camera, (.27+.83*q-2.02*close,-4.96+.27*q+2.85*close,1.73-.17*close),
+                    (.018-.735*close,.08,1.15+.39*close))
 
     return pose
 

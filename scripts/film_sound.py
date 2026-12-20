@@ -154,14 +154,14 @@ SCENES = {
                      Cue(.84, "scurry", .69, 1.8))),
     "saufbier": Scene(
         crowd=.23, wind=.27, notes=(55, 59, 62, 65),
-        cues=on_take("saufbier", Cue(.13, "wood", .33), Cue(.30, "cloth", .21, .65),
-                     Cue(.42, "sip", .39, .69), Cue(.58, "sip", .35, .62),
-                     Cue(.71, "clink", .38), Cue(.80, "wood", .45), Cue(.87, "laugh", .41, .88))),
+        cues=on_take("saufbier", Cue(.13, "wood", .33), Cue(.23, "cloth", .21, .91),
+                     Cue(.43, "sip", .39, .69), Cue(.565, "sip", .35, .62),
+                     Cue(.68, "cloth", .24, .82), Cue(.80, "wood", .45), Cue(.87, "laugh", .41, .88))),
     "spreng": Scene(
         wind=.13, notes=(43, 46, 50, 55), style="keys", level=-20.,
-        cues=on_take("spreng", Cue(.035, "footsteps", .48, 5.5), Cue(.44, "cloth", .30, 1.38),
+        cues=on_take("spreng", Cue(.045, "footsteps", .48, 6.12), Cue(.44, "cloth", .30, 1.38),
                      Cue(.615, "case", .61), Cue(.65, "wood", .24),
-                     Cue(.72, "footsteps", .34, 2.85))),
+                     Cue(.71, "footsteps", .34, 3.68))),
     "stink": Scene(
         wind=.27, notes=(50, 53, 57, 59),
         cues=on_take("stink", Cue(.10, "footsteps", .37, 3.56), Cue(.44, "cloth", .32, .85),

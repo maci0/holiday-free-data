@@ -611,7 +611,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       10.0
@@ -620,7 +620,7 @@
     "preview": "browser/previews/de/FILMHI/Saufbier.webm",
     "poster": "browser/previews/de/FILMHI/Saufbier.png",
     "file": "pack/FILMHI/Saufbier.avi",
-    "sha256": "86da362bba765f264de945d259a2750c2b94978389bc7193cc7c500eec8825f9"
+    "sha256": "2d4f353a26490342a65e012a750db62ec6ab7e9e141780057423fdaad48f082b"
   },
   {
     "path": "FILMHI/Spreng.avi",
@@ -628,7 +628,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       14.0
@@ -637,7 +637,7 @@
     "preview": "browser/previews/de/FILMHI/Spreng.webm",
     "poster": "browser/previews/de/FILMHI/Spreng.png",
     "file": "pack/FILMHI/Spreng.avi",
-    "sha256": "08aca6a2edabfe58920516a638618d4f5556c335f6532d066f1113252f6b739f"
+    "sha256": "dadcfb9ae2ab0ffdda4cdac6108bad980518cc96dfbcf59ff90378b3f090ed76"
   },
   {
     "path": "FILMHI/Stink.avi",
@@ -1042,7 +1042,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       10.0
@@ -1051,7 +1051,7 @@
     "preview": "browser/previews/de/FILMLO/Saufbier.webm",
     "poster": "browser/previews/de/FILMLO/Saufbier.png",
     "file": "pack/FILMLO/Saufbier.avi",
-    "sha256": "86da362bba765f264de945d259a2750c2b94978389bc7193cc7c500eec8825f9"
+    "sha256": "43bd6bbbb2557d61ac20498e0b68752e4aa34a3c1e238b6a77d888da1cfb6257"
   },
   {
     "path": "FILMLO/Spreng.avi",
@@ -1059,7 +1059,7 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       14.0
@@ -1068,7 +1068,7 @@
     "preview": "browser/previews/de/FILMLO/Spreng.webm",
     "poster": "browser/previews/de/FILMLO/Spreng.png",
     "file": "pack/FILMLO/Spreng.avi",
-    "sha256": "08aca6a2edabfe58920516a638618d4f5556c335f6532d066f1113252f6b739f"
+    "sha256": "570a6184d882b6d0f46a390ce126b5fec6fd3946cfdcbef790ee50a5243ab98c"
   },
   {
     "path": "FILMLO/Stink.avi",

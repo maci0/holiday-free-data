@@ -18,7 +18,7 @@ from cinema_concierge import (
 )
 from cinema_guest import guest
 from landmark_render import MATERIALS, socket
-from mathutils import Vector
+from mathutils import Euler, Vector
 
 
 def ball(name, at, scale, mat, parent=None):
@@ -384,10 +384,10 @@ def picture(x, y, z, mats):
         0.002,
     )
 
-    def cut(name, coords, mat):
+    def cut(name, coords, mat, depth=-.046):
         mesh(
             name,
-            [(x, -0.046, z) for x, z in coords],
+            [(x, depth, z) for x, z in coords],
             [tuple(range(len(coords)))],
             mat,
             frame,
@@ -407,8 +407,9 @@ def picture(x, y, z, mats):
         ],
         mats["tile_light"],
     )
-    cut("Sail", [(-0.052, -0.088), (0.086, -0.086), (0.028, 0.16)], mats["white"])
-    cut("Sail shadow", [(0.036, -0.084), (0.124, -0.074), (0.040, 0.114)], mats["panel"])
+    cut("Sail", [(-0.052, -0.088), (0.086, -0.086), (0.028, 0.16)], mats["white"], -.048)
+    cut("Sail shadow", [(0.036, -0.084), (0.124, -0.074), (0.040, 0.114)], mats["panel"], -.050)
+    cut("Hull", [(-.09,-.1),(.14,-.1),(.10,-.13),(-.06,-.13)], mats["wood"], -.052)
 
 
 def suitcase(mats):
@@ -450,6 +451,12 @@ def suitcase(mats):
                 root,
                 0.004,
             )
+        for z in (.054, .451):
+            box("Brass corner protector", (side*.259, -.115, z),
+                (.062, .034, .064), brass, root, .015)
+            ball("Corner rivet", (side*.259, -.136, z), (.008, .005, .008), leather, root)
+        for z in (.116, .400):
+            ball("Press stud", (x, -.164, z), (.012, .006, .012), brass, root)
         for i in range(15):
             z = 0.054 + i * 0.028
             stroke(
@@ -519,6 +526,7 @@ def suitcase(mats):
 def corridor(camera, mats):
     pale, dark, mortar = mats["tile_light"], mats["tile_dark"], mats["stone"]
     checker(-7.0, 7.1, -1.51, 1.50, dark, pale, mortar)
+    box("Near corridor end", (-7.04, 0, 1.63), (.23, 3.2, 3.35), mats["plaster"])
     box("Corridor plaster", (0, 1.55, 1.63), (14.5, 0.19, 3.35), mats["plaster"])
     box("Far corridor plaster", (6.98, 0, 1.63), (0.23, 3.20, 3.35), mats["plaster"])
     for x0, x1 in ((-7.2, 0.18), (1.39, 3.21), (4.36, 7.2)):
@@ -583,37 +591,38 @@ def corridor(camera, mats):
         depart = smooth((q - 0.68) / 0.32)
         turn = smooth((q - 0.47) / 0.10)
         laying = smooth((q - 0.51) / 0.11)
-        pos = (-5.26 + 5.60 * approach + 4.65 * depart, 0.55 - 0.15 * depart, 0)
-        heading = (pi / 2) * turn * (1 - smooth((q - 0.64) / 0.10))
+        release = smooth((q-.62)/.074)
+        crouch = laying*(1-release)
+        sidestep = smooth((q-.62)/.09)
+        pos = (-5.26 + 5.60*approach + 4.65*depart, .55+.50*sidestep, 0)
+        heading = (pi/2)*turn*(1-smooth((q-.64)/.10))
         walk(
-            courier,
-            q,
-            pos,
-            heading,
-            8.2,
-            1 - smooth((q - 0.45) / 0.08) + 0.78 * smooth((q - 0.70) / 0.05),
-            carrying=q < 0.64,
+            courier, approach + .83*depart, pos, heading, 4.5,
+            .94*sin(pi*approach) + .91*sin(pi*depart), carrying=q < .64,
         )
-        coat_panel.rotation_euler.y = 0.045 * sin(53 * q) * (0.2 + 0.8 * depart)
-        if 0.49 < q < 0.68:
+        coat_panel.rotation_euler.y = .045*sin(53*q)*(.2 + .8*depart)
+        if .47 < q < .70:
+            bend = .83*crouch
             courier.pose(
-                head=(0.20, -0.17 * laying),
-                right=(0.25 * laying, 0.15, 0.10),
-                left=(0.12, 0.09, 0.17),
+                head=(.20*turn, -.40*crouch),
+                right=(.055*crouch, .24, .10),
+                left=(.12+.54*crouch, .12, .17),
+                legs=(bend, bend), knees=(2*bend, 2*bend),
             )
-            courier.root.location.z -= 0.065 * sin(pi * laying)
+            courier.root.location.z -= .852*(1-cos(bend))
         layer = bpy.context.view_layer
         assert layer is not None
         layer.update()
-        grip = courier.right_hand.matrix_world @ Vector((0.012, 0, -0.071))
-        held = grip - Vector((0, 0, 0.546))
-        ground = Vector((0.68, 0.316, 0.014))
-        case.location = held.lerp(ground, laying) if q < 0.62 else ground
+        grip = courier.right_hand.matrix_world @ Vector((.012, 0, -.071))
         case.rotation_euler = (
-            0.08 * sin(47 * q) * (1 - laying),
-            0.12 * (1 - laying),
-            -0.14 + 0.45 * turn,
+            .08*sin(47*q)*(1-laying),
+            .12*(1-laying),
+            -.14 + .45*turn,
         )
+        # Rotate around the handle, then leave the case on its feet.
+        held = grip - Euler(case.rotation_euler).to_matrix() @ Vector((0, 0, .555))
+        ground = Vector((.67, .61, -.011))
+        case.location = held.lerp(ground, smooth((q-.59)/.03))
         if q < 0.20:
             x = pos[0]
             camera_at(camera, (x + 1.23, -0.96, 1.63), (x - 0.01, 0.54, 1.51), 52)
@@ -621,17 +630,17 @@ def corridor(camera, mats):
             t = (q - 0.20) / 0.48
             camera_at(
                 camera,
-                (-2.6 + 2.0 * t, -1.52, 2.19 - 0.69 * t),
-                (pos[0] + 0.47, 0.73, 1.15 - 0.16 * t),
+                (-2.6 + 2.0 * t, -1.85, 1.87 - 0.55 * t),
+                (pos[0] + .36, .65, 1.03 - .26*laying),
                 36,
             )
         else:
             t = (q - 0.68) / 0.32
             camera_at(
                 camera,
-                (1.68 - 0.44 * t, -1.15 + 0.19 * t, 0.84 - 0.16 * t),
-                (0.67, 0.39, 0.25),
-                52 + 8 * t,
+                (1.51 - .52*t, -1.08 + .26*t, .86 - .29*t),
+                (.67, .61, .25),
+                50 + 6 * t,
             )
 
     return pose
