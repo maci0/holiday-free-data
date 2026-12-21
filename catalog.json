@@ -475,7 +475,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       14.0
@@ -484,7 +484,7 @@
     "preview": "browser/previews/de/FILMHI/Abpleite.webm",
     "poster": "browser/previews/de/FILMHI/Abpleite.png",
     "file": "pack/FILMHI/Abpleite.avi",
-    "sha256": "dd8c5571bcf6b86719db16c1b1ca7a5d2e8eeb51ff245376345a8d9a05eefdb7"
+    "sha256": "1a5c39481c9555f11403ec742feff7da4b0ef123bd9ae490947e5f1013abeb20"
   },
   {
     "path": "FILMHI/Absurfer.avi",
@@ -577,16 +577,16 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
-      6.0
+      6.44
     ],
     "source": "art/resort-closure.webp",
     "preview": "browser/previews/de/FILMHI/Pleite.webm",
     "poster": "browser/previews/de/FILMHI/Pleite.png",
     "file": "pack/FILMHI/Pleite.avi",
-    "sha256": "9becff2d1d752ac70f1744e981e34d6bb74a86da0164433105e2542056b13c46"
+    "sha256": "432ade5016c86f97d8055b2b49dd3222f93c923216e869a4e0537168312ca791"
   },
   {
     "path": "FILMHI/Ratten.avi",
@@ -906,7 +906,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       14.0
@@ -915,7 +915,7 @@
     "preview": "browser/previews/de/FILMLO/Abpleite.webm",
     "poster": "browser/previews/de/FILMLO/Abpleite.png",
     "file": "pack/FILMLO/Abpleite.avi",
-    "sha256": "dd8c5571bcf6b86719db16c1b1ca7a5d2e8eeb51ff245376345a8d9a05eefdb7"
+    "sha256": "5a668980df098fef1e519a0a207bfab12fe22ed051543a01fe721dd26e199e3b"
   },
   {
     "path": "FILMLO/Absurfer.avi",
@@ -1008,16 +1008,16 @@
     "status": "draft",
     "method": "Blender TV news with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
-      6.0
+      6.44
     ],
     "source": "art/resort-closure.webp",
     "preview": "browser/previews/de/FILMLO/Pleite.webm",
     "poster": "browser/previews/de/FILMLO/Pleite.png",
     "file": "pack/FILMLO/Pleite.avi",
-    "sha256": "9becff2d1d752ac70f1744e981e34d6bb74a86da0164433105e2542056b13c46"
+    "sha256": "0b5dd941a12e30723802911f0c0f0b5282260afd0ab46cd64998e8ca97acaeaf"
   },
   {
     "path": "FILMLO/Ratten.avi",

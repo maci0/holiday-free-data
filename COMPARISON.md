@@ -93,11 +93,11 @@ The park’s transparent area contained 664 colored pixels. The game combined th
 
 ## Film timing
 
-The [timing table](scripts/film_timing.py) gives the 27 reports and endings individual running times of 6–23 seconds. Each is within 0.44 seconds of its high-resolution reference. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) follows the ball between players for 12 seconds. The [soap gag](https://maci0.github.io/holiday-free-data/browser/?asset=Oel.avi) runs 18 seconds. Each [score and sound cue](SOUND-REVIEW.md#film-soundtracks) follows the action.
+The [timing table](scripts/film_timing.py) gives the 27 reports and endings individual running times of 6–23 seconds. Each is within 0.36 seconds of its high-resolution reference. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) follows the ball between players for 12 seconds. The [soap gag](https://maci0.github.io/holiday-free-data/browser/?asset=Oel.avi) runs 18 seconds. Each [score and sound cue](SOUND-REVIEW.md#film-soundtracks) follows the action.
 
 The German `SUNFLOW` follows a seabird past a headland in four shots over 23 seconds, compared with 22.67 seconds on disc. The five-shot [English version](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) follows the eclipse into the corona and blue rays over 34.60 seconds, matching its reference. Both versions of `TITEL` follow the pilot through seven shots from open sea to a beach hut. They run 41 seconds against 40.92 on disc. The title cards use new lettering and omit the original publisher marks.
 
-The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All reports and endings use continuous 3D animation at each bank’s frame dimensions. Sixteen use the disc rates of 25 fps in the high bank and 12 fps in the low bank. The other 11 run at 16 fps. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
+The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All reports and endings use continuous 3D animation at each bank’s frame dimensions. Eighteen use the disc rates of 25 fps in the high bank and 12 fps in the low bank. The other nine run at 16 fps. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
 
 | Reports and endings at disc rates | High bank compared with disc | Low bank compared with disc |
 | --- | --- | --- |
@@ -109,6 +109,8 @@ The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All
 | [Guesthouse arrival](https://maci0.github.io/holiday-free-data/browser/?asset=ABBBonly.avi&bank=FILMHI&t=11) (12 s, English upgrade) | One frame shorter | Same frame count |
 | [High-score bulletin](https://maci0.github.io/holiday-free-data/browser/?asset=ABHurry.avi&bank=FILMHI&t=9) (10 s, English upgrade) | One frame longer | One frame longer |
 | [Island crown](https://maci0.github.io/holiday-free-data/browser/?asset=Abking.avi&bank=FILMHI&t=12) (14 s, silent) and [pilot’s farewell](https://maci0.github.io/holiday-free-data/browser/?asset=Abende.avi&bank=FILMHI&t=11) (17 s) | One frame shorter each | Same frame count |
+| [Bankruptcy report](https://maci0.github.io/holiday-free-data/browser/?asset=Pleite.avi&bank=FILMHI&t=2.5) (6.44 s) | 161 frames, same as disc | 77 frames, same as disc |
+| [Money daydream](https://maci0.github.io/holiday-free-data/browser/?asset=Abpleite.avi&bank=FILMHI&t=11) (14 s) | 350 frames, same as disc | 168 frames, same as disc |
 | [Gold-pool ending](https://maci0.github.io/holiday-free-data/browser/?asset=Abgeld.avi&bank=FILMHI&t=10) (16 s) | Nine frames longer | Five frames longer |
 
 ## Differences still visible or audible

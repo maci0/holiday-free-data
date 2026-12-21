@@ -203,73 +203,135 @@ def polished_bubble():
     MATERIALS["guest-thought-shell"]=glass
 
 
-def thought_bubbles(position):
-    polished_bubble()
-    material("bubble-brass","#f8c04c",rough=.39,metal=.61,glow=.18)
-    material("bubble-stamp","#ffe28d",rough=.43,metal=.36,glow=.21)
-    core=Model()
-    sphere(core,"guest-thought-shell",(0,0,0),(.54,.48,.46),IDENTITY)
-    main=group("Daydream",core)
-    main.location=position
+def dream_coin(parent, offset, radius, index):
     marker=Model()
-    for x,y,z,r in ((0,0,0,.244),(.045,.195,.191,.096),(.055,-.207,-.145,.100)):
-        axis=Matrix.Translation((x,y,z)) @ Matrix.Rotation(math.pi/2,4,"Y")
-        marker.frustum("bubble-brass",(0,0),-.028,.028,r,r,48,axis)
-        marker.frustum("bubble-stamp",(0,0),.028,.031,r*.88,r*.88,48,axis)
-    coin=group("Imagined golden coins",marker)
-    coin.parent=main
+    axis=Matrix.Rotation(math.pi/2,4,"Y")
+    marker.frustum("bubble-brass",(0,0),-.032,.032,.232,.232,96,axis)
+    for sign in (-1,1):
+        face=axis @ Matrix.Rotation(0 if sign>0 else math.pi,4,"X")
+        marker.frustum("bubble-stamp",(0,0),.032,.037,.212,.212,96,face)
+        for i in range(36):
+            a=i*math.tau/36
+            marker.frustum("bubble-brass",(.19*math.cos(a),.19*math.sin(a)),.037,.041,.008,.008,8,face)
+    for i in range(80):
+        a=i*math.tau/80
+        marker.frustum("bubble-brass",(.232*math.cos(a),.232*math.sin(a)),-.03,.03,.005,.005,6,axis)
+    coin=group(f"Daydream coin {index}",marker)
+    coin.parent=parent
+    coin.location=offset
+    coin.scale=(radius/.232,)*3
     letter=bpy.data.curves.new("Embossed currency","FONT")
     letter.body="$"
     letter.align_x="CENTER"
     letter.align_y="CENTER"
-    letter.size=.29
-    letter.extrude=.004
-    letter.materials.append(MATERIALS["bubble-brass"])
-    label=bpy.data.objects.new(letter.name,letter)
-    bpy.context.scene.collection.objects.link(label)
-    label.parent=coin
-    label.location=(.037,0,0)
-    label.rotation_euler=(math.pi/2,0,math.pi/2)
+    letter.size=.36
+    letter.extrude=.005
+    letter.bevel_depth=.003
+    letter.materials.append(MATERIALS["bubble-relief"])
+    for sign in (-1,1):
+        label=bpy.data.objects.new(letter.name,letter)
+        bpy.context.scene.collection.objects.link(label)
+        label.parent=coin
+        label.location=(sign*.043,0,0)
+        label.rotation_euler=(math.pi/2,0,sign*math.pi/2)
+    return coin
+
+
+def thought_bubbles(position):
+    polished_bubble()
+    material("bubble-brass","#f3a322",rough=.29,metal=.65,glow=.12)
+    material("bubble-stamp","#ffdb62",rough=.34,metal=.45,glow=.16)
+    material("bubble-relief","#a74e0b",rough=.28,metal=.51)
+    core=Model()
+    sphere(core,"guest-thought-shell",(0,0,0),(.54,.53,.46),IDENTITY)
+    main=group("Daydream",core)
+    coins=[dream_coin(main,offset,r,i) for i,(offset,r) in enumerate((
+        ((.13,0,0),.233),((-.04,.255,.157),.124),((.015,-.262,-.118),.125)))]
     beads=[]
     for i in range(3):
         bead=Model()
         r=.034+i*.018
         sphere(bead,"guest-thought-shell",(0,0,0),(r,r,r),IDENTITY)
         beads.append(group("Trailing thought bubble",bead))
+    spray=[]
+    for i in range(18):
+        drop=Model()
+        r=.012+.004*(i%4)
+        sphere(drop,"guest-thought-shell",(0,0,0),(r,r,r*1.64),IDENTITY)
+        spray.append(group("Bubble spray",drop))
 
     def animate(q):
-        born=ease(.36,.54,q)
-        fade=1-.85*ease(.94,1.0,q)
-        main.hide_render=born<.003
-        main.scale=(max(.008,born*fade*(1+.048*math.sin(q*18))),)*3
-        main.location=(position[0]+.018*math.sin(q*7),position[1]+.08*math.sin(q*4),position[2]+.088*math.sin(q*5))
-        coin.rotation_euler=(.1*math.sin(q*11),.13*math.sin(q*8),-.21+.20*math.sin(q*8))
+        born=ease(.635,.751,q)
+        burst=ease(.906,.926,q)
+        fade=1-ease(.923,.932,q)
+        size=born*fade*(1+.083*math.sin(39*q-28)+.13*burst)
+        main.scale=(max(.0001,size),)*3
+        main.location=(position[0]+.018*math.sin(q*7),position[1]+.08*math.sin(q*9),position[2]+.052*math.sin(q*18))
+        for i,coin in enumerate(coins):
+            angle=(q-.73)*math.tau
+            coin.rotation_euler=(.1*math.sin(q*19+i),.15*math.sin(q*23+i),
+                                 -.28+(.46 if not i else .85)*math.sin(angle*4+2*i))
         for i,bead in enumerate(beads):
-            t=.16+.17*i
-            bead.location=(.035-.09*t+.019*math.cos(q*12+i),-.104+(position[1]+.104)*t,1.76+(position[2]-1.76)*t)
-            rise=ease(.28+i*.04,.44+i*.045,q)*fade
-            bead.hide_render=rise<.003
-            bead.scale=(max(.008,rise),)*3
+            t=.15+.17*i
+            bead.location=(.035-.09*t+.019*math.cos(q*12+i),-.144+(main.location.y+.144)*t,1.76+(main.location.z-1.76)*t)
+            rise=ease(.56+i*.046,.63+i*.046,q)*fade
+            bead.scale=(rise,)*3
+        for i,drop in enumerate(spray):
+            t=max(0,q-.924)*14
+            a=i*math.tau/18
+            distance=.44+t*(.41+.15*(i%5))
+            drop.scale=((1-ease(.06,.72,t)) if t>0 else 0.,)*3
+            drop.location=main.location+Vector((.17*math.sin(i),distance*math.cos(a),distance*math.sin(a)-1.64*t*t))
+            drop.rotation_euler.x=a-math.pi/2-2*t
 
     return animate
+
+
+def combed_hair(head, dark, light):
+    material("strand-shadow",dark,rough=.52)
+    material("strand-light",light,rough=.46)
+    locks=Model()
+    rng=Random(42)
+    for i in range(114):
+        angle=(i+rng.uniform(-.2,.2))*math.tau/114
+        end=1.81-.67*max(0,math.cos(angle))+.095*math.sin(angle*5)**2+rng.uniform(-.04,.052)
+        radius=rng.uniform(.0014,.0033)
+        paint="strand-light" if i%4==0 else "strand-shadow"
+        points=[]
+        for j in range(19):
+            t=j/18
+            a=angle-.33*math.sin(t*math.pi)
+            phi=.04+(end-.04)*t
+            ridge=1+.012*math.cos(a*23+phi*.95)+.009*math.sin(a*39-phi*2)
+            points.append((-.011+.159*math.sin(phi)*math.cos(a)*ridge,
+                           .121*math.sin(phi)*math.sin(a)*ridge,.044+.139*math.cos(phi)))
+        for j,(start,stop) in enumerate(pairwise(points)):
+            rod(locks,paint,start,stop,radius*math.sin((j+1)*math.pi/19),
+                radius*math.sin((j+2)*math.pi/19),6)
+    group("Swept locks",locks).parent=head
 
 
 def bankruptcy(scene):
     tide=beach(scene,lush=False)
     visitor=guest((0,-.17,0),heading=-.23,shirt="#c77944",trousers="#41908a",hair="#633e25",outfit="tourist")
+    combed_hair(visitor.head,"#55321f","#855331")
     view=camera(scene,40)
-    bubble=thought_bubbles((-.11,-.97,2.21))
+    bubble=thought_bubbles((-.03,-.79,2.26))
 
     def pose(q):
-        think=ease(.09,.23,q)*(1-ease(.55,.72,q))
-        ponder=ease(.28,.45,q)*(1-ease(.81,.94,q))
-        shrug=ease(.63,.77,q)*(1-ease(.91,1,q))
-        visitor.pose(head=(-.14-.27*ponder,.045+.48*ponder-.15*shrug),
-                     left=(.08+.41*shrug,.12+.70*shrug,.15+.31*shrug),
-                     right=(.09+.67*think,.15+.28*shrug,.12+1.54*think))
-        push=ease(.03,.40,q)
-        aim(view,(4.75-1.92*push,-2.28+.60*push,2.20-.48*push),
-            (0,-.36-.18*ponder,1.10+.70*push))
+        think=ease(.04,.15,q)*(1-ease(.24,.36,q))
+        down=ease(.17,.28,q)*(1-ease(.46,.55,q))
+        ponder=ease(.5,.66,q)*(1-ease(.935,.99,q))
+        shrug=ease(.73,.85,q)*(1-ease(.929,1,q))
+        pop=ease(.92,.946,q)*(1-ease(.946,1,q))
+        visitor.pose(head=(-.14-.44*ponder+.18*down,.045+.57*ponder-.31*down-.28*pop),
+                     left=(.08+.48*shrug,.12+.64*shrug,.15+.54*shrug),
+                     right=(.09+.67*think+.33*shrug,.15+.49*shrug,.12+1.54*think+.65*shrug))
+        visitor.head.rotation_euler.x=.12*math.sin(q*18)*down-.1*ponder
+        push=ease(.26,.48,q)
+        back=ease(.515,.717,q)
+        aim(view,(4.25-3.26*push+1.68*back,-2.18+1.72*push-1.03*back,2.23-.44*push+.08*back),
+            (0,-.25+.06*push-.24*back,1.04+.54*push+.407*back-.09*pop))
         bubble(q)
         tide(q)
 
@@ -367,6 +429,24 @@ def luggage():
     for side in (-1,1):
         rod(m,"travel-brass",(0,side*.068,.448),(0,side*.063,.517),.018,.014)
     rod(m,"travel-binding",(0,-.061,.52),(0,.061,.52),.020,.020)
+    material("travel-silk","#efce8d",rough=.55)
+    material("travel-label","#126376",rough=.49)
+    for side in (-1,1):
+        y=.18*side
+        for v in (-.019,.019):
+            for j in range(24):
+                z=.029+j*.017
+                rod(m,"travel-silk",(.139,y+v,z),(.139,y+v,z+.009),.0016,.0016,6)
+        for z in (.045,.316,.36,.414):
+            rod(m,"travel-brass",(.139,y,z),(.147,y,z),.007,.005,16)
+        for z in (.049,.4):
+            m.box("travel-brass",(.119,.27*side-.018,z-.033),(.144,.27*side+.018,z+.033))
+    for offset,r,paint in ((.126,.091,"travel-silk"),(.128,.081,"travel-label")):
+        rod(m,paint,(offset,0,.25),(offset+.002,0,.25),r,r,64)
+    m.solid("travel-silk",[(.132,-.055,.23),(.132,-.009,.313),(.132,-.009,.23),
+                           (.132,.006,.23),(.132,.006,.296),(.132,.054,.23),
+                           (.132,-.06,.222),(.132,.061,.222),(.132,.039,.201),(.132,-.043,.201)],
+            [(0,1,2),(3,4,5),(6,7,8,9)])
     return group("Travel case",m,{"travel-case":.021,"travel-binding":.008})
 
 
@@ -396,18 +476,46 @@ def old_jetty(scene):
                 model.frustum("jetty-post",(x,y),-.92,.70,.087,.069,16)
     for y in (2.11,3.26):
         model.beam("jetty-post",(-2.9,y,.057),(-8.97,y,.057),.145)
+    material("jetty-rope","#b99b67",rough=.92,vary=.28,grain=18)
+    for y in (2.04,3.31):
+        for i in range(5):
+            x=-2.9-i*1.47
+            for j in range(4):
+                z=.519+.025*j
+                model.frustum("jetty-rope",(x,y),z,z+.023,.082,.085,24)
+            if i:
+                span=[(x+1.47*j/32,y,.565-.266*math.sin(math.pi*j/32)) for j in range(33)]
+                for start,end in pairwise(span):
+                    rod(model,"jetty-rope",start,end,.017,.017)
     model.finish({})
+
+
+def suit_details(actor):
+    material("travel-lapel","#365587",rough=.66,vary=.16,grain=28)
+    material("travel-welt","#122648",rough=.79)
+    uniform=Model()
+    for side in (-1,1):
+        uniform.solid("travel-lapel",[(.092,.09*side,1.462),(.128,.135*side,1.39),
+                                      (.131,.094*side,1.377),(.133,.126*side,1.363),
+                                      (.138,.019*side,1.187),(.138,.055*side,1.346)],
+                      [(0,1,2,5),(2,3,4,5)])
+        rod(uniform,"travel-welt",(.09,.062*side,1.038),(.065,.113*side,1.045),.008,.008)
+    for height in (1.016,1.089,1.162):
+        rod(uniform,"travel-brass",(.084,0,height),(.11,0,height),.012,.01,24)
+    group("Tailored jacket",uniform).parent=actor.root
 
 
 def stranded(scene):
     tide=beach(scene,evening=True)
     old_jetty(scene)
-    guest_actor=guest((0,.21,0),heading=-.22,outfit="business",shirt="#d0c0a6",trousers="#9f8d77",
+    guest_actor=guest((0,.21,0),heading=-.22,outfit="business",shirt="#243862",trousers="#caba96",
                       skin="#bd895f",hair="#4c4339")
+    combed_hair(guest_actor.head,"#38302b","#776453")
     case=luggage()
+    suit_details(guest_actor)
     case.location=(.085,.67,.019)
     case.rotation_euler.z=-.46
-    hotel_key(guest_actor.right_hand)
+    key=hotel_key(guest_actor.right_hand)
     view=camera(scene,48)
     for name,position,color,power in (
         ("Front bounce",(3.8,-2.65,3.56),(.94,.76,.57),180),
@@ -423,13 +531,22 @@ def stranded(scene):
         aim(obj,position,(0,0,1))
 
     def pose(q):
-        review=ease(.12,.32,q)*(1-ease(.51,.71,q))
-        palm=ease(.53,.76,q)*(1-.63*ease(.89,1,q))
-        guest_actor.pose(head=(-.10-.29*review-.18*palm,-.04-.43*review+.17*palm),
-                         right=(.10+.77*review,.15+.17*palm,.16+1.12*review+.39*palm),
-                         left=(.12+.26*palm,.12+.79*palm,.19+.29*palm),legs=(.05,-.04))
-        guest_actor.root.rotation_euler.z=-.22-.18*palm
-        aim(view,(3.32-.77*q,-1.74-.18*q,1.81-.04*q),(0,.01,1.04+.14*q))
+        review=ease(.105,.313,q)*(1-ease(.48,.69,q))
+        palm=ease(.45,.665,q)*(1-ease(.794,.97,q))
+        slump=ease(.65,.765,q)*(1-ease(.825,1,q))
+        sigh=ease(.835,.91,q)*(1-ease(.91,.99,q))
+        guest_actor.pose(head=(-.19-.27*review+.33*palm,-.05-.47*review+.14*palm-.24*slump),
+                         right=(.10+.77*review+.26*palm,.15+.19*palm,.16+1.12*review+.51*palm),
+                         left=(.12+.39*palm,.12+.71*palm,.19+.61*palm),legs=(.05,-.04))
+        guest_actor.head.rotation_euler.x=.13*review-.16*slump
+        guest_actor.root.rotation_euler.z=-.22-.18*palm+.09*review
+        guest_actor.root.rotation_euler.y=.042*slump-.026*sigh
+        key.rotation_euler=(.08*math.sin(21*q)+.29*review,1.27*review+.39*palm,-.15)
+        # Keep the bow between the thumb and forefinger as the key swings.
+        key.location=Vector((.024,.025,-.054))-key.rotation_euler.to_matrix() @ Vector((.035,-.008,-.060))
+        approach=ease(.035,.4,q)*(1-ease(.64,.983,q))
+        aim(view,(3.55-1.32*approach,-1.94+.69*approach,1.71-.06*approach),
+            (0,.07,1.01+.26*approach))
         tide(q)
 
     return pose

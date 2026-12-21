@@ -103,7 +103,8 @@ SCENES = {
         surf=.56, wind=.37, notes=(50, 53, 57, 60), style="keys", level=-23.,
         cues=on_take("abpleite", Cue(.08, "cloth", .23, 1.25), Cue(.25, "sigh", .36, .89),
                      Cue(.42, "cloth", .15, .94), Cue(.62, "bell", .29),
-                     Cue(.73, "coins", .32), Cue(.88, "clink", .15))),
+                     Cue(.73, "mint", .20), Cue(.88, "mint", .09),
+                     Cue(.924, "pop", .43))),
     "abprwund": Scene(
         surf=.20, wind=.46, crowd=.16, notes=(60, 64, 69, 71), style="keys",
         cues=on_take("abprwund", Cue(.04, "footsteps", .26, 2.2), Cue(.16, "voice", .40, 2.2),
@@ -143,6 +144,7 @@ SCENES = {
     "pleite": Scene(
         surf=.40, wind=.33, notes=(48, 51, 55, 62), style="keys", level=-23.,
         cues=on_take("pleite", Cue(.08, "cloth", .28, .83), Cue(.32, "voice", .25, .91),
+                     Cue(.275, "key", .18),
                      Cue(.47, "cloth", .22, .75), Cue(.68, "sigh", .36, .82),
                      Cue(.82, "cloth", .26, .63))),
     "ratten": Scene(
@@ -457,7 +459,33 @@ def tennis_impact(signal: list[float], cue: Cue, rng: Random) -> None:
             signal[start + i] += sample * gain
 
 
+def brass_rattle(signal: list[float], cue: Cue, rng: Random) -> None:
+    # Each contact excites the same objects with a shorter, quieter rebound.
+    if cue.sound == "key":
+        pitches = (1040., 1924.)
+        strikes = ((0., 1.), (.058, .72), (.153, .52), (.188, .28))
+    else:
+        pitches = (1627., 2319., 2752.)
+        strikes = ((0., 1.), (.036, .48), (.089, .74), (.162, .61), (.193, .36), (.217, .18))
+    for i, (delay, strength) in enumerate(strikes):
+        level = cue.level * strength
+        fundamental = pitches[i % len(pitches)]
+        damping = rng.uniform(13., 22.)
+
+        def contact(t: float, level=level, fundamental=fundamental, damping=damping) -> float:
+            phase = tau * fundamental * t
+            ring = (.49 * sin(phase) + .27 * sin(phase * 1.022)) * exp(-damping * t)
+            edge = (.32 * sin(phase * 2.56) + .22 * sin(phase * 3.24)) * exp(-61. * t)
+            tap = (rng.uniform(-1., 1.) + .38 * sin(tau * 426. * t)) * exp(-172. * t)
+            return level * min(1., t * 3600.) * (ring + edge + tap)
+
+        mix(signal, cue.time + delay, .33, contact)
+
+
 def foley(signal: list[float], cue: Cue, rng: Random) -> None:
+    if cue.sound in {"key", "mint"}:
+        brass_rattle(signal, cue, rng)
+        return
     if cue.sound == "spray":
         board_spray(signal, cue, rng)
         return
@@ -475,6 +503,13 @@ def foley(signal: list[float], cue: Cue, rng: Random) -> None:
         return
     if cue.sound == "splash":
         splash(signal, cue, rng)
+        return
+    if cue.sound == "pop":
+        def pop(t: float) -> float:
+            phase = tau * (375. * t + 4250. * t**2)
+            return cue.level * min(1., 850. * t) * exp(-57. * t) * (
+                sin(phase) + .27 * sin(phase * 2.) + .16 * rng.uniform(-1., 1.))
+        mix(signal, cue.time, .14, pop)
         return
     if cue.sound == "bubbles":
         bubbles(signal, cue, rng)
@@ -581,7 +616,7 @@ SCORE_THEMES = {
 }
 
 
-def score(signal: list[float], name: str, scene: Scene, seconds: int, rng: Random) -> None:
+def score(signal: list[float], name: str, scene: Scene, seconds: float, rng: Random) -> None:
     root, third, fifth, color = scene.notes
     theme = SCORE_THEMES[name]
     beat, bars = SCORE_PHRASES[theme]
@@ -628,7 +663,7 @@ def score(signal: list[float], name: str, scene: Scene, seconds: int, rng: Rando
 def soundtrack(name: str, seed: int, path: Path) -> None:
     scene = SCENES[name]
     seconds = duration(name)
-    signal = [0.] * (seconds * SAMPLE_RATE)
+    signal = [0.] * round(seconds * SAMPLE_RATE)
     rng = Random(seed)
     ambience(signal, scene, rng)
     for cue in scene.cues:
