@@ -43,11 +43,11 @@ const filmSubjects = {
     abpleite: "The money daydream",
     abrente: "Retirement on the porch",
     absurfer: "Windsurfers on the horizon",
-    abbbonly: "The house call",
+    abbbonly: "Guesthouse arrival",
     abcamper: "The island campsite",
     abchalle: "The beachside meeting",
     abfries: "The farmer and the cow",
-    abhurry: "Island News forecast",
+    abhurry: "High-score bulletin",
     abprwund: "Visitors at the stone heads",
   },
 };

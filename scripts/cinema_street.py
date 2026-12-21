@@ -443,26 +443,76 @@ def luxury(camera):
     return pose
 
 
+def boarding_house():
+    """A projecting sign visible down the street and geraniums on the sills."""
+    enamel = material("Petrol blue enamel", (.014,.113,.136), .26, .19)[0]
+    gilt = material("Brushed sign trim", (.87,.52,.14), .29, .57)[0]
+    cream = material("Ivory lettering", (.98,.88,.60), .48)[0]
+    iron = material("Forged bracket", (.037,.045,.043), .32, .52)[0]
+    board = Batch((enamel, gilt, cream, iron))
+    y = 21.58
+    tube(board, (5.25,y,3.88), (3.48,y,3.88), .037,.037,3,16)
+    tube(board, (5.24,y,3.36), (4.59,y,3.88), .023,.023,3)
+    board.ball(3.45,y,3.88,.074,.074,.074,1,12)
+    for x in (3.76,4.56):
+        tube(board, (x,y,3.55), (x,y,3.88), .019,.019,3)
+        board.ball(x,y,3.88,.052,.052,.052,1)
+    board.box(4.16,y,2.89,1.37,.103,.71,1)
+    board.box(4.16,y,2.93,1.29,.119,.63,0)
+    board.box(4.16,y,2.99,1.11,.127,.013,1)
+    board.finish("Inn sign and ironwork")
+    ink("Enamel lettering", "B&B", .49, cream, None, (4.16,y-.067,3.27), (pi/2,0,0))
+
+    rng = Random(498)
+    plants = Batch((enamel, gilt, material("Geranium foliage", (.032,.21,.051))[0],
+                    material("Young leaves", (.14,.34,.042))[0],
+                    material("Scarlet petals", (.85,.028,.016))[0], cream))
+    for side in (-1,1):
+        for k in range(-1,8):
+            for offset in (-2,2):
+                if k != 3 and rng.random() < .35:
+                    continue
+                cy = 7.55*k + (.88 if side < 0 else 0) + offset
+                plants.box(side*4.97,cy,.885,.37,1.22,.235,0)
+                plants.box(side*4.97,cy,1.083,.39,1.25,.025,1)
+                for i in range(21):
+                    x = side*rng.uniform(4.81,5.05)
+                    y = cy + (i-10)*.054
+                    z = rng.uniform(1.13,1.30)
+                    plants.ball(x,y,z-.03,.132,.105,.114,i%2+2)
+                    if i%2:
+                        for j in range(6):
+                            a = j*tau/6
+                            plants.ball(x+.04*cos(a),y+.044*sin(a),z+.078+.026*sin(3*i+a),
+                                        .045,.038,.042,4+int(i%7 == 0))
+    plants.finish("Flower boxes below the casements", True)
+
+
 def arrival(camera):
     from cinema_guest import guest
 
     car,wheels=roadster("Midnight blue arrival car",(.087,.157,.179),(.238,.106,.055),driver=False)
-    greeter=guest((4.57,22.65,1.01),heading=pi,shirt="#dcca9f",trousers="#8c7261",hair="#b4935a")
+    boarding_house()
+    greeter=guest((4.57,22.65,1.01),heading=pi+.55,smile=True,shirt="#e2be6d",trousers="#8c7261",hair="#b4935a")
     visitor=guest((-3.2,40.42,.15),heading=-pi/2,shirt="#80a19a",trousers="#b1927b")
 
     def pose(q):
         y=-13.5+34.1*(1-(1-q)**1.49)
         x=.12+.86*ease((q-.68)/.32)
         park_car(car,wheels,x,y,pi/2-.092*ease((q-.62)/.38),y+13.5)
-        turn=ease((q-.55)/.45)
-        greeter.pose(head=(.28*(1-turn),-.10*turn),left=(.44*turn,.22+.15*turn,1.24*turn),
-                     right=(.06,.09,.14),legs=(.03,-.04))
+        turn=ease((q-.51)/.47)
+        greet=ease((q-.69)/.14)
+        wave=greet*sin(26*pi*(q-.83))
+        greeter.pose(head=(.61*(1-turn),-.15*turn+.04*wave),
+                     left=(.12,.10,.22), right=(.09+.86*greet,.12+1.44*greet+.10*wave,
+                                                .15+1.98*greet),legs=(.03,-.04))
+        greeter.right_elbow.rotation_euler.z = -.45*wave
         visitor.root.location.y=40.42-6*q
         visitor.pose(legs=(.30*sin(q*29),-.28*sin(q*29)),left=(-.13*sin(q*29),.10,.24),
                      right=(.13*sin(q*29),.10,.23))
-        pos=(x+.02,y-.32,1.33+.019*sin(q*33))
-        point(camera,pos,(x+4.2*turn,y+12-7.4*turn,1.14+1.18*turn))
-        camera.data.lens=30+5*turn
+        pos=(x+.02,y-.32,1.53+.013*sin(q*33)*(1-turn))
+        point(camera,pos,(x+3.68*turn,y+12-9.86*turn,1.34+1.14*turn))
+        camera.data.lens=30-1.5*turn
     return pose
 
 

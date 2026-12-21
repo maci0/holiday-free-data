@@ -84,7 +84,7 @@ SCENES = {
         wind=.07, notes=(50, 57, 62, 65), style="keys",
         cues=on_take("abhurry", Cue(.06, "radio", .12, .64), Cue(.12, "voice", .37, 1.45),
                      Cue(.31, "pencil", .28, 1.8), Cue(.46, "voice", .44, 2.0),
-                     Cue(.75, "pencil", .32, 1.6), Cue(.94, "wood", .18))),
+                     Cue(.75, "pencil", .32, 1.6), Cue(.84, "bell", .26), Cue(.94, "wood", .18))),
     "ableute": Scene(
         surf=.52, wind=.29, crowd=.25, notes=(57, 60, 64, 67), style="dance", level=-20.,
         cues=on_take("ableute", Cue(.05, "cloth", .16, 1.5), Cue(.20, "gull", .17),

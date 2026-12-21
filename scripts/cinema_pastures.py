@@ -1,6 +1,6 @@
 """Animated bulletin takes on the meadow, porch and television set."""
 
-from math import cos, pi, sin, tau
+from math import atan2, cos, hypot, pi, sin, tau
 from random import Random
 
 import bpy
@@ -518,7 +518,9 @@ def studio_stroke(name, points, mat, thickness):
 
 
 def abhurry():
-    from cinema_guest import guest
+    from cinema_guest import finish, guest
+    from film_timing import duration, frame_rate
+    from landmark_render import MATERIALS
 
     scene=bpy.context.scene
     scene.world=bpy.data.worlds.new("Blue-violet studio ambient")
@@ -535,11 +537,11 @@ def abhurry():
     emit(shader,(.35,.131,.024),.14)
     plaque,shader=material("Graph display enamel",(.80,.83,.75),.51)
     emit(shader,(.58,.63,.59),.19)
-    axis,shader=material("Graph axis ink",(.10,.12,.16),.64)
+    axis,shader=material("Graph axis ink",(.031,.044,.084),.64)
     emit(shader,(.02,.031,.057),.17)
-    division=paint("Graph division lines",(.50,.55,.52),rough=.68)
-    aqua,shader=material("Luminous chart ink",(.019,.31,.31),.50)
-    emit(shader,(.031,.45,.39),.29)
+    division=paint("Graph division lines",(.61,.66,.62),rough=.68)
+    aqua,shader=material("Luminous chart ink",(.004,.16,.17),.50)
+    emit(shader,(.01,.20,.17),.12)
     lettering,shader=material("Warm broadcast lettering",(.93,.71,.37),.42)
     emit(shader,(.88,.53,.198),.55)
     red,shader=material("Red camera tally lamp",(.82,.076,.060),.42)
@@ -556,50 +558,98 @@ def abhurry():
     inscription("ISLAND BULLETIN",.246,lettering,(-2.28,2.268,2.69),rotation)
     box("Breaking news tally",(1.92,2.24,2.813),(.105,.065,.102),red)
     inscription("LIVE",.122,lettering,(2.02,2.265,2.754),rotation)
-    box("Easel frame for the demand graph",(-1.215,1.55,1.65),(2.22,.195,1.735),dark)
+    box("Easel frame for the score graph",(-1.215,1.55,1.65),(2.22,.195,1.735),dark)
     box("Ivory plotting display",(-1.215,1.438,1.65),(2.123,.045,1.62),plaque)
     box("Metal foot below chart",(-1.213,1.41,.810),(2.21,.055,.038),gold)
-    inscription("RESORT BOOKINGS",.135,axis,(-2.031,1.409,2.286),rotation)
+    inscription("RESORT SCORE",.151,axis,(-2.031,1.409,2.27),rotation)
+    banner = empty("High score announcement")
+    banner.location = (-1.303,1.32,1.797)
+    banner.rotation_euler.y = -.115
+    box("Scoreboard trim",(0,0,0),(1.086,.022,.286),gold,banner)
+    lacquer = paint("Carmine enamel",(.48,.013,.024),rough=.36)
+    box("Scoreboard lacquer",(0,-.014,0),(1.052,.014,.25),lacquer,banner)
+    inscription("HIGH SCORE",.149,plaque,(-.483,-.025,-.052),rotation,banner)
     for i in range(5):
         zz=1.01+i*.244
         box("Graph horizontal guide",(-1.12,1.407,zz),(1.652,.006,.012),division)
-        inscription(str(i*25),.065,axis,(-2.107,1.400,zz-.023),rotation)
+        inscription(str(i*25),.092,axis,(-2.239,1.400,zz-.028),rotation)
     for i in range(6):
         xx=-1.94+i*.324
+        inscription(str(i+1),.091,axis,(xx-.028,1.399,.897),rotation)
         box("Graph vertical guide",(xx,1.408,1.498),(.012,.007,.981),division)
     box("Graph horizontal axis",(-1.113,1.395,1.008),(1.66,.020,.024),axis)
     box("Graph vertical axis",(-1.95,1.395,1.498),(.025,.020,1.025),axis)
-    inscription("WEEK",.061,axis,(-.58,1.402,.891),rotation)
+    inscription("WK",.071,axis,(-2.16,1.402,.899),rotation)
     points=[]
     for i in range(57):
         u=i/56
         demand=.029+.43*u+.58*u**5 + (.04*sin(u*39)+.029*sin(u*79))*sin(pi*u)
         points.append((-1.922+1.60*u,1.390,1.037+.91*demand))
-    trace=studio_stroke("Animated bookings line",points,aqua,.021)
-    box("Broadcast desk",(.84,-.01,.46),(2.84,.57,.929),dark)
-    box("Thin brass line on desk front",(.84,-.305,.725),(2.84,.018,.030),gold)
-    box("Dark polished desk top",(.84,-.012,.936),(2.96,.62,.068),violet)
-    box("Presenter notes",(.76,-.001,.975),(.38,.24,.015),plaque)
+    trace=studio_stroke("Animated score line",points,aqua,.023)
+    trace.bevel_factor_mapping_end = "RESOLUTION"
+    marker = sphere("Current score",(0,0,0),(.061,.023,.061),red)
+    glint = sphere("Marker centre",(0,0,0),(.022,.012,.022),plaque)
+    for z in (.875,2.427):
+        box("Gilded inner display trim",(-1.215,1.404,z),(2.08,.013,.018),gold)
+    for i in range(3):
+        box("Ribbed fascia",(1.16,-.306,.923+.024*i),(2.18,.014,.009),violet)
+    sphere("Microphone base",(1.36,.009,1.104),(.125,.09,.035),dark)
+    tube("Gooseneck",[(1.36,.009,1.11),(1.36,.01,1.31),(1.24,.03,1.41)],
+         [.014,.013,.013],gold,12)
+    sphere("Microphone grille",(1.22,.03,1.426),(.075,.049,.055),dark)
+    box("Broadcast desk",(1.16,-.01,.51),(2.20,.57,1.029),dark)
+    box("Thin brass line on desk front",(1.16,-.305,.825),(2.20,.018,.030),gold)
+    box("Dark polished desk top",(1.16,-.012,1.036),(2.32,.62,.068),violet)
+    box("Presenter notes",(.76,-.001,1.075),(.38,.24,.015),plaque)
     box("Broadcast floor",(0,0,-.115),(25,22,.22),dark)
-    presenter=guest((.91,.601,.015),heading=-pi/2,scale=1.30,outfit="business",
+    presenter=guest((.81,.601,.015),heading=-pi/2-.41,scale=1.30,outfit="business",
                     skin="#cf9368",shirt="#314965",trousers="#263948",hair="#352720")
+    hair = MATERIALS[finish("hair","#352720",.68)]
+    for i in range(-4,5):
+        lock = sphere("Swept crown",(-.009,i*.019,.143-.0028*i*i),
+                      (.098-.0017*i*i,.036,.048),hair,presenter.head)
+        lock.rotation_euler.z = -.30
     lip=paint("Presenter lip colour",(.30,.084,.052),rough=.59)
     mouth=paint("Presenter speaking mouth",(.072,.019,.016),rough=.70)
     lips=sphere("Lower lip as presenter speaks",(.113,0,-.053),(.018,.034,.010),lip,presenter.head)
     speech=sphere("Mouth opening while presenter speaks",(.118,0,-.047),(.011,.030,.007),mouth,presenter.head)
     view=camera("News camera",50)
 
+    def smooth(x):
+        x = min(1., max(0., x))
+        return x*x*(3-2*x)
+
     def pose(q):
-        t=9*q
-        sweep=sin(pi*min(1,max(0,(q-.35)*1.76)))**.76
-        syllable = .08 + .92*max(0,sin(t*15.6)*cos(t*3.9))
-        speech.scale.z=.007+.012*syllable
-        lips.location.z=-.051-.011*syllable
-        trace.bevel_factor_end=min(1,.04+.97*q)
-        presenter.pose(head=(-.36*sweep+.07*sin(t*1.45),.07*cos(t*2.1)),
-                       left=(.42,.18,.73),
-                       right=(.27+.36*sweep,.10+1.58*sweep,.51+.56*sweep+.08*sin(t*3.9)))
-        point(view,(-.24+.23*q,-5.90+.30*q,1.94),(-.054+.10*q,1.2,1.72))
+        t = q * (duration("abhurry") - 1 / frame_rate("abhurry", "FILMHI"))
+        # Use the same polyline segment for the lit tip, the trace and the gesture.
+        progress = .025 + .975*min(1., q/.94)
+        trace.bevel_factor_end = progress
+        index = min(55, int(56*progress))
+        tip = Vector(points[index]).lerp(Vector(points[index+1]), 56*progress-index)
+        marker.location = tip + Vector((0,-.035,0))
+        glint.location = tip + Vector((0,-.06,0))
+
+        reveal = smooth((q-.79)/.058)
+        scale = max(.0001, reveal+.12*sin(pi*reveal)*reveal)
+        banner.scale = (scale,scale,scale)
+
+        phrase = sum(smooth((t-start)/.10)*smooth((end-t)/.14)
+                     for start,end in ((1.2,2.65),(4.58,6.58)))
+        syllable = phrase * (.55 + .32*sin(26*t) + .13*sin(42*t))
+        speech.scale.z = .004+.015*syllable
+        lips.location.z = -.051-.014*syllable
+
+        turn = smooth((q-.27)/.18)*(1-smooth((q-.94)/.06))
+        shoulder = presenter.root.location + presenter.root.rotation_euler.to_matrix() @ (
+            presenter.right_arm.location * 1.30)
+        dx,dy,dz = tip - shoulder
+        spread = atan2(hypot(dx,dy), -dz)
+        presenter.pose(head=(.25-1.10*turn+.035*sin(1.4*t),-.04+.04*cos(2*t)+turn*(spread-pi/2)*.61),
+                       left=(.23,.12,.64+.18*phrase),
+                       right=(.26*(1-turn),.11+(spread-.11)*turn,.51*(1-turn)))
+        presenter.right_arm.rotation_euler.z = (.41-atan2(dy,-dx))*turn
+        push = smooth(q)
+        point(view,(-.19+.25*push,-5.64+.40*push,1.94),(-.17-.04*push,1.2,1.75))
     pose(0)
     return pose
 

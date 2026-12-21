@@ -9397,7 +9397,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       12.0
@@ -9406,7 +9406,7 @@
     "preview": "browser/previews/en/FILMHI/ABBBonly.webm",
     "poster": "browser/previews/en/FILMHI/ABBBonly.png",
     "file": "english-overlay/FILMHI/ABBBonly.avi",
-    "sha256": "b0160656c56252adab9ae0b11b9436d14816b50500bcfac520bf0441183b097b"
+    "sha256": "c4d5f064ead7cfbed0fd948cad38f7e3153d93763a4663fd889056c87deb56c2"
   },
   {
     "path": "FILMHI/ABCamper.avi",
@@ -9465,7 +9465,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       10.0
@@ -9474,7 +9474,7 @@
     "preview": "browser/previews/en/FILMHI/ABHurry.webm",
     "poster": "browser/previews/en/FILMHI/ABHurry.png",
     "file": "english-overlay/FILMHI/ABHurry.avi",
-    "sha256": "e805020c8dae682e4c16fbe360655ed1ad78f6eb5f045fe218d38b8645acb5b6"
+    "sha256": "5c34e3543c7e73ef27e9c126da3b2b4e4d6ba72957290c724a459f8cb60c03ea"
   },
   {
     "path": "FILMHI/ABPRWund.avi",
@@ -9499,7 +9499,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       12.0
@@ -9508,7 +9508,7 @@
     "preview": "browser/previews/en/FILMLO/ABBBonly.webm",
     "poster": "browser/previews/en/FILMLO/ABBBonly.png",
     "file": "english-overlay/FILMLO/ABBBonly.avi",
-    "sha256": "b0160656c56252adab9ae0b11b9436d14816b50500bcfac520bf0441183b097b"
+    "sha256": "0e10459cc822e957424d851eae26234fc12c258b2c1752b28d4406bd96b8f6b7"
   },
   {
     "path": "FILMLO/ABCamper.avi",
@@ -9567,7 +9567,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       10.0
@@ -9576,7 +9576,7 @@
     "preview": "browser/previews/en/FILMLO/ABHurry.webm",
     "poster": "browser/previews/en/FILMLO/ABHurry.png",
     "file": "english-overlay/FILMLO/ABHurry.avi",
-    "sha256": "e805020c8dae682e4c16fbe360655ed1ad78f6eb5f045fe218d38b8645acb5b6"
+    "sha256": "bec8b5514f6364e469d77ff3a1c0621a4e377bfad762a9708d12e8e96f5a80a1"
   },
   {
     "path": "FILMLO/ABPRWund.avi",
