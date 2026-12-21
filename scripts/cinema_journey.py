@@ -1,6 +1,6 @@
 """Direct the seven shots in the island arrival film."""
 
-from math import cos, exp, pi, sin, sqrt, tau
+from math import atan2, cos, exp, pi, sin, sqrt, tau
 from random import Random
 
 import bpy
@@ -122,12 +122,14 @@ def binoculars(camera):
     return rim
 
 
-def beach_set(rng):
+def beach_set(rng, *, departure=False):
     def surfline(x):
         return -17 + 2.0*sin(.14*x) + .34*sin(.46*x+.8)
 
     def sand_height(x, y):
         d = y - surfline(x)
+        if departure:
+            d -= .017*max(0,abs(x)-68)**2 + .026*max(0,y-33)**2
         undertow = -.58 * exp(min(0, (d-1.6)/3.2))
         dune = .65 * smoothstep((y-5)/14) * (.56 + .26*cos(x*.26) + .16*sin(y*.39))
         texture = .028 * sin(x*.71+y*.54) * sin(y*.31)
@@ -136,8 +138,8 @@ def beach_set(rng):
     sand, _, _ = bay.material("Shell sand and dune hollows", (.64,.45,.23), .82)
     lagoon.noise_input(sand, 3.3, [(.22,(.48,.30,.143)), (.49,(.69,.51,.30)),
                                   (.73,(.86,.67,.43))], .057, (1,1,.19))
-    bay.grid("Beach and tidal shelf", list(range(-125,126,2)), list(range(-29,57)),
-             sand_height, sand)
+    coast = list(range(-161,162,2)) if departure else list(range(-125,126,2))
+    bay.grid("Beach and tidal shelf", coast, list(range(-29,103 if departure else 57)), sand_height, sand)
     sea, tree, bsdf = bay.material("Wavelets in clear shallows", (.029,.44,.38), .23)
     coords = tree.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
     ripple = bay.noise(tree, coords, 1.65, 4).outputs["Fac"]
@@ -153,7 +155,10 @@ def beach_set(rng):
     bump.inputs["Distance"].default_value = .088
     tree.links.new(ripple, bump.inputs["Height"])
     tree.links.new(bump.outputs[0], bsdf.inputs["Normal"])
-    bay.grid("Beach lagoon", [-7500,*range(-127,128,2),7500], [-7500,*range(-50,-8,2)],
+    water_y = [-7500,*range(-50,-8,2)]
+    if departure:
+        water_y.append(7500)
+    bay.grid("Beach lagoon", [-7500,*range(-127,128,2),7500], water_y,
              lambda x,y: -.33, sea)
     foam, _, _ = bay.material("Sea foam", (.74,.93,.90), .54)
     streaks = bay.Batch((foam,))
@@ -169,6 +174,8 @@ def beach_set(rng):
     palms = Model()
     hero_palms = [(-13,5,7.0), (-8,10,6.1), (-18,9,7.1), (13,9,6.5),
                   (8,11,7.4), (1.5,13,6.9), (-16,-2,7.7), (19,-7,8.0)]
+    if departure:
+        hero_palms[-2:] = [(-26,5,7.7), (19,4,8.0)]
     # Build at three times scene scale to keep the palm tool's fixed fruit sizes small.
     for x, y, h in hero_palms:
         palm(palms, rng, 3*Vector((x,y,sand_height(x,y)-.08)), 3*h, rng.uniform(-.24,.24),
@@ -193,9 +200,14 @@ def beach_set(rng):
         foliage.ball(x,y,sand_height(x,y)+h*.50,h*.86,h*.64,h,rng.choice((0,1,2,3,4)), sides=8)
     foliage.finish("Hibiscus and sea-grape hedges", True)
     terrain = bay.terrain_material()
-    bay.grid("Far escarpment", list(range(-320,321,4)), list(range(32,141,4)),
-             lambda x,y: 1.3 + smoothstep((y-32)/32)*(12+6*sin(x*.035)+8*exp(-((x+32)/26)**2)
-                                                       +5*fractal(Vector((x*.071,y*.065,10)),.8,2,4)), terrain)
+    def ridge(x, y):
+        height = 1.3 + smoothstep((y-32)/32)*(12+6*sin(x*.035)+8*exp(-((x+32)/26)**2)
+                                            +5*fractal(Vector((x*.071,y*.065,10)),.8,2,4))
+        if departure:
+            height -= 39*smoothstep((abs(x)-64)/62) + 39*smoothstep((y-96)/44)
+        return height
+
+    bay.grid("Far escarpment", list(range(-320,321,4)), list(range(32,141,4)), ridge, terrain)
 
     wood, _, _ = bay.material("Oiled hut timber", (.16,.067,.023), .63)
     lagoon.noise_input(wood, 11, [(.19,(.065,.026,.009)),(.83,(.36,.168,.055))],
@@ -266,7 +278,7 @@ def setup(name: str):
     rng = Random(706)
     if name == "abende":
         from cinema_headlands import sunset
-        sunset(scene, -1.62, .26, 3.0)
+        sunset(scene, -1.48, .17, 3.0)
     else:
         bay.sky(scene)
     camera = camera_for(scene)
@@ -276,7 +288,7 @@ def setup(name: str):
     scene.cycles.volume_step_rate = 2.9
 
     if name in {"beach", "arrival_title", "abende"}:
-        foam = beach_set(rng)
+        foam = beach_set(rng, departure=name == "abende")
     else:
         tide, surge = bay.water()
         if name in {"lookout", "bank"}:
@@ -377,17 +389,33 @@ def setup(name: str):
             point(camera, (x+10.3-17*smoothstep(q),-19-3*q,4.8-1.7*q),
                   (x+.30,1.2,1.04+z*.74), 39-2*q, 11, .014*sin(q*4))
         elif name == "abende":
-            lift = smoothstep((q-.49)/.51)
-            taxi = smoothstep((q-.10)/.41)
-            farewell = 1-smoothstep((q-.24)/.16)
-            x = -11+3*q+40*q*q
-            y = -1.55-24*lift
-            aircrew.root.location = (x,y,1.76+12*lift)
-            aircrew.root.rotation_euler = (-.17*lift, -.013-.197*lift, -.52*lift)
-            aircrew.sample(q, throttle=.37+.41*taxi+.20*lift, look=-.49*farewell,
-                           wave=farewell, time=12*q)
-            point(camera, (x+5.8-11*q,y-11.2-9*q,3.65+6.6*q),
-                  (x-.24+.9*q,y+.64+1.4*q,2.25+11.0*lift), 45-12*q, 10, -.035)
+            roll = smoothstep(q/.36)
+            airborne = max(0., q-.34)
+            climb = smoothstep(airborne/.19)
+            # Launch along the sand and turn out over the lagoon.
+            x = -13 + 7*q + 72*q*q
+            y = -5.1 - 112*airborne**2
+            heading = atan2(-224*airborne, 7+144*q)
+            bank = smoothstep(airborne/.14)*(1-smoothstep((q-.53)/.22))
+            z = 1.80 + 24*airborne*smoothstep(airborne/.27)
+            aircrew.root.location = (x,y,z)
+            aircrew.root.rotation_euler = (-.19*bank, -.013-.16*climb, heading)
+
+            approach = smoothstep((q-.29)/.36)
+            depart = smoothstep((q-.765)/.235)
+            look = smoothstep((q-.53)/.11)*(1-smoothstep((q-.77)/.10))
+            wave = smoothstep((q-.59)/.065)*(1-smoothstep((q-.76)/.07))
+            aircrew.sample(q, throttle=.36+.55*roll, look=-1.06*look,
+                           wave=wave, time=17*q)
+            angle = -.09 - 1.16*approach - 2.35*depart
+            radius = 35 - 13*smoothstep(q/.31) - 17.6*approach + 42*depart
+            target = Vector((x,y,z)) + Vector((
+                -1.36*approach*cos(heading), -1.36*approach*sin(heading),
+                .33 + 1.38*approach - .89*depart))
+            eye = target + Vector((
+                radius*cos(angle+heading), radius*sin(angle+heading),
+                .48 + 3.3*bank + .47*approach - 1.2*depart))
+            point(camera, eye, target, 37+12*approach-11*depart, 7, -.055*bank)
         elif name == "arrival_title":
             aircrew.root.location = (3,-1.55,1.76)
             aircrew.root.rotation_euler = (0,-.013,0)

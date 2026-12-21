@@ -373,7 +373,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       17.0
@@ -382,7 +382,7 @@
     "preview": "browser/previews/de/FILMHI/Abende.webm",
     "poster": "browser/previews/de/FILMHI/Abende.png",
     "file": "pack/FILMHI/Abende.avi",
-    "sha256": "0760d23e9dcb293eec90da6e647472376fe88c1f425d6fae3ba8826632f217d4"
+    "sha256": "ea6e61981f66969406487c19ccf6f49e9d6b3565deafbac50a4b4ad1554510f3"
   },
   {
     "path": "FILMHI/Abgeld.avi",
@@ -407,7 +407,7 @@
     "status": "draft",
     "method": "Blender ending, Cinepak",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       14.0
@@ -416,7 +416,7 @@
     "preview": "browser/previews/de/FILMHI/Abking.webm",
     "poster": "browser/previews/de/FILMHI/Abking.png",
     "file": "pack/FILMHI/Abking.avi",
-    "sha256": "a0d9588b4733d8e3449de13ef8d8397046fb91400115733d0d07ff2eb590228d"
+    "sha256": "7b5b249ac46742ebdf65358dc7b149b5a2f400b9793e3bcf0dcbad6b00b02a47"
   },
   {
     "path": "FILMHI/Ableute.avi",
@@ -804,7 +804,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       17.0
@@ -813,7 +813,7 @@
     "preview": "browser/previews/de/FILMLO/Abende.webm",
     "poster": "browser/previews/de/FILMLO/Abende.png",
     "file": "pack/FILMLO/Abende.avi",
-    "sha256": "0760d23e9dcb293eec90da6e647472376fe88c1f425d6fae3ba8826632f217d4"
+    "sha256": "9ff8639c856b4c255f28aa7f66e01325bc6714b8125c6bfa6b53da5a937ac704"
   },
   {
     "path": "FILMLO/Abgeld.avi",
@@ -838,7 +838,7 @@
     "status": "draft",
     "method": "Blender ending, Cinepak",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       14.0
@@ -847,7 +847,7 @@
     "preview": "browser/previews/de/FILMLO/Abking.webm",
     "poster": "browser/previews/de/FILMLO/Abking.png",
     "file": "pack/FILMLO/Abking.avi",
-    "sha256": "a0d9588b4733d8e3449de13ef8d8397046fb91400115733d0d07ff2eb590228d"
+    "sha256": "2c733e3d60f9c3ca887e5a16e7723ae0cb2ffc71786f7152915a9013c53ba341"
   },
   {
     "path": "FILMLO/Ableute.avi",

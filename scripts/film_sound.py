@@ -69,7 +69,7 @@ SCENES = {
     "abende": Scene(
         surf=.58, wind=.29, notes=(55, 59, 62, 67), style="keys",
         cues=on_take("abende", Cue(0., "propeller", .63, 16.8), Cue(.07, "rattle", .14),
-                     Cue(.18, "cloth", .15, .73), Cue(.42, "flyby", .27, 8.1))),
+                     Cue(.34, "flyby", .27, 9.6), Cue(.62, "cloth", .15, .73))),
     "abfries": Scene(
         surf=.12, wind=.43, notes=(55, 60, 62, 67),
         cues=on_take("abfries", Cue(.09, "chirp", .15), Cue(.28, "cloth", .22, 1.6),

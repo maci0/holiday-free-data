@@ -674,9 +674,23 @@ def coronet(s):
             trim,
             root,
         )
+        bezel = s.ball(
+            "Gold cabochon setting",
+            (0.216 * cos(a), 0.216 * sin(a), 0.053),
+            (0.014, 0.034, 0.029), trim, root, n=14,
+        )
+        bezel.rotation_euler.z = a
+        s.line(
+            "Chased ridge on each point",
+            [(0.214 * cos(a), 0.214 * sin(a), 0.082),
+             (0.222 * cos(a), 0.222 * sin(a), 0.131),
+             (0.203 * cos(a), 0.203 * sin(a), 0.161),
+             (0.222 * cos(a), 0.222 * sin(a), 0.230)],
+            0.006, trim, root,
+        )
         jewel = s.ball(
             "Faceted inset gem",
-            (0.216 * cos(a), 0.216 * sin(a), 0.053),
+            (0.225 * cos(a), 0.225 * sin(a), 0.053),
             (0.017, 0.026, 0.022),
             (ruby, emerald, sapphire)[i % 3],
             root,
@@ -699,8 +713,16 @@ def coronet(s):
 def summit(s):
     from cinema_guest import guest
 
+    # The orbit sees the reverse coast too. Extend the mesh in object space
+    # so the wave texture keeps its original scale.
+    harbor = bpy.data.objects["Open harbor"]
+    harbor.location.y = 0
+    for vertex in harbor.data.vertices:
+        vertex.co.x *= 10
+        vertex.co.y *= 14
+    s.camera.data.clip_end = 1800
     s.shore(19, 12.6)
-    segments, rings = 96, 20
+    segments, rings = 192, 76
     top = 4.14
     vertices = []
     for j in range(rings + 1):
@@ -715,6 +737,8 @@ def summit(s):
                 + 0.12 * sin(a * 8 + 13 * r) * min(r * 4, 1) * (1 - r)
             )
             h += 0.106 * sin(27 * r + a * 6) * min(r * 2.7, 1) * (1 - r)
+            ledge = sin(9*x + 4*y) + 0.58*cos(17*y - 6*x) + 0.33*sin(26*x + 19*y)
+            h += 0.083 * ledge * ease((r - 0.08) / 0.21) * (1 - r)
             vertices.append((x, y, h))
     faces = [
         (
@@ -747,29 +771,40 @@ def summit(s):
         (-9.6, 3.8, 2.6),
         (-10.1, 6.8, 2.2),
         (7.4, 8.1, 2.8),
+        (-4.5, -6.8, 3.6),
+        (6.2, -6.3, 3.5),
+        (10.2, -3.6, 2.4),
     ):
-        s.villa(x, y, w, w * 0.48, -0.13 + x * 0.024)
+        direction = atan2(-x, y) if y < 0 else -0.13 + x * 0.024
+        s.villa(x, y, w, w * 0.48, direction)
+        if y < 0:
+            for side in (-1, 1):
+                s.shrub(x + w*0.55*side*cos(direction), y + w*0.55*side*sin(direction), 0, 0.62)
     for x, y, h, lean in (
         (-6.9, -1, 4.2, 0.75),
         (-3.6, 4.7, 4.4, -0.56),
-        (5.19, 3.9, 3.7, 0.65),
+        (4.92, 3.18, 3.7, 0.65),
         (7.1, -2.7, 5.1, -0.92),
         (10.25, 5.3, 5.2, -0.5),
         (2.2, 8.8, 4.12, 0.52),
         (-11.6, -1.5, 3.8, 1.1),
-        (-9.2, 6.1, 4.5, 0.66),
+        (-8.9, 5.23, 4.5, 0.66),
         (-13.4, 3.7, 3.91, 0.83),
+        (-1.72, -8.4, 3.6, 0.52),
+        (3.22, -7.1, 4.3, -0.58),
+        (9.3, -5.9, 3.9, 0.76),
     ):
         s.palm(x, y, 0, h, lean, h * 0.77)
         s.shrub(x + 0.71, y - 0.52, 0.04, 0.65)
 
     magnate = guest(
-        (0.0, -0.33, top - 0.04),
+        (0.0, -0.33, top - 0.11),
         heading=-1.42,
         scale=1.07,
         outfit="business",
         skin="#ca885f",
-        shirt="#d7c9a9",
+        shirt="#f1d5a4",
+        smile=True,
         trousers="#3f6260",
         hair="#352823",
     )
@@ -777,40 +812,39 @@ def summit(s):
 
     def pose(q):
         s.animate(q)
-        raise_crown = ease((q - 0.13) / 0.55)
-        reach = 1.02 + 1.48 * raise_crown
-        breath = 0.025 * sin(q * 14)
-        magnate.root.rotation_euler.z = -1.40 + 0.32 * ease(q)
+        raise_crown = ease((q - 0.26) / 0.41)
+        settle = ease((q - 0.67) / 0.14)
+        reach = 0.93 + 1.78 * raise_crown - 0.12 * settle + 0.019 * sin(q * 19)
+        bend = 0.62 - 0.48 * raise_crown
+        yaw = -1.52 + 0.29 * ease(q)
+        magnate.root.rotation_euler.z = yaw
         magnate.pose(
-            head=(0.12 * sin(q * 5), 0.25 + 0.23 * raise_crown),
-            left=(reach + 0.02, 0.025, 0.55 - 0.45 * raise_crown),
-            right=(reach - 0.02, 0.025, 0.55 - 0.44 * raise_crown),
+            head=(0.16 * sin(q * 8), -0.12 + 0.55 * raise_crown - 0.23 * settle),
+            left=(reach, 0, bend),
+            right=(reach, 0, bend),
             legs=(0.055, -0.085),
         )
-        yaw = magnate.root.rotation_euler.z
         layer = bpy.context.view_layer
         assert layer is not None
         layer.update()
-        left = magnate.left_hand.matrix_world @ Vector((0.014, 0, -0.062))
-        right = magnate.right_hand.matrix_world @ Vector((0.014, 0, -0.062))
-        crown.location = (left + right) / 2 + Vector(
-            (0.023 * cos(yaw), 0.023 * sin(yaw), 0.024 + breath)
-        )
-        crown.rotation_euler = (
-            0.16 - 0.19 * raise_crown,
-            0.20 * (1 - raise_crown),
-            yaw + 0.31,
+        # Pitch about the line through both grips so the rim stays in the palms.
+        grip = Vector((0.014, 0, -0.062))
+        left = magnate.left_hand.matrix_world @ grip
+        right = magnate.right_hand.matrix_world @ grip
+        crown.rotation_euler = (0, 0.13 * (1 - raise_crown) + 0.025 * sin(18*q), yaw)
+        crown.location = (left + right) / 2 - crown.rotation_euler.to_matrix() @ Vector(
+            (0, 0, 0.031)
         )
         glide = ease(q)
-        angle = -1.88 + 0.68 * glide
-        distance = 10.3 - 4.88 * glide
+        angle = -5.56 + 4.35 * (0.6 * q + 0.4 * glide)
+        distance = 11.9 - 6.7 * ease(q**0.75)
         camera = (
             distance * cos(angle),
-            distance * sin(angle) - 0.13,
-            top + 6.19 - 5 * glide,
+            distance * sin(angle) - 0.33,
+            top + 7.25 - 6.0 * glide,
         )
-        target = (0.03, 0.34, top + 0.62 + 0.53 * glide)
-        s.camera.data.lens = 38 + 7 * glide
+        target = (0, -0.33, top + 0.71 + 0.41 * glide)
+        s.camera.data.lens = 37 + 10 * glide
         s.frame(camera, target, (0.04, -0.27, top + 1.34))
 
     return pose
