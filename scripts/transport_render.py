@@ -479,9 +479,9 @@ def surf(m):
         for x in (-8, 4, 8):
             m.box("ivory", (x - 0.28, side - 0.28, 0.4), (x + 0.28, side + 0.28, 9.2))
         m.beam("ivory", (8, side, 8.74), (8, 0, 13.52), 0.46)
-        m.beam("coral", (0, side * 8.2, 8.28), (0, 0, 13.9), 18.9, depth=0.42)
+        m.beam("coral", (0, side * 1.2, 8.28), (0, 0, 13.9), 18.9, depth=0.42)
         for x in range(-9, 10):
-            m.beam("clay", (x, side * 8.2, 8.53), (x, 0, 14.13), 0.17)
+            m.beam("clay", (x, side * 1.2, 8.53), (x, 0, 14.13), 0.17)
     m.beam("clay", (-9.6, 0, 14.1), (9.6, 0, 14.1), 0.6)
     m.beam("ivory", (8, -8, 9), (8, 8, 9), 0.54)
     m.beam("ivory", (8, 0, 9), (8, 0, 13.8), 0.48)

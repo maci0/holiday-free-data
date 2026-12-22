@@ -716,6 +716,10 @@ def check_building_renders() -> None:
                 assert bounds and min(bounds[:2]) > 0 and bounds[2] < w and bounds[3] < h, (name, i)
             if name == "bridges":
                 check_bridge_approaches(alpha)
+            elif name == "surf-rental":
+                # The framing camera fits the whole model, so an oversized roof shrinks the hut.
+                left, top, right, bottom = alpha.getbbox()
+                assert (right - left) / (bottom - top) < 1.7, (name, "roof overhangs the lot")
 
 
 def check_district_sprites(footprints: list[str], lines: list[bytes]) -> None:
