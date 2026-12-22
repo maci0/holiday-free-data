@@ -9414,7 +9414,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       14.0
@@ -9423,7 +9423,7 @@
     "preview": "browser/previews/en/FILMHI/ABCamper.webm",
     "poster": "browser/previews/en/FILMHI/ABCamper.png",
     "file": "english-overlay/FILMHI/ABCamper.avi",
-    "sha256": "f6591a5c3613d79041fefa6acbfce0b20643c32e59cd2e2ca4c44015290c4097"
+    "sha256": "ead7a831e9b361048344fa3fcf33920c52f46c834fb8cd525c95f69501608d97"
   },
   {
     "path": "FILMHI/ABChalle.avi",
@@ -9431,7 +9431,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       14.0
@@ -9440,7 +9440,7 @@
     "preview": "browser/previews/en/FILMHI/ABChalle.webm",
     "poster": "browser/previews/en/FILMHI/ABChalle.png",
     "file": "english-overlay/FILMHI/ABChalle.avi",
-    "sha256": "a06f00c35bdf027b17153d690983c9604be18bc12837df48ffcba13ef88fcdbd"
+    "sha256": "ff26ad2ecfd6eba34d3dcd8d24deecbc8b168ebf2ad66dc6bc5223495433c35b"
   },
   {
     "path": "FILMHI/ABFries.avi",
@@ -9516,7 +9516,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       14.0
@@ -9525,7 +9525,7 @@
     "preview": "browser/previews/en/FILMLO/ABCamper.webm",
     "poster": "browser/previews/en/FILMLO/ABCamper.png",
     "file": "english-overlay/FILMLO/ABCamper.avi",
-    "sha256": "f6591a5c3613d79041fefa6acbfce0b20643c32e59cd2e2ca4c44015290c4097"
+    "sha256": "871c87347af435c3e7bd045aa6c2487669c7fe337f6a0d1b47810c908bb5ab8f"
   },
   {
     "path": "FILMLO/ABChalle.avi",
@@ -9533,7 +9533,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       14.0
@@ -9542,7 +9542,7 @@
     "preview": "browser/previews/en/FILMLO/ABChalle.webm",
     "poster": "browser/previews/en/FILMLO/ABChalle.png",
     "file": "english-overlay/FILMLO/ABChalle.avi",
-    "sha256": "a06f00c35bdf027b17153d690983c9604be18bc12837df48ffcba13ef88fcdbd"
+    "sha256": "ae13ce13ceae71fec83c0a50d8f7ad327176d73d24e2efd7989c7743ce196ea0"
   },
   {
     "path": "FILMLO/ABFries.avi",

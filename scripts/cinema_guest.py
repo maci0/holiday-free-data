@@ -249,7 +249,8 @@ def guest(
         m = Model()
         if short:
             section(m,flesh,((-.428,.012,0,.057,.058),(-.249,.012,0,.067,.066)))
-        section(m,pants,((-.275 if short else -.428,.011,0,.063,.063),
+        # Long trousers taper inside the lower leg so the knee shows no step.
+        section(m,pants,(*(((-.275,.011,0,.063,.063),) if short else ((-.450,.012,0,.047,.047),(-.415,.011,0,.0595,.059))),
                          (-.187,.006,0,.074,.072),(-.025,-.008,0,.091,.081),(.073,-.003,0,.085,.084)))
         attach(m,leg)
         m = Model()

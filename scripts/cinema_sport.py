@@ -333,6 +333,8 @@ def coast():
 
 
 def campsite():
+    from cinema_camper import lounging_camper, pull_back
+
     rng = Random(98)
     sunlight(2.65, (-9, -17, 13.6))
     MATERIALS.clear()
@@ -346,6 +348,8 @@ def campsite():
         paint(key, color, grain=14, rough=.69, vary=.2)
 
     waves = coast()
+    pitch = Vector((.5, -6.0, .015))
+    occupant = lounging_camper(pitch)
     scene = bpy.context.scene
     model = Model()
     ridge(model, place(-.60, -.95, -1.23), 2.30, 1.98, 2.48, "canvas-lime", "canvas-olive")
@@ -367,7 +371,7 @@ def campsite():
         for i in range(8):
             x, y = -22+6.15*i+rng.uniform(-.62,.62), -12+6.7*j+rng.uniform(-.61,.61)
             if ((x/26)**2 + ((y-5)/20.3)**2 > .92 or
-                    (abs(x)<12 and -7<y<9) or abs(x+3.17)<1.35):
+                    (abs(x)<12 and -7<y<9) or (abs(x-pitch.x)<4.2 and y<0) or abs(x+3.17)<1.35):
                 continue
             angle = rng.uniform(-pi, pi)
             r = rng.uniform(.76, 1.13)
@@ -398,7 +402,7 @@ def campsite():
     grass = Model()
     for j in range(3500):
         x, y = rng.uniform(-28, 28), rng.uniform(-17, 24)
-        if ((x/26)**2+((y-5)/21.2)**2 > .93 or
+        if ((x/26)**2+((y-5)/21.2)**2 > .93 or abs(x-pitch.x)<1.0 and abs(y-pitch.y)<1.25 or
                 abs(x+3.1-.9*sin(y*.28))<.52 and -.6<y<17):
             continue
         for i in range(rng.randint(3, 7)):
@@ -431,19 +435,22 @@ def campsite():
                     skin="#a66c46", hat=True))
     cam = camera(31, 9)
     cam.data.dof.use_dof = False
+    scene.view_settings.exposure = .3
 
     def pose(q):
-        climb = smooth(q)
-        lead = 1-(1-q)**2
-        cam.data.lens = 34-4.6*climb
-        frame(cam, (-4.4+11.6*climb, -13.4+18.3*climb, 3.7+70.8*climb),
-              (-.8+4.3*climb, -1.5+7.9*climb, .96*(1-climb)))
+        distance, elevation, azimuth, travel = pull_back(q)
+        focus = (pitch+Vector((0, -1.0, .52))).lerp(Vector((1.0, 3.2, 0)), travel)
+        away = Vector((sin(azimuth)*cos(elevation), -cos(azimuth)*cos(elevation), sin(elevation)))
+        cam.data.lens = 40-6*travel
+        frame(cam, focus+away*distance, focus)
+        occupant(q, 14*q)
+        lead = q
         waves(q)
         for i, (flag, x, y) in enumerate(flags):
             a = 6.1*q+i*.67
             flag.data.vertices[2].co = (x+.31+.09*sin(a), y+.13*cos(a), 1.16+.065*cos(a*1.4))
             flag.data.update()
-        for i, (hiker, x, y, angle) in enumerate(zip(hikers, (-2.9, 1.9, -1.7), (-5.0, -4.62, 5.33),
+        for i, (hiker, x, y, angle) in enumerate(zip(hikers, (-3.2, 3.6, -1.7), (-3.9, -4.1, 5.33),
                                                    (1.18, 1.99, 1.5))):
             walk = sin(q*95+i*2.31)
             distance = lead*(2.03+i*.77)

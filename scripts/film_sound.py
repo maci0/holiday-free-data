@@ -58,14 +58,15 @@ SCENES = {
                      Cue(.61, "birds", .16), Cue(.82, "cloth", .14, .88))),
     "abcamper": Scene(
         wind=.45, surf=.21, crowd=.08, notes=(55, 59, 62, 69),
-        cues=on_take("abcamper", Cue(.10, "cloth", .25, 2.4),
-                     Cue(.23, "birds", .25), Cue(.48, "crickets", .145, 3.8),
-                     Cue(.63, "gull", .15), Cue(.88, "birds", .18))),
+        cues=on_take("abcamper", Cue(.03, "cloth", .14, .9), Cue(.10, "birds", .22),
+                     Cue(.12, "cloth", .13, 1.4), Cue(.28, "crickets", .145, 3.8),
+                     Cue(.45, "cloth", .17, 2.), Cue(.63, "gull", .17), Cue(.86, "gull", .12))),
     "abchalle": Scene(
         surf=.44, wind=.33, crowd=.20, notes=(57, 61, 64, 69), style="player",
-        cues=on_take("abchalle", Cue(.06, "chatter", .28, 1.2), Cue(.22, "knock", .27),
-                     Cue(.29, "cloth", .31, 1.22), Cue(.55, "claps", .35, 5.7), Cue(.63, "cheer", .27, 4.7),
-                     Cue(.73, "knock", .16), Cue(.9, "gull", .14))),
+        cues=on_take("abchalle", Cue(.02, "chatter", .28, 1.2), Cue(.14, "cloth", .27, 1.22),
+                     Cue(.35, "knock", .27), Cue(.452, "knock", .07), Cue(.497, "knock", .06),
+                     Cue(.48, "claps", .35, 5.7), Cue(.51, "cheer", .27, 4.7), Cue(.725, "cloth", .20, .6),
+                     Cue(.92, "gull", .12))),
     "abende": Scene(
         surf=.58, wind=.29, notes=(55, 59, 62, 67), style="player",
         cues=on_take("abende", Cue(0., "plane", .63, 16.8), Cue(.07, "rattle", .14),
