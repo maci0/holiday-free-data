@@ -356,7 +356,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       18.0
@@ -365,7 +365,7 @@
     "preview": "browser/previews/de/FILMHI/ABRENTE.webm",
     "poster": "browser/previews/de/FILMHI/ABRENTE.png",
     "file": "pack/FILMHI/ABRENTE.AVI",
-    "sha256": "90702a0fc6c7c623364889894650cc75a0583900b2ea8944c4db52599a303a5e"
+    "sha256": "d9677156227cbd12dc563541fd7d9692a4822292c7b67f4e2a557618a03770eb"
   },
   {
     "path": "FILMHI/Abende.avi",
@@ -787,7 +787,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       18.0
@@ -796,7 +796,7 @@
     "preview": "browser/previews/de/FILMLO/ABRENTE.webm",
     "poster": "browser/previews/de/FILMLO/ABRENTE.png",
     "file": "pack/FILMLO/ABRENTE.AVI",
-    "sha256": "90702a0fc6c7c623364889894650cc75a0583900b2ea8944c4db52599a303a5e"
+    "sha256": "8b479b1f15ddf2d8aede13ded46a8552d6e1d32b48c4fb4ccf0fea9f1cd45c90"
   },
   {
     "path": "FILMLO/Abende.avi",
@@ -9448,7 +9448,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       14.0
@@ -9457,7 +9457,7 @@
     "preview": "browser/previews/en/FILMHI/ABFries.webm",
     "poster": "browser/previews/en/FILMHI/ABFries.png",
     "file": "english-overlay/FILMHI/ABFries.avi",
-    "sha256": "83c7aab133df61f5147253d3531ad384f151299aab45f48ae45d309d50a3c400"
+    "sha256": "a90edbb6277321151fe13353077cf522917fe105009acfc531dc9baac3e2472b"
   },
   {
     "path": "FILMHI/ABHurry.avi",
@@ -9550,7 +9550,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "English",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       14.0
@@ -9559,7 +9559,7 @@
     "preview": "browser/previews/en/FILMLO/ABFries.webm",
     "poster": "browser/previews/en/FILMLO/ABFries.png",
     "file": "english-overlay/FILMLO/ABFries.avi",
-    "sha256": "83c7aab133df61f5147253d3531ad384f151299aab45f48ae45d309d50a3c400"
+    "sha256": "ef463f99f38fcc81bdacde062d298ca9243579adf190746cec1c2aa7e559cd40"
   },
   {
     "path": "FILMLO/ABHurry.avi",

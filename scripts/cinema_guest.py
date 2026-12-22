@@ -209,7 +209,8 @@ def guest(
         for side in (-1,1):
             torso.solid(trim,[(.084,side*.067,1.452),(.097,side*.105,1.417),
                               (.106,side*.039,1.363),(.101,side*.014,1.439)],[(0,1,2,3)])
-        torso.box(trim,(.103,-.119,1.23),(.111,-.063,1.283))
+        if outfit != "veranda":
+            torso.box(trim,(.103,-.119,1.23),(.111,-.063,1.283))
     attach(torso,root)
 
     arms,elbows,legs,lower_legs,hands = [],[],[],[],[]

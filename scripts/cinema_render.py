@@ -33,7 +33,7 @@ SETS = {
 STILL = {"flyby": .41, "crossing": .45, "oel": .34, "abbbonly": .99, "abluxus": .34,
          "lookout": .68, "horizon": .78, "abende": .68, "arrival_title": .88,
          "abgeld": .625, "piranhas": .82, "abprwund": .24, "abking": .78, "abpleite": .82, "abchalle": .79,
-         "spreng": .84, "stink": .89, "tuschel": .32, "ratten": .9}
+         "spreng": .84, "stink": .89, "tuschel": .32, "ratten": .9, "abfries": .93, "abrente": .68}
 
 
 def render() -> None:

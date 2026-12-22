@@ -104,16 +104,15 @@ def pasture_floor(rng):
          lambda u,v:(-24+48*u,-14+46*v,height(-24+48*u,-14+46*v)),[green,clay],
          lambda u,v:1 if abs(u-.68-.044*sin(v*6))<.018 and v>.47 else 0)
     grass=ReefMesh()
-    for i in range(7100):
-        x,y=rng.uniform(-9,9),rng.uniform(-9,19)
-        if (x/3.)**2+(y/1.1)**2<1:
-            continue
+    for i in range(47000):
+        # Most of the turf lies between the camera and the fence.
+        x,y=(rng.uniform(-3.1,3.1),rng.uniform(-3.4,3.7)) if i<37000 else (rng.uniform(-9,9),rng.uniform(-3,19))
         z=height(x,y)
-        h=rng.uniform(.029,.113)
+        h=rng.uniform(.018,.055) if i<34000 else rng.uniform(.029,.113)
         a=rng.uniform(0,tau)
         for d in (-1,1):
             ix=len(grass.vertices)
-            grass.vertices.extend(((x-.019,y,z),(x+.019,y,z),(x+h*.39*cos(a)*d,y+h*.39*sin(a),z+h)))
+            grass.vertices.extend(((x-.17*h,y,z-.01),(x+.17*h,y,z-.01),(x+h*.39*cos(a)*d,y+h*.39*sin(a),z+h)))
             grass.faces.append((ix,ix+1,ix+2))
             grass.indices.append(1 if i%4==0 else 0)
     grass.object("Grass blades around the two subjects",[green,dark])
@@ -143,157 +142,94 @@ def pasture_floor(rng):
     clover.object("White clover heads in front of the chair",[flower])
 
 
-def hide_pattern():
-    mat, bsdf=material("Short-haired black and white Holstein hide",(.89,.81,.65),.62)
-    nodes,wire=mat.node_tree.nodes,mat.node_tree.links.new
-    attr=nodes.new("ShaderNodeTexCoord")
-    texture=nodes.new("ShaderNodeTexNoise")
-    texture.inputs["Scale"].default_value=3.8
-    texture.inputs["Detail"].default_value=1.6
-    wire(attr.outputs["Generated"],texture.inputs["Vector"])
-    colors=nodes.new("ShaderNodeValToRGB")
-    colors.color_ramp.elements[0].position=.38
-    colors.color_ramp.elements[0].color=(.018,.021,.019,1)
-    colors.color_ramp.elements[1].position=.48
-    colors.color_ramp.elements[1].color=(.84,.81,.69,1)
-    colors.color_ramp.elements.new(.43).color=(.036,.036,.028,1)
-    wire(texture.outputs["Fac"],colors.inputs["Fac"])
-    wire(colors.outputs[0],bsdf.inputs["Base Color"])
-    grains=nodes.new("ShaderNodeTexNoise")
-    grains.inputs["Scale"].default_value=135
-    wire(attr.outputs["Generated"],grains.inputs["Vector"])
-    bump=nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value=.21
-    bump.inputs["Distance"].default_value=.045
-    wire(grains.outputs["Fac"],bump.inputs["Height"])
-    wire(bump.outputs[0],bsdf.inputs["Normal"])
-    return mat
-
-
-def cow(rng):
-    hide=hide_pattern()
-    ivory=paint("Warm white hide around the nose",(.74,.70,.57),relief=.027)
-    charcoal=paint("Near-black short fur",(.018,.026,.023),relief=.018)
-    muzzle=paint("Freckled cool gray muzzle",(.19,.175,.161),rough=.34,relief=.033,grain=31)
-    hoof=paint("Hard dark keratin hoof",(.09,.073,.057),rough=.39,relief=.022)
-    horn=paint("Worn ivory horn tip",(.63,.54,.39),rough=.47,relief=.018)
-    pink=paint("Rose under ears and udder",(.63,.30,.23),rough=.54,relief=.033)
-    black=paint("Wet black pupil",(.010,.010,.009),rough=.17)
-    amber=paint("Brown bovine iris",(.32,.15,.046),rough=.21)
-    lead=paint("Weathered russet leather collar",(.31,.08,.029),relief=.028)
-    brass=paint("Small bronze cowbell",(.53,.31,.082),metal=.61,rough=.37,relief=.012)
-    rig=empty("Holstein cow")
-    torso=ReefMesh()
-    profile=[(-1.17,.29,.38,1.10),(-.94,.43,.55,1.25),(-.62,.49,.54,1.29),
-             (-.26,.50,.55,1.27),(.17,.47,.55,1.28),(.55,.39,.53,1.34),
-             (.88,.32,.37,1.42),(1.04,.24,.29,1.48)]
-    for x,a,b,z in profile:
-        for j in range(30):
-            phi=tau*j/30
-            torso.vertices.append((x,a*cos(phi),z+b*sin(phi)))
-    for i in range(len(profile)-1):
-        for j in range(30):
-            a,b=i*30+j,i*30+(j+1)%30
-            torso.faces.append((a,b,b+30,a+30))
-            torso.indices.append(0)
-    body=torso.object("Wide rib cage and shoulders",[hide])
-    body.parent=rig
-    for x in (-.87,.66):
-        for y in (-.28,.28):
-            knee=.46
-            lower=x-.10 if x<0 else x+.05
-            colors=(charcoal if (x+y)<.1 else ivory)
-            sphere("Upper leg and shoulder",(x,y,1.03),(.21,.15,.39),hide,rig)
-            tube("Lower leg",[(x,y,.94),(x+.065,y,knee+.17),(lower,y,knee),
-                              (lower+.022,y,.17)],[.13,.092,.066,.071],colors,parent=rig,sides=10)
-            for d in (-1,1):
-                sphere("Split hoof",(lower+.034,y+d*.052,.066),(.106,.047,.078),hoof,rig)
-    sphere("Udder under the hindquarters",(-.77,0,.85),(.256,.224,.165),pink,rig)
-    for x in (-.89,-.69):
-        for y in (-.123,.123):
-            tube("Udder teat",[(x,y,.79),(x+.01,y,.64)],[.030,.023],pink,parent=rig)
-    tail=empty("Cow tail pivot")
-    tail.parent=rig
-    tail.location=(-1.064,0,1.64)
-    tube("Tapered cow tail",[(0,0,0),(-.17,.015,-.26),(-.20,0,-.56),(-.22,.02,-.93)],
-         [.059,.048,.033,.026],charcoal,parent=tail,sides=10)
-    sphere("Dark tail brush",(-.23,.031,-.96),(.064,.048,.144),charcoal,tail)
-    head=empty("Cow head and neck pivot")
-    head.parent=rig
-    head.location=(.68,0,1.51)
-    tube("Muscular neck and dewlap",[(-.22,0,-.18),(.01,0,-.08),(.26,0,.16),(.43,0,.32)],
-         [.28,.31,.266,.245],hide,parent=head,sides=17)
-    sphere("White broad forehead",( .47,0,.344),(.296,.271,.338),ivory,head)
-    sphere("Soft lower jaw",(.63,0,.121),(.288,.19,.182),ivory,head)
-    sphere("Velvety muzzle",(.807,0,.067),(.142,.231,.121),muzzle,head)
-    for side in (-1,1):
-        sphere("Nostril",(.925,side*.123,.078),(.023,.051,.035),black,head)
-        sphere("Eye socket",(.59,side*.223,.379),(.103,.047,.066),charcoal,head)
-        sphere("Iris",(.618,side*.266,.378),(.042,.018,.041),amber,head)
-        sphere("Pupil",(.638,side*.278,.384),(.028,.012,.024),black,head)
-        sphere("Eye catchlight",(.645,side*.289,.396),(.010,.007,.011),ivory,head)
-        tube("Short upward curved horn",[(.305,side*.142,.515),(.26,side*.248,.618),
-              (.23,side*.288,.710),(.24,side*.272,.760)],[.074,.057,.032,.006],horn,parent=head,sides=12)
-    ears=[]
-    for side in (-1,1):
-        ear=empty("Cow ear twitch")
-        ear.parent=head
-        ear.location=(.34,side*.202,.493)
-        sphere("Black ear lobe",(.015,side*.167,.040),(.088,.205,.073),charcoal,ear)
-        sphere("Pink interior of ear",(.058,side*.165,.043),(.040,.166,.048),pink,ear)
-        ears.append(ear)
-    tube("Russet collar on cow",[(.18,.28*cos(tau*i/36),.05+.30*sin(tau*i/36)) for i in range(37)],
-         [.028]*37,lead,parent=head,sides=8)
-    bell=ReefMesh()
-    rings=[(.00,.101),(.06,.090),(.14,.061),(.17,.031)]
-    for z,r in rings:
-        for k in range(21):
-            th=tau*k/21
-            bell.vertices.append((r*cos(th),r*sin(th),z))
-    for i in range(len(rings)-1):
-        for k in range(21):
-            a,b=i*21+k,i*21+(k+1)%21
-            bell.faces.append((a,b,b+21,a+21))
-            bell.indices.append(0)
-    bell_obj=bell.object("Brass collar bell",[brass])
-    bell_obj.parent=head
-    bell_obj.location=(.19,-.034,-.405)
-    sphere("Clapper",(.19,-.034,-.409),(.036,.036,.044),hoof,head)
-    return rig,head,tail,ears,bell_obj
-
-
 def abfries():
-    from cinema_guest import guest
+    from cinema_pensioner import (
+        Cow,
+        clover_bunch,
+        ease,
+        pensioner,
+        point_fingers,
+        pulse,
+        reach,
+    )
 
     rng=Random(4812)
     sky(bpy.context.scene)
     pasture_floor(rng)
-    bovine,head,tail,ears,bell=cow(rng)
-    bovine.location=(-1.17,.19,.008)
-    bovine.rotation_euler.z=-.32
-    bovine.scale=(.91,.91,.91)
-    chair=woven_chair(.92,.49,.0,angle=-pi*.55)
-    sitter=guest((.92,.49,-.365),heading=-pi*.55,scale=1.,outfit="veranda",
-                 shirt="#c6a778",trousers="#67523a",hair="#aaa69c",beard=True,hat=True)
+    studio_light("Open sky bounce on both faces",(-.6,-4.4,2.5),(.25,.1,1.05),150,(.93,.96,1.),3.4)
+    cow=Cow()
+    heading=-.80
+    cow.root.rotation_euler.z=heading
+    cow.root.scale=(.90,)*3
+    seat=Vector((1.02,.20,0))
+    facing=-pi*.60
+    chair=woven_chair(*seat,angle=facing)
+    chair.scale=(.86,)*3
+    farmer,blink=pensioner(hat=True)
+    farmer.root.location=(seat.x,seat.y,-.297)
+    farmer.root.rotation_euler.z=facing
+    bunch=clover_bunch()
     view=camera("Pasture two-shot",46)
 
     def pose(q):
-        t=9*q
-        stroke=sin(t*2.6)
-        reach=min(1.,max(0.,(q-.17)*7.4))*min(1.,max(0.,(.94-q)*8))
-        bovine.location.y=.19+.025*sin(t*1.73)
-        bovine.location.x=-1.17+.23*reach
-        head.location.z=1.51-.10*reach
-        head.rotation_euler=(.046*cos(t*2.4),.14+.24*reach+.05*stroke,.16*reach+.08*sin(t*1.45))
-        tail.rotation_euler.x=.55*sin(t*2.15)+.29*sin(t*3.92)
-        for i,ear in enumerate(ears):
-            ear.rotation_euler.z=.35*sin(t*6.18+4*i)**5 + .11*cos(t+i)
-        bell.rotation_euler.x=.22*sin(t*4.15)
-        chair.rotation_euler.y=.024*sin(t*1.81)
-        sitter.pose(head=(-.63-.13*sin(t*.93),.14+.06*cos(t*1.61)),
-                    right=(.31+.07*reach,.24+1.30*reach,.44+.18*stroke*reach),
-                    left=(.34,.23,.90),legs=(1.10,1.13),knees=(1.48,1.52))
-        point(view,(-.87+1.16*q,-6.70+.68*q,1.85-.40*q),(-.30,.25,1.03+.15*q))
+        t=14*q
+        call=pulse(.045,.085,.13,.19,q)
+        offer=ease(.17,.31,q)
+        sniff=ease(.28,.385,q)
+        taken=ease(.415,.45,q)
+        settle=ease(.45,.56,q)
+        pet=ease(.485,.60,q)
+        stroke=pet*sin((t-8.2)*2.7)
+        turn=pulse(.80,.88,1.2,1.3,q)
+        chew=ease(.45,.49,q)
+        # The jaw travels in a sideways loop while the clover disappears.
+        cycle=t*7.4
+        cow.root.location=(-.47+.03*pet-.075*(1-sniff)+.012*sin(t*.8),.90+.065*(1-sniff),0)
+        cow.pose(neck=(.10*sin(t*.55)*(1-sniff)+.20*turn,.02-.20*call+.30*sniff-.05*settle+.012*sin(t*1.7)),
+                 head=(.16-.05*sniff+.05*stroke-.68*turn,.16-.33*call+.06*sniff-.10*settle+.03*sin(cycle)*chew),
+                 jaw=.20*call+.15*pulse(.375,.41,.43,.455,q)+chew*(.045+.045*sin(cycle)),
+                 grind=chew*.085*cos(cycle),
+                 blink=max(pulse(.24,.248,.253,.262,q),pulse(.60,.66,.74,.79,q)*.62,pulse(.93,.938,.943,.952,q)),
+                 ears=(.5*pulse(.21,.225,.24,.27,q)+.9*pulse(.845,.857,.866,.89,q)+.35*pet,
+                       .8*pulse(.33,.345,.36,.38,q)+.35*pet),
+                 tail=(.30*sin(t*1.6)+.35*pulse(.52,.56,.60,.66,q)*sin(t*5),.42*sin(t*1.6-1.)),
+                 breath=sin(t*1.9),bell=.24*sin(t*6.)*(pulse(.29,.33,.38,.47,q)+pulse(.80,.84,.89,.99,q)+.10))
+        # One front foot shifts as the cow settles beside the chair.
+        step=pulse(.565,.59,.59,.625,q)
+        cow.legs[0].rotation_euler.y=-.23*step
+        cow.legs[0].location.z=1.02+.055*step
+        farmer.pose(head=(-.46+.10*sin(t*.8)*(1-offer)+.62*pulse(.86,.92,1.2,1.3,q),
+                          .05-.10*call+.045*pet*sin(t*3.1)+.05*sin(t*.9)),
+                    legs=(1.25,1.22),knees=(1.25,1.27))
+        farmer.root.rotation_euler.x=-.045*offer
+        blink(max(pulse(a,a+.007,a+.010,a+.019,q) for a in (.11,.30,.52,.71,.90)))
+        bpy.context.view_layer.update()
+        lips=cow.head.matrix_world @ Vector((.45,.02,-.275))
+        brow=cow.head.matrix_world @ Vector((.285+.052*stroke,.045,-.010))
+        lap=farmer.root.matrix_world @ Vector((.27,-.13,1.015))
+        shoulder=farmer.root.matrix_world @ farmer.right_arm.location
+        hold=lips+(shoulder-lips).normalized()*.135+Vector((0,-.02,-.045))
+        palm=brow+(shoulder-brow).normalized()*.082+Vector((0,0,.012))
+        wrist=lap.lerp(hold,offer).lerp(palm,pet)+Vector((0,0,.05*sin(pi*offer)))
+        reach(farmer,-1,wrist,(-.25,-.45,-1))
+        reach(farmer,1,farmer.root.matrix_world @ Vector((.265,.135,1.0+.006*sin(t*1.9))),(-.2,.5,-1))
+        point_fingers(farmer,-1,lips.lerp(brow+Vector((0,0,-.02)),pet),pi*pet)
+        bpy.context.view_layer.update()
+        grip=farmer.right_hand.matrix_world @ Vector((.022,0,-.075))
+        aim=(lips-grip).to_track_quat("Z","Y")
+        upright=Vector((-.25,-.15,1)).to_track_quat("Z","Y")
+        mouth=lips+Vector((0,0,-.012))
+        bunch.location=grip.lerp(mouth,taken)
+        bunch.rotation_mode="QUATERNION"
+        bunch.rotation_quaternion=upright.slerp(aim,.75*offer*(1-taken))
+        if taken:
+            hang=Vector((.55,-.5,-.55)).to_track_quat("Z","Y")
+            bunch.rotation_quaternion=bunch.rotation_quaternion.slerp(hang,taken)
+        eaten=ease(.47,.70,q)
+        bunch.scale=(max(.001,1-eaten),)*3
+        bunch.hide_render=eaten>.985
+        push=ease(0,.92,q)
+        point(view,(-.42+.52*push,-4.75+1.20*push,1.62-.14*push),(.24+.07*push,.15,.93+.08*push))
     pose(0)
     return pose
 
@@ -348,13 +284,22 @@ def porch():
     green=paint("Potted broad-leaf plant",(.078,.245,.11),relief=.016)
     for x,y in ((-1.91,2.12),(2.30,2.27),(4.89,1.67)):
         sphere("Old terracotta flowerpot",(x,y,.23),(.23,.23,.27),pot)
-        for k in range(12):
-            theta=k*tau/12
+        for k in range(17):
+            theta=k*tau/17+.23*sin(k*5)
             root=Vector((x,y,.42))
-            a=root+Vector((.34*cos(theta),.32*sin(theta),.36+.23*sin(k*3)))
-            b=a+Vector((.19*cos(theta),.21*sin(theta),-.037))
-            side=Vector((-.076*sin(theta),.076*cos(theta),0))
-            mesh("Tropical porch plant",[root,a+side,b,a-side],[(0,1,2,3)],[green],smooth=True)
+            out=Vector((cos(theta),sin(theta),0))
+            across=Vector((-sin(theta),cos(theta),0))
+            length,height=.40+.13*sin(k*7),.44+.21*sin(k*3)
+            vertices,faces=[],[]
+            for i in range(13):
+                u=i/12
+                spine=root+out*length*u**1.35+Vector((0,0,height*sin(1.95*u)/sin(1.57)))
+                width=.012+.058*sin(pi*u)**.8*(1-.2*u)
+                vertices.extend((spine-across*width+Vector((0,0,.022)),spine,spine+across*width+Vector((0,0,.022))))
+                if i:
+                    j=3*i
+                    faces.extend(((j-3,j-2,j+1,j),(j-2,j-1,j+2,j+1)))
+            mesh("Tropical porch plant",vertices,faces,[green],smooth=True)
     return wood, trim
 
 
@@ -366,10 +311,17 @@ def reading_table(x,y):
         for dy in (-.23,.23):
             box("Hardwood table leg",(x+dx,y+dy,.335),(.065,.062,.674),oak)
     box("Hardwood table top",(x,y,.677),(.819,.663,.076),oak)
-    sphere("Celadon cup",(x+.189,y+.064,.767),(.076,.071,.091),bowl)
-    sphere("Saucer",(x+.189,y+.064,.724),(.111,.109,.021),bowl)
-    sphere("Tea surface",(x+.189,y+.064,.838),(.061,.061,.017),tea)
-    ring=[(x+.189+.033*cos(j*tau/18),y+.143,.767+.043*sin(j*tau/18)) for j in range(19)]
+    cup=[(.036,.724),(.046,.728),(.061,.764),(.071,.804),(.077,.838),(.073,.838),(.066,.804),(.050,.750)]
+    sides=48
+    vertices=[(x+.189+r*cos(tau*j/sides),y+.064+r*sin(tau*j/sides),z) for r,z in cup for j in range(sides)]
+    faces: list[tuple[int, ...]]=[(i*sides+j,i*sides+(j+1)%sides,(i+1)*sides+(j+1)%sides,(i+1)*sides+j)
+           for i in range(len(cup)-1) for j in range(sides)]
+    faces.append(tuple(range(sides)))
+    mesh("Celadon cup",vertices,faces,[bowl],smooth=True)
+    for name,mat,radius,z in (("Saucer",bowl,.114,.722),("Tea surface",tea,.070,.822)):
+        mesh(name,[(x+.189+radius*cos(tau*j/sides),y+.064+radius*sin(tau*j/sides),z) for j in range(sides)],
+             [tuple(range(sides))],[mat])
+    ring=[(x+.189+.033*cos(j*tau/18),y+.143,.783+.033*sin(j*tau/18)) for j in range(19)]
     tube("Tea-cup handle",ring,[.011]*19,bowl,sides=6)
 
 
@@ -458,39 +410,101 @@ def binocular_mask(view):
 
 
 def abrente():
-    from cinema_guest import guest
+    from cinema_passengers import combed_hair
+    from cinema_pensioner import (
+        ease,
+        flat_cap,
+        pensioner,
+        point_fingers,
+        pulse,
+        reach,
+        rock,
+        sagging,
+    )
 
     sky(bpy.context.scene)
     porch()
-    studio_light("Diffused sunlight under the porch eaves",(-2.1,-2.6,2.68),(0,1.57,1.2),420,(1.,.78,.58),4.8)
-    studio_light("Warm bounce off limestone tiles",(1.6,.12,1.66),(0,1.6,1.1),96,(.95,.76,.61),2.9)
-    chair=woven_chair(.08,1.55,.0,-pi*.5,rocker=True)
-    sitter=guest((.08,1.55,-.38),heading=-pi*.5,scale=1.02,outfit="veranda",skin="#bf8f69",
-                 shirt="#aeab79",trousers="#6f523c",hair="#b7aaa0",beard=True)
-    reading_table(-1.04,1.29)
+    studio_light("Diffused sunlight under the porch eaves",(-2.1,-2.6,2.68),(0,1.57,1.2),400,(1.,.78,.58),4.4)
+    studio_light("Warm bounce off limestone tiles",(1.6,.12,1.66),(0,1.6,1.1),76,(.95,.76,.61),2.4)
+    base,heading=(.08,1.55,0),-pi*.5
+    rocker=empty("Rocking motion")
+    chair=woven_chair(0,0,0,rocker=True)
+    chair.scale=(.86,)*3
+    chair.parent=rocker
+    sitter,blink=pensioner(shirt="#d5cbb0",waist=(.10,.155,.20),trousers="#54402f")
+    combed_hair(sitter.head,"#8d877b","#d6d1c5")
+    flat_cap(sitter.head)
+    sitter.root.parent=rocker
+    sitter.root.location=(0,0,-.297)
+    reading_table(-.94,1.36)
     book=open_book()
+    book.parent=rocker
+    page=mesh("Turning page",[(-.17+.34*u,.255*v,0) for u in (0,1) for v in [i/10 for i in range(11)]],
+              [(i,i+1,i+12,i+11) for i in range(10)],[bpy.data.materials["Gilt-edge cream book paper"]],smooth=True)
+    page.parent=book
     glasses=binoculars()
+    glasses.scale=(.60,)*3
+    strap=paint("Braided neck strap",(.070,.042,.026),rough=.58)
+    cords=[studio_stroke("Binocular strap",[(0,0,0)]*15,strap,.0055) for _ in (-1,1)]
     view=camera("Slow approach to porch reader",38)
     overlay,aperture=binocular_mask(view)
+
     def pose(q):
-        t=9*q
-        raise_glasses=min(1,max(0,(q-.71)*6.2))
-        arm=.12*sin(t*2.3)
-        sitter.pose(head=(.13*sin(t*.95),.26-.36*raise_glasses),
-                    left=(.38+1.16*raise_glasses,.18-.27*raise_glasses,.87+.93*raise_glasses+arm),
-                    right=(.46+1.13*raise_glasses,.18-.25*raise_glasses,.84+.98*raise_glasses-arm),
-                    legs=(1.08,1.11),knees=(1.52,1.56))
-        chair.rotation_euler.x=.027*sin(t*1.7)
-        book.location=(.08,1.11,.675-.08*raise_glasses)
-        book.rotation_euler=(.31+.08*sin(t*1.5)-.33*raise_glasses,.025,-pi*.49)
+        t=18*q
+        lift=ease(.655,.765,q)
+        lower=ease(.545,.635,q)
+        flip=ease(.285,.350,q)
+        lookup=pulse(.43,.49,1.2,1.3,q)
+        scan=ease(.80,.86,q)*sin((t-14.6)*1.25)
+        rock(rocker,base,heading,(.062-.034*lift)*sin(t*2.05)-.045)
+        read=(1-lookup)*(.10*sin(t*2.3)-.06*sin(t*.7))
+        sitter.pose(head=(read-.16*lookup*(1-lift)+.23*scan,.30*(lookup-1)+.035*sin(t*1.4)*lookup),
+                    legs=(1.25,1.22),knees=(1.20,1.24))
+        blink(max(pulse(a,a+.0055,a+.0075,a+.015,q) for a in (.06,.17,.27,.40,.505,.60)))
+        reading,resting=Vector((.335,0,.885)),Vector((.235,0,.695))
+        book.location=reading.lerp(resting,lower)
+        book.rotation_euler=(0,-.62+.55*lower,0)
+        # The free edge trails the hand and falls onto the left leaf.
+        page.data.vertices.foreach_set("co",[c for u in (0,1) for i in range(11) for c in (
+            -.17+.34*u,
+            -.255*(i/10)*cos(pi*flip-.55*sin(pi*flip)*(i/10)),
+            .062+.004*flip+.255*(i/10)*abs(sin(pi*flip-.55*sin(pi*flip)*(i/10)))+.012*sin(pi*i/10))])
+        page.data.update()
         bpy.context.view_layer.update()
-        eyes = sitter.head.matrix_world @ Vector((.180,0,.036))
-        glasses.location = Vector((.12,1.18,.69)).lerp(eyes,raise_glasses)
-        glasses.rotation_euler=(0,.28*(1-raise_glasses),-pi*.5)
-        glasses.hide_render=raise_glasses<.08
-        point(view,(-2.38+1.47*q,-4.08+1.07*q,1.59+.06*q),(.08,1.60,1.02+.13*q))
-        overlay.hide_render=q<.85
-        aperture.outputs[0].default_value=1.0-.65*min(1,max(0,(q-.85)*6.8))
+        frame,head=rocker.matrix_world,sitter.head.matrix_world
+        eyes=head @ Vector((.214,0,.045))
+        chest=sitter.root.matrix_world @ Vector((.185,0,1.13))
+        glasses.location=chest.lerp(eyes,lift)
+        turned=head.to_quaternion()
+        hanging=(frame.to_quaternion() @ Vector((.12,0,1)).to_track_quat("X","Z"))
+        glasses.rotation_mode="QUATERNION"
+        glasses.rotation_quaternion=hanging.slerp(turned,ease(.67,.75,q))
+        bpy.context.view_layer.update()
+        for cord,side in zip(cords,(-1,1),strict=True):
+            nape=sitter.root.matrix_world @ Vector((-.030,side*.072,1.492))
+            front=sitter.root.matrix_world @ Vector((.108,side*.082,1.375))
+            lug=glasses.matrix_world @ Vector((-.06,side*.165,.02))
+            path=[nape.lerp(front,i/5) for i in range(5)]+sagging(front,lug,.075*lift,9)
+            for vertex,place in zip(cord.splines[0].points,path,strict=True):
+                vertex.co=(*place,1)
+        for side in (-1,1):
+            edge=book.matrix_world @ Vector((-.075,side*.292,-.015))
+            if side<0:
+                corner=book.matrix_world @ Vector((.02,-.255*cos(pi*flip),.075+.235*sin(pi*flip)))
+                edge=edge.lerp(corner+Vector((0,.045,-.045)),pulse(.245,.285,.345,.385,q))
+            knee=frame @ Vector((.285,side*.150,.715))
+            grip=glasses.matrix_world @ Vector((-.045,side*.205,-.115))
+            wrist=edge.lerp(knee,ease(.585,.645,q)).lerp(grip,ease(.645,.690,q))
+            reach(sitter,side,wrist,(-.25,side*.55,-1))
+            rest=frame @ Vector((.42,side*.135,.70))
+            hold=glasses.matrix_world @ Vector((.03,side*.125,.03))
+            inner=book.matrix_world @ Vector((.03,side*.20,-.035))
+            point_fingers(sitter,side,inner.lerp(rest,ease(.585,.645,q)).lerp(hold,ease(.645,.690,q)))
+        push=ease(.02,.70,q)
+        point(view,(-1.92+1.12*push,-3.15+2.42*push,1.58-.10*push),(.02+.05*push,1.50,.98+.155*push))
+        closing=ease(.925,.992,q)
+        overlay.hide_render=q<.925
+        aperture.outputs[0].default_value=.80-.50*closing
     pose(0)
     return pose
 

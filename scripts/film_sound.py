@@ -72,9 +72,10 @@ SCENES = {
                      Cue(.62, "flyby", .48, 6.4), Cue(.62, "cloth", .15, .73))),
     "abfries": Scene(
         surf=.12, wind=.43, notes=(55, 60, 62, 67),
-        cues=on_take("abfries", Cue(.09, "birds", .15), Cue(.28, "cloth", .22, 1.6),
-                     Cue(.40, "clink", .17), Cue(.43, "moo", .43, 2.58), Cue(.58, "footsteps", .24, .74),
-                     Cue(.72, "exhale", .18, 1.), Cue(.89, "birds", .17))),
+        cues=on_take("abfries", Cue(.02, "birds", .15), Cue(.065, "moo", .43, 2.),
+                     Cue(.18, "cloth", .22, 1.6), Cue(.33, "clink", .17), Cue(.43, "paper", .15, .62),
+                     Cue(.49, "cloth", .16, 1.2), Cue(.60, "footsteps", .24, .74),
+                     Cue(.66, "exhale", .18, 1.), Cue(.85, "clink", .13), Cue(.90, "birds", .17))),
     "abgeld": Scene(
         surf=.08, wind=.19, notes=(60, 64, 67, 72), style="player",
         cues=on_take("abgeld", Cue(.09, "footsteps", .31, 2.65), Cue(.40, "knock", .50),
@@ -112,9 +113,10 @@ SCENES = {
                      Cue(.72, "gull", .15), Cue(.9, "birds", .18))),
     "abrente": Scene(
         surf=.22, wind=.36, notes=(55, 59, 62, 67),
-        cues=on_take("abrente", Cue(.08, "knock", .31), Cue(.14, "creak", .16, 1.3),
-                     Cue(.26, "cloth", .22, 1.15), Cue(.48, "creak", .16, 1.2),
-                     Cue(.72, "cloth", .32, 1.24), Cue(.81, "clink", .19), Cue(.89, "birds", .16))),
+        cues=on_take("abrente", *(Cue(at, "creak", .13, 1.3) for at in (.05, .22, .39, .56, .73)),
+                     Cue(.295, "paper", .31, .92), Cue(.45, "birds", .15), Cue(.555, "cloth", .20, 1.15),
+                     Cue(.622, "knock", .20), Cue(.655, "cloth", .30, 1.24), Cue(.69, "clink", .15),
+                     Cue(.86, "birds", .16))),
     "absurfer": Scene(
         surf=.52, wind=.32, notes=(55, 58, 62, 65), level=-21.,
         cues=on_take("absurfer", Cue(.02, "spray", .54, 4.8), Cue(.15, "breaker", .23, 6.3),
@@ -335,7 +337,7 @@ def foley(name: str, scene: Scene, frames: int, rng: Random) -> list[float]:
         elif kind == "fumes":
             play("exhale", .84, speed=.58, attack=.3, release=.38)
         elif kind == "creak":
-            play("hinge" if name == "stink" else "creak", speed=.77, offset=index * 1.1)
+            play("hinge" if name == "stink" else "creak", speed=.77, offset=index % 2 * 1.1)
         elif kind in {"plane", "drive", "traffic", "deep", "cheer", "claps", "crickets", "chatter"}:
             play(kind, .48 if kind in {"plane", "drive"} else .73, attack=.18, release=.49)
         elif kind == "birds":
