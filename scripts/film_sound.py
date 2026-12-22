@@ -88,18 +88,18 @@ SCENES = {
                      Cue(.75, "pencil", .32, 1.6), Cue(.84, "chime", .26), Cue(.94, "knock", .18))),
     "ableute": Scene(
         surf=.52, wind=.29, crowd=.25, notes=(57, 60, 64, 67), style="marimba", level=-20.,
-        cues=on_take("ableute", Cue(.05, "cloth", .16, 1.5), Cue(.20, "gull", .17),
-                     Cue(.25, "flyby", .62, 5.8), Cue(.42, "cloth", .19, 1.7),
-                     Cue(.85, "cloth", .19, .82))),
+        cues=on_take("ableute", Cue(.04, "cloth", .13, 1.2), Cue(.14, "gull", .17),
+                     Cue(.36, "flyby", .62, 5.8), Cue(.43, "cloth", .19, 1.4),
+                     Cue(.78, "gull", .12), Cue(.90, "cloth", .13, .82))),
     "abluxus": Scene(
         surf=.08, wind=.22, crowd=.11, notes=(57, 61, 64, 71),
         cues=on_take("abluxus", Cue(0., "drive", .66, 15.2), Cue(.22, "traffic", .22, 8.6),
                      Cue(.35, "cloth", .15, 1.45), Cue(.83, "footsteps", .13, 1.6))),
     "aboeko": Scene(
         surf=.54, wind=.31, notes=(55, 59, 62, 69), style="player",
-        cues=on_take("aboeko", Cue(.025, "birds", .24), Cue(.16, "crickets", .16, 2.1),
-                     Cue(.31, "cloth", .19, 1.2), Cue(.49, "scurry", .18, 1.76),
-                     Cue(.70, "gull", .21), Cue(.86, "birds", .15))),
+        cues=on_take("aboeko", Cue(.025, "birds", .17), Cue(.17, "cloth", .17, 1.),
+                     Cue(.20, "birds", .27), Cue(.29, "scurry", .18, 1.76),
+                     Cue(.47, "chime", .11), Cue(.66, "gull", .16), Cue(.84, "birds", .19))),
     "abpleite": Scene(
         surf=.56, wind=.37, notes=(50, 53, 57, 60), style="player", level=-23.,
         cues=on_take("abpleite", Cue(.08, "cloth", .23, 1.25), Cue(.25, "sigh", .36, .89),

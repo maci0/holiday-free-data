@@ -201,39 +201,136 @@ def umbrella(x, y, z, color, radius):
 
 def ableute():
     from cinema_aviator import build
-    from cinema_guest import guest
+    from cinema_bathers import (
+        aim_head, bather, dumbbell, fist, iced_drink, pulse, sun_banner, upright,
+    )
+    from cinema_passengers import combed_hair
+    from cinema_pensioner import ball, paint, point_fingers, reach, stroke
 
-    camera = exterior(40, 6.3)
-    water = shore(((3.62, .36, 3.28), (5.4, .68, 3.72), (-8, -1.2, 3.42)))
-    umbrella(-3.22, .42, .11, (.56, .037, .027), 1.21)
-    deckchair((-3.33, .52, .18), ((.55,.045,.023), (.82,.71,.57)))
+    camera = exterior(38, 8)
+    water = shore(((3.05, .30, 3.28), (4.6, .85, 3.72), (-7, -1.2, 3.42)))
+    umbrella(-2.62, .55, .11, (.56, .037, .027), 1.12)
+    deckchair((-2.55, .30, .16), ((.55,.045,.023), (.82,.71,.57)))
     towel = [material("Coral beach towel", (.61,.057,.029), .94),
              material("Ivory beach towel stripes", (.84,.77,.61), .92)]
-    for stripe in range(11):
-        block("Woven towel stripe", (-3.14 + stripe*.151,-1.2,.175),
-              (.154,.71,.018),towel[stripe%2],.007)
-    person_a = guest((-.80, -.34, .15), heading=-1.05, outfit="beach",
-                     skin="#bb8459", shirt="#e9a049", trousers="#35556c", hair="#291b16")
-    person_b = guest((1.46, .05, .15), heading=-2.05, outfit="beach",
-                     skin="#996145", shirt="#41a69b", trousers="#b86339", hair="#241b17")
-    reclining = guest((-1.68, -1.22, .32), heading=.05, scale=.93, outfit="beach",
-                      skin="#cc9067", shirt="#d4583a", trousers="#375e61", hair="#61412c")
-    reclining.root.rotation_euler.y = -1.42
+    for stripe in range(13):
+        block("Woven towel stripe", (-2.14 + stripe*.151,-1.10,.163),
+              (.154,.74,.018),towel[stripe%2],.007)
+
+    lifter, lifter_blink = bather("athlete", skin="#b9784c", hair="#35241b", suit=(.035,.20,.42), sandals=False)
+    lifter.root.location = (-.62,-.30,.155)
+    lifter.root.rotation_euler.z = -1.32
+    combed_hair(lifter.head, "#2a1c15", "#5a3e2c")
+    for side, hand in ((-1,lifter.right_hand),(1,lifter.left_hand)):
+        fist(lifter, side, "#b9784c")
+        dumbbell(hand)
+    band = paint("Towelling headband", (.78,.12,.055), rough=.9, relief=.004, grain=60)
+    stroke("Sweatband", [(-.006+.127*cos(tau*i/40),.115*sin(tau*i/40),.093) for i in range(41)], [.013]*41, band, lifter.head)
+
+    drinker, drinker_blink = bather("portly", skin="#d8996f", hair="#c9a14e", suit=(.77,.23,.035), smile=True)
+    drinker.root.location = (.78,-.18,.155)
+    drinker.root.rotation_euler.z = -1.95
+    fist(drinker, -1, "#d8996f")
+    moustache = paint("Straw moustache", (.60,.38,.12), rough=.7)
+    for side in (-1,1):
+        stroke("Walrus moustache", [(.139,side*.004,-.017),(.139,side*.028,-.024),(.121,side*.050,-.040),(.108,side*.060,-.055)],
+               [.010,.012,.009,.003], moustache, drinker.head)
+    straw = paint("Straw sun hat", (.80,.55,.20), rough=.8, relief=.004, grain=75)
+    ribbon = paint("Teal hat ribbon", (.022,.25,.25), rough=.7)
+    brim = lathe("Woven hat brim", (0,0,0), ((0,.118),(.115,.118),(.205,.107),(.207,.113),(.118,.128),(.112,.190),(.080,.213),(0,.218)), straw)
+    brim.parent, brim.location = drinker.head, (-.006,0,0)
+    stroke("Hat ribbon", [(-.006+.119*cos(tau*i/40),.119*sin(tau*i/40),.137) for i in range(41)], [.0105]*41, ribbon, drinker.head)
+    drink = iced_drink()
+
+    swimmer, _ = bather("swimmer", skin="#a9683f", hair="#241712", suit=(.62,.035,.13), sandals=False)
+    swimmer.root.rotation_euler = (0,-1.508,0)
+    swimmer.root.location = (-.34,-1.10,.247)
+    combed_hair(swimmer.head, "#1d120e", "#4a3022")
+    hair = paint("Loose dark hair", (.030,.018,.012), rough=.55)
+    for k in range(15):
+        y = (k-7)*.021
+        stroke("Hair across the towel", [(-.095,y*.8,.06),(-.135,y*1.3,.0),(-.120,y*2.,-.085),(-.108,y*2.5+.01*sin(k*9),-.19)],
+               [.022,.024,.017,.004], hair, swimmer.head, 10)
+    shade = paint("Smoked sunglass lenses", (.012,.012,.015), rough=.09)
+    for side in (-1,1):
+        ball("Sunglass lens", (.128,side*.045,.041), (.010,.034,.026), shade, swimmer.head)
+        stroke("Sunglass arm", [(.122,side*.076,.047),(.055,side*.104,.045),(-.01,side*.108,.035)], [.0035]*3, shade, swimmer.head, 8)
+    stroke("Sunglass bridge", [(.134,-.016,.047),(.138,0,.050),(.134,.016,.047)], [.0035]*3, shade, swimmer.head, 8)
+
     plane = build()
     plane.root.scale *= .48
+    banner, ripple = sun_banner()
 
     def pose(q):
+        t = 16*q
         water(q)
-        watch = window(q, .27, .43)
-        gaze = watch * (1 - window(q, .71, .93))
-        pan = window(q, .29, .78)
-        person_a.pose(head=(.61*gaze - 1.18*pan*gaze, .39*gaze), right=(.82*gaze, .36*gaze, 1.36*gaze))
-        person_b.pose(head=(-.5*gaze - .69*pan*gaze, .41*gaze), left=(.73*gaze, .40*gaze, 1.27*gaze))
-        reclining.pose(head=(.26*gaze, .17*gaze), right=(.24,.10,.45), left=(.40*gaze,.12,.55))
-        plane.root.location = (-43 + 84*q, 16.5 + 5.4*q, 4.55 + 2.6*q)
-        plane.root.rotation_euler = (.072*sin(tau*q), -.061, .055)
-        plane.sample(q, throttle=.81, look=.2*sin(q*tau), time=q*9)
-        pose_camera(camera, (1.35-q*.75, -6.88+q*.24, 2.41+.12*q), (-.54+1.25*pan, .28, 1.31+.37*gaze))
+        x = -24.5+66*(q-.13)
+        plane.root.location = (x, 13.4+.10*max(0.,x), 4.05+.018*x+.10*sin(t*1.3))
+        plane.root.rotation_euler = (.20*pulse(.44,.49,.56,.62,q)*sin((t-7)*5)+.03*sin(t*.9), -.03, .055)
+        plane.sample(q, throttle=.81, look=.2*sin(q*tau), time=t*.6)
+        banner.location = plane.root.location+Vector((-2.75,-.12,-.16))
+        ripple(t)
+        spot = plane.root.location+Vector((0,0,.1))
+        watch = pulse(.215,.30,.70,.79,q)
+
+        # Alternate curls, a double biceps pose as the plane passes, then back to work.
+        flex = pulse(.40,.455,.615,.675,q)
+        rest = pulse(.25,.31,.72,.78,q)
+        beat = pi*t/1.55
+        curls = [(1-rest)*(.5-.5*cos(beat+shift))**1.2 for shift in (0,pi)]
+        breath = sin(t*1.9)
+        lifter.pose(right=(.05+.18*curls[0],.17,.30+1.95*curls[0]),left=(.05+.18*curls[1],.17,.30+1.95*curls[1]),
+                    legs=(.10,-.09),knees=(.05,.03))
+        lifter.root.rotation_euler.x = .030*(curls[0]-curls[1])
+        if flex:
+            for side, arm, elbow in ((-1,lifter.right_arm,lifter.right_elbow),(1,lifter.left_arm,lifter.left_elbow)):
+                before = arm.rotation_euler.to_quaternion(), elbow.rotation_euler.y
+                bpy.context.view_layer.update()
+                squeeze = .02*sin(t*5.2)
+                wrist = lifter.root.matrix_world @ (arm.location+Vector((.055,side*(.205-squeeze),.205)))
+                reach(lifter, side, wrist, (0,side,.05))
+                arm.rotation_euler = before[0].slerp(arm.rotation_euler.to_quaternion(),flex).to_euler()
+                elbow.rotation_euler.y = before[1]+(elbow.rotation_euler.y-before[1])*flex
+        aim_head(lifter, spot, watch*(1-.45*flex), (.32*sin(t*.55),-.14+.10*curls[0]))
+        lifter_blink(max(pulse(a,a+.006,a+.009,a+.016,q) for a in (.07,.18,.33,.52,.69,.86,.95)))
+
+        sip = pulse(.045,.085,.145,.185,q)+pulse(.80,.845,.915,.955,q)
+        toast = pulse(.45,.51,.62,.68,q)
+        drinker.pose(left=(-.30,.40,1.15),legs=(.07,-.04),knees=(.03,.05))
+        drinker.root.rotation_euler.y = -.035-.03*watch+.012*breath
+        bpy.context.view_layer.update()
+        hip = drinker.root.matrix_world @ Vector((.055,.250,.985))
+        reach(drinker, 1, hip, (-.5,1,0))
+        aim_head(drinker, spot, watch, (.42*sin(t*.42)*(1-sip),-.02-.05*sip))
+        drinker_blink(max(pulse(a,a+.006,a+.009,a+.016,q) for a in (.03,.22,.41,.58,.75,.97)))
+        bpy.context.view_layer.update()
+        body, head = drinker.root.matrix_world, drinker.head.matrix_world
+        waiting = body @ Vector((.355,-.150,1.13+.008*breath))
+        lips = head @ Vector((.185,-.012,-.150))
+        high = body @ Vector((.33,-.26,1.70))
+        cup = waiting.lerp(lips,sip).lerp(high,toast)
+        drink.matrix_world = Matrix.Translation(cup) @ upright(-.10*sip+.07*sin(t*6)*toast,drinker.root.rotation_euler.z+pi)
+        outward = body.to_quaternion() @ Vector((-.045,-.115,-.030))
+        reach(drinker, -1, cup+outward, (-.4,-.55,-1))
+        point_fingers(drinker, -1, cup+Vector((0,0,-.006)), -pi/2)
+
+        # She lies back, waves at the plane and lowers one knee.
+        wave = pulse(.33,.40,.60,.67,q)
+        knee = .98-.42*ease((q-.68)/.12)
+        swimmer.pose(head=(.18*sin(t*.4)*(1-watch),.18+.12*watch),legs=(knee,.05),knees=(2*knee,.02),
+                     left=(.10,.24,.22),right=(.14,.30,.30))
+        swimmer.head.rotation_euler.z += .38*watch*ease((q-.36)/.16)
+        bpy.context.view_layer.update()
+        raised = swimmer.root.matrix_world @ (swimmer.right_arm.location+Vector((.45,-.05+.15*sin(t*7.5),.10)))
+        lying = swimmer.root.matrix_world @ Vector((.075,-.255,.93))
+        reach(swimmer, -1, lying.lerp(raised,wave), (0,-1,-.3))
+        swimmer.right_hand.rotation_euler = (.30*sin(t*7.5-.6)*wave,0,pi/2*wave)
+
+        pan = pulse(.36,.62,.72,.90,q)
+        push = window(q,0,.30)
+        pose_camera(camera, (.05+.10*pan,-5.75+.45*push,1.62-.10*push),
+                    (-.10+1.15*pan,.1,1.22+.30*pulse(.16,.34,.70,.86,q)))
+        camera.data.dof.focus_distance = 5.4
 
     return pose
 

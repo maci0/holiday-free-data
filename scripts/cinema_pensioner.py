@@ -196,6 +196,20 @@ def flat_cap(head):
     ball("Cap button", (-.008, 0, .199), (.013, .013, .007), band, head)
 
 
+def eyelids(head, color):
+    """Add upper lids and return their control, from 0 for open to 1 for closed."""
+    skin = paint("Eyelid skin", color, rough=.63)
+    lids = [ball("Eyelid", (.106, side*.044, .058), (.0185, .027, .0145), skin, head) for side in (-1, 1)]
+
+    def blink(amount):
+        for lid in lids:
+            lid.location.z = .062-.019*amount
+            lid.scale.z = .010+.007*amount
+
+    blink(0)
+    return blink
+
+
 def pensioner(*, hat=False, shirt="#c9b78e", waist=(.17, .19, .085), trousers="#5b4030"):
     actor = guest((0, 0, 0), outfit="veranda", skin="#c58b66", shirt=shirt, trousers=trousers,
                   hair="#c4beb0", hat=hat)
@@ -210,15 +224,7 @@ def pensioner(*, hat=False, shirt="#c9b78e", waist=(.17, .19, .085), trousers="#
         section(cuff, cloth, ((-.176, .007, 0, .043, .044), (-.158, .006, 0, .045, .046), (-.150, .006, 0, .041, .041),
                               (-.08, .003, 0, .052, .050), (-.02, 0, 0, .057, .055), (.040, 0, 0, .054, .054)))
         attach(cuff, elbow)
-    skin = paint("Weathered eyelids", (.50, .245, .145), rough=.63)
-    lids = [ball("Eyelid", (.106, side*.044, .058), (.0185, .027, .0145), skin, actor.head) for side in (-1, 1)]
-
-    def blink(amount):
-        for lid in lids:
-            lid.location.z = .062-.019*amount
-            lid.scale.z = .010+.007*amount
-
-    blink(0)
+    blink = eyelids(actor.head, (.50, .245, .145))
     return actor, blink
 
 

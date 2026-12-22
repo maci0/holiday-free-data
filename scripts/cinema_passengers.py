@@ -373,7 +373,7 @@ def crab(position):
 
     def pose(q,x,y,heading):
         phase=q*36
-        body.location=(x,y,.013+.009*math.sin(phase)**2)
+        body.location=(x,y,.001+.009*math.sin(phase)**2)
         body.rotation_euler.z=heading
         for side,index,leg in legs:
             wave=phase+index*math.pi+side*.52
@@ -384,28 +384,124 @@ def crab(position):
     return pose
 
 
+def clear_foliage(seat,ahead):
+    """Remove the ground leaves that would pass through somebody sitting at this spot."""
+    import bmesh
+
+    for obj in [o for o in bpy.context.scene.objects if o.type=="MESH"]:
+        if (obj.matrix_world.translation-Vector((-1.7,2.,0))).length>.01:
+            continue
+        obj.data=obj.data.copy()
+        bm=bmesh.new()
+        bm.from_mesh(obj.data)
+        waiting=set(bm.verts)
+        doomed=[]
+        while waiting:
+            piece,queue=[],[waiting.pop()]
+            while queue:
+                vert=queue.pop()
+                piece.append(vert)
+                for edge in vert.link_edges:
+                    other=edge.other_vert(vert)
+                    if other in waiting:
+                        waiting.remove(other)
+                        queue.append(other)
+            if len(piece)>40:
+                continue
+            for edge in {edge for vert in piece for edge in vert.link_edges}:
+                a,b=(obj.matrix_world @ vert.co for vert in edge.verts)
+                points=[a.lerp(b,i/6)-seat for i in range(7)]
+                if any(.72<p.z<1.7 and abs(p.dot(ahead)-.02)<.30 and
+                       abs(p.x*ahead.y-p.y*ahead.x)<.31 for p in points):
+                    doomed.extend(piece)
+                    break
+        bmesh.ops.delete(bm,geom=doomed,context="VERTS")
+        bm.to_mesh(obj.data)
+        bm.free()
+
+
 def ecology(scene):
+    from cinema_bathers import aim_head, bather, butterfly, pulse
+    from cinema_pensioner import paint, point_fingers, reach, stroke
+    from cinema_service import lathe
+
     tide=beach(scene,lush=True)
     for name,color in (("crab-shell","#c33324"),("crab-light","#ed6d38"),("crab-eye","#2b2522")):
         material(name,color,rough=.41,grain=26,vary=.09)
     first=crab((1.04,-1.06,0))
     second=crab((1.66,-1.70,0))
-    visitor=guest((0,.36,0),heading=-.43,shirt="#d6bc6e",trousers="#467b65",hair="#3a2b21",outfit="explorer")
-    view=camera(scene,39)
+    visitor,blink=bather("slim",skin="#c98a60",hair="#3a2b21",suit=(.030,.30,.34),smile=True,sandals=False,inseam=.29,rise=.985)
+    combed_hair(visitor.head,"#33251c","#6a4b34")
+    straw=paint("Yellow straw hat",(.86,.60,.12),rough=.8,relief=.004,grain=75)
+    band=paint("Black hat band",(.030,.027,.025),rough=.7)
+    hat=lathe("Straw hat",(0,0,0),((0,.115),(.114,.115),(.196,.104),(.198,.110),(.117,.126),(.110,.196),(.098,.206),(0,.209)),straw)
+    hat.parent=visitor.head
+    stroke("Hat band",[(.1185*math.cos(math.tau*i/40),.1185*math.sin(math.tau*i/40),.138) for i in range(41)],
+           [.012]*41,band,visitor.head)
+    heading=-.52
+    seat=Vector((-1.10,1.66,-.752))
+    ahead=Vector((math.cos(heading),math.sin(heading),0))
+    aside=Vector((-ahead.y,ahead.x,0))
+    clear_foliage(seat,ahead)
+    insect,flap=butterfly()
+    insect.scale=(1.5,)*3
+    view=camera(scene,60)
+
+    def flight(q,perch):
+        """Wander in from the flowers, settle on the finger, then climb away."""
+        arrive=ease(.24,.47,q)
+        leave=ease(.80,1.02,q)
+        entry=seat+Vector((-.5,1.68,2.0))
+        drift=Vector((.22*math.sin(q*41),.20*math.sin(q*29+1),.15*math.sin(q*53)))*(1-arrive+leave)
+        exit_=ahead*.35+aside*1.1+Vector((0,0,.80))
+        return entry.lerp(perch,arrive).lerp(perch+exit_,leave)+drift*min(1.,8*max(1-arrive,leave)), max(1-arrive,leave)
 
     def pose(q):
-        alert=ease(.12,.25,q)*(1-.76*ease(.64,.93,q))
-        point=ease(.29,.42,q)*(1-ease(.69,.86,q))
-        recoil=ease(.57,.64,q)*(1-ease(.77,.98,q))
-        visitor.pose(head=(-.15-.53*alert,-.24-.42*alert),
-                     left=(.18+.23*recoil,.12+.54*recoil,.21+.34*recoil),
-                     right=(.14+.61*point,.18+.19*point,.23+.36*point),
-                     legs=(.05,-.09), knees=(.025,.07))
-        visitor.root.rotation_euler.z=-.43-.21*alert
-        crossing=ease(.03,.83,q)
-        first(q,1.02-.22*crossing,-1.61+1.43*crossing,-.22+.21*math.sin(q*4))
-        second(q+.65,1.51-.46*crossing,-2.14+1.68*crossing,-.18+.17*math.cos(q*5))
-        aim(view,(4.27-.59*q,-3.16+.48*q,2.85-.41*q),(0,-.43,.80-.075*alert))
+        t=12.64*q
+        wake=ease(.10,.165,q)
+        listen=pulse(.175,.245,.365,.425,q)
+        offer=pulse(.355,.455,.835,.93,q)
+        delight=ease(.47,.54,q)
+        tap=pulse(.55,.60,.92,.99,q)*max(0.,math.sin(t*2*math.pi/1.48))
+        visitor.root.location=seat
+        visitor.root.rotation_euler=(0,-.10+.05*wake+.010*math.sin(t*1.7),heading)
+        visitor.pose(legs=(2.03,1.72),knees=(1.22-.10*tap,.64))
+        visitor.left_knee.rotation_euler.x=.05*tap
+        bpy.context.view_layer.update()
+        body=visitor.root.matrix_world
+        perch=body @ Vector((.44,.20,1.45+.006*math.sin(t*1.7)))
+        place,flying=flight(q,perch)
+        glance=.75*pulse(.145,.175,.20,.235,q)-.62*pulse(.215,.25,.36,.40,q)
+        watch=ease(.30,.40,q)
+        aim_head(visitor,place,watch*.93,(glance,-.42+.42*wake+.05*listen))
+        visitor.head.rotation_euler.x=-.20*listen+.10*delight*math.sin(t*2.1)*(1-ease(.80,.86,q))
+        blink(max(1-wake,*(pulse(a,a+.007,a+.010,a+.019,q) for a in (.20,.31,.50,.63,.77,.91))))
+        bpy.context.view_layer.update()
+        head=visitor.head.matrix_world
+        knee=body @ Vector((.30,-.13,1.075))
+        ear=head @ Vector((.030,-.165,-.055))
+        reach(visitor,-1,knee.lerp(ear,listen)+Vector((0,0,.05*math.sin(math.pi*listen))),(-.35,-.8,-.7))
+        shin=body @ Vector((.52,-.13,1.00))
+        point_fingers(visitor,-1,shin.lerp(head @ Vector((-.030,-.140,.09)),listen))
+        lap=body @ Vector((.27,.17,1.055))
+        wrist=perch+(body.to_quaternion() @ Vector((-.115,.035,-.050)))
+        reach(visitor,1,lap.lerp(wrist,offer),(-.35,.7,-1))
+        point_fingers(visitor,1,(body @ Vector((.52,.13,1.03))).lerp(perch+Vector((0,0,-.012)),offer),-math.pi/2*offer)
+        insect.location=place+Vector((0,0,.011))
+        insect.rotation_euler=(.25*math.sin(q*31)*flying,-.25-.2*flying,heading+math.pi*.80+1.3*flying*math.sin(q*11))
+        flap(.72+.62*math.sin(t*(43 if flying>.02 else 3.1)))
+        # The crabs trade places at his feet, then raise their claws to the tune.
+        scuttle=ease(.12,.46,q)
+        off=ease(.90,1.04,q)
+        sway=.05*math.sin(t*2.1)*(scuttle>=1)
+        near=seat+ahead*(.92-.14*scuttle)-aside*(1.25-.78*scuttle+.5*off-sway)
+        far=seat+ahead*(.98-.24*scuttle)+aside*(1.35-.82*scuttle+.5*off+sway)
+        first(q,near.x,near.y,heading+.18*math.sin(t*2.1))
+        second(q+.65,far.x,far.y,heading-.20*math.sin(t*2.1))
+        push=ease(.02,.62,q)
+        spot=seat+ahead*(3.75-.45*push)-aside*(.35-.15*push)
+        focus=seat+ahead*.22+aside*.06
+        aim(view,(spot.x,spot.y,1.32-.22*push),(focus.x,focus.y,.43+.02*push))
         tide(q)
 
     return pose

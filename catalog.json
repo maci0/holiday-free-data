@@ -424,7 +424,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
       16.0
@@ -433,7 +433,7 @@
     "preview": "browser/previews/de/FILMHI/Ableute.webm",
     "poster": "browser/previews/de/FILMHI/Ableute.png",
     "file": "pack/FILMHI/Ableute.avi",
-    "sha256": "ea0c77ea434e22d24dcf641de7cf341627902dd9bf594e312929ad3afbee9bc0"
+    "sha256": "64cd2e00854598fe0e52233ff70173ff9a648ae8e6dd9e8170080289a8302746"
   },
   {
     "path": "FILMHI/Abluxus.avi",
@@ -458,16 +458,16 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 25,
     "insert": [
       0.0,
-      13.0
+      12.64
     ],
     "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMHI/Aboeko.webm",
     "poster": "browser/previews/de/FILMHI/Aboeko.png",
     "file": "pack/FILMHI/Aboeko.avi",
-    "sha256": "34fa917e948bc5e786cc4f9efeffa169c4e5312bddf37c90f0cb3b9d3b76d0ce"
+    "sha256": "26847fe62ed65b7a571083e23bfcd798fba6ad5d0e16e4861e5974dabd357421"
   },
   {
     "path": "FILMHI/Abpleite.avi",
@@ -855,7 +855,7 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
       16.0
@@ -864,7 +864,7 @@
     "preview": "browser/previews/de/FILMLO/Ableute.webm",
     "poster": "browser/previews/de/FILMLO/Ableute.png",
     "file": "pack/FILMLO/Ableute.avi",
-    "sha256": "ea0c77ea434e22d24dcf641de7cf341627902dd9bf594e312929ad3afbee9bc0"
+    "sha256": "4229aad181747ba5d6fd5aeb3625be0bd0ff6724644219663d3223c7e8bcd8df"
   },
   {
     "path": "FILMLO/Abluxus.avi",
@@ -889,16 +889,16 @@
     "status": "draft",
     "method": "Blender ending with original score, Cinepak and MS ADPCM",
     "edition": "Shared",
-    "frameRate": 16,
+    "frameRate": 12,
     "insert": [
       0.0,
-      13.0
+      12.64
     ],
     "source": "art/still-lagoon.webp",
     "preview": "browser/previews/de/FILMLO/Aboeko.webm",
     "poster": "browser/previews/de/FILMLO/Aboeko.png",
     "file": "pack/FILMLO/Aboeko.avi",
-    "sha256": "34fa917e948bc5e786cc4f9efeffa169c4e5312bddf37c90f0cb3b9d3b76d0ce"
+    "sha256": "b3d226468ba9db626af5cd0bb02ce6c7f839608d2eea74f5f44220260d628276"
   },
   {
     "path": "FILMLO/Abpleite.avi",

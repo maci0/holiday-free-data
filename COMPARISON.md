@@ -97,7 +97,7 @@ The [timing table](scripts/film_timing.py) gives the 27 reports and endings indi
 
 The German `SUNFLOW` follows a seabird past a headland in four shots over 23 seconds, compared with 22.67 seconds on disc. The five-shot [English version](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) follows the eclipse into the corona and blue rays over 34.60 seconds, matching its reference. Both versions of `TITEL` follow the pilot through seven shots from open sea to a beach hut. They run 41 seconds against 40.92 on disc. The title cards use new lettering and omit the original publisher marks.
 
-The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All reports and endings use continuous 3D animation at each bank’s frame dimensions. Twenty use the disc rates of 25 fps in the high bank and 12 fps in the low bank. The other seven run at 16 fps. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
+The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All reports and endings use continuous 3D animation at each bank’s frame dimensions. Twenty-two use the disc rates of 25 fps in the high bank and 12 fps in the low bank. The other five run at 16 fps. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
 
 | Reports and endings at disc rates | High bank compared with disc | Low bank compared with disc |
 | --- | --- | --- |
@@ -113,6 +113,8 @@ The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All
 | [Money daydream](https://maci0.github.io/holiday-free-data/browser/?asset=Abpleite.avi&bank=FILMHI&t=11) (14 s) | 350 frames, same as disc | 168 frames, same as disc |
 | [Meadow ending](https://maci0.github.io/holiday-free-data/browser/?asset=ABFries.avi&bank=FILMHI&t=9) (14 s, English upgrade) | 350 frames, same as disc | 168 frames, same as disc |
 | [Porch ending](https://maci0.github.io/holiday-free-data/browser/?asset=ABRENTE.AVI&bank=FILMHI&t=14) (18 s) | One frame longer | Same frame count |
+| [Birdsong ending](https://maci0.github.io/holiday-free-data/browser/?asset=Aboeko.avi&bank=FILMHI&t=8) (12.64 s) | 316 frames, same as disc | One frame longer |
+| [Beach ending](https://maci0.github.io/holiday-free-data/browser/?asset=Ableute.avi&bank=FILMHI&t=9) (16 s) | One frame shorter | Same frame count |
 | [Gold-pool ending](https://maci0.github.io/holiday-free-data/browser/?asset=Abgeld.avi&bank=FILMHI&t=10) (16 s) | Nine frames longer | Five frames longer |
 
 ## Differences still visible or audible
