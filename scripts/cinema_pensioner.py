@@ -490,4 +490,3 @@ def rock(pivot, base, heading, angle, radius=.76):
 def sagging(a, b, drop, steps=14):
     a, b = Vector(a), Vector(b)
     return [a.lerp(b, i/steps)-Vector((0, 0, drop*4*(i/steps)*(1-i/steps))) for i in range(steps+1)]
-
