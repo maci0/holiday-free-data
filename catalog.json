@@ -258,7 +258,7 @@
     "method": "New text or table values",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "1ee9a68e4cc2b0c191a831f1011ba24625b60cc38b08d7976e97dc64b59f5deb"
+    "sha256": "a86146a0ccb218fbc893e45b3170215a654f6c619afaf8237d53654faee296a9"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -2206,7 +2206,7 @@
     "truecolor": "hd/GRAFIK/GFXFLUG.png",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "288d71e76a5b0c78ed414f552f765221bc5e72dffde4f9eada1de51b8d75c09c",
+    "sha256": "61e15a72aede527a102f1d9854e6a1e7a31b365023b79a7d763b679c9b4c57b3",
     "truecolor2": "hd2/GRAFIK/GFXFLUG.png"
   },
   {
@@ -2293,7 +2293,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS1.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "bea9000a1452a09758be0779c78bfeff27ee4937463b98bd1f8ac40a63577c13",
+    "sha256": "9da921d21e789a9e514a894b0032105cf095829ae4b0a77777599fe80f9fc1d8",
     "truecolor2": "hd2/GRAFIK/GFXHAUS1.png"
   },
   {
@@ -2314,7 +2314,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS5.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "673182e52684f950f8e1789dfad00b8df7787e8caa552a9b910e09ea40622d23",
+    "sha256": "a146c3e9664b079d210d5b3c70812c664f2586333ec47f80d746fe84bc16593d",
     "truecolor2": "hd2/GRAFIK/GFXHAUS5.png"
   },
   {
@@ -2333,7 +2333,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS6.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "4f56673a5eb6171517668b88cfe0623bdf65da1d635ac10e7206f728d3e8a146",
+    "sha256": "9b745ec27aff7134f8727014ebf049b421863d12dc745602eace8d352ae8de0f",
     "truecolor2": "hd2/GRAFIK/GFXHAUS6.png"
   },
   {
@@ -2358,7 +2358,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS9.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "4331725f1a73de331078ec9b17446a4d55edf30b0b8c5a2bf27919c9b1521e9b",
+    "sha256": "cee09583151b3487df2050658449fe94b3b0adf1f10f564bd9a3c4a6b3c1b381",
     "truecolor2": "hd2/GRAFIK/GFXHAUS9.png"
   },
   {
@@ -9299,7 +9299,7 @@
     "method": "New text or table values",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "1ee9a68e4cc2b0c191a831f1011ba24625b60cc38b08d7976e97dc64b59f5deb"
+    "sha256": "a86146a0ccb218fbc893e45b3170215a654f6c619afaf8237d53654faee296a9"
   },
   {
     "path": "DATA/HAUSPREI.DAT",

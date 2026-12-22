@@ -242,6 +242,12 @@ def soccer_pitch(m: Model) -> None:
                                   (x, side*13.4, 1.27)], [(0, 1, 2)])
     bench(m, 13.05, -4, math.pi/2)
     sphere(m, "ivory", (.7, -.95, .5), (.29, .29, .29), IDENTITY)
+    for side in (-1, 1):
+        m.frustum("ivory", (0, side*10.1), .33, .36, .23, .23, 16)
+        m.beam("ivory", (-2.5, side*11, .34), (2.5, side*11, .34), .25)
+        for x in (-2.5, 2.5):
+            m.beam("ivory", (x, side*11, .34), (x, side*12.55, .34), .25)
+
 
 
 def public_pool(m: Model) -> None:
@@ -266,6 +272,12 @@ def public_pool(m: Model) -> None:
         m.frustum("steel", (13.1, y), .17, 2.35, .11, .10, 12)
     m.beam("blue", (13.1, -8, 2.27), (13.1, 2, 2.27), .16)
     bench(m, 12.5, 7.1, math.pi/2)
+
+    m.frustum("coral", (12.64, -10.78), .17, 1.73, .53, .61, 20)
+    m.frustum("ivory", (12.64, -10.78), 1.67, 1.9, .67, .63, 20)
+    for y in (4.23, 9.76):
+        m.beam("ivory", (7.12, y, .58), (9.15, y, .58), .13)
+
 
 
 def old_park(m: Model) -> None:
@@ -302,6 +314,13 @@ def old_park(m: Model) -> None:
     m.frustum("coping", (6.5, 8), .32, .57, .85, .53, 24)
     m.beam("foam", (6.5, 8, .54), (6.5, 8, 2.25), .17)
 
+    for j in range(5):
+        a = j*math.tau/5
+        r = .69+j*.2
+        m.beam("foam", (6.5+r*math.cos(a), 8+r*math.sin(a), .36),
+               (6.5+r*math.cos(a+.7), 8+r*math.sin(a+.7), .36), .09)
+
+
 
 def putting_lane(m: Model, x: float, y: float, angle: float, bend: float, hole: int) -> None:
     turn = Matrix.Translation((x, y, 0)) @ Matrix.Rotation(angle, 4, "Z")
@@ -332,6 +351,16 @@ def putting_lane(m: Model, x: float, y: float, angle: float, bend: float, hole: 
                    (-1, bend*.4+side*1.13, 1.79), .24, turn)
         m.beam("vermilion", (-1, bend*.4-1.13, 1.79),
                (-1, bend*.4+1.13, 1.79), .26, turn)
+
+    m.box("slate", (-8.37, -.97, .22), (-6.49, .97, .31), turn)
+    m.box("ivory", (-8.07, -.72, .31), (-7.81, .72, .35), turn)
+    ball = turn @ Vector((-7.38, .04, .54))
+    sphere(m, "ivory", ball, (.29, .29, .29), IDENTITY)
+    sign = turn @ Vector((-7.46, 2.86, 0))
+    m.frustum("teak", sign[:2], .15, 1.63, .12, .12, 12)
+    m.box(("coral", "goldpetal", "blue")[hole%3],
+          (-8.12, 2.69, 1.25), (-6.8, 3.04, 2.18), turn)
+
 
 
 def miniature_golf(m: Model) -> None:
@@ -373,6 +402,14 @@ def miniature_golf(m: Model) -> None:
     bench(m, -4.7, -1, -math.pi/2)
     bench(m, 5.2, 10, math.pi/2)
 
+    for y in (-22, -11, 3, 17):
+        for x in (-5.3, 5.3):
+            m.box("path", (x-3.35, y-.69, .154), (x+3.35, y+.69, .23))
+    for x in (-.96, .09, 1.13):
+        m.beam("teak", (x, 30.0, 2.7), (x, 30.0, 4.7), .13)
+        m.beam("steel", (x, 30.0, 4.7), (x+.28, 30.0, 4.7), .25)
+
+
 
 def sports(m: Model, kind: int) -> None:
     if kind == 6:
@@ -384,6 +421,9 @@ def sports(m: Model, kind: int) -> None:
     if kind == 7:
         tennis(m, -10.5, -13.9, 21, 27.8, "hardcourt")
         bench(m, 13.6, 1.9, math.pi/2)
+        for y in (-3.51, -2.67, -1.83):
+            sphere(m, "goldpetal", (12.55, y, .25), (.26, .26, .26), IDENTITY)
+        m.box("teak", (12.02, -4.28, .17), (13.02, -1.06, .28))
     elif kind == 9:
         public_pool(m)
         return
@@ -409,13 +449,33 @@ def sports(m: Model, kind: int) -> None:
                           (x+.42, at+.82, z+.16))
         for y in range(-23, 25, 8):
             planting(m, 1, y, 1.9, 0)
+        for y in (-15.8, -5.8):
+            m.frustum("steel", (25.21, y), .18, 2.85, .18, .18, 16)
+            m.frustum("ivory", (25.21, y), 2.61, 2.91, .74, .78, 24)
+            m.frustum("coral", (25.21, y), 2.91, 3.18, .79, .58, 24)
     elif kind == 65:
         miniature_golf(m)
         return
     else:
-        tennis(m, -10, -13, 20, 26, "sand")
-        bench(m, 13, 0, math.pi / 2)
+        m.box("court-sand", (-10.6, -13.8, 0), (10.6, 13.8, .22))
+        for y in (-11.9, 11.9):
+            m.box("blue", (-9.16, y-.21, .22), (9.16, y+.21, .28))
+        for x in (-9, 9):
+            m.box("blue", (x-.21, -12, .22), (x+.21, 12, .28))
+        for side in (-1, 1):
+            x = side*10.1
+            m.frustum("blue", (x, 0), .21, 4.92, .27, .27, 20)
+            m.frustum("goldpetal", (x, 0), .22, 1.43, .43, .43, 20)
+            m.beam("coral", (side*9.03, 0, 3.06), (side*9.03, 0, 5.57), .17)
+        for i in range(-12, 13):
+            x = i*.78
+            m.beam("netting", (x, 0, 2.82), (x, 0, 4.59), .115)
+        for z in (2.86, 3.26, 3.68, 4.1, 4.48):
+            m.beam("blue", (-9.78, 0, z), (9.78, 0, z), .115)
+        m.beam("ivory", (-10.1, 0, 4.64), (10.1, 0, 4.64), .33)
+        bench(m, 13, 3.7, math.pi / 2)
         umbrella(m, -12, -7, "blue")
+        sphere(m, "ivory", (4.1, -5.2, .68), (.51, .51, .51), IDENTITY)
     rim = 29 if kind >= 64 else 13
     for x in (-rim, rim):
         for y in range(-rim, rim + 1, 4 if rim == 13 else 6):
@@ -534,6 +594,13 @@ def garden(m: Model, flowers: bool) -> None:
                     0.26,
                 )
         m.frustum("gold", (0, 0), 9, 12, 1, 0.16, 10)
+        for turn in range(4):
+            side = Matrix.Rotation(turn*math.pi/2, 4, "Z")
+            for i in range(5):
+                x = 16+i*4.5
+                m.box("coping", (x, -2.55, .21), (x+3.95, 2.55, .3), side)
+                for y in (-2.24, 2.24):
+                    m.box("terracotta", (x, y-.18, .3), (x+3.95, y+.18, .36), side)
     else:
         for mat, z, rx, ry in (("path", 0.22, 32, 36), ("depth", 0.25, 30, 34), ("lagoon", 0.29, 28, 32)):
             ring = []
@@ -580,6 +647,14 @@ def garden(m: Model, flowers: bool) -> None:
             if i % 4 == 0:
                 for y in (5, 13):
                     m.frustum("teak", (i, y), 0.2, 2.1, 0.55, 0.55, 10)
+        for y in (5.2, 12.8):
+            for x in range(17, 40, 4):
+                m.beam("teak", (x, y, 1.23), (x, y, 3.13), .31)
+            m.beam("deck", (17, y, 3.08), (39, y, 3.08), .42)
+        for x in (20, 28, 36):
+            m.frustum("bronze", (x, 11.7), 1.27, 3.53, .25, .21, 12)
+            m.frustum("ivory", (x, 11.7), 3.53, 3.92, .42, .32, 16)
+            m.frustum("teak", (x, 11.7), 3.91, 4.22, .45, .12, 16)
         for i in range(35):
             a = i * 2.4
             r = 1.85 * math.sqrt(i % 18)

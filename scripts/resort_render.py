@@ -488,6 +488,20 @@ def site(m: Model, stage: int) -> None:
 
 
 def bungalow_detail(m: Model) -> None:
+    # A small formal garden marks one end of the veranda.
+    m.box("lawn", (-11.8, 21.32, 1), (-4.1, 26.2, 1.18))
+    m.taper("sandstone", (-11.47, 21.59, 1.15), (-4.47, 25.96, 1.54), (.94, .93))
+    m.box("pool", (-10.87, 22.09, 1.54), (-5.07, 25.46, 1.59))
+    for x, y in ((-9.9, 22.94), (-7.63, 24.55), (-6.32, 22.85)):
+        m.frustum("hedge", (x, y), 1.57, 1.65, .43, .48, 9)
+        m.frustum("pink", (x-.13, y+.11), 1.63, 1.99, .24, .15, 7)
+    for y in range(-20, 21, 2):
+        for side in (-1, 1):
+            x = side * 9.87
+            m.beam("ivory", (x, y-.21, 7.84), (x, y+.21, 7.84), .23)
+    for x, y in ((-3.1, 25.1), (4.5, 25.1), (11.3, -13), (11.3, 13)):
+        m.frustum("sandstone", (x, y), 1, 1.73, .53, .76, 16)
+        planting(m, x, y, .85, 1.67)
     for angle in (0, math.pi):
         face = Matrix.Rotation(angle, 4, "Z")
         m.box("sandstone", (6.97, -19, 1.04), (7.36, 19, 1.76), face)
@@ -516,6 +530,34 @@ def bungalow_detail(m: Model) -> None:
 
 
 def hotel_detail(m: Model) -> None:
+    for face in range(4):
+        turn = Matrix.Translation((-3.65, -5.38, 0)) @ Matrix.Rotation(face*math.pi/2, 4, "Z")
+        wall, span = (17.39, 19.22) if face % 2 else (19.22, 17.39)
+        for side in (-1, 1):
+            y = side * (span-.83)
+            for offset in (-.38, 0, .38):
+                m.box("hotel-cream", (wall+.04, y+offset-.09, 4.2),
+                      (wall+.37, y+offset+.09, 52.65), turn)
+        for floor in range(8):
+            z = 1.42 + floor*6.45
+            for side in (-1, 1):
+                y = side * (span-1.16)
+                m.prism("hotel-jade", [(wall+.38,y-.27), (wall+.52,y), (wall+.38,y+.27)],
+                        z+1.10,z+1.43,turn)
+    for x in (-19.92, 12.7):
+        for y in (-19.4, 9.12):
+            m.frustum("hotel-jade", (x, y), 56.5, 56.84, .64, .54, 12)
+            m.frustum("golden", (x, y), 56.82, 57.32, .34, .07, 12)
+    for i in range(11):
+        y = -20.7 + 1.52*i
+        for x in (18.45, 28.24):
+            m.box("hotel-jade", (x-.1,y-.12,1.911), (x+.1,y+.12,1.937))
+    for x in (-10.8,-5.2,.4):
+        for y in (-24.2,25.5):
+            m.box("sandstone",(x-1.36,y-.55,1.45),(x+1.36,y+.55,1.75))
+            m.box("teak",(x-1.38,y-.52,1.74),(x+1.38,y+.52,1.98))
+            for leg in (-1.03,1.03):
+                m.box("bronze",(x+leg-.12,y-.4,1.43),(x+leg+.12,y+.4,1.73))
     from landmark_render import MATERIALS
 
     scene = bpy.context.scene
@@ -544,6 +586,21 @@ def hotel_detail(m: Model) -> None:
         m.box("sky",(19.03,y-.057,1.721),(27.62,y+.057,1.728))
 
 def pier_detail(m: Model) -> None:
+    for z in (3.14, 7.94):
+        m.box("turquoise", (-5.15, -21.15, z), (5.15, -6.85, z+.24))
+    for x in (-5.05, 5.05):
+        for y in (-20.97, -7.03):
+            m.box("clay", (x-.24,y-.24,2.8), (x+.24,y+.24,8.32))
+    for y in (-24, -22.4, 22.2, 24.4, 26.6):
+        for x in (-6.35, 6.35):
+            m.box("painted_iron", (x-.23,y-.48,2.8), (x+.23,y+.48,2.98))
+            m.frustum("bronze", (x,y), 2.98, 3.27, .15, .22, 12)
+    for x in (-7.36, 7.36):
+        for y in (-24, -14, -4, 6, 16, 24):
+            m.box("teak", (x-.52,y-.43,.7), (x+.52,y+.43,2.25))
+    for y in (9.3, 11.7):
+        for x in (3.77, 5.72):
+            m.box("bronze", (x-.11,y-.97,2.88), (x+.11,y+.97,3.88))
     for x in (-7.75, 7.75):
         m.box("painted_iron", (x-.2, -28.95, 1.56), (x+.2, 28.95, 1.96))
         for y in range(-25, 27, 7):
@@ -576,6 +633,14 @@ def construction_detail(m: Model, stage: int) -> None:
         m.box("golden", (x-1.06, y-.34, 1.55), (x+1.06, y+.34, 2.07))
         for side in (-.8, .21):
             m.box("bronze", (x+side, y+.32, 1.6), (x+side+.32, y+.37, 2.03))
+    rng = Random(213 + stage)
+    for _ in range(38):
+        x, y = rng.uniform(-9.6, 7), rng.uniform(-8.7, 7)
+        if stage == 2 and max(abs(x), abs(y)) < 7:
+            continue
+        radius = rng.uniform(.13, .44)
+        m.frustum(rng.choice(("worksite-cut", "sandstone", "granite")), (x,y),
+                  .5, .5+radius*.7, radius*.85, radius, 5)
     if stage == 0:
         bank = [(-9.64, -8.62, 1.41), (2.17, -8.62, 1.27),
                 (2.17, 5.80, 1.31), (-9.64, 5.80, 1.48)]
@@ -605,7 +670,18 @@ def construction_detail(m: Model, stage: int) -> None:
             m.beam("golden", (xx, y, 11.91), (xx+1.54, y, 12.67), .19)
         m.beam("painted_iron", (-2.57, y, 11.90), (-2.57, y, 4.54), .15)
         m.box("slate", (-3.46, y-.72, 3.78), (-1.55, y+.66, 4.60))
+        m.box("worksite-cut", (x+1.39, y-.54, 11.21), (x+2.44, y+.54, 11.92))
+        for z in (3.62, 6.35, 9.08):
+            m.beam("golden", (x-.78,y-.70,z), (x+.78,y-.70,z+2.45), .18)
+        for dx in (-1, 1):
+            m.beam("bronze", (-2.57,y,4.79), (-2.57+dx*.8,y,4.1), .14)
     elif stage == 1:
+        for x in (-6.8, -.13, 6.54):
+            m.box("worksite-cut", (x-.61,-7.7,.5), (x+.61,7.3,.56))
+            for y in (-6.9, -.1, 6.6):
+                m.box("granite", (x-.62,y-.63,.54), (x+.62,y+.63,.7))
+                for dx in (-.39,.39):
+                    m.beam("slate", (x+dx,y,.66), (x+dx,y,1.43), .11)
         for i in range(6):
             x = -7.6+i*2.72
             m.box("worksite-soil", (x, -7.21, .49), (x+.30, 6.48, .55))
@@ -623,6 +699,14 @@ def construction_detail(m: Model, stage: int) -> None:
             m.beam("golden", (7.46, -4, z+1.21), (7.46, 5.4, z+1.21), .17)
             for y in (-4, .7):
                 m.beam("painted_iron", (7.38, y, z-.39), (7.38, y+4.7, z+1.13), .17)
+        for y in (-4, .7, 5.4):
+            m.beam("painted_iron", (7.38,y,.61), (7.38,y,6.66), .20)
+            for z in (2.45, 5.33):
+                m.frustum("bronze", (7.38,y), z-.19, z+.17, .23, .23, 10)
+        for z in (1.45, 3.04, 4.6):
+            m.beam("teak", (6.76,-3.68,z), (6.76,-2.25,z), .19)
+        for y in (-3.68, -2.25):
+            m.beam("teak", (6.76,y,.46), (6.76,y,5.56), .22)
         for y in (-6.24, 6.24):
             for x in (-5, -2.5, 0, 2.5, 5):
                 z = 9.85 - abs(x)*.43
@@ -686,6 +770,8 @@ def bridge(m: Model, frame: int) -> None:
             course("asphalt", y0, y1, -.24, 0)
         for y in (-15.42, 0., 15.42):
             course("iron", y-.095, y+.095, -.07, .026)
+        for x in (-9.66, 9.66):
+            m.box("zinc", (x-.12,-15.35,0), (x+.12,15.35,.042), deck)
         for y in (-12, -8, -4, 4, 8, 12):
             m.box("ivory", (-.31, y-.97, 0), (.31, y+.97, .035), deck)
     else:
@@ -720,6 +806,14 @@ def bridge(m: Model, frame: int) -> None:
             m.beam(structure, edge(y, 1.17), edge(y+5, .13), .17, deck)
             if sea:
                 m.beam("iron", edge(y, -.52), edge(y+5, -1.28), .22, deck)
+        for y0, y1 in ((-15.2,-10),(-10,10),(10,15.2)):
+            m.beam("zinc" if sea else "coping", edge(y0,.13,.48), edge(y1,.13,.48), .24, deck)
+        for y in (-13,-10,-5,0,5,10,13):
+            x = edge(y,0.)[0] + side*.21
+            m.box("ivory", (x-.12,y-.23,.83), (x+.12,y+.23,1.03), deck)
+            if sea:
+                for z in (-1.14,-.58):
+                    m.box("zinc",(x-.09,y-.15,z-.09),(x+.09,y+.15,z+.09),deck)
         if sea:
             for y in (-8, 8):
                 x = edge(y, -1.)[0]

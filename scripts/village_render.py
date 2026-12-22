@@ -19,6 +19,10 @@ def palette() -> None:
     for name, color in (
         ("teak", "#804027"),
         ("stucco", "#f4c579"),
+        ("peach-limewash", "#e1a365"),
+        ("canvas-shadow", "#846d5c"),
+        ("towel-blue", "#2e9cbb"),
+        ("terrace-tile", "#df8a51"),
         ("ivory", "#fff2d7"),
         ("turquoise", "#008d8b"),
         ("aqua", "#58c4ca"),
@@ -159,6 +163,16 @@ def cabin(m: Model, style: int) -> None:
         palm(m, Random(style), Vector((-10, 10 if style == 1 else -10, 0)), 14, 0.27, 7, False)
 
 
+    for y in (-5.8, 5.8):
+        for offset in (-2.37, 2.37):
+            m.box(color, (8.37, y+offset-.39, 2.51), (8.62, y+offset+.39, 6.84))
+            for j in range(6):
+                z = 2.85+j*.62
+                m.beam("plaster-trim", (8.65, y+offset-.29, z),
+                       (8.65, y+offset+.29, z+.06), .083)
+    for y in (-8.6, -6.9, 6.9, 8.6):
+        m.beam("coping", (12.8, y, .085), (13.85, y, .085), .12)
+
 def coastal_house(m: Model) -> None:
     forecourt(m, "lawn")
     m.box("sandstone", (-8.3, -9.8, 0), (8.3, 9.8, 1.18))
@@ -209,6 +223,17 @@ def coastal_house(m: Model) -> None:
         flower_box(m, 10.9, side*7.25, 1.18, IDENTITY)
     palm(m, Random(2), Vector((-10, -10, 0)), 14, .27, 7, False)
 
+    for j in range(9):
+        x = -7.3+j*1.8
+        m.beam("teak", (x, 9.77, 8.76), (x, 10.42, 8.38), .2)
+    for y in (-8, 8):
+        m.frustum("blue", (10.48, y), 5.51, 6.16, .36, .39, 20)
+        m.frustum("lamp", (10.48, y), 5.25, 5.65, .28, .32, 20)
+    m.box("teak", (11.94, -1.47, 1.17), (12.58, 1.47, 1.27))
+    for j in range(5):
+        y = -1.22+j*.61
+        m.beam("plaster-trim", (12, y, 1.28), (12.48, y, 1.28), .08)
+
 def terrace_hotel(m: Model) -> None:
     hotel(m)
     for x in (4.7, 10.8):
@@ -230,6 +255,18 @@ def terrace_hotel(m: Model) -> None:
             m.beam("coping", (23.45, pos+u, 1.48), (24.26, pos+u, 1.48), .078)
 
 
+    for y in (-11.4, 5.4, 13.4):
+        x = 25.2
+        for side in (-1, 1):
+            m.box("hotel-jade", (x-.45, y+side*.78-.14, 1.44),
+                  (x+.45, y+side*.78+.14, 2.22))
+        for j in range(4):
+            pos = x-.62+j*.38
+            m.beam("deck", (pos, y-1.01, 2.24), (pos, y+1.01, 2.24), .27)
+        m.beam("deck", (x-.68, y-1.01, 3.02), (x-.68, y+1.01, 3.02), .35)
+        m.frustum("terrace-tile", (26.9, y+1.1), 1.44, 2.27, .55, .78, 20)
+        planting(m, 26.9, y+1.1, .83, 2.24)
+
 def park_palm(m: Model) -> None:
     palm(m, Random(1996), Vector((0, 0, 0)), 18, -0.32, 9, True, detailed=True)
     for i in range(7):
@@ -241,10 +278,13 @@ def park_palm(m: Model) -> None:
         planting(m, x, y, .9, .06)
 
 
+    for x, y, height in ((.63, 1.22, .29), (-.93, -.66, .24), (-1.73, .11, .3)):
+        sphere(m, "sandstone", (x, y, .15), (.38, .31, height), IDENTITY)
+
 def stalls(m: Model, style: int) -> None:
     forecourt(m)
     canopy = {3: "pink", 4: "golden", 5: "clay"}[style]
-    m.box("stucco", (-9, -10, 0), (6, 10, 3.7))
+    m.box("ivory" if style == 3 else "peach-limewash", (-9, -10, 0), (6, 10, 3.7))
     m.box("teak", (-10, -12, 3.7), (9.5, 12, 4.2))
     for j in range(-9, 10, 2):
         m.box(canopy, (6, j - 0.65, 0.2), (6.23, j + 0.65, 3.65))
@@ -329,6 +369,30 @@ def stalls(m: Model, style: int) -> None:
             m.frustum("glazed-ceramic", (8.35, y), 4.63, 4.74, .48, .45, 24)
 
 
+    for y in (-8.7, -5.8, 5.8, 8.7):
+        m.beam("painted-iron", (5.05, y, 8.93), (7.18, y, 7.48), .22)
+        m.frustum("bronze", (7.18, y), 7.03, 7.4, .5, .31, 16)
+        m.frustum("lamp", (7.18, y), 6.84, 7.04, .29, .37, 16)
+    if style == 3:
+        for y in (-.64, .0, .64):
+            m.frustum("ivory", (8.82, y), 5.7, 6.19, .22, .31, 16)
+            m.frustum("pink", (8.82, y), 6.16, 6.25, .31, .31, 16)
+        m.box("turquoise", (7.91, -1.06, 4.2), (9.45, 1.06, 5.7))
+        m.box("glazed-ceramic", (7.8, -1.21, 5.68), (9.54, 1.21, 5.81))
+    elif style == 4:
+        for x in (7.22, 7.9, 8.58):
+            m.frustum("grill-ember", (x, 4.7), 4.53, 4.65, .21, .25, 12)
+        for z in (13.55, 14.52):
+            m.box("roof-clay", (-5.97, -2.98, z), (-2.07, -2.75, z+.32))
+        m.box("painted-iron", (-5.76, -6.75, 16.41), (-2.24, -3.25, 16.5))
+    else:
+        for y in (-6.22, 5.91):
+            m.frustum("towel-blue", (10.68, y), 2.24, 2.55, .27, .33, 16)
+        for j in range(6):
+            y = -8.5+j*3.4
+            m.beam("ivory", (6.24, y-.8, 1.6), (6.24, y, 2.38), .14)
+            m.beam("ivory", (6.24, y, 2.38), (6.24, y+.8, 1.6), .14)
+
 def camp(m: Model) -> None:
     forecourt(m, "sand")
     palm(m, Random(82), Vector((-9, 9, 0)), 13, 0.32, 8, True)
@@ -372,6 +436,14 @@ def camp(m: Model) -> None:
     lantern(m, 4, -1, 0)
 
 
+    for x, y, paint in ((3.85, -6, "clay"), (9.12, 4.1, "turquoise")):
+        m.box(paint, (x-.55, y-.69, .28), (x+.55, y+.69, .64))
+        m.frustum(paint, (x+.47, y), .37, .62, .71, .71, 24)
+        m.beam("ivory", (x+.6, y-.68, .62), (x+.6, y+.68, .62), .08)
+    for side in (-1, 1):
+        m.beam("canvas-shadow", (8.44, 4, 7.9), (8.44, 4+side*2.4, 3.7), .11)
+        m.beam("straw", (8.49, 4+side*2.4, 3.7), (8.55, 4+side*3, .32), .14)
+
 def grill_pavilion(m: Model) -> None:
     forecourt(m, "lawn")
     pavilion(m)
@@ -397,6 +469,13 @@ def grill_pavilion(m: Model) -> None:
         m.frustum("ivory", (j+.56, 11.75), 2, 2.22, .53, .59, 20)
         m.frustum("coral", (j-.47, 12.15), 2, 2.57, .21, .16, 16)
     lantern(m, 11.5, 6.5, .16)
+
+    for n in range(6):
+        y = -7.30+n*.84
+        m.frustum("painted-iron", (12.28, y), 2.88, 3.05, .13, .13, 12)
+    for x in (8.13, 8.64):
+        m.beam("bronze", (x, -1.83, .35), (x, -1.83, 2.17), .15)
+    m.beam("teak", (8.04, -1.83, 2.17), (8.75, -1.83, 2.17), .24)
 
 def rental_bike(m: Model, x: float, y: float, angle: float, paint: str) -> None:
     turn = Matrix.Translation((x, y, .18)) @ Matrix.Rotation(angle, 4, "Z")
@@ -480,6 +559,14 @@ def bicycle_hire(m: Model) -> None:
         planting(m, x, 8.83, .8, .73)
 
 
+    m.box("painted-iron", (-.26, -9.82, 3.16), (.15, -8.85, 4.06))
+    for y in (-9.63, -9.40, -9.17):
+        m.beam("golden", (.17, y, 3.39), (.17, y, 3.82), .09)
+    for x in (-8.7, -7.1):
+        m.frustum("bike-alloy", (x, 6.58), .16, 1.54, .16, .16, 16)
+        m.frustum("coral", (x, 6.58), 1.5, 1.93, .28, .28, 16)
+        m.beam("bike-rubber", (x, 6.29, 1.95), (x, 6.87, 1.95), .14)
+
 def conservatory(m: Model) -> None:
     forecourt(m)
     m.box("coping", (-9, -11, 0), (9, 11, 1))
@@ -521,6 +608,19 @@ def conservatory(m: Model) -> None:
     m.beam("bronze", (8.5, 8.85, 6.18), (8.5, 8.85, .73), .22)
 
 
+    for y in (-7.75, -3.75, .25, 4.25, 8.25):
+        m.box("painted-iron", (8.01, y-.95, 2.15), (8.21, y+.95, 5.29))
+        for j in range(3):
+            pos = y-.63+j*.63
+            m.box("sky", (8.18, pos-.26, 2.38), (8.25, pos+.26, 5.03))
+            m.beam("aqua", (8.27, pos-.18, 3.26), (8.27, pos+.18, 3.78), .09)
+    m.beam("ivory", (8.26, -9.99, 3.23), (8.26, 10, 3.23), .11)
+    for x in (-5.75, 5.75):
+        m.box("painted-iron", (x-.53, 10.01, 7.82), (x+.53, 10.17, 9.6))
+        for j in range(4):
+            m.beam("ivory", (x-.42, 10.22, 8.04+j*.43),
+                   (x+.42, 10.22, 8.04+j*.43), .10)
+
 def terminal(m: Model) -> None:
     forecourt(m)
     m.box("ivory", (-8, -11, 0), (7, 11, 7))
@@ -556,6 +656,14 @@ def terminal(m: Model) -> None:
     m.beam("painted-iron", (-3.22, -9.89, 19.44), (-.82, -9.89, 19.44), .17)
     m.frustum("coral", (-2.02, -9.89), 19.74, 20.07, .19, .16, 16)
 
+
+    for y in (3.87, 5.43, 6.99):
+        m.box("turquoise", (8.7, y-.69, .03), (9.02, y+.69, .12))
+    for y in (4.62, 8.42):
+        m.box("painted-iron", (8.41, y-.15, .08), (8.71, y+.15, 1.03))
+    m.beam("bronze", (8.56, 4.62, 1.03), (8.56, 8.42, 1.03), .17)
+    for x in (-6.52, -4.98, 4.62):
+        m.beam("blue", (x, 11.03, 6.74), (x, 11.03, 7.67), .37)
 
 def lighthouse(m: Model) -> None:
     forecourt(m, "sandstone")
@@ -596,6 +704,15 @@ def lighthouse(m: Model) -> None:
     for x in (-5.3, -2.1, 1.1):
         m.box("coping", (x-.54, 6.38, .04), (x+.54, 8, .25))
 
+
+    for angle in (-.81, .81):
+        for i in range(1, 5):
+            z = 2.5+i*3.8
+            r = 6-.52*z/3.8
+            jamb = Matrix.Rotation(angle, 4, "Z")
+            m.box("plaster-trim", (r-.15, -.45, z-.82), (r+.13, .45, z+.32), jamb)
+            m.box("sea", (r+.12, -.26, z-.66), (r+.19, .26, z+.13), jamb)
+            m.beam("bronze", (r+.21, -.26, z-.33), (r+.21, .26, z-.33), .09, jamb)
 
 def waterworks(m: Model) -> None:
     forecourt(m)
@@ -654,6 +771,14 @@ def waterworks(m: Model) -> None:
         m.frustum("painted-iron", (x, 6.35), 1.18, 1.37, .73, .67, 16)
 
 
+    for z in (11.83, 14.51, 17.23):
+        m.frustum("painted-iron", (5, -6), z, z+.11, 6.04, 6.05, 64)
+    for z in (11.28, 17.8):
+        m.beam("plaster-trim", (4.1, .055, z), (6, .055, z), .2)
+    for y in (5.22, 6.3, 7.38, 8.46):
+        m.beam("painted-iron", (8.2, y, 0), (8.2, y, .85), .15)
+    m.beam("bronze", (8.2, 5.22, .85), (8.2, 8.46, .85), .19)
+
 def powerhouse(m: Model) -> None:
     forecourt(m)
     m.box("limestone", (-8, -11, 0), (8, 11, 8.5))
@@ -692,6 +817,14 @@ def powerhouse(m: Model) -> None:
     m.beam("painted-iron", (-5.16, 11.66, 1.15), (-.48, 11.66, 1.15), .38)
 
 
+    m.box("painted-iron", (8.01, -1.64, .05), (8.23, 1.64, 4.69))
+    m.box("blue", (8.22, -1.39, .18), (8.37, 1.39, 4.4))
+    m.beam("ivory", (8.41, 0, .27), (8.41, 0, 4.43), .13)
+    for j in range(4):
+        z = 3.21+j*.25
+        m.beam("painted-iron", (8.41, -.91, z), (8.41, -.23, z), .11)
+        m.beam("painted-iron", (8.41, .23, z), (8.41, .91, z), .11)
+
 def building_site(m: Model) -> None:
     site(m, 2)
     m.box("plaster-trim", (-4.74, -4.8, 1.21), (1.18, -1.7, 1.47))
@@ -711,6 +844,11 @@ def building_site(m: Model) -> None:
         m.beam("coral", (x-.31, y, .98), (x+.31, y, .98), .13)
 
 
+    m.box("deck", (-9.91, 9.6, 1.68), (-6.1, 9.86, 3.71))
+    m.box("shadow", (-9.73, 9.86, 1.88), (-6.32, 9.95, 3.49))
+    for x in (-9.0, -8.2, -7.4):
+        m.beam("golden", (x-.23, 9.96, 2.05), (x+.37, 9.96, 3.23), .17)
+
 def model_for(m: Model, slot: int) -> None:
     if slot == 0:
         camp(m)
@@ -724,11 +862,24 @@ def model_for(m: Model, slot: int) -> None:
         forecourt(m, "lawn")
         tennis(m, -9, -12, 17, 24, "clay")
         umbrella(m, -11, -8, "turquoise")
+        m.box("deck", (10.02, -8.6, .89), (11.34, -2.52, 1.13))
+        for y in (-8.24, -2.88):
+            m.box("painted-iron", (10.2, y-.21, 0), (11.16, y+.21, .94))
+        for y in (-7.3, -6.59, -5.9):
+            sphere(m, "golden", (10.62, y, 1.28), (.21, .21, .21), IDENTITY)
+        m.beam("teak", (11.28, -8.65, 1.83), (11.28, -2.48, 1.83), .33)
     elif slot == 7:
         forecourt(m)
         pool(m, -10, -11, 16, 22, 3)
         for y in (-7, 5):
             umbrella(m, 8.7, y, "coral")
+        for y in (-3.8, -.1, 3.6):
+            for x in (9.75, 12.54):
+                m.beam("painted-iron", (x, y-.48, .24), (x, y+.48, .24), .2)
+                for dy in (-.39, .39):
+                    m.beam("painted-iron", (x, y+dy, .24), (x, y+dy, .84), .14)
+            m.beam("ivory", (9.35, y, 1.09), (12.83, y, .81), 1.28, depth=.17)
+            m.beam("towel-blue", (9.76, y, 1.14), (10.94, y, 1.06), 1.16, depth=.12)
     elif slot == 8:
         grill_pavilion(m)
     elif slot == 9:
@@ -736,6 +887,17 @@ def model_for(m: Model, slot: int) -> None:
         for y in (-7, 7):
             flower_box(m, 11, y, 0, IDENTITY)
             lantern(m, 11, y * 0.54, 0)
+        for x in (-6.65, 6.65):
+            m.frustum("bronze", (x, 6.1), .47, 1.71, .58, .25, 16)
+            m.frustum("deck", (x, 6.1), 1.66, 1.95, 1.45, 1.45, 32)
+            m.frustum("glazed-ceramic", (x+.3, 5.88), 1.95, 2.23, .41, .45, 16)
+            m.frustum("aqua", (x-.42, 6.45), 1.95, 2.53, .27, .28, 16)
+        for turn in (0, pi/2):
+            face = Matrix.Rotation(turn, 4, "Z")
+            for y in (-6, 0, 6):
+                m.frustum("bronze", (9.96, y), 5.1, 5.99, .09, .09, 12, face)
+                m.frustum("lamp", (9.96, y), 4.66, 5.14, .25, .33, 16, face)
+                m.frustum("bronze", (9.96, y), 5.05, 5.29, .4, .09, 16, face)
     elif slot == 10:
         bicycle_hire(m)
     elif slot == 11:

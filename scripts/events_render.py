@@ -53,7 +53,10 @@ def event_paints() -> None:
         "violet": "#793d96",
         "plum": "#392658",
         "lime": "#cbe15a",
-        "court": "#286e9c",
+        "court": "#2b805e",
+        "seat-green": "#258059",
+        "raceway": "#50a7d2",
+        "violet-paving": "#892384",
         "court-edge": "#428f78",
         "court-sand": "#d9aa6e",
         "copperdark": "#242f36",
@@ -82,7 +85,11 @@ def stand(m: Model, x: float, a: float, b: float, rows: int, color: str, density
     """Bleachers climb away from the field, with aisle gaps and colored crowd dots."""
     for row in range(rows):
         edge, high = x + pitch * row, .65 + 1.26 * (row + 1)
-        m.box("paving", (edge, a, .10), (edge + pitch, b, high), frame)
+        m.box("cobalt", (edge, a, .10), (edge + pitch, b, high), frame)
+        m.box("paving", (edge, a+.15, high-.22), (edge + pitch, b-.15, high), frame)
+        for end in (a, b):
+            m.box("raceway", (edge, end-.17, high-.55),
+                  (edge+pitch, end+.17, high+.15), frame)
         m.box("ivory", (edge, a, high-.16), (edge+.24, b, high+.05), frame)
         if row % 2 == 0:
             m.box("navy", (edge+.73, a+.2, high), (edge+pitch-.19, b-.2, high+.09), frame)
@@ -108,14 +115,18 @@ def event_stand(m: Model, start: float, a: float, b: float, cloth: str, occupied
                 rng: Random, frame: Matrix) -> None:
     """Give the small outdoor stands a clear stepped profile at map scale."""
     pitch = 2.30
-    rise = 1.98
-    rows = 4
+    rise = 2.08
+    rows = 5
     seats = max(2, int((b-a-1) / 2.05))
     for row in range(rows):
         front = start + pitch * row
         top = 1.18 + rise * row
         m.box("navy", (front, a, .04), (front+pitch, b, top), frame)
-        m.box("cobalt", (front, a-.08, top-.86), (front+pitch, b+.08, top-.23), frame)
+        m.box("cobalt", (front, a-.08, .12), (front+pitch, b+.08, top-.18), frame)
+        for end in (a, b):
+            m.box("raceway", (front-.04, end-.25, top-.36),
+                  (front+pitch+.04, end+.25, top+.15), frame)
+            m.beam("ivory", (front, end, top+.18), (front, end, top+1.14), .16, frame)
         m.box("silver", (front-.07, a-.08, top-.20), (front+.43, b+.08, top+.08), frame)
         for i in range(seats):
             y = a + .98 + i * (b-a-1.95) / (seats-1)
@@ -138,6 +149,8 @@ def event_stand(m: Model, start: float, a: float, b: float, cloth: str, occupied
     rear = start + pitch * rows - .06
     height = 1.18 + rise * (rows-1)
     m.box("cobalt", (rear-.17, a-.10, height-.73), (rear+.12, b+.10, height+.53), frame)
+    for y in range(int(a)+2, int(b)-1, 4):
+        m.box("raceway", (rear+.09, y-.19, .25), (rear+.18, y+.19, height-.79), frame)
     m.beam("silver", (rear, a, height+1.05), (rear, b, height+1.05), .27, frame)
     for i in range(max(3, int((b-a)/4))):
         y = a + i * (b-a) / (max(3, int((b-a)/4))-1)
@@ -200,7 +213,17 @@ def stadium(m: Model, championship: bool) -> None:
     rng = Random(111)
     site(m, 48, 48, "paving")
     m.box("court-edge", (-25, -33, 0), (25, 33, .13))
-    tennis(m, -21, -31, 42, 62, "clay" if championship else "court")
+    tennis(m, -21, -31, 42, 62, "court")
+    for x in (-39, 39):
+        for y in (-39, 39):
+            m.box("seat-green", (x-7, y-6, .01), (x+7, y+6, .09))
+            for dx in (-5.6, 5.6):
+                m.beam("ivory", (x+dx, y-4.45, .1), (x+dx, y+4.45, .1), .18)
+            for dy in (-4.45, 0, 4.45):
+                m.beam("ivory", (x-5.6, y+dy, .1), (x+5.6, y+dy, .1), .18)
+            for dx in (-6.7, 6.7):
+                for dy in (-5.6, 5.6):
+                    m.frustum("silver", (x+dx, y+dy), .10, 1.13, .14, .13, 8)
     for x in (-23, 23):
         for y in (-29, 29):
             m.box("ivory", (x-.38, y-.38, .13), (x+.38, y+.38, .24))
@@ -212,12 +235,12 @@ def stadium(m: Model, championship: bool) -> None:
         ranges = ((-31, -5), (5, 31)) if front and not baseline else ((-31, 31),)
         for a, b in ranges:
             stand(m, x, a, b, (2 if baseline else 3) if front else (3 if baseline else 6),
-                  ("coral" if championship else "cobalt") if side % 2 else "aqua",
+                  "aqua" if championship else "seat-green",
                   .77 if championship else 0.0, rng, frame)
         if not front:
             roof_x = 42 if baseline else 40
             for y in (-18, 18):
-                tent(m, roof_x, y, 4.65 if baseline else 7.8, 12.4, 15.5 if baseline else 18.1,
+                tent(m, roof_x, y, 4.65 if baseline else 7.8, 10.4, 11.0 if baseline else 14.2,
                      "ivory" if baseline else ("coral" if championship else "aqua"), frame)
             if championship:
                 large_flag(m, 44, -29, 24.5, "coral" if baseline else "aqua", frame)
@@ -227,7 +250,7 @@ def stadium(m: Model, championship: bool) -> None:
                 m.box("navy", (x-1.4, y-2.9, .15), (x-1.1, y+2.9, 1.39), frame)
                 m.box("lemon", (x-1.45, y-1.95, .74), (x-1.39, y+1.95, .94), frame)
     for x, y in ((-37, -37), (-37, 38), (37, -38), (37, 38)):
-        spotlights(m, x, y, 24)
+        spotlights(m, x, y, 18.5)
     for x, y in ((-42, -40), (41, 41), (-42, 42), (42, -42)):
         umbrella(m, x, y, "coral" if championship else "aqua")
         m.frustum("teak", (x, y), .05, 1.48, 1.44, 1.72, 16)
@@ -300,17 +323,17 @@ def beach(m: Model, surfing: bool) -> None:
                       ("coral", "lemon", "violet", "coral", "cobalt")[n], True)
         for n, x in enumerate((-20, -13, -6, 1, 8, 15, 22)):
             surfboard(m, x, 2, pi/2 + (n-3)*.06, ("violet", "aqua", "coral", "lemon")[n%4])
-        tent(m, 35, -3.8, 5.6, 5.4, 8.2, "coral")
-        m.box("deck", (25.5, -11.7, .02), (43, 3.1, .58))
+        tent(m, 38, 2.7, 5.0, 4.8, 8.2, "coral")
+        m.box("deck", (30.5, -3.35, .02), (44, 8, .58))
         for i in range(12):
-            x = 26.2+i*1.37
-            m.beam("teak", (x, -11.65, .58), (x, 3.04, .58), .1)
-        for step, x in zip((1, 2.1, 1.36), (31, 34.1, 37.2)):
+            x = 31.0+i*1.13
+            m.beam("teak", (x, -3.29, .58), (x, 7.94, .58), .1)
+        for step, x in zip((1, 2.1, 1.36), (33, 36.1, 39.2)):
             m.box("aqua", (x-1.5, -3, .58), (x+1.5, .58, .62+step))
             m.box("ivory", (x-1.44, -2.92, .62+step), (x+1.44, .50, .80+step))
-        for x in (-43, 43.5):
-            large_flag(m, x, -10, 12, "lemon" if x < 0 else "aqua")
-        palm(m, rng, Vector((-38, -7.5, 0)), 10.15, .10, 5.55, False, detailed=True)
+        for x in (-44.8, 44.8):
+            large_flag(m, x, -11, 12, "lemon" if x < 0 else "aqua")
+        palm(m, rng, Vector((-43, 1.5, 0)), 10.15, .10, 5.55, False, detailed=True)
     else:
         # The volleyball court uses the same net mesh, rotated into the long sand pad.
         site_parts = set(m.parts)
@@ -323,12 +346,19 @@ def beach(m: Model, surfing: bool) -> None:
         # The sand pad and painted lines are distinct materials in the tennis helper.
         for x in (-39, 39):
             tent(m, x, 5.75, 5.6, 4.0, 6.7, "aqua" if x < 0 else "coral")
-            umbrella(m, x+1.1, -5.5, "lemon" if x < 0 else "coral")
+            umbrella(m, x+1.1, .5, "lemon" if x < 0 else "coral")
         for x in (-32, 32):
             large_flag(m, -13.1, x, 11.6, "coral" if x < 0 else "aqua", facing)
-    for a, b in ((-30, -3.1), (1.4, 24.3)) if surfing else ((-34, -2.1), (2.1, 34)):
-        event_stand(m, 6.35, a, b, "aqua" if surfing else "court-edge", surfing, rng, facing)
-    pennants(m, (-41, -14.6), (41, -14.6), 8.9, ("coral", "lemon", "aqua", "ivory"))
+    for a, b in ((-42, -15.3), (-13.1, 13.1), (15.3, 42)):
+        event_stand(m, 3.50, a, b, "aqua" if surfing else "seat-green", surfing, rng, facing)
+    for aisle in (-14.2, 14.2):
+        for row in range(5):
+            x = 3.50 + row*2.30
+            m.box("raceway", (x, aisle-1.07, .06),
+                  (x+2.30, aisle+1.07, 1.08+row*2.08), facing)
+            m.beam("ivory", (x+.04, aisle-.99, 1.09+row*2.08),
+                   (x+.04, aisle+.99, 1.09+row*2.08), .13, facing)
+    pennants(m, (-43, -15.3), (43, -15.3), 11.6, ("coral", "lemon", "aqua", "ivory"))
     for x in (-44, 44):
         m.frustum("teak", (x, -13), .05, 1.5, .95, .73, 12)
 
@@ -346,6 +376,7 @@ def crown(m: Model, x: float, z: float) -> None:
 def runway(m: Model, pageant: bool) -> None:
     rng = Random(123 if pageant else 121)
     site(m, 32, 16, "paving")
+    m.box("violet-paving", (10.5, -14.6, .01), (30.7, 14.6, .15))
     trim, carpet, backdrop = ("gold", "violet", "plum") if pageant else ("silver", "rose", "navy")
     m.box("navy", (-29, -11.3, .04), (-16, 11.3, 2.4))
     m.box("navy", (-16, -3.95, .04), (19, 3.95, 2.4))
@@ -353,7 +384,17 @@ def runway(m: Model, pageant: bool) -> None:
     m.box(carpet, (-28.9, -11.15, 2.39), (-16, 11.15, 2.55))
     m.box(carpet, (-16, -3.7, 2.39), (19, 3.7, 2.55))
     m.frustum(trim, (22.4, 0), 2.38, 2.53, 6.54, 6.54, 32)
-    m.frustum(carpet, (22.4, 0), 2.52, 2.58, 6.17, 6.17, 32)
+    m.frustum("raceway", (22.4, 0), 2.52, 2.58, 6.17, 6.17, 32)
+    m.frustum("silver", (22.4, 0), 2.58, 2.62, 5.60, 5.60, 32)
+    m.frustum("raceway", (22.4, 0), 2.62, 2.65, 5.42, 5.42, 32)
+    for i in range(16):
+        angle = tau*i/16
+        x, y = 22.4+5.86*cos(angle), 5.86*sin(angle)
+        m.frustum("stage-light", (x, y), 2.58, 2.73, .15, .14, 8)
+    for x, y in ((16.5, -11.6), (26.9, 11.6), (27.8, -10.1)):
+        m.frustum("gold", (x, y), .14, 6.9, .27, .16, 10)
+        m.frustum("navy", (x, y), 6.8, 7.36, .52, .45, 10)
+        m.frustum("stage-light", (x, y), 7.13, 7.57, .36, .34, 10)
     for y in (-3.97, 3.97):
         m.beam(trim, (-15.9, y, 2.41), (19, y, 2.41), .38)
         for i in range(11):
@@ -391,7 +432,7 @@ def runway(m: Model, pageant: bool) -> None:
             m.beam("stage-light", (-24, y+sign*2.5, 2.52), (-24, y+sign*.8, 10.8), .30)
     for angle in (pi/2, -pi/2):
         frame = turn(angle)
-        event_stand(m, 6.28, -15.5, 15.5, "violet" if pageant else "cobalt", pageant, rng, frame)
+        event_stand(m, 4.18, -19.9, 12.5, "violet" if pageant else "seat-green", pageant, rng, frame)
         u = frame @ Vector((12.88, 19.3, 0))
         umbrella(m, u.x, u.y, "violet" if pageant else "rose")
 

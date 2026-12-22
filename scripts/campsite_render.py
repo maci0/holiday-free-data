@@ -27,11 +27,11 @@ def finishes() -> None:
         ("leaf-olive", "#718138", .50, .81), ("leaf-green", "#58763c", .48, .78),
         ("leaf-lime", "#adad52", .48, .77), ("heather", "#c08b91", .38, .69),
         ("wildflower", "#e5ce65", .40, .69), ("stone", "#a3997a", .43, .83),
-        ("canvas-gold", "#f0b42e", .29, .77), ("canvas-ochre", "#bf741e", .38, .77),
-        ("canvas-blue", "#52a5d9", .33, .70), ("canvas-navy", "#1b567e", .40, .75),
-        ("canvas-foam", "#77d6c9", .33, .67), ("canvas-teal", "#258885", .32, .71),
-        ("canvas-purple", "#8955ac", .29, .68), ("canvas-lilac", "#b684d2", .36, .69),
-        ("webbing", "#e5d7b0", .31, .78), ("dark-mesh", "#2b3731", .40, .87),
+        ("canvas-gold", "#ffdb26", .29, .77), ("canvas-ochre", "#dd641f", .38, .77),
+        ("canvas-blue", "#249fe9", .33, .70), ("canvas-navy", "#174482", .40, .75),
+        ("canvas-foam", "#abf5d5", .33, .67), ("canvas-teal", "#12aaa7", .32, .71),
+        ("canvas-purple", "#9525d9", .29, .68), ("canvas-lilac", "#e189ff", .36, .69),
+        ("webbing", "#fff1c7", .31, .78), ("dark-mesh", "#2b3731", .40, .87),
         ("metal-peg", "#9f9073", .31, .54), ("pole", "#a98454", .48, .78),
         ("coolbox", "#da4c35", .23, .57), ("coolbox-top", "#eae0c4", .23, .53),
         ("rolled-mat", "#ae6447", .39, .75), ("basket", "#bc8554", .28, .72),
@@ -50,11 +50,11 @@ def finishes() -> None:
     assert tree is not None
     color = next(node for node in tree.nodes if node.type == "VALTORGB")
     assert isinstance(color, bpy.types.ShaderNodeValToRGB) and color.color_ramp
-    color.color_ramp.elements[0].color = linear("#5c582d")
+    color.color_ramp.elements[0].color = linear("#46552b")
     color.color_ramp.elements[0].position = .29
-    color.color_ramp.elements.new(.47).color = linear("#557621")
-    color.color_ramp.elements[1].color = linear("#81a13e")
+    color.color_ramp.elements[1].color = linear("#9db849")
     color.color_ramp.elements[1].position = .74
+    color.color_ramp.elements.new(.47).color = linear("#639134")
 
 
 def place(x: float, y: float, angle: float = 0) -> Matrix:
@@ -99,7 +99,11 @@ def ridge(model: Model, m: Matrix, length: float, width: float, height: float, b
         surface(model, body, fly, m)
         for u in (0, .30, .70, 1):
             cord(model, "webbing", [fly(u, j / 20) for j in range(21)], .077, m)
-        cord(model, wall, [fly(j / 24, 1) for j in range(25)], .15, m)
+        cord(model, wall, [fly(j / 24, 1) for j in range(25)], .19, m)
+        cord(model, "webbing", [fly(j / 24, .91) for j in range(25)], .092, m)
+        for u in (.30, .70):
+            x, y, z = fly(u, .99)
+            model.beam(wall, (x, y, z-.24), (x, y, z+.18), .19, m)
         for u in (0, 1):
             x, y, z = fly(u, .98)
             tie(model, (x, y, z), (x + (u * 2 - 1) * .84, y + side * .78, .13), m)
@@ -120,6 +124,8 @@ def ridge(model: Model, m: Matrix, length: float, width: float, height: float, b
         # Roll the doorway fabric back from the dark interior.
         model.beam(body, (nose+.02, side*width*.58, .24),
                    (nose+.08, side*width*.18, height*.55), .30, m)
+    for y in (-door_width*.67, door_width*.67):
+        model.beam("webbing", (nose+.07, y, .33), (nose+.07, y, .67), .076, m)
     model.beam("pole", (nose+.11, 0, .04), (nose+.11, 0, height+.33), .133, m)
     model.beam("pole", (tail-.11, 0, .04), (tail-.11, 0, height+.24), .133, m)
     tie(model, (nose+.14, 0, height+.19), (nose+1.56, -.09, .13), m)
@@ -139,6 +145,7 @@ def dome(model: Model, m: Matrix, radius: float, height: float) -> None:
         mat = "canvas-teal" if i % 4 in (0, 3) else "canvas-foam"
         surface(model, mat, panel, m)
         cord(model, "webbing", [panel(j / 24, 0) for j in range(25)], .123, m)
+        cord(model, "canvas-navy", [panel(.985, j / 16) for j in range(17)], .18, m)
     for a in (pi / 4, 3 * pi / 4, 5 * pi / 4, 7 * pi / 4):
         x, y, _ = shell(pi / 2, a)
         tie(model, (x*.92, y*.92, height*.44), (x*1.26, y*1.26, .15), m)
@@ -150,6 +157,9 @@ def dome(model: Model, m: Matrix, radius: float, height: float) -> None:
     center: Point = (radius*1.154, 0, .17)
     model.solid("dark-mesh", [center, *frame], [(0, i, i+1) for i in range(1, len(frame))], m, True)
     cord(model, "webbing", frame, .18, m)
+    model.beam("canvas-teal", frame[0], frame[-1], .21, m)
+    model.beam("webbing", (radius*1.16, 0, .27), (radius*1.16, 0, height*.66), .096, m)
+    model.beam("coolbox-top", (radius*1.17, 0, height*.39), (radius*1.17, .15, height*.34), .10, m)
 
     # The shallow vestibule projects in front of the separate screened inner door.
     def awning(u: float, v: float) -> Point:
@@ -177,6 +187,9 @@ def bell_tent(model: Model, m: Matrix, radius: float, height: float, phase: floa
         surface(model, cloth, panel, m)
         cord(model, "webbing", [panel(j/24, 0) for j in range(25)], .101, m)
         cord(model, "canvas-purple", [panel(1, j/12) for j in range(13)], .19, m)
+        cord(model, "webbing", [panel(.88, j/12) for j in range(13)], .12, m)
+        for v in (.14, .86):
+            cord(model, "canvas-lilac", [panel(u, v) for u in (.89, .92, .95, .98)], .087, m)
         x, y, _ = skin(1, start)
         tie(model, skin(.91, start), (x*1.14, y*1.14, .14), m)
     for i in range(3):
@@ -238,6 +251,10 @@ def picnic(model: Model, x: float, y: float, angle: float) -> None:
     model.box("coolbox", (-1.14,-.76,0), (1.14,.76,1.29), m)
     model.box("coolbox-top", (-1.23,-.84,1.28), (1.23,.84,1.55), m)
     model.beam("dark-mesh", (-.52,-.80,.98), (.52,-.80,.98), .158, m)
+    for x in (-.83, .83):
+        model.box("metal-peg", (x-.13, -.86, 1.10), (x+.13, -.73, 1.43), m)
+    for x in (-.82, -.41, 0, .41, .82):
+        model.beam("coolbox", (x, -.766, .17), (x, -.784, .69), .075, m)
     roll = m @ Matrix.Translation((-.12, -1.80, .33)) @ Matrix.Rotation(pi/2,4,"Y")
     model.frustum("rolled-mat", (0,0), -1.14, 1.14, .31, .31, 18, roll)
     for z in (-.70,.70):

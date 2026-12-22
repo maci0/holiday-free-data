@@ -181,6 +181,22 @@ def rental(m: Model, luxury: bool) -> None:
                   13.5, y, angle=(-1)**i*.14, scale=1.26)
         m.box("ivory", (21.65, y-2.75, 0), (22.12, y+2.75, .35))
         m.frustum("gold", (23.4, y-3.8), 0, 1.25, .24, .22, 12)
+    for y in (-15.6, -5.2, 5.2, 15.6):
+        for stripe in (-.32, .32):
+            m.box(trim, (22.25, y+stripe-.07, .03), (24.3, y+stripe+.07, .07))
+        m.box("night", (3.92, y-.49, .24), (4.48, y+.49, 1.27))
+        m.box("chrome", (4.48, y-.38, .62), (4.55, y+.38, 1.19))
+        m.box(trim, (4.54, y-.22, .79), (4.59, y+.22, 1.05))
+    if luxury:
+        m.frustum("night", (-7.8, 0), 13.6, 18.7, 4.7, 3.84, 8)
+        m.frustum("orchid", (-7.8, 0), 16.45, 18.26, 4.28, 4, 8)
+        for z in (16.45, 18.27):
+            m.frustum("white", (-7.8, 0), z, z+.19, 4.2, 4.1, 8)
+        m.frustum("chrome", (-7.8, 0), 18.7, 19.2, 3.83, 3.36, 8)
+    else:
+        for x, y in ((-19, 23.8), (1.4, 23.8)):
+            m.frustum("papaya", (x, y), 0, .68, 1.42, 1.32, 12)
+            m.frustum("fern", (x, y), .67, .75, 1.25, 1.19, 12)
     for i, x in enumerate((-20, .8, 19.5)):
         palm_at(m, x, 23, 10+2*i, 50+i)
     m.box("night", (3.54, -8.8, 9.2), (4.1, 8.8, 11.35))
@@ -249,6 +265,13 @@ def depot(m: Model) -> None:
         x, v = rng.uniform(10, 22), y+rng.uniform(-3.3, 3.3)
         item = frame(x, v, 1.7, rng.uniform(0, tau))
         m.taper("coping", (-.66, -.50, 0), (.68, .64, rng.uniform(.58, 2.5)), (.70, .80), item)
+    for x in (9.5, 12.7, 15.9, 19.1, 22.6):
+        for side in (-1, 1):
+            m.box("petrol", (x-.19, y+side*4.18-.14, 1.6), (x+.19, y+side*4.18+.14, 4.95))
+    for y_mark in (-19, 18):
+        for i in range(9):
+            x = -1.4+i*.59
+            m.beam("citrine", (x, y_mark-.41, .06), (x+.36, y_mark+.41, .06), .23, depth=.05)
     m.beam("white", (23.18, y-3.4, 3.45), (23.18, y+3.4, 3.45), .30)
     for angle in (0, tau/3, 2*tau/3):
         turn = frame(-8, 0, 15.25, angle)
@@ -274,6 +297,14 @@ def station(m: Model) -> None:
             m.frustum("ivory", (x, y), 3.6, 6.45, .48, .36, 24)
             m.beam("chrome", (x, y, 6.6), (22.6, y, 7.19), .12)
         m.beam("graphite", (22.6, y, .1), (22.6, y, 8), .55)
+    for x, y in ((8.5, .8), (8.5, 10), (8.5, 19.8)):
+        for z in (.31, .79, 1.27, 1.75, 2.23):
+            m.frustum("clay", (x, y), z, z+.27, .92, .8, 20)
+        m.frustum("chrome", (x, y), 2.5, 3.2, .33, .24, 16)
+    for y in (1, 10, 20):
+        for x in (12.2, 17.5):
+            for z in (4.1, 4.7, 5.3, 5.9):
+                m.frustum("clay", (x, y), z, z+.13, .65, .64, 16)
     for i in range(-22, 23, 4):
         m.beam("chrome", (25, i, 0), (25, i, 3.25), .27)
     for z in (1.3, 2.67):
@@ -295,6 +326,13 @@ def sewage(m: Model) -> None:
         for v in range(-5, 6, 2):
             for x in (14.2, 18.5):
                 sphere(m, "foam", (x+.17*cos(v*3), y+v, 4.04), (.28, .6, .15), IDENTITY)
+        for j in range(9):
+            v = y-5+j*1.25
+            m.beam("chrome", (10.7, v, 4.19), (13.05, v, 4.19), .15)
+        for x in (12.06, 20.32):
+            for v in (y-6.48, y+6.48):
+                m.frustum("ivory", (x, v), 4.34, 5.3, .11, .10, 10)
+        m.beam("citrine", (12.06, y+6.48, 5.24), (20.32, y+6.48, 5.24), .15)
     for x in (-21, 4, 23.5):
         m.beam("surfblue", (x, -24, 2.2), (x, 24, 2.2), .69)
         for y in range(-22, 23, 8):
@@ -318,13 +356,22 @@ def dining(m: Model) -> None:
                    .88, depth=.26)
             m.box("ivory" if i%2 else "canvas-red",
                   (7.84, stripe-.435, 7.78), (8.14, stripe+.435, 8.68))
-    hip_roof(m, -10.9, 0, 13.8, 22.7, 15.01, 7.68, "clay")
-    hip_roof(m, -5.7, 0, 8.8, 9.3, 19.55, 8.8, "papaya")
+    hip_roof(m, -10.9, 0, 13.8, 22.7, 15.01, 5.5, "coping")
+    hip_roof(m, -5.7, 0, 8.8, 9.3, 19.55, 8.8, "clay")
     m.frustum("gold", (-5.7, 0), 28.28, 30.25, .35, .085, 24)
     for y in (-20.5, -7.4, 7.4, 20.5):
         m.frustum("white", (7.75, y), .7, 8.78, .58, .44, 24)
         for z in (.73, 1.17, 7.98):
             m.frustum("coping", (7.75, y), z, z+.4, .73, .65, 24)
+    for y in (-20.7, -7.1, 7.1, 20.7):
+        m.box("ivory", (1.25, y-.56, .3), (1.9, y+.56, 14.88))
+        for z in (.36, 1.02, 13.5, 14.2):
+            m.box("white", (1.21, y-.72, z), (2, y+.72, z+.33))
+    for z in (1.28, 13.7, 14.75):
+        m.box("ivory", (1.25, -21.35, z), (1.91, 21.35, z+.35))
+    for y in (-20, 20):
+        m.beam("gold", (1.6, y, 14.82), (1.6, y, 18.2), .18)
+        m.box("citrine", (1.5, y, 17), (1.7, y+1.52, 18.03))
     deck(m, 13.9, 0, 24, 46, .69)
     for x, y in ((13, -14), (20, -6), (13, 1), (20, 10), (13, 17)):
         place(lambda part: table(part, 0, 0), x, y, .72, .35, 1.05)
@@ -360,8 +407,17 @@ def pavilion(m: Model, x: float, y: float, size: float, height: float, roof: str
 
 
 def marine_club(m: Model) -> None:
-    plot(m, 39, "sandbank")
+    plot(m, 39, "turf")
     lagoon(m, 9, 5.5, 25, 28, "lagoon-water")
+    for j in range(35):
+        a = tau*j/35
+        x, y = 9+28*cos(a), 5.5+30.3*sin(a)
+        if abs(x) < 36 and abs(y) < 36 and x > -12:
+            m.taper("sandbank", (x-.74, y-.58, .02), (x+.74, y+.58, .15), (.88, .93))
+    for y in (-15, 4, 24):
+        for x in (-10.2, -5.2, -.2, 4.8):
+            m.frustum("chrome", (x, y-1.17), 1.1, 1.35, .25, .22, 12)
+            m.beam("chrome", (x-.38, y-1.17, 1.32), (x+.38, y-1.17, 1.32), .14)
     for i in range(16):
         y = -21+i*3.6
         m.box("deck", (-20.5, y, .71), (-12.1, y+3.5, .94))
@@ -415,6 +471,13 @@ def jungle_club(m: Model) -> None:
                 m.beam("teak", (x+u*size, y+v*size, 0), (x+u*size, y+v*size, height+.05), .88)
                 m.beam("bark", (x+u*size, y+v*size, floor-4.7), (x, y+v*size, floor-.45), .33)
         deck(m, x, y, size*2, size*2, floor)
+        for side_y in (-.88, .88):
+            for j in range(7):
+                rail_x = x+(j-3)*size*.28
+                m.beam("teak", (rail_x, y+size*side_y, floor-.03),
+                       (rail_x, y+size*side_y, floor+1.4), .2)
+            m.beam("gold", (x-size*.88, y+size*side_y, floor+1.4),
+                   (x+size*.88, y+size*side_y, floor+1.4), .2)
         m.box("stucco", (x-size*.82, y-size*.82, floor), (x+size*.82, y+size*.82, height))
         glazing(m, x+size*.82, y, floor+.77, size*1.37, 4.8, 5, "teak")
         glazing(m, y+size*.82, -x, floor+.77, size*1.36, 4.8, 5, "teak", frame(0, 0, angle=pi/2))
@@ -434,7 +497,7 @@ def jungle_club(m: Model) -> None:
         m.box("deck", (x-.44, -10.8, z-.12), (x+.44, -5.57, z+.13))
         for y in (-10.77, -5.62):
             m.beam("teak", (x-.46, y, z+1.43), (x+.48, y, z+.94), .14)
-    lagoon(m, 22, 14, 9.5, 13, "pond-water", "rubble")
+    lagoon(m, 22, 14, 9.5, 13, "lagoon-water", "rubble")
     rng = Random(67)
     for i in range(37):
         x, y = rng.uniform(14, 30), rng.uniform(3, 25)
@@ -462,6 +525,12 @@ def mall(m: Model) -> None:
             m.box("coping", (x-w/2, y+r-.18, 17.46), (x+w/2, y+r+.18, 17.62))
             for z in (2, 8):
                 glazing(m, x+w/2, y+r, z, 2.95, 4.25, 2, color, pane="mall-pane")
+        for j in range(8):
+            r = (j-3.5)*3.53
+            m.box("gold", (x+w/2+.3, y+r-.14, 1.5), (x+w/2+.78, y+r+.14, 14.21))
+            m.box(color, (x+w/2+.24, y+r-.32, .3), (x+w/2+.81, y+r+.32, 1.55))
+        for z in (.64, 7.1, 13):
+            m.box("petrol", (x+w/2, y-13.5, z), (x+w/2+.43, y+13.5, z+.31))
         for d in (-1, 1):
             m.box("white", (x+w/2+.1, y+14.45*d-.2, 0), (x+w/2+.72, y+14.45*d+.2, 16.4))
         for u in (-1, 1):
@@ -528,6 +597,16 @@ def zoo(m: Model) -> None:
     place(lambda part: lion(part, -.45), 19.5, -10.3, .41, -.7, 1.00)
     place(lambda part: lion(part, .23), 26, -22.3, .41, -.52, .66)
     pavilion(m, 22, 19, 8, 10.8, "papaya")
+    for x, y, height in ((-9, -28, 2.85), (-11, 28, 10.3), (28, -10, 4.29)):
+        m.frustum("bark", (x, y), .21, height, .36, .3, 12)
+        m.beam("teak", (x-.94, y, height), (x+.94, y, height), .24)
+        for j in range(5):
+            v = (j-2)*.31
+            m.beam("straw", (x+v, y-.24, height-.63), (x+v, y-.24, height+.27), .16)
+    for x, y in ((9, 8.5), (13.4, 9.6), (20.7, 10.4)):
+        m.box("teak", (x-.95, y-.39, .47), (x+.95, y+.39, .66))
+        for u in (-.62, .62):
+            m.beam("graphite", (x+u, y, .15), (x+u, y, .49), .18)
     for y in (11.5, 26.5):
         for x in (15, 29):
             planting(m, x, y, 1.75, .16)
@@ -597,12 +676,21 @@ def flume(m: Model, x: float, y: float, height: float, radius: float, orient: fl
 
 
 def waterpark(m: Model) -> None:
-    plot(m, 39, "courtstone")
+    plot(m, 39, "turf")
     lagoon(m, 8.6, 1, 26.58, 27.9, "slide-water")
     lagoon(m, -25.9, 18.3, 10.68, 15, "lagoon-water")
     lagoon(m, -21.3, -25.3, 12.8, 9.8, "lagoon-water")
     flume(m, -12, -10, 30.9, 9.7, 2.64, "papaya")
     flume(m, -4.5, 14.4, 25.1, 10.4, -1.94, "surfblue")
+    for x, y in ((26, -13), (25, 15), (-22, -21), (-29, 21)):
+        m.beam("chrome", (x, y-1.33, .97), (x, y-1.33, 2.6), .15)
+        m.beam("chrome", (x, y+1.33, .97), (x, y+1.33, 2.6), .15)
+        for z in (1.7, 2.6):
+            m.beam("chrome", (x, y-1.33, z), (x, y+1.33, z), .16)
+    for y in (-23.6, 24.8):
+        for i in range(6):
+            x = 4.5+i*3.21
+            m.box("courtstone", (x, y-.71, .03), (x+2.97, y+.71, .13))
     pavilion(m, -28, -5.7, 5.2, 8.7, "surfblue")
     for i in range(9):
         x = 6.7+1.6*i

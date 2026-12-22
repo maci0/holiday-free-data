@@ -27,7 +27,7 @@ from landmark_render import (
 )
 from palm_render import palm, palm_materials
 from resort_render import awning, flower_box
-from transport_render import paints, place, roof, tower, waterfront_finishes
+from transport_render import paints, place, roof, waterfront_finishes
 
 CELL = 1024
 DECK = 2.6
@@ -45,6 +45,9 @@ def finishes() -> None:
     material("port_stone", "#a29276", grain=1.5, blocks=.67)
     material("port_trim", "#ecd6ad", grain=2.4, rough=.78)
     material("port_shutter", "#48766b", grain=2.2, rough=.63)
+    material("granite", "#87938d", grain=3.25, vary=.32, rough=.88)
+    material("enamel", "#d77b3d", grain=2.1, rough=.43)
+    material("signal_blue", "#257c9f", grain=1.9, metal=.16, rough=.46)
     weather_surface("concrete", "#a9957b", .71, .31, .039)
     weather_surface("port_trim", "#b49a70", 1.75, .23, .028)
 
@@ -72,6 +75,9 @@ def quay(m: Model, half: int, landward: int, edge: int) -> None:
     m.box("tideline", (-half, landward, -.48), (half, edge, .74))
     m.box("concrete", (-half, landward, .69), (half, edge, DECK))
     m.box("coping", (-half-.12, edge-.85, 2.19), (half+.12, edge+.39, DECK+.11))
+    for x in range(-half+1, half-1, 3):
+        m.box("granite", (x, edge-.8, 1.69), (min(x+2.83, half), edge+.045, 2.19))
+        m.box("paving", (x+.48, edge-.54, .84), (x+1.12, edge+.052, 1.16))
     for x in range(-half+2, half, 3):
         m.box("paving", (x-.045, landward+.1, DECK-.023), (x+.045, edge-.83, DECK+.006))
     for y in range(landward+2, edge, 3):
@@ -213,10 +219,70 @@ def waiting_room(m: Model, x: float, y: float, half: int, depth: int, eave: floa
         m.box("ivory", (dx-.31, depth-.33, .3), (dx+.31, depth+.27, eave+.06), t)
         m.beam("teak", (dx, depth, eave-1.68), (dx*.79, depth, eave-.12), .26, t)
     landward_wall(m, t, half, depth, eave)
-    roof(m, t @ place(z=eave), half+1.13, depth+1.18, min(5.8, half*.43), color)
+    if half >= 16:
+        clerestory(m, t @ place(z=eave), half, depth, color)
+    else:
+        roof(m, t @ place(z=eave), half+1.13, depth+1.18, min(5.8, half*.43), color)
+    for dx in (-half+.7, half-.7):
+        for dy in (-depth+1, depth-1):
+            m.box("port_stone", (dx-.52, dy-.52, .31), (dx+.52, dy+.52, .82), t)
     ferry_sign(m, x, y+depth+1.24, DECK+eave-.39)
     seats(m, x-(half-3), y-depth+1.94, 0)
     seats(m, x+(half-3), y+.37, -pi/2)
+
+
+def clerestory(m: Model, t: Matrix, half: int, depth: int, color: str) -> None:
+    m.taper(color, (-half-1, -depth-1, 0), (half+1, depth+1, 1.83), (.8, .68), t)
+    width, length = half*.76, depth*.62
+    m.box("port_trim", (-width, -length, 1.39), (width, length, 5.38), t)
+    walls = (
+        (place(width), length), (place(-width, angle=pi), length),
+        (place(y=length, angle=pi/2), width), (place(y=-length, angle=-pi/2), width),
+    )
+    for tf, span in walls:
+        wall = t @ tf
+        m.box("jade", (.02, -span, 1.96), (.2, span, 4.92), wall)
+        panes = round(span/1.18)
+        pitch = 2*span/panes
+        for i in range(panes):
+            u = -span+i*pitch
+            m.box("sea", (.19, u+.18, 2.19), (.25, u+pitch-.18, 4.69), wall)
+            m.box("sky", (.25, u+.18, 4.17), (.28, u+pitch-.18, 4.42), wall)
+            m.box("port_trim", (.23, u+.04, 1.96), (.38, u+.16, 4.92), wall)
+        m.box("zinc", (.21, -span, 3.3), (.31, span, 3.43), wall)
+    roof(m, t @ place(z=5.27), width+.79, length+.77, 2.11, color)
+    for x in (-width*.45, width*.45):
+        m.box("zinc", (x-.72, -.81, 6.16), (x+.72, .81, 7.91), t)
+        for y in (-.64, -.31, .02, .35):
+            m.box("jade", (x-.6, y, 7.91), (x+.6, y+.095, 8.01), t)
+
+
+def beacon(m: Model, t: Matrix) -> None:
+    for mat, bottom, top, r0, r1 in (
+        ("granite", 0, 1.38, 3.34, 3.01),
+        ("port_trim", 1.38, 5.24, 2.99, 2.7),
+        ("enamel", 5.24, 8.67, 2.7, 2.43),
+        ("port_trim", 8.67, 13.48, 2.43, 2.08),
+        ("enamel", 13.48, 15.4, 2.08, 1.94),
+        ("granite", 15.4, 16.43, 2, 3.13),
+        ("port_trim", 16.43, 16.79, 3.13, 3.13),
+        ("sea", 16.79, 20.16, 2.01, 2.12),
+        ("signal_blue", 20.16, 20.58, 2.79, 2.79),
+        ("patina", 20.58, 22.54, 2.76, .29),
+        ("bronze", 22.54, 23.29, .17, .12),
+    ):
+        m.frustum(mat, (0, 0), bottom, top, r0, r1, 16, t)
+    for i in range(12):
+        edge = t @ place(angle=i*tau/12)
+        m.beam("port_trim", (2, 0, 16.79), (2.13, 0, 20.16), .17, edge)
+        m.beam("jade", (2.99, 0, 16.79), (2.99, 0, 18.07), .12, edge)
+        for z in (17.4, 18.07):
+            m.beam("jade", (2.99, 0, z), (2.99*cos(tau/12), 2.99*sin(tau/12), z), .115, edge)
+    arched_opening(m, t @ place(y=2.87, angle=pi/2), .68, 1.31, 4.67, door=True)
+    for n in range(3):
+        face = t @ place(angle=n*pi/2)
+        m.box("sea", (2.21, -.41, 9.67), (2.45, .41, 11.04), face)
+        m.box("port_trim", (2.24, -.53, 9.47), (2.59, .53, 9.67), face)
 
 
 def planter(m: Model, x: float, y: float, radius: float) -> None:
@@ -245,6 +311,10 @@ def landing(m: Model) -> None:
         seats(m, x*.82, 8, pi/2)
     for x in (-5.3, 4.8):
         ring(m, x, 29.3, 1.28, 1.05)
+    for y in (8.3, 9.05, 21.68, 22.43):
+        m.box("granite", (-8.78, y, DECK), (8.78, y+.4, DECK+.05))
+        for x in range(-8, 8, 2):
+            m.box("enamel", (x, y+.03, DECK+.047), (x+.97, y+.36, DECK+.078))
     ladder(m, .16, 29.01)
     pennant(m, -7.8, 17.22)
     for x, y, angle in ((-5.36, 13.8, .15), (-6.18, 10.62, -.18), (5.8, 17.9, .2)):
@@ -266,7 +336,9 @@ def harbor(m: Model) -> None:
             mooring(m, x+dx-1, y-2.3)
             ring(m, x+dx, y+.35, 1.24, .94)
         ladder(m, x, y)
-    waiting_room(m, -6, -11, 13, 10, 9.3, "clay")
+    waiting_room(m, -6, -11, 13, 10, 9.3, "lagoon")
+    for x in range(-24, 25, 3):
+        m.box("granite", (x, -.24, DECK), (x+2.93, 1.18, DECK+.068))
     for x in (-23, 21):
         planter(m, x, -8.3, 2.05)
         lantern(m, x, 1.4, DECK)
@@ -299,6 +371,10 @@ def terminal(m: Model, grand: bool) -> None:
     quay(m, half, -28, 7)
     for x in (-half+9, half-9):
         gangway(m, x, 7, 21, 6)
+        for y in (8, 9, 23, 24):
+            m.box("granite", (x-4.9, y, DECK), (x+4.9, y+.71, DECK+.068))
+            for dx in (-4.2, 3.8):
+                m.box("enamel", (x+dx, y, DECK+.067), (x+dx+.52, y+.71, DECK+.104))
         mooring(m, x+(7 if x < 0 else -7), 5.1)
     for x in range(-half+3, half-2, 6):
         m.box("ivory", (x, 4.93, DECK), (x+2.13, 5.29, DECK+.028))
@@ -308,7 +384,7 @@ def terminal(m: Model, grand: bool) -> None:
     if grand:
         waiting_room(m, -25, -8, 9, 9, 8.2, "vermilion")
         waiting_room(m, 25, -8, 9, 9, 8.2, "vermilion")
-        tower(m, place(33, -20, DECK), 19, "patina")
+        beacon(m, place(33, -20, DECK))
         crane(m)
     else:
         awning(m, 1.23, 0, DECK+9.44, 4.93, 1.45, "coral", place(angle=pi/2), stripes=13)

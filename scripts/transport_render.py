@@ -47,6 +47,9 @@ def paints():
         ("sky", "#66cdda"),
         ("mint", "#8dd5b6"),
         ("wood", "#d88c46"),
+        ("saffron_tile", "#d6a142"),
+        ("terminal_blue", "#2193cb"),
+        ("terminal_joint", "#afc6c4"),
     ):
         material(name, color, grain=1.4, rough=0.22 if name in ("sea", "sky") else 0.61)
     material("beacon", "#ff2111", glow=2)
@@ -167,11 +170,23 @@ def terminal_sign(m: Model, t: Matrix, z: float) -> None:
 
 def terminal(m: Model, tier: int):
     t = place(angle=0.35)
-    color = ("navy", "lagoon", "clay", "ivory", "lagoon")[tier]
+    color = ("saffron_tile", "lagoon", "navy", "ivory", "terminal_blue")[tier]
+    for y in range(-12, 13, 6):
+        m.box("zinc", (6.61, y-.39, .32), (7.18, y+.39, .37), t)
+        for notch in range(4):
+            m.box("rubber", (6.66, y-.28+notch*.17, .37), (7.13, y-.23+notch*.17, .394), t)
+    for y in (-13.2, 13.2):
+        m.box("paving", (5.96, y-.38, .71), (6.18, y+.38, 6.78), t)
+        m.box("zinc", (6.13, y-.15, 1.03), (6.37, y+.15, 6.83), t)
+        for z in (1.43, 3.08, 5.05, 6.54):
+            m.box("bronze", (6.15, y-.2, z), (6.4, y+.2, z+.112), t)
     m.box("paving", (-6.3, -14.5, 0), (7.4, 14.5, 0.35), t)
     apron(m, t, 5.6 if tier >= 3 else 4.9)
     m.box("coping", (-6.14, -14.12, .34), (6.16, 14.12, .72), t)
-    m.box("brick" if tier == 2 else "marble", (-6, -14, 0.35), (6, 14, 6.85), t)
+    m.box("terminal_blue" if tier == 2 else "marble", (-6, -14, 0.35), (6, 14, 6.85), t)
+    if tier >= 2:
+        for y in (-10.5, -7, -3.5, 3.5, 7, 10.5):
+            m.box("terminal_joint", (-6.035, y-.045, .74), (-5.99, y+.045, 6.68), t)
     glazing(m, t @ place(-0.3, 14, 0, pi / 2), 2, True)
     terminal_sign(m, t @ place(6.72 if tier == 2 else 6.08), 6.1)
     if tier == 2:
@@ -189,7 +204,7 @@ def terminal(m: Model, tier: int):
             m.beam(color, (0, sign * 15, 7), (0, 0, 11.5), 14.6, t, depth=0.3)
             for x in range(-7, 8):
                 m.beam(color, (x, sign * 15, 7.15), (x, 0, 11.65), 0.26, t)
-        m.solid("brick", [(6, -14, 6.8), (6, 14, 6.8), (6, 0, 11.4)], [(0, 1, 2)], t)
+        m.solid("terminal_blue", [(6, -14, 6.8), (6, 14, 6.8), (6, 0, 11.4)], [(0, 1, 2)], t)
         dial = t @ place(6.1, 0, 8.65) @ Matrix.Rotation(pi / 2, 4, "Y")
         m.frustum("ivory", (0, 0), 0, 0.14, 1.3, 1.3, 64, dial)
         m.frustum("bronze", (0, 0), 0.12, 0.2, 1, 1, 64, dial)
@@ -200,7 +215,11 @@ def terminal(m: Model, tier: int):
             m.box("lamp", (6.22, sign * 13.63 - 0.16, 4.2), (6.6, sign * 13.63 + 0.16, 5.55), t)
             m.box("coping", (6.1, sign * 6.72 - 0.12, 0.32), (6.34, sign * 6.72 + 0.12, 4.2), t)
         for i in range(4):
-            m.box("slate", (-0.73, -0.53 + i * 0.3, 0.2), (0.73, -0.43 + i * 0.3, 0.28), dial)
+            a = i*pi/2
+            m.beam("ivory", (.78*cos(a), .78*sin(a), .211), (.94*cos(a), .94*sin(a), .211), .13, dial)
+        m.beam("ivory", (0, 0, .24), (.45, -.31, .24), .13, dial)
+        m.beam("ivory", (0, 0, .24), (-.20, .63, .24), .092, dial)
+        m.frustum("amber", (0, 0), .235, .33, .12, .12, 16, dial)
         roof(m, t @ place(0.3, 18, 5.95), 5.4, 4.8, 2, "clay")
         return
     glazing(m, t @ place(6), 7, tier == 1, tier == 1)
@@ -257,11 +276,18 @@ def terminal(m: Model, tier: int):
                 for y in (-3.6, 0, 3.6):
                     m.beam("slate", (-6, y, 1.7+y*.319), (0, y, 1.7+y*.319), .065, saw)
                 m.box("ivory", (-6, 4.5, 0), (0.2, 4.76, 3), saw)
+        for y in (-11, 1, 11):
+            m.box("asphalt", (2.8, y-1.22, 7), (4.42, y+1.22, 7.41), t)
+            for offset in (-.45, .45):
+                m.frustum("zinc", (3.55, y+offset), 7.39, 8.42, .34, .34, 16, t)
         tower(m, t @ place(-1, -15), 13, "navy", True)
     else:
         vault(m, t @ place(0, 0, 6.8), 14)
         tower(m, t @ place(-1, -15), 12, "clay")
         for side in (-8, 8):
+            m.box("terminal_blue", (6, side-1.69, 4.76), (15, side+1.69, 4.96), t)
+            for y in (side-1.51, side+1.51):
+                m.beam("zinc", (6.16, y, 2.58), (15, y, 2.58), .093, t)
             m.box("sea", (6, side - 1.5, 1.8), (15, side + 1.5, 4.5), t)
             m.box("ivory", (6, side - 1.7, 4.5), (15, side + 1.7, 4.87), t)
             for x in range(7, 16, 2):
@@ -305,6 +331,11 @@ def hub(m):
         glazing(m, wing @ place(-5.8, 13, 0, pi), 4)
         vault(m, wing @ place(0, 13, 5.3), 8)
         entrance(m, wing @ place(0, 21, 0, pi / 2), "clay")
+        for x in (-4.3, 4.3):
+            m.box("teak", (x-.57, 20.76, .36), (x+.57, 22.03, .71), wing)
+            m.box("ivory", (x-.57, 21.83, .68), (x+.57, 22.03, 1.18), wing)
+        for y in (9.5, 15, 19):
+            m.box("terminal_blue", (5.75, y-.74, 4.83), (6.18, y+.74, 5.16), wing)
         for sign in (-1, 1):
             end = wing @ place(sign * 5.6, 20)
             m.box("ivory", (-1.35, -1.4, 0), (1.35, 1.4, 6), end)
@@ -448,9 +479,9 @@ def surf(m):
         for x in (-8, 4, 8):
             m.box("ivory", (x - 0.28, side - 0.28, 0.4), (x + 0.28, side + 0.28, 9.2))
         m.beam("ivory", (8, side, 8.74), (8, 0, 13.52), 0.46)
-        m.beam("coral", (0, side * 1.2, 8.28), (0, 0, 13.9), 18.9, depth=0.42)
+        m.beam("coral", (0, side * 8.2, 8.28), (0, 0, 13.9), 18.9, depth=0.42)
         for x in range(-9, 10):
-            m.beam("clay", (x, side * 1.2, 8.53), (x, 0, 14.13), 0.17)
+            m.beam("clay", (x, side * 8.2, 8.53), (x, 0, 14.13), 0.17)
     m.beam("clay", (-9.6, 0, 14.1), (9.6, 0, 14.1), 0.6)
     m.beam("ivory", (8, -8, 9), (8, 8, 9), 0.54)
     m.beam("ivory", (8, 0, 9), (8, 0, 13.8), 0.48)
@@ -458,6 +489,17 @@ def surf(m):
         m.box("mint" if i % 2 else "lagoon", (6.6, i, 0.76), (7.75, i + 0.98, 3.68))
     m.box("wood", (6.3, -8.4, 3.64), (8.6, 8.4, 4.1))
     surf_counter(m)
+    for y in (-7.42, 7.42):
+        m.box("teak", (7.99, y-.48, .88), (8.54, y+.48, 1.14))
+        m.box("ivory", (8.11, y-.34, 1.13), (8.42, y+.34, 1.52))
+    for i, y in enumerate((-5.8, -3.45, -.9, 1.55)):
+        m.box("enamel", (-7.67, y-.91, 5.18), (-7.51, y+.91, 7.38))
+        m.box(("coral", "amber", "lagoon", "blue")[i], (-7.51, y-.75, 6.93), (-7.47, y+.75, 7.17))
+        for z in (5.74, 6.04, 6.35):
+            m.box("ivory", (-7.51, y-.69, z), (-7.46, y+.44, z+.071))
+    for y in (-8.21, 8.21):
+        for x in range(-8, 9, 2):
+            m.box("teak", (x-.14, y-.1, 8.25), (x+.14, y+.1, 8.75))
     for y in (-6.6, 6.6):
         m.beam("ivory", (6.8, y, 7.91), (9.68, y, 7.04), .19)
         m.frustum("zinc", (8.99, y), 6.15, 6.37, .44, .56, 24)
@@ -534,6 +576,9 @@ def signal_tower(m: Model, height: int, radar: bool) -> None:
     m.box("coping", (-3.1, -3.1, .25), (3.1, 3.1, .55))
     m.box("rubber", (2.35, -1.13, .32), (2.52, 1.13, 3.48))
     m.box("enamel", (2.5, -.81, .54), (2.66, .81, 3.23))
+    m.beam("zinc", (2.52, 1.84, .65), (2.52, 1.84, height-.12), .14)
+    for z in range(2, height, 2):
+        m.box("bronze", (2.39, 1.67, z), (2.64, 2.01, z+.1))
     m.box("gold", (2.64, .49, 1.37), (2.75, .61, 1.89))
     for z in (4.4, 8.4, 12.4, 16.4):
         if z > height-1:
@@ -561,6 +606,11 @@ def freestanding_control(m: Model, tier: int) -> None:
             m.beam("wood", (1.49, -.64, z), (1.49, .58, z), .16)
         m.box("teak", (-2.36, -2.29, 5.75), (2.36, 2.29, 6.05))
         m.box("ivory", (-2.03, -1.96, 5.99), (2.03, 1.96, 8.65))
+        for y in (-.78, .76):
+            m.beam("teak", (1.35, y, .6), (1.67, y, 6.37), .19)
+        for y in (-1.47, 1.47):
+            m.frustum("bronze", (1.91, y), 8.15, 8.89, .14, .14, 16)
+            m.frustum("lamp", (1.91, y), 8.86, 9.06, .16, .12, 16)
         for face in range(4):
             t = place(angle=face*pi/2)
             m.box("sea", (2.025, -1.66, 6.38), (2.08, 1.66, 8.37), t)
@@ -582,6 +632,11 @@ def freestanding_control(m: Model, tier: int) -> None:
     m.box("rubber", (radius*.94, -.53, .36), (radius*1.04, .53, 2.8))
     for z in (4.7, 7.3):
         m.box("sea", (radius*.94, -.27, z), (radius*1.015, .27, z+1.19))
+    for j in range(4):
+        access = place(angle=j*pi/2)
+        m.box("enamel", (radius*.885, -.29, stem-2.12), (radius*.949, .29, stem-1.28), access)
+        for z in (stem-1.94, stem-1.71, stem-1.48):
+            m.box("zinc", (radius*.94, -.32, z), (radius*.976, .32, z+.078), access)
     layers = (
         ("zinc", -.42, .12, radius*.9, crown*.89),
         ("ivory", .12, .48, crown*.89, crown),
@@ -638,11 +693,24 @@ def jetty(m: Model, tier: int):
         m.frustum("bronze", (x, y), 3.64, 4.11, .26, .2, 16)
         m.beam("bronze", (x-.83, y, 4.23), (x+.83, y, 4.23), .34)
     dock_fittings(m, tier)
+    for x in (-13.82, 1, 5.57, 13.82):
+        for y in (-8.3, 8.3):
+            m.frustum("enamel", (x, y), 3.46, 4.67, .28, .23, 16)
+            m.frustum("lamp", (x, y), 4.66, 4.92, .21, .2, 16)
+            m.frustum("zinc", (x, y), 4.91, 5.01, .27, .25, 16)
     if tier == 5:
+        for x in (-11, -5, 1, 7, 13):
+            m.box("coping", (x-.36, -.13, 3.46), (x+.36, .13, 3.52))
         return
     colour = ("clay", "lagoon", "navy", "blue", "amber")[tier]
     t = place(-8, 0, 3.46)
     m.box("ivory", (-6, -7, 0), (6, 7, 6.7), t)
+    for z in (1.15, 1.53, 1.91, 2.29, 2.67, 3.05):
+        m.box("teak" if not tier else colour, (-5.7, 7, z), (5.7, 7.15, z+.065), t)
+        m.box("teak" if not tier else colour, (5.99, -6.52, z), (6.11, 6.52, z+.065), t)
+    m.box("zinc", (4.27, 7.09, 1.72), (5.43, 7.4, 3.13), t)
+    for z in (2.04, 2.32, 2.60, 2.88):
+        m.box("enamel", (4.42, 7.39, z), (5.28, 7.48, z+.12), t)
     glazing(m, t @ place(6, 0, .8), 3, flower=True)
     glazing(m, t @ place(0, 7, .8, pi/2), 2, flower=True)
     m.box("enamel", (6.11, -2.56, 5.27), (6.44, 2.56, 6.14), t)

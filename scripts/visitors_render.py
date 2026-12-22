@@ -50,12 +50,12 @@ def palette() -> None:
     for name, color in (
         ("peach", "#eab187"), ("honey", "#b77d52"), ("rosewood", "#a26548"), ("umber", "#75442d"),
         ("espresso", "#31221e"), ("black", "#20202a"), ("auburn", "#743526"), ("silver", "#acaaa0"),
-        ("copper", "#a4512a"), ("aqua", "#168d9b"), ("coral", "#d84136"), ("mustard", "#e5a526"),
-        ("orchid", "#745c9f"), ("indigo", "#294a74"), ("mint", "#65b58d"), ("ivory", "#f3e6c5"),
+        ("copper", "#a4512a"), ("aqua", "#08a8bc"), ("coral", "#f23e49"), ("mustard", "#e5a526"),
+        ("orchid", "#a23bdd"), ("indigo", "#294a74"), ("mint", "#65b58d"), ("ivory", "#f3e6c5"),
         ("rose", "#f1979e"), ("russet", "#985738"), ("denim", "#355165"), ("olive", "#5f6840"),
         ("sand", "#bd9d70"), ("straw", "#d6ad60"), ("leather", "#71442d"), ("lip", "#964e42"),
-        ("lens", "#233549"), ("canvas-red", "#e7362b"), ("canvas-lime", "#64bd28"),
-        ("canvas-blue", "#03aacc"), ("canvas-violet", "#a652df"), ("canvas-yellow", "#f9cd30"),
+        ("lens", "#233549"), ("canvas-red", "#f63629"), ("canvas-lime", "#7ed521"),
+        ("canvas-blue", "#00bfe5"), ("canvas-violet", "#b64aea"), ("canvas-yellow", "#ffd023"),
         ("canvas-white", "#fff2d7"), ("canvas-tan", "#d68c47"), ("teak", "#966741"),
         ("castle-sand", "#d9a76d"), ("castle-damp", "#ac7543"),
     ):
@@ -260,6 +260,11 @@ def visitor(
                 limb(model, skin, palm, end, .075, .042, frame)
         if side == -1 and action == "point":
             limb(model, skin, palm, (palm[0]+.39, palm[1]-.06, palm[2]+.07), .115, .054, frame)
+    wrist: Point = (
+        other[0]*.87 + far_elbow[0]*.13, other[1]*.87 + far_elbow[1]*.13,
+        other[2]*.87 + far_elbow[2]*.13,
+    )
+    model.beam("canvas-yellow", wrist, other, .35, frame)
     accessory(model, action, hand, other, frame)
 
 
@@ -303,6 +308,12 @@ def chair(model: Model, x: float, y: float, angle: float, dye: str) -> None:
         model.solid(dye if stripe % 2 == 0 else "canvas-white", vertices,
                     [(0, 2, 3, 1), (2, 4, 5, 3)], frame)
     model.beam(dye, (-3.5, -1.12, 3.2), (-3.5, 1.12, 3.2), .52, frame)
+    for y in (-1.52, 1.52):
+        for x, z in ((-2.1, 1.92), (1.43, 1.62)):
+            sphere(model, "straw", (x, y, z), (.13, .18, .13), frame)
+    model.box("canvas-white", (1.62, -.85, 1.55), (2.72, .12, 1.74), frame)
+    model.box("coral", (1.6, -.82, 1.70), (2.67, .09, 1.78), frame)
+    model.beam("canvas-yellow", (1.8, -.36, 1.79), (2.47, -.36, 1.79), .11, frame)
 
 
 def towel(model: Model, x: float, y: float, angle: float, dye: str, occupied: bool = False) -> None:
@@ -316,6 +327,13 @@ def towel(model: Model, x: float, y: float, angle: float, dye: str, occupied: bo
             offset = (fringe - 4) * .35
             model.beam("canvas-white", (end, offset, .12),
                        (end + math.copysign(.34, end), offset + .07, .09), .096, frame)
+    for x_end in (-3.45, 3.32):
+        for side in (-1, 1):
+            model.box("canvas-white", (x_end-.32, side*.83-.09, .19),
+                      (x_end+.32, side*.83+.09, .21), frame)
+    if not occupied:
+        model.taper("coral", (1.83, -.73, .19), (2.63, .08, .45), (.83, .89), frame)
+        model.box("canvas-white", (1.86, -.68, .44), (2.57, .03, .49), frame)
     if occupied:
         sphere(model, "honey", (-2.37, 0, .67), (.74, .57, .52), frame)
         sphere(model, "espresso", (-2.61, 0, .87), (.48, .55, .39), frame)
@@ -328,8 +346,22 @@ def towel(model: Model, x: float, y: float, angle: float, dye: str, occupied: bo
 
 def beach_ball(model: Model, x: float, y: float, dye: str) -> None:
     frame = beach_frame(x, y, 14)
-    sphere(model, dye, (0, 0, .91), (.96, .96, .96), frame)
-    sphere(model, "canvas-white", (0, 0, 1.72), (.50, .50, .20), frame)
+    panel_colors = (dye, "canvas-white", "canvas-blue", "canvas-white", "canvas-red", "canvas-yellow")
+    for panel, color in enumerate(panel_colors):
+        points = []
+        for row in range(13):
+            elevation = math.pi * row / 12
+            radius = .96 * math.sin(elevation)
+            for col in range(5):
+                angle = math.tau * (panel + col / 4) / len(panel_colors)
+                points.append((radius * math.cos(angle), radius * math.sin(angle),
+                               .96 - .96 * math.cos(elevation)))
+        faces: list[tuple[int, ...]] = [(0, 6+col, 5+col) for col in range(4)]
+        faces.extend((row*5+col, row*5+col+1, (row+1)*5+col+1, (row+1)*5+col)
+                     for row in range(1, 11) for col in range(4))
+        faces.extend((55+col, 56+col, 60) for col in range(4))
+        model.solid(color, points, faces, frame, True)
+    sphere(model, "canvas-white", (0, 0, 1.86), (.27, .27, .06), frame)
 
 
 def bucket(model: Model, x: float, y: float, dye: str) -> None:
@@ -337,6 +369,11 @@ def bucket(model: Model, x: float, y: float, dye: str) -> None:
     model.frustum(dye, (0, 0), 0, 1.12, .57, .84, 16, frame)
     model.frustum("canvas-white", (0, 0), 1.05, 1.22, .88, .86, 16, frame)
     model.frustum("castle-damp", (0, 0), 1.22, 1.25, .65, .65, 16, frame)
+    for i in range(8):
+        a, b = math.pi*i/8, math.pi*(i+1)/8
+        model.beam("canvas-white", (.79*math.cos(a), 0, .99+.58*math.sin(a)),
+                   (.79*math.cos(b), 0, .99+.58*math.sin(b)), .12, frame)
+    model.beam("canvas-yellow", (-.5, -.28, .18), (-.22, -.14, 1.43), .16, frame)
 
 
 def sandcastle(model: Model, x: float, y: float) -> None:
@@ -363,6 +400,8 @@ def sandcastle(model: Model, x: float, y: float) -> None:
     model.frustum("castle-sand", (0, 0), .19, 4.6, 2.24, 1.62, 16, frame)
     model.frustum("castle-sand", (0, 0), 4.6, 6.8, 1.70, .07, 16, frame)
     model.beam("teak", (0, 0, 6.5), (0, 0, 8.8), .16, frame)
+    for x_offset, y_offset in ((-2.6, -1.7), (2.7, 1.8), (.9, -2.4)):
+        sphere(model, "canvas-white", (x_offset, y_offset, .32), (.29, .21, .17), frame)
     model.solid("canvas-red", [(0, 0, 8.8), (2.12, 0, 8.51), (0, 0, 7.81)], [(0, 1, 2)], frame)
 
 
