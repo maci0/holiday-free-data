@@ -2206,7 +2206,7 @@
     "truecolor": "hd/GRAFIK/GFXFLUG.png",
     "preview": "browser/previews/de/GRAFIK/GFXFLUG.png",
     "file": "pack/GRAFIK/GFXFLUG.BMP",
-    "sha256": "61e15a72aede527a102f1d9854e6a1e7a31b365023b79a7d763b679c9b4c57b3",
+    "sha256": "6138d9fdfcd82876870bfb4627bafb52a08130f2f6782e8264ec75aff42b9159",
     "truecolor2": "hd2/GRAFIK/GFXFLUG.png"
   },
   {
@@ -2293,7 +2293,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS1.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS1.png",
     "file": "pack/GRAFIK/GFXHAUS1.BMP",
-    "sha256": "9da921d21e789a9e514a894b0032105cf095829ae4b0a77777599fe80f9fc1d8",
+    "sha256": "6d4d25d1ab0351b02f0490ce077f25760928502cf73674ecef4c45acde893c8a",
     "truecolor2": "hd2/GRAFIK/GFXHAUS1.png"
   },
   {
@@ -2314,7 +2314,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS5.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS5.png",
     "file": "pack/GRAFIK/GFXHAUS5.BMP",
-    "sha256": "a146c3e9664b079d210d5b3c70812c664f2586333ec47f80d746fe84bc16593d",
+    "sha256": "96b56e188f840fd89c9a87d3a69e4c5f034bf75c189bff3c49d7bac7196ac322",
     "truecolor2": "hd2/GRAFIK/GFXHAUS5.png"
   },
   {
@@ -2333,7 +2333,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS6.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS6.png",
     "file": "pack/GRAFIK/GFXHAUS6.BMP",
-    "sha256": "9b745ec27aff7134f8727014ebf049b421863d12dc745602eace8d352ae8de0f",
+    "sha256": "308379a572e3fdcd6f74bd51beb410fbd6d2235ff75f7054393017ee9bfe9747",
     "truecolor2": "hd2/GRAFIK/GFXHAUS6.png"
   },
   {
@@ -2358,7 +2358,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS9.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "8f2a0224f47ca7c981c3828d6e8bd7458eb34c8240b59d322ee9b2f014cfc251",
+    "sha256": "2d50d29144f21b17f45c60b84540caca84ec8862f133db7fcbcad3019c69ddfa",
     "truecolor2": "hd2/GRAFIK/GFXHAUS9.png"
   },
   {

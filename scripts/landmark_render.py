@@ -4201,6 +4201,15 @@ def setup(samples: int = SAMPLES) -> None:
         material(name, colour, **options)
 
 
+def sprite_colors(scene: bpy.types.Scene) -> None:
+    """Keep saturated paint colors. The landmarks and filmic sprites use the AgX setup."""
+    view_settings = scene.view_settings
+    assert view_settings is not None
+    view_settings.view_transform = "Standard"  # ty: ignore[invalid-assignment]  # OCIO profile.
+    view_settings.look = "None"  # ty: ignore[invalid-assignment]  # OCIO look.
+    view_settings.exposure = 0.
+
+
 def render_frame(path: str | Path) -> None:
     scene = bpy.context.scene
     assert scene is not None

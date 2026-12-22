@@ -982,7 +982,7 @@ def theatre(m: Model) -> None:
 
 def render(kind: int, output: Path):
     park = kind in PARK_KINDS
-    scene = sprite_scene(61, 61, 42) if park else sprite_scene(36, 36, 24)
+    scene = sprite_scene(61, 61, 42, filmic=True) if park else sprite_scene(36, 36, 24, filmic=True)
     scene.render.resolution_x = scene.render.resolution_y = 1024 if kind in LEISURE_KINDS else 768
     scene.render.threads = 4
     # Cycles registers its settings at runtime.

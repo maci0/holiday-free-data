@@ -11,14 +11,17 @@ import bpy
 from mathutils import Matrix, Vector
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from landmark_render import IDENTITY, MATERIALS, PIXEL, ROOT, SAMPLES, SCALE, Model, lantern, material, planting, render_frame, save_webp, setup, socket, sphere
+from landmark_render import IDENTITY, MATERIALS, PIXEL, ROOT, SAMPLES, SCALE, Model, lantern, material, planting, render_frame, save_webp, setup, socket, sphere, sprite_colors
 from sports_art import OLD_PARK, SPORTS_GROUPS
 
 
-def sprite_scene(width: int, height: int, origin: int, *, samples: int = SAMPLES) -> bpy.types.Scene:
+def sprite_scene(width: int, height: int, origin: int, *, samples: int = SAMPLES,
+                 filmic: bool = False) -> bpy.types.Scene:
     setup(samples)
     scene = bpy.context.scene
     assert scene and scene.camera and isinstance(scene.camera.data, bpy.types.Camera)
+    if not filmic:
+        sprite_colors(scene)
     scene.render.resolution_x = width * SCALE
     scene.render.resolution_y = height * SCALE
     scene.camera.data.ortho_scale = width * PIXEL

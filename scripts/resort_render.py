@@ -862,7 +862,7 @@ def resort_materials(scene: bpy.types.Scene) -> None:
 
 def render_resort(kind, width: int, height: int, origin: int, turn: int, path: Path,
                   *, samples: int | None = None) -> None:
-    scene = sprite_scene(width, height, origin)
+    scene = sprite_scene(width, height, origin, filmic=kind is bridge)
     if samples is not None:
         getattr(scene, "cycles").samples = samples
     material("teak", "#78482b", grain=1.8)

@@ -438,7 +438,7 @@ def runway(m: Model, pageant: bool) -> None:
 
 
 def render(kind: int, path: Path, *, resolution: int = CELL, samples: int = 80) -> None:
-    scene = sprite_scene(128, 128, 64)
+    scene = sprite_scene(128, 128, 64, filmic=True)
     camera = scene.camera
     assert camera and isinstance(camera.data, bpy.types.Camera)
     scene.render.resolution_x = scene.render.resolution_y = resolution
