@@ -161,7 +161,7 @@ The [Pages build](scripts/build_pages.py) serves previews on the site and links 
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
 - `hd/` contains lossless RGB images at the game’s sprite and panel dimensions.
 - `hd2/` contains the 2× RGB map sheets. Open a [map entry](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) and choose **Download 2× map PNG** for its color and mask rectangles.
-- `art/` contains high-resolution artwork and lossless sound-effect masters.
+- `art/` contains high-resolution artwork and lossless sound-effect masters. [`art/film-audio/`](art/film-audio/README.md) holds the film recordings and their credits.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
 

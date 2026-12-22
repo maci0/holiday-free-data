@@ -3,12 +3,13 @@
 from array import array
 from dataclasses import dataclass, replace
 from functools import lru_cache
-from math import exp, expm1, pi, sin, sqrt, tau
+from math import expm1, pi, sin, sqrt, tau
 from random import Random
 from sys import byteorder
 
+from film_samples import note, take
 from film_timing import ENGLISH_SUNFLOW_SHOTS, duration
-from music import PREVIEW_RATE, RATE, percussion, sample_voice
+from music import PREVIEW_RATE, RATE
 
 
 @dataclass(frozen=True)
@@ -51,6 +52,16 @@ ISLAND_APPROACH = (
 )
 
 
+# MIDI program to sampled voice and performance trim.
+ORCHESTRA = {
+    4: ("player", 1.32), 11: ("marimba", 1.18), 12: ("marimba", 1.1),
+    24: ("ksharp", 1.14), 33: ("pizzt", 1.24), 46: ("ksharp", 1.25),
+    48: ("vlnens", .52), 49: ("vlnens", .42), 60: ("mohorn", .94),
+    71: ("dcclar", 1.), 73: ("ldflute", .94),
+}
+PERCUSSION = {41: "conga", 70: "shake", 64: "tap", 69: "rattle", 62: "clave"}
+
+
 class Mix:
     def __init__(self, seconds: float) -> None:
         self.frames = round(seconds * PREVIEW_RATE)
@@ -65,8 +76,9 @@ class Mix:
             self.right[index] += sample * right_gain
 
     def note(self, program: int, pitch: int, at: float, gate: float, gain: float, pan: float) -> None:
-        length = 240 * max(1, round(gate * PREVIEW_RATE / 240))
-        wave = sample_voice(program, pitch, length, gain > .16)
+        voice, trim = ORCHESTRA[program]
+        wave = note(voice, pitch, round(gate, 2))
+        gain *= trim
         self.add(wave, at, gain, pan)
         if program in {11, 46, 60, 73} and at + .14 < self.frames / PREVIEW_RATE:
             self.add(wave, at + .14, gain * .11, 1 - pan)
@@ -126,7 +138,7 @@ def play(mix: Mix, phrases: tuple[Phrase, ...]) -> None:
             if phrase.motion >= 2:
                 for slot_at, pitch, gain in ((0, 41, .078), (2.5, 70, .063), (4, 64, .082),
                                              (5.5, 69, .053), (7, 62, .076)):
-                    mix.add(percussion(pitch, False), start + slot_at * bar / 8, gain,
+                    mix.add(take(PERCUSSION[pitch]), start + slot_at * bar / 8, gain * .46,
                             .54 + ((pitch % 5) - 2) * .1)
 
 
@@ -204,77 +216,45 @@ TITLE_SOUNDS = (
 
 def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
     rng = Random(4904)
-    rate = PREVIEW_RATE
     for cue in cues:
-        start = round(cue.start * rate)
-        frames = min(round(cue.length * rate), mix.frames - start)
-        left_gain, right_gain = sqrt(1 - cue.pan), sqrt(cue.pan)
-        low, mid, carrier, swell = 0., 0., 0., 0.
-        for i in range(frames):
-            t = i / rate
-            q = i / frames
-            env = min(1., q * 14, (1 - q) * 12)
-            white = rng.uniform(-1, 1)
-            low += .018 * (white - low)
-            mid += .24 * (white - mid)
-            if cue.kind == "surf":
-                crests = .61 + .39 * sin(2.91 * t - .8 + .36 * sin(1.2*t)) ** 2
-                sample = crests * (1.35 * low + .55 * mid + .10 * white)
-            elif cue.kind == "wash":
-                crests = .58 + .26 * sin(3.7 * t) + .16 * sin(6.7 * t + 1.2)
-                sample = crests * (low + .67 * mid + .12 * white)
-            elif cue.kind == "engine":
-                pass_by = exp(-6 * (q - .74) ** 2)
-                frequency = 85 - 39 * (1 + min(1, max(-1, (q - .74) * 14))) / 2
-                carrier += tau * frequency / rate
-                sample = pass_by * (.46 * sin(carrier) + .19 * sin(2.03 * carrier)
-                                    + .13 * sin(3.08 * carrier) + .35 * mid + .34 * low)
-                sample *= .85 + .15 * sin(tau * 10.4 * t)
-            elif cue.kind == "gull":
-                syllable = max(0., sin(pi * (2.2 * q % 1))) ** 3
-                frequency = 860 + 440 * sin(pi * (2.2 * q % 1)) - 330 * q
-                carrier += tau * frequency / rate
-                sample = syllable * (.8 * sin(carrier) + .2 * sin(1.97 * carrier)) * (1 - .53 * q)
-            elif cue.kind == "solar":
-                swell += .005 * (low - swell)
-                carrier += tau * (48.8 + 2.6 * sin(t * 1.25)) / rate
-                sample = sin(pi * q) * (swell * 2 + .8 * low + .22 * sin(carrier)
-                                        + .13 * sin(1.502 * carrier) + .07 * sin(3 * carrier))
-            elif cue.kind == "flare":
-                sample = (low + .6 * mid + .23 * white) * exp(-43 * (q - .725) ** 2)
-            elif cue.kind == "prop":
-                carrier += tau * (56 + 4 * sin(2 * t) + 1.5 * sin(5.41 * t)) / rate
-                pulse = .76 + .24 * sin(.5 * carrier)
-                sample = pulse * (.39 * sin(carrier) + .27 * sin(2 * carrier) +
-                                  .11 * sin(4 * carrier) + .32 * mid + .33 * low)
-            elif cue.kind == "click":
-                sample = exp(-52 * t) * (.78 * white + .29 * sin(tau * 1270 * t))
-                env = min(1., t * 850)
-            elif cue.kind == "breaker":
-                # The advancing crest gives way to a finer, longer foam tail.
-                swell += .003 * (low - swell)
-                crest = (q / .17) ** 2 * exp(2 - 2 * q / .17)
-                foam = min(1., q * 6) * (1 - q) ** 1.45
-                sample = crest * (1.46 * swell + 1.15 * low + .54 * mid)
-                sample += foam * (.53 * mid + .27 * (white - mid))
-                env = min(1., q * 18, (1 - q) * 10)
-            elif cue.kind == "seabird":
-                # Falling nasal call with a small rasp and staggered harmonics.
-                frequency = 1390 + 570 * sin(pi * q ** .62) - 605 * q
-                carrier += tau * frequency / rate
-                rasp = .82 + .11 * sin(tau * 43 * t) + .07 * sin(tau * 72 * t)
-                sample = sin(pi * q) ** .69 * rasp * (.69 * sin(carrier) + .34 * sin(2 * carrier)
-                                                       + .19 * sin(3 * carrier) + .08 * sin(4.02 * carrier))
-            elif cue.kind == "glint":
-                sample = exp(-3.95 * t) * (sin(tau * 1174.66 * t) + .43 * sin(tau * 2348.7 * t)
-                                          + .21 * sin(tau * 3544.9 * t))
-                env = min(1., t / .006) * (1 - q)
-            else:
-                raise ValueError(cue.kind)
-            value = cue.gain * env * sample
-            target = start + i
-            mix.left[target] += value * left_gain
-            mix.right[target] += value * right_gain
+        if cue.kind == "solar":
+            # Keep the eclipse drone in tune with the opening D chord.
+            phase = 0.
+            wave = array("f")
+            size = round(cue.length * PREVIEW_RATE)
+            for i in range(size):
+                phase += tau * (73.42 + .64 * sin(i / PREVIEW_RATE)) / PREVIEW_RATE
+                wave.append(sin(pi * i / size) * (.051 * sin(phase) + .029 * sin(1.5 * phase)))
+            mix.add(wave, cue.start, cue.gain, cue.pan)
+            continue
+        if cue.kind == "engine":
+            clip = take("pass", cue.length, offset=6.12 - .66 * cue.length, attack=.67, release=.92)
+            gain = .63
+        elif cue.kind == "prop":
+            clip = take("plane", cue.length, offset=rng.uniform(1., 8.), attack=.65, release=.78)
+            gain = .71
+        elif cue.kind == "surf":
+            clip = take("shore", cue.length, offset=2., attack=.72, release=1.2)
+            gain = .39
+        elif cue.kind in {"breaker", "wash"}:
+            clip = take("wash", cue.length, offset=rng.uniform(.2, 5.),
+                        speed=.81 if cue.kind == "breaker" else 1.05, attack=.32, release=.57)
+            gain = .42 if cue.kind == "breaker" else .28
+        elif cue.kind in {"seabird", "gull"}:
+            clip = take("gull", cue.length, offset=.17, speed=rng.uniform(.84, 1.16), release=.18)
+            gain = 1.24 if cue.kind == "gull" else .83
+        elif cue.kind == "click":
+            clip = take("shutter", cue.length, speed=.91)
+            gain = .93
+        elif cue.kind == "glint":
+            clip = take("tree", cue.length, offset=.12, release=.43)
+            gain = .78
+        elif cue.kind == "flare":
+            clip = take("swing", speed=.45)
+            gain = .58
+        else:
+            raise ValueError(cue.kind)
+        mix.add(clip, cue.start, cue.gain * gain, cue.pan)
 
 
 @lru_cache(maxsize=4)
