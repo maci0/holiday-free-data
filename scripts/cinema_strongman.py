@@ -89,7 +89,7 @@ class Drinker:
         who = self.who = people.person("bruno", eyes="blue", brow="bushy", hair=(.35, .24, .12), pupil=.0014)
         dress(who, "swim", colours={"swimshorts": {"main": "#c9702a", "second": "#e8dfc4"}})
         hair(who, "fringe", "sandy", cheap=True, strands=2.5)
-        beard(who, "moustache", "chestnut")
+        beard(who, "goatee", "dark", length=.018)
         hat(who, "straw", tilt=.05)
         self.spot = spot
         self.glass = tumbler(.62, "tea", ice=3)
@@ -184,7 +184,7 @@ def ableute() -> Pose:
     scene: Any = bpy.context.scene
     scene.render.use_persistent_data = False
     scene.cycles.debug_use_compact_bvh = True
-    shore = Shoreline(sky.sun, 3.6, wind=5., seed=9, swell=.18, track=[(4.4, -2.6), (2.8, -1.2), (1.5, -.4), (.95, -.1)], foot=.27)
+    shore = Shoreline(sky.sun, 3.6, wind=5., seed=9, swell=.18, track=[(4.4, -2.6), (2.8, -1.2), (1.5, -.4), (.95, -.1)], foot=.27, fine=.76)
     garden = Garden(seed=15, wind=4.5, heading=radians(200))
     garden.ground_at = shore.height
     garden.palm(shore.at(3.75, 1.7), 7.1, lean=1.2, turn=radians(140))
