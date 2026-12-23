@@ -47,7 +47,8 @@ class Shoreline:
     """A beach that falls to the sea along +Y, with its surf, its sand and a line of old footprints."""
 
     def __init__(self, sun: Vector, waterline: float, *, wind: float, seed: int, swell: float = .22,
-                 track: Sequence[tuple[float, float]] = (), foot: float = .26) -> None:
+                 track: Sequence[tuple[float, float]] = (), foot: float = .26, fine: float = 1.) -> None:
+        """`fine` scales the rows and columns of sea and sand, which hold most of a beach's memory."""
         self.waterline = waterline
         prints = footprints(track, foot=foot, seed=seed) if track else None
 
@@ -58,12 +59,13 @@ class Shoreline:
         self.surf = Surf(lambda x, y: -self.height(x, y), (-24, -6, 26, 34), height=swell, period=6.4, heading=-HALF-.12,
                          slope=.10, seed=seed)
         self.sea = open_sea(wind, -HALF+.35, swell=swell, swell_period=6.4, swell_heading=-HALF-.12, seed=seed, sun=sun,
-                            depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=620, columns=600, reach=2200)
+                            depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=round(620*fine), columns=round(600*fine),
+                            reach=2200)
         # The water around the picture lights hulls, wings and faces. Out there it is 20 m deep and dark blue, not lagoon.
         around: Any = self.sea.skirt.data
         shader = next(n for n in around.materials[0].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         shader.inputs["Base Color"].default_value = (*(float(c) for c in water_color(TROPICAL, np.array([20.]), 1)[0]), 1)
-        self.sand = Sand(self.height, self.surf, detail=detail)
+        self.sand = Sand(self.height, self.surf, detail=detail, columns=round(700*fine), rows=round(640*fine))
         # The visible sand ends at the picture's edge. The beach goes on behind the camera, or coins, eyes and bubbles
         # would mirror open sea there and faces would take its colour.
         x, y = np.meshgrid(np.linspace(-90, 90, 121), np.linspace(-110, waterline-1.5, 81))
@@ -84,6 +86,28 @@ class Shoreline:
     def pose(self, seconds: float) -> None:
         self.sand.pose(seconds)
         self.sea.pose(seconds)
+
+
+def air(sky: look.Sky, haze: tuple[float, float, float], top: float, amount: float, *,
+        lit: tuple[float, float, float] = (1., 1., 1.), turn: float = 0.) -> None:
+    """Repaint the low sky of a panorama. `haze` is the radiance of sea air at the horizon, against 1 for a white card in
+    the sun; it fades out at `top` radians and hides `amount` of the picture. `lit` multiplies cloud, which is whiter than
+    blue sky, only where the camera sees it. `turn` moves the clouds round, counter-clockwise, and leaves the sun."""
+    world: Any = bpy.context.scene.world
+    n = look.Nodes(world.node_tree)
+    picture: Any = next(node for node in n.tree.nodes if node.type == "MAPPING")
+    picture.inputs["Rotation"].default_value[2] -= turn
+    painted: Any = sky.background.inputs[0].links
+    colour = painted[0].from_socket
+    red, _, blue = n.new("ShaderNodeSeparateColor", Color=colour).outputs
+    path = n.new("ShaderNodeLightPath").outputs
+    seen = n.math("MAXIMUM", path["Is Camera Ray"], path["Is Transmission Ray"])
+    cloud = n.math("MULTIPLY", seen, n.step(n.math("DIVIDE", red, n.math("MAXIMUM", blue, 1e-4)), .66, .86))
+    height = n.split(n.new("ShaderNodeTexCoord").outputs["Generated"])[2]
+    above = n.step(height, -.03, .002)
+    colour = n.mix(n.math("MULTIPLY", cloud, above), colour, n.mix(1, colour, lit, "MULTIPLY"))
+    fade = n.math("MULTIPLY", n.math("MULTIPLY", n.step(height, sin(top), 0), above), amount)
+    n.put(sky.background.inputs[0], n.mix(fade, colour, haze))
 
 
 def view(q: float, seconds: float, cam: Any, eye: Vector, target: Vector, focus: Vector, focal: float, unrest: float = .5) -> None:
@@ -276,6 +300,8 @@ def abpleite() -> Pose:
     """A penniless holidaymaker pats two empty pockets, dreams of gold, and the dream bursts."""
     seconds = duration("abpleite")
     sky = look.sky("trade", azimuth=radians(228))
+    # This side of the panorama has white clouds on blue. Its lowest degrees are a grey bank all the way round.
+    air(sky, (.50, .64, .86), radians(9), .8, lit=(1.4, 1.4, 1.33), turn=radians(142))
     cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
@@ -283,13 +309,17 @@ def abpleite() -> Pose:
     garden.ground_at = shore.height
     garden.palm(shore.at(2.35, 2.1), 8.2, lean=1.3, turn=radians(35))
     garden.palm(shore.at(3.75, 3.0), 9.6, lean=1.1, turn=radians(20))
+    # Behind the camera: its fronds throw their shade across the sand in front of him.
+    garden.palm(shore.at(-7.5, -9.9), 8.4, lean=.4, turn=radians(60))
+    for x, y, size, turn in ((-3.15, 5.9, 1.35, .4), (-2.35, 6.5, .75, 2.1), (-3.9, 7.2, 1.7, 3.3)):
+        garden.rock("crag", shore.at(x, y), size, turn=turn, sink=.30, value=.42)
     garden.scatter("tuft", garden.spread((3.3, 2.2), (3.2, 2.6), 46, patchy=.6), size=(.5, 1.1))
     garden.island((330, 1150, 0), radius=190, peak=52, seed=2, veil=8000)
     garden.island((-560, 2100, 0), radius=290, peak=78, seed=5, veil=8000)
     garden.litter((.6, .4), (9, 6), leaves=.5, shells=.7, stones=.8, clear=[(0, 0, .5)])
 
     man = people.person("dario", eyes="brown", brow="bushy", pupil=.0014)
-    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"}, tuck=True)
+    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#785441", "shorts": "#262f40"}, patterns={"camp": "check"}, tuck=True)
     hair(man, "messy", "salt", strands=.75)
     beard(man, "stubble", "salt")
     _linings(man, clothes["shorts"].obj, look.surface("linen", tint=(.70, .67, .60), keep=.1, mapping="object", sheer=.25))
@@ -321,18 +351,23 @@ def abpleite() -> Pose:
         lost = ease(.924, .955, q)
         jolt = pulse(.922, .930, .935, .965, q)
         drift = people.sway(now, 5)
+        facing, lean = .10+.05*drift[0]-.10*dream, .35*drift[1]+.25*scratch
         man.reset()
-        man.stand(spot, heading=.10+.05*drift[0]-.10*dream, width=.21, shift=.35*drift[1]+.25*scratch, soft=.010+.012*lost)
+        man.stand(spot, heading=facing, width=.21, shift=lean, soft=.010+.012*lost)
         man.spine(bend=.07+.10*down-.09*dream+.12*lost+.01*drift[2], twist=.05*drift[0]-.05*dream, side=.03*scratch)
         rub = sin(tau*2.7*now)*pulse(.11, .14, .215, .25, q)
         # Fingertips on the crown, elbow high and out.
         man.arm("R", crown+Vector((-.105-.012*rub, .035+.030*rub, .055)), palm=(.35, -.15, -.9), fingers=(.92, .22, -.35),
                 elbow=spot+Vector((-.75, .05, 1.62)), blend=scratch)
         man.hand("R", "claw", .55*scratch)
-        tap = .020*sin(tau*1.9*now)*pulse(.30, .33, .40, .43, q)
+        # The palms rest on the limp linings, .21 m of stance and the body's turn carried along, and tap off and on.
+        # They come and go in an arc clear of the linings' edges.
+        tap = .012*(1-cos(tau*1.9*now))*pulse(.30, .33, .40, .43, q)
+        turn = Matrix.Rotation(facing, 3, "Z")
         for side, sign in (("L", 1), ("R", -1)):
-            hip = spot+Vector((sign*(.225+tap), -.085, .80))
-            man.arm(side, hip, palm=(-sign, .35, 0), fingers=(-sign*.12, -.25, -1), elbow=spot+Vector((sign*.62, .34, 1.05)), blend=pat)
+            out = Vector((sign*.60, -.78, .20))
+            hip = spot+turn @ (Vector((sign*.155+lean*.21*.33, -.180, .925))+out*(.038+tap+.28*(1-pat)))
+            man.arm(side, hip, palm=turn @ -out, fingers=turn @ Vector((sign*.10, -.18, -1)), elbow=spot+Vector((sign*.62, .30, 1.10)), blend=pat)
             man.hand(side, "flat", .5*pat)
             lift = Vector((sign*(.34+.02*drift[2]), -.36, 1.12+.03*sin(tau*.42*now+sign)))
             man.arm(side, spot+lift+Vector((0, 0, .10*ease(.8, .9, q))), palm=(-sign*.15, -.25, 1), fingers=(sign*.45, -.85, .28),
@@ -372,10 +407,11 @@ def abpleite() -> Pose:
         turn = .85*(now-9.2)
         for k, (obj, offset) in enumerate(zip(purse, ((.03, .0, -.02), (-.205, -.05, -.105), (.185, .10, .165)), strict=True)):
             wave = Vector((.010*sin(1.3*now+k), .010*sin(.9*now+2*k), .014*sin(1.6*now+1.7*k)))
-            # Each coin swings about its upright axis and shows the value for most of its turn.
+            # Each coin swings about its upright axis and shows the value for most of its turn. It leans towards the camera
+            # to mirror the sunlit beach there: upright it would mirror blue sky, which turns gold olive.
             swing = .62*sin(turn+1.9*k)+(.25, -.35, .3)[k]
             obj.matrix_world = (Matrix.Translation(bubble+Vector(offset)*(.55+.45*shown)+wave) @ Matrix.Rotation(swing, 4, "Z")
-                                @ Matrix.Rotation(HALF+.10*sin(1.1*now+k), 4, "X") @ Matrix.Rotation(.12*sin(.8*now+2*k), 4, "Z")
+                                @ Matrix.Rotation(HALF+.27+.07*sin(1.1*now+k), 4, "X") @ Matrix.Rotation(.12*sin(.8*now+2*k), 4, "Z")
                                 @ Matrix.Diagonal((max(shown, 1e-3),)*3).to_4x4())
         age = (q-pop)*seconds
         drops.pose(age, bubble, .41, push=2.3, delay=.055, life=.95)
@@ -385,7 +421,7 @@ def abpleite() -> Pose:
         near, away = ease(.25, .47, q), ease(.515, .715, q)
         push = near*(1-away)
         # Pale sand fills the opening; sky fills the rest.
-        look.grade(-.50+.30*near)
+        look.grade(-.74+.42*near)
         full = Vector((.45, -7.05, 1.62))
         face = Vector((.22, -2.35, 1.60))
         wide = Vector((.30, -4.35, 1.28))
@@ -408,9 +444,16 @@ def pleite() -> Pose:
     """The hotel is gone and so is the boat: a man in a suit looks at a key that opens nothing."""
     seconds = duration("pleite")
     # The sun stands behind the camera's left, or his face is lost against the sky.
-    sky = look.sky("golden", azimuth=radians(212))
-    look.grade(-.65, kelvin=5400)
+    sky = look.sky("evening", azimuth=radians(212))
+    air(sky, (.95, .62, .36), radians(12), .7, lit=(2., 1.45, 1.), turn=radians(12))
+    look.grade(-.55)
     cam: Any = look.camera(48, 3.2)
+    # The low sun leaves half of his face and all of it under the raised arm dark, so a warm reflector stands to the right.
+    card: Any = bpy.data.lights.new("Face fill", "AREA")
+    card.shape, card.size, card.energy, card.color = "DISK", 1.5, 28., (1., .84, .66)
+    fill = bpy.data.objects.new("Face fill", card)
+    fill.visible_camera = False
+    bpy.context.scene.collection.objects.link(fill)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))
     garden = Garden(seed=4, wind=3., heading=radians(160))
@@ -423,7 +466,7 @@ def pleite() -> Pose:
     place(pier(11., 1.5, seed=5, below=2.6), (dock.x, dock.y, dock.z+.30), radians(38))
 
     man = people.person("hugo", eyes="brown", hair=(.10, .09, .08), pupil=.0018)
-    dress(man, "suit", colours={"jacket": {"main": "#1d2a48", "second": "#1d2a48", "button": "#b08a45"},
+    dress(man, "suit", colours={"jacket": {"main": "#252e47", "second": "#252e47", "button": "#b08a45"},
                                 "trousers": "#b9ab8d", "shirtfront_tie": {"main": "#e2e0d8", "second": "#8c1f1c"}})
     shoes(man, "lace", "#2a1710")
     hair(man, "side_part", "salt", strands=.75)
@@ -433,6 +476,8 @@ def pleite() -> Pose:
     key = place(room_key("12"), (0, 0, 0))
     chest = spot+Vector((0, 0, 1.16))
     face = spot+Vector((0, 0, man.head["head"].z+.06))
+    fill.location = face+Vector((1.15, -1.9, .25))
+    fill.rotation_euler = (fill.location-face).to_track_quat("Z", "Y").to_euler()
 
     def act(q: float) -> None:
         now = q*seconds

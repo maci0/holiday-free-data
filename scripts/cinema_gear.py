@@ -254,9 +254,12 @@ def _pull(points: Any, anchors: Sequence[Any], normal: Any, strength: float = .0
     return p+(strength*total)[..., None]*np.asarray(normal, float)
 
 
-def _guy(s: Shape, cord: Any, steel: Any, start: Any, peg: Any) -> None:
+def _guy(s: Shape, cord: Any, steel: Any, start: Any, peg: Any, laid: bool) -> None:
     a, b = Vector(start), Vector(peg)
-    rope(s, cord, sag(a, b+Vector((0, 0, .06)), .025, 14), .0028, sides=5)
+    if laid:
+        rope(s, cord, sag(a, b+Vector((0, 0, .06)), .025, 14), .0028, sides=5)
+    else:
+        s.tube(cord, sag(a, b+Vector((0, 0, .06)), .025, 8), .0028, 5)
     out = (b-a).normalized()
     s.tube(steel, [b+Vector((0, 0, .085)), b-Vector((out.x*.06, out.y*.06, .12))], .004, 8)
     s.tube(steel, [b+Vector((0, 0, .085)), b+Vector((-out.x*.02, -out.y*.02, .098)), b+Vector((-out.x*.035, -out.y*.035, .075))], .0035, 8)
@@ -264,23 +267,26 @@ def _guy(s: Shape, cord: Any, steel: Any, start: Any, peg: Any) -> None:
     s.box(wood(), slide-Vector((.007, .022, .005)), slide+Vector((.007, .022, .005)), bevel=.002)
 
 
-def tent(kind: str = "ridge", color: Color = (.30, .33, .13), trim: Color = (.55, .47, .30), *, seed: int = 1, near: bool = True) -> Any:
-    """Canvas or nylon tent with poles, creases, hems, guy ropes and pegs. The ridge tent is 2.2 x 2.6 m, 1.5 m high."""
+def tent(kind: str = "ridge", color: Color = (.30, .33, .13), trim: Color = (.55, .47, .30), *, seed: int = 1, near: bool = True, laid: bool = True) -> Any:
+    """Canvas or nylon tent with poles, creases, hems, guy ropes and pegs. The ridge tent is 2.2 x 2.6 m, 1.5 m high.
+
+    Ropes `laid` from three strands make up nine tenths of the mesh. Beyond 4 m they are a pixel wide, so turn them off there.
+    """
     out = asset(f"Tent {kind}")
     s = Shape(seed)
     if kind in {"ridge", "canvas"}:
-        _ridge_tent(s, color, trim, kind == "ridge", near)
+        _ridge_tent(s, color, trim, kind == "ridge", near, laid)
     elif kind == "bell":
-        _bell_tent(s, color, trim, near)
+        _bell_tent(s, color, trim, near, laid)
     elif kind == "dome":
-        _dome_tent(s, color, trim)
+        _dome_tent(s, color, trim, laid)
     else:
         raise ValueError(f"No tent {kind}")
     s.build(f"Tent {kind}", out)
     return out
 
 
-def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool) -> None:
+def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool, laid: bool) -> None:
     canvas, hem = cloth(color, through=.34), cloth(trim, through=0.)
     cord, steel, ash = paint((.60, .56, .46), .9), metal((.48, .48, .46), .4), wood((.40, .25, .12), .6)
     front, back, half, ridge, wall = -1.30, 1.30, 1.10, 1.50, .16
@@ -311,7 +317,7 @@ def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool) 
             s.tube(hem, line, .0022, 5)
         for t in (0., .5, 1.):
             at = Vector((side*half, front+(back-front)*t, wall))
-            _guy(s, cord, steel, at, (side*(half+.62), at.y+(t-.5)*.35, 0))
+            _guy(s, cord, steel, at, (side*(half+.62), at.y+(t-.5)*.35, 0), laid)
         if is_open:
             # Flap gathered to the side and tied half way down.
             t = np.linspace(0, 1, 30)
@@ -346,14 +352,14 @@ def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool) 
         s.tube(steel, [(0, y-away*.02, ridge+.06), (0, y-away*.02, ridge+.12)], .004, 8)
         # Wide enough apart to keep the doorway free of rope.
         for x in (-1.35, 1.35):
-            _guy(s, cord, steel, (0, y, ridge+.08), (x, y+away*1.20, 0))
+            _guy(s, cord, steel, (0, y, ridge+.08), (x, y+away*1.20, 0), laid)
     s.tube(hem, [(0, front+(back-front)*t, ridge-.035*sin(pi*t)+.003) for t in np.linspace(0, 1, 16)], .010, 8)
     sheet = paint((.07, .10, .11), .55, bump=.004, grain=11)
     x, y = np.meshgrid(np.linspace(-half+.04, half-.04, 30), np.linspace(front+.02, back-.02, 34))
     s.sheet(sheet, np.stack((x, y, .012+.006*np.sin(x*11+y*5)*np.sin(y*7)+.05*np.clip(np.abs(x)-half+.12, 0, 1)), -1))
 
 
-def _bell_tent(s: Shape, color: Color, trim: Color, near: bool) -> None:
+def _bell_tent(s: Shape, color: Color, trim: Color, near: bool, laid: bool) -> None:
     canvas, hem = cloth(color, through=.30), cloth(trim, through=0.)
     cord, steel = paint((.60, .56, .46), .9), metal((.48, .48, .46), .4)
     radius, eave, peak, panels = 2.25, .75, 2.75, 14
@@ -376,12 +382,12 @@ def _bell_tent(s: Shape, color: Color, trim: Color, near: bool) -> None:
         b = -HALF+(i+.5)*tau/panels*1.
         s.tube(hem, [(float(q)*cos(b), float(q)*sin(b), float(h)+.004) for q, h in zip(.035+(radius-.035)*t[:, 0], peak-(peak-eave)*t[:, 0]**.93, strict=True)], .0045, 5)
         c = -HALF+i*tau/panels
-        _guy(s, cord, steel, (radius*cos(c), radius*sin(c), eave), ((radius+1.15)*cos(c), (radius+1.15)*sin(c), 0))
+        _guy(s, cord, steel, (radius*cos(c), radius*sin(c), eave), ((radius+1.15)*cos(c), (radius+1.15)*sin(c), 0), laid)
     s.lathe(wood(), [(.03, 0), (.03, peak+.05), (.045, peak+.06), (0, peak+.16)], 16)
     s.lathe(cloth((.38, .28, .17), through=0.), [(0, .012), (radius-.05, .012)], 40)
 
 
-def _dome_tent(s: Shape, color: Color, trim: Color) -> None:
+def _dome_tent(s: Shape, color: Color, trim: Color, laid: bool) -> None:
     fly = paint(color, .42, bump=.0012, grain=26, vary=.03)
     second = paint(trim, .42, bump=.0012, grain=26, vary=.03)
     pole, cord, steel = paint((.10, .11, .12), .3, coat=.5), paint((.60, .56, .46), .9), metal((.48, .48, .46), .4)
@@ -412,7 +418,7 @@ def _dome_tent(s: Shape, color: Color, trim: Color) -> None:
         rows.append([(width*c, y+.12*abs(c)**2*width, height*cos(tilt)**.90*(1-.06*sin(2*tilt))) for c in np.linspace(-1, 1, 14)])
     s.sheet(door, np.array(rows), tone=.5)
     for x, y in ((-1.25, -1.25), (1.25, -1.25), (1.25, 1.25), (-1.25, 1.25)):
-        _guy(s, cord, steel, (x*.62, y*.62, .72), (x*1.5, y*1.5, 0))
+        _guy(s, cord, steel, (x*.62, y*.62, .72), (x*1.5, y*1.5, 0), laid)
 
 
 def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: float = 1.9, *, pillow: bool = True) -> Any:
