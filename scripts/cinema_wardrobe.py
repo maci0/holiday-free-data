@@ -355,16 +355,16 @@ def _lift(rest: Array, folds: dict[str, Array], tri: Array, count: int, sleeve: 
     return clear, {pose: raised(rest + folds.get(pose, flat), below.shape(pose)) - clear for pose in {**folds, **below.folds}}
 
 
-def _press(below: Garment, over: Garment) -> list[int]:
-    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, trousers by 5 mm.
+def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
+    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, under knitwear 3 mm, trousers by 5 mm.
 
     What the outer garment hides takes over its weights and folds first, so both move as one. Trousers keep the
-    legs' motion near a coat's hem and lose it over the next 12 cm. Returns the points too far under the outer
-    garment to be seen.
+    legs' motion near a coat's hem and lose it over the next 12 cm. Nothing is pressed into the skin. Returns the
+    points too far under the outer garment to be seen.
     """
     tri = over.tri[:over.shell]
     legs = below.name in _BOTTOMS
-    gap = .005 if legs else .0015
+    gap = .005 if legs else .003 if over.name == "waistcoat" else .0015
 
     def under(points: Array, cloth: Array) -> Iterator[tuple[int, Vector, Vector, int, float]]:
         """Points beneath the outer cloth: their number, the nearest spot, its normal and face, and the height above it."""
@@ -388,9 +388,12 @@ def _press(below: Garment, over: Garment) -> list[int]:
     border = _border(over.rest, tri)
     found = {i: (near, border.find(spot)[2]) for i, spot, _, near, _ in under(below.rest, over.rest)}
     top = over.name in (*_TUCKED, "waistcoat")
-    # A coat swings away from the legs at its hem and vent. The shoulder of a waistcoat is only 9 cm wide.
-    edge = .10 if legs and not top else .022 if over.name == "waistcoat" else .035
-    unseen = [i for i, (_, depth) in found.items() if depth > edge]
+    # Coats ride up over the thighs of a man who sits or crouches, so below the hip much more of the trousers stays.
+    # The shoulder of a waistcoat is only 9 cm wide.
+    hip = float(below.rest[:, 2].max()) - .14
+    edge = .016 if over.name == "waistcoat" else .035
+    unseen = [i for i, (_, depth) in found.items()
+              if depth > (edge if top or not legs else .10 if below.rest[i, 2] > hip else .30)]
     if not (legs and top):
         if legs:
             found = {i: (near, float(_smooth(np.array(depth), .02, .12))) for i, (near, depth) in found.items()}
@@ -411,7 +414,8 @@ def _press(below: Garment, over: Garment) -> list[int]:
             mine, near = np.array(list(found)), np.array([near for near, _ in found.values()])
             share = np.array([hold for _, hold in found.values()])
             below.bone, below.weight = _blend(below.bone, below.weight, mine, share, over.bone[near], over.weight[near])
-            for pose in {**below.folds, **over.folds}:
+            # In a pose the coat has no folds for, the trousers keep their own.
+            for pose in over.folds if legs else {**below.folds, **over.folds}:
                 fold = below.folds.get(pose, np.zeros_like(below.rest)).copy()
                 fold[mine] += ((over.shape(pose) - over.rest)[near] - fold[mine]) * share[:, None]
                 below.folds[pose] = fold
@@ -423,6 +427,11 @@ def _press(below: Garment, over: Garment) -> list[int]:
         for i, _, normal, _, out in under(points, cloth):
             if out > -gap:
                 held[i] -= np.array(normal) * (out + gap)
+                if out > gap:
+                    # At rest the legs stand apart and a coat's hem cuts through them.
+                    near, facing, _, _ = skin.find_nearest(Vector(held[i]))
+                    if (Vector(held[i]) - near).dot(facing) < .003:
+                        held[i] = near + facing * .003
         return held
 
     held = inside(below.rest, over.rest)
@@ -452,7 +461,18 @@ def _border(points: Array, tri: Array) -> KDTree:
     corner = joined.ravel()[tri]
     edges = np.sort(np.concatenate((corner[:, :2], corner[:, 1:], corner[:, [2, 0]])), 1)
     pairs, times = np.unique(edges, axis=0, return_counts=True)
-    rim = np.unique(pairs[times == 1])
+    pairs = pairs[times == 1]
+    # A gap of a few points in a seam is a flaw of the cut, not an edge: give every ring of edges one label and count.
+    label = np.arange(len(spots))
+    while True:
+        least = label[pairs].min(1)
+        lower = label.copy()
+        np.minimum.at(lower, pairs, least[:, None])
+        if (lower == label).all():
+            break
+        label = lower
+    rim = np.unique(pairs)
+    rim = rim[np.bincount(label[rim])[label[rim]] > 12]
     tree = KDTree(len(rim))
     for i in rim:
         tree.insert(Vector(spots[i] / 1e5), int(i))
@@ -600,12 +620,13 @@ def dress(person, outfit: str | Iterable[str], colours: dict[str, dict[str, Colo
     if not cheap:
         layers = list(made.values())
         unseen: dict[str, set[int]] = {}
+        skin = BVHTree.FromPolygons(np.asarray(person.base, float)[:13380].tolist(), _faces()[0].tolist())
         # From the outside in, so every garment is pressed by the final shape of the one over it.
         for k in range(len(layers) - 1, 0, -1):
             for below in reversed(layers[:k]):
                 loose = layers[k].name not in _FRONTS and not (tuck and layers[k].name in _TUCKED)
                 if layers[k].name != "cuffs" and (loose or below.name not in _BOTTOMS):
-                    unseen.setdefault(below.name, set()).update(_press(below, layers[k]))
+                    unseen.setdefault(below.name, set()).update(_press(below, layers[k], skin))
         for name, points in unseen.items():
             if points:
                 _hide(made[name].obj, points)
