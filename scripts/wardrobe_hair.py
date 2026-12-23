@@ -34,7 +34,7 @@ class Style:
     frizz: float = .002
     wave: tuple[float, float] = (0., .05)
     part: float | None = None
-    strands: int = 42000
+    strands: int = 52000
     points: int = 9
     gather: tuple[float, float, float] | None = None
     tail: float = 0.
@@ -56,15 +56,17 @@ def _stack(right: Array | float, back: Array | float, up: Array | float, like: A
 
 
 def _sides(phi: Array, zn: Array, top: float, side: float, nape: float) -> Array:
-    """Taper from the crown through the sides to the nape."""
+    """Taper from the crown through the sides to short sideburns and the nape."""
     length = side + (top - side) * step(zn, .66, .86)
+    length = length * (.16 + .84 * step(zn, .36, .70))
     return length + (nape - length) * step(phi, 125, 160) * step(-zn, -.55, -.2)
 
 
 def _parted(phi: Array, zn: Array, x: Array) -> Array:
     over = step(zn, .74, .9)
-    away = np.where(x > .034, 1., -1.)
-    return _stack(away * (.25 + over), .55 - .1 * over, -.85 + .55 * over, phi)
+    # Strands on the parting run back along it and close it; only those beside it fall to the sides.
+    away = np.clip((x - .034) / .014, -1, 1)
+    return _stack(away * (.25 + over), .55 - .1 * over + .9 * over * (1 - np.abs(away)), -.85 + .55 * over, phi)
 
 
 def _back(phi: Array, zn: Array, x: Array) -> Array:
@@ -74,7 +76,9 @@ def _back(phi: Array, zn: Array, x: Array) -> Array:
 
 def _down(phi: Array, zn: Array, x: Array) -> Array:
     over = step(zn, .8, .97)
-    return _stack(np.where(x > .02, 1., -1.) * (.15 + .85 * over), .25 * step(-phi, -60, -10), -1 + .5 * over, phi)
+    # Behind the crown there is no parting: the hair hangs straight down.
+    away = np.where(x > .02, 1., -1.) * step(-phi, -140, -95)
+    return _stack(away * (.15 + .85 * over), .25 * step(-phi, -60, -10), -1 + .5 * over, phi)
 
 
 def _crown(phi: Array, zn: Array, x: Array) -> Array:
@@ -99,11 +103,11 @@ STYLES: dict[str, Style] = {
     "bun": Style(lambda p, z, x: np.full_like(p, .16), _back, .12, .004, .1, .4, .0014, points=12,
                  gather=(0., .098, .66), female=True),
 }
-# Melanin, redness and share of white strands.
+# Melanin, redness and share of white strands. Greying hair keeps no red: sunlight turns it orange.
 COLOURS: dict[str, tuple[float, float, float]] = {
     "black": (.96, .25, 0.), "dark": (.86, .38, 0.), "brown": (.70, .50, 0.), "chestnut": (.62, .72, 0.),
-    "auburn": (.52, .95, 0.), "sandy": (.40, .55, 0.), "blond": (.24, .45, 0.), "salt": (.80, .30, .32),
-    "grey": (.62, .25, .62), "white": (.10, .20, .85),
+    "auburn": (.52, .95, 0.), "sandy": (.40, .55, 0.), "blond": (.24, .45, 0.), "salt": (.94, .0, .36),
+    "grey": (.88, .0, .64), "white": (.10, .0, .88),
 }
 
 
@@ -123,7 +127,7 @@ def _bust(base: Array) -> Array:
 
 def hairline(phi: Array, female: bool) -> Array:
     line = np.interp(phi, [0, 18, 32, 46, 58, 66, 71, 74, 86, 90, 99, 112, 118, 126, 145, 165, 180],
-                     [.845, .85, .835, .79, .74, .66, .55, .34, .34, .60, .625, .60, .45, .27, .17, .12, .115])
+                     [.815, .82, .81, .775, .73, .66, .55, .34, .34, .60, .625, .60, .45, .27, .17, .12, .115])
     if female:
         line = line + np.interp(phi, [0, 30, 50, 64, 72, 78, 88, 92], [-.012, -.012, .01, .03, .09, .22, .2, 0])
     return line
@@ -190,8 +194,12 @@ def _roots(base: Array, density: Callable[[Array, Array, Array], Array], number:
             "bary": bary[keep]}
 
 
-def _guides(roots: dict[str, Array], base: Array, style: Style, tree: BVHTree, rng: np.random.Generator) -> Array:
-    """Trace guide strands over the skull, pushing each point outside the skin and the hair below it."""
+def _guides(roots: dict[str, Array], base: Array, style: Style, tree: BVHTree, rng: np.random.Generator,
+            layer: float = 1.) -> Array:
+    """Trace guide strands over the skull, pushing each point outside the skin and the hair below it.
+
+    `layer` is 1 for the outside of the hair and near 0 for the strands that lie on the scalp.
+    """
     at, normal, phi, zn = roots["at"], roots["normal"], roots["phi"], roots["zn"]
     number, points = len(at), style.points
     comb = style.comb(phi, zn, at[:, 0])
@@ -207,6 +215,8 @@ def _guides(roots: dict[str, Array], base: Array, style: Style, tree: BVHTree, r
         length = np.linalg.norm(goal - at, axis=1) * 1.12
     heading = unit(normal * style.lift + unit(comb - normal * (comb * normal).sum(1, keepdims=True)))
     down = np.array([0, 0, -1.])
+    # The hair is thin at its edge and reaches its full height a few centimetres inside.
+    volume = style.volume * layer * (.18 + .82 * step(zn - hairline(phi, style.female), 0, .16))
     for k in range(1, points):
         share = k / (points - 1)
         here = path[:, k - 1]
@@ -225,7 +235,7 @@ def _guides(roots: dict[str, Array], base: Array, style: Style, tree: BVHTree, r
         heading = unit(heading * (1.1 - .6 * share) + unit(want) * .9)
         new = here + heading * (length / (points - 1))[:, None]
         # Below the jaw the strands also clear a collar.
-        clear = style.volume * min(1., share * 2.5) + .0012 + .018 * step(low - new[:, 2], .02, .09)
+        clear = volume * min(1., share * 2.5) + .0008 + .018 * step(low - new[:, 2], .02, .09)
         for i, point in enumerate(new):
             spot, face, _, _ = tree.find_nearest(Vector(point))
             depth = (Vector(point) - spot).dot(face)
@@ -233,19 +243,29 @@ def _guides(roots: dict[str, Array], base: Array, style: Style, tree: BVHTree, r
                 new[i] = spot + face * clear[i]
         if goal is not None:
             new += (goal - new) * step(np.array(share), .6, 1.)
+        elif style.female:
+            # Long hair falls beside the face, not across it.
+            height = (new[:, 2] - low) / (high - low)
+            clear_x = .070 * step(middle[1] - .030 - new[:, 1], 0, .03) * step(-height, -.90, -.70)
+            side = np.where(at[:, 0] > (style.part or 0.), 1., -1.)
+            new[:, 0] = side * np.maximum(side * new[:, 0], clear_x)
         path[:, k] = new
         moved = new - here
         heading = unit(moved)
     return path
 
 
-def _children(roots: dict[str, Array], guide_roots: dict[str, Array], guides: Array, style: Style,
+def _children(roots: dict[str, Array], guide_roots: dict[str, Array], outer: Array, inner: Array, style: Style,
               rng: np.random.Generator) -> Array:
+    """Strands between their three nearest guides, spread through the depth between the outer and inner layer."""
     number, points = len(roots["at"]), style.points
+    guides = outer
     parts: list[tuple[Array, Array]] = [(np.arange(number), np.arange(len(guides)))]
     if style.part is not None:
-        parts = [(np.flatnonzero((roots["at"][:, 0] > style.part) == side),
+        behind, back = roots["phi"] > 125, guide_roots["phi"] > 110
+        parts = [(np.flatnonzero(~behind & ((roots["at"][:, 0] > style.part) == side)),
                   np.flatnonzero((guide_roots["at"][:, 0] > style.part) == side)) for side in (False, True)]
+        parts.append((np.flatnonzero(behind), np.flatnonzero(back)))
     index = np.zeros((number, 3), int)
     weight = np.zeros((number, 3))
     for mine, theirs in parts:
@@ -260,6 +280,10 @@ def _children(roots: dict[str, Array], guide_roots: dict[str, Array], guides: Ar
     share = np.linspace(0, 1, points)
     shape = np.einsum("nk,nkpd->npd", weight, guides[index] - guides[index][:, :, :1])
     near = guides[index[:, 0]] - guides[index[:, 0]][:, :1]
+    depth = np.sqrt(rng.random(number))[:, None, None]
+    under = np.einsum("nk,nkpd->npd", weight, inner[index] - inner[index][:, :, :1])
+    shape = shape * depth + under * (1 - depth)
+    near = near * depth + (inner[index[:, 0]] - inner[index[:, 0]][:, :1]) * (1 - depth)
     path = roots["at"][:, None] + shape
     # Locks: strands lean towards their nearest guide, more at the tips.
     lock = guides[index[:, 0]][:, :1] + near
@@ -277,7 +301,9 @@ def _children(roots: dict[str, Array], guide_roots: dict[str, Array], guides: Ar
         b = np.cross(unit(path[:, -1] - path[:, 0]), a)
         grow = np.minimum(1, share * 3)[None]
         path += size * grow[..., None] * (np.cos(turn)[..., None] * a[:, None] + np.sin(turn)[..., None] * b[:, None])
-    drift = rng.normal(0, style.frizz, (number, 3))
+    # About one strand in seventy strays from its lock.
+    stray = (rng.random(number) < .014)[:, None] * min(.0035, .10 * float(along[:, -1].mean()))
+    drift = rng.normal(0, 1, (number, 3)) * (style.frizz + stray)
     bend = rng.normal(0, style.frizz * .5, (number, 3))
     path += drift[:, None] * share[None, :, None]**1.5 + bend[:, None] * np.sin(share * pi)[None, :, None]
     path[:, 0] = roots["at"] - roots["normal"] * .001
@@ -357,13 +383,17 @@ def hair(person, style: str = "side_part", colour: str | tuple[float, float, flo
     _, _, tri, _ = _layout()
     tree = BVHTree.FromPolygons(base.tolist(), _bust(base).tolist() if look.female else tri.tolist())
     guide_roots = _roots(base, density, 340 if cheap else 1300, rng)
-    guides = _guides(guide_roots, base, look, tree, rng)
+    seed_now = int(rng.integers(1 << 30))
+    outer, inner = (_guides(guide_roots, base, look, tree, np.random.default_rng(seed_now), layer) for layer in (1., .08))
     roots = _roots(base, density, int(look.strands * strands * (1 if under is None else .5)), rng)
-    path = _children(roots, guide_roots, guides, look, rng)
+    path = _children(roots, guide_roots, outer, inner, look, rng)
     if look.tail or style == "bun":
         path = _gathered(path, base, look, style == "bun", rng)
     taper = np.linspace(0, 1, path.shape[1])
     radius = (1 - .75 * taper**2.5) * rng.uniform(.75, 1.2, len(path))[:, None] * (.00012 if cheap else .000052)
+    # Fine hairs at the edge let the hair fade into the skin.
+    edge = step(roots["zn"] - hairline(roots["phi"], look.female), -.01, .06)
+    radius[:len(edge)] *= (.5 + .5 * edge)[:, None]
     obj = _object(f"Hair {style}", path, radius, material(f"Hair {style} {colour}", colour), rng)
     follow(obj, person.rig, "head")
     return obj
