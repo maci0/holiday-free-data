@@ -134,8 +134,8 @@ def _novel(seed: int) -> Any:
 
 def _tuck(person: Any) -> None:
     """Hide the skin around the elbows, which would show through a sharply bent sleeve."""
-    elbow = abs(person.rig.data.bones["lowerarm01.L"].head_local.x)
-    band = [i for i, point in enumerate(person.base[:13380]) if .78 * elbow < abs(point[0]) < elbow + .09]
+    elbow, wrist = (abs(person.rig.data.bones[name].head_local.x) for name in ("lowerarm01.L", "wrist.L"))
+    band = [i for i, point in enumerate(person.base[:13380]) if .78 * elbow < abs(point[0]) < elbow + (wrist - elbow) / 3]
     person.body.vertex_groups["covered"].add(band, 1, "REPLACE")
 
 
@@ -671,9 +671,6 @@ def lagoon() -> Pose:
     napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
     wardrobe.dress(napper, ["shirt", "trousers"], colours={"shirt": {"main": "#6fa39d", "second": "#6fa39d"}, "trousers": "#cdbf9f"},
                    fabrics={"shirt": "linen", "trousers": "linen"})
-    # The hems ride up over bent knees, so the bare shins under them must stay visible.
-    shins = [i for i, point in enumerate(napper.base[:13380]) if point[2] < .40]
-    napper.body.vertex_groups["covered"].remove(shins)
     _tuck(napper)
     wardrobe.hair(napper, "messy", "dark", under=.74)
     wardrobe.hat(napper, "boater", push=.06)
