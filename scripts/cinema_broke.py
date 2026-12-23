@@ -86,6 +86,27 @@ class Shoreline:
         self.sea.pose(seconds)
 
 
+def air(sky: look.Sky, haze: tuple[float, float, float], top: float, amount: float, *,
+        lit: tuple[float, float, float] = (1., 1., 1.), turn: float = 0.) -> None:
+    """Repaint the low sky of a panorama. `haze` is the radiance of sea air at the horizon, against 1 for a white card in
+    the sun; it fades out at `top` radians and hides `amount` of the picture. `lit` multiplies cloud, which is whiter than
+    blue sky, only where the camera sees it. `turn` moves the clouds round, counter-clockwise, and leaves the sun."""
+    world: Any = bpy.context.scene.world
+    n = look.Nodes(world.node_tree)
+    picture = next(node for node in n.tree.nodes if node.type == "MAPPING")
+    picture.inputs["Rotation"].default_value[2] -= turn
+    colour = sky.background.inputs[0].links[0].from_socket
+    red, _, blue = n.new("ShaderNodeSeparateColor", Color=colour).outputs
+    path = n.new("ShaderNodeLightPath").outputs
+    seen = n.math("MAXIMUM", path["Is Camera Ray"], path["Is Transmission Ray"])
+    cloud = n.math("MULTIPLY", seen, n.step(n.math("DIVIDE", red, n.math("MAXIMUM", blue, 1e-4)), .66, .86))
+    height = n.split(n.new("ShaderNodeTexCoord").outputs["Generated"])[2]
+    above = n.step(height, -.03, .002)
+    colour = n.mix(n.math("MULTIPLY", cloud, above), colour, n.mix(1, colour, lit, "MULTIPLY"))
+    fade = n.math("MULTIPLY", n.math("MULTIPLY", n.step(height, sin(top), 0), above), amount)
+    n.put(sky.background.inputs[0], n.mix(fade, colour, haze))
+
+
 def view(q: float, seconds: float, cam: Any, eye: Vector, target: Vector, focus: Vector, focal: float, unrest: float = .5) -> None:
     drift = look.shake(q, seconds, unrest)
     look.aim(cam, eye+drift*.5, target-drift*.5, focus=focus, focal=focal)
