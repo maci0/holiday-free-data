@@ -430,7 +430,7 @@ def councillors() -> Any:
 
 def council() -> Any:
     day = sky("trade", azimuth=radians(-158))
-    grade(exposure=-.1)
+    grade(exposure=.25)
     lens()
     garden = Garden(seed=41, wind=3.6, heading=.6)
     garden.ground((36, 30), height=land, surface="sand", center=(0, 6), cells=360)

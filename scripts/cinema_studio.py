@@ -93,14 +93,14 @@ class Display:
         for vertex, p in zip(line.points, self.points, strict=True):
             vertex.co = (*p, 1.)
         curve.bevel_factor_mapping_end = "RESOLUTION"
-        curve.materials.append(glow("Score green", (.004, .26, .20), .85))
+        curve.materials.append(glow("Score green", (.004, .26, .20), .5))
         self.line = curve
         trace: Any = bpy.data.objects.new("Score line", curve)
         bpy.context.scene.collection.objects.link(trace)
         # Flattened against the screen, the tube reads as a drawn line.
         trace.scale.y, trace.location.y = .02, self.points[0].y * .98
 
-        self.marker = self._disc("Score marker", .030, glow("Marker red", (.80, .035, .028), 1.), 6)
+        self.marker = self._disc("Score marker", .030, glow("Marker red", (.80, .014, .010), .42), 6)
         self._disc("Marker heart", .012, glow("Marker white", (.9, .88, .82), 1.), 7).parent = self.marker
         self.banner = kit.empty("High score card", on_screen(.355, .60, 8))
         self.banner.rotation_euler.y = -.10
@@ -108,7 +108,7 @@ class Display:
         card._emit([(-.44, 0, -.115), (.44, 0, -.115), (.44, 0, .115), (-.44, 0, .115)], [(0, 1, 2, 3)], [(0, 0)] * 4,
                    glow("Banner gold", (.80, .46, .11), .95))
         card._emit([(-.428, -.0004, -.103), (.428, -.0004, -.103), (.428, -.0004, .103), (-.428, -.0004, .103)], [(0, 1, 2, 3)], [(0, 0)] * 4,
-                   glow("Banner red", (.50, .010, .018), 1.))
+                   glow("Banner red", (.50, .006, .010), .52))
         card.done("High score banner", self.banner)
         kit.lettering("HIGH SCORE", .092, glow("Banner cream", (.92, .87, .74), 1.1), parent=self.banner, at=(0, -.0010, 0), depth=.0002, bold=True,
                       sans=True)
@@ -183,9 +183,9 @@ def studio() -> None:
     kit.lettering("ISLAND BULLETIN", .209, kit.porcelain((.6, .5, .4)), at=(-.62, 2.608, 2.80), depth=.012, sans=True, spacing=1.068)
     tally = kit.Build()
     tally.box((1.55, 2.585, 2.80), (.66, .06, .26), kit.lacquer((.016, .015, .017), rough=.3), bevel=.006)
-    tally.box((1.55, 2.553, 2.80), (.62, .004, .22), glow("Tally red", (.80, .018, .012), 1.3), bevel=.001)
+    tally.box((1.55, 2.553, 2.80), (.62, .004, .22), glow("Tally red", (.80, .008, .005), .36), bevel=.001)
     tally.done("Tally light")
-    kit.lettering("LIVE", .125, glow("Tally white", (1., .93, .84), 2.4), at=(1.55, 2.5500, 2.80), depth=.001, bold=True, sans=True, spacing=1.15)
+    kit.lettering("LIVE", .125, glow("Tally white", (1., .93, .84), 1.5), at=(1.55, 2.5500, 2.80), depth=.001, bold=True, sans=True, spacing=1.15)
 
 
 def lamp_bar() -> None:
