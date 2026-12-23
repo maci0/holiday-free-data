@@ -1,10 +1,13 @@
 """The island bulletin studio, where the resort score climbs to a new record."""
 
-from math import cos, exp, pi, sin
+from math import cos, pi, sin
 from typing import Any
 
 import bpy
 import cinema_interiors as kit
+import cinema_people as people
+from cinema_look import aim, camera, grade, lens
+from cinema_staging import Mark, bump, dress, drift, ease, idle, pulse
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -12,15 +15,6 @@ from mathutils import Matrix, Vector
 CENTRE = Vector((-.98, 1.55, 1.62))
 SCREEN = (1.86, 1.40)
 SECONDS = duration("abhurry") - 1 / frame_rate("abhurry", "FILMHI")
-
-
-def ease(a: float, b: float, x: float) -> float:
-    t = min(1., max(0., (x - a) / (b - a)))
-    return t * t * t * (t * (6 * t - 15) + 10)
-
-
-def pulse(a: float, b: float, c: float, d: float, x: float) -> float:
-    return ease(a, b, x) * (1 - ease(c, d, x))
 
 
 def glow(name: str, color: kit.RGB, power: float) -> Any:
@@ -163,7 +157,7 @@ def spotlight(name: str, at: kit.Point, target: kit.Point, watts: float, size: f
 def studio() -> None:
     """Fabric panels, walnut slats, a lit fascia with the programme name, and a dark rubber floor."""
     back, dark = kit.Build(), kit.lacquer((.020, .016, .030), rough=.5)
-    back.box((0, 2.90, 1.9), (9., .10, 3.8), dark, bevel=0.)
+    back.box((0, 2.90, 2.4), (9., .10, 4.8), dark, bevel=0.)
     violet, walnut = kit.cloth("linen", (.085, .040, .165), sheen=.3), kit.veneer("walnut", gloss=.35)
     for k in range(9):
         x = -4.0 + k * 1.0
@@ -191,6 +185,28 @@ def studio() -> None:
     tally.box((1.72, 2.553, 2.80), (.62, .004, .22), glow("Tally red", (.80, .018, .012), 1.3), bevel=.001)
     tally.done("Tally light")
     kit.lettering("LIVE", .125, glow("Tally white", (1., .93, .84), 2.4), at=(1.72, 2.5500, 2.80), depth=.001, bold=True, sans=True, spacing=1.15)
+
+
+def lamp_bar() -> None:
+    """A pipe with theatre lamps over the set, seen at the top of the frame."""
+    build, black = kit.Build(), kit.lacquer((.017, .016, .018), rough=.5)
+    build.tube([(-4.2, 2.15, 3.62), (4.2, 2.15, 3.62)], .024, kit.steel(age=.5), sides=16)
+    for k, x in enumerate((-2.45, -.95, .55, 2.05)):
+        lean = Matrix.Rotation(.5 + .1 * (k % 2), 3, "X") @ Matrix.Rotation(.25 * (1 - k / 1.5), 3, "Y")
+        middle = Vector((x, 2.10, 3.36))
+        build.box((x, 2.15, 3.585), (.045, .06, .11), black, bevel=.004)
+        for side in (-1, 1):
+            build.box((x + side * .118, 2.13, 3.46), (.006, .035, .24), black, bevel=.001)
+        build.box((x, 2.14, 3.575), (.24, .035, .006), black, bevel=.001)
+        build.lathe(middle[:], [(0, .17), (.060, .168), (.082, .150), (.085, .06), (.098, .055), (.098, -.095), (.106, -.10), (.106, -.112), (.088, -.112), (.086, -.07), (0, -.062)],
+                    black, segments=32, turn=lean)
+        for a, wide in ((0., .20), (pi / 2, .16), (pi, .20), (3 * pi / 2, .16)):
+            flap = lean @ Matrix.Rotation(a, 3, "Z")
+            build.box((middle + flap @ Vector((0, .135, -.165)))[:], (wide, .004, .13), black, bevel=.001, turn=flap @ Matrix.Rotation(.5, 3, "X"))
+        lamp = kit.Build()
+        lamp.lathe((middle + lean @ Vector((0, 0, -.068)))[:], [(.084, 0), (.05, -.012), (0, -.018)], glow("Lamp lens", (1., .80, .56), 2.2), turn=lean)
+        lamp.done("Lamp lens")
+    build.done("Lamp bar")
 
 
 def news_desk() -> None:
@@ -243,6 +259,84 @@ def microphone(at: kit.Point) -> None:
     build.done("Desk microphone")
 
 
+def anchor(display: Display) -> Any:
+    """The presenter, the notes and the graph. Paper .6 s, latch 1.2 s, pencil 3.1 s, page 4.6 s, chime 8.4 s, knock 9.4 s."""
+    who = people.person("bruno", eyes="brown", pupil=.0021)
+    dress(who, (.022, .034, .075), (.022, .034, .075))
+    place = Mark(.98, 1.04, 0, people.facing(-.42, -1))
+    top, rest = .985, Vector((.93, .555, .985))
+    notes = kit.paper_stack(9, at=rest, turn=pi, seed=3)
+    page = kit.sheet(at=rest + Vector((0, 0, .0030)), turn=pi, seed=5)
+
+    def pose(q: float) -> None:
+        t = q * SECONDS
+        tip = display.show(.02 + .98 * min(1., q / .94), ease(.79, .848, q))
+        chime, knock = ease(8.3, 8.75, t), pulse(9.0, 9.33, 9.6, 9.95, t)
+
+        # The stack stands on its near edge while he knocks it straight.
+        tilt = 1.32 * pulse(-.8, -.1, 1.0, 1.22, t)
+        hop = .030 * tilt * (abs(sin(pi * (t - .62) / .30)) if .32 < t < .92 else 0.)
+        near = rest + Vector((0, .1485, hop + .010 * tilt))
+        for sheet_, layer in ((notes, 0.), (page, .0030)):
+            lift = Matrix.Rotation(-tilt, 3, "X")
+            sheet_.rotation_euler = (-tilt, 0, pi)
+            sheet_.location = near + lift @ Vector((0, -.1485, layer))
+        # At 4.6 s the top page slides over to his left.
+        turned = ease(4.62, 5.35, t)
+        if turned:
+            page.location += Vector((.235 * turned, .012 * sin(pi * turned), .055 * sin(pi * turned)))
+            page.rotation_euler = (-.16 * sin(pi * turned), .30 * sin(pi * turned), pi - .10 * turned)
+
+        who.reset()
+        who.stand(place.at, place.heading - .30 * ease(2.6, 3.4, t) + .16 * ease(8.9, 9.6, t), shift=.5 * drift(t, 2.))
+        idle(who, t, 2., people.blinks)
+        toward = pulse(2.75, 3.45, 9.05, 9.7, t) * (1 - .82 * pulse(4.55, 5.0, 5.35, 5.8, t))
+        who.spine(bend=.10 * pulse(-.5, 0., 1.0, 1.7, t) + .05 * pulse(4.4, 4.8, 5.2, 5.6, t), twist=-.22 * toward)
+
+        # Hands on the edges of the stack, then flat on the desk.
+        for side, sign in (("L", 1), ("R", -1)):
+            held = near + Matrix.Rotation(-tilt, 3, "X") @ Vector((sign * .108, -.165, 0))
+            palm = Vector((-sign, 0, 0))
+            fingers = Vector((-sign * .10, -.72, .42)).normalized()
+            who.arm(side, held - fingers * .095 - palm * .026, palm=palm, fingers=fingers, elbow=place(sign * .55, -.1, 1.0), blend=1.)
+            who.hand(side, "flat", .75)
+            who.hand(side, "relaxed", .35)
+            down = ease(1.15, 1.6, t)
+            beat = .035 * (bump(1.75, .13, t) + bump(2.25, .13, t)) if side == "R" else 0.
+            who.arm(side, Vector((.95 + sign * .23, .735, top + .050 + beat)), palm=Vector((-sign * .25, .1, -1)), fingers=Vector((-sign * .45, -1, -.12)),
+                    elbow=place(sign * .6, -.15, 1.05), blend=down)
+            who.hand(side, "relaxed", down)
+
+        # An open hand rides up beside the line.
+        shoulder = place(-.21, .02, 1.45)
+        way = Vector((tip.x + .18, 1.15, tip.z + .02)) - shoulder
+        reach = shoulder + way.normalized() * (.50 + .03 * sin(t * 2.3)) + Vector((0, -.10, .012 * sin(t * 3.1)))
+        who.arm("R", reach, palm=Vector((-.25, -.75, .75)), fingers=way.normalized() + Vector((0, -.05, .10)), elbow=place(-.55, .1, .95), blend=toward)
+        who.hand("R", "open", .75 * toward)
+
+        # Left hand turns the page and later raps on the desk.
+        grab = pulse(4.25, 4.62, 5.35, 5.8, t)
+        corner = page.matrix_basis @ Vector((-.095, -.02, 0))
+        who.arm("L", corner + Vector((.055, .125, .055)), palm=Vector((-.45, 0, -1)), fingers=Vector((-.45, -1, -.35)), elbow=place(.6, -.1, 1.1), blend=grab)
+        who.hand("L", "pinch", grab)
+        rap = .055 * (1 - bump(9.36, .055, t)) * (1 - bump(9.62, .05, t))
+        who.arm("L", Vector((1.14, .70, top + .044 + rap)), palm=Vector((-.5, .1, -1)), fingers=Vector((-.35, -1, -.1)), elbow=place(.6, -.1, 1.15), blend=knock)
+        who.hand("L", "fist", .8 * knock)
+
+        lens_at = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((0, -4.9, 1.62))
+        gaze = lens_at.lerp(tip, toward)
+        gaze = gaze.lerp(rest + Vector((0, 0, .12)), max(pulse(-.8, -.2, .75, 1.1, t), pulse(4.4, 4.65, 5.0, 5.3, t)))
+        who.look(gaze, head=.72)
+        who.say("good evening here is the resort score", t, start=1.2, pace=26.)
+        who.say("and it climbs and climbs week after week", t, start=5.4, pace=16.)
+        who.say("a new record", t, start=8.75, pace=14.)
+        who.face(smile=.25 + .30 * ease(1.0, 1.5, t) + .40 * chime, grin=.25 * chime, brow_up=.25 * pulse(1.6, 1.9, 2.2, 2.6, t) + .85 * pulse(8.3, 8.55, 9.2, 9.8, t),
+                 wide=.35 * pulse(8.3, 8.5, 8.9, 9.3, t))
+        who.update()
+
+    return pose
+
+
 def abhurry() -> Any:
     scene: Any = bpy.context.scene
     world = bpy.data.worlds.new("Dark studio")
@@ -251,15 +345,15 @@ def abhurry() -> Any:
     fill: Any = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
     fill.inputs[0].default_value, fill.inputs[1].default_value = (.30, .34, .50, 1), .035
     scene.world = world
-    view = scene.view_settings
-    view.view_transform, view.look, view.exposure = "AgX", "AgX - Medium High Contrast", .25
+    grade(exposure=.25)
+    lens(vignette=.18, bloom=.05)
     studio()
+    lamp_bar()
     news_desk()
     display = Display()
     microphone((1.62, .36, .985))
     kit.tumbler(.6, "water", at=(1.40, .34, .985))
-    notes = kit.paper_stack(9, at=(.98, .33, .985), seed=3)
-    kit.prop("stationery_supplies", "pen_fancy", at=(1.19, .30, .989), turn=.5)
+    presenter = anchor(display)
 
     # Key from camera left through a large frame, a weaker cool fill, a hard rim, and coloured wash on the panels.
     spotlight("Key softbox", (-1.5, -2.3, 3.0), (1.0, .95, 1.35), 150., 1.1, (1., .87, .74))
@@ -269,25 +363,12 @@ def abhurry() -> Any:
         spotlight("Panel wash", (x, 2.52, .22), (x, 2.82, 1.7), 9., .20, (.55, .32, 1.))
     spotlight("Fascia wash", (0., 1.6, 3.7), (0., 2.7, 2.8), 26., .9, (.80, .78, 1.))
 
-    camera_data: Any = bpy.data.cameras.new("News camera")
-    camera: Any = bpy.data.objects.new("News camera", camera_data)
-    scene.collection.objects.link(camera)
-    scene.camera = camera
-    camera_data.lens, camera_data.clip_start = 50, .1
-    camera_data.dof.use_dof, camera_data.dof.aperture_fstop = True, 4.
+    cam = camera(34.6, fstop=2.8)
 
     def pose(q: float) -> None:
-        t = q * SECONDS
-        display.show(.02 + .98 * min(1., q / .94), ease(.79, .848, q))
-        notes.rotation_euler.z = .10 * exp(-((t - .8) / .35) ** 2)
         push = ease(-.1, 1.1, q)
-        at, target = Vector((-.12 + .22 * push, -4.95 + .38 * push, 1.62)), Vector((.02 - .02 * push, 1.3, 1.66))
-        camera.location = at
-        camera.rotation_euler = (target - at).to_track_quat("-Z", "Y").to_euler()
-        camera_data.dof.focus_distance = (Vector((.9, .95, 1.6)) - at).length
+        at, target = Vector((-.12 + .22 * push, -4.95 + .38 * push, 1.62)), Vector((.02 - .02 * push, 1.3, 1.53))
+        aim(cam, at, target, focus=Vector((.95, 1.0, 1.6)))
+        presenter(q)
 
     return pose
-
-
-def setup(name: str) -> Any:
-    return {"abhurry": abhurry}[name]()
