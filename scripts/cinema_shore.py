@@ -1,0 +1,1578 @@
+"""Sea, shore and pool water for the film sets.
+
+Units are metres, seconds and radians, z is up, and every surface is a function of time alone.
+
+    sea = open_sea(wind=7, heading=pi/2, depth=lambda x, y: 4 + .05*y)
+    def pose(q):
+        ...place the camera first...
+        sea.pose(seconds)
+
+A Sea fits its grid to the active camera, so call `sea.pose` after the camera has its lens and transform.
+`distant_sea` is the cheap form for water behind the action. `sea.surface(x, y, seconds)` returns the height
+and normal under a hull or a swimmer. Headings point where waves travel, counter-clockwise from +x.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import dataclass
+from math import atan2, cos, hypot, log, pi, sin, sqrt, tan, tau
+from pathlib import Path
+from typing import Any
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Vector
+
+ASSETS = Path(__file__).resolve().parents[1] / "art/film-assets/shore"
+G = 9.81
+SURFACE_TENSION = 7.4e-5
+# Earth radius enlarged by 7/6 for the usual bending of light near the surface.
+EARTH = 6_371_000 * 7 / 6
+TILE = 256
+# Whole waves across a tile at the ends of a band. Twelve hide the repeat, 34 leave 7.5 samples per wave.
+BAND = (12., 34.)
+
+RGB = tuple[float, float, float]
+Field = np.ndarray
+Depth = float | Callable[[Field, Field], Field]
+Effect = Callable[[Field, Field, float], tuple[Field | float, Field | float, Field | float]]
+
+
+@dataclass(frozen=True)
+class Water:
+    """Optical type in linear RGB: diffuse attenuation per metre and reflectance of bottomless water."""
+
+    fade: RGB
+    deep: RGB
+    floor: RGB = (.56, .48, .36)
+
+
+OCEAN = Water((.34, .062, .032), (.0025, .017, .038))
+TROPICAL = Water((.38, .078, .066), (.004, .027, .044), (.52, .47, .38))
+COASTAL = Water((.48, .15, .17), (.009, .036, .036))
+HARBOR = Water((.70, .28, .40), (.013, .030, .021), (.20, .18, .12))
+POOL = Water((.30, .040, .022), (.010, .110, .150), (.55, .74, .78))
+
+
+# ---------------------------------------------------------------- node helpers
+
+class Graph:
+    """Short calls for building a shader tree. Arguments may be sockets or constants."""
+
+    def __init__(self, tree: bpy.types.NodeTree) -> None:
+        self.tree = tree
+
+    def node(self, kind: str, **settings: Any) -> bpy.types.Node:
+        node = self.tree.nodes.new(kind)
+        for key, value in settings.items():
+            setattr(node, key, value)
+        return node
+
+    def link(self, value: Any, socket: bpy.types.NodeSocket) -> None:
+        if isinstance(value, bpy.types.NodeSocket):
+            self.tree.links.new(value, socket)
+        elif isinstance(value, (tuple, list)) and len(value) == 3 and socket.type == "RGBA":
+            socket.default_value = (*value, 1)
+        else:
+            socket.default_value = value
+
+    def feed(self, node: bpy.types.Node, **values: Any) -> bpy.types.Node:
+        for key, value in values.items():
+            self.link(value, node.inputs[key.replace("_", " ")])
+        return node
+
+    def math(self, operation: str, *values: Any, clamp: bool = False) -> bpy.types.NodeSocket:
+        node = self.node("ShaderNodeMath", operation=operation, use_clamp=clamp)
+        for value, socket in zip(values, node.inputs):
+            self.link(value, socket)
+        return node.outputs[0]
+
+    def vector(self, operation: str, *values: Any) -> bpy.types.NodeSocket:
+        node = self.node("ShaderNodeVectorMath", operation=operation)
+        for value, socket in zip(values, node.inputs):
+            self.link(value, socket)
+        return node.outputs["Value" if operation in {"DOT_PRODUCT", "LENGTH", "DISTANCE"} else "Vector"]
+
+    def ramp(self, value: Any, low: float, high: float, start: float = 0., end: float = 1.,
+             smooth: bool = True) -> bpy.types.NodeSocket:
+        node = self.node("ShaderNodeMapRange", interpolation_type="SMOOTHSTEP" if smooth else "LINEAR")
+        for value_, socket in zip((value, low, high, start, end), node.inputs):
+            self.link(value_, socket)
+        return node.outputs[0]
+
+    def mix(self, factor: object, first: object, second: object, blend: str = "MIX") -> bpy.types.NodeSocket:
+        node = self.node("ShaderNodeMix", data_type="RGBA", blend_type=blend, clamp_factor=True)
+        sockets = [s for s in node.inputs if s.type == "RGBA"]
+        self.link(factor, node.inputs[0])
+        self.link(first, sockets[0])
+        self.link(second, sockets[1])
+        return next(s for s in node.outputs if s.type == "RGBA")
+
+    def attribute(self, name: str, output: str = "Fac") -> bpy.types.NodeSocket:
+        node = self.node("ShaderNodeAttribute", attribute_name=name)
+        return node.outputs[output]
+
+    def noise(self, vector: object, scale: float, detail: float = 3., roughness: float = .5,
+              dimensions: str = "3D", w: object = 0.) -> bpy.types.Node:
+        node = self.node("ShaderNodeTexNoise", noise_dimensions=dimensions)
+        self.feed(node, Vector=vector, Scale=scale, Detail=detail, Roughness=roughness)
+        if dimensions == "4D":
+            self.link(w, node.inputs["W"])
+        return node
+
+    def voronoi(self, vector: object, scale: float, feature: str = "F1", w: object = None) -> bpy.types.Node:
+        node = self.node("ShaderNodeTexVoronoi", feature=feature)
+        if w is not None:
+            node.voronoi_dimensions = "4D"
+            self.link(w, node.inputs["W"])
+        return self.feed(node, Vector=vector, Scale=scale)
+
+    def shader_mix(self, factor: object, first: object, second: object) -> bpy.types.NodeSocket:
+        node = self.node("ShaderNodeMixShader")
+        for value, socket in zip((factor, first, second), node.inputs):
+            self.link(value, socket)
+        return node.outputs[0]
+
+
+def new_material(name: str) -> tuple[bpy.types.Material, Graph, bpy.types.Node]:
+    """Return an empty material, its graph and its output node."""
+    material = bpy.data.materials.new(name)
+    material.use_nodes = True
+    material.node_tree.nodes.clear()
+    graph = Graph(material.node_tree)
+    return material, graph, graph.node("ShaderNodeOutputMaterial")
+
+
+def _copy_sky(graph: Graph, direction: bpy.types.NodeSocket) -> tuple[object, object] | None:
+    """Rebuild the world's background colour inside a material, looked up along `direction`."""
+    world = bpy.context.scene.world
+    if world is None or world.node_tree is None:
+        return None
+    grounds = [n for n in world.node_tree.nodes if n.type == "BACKGROUND" and n.outputs[0].is_linked]
+    if not grounds:
+        return None
+    # Prefer a sky with a texture behind it over a flat fill light.
+    ground = max(grounds, key=lambda n: n.inputs["Color"].is_linked)
+    made: dict[str, bpy.types.Node] = {}
+
+    def clone(old: bpy.types.Node) -> bpy.types.Node:
+        if old.name in made:
+            return made[old.name]
+        new = made[old.name] = graph.tree.nodes.new(old.bl_idname)
+        for prop in old.bl_rna.properties:
+            if prop.identifier in {"parent", "name", "location", "location_absolute", "select", "rna_type"}:
+                continue
+            if prop.type == "POINTER" and prop.identifier in {"color_ramp", "mapping", "color_mapping",
+                                                               "texture_mapping", "image_user"}:
+                source, target = getattr(old, prop.identifier), getattr(new, prop.identifier)
+                if prop.identifier == "color_ramp":
+                    target.color_mode, target.interpolation = source.color_mode, source.interpolation
+                    while len(target.elements) < len(source.elements):
+                        target.elements.new(1)
+                    for a, b in zip(target.elements, source.elements):
+                        a.position, a.color = b.position, b.color
+                elif prop.identifier in {"color_mapping", "texture_mapping"}:
+                    for sub in source.bl_rna.properties:
+                        if not sub.is_readonly and sub.type != "POINTER":
+                            setattr(target, sub.identifier, getattr(source, sub.identifier))
+            elif not prop.is_readonly:
+                try:
+                    setattr(new, prop.identifier, getattr(old, prop.identifier))
+                except (AttributeError, TypeError):
+                    pass
+        for index, socket in enumerate(old.inputs):
+            if index >= len(new.inputs):
+                break
+            if socket.is_linked:
+                follow(socket.links[0], new.inputs[index])
+            elif socket.name == "Vector" and old.type in {"TEX_SKY", "TEX_ENVIRONMENT"}:
+                graph.link(direction, new.inputs[index])
+            elif hasattr(socket, "default_value"):
+                new.inputs[index].default_value = socket.default_value
+        return new
+
+    def follow(link: bpy.types.NodeLink, target: bpy.types.NodeSocket) -> None:
+        source = link.from_node
+        if source.type in {"TEX_COORD", "NEW_GEOMETRY"}:
+            graph.link(direction, target)
+        else:
+            index = list(source.outputs).index(link.from_socket)
+            graph.link(clone(source).outputs[index], target)
+
+    found = []
+    for name in ("Color", "Strength"):
+        socket = ground.inputs[name]
+        if socket.is_linked:
+            source = socket.links[0].from_node
+            index = list(source.outputs).index(socket.links[0].from_socket)
+            found.append(clone(source).outputs[index])
+        else:
+            found.append(tuple(socket.default_value)[:3] if name == "Color" else socket.default_value)
+    return found[0], found[1]
+
+
+def _veil(graph: Graph, shader: bpy.types.NodeSocket, visibility: float, color: RGB | None,
+          strength: float = 1.) -> bpy.types.NodeSocket:
+    """Blend a surface toward the sky just above the horizon as the camera ray gets longer."""
+    geometry = graph.node("ShaderNodeNewGeometry")
+    path = graph.node("ShaderNodeLightPath")
+    away = graph.vector("SCALE", geometry.outputs["Incoming"])
+    away.node.inputs["Scale"].default_value = -1
+    split = graph.node("ShaderNodeSeparateXYZ")
+    graph.link(away, split.inputs[0])
+    lift = graph.node("ShaderNodeCombineXYZ")
+    graph.link(split.outputs[0], lift.inputs[0])
+    graph.link(split.outputs[1], lift.inputs[1])
+    graph.link(graph.math("MAXIMUM", split.outputs[2], .012), lift.inputs[2])
+    direction = graph.vector("NORMALIZE", lift.outputs[0])
+    sky = (color, strength) if color else _copy_sky(graph, direction)
+    if sky is None:
+        return shader
+    glow = graph.node("ShaderNodeEmission")
+    graph.link(sky[0], glow.inputs["Color"])
+    graph.link(sky[1], glow.inputs["Strength"])
+    # Koschmieder: contrast falls to two percent at the visibility distance.
+    seen = graph.math("EXPONENT", graph.math("MULTIPLY", path.outputs["Ray Length"], -3.912 / visibility))
+    amount = graph.math("MULTIPLY", graph.math("SUBTRACT", 1, seen), path.outputs["Is Camera Ray"])
+    return graph.shader_mix(amount, shader, glow.outputs[0])
+
+
+def add_haze(material: bpy.types.Material, visibility: float = 30_000., color: RGB | None = None,
+             strength: float = 1.) -> None:
+    """Give any material the same distance haze as the sea. Call it once the world sky exists."""
+    graph = Graph(material.node_tree)
+    output = next(n for n in material.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
+    if output.inputs["Surface"].is_linked:
+        shader = output.inputs["Surface"].links[0].from_socket
+        graph.link(_veil(graph, shader, visibility, color, strength), output.inputs["Surface"])
+
+
+# ---------------------------------------------------------------- wave spectrum
+
+def smooth(low: float, high: float, value: Field) -> Field:
+    t = np.clip((value - low) / (high - low), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def _quantile(fraction: float) -> float:
+    """Upper-tail point of the normal distribution, Abramowitz and Stegun 26.2.23."""
+    s = sqrt(-2 * log(min(.499, max(1e-9, fraction))))
+    return s - (2.515517 + .802853 * s + .010328 * s * s) / (1 + 1.432788 * s + .189269 * s * s + .001308 * s**3)
+
+
+class _Band:
+    """One periodic tile that carries a narrow range of wavelengths."""
+
+    def __init__(self, longest: float, seed: int, turn: float, energy: Callable[[Field, Field], Field],
+                 low: float, high: float) -> None:
+        self.size = longest * BAND[0]
+        self.shortest = self.size / BAND[1]
+        self.turn = turn
+        cell = tau / self.size
+        axis = np.fft.fftfreq(TILE, 1 / TILE) * cell
+        u, v = np.meshgrid(axis, axis)
+        self.kx = u * cos(turn) - v * sin(turn)
+        self.ky = u * sin(turn) + v * cos(turn)
+        k = np.hypot(self.kx, self.ky)
+        inside = (k >= low) & (k < high)
+        k = np.where(k > 0, k, 1)
+        self.omega = np.sqrt(G * k + SURFACE_TENSION * k**3)
+        rng = np.random.default_rng(seed)
+        power = np.where(inside, energy(k, np.arctan2(self.ky, self.kx)), 0) * cell**2
+        # Rayleigh amplitudes and uniform phases make a Gaussian sea.
+        gauss = rng.standard_normal((2, TILE, TILE))
+        self.amplitude = (gauss[0] + 1j * gauss[1]) * np.sqrt(power)
+        self.unit = self.kx / k, self.ky / k
+        self.k = k
+        self.variance = float(power.sum())
+        self.slope = float((power * k * k).sum())
+        self.mirror = np.roll(np.arange(TILE)[::-1], 1)
+
+    def _pair(self, first: Field, second: Field) -> tuple[Field, Field]:
+        """Real parts of two spectra from a single transform."""
+        both = []
+        for spectrum in (first, second):
+            flipped = np.conj(spectrum[np.ix_(self.mirror, self.mirror)])
+            both.append(.5 * (spectrum + flipped))
+        out = np.fft.ifft2((both[0] + 1j * both[1]).astype(np.complex64)) * TILE**2
+        return out.real, out.imag
+
+    def displacement(self, seconds: float) -> Field:
+        """Horizontal and vertical particle offsets, TILE*TILE by 3."""
+        now = self.amplitude * np.exp(-1j * self.omega * seconds)
+        x, y = self._pair(1j * self.unit[0] * now, 1j * self.unit[1] * now)
+        z, _ = self._pair(now, np.zeros_like(now))
+        return np.stack((x, y, z), -1).reshape(-1, 3).astype(np.float32)
+
+    def convergence(self, seconds: float) -> Field:
+        """Surface squeeze, positive where crests gather water."""
+        now = self.amplitude * np.exp(-1j * self.omega * seconds)
+        out, _ = self._pair(self.k * now, np.zeros_like(now))
+        return out.reshape(-1, 1).astype(np.float32)
+
+    def curvature(self, seconds: float) -> Field:
+        """Second derivatives xx, yy and xy of the height, which focus sunlight on the floor."""
+        now = -self.amplitude * np.exp(-1j * self.omega * seconds)
+        xx, yy = self._pair(self.kx * self.kx * now, self.ky * self.ky * now)
+        xy, _ = self._pair(self.kx * self.ky * now, np.zeros_like(now))
+        return np.stack((xx, yy, xy), -1).reshape(-1, 3).astype(np.float32)
+
+    def sample(self, table: Field, x: Field, y: Field) -> Field:
+        scale = TILE / self.size
+        c, s = cos(self.turn) * scale, sin(self.turn) * scale
+        u, v = x * c + y * s, y * c - x * s
+        i, j = np.floor(u), np.floor(v)
+        fu, fv = (u - i).astype(np.float32)[:, None], (v - j).astype(np.float32)[:, None]
+        i, j = i.astype(np.int64) & TILE - 1, (j.astype(np.int64) & TILE - 1) * TILE
+        ii, jj = i + 1 & TILE - 1, j + TILE & TILE * TILE - 1
+        out = np.take(table, j + i, 0) * (1 - fu)
+        out += np.take(table, j + ii, 0) * fu
+        out *= 1 - fv
+        far = np.take(table, jj + i, 0) * (1 - fu)
+        far += np.take(table, jj + ii, 0) * fu
+        out += far * fv
+        return out
+
+
+class Ocean:
+    """A JONSWAP wind sea with directional spread plus one swell train.
+
+    wind is in m/s at ten metres, fetch in metres, swell is a significant height in metres. chop scales the
+    horizontal particle motion that sharpens crests. shortest is the smallest wave given geometry.
+    """
+
+    def __init__(self, wind: float = 7., heading: float = 0., *, fetch: float = 120_000., swell: float = .6,
+                 swell_period: float = 9., swell_heading: float | None = None, chop: float = 1., seed: int = 1,
+                 shortest: float = .02) -> None:
+        self.wind, self.heading, self.chop = wind, heading, chop
+        wind = max(wind, .5)
+        peak = 22 * (G * G / (wind * fetch))**(1 / 3)
+        alpha = .076 * (wind * wind / (fetch * G))**.22
+        toward = heading if swell_heading is None else swell_heading
+        swell_peak = tau / swell_period
+
+        def energy(k: Field, theta: Field) -> Field:
+            omega = np.sqrt(G * k + SURFACE_TENSION * k**3)
+            slope = (G + 3 * SURFACE_TENSION * k * k) / (2 * omega)
+            ratio = omega / peak
+            width = np.where(ratio < 1, .07, .09)
+            boost = 3.3**np.exp(-(ratio - 1)**2 / (2 * width**2))
+            sea = alpha * G * G / omega**5 * np.exp(-1.25 * np.minimum(ratio**-4, 60)) * boost
+            # Donelan and Banner spreading: narrow at the peak, broad for short waves.
+            beta = np.where(ratio < .95, 2.61 * np.maximum(ratio, .56)**1.3,
+                            np.where(ratio < 1.6, 2.28 * ratio**-1.3,
+                                     10**(-.4 + .8393 * np.exp(-.567 * np.log(np.maximum(ratio, 1e-3)**2)))))
+            off = (theta - heading + pi) % tau - pi
+            spread = beta / (2 * np.tanh(beta * pi)) / np.cosh(beta * off)**2
+            # JONSWAP alone leaves the short waves flatter than measured slopes, so lift the tail toward them.
+            total = sea * spread * (1 + (.35 + .05 * wind) * smooth(1.5, 14., k))
+            if swell > 0:
+                sigma = .07 * swell_peak
+                train = (swell / 4)**2 / (sigma * sqrt(tau)) * np.exp(-(omega - swell_peak)**2 / (2 * sigma**2))
+                turn = (theta - toward + pi) % tau - pi
+                total = total + train * 3.4 * np.exp(-(turn / .165)**2 / 2) / (.165 * sqrt(tau) * 3.4)
+            return total * slope / k
+
+        self._build(max(tau * G / (peak * .62)**2, G * swell_period**2 / tau * 1.5 if swell else 0), shortest, seed,
+                    energy)
+        self.dominant = tau * G / min(peak, swell_peak if swell > .3 else peak)**2
+        # Ripples below the shortest band only soften the mirror a little. Cox and Munk's total would blur it.
+        # Waves shorter than the last band still roughen the mirror, by the same share per octave.
+        lost = self.bands[-1].slope * log(max(1., shortest / .02)) / log(BAND[1] / BAND[0])
+        self.slope = .0008 + .00009 * wind + sum(b.slope for b in self.bands) + lost
+
+    def _build(self, longest: float, shortest: float, seed: int, energy: Callable[[Field, Field], Field]) -> None:
+        ratio = BAND[1] / BAND[0]
+        self.bands: list[_Band] = []
+        while longest > shortest:
+            low, high = tau / longest, tau / longest * ratio
+            index = len(self.bands)
+            self.bands.append(_Band(longest, seed * 101 + index, .41 + 1.13 * index, energy, low, high))
+            longest /= ratio
+        self.height = 4 * sqrt(sum(b.variance for b in self.bands))
+        self._tables: dict[tuple[int, float, str], Field] = {}
+
+    @classmethod
+    def basin(cls, height: float = .02, length: float = .8, *, seed: int = 1) -> Ocean:
+        """Slop in a pool or tank: waves of every direction round one length, `height` from trough to crest."""
+        self = cls.__new__(cls)
+        self.wind, self.heading, self.chop, self.dominant = 0., 0., .7, length
+        middle = tau / length
+
+        def energy(k: Field, _: Field) -> Field:
+            return (height / 4)**2 / (tau * k * k * .62 * sqrt(tau)) * np.exp(-(np.log(k / middle) / .62)**2 / 2)
+
+        self._build(length * 3.4, .03, seed, energy)
+        self.slope = .0006 + sum(b.slope for b in self.bands)
+        return self
+
+    def _table(self, index: int, seconds: float, kind: str) -> Field:
+        key = index, round(seconds, 6), kind
+        if key not in self._tables:
+            if len(self._tables) > 160:
+                self._tables.clear()
+            self._tables[key] = getattr(self.bands[index], kind)(seconds)
+        return self._tables[key]
+
+    def offsets(self, x: Field, y: Field, seconds: float, weights: Sequence[Field | float] | None = None) -> Field:
+        """Displacement of the water that rests at (x, y), N by 3."""
+        total = np.zeros((len(x), 3), np.float32)
+        for index, band in enumerate(self.bands):
+            weight = 1. if weights is None else weights[index]
+            if isinstance(weight, np.ndarray):
+                used = np.nonzero(weight > .001)[0]
+                if not len(used):
+                    continue
+                part = band.sample(self._table(index, seconds, "displacement"), x[used], y[used])
+                total[used] += part * weight[used, None]
+            elif weight:
+                total += band.sample(self._table(index, seconds, "displacement"), x, y) * weight
+        total[:, :2] *= self.chop
+        return total
+
+    def caustics(self, x: Field, y: Field, seconds: float, depth: Field) -> Field:
+        """Sunlight on a floor at `depth` relative to flat water, for waves short enough to focus there."""
+        bend = np.zeros((len(x), 3), np.float32)
+        for index, band in enumerate(self.bands):
+            if .05 < band.shortest < 4:
+                bend += band.sample(self._table(index, seconds, "curvature"), x, y)
+        # A ray leans by a quarter of the surface slope, so the footprint of a patch scales with this Jacobian.
+        bend *= (.25 * np.clip(depth, .05, 6))[:, None]
+        area = np.abs((1 + bend[:, 0]) * (1 + bend[:, 1]) - bend[:, 2]**2)
+        light = np.minimum(1 / (area + .16), 5)
+        return light / max(.2, float(light.mean()))
+
+    def whitecaps(self, x: Field, y: Field, seconds: float, coverage: float, life: float = 3.4,
+                  steps: int = 8) -> Field:
+        """Foam left by crests that broke within the last few seconds, 0 to 1."""
+        # Short waves crease without entraining air, very long ones never get steep enough.
+        chosen = [i for i, b in enumerate(self.bands) if 1.2 < b.shortest * 1.7 < 45]
+        if not chosen or coverage <= 0:
+            return np.zeros(len(x), np.float32)
+        sigma = sqrt(sum(self.bands[i].slope for i in chosen))
+        start = _quantile(1.7 * coverage) * sigma
+        foam = np.zeros(len(x), np.float32)
+        for step in range(steps):
+            age = step * life / steps
+            total = sum(self.bands[i].sample(self._table(i, seconds - age, "convergence"), x, y)[:, 0]
+                        for i in chosen)
+            fresh = np.clip((total - start) / (1.15 * sigma), 0, 1)
+            np.maximum(foam, fresh * (1 - age / life)**1.4, out=foam)
+        return foam
+
+
+# ---------------------------------------------------------------- sea surface
+
+def _stretch(values: Field, at: Field, count: int, axis: int) -> Field:
+    """Linear fill of the rows or columns between the sampled ones."""
+    wanted = np.arange(count)
+    high = np.clip(np.searchsorted(at, wanted), 1, len(at) - 1)
+    share = ((wanted - at[high - 1]) / (at[high] - at[high - 1])).astype(np.float32)
+    share = share[:, None] if axis == 0 else share[None]
+    return np.take(values, high - 1, axis) * (1 - share) + np.take(values, high, axis) * share
+
+
+def _measure(depth: Depth | None, x: Field, y: Field) -> Field | None:
+    if depth is None:
+        return None
+    return depth(x, y) if callable(depth) else np.full(len(x), float(depth))
+
+
+def water_color(water: Water, depth: Field | None, count: int, floor: Field | None = None) -> Field:
+    """Reflectance of the water column over its floor, N by 3."""
+    deep = np.array(water.deep)
+    if depth is None:
+        return np.broadcast_to(deep, (count, 3)).copy()
+    # Light crosses the column twice, a little longer than straight down.
+    seen = np.exp(-2.15 * np.maximum(depth, 0)[:, None] * np.array(water.fade))
+    return deep + ((np.array(water.floor) if floor is None else floor) - deep) * seen
+
+
+def _foam_mask(graph: Graph, rest: object, amount: object) -> tuple[bpy.types.NodeSocket, bpy.types.NodeSocket]:
+    """Cover from dense froth down to the lace that is left as bubbles burst. Returns cover and bump height."""
+    bend = graph.noise(rest, 1.7, 3)
+    shift = graph.vector("SCALE", graph.vector("SUBTRACT", bend.outputs["Color"], (.5, .5, .5)))
+    shift.node.inputs["Scale"].default_value = .62
+    moved = graph.vector("ADD", rest, shift)
+    large = graph.voronoi(moved, 1.55, "DISTANCE_TO_EDGE").outputs["Distance"]
+    small = graph.voronoi(moved, 6.1, "DISTANCE_TO_EDGE").outputs["Distance"]
+    fine = graph.voronoi(rest, 31, "F1").outputs["Distance"]
+    web = graph.math("MINIMUM", graph.math("MULTIPLY", large, 1.5), graph.math("MULTIPLY", small, 1.15))
+    grain = graph.noise(rest, 9, 5, .62).outputs[0]
+    # Walls of the cells survive longest, so the threshold climbs from the walls inward.
+    level = graph.math("ADD", graph.math("SUBTRACT", 1, graph.math("MULTIPLY", web, 1.7)),
+                       graph.math("MULTIPLY", graph.math("SUBTRACT", grain, .5), .95))
+    level = graph.math("SUBTRACT", level, graph.math("MULTIPLY", fine, .16))
+    start = graph.math("SUBTRACT", 1.16, graph.math("MULTIPLY", amount, 1.12))
+    cover = graph.ramp(level, start, graph.math("ADD", start, .42))
+    cover = graph.math("MULTIPLY", cover, graph.ramp(amount, .012, .10))
+    height = graph.math("MULTIPLY", cover, graph.math("ADD", .6, graph.math("MULTIPLY", fine, .8)))
+    return cover, height
+
+
+def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any) -> bpy.types.NodeSocket:
+    """Let shadow and bounce rays cross the surface unbent, brightened where ripples focus the sun.
+
+    Refracting them would leave the floor in noise. The `water_light` attribute carries the focus instead.
+    """
+    path = graph.node("ShaderNodeLightPath")
+    focus = graph.math("MULTIPLY", graph.attribute("water_light"),
+                       graph.math("SUBTRACT", 1, graph.math("MULTIPLY", cover, .7)))
+    sun = graph.mix(path.outputs["Is Shadow Ray"], (.95, .95, .95), focus)
+    through = graph.node("ShaderNodeBsdfTransparent")
+    graph.link(sun, through.inputs["Color"])
+    loose = graph.math("MAXIMUM", path.outputs["Is Shadow Ray"], path.outputs["Is Diffuse Ray"])
+    return graph.shader_mix(loose, surface, through.outputs[0])
+
+
+def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None, foam: bool,
+                 clear: bool = False) -> bpy.types.Material:
+    """Opaque sea: Fresnel mirror over the light that leaves the water column, with foam and haze on top.
+
+    With clear=True the points marked `water_clear` refract instead and let focused sunlight through.
+    """
+    material, graph, output = new_material(name)
+    cover: Any = 0.
+    shader = graph.node("ShaderNodeBsdfPrincipled")
+    body = graph.attribute("water_body", "Color")
+    rough = graph.attribute("water_rough")
+    if foam:
+        rest = graph.attribute("water_rest", "Vector")
+        amount = graph.attribute("water_foam")
+        cover, height = _foam_mask(graph, rest, amount)
+        milk = graph.math("MULTIPLY", graph.attribute("water_air"), .55)
+        body = graph.mix(milk, body, (.30, .50, .50))
+        body = graph.mix(cover, body, (.80, .82, .82))
+        rough = graph.mix(cover, rough, (.72, .72, .72))
+        bump = graph.node("ShaderNodeBump")
+        graph.feed(bump, Strength=.7, Distance=.03, Height=height)
+        graph.link(bump.outputs[0], shader.inputs["Normal"])
+    graph.feed(shader, Base_Color=body, Roughness=rough, IOR=1.333)
+    result = shader.outputs[0]
+    if clear:
+        glass = graph.node("ShaderNodeBsdfGlass")
+        graph.feed(glass, Roughness=.02, IOR=1.333)
+        window = glass.outputs[0]
+        result = graph.shader_mix(graph.attribute("water_clear"), result,
+                                  _pass_light(graph, graph.shader_mix(cover, window, result), cover))
+    if visibility:
+        result = _veil(graph, result, visibility, haze_color)
+    graph.link(result, output.inputs["Surface"])
+    return material
+
+
+def _attribute(mesh: bpy.types.Mesh, name: str, kind: str, values: Field) -> None:
+    layer = mesh.attributes.get(name) or mesh.attributes.new(name, kind, "POINT")
+    field = {"FLOAT": "value", "FLOAT_VECTOR": "vector", "FLOAT_COLOR": "color"}[kind]
+    layer.data.foreach_set(field, np.ascontiguousarray(values, np.float32).ravel())
+
+
+def grid_mesh(name: str, rows: int, columns: int, material: bpy.types.Material | None,
+              wrap: bool = False) -> bpy.types.Object:
+    """A smooth quad grid whose points are set later, in row order."""
+    mesh = bpy.data.meshes.new(name)
+    index = np.arange(rows * columns, dtype=np.int32).reshape(rows, columns)
+    if wrap:
+        index = np.concatenate((index, index[:, :1]), 1)
+    faces = np.stack((index[:-1, :-1], index[:-1, 1:], index[1:, 1:], index[1:, :-1]), -1).reshape(-1, 4)
+    mesh.vertices.add(rows * columns)
+    mesh.loops.add(faces.size)
+    mesh.loops.foreach_set("vertex_index", faces.ravel())
+    mesh.polygons.add(len(faces))
+    mesh.polygons.foreach_set("loop_start", np.arange(0, faces.size, 4, dtype=np.int32))
+    mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+    mesh.update(calc_edges=True)
+    if material:
+        mesh.materials.append(material)
+    obj = bpy.data.objects.new(name, mesh)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def set_points(obj: bpy.types.Object, points: Field) -> None:
+    obj.data.vertices.foreach_set("co", np.ascontiguousarray(points, np.float32).ravel())
+    obj.data.update()
+
+
+def _placed(obj: bpy.types.Object) -> Matrix:
+    """World matrix from the current transform. A full scene update is not safe inside a frame handler."""
+    if obj.constraints:
+        bpy.context.view_layer.update()
+        return obj.matrix_world.copy()
+    if obj.parent:
+        return _placed(obj.parent) @ obj.matrix_parent_inverse @ obj.matrix_basis
+    return obj.matrix_basis.copy()
+
+
+class Fan:
+    """A polar grid laid over the part of a level plane that the camera sees, about a pixel to the cell."""
+
+    def __init__(self, rows: int, columns: int) -> None:
+        self.rows, self.columns = rows, columns
+        self._held: tuple[int, float, tuple] | None = None
+
+    def spread(self, camera: bpy.types.Object, seconds: float, level: float | Callable[[Vector], float],
+               slack: float, reach: float, cap: float, far: float | None = None) -> tuple[Field, Field, Field, Field]:
+        """Return x, y, the range and the cell size of every point, in row order.
+
+        slack is how far waves move points and cap the coarsest row spacing within `reach`, all in metres. The
+        grid ends just past the horizon unless `far` is given.
+        """
+        scene = bpy.context.scene
+        marked = scene.get("film_frame")
+        frame = scene.frame_current if marked is None else int(marked)
+        # The renderer poses each frame again while the shutter is open. The grid stays put for those, so points
+        # move with the water and not with the camera.
+        if self._held is None or self._held[0] != frame or (marked is None and abs(seconds - self._held[1]) > .045):
+            base = level if isinstance(level, (int, float)) else level(_placed(camera).translation)
+            self._held = frame, seconds, (base, *self._view(camera, base, slack))
+        base, eye, first, last, near, pixel = self._held[2]
+        above = max(.05, eye.z - base)
+        ranges, gap = self._ranges(near, above, pixel, reach, cap,
+                                   far or 1.08 * sqrt(2 * EARTH * (above + slack)) + 200)
+        camera.data.clip_end = max(camera.data.clip_end, 1.3 * float(ranges[-1]))
+        angles = np.linspace(first, last, self.columns)
+        x = eye.x + (ranges[:, None] * np.cos(angles)).ravel()
+        y = eye.y + (ranges[:, None] * np.sin(angles)).ravel()
+        self.eye, self.ranges = eye, ranges
+        # Rows seen at a glancing angle lie far apart, yet the eye still finds the short waves across them.
+        cells = np.repeat(np.sqrt(np.maximum(gap, .02) * ranges * (angles[1] - angles[0])), self.columns)
+        return x, y, np.repeat(ranges, self.columns), cells
+
+    def every_second(self, count: int) -> tuple[Field, Field, Field]:
+        """Indices of every second row and column within the first rows, for fields that vary slowly."""
+        down = np.unique(np.r_[0:count:2, count - 1])
+        across = np.unique(np.r_[0:self.columns:2, self.columns - 1])
+        return down, across, (down[:, None] * self.columns + across).ravel()
+
+    def _view(self, camera: bpy.types.Object, level: float,
+              slack: float) -> tuple[Vector, float, float, float, float]:
+        """Camera position, first and last azimuth, nearest visible range and pixel angle."""
+        render = bpy.context.scene.render
+        world = _placed(camera)
+        eye, turn = world.translation.copy(), world.to_3x3().normalized()
+        width, height = render.resolution_x, render.resolution_y
+        sx = 1 / (2 * camera.data.lens / camera.data.sensor_width)
+        sy = sx * height / width
+        cx, cy = camera.data.shift_x * 2 * sx, camera.data.shift_y * 2 * sx
+        above = max(.05, eye.z - level)
+        forward = turn @ Vector((0, 0, -1))
+        ahead = atan2(forward.y, forward.x)
+        spread, near = [], []
+        for i in range(-6, 7):
+            for x, y in ((i / 6, -1), (i / 6, 1), (-1, i / 6), (1, i / 6)):
+                ray = turn @ Vector((cx + x * sx, cy + y * sy, -1))
+                spread.append((atan2(ray.y, ray.x) - ahead + pi) % tau - pi)
+                if ray.z < -1e-4:
+                    near.append(above * hypot(ray.x, ray.y) / -ray.z)
+        closest = max(.02 * above, min(near, default=2 * above) * .82 - slack)
+        first, last = min(spread), max(spread)
+        down = (turn.inverted() @ Vector((0, 0, -1)))
+        if down.z < 0 and abs(down.x / -down.z - cx) < 1.05 * sx and abs(down.y / -down.z - cy) < 1.05 * sy:
+            first, last, closest = -pi, pi, .02 * above
+        margin = .03 + slack / (closest + 6 * above)
+        first, last = max(-pi, first - margin), min(pi, last + margin)
+        return eye, ahead + first, ahead + last, closest, 2 * sx / width
+
+    def _ranges(self, near: float, above: float, pixel: float, reach: float, cap: float,
+                far: float) -> tuple[Field, Field]:
+        """Row distances and their spacing: about a pixel apart, but never coarser than the waves need."""
+        far = max(far, 2 * near)
+        r = np.geomspace(near, far, 6000)
+        limit = cap * np.maximum(1, r / reach)**2.2
+
+        def spacing(pixels: float) -> Field:
+            return np.minimum(pixels * pixel * (r * r + above * above) / above, limit)
+
+        low, high = .2, 400.
+        for _ in range(40):
+            middle = sqrt(low * high)
+            count = np.trapezoid(1 / spacing(middle), r)
+            low, high = (middle, high) if count > self.rows else (low, middle)
+        density = 1 / spacing(high)
+        total = np.concatenate(([0], np.cumsum(.5 * (density[1:] + density[:-1]) * np.diff(r))))
+        rows = np.interp(np.linspace(0, total[-1], self.rows), total, r)
+        return rows, np.gradient(rows)
+
+
+class Sea:
+    """A water surface whose grid follows the camera out to the true horizon."""
+
+    def __init__(self, ocean: Ocean, *, water: Water = OCEAN, depth: Depth | None = None, level: float = 0.,
+                 columns: int = 820, rows: int = 900, reach: float = 1400., foam: float = 1.,
+                 visibility: float | None = 30_000., haze_color: RGB | None = None,
+                 sun: Vector | Sequence[float] | None = None, effects: Sequence[Effect] = (),
+                 floor: Callable[[Field, Field], Field] | None = None, clear: float = 0.,
+                 material: bpy.types.Material | None = None, name: str = "Sea") -> None:
+        """floor(x, y) gives the bottom colour as N by 3 linear RGB. Water within `clear` metres of the camera is
+        transparent, and then needs a real bottom whose materials went through `submerge`.
+        """
+        self.ocean, self.water, self.depth, self.level = ocean, water, depth, level
+        self.reach, self.fan = reach, Fan(rows, columns)
+        # Monahan's whitecap fraction, about 0.3 percent at 7 m/s.
+        self.coverage = 3.84e-6 * ocean.wind**3.41 * foam
+        self.sun = Vector(sun).normalized() if sun is not None else None
+        self.effects, self.floor, self.clear = list(effects), floor, clear
+        self.foamy = foam > 0 or bool(effects)
+        self.material = material or sea_material(f"{name} water", visibility=visibility, haze_color=haze_color,
+                                                 foam=self.foamy, clear=clear > 0)
+        self.object = grid_mesh(name, rows, columns, self.material)
+        self._skirt(name)
+
+    def _skirt(self, name: str) -> None:
+        """Water outside the picture, seen only by reflections and bounced light."""
+        base = bpy.data.meshes.new(f"{name} surroundings")
+        z = self.level - .6 * self.ocean.height - .25
+        ring = [(r * cos(a * tau / 48), r * sin(a * tau / 48), z) for r in (3000,) for a in range(48)]
+        base.from_pydata(ring, [], [range(48)])
+        body, graph, output = new_material(f"{name} surroundings")
+        shader = graph.node("ShaderNodeBsdfPrincipled")
+        tint = water_color(self.water, None if self.depth is None else np.array([6.]), 1)[0]
+        graph.feed(shader, Base_Color=tuple(float(c) for c in tint), Roughness=.42, IOR=1.333)
+        graph.link(shader.outputs[0], output.inputs["Surface"])
+        base.materials.append(body)
+        self.skirt = bpy.data.objects.new(base.name, base)
+        bpy.context.scene.collection.objects.link(self.skirt)
+        self.skirt.visible_camera = False
+        self.skirt.visible_shadow = False
+
+    def surface(self, x: float, y: float, seconds: float) -> tuple[float, Vector]:
+        """Height and unit normal at a world position, for hulls, boards and buoys."""
+        step = .05
+        px = np.array([x, x + step, x, x - step, x], float)
+        py = np.array([y, y, y + step, y, y - step], float)
+        z = self.heights(px, py, seconds)
+        return float(z[0]), Vector((float(z[3] - z[1]), float(z[4] - z[2]), 2 * step)).normalized()
+
+    def heights(self, x: Field, y: Field, seconds: float, smallest: float = .3) -> Field:
+        """Water level at world positions. Waves shorter than `smallest` are left out."""
+        weights = [float(b.shortest * 1.7 > smallest) for b in self.ocean.bands]
+        rx, ry = x.copy(), y.copy()
+        for _ in range(5):
+            move = self._offsets(rx, ry, seconds, weights)
+            rx, ry = x - move[:, 0], y - move[:, 1]
+        z = self.level + self._offsets(rx, ry, seconds, weights)[:, 2]
+        for effect in self.effects:
+            z = z + effect(x, y, seconds)[0]
+        return z
+
+    def _offsets(self, x: Field, y: Field, seconds: float, weights: Sequence[Field | float]) -> Field:
+        depth = _measure(self.depth, x, y)
+        if depth is not None:
+            # Waves cannot stand much higher than half the depth, so shoals flatten the long ones first.
+            limited = []
+            for band, weight in zip(self.ocean.bands, weights):
+                height = max(4 * sqrt(band.variance), .015)
+                limited.append(np.clip(.5 * depth / height, 0, 1).astype(np.float32) * weight)
+            weights = limited
+        return self.ocean.offsets(x, y, seconds, weights)
+
+    def pose(self, seconds: float, camera: bpy.types.Object | None = None) -> None:
+        """Shape the water for the time and the camera as it stands now."""
+        camera = camera or bpy.context.scene.camera
+        ocean = self.ocean
+        x, y, r, coarse = self.fan.spread(camera, seconds, self.level, 1.2 * ocean.height, self.reach,
+                                          max(.4, ocean.dominant / 14))
+        eye = self.fan.eye
+
+        weights, unresolved = [], np.full(len(x), self.ocean.slope, np.float32)
+        for band in self.ocean.bands:
+            wave = band.shortest * 1.7
+            weight = 1 - smooth(wave / 4.2, wave / 1.7, coarse).astype(np.float32)
+            weights.append(weight)
+            unresolved -= band.slope * weight * weight
+        move = self._offsets(x, y, seconds, weights)
+        z = move[:, 2].copy()
+        depth = _measure(self.depth, x, y)
+        foam = np.zeros(len(x), np.float32)
+        air = np.zeros(len(x), np.float32)
+        if self.foamy:
+            # Foam patches are far larger than the grid cells near the camera, so a quarter of the points will do.
+            used = max(4, int(np.searchsorted(self.fan.ranges, 2.2 * self.reach)))
+            down, across, pick = self.fan.every_second(used)
+            patch = ocean.whitecaps(x[pick], y[pick], seconds, self.coverage).reshape(len(down), len(across))
+            grid = foam.reshape(self.fan.rows, self.fan.columns)
+            grid[:used] = _stretch(_stretch(patch, across, self.fan.columns, 1), down, used, 0)
+            foam *= 1 - .8 * smooth(self.reach, 2.2 * self.reach, r)
+            air = .5 * foam
+        # Crests carry their water sideways, so effects are asked about the place where each point ends up.
+        there = x + move[:, 0], y + move[:, 1]
+        for effect in self.effects:
+            lift, froth, bubbles = effect(*there, seconds)
+            z = z + lift
+            foam = np.maximum(foam, froth)
+            air = np.maximum(air, bubbles)
+
+        points = np.stack((x + move[:, 0], y + move[:, 1], self.level + z - r * r / (2 * EARTH)), -1)
+        column = None if depth is None else depth + z
+        body = water_color(self.water, column, len(x), self.floor(x, y) if self.floor else None)
+        if self.sun is not None and self.sun.z > .02:
+            # Thin crests between the camera and the sun pass light that the flat sea returns downward.
+            view = points - np.array(eye)
+            view /= np.linalg.norm(view, axis=1)[:, None]
+            facing = np.clip(view @ np.array((self.sun.x, self.sun.y, 0)), 0, 1)**3
+            lit = facing * np.clip(z / max(.3, self.ocean.height) + .1, 0, 1)
+            glow = np.array(water_color(self.water, np.array([1.6]), 1)[0]) * np.array((.35, 1, .9))
+            body += .32 * lit[:, None] * glow
+        set_points(self.object, points)
+        mesh = self.object.data
+        _attribute(mesh, "water_body", "FLOAT_COLOR", np.concatenate((body, np.ones((len(x), 1))), 1))
+        _attribute(mesh, "water_rough", "FLOAT", np.clip(unresolved, 2e-4, .2)**.25)
+        if self.foamy:
+            _attribute(mesh, "water_rest", "FLOAT_VECTOR", np.stack((x, y, np.zeros(len(x))), -1))
+            _attribute(mesh, "water_foam", "FLOAT", np.clip(foam, 0, 1))
+            _attribute(mesh, "water_air", "FLOAT", np.clip(air, 0, 1))
+        if self.clear:
+            _attribute(mesh, "water_clear", "FLOAT", 1 - smooth(.6 * self.clear, self.clear, r))
+            light = np.ones(len(x), np.float32)
+            close = np.nonzero(r < self.clear)[0]
+            light[close] = ocean.caustics(x[close], y[close], seconds,
+                                          np.full(len(close), 2.) if column is None else column[close])
+            _attribute(mesh, "water_light", "FLOAT", light)
+        self.skirt.location = eye.x, eye.y, 0
+
+
+def open_sea(wind: float = 7., heading: float = 0., *, swell: float = .6, swell_period: float = 9.,
+             swell_heading: float | None = None, seed: int = 1, chop: float = 1., fetch: float = 120_000.,
+             **surface: Any) -> Sea:
+    """Hero water. Costs about 3 s of setup per frame, 0.75 million points and 700 MB while rendering."""
+    ocean = Ocean(wind, heading, swell=swell, swell_period=swell_period, swell_heading=swell_heading, seed=seed,
+                  chop=chop, fetch=fetch)
+    return Sea(ocean, **surface)
+
+
+def distant_sea(wind: float = 6., heading: float = 0., *, swell: float = .5, seed: int = 1,
+                foam: float = 0., **surface: Any) -> Sea:
+    """Background water behind the action: about 90,000 points, no foam history, well under a second a frame."""
+    ocean = Ocean(wind, heading, swell=swell, seed=seed, shortest=.16)
+    settings: dict = {"columns": 300, "rows": 300, "reach": 700., "foam": foam, "name": "Distant sea"} | surface
+    return Sea(ocean, **settings)
+
+
+# ---------------------------------------------------------------- surf and run-up
+
+_GRAIN: dict[int, Field] = {}
+
+
+def grain(x: Field, y: Field, size: float, seed: int = 0) -> Field:
+    """Smooth repeatable noise with zero mean and unit deviation; `size` is its largest feature in metres."""
+    if seed not in _GRAIN:
+        axis = np.fft.fftfreq(TILE, 1 / TILE)
+        k = np.hypot(*np.meshgrid(axis, axis))
+        rng = np.random.default_rng(9000 + seed)
+        spectrum = np.exp(tau * 1j * rng.random((TILE, TILE))) * np.where((k >= 6) & (k < 60), np.maximum(k, 1)**-2.1, 0)
+        tile = np.fft.ifft2(spectrum).real
+        _GRAIN[seed] = (tile / tile.std()).astype(np.float32).reshape(-1, 1)
+    return _bilinear(_GRAIN[seed], x * TILE / (size * 6), y * TILE / (size * 6), TILE, TILE, True)[:, 0]
+
+
+def _bilinear(table: Field, u: Field, v: Field, width: int, height: int, wrap: bool = False) -> Field:
+    if not wrap:
+        u, v = np.clip(u, 0, width - 1.001), np.clip(v, 0, height - 1.001)
+    i, j = np.floor(u), np.floor(v)
+    fu, fv = (u - i).astype(np.float32)[:, None], (v - j).astype(np.float32)[:, None]
+    i, j = i.astype(np.int64), j.astype(np.int64)
+    ii, jj = i + 1, j + 1
+    if wrap:
+        i, ii, j, jj = i % width, ii % width, j % height, jj % height
+    out = (np.take(table, j * width + i, 0) * (1 - fu) + np.take(table, j * width + ii, 0) * fu) * (1 - fv)
+    return out + (np.take(table, jj * width + i, 0) * (1 - fu) + np.take(table, jj * width + ii, 0) * fu) * fv
+
+
+def depth_map(values: Field, bounds: tuple[float, float, float, float]) -> Callable[[Field, Field], Field]:
+    """Read depth in metres from a 2D array whose first row lies at the low y edge of (x0, y0, x1, y1)."""
+    x0, y0, x1, y1 = bounds
+    height, width = values.shape
+    table = values.astype(np.float32).reshape(-1, 1)
+
+    def read(x: Field, y: Field) -> Field:
+        return _bilinear(table, (x - x0) / (x1 - x0) * (width - 1), (y - y0) / (y1 - y0) * (height - 1),
+                         width, height)[:, 0]
+
+    return read
+
+
+def _sech2(value: Field) -> Field:
+    return 1 / np.cosh(np.clip(value, -12, 12))**2
+
+
+class Surf:
+    """Swell that slows, stands up, breaks and runs up any shore given by a depth function.
+
+    Pass it in a Sea's `effects`. depth is positive under water and negative on land, height is the offshore
+    wave height, slope the steepness of the beach face, and bounds the area solved, in metres. Crest times come
+    from the travel time over the depths, so waves bend round reefs and arrive parallel to the sand.
+    """
+
+    def __init__(self, depth: Callable[[Field, Field], Field], bounds: tuple[float, float, float, float], *,
+                 height: float = .6, period: float = 7., heading: float = pi / 2, slope: float = .09,
+                 cells: int = 320, foam: float = 1., seed: int = 1) -> None:
+        self.depth, self.bounds, self.height, self.period = depth, bounds, height, period
+        self.slope, self.foam, self.seed = slope, foam, seed
+        x0, y0, x1, y1 = bounds
+        self.cell = max(x1 - x0, y1 - y0) / cells
+        self.width, self.rows = int((x1 - x0) / self.cell) + 1, int((y1 - y0) / self.cell) + 1
+        x, y = np.meshgrid(x0 + np.arange(self.width) * self.cell, y0 + np.arange(self.rows) * self.cell)
+        deep = depth(x.ravel(), y.ravel()).reshape(x.shape).astype(float)
+        limit = min(4 * height + 1, .85 * float(deep.max()))
+        offshore = G * period / tau
+        speed = np.where(deep > 0, np.minimum(np.sqrt(G * np.maximum(deep, .22)), offshore), 60.)
+        fixed = self._reach(deep > limit)
+        start = (x * cos(heading) + y * sin(heading)) / sqrt(min(G * limit, offshore**2))
+        arrival = self._travel(speed, fixed, start)
+        # Follow each cell back along the ray that reached it to find the shallowest water crossed on the way.
+        padded = np.pad(arrival, 1, constant_values=1e9)
+        around = np.stack((padded[1:-1, :-2], padded[1:-1, 2:], padded[:-2, 1:-1], padded[2:, 1:-1]))
+        step = np.array([-1, 1, -self.width, self.width])[around.argmin(0)]
+        own = np.arange(arrival.size).reshape(arrival.shape)
+        parent = np.where(fixed | (around.min(0) >= arrival), own, own + step).ravel()
+        room = np.where(fixed, 1e3, .60 * np.maximum(deep, 0) + .05).ravel()
+        for _ in range(12):
+            room = np.minimum(room, room[parent])
+            parent = parent[parent]
+        for _ in range(3):
+            p = np.pad(arrival, 1, mode="edge")
+            arrival = (4 * arrival + p[1:-1, :-2] + p[1:-1, 2:] + p[:-2, 1:-1] + p[2:, 1:-1]) / 8
+        self.table = np.stack((arrival.ravel(), np.minimum(room, 50)), -1).astype(np.float32)
+
+    @staticmethod
+    def _reach(deep: Field) -> Field:
+        """Deep cells joined to the edge of the map, so a lagoon behind a reef does not count as open sea."""
+        seen = np.zeros_like(deep)
+        seen[0], seen[-1], seen[:, 0], seen[:, -1] = deep[0], deep[-1], deep[:, 0], deep[:, -1]
+        for _ in range(deep.size):
+            grown = seen.copy()
+            grown[1:] |= seen[:-1]
+            grown[:-1] |= seen[1:]
+            grown[:, 1:] |= seen[:, :-1]
+            grown[:, :-1] |= seen[:, 1:]
+            grown &= deep
+            if (grown == seen).all():
+                break
+            seen = grown
+        return seen
+
+    def _travel(self, speed: Field, fixed: Field, start: Field) -> Field:
+        slow = self.cell / speed
+        time = np.where(fixed, start, 1e6)
+        for _ in range(4 * max(time.shape)):
+            p = np.pad(time, 1, constant_values=1e6)
+            a = np.minimum(p[1:-1, :-2], p[1:-1, 2:])
+            b = np.minimum(p[:-2, 1:-1], p[2:, 1:-1])
+            low, gap = np.minimum(a, b), np.abs(a - b)
+            fresh = np.where(gap >= slow, low + slow, low + .5 * (gap + np.sqrt(np.maximum(2 * slow**2 - gap**2, 0))))
+            fresh = np.where(fixed, start, np.minimum(time, fresh))
+            if np.abs(fresh - time).max() < 1e-3:
+                break
+            time = fresh
+        return time
+
+    def _place(self, x: Field, y: Field) -> tuple[Field, Field, Field]:
+        """Crest arrival time, room for wave height and a fade at the edges of the solved area."""
+        x0, y0, x1, y1 = self.bounds
+        found = _bilinear(self.table, (x - x0) / self.cell, (y - y0) / self.cell, self.width, self.rows)
+        rim = .08 * min(x1 - x0, y1 - y0)
+        edge = np.minimum(np.minimum(x - x0, x1 - x), np.minimum(y - y0, y1 - y))
+        return found[:, 0], found[:, 1], smooth(0, rim, edge)
+
+    def _size(self, wave: Field, x: Field, y: Field) -> Field:
+        """Relative height of a numbered wave: sets come and go, and crests vary along their length."""
+        shift = wave * 37.7 + self.seed * 11.3
+        return np.clip(.92 + .22 * np.sin(wave * 1.13 + self.seed) + .20 * grain(x + shift, y + shift, 34, 1), .45, 1.5)
+
+    def _runup(self, wave: Field, age: Field, x: Field, y: Field) -> tuple[Field, Field]:
+        """Height reached by the sheet of water at this age, and the launch speed of the sheet."""
+        launch = 1.9 * np.sqrt(G * .34 * self.height * self._size(wave, x, y))
+        rise = self.slope * (launch * age - .5 * G * self.slope * age * age)
+        return np.where(age > 0, rise, -9.), launch
+
+    def __call__(self, x: Field, y: Field, seconds: float) -> tuple[Field, Field, Field]:
+        lift, foam, air = (np.zeros(len(x), np.float32) for _ in range(3))
+        near = np.nonzero(self._place(x, y)[2] > 0)[0]
+        if not len(near):
+            return lift, foam, air
+        x, y = x[near], y[near]
+        arrival, room, inside = self._place(x, y)
+        depth = self.depth(x, y)
+        beat = (seconds - arrival) / self.period
+        wave = np.floor(beat)
+        wet = np.maximum(depth, .02)
+        shoal = np.clip((3.2 * self.height / wet)**.25, 1, 1.75)
+        limit = .60 * wet + .05
+        z, froth = np.zeros(len(x)), np.zeros(len(x))
+        rough = grain(x, y, .5, 2)
+        for ahead in (-1, 0, 1):
+            since = beat - wave - ahead
+            tall = np.minimum(self.height * self._size(wave + ahead, x, y) * shoal, room)
+            steep = smooth(.45, 1., tall / limit)
+            broken = smooth(.80, 1.02, tall / limit) * smooth(.0, .12, depth + .1)
+            front = (.16 - .16 * steep) + .26 / self.period
+            back = .16 + .15 * steep
+            shape = _sech2(since / np.where(since < 0, front, back))
+            roller = broken * np.exp(-np.abs(since) / .045)
+            z += tall * (shape - (.9 * (front + back) if ahead == 0 else 0)) + .09 * tall * roller * rough
+            fresh = np.where(since < 0, np.exp(-(since / front)**2 * 1.4), np.exp(-since * self.period / 2.7))
+            froth = np.maximum(froth, broken * fresh * (1. + .25 * rough))
+
+        # On the beach face each bore turns into a thin sheet that climbs, stops and drains back.
+        ground = -depth
+        face = np.nonzero(ground > -.35)[0]
+        if len(face):
+            fx, fy, high = x[face], y[face], ground[face] + .010 * grain(x[face], y[face], 2.6, 3)
+            film, sheet = np.full(len(face), -.05), np.zeros(len(face))
+            for back in (0, 1):
+                number = wave[face] - back
+                age = (beat[face] - number) * self.period
+                top, launch = self._runup(number, age, fx, fy)
+                over = top - high
+                rising = age < launch / (G * self.slope)
+                lip = .016 * smooth(0, .02, over) * np.exp(-np.maximum(over, 0) / .05) * rising
+                film = np.maximum(film, np.where(over > 0, .20 * over + lip + .002, -.05))
+                edge = np.exp(-np.maximum(over, 0) / np.where(rising, .022, .010))
+                lace = .62 * np.exp(-age / 4.5) + .20 * grain(fx, fy, .9, 4)
+                sheet = np.maximum(sheet, np.where(over > 0, np.maximum(edge * np.where(rising, .95, .45), lace), 0))
+            sheet_top = ground[face] + film
+            sea = np.where(depth[face] > 0, z[face], -9.)
+            blend = smooth(-.02, .06, sheet_top - sea)
+            froth[face] = np.where(depth[face] > 0, np.maximum(froth[face] * (1 - .5 * blend), sheet * blend), sheet)
+            z[face] = np.maximum(sea, sheet_top)
+        amount = np.clip(froth, 0, 1.2) * self.foam
+        lift[near] = z * inside
+        foam[near] = np.clip(amount * inside, 0, 1)
+        air[near] = np.clip(.8 * amount * inside, 0, 1)
+        return lift, foam, air
+
+    def wetness(self, x: Field, y: Field, seconds: float) -> tuple[Field, Field]:
+        """How damp the sand is and how much of a mirror film it still holds, both 0 to 1."""
+        arrival, _, _ = self._place(x, y)
+        high = -self.depth(x, y) + .010 * grain(x, y, 2.6, 3)
+        beat = (seconds - arrival) / self.period
+        wave = np.floor(beat)
+        damp, shine = smooth(.05, -.02, high), smooth(.02, -.02, high)
+        for back in range(7):
+            number = wave - back
+            age = (beat - number) * self.period
+            launch = self._runup(number, age, x, y)[1]
+            left = launch**2 - 2 * G * high
+            reach = np.sqrt(np.maximum(left, 0))
+            leave = (launch + reach) / (G * self.slope)
+            arrive = (launch - reach) / (G * self.slope)
+            touched = (left > 0) & (age > arrive)
+            dry = np.maximum(age - leave, 0)
+            soak = smooth(0, .25, left)
+            damp = np.maximum(damp, np.where(touched, (.55 + .45 * soak) * np.exp(-dry / 60), 0))
+            shine = np.maximum(shine, np.where(touched, soak * np.exp(-dry / 4.), 0))
+        # Sand above the last wave dries from the top down.
+        reach = .30 * self.slope * 1.9 * sqrt(G * .34 * self.height) + .5 * (1.9**2 * .34 * self.height) / 2
+        return np.maximum(damp, .55 * smooth(1.5 * reach, .8 * reach, high)), shine
+
+
+# ---------------------------------------------------------------- wakes and spray
+
+class Wake:
+    """Trough, foam track and diverging waves behind anything that follows path(seconds) -> (x, y).
+
+    Pass it in a Sea's `effects`. width is the wetted width in metres. A planing board leaves a narrow bright
+    track; spread, the half-angle of the diverging waves in radians, is about .19 for it and .34 for a slow boat.
+    """
+
+    def __init__(self, path: Callable[[float], tuple[float, float]], *, width: float = .45, rise: float = .05,
+                 spread: float = .19, foam: float = 1., life: float = 5., start: float = -1e9, seed: int = 1) -> None:
+        self.path, self.width, self.rise, self.spread = path, width, rise, spread
+        self.foam, self.life, self.start, self.seed = foam, life, start, seed
+
+    def __call__(self, x: Field, y: Field, seconds: float) -> tuple[Field, Field, Field]:
+        lift, foam, air = (np.zeros(len(x), np.float32) for _ in range(3))
+        ages = np.arange(0, self.life + .001, .07)
+        ages = ages[seconds - ages >= self.start]
+        if len(ages) < 2:
+            return lift, foam, air
+        track = np.array([self.path(seconds - float(a)) for a in ages], float)
+        reach = 3 * self.width + np.concatenate(([0], np.cumsum(np.hypot(*np.diff(track, axis=0).T)))) * tan(self.spread)
+        low, high = (track - reach[:, None]).min(0), (track + reach[:, None]).max(0)
+        near = np.nonzero((x > low[0]) & (x < high[0]) & (y > low[1]) & (y < high[1]))[0]
+        if not len(near):
+            return lift, foam, air
+        px, py = x[near], y[near]
+        best, side, age = np.full(len(near), 1e9), np.zeros(len(near)), np.zeros(len(near))
+        for k in range(len(ages) - 1):
+            (ax, ay), (bx, by) = track[k], track[k + 1]
+            dx, dy = bx - ax, by - ay
+            length = max(1e-9, dx * dx + dy * dy)
+            share = np.clip(((px - ax) * dx + (py - ay) * dy) / length, 0, 1)
+            off = np.hypot(px - ax - share * dx, py - ay - share * dy)
+            closer = off < best
+            best = np.where(closer, off, best)
+            side = np.where(closer, np.sign((px - ax) * dy - (py - ay) * dx) * off, side)
+            age = np.where(closer, ages[k] + share * (ages[k + 1] - ages[k]), age)
+        behind = np.interp(age, ages, (reach - 3 * self.width) / tan(self.spread))
+        width = self.width
+        noise = grain(px, py, .8, self.seed % 5)
+        fine = grain(px, py, .16, 2)
+        inside = np.exp(-(best / (.55 * width))**4)
+        fade = np.exp(-age / (.45 * self.life))
+        trough = -1.1 * inside * np.exp(-behind / (3.2 * width)) + .9 * np.exp(-(best / (.5 * width))**2) * np.exp(
+            -((behind - 3.4 * width) / (1.6 * width))**2)
+        arm = .55 * width + behind * tan(self.spread)
+        crest = np.zeros(len(near))
+        for order in range(3):
+            line = arm * (1 - .16 * order) - .45 * width * order
+            crest += (1 - .3 * order) * (np.exp(-((best - line) / (.35 * width + .05 * behind**.6))**2)
+                                         - .5 * np.exp(-((best - line + .5 * width) / (.4 * width + .05 * behind**.6))**2))
+        grow = smooth(0, 2 * width, behind)
+        lift[near] = self.rise * (trough + .8 * crest * grow * fade + .30 * inside * fade * fine)
+        band = width * (.62 + .10 * np.sqrt(behind / width))
+        track_foam = smooth(1.25 * band, .55 * band, best + .16 * width * noise)
+        froth = track_foam * (1.05 * np.exp(-age / 1.5) + .42 * np.exp(-age / (.5 * self.life))) * (1 + .22 * fine)
+        froth = np.maximum(froth, .55 * grow * np.exp(-age / .7) * np.exp(-((best - arm) / (.45 * width))**2))
+        # The hull itself hides the start of the track.
+        foam[near] = np.clip(froth * self.foam, 0, 1) * smooth(self.life, .7 * self.life, age)
+        air[near] = np.clip(.9 * track_foam * np.exp(-age / 2.4), 0, 1)
+        return lift, foam, air
+
+
+def _hash(ids: Field, count: int) -> Field:
+    """Uniform numbers in 0..1 that depend only on the drop, `count` per id."""
+    value = ids.astype(np.uint64)[:, None] * np.uint64(0x9E3779B97F4A7C15) + (
+        np.arange(1, count + 1, dtype=np.uint64) * np.uint64(0xD1B54A32D192ED03))
+    value ^= value >> np.uint64(30)
+    value *= np.uint64(0xBF58476D1CE4E5B9)
+    value ^= value >> np.uint64(27)
+    value *= np.uint64(0x94D049BB133111EB)
+    return (value ^ (value >> np.uint64(31))).astype(np.float64) / 2.**64
+
+
+class Spray:
+    """Drops thrown from a moving source, exact at any time without stepping a simulation.
+
+    source(times, dice) returns start positions and velocities, each N by 3, for drops born at `times`; dice holds
+    six uniform random numbers per drop. rate is drops per second and size the range of radii, both in metres.
+    """
+
+    SHAPE = np.array(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)), np.float32)
+    FACES = np.array(((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)))
+
+    def __init__(self, source: Callable[[Field, Field], tuple[Field, Field]], *, rate: float = 9000.,
+                 life: float = .9, size: tuple[float, float] = (.0012, .006), wind: Sequence[float] = (0, 0, 0),
+                 floor: float = -.3, seed: int = 1, name: str = "Spray") -> None:
+        self.source, self.rate, self.life, self.size = source, rate, life, size
+        self.wind, self.floor, self.seed = np.array(wind, float), floor, seed
+        self.count = int(rate * life)
+        mesh = bpy.data.meshes.new(name)
+        mesh.vertices.add(self.count * 6)
+        faces = (np.arange(self.count)[:, None, None] * 6 + self.FACES[None]).reshape(-1, 3)
+        mesh.loops.add(faces.size)
+        mesh.loops.foreach_set("vertex_index", faces.ravel().astype(np.int32))
+        mesh.polygons.add(len(faces))
+        mesh.polygons.foreach_set("loop_start", np.arange(0, faces.size, 3, dtype=np.int32))
+        mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+        mesh.update(calc_edges=True)
+        material, graph, output = new_material(name)
+        shader = graph.node("ShaderNodeBsdfPrincipled")
+        graph.feed(shader, Base_Color=(.86, .90, .92), Roughness=.12, IOR=1.333, Transmission_Weight=.35)
+        graph.link(shader.outputs[0], output.inputs["Surface"])
+        mesh.materials.append(material)
+        self.object = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(self.object)
+        self._held: tuple[int, float] | None = None
+
+    def pose(self, seconds: float) -> None:
+        scene = bpy.context.scene
+        marked = scene.get("film_frame")
+        frame = scene.frame_current if marked is None else int(marked)
+        if self._held is None or self._held[0] != frame or (marked is None and abs(seconds - self._held[1]) > .045):
+            self._held = frame, seconds
+        # Drops keep their place in the mesh, and the set of living drops holds while the shutter is open.
+        newest = int(np.floor(self._held[1] * self.rate))
+        ids = np.arange(newest - self.count + 1, newest + 1)
+        ids = ids[np.argsort(ids % self.count)]
+        born = ids / self.rate
+        age = (seconds - born)[:, None]
+        dice = _hash(ids + 2**40 + self.seed * 7919, 8)
+        start, speed = self.source(born, dice[:, :6])
+        # Most drops are fine and stop quickly in the air; a few heavy ones fly on.
+        size = self.size[0] + (self.size[1] - self.size[0]) * dice[:, 6]**5
+        drag = np.clip(.011 / size, .8, 7.)[:, None]
+        fall = self.wind + np.array((0, 0, -G)) / drag
+        place = start + (speed - fall) * (1 - np.exp(-drag * age)) / drag + fall * age
+        left = np.clip(1 - age[:, 0] / self.life, 0, 1)
+        radius = size * np.minimum(1, 4 * left) * (place[:, 2] > self.floor) * (self._held[1] > born)
+        points = place[:, None] + self.SHAPE[None] * radius[:, None, None]
+        set_points(self.object, points.reshape(-1, 3))
+
+
+# ---------------------------------------------------------------- sand
+
+def sand_material(name: str = "Beach sand", *, dry: RGB = (.56, .45, .32), wet: RGB = (.235, .165, .105),
+                  visibility: float | None = 30_000., ripples: float = 1.) -> bpy.types.Material:
+    """Sand that darkens and shines where `wet_sand` marked it. Pattern sizes are metres in world space."""
+    material, graph, output = new_material(name)
+    place = graph.node("ShaderNodeNewGeometry").outputs["Position"]
+    damp, shine = graph.attribute("sand_wet"), graph.attribute("sand_shine")
+    broad = graph.noise(place, .7, 4).outputs[0]
+    patch = graph.noise(place, 5.5, 5, .6).outputs[0]
+    speck = graph.noise(place, 420, 2, .6).outputs[0]
+    fleck = graph.voronoi(place, 55).outputs["Distance"]
+    chips = graph.math("MULTIPLY", graph.ramp(fleck, .05, .11, 1, 0), graph.ramp(patch, .52, .64))
+    tone = graph.math("ADD", graph.math("MULTIPLY", graph.math("SUBTRACT", broad, .5), .35),
+                      graph.math("ADD", graph.math("MULTIPLY", graph.math("SUBTRACT", patch, .5), .35),
+                                 graph.math("MULTIPLY", graph.math("SUBTRACT", speck, .5), .75)))
+    pale = graph.mix(graph.ramp(tone, -.35, .35, smooth=False), tuple(c * .72 for c in dry),
+                     tuple(min(1, c * 1.22) for c in dry))
+    pale = graph.mix(graph.math("MULTIPLY", chips, .7), pale, (.78, .72, .62))
+    dark = graph.mix(graph.ramp(tone, -.35, .35, smooth=False), tuple(c * .80 for c in wet),
+                     tuple(c * 1.20 for c in wet))
+    # Damp creeps unevenly, so the boundary follows the same mottling as the grain.
+    edge = graph.math("ADD", damp, graph.math("MULTIPLY", graph.math("SUBTRACT", patch, .5), .35))
+    soaked = graph.ramp(edge, .18, .62)
+    color = graph.mix(soaked, pale, dark)
+
+    waves = graph.node("ShaderNodeTexWave", bands_direction="DIAGONAL")
+    graph.feed(waves, Vector=place, Scale=3.1, Distortion=7., Detail=2., Detail_Scale=.55)
+    lumps = graph.math("ADD", graph.math("MULTIPLY", patch, .9),
+                       graph.math("MULTIPLY", waves.outputs["Fac"], .22 * ripples))
+    smoothing = graph.math("SUBTRACT", 1, graph.math("MULTIPLY", soaked, .88))
+    relief = graph.node("ShaderNodeBump")
+    graph.feed(relief, Strength=1., Distance=.030, Height=graph.math("MULTIPLY", lumps, smoothing))
+    grit = graph.node("ShaderNodeBump")
+    graph.feed(grit, Strength=graph.math("SUBTRACT", .55, graph.math("MULTIPLY", shine, .5)), Distance=.0012,
+               Height=speck, Normal=relief.outputs[0])
+    shader = graph.node("ShaderNodeBsdfPrincipled")
+    rough = graph.mix(soaked, (.93, .93, .93), (.48, .48, .48))
+    film = graph.ramp(graph.math("ADD", shine, graph.math("MULTIPLY", graph.math("SUBTRACT", patch, .5), .5)), .15, .75)
+    graph.feed(shader, Base_Color=color, Roughness=rough, IOR=1.45, Normal=grit.outputs[0], Coat_Weight=film,
+               Coat_Roughness=.045, Coat_IOR=1.333, Coat_Normal=relief.outputs[0])
+    result = shader.outputs[0]
+    if visibility:
+        result = _veil(graph, result, visibility, None)
+    graph.link(result, output.inputs["Surface"])
+    return material
+
+
+def wet_sand(obj: bpy.types.Object, surf: Surf, seconds: float) -> None:
+    """Mark damp and shining sand on any mesh that uses `sand_material`."""
+    points = np.empty(len(obj.data.vertices) * 3, np.float32)
+    obj.data.vertices.foreach_get("co", points)
+    points = points.reshape(-1, 3) @ np.array(obj.matrix_world.to_3x3()).T + np.array(obj.matrix_world.translation)
+    damp, shine = surf.wetness(points[:, 0], points[:, 1], seconds)
+    _attribute(obj.data, "sand_wet", "FLOAT", damp)
+    _attribute(obj.data, "sand_shine", "FLOAT", shine)
+    obj.data.update()
+
+
+def footprints(track: Sequence[tuple[float, float]], *, left: bool = True, stride: float = .68, width: float = .16,
+               foot: float = .26, press: float = .028, seed: int = 1) -> Callable[[Field, Field], Field]:
+    """Barefoot prints along a walked line, as a height to add to the sand in metres."""
+    rng = np.random.default_rng(seed)
+    points = np.array(track, float)
+    lengths = np.hypot(*np.diff(points, axis=0).T)
+    along = np.concatenate(([0], np.cumsum(lengths)))
+    prints = []
+    side = 1 if left else -1
+    for at in np.arange(.3, along[-1], stride):
+        at += rng.normal(0, .03)
+        px, py = np.interp(at, along, points[:, 0]), np.interp(at, along, points[:, 1])
+        qx, qy = np.interp(at + .1, along, points[:, 0]), np.interp(at + .1, along, points[:, 1])
+        way = atan2(qy - py, qx - px)
+        prints.append((px - sin(way) * side * width / 2, py + cos(way) * side * width / 2,
+                       way + side * .11 + rng.normal(0, .05), side, press * rng.uniform(.8, 1.2)))
+        side = -side
+
+    def height(x: Field, y: Field) -> Field:
+        z = np.zeros(len(x))
+        for px, py, way, hand, depth in prints:
+            close = np.nonzero((np.abs(x - px) < .3) & (np.abs(y - py) < .3))[0]
+            if not len(close):
+                continue
+            dx, dy = x[close] - px, y[close] - py
+            u = (dx * cos(way) + dy * sin(way)) / foot
+            v = (-dx * sin(way) + dy * cos(way)) / foot * hand
+            # Heel, outer edge, ball and toes press in; the displaced sand rims the print.
+            heel = np.exp(-((u + .36) / .15)**2 - (v / .125)**2)
+            ball = np.exp(-((u - .19) / .15)**2 - ((v + .01) / .185)**2)
+            blade = .6 * np.exp(-((u + .08) / .24)**2 - ((v - .07) / .085)**2)
+            toes = sum(.7 * np.exp(-((u - .43 + .10 * k * k * .16) / .055)**2 - ((v + .135 - .068 * k) / .040)**2)
+                       for k in range(5))
+            dent = np.maximum(np.maximum(heel, ball), np.maximum(blade, toes))
+            rim = np.exp(-((np.hypot(u / .62, v / .30) - 1) / .20)**2)
+            z[close] += depth * (.30 * rim - np.minimum(dent * 1.25, 1))
+        return z
+
+    return height
+
+
+class Sand:
+    """Beach ground on a grid that follows the camera, damp where the surf has reached.
+
+    height(x, y) gives metres above the still water level; add footprints and castles to it freely.
+    """
+
+    def __init__(self, height: Callable[[Field, Field], Field], surf: Surf | None = None, *, level: float = 0.,
+                 columns: int = 700, rows: int = 640, far: float = 400., material: bpy.types.Material | None = None,
+                 name: str = "Sand") -> None:
+        self.height, self.surf, self.level, self.far = height, surf, level, far
+        self.object = grid_mesh(name, rows, columns, material or sand_material())
+        self.fan = Fan(rows, columns)
+
+    def pose(self, seconds: float, camera: bpy.types.Object | None = None) -> None:
+        def ground(eye: Vector) -> float:
+            return self.level + float(self.height(np.array([eye.x]), np.array([eye.y]))[0])
+
+        x, y, _, _ = self.fan.spread(camera or bpy.context.scene.camera, seconds, ground, .5, self.far, .6, self.far)
+        set_points(self.object, np.stack((x, y, self.level + self.height(x, y)), -1))
+        if self.surf:
+            damp, shine = self.surf.wetness(x, y, seconds)
+            _attribute(self.object.data, "sand_wet", "FLOAT", damp)
+            _attribute(self.object.data, "sand_shine", "FLOAT", shine)
+
+
+# ---------------------------------------------------------------- pool water
+
+class Pool:
+    """Clear water in a rectangular basin, with sunlight focused on whatever lies under it.
+
+    bounds is (x0, y0, x1, y1), sun the direction to the sun, height the slop from trough to crest. Tiles, fish and
+    swimmers need `submerge(material, POOL)`, with below=True for a camera under the surface. Effects add local
+    waves: callables of x, y and seconds returning lift, foam and air, all in metres and world space.
+    """
+
+    def __init__(self, bounds: tuple[float, float, float, float], depth: float = 1.4, *, level: float = 0.,
+                 sun: Vector | Sequence[float] = (0, 0, 1), height: float = .025, length: float = .9,
+                 cell: float = .02, effects: Sequence[Effect] = (), seed: int = 1, name: str = "Pool") -> None:
+        x0, y0, x1, y1 = bounds
+        self.depth, self.level, self.effects = depth, level, list(effects)
+        self.ocean = Ocean.basin(height, length, seed=seed)
+        self.sun = Vector(sun).normalized()
+        self.columns, self.rows = int((x1 - x0) / cell) + 1, int((y1 - y0) / cell) + 1
+        x, y = np.meshgrid(np.linspace(x0, x1, self.columns), np.linspace(y0, y1, self.rows))
+        self.x, self.y = x.ravel(), y.ravel()
+        self.cell = (x1 - x0) / (self.columns - 1), (y1 - y0) / (self.rows - 1)
+        material, graph, output = new_material(f"{name} water")
+        cover, _ = _foam_mask(graph, graph.node("ShaderNodeNewGeometry").outputs["Position"],
+                                    graph.attribute("water_foam"))
+        glass = graph.node("ShaderNodeBsdfGlass")
+        graph.feed(glass, Roughness=0., IOR=1.333)
+        froth = graph.node("ShaderNodeBsdfPrincipled")
+        graph.feed(froth, Base_Color=(.80, .83, .84), Roughness=.6)
+        surface = graph.shader_mix(cover, glass.outputs[0], froth.outputs[0])
+        graph.link(_pass_light(graph, surface, cover), output.inputs["Surface"])
+        self.object = grid_mesh(name, self.rows, self.columns, material)
+
+    def heights(self, x: Field, y: Field, seconds: float) -> Field:
+        """Surface level at world positions."""
+        z = self.ocean.offsets(x, y, seconds)[:, 2].astype(float)
+        for effect in self.effects:
+            z = z + effect(x, y, seconds)[0]
+        return self.level + z
+
+    def pose(self, seconds: float) -> None:
+        z = self.heights(self.x, self.y, seconds)
+        set_points(self.object, np.stack((self.x, self.y, z), -1))
+        _attribute(self.object.data, "water_light", "FLOAT", self._focus(z))
+        foam = np.zeros(len(z), np.float32)
+        for effect in self.effects:
+            foam = np.maximum(foam, effect(self.x, self.y, seconds)[1])
+        _attribute(self.object.data, "water_foam", "FLOAT", foam)
+
+    def _focus(self, z: Field) -> Field:
+        """Follow one ray per point to the floor and count where they land, as seen back along the sun."""
+        dy, dx = np.gradient(z.reshape(self.rows, self.columns), self.cell[1], self.cell[0])
+        normal = np.stack((-dx.ravel(), -dy.ravel(), np.ones(len(z))), -1)
+        normal /= np.linalg.norm(normal, axis=1)[:, None]
+        sun = np.array(self.sun)
+        entry = np.clip(normal @ sun, .02, 1)
+        inner = np.sqrt(1 - (1 - entry**2) / 1.333**2)
+        ray = -sun / 1.333 + (entry / 1.333 - inner)[:, None] * normal
+        fall = (self.depth + z - self.level) / np.maximum(-ray[:, 2], .1)
+        shift = ray[:, :2] * fall[:, None] + sun[:2] * self.depth / max(.05, sun[2])
+        u = np.arange(len(z)) % self.columns + shift[:, 0] / self.cell[0]
+        v = np.arange(len(z)) // self.columns + shift[:, 1] / self.cell[1]
+        i, j = np.floor(u).astype(np.int64), np.floor(v).astype(np.int64)
+        fu, fv = u - i, v - j
+        light = np.zeros(len(z))
+        for a, b, share in ((0, 0, (1 - fu) * (1 - fv)), (1, 0, fu * (1 - fv)), (0, 1, (1 - fu) * fv), (1, 1, fu * fv)):
+            light += np.bincount((j + b) % self.rows * self.columns + (i + a) % self.columns, share, len(z))
+        # The sun is half a degree wide, which blurs the pattern by about a cell.
+        light = light.reshape(self.rows, self.columns)
+        for axis in (0, 1):
+            light = .5 * light + .25 * (np.roll(light, 1, axis) + np.roll(light, -1, axis))
+        return light.ravel()
+
+
+# ---------------------------------------------------------------- things under water
+
+def submerge(material: bpy.types.Material, water: Water = TROPICAL, *, visibility: float = 12., level: float = 0.,
+             light: float = 1., below: bool = False) -> None:
+    """Tint a material by the water in front of it.
+
+    By default this acts only on what is seen through a refractive surface, so a fin above the water keeps its own
+    colour. Use below=True when the camera itself is under water. light is the brightness of the open water, near
+    1 in full sun.
+    """
+    graph = Graph(material.node_tree)
+    output = next(n for n in material.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
+    if not output.inputs["Surface"].is_linked:
+        return
+    shader = output.inputs["Surface"].links[0].from_socket
+    path = graph.node("ShaderNodeLightPath")
+    geometry = graph.node("ShaderNodeNewGeometry")
+    split = graph.node("ShaderNodeSeparateXYZ")
+    graph.link(geometry.outputs["Position"], split.inputs[0])
+    seen = path.outputs["Is Camera Ray"] if below else path.outputs["Is Transmission Ray"]
+    wet = graph.math("MULTIPLY", seen, graph.math("LESS_THAN", split.outputs[2], level + .001))
+    length = graph.math("MULTIPLY", path.outputs["Ray Length"], wet)
+    clarity = graph.node("ShaderNodeCombineColor")
+    keep = graph.node("ShaderNodeCombineColor")
+    for index, fade in enumerate(water.fade):
+        # A black target vanishes at 3.9 optical depths. Colour fades on top of that.
+        rate = 2.6 / visibility + fade * .75
+        left = graph.math("EXPONENT", graph.math("MULTIPLY", length, -rate))
+        graph.link(left, clarity.inputs[index])
+        graph.link(graph.math("SUBTRACT", 1, left), keep.inputs[index])
+    # Attenuate by mixing toward black per channel, then add the light scattered into the path.
+    veil = graph.node("ShaderNodeEmission")
+    up = graph.node("ShaderNodeSeparateXYZ")
+    graph.link(geometry.outputs["Incoming"], up.inputs[0])
+    brighter = graph.math("SUBTRACT", 1, graph.math("MULTIPLY", up.outputs[2], .55))
+    scatter = graph.mix(1, tuple(min(1., c) for c in water.deep), keep.outputs[0], "MULTIPLY")
+    graph.feed(veil, Color=scatter, Strength=graph.math("MULTIPLY", brighter, 1.5 * light))
+    filtered = _filtered(graph, shader, clarity.outputs[0])
+    both = graph.node("ShaderNodeAddShader")
+    graph.link(filtered, both.inputs[0])
+    graph.link(veil.outputs[0], both.inputs[1])
+    graph.link(both.outputs[0], output.inputs["Surface"])
+
+
+def _filtered(graph: Graph, shader: bpy.types.NodeSocket, tint: bpy.types.NodeSocket) -> bpy.types.NodeSocket:
+    """Multiply a finished shader by a colour: split it into three masked copies by channel weight."""
+    node = shader.node
+    if node.type == "BSDF_PRINCIPLED":
+        base = node.inputs["Base Color"]
+        first = base.links[0].from_socket if base.is_linked else tuple(base.default_value)[:3]
+        graph.link(graph.mix(1, first, tint, "MULTIPLY"), base)
+        gray = graph.node("ShaderNodeRGBToBW")
+        graph.link(tint, gray.inputs[0])
+        level = node.inputs["Specular IOR Level"]
+        if not level.is_linked:
+            graph.link(graph.math("MULTIPLY", gray.outputs[0], level.default_value), level)
+        return shader
+    gray = graph.node("ShaderNodeRGBToBW")
+    graph.link(tint, gray.inputs[0])
+    dark = graph.node("ShaderNodeEmission")
+    graph.feed(dark, Strength=0.)
+    return graph.shader_mix(gray.outputs[0], dark.outputs[0], shader)
+
+
+# ---------------------------------------------------------------- dusk sky
+
+class DuskSky:
+    """A photographed dusk with a sun that can still sink through its haze.
+
+    `sun` is the direction to the disc. Set the disc height with `aim(height)` in radians, measured at the
+    centre of the sun; the horizon lies near -0.001 for an eye three metres up.
+    """
+
+    RADIUS = .00465
+
+    def __init__(self, height: float, azimuth: float, *, strength: float = .45, power: float = 4.5,
+                 warmth: float = 1., drift: float = 0.) -> None:
+        self.azimuth = azimuth
+        world = bpy.data.worlds.new("Dusk")
+        bpy.context.scene.world = world
+        world.use_nodes = True
+        graph = Graph(world.node_tree)
+        graph.tree.nodes.clear()
+        ray = graph.node("ShaderNodeTexCoord").outputs["Generated"]
+        turned = graph.node("ShaderNodeVectorRotate", rotation_type="Z_AXIS")
+        # The photograph keeps its glow in the middle column, which an environment texture puts at +x.
+        graph.feed(turned, Vector=ray, Angle=drift - azimuth)
+        facing = turned.outputs[0]
+        split = graph.node("ShaderNodeSeparateXYZ")
+        graph.link(facing, split.inputs[0])
+        across = graph.math("ARCTAN2", graph.math("MULTIPLY", split.outputs[1], -1), split.outputs[0])
+        up = graph.math("ARCSINE", split.outputs[2])
+        wide = graph.node("ShaderNodeTexEnvironment", image=self._image("dusk_sky.exr"))
+        graph.link(facing, wide.inputs["Vector"])
+        color = wide.outputs["Color"]
+        for name, side, top, soft in (("dusk_wide.exr", 45., 60., 6.), ("dusk_near.exr", 15., 16., 2.)):
+            side, top, soft = side * pi / 180, top * pi / 180, soft * pi / 180
+            place = graph.node("ShaderNodeCombineXYZ")
+            graph.link(graph.ramp(across, -side, side, smooth=False), place.inputs[0])
+            graph.link(graph.ramp(up, 0, top, smooth=False), place.inputs[1])
+            patch = graph.node("ShaderNodeTexImage", image=self._image(name), extension="EXTEND",
+                               interpolation="Cubic")
+            graph.link(place.outputs[0], patch.inputs["Vector"])
+            inside = graph.math("MULTIPLY", graph.ramp(graph.math("ABSOLUTE", across), side - soft, side, 1, 0),
+                                graph.ramp(up, top - soft, top, 1, 0))
+            color = graph.mix(inside, color, patch.outputs["Color"])
+
+        # Dust near the horizon takes the blue out while the sun is up.
+        low = graph.ramp(up, 0, .5, warmth, .25 * warmth)
+        color = graph.mix(low, color, graph.mix(1, color, (1.22, .80, .46), "MULTIPLY"))
+
+        # Scattered light round the disc fades as the disc goes down.
+        self._low = graph.node("ShaderNodeValue")
+        self._low.outputs[0].default_value = height
+        rise = graph.math("SUBTRACT", up, self._low.outputs[0])
+        away = graph.math("SQRT", graph.math("ADD", graph.math("MULTIPLY", rise, rise),
+                                             graph.math("MULTIPLY", across, across)))
+        near = graph.math("EXPONENT", graph.math("DIVIDE", away, -.016))
+        broad = graph.math("EXPONENT", graph.math("DIVIDE", away, -.10))
+        self._glow = graph.node("ShaderNodeValue")
+        halo = graph.math("MULTIPLY", self._glow.outputs[0],
+                          graph.math("ADD", graph.math("MULTIPLY", near, 2.6), graph.math("MULTIPLY", broad, 1.1)))
+        light = graph.node("ShaderNodeCombineColor")
+        for value, socket in zip((1., .40, .10), light.inputs):
+            graph.link(graph.math("MULTIPLY", halo, value), socket)
+        color = graph.mix(1, color, light.outputs[0], "ADD")
+        sky = graph.node("ShaderNodeBackground")
+        graph.feed(sky, Color=color, Strength=strength)
+
+        # Refraction flattens the low disc, and layers of warm air notch its rim.
+        layers = graph.node("ShaderNodeTexNoise", noise_dimensions="1D")
+        graph.feed(layers, W=graph.math("MULTIPLY", up, 1500), Detail=2.)
+        warp = graph.math("ADD", 1, graph.math("MULTIPLY", graph.math("SUBTRACT", layers.outputs[0], .5), .16))
+        flat = graph.math("DIVIDE", rise, .88)
+        round_ = graph.math("MULTIPLY", across, warp)
+        edge = graph.math("DIVIDE", graph.math("SQRT", graph.math(
+            "ADD", graph.math("MULTIPLY", flat, flat), graph.math("MULTIPLY", round_, round_))), self.RADIUS)
+        disc = graph.ramp(edge, .955, 1.03, 1, 0)
+        limb = graph.math("SUBTRACT", 1, graph.math("MULTIPLY", .45, graph.math("POWER", edge, 4)))
+        clear = graph.ramp(up, -.002, .02, .22, 1.)
+        path = graph.node("ShaderNodeLightPath").outputs["Is Camera Ray"]
+        fire = graph.node("ShaderNodeEmission")
+        graph.feed(fire, Color=graph.mix(graph.ramp(up, -.002, .018), (1, .20, .022), (1, .44, .10)),
+                   Strength=graph.math("MULTIPLY", graph.math("MULTIPLY", disc, limb),
+                                       graph.math("MULTIPLY", clear, graph.math("MULTIPLY", path, 30))))
+        both = graph.node("ShaderNodeAddShader")
+        graph.link(sky.outputs[0], both.inputs[0])
+        graph.link(fire.outputs[0], both.inputs[1])
+        graph.link(both.outputs[0], graph.node("ShaderNodeOutputWorld").inputs[0])
+        lamp = bpy.data.lights.new("Low sun", "SUN")
+        lamp.angle, lamp.color = 2 * self.RADIUS, (1, .40, .11)
+        self.lamp = bpy.data.objects.new(lamp.name, lamp)
+        bpy.context.scene.collection.objects.link(self.lamp)
+        self.power = power
+        self.aim(height)
+
+    @staticmethod
+    def _image(name: str) -> bpy.types.Image:
+        image = bpy.data.images.load(str(ASSETS / name), check_existing=True)
+        image.colorspace_settings.name = "Linear Rec.709"
+        return image
+
+    def aim(self, height: float) -> None:
+        """Move the disc and dim its lamp as the sea takes it."""
+        self._low.outputs[0].default_value = height
+        shown = min(1., max(0., (height + .001 + self.RADIUS) / (2 * self.RADIUS)))
+        self._glow.outputs[0].default_value = .35 + .65 * shown
+        lift = max(height, .0012)
+        self.sun = Vector((cos(self.azimuth) * cos(lift), sin(self.azimuth) * cos(lift), sin(lift)))
+        self.lamp.rotation_euler = (-self.sun).to_track_quat("-Z", "Y").to_euler()
+        self.lamp.data.energy = self.power * shown * (.35 + .65 * min(1., max(0., height / .02)))
+
+
+def dusk_sky(height: float = .02, azimuth: float = pi / 2, **settings: Any) -> DuskSky:
+    """World, sun disc and sun lamp for the four shots of the evening opening. Angles are radians."""
+    return DuskSky(height, azimuth, **settings)
