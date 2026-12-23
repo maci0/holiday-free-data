@@ -297,6 +297,8 @@ def abpleite() -> Pose:
     """A penniless holidaymaker pats two empty pockets, dreams of gold, and the dream bursts."""
     seconds = duration("abpleite")
     sky = look.sky("trade", azimuth=radians(228))
+    # This side of the panorama has white clouds on blue. Its lowest degrees are a grey bank all the way round.
+    air(sky, (.50, .64, .86), radians(9), .8, lit=(1.4, 1.4, 1.33), turn=radians(142))
     cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
@@ -304,13 +306,17 @@ def abpleite() -> Pose:
     garden.ground_at = shore.height
     garden.palm(shore.at(2.35, 2.1), 8.2, lean=1.3, turn=radians(35))
     garden.palm(shore.at(3.75, 3.0), 9.6, lean=1.1, turn=radians(20))
+    # Behind the camera: its fronds throw their shade across the sand in front of him.
+    garden.palm(shore.at(-7.5, -9.9), 8.4, lean=.4, turn=radians(60))
+    for x, y, size, turn in ((-3.15, 5.9, 1.35, .4), (-2.35, 6.5, .75, 2.1), (-3.9, 7.2, 1.7, 3.3)):
+        garden.rock("crag", shore.at(x, y), size, turn=turn, sink=.30, value=.42)
     garden.scatter("tuft", garden.spread((3.3, 2.2), (3.2, 2.6), 46, patchy=.6), size=(.5, 1.1))
     garden.island((330, 1150, 0), radius=190, peak=52, seed=2, veil=8000)
     garden.island((-560, 2100, 0), radius=290, peak=78, seed=5, veil=8000)
     garden.litter((.6, .4), (9, 6), leaves=.5, shells=.7, stones=.8, clear=[(0, 0, .5)])
 
     man = people.person("dario", eyes="brown", brow="bushy", pupil=.0014)
-    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"}, tuck=True)
+    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#785441", "shorts": "#262f40"}, patterns={"camp": "check"}, tuck=True)
     hair(man, "messy", "salt", strands=.75)
     beard(man, "stubble", "salt")
     _linings(man, clothes["shorts"].obj, look.surface("linen", tint=(.70, .67, .60), keep=.1, mapping="object", sheer=.25))
@@ -412,7 +418,7 @@ def abpleite() -> Pose:
         near, away = ease(.25, .47, q), ease(.515, .715, q)
         push = near*(1-away)
         # Pale sand fills the opening; sky fills the rest.
-        look.grade(-.66+.48*near)
+        look.grade(-.74+.42*near)
         full = Vector((.45, -7.05, 1.62))
         face = Vector((.22, -2.35, 1.60))
         wide = Vector((.30, -4.35, 1.28))
@@ -435,8 +441,9 @@ def pleite() -> Pose:
     """The hotel is gone and so is the boat: a man in a suit looks at a key that opens nothing."""
     seconds = duration("pleite")
     # The sun stands behind the camera's left, or his face is lost against the sky.
-    sky = look.sky("golden", azimuth=radians(212))
-    look.grade(-.75, kelvin=5400)
+    sky = look.sky("evening", azimuth=radians(212))
+    air(sky, (.95, .62, .36), radians(12), .7, lit=(2., 1.45, 1.), turn=radians(12))
+    look.grade(-.75)
     cam: Any = look.camera(48, 3.2)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))
