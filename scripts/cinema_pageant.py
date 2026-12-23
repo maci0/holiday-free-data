@@ -478,7 +478,7 @@ def miss() -> Callable[[float], None]:
             toward = focus - spots[k]
             shoot(press[k], tools[k], spots[k], people.facing(toward.x, toward.y) + (.12 if k else -.12), focus, t, k * 3, flashes[k])
 
-        spot = Vector((-.62 + .84 * q, -4.42 + .32 * q, 2.52 + .06 * q)) + shake(q, SECONDS, .8)
+        spot = Vector((-.62 + .84 * q, -4.42 + .32 * q, 2.26 + .06 * q)) + shake(q, SECONDS, .8)
         aim(cam, spot, Vector((-.02 - .06 * up, .08, 2.165 + .05 * up)), focus=focus)
         sea.pose(t)
 
