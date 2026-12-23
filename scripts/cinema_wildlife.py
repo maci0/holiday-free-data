@@ -376,8 +376,8 @@ def ratten() -> Pose:
     seconds = TAKES["ratten"][1]
     day = sky("afternoon", azimuth=radians(214))
     # A dim picture whose sunlit wall still comes near white.
-    _strengthen(day, 1.4)
-    grade(exposure=-1.)
+    _strengthen(day, 1.55)
+    grade(exposure=-1.13)
     # Half a frame of blur smears the fur of a rat that only turns its head.
     budget(shutter=.3)
     cam = camera(30, fstop=5.6)
