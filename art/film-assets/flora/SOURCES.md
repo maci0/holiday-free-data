@@ -42,12 +42,10 @@ Checked on 2026-12-23.
 | `shrub_04/` | Shrub 04 | Rico Cilliers | <https://polyhaven.com/a/shrub_04> | CC0 |
 | `shrub_sorrel_01/` | Shrub Sorrel 01 | Rico Cilliers | <https://polyhaven.com/a/shrub_sorrel_01> | CC0 |
 | `sparse_grass/` | Sparse Grass | Amal Kumar | <https://polyhaven.com/a/sparse_grass> | CC0 |
-| `stone_tiles/` | Stone Tiles | Christopher Melani | <https://polyhaven.com/a/stone_tiles> | CC0 |
 | `tree_small_02/` | Tree Small 02 | Rico Cilliers | <https://polyhaven.com/a/tree_small_02> | CC0 |
 | `vintage_binocular/` | Vintage Binoculars | Luke | <https://polyhaven.com/a/vintage_binocular> | CC0 |
 | `weathered_planks/` | Weathered Planks | Dario Barresi, Dimitrios Savva | <https://polyhaven.com/a/weathered_planks> | CC0 |
 | `weed_plant_02/` | Weed Plant 02 | Rob Tuytel, Rico Cilliers | <https://polyhaven.com/a/weed_plant_02> | CC0 |
-| `wood_peeling_paint_weathered/` | Wood Peeling Paint Weathered | Rob Tuytel, Dimitrios Savva | <https://polyhaven.com/a/wood_peeling_paint_weathered> | CC0 |
 
 Changes: meshes are the published detail levels, some decimated further, stored in `mesh.npz` as quantized
 positions, UV coordinates and faces. Tree files also hold the placement of each leaf cluster. Maps are resized
