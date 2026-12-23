@@ -704,9 +704,9 @@ SPECIES = {"coconut": _COCONUT, "date": _DATE, "areca": _ARECA}
 def _fronds(sheaf: _Sheaf, rng: np.random.Generator, kind: _Species, heart: Array, length: float, level: int) -> Array:
     """Add the crown and return one chance value per limb."""
     fine = level == 2
-    count = max(10, int(kind.fronds * (.62, .78, 1.)[level]))
-    per_side = max((13, 20, 14)[level], kind.leaflets // (6, 3, 1)[level])
-    rows, steps = ((6, 3), (11, 4), (25, 6))[level]
+    count = max(10, int(kind.fronds * (.78, .82, 1.)[level]))
+    per_side = max((13, 20, 14)[level], int(kind.leaflets * (.40, .5, 1.)[level]))
+    rows, steps = ((7, 2), (11, 4), (25, 6))[level]
     blade = _blade(f"{'coconut' if kind is _COCONUT else 'date' if kind is _DATE else 'areca'} leaflets", kind.greens)
     rib = _plain("palm rachis", (.20, .21, .05), (.33, .30, .09), scale=30, rough=.45, stretch=(1, 1, 1), by_age=(.24, .15, .07))
     limbs = [.5]
@@ -771,8 +771,8 @@ def _fronds(sheaf: _Sheaf, rng: np.random.Generator, kind: _Species, heart: Arra
             line = base[:, None] + np.cumsum(stride, 1)
             face = _unit(np.cross(heading, fwd[:, None] * hand + 1e-6))
             wing = _unit(np.cross(face, heading))
-            taper = np.clip(np.interp(v, (0, .12, .45, .8, 1.), (.45, .85, 1., .62, .04)), 0, 1)
-            breadth = kind.width * (length / 4.9 if kind is _COCONUT else length / 3.6 if kind is _DATE else 1.) * (4., 2.2, 1.)[level]
+            taper = np.interp(v, (0, .12, .45, .8, 1.), (.45, .85, 1., .62, .04)) if level else np.array((.95, .30))
+            breadth = kind.width * (length / 4.9 if kind is _COCONUT else length / 3.6 if kind is _DATE else 1.) * (2.2, 1.7, 1.)[level]
             half = (breadth / 2 * taper)[None, :, None] * (.75 + .25 * rise)[:, None, None]
             fold = .55 + .3 * age
             cols = np.stack((line + half * (wing * cos(fold) + face * sin(fold)), line,
@@ -1055,20 +1055,21 @@ def clover(stems: int = 15, length: float = .22, seed: int = 4) -> bpy.types.Obj
     return _link("Clover bunch", sheaf.mesh("Clover bunch"))
 
 
-def aerial_trees(count: int = 7, seed: int = 1) -> list[bpy.types.Mesh]:
+def aerial_trees(count: int = 7, seed: int = 1, leafage: int = 2050) -> list[bpy.types.Mesh]:
     """Broadleaf trees 8 to 18 m tall for views from the air, each under 5000 triangles.
 
-    The trunk base is at the origin. Leaves are modelled quads gathered in clumps on a branching crown.
+    The trunk base is at the origin. Leaves are modelled quads gathered in clumps on a branching crown. More leafage
+    gives smaller leaves over the same crown, for trees seen from 50 to 200 m.
     """
     looks = (("dome", 12.), ("umbrella", 10.), ("tall", 18.), ("lobed", 15.), ("dome", 8.), ("tall", 14.), ("lobed", 11.), ("umbrella", 16.))
-    greens = (((.018, .045, .008), (.040, .085, .013), (.080, .130, .022)), ((.030, .060, .010), (.065, .110, .018), (.120, .160, .030)),
-              ((.014, .038, .010), (.030, .070, .014), (.060, .105, .022)))
+    greens = (((.030, .066, .012), (.060, .112, .018), (.110, .165, .028)), ((.045, .080, .014), (.090, .140, .024), (.150, .190, .038)),
+              ((.024, .056, .014), (.046, .094, .020), (.085, .135, .028)))
     bark = _plain("forest bark", (.075, .058, .042), (.19, .155, .115), scale=5, rough=.9, relief=.02)
     trees = []
     for i in range(count):
         rng = np.random.default_rng((seed, i))
         form, height = looks[i % len(looks)]
-        sheaf, blade = _Sheaf(), _blade(f"forest leaves {i % 3}", greens[i % 3], rough=.45, rib=0., through=.30, tips=1.2)
+        sheaf, blade = _Sheaf(), _blade(f"forest leaves {i % 3}", greens[i % 3], rough=.58, rib=0., through=.34, tips=1.2)
         wide = height * {"dome": .52, "umbrella": .68, "tall": .30, "lobed": .46}[form]
         deep = height * {"dome": .30, "umbrella": .13, "tall": .40, "lobed": .28}[form]
         middle = np.array((*rng.normal(0, .03 * height, 2), height - deep))
@@ -1082,7 +1083,7 @@ def aerial_trees(count: int = 7, seed: int = 1) -> list[bpy.types.Mesh]:
         heart = middle + out * np.array((wide, wide, deep)) * lump[:, None] * .82
         for k in range(0, clumps, 3):
             sheaf.tube(np.stack((middle * np.array((1, 1, .72)), (middle * .9 + heart[k]) / 2, heart[k])), np.array((.009, .006, .002)) * height, bark, 4)
-        leaves = 2050 // clumps
+        leaves = leafage // clumps
         n = clumps * leaves
         which = np.repeat(np.arange(clumps), leaves)
         puff = _unit(rng.normal(0, 1, (n, 3)) + out[which] * .8 + np.array((0, 0, .35)))
@@ -1090,7 +1091,7 @@ def aerial_trees(count: int = 7, seed: int = 1) -> list[bpy.types.Mesh]:
         at = heart[which] + puff * reach * rng.uniform(.55, 1.05, n)[:, None]
         face = _unit(puff + rng.normal(0, .45, (n, 3)) + np.array((0, 0, .5)))
         basis = _turned(_upright(face, rng.uniform(0, tau, n)))
-        size = (.022 + .0012 * height) * height * .62 * rng.uniform(.6, 1.25, n)
+        size = (.022 + .0012 * height) * height * .62 * rng.uniform(.6, 1.25, n) * (2050 / leafage)**.5
         corner = np.array((((-.5, -.42, 0), (.5, -.42, 0)), ((-.42, .5, .12), (.42, .5, .12))))
         quads = at[:, None, None] + np.einsum("nij,rcj->nrci", basis, corner) * size[:, None, None, None]
         shade = np.clip(.25 * rng.random(n) + .75 * rng.random(clumps)[which], 0, 1)
@@ -1582,9 +1583,9 @@ class Garden:
 
         # Trees crowd toward the front, where the camera sees between them.
         trees = spots(int(long * (depth - beach) / 26 * density), beach + 6, depth, 1.25)
-        self._place("jungle trees", aerial_trees(8, seed + 1), trees, size=(.55, 1.15), rng=rng, lean=.012, flutter=.008)
+        self._place("jungle trees", aerial_trees(8, seed + 1, 9000), trees, size=(.55, 1.15), rng=rng, lean=.012, flutter=.008)
         thicket = spots(int(long * 1.1 * density), beach + 1, beach + 9)
-        self._place("jungle edge", aerial_trees(4, seed + 2), thicket, size=(.16, .36), rng=rng, lean=.03, flutter=.02)
+        self._place("jungle edge", aerial_trees(4, seed + 2, 5000), thicket, size=(.16, .36), rng=rng, lean=.03, flutter=.02)
         if palms:
             self.palms(spots(palms, beach * .8, beach + 12), (7., 13.), detail="far", variants=5)
         return obj
