@@ -5,7 +5,7 @@ setup("abcamper") returns pose(q), which depends on q alone. Metres, sea level a
 
 from collections.abc import Callable
 from math import cos, hypot, pi, radians, sin, tau
-from typing import Any
+from typing import Any, cast
 
 import cinema_look as look
 import cinema_people as people
@@ -197,13 +197,13 @@ def abcamper() -> Pose:
     scene.cycles.debug_use_compact_bvh = True
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
-                   depth=lambda x, y: -height(x, y), effects=[surf], rows=620, columns=600, reach=900)
+                   depth=lambda x, y: -height(x, y), effects=[surf], rows=560, columns=540, reach=900)
     # Under the grass the sand lies lower, but only from the middle of the seam on, and its lumps flatten before
     # the seam, or the soil would end in a step.
     def lumpy(x: Array, y: Array) -> Array:
         return (.018*grain(x, y, 1.6, 5)+.010*grain(x, y, .45, 4))*np.clip((7.2-inland(x, y))/3.5, 0, 1)
 
-    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy, columns=500, rows=460)
+    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy, columns=400, rows=370)
 
     garden = Garden(seed=21, wind=4., heading=radians(35))
     _grass_cover(garden)
@@ -315,8 +315,10 @@ def abcamper() -> Pose:
     for name, outfit, colours, style, tone, start, speed, along in walkers:
         # Only the first walker passes close to the camera.
         who = people.person(name, detail=1, far=name != "kenji")
-        dress(who, outfit, colours=colours, cheap=name != "kenji")
-        hair(who, style, tone, cheap=True, strands=2.5 if name == "kenji" else 1.2)
+        for piece in dress(who, outfit, colours=colours, cheap=name != "kenji").values():
+            for refine in (m for m in piece.obj.modifiers if m.type == "SUBSURF"):
+                cast(bpy.types.SubsurfModifier, refine).render_levels = 0
+        hair(who, style, tone, cheap=True, strands=2. if name == "kenji" else .9)
         shoes(who, "lace", "#6b4a2c")
         if name == "felix":
             hat(who, "straw")
@@ -403,6 +405,8 @@ def abcamper() -> Pose:
         sea.pose(q*seconds)
         sand.pose(q*seconds)
 
+    # The people behind the frozen campers and the parts of joined meshes hold 150 MB.
+    bpy.data.orphans_purge(do_local_ids=True, do_linked_ids=True, do_recursive=True)
     return pose
 
 
