@@ -455,7 +455,7 @@ def _mouth_material(name: str, kind: str, age: float) -> bpy.types.Material:
     drift = n.noise(rest, 260, 3)
     if kind == "teeth":
         image = n.add("Attribute", attribute_name="gum").outputs["Fac"]
-        tooth = n.mix(drift, (.62, .55, .42 - .08 * age, 1), (.74, .68, .56 - .08 * age, 1))
+        tooth = n.mix(drift, (.72, .66, .54 - .10 * age, 1), (.83, .78, .68 - .10 * age, 1))
         gum = n.mix(drift, (.42, .13, .12, 1), (.52, .20, .18, 1))
         n.principled(Base_Color=n.mix(image, tooth, gum), Roughness=n.ramp(image, 0, 1, .20, .32), Subsurface_Weight=.6,
                      Subsurface_Radius=(.0018, .0011, .0007), Subsurface_Scale=1., Coat_Weight=.6, Coat_Roughness=.06)
@@ -1710,10 +1710,21 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
 
     for part in ("teeth", "tongue"):
         spots = _fit(base, part)
+        if part == "teeth":
+            spots[:, 1] -= .0025  # the source model sets them too deep
         obj = _mesh(f"{label} {part}", spots, data[f"{part}_faces"], [_mouth_material(f"{label} {part}", part, age)], collection)
         _uv(obj, data[f"{part}_uv"][data[f"{part}_corners"]])
         weight, near = data[f"{part}_weight"], data[f"{part}_index"]
-        _shape_keys(obj, spots, {key: spots + np.einsum("nk,nkd->nd", weight, delta[near]) for key, delta in table.items()})
+        moved = {key: spots + np.einsum("nk,nkd->nd", weight, delta[near]) for key, delta in table.items()}
+        if part == "teeth":
+            # A smile draws the lips back against the front teeth. The face shapes leave the lips where they are, so
+            # the teeth come forward instead, or they would stay in the shade of the upper lip.
+            near_middle = np.clip((.015 - np.abs(spots[:, 0])) / .008, 0, 1)
+            front = near_middle * near_middle * (3 - 2 * near_middle)
+            for key, amount in (("mouthSmile", .0006), ("mouthUpperUp", .0007)):
+                for side in ("Left", "Right"):
+                    moved[key + side][:, 1] -= amount * front
+        _shape_keys(obj, spots, moved)
         who._attach(obj, {"head": range(len(spots))})
         who.parts[part] = obj
 
