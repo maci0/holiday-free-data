@@ -91,7 +91,7 @@ def _down(phi: Array, zn: Array, x: Array) -> Array:
 
 def _crown(phi: Array, zn: Array, x: Array) -> Array:
     # Always a little to one side: where strands part both ways the scalp shows.
-    return _stack(.20 + .17 * np.sin(phi * .11 - x * 60 + .6), -.35 + .5 * np.cos(x * 45), -.45 * (1 - step(zn, .7, .95)), phi)
+    return _stack(.20 + .17 * np.sin(phi * .11 - x * 60 + .6), -.55 + .30 * np.cos(x * 45), -.45 * (1 - step(zn, .7, .95)), phi)
 
 
 STYLES: dict[str, Style] = {
@@ -100,7 +100,7 @@ STYLES: dict[str, Style] = {
     "crew": Style(lambda p, z, x: _sides(p, z, .017, .006, .004), _back, 1.3, .010, .05, .15, .0008, points=5),
     "buzz": Style(lambda p, z, x: _sides(p, z, .005, .003, .002), _back, 1.6, .004, .0, .0, .0003, points=3),
     "messy": Style(lambda p, z, x: _sides(p, z, .062, .030, .020), _crown, .55, .018, .3, .85, .002, (.004, .045),
-                   lean=.38),
+                   lean=.45),
     "curly": Style(lambda p, z, x: _sides(p, z, .055, .022, .012), _crown, .9, .024, .1, .75, .003, (.0065, .017),
                    points=16),
     "fringe": Style(lambda p, z, x: _sides(p, z, .040, .020, .012), _down, .25, .006, .5, .35, .0018, bald=True),
@@ -116,9 +116,14 @@ STYLES: dict[str, Style] = {
 # Melanin, redness and share of white strands. Greying hair keeps no red: sunlight turns it orange.
 COLOURS: dict[str, tuple[float, float, float]] = {
     "black": (.96, .25, 0.), "dark": (.86, .38, 0.), "brown": (.70, .50, 0.), "chestnut": (.62, .72, 0.),
-    "auburn": (.52, .95, 0.), "sandy": (.40, .55, 0.), "blond": (.24, .45, 0.), "salt": (.94, .0, .36),
+    "auburn": (.52, .95, 0.), "sandy": (.54, .06, .03), "blond": (.24, .45, 0.), "salt": (.94, .0, .36),
     "grey": (.88, .0, .64), "white": (.10, .0, .88),
 }
+# Share of its colour that a shade gives up. A thin strand of light melanin lets three times as much red as green
+# through, so light hair glows orange against the light.
+MUTED = {"sandy": .4}
+# Absorption of brown and red melanin, and how a mass of hair looks for a given absorption, as the hair shader has them.
+_BROWN, _RED, _RADIAL = np.array((.506, .841, 1.653)), np.array((.343, .733, 1.924)), .34
 
 
 @cache
@@ -311,7 +316,7 @@ def _children(roots: dict[str, Array], guide_roots: dict[str, Array], outer: Arr
     path = roots["at"][:, None] + shape
     # Locks: strands lean towards their nearest guide, more at the tips.
     lock = guides[index[:, 0]][:, :1] + near
-    pull = style.clump * share * rng.uniform(.3, 1.2, number)[:, None]
+    pull = style.clump * share * rng.uniform(.45, 1.2, number)[:, None]
     path += (lock - path) * np.clip(pull, 0, .93)[..., None]
     # Uneven ends, or the hair stops at one line like a bowl.
     cut = rng.uniform(.80 if style.female else .55, 1.05, number)[:, None, None]
@@ -335,9 +340,23 @@ def _children(roots: dict[str, Array], guide_roots: dict[str, Array], outer: Arr
     return path
 
 
+def _mute(melanin: float, redness: float, share: float) -> tuple[float, tuple[float, float, float, float]]:
+    """Melanin and tint for the same brightness with less colour. The tint takes away what the melanin lets through."""
+    r = _RADIAL
+    scale = ((((.245 * r + 5.574) * r - 10.73) * r + 2.532) * r - .215) * r + 5.969
+    unit = _BROWN * (1 - redness) + _RED * redness
+    mass = np.exp(-np.sqrt(-np.log(1 - melanin) * unit) * scale)
+    grey = float(mass @ (.2126, .7152, .0722))
+    wanted = (np.log(mass + share * (grey - mass)) / scale)**2
+    amount = float((wanted / unit).min())
+    tint = np.exp(-np.sqrt(np.maximum(wanted - amount * unit, 0)) * scale)
+    return 1 - float(np.exp(-amount)), (float(tint[0]), float(tint[1]), float(tint[2]), 1.)
+
+
 def material(name: str, colour: str | tuple[float, float, float], rough: float = .28) -> bpy.types.Material:
     """Principled hair with natural pigment; a per-strand `white` value bleaches single hairs."""
     melanin, redness, white = COLOURS[colour] if isinstance(colour, str) else colour
+    melanin, tint = _mute(melanin, redness, MUTED.get(colour, 0.) if isinstance(colour, str) else 0.)
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     tree = mat.node_tree
@@ -351,11 +370,20 @@ def material(name: str, colour: str | tuple[float, float, float], rough: float =
     pigment = tree.nodes.new("ShaderNodeMapRange")
     pigment.inputs["To Min"].default_value = melanin
     pigment.inputs["To Max"].default_value = min(melanin, .055)
+    # Hair is darkest where it is youngest and least bleached, and dark roots separate the locks.
+    strand = tree.nodes.new("ShaderNodeHairInfo")
+    roots = tree.nodes.new("ShaderNodeMapRange")
+    roots.inputs["From Max"].default_value = .55
+    roots.inputs["To Min"].default_value = 1 - (1 - melanin)**1.9
+    roots.inputs["To Max"].default_value = melanin
+    tree.links.new(strand.outputs["Intercept"], roots.inputs["Value"])
+    tree.links.new(roots.outputs["Result"], pigment.inputs["To Min"])
     tree.links.new(grey.outputs["Fac"], pigment.inputs["Value"])
     tree.links.new(pigment.outputs["Result"], fibre.inputs["Melanin"])
-    for key, value in {"Melanin Redness": redness, "Roughness": rough, "Radial Roughness": .34, "Coat": .02,
+    for key, value in {"Melanin Redness": redness, "Roughness": rough, "Radial Roughness": _RADIAL, "Coat": .02,
                        "Random Color": .22, "Random Roughness": .25}.items():
         fibre.inputs[key].default_value = value
+    fibre.inputs["Tint"].default_value = tint
     tree.links.new(fibre.outputs[0], out.inputs["Surface"])
     mat["white"] = white
     return mat
