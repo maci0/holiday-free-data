@@ -256,6 +256,41 @@ def jacket_front() -> None:
         assert out < 20, f"{out} points of the trousers show through the jacket at {phase} of the stride"
 
 
+def suit_front() -> None:
+    """The shirt stays under a jacket's shoulder when an arm rises, and the tie knot fills the gap between the collar points."""
+    person = people.person("hugo")
+    clothes = wardrobe.dress(person, "suit")
+    shirt, jacket = clothes["shirtfront_tie"], clothes["jacket"]
+    # Within 20 mm of the jacket's edge the collar rises out of it.
+    edge = wardrobe._border(jacket.rest, jacket.tri[:jacket.shell])
+    seen = ~_covered(shirt.obj) & np.array([point[2] > 1.2 and edge.find(Vector(point))[2] > .02 for point in shirt.rest])
+    for raised in (False, True):
+        person.reset()
+        person.stand((0, 0, 0))
+        person.hang("L")
+        person.hang("R")
+        if raised:
+            person.arm("R", wrist=(-.12, -.42, 1.47))
+        person.update()
+        tree = BVHTree.FromPolygons(_posed(jacket.obj).tolist(), jacket.tri[:jacket.shell].tolist())
+        points = _posed(shirt.obj)
+        out = 0
+        for point in points[seen]:
+            spot, normal, _, distance = tree.find_nearest(Vector(point))
+            height = (Vector(point) - spot).dot(normal)
+            out += .0005 < height < .012 and distance**2 - height**2 < .003**2
+        assert not out, f"{out} points of the shirt show through the jacket, arm {'raised' if raised else 'down'}"
+        cloth = BVHTree.FromPolygons(points.tolist(), shirt.tri.tolist())
+        skin = BVHTree.FromObject(person.body, bpy.context.evaluated_depsgraph_get())
+        # The front of the collar, 3 to 15 mm below its upper edge.
+        front = points[(np.abs(points[:, 0]) < .02) & (points[:, 1] < person.point("neck01").y)]
+        for down in (.003, .009, .015):
+            start = Vector((0, front[:, 1].min() - .3, front[:, 2].max() - down))
+            way = Vector((0, 1, 0))
+            near, bare = cloth.ray_cast(start, way)[3], skin.ray_cast(start, way)[3]
+            assert near is not None and (bare is None or near < bare), f"the throat shows between the collar points, {down * 1000:.0f} mm down"
+
+
 def cheap_layers() -> None:
     """Shorts stay under the shirt of a background figure as well."""
     person = people.person("bruno", far=True)
@@ -310,6 +345,7 @@ def main() -> None:
     tuck_and_hem()
     layers()
     jacket_front()
+    suit_front()
     cheap_layers()
     skirt_seated()
     coat_covers()

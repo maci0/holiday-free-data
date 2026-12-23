@@ -148,8 +148,8 @@ class Garment:
     sleeve: Array = field(default_factory=lambda: np.zeros(0, bool))  # Points that move with an arm.
     rest: Array = field(default_factory=lambda: np.zeros((0, 3)))
     folds: dict[str, Array] = field(default_factory=dict)  # Offsets from `rest` in metres, one per simulated pose.
-    bone: Array = field(default_factory=lambda: np.zeros((0, 4), int))  # Four bones per point and their weights to 255.
-    weight: Array = field(default_factory=lambda: np.zeros((0, 4), int))
+    bone: Array = field(default_factory=lambda: np.zeros((0, 8), int))  # The strongest bones of each point and their weights to 255.
+    weight: Array = field(default_factory=lambda: np.zeros((0, 8), int))
 
     def shape(self, pose: str) -> Array:
         return self.rest + self.folds[pose] if pose in self.folds else self.rest
@@ -505,12 +505,12 @@ def _border(points: Array, tri: Array) -> KDTree:
 
 
 def _blend(bone: Array, weight: Array, mine: Array, share: Array, other: Array, value: Array) -> tuple[Array, Array]:
-    """Mix the weights of the points `mine` with those of another garment and keep the four strongest bones."""
+    """Mix the weights of the points `mine` with those of another garment and keep the strongest bones."""
     dense = np.zeros((len(mine), int(max(bone.max(), other.max())) + 1))
     row = np.arange(len(mine))[:, None]
     np.add.at(dense, (row, bone[mine]), weight[mine] * (1 - share)[:, None])
     np.add.at(dense, (row, other), value * share[:, None])
-    best = np.argsort(-dense, 1)[:, :4]
+    best = np.argsort(-dense, 1)[:, :bone.shape[1]]
     strong = np.take_along_axis(dense, best, 1)
     bone, weight = bone.copy(), weight.copy()
     bone[mine], weight[mine] = best, np.round(strong / strong.sum(1, keepdims=True) * 255)
