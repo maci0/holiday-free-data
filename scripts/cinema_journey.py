@@ -354,10 +354,10 @@ def approach(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.2, view=(-.8, .55, -.1), thickness=.17, relief=1.7, ragged=.5, body=1.45,
-                 lean=(0, -.45), patchy=.8, shaft=((4, 0, 54), 42), beam=(.66, .63, .555), sky=(.080, .118, .185), below=(.050, .078, .125))
-    # Its front lies near x = -14: the camera comes out of it after .4 s and the aircraft after .7 s.
-    wall.location = (-72, 14, LEVEL - 52)
+    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.2, view=(-.8, .55, -.1), thickness=.10, relief=3.6, ragged=.5, body=1.45,
+                 lean=(0, -.45), patchy=.8, shaft=((4, 0, 54), 42), beam=(.70, .675, .61), sky=(.07, .115, .20), below=(.040, .074, .135))
+    # Its front lies near x = -22: the camera comes out of it after .3 s and the aircraft after .6 s.
+    wall.location = (-80, 14, LEVEL - 52)
     side = cloud(day.sun, (240, 200, 150), seed=11, voxel=1.7, view=(-.8, .55, 0), thickness=.09, relief=1.6, ragged=.9, lean=(-.3, .3),
                  patchy=.9, beam=(.46, .44, .39), sky=(.11, .15, .21), below=(.09, .12, .16), solid=False)
     side.location = (-260, 340, LEVEL - 90)
@@ -825,7 +825,7 @@ def abende(seconds: float) -> Pose:
     lens()
     # The palms only streak past behind the cockpit. A sun this low brings an eighth of its light to the ground, so the sand
     # has the colour of dry coral sand here, or it would look like mud.
-    strand = Strand(day, reach=(-420., 250.), seed=12, seen=(0., 0.), dry=(.64, .52, .37), wet=(.36, .28, .19))
+    strand = Strand(day, reach=(-420., 250.), seed=12, seen=(0., 0.), dry=(.76, .62, .44), wet=(.40, .31, .21))
     # The sun stands over the sea, and the palms of the beach throw their shadows inland. These stand seaward, beside and
     # behind the camera, where no picture shows them, and send theirs across the sand of the first seconds.
     screen = strand.plants.palms(np.array([(-214., -15), (-222, -19), (-230, -17), (-239, -22), (-249, -27), (-205, -52), (-197, -60),

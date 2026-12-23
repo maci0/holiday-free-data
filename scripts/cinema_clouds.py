@@ -92,7 +92,7 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
 
     lean is how far they drift sideways per metre of height. patchy 0..1 thins the inside in drifts of ten to twenty
     metres and eats into the edge, as wind does to a cloud that is dissolving. shaft is a point, a direction and a
-    radius: along that line the cloud breaks up into loose shreds, so that sunlight reaches deep into it.
+    radius: there the cloud is loose shreds, and along that line it has holes through which sunlight falls in shafts.
     """
     rng = np.random.default_rng((seed, 41))
     shape = (int(size[0] / voxel) // 2 * 2, int(size[1] / voxel) // 2 * 2, int(size[2] / voxel) // 2 * 2)
@@ -157,8 +157,15 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
         (cx, cy, cz), (ax, ay, az), radius = shaft
         along = np.maximum((x - cx) * ax + (y - cy) * ay + (z - cz) * az, 0)
         apart = (x - cx - along * ax) ** 2 + (y - cy - along * ay) ** 2 + (z - cz - along * az) ** 2
-        shreds = np.clip(.38 + .5 * _noise(shape, voxel, 17, rng) + .28 * _noise(shape, voxel, 7, rng), .05, 1)
-        solid *= 1 - np.exp(-(apart / radius**2) ** 2) * (1 - shreds)
+        shreds = np.clip(.42 + .55 * _noise(shape, voxel, 12, rng) + .35 * _noise(shape, voxel, 5.5, rng), .04, 1)
+        # Higher up, holes run straight toward the sun. Loose shreds alone would let the same faint light in everywhere.
+        flat = (shape[0], shape[1], 2)
+        holes = _noise(flat, voxel, 15, rng)[..., 0] + .5 * _noise(flat, voxel, 6.5, rng)[..., 0]
+        slope = max(az, .12) * voxel
+        lids = np.stack([_shift(holes, -(h - cz) * ax / slope, -(h - cz) * ay / slope) for h in z.ravel()], 2)
+        lids = np.clip(.5 + 1.5 * lids, 0, 1)
+        high = np.clip((along - 9) / 14, 0, 1)
+        solid *= 1 - np.exp(-(apart / radius**2) ** 2) * (1 - shreds + high * (shreds - lids))
     for axis, line in enumerate((x, y, z)):  # What still reaches the walls thins out over the last metres.
         gap = np.minimum(line - line.min(), line.max() - line) if axis < 2 else line.max() - line
         fade = np.clip((gap - voxel) / (.07 * size[axis]), 0, 1)
@@ -207,7 +214,7 @@ def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *,
     view is the direction the camera looks in, which decides how much light comes toward it. beam, sky and below
     are the light of the sun, the dome and the sea as radiance on white. lean tilts its towers, in metres sideways per
     metre of height, and patchy tears them, as in _shape. shaft is a point in the cloud and a radius in metres: from there
-    toward the sun it is broken up. solid clouds shade what flies through them; others are seen by the camera alone,
+    toward the sun it is broken up and sunlight falls in. solid clouds shade what flies through them; others are seen by the camera alone,
     which is faster.
     """
     import openvdb
