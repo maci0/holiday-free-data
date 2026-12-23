@@ -36,7 +36,7 @@ arguments, so frames may render in any order and the motion blur of cinema_rende
 below 0 and beyond the end. `ground(x, y)` returns a height, so rats and crabs climb steps. Feet stay fixed in
 the world while they bear weight, whatever the speed. Positive yaw turns left and positive pitch lowers the nose.
 
-Cost for each animal at the default hair counts: gull 45,000 strands, rat 42,000, cow 125,000, fish 12,000 vertices.
+Cost for each animal at the default hair counts: gull 45,000 strands, rat 42,000, cow 136,000, fish 12,000 vertices.
 Pass `hairs=` to Rat or Cow to thin the coat of a distant one.
 """
 
