@@ -485,7 +485,8 @@ def piranhas() -> Pose:
     seconds = TAKES["piranhas"][1]
     level, wide, long = POOL_WATER, 4.5, 5.5
     day = sky("trade", azimuth=radians(205))
-    grade(exposure=.0)
+    # Half a frame of blur would wipe the guest's face off while he flails.
+    budget(shutter=.26)
     cam = camera(24, fstop=5.6)
     place(pool(2*wide, 2*long, 1.3, seed=4))
 
@@ -652,7 +653,8 @@ def piranhas() -> Pose:
             middle = raft_frame(7.).translation
             return Vector((middle.x+1.25*reach*cos(angle), middle.y+.92*reach*sin(angle), level-.16-.20*luck[k, 2]))
         here = track(now)
-        return _fish_frame(here, track(now+.03)-here, .15*sin(now*4+k))
+        # From above a level fish is a sliver, so they roll and flash a red flank.
+        return _fish_frame(here, track(now+.03)-here, (.15 if now < 7.15 else .65)*sin(now*3.1+k*1.9))
 
     def breath(born: Array, dice: Array) -> Array:
         """Bubbles under the poured water, behind the fish and where the guest went in."""
