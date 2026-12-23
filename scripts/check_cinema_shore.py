@@ -1,10 +1,10 @@
 """Check the geometry of the water kit without rendering.
 
-    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py [-- grids clear beach]
+    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py [-- grids clear beach climb]
 
 Each check guards against a fault that once spoiled a picture: rows of the grid lying metres apart in short seas,
 faces that point down so clear water mirrors the sky, view rays that start under a wave, a step at the edge of the
-swash, clear water that dims its own bottom, and poses that depend on the frame before.
+swash, clear water that dims its own bottom, a gap below a rising beach, and poses that depend on the frame before.
 """
 
 import sys
@@ -14,6 +14,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cinema_shore as shore
@@ -161,12 +162,25 @@ def clear_water() -> None:
     check(float(seen[away > 1.02 * clear].max()) == 0, "nothing is seen through the surface beyond the clear radius")
 
 
+def climb() -> None:
+    """Sand fills the frame down to its lower edge when the camera looks up a rising beach."""
+    camera = scene_camera(1.7, 35, 14)
+    sand = shore.Sand(lambda x, y: .095 * np.clip(y, 0, 15) + 0 * x, columns=200, rows=300)
+    bpy.context.view_layer.update()
+    sand.pose(0.)
+    tree = BVHTree.FromPolygons([tuple(v.co) for v in sand.object.data.vertices], [face.vertices[:] for face in sand.object.data.polygons])
+    half = 18 / camera.data.lens
+    turn = camera.matrix_world.to_3x3()
+    edge = [turn @ Vector((side * half, -.75 * half * .995, -1)) for side in np.linspace(-1, 1, 9)]
+    check(all(tree.ray_cast(camera.location, ray.normalized())[0] is not None for ray in edge), "a rising beach reaches the lower edge of the frame")
+
+
 def grids() -> None:
     for shot in SHOTS:
         grid(*shot)
 
 
-PARTS = {"grids": grids, "clear": clear_water, "beach": beach}
+PARTS = {"grids": grids, "clear": clear_water, "beach": beach, "climb": climb}
 for part in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else PARTS:
     PARTS[part]()
 if failures:

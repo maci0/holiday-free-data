@@ -13,11 +13,12 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from itertools import pairwise
-from math import pi, radians
+from math import cos, pi, radians, sin
 from pathlib import Path
 from typing import Any
 
 import bpy
+import cinema_boats as boats
 import cinema_buildings as buildings
 import cinema_flora as flora
 import cinema_shore as sea
@@ -25,6 +26,7 @@ import numpy as np
 from cinema_craft import Shader, Val
 from cinema_look import Sky
 from cinema_shapes import place
+from mathutils import Vector
 
 Array = np.ndarray
 HEIGHTS = Path(__file__).resolve().parents[1] / "art/film-assets/aircraft/island_height.png"
@@ -113,9 +115,10 @@ class Island:
         self._forest(trees)
         depth = sea.depth_map(-self.table, self.box)
         south = (-1250., -1500., 950., -420.)
-        waves = sea.Surf(depth, south, height=.9, period=8.5, heading=radians(97), cells=520, slope=.09)
+        waves = sea.Surf(depth, south, height=.65, period=8.5, heading=radians(97), cells=520, slope=.09)
         self.water = sea.open_sea(wind=wind, heading=radians(125), swell=.8, sun=day.sun, visibility=visibility, reach=2200,
                                   depth=depth, water=sea.TROPICAL, floor=self._floor(), effects=[waves])
+        self._moor()
         # Every material shares the sea's haze, so land and water fade alike.
         for mat in {slot.material for obj in bpy.data.objects for slot in obj.material_slots if slot.material}:
             if mat.name in self._clear or mat == self.water.material or mat.get("hazed"):
@@ -343,5 +346,28 @@ class Island:
         x = -96.
         place(jetty, (x, self.shore(x) + 5, 1.35), pi)
 
+    def _moor(self) -> None:
+        """Boats at anchor in the lagoon, two dinghies drawn up on the sand, and the ferry off the pier."""
+        self.fleet = [(boats.ferry(), 26., -842., radians(172))]
+        launches = [boats.launch(), boats.launch((.60, .16, .07), (.70, .68, .60)), boats.launch((.10, .24, .30), (.68, .66, .58))]
+        small = [boats.dinghy(), boats.dinghy((.12, .32, .36)), boats.dinghy((.66, .40, .10))]
+        for k, (x, off) in enumerate(((-128, 58), (-62, 74), (-186, 88), (148, 69), (262, 96), (-318, 82), (334, 61), (58, 104), (-470, 74))):
+            made = launches[k % 3]
+            self.fleet.append((made if k < 3 else made.twin(), x, self.shore(x) - off, radians(112) + float(self.rng.normal(0, .16))))
+        for k, (x, off) in enumerate(((-110, 41), (-74, 45), (176, 48), (-212, 52), (-345, 47), (302, 44))):
+            made = small[k % 3]
+            self.fleet.append((made if k < 3 else made.twin(), x, self.shore(x) - off, radians(118) + float(self.rng.normal(0, .3))))
+        for x, turn in ((-122., 1.2), (-126.5, 1.45), (204., 1.9)):
+            y = self.shore(x) + 7.5
+            rise = float(self.height(x, y + 1.5) - self.height(x, y - 1.5)) / 3
+            small[int(-x) % 3].twin().ride(x, y, turn, float(self.height(x, y)) + .15, rise, .13)
+
     def pose(self, seconds: float) -> None:
         self.water.pose(seconds)
+        for k, (boat, x, y, heading) in enumerate(self.fleet):
+            # A hull averages the waves along its length and yaws slowly on its anchor.
+            calm = min(1., 5 / boat.length)
+            height, normal = self.water.surface(x, y, seconds)
+            ahead, side = Vector((cos(heading), sin(heading), 0)), Vector((-sin(heading), cos(heading), 0))
+            swing = .03 * sin(.21 * seconds + 2.1 * k)
+            boat.ride(x, y, heading + swing, calm * height, -calm * normal.dot(ahead), calm * normal.dot(side))

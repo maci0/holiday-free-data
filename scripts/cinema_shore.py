@@ -1574,6 +1574,20 @@ class Sand:
         self.object = grid_mesh(name, rows, columns, material or sand_material())
         self.fan = Fan(rows, columns)
 
+    def _climb(self, camera: bpy.types.Object, ground: Callable[[Vector], float]) -> float:
+        """How far the ground has risen where the bottom of the frame meets it. A rising beach comes into view nearer than level ground."""
+        world, data, render = placed(camera), camera.data, bpy.context.scene.render
+        half = data.sensor_width / (2 * data.lens)
+        down = data.shift_y * 2 * half - half * render.resolution_y / render.resolution_x
+        ray = world.to_3x3().normalized() @ Vector((data.shift_x * 2 * half, down, -1))
+        base = ground(world.translation)
+        for step in np.geomspace(.2, 60, 80):
+            spot = world.translation + ray * float(step)
+            level = ground(spot)
+            if spot.z <= level:
+                return max(0., level - base)
+        return 0.
+
     def pose(self, seconds: float, camera: bpy.types.Object | None = None) -> None:
         def ground(eye: Vector) -> float:
             return self.level + float(self.height(np.array([eye.x]), np.array([eye.y]))[0])
@@ -1581,7 +1595,8 @@ class Sand:
         if self.sea:
             x, y = self.sea.points[:, 0], self.sea.points[:, 1]
         else:
-            x, y, _, _ = self.fan.spread(camera or bpy.context.scene.camera, seconds, ground, .5, self.far, .6, self.far)
+            camera = camera or bpy.context.scene.camera
+            x, y, _, _ = self.fan.spread(camera, seconds, ground, .5 + self._climb(camera, ground), self.far, .6, self.far)
         z = self.height(x, y)
         if self.detail:
             kept = smooth(.45 * self.surf.height, .8 * self.surf.height, z) if self.surf else 1.

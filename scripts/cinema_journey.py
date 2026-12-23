@@ -10,6 +10,7 @@ from collections.abc import Callable
 from math import atan2, cos, exp, pi, radians, sin, tau
 from typing import Any
 
+import bpy
 import cinema_buildings as buildings
 import cinema_craft as craft
 import cinema_flora as flora
@@ -22,14 +23,15 @@ from cinema_island import Island
 from cinema_look import Sky, aim, camera, grade, lens, shake, sky
 from cinema_orbit import lettering
 from cinema_shapes import place
-from cinema_shots import TAKES
-from mathutils import Matrix, Vector
+from cinema_shots import TAKES, count
+from mathutils import Matrix, Quaternion, Vector
+from wardrobe_props import hide
 
 Pose = Callable[[float], None]
 SUN = radians(-38)      # azimuth of the arrival film's sun, behind the camera's right shoulder looking north
 CRUISE = 55.            # m/s
 LEVEL = 430.            # cruise height above the sea
-HAZE = 34_000.          # visibility in metres
+HAZE = 48_000.          # visibility in metres
 
 
 def ease(value: float, low: float = 0., high: float = 1.) -> float:
@@ -63,8 +65,14 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
 def daylight() -> Sky:
     """The arrival film's light, the same in all seven shots."""
     day = sky("trade", azimuth=SUN)
-    grade(exposure=.45)
+    grade(exposure=.75)
     lens()
+    # Light from the haze overhead. It opens the shadows in the jungle and the cockpit and shows in no reflection.
+    haze = bpy.data.lights.new("Haze", "SUN")
+    haze.energy, haze.color, haze.angle = .2 * pi, (.80, .90, 1.), radians(170)
+    haze.specular_factor = haze.volume_factor = 0
+    lamp = bpy.data.objects.new("Haze", haze)
+    bpy.context.scene.collection.objects.link(lamp)
     return day
 
 
@@ -81,17 +89,28 @@ class Aviator:
 
     def __init__(self, plane: craft.Monoplane, *, near: bool = True, glasses: bool = False) -> None:
         self.plane = plane
-        self.body = people.person("pilot", eyes="hazel", brow="bushy", detail=2 if near else 1)
-        khaki: dict[str, str | tuple[float, float, float]] = {"main": "#a08d68", "second": "#a08d68", "metal": "#a9a08a", "leather": "#4a2c1a"}
-        clothes = wardrobe.dress(self.body, ("shirtfront", "trousers", "flying"), {"trousers": khaki}, fabrics={"trousers": "twill"},
-                                 cheap=not near)
+        self.body = people.person("pilot", eyes="hazel", detail=1)
+        clothes = wardrobe.dress(self.body, "aviator", cheap=not near)
         self._trim(clothes["shirtfront"].obj)
+        self._sleeves(clothes["flying"])
         wardrobe.beard(self.body, "moustache", "grey")
         wardrobe.headgear(self.body, "helmet_goggles")
         wardrobe.shoes(self.body, "boots", "#3a2114")
         wardrobe.gloves(self.body)
         self.silk = wardrobe.scarf(self.body, "#1d6f70", tail=.75)
+        self._collar(clothes["flying"])
+        self._lighten(clothes)
         self.glasses = craft.field_glasses() if glasses else None
+
+    def _lighten(self, clothes: dict[str, wardrobe.Garment]) -> None:
+        """Drop the smoothing and thickness that the cockpit hides, to save memory on the render machines."""
+        for name in ("shirtfront", "chinos"):       # only a collar and a lap show
+            for modifier in [m for m in clothes[name].obj.modifiers if m.type in {"SUBSURF", "SOLIDIFY"}]:
+                clothes[name].obj.modifiers.remove(modifier)
+        for obj in self.body.rig.children_recursive:
+            for modifier in obj.modifiers:
+                if modifier.type == "SUBSURF":
+                    modifier.render_levels = min(1, modifier.render_levels)
 
     @staticmethod
     def _trim(shirt: Any) -> None:
@@ -106,6 +125,49 @@ class Aviator:
         mask = shirt.modifiers.new("Seen", "MASK")
         mask.vertex_group = group.name
         shirt.modifiers.move(len(shirt.modifiers) - 1, 0)
+
+    def _sleeves(self, jacket: wardrobe.Garment) -> None:
+        """Soften the baked folds on the arms. At full depth they crease to a spike at a bent elbow and bare the skin."""
+        bones = self.body.rig.data.bones
+        skin = np.asarray(self.body.base, float)[:13380]
+        for side in "LR":
+            shoulder, elbow, wrist = (np.array(bones[f"{name}.{side}"].head_local) for name in ("upperarm01", "lowerarm01", "wrist"))
+            out = np.sign(wrist[0])
+            depth = 1 - .6 * np.clip((jacket.rest[:, 0] * out - abs(shoulder[0])) / .06, 0, 1)
+            for label, key in jacket.keys.items():
+                if label.endswith(f".{side}"):
+                    points = np.empty(jacket.rest.size, np.float32)
+                    key.data.foreach_get("co", points)
+                    fold = points.reshape(-1, 3) - jacket.rest
+                    key.data.foreach_set("co", (jacket.rest + fold * depth[:, None]).astype(np.float32).ravel())
+            # The kit leaves forearm skin for sleeves that slide up. These stay at the gloves.
+            fore = wrist - elbow
+            arm = (skin[:, 0] * out > abs(shoulder[0]) + .06) & ((skin - elbow) @ fore / float(fore @ fore) < .84)
+            hide(self.body, np.flatnonzero(arm))
+
+    def _collar(self, jacket: wardrobe.Garment) -> None:
+        """Part the fleece collar from the scarf, so that the pleats of the silk do not break through it in slivers."""
+        wrap = self.silk.wrap.data
+        rings = np.empty(len(wrap.vertices) * 3, np.float32)
+        wrap.vertices.foreach_get("co", rings)
+        rings = rings.reshape(23, 90, 3)        # rows from the lower to the upper edge
+        axis = rings.mean((0, 1))[:2]
+        rest = jacket.rest
+        spoke = np.linalg.norm(rings[..., :2] - axis, axis=2)
+        smooth = np.stack([np.convolve(np.pad(spoke[:, k], 4, "edge"), np.ones(9) / 9, "valid") for k in range(90)], 1)
+        offset = rest[:, :2] - axis
+        away = np.linalg.norm(offset, axis=1)
+        column = np.round(np.arctan2(offset[:, 0], -offset[:, 1]) / tau * 90).astype(int) % 90
+        close = np.flatnonzero((away < .16) & (rest[:, 2] > rings[..., 2].min() - .03) & (rest[:, 2] < rings[..., 2].max() + .03))
+        gap = np.array([away[i] - np.interp(rest[i, 2], rings[:, column[i], 2], smooth[:, column[i]]) for i in close])
+        # Fleece outside the silk or just under it moves 10 mm out, the rest 10 mm in. The pleats are 6 mm deep.
+        push = .010 * np.tanh((gap + .009) / .003) * np.clip((.03 - np.abs(gap)) / .015, 0, 1)
+        move = np.zeros_like(rest)
+        move[close, :2] = offset[close] / away[close, None] * push[:, None]
+        for key in jacket.obj.data.shape_keys.key_blocks:
+            points = np.empty(rest.size, np.float32)
+            key.data.foreach_get("co", points)
+            key.data.foreach_set("co", (points.reshape(-1, 3) + move).astype(np.float32).ravel())
 
     def sit(self, t: float, *, look: tuple[float, float] = (0., 0.), raised: float = 0., wave: float = 0., hello: float = 0.,
             at: Vector | None = None, bow: float = 0., **face: float) -> None:
@@ -125,7 +187,9 @@ class Aviator:
         for side, sign in (("L", 1), ("R", -1)):
             who.leg(side, flex=1.62, out=.10, twist=0., knee=.62, ankle=.12)
             hold = shore.placed(self.plane.throttle if sign > 0 else self.plane.stick)
-            elbow = seat.translation + left * sign * .42 + up * .16 - ahead * .10
+            # Before the right hand leaves the stick its elbow is drawn in and back, or it would cut the cockpit wall.
+            free = ease(wave, 0, .3) if sign < 0 else 0.
+            elbow = seat.translation + left * sign * (.42 - .24 * free) + up * (.16 + .26 * free) - ahead * (.10 + .22 * free)
             who.grip(side, hold.translation, hold.to_3x3().col[1], .014 if sign > 0 else .017, palm=hold.to_3x3().col[2], elbow=elbow)
         eye = seat.translation + up * .70 + ahead * .10
         away = ahead * cos(look[0]) * cos(look[1]) + left * sin(look[0]) * cos(look[1]) + up * sin(look[1])
@@ -139,15 +203,36 @@ class Aviator:
         if wave:
             shoulder = seat.translation + up * .50 - left * .21 + ahead * .02
             swing = sin(tau * 1.55 * t) * .5
-            wrist = shoulder - left * (.20 + .10 * swing) + ahead * .16 + up * .36
+            # The hand rises behind the face, as the camera stands ahead of him, and swings along the aircraft.
+            # On its way up it stays above the padded rim.
+            rise = sin(pi * wave)
+            wrist = shoulder - left * (.10 + .15 * wave) + ahead * (.09 * swing - .05 - .10 * rise) + up * (.44 - .14 * rise)
             facing = ((at if at is not None else target) - wrist).normalized()
-            fingers = (up + left * -.55 * swing).normalized()
-            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .5 + ahead * .1 - up * .3, blend=wave)
+            fingers = (up + ahead * .55 * swing).normalized()
+            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .4 - ahead * .1 + up * (.65 * rise - .3), blend=wave)
             who.hand("R", "open", wave)
         who.update()
         if self.glasses is not None:
             self._look_through(t, raised, elbow=seat.translation + left * .40 + up * .30 + ahead * .20)
-        self.silk.blow(t, wind=.92, direction=tuple(-ahead + up * .10 + left * .12))
+        self._stream(t, ahead, left, up)
+
+    def _stream(self, t: float, ahead: Vector, left: Vector, up: Vector) -> None:
+        """Let the slipstream carry the scarf's tail over the headrest behind his neck."""
+        self.silk.blow(t, wind=.92, direction=tuple(-ahead + up * .22 + left * .05))
+        mesh, craft_frame = self.silk.sheet.data, shore.placed(self.plane.root)
+        points = np.empty(len(mesh.vertices) * 3, np.float32)
+        mesh.vertices.foreach_get("co", points)
+        turn, origin = np.array(craft_frame.to_3x3()), np.array(craft_frame.translation)
+        rows = ((points.reshape(-1, 3) - origin) @ turn).reshape(self.silk.along, self.silk.across, 3)
+        x = rows[..., 0].mean(1)
+        # The headrest starts 1.0 m behind the origin, .69 m high, and slopes down to the tail. 4 cm keep the silk's waves clear.
+        need = np.where(x < -.97, np.maximum(0, .73 + .19 * (x + 1.05) - rows[..., 2].min(1)), 0)
+        s = np.linspace(0, 1, self.silk.along)
+        near = np.clip(1 - np.abs(s[:, None] - s) / .30, 0, 1)
+        lift = (need * near * near * (3 - 2 * near)).max(1)     # rows before and after rise too, so the silk bends softly
+        points = points.reshape(-1, 3) + np.repeat(lift, self.silk.across)[:, None] * np.array(up)
+        mesh.vertices.foreach_set("co", points.astype(np.float32).ravel())
+        mesh.update()
 
     def _look_through(self, t: float, raised: float, elbow: Vector) -> None:
         """Carry the field glasses from the chest to the eyes in the left hand, then solve the arm again."""
@@ -215,7 +300,8 @@ def approach(seconds: float) -> Pose:
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
     wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.5, view=(-.8, .55, -.1), thickness=.07, ragged=.8, body=1.45)
-    wall.location = (-118, 14, LEVEL - 78)
+    # Its front lies near x = -14: the camera comes out of it after .4 s and the aircraft after .7 s.
+    wall.location = (-72, 14, LEVEL - 52)
     side = cloud(day.sun, (240, 200, 150), seed=11, view=(-.8, .55, 0), solid=False)
     side.location = (-260, 340, LEVEL - 90)
     again(side, (120, 520, LEVEL - 120), 1.2, veil=.05)
@@ -258,10 +344,11 @@ def pilot(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane)
-    drift = cloud(day.sun, (260, 210, 150), seed=3, solid=False)
+    drift = cloud(day.sun, (300, 220, 140), seed=8, view=(-.6, .8, 0), solid=False)
     drift.location = (-420, 1300, LEVEL - 90)
-    again(drift, (300, 2100, LEVEL - 60), 1.6, veil=.16)
-    again(drift, (-1300, 2600, LEVEL - 110), 1.9, veil=.2)
+    bank = cloud(day.sun, (260, 210, 120), seed=21, view=(-.6, .8, 0), solid=False)
+    bank.location, bank.scale, bank.color = (250, 2300, LEVEL - 130), (1.8, 1.8, 1.8), (1, 1, 1, .78)
+    again(drift, (-1500, 2600, LEVEL - 110), 1.9, veil=.26)
     cam = camera(50, 2.8)
 
     def pose(q: float) -> None:
@@ -310,12 +397,15 @@ def lookout(seconds: float) -> Pose:
     again(cap, (-1900, 1900, 440), 2.1, veil=.24)
     cam = camera(50, 2.8)
     barrels = eyepieces(cam)
-    cut = .44
+    # Half way between two frames, so that no open shutter sees both sides of the cut.
+    steps = count("lookout") - 1
+    cut = (int(.44 * steps) + .5) / steps
 
     def pose(q: float) -> None:
         t = q * seconds
         if q < cut:
             barrels.hide_render = True
+            barrels.location, barrels.scale = (0, 0, -.19), (1, 1, 1)
             cam.data.dof.use_dof = True
             offset = Vector((.72 - .22 * ease(q, 0, cut), -1.80 + .06 * q, .12))
             cockpit(plane, cam, t, Vector((150, -3050, LEVEL)), offset, Vector((.06, .02, -.13)), 47 + 6 * q)
@@ -397,15 +487,15 @@ class Strand:
 
     LINE = -16.     # mean waterline
 
-    def __init__(self, day: Sky, *, water: bool = True, reach: tuple[float, float] = (-210., 230.), seed: int = 7) -> None:
+    def __init__(self, day: Sky, *, water: bool = True, surf: float = .5, reach: tuple[float, float] = (-210., 230.), seed: int = 7) -> None:
         self.wheels: list[tuple[float, float, float, float]] = []      # y, half width, from x, to x
         self.trail: Callable[[Any, Any], Any] | None = None
         self.reach = reach
         bounds = (reach[0], -110., reach[1], 12.)
-        self.surf = shore.Surf(self.depth, bounds, height=.5, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
-        self.sand = shore.Sand(self.marked, self.surf, columns=860, rows=720, far=460.)
+        self.surf = shore.Surf(self.depth, bounds, height=surf, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
                                   effects=[self.surf], visibility=HAZE) if water else None
+        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=720, far=460.)
         self.plants = self._plant(seed)
         self.hut = place(buildings.bungalow(seed=4, roof="thatch"), (9.5, 18.5, float(self.height(9.5, 18.5)) + .02), radians(-7))
 
@@ -426,9 +516,9 @@ class Strand:
     def depth(self, x: Any, y: Any) -> Any:
         return -self.height(x, y)
 
-    def marked(self, x: Any, y: Any) -> Any:
-        """The same sand with wheel ruts and footprints pressed into it."""
-        z = self.height(x, y)
+    def marks(self, x: Any, y: Any) -> Any:
+        """Depth of the wheel ruts and footprints pressed into the sand."""
+        z = np.zeros_like(x)
         for line, half, start, end in self.wheels:
             across = (y - line - .03 * np.sin(x * .8 + line)) / half
             along = np.clip((x - start) / .5, 0, 1) * np.clip((end - x) / .12, 0, 1)
@@ -473,9 +563,39 @@ class Strand:
 
     def pose(self, t: float) -> None:
         self.plants.sway(t)
-        self.sand.pose(t)
         if self.sea is not None:
             self.sea.pose(t)
+        self.sand.pose(t)
+
+
+def treads(path: Callable[[float], tuple[float, float, float, float]], step: float, last: float) -> Callable[[Any, Any, float], Any]:
+    """Boot prints of Person.walk along a path, up to the distance walked, in metres of sand height."""
+    prints = []
+    for offset, sign in ((0., 1), (.5, -1)):
+        for n in range(1, int(last / (2 * step)) + 2):
+            planted = (n - offset) * 2 * step + .62 * step
+            x, y, _, turn = path(planted)
+            way = turn - pi / 2 + sign * .10      # facing() counts from -Y, where the figures look at rest
+            ahead = np.array((cos(way), sin(way)))
+            foot = np.array((x, y)) + np.array((-sin(way), cos(way))) * sign * .05 + ahead * .06
+            prints.append(((n - offset) * 2 * step, foot, ahead))
+
+    def height(x: Any, y: Any, walked: float) -> Any:
+        z = np.zeros_like(x)
+        for since, foot, ahead in prints:
+            if since > walked:
+                continue
+            near = np.nonzero((np.abs(x - foot[0]) < .3) & (np.abs(y - foot[1]) < .3))[0]
+            dx, dy = x[near] - foot[0], y[near] - foot[1]
+            u, v = dx * ahead[0] + dy * ahead[1], -dx * ahead[1] + dy * ahead[0]
+            # Sole and heel are separate pads, and the sand they push out stands round them as a low rim.
+            sole = np.hypot((u - .045) / .105, v / .050)
+            heel = np.hypot((u + .105) / .038, v / .036)
+            pad = np.minimum(sole, heel)
+            z[near] += -.020 * np.clip((1.12 - pad) * 5, 0, 1) + .008 * np.exp(-((pad - 1.35) / .25)**2)
+        return z
+
+    return height
 
 
 def ground(plane: craft.Monoplane, strand: Strand, x: float, y: float, pitch: float, heading: float = 0., lift: float = 0.) -> Matrix:
@@ -504,11 +624,12 @@ def beach(seconds: float) -> Pose:
         return -57 + 25.5 * air - .5 * .5 * air * air + (25.5 - .5 * touch) * roll - .5 * 3.0 * roll * roll
 
     def kicked(born: Any, dice: Any) -> tuple[Any, Any]:
-        """Dry sand thrown by the main tyres: a burst at the touch, then a thin trail."""
+        """Dry sand thrown by the main tyres: a burst at the touch, another after the skip, then a thin trail."""
         x = np.array([way(float(b)) for b in born])
         side = np.where(dice[:, 0] < .5, 1.3, -1.3)
         since = born - touch
-        chance = np.where(since < 0, 0, .10 + .90 * np.exp(-since / .16))
+        again = np.where(since < .40, 0, .75 * np.exp(-np.clip(since - .40, 0, None) / .22))
+        chance = np.where(since < 0, 0, .10 + .90 * np.exp(-since / .12) + again)
         pace = 25 - 3 * np.clip(since, 0, None)
         start = np.stack((x + .70 - .1 * dice[:, 1], side + .16 * (dice[:, 2] - .5), strand.height(x + .7, side) + .01), 1)
         start[dice[:, 3] > chance, 2] = -9
@@ -517,16 +638,17 @@ def beach(seconds: float) -> Pose:
                           .5 + 2.9 * dice[:, 5] ** 1.5), 1)
         return start, speed
 
-    grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.0009, .0042), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
+    # Clumps, because single grains would be far below a pixel from the boat. Dug-up sand is damp and darker.
+    grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.003, .015), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
     dust = craft.Shader("Thrown sand grains")
-    grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.58, .48, .35), roughness=.95))
+    grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.36, .28, .19), roughness=.95))
 
     def pose(q: float) -> None:
         t = q * seconds
         x = way(t)
         left = max(0., 1 - t / touch)
         # The flare eats the sink, then one short skip as the tyres catch.
-        lift = 5.4 * left**1.7 + .11 * max(0., sin(pi * (t - touch) / .42)) * (touch < t < touch + .42)
+        lift = 5.4 * left**1.7 + .07 * max(0., sin(pi * (t - touch) / .42)) * (touch < t < touch + .42)
         tail = ease(t, touch + .55, touch + 1.95)
         pitch = -.035 - .030 * ease(q, .30, .47) + .045 * ease(t, touch, touch + .3) * (1 - tail)
         pitch += (rest - pitch) * tail
@@ -557,7 +679,8 @@ def beach(seconds: float) -> Pose:
 def arrival_title(seconds: float) -> Pose:
     """The pilot leaves the parked aircraft and walks up the beach under the resort's sign."""
     day = daylight()
-    strand = Strand(day, water=False)
+    # The sea is behind the camera. A low surf keeps the damp sand there too, where it would read as tarmac.
+    strand = Strand(day, water=False, surf=.18)
     plane = craft.monoplane()
     crew = Aviator(plane)
     rest = plane.stance[1]
@@ -579,6 +702,11 @@ def arrival_title(seconds: float) -> Pose:
         return x, y, float(strand.height(x, y)), people.facing(dx, dy)
 
     who = crew.body
+    step = .70
+    own = treads(path, step, float(run[-1]))
+    # Two earlier walkers, one along the tide line and one up to the hut.
+    old = [shore.footprints([(-16, -11.4), (-6, -10.2), (2, -10.9), (16, -9.8)], seed=3),
+           shore.footprints([(-5.5, -13), (-4.2, -8), (1.6, -3.2), (7.5, 4), (9.2, 11)], seed=8)]
 
     def pose(q: float) -> None:
         t = q * seconds
@@ -588,7 +716,8 @@ def arrival_title(seconds: float) -> Pose:
         plane.sample(turns=turns, rpm=60 * max(0., 3.1 - 1.192 * t), throttle=0., pitch=-.35)
         far = .35 + 1.12 * t - .30 * max(0., t - 5.6)**2 * .5
         who.reset()
-        who.walk(far, path, step=.70)
+        who.walk(far, path, step=step)
+        strand.trail = lambda x, y: own(x, y, far) + sum(track(x, y) for track in old)
         up = ease(q, .60, .72)
         eye = Vector((-3.1 - .55 * ease(q), -15.6 + .5 * ease(q), 0))
         eye.z = float(strand.height(eye.x, eye.y)) + 1.62 + .12 * ease(q)
@@ -615,7 +744,7 @@ def abende(seconds: float) -> Pose:
     """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
-    grade(exposure=.35, kelvin=6100)
+    grade(exposure=0., kelvin=6100)
     lens()
     strand = Strand(day, reach=(-420., 250.), seed=12)
     plane = craft.monoplane()
@@ -678,8 +807,12 @@ def abende(seconds: float) -> Pose:
         floor = max(.4, float(strand.height(eye.x, eye.y)) + .75)
         eye.z = max(eye.z, floor)
         eye += shake(q, seconds, 2.5 - 1.2 * near, 6)
-        toward = Vector((cos(glow), sin(glow), 0)) * 260
-        aim(cam, eye, target.lerp(target + toward, .12 * leave), focus=target if near < .5 else at + Vector((0, 0, .6)),
+        # Lead the aircraft toward the sun by a few degrees, never so far that it leaves the picture.
+        sight = target - eye
+        sunward = Vector((cos(glow), sin(glow), 0))
+        turned = min(radians(5), sight.angle(sunward)) * leave
+        sight.rotate(Quaternion(sight.cross(sunward), turned))
+        aim(cam, eye, eye + sight, focus=target if near < .5 else at + Vector((0, 0, .6)),
             focal=37 + 9 * near - 4 * leave, roll=-.35 * tilt * (1 - leave))
         hello = ease(q, .53, .60) * (1 - ease(q, .765, .82))
         crew.sit(t, look=(.10 * ease(q, .42, .5), -.02), hello=hello, at=eye, wave=ease(q, .585, .635) * (1 - ease(q, .755, .80)),
