@@ -65,7 +65,7 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
 def daylight() -> Sky:
     """The arrival film's light, the same in all seven shots."""
     day = sky("trade", azimuth=SUN)
-    grade(exposure=.75)
+    grade(exposure=.70)
     lens()
     # Light from the haze overhead. It opens the shadows in the jungle and the cockpit and shows in no reflection.
     haze = bpy.data.lights.new("Haze", "SUN")
@@ -487,15 +487,17 @@ class Strand:
 
     LINE = -16.     # mean waterline
 
-    def __init__(self, day: Sky, *, water: bool = True, surf: float = .5, reach: tuple[float, float] = (-210., 230.), seed: int = 7) -> None:
+    def __init__(self, day: Sky, *, water: bool = True, surf: float = .5, reach: tuple[float, float] = (-210., 230.), seed: int = 7,
+                 seen: tuple[float, float] = (-210., 230.)) -> None:
+        """reach is the length of the wooded beach along X and seen the part where the large palms can be in the picture."""
         self.wheels: list[tuple[float, float, float, float]] = []      # y, half width, from x, to x
         self.trail: Callable[[Any, Any], Any] | None = None
-        self.reach = reach
+        self.reach, self.seen = reach, seen
         bounds = (reach[0], -110., reach[1], 12.)
         self.surf = shore.Surf(self.depth, bounds, height=surf, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
                                   effects=[self.surf], visibility=HAZE) if water else None
-        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=720, far=460.)
+        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=300, far=460.)
         self.plants = self._plant(seed)
         self.hut = place(buildings.bungalow(seed=4, roof="thatch"), (9.5, 18.5, float(self.height(9.5, 18.5)) + .02), radians(-7))
 
@@ -536,7 +538,8 @@ class Strand:
         for x, y, tall, lean, turn in ((-13, 13.5, 8.6, 1.9, -1.9), (-9.2, 17, 10.4, 1.2, -.8), (-19.5, 14.5, 9.6, 2.4, -1.3),
                                        (17.5, 14.5, 9.2, 1.8, -1.2), (2.2, 21, 11.2, 1.1, -2.2), (-3.6, 14.2, 7.4, 1.6, -1.0),
                                        (24, 17, 10.6, 2.1, -1.9), (-27, 17.5, 10.2, 1.5, -.9), (32.5, 14.8, 8.8, 2.2, -1.5)):
-            garden.palm(at(x, y), height=tall, lean=lean, turn=turn)
+            if self.seen[0] < x < self.seen[1]:
+                garden.palm(at(x, y), height=tall, lean=lean, turn=turn)
         low, high = self.reach
         count = int((high - low) * .36)
         spots = np.stack((rng.uniform(low + 15, high - 15, count), 14 + 34 * rng.random(count)**1.4), 1)
@@ -679,8 +682,8 @@ def beach(seconds: float) -> Pose:
 def arrival_title(seconds: float) -> Pose:
     """The pilot leaves the parked aircraft and walks up the beach under the resort's sign."""
     day = daylight()
-    # The sea is behind the camera. A low surf keeps the damp sand there too, where it would read as tarmac.
-    strand = Strand(day, water=False, surf=.18)
+    # The sea is behind the camera, and so is the sand it wets.
+    strand = Strand(day, water=False, surf=.18, seen=(-23., 21.))
     plane = craft.monoplane()
     crew = Aviator(plane)
     rest = plane.stance[1]
