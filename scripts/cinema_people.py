@@ -1638,7 +1638,7 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
 
     `eyes` is a key of IRIS, `brow` a style (soft, arch, straight, full, bushy), `hair` the linear brow colour and
     `pupil` its radius in metres (.0013 in hard sun, .0025 indoors). Other keywords go to skin_material(). Eyes, brows,
-    hair, age and tint have a default for each person, and men a light beard shadow.
+    hair, age, tint and tone (how light the skin is) have a default for each person, and men a light beard shadow.
     """
     info = cast()[name]
     base = _bodies()[name]
@@ -1650,6 +1650,7 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     who = Person(name, base, info["sex"], collection, label)
     age = float(surface.pop("age", info["age"]))
     surface.setdefault("tint", info["tint"])
+    surface.setdefault("tone", info["tone"])
     surface.setdefault("shadow", .5 if info["sex"] == "m" else 0.)
     eyes, hair = eyes or info["eyes"], hair or info["hair"]
     table = {} if far else _shape_table()
@@ -1657,7 +1658,7 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
 
     body_faces = data["face_group"] == list(data["names"]).index("body")
     faces = data["faces"][body_faces]
-    paint = _far_skin(skin or info["skin"], surface["tint"]) if far else skin_material(f"{label} skin", skin or info["skin"], age=age, **surface)
+    paint = _far_skin(skin or info["skin"], [c * surface["tone"] for c in surface["tint"]]) if far else skin_material(f"{label} skin", skin or info["skin"], age=age, **surface)
     body = _mesh(f"{label} body", base[:BODY], faces, [paint], collection)
     _uv(body, data["uv"][data["corners"][body_faces]])
     for bone in who.order:

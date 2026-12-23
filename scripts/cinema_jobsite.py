@@ -445,13 +445,13 @@ def builder(name: str, label: str, shirt: str, trousers: str, helmet: tuple[floa
 
 def saufbier() -> Callable[[float], None]:
     sky("cumulus", azimuth=-.88, ground=(.26, .20, .14))
-    grade(exposure=.05)
+    grade(exposure=-.10)
     lens()
     budget(samples=96)
     cam = camera(36, 4.)
     garden = yard()
     bottles()
-    west = builder("bruno", "west", "#4a7291", "#3c5166", (.80, .77, .66), "brown", detail=2, eyes="blue", flush=.8, sheen=.65)
+    west = builder("bruno", "west", "#4a7291", "#3c5166", (.90, .88, .82), "brown", detail=2, eyes="blue", flush=.8, sheen=.65)
     east = builder("emeka", "east", "#9b8a63", "#474d55", (.86, .47, .03), "black", detail=1, eyes="dark", sheen=.6)
     first, second = Mug("West mug", .100), Mug("East mug", .098)
     clink = Vector((.0, -.12, 1.22))
