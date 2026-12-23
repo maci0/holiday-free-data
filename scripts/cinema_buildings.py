@@ -965,7 +965,7 @@ def tennis_court(*, seed: int = 1, color: Color = (.46, .135, .058), fence: bool
     lines += [((-5.485, sy*11.885), (5.485, sy*11.885), .10) for sy in (-1, 1)]
     lines += [((-4.115, sy*6.40), (4.115, sy*6.40), .05) for sy in (-1, 1)]
     lines += [((0, -6.40), (0, 6.40), .05)]
-    lines += [((0, sy*11.885), (0, sy*11.78), .05) for sy in (-1, 1)]
+    lines += [((0, min(sy*11.83, sy*11.70)), (0, max(sy*11.83, sy*11.70)), .05) for sy in (-1, 1)]
     for (ax, ay), (bx, by), w in lines:
         if ax == bx:
             s.box(tape, (ax-w/2, ay, 0), (ax+w/2, by, .007), bevel=.0015)
