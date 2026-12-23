@@ -5,6 +5,7 @@ and match the sound cues in film_sound.py.
 """
 
 from collections.abc import Callable
+from dataclasses import replace
 from math import cos, exp, pi, radians, sin, tau
 from typing import Any
 
@@ -26,8 +27,8 @@ from cinema_look import (
     sky,
 )
 from cinema_shapes import Shape, glow, surface
-from cinema_shore import TROPICAL, Sand, Sea, Surf, distant_sea, sand_material
-from cinema_wardrobe import dress, follow, hair, hat
+from cinema_shore import TROPICAL, Sand, Sea, Surf, add_haze, distant_sea, sand_material
+from cinema_wardrobe import STYLES, dress, follow, hair, hat
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
@@ -174,7 +175,7 @@ def sash(who: people.Person, cloth: list[bpy.types.Object]) -> None:
 
 def embroidery(text: str, size: float, grid: np.ndarray, normal: np.ndarray, offsets: np.ndarray, along: np.ndarray,
                thread: bpy.types.Material) -> bpy.types.Object:
-    """Raised letters that follow the front of the band, centred on the breastbone. `along` is the band's direction."""
+    """Raised letters that follow the front of the band, centred just below the breastbone, clear of her hair. `along` is the band's direction."""
     curve = bpy.data.curves.new("Sash lettering", "FONT")
     assert isinstance(curve, bpy.types.TextCurve)
     curve.body, curve.size, curve.align_x, curve.align_y = text, size, "CENTER", "CENTER"
@@ -200,7 +201,7 @@ def embroidery(text: str, size: float, grid: np.ndarray, normal: np.ndarray, off
     # Rows start at different places on the hip, so each is measured from the line across the band at the breastbone.
     front = grid.shape[1] // 2
     centre = grid[len(grid) // 2, :front]
-    level = centre[np.abs(centre[:, 0] + .012).argmin()] @ along
+    level = centre[np.abs(centre[:, 0] + .040).argmin()] @ along
     spots, fronts = [], []
     for line, face in zip(grid, normal, strict=True):
         run = np.concatenate(([0.], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))))
@@ -380,8 +381,39 @@ def shoot(who: people.Person, tool: PressCamera, ground: Vector, heading: float,
 
 # The take -----------------------------------------------------------------------------------------------------------
 
+def layers(phi: np.ndarray, height: np.ndarray, _x: np.ndarray) -> np.ndarray:
+    """Hair length in metres by the root's angle from the face and height: shorter in front, longest from the crown."""
+    front = np.clip((62 - phi) / 40, 0, 1)
+    return .37 + .10 * np.clip((height - .6) / .35, 0, 1) - .09 * front * front * (3 - 2 * front)
+
+
+def waves(obj: bpy.types.Object, who: people.Person) -> None:
+    """Comb large waves into hanging hair. Neighbouring strands swing together, so that the waves show from a distance."""
+    curves = obj.data
+    assert isinstance(curves, bpy.types.Curves)
+    count = len(curves.curves)
+    flat = np.empty(len(curves.points) * 3, np.float32)
+    curves.attributes["position"].data.foreach_get("vector", flat)
+    path = flat.reshape(count, -1, 3).astype(float)
+    axis = who.head["head"]
+    along = np.concatenate((np.zeros((count, 1)), np.linalg.norm(np.diff(path, axis=1), axis=2).cumsum(1)), 1)
+    tip = path[:, -1, :2] - np.array((axis.x, axis.y))
+    angle = np.arctan2(tip[:, 0], -tip[:, 1])[:, None]
+    luck = np.random.default_rng(12).normal(0, .28, (count, 1))
+    away = tip / np.maximum(np.linalg.norm(tip, axis=1, keepdims=True), 1e-6)
+    beside = np.stack((-away[:, 1], away[:, 0]), -1)
+    # The roots stay flat under the tiara. Locks about 25 mm wide part from one another toward the tips.
+    grown = np.clip((along - .09) / .16, 0, 1) ** 1.3
+    turn = along / .105 * tau + 1.5 * np.sin(angle * 2.3 + .8) + 1.1 * np.sin(angle * 5.1) + luck
+    lock = np.cos(angle * 19 + 1.2 * np.sin(angle * 4) + along * 5)
+    path[..., :2] += (grown * (.0075 * (1 + np.sin(turn)) + .0045 * lock))[..., None] * away[:, None]
+    path[..., :2] += (grown * .0085 * np.cos(turn))[..., None] * beside[:, None]
+    curves.attributes["position"].data.foreach_set("vector", path.astype(np.float32).ravel())
+    curves.update_tag()
+
+
 def shore() -> tuple[Garden, Sea, Sand]:
-    day = sky("cumulus", azimuth=-1.22, ground=(.34, .30, .22))
+    day = sky("clear", azimuth=-.98, elevation=radians(37), ground=(.34, .30, .22))
 
     def beach(x: Any, y: Any) -> Any:
         """Level where people stand, then one steady slope that meets the water about 16 m out."""
@@ -409,8 +441,12 @@ def shore() -> tuple[Garden, Sea, Sand]:
         garden.bush((x, y, float(height(x, y))), r, flower=flower)
     garden.palm((3.9, 3.4, float(height(3.9, 3.4))), 6.2, lean=1.5, turn=2.6)
     garden.palm((-5.4, 4.6, float(height(-5.4, 4.6))), 7.0, lean=1.2, turn=.5)
-    garden.island((165, 640, 0), radius=120, peak=52)
-    garden.island((-420, 1500, 0), radius=240, peak=80, seed=3, palms=0)
+    # A forested headland on the right and an island far out on the left, both in the same haze as the sea.
+    garden.jungle((46, 400), (330, 330), depth=130, height=46, beach=9, density=.6, palms=16, seed=2)
+    garden.island((-420, 1500, 0), radius=240, peak=80, seed=3, palms=0, veil=0)
+    for mat in list(bpy.data.materials):
+        if mat.name.startswith(("distant land", "forest")):
+            add_haze(mat, 5000.)
     surf = Surf(lambda x, y: -beach(x, y), (-50, 11, 50, 70), height=.16, period=4.6, heading=-pi / 2 + .14, slope=.086)
     sea = distant_sea(5.2, -1.9, swell=.10, water=TROPICAL, depth=lambda x, y: -beach(x, y), level=0., effects=[surf], sun=day.sun,
                       columns=420, rows=400)
@@ -421,17 +457,18 @@ def shore() -> tuple[Garden, Sea, Sand]:
 
 def miss() -> Callable[[float], None]:
     garden, sea, sand = shore()
-    grade(exposure=-.15)
+    grade(exposure=-.30)
     lens()
     budget(samples=96)
     cam = camera(48, 3.5)
     winner = people.person("mara", label="winner", eyes="green", hair=(.060, .028, .013), sheen=.55, flush=.55, tint=(1.0, .90, .80))
-    worn = dress(winner, "sundress", colours={"dress": "#1f7f7a"}, fabrics={"dress": "poplin"})
+    worn = dress(winner, "sundress", colours={"dress": "#1f7f7a"}, fabrics={"dress": "linen"})
     # Her feet are never in the picture. Her head is at most 120 pixels high, so half the hairs cover it.
-    hair(winner, "long", "chestnut", strands=.5)
+    STYLES["pageant"] = replace(STYLES["long"], length=layers, volume=.015, lift=.42, wave=(.002, .08), clump=.6, frizz=.003, fall=.95, part=.026)
+    waves(hair(winner, "pageant", "chestnut", strands=.6), winner)
     sash(winner, [garment.obj for garment in worn.values()])
     tiara(winner)
-    press = (photographer("leon", "left press", "#b9b29c", "side_part", "sandy", False),
+    press = (photographer("leon", "left press", "#e6e1d4", "side_part", "sandy", False),
              photographer("kenji", "right press", "#6f7f8d", "crew", "black", True))
     tools = PressCamera("Left"), PressCamera("Right")
     ground = Vector((.0, .05, .995))
@@ -463,8 +500,8 @@ def miss() -> Callable[[float], None]:
         winner.hand("L", "flat", .7)
         # At rest the arm hangs clear of the skirt.
         fall = hip + Vector((-2 * hip.x + ground.x * 2 - .235, -.055, -.04))
-        rest = {"palm": (.95, .2, 0), "fingers": (.05, -.18, -1), "elbow": fall + Vector((-.10, .25, .4))}
-        winner.arm("R", fall, **rest)
+        slack = fall + Vector((-.10, .25, .4))
+        winner.arm("R", fall, palm=(.95, .2, 0), fingers=(.05, -.18, -1), elbow=slack)
         # The wave turns the open palm from side to side; the forearm hardly moves.
         beat = sin(t * tau * 1.45) * min(1., up * 1.2)
         wave = chest + Vector((-.335 - .018 * beat, -.225, .235))
@@ -477,16 +514,19 @@ def miss() -> Callable[[float], None]:
         # The fingers rise to the lower lip from below and in front, or the hand would hide the mouth from this low camera.
         to_lips = lips.translation + out * .103 - aloft * .143 + side * .046
         winner.arm("R", to_lips, palm=-out * .92 - side * .2 - aloft * .3, fingers=aloft * .90 - side * .28 - out * .34, elbow=to_lips + side * .22 - aloft * .4, blend=kiss)
-        away = lips.translation + out * .255 - aloft * .215 + side * .08
+        # It leaves to the side, so that neither her laughing face nor the sash is covered.
+        away = lips.translation + out * .24 - aloft * .125 + side * .19
         winner.arm("R", away, palm=aloft - out * .25, fingers=out * .92 + aloft * .22, elbow=away + side * .2 - aloft * .4 - out * .2, blend=blow * kiss)
         if down:
-            winner.arm("R", fall, **rest, blend=down)
+            winner.arm("R", fall, palm=(.95, .2, 0), fingers=(.05, -.18, -1), elbow=slack, blend=down)
         winner.hand("R", "relaxed", 1.)
         winner.hand("R", "open", .75 * max(up, kiss) * (1 - down), spread=.12)
         winner.hand("R", "flat", kiss * (1 - .3 * blow))
         pucker = reach(q, .540, .585) * (1 - reach(q, .615, .655))
         smile = 1 - .85 * pucker
-        winner.face(grin=(.62 + .18 * up + .14 * blow * (1 - down)) * smile, smile=.25 * smile, pucker=.95 * pucker, squint=.12 * smile,
+        joy = (.35 * up + .65 * blow) * (1 - down) * smile
+        winner.face(grin=(.62 + .30 * joy) * smile, smile=.25 * smile, pucker=.95 * pucker, squint=.12 * smile + .08 * joy,
+                    jaw=.09 * joy, stretch=.22 * joy, mouthUpperUpLeft=.42 * joy, mouthUpperUpRight=.42 * joy,
                     brow_up=.34 + .20 * reach(q, .60, .67) * (1 - reach(q, .74, .8)), cheekPuff=.10 * pucker,
                     blink=max(people.blinks(t + .4, seed=5, every=2.6), .85 * reach(q, .555, .585) * (1 - reach(q, .600, .625))))
         winner.update()

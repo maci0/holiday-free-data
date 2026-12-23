@@ -1455,7 +1455,8 @@ class Garden:
         """A clipped hedge along a line of points."""
         rng = self._rng()
         core = _plain("hedge shade", (.010, .016, .005), (.022, .032, .010), scale=7, rough=.9)
-        for (x0, y0), (x1, y1) in pairwise(line):
+        pieces = list(pairwise(line))
+        for piece, ((x0, y0), (x1, y1)) in enumerate(pieces):
             start, end = np.array((x0, y0)), np.array((x1, y1))
             long = float(np.linalg.norm(end - start))
             ahead = (end - start) / long
@@ -1475,14 +1476,30 @@ class Garden:
             normal = np.column_stack((side[0] * out[:, 0], side[1] * out[:, 0], out[:, 1] + .55)) + rng.normal(0, .3, (n, 3))
             self._place("hedge", _pick(leaf, .85), points, turns=_upright(normal, rng.uniform(0, tau, n)), size=(.45, .75), rng=rng,
                         lean=.03, flutter=.04)
+            for tip, away, free in ((start, -ahead, piece == 0), (end, ahead, piece == len(pieces) - 1)):
+                if not free:
+                    continue
+                # Its own random numbers, so that covering the ends moves no other plant.
+                luck = np.random.default_rng((self.seed, self._count, piece, int(away @ ahead > 0)))
+                n = int(height * width * 350 * dense)  # denser than the sides, because an end is seen straight on
+                across, up = luck.uniform(-width / 2, width / 2, n), luck.uniform(0, height, n)
+                deep = luck.uniform(-.09, 0, n) + .05 * fractal(across * 1.7, up * 1.7, 3, self.seed + 5)
+                flat = tip + away * deep[:, None] + side * across[:, None]
+                points = np.column_stack((flat, self._z(flat[:, 0], flat[:, 1]) + np.maximum(up, .02)))
+                normal = np.concatenate((np.tile(away, (n, 1)), np.full((n, 1), .55)), 1) + luck.normal(0, .3, (n, 3))
+                self._place("hedge end", _pick(leaf, .85), points, turns=_upright(normal, luck.uniform(0, tau, n)), size=(.45, .75), rng=luck,
+                            lean=.03, flutter=.04)
             box = _Sheaf()
             rows = max(2, int(long / .5))
-            along = np.linspace(.04, long - .04, rows)
+            along = np.linspace(.11 if piece == 0 else .04, long - (.11 if piece == len(pieces) - 1 else .04), rows)
             w, h = width / 2 - .11, height - .07
             profile = np.array(((-w, 0.), (-w, h), (w, h), (w, 0.)))
             xy = start + ahead * along[:, None, None] + side * profile[None, :, 0, None]
             base = self._z(xy[..., 0], xy[..., 1])
-            box.grid(np.concatenate((xy, (base + profile[None, :, 1])[..., None]), -1), core)
+            shell = np.concatenate((xy, (base + profile[None, :, 1])[..., None]), -1)
+            box.grid(shell, core)
+            for row in (shell[0], shell[-1]):
+                box.grid(np.stack((row[[0, 1]], row[[3, 2]])), core)
             _link("hedge core", box.mesh("hedge core"))
 
     def litter(self, center: tuple[float, float], size: tuple[float, float], *, leaves: float = 1.2, shells: float = .8, stones: float = 1.5,
@@ -1645,7 +1662,10 @@ def _land(haze: tuple[float, float, float], veil: float) -> bpy.types.Material:
         far = paint.node("ShaderNodeCameraData").outputs["View Distance"]
         clear = paint.math("EXPONENT", paint.math("DIVIDE", far, -veil))
         air = paint.node("ShaderNodeEmission", {0: (*haze, 1), 1: 1.}).outputs[0]
-        return paint.finish(paint.node("ShaderNodeMixShader", {0: clear, 1: air, 2: body}).outputs[0])
+        land = paint.finish(paint.node("ShaderNodeMixShader", {0: clear, 1: air, 2: body}).outputs[0])
+        # The haze glows for the camera only. Without this the renderer treats every triangle as a lamp.
+        land.cycles.emission_sampling = "NONE"
+        return land
 
     return _cached(f"distant land {haze} {veil}", build)
 

@@ -161,6 +161,19 @@ def new_material(name: str) -> tuple[bpy.types.Material, Graph, bpy.types.Node]:
     return material, graph, graph.node("ShaderNodeOutputMaterial")
 
 
+def _no_lamp(material: bpy.types.Material) -> None:
+    """Keep a surface out of the renderer's list of lights unless it glows by itself.
+
+    Haze and the veil of water are emissions that only the camera sees. Left alone, the renderer counts every
+    triangle that has them as a lamp.
+    """
+    glows = any(node.type == "EMISSION" or node.type == "BSDF_PRINCIPLED" and (
+        node.inputs["Emission Strength"].is_linked or node.inputs["Emission Strength"].default_value > 0)
+        for node in material.node_tree.nodes)
+    if not glows:
+        material.cycles.emission_sampling = "NONE"
+
+
 def _copy_sky(graph: Graph, direction: bpy.types.NodeSocket) -> tuple[object, object] | None:
     """Rebuild the world's background colour inside a material, looked up along `direction`."""
     world = bpy.context.scene.world
@@ -261,6 +274,7 @@ def add_haze(material: bpy.types.Material, visibility: float = 30_000., color: R
     graph = Graph(material.node_tree)
     output = next(n for n in material.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
     if output.inputs["Surface"].is_linked:
+        _no_lamp(material)
         shader = output.inputs["Surface"].links[0].from_socket
         graph.link(_veil(graph, shader, visibility, color, strength), output.inputs["Surface"])
 
@@ -648,6 +662,7 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         result = graph.shader_mix(graph.attribute("water_clear"), result,
                                   _pass_light(graph, graph.shader_mix(cover, window, result), cover))
     if visibility:
+        _no_lamp(material)
         result = _veil(graph, result, visibility, haze_color)
     graph.link(result, output.inputs["Surface"])
     return material
@@ -1475,6 +1490,7 @@ def sand_material(name: str = "Beach sand", *, dry: RGB = (.60, .50, .37), wet: 
                Coat_Roughness=.045, Coat_IOR=1.333, Coat_Normal=relief.outputs[0])
     result = shader.outputs[0]
     if visibility:
+        _no_lamp(material)
         result = _veil(graph, result, visibility, None)
     graph.link(result, output.inputs["Surface"])
     return material
@@ -1657,6 +1673,7 @@ def submerge(material: bpy.types.Material, water: Water = TROPICAL, *, visibilit
     output = next(n for n in material.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
     if not output.inputs["Surface"].is_linked:
         return
+    _no_lamp(material)
     shader = output.inputs["Surface"].links[0].from_socket
     path = graph.node("ShaderNodeLightPath")
     geometry = graph.node("ShaderNodeNewGeometry")
@@ -1715,14 +1732,16 @@ class DuskSky:
     `sun` is the direction to the disc. Set the disc height with `aim(height)` in radians, measured at the
     centre of the sun; the horizon lies near -0.001 for an eye three metres up. photo dims the photograph against
     the glow, which is given as the brightness of its core, that of its skirt, and the skirt's width in radians.
+    tint colours the glow and the light it lays on the water, and disc is the brightness of the sun itself.
     """
 
     RADIUS = .00465
 
     def __init__(self, height: float, azimuth: float, *, strength: float = .45, power: float = 4.5,
                  warmth: float = 1., drift: float = 0., photo: float = 1.,
-                 glow: tuple[float, float, float] = (2.6, 1.1, .10)) -> None:
-        self.azimuth = azimuth
+                 glow: tuple[float, float, float] = (2.6, 1.1, .10), tint: RGB = (1., .44, .115),
+                 disc: float = 30.) -> None:
+        self.azimuth, self.tint = azimuth, tint
         world = bpy.data.worlds.new("Dusk")
         bpy.context.scene.world = world
         world.use_nodes = True
@@ -1771,7 +1790,7 @@ class DuskSky:
         halo = graph.math("MULTIPLY", self._glow.outputs[0],
                           graph.math("ADD", graph.math("MULTIPLY", near, glow[0]), graph.math("MULTIPLY", broad, glow[1])))
         light = graph.node("ShaderNodeCombineColor")
-        for value, socket in zip((1., .44, .115), light.inputs):
+        for value, socket in zip(tint, light.inputs):
             graph.link(graph.math("MULTIPLY", halo, value), socket)
         color = graph.mix(1, color, light.outputs[0], "ADD")
         sky = graph.node("ShaderNodeBackground")
@@ -1785,14 +1804,14 @@ class DuskSky:
         round_ = graph.math("MULTIPLY", across, warp)
         edge = graph.math("DIVIDE", graph.math("SQRT", graph.math(
             "ADD", graph.math("MULTIPLY", flat, flat), graph.math("MULTIPLY", round_, round_))), self.RADIUS)
-        disc = graph.ramp(edge, .955, 1.03, 1, 0)
+        shape = graph.ramp(edge, .955, 1.03, 1, 0)
         limb = graph.math("SUBTRACT", 1, graph.math("MULTIPLY", .45, graph.math("POWER", edge, 4)))
         clear = graph.ramp(up, -.002, .02, .22, 1.)
         path = graph.node("ShaderNodeLightPath").outputs["Is Camera Ray"]
         fire = graph.node("ShaderNodeEmission")
         graph.feed(fire, Color=graph.mix(graph.ramp(up, -.002, .018), (1, .34, .07), (1, .60, .20)),
-                   Strength=graph.math("MULTIPLY", graph.math("MULTIPLY", disc, limb),
-                                       graph.math("MULTIPLY", clear, graph.math("MULTIPLY", path, 30))))
+                   Strength=graph.math("MULTIPLY", graph.math("MULTIPLY", shape, limb),
+                                       graph.math("MULTIPLY", clear, graph.math("MULTIPLY", path, disc))))
         both = graph.node("ShaderNodeAddShader")
         graph.link(sky.outputs[0], both.inputs[0])
         graph.link(fire.outputs[0], both.inputs[1])
@@ -1843,7 +1862,7 @@ class DuskSky:
         for factor in (faces_sun, column, spark, graph.ramp(path.outputs["Ray Length"], *start)):
             amount = graph.math("MULTIPLY", amount, factor)
         light = graph.node("ShaderNodeEmission")
-        graph.feed(light, Color=tuple(self.lamp.data.color), Strength=amount)
+        graph.feed(light, Color=self.tint, Strength=amount)
         both = graph.node("ShaderNodeAddShader")
         graph.link(water, both.inputs[0])
         graph.link(light.outputs[0], both.inputs[1])

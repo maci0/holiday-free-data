@@ -6,7 +6,7 @@ Times in pose() are fractions of the ten seconds and match the sound cues in fil
 
 from collections.abc import Callable, Sequence
 from itertools import pairwise
-from math import atan2, cos, exp, pi, sin, sqrt, tan, tau
+from math import atan2, cos, exp, pi, radians, sin, sqrt, tan, tau
 from pathlib import Path
 from typing import Any
 
@@ -28,6 +28,7 @@ from cinema_look import (
     sky,
 )
 from cinema_shapes import Shape, place, surface
+from cinema_shore import add_haze
 from cinema_wardrobe import beard, dress, follow, hair, shoes
 from mathutils import Matrix, Vector
 
@@ -218,7 +219,12 @@ def shell_building(at: Sequence[float], turn: float) -> None:
 
 def yard() -> Garden:
     def height(x: Any, y: Any) -> Any:
-        return .018 * np.sin(x * 1.3 + .7) * np.cos(y * 1.1) + .008 * np.sin(x * 4.1 + y * 3.) - .02
+        level = .018 * np.sin(x * 1.3 + .7) * np.cos(y * 1.1) + .008 * np.sin(x * 4.1 + y * 3.) - .02
+        # Heaps of dug soil behind the wall. Loose soil rests at about 35 degrees.
+        for a, b, wide, high in ((-.7, 12.6, 2.5, 1.65), (3.7, 18.5, 3.3, 2.0), (-9.5, 21., 4.2, 2.5), (-1.5, 27., 4.6, 2.4)):
+            away = np.hypot(x - a, (y - b) * 1.15) / wide + .10 * np.sin(x * 1.9 + a) * np.cos(y * 1.6 + b)
+            level = level + high * np.clip(1 - away, 0, 1) ** 1.15 * (1 + .06 * np.sin(x * 5.3) * np.cos(y * 4.7))
+        return level
 
     garden = Garden(seed=48, wind=3.4, heading=.3)
     garden.ground((420, 420), height, "sandy_soil", center=(0, 3), cells=300, focus=3.2)
@@ -244,6 +250,10 @@ def yard() -> Garden:
     garden.palms([(-19, 34), (-12, 41), (-25, 48), (3, 52), (24, 45), (31, 60), (14, 66)], (7, 11))
     for x, y, r in ((-8.5, 7.5, .9), (-5.1, 6.4, .6), (4.9, 7.8, .7), (8.1, 9.4, 1.1), (1.9, 10.5, .8)):
         garden.bush((x, y, 0), r, flower=None, leaf="seagrape")
+    garden.jungle((-190, 188), (190, 200), depth=50, height=6, beach=1, density=.6, palms=22, seed=6)
+    for mat in list(bpy.data.materials):
+        if mat.name.startswith(("distant land", "forest")):
+            add_haze(mat, 1800.)
     garden.scatter("weed", garden.spread((0, 3.2), (12, 1.0), 26, patchy=.6), size=(.7, 1.3))
     return garden
 
@@ -424,9 +434,16 @@ def bottles() -> None:
     profile = ((.0, .003), (.026, .0), (.0300, .004), (.0305, .012), (.0305, .118), (.0290, .134), (.0205, .158), (.0150, .178), (.0132, .206),
                (.0138, .210), (.0138, .220), (.0125, .2225), (.0095, .2225), (.0100, .206), (.0120, .178), (.0265, .132), (.0280, .118),
                (.0280, .012), (.0, .009))
-    for x, y in ((.07, .33), (.17, .27)):
+    paper, red = plastic((.80, .73, .56), rough=.8, name="Label paper"), plastic((.52, .045, .03), rough=.6, name="Label red")
+    gold = metal("brass", rough=.35, name="Label gold")
+    for x, y, turn in ((.07, .33, -.25), (.17, .27, .4)):
         with s.at(Matrix.Translation((DRUM.x + x, DRUM.y + y - .12, DRUM.z + .0025))):
             s.lathe(brown, profile, 48)
+            for ink, low, high, reach_, lift in ((paper, .032, .104, 1.25, .0003), (red, .060, .080, 1.25, .0005), (gold, .0565, .0585, 1.25, .0005),
+                                                   (gold, .0815, .0835, 1.25, .0005), (paper, .062, .078, .34, .0007)):
+                # The glued paper faces the camera and stands a hair off the glass.
+                angle, rise = np.meshgrid(np.linspace(-reach_, reach_, 25) + turn, np.linspace(low, high, 3))
+                s.sheet(ink, np.stack(((.0305 + lift) * np.sin(angle), -(.0305 + lift) * np.cos(angle), rise), -1))
     s.build("Beer bottles")
 
 
@@ -444,15 +461,18 @@ def builder(name: str, label: str, shirt: str, trousers: str, helmet: tuple[floa
 
 
 def saufbier() -> Callable[[float], None]:
-    sky("cumulus", azimuth=-.88, ground=(.26, .20, .14))
-    grade(exposure=-.10)
+    day = sky("cumulus", azimuth=-.88, ground=(.26, .20, .14))
+    # The bright cloud around the sun widens it, which softens the edge of the helmets' shade on the brow.
+    if day.lamp:
+        day.lamp.data.angle = radians(2.4)
+    grade(exposure=.25)
     lens()
     budget(samples=96)
     cam = camera(36, 4.)
     garden = yard()
     bottles()
-    west = builder("bruno", "west", "#4a7291", "#3c5166", (.90, .88, .82), "brown", detail=2, eyes="blue", flush=.8, sheen=.65)
-    east = builder("emeka", "east", "#9b8a63", "#474d55", (.86, .47, .03), "black", detail=1, eyes="dark", sheen=.6)
+    west = builder("bruno", "west", "#4a7291", "#3c5166", (.90, .88, .82), "brown", detail=2, eyes="blue", flush=.8, sheen=.65, shadow=.9)
+    east = builder("emeka", "east", "#9b8a63", "#474d55", (.86, .47, .03), "black", detail=1, eyes="dark", sheen=.6, shadow=.8)
     first, second = Mug("West mug", .100), Mug("East mug", .098)
     clink = Vector((.0, -.12, 1.22))
     left_home, right_home = Vector((-.62, .02, 0)), Vector((.68, -.06, 0))

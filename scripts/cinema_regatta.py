@@ -33,6 +33,7 @@ from cinema_shore import (
 )
 from cinema_wardrobe import dress, hair
 from mathutils import Matrix, Vector
+from wardrobe_props import harness
 
 Course = Callable[[Array], tuple[Array, Array]]
 LEAD_IN = 1.3  # Seconds of riding before the shot, so spray is already in the air.
@@ -63,6 +64,8 @@ class Racer:
         self.board = sailboard(colors)
         self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
         dress(self.sailor, "shorty", colours={"shorty": {"main": "#15181c", "second": suit}}, wet=.7, cheap=not near)
+        if near:
+            harness(self.sailor, trim=suit)
         hair(self.sailor, *style, cheap=not near)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
@@ -366,7 +369,7 @@ def _line(offset: float, lane: float, speed: float, drift: float, seed: float, m
 def _championship() -> Callable[[float], None]:
     seconds, shore = 8., 66.
     day = sky("trade", azimuth=radians(-38))
-    grade(exposure=.35)
+    grade(exposure=.6)
     cam = camera(24, fstop=8)
 
     def seaward(x: Array, y: Array) -> Array:
@@ -466,7 +469,7 @@ class Airliner:
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
     day = sky("cumulus", azimuth=radians(18))
-    grade(exposure=0.)
+    grade(exposure=.6)
     cam = camera(23, fstop=8)
     racers = [
         Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=30000),
