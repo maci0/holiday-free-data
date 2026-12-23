@@ -238,7 +238,7 @@ def abking() -> Any:
     def depth(x: Field, y: Field) -> Field:
         return np.maximum(.02, SEA - land(x, y)) + 22. * _step(1.45, 3.2, coast(x, y))
 
-    sea = open_sea(wind=6.5, heading=.7, water=TROPICAL, depth=depth, level=SEA, sun=day.sun, columns=560, rows=620, foam=.7)
+    sea = open_sea(wind=6.5, heading=.7, water=TROPICAL, depth=depth, level=SEA, sun=day.sun, columns=560, rows=620, foam=.3)
     acting = magnate()
     cam = camera(25.5, fstop=5.6)
 
