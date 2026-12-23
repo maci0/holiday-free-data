@@ -20,6 +20,7 @@ import cinema_clouds as clouds
 import cinema_craft as craft
 import cinema_journey as journey
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 Array = np.ndarray
 
@@ -137,6 +138,25 @@ def order(name: str) -> None:
     print(f"{name}: poses are independent of their order")
 
 
+def scarf_over_headrest() -> None:
+    """The slipstream carries the scarf over the headrest, never through it."""
+    plane = craft.monoplane()
+    crew = journey.Aviator(plane, near=False)
+    journey.put(plane, Vector((0, 0, 0)))
+    crew.sit(0.)
+    bpy.context.view_layer.update()
+    hull = next(obj for obj in bpy.data.objects if obj.name.startswith("Fuselage"))
+    shape = hull.matrix_world
+    tree = BVHTree.FromPolygons([tuple(shape @ v.co) for v in hull.data.vertices], [face.vertices[:] for face in hull.data.polygons])
+    for t in np.linspace(0, 5.5, 23):
+        crew.sit(float(t))
+        rows = points(crew.silk.sheet).reshape(crew.silk.along, crew.silk.across, 3)
+        for line in (*rows[::3], *rows[:, ::4].transpose(1, 0, 2)):
+            for start, end in pairwise(line[::2]):
+                step = Vector((end - start).tolist())
+                assert tree.ray_cast(Vector(start.tolist()), step.normalized(), step.length)[0] is None, f"the scarf cuts the aircraft at {t:.2f} s"
+
+
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
@@ -147,6 +167,7 @@ def main() -> None:
     hulls()
     crewed()
     wave_over_rim()
+    scarf_over_headrest()
     print("Aircraft checks passed")
 
 

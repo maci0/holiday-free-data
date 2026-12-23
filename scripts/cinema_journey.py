@@ -91,6 +91,7 @@ class Aviator:
         wardrobe.shoes(self.body, "boots", "#3a2114")
         wardrobe.gloves(self.body)
         self.silk = wardrobe.scarf(self.body, "#1d6f70", tail=.75)
+        self._collar(clothes["flying"])
         self._lighten(clothes)
         self.glasses = craft.field_glasses() if glasses else None
 
@@ -137,6 +138,30 @@ class Aviator:
             arm = (skin[:, 0] * out > abs(shoulder[0]) + .06) & ((skin - elbow) @ fore / float(fore @ fore) < .84)
             hide(self.body, np.flatnonzero(arm))
 
+    def _collar(self, jacket: wardrobe.Garment) -> None:
+        """Part the fleece collar from the scarf, so that the pleats of the silk do not break through it in slivers."""
+        wrap = self.silk.wrap.data
+        rings = np.empty(len(wrap.vertices) * 3, np.float32)
+        wrap.vertices.foreach_get("co", rings)
+        rings = rings.reshape(23, 90, 3)        # rows from the lower to the upper edge
+        axis = rings.mean((0, 1))[:2]
+        rest = jacket.rest
+        spoke = np.linalg.norm(rings[..., :2] - axis, axis=2)
+        smooth = np.stack([np.convolve(np.pad(spoke[:, k], 4, "edge"), np.ones(9) / 9, "valid") for k in range(90)], 1)
+        offset = rest[:, :2] - axis
+        away = np.linalg.norm(offset, axis=1)
+        column = np.round(np.arctan2(offset[:, 0], -offset[:, 1]) / tau * 90).astype(int) % 90
+        close = np.flatnonzero((away < .16) & (rest[:, 2] > rings[..., 2].min() - .03) & (rest[:, 2] < rings[..., 2].max() + .03))
+        gap = np.array([away[i] - np.interp(rest[i, 2], rings[:, column[i], 2], smooth[:, column[i]]) for i in close])
+        # Fleece outside the silk or just under it moves 10 mm out, the rest 10 mm in. The pleats are 6 mm deep.
+        push = .010 * np.tanh((gap + .009) / .003) * np.clip((.03 - np.abs(gap)) / .015, 0, 1)
+        move = np.zeros_like(rest)
+        move[close, :2] = offset[close] / away[close, None] * push[:, None]
+        for key in jacket.obj.data.shape_keys.key_blocks:
+            points = np.empty(rest.size, np.float32)
+            key.data.foreach_get("co", points)
+            key.data.foreach_set("co", (points.reshape(-1, 3) + move).astype(np.float32).ravel())
+
     def sit(self, t: float, *, look: tuple[float, float] = (0., 0.), raised: float = 0., wave: float = 0., hello: float = 0.,
             at: Vector | None = None, bow: float = 0., **face: float) -> None:
         """Fly the aircraft where it is now.
@@ -182,7 +207,25 @@ class Aviator:
         who.update()
         if self.glasses is not None:
             self._look_through(t, raised, elbow=seat.translation + left * .40 + up * .30 + ahead * .20)
-        self.silk.blow(t, wind=.92, direction=tuple(-ahead + up * .10 + left * .12))
+        self._stream(t, ahead, left, up)
+
+    def _stream(self, t: float, ahead: Vector, left: Vector, up: Vector) -> None:
+        """Let the slipstream carry the scarf's tail over the headrest behind his neck."""
+        self.silk.blow(t, wind=.92, direction=tuple(-ahead + up * .22 + left * .05))
+        mesh, craft_frame = self.silk.sheet.data, shore.placed(self.plane.root)
+        points = np.empty(len(mesh.vertices) * 3, np.float32)
+        mesh.vertices.foreach_get("co", points)
+        turn, origin = np.array(craft_frame.to_3x3()), np.array(craft_frame.translation)
+        rows = ((points.reshape(-1, 3) - origin) @ turn).reshape(self.silk.along, self.silk.across, 3)
+        x = rows[..., 0].mean(1)
+        # The headrest starts 1.0 m behind the origin, .69 m high, and slopes down to the tail. 4 cm keep the silk's waves clear.
+        need = np.where(x < -.97, np.maximum(0, .73 + .19 * (x + 1.05) - rows[..., 2].min(1)), 0)
+        s = np.linspace(0, 1, self.silk.along)
+        near = np.clip(1 - np.abs(s[:, None] - s) / .30, 0, 1)
+        lift = (need * near * near * (3 - 2 * near)).max(1)     # rows before and after rise too, so the silk bends softly
+        points = points.reshape(-1, 3) + np.repeat(lift, self.silk.across)[:, None] * np.array(up)
+        mesh.vertices.foreach_set("co", points.astype(np.float32).ravel())
+        mesh.update()
 
     def _look_through(self, t: float, raised: float, elbow: Vector) -> None:
         """Carry the field glasses from the chest to the eyes in the left hand, then solve the arm again."""
