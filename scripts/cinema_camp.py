@@ -5,7 +5,7 @@ setup("abcamper") returns pose(q), which depends on q alone. Metres, sea level a
 
 from collections.abc import Callable
 from math import cos, hypot, pi, radians, sin, tau
-from typing import Any
+from typing import Any, cast
 
 import cinema_look as look
 import cinema_people as people
@@ -157,7 +157,8 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
         ("yuki", ["tee", "shorts"], {"tee": "#d8b45a", "shorts": "#3c4a5c"}, "tied", "black", ""), ("olga", "blouse_skirt", {"blouse": "#dcd6c6", "skirt": "#7a5a48"}, "tied", "grey", "straw"))
     for name, outfit, colours, style, tone, cover in rows:
         who = people.person(name, far=True)
-        dress(who, outfit, colours=colours, cheap=True)
+        # Cheap clothes are not pressed under one another, and shorts would show through a shirt.
+        dress(who, outfit, colours=colours)
         hair(who, style, tone, cheap=True, strands=2.5)
         if cover:
             hat(who, cover)
@@ -315,7 +316,9 @@ def abcamper() -> Pose:
     for name, outfit, colours, style, tone, start, speed, along in walkers:
         # Only the first walker passes close to the camera.
         who = people.person(name, detail=1, far=name != "kenji")
-        dress(who, outfit, colours=colours, cheap=name != "kenji")
+        for piece in dress(who, outfit, colours=colours).values():
+            if name != "kenji":
+                cast(bpy.types.SubsurfModifier, piece.obj.modifiers["Smooth"]).render_levels = 0
         hair(who, style, tone, cheap=True, strands=2.5 if name == "kenji" else 1.2)
         shoes(who, "lace", "#6b4a2c")
         if name == "felix":
