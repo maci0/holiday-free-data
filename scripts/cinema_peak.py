@@ -6,13 +6,14 @@ from typing import Any
 import bpy
 import cinema_interiors as kit
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel, pier
 from cinema_flora import Garden, aerial_trees, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
 from cinema_shore import TROPICAL, open_sea
-from cinema_staging import Mark, bump, dress, drift, ease, idle, pulse
+from cinema_staging import Mark, bump, drift, ease, idle, pulse
 from cinema_tuff import _normals, _smooth, facets, fbm, noise3, tuff
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -110,7 +111,7 @@ def crag() -> Any:
     mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
     mask = mesh.attributes.new("hollow", "FLOAT", "POINT")
     mask.data.foreach_set("value", _smooth(hollow, 1).astype(np.float32).ravel())
-    mesh.materials.append(tuff("Crag lava", (.60, .55, .52), soil=False))
+    mesh.materials.append(tuff("Crag lava", (.60, .55, .52), soil=False, lichen=.4))
     mesh.update(calc_edges=True)
     obj: Any = bpy.data.objects.new("Lava crag", mesh)
     scene: Any = bpy.context.scene
@@ -121,7 +122,9 @@ def crag() -> Any:
 def magnate() -> Any:
     """He weighs the crown at his chest, lifts it from 3.6 to 9.4 s, and holds it up to the island."""
     who = people.person("kenji", detail=2, eyes="brown", pupil=.0014)
-    dress(who, (.60, .52, .36), (.040, .085, .078))
+    wardrobe.dress(who, "office_tie", {"shirt_tie": {"main": "#e6d9b8", "second": "#7a2320"}, "trousers": "#2c4542"}, tuck=True)
+    wardrobe.shoes(who, "lace", "#3a2114")
+    wardrobe.hair(who, "swept", "black", seed=5)
     crown = kit.crown(radius=.126)
     crown.rotation_mode = "QUATERNION"
     spot = Mark(0, 0, 0, FACING)
@@ -144,8 +147,8 @@ def magnate() -> Any:
         who.shrug(.5 * lift)
 
         # The crown leads and the palms press it from both sides. Two small thrusts mark the triumph.
-        thrust = .028 * (bump(9.75, .22, t) + bump(10.55, .22, t)) + .008 * sin(t * 2.4)
-        low, high = now(0, .30, 1.20 - .05 * ready), now(0, .11, 1.985 + thrust - .015 * settle)
+        thrust = .022 * (bump(9.75, .22, t) + bump(10.55, .22, t)) + .008 * sin(t * 2.4)
+        low, high = now(0, .30, 1.20 - .05 * ready), now(0, .12, 1.945 + thrust - .010 * settle)
         middle = low.lerp(high, lift) + now.way(0, .17 * sin(pi * lift), 0)
         turn = Matrix.Rotation(now.heading + .05 * sin(t * 1.1), 3, "Z") @ Matrix.Rotation(.42 * (1 - lift) + .12 * lift + .03 * sin(t * 1.7), 3, "X")
         crown.location, crown.rotation_quaternion = middle, turn.to_quaternion()
@@ -154,7 +157,7 @@ def magnate() -> Any:
             palm = turn @ Vector((-sign, 0, 0))
             fingers = (now.way(-sign * .05, .80, .60).lerp(now.way(-sign * .10, -.06, 1), lift)).normalized()
             fingers = (fingers - palm * fingers.dot(palm)).normalized()
-            who.arm(side, contact - fingers * .080 - palm * .031, palm=palm, fingers=fingers, elbow=now(sign * (.55 + .1 * lift), .10 + .1 * lift, .95 + .55 * lift))
+            who.arm(side, contact - fingers * .080 - palm * .013, palm=palm, fingers=fingers, elbow=now(sign * (.55 + .1 * lift), .10 + .1 * lift, .95 + .55 * lift))
             who.hand(side, "flat", 1.)
             who.hand(side, "relaxed", .35)
         view = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((1.8, -4.9, 1.3))
@@ -204,7 +207,7 @@ def abking() -> Any:
     garden = Garden(seed=61, wind=6.5, heading=.7)
     garden.ground((240, 210), height=beach, surface="sand", center=(8, 28), cells=340)
     garden.ground((190, 160), height=lambda x, y: lanes(x, y) - 9. * _step(.72, .80, coast(x, y)), surface="sandy_soil", center=(8, 28), cells=420)
-    garden.ground((190, 160), height=land, surface="meadow", center=(8, 28), cells=380)
+    garden.ground((190, 160), height=land, surface="lawn", center=(8, 28), cells=380)
 
     def z(x: float, y: float) -> float:
         return float(land(np.array(x), np.array(y)))
@@ -235,7 +238,7 @@ def abking() -> Any:
     def depth(x: Field, y: Field) -> Field:
         return np.maximum(.02, SEA - land(x, y)) + 22. * _step(1.45, 3.2, coast(x, y))
 
-    sea = open_sea(wind=6.5, heading=.7, water=TROPICAL, depth=depth, level=SEA, sun=day.sun, columns=560, rows=620, foam=.7)
+    sea = open_sea(wind=6.5, heading=.7, water=TROPICAL, depth=depth, level=SEA, sun=day.sun, columns=560, rows=620, foam=.3)
     acting = magnate()
     cam = camera(25.5, fstop=5.6)
 

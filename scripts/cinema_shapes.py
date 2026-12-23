@@ -23,6 +23,7 @@ import numpy as np
 # The stubs reject vectors and sockets that Blender accepts, so its objects are untyped here.
 bpy: Any = _bpy
 Matrix: Any = mathutils.Matrix
+Quaternion: Any = mathutils.Quaternion
 Vector: Any = mathutils.Vector
 ASSETS = Path(__file__).resolve().parents[1] / "art/film-assets/resort"
 Color = tuple[float, float, float]

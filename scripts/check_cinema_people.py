@@ -74,6 +74,23 @@ def main() -> None:
     who.update()
     expect((who.held("R", .017).translation - bar).length < .004, "The hand misses the bar it grips")
 
+    # What is asked of a hanging arm after the gait replaces the gait's own swing, and a load damps it.
+    def ahead(load: str) -> float:
+        reach = []
+        for k in range(12):
+            who.reset()
+            who.walk(k * .12, lambda d: (0, -d, 0))
+            if load == "carry":
+                who.carry("R", out=.24)
+            elif load == "hang":
+                who.hang("R", swing=.6, bend=0.)
+            who.update()
+            reach.append(who.point("spine01").y - who.point("wrist.R").y)
+        return max(reach) - min(reach)
+    free, loaded, fixed = ahead(""), ahead("carry"), ahead("hang")
+    expect(.05 < loaded < .6 * free, f"A loaded arm swings {loaded:.2f} m, a free one {free:.2f} m")
+    expect(fixed < .3 * free, f"An arm told to hang still swings {fixed:.2f} m with the gait")
+
     # solve() places the body well enough to aim a hand at the mouth.
     who.reset()
     who.stand()

@@ -344,8 +344,9 @@ def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool) 
         else:
             s.tube(ash, [(0, y+away*-.02, 0), (0, y+away*-.02, ridge+.07)], .016, 14)
         s.tube(steel, [(0, y-away*.02, ridge+.06), (0, y-away*.02, ridge+.12)], .004, 8)
-        for x in (-.75, .75):
-            _guy(s, cord, steel, (0, y, ridge+.08), (x, y+away*1.45, 0))
+        # Wide enough apart to keep the doorway free of rope.
+        for x in (-1.35, 1.35):
+            _guy(s, cord, steel, (0, y, ridge+.08), (x, y+away*1.20, 0))
     s.tube(hem, [(0, front+(back-front)*t, ridge-.035*sin(pi*t)+.003) for t in np.linspace(0, 1, 16)], .010, 8)
     sheet = paint((.07, .10, .11), .55, bump=.004, grain=11)
     x, y = np.meshgrid(np.linspace(-half+.04, half-.04, 30), np.linspace(front+.02, back-.02, 34))
@@ -414,8 +415,8 @@ def _dome_tent(s: Shape, color: Color, trim: Color) -> None:
         _guy(s, cord, steel, (x*.62, y*.62, .72), (x*1.5, y*1.5, 0))
 
 
-def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: float = 1.9) -> Any:
-    """Ribbed cotton-covered air bed with a pillow end at -Y; the top of the ribs is at z = .15."""
+def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: float = 1.9, *, pillow: bool = True) -> Any:
+    """Ribbed cotton-covered air bed, with an optional pillow at its -Y end; the top of the ribs is at z = .15."""
     out = asset("Air bed")
     s = Shape(14)
     ribs = 7
@@ -424,8 +425,9 @@ def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: 
         with s.at(frame((-width/2+(i+.5)*pitch, 0, .078))):
             cushion(s, surface("rough_linen", colors[i % len(colors)], rough=.6, vary=.02, size=.2),
                     (pitch*.55, length/2, .073), power=2.7, wrinkle=.0022, cells=26, tone=.5)
-    with s.at(frame((0, -length/2+.18, .17))):
-        cushion(s, surface("rough_linen", colors[0], rough=.6, vary=.02, size=.2), (width/2-.02, .17, .055), power=2.8, wrinkle=.004, tone=.5)
+    if pillow:
+        with s.at(frame((0, -length/2+.18, .17))):
+            cushion(s, surface("rough_linen", colors[0], rough=.6, vary=.02, size=.2), (width/2-.02, .17, .055), power=2.8, wrinkle=.004, tone=.5)
     s.build("Air bed", out)
     return out
 
@@ -553,22 +555,23 @@ def room_key(number: str = "12") -> Any:
     s = Shape(18)
     brass, steel = paint((.62, .42, .15), .28, metal=1., bump=.00012, grain=300, wear=.7), metal((.6, .6, .58), .25)
     s.tube(steel, arc((0, 0, 0), .017, 0, tau*1.6, 40), .0011, 8)
-    with s.at(frame((.006, .001, -.016), roll=.16)):
+    # Key and fob hang apart, so neither hides the other.
+    with s.at(frame((.006, .001, -.016), roll=-.34)):
         s.tube(brass, [(.013*cos(a)*1.15, 0, -.014+.013*sin(a)) for a in np.linspace(HALF-.0, HALF+tau, 28)], .0030, 10, caps=False)
         s.tube(brass, [(0, 0, -.026), (0, 0, -.076)], .0032, 12)
         for z in (-.030, -.034):
             s.tube(brass, arc((0, 0, z), .0042, 0, tau, 14, "XY"), .0014, 8, caps=False)
         for z0, z1, reach in ((-.056, -.062, .013), (-.0645, -.074, .016)):
             s.box(brass, (.002, -.0013, z1), (reach, .0013, z0), bevel=.0003)
-    with s.at(frame((-.008, -.002, -.018), roll=-.22) @ frame((0, 0, -.040))):
+    with s.at(frame((-.008, -.002, -.018), roll=.26) @ frame((0, 0, -.040))):
         a = np.linspace(0, tau, 49)
         rows = [np.stack((k*.019*np.cos(a), np.full_like(a, y), k*.036*np.sin(a)), -1) for k, y in ((.02, -.0042), (.86, -.0042), (.95, -.0036), (1., -.0022), (1., .0022), (.95, .0036), (.86, .0042), (.02, .0042))]
         s.sheet(brass, np.array(rows)[::-1], tone=.5)
         s.tube(brass, arc((0, 0, .036), .0045, 0, tau, 14), .0013, 8, caps=False)
     s.build("Room key", out)
     label = lettering(number, .021, paint((.05, .03, .015), .6), depth=.0006, collection=out)
-    label.location = (-.0170, -.0064, -.0570)
-    label.rotation_euler = (HALF, -.22, 0)
+    label.location = (-.0183, -.0064, -.0567)
+    label.rotation_euler = (HALF, .26, 0)
     return out
 
 
@@ -591,6 +594,56 @@ def dumbbell(load: float = .085) -> Any:
             plate = [(.0126, z[0]), (.024, z[0]), (.027, z[1]), (.027, z[2]), (.024, z[3]), (.0126, z[3])]
             s.lathe(chrome, plate if sign > 0 else plate[::-1], 12, sharp=20)
     s.build("Dumbbell", out)
+    return out
+
+
+def tennis_racket(color: Color = (.05, .16, .34)) -> Any:
+    """Strung racket, 0.685 m long. The middle of the grip is the origin, the head points to +Z, the strings face +-Y."""
+    out = asset("Tennis racket")
+    s = Shape(23)
+    carbon, tape = paint(color, .25, coat=.7), paint((.74, .73, .69), .85, bump=.0004, grain=160)
+    dark, gut = paint((.02, .021, .024), .4, coat=.4), paint((.82, .78, .62), .45)
+    middle, wide, tall = .425, .128, .165
+    s.tube(tape, [(0, 0, -.092), (0, 0, .085)], .0158, 12)
+    for i in range(9):
+        s.tube(tape, arc((0, 0, -.080+.018*i), .0160, 0, tau, 14, "XY"), .0011, 6, caps=False)
+    s.tube(dark, [(0, 0, -.098), (0, 0, -.090)], .0182, 14)
+    s.tube(dark, [(0, 0, .084), (0, 0, .092)], .0166, 14)
+    for sign in (-1, 1):
+        s.tube(carbon, [(sign*.006, 0, .085), (sign*.011, 0, .15), (sign*.040, 0, .225), (sign*.082, 0, .292)], .0098, 10)
+    ring = [(wide*sin(a), 0, middle-tall*cos(a)) for a in np.linspace(0, tau, 65)]
+    s.tube(carbon, ring, .0098, 10, caps=False)
+    for i in range(-8, 9):
+        u = i/8.6
+        half = (1-u*u)**.5
+        s.beam(gut, (u*wide, 0, middle-half*tall), (u*wide, 0, middle+half*tall), .0014, .0014, bevel=0)
+        s.beam(gut, (-half*wide, .0008, middle+u*tall), (half*wide, .0008, middle+u*tall), .0014, .0014, bevel=0)
+    s.build("Tennis racket", out)
+    return out
+
+
+def tennis_ball() -> Any:
+    """Optic yellow felt ball of 1 m radius, to be scaled; dyed felt glows a little in sunlight."""
+    out = asset("Tennis ball")
+
+    def make(label: str) -> Any:
+        mat, tree, shader = new_material(label)
+        where = _node(tree, "TexCoord").outputs["Object"]
+        part = _node(tree, "SeparateXYZ", i0=where).outputs
+        turn = math(tree, "ARCTAN2", part[1], part[0])
+        seam = math(tree, "ABSOLUTE", math(tree, "SUBTRACT", part[2], math(tree, "MULTIPLY", .55, math(tree, "COSINE", math(tree, "MULTIPLY", turn, 2.)))))
+        line = spread(tree, seam, .045, .075, 1., 0.)
+        tone = mix(tree, spread(tree, noise(tree, 9., 5), .35, .65), (.56, .70, .035), (.70, .80, .075))
+        tree.links.new(mix(tree, line, tone, (.80, .82, .70)), shader.inputs["Base Color"])
+        shader.inputs["Roughness"].default_value = .95
+        shader.inputs["Sheen Weight"].default_value = .6
+        shader.inputs["Emission Color"].default_value = (.60, .80, .05, 1)
+        shader.inputs["Emission Strength"].default_value = .16
+        return mat
+
+    s = Shape(24)
+    s.lathe(cached("tennis felt", make), [(sin(a), -cos(a)) for a in np.linspace(0, pi, 25)], 40)
+    s.build("Tennis ball", out)
     return out
 
 

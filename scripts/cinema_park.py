@@ -6,11 +6,12 @@ from typing import Any
 
 import cinema_interiors as kit
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shore import distant_sea
-from cinema_staging import Mark, Steps, bump, clap, dress, drift, ease, idle, pulse
+from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, pulse
 from cinema_tuff import monolith, rope
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -43,9 +44,15 @@ def beach(x: Field, y: Field) -> Field:
     return land(x, y) + .30 * (_step(.62, .90, a) - .55) + .05 * fractal(x * .6, y * .6, 4, 12)
 
 
+def _path(x: Field) -> Field:
+    """Middle line of the footpath: past the figures, then round to the beach on both sides."""
+    return -1.35 + .25 * np.sin(x * .45) - .07 * np.clip(np.abs(x) - 6.5, 0, None) ** 2
+
+
 def trodden(x: Field, y: Field) -> Field:
-    """Bare earth where people walk: a band before the rope, and a skirt around each figure."""
-    line = np.abs(y + 1.35 - .25 * np.sin(x * .45)) - 1.5
+    """Bare earth where people walk: the path, and a skirt around each figure."""
+    slope = .14 * np.clip(np.abs(x) - 6.5, 0, None)
+    line = np.abs(y - _path(x)) / np.hypot(1, slope) - 1.5 + .75 * _step(4., 10., np.abs(x))
     for hx, hy, height, _, _ in HEADS:
         line = np.minimum(line, np.hypot(x - hx, y - hy) - .34 * height)
     return land(x, y) + .035 - .055 * _step(-.35, .55, line + .55 * fractal(x * .8, y * .8, 4, 21))
@@ -112,10 +119,17 @@ def visitors() -> Any:
     tall = people.person("arlo", detail=1, eyes="blue")
     green = people.person("nadia", detail=1)
     coral = people.person("yuki", detail=1)
-    dress(guide, (.62, .55, .40), (.50, .42, .30))
-    dress(tall, (.10, .20, .42), (.36, .30, .21))
-    dress(green, (.07, .27, .15), (.55, .50, .42))
-    dress(coral, (.58, .19, .11), (.16, .20, .30))
+    # Top, its colour, bottom, its colour, shoe leather, and whether the top goes inside the waistband.
+    clothes = ((guide, "rolled", "#d9cba6", "chinos", "#b9a67e", "#6b4a2c", True), (tall, "camp", "#4d6f9c", "chinos", "#a8956c", "#4a2c1a", False),
+               (green, "ladyshirt", "#3f7a58", "slacks", "#d6cdb9", "#8a5a34", False), (coral, "blouse", "#c8643f", "slacks", "#3d4c63", "#5a3018", True))
+    for who, top, shade, bottom, cloth, leather, tuck in clothes:
+        wardrobe.dress(who, (top, bottom), {top: shade, bottom: cloth}, fabrics={top: "linen", bottom: "linen"}, tuck=tuck)
+        wardrobe.shoes(who, "derby" if who in (guide, tall) else "flats", leather)
+    wardrobe.hair(guide, "side_part", "grey", under=.72)
+    wardrobe.hat(guide, "straw", push=.10)
+    wardrobe.hair(tall, "messy", "sandy", seed=2)
+    wardrobe.hair(green, "curly", "black", seed=4)
+    wardrobe.hair(coral, "bob", "black", seed=6)
     middle, left, right = (Vector((x - .55 * sin(turn), y - .5, h * .80)) for x, y, h, turn, _ in (HEADS[1], HEADS[0], HEADS[2]))
     walks = {
         "guide": Steps(guide, mark(-2.05, -.62, .62, -.80), mark(-1.95, -.50, .30, .95), begin=3.35, count=3, pace=.50, first="R", ground=floor),
@@ -147,7 +161,7 @@ def visitors() -> Any:
         guide.arm("R", now(-.44, .30, 1.02), palm=now.way(-.1, .4, .9), fingers=now.way(-.7, .7, .1), blend=bow)
         guide.hand("L", "open", bow)
         guide.spine(bend=.16 * pulse(12.0, 12.7, 13.0, 13.9, t), twist=-.30 * bow)
-        crowd = green.point("head") if t > 10 or t < 3.3 else middle
+        crowd = walks["green"].where(t)(0, .03, 1.60).lerp(middle, pulse(3.0, 3.8, 9.6, 10.4, t))
         guide.look(crowd, head=.75)
         guide.face(smile=.55 + .3 * bow, brow_up=.35 * present)
         guide.say("voila, le parc des moai", t, start=3.9, pace=9.)
@@ -164,7 +178,7 @@ def visitors() -> Any:
         tall.arm("R", now(-.10, .19, 1.76), palm=now.way(0, .25, -1), fingers=now.way(1, .25, 0), elbow=now(-.6, .25, 1.45), blend=shade)
         tall.hand("R", "flat", shade)
         clap(tall, now, t, applause, rate=3.15, phase=.2, up=.72)
-        tall.look(middle.lerp(green.point("head"), share), head=.72)
+        tall.look(middle.lerp(walks["green"].where(t)(0, .03, 1.60), share), head=.72)
         tall.spine(bend=-.10 * (1 - applause) * ease(2.6, 4., t), twist=-.12 * point - .2 * share)
         tall.face(smile=.45 + .4 * share, jaw=.16 * pulse(3.1, 3.6, 4.6, 5.2, t), brow_up=.6 * pulse(3., 3.5, 5.4, 6.2, t))
         tall.update()
@@ -212,17 +226,22 @@ def abprwund() -> Any:
     # Three sheets at almost one height: whichever is highest shows, so their edges wander like real wear.
     garden.ground((150, 120), height=beach, surface="sand", center=(0, 3), cells=300)
     garden.ground((60, 46), height=trodden, surface="sandy_soil", center=(0, 3), cells=300)
-    garden.ground((150, 120), height=land, surface="meadow", center=(0, 3), cells=320)
+    garden.ground((150, 120), height=land, surface="lawn", center=(0, 3), cells=320)
     for index, (x, y, height, turn, detail) in enumerate(HEADS):
         monolith(index, height, at=(x, y, float(land(np.array(x), np.array(y)))), turn=turn, detail=detail)
     _rubble(garden)
     _trail()
     _notice()
 
-    clear = [(x, y, .30 * h) for x, y, h, _, _ in HEADS] + [(-9 + 1.5 * k, -1.35 + .25 * sin((-9 + 1.5 * k) * .45), 1.55) for k in range(14)]
+    walk = [(float(x), float(_path(x)), 1.6 - .75 * float(_step(4., 10., np.abs(x)))) for x in np.linspace(-17, 17, 49)]
+    clear = [(x, y, .30 * h) for x, y, h, _, _ in HEADS] + walk
     garden.meadow((-1., 1.0), (17, 9), height=.10, clear=clear)
-    garden.meadow((0., 8.5), (34, 14), height=.16, clear=clear, coarse=True)
-    garden.meadow((-1., -6.5), (18, 6), height=.12, clear=clear, coarse=True)
+    # Grass runs to a ragged line short of the sand, and thins out where feet cross it.
+    gx, gy = (g.ravel() for g in np.meshgrid(np.arange(-33, 33.1, 1.5), np.arange(-22, 27.1, 1.5)))
+    past = _reach(gx, gy) + .05 * fractal(gx * .35, gy * .35, 3, 31) > .70
+    shore = [(float(x), float(y), 1.25) for x, y in zip(gx[past], gy[past], strict=True)]
+    bed = [(-1. + dx, 1. + dy, 1.) for dx in np.arange(-7.8, 7.9, 1.3) for dy in np.arange(-3.8, 3.9, 1.3)]
+    garden.meadow((0., 2.5), (62, 46), height=.15, clear=[*clear, *shore, *bed], coarse=True)
     for x, y, h, lean, toward in ((-12.5, 6.5, 9.2, 1.9, 2.6), (-14.8, 9.4, 10.4, 1.2, 2.2), (12.9, 8.2, 9.8, 1.7, .5), (15.2, 4.2, 8.6, 2.1, -.2), (3.6, 13.8, 10.8, .9, 1.2),
                                   (-4.6, 15.2, 9.7, 1.4, 1.9), (-1.6, 16.6, 11.2, .6, .4), (-17.5, -2.5, 8.2, 2.3, 3.3), (18.5, -3.8, 8.9, 2.2, -.5), (9.8, 15.4, 10.1, 1.1, 1.)):
         garden.palm((x, y, float(land(np.array(x), np.array(y)))), height=h, lean=lean, turn=toward, detail="near" if y < 12 else "far")
