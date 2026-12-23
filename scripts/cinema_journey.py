@@ -626,8 +626,8 @@ def ground(plane: craft.Monoplane, strand: Strand, x: float, y: float, pitch: fl
 
 def beach(seconds: float) -> Pose:
     """A landing on the sand, filmed from a boat's height at the water's edge."""
-    day = daylight(exposure=.6)  # sand and surf fill the picture
-    strand = Strand(day)
+    day = daylight()
+    strand = Strand(day, seen=(0., 0.))     # from the boat the shared palms look the same as the large ones
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
     cam = camera(34, 8)
@@ -697,6 +697,7 @@ def beach(seconds: float) -> Pose:
             strand.wheels.append((0., .035, way(touch + 1.92) - 4., x - 4.))
         # The boat keeps pace for a while, then falls behind.
         path = -36 + 15.5 * t - 1.05 * t * t
+        grade(exposure=.6 - .45 * ease(q, .62, .95))    # sand and surf fill the picture, the more so toward the end
         eye = Vector((path, -19.5, 2.25 + .10 * sin(1.3 * t))) + shake(q, seconds, 5., 8)
         aim(cam, eye, Vector((x + .2 - 1.2 * ease(q, .5, 1), 0, 2.4 + .62 * lift)), focus=Vector((x, -1, 2)), roll=.010 * sin(1.1 * t + 1),
             focal=33 + 5 * ease(q, .1, .7))
