@@ -181,7 +181,7 @@ def abcamper() -> Pose:
     top = base.z+.150
     comic = Vector((px+.02, py-1.40, top+.012))
     place(comic_book(), tuple(comic), pi+.06, tilt=0)
-    place(rucksack(), at(px-1.42, py-1.55), .25)
+    place(rucksack(), at(px-1.25, py-1.60), .25)
     place(lantern(), at(px+1.28, py-1.75), .5)
 
     walkway = [(px+4.2+.9*sin(.30*y), y) for y in np.arange(-15, 36, 1.)]
