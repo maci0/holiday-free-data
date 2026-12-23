@@ -7,6 +7,7 @@ from typing import Any
 import bpy
 import cinema_people as people
 import numpy as np
+from cinema_boats import dinghy
 from cinema_buildings import (
     POOL_WATER,
     bungalow,
@@ -229,6 +230,7 @@ def haitauch() -> Pose:
     garden.island((190, 760, 0), radius=130, peak=62, seed=3)
     garden.jungle((-420, 120), (-70, 230), height=24, seed=2)
     garden.litter((2, -2.5), (9, 4), leaves=.3)
+    moored, berth = dinghy(), (-9., 40.)
     for material in bpy.data.materials:
         if not material.name.startswith(("Sea", "Splash")) and material.users and material.use_nodes:
             submerge(material, TROPICAL, visibility=11)
@@ -280,7 +282,7 @@ def haitauch() -> Pose:
         up = ease(enter+.1, enter+1.0, now)*(1-.8*ease(leave-.75, leave, now))
         fish.swim(1.05*now, power=.75, turn=.05*sin(now*1.3))
         # The swell carries the shark as it carries the water round it.
-        level = float(sea.heights(np.linspace(x-.8, x+.8, 5), np.full(5, y), now, 1.2).mean())
+        level = float(sea.heights(np.linspace(x-.8, x+.8, 5), np.full(5, y), now, 1.2, [surf]).mean())
         fish.root.location = x, y, level-1.05+.84*up+.012*sin(now*2.1)
         fish.root.rotation_euler = .05*sin(now*1.7), -.10*(1-up)*(1 if now < leave-1 else -1), course
 
@@ -293,6 +295,8 @@ def haitauch() -> Pose:
         crown.pose(now)
         jet.pose(now)
         garden.sway(now)
+        rise, bow, beam = sea.heights(np.array([berth[0], berth[0]-1.2, berth[0]]), np.array([berth[1], berth[1], berth[1]+.6]), now, 1.2)
+        moored.ride(*berth, pi-.35+.10*sin(now*.4), float(rise), .6*float(bow-rise)/1.2, .5*float(beam-rise)/.6)
         sand.pose(now)
         sea.pose(now)
 
