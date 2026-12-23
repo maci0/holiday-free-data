@@ -432,7 +432,7 @@ def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: 
     return out
 
 
-def rucksack(color: Color = (.42, .16, .035)) -> Any:
+def rucksack(color: Color = (.33, .105, .018)) -> Any:
     """Canvas rucksack standing with its front to -Y, 0.62 m high with a rolled mat on top."""
     out = asset("Rucksack")
     s = Shape(15)
@@ -650,7 +650,7 @@ def tennis_ball() -> Any:
 # Money
 
 
-def _gold(face: str | None, color: Color = (.83, .53, .17), relief: float = 1.) -> Any:
+def _gold(face: str | None, color: Color = (.92, .54, .105), relief: float = 1.) -> Any:
     """Struck gold alloy with darker recesses and fine scratches. Relief scales the strike with the coin."""
 
     def make(label: str) -> Any:

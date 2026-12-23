@@ -166,7 +166,7 @@ def corridor() -> Pose:
         plate = rooms.plaque("", size=.085, at=(x, -.001, 1.66))
         rooms.lettering(number, .085, rooms.lacquer((.80, .76, .64), rough=.25), parent=plate, at=(0, -.0050, 0), depth=.0014)
     rooms.daylight((7.2, -5.2, 2.7), (7.6, -.6, .9), (5.0, 1.6), 150., color=(1., .86, .70))
-    look.grade(exposure=1.0, kelvin=4700)
+    look.grade(exposure=1.5, kelvin=4700)
     look.lens()
     cam = look.camera(50, fstop=2.8)
     man, case = _courier(), _Case()
@@ -203,15 +203,15 @@ def corridor() -> Pose:
         carrying = t < rest
         lower = ease(t, down, rest)
         if t < 7.42:
-            man.carry("R", radius=.012, swing=.10 * sin(tau * t / 1.0), out=.19)
-        if 7.0 < t < 9.75:
-            # The hand takes the case out to the front, sets it down, lets go, and pats the lid twice.
+            man.carry("R", radius=.012, swing=.06 * sin(tau * t / 1.0), out=.29)
+        if 6.5 < t < 9.75:
+            # While he turns the hand takes the case out in front of the coat, then sets it down, lets go, and pats the lid twice.
             lift = .055 * ease(t, rest, rest + .22) + .035 * (abs(sin(pi * (t - touch + .02) / .24)) if touch - .02 < t < touch + .46 else 0.)
             lift += .30 * ease(t, 9.55, 9.85)
-            hang = stop + Vector((-.27, -.10, .80))
+            hang = stop + Vector((-.25, -.37, .94))
             hand = hang.lerp(handle + Vector((0, 0, .075)), lower) + Vector((0, 0, lift))
             man.arm("R", wrist=hand + Vector((0, .055, .02)), palm=(0, .25 * (1 - lower), -1), fingers=(.05, -1, -.35),
-                    elbow=stop + Vector((-.55, .02, .62)), blend=ease(t, 7.0, 7.42) * (1 - ease(t, 9.45, 9.75)))
+                    elbow=stop + Vector((-.55, .02, .62)), blend=ease(t, 6.5, 7.1) * (1 - ease(t, 9.45, 9.75)))
             closed = 1 - ease(t, rest + .02, rest + .20)
             man.hand("R", "fist", .82 * closed)
         if 7.3 < t < 9.9:
@@ -234,9 +234,8 @@ def corridor() -> Pose:
 
         held = man.held("R", .012)
         bar = held.to_3x3() @ Vector((0, 1, 0))
-        yaw = np.arctan2(bar.y, bar.x) if t < down else 0.
-        heading_at_down = -pi / 2 - .12
-        yaw = yaw if t < down else heading_at_down * (1 - ease(t, down, 8.35))
+        # He turns to the camera but keeps the bow in front, so the case no longer follows the hand from here.
+        yaw = np.arctan2(bar.y, bar.x) * (1 - ease(t, 6.6, 7.2))
         sway = .05 * sin(tau * t / 1.0 + .7) * (1 - ease(t, arrive - .4, arrive + .5))
         at = held.translation.lerp(handle, ease(t, rest - .16, rest)) if carrying else handle
         case.put(at, float(yaw), sway)
@@ -249,8 +248,8 @@ def corridor() -> Pose:
             k = ease(q, .20, .60)
             x = here.x * .72 + stop.x * .28 if t < arrive else here.x * (.72 + .28 * ease(t, arrive, 9.)) + stop.x * (.28 - .28 * ease(t, arrive, 9.))
             low = _hump(t, 7.4, 8.6, 9.4, 9.9)
-            look.aim(cam, (x - 1.15 + .95 * k, -3.95 + .75 * k, 1.42 - .42 * low), (x - .02 * k, -.72, 1.13 - .42 * low),
-                     focus=here + Vector((0, -.1, -.2)), focal=30 + 4 * k)
+            look.aim(cam, (x - 1.15 + .95 * k, -3.95 + .45 * k, 1.42 - .36 * low), (x - .02 * k, -.72, 1.13 - .30 * low),
+                     focus=here + Vector((0, -.1, -.2)), focal=30 + 2 * k)
         else:
             k = (q - .68) / .32
             k = k * k * (3 - 2 * k)
@@ -326,7 +325,7 @@ def _pencil() -> Any:
 
 def _alley() -> None:
     """A brick passage behind a hotel: old door, wall lamp, down pipe, a stack of crates and worn paving."""
-    brick = look.surface("brick", grime=(0., .55, .7), soil=(.30, .25, .20))
+    brick = look.surface("brick", tint=(.150, .072, .050), keep=1., grime=(0., .55, .7), soil=(.30, .25, .20))
     stone = look.surface("sandstone", bevel=.006, grime=(0., .3, .6))
     build = rooms.Build()
     build.box((-1.6, .62, 1.75), (4.86, .24, 3.5), brick, bevel=0.)
@@ -373,9 +372,9 @@ def alley() -> Pose:
     """18 s: the courier whispers behind his hand, the reporter writes it down, and both notice the camera."""
     seconds = 18.
     _alley()
-    look.sky("overcast", azimuth=radians(-120), strength=.85)
-    rooms.daylight((-2.6, -3.4, 3.2), (0, 0, 1.4), (2.4, 1.6), 120., color=(1., .88, .72))
-    look.grade(exposure=.35)
+    look.sky("overcast", azimuth=radians(-120), strength=.38)
+    rooms.daylight((-2.6, -3.4, 3.2), (0, 0, 1.4), (2.4, 1.6), 360., color=(1., .88, .72))
+    look.grade(exposure=.65)
     look.lens()
     cam = look.camera(50, fstop=3.2)
     man = _courier()
