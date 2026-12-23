@@ -24,7 +24,7 @@ SETS = {
     "street": ("abbbonly", "abluxus", "oel"),
     "summit": ("abking", "abprwund", "abchalle", "abhurry"),
     "idyll": ("aboeko", "abfries", "abrente"),
-    "passengers": ("abpleite", "pleite"),
+    "broke": ("abpleite", "pleite"),
     "beach": ("ableute",),
     "jobsite": ("saufbier",),
     "pageant": ("miss",),
