@@ -117,6 +117,8 @@ The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All
 | [Beach ending](https://maci0.github.io/holiday-free-data/browser/?asset=Ableute.avi&bank=FILMHI&t=9) (16 s) | One frame shorter | Same frame count |
 | [Campsite ending](https://maci0.github.io/holiday-free-data/browser/?asset=ABCamper.avi&bank=FILMHI&t=2) and [council ending](https://maci0.github.io/holiday-free-data/browser/?asset=ABChalle.avi&bank=FILMHI&t=9) (14 s, English upgrade) | One frame shorter each | Same frame count |
 | [Gold-pool ending](https://maci0.github.io/holiday-free-data/browser/?asset=Abgeld.avi&bank=FILMHI&t=10) (16 s) | Nine frames longer | Five frames longer |
+| [Boulevard ending](https://maci0.github.io/holiday-free-data/browser/?asset=Abluxus.avi&bank=FILMHI&t=5) (16 s) | 400 frames, disc has 399 | 192 frames, disc has 191 |
+| [Soap gag](https://maci0.github.io/holiday-free-data/browser/?asset=Oel.avi&bank=FILMHI&t=6) (18 s) | 450 frames, disc has 457 | 216 frames, disc has 219 |
 
 ## Differences still visible or audible
 
