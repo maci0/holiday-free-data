@@ -229,8 +229,8 @@ class Book:
 
 # ---------------------------------------------------------------- the porch
 
-def _shutter(build: interiors.Build, x0: float, width: float, height: float, face: float, mat: Any, *, swing: float = 0., slats: int = 34) -> None:
-    """One louvred leaf hinged at x0, with its face toward -Y."""
+def _shutter(build: interiors.Build, x0: float, width: float, height: float, face: float, mat: Any, *, swing: float = 0., strip: bool = False, slats: int = 34) -> None:
+    """One louvred leaf hinged at x0, with its face toward -Y. `strip` adds the batten that covers the joint with the other leaf."""
     hand = 1 if width > 0 else -1
     wide = abs(width)
     build.frame = Matrix.Translation((x0, face, 0)) @ Matrix.Rotation(-hand * swing, 4, "Z") @ Matrix.Diagonal((hand, 1, 1, 1))
@@ -238,6 +238,8 @@ def _shutter(build: interiors.Build, x0: float, width: float, height: float, fac
         build.box((x, 0, height / 2), (.09, .042, height), mat, bevel=.004)
     for z, tall in ((.09, .18), (height * .46, .11), (height - .06, .12)):
         build.box((wide / 2, 0, z), (wide - .18, .038, tall), mat, bevel=.004)
+    if strip:
+        build.box((wide - .002, -.029, height / 2), (.056, .016, height - .03), mat, bevel=.004)
     spans = ((.18, height * .46 - .055), (height * .46 + .055, height - .12))
     total = sum(b - a for a, b in spans)
     for a, b in spans:
@@ -270,7 +272,7 @@ def _porch(garden: flora.Garden) -> None:
     house.box(((door[0] + door[1]) / 2, wall + 1.5, 1.9), (3.4, .1, 4.0), dark)
     middle = (door[0] + door[1]) / 2
     _shutter(house, door[0] + .008, middle - door[0] - .012, high - .02, wall + .045, paint)
-    _shutter(house, door[1] - .008, -(door[1] - middle - .012), high - .02, wall + .045, paint, swing=.16)
+    _shutter(house, door[1] - .008, -(door[1] - middle - .012), high - .02, wall + .045, paint, swing=.012, strip=True)
     house.box((-2.2, .45, -.10), (12.6, 5.9, .20), stone, bevel=.02, grain=0)
     house.box((3.2, 6.5, -.10), (1.7, 6.3, .20), stone, bevel=.02, grain=0)
     # Roof boards rest on joists and a plate carried by turned posts.
@@ -315,6 +317,27 @@ def _porch_garden(garden: flora.Garden) -> None:
 def _teacup(at: Sequence[float]) -> None:
     interiors.prop("tea_set_01", "saucer_circular_04", at=(at[0], at[1], at[2] + .001))
     interiors.prop("tea_set_01", "cup_small_01", at=(at[0], at[1], at[2] + .007), turn=.7)
+
+
+def _net(sun: Vector, at: Sequence[float], clear: float, passes: float) -> None:
+    """A crew's net on a stand outside the picture. Around `at` it lets the share `passes` of the sun through; the shade
+    fades out at `clear` metres. Only its shadow is rendered."""
+    mat: Any = bpy.data.materials.new("Net")
+    mat.use_nodes = True
+    n = look.Nodes(mat.node_tree)
+    n.tree.nodes.clear()
+    x, y, _ = n.split(n.new("ShaderNodeTexCoord").outputs["Object"])
+    away = n.math("SQRT", n.math("ADD", n.math("MULTIPLY", x, x), n.math("MULTIPLY", y, y)), 0.)
+    through = n.math("ADD", passes, n.math("MULTIPLY", 1 - passes, n.step(away, clear * .4, clear)))
+    n.new("ShaderNodeOutputMaterial", Surface=n.new("ShaderNodeBsdfTransparent", Color=n.join(through, through, through)).outputs[0])
+    data = bpy.data.meshes.new("Net")
+    data.from_pydata([(-clear, -clear, 0), (clear, -clear, 0), (clear, clear, 0), (-clear, clear, 0)], [], [(0, 1, 2, 3)])
+    data.materials.append(mat)
+    net: Any = bpy.data.objects.new("Net", data)
+    bpy.context.scene.collection.objects.link(net)
+    net.location = Vector(at) + sun * 5.
+    net.rotation_euler = sun.to_track_quat("Z", "Y").to_euler()
+    net.visible_camera = net.visible_diffuse = net.visible_glossy = net.visible_transmission = False
 
 
 def binocular_mask(view: View) -> Callable[[float], None]:
@@ -413,7 +436,8 @@ def porch() -> Pose:
     interiors.prop("side_table_tall_01", at=(-.72, 1.42, 0), size=.80)
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
-    # Tanned: his face is turned into the low sun, where paler skin loses its features.
+    # His face is turned into the low sun, where it would lose its features without a tan and a little shade.
+    _net(day.sun, (.07, 1.40, 1.23), .46, .60)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40), tone=.44, tint=(1., .97, .92))
     wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"}, tuck=True,
                    colours={"shirt": {"main": "#ab9e7c", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
@@ -740,7 +764,7 @@ def lagoon() -> Pose:
     wardrobe.hair(napper, "messy", "dark", under=.74)
     wardrobe.hat(napper, "boater", push=.06)
     insect = butterfly(3)
-    insect.root.scale = (1.35,) * 3
+    insect.root.scale = (1.7,) * 3  # .17 m across, a large blue morpho
     first, second = crab(1), crab(2)
     view = View(41.5, 3.5)
 
@@ -798,11 +822,14 @@ def lagoon() -> Pose:
     def pose(q: float) -> None:
         t = seconds * q
         garden.sway(t)
-        arrive, leave = ease(.24, .47, q), ease(.80, 1.02, q)
+        arrive, leave = ease(.17, .47, q), ease(.80, 1.02, q)
         aloft = max(1 - arrive, leave)
-        # It wanders in from the shrubs, settles on the finger, then climbs away.
+        push = ease(.02, .62, q)
+        spot = seat + Vector((-.35 + .15 * push, -(3.75 - .45 * push), 0))
+        eye = Vector((spot.x, spot.y, seat.z + 1.32 - .22 * push))
+        # It wanders in past the camera, settles on the finger, then leaves on the other side.
         stray = Vector((.22 * sin(q * 41), .15 * sin(q * 53), .12 * sin(q * 29 + 1))) * min(1., 6 * aloft) * aloft
-        path = landing + Vector((.95, .55, .62)) * (1 - arrive) + Vector((-.62, -.10, .74)) * leave + stray
+        path = landing + Vector((.95, -1., .45)) * (1 - arrive) + Vector((-.95, -.75, .45)) * leave + stray
         rise = insect.fly(t) if aloft > .012 else 0.
         insect.root.location = path + Vector((0, 0, rise))
         offer = pulse(.355, .455, .835, .93, q)
@@ -810,7 +837,11 @@ def lagoon() -> Pose:
         if aloft <= .012:
             insect.rest(t)
             insect.root.location = fingertip()
-        insect.root.rotation_euler = (.25 * sin(q * 31) * aloft, -.12 - .25 * aloft, -2.05 + 1.3 * aloft * sin(q * 11))
+        # Banked toward the camera, which else sees the brown wings edge-on and takes them for a bird.
+        yaw = -2.05 - 1.7 * (1 - arrive) - .4 * leave + .5 * aloft * sin(q * 31)
+        above = (Vector((0, 0, 1)) + (eye - insect.root.location).normalized() * (.4 + .8 * aloft)).normalized()
+        wide = above.cross(Vector((cos(yaw), sin(yaw), 0))).normalized()
+        insect.root.rotation_euler = Matrix((wide.cross(above), wide, above)).transposed().to_euler()
         # The crabs trade places at his feet, then raise their claws to the tune.
         off = ease(.90, 1.04, q)
         sway = .045 * sin(t * 2.1) * ease(.46, .50, q)
@@ -824,9 +855,7 @@ def lagoon() -> Pose:
             beat = max(0., sin(t * 2 * pi / 1.48 + i * pi))
             creature.scuttle(track, come - .55 * off + sway, ground=sand, seconds=t + i * .7,
                              raised=(cheer * (.35 + .65 * beat), cheer * (1. - .65 * beat)), open_=(.2 + .6 * cheer * beat, .2 + .6 * cheer * (1 - beat)))
-        push = ease(.02, .62, q)
-        spot = seat + Vector((-.35 + .15 * push, -(3.75 - .45 * push), 0))
-        view.aim((spot.x, spot.y, seat.z + 1.32 - .22 * push), (seat.x + .06, seat.y - .1, seat.z + .43 + .02 * push), seat + Vector((0, -.05, .6)), q, seconds)
+        view.aim(eye, (seat.x + .06, seat.y - .1, seat.z + .43 + .02 * push), seat + Vector((0, -.05, .6)), q, seconds)
         sea.pose(t)
         shore.pose(t)
 
