@@ -25,6 +25,7 @@ from cinema_shore import (
     Spray,
     Surf,
     Wake,
+    Water,
     add_haze,
     grain,
     open_sea,
@@ -520,18 +521,21 @@ class Airliner:
 
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
-    day = sky("cumulus", azimuth=radians(18))
+    # The camera turns from 118 to 10 degrees. From here the sun is behind it or beside it all the way.
+    day = sky("trade", azimuth=radians(-95))
+    grade(exposure=.5)
     cam = camera(23, fstop=8)
     racers = [
         Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=24000),
         Racer("nadia", ("coral", "sun"), _line(-4.6, 4.4, 9.4, .12, 1.7, 0), style=("tied", "brown"), suit="#1c6f86", seed=6),
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
-    sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4, water=TROPICAL,
-                   sun=day.sun, foam=.6, columns=640, rows=760, effects=[racer.wake for racer in racers])
+    sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4,
+                   water=Water(TROPICAL.fade, (.003, .024, .062)), sun=day.sun, foam=.6, streaks=True, columns=640, rows=760,
+                   effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
-    with _hazed(18000, (.36, .39, .37)):
+    with _hazed(18000, (.18, .19, .24)):
         garden.jungle((-420, 330), (230, 390), depth=260, height=105, beach=18, palms=70)
 
     plane = Airliner()
@@ -542,8 +546,6 @@ def _offshore() -> Callable[[float], None]:
         for racer in racers:
             racer.pose(now)
         x, y, _, _ = (float(v[0]) for v in racers[0].state(np.array([now])))
-        # The camera stops down as it turns toward the sun, where cloud and glitter are two stops brighter.
-        grade(exposure=.44 - 1.94 * float(smooth(.38, .65, np.array(q))))
         # The chase boat keeps up for three seconds and then lets the riders go.
         release = max(0., (q - .32) / .68)
         lag = 62 * release * release * (1.5 - .5 * release)

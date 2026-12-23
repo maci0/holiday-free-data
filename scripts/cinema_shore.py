@@ -834,12 +834,13 @@ class Sea:
                  visibility: float | None = 30_000., haze_color: RGB | None = None,
                  sun: Vector | Sequence[float] | None = None, effects: Sequence[Effect] = (),
                  floor: Callable[[Field, Field], Field] | None = None, clear: float = 0., blur: float = 1.,
-                 material: bpy.types.Material | None = None, name: str = "Sea") -> None:
+                 streaks: bool = False, material: bpy.types.Material | None = None, name: str = "Sea") -> None:
         """`reach` is how far away single waves still matter. Where land closes the view, give the distance to it, or
         the shore gets few of the grid's rows. floor(x, y) gives the bottom colour as N by 3 linear RGB. Water
         within `clear` metres of the camera is transparent, and then needs a real bottom whose materials went
         through `submerge`. blur is the share of the waves too small to draw that softens the mirror instead. At a
         glancing angle Cycles turns that into a dull, dark surface, so a long lens at sunset wants almost none.
+        streaks breaks each whitecap into thin lines along the wind. From a boat a whole one is a flat white patch.
         """
         self.ocean, self.water, self.depth, self.level = ocean, water, depth, level
         self.reach, self.fan = reach, Fan(rows, columns)
@@ -847,6 +848,7 @@ class Sea:
         self.coverage = 3.84e-6 * ocean.wind**3.41 * foam
         self.sun = Vector(sun).normalized() if sun is not None else None
         self.effects, self.floor, self.clear, self.blur = list(effects), floor, clear, blur
+        self.streaks = streaks
         self.foamy = foam > 0 or bool(effects)
         self.material = material or sea_material(f"{name} water", visibility=visibility, haze_color=haze_color,
                                                  foam=self.foamy, clear=clear > 0, ripples=ocean.heading)
@@ -950,6 +952,10 @@ class Sea:
             used = max(4, int(np.searchsorted(self.fan.ranges, 2.2 * self.reach)))
             down, across, pick = self.fan.every_second(used)
             patch = ocean.whitecaps(x[pick], y[pick], seconds, self.coverage).reshape(len(down), len(across))
+            if self.streaks:
+                c, s = cos(ocean.heading), sin(ocean.heading)
+                along, aside = c * x[pick] + s * y[pick], c * y[pick] - s * x[pick]
+                patch *= .62 * smooth(0, 1.3, grain(.14 * along, aside, .6, 17)).reshape(patch.shape)
             grid = foam.reshape(self.fan.rows, self.fan.columns)
             grid[:used] = _stretch(_stretch(patch, across, self.fan.columns, 1), down, used, 0)
             foam *= 1 - .8 * smooth(self.reach, 2.2 * self.reach, r)
@@ -1319,6 +1325,8 @@ class Breaker:
     Pass it in a Sea's `effects`. The lip starts to fall at `place` (x, y) at second 0 while the wave runs toward
     `heading`; peel is 1 when the break then runs to the left of that direction and -1 to the right. height is
     from trough to crest in metres. `ride` gives a surfer's place, and `drops` is a source for Spray.
+
+    Untested: no take uses it, and it has only been seen in previews, never in a Cycles render.
     """
 
     def __init__(self, place: tuple[float, float], heading: float, *, height: float = 1.8, peel: int = 1,
