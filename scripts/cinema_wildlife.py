@@ -85,7 +85,7 @@ def seabird() -> Pose:
     """A gull passes the sinking sun, followed through a long lens from a boat that keeps pace."""
     seconds = TAKES["seabird"][1]
     # `sunset` ends on this light, and `headland`, which follows, is a little redder and softer.
-    sky = dusk_sky(.0012, pi/2, photo=.44, glow=(11., 2.4, .072), tint=(1., .53, .13), disc=55.)
+    sky = dusk_sky(.0012, pi/2, photo=.44, glow=(17., 2.5, .072), tint=(1., .53, .13), disc=55.)
     camera = _dusk_camera(150)
     view = camera.data
     view.dof.use_dof, view.dof.aperture_fstop = True, 6.3
@@ -93,9 +93,9 @@ def seabird() -> Pose:
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     # The grid hides the gaps between waves that let so low a sun through.
     sea.object.visible_shadow = False
-    sky.glitter(sea, strength=68.)
+    sky.glitter(sea, start=(60., 200.), strength=68.)
     bird = gull()
-    grade(exposure=-1.8)
+    grade(exposure=-1.5)
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
     budget(shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
