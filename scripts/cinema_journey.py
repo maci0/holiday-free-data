@@ -568,11 +568,12 @@ def beach(seconds: float) -> Pose:
         return -57 + 25.5 * air - .5 * .5 * air * air + (25.5 - .5 * touch) * roll - .5 * 3.0 * roll * roll
 
     def kicked(born: Any, dice: Any) -> tuple[Any, Any]:
-        """Dry sand thrown by the main tyres: a burst at the touch, then a thin trail."""
+        """Dry sand thrown by the main tyres: a burst at the touch, another after the skip, then a thin trail."""
         x = np.array([way(float(b)) for b in born])
         side = np.where(dice[:, 0] < .5, 1.3, -1.3)
         since = born - touch
-        chance = np.where(since < 0, 0, .10 + .90 * np.exp(-since / .16))
+        again = np.where(since < .40, 0, .75 * np.exp(-np.clip(since - .40, 0, None) / .22))
+        chance = np.where(since < 0, 0, .10 + .90 * np.exp(-since / .12) + again)
         pace = 25 - 3 * np.clip(since, 0, None)
         start = np.stack((x + .70 - .1 * dice[:, 1], side + .16 * (dice[:, 2] - .5), strand.height(x + .7, side) + .01), 1)
         start[dice[:, 3] > chance, 2] = -9
@@ -581,7 +582,8 @@ def beach(seconds: float) -> Pose:
                           .5 + 2.9 * dice[:, 5] ** 1.5), 1)
         return start, speed
 
-    grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.0009, .0042), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
+    # Clumps, because single grains would be far below a pixel from the boat.
+    grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.003, .015), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
     dust = craft.Shader("Thrown sand grains")
     grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.58, .48, .35), roughness=.95))
 
@@ -590,7 +592,7 @@ def beach(seconds: float) -> Pose:
         x = way(t)
         left = max(0., 1 - t / touch)
         # The flare eats the sink, then one short skip as the tyres catch.
-        lift = 5.4 * left**1.7 + .11 * max(0., sin(pi * (t - touch) / .42)) * (touch < t < touch + .42)
+        lift = 5.4 * left**1.7 + .07 * max(0., sin(pi * (t - touch) / .42)) * (touch < t < touch + .42)
         tail = ease(t, touch + .55, touch + 1.95)
         pitch = -.035 - .030 * ease(q, .30, .47) + .045 * ease(t, touch, touch + .3) * (1 - tail)
         pitch += (rest - pitch) * tail

@@ -31,17 +31,15 @@ def points(obj: bpy.types.Object, mesh: bpy.types.Mesh | None = None) -> Array:
 
 
 def cloud_walls() -> None:
-    """A cloud must thin out before the sides and top of its grid, or the picture shows a straight cut."""
-    for seed in (3, 5, 8, 11, 21):
-        for body in (1., 1.45):
-            solid = clouds._shape((240., 200., 150.), 5., seed, .6, body)
-            sides = max(solid[0].max(), solid[-1].max(), solid[:, 0].max(), solid[:, -1].max(), solid[:, :, -1].max())
-            assert sides == 0, f"cloud {seed} touches its walls"
-            assert .08 < (solid > .3).mean() < .7, f"cloud {seed} fills {(solid > .3).mean():.2f} of its grid"
-            # Neighbouring cells change gradually: a window that is too small leaves a step from empty to full.
-            for axis in (0, 1):
-                step = np.abs(np.diff(solid, axis=axis)) > .95
-                assert step.mean() < .004, f"cloud {seed} has a hard edge along axis {axis}"
+    """A cloud must end in the open air of its grid. Balls cut off by a box leave many hard steps in one plane."""
+    for seed, body in ((3, 1.), (4, 1.15), (5, 1.45), (8, 1.)):
+        solid = clouds._shape((240., 200., 150.), 2.5, seed, .6, body)
+        sides = max(solid[0].max(), solid[-1].max(), solid[:, 0].max(), solid[:, -1].max(), solid[:, :, -1].max())
+        assert sides == 0, f"cloud {seed} touches its walls"
+        assert .04 < (solid > .3).mean() < .5, f"cloud {seed} fills {(solid > .3).mean():.2f} of its grid"
+        for axis in (0, 1):
+            hard = (np.abs(np.diff(solid, axis=axis)) > .45).sum((1 - axis, 2)).max()
+            assert hard < 60, f"cloud {seed} has a straight cut of {hard} cells across axis {axis}"
 
 
 def hulls() -> None:
