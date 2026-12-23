@@ -60,10 +60,10 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
     plane.sample(turns=rpm / 60 * t, rpm=rpm, **controls)
 
 
-def daylight(kind: str = "cumulus", azimuth: float = SUN) -> Sky:
-    """The arrival film's light. Every shot calls it with the same numbers."""
-    day = sky(kind, azimuth=azimuth)
-    grade(exposure=.1)
+def daylight() -> Sky:
+    """The arrival film's light, the same in all seven shots."""
+    day = sky("trade", azimuth=SUN)
+    grade(exposure=.45)
     lens()
     return day
 
@@ -180,8 +180,8 @@ def horizon(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    near = cloud(day.sun, (250, 210, 150), seed=3, solid=False)
-    far = cloud(day.sun, (300, 240, 190), seed=8, voxel=2.8, solid=False)
+    near = cloud(day.sun, (250, 210, 150), seed=3, voxel=1.5, view=(-1, 0, 0), solid=False)
+    far = cloud(day.sun, (300, 240, 190), seed=8, voxel=2.4, view=(-1, 0, 0), solid=False)
     near.location = (-360, 150, LEVEL - 35)
     again(near, (-1500, -640, LEVEL + 40), 1.3, veil=.10)
     again(near, (-2700, 560, LEVEL - 20), 1.9, veil=.18)
@@ -214,9 +214,9 @@ def approach(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    wall = cloud(day.sun, (270, 250, 170), seed=5, thickness=.07, ragged=.8)
+    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.5, view=(-.8, .55, -.1), thickness=.07, ragged=.8, body=1.45)
     wall.location = (-118, 14, LEVEL - 78)
-    side = cloud(day.sun, (240, 200, 150), seed=11, solid=False)
+    side = cloud(day.sun, (240, 200, 150), seed=11, view=(-.8, .55, 0), solid=False)
     side.location = (-260, 340, LEVEL - 90)
     again(side, (120, 520, LEVEL - 120), 1.2, veil=.05)
     again(side, (-1500, 900, LEVEL - 60), 1.8, veil=.14)
@@ -304,7 +304,7 @@ def lookout(seconds: float) -> Pose:
     isle = Island(day, visibility=HAZE, trees=.75)
     plane = craft.monoplane()
     crew = Aviator(plane, glasses=True)
-    cap = cloud(day.sun, (300, 230, 130), seed=21, solid=False)
+    cap = cloud(day.sun, (300, 230, 130), seed=21, voxel=2.6, solid=False)
     cap.location = (-260, 420, 395)
     again(cap, (900, 1500, 420), 1.7, veil=.2)
     again(cap, (-1900, 1900, 440), 2.1, veil=.24)
@@ -351,7 +351,7 @@ def bank(seconds: float) -> Pose:
     isle = Island(day, visibility=HAZE)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    cap = cloud(day.sun, (300, 230, 130), seed=21, solid=False)
+    cap = cloud(day.sun, (300, 230, 130), seed=21, voxel=2.6, solid=False)
     cap.location = (-260, 460, 380)
     again(cap, (1900, -1500, 480), 1.8, veil=.16)
     again(cap, (900, -3200, 470), 2.0, veil=.22)

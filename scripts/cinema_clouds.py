@@ -109,6 +109,10 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
             out[2] = abs(out[2]) * .8
             out /= np.linalg.norm(out)
             puffs.append((centre + out * radius * .85, radius * rng.uniform(.28, .48)))
+    # Draw the heap in until every ball, with the noise that swells it, clears the walls of the grid.
+    swell = min(size[:2]) * .075 + 8
+    spare = min(1., *((size[k] * (1 if k == 2 else .5) - swell) / max(abs(c[k]) + r for c, r in puffs) for k in range(3)))
+    puffs = [(c * spare, r * spare) for c, r in puffs]
     field = np.full(shape, -1e3, np.float32)
     for centre, radius in puffs:
         reach = radius + 14
@@ -137,9 +141,10 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
     if ragged:
         torn = np.clip(.62 + .5 * _noise(shape, voxel, 11, rng) + .35 * _noise(shape, voxel, 5, rng), 0, 1)
         solid *= torn + (1 - torn) * np.clip(field / edge - .6, 0, 1)
-    for axis in range(3):  # No density may touch the walls of the grid.
-        ramp = np.minimum(np.arange(shape[axis]), np.arange(shape[axis])[::-1])
-        solid *= np.clip((ramp - 1) / 5, 0, 1).reshape([-1 if k == axis else 1 for k in range(3)])
+    for axis, line in enumerate((x, y, z)):  # What still reaches the walls thins out over the last metres.
+        gap = np.minimum(line - line.min(), line.max() - line) if axis < 2 else line.max() - line
+        fade = np.clip((gap - voxel) / (.07 * size[axis]), 0, 1)
+        solid *= fade * fade * (3 - 2 * fade)
     return solid.astype(np.float32)
 
 
@@ -150,7 +155,7 @@ def _glow(depth: Array, open_sky: Array, ahead: float, beam: Color, sky: Color, 
     for _ in range(4):  # Each order of scattering is weaker, travels further and forgets its direction.
         lobe = (1 - focus**2) * (1 + focus**2 - 2 * focus * ahead) ** -1.5
         light += gain * lobe * np.exp(-fade * depth)
-        gain, fade, focus = gain * .62, fade * .34, focus * .5
+        gain, fade, focus = gain * .58, fade * .40, focus * .5
     rise = np.clip(.35 + .7 * np.linspace(0, 1, depth.shape[2]), 0, 1)[None, None, :, None]
     dome = np.array(below) * (1 - rise) + np.array(sky) * rise
     return (light[..., None] * np.array(beam) + open_sky[..., None] * dome).astype(np.float32)
@@ -175,8 +180,8 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
           view: tuple[float, float, float] = (0, 1, 0), thickness: float = .085, ragged: float = .5,
-          body: float = 1., beam: Color = (1.15, .98, .74),
-          sky: Color = (.30, .40, .55), below: Color = (.15, .20, .26), haze: Color = (.55, .66, .78),
+          body: float = 1., beam: Color = (1.22, 1.10, .93),
+          sky: Color = (.27, .37, .52), below: Color = (.13, .18, .24), haze: Color = (.55, .66, .78),
           solid: bool = True) -> bpy.types.Object:
     """Bake one cumulus. thickness is extinction per metre and ragged 0..1 tears the edge.
 
