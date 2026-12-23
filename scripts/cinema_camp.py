@@ -191,7 +191,7 @@ def abcamper() -> Pose:
     seconds = duration("abcamper")
     sky = look.sky("trade", azimuth=radians(236))
     cam: Any = look.camera(40, 4.5)
-    # The fullest scene of all needs 6 GB at the renderer's own settings. These two cost a few seconds a frame.
+    # The whole island and its people are always loaded. These two keep a frame under 4 GB and cost a few seconds each.
     scene: Any = bpy.context.scene
     scene.render.use_persistent_data = False
     scene.cycles.debug_use_compact_bvh = True
