@@ -215,7 +215,9 @@ def breakers() -> tuple[Surf, Spray]:
             late = times - when
             now = (late > 0) & (late < .5)
             wide = 3.2 * (2 * dice[:, 0] - 1)
-            height = up * (1 - .5 * (wide / 3.2)**2) * (1 - 1.1 * late) * (.25 + .75 * dice[:, 1]**.6)
+            # The face of the rock splits the water into jets of different height.
+            jets = .55 + .45 * np.sin(2.9 * wide + 7 * when) * np.sin(1.3 * wide + 3 * when)
+            height = up * jets * (1 - .35 * (wide / 3.2)**2) * (1 - 1.1 * late) * (.15 + .85 * dice[:, 1]**.8)
             here = np.stack((x + wide + 3 * late * np.sign(wide), y + .8 * (dice[:, 2] - .5), np.full(len(times), .3)), -1)
             throw = np.stack((1.1 * wide + 2.2 * (dice[:, 3] - .5), -2.4 * dice[:, 4], height), -1)
             start, speed = np.where(now[:, None], here, start), np.where(now[:, None], throw, speed)
