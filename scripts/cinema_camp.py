@@ -376,7 +376,7 @@ def abcamper() -> Pose:
         look.aim(cam, target+away*distance+drift, target, focus=face if travel < .3 else None, focal=40-6*travel)
         cam.data.dof.aperture_fstop = 4.5+6*travel
         # The camera starts in the shade of trees and ends over bright sand.
-        look.grade(.28-.43*travel)
+        look.grade(.36-.51*travel)
         act(q)
         garden.sway(q*seconds)
         sea.pose(q*seconds)
