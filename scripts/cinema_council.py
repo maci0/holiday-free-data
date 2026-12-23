@@ -22,6 +22,7 @@ from cinema_staging import (
     ease,
     fit_hands,
     idle,
+    lighten,
     pulse,
     rest_hand,
 )
@@ -240,11 +241,12 @@ def councillors() -> Any:
     clothes = (("#6d8068", "#b9ab8b", "#d8cfba", "#5a3a22"), ("#8db3a8", "#b8a884", "#24475a", "#4a2c1a"),
                ("#4c6d8f", "#a99c83", "#6b1f22", "#3a2114"), ("#7c2f3c", "#33384a", "#c9b27a", "#2a1a12"))
     for who, (jacket, slacks, tie, leather) in zip(cast[1:], clothes, strict=True):
-        wardrobe.dress(who, "suit", {"jacket": jacket, "trousers": slacks, "shirtfront_tie": {"main": "#ece9df", "second": tie}},
+        suit = wardrobe.dress(who, "suit", {"jacket": jacket, "trousers": slacks, "shirtfront_tie": {"main": "#ece9df", "second": tie}},
                        fabrics={"jacket": "linen", "trousers": "linen"})
+        lighten(suit)
         wardrobe.shoes(who, "lace", leather)
-    for who, style, colour in zip(cast, ("crew", "bob", "crew", "fringe", "bun"), ("salt", "auburn", "black", "grey", "dark"), strict=True):
-        wardrobe.hair(who, style, colour)
+    for who, style, colour in zip(cast, ("crew", "bob", "crew", "fringe", "tied"), ("salt", "auburn", "black", "grey", "dark"), strict=True):
+        wardrobe.hair(who, style, colour, strands=1. if who is cast[0] else .4)
     wardrobe.beard(cast[0], "beard", "salt")
     wardrobe.beard(cast[3], "moustache", "grey")
     for who in cast:
@@ -430,7 +432,7 @@ def councillors() -> Any:
 
 def council() -> Any:
     day = sky("trade", azimuth=radians(-158))
-    grade(exposure=.25)
+    grade(exposure=.6)
     lens()
     garden = Garden(seed=41, wind=3.6, heading=.6)
     garden.ground((36, 30), height=land, surface="sand", center=(0, 6), cells=360)

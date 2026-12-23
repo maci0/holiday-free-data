@@ -156,6 +156,14 @@ def _lay(who: Any, side: str, wrist: Vector, palm: Vector, fingers: Vector, elbo
     who.hand(side, "relaxed", .18 * blend)
 
 
+def lighten(clothes: dict[str, Any]) -> None:
+    """Skip the last subdivision of what `dress` returned. Its meshes already have 8 mm faces, enough from 4 m away."""
+    for garment in clothes.values():
+        for modifier in garment.obj.modifiers:
+            if modifier.type == "SUBSURF":
+                modifier.show_render = False
+
+
 def fit_hands(who: Any) -> None:
     """Measure the resting hands of a person. Call it in setup, before `rest_hand` is used in pose()."""
     spot = Mark(0, 0)
