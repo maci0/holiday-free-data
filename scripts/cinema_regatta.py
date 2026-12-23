@@ -430,9 +430,17 @@ def _championship() -> Callable[[float], None]:
         return shelf + .30 * grain(x, y, 26, 6) * np.clip(out / 20, 0, 1)
 
     def floor(x: Array, y: Array) -> Array:
-        reef = smooth(.35, 1.0, grain(x, y, 15, 3) + .35 * grain(x, y, 4, 7)) * smooth(5, 16, seaward(x, y))
-        reef = reef[:, None]
-        return (1 - reef) * np.array(TROPICAL.floor) + reef * np.array((.085, .095, .060))
+        # Rows far from the camera are too coarse for the small patches, which would flicker there.
+        eye = cam.location
+        fine = smooth(60, 22, np.hypot(x - eye.x, y - eye.y))
+        tufts = fine * grain(x, y, 1.6, 11)
+        bed = grain(x, y, 15, 3) + .35 * grain(x, y, 4, 7) + .22 * tufts
+        # Seagrass thins out over a few metres, and sand shows between the plants even in the middle of a bed.
+        cover = smooth(-.15, 1.5, bed) * (.80 + .14 * np.clip(tufts, -1.5, 1.2)) * smooth(5, 16, seaward(x, y))
+        sand = 1 + .07 * grain(x, y, 7, 5) + .06 * fine * grain(x, y, 2.2, 13)
+        grass = 1 + .30 * fine * grain(x, y, .9, 14) + .16 * grain(x, y, 6, 15)
+        cover, sand, grass = (v[:, None] for v in (cover, sand, np.clip(grass, .4, 1.8)))
+        return (1 - cover) * sand * np.array(TROPICAL.floor) + cover * grass * np.array((.085, .095, .060))
 
     surf = Surf(depth, (-150, 5, 190, 96), height=.45, period=5.5, heading=pi / 2 - .1)
     racers = [
@@ -441,6 +449,8 @@ def _championship() -> Callable[[float], None]:
         Racer("emeka", ("sky", "white"), _line(-9.2, 9.4, 9.7, -.35, 2.6, 4), style=("buzz", "black"), suit="#d49a2a", seed=3, near=False),
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
+    for racer in racers:
+        racer.wake.ragged = .8
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
                    depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=540, rows=520, effects=[surf, *(racer.wake for racer in racers)])
     # Waves move four pixels at most while the shutter is open, and their blur costs 200 MB.

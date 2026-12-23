@@ -834,13 +834,14 @@ class Sea:
                  visibility: float | None = 30_000., haze_color: RGB | None = None,
                  sun: Vector | Sequence[float] | None = None, effects: Sequence[Effect] = (),
                  floor: Callable[[Field, Field], Field] | None = None, clear: float = 0., blur: float = 1.,
-                 streaks: bool = False, material: bpy.types.Material | None = None, name: str = "Sea") -> None:
+                 streaks: bool = False, ripples: float = 1., material: bpy.types.Material | None = None, name: str = "Sea") -> None:
         """`reach` is how far away single waves still matter. Where land closes the view, give the distance to it, or
         the shore gets few of the grid's rows. floor(x, y) gives the bottom colour as N by 3 linear RGB. Water
         within `clear` metres of the camera is transparent, and then needs a real bottom whose materials went
         through `submerge`. blur is the share of the waves too small to draw that softens the mirror instead. At a
         glancing angle Cycles turns that into a dull, dark surface, so a long lens at sunset wants almost none.
         streaks breaks each whitecap into thin lines along the wind. From a boat a whole one is a flat white patch.
+        ripples scales the slope of the waves that only the shader draws. Less of them leaves broader, calmer facets.
         """
         self.ocean, self.water, self.depth, self.level = ocean, water, depth, level
         self.reach, self.fan = reach, Fan(rows, columns)
@@ -848,7 +849,7 @@ class Sea:
         self.coverage = 3.84e-6 * ocean.wind**3.41 * foam
         self.sun = Vector(sun).normalized() if sun is not None else None
         self.effects, self.floor, self.clear, self.blur = list(effects), floor, clear, blur
-        self.streaks = streaks
+        self.streaks, self.ripples = streaks, ripples
         self.foamy = foam > 0 or bool(effects)
         self.material = material or sea_material(f"{name} water", visibility=visibility, haze_color=haze_color,
                                                  foam=self.foamy, clear=clear > 0, ripples=ocean.heading)
@@ -995,7 +996,7 @@ class Sea:
         _attribute(mesh, "water_rough", "FLOAT", np.clip(self.blur * unresolved, 2e-4 * self.blur, .2)**.25)
         if self.clock:
             self.clock.outputs[0].default_value = seconds
-            ripple = np.sqrt(np.maximum(ripple, 0))
+            ripple = self.ripples * np.sqrt(np.maximum(ripple, 0))
             _attribute(mesh, "water_ripple", "FLOAT_VECTOR", ripple[:, :3])
             _attribute(mesh, "water_chop", "FLOAT_VECTOR", ripple[:, 3:])
         if self.foamy or self.clock:
@@ -1263,10 +1264,13 @@ class Wake:
 
     Pass it in a Sea's `effects`. width is the wetted width in metres. A planing board leaves a narrow bright
     track; spread, the half-angle of the diverging waves in radians, is about .19 for it and .34 for a slow boat.
+    ragged, 0 to 1, frays the edges of the track into tongues and gaps, more so the older the foam is.
     """
 
     def __init__(self, path: Callable[[float], tuple[float, float]], *, width: float = .45, rise: float = .05,
-                 spread: float = .19, foam: float = 1., life: float = 5., start: float = -1e9, seed: int = 1) -> None:
+                 spread: float = .19, foam: float = 1., life: float = 5., start: float = -1e9, ragged: float = 0.,
+                 seed: int = 1) -> None:
+        self.ragged = ragged
         self.path, self.width, self.rise, self.spread = path, width, rise, spread
         self.foam, self.life, self.start, self.seed = foam, life, start, seed
 
@@ -1311,9 +1315,16 @@ class Wake:
         grow = smooth(0, 2 * width, behind)
         lift[near] = self.rise * (trough + .55 * crest * grow * fade + .08 * inside * fade * fine)
         band = width * (.62 + .10 * np.sqrt(behind / width))
-        track_foam = smooth(1.25 * band, .55 * band, best + .16 * width * noise)
+        edge = .16 * width * noise
+        if self.ragged:
+            tongues = grain(px, py, 2.4, 3 + self.seed % 5)
+            edge += self.ragged * band * smooth(-.2, 1.6, age) * (.34 * tongues + .20 * grain(px, py, .7, 9))
+        track_foam = smooth(1.25 * band, .55 * band, best + edge)
         froth = track_foam * (.85 * np.exp(-age / .55) + .50 * np.exp(-age / (.42 * self.life))) * (1 + .30 * fine + .22 * noise)
-        froth = np.maximum(froth, .55 * grow * np.exp(-age / .7) * np.exp(-((best - arm) / (.45 * width))**2))
+        shoulder = .55 * grow * np.exp(-age / .7) * np.exp(-((best - arm) / (.45 * width))**2)
+        if self.ragged:
+            shoulder *= 1 - self.ragged * smooth(-.5, .7, tongues)
+        froth = np.maximum(froth, shoulder)
         # The hull itself hides the start of the track.
         foam[near] = np.clip(froth * self.foam, 0, 1) * smooth(self.life, .7 * self.life, age)
         air[near] = np.clip(.9 * track_foam * np.exp(-age / 2.4), 0, 1)
@@ -1806,7 +1817,9 @@ class DuskSky:
     `sun` is the direction to the disc. Set the disc height with `aim(height)` in radians, measured at the
     centre of the sun; the horizon lies near -0.001 for an eye three metres up. photo dims the photograph against
     the glow, which is given as the brightness of its core, that of its skirt, and the skirt's width in radians.
-    tint colours the glow and the light it lays on the water, and disc is the brightness of the sun itself.
+    tint colours the glow and the light it lays on the water, and disc is the brightness of the sun itself. fire gives
+    the colour of the disc at the horizon and a degree above it. mirror brightens and warms the sky from ten degrees up
+    where only the water shows it, for near waves whose steep faces would mirror a sky as good as black.
     """
 
     RADIUS = .00465
@@ -1814,7 +1827,8 @@ class DuskSky:
     def __init__(self, height: float, azimuth: float, *, strength: float = .45, power: float = 4.5,
                  warmth: float = 1., drift: float = 0., photo: float = 1.,
                  glow: tuple[float, float, float] = (2.6, 1.1, .10), tint: RGB = (1., .44, .115),
-                 disc: float = 30.) -> None:
+                 disc: float = 30., fire: tuple[RGB, RGB] = ((1., .34, .07), (1., .60, .20)),
+                 mirror: float = 1.) -> None:
         self.azimuth, self.tint = azimuth, tint
         world = bpy.data.worlds.new("Dusk")
         bpy.context.scene.world = world
@@ -1852,6 +1866,10 @@ class DuskSky:
         if photo != 1:
             color = graph.mix(1, color, (photo, .88 * photo, .85 * photo), "MULTIPLY")
 
+        if mirror != 1:
+            seen = graph.math("MULTIPLY", graph.node("ShaderNodeLightPath").outputs["Is Glossy Ray"], graph.ramp(up, .17, .70))
+            color = graph.mix(seen, color, graph.mix(1, color, (mirror, .80 * mirror, .62 * mirror), "MULTIPLY"))
+
         # Scattered light round the disc fades as the disc goes down.
         self._low = graph.node("ShaderNodeValue")
         self._low.outputs[0].default_value = height
@@ -1882,13 +1900,13 @@ class DuskSky:
         limb = graph.math("SUBTRACT", 1, graph.math("MULTIPLY", .45, graph.math("POWER", edge, 4)))
         clear = graph.ramp(up, -.002, .02, .22, 1.)
         path = graph.node("ShaderNodeLightPath").outputs["Is Camera Ray"]
-        fire = graph.node("ShaderNodeEmission")
-        graph.feed(fire, Color=graph.mix(graph.ramp(up, -.002, .018), (1, .34, .07), (1, .60, .20)),
+        burning = graph.node("ShaderNodeEmission")
+        graph.feed(burning, Color=graph.mix(graph.ramp(up, -.002, .018), *fire),
                    Strength=graph.math("MULTIPLY", graph.math("MULTIPLY", shape, limb),
                                        graph.math("MULTIPLY", clear, graph.math("MULTIPLY", path, disc))))
         both = graph.node("ShaderNodeAddShader")
         graph.link(sky.outputs[0], both.inputs[0])
-        graph.link(fire.outputs[0], both.inputs[1])
+        graph.link(burning.outputs[0], both.inputs[1])
         graph.link(both.outputs[0], graph.node("ShaderNodeOutputWorld").inputs[0])
         lamp = bpy.data.lights.new("Low sun", "SUN")
         lamp.angle, lamp.color = 2 * self.RADIUS, (1, .40, .11)
