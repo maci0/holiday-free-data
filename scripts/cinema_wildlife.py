@@ -578,10 +578,11 @@ def piranhas() -> Pose:
     greens = [thing for thing in bpy.data.objects if "Instances" in thing.modifiers]
 
     # The prankster walks in along y = .95 and stops with his toes at the coping.
-    prank = people.person("victor", eyes="blue", detail=1, skin="toigo_light_skin_male_freckles", age=.45, hair=(.16, .055, .018))
+    prank = people.person("victor", eyes="blue", brow="bushy", detail=1, skin="middleage_caucasian_male", age=.7, hair=(.05, .03, .018))
     _bare_thighs(prank, dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})["swimshorts"], .24)
-    hair(prank, "messy", "sandy", strands=.5)
-    beard(prank, "beard", "sandy", length=.012)
+    # Melanin, redness and share of white strands. A lighter beard takes the tone of the skin at this distance.
+    hair(prank, "swept", (.76, .45, .10), strands=.5)
+    beard(prank, "beard", (.80, .45, .14), length=.018)
     west = people.facing(-1, 0)
 
     def arrive(distance: float) -> tuple[float, float, float]:
