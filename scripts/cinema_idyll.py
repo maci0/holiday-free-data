@@ -413,15 +413,15 @@ def porch() -> Pose:
     interiors.prop("side_table_tall_01", at=(-.72, 1.42, 0), size=.80)
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
-    reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
+    # Tanned: his face is turned into the low sun, where paler skin loses its features.
+    reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40), tone=.44, tint=(1., .97, .92))
     wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"}, tuck=True,
                    colours={"shirt": {"main": "#ab9e7c", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
-    grizzled = (.30, 0., .80)  # melanin, redness and the share of white hairs
-    wardrobe.hair(reader, "side_part", grizzled, under=.74)
+    wardrobe.hair(reader, "side_part", "white", under=.74)
     for seed in (3, 5, 9):  # pale hair lets the skin through in sunlight unless it is dense
-        wardrobe.beard(reader, "beard", grizzled, length=.030, seed=seed)
+        wardrobe.beard(reader, "beard", "white", length=.030, seed=seed)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
