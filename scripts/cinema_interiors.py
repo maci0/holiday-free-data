@@ -47,7 +47,7 @@ _TILE: dict[str, tuple[float, bool]] = {
     "herringbone_parquet": (3.4, False), "painted_plaster_wall": (2., False), "velour_velvet": (.28, False),
     "rough_linen": (.27, False), "dirty_carpet": (.6, False), "brown_leather": (.4, False),
     "quatrefoil_jacquard_fabric": (.28, False), "rock_boulder_dry": (1.8, False),
-    "worn_rock_natural_01": (2., False), "rock_face_03": (2.7, False),
+    "worn_rock_natural_01": (2., False),
     "Marble006": (1.6, False), "Marble009": (1.6, False), "Marble014": (1.6, False),
 }
 
@@ -1025,10 +1025,12 @@ class Door:
             lever.rotation_euler.y = self.hand * .62 * amount
 
     def grip(self) -> Vector:
-        """World position of the outside lever's middle, for a hand to reach."""
-        layer: Any = bpy.context.view_layer
-        layer.update()
-        return self.levers[0].matrix_world @ Vector((-self.hand * .062, -.052, 0))
+        """World position of the outside lever's middle, for a hand to reach. Safe inside pose()."""
+        # matrix_world is stale until the scene updates, and updating it from a frame handler can crash.
+        spot, part = Vector((-self.hand * .062, -.052, 0)), self.levers[0]
+        while part:
+            spot, part = part.matrix_parent_inverse @ part.matrix_basis @ spot, part.parent
+        return spot
 
 
 def _lever(parent: Any, x: float, y: float, z: float, hand: int, back: bool) -> Any:

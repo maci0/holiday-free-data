@@ -3,6 +3,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass
 from math import cos, pi, sin, tau
+from typing import Any
 
 import bpy
 import numpy as np
@@ -37,6 +38,7 @@ from fauna_core import (
     surface,
     sweep,
     unit,
+    vec,
     wire,
 )
 from mathutils import Matrix, Vector
@@ -76,11 +78,11 @@ class Plan:
     stand: float
 
 
-def rgb(color: tuple[float, float, float], like: Array) -> Array:
+def rgb(color: Any, like: Array) -> Array:
     return np.broadcast_to(np.asarray(color, float), (*like.shape, 3)).copy()
 
 
-def lay(base: Array, color: tuple[float, float, float], mask: Array) -> Array:
+def lay(base: Array, color: Any, mask: Array) -> Array:
     return base+(np.asarray(color)-base)*np.clip(mask, 0, 1)[..., None]
 
 
@@ -494,13 +496,13 @@ class Bird:
                     ahead, down = Vector((-1, 0, .10)).normalized(), Vector((.15, 0, -1)).normalized()
                 joints = [Vector(p)*size for p in (hip, ankle, foot)]
                 parts = [limb([joints[0], joints[1]], [.012*size, .0052*size], count=10), limb([joints[1], joints[2]], [.0046*size, shank*size], count=16)]
-                aside = ahead.cross(down)*side
+                aside: Any = ahead.cross(down)*side
                 tips = []
                 reach = .052*size
                 for angle, share in ((-.42, .92), (0., 1.05), (.44, .84)):
-                    ray = (ahead*cos(angle)+aside*sin(angle)).normalized()
+                    ray = vec(ahead*cos(angle)+aside*sin(angle)).normalized()
                     if not stand:
-                        ray = (ahead*cos(angle*.35)+aside*sin(angle*.35)).normalized()
+                        ray = vec(ahead*cos(angle*.35)+aside*sin(angle*.35)).normalized()
                     knuckle = joints[2]+ray*reach*share*.5+(-down)*.0025*size
                     end = joints[2]+ray*reach*share
                     parts.append(limb([joints[2], knuckle, end], [shank*size, toe*size, toe*.75*size], count=12, sides=10, up=(0, 0, 1)))
@@ -514,7 +516,7 @@ class Bird:
                         for i, a in enumerate(np.linspace(.05, 1, 7)):
                             for j, b in enumerate(np.linspace(0, 1, 7)):
                                 pull = 1-.16*sin(pi*b)*a
-                                grid[i, j] = joints[2]+((tips[first]-joints[2])*(1-b)+(tips[second]-joints[2])*b)*a*pull
+                                grid[i, j] = vec(joints[2]+((tips[first]-joints[2])*(1-b)+(tips[second]-joints[2])*b)*a*pull)[:]
                         parts.append(sheet(grid))
                 build("Leg and foot", join(parts), [mat], parent=group)
 

@@ -32,7 +32,7 @@ from typing import cast
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from wardrobe_cloth import Colour, material
@@ -78,7 +78,10 @@ OUTFITS: dict[str, tuple[str, ...]] = {
     "blouse_skirt": ("blouse", "skirt"),
     "blouse_slacks": ("ladyshirt", "slacks"),
 }
-_ARMS = {"hang": (.16, -.02, -1.), "front": (.12, -1., -.12), "high": (.25, -.55, .8), "side": (1., -.12, -.12)}
+# Where each simulated arm pose sits: upper arm direction on the torso (x outward) and elbow bend in radians.
+_ARMS = {"hang": ((.16, -.02, -1.), .25), "elbow": ((.20, -.22, -1.), 1.85), "face": ((.14, -.62, -.78), 2.2),
+         "front": ((.12, -1., -.12), .35), "high": ((.25, -.55, .8), .6), "side": ((1., -.12, -.12), .3),
+         "fold": ((.93, -.30, .02), 2.1)}
 _LEGS = {"stand": (0., .04), "fwd": (.48, .12), "back": (-.32, .42), "sit": (1.45, 1.45), "squat": (1.9, 2.1)}
 
 
@@ -202,23 +205,22 @@ def _folds(obj: bpy.types.Object, rest: Array, data) -> dict[str, bpy.types.Shap
     return keys
 
 
-def _turn(rig: bpy.types.Object, bone: str) -> Matrix:
-    """Rotation of a bone away from its rest direction, in rig space."""
-    pose = rig.pose.bones[bone]
-    return (pose.matrix @ pose.bone.matrix_local.inverted()).to_3x3()
+def _angles(person, side: str) -> tuple[Vector, float, float, float]:
+    """Upper arm direction on the torso, elbow bend, hip bend and knee bend, in radians.
 
-
-def _angles(rig: bpy.types.Object, side: str) -> tuple[Vector, float, float, float]:
-    """Upper arm direction on the torso, elbow bend, hip bend and knee bend, in radians."""
-    rest = rig.data.bones
+    `person.matrix` is current as soon as `update` ran. The evaluated rig still holds the previous frame then.
+    """
+    rest = person.rig.data.bones
     spot = lambda name: rest[f"{name}.{side}"].head_local
-    chest, pelvis = _turn(rig, "spine01"), _turn(rig, "root")
-    upper = _turn(rig, f"upperarm02.{side}") @ (spot("lowerarm01") - spot("upperarm01"))
-    lower = _turn(rig, f"lowerarm01.{side}") @ (spot("wrist") - spot("lowerarm01"))
-    thigh = pelvis.inverted() @ _turn(rig, f"upperleg02.{side}") @ (spot("lowerleg01") - spot("upperleg01"))
+    turn = lambda name: person.matrix(name).to_3x3()
+    chest, pelvis = turn("spine01"), turn("root")
+    upper = turn(f"upperarm02.{side}") @ (spot("lowerarm01") - spot("upperarm01"))
+    lower = turn(f"lowerarm01.{side}") @ (spot("wrist") - spot("lowerarm01"))
     before = spot("lowerleg01") - spot("upperleg01")
-    shin = _turn(rig, f"lowerleg01.{side}") @ (spot("foot") - spot("lowerleg01"))
-    bend = (_turn(rig, f"upperleg02.{side}") @ before).angle(shin) - before.angle(spot("foot") - spot("lowerleg01"))
+    knee = turn(f"upperleg02.{side}") @ before
+    thigh = pelvis.inverted() @ knee
+    shin = turn(f"lowerleg01.{side}") @ (spot("foot") - spot("lowerleg01"))
+    bend = knee.angle(shin) - before.angle(spot("foot") - spot("lowerleg01"))
     arm = (chest.inverted() @ upper).normalized()
     if side == "R":
         arm.x = -arm.x
@@ -236,9 +238,9 @@ def _fold(person, made: Garment) -> None:
     if not made.keys:
         return
     for side in "LR":
-        arm, elbow, hip, knee = _angles(person.rig, side)
-        value = _shares({key: arm.angle(Vector(aim)) for key, aim in _ARMS.items()})
-        value["elbow"] = min(1.3, max(0., (elbow - .25) / 1.6)) * (1 - .35 * value["high"])
+        arm, elbow, hip, knee = _angles(person, side)
+        arms = {key: at for key, at in _ARMS.items() if key == "hang" or f"{key}.{side}" in made.keys}
+        value = _shares({key: (arm.angle(Vector(aim))**2 + (.6 * (elbow - bend))**2)**.5 for key, (aim, bend) in arms.items()})
         legs = {key: at for key, at in _LEGS.items() if key == "stand" or f"{key}.{side}" in made.keys}
         value |= _shares({key: ((hip - at[0])**2 + (.7 * (knee - at[1]))**2) ** .5 for key, at in legs.items()})
         for key, share in value.items():
@@ -272,6 +274,9 @@ def _cover(person, objects: list[bpy.types.Object], names: Iterable[str]) -> Non
         np.add.at(normal, faces[:, k], cross)
     normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
     hidden = np.zeros(len(base), bool)
+    # Skin stays visible 17 cm up a sleeve, because raised arms let it slide down.
+    joints = person.rig.data.bones
+    sleeved = np.abs(base[:, 0]) > abs(joints["lowerarm01.L"].head_local.x) * .9
     for obj, name in zip(objects, names):
         size = int(np.load(ART / f"wardrobe/{name}.npz")["shell"][1])
         co = np.empty(len(obj.data.vertices) * 3, np.float32)
@@ -289,6 +294,6 @@ def _cover(person, objects: list[bpy.types.Object], names: Iterable[str]) -> Non
         reach = .30 if name in {"coat", "dress", "skirt"} else .12
         for i in np.flatnonzero(~hidden):
             hit = tree.ray_cast(Vector(base[i] - normal[i] * .004), Vector(normal[i]), reach)[0]
-            if hit is not None and border.find(hit)[2] > .035:
+            if hit is not None and border.find(hit)[2] > (.17 if sleeved[i] else .035):
                 hidden[i] = True
     hide(person, np.flatnonzero(hidden))

@@ -3,6 +3,7 @@
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from math import pi, sin, tau
+from typing import Any
 
 import bpy
 import numpy as np
@@ -24,8 +25,10 @@ from fauna_core import (
     ramp,
     reshape,
     sheet,
+    shifted,
     smooth,
     spline,
+    store,
     stretch,
     surface,
     sweep,
@@ -105,7 +108,7 @@ def scale_image() -> bpy.types.Image:
             shade = np.where(top, tone[row % (cells*2), (column % cells).astype(int)], shade)
     low, high = best.min(), best.max()
     pixels = np.stack(((best-low)/(high-low), edge, shade, np.ones_like(best)), -1).astype(np.float32)
-    image = bpy.data.images.new("Fish scales", size, size, float_buffer=True, is_data=True)
+    image: Any = bpy.data.images.new("Fish scales", size, size, float_buffer=True, is_data=True)
     image.pixels.foreach_set(pixels.ravel())
     image.pack()
     return image
@@ -135,7 +138,7 @@ def scaly(name: str, size: float, *, metal: float, rough: float, relief: float =
     wire(tree, calc(tree, "MULTIPLY", calc(tree, "ADD", .55, calc(tree, "MULTIPLY", parts.outputs[2], .6)), metal), shader, "Metallic")
     wire(tree, calc(tree, "ADD", rough-.06, calc(tree, "MULTIPLY", parts.outputs[2], .16)), shader, "Roughness")
     height = calc(tree, "ADD", calc(tree, "MULTIPLY", parts.outputs[0], covered), calc(tree, "MULTIPLY", blotch, .25))
-    bump(tree, shader, height, size*.12*relief, .8)
+    bump(tree, shader, height, size*.20*relief, 1.)
     return mat
 
 
@@ -207,7 +210,7 @@ class Swimmer:
             at = np.array([rest.translation])
             tip = at+np.array([[self.length*.01, 0, 0]])
             a, b = self.bend(np.concatenate((at, tip)), phase, power, turn)
-            obj.matrix_basis = Matrix.Translation(a) @ Matrix.Rotation(np.arctan2(b[1]-a[1], b[0]-a[0]), 4, "Z") @ rest.to_3x3().to_4x4()
+            obj.matrix_basis = shifted(a) @ Matrix.Rotation(np.arctan2(b[1]-a[1], b[0]-a[0]), 4, "Z") @ rest.to_3x3().to_4x4()
 
 
 @dataclass(frozen=True)
@@ -339,7 +342,7 @@ class Fish(Swimmer):
         skin = bpy.data.materials.get(f"{plan.name} scales") or scaly(f"{plan.name} scales", plan.scale, metal=plan.metal, rough=.30, speckle=.65 if plan.teeth else 0.)
         bare = smooth(gill_x+gill_r*.10, gill_x+gill_r*.30, x)
         flank = build(plan.name, body, [skin], parent=self.root, tint=paint)
-        flank.data.attributes.new("bare", "FLOAT", "POINT").data.foreach_set("value", bare.astype(np.float32))
+        store(flank.data, "bare", "FLOAT", "POINT", "value", bare)
         self.add(flank, points, self._breathe)
         for fin, (base, tips, rays) in (("dorsal", plan.dorsal), ("anal", plan.anal), ("caudal", plan.caudal)):
             self._fin(fin, rayed(base, tips, rays), rays)
@@ -478,7 +481,7 @@ class Shark(Swimmer):
 
     @staticmethod
     def _tint(name: str, points: Array, uv: Array) -> Array:
-        x, y, z = points.T
+        x, _, z = points.T
         back, belly = (.090, .098, .100), (.60, .60, .56)
         line = -.018+.018*np.sin(x*7.5+.5)+.008*np.sin(x*21)-.05*smooth(.8, 1.1, x)*0
         color = over(tone(belly, x), back, smooth(line-.030, line+.030, z))
