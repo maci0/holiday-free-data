@@ -7,9 +7,9 @@ from typing import cast
 import bmesh
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
-from wardrobe_cloth import Colour, Graph, cloth, horn, metal, rgb, shearling
+from wardrobe_cloth import Colour, Graph, cloth, dyed_sheen, horn, metal, rgb, shearling
 from wardrobe_hair import ART, follow, step
 from wardrobe_hair import _layout as head_layout
 
@@ -90,16 +90,23 @@ def _ring(base: Array, front: float, back: float, hair: float, count: int) -> tu
 
 def hat(person, kind: str = "fedora", colour: Colour | None = None, ribbon: Colour | None = None, *, tilt: float = 0.,
         push: float = 0., hair: float = .006) -> bpy.types.Object:
-    """Fedora, homburg, boater, straw, sunhat or cap on the head bone.
+    """Hat on the head bone: a key of HATS, or cap (tweed), sport, captain, sweatband.
 
     `tilt` leans it to the person's left and `push` back, in radians. `hair` is the thickness of hair under it.
     """
     if kind == "cap":
         return _cap(person, colour or "#6b6250", tilt, push, hair)
+    if kind == "sport":
+        return _sport(person, colour or "#e8e6df", tilt, push, hair)
+    if kind == "captain":
+        return _captain(person, colour or "#eceae3", ribbon or "#15161a", tilt, push, hair)
+    if kind == "sweatband":
+        return _hoop(person, "Sweatband", .745, .62, hair, [(-.001, 0.), (.004, .002), (.0062, .012), (.0062, .030), (.004, .041), (-.001, .043)],
+                     cloth("knit", colour or "#e9e7e0", rib=True))
     look = HATS[kind]
     base = np.asarray(person.base, float)[:13380]
     count = 96
-    radius, centre, level = _ring(base, .80, .66, hair, count)
+    radius, centre, level = _ring(base, .735, .575, hair, count)
     angle = np.linspace(0, tau, count, endpoint=False)
     aim = np.stack((np.sin(angle), -np.cos(angle), np.zeros(count)), 1)
     number = lambda key: float(look.get(key, 0.))
@@ -150,7 +157,6 @@ def hat(person, kind: str = "fedora", colour: Colour | None = None, ribbon: Colo
 
 
 def _lean(obj: bpy.types.Object, pivot: Vector, tilt: float, push: float) -> None:
-    from mathutils import Matrix
     turn = Matrix.Translation(pivot) @ Matrix.Rotation(tilt, 4, "Y") @ Matrix.Rotation(-push, 4, "X") @ Matrix.Translation(-pivot)
     obj.data.transform(turn)
 
@@ -172,7 +178,7 @@ def _band(radius: Array, centre: Array, level: Array, aim: Array, angle: Array, 
     spot = count // 4
     u, v = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(-1, 1, 7))
     where = angle[spot] + u.ravel() * .30
-    ring = np.interp(where, angle, radius) + .0045 + .0040 * np.maximum(np.abs(np.sin(u.ravel() * pi)), 1e-6)**.8 * (1 - v.ravel()**4)
+    ring = np.interp(where, angle, radius) + .0045 + .0040 * np.exp(.8 * np.log(np.maximum(np.abs(np.sin(u.ravel() * pi)), 1e-6))) * (1 - v.ravel()**4)
     bow = centre + np.stack((np.sin(where) * ring, -np.cos(where) * ring,
                              np.interp(where, angle, level) + .003 + wide * (.5 + .46 * v.ravel() * (.72 + .28 * np.abs(u.ravel())))), 1)
     faces = np.concatenate((faces, _grid(15, 7, False) + len(points)))
@@ -221,6 +227,147 @@ def _cap(person, colour: Colour, tilt: float, push: float, hair: float) -> bpy.t
     return obj
 
 
+def _hoop(person, name: str, front: float, back: float, hair: float, profile: list[tuple[float, float]],
+          mat: bpy.types.Material) -> bpy.types.Object:
+    """A band round the head: `profile` lists (out, up) from its lower edge in metres."""
+    base = np.asarray(person.base, float)[:13380]
+    radius, centre, level = _ring(base, front, back, hair, 96)
+    angle = np.linspace(0, tau, 96, endpoint=False)
+    aim = np.stack((np.sin(angle), -np.cos(angle), 0 * angle), 1)
+    rows = [centre + aim * (radius + out)[:, None] + np.stack((0 * angle, 0 * angle, level + up), 1) for out, up in profile]
+    uv = np.concatenate([np.stack((angle * .1, np.full(96, up)), 1) for _, up in profile])
+    obj = _mesh(name, np.concatenate(rows), _grid(96, len(rows)), [mat], uv=uv)
+    _solid(obj, 0.)
+    follow(obj, person.rig, "head")
+    return obj
+
+
+def _peak(name: str, angle: Array, radius: Array, centre: Array, level: Array, spread: float, length: float, fall: float,
+          arch: float, mat: bpy.types.Material) -> bpy.types.Object:
+    """Stiff peak over the brow. `spread` is its half width in radians, `fall` its slope and `arch` its bend in metres."""
+    u, v = np.meshgrid(np.linspace(-1, 1, 33), np.linspace(0, 1, 11))
+    side, along = u.ravel(), v.ravel()
+    where = side * spread
+    out = along * length * (1 - np.abs(side)**2.6)**.55
+    ring = np.interp(where % tau, angle, radius, period=tau) + .0015 + out
+    height = np.interp(where % tau, angle, level, period=tau) + .003 - out * fall - arch * side**2 * along
+    points = centre + np.stack((np.sin(where) * ring, -np.cos(where) * ring, height), 1)
+    obj = _mesh(name, points, _grid(33, 11, False), [mat], uv=np.stack((points[:, 0], out), 1))
+    _solid(obj, .0030)
+    return obj
+
+
+def _seat(person, parts: list[bpy.types.Object], centre: Array, level: Array, tilt: float, push: float) -> bpy.types.Object:
+    """Lean the parts together, tie them to the first one and set that on the head."""
+    pivot = Vector((0, centre[1], float(level.mean())))
+    first = parts[0]
+    for part in parts:
+        _lean(part, pivot, tilt, push)
+        follow(part, person.rig, "head")
+    for part in parts[1:]:
+        part.parent, part.parent_type = first, "OBJECT"
+        part.matrix_parent_inverse.identity()
+    first["centre"] = tuple(pivot)
+    return first
+
+
+def _sport(person, colour: Colour, tilt: float, push: float, hair: float) -> bpy.types.Object:
+    """Six-panel cotton cap with a curved peak."""
+    base = np.asarray(person.base, float)[:13380]
+    count = 96
+    radius, centre, level = _ring(base, .76, .64, hair, count)
+    angle = np.linspace(0, tau, count, endpoint=False)
+    aim = np.stack((np.sin(angle), -np.cos(angle), 0 * angle), 1)
+    top = base[:, 2].max() + hair + .010
+    rows, uv = [], []
+    for s in np.linspace(0, 1, 17):
+        share = sin(s * pi / 2)
+        r = (radius + .003 * sin(min(1., s * 3) * pi)) * max(cos(s * pi / 2), .004)**.62
+        # Six seams run to the button and draw the panels in a little.
+        r = r - .0011 * np.exp(-(((angle / tau * 6) % 1 - .5) / .06)**2) * (s < .97)
+        rows.append(centre + aim * r[:, None] + np.stack((0 * angle, 0 * angle, level + (top - level) * share), 1))
+        uv.append(np.stack((angle * .1, np.full(count, s * .15)), 1))
+    fabric = cloth("twill", colour)
+    crown = _mesh("Sport cap", np.concatenate(rows), _grid(count, len(rows)), [fabric], uv=np.concatenate(uv))
+    _solid(crown, .0014)
+    peak = _peak("Cap peak", angle, radius, centre, level, radians(56), .070, .26, .022, fabric)
+    knob, faces = _tube(np.stack([(0, centre[1], top - .001 + .0016 * k) for k in range(4)]).astype(float), .0055, .0055, False, np.array((1., 0, 0)), 14)
+    button = _mesh("Cap button", knob, faces, [fabric])
+    return _seat(person, [crown, peak, button], centre, level, tilt, push)
+
+
+def _captain(person, colour: Colour, band: Colour, tilt: float, push: float, hair: float) -> bpy.types.Object:
+    """Peaked cap: a black band, a wide white top with piping, a patent peak, a gold cord and a plain oval badge."""
+    base = np.asarray(person.base, float)[:13380]
+    count = 96
+    radius, centre, level = _ring(base, .755, .62, hair, count)
+    angle = np.linspace(0, tau, count, endpoint=False)
+    aim = np.stack((np.sin(angle), -np.cos(angle), 0 * angle), 1)
+    front = np.cos(angle) * .5 + .5
+    rows, uv, slots = [], [], []
+    # (out, up at the back, up at the front, slot) from the lower edge of the band to the middle of the top.
+    outline = [(0., 0., 0., 0), (.0016, .001, .001, 0), (.0022, .020, .022, 0), (.0016, .038, .044, 0), (.0030, .040, .047, 1),
+               (.016, .046, .062, 1), (.031, .052, .078, 1), (.0375, .056, .085, 1), (.0395, .059, .0885, 1), (.0375, .062, .0905, 1)]
+    for out, rear, fore, slot in outline:
+        rows.append(centre + aim * (radius + out)[:, None] + np.stack((0 * angle, 0 * angle, level + rear + (fore - rear) * front), 1))
+        uv.append(np.stack((angle * .1, np.full(count, rear)), 1))
+        slots.append(slot)
+    edge = rows[-1]
+    middle = edge.mean(0)
+    for share in (.94, .8, .6, .4, .2, .01):
+        spot = middle + (edge - middle) * share
+        spot[:, 2] += .006 * (1 - share**2) + .0012 * np.sin(angle * 5 + share * 9) * share
+        rows.append(spot)
+        uv.append(spot[:, :2].copy())
+        slots.append(1)
+    ring = np.repeat(np.array(slots[1:]), count)
+    top = _mesh("Captain's cap", np.concatenate(rows), _grid(count, len(rows)), [cloth("wool", band), cloth("twill", colour)],
+                uv=np.concatenate(uv), slots=ring)
+    _solid(top, .0012)
+    patent = cloth("leather", "#0c0c0e").copy()
+    tree = patent.node_tree
+    assert tree is not None
+    shine = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+    shine.inputs["Coat Weight"].default_value, shine.inputs["Coat Roughness"].default_value = 1., .06
+    peak = _peak("Cap peak", angle, radius, centre, level, radians(63), .048, .62, .006, patent)
+    gold = metal("#c9a24a")
+    where = np.linspace(-radians(64), radians(64), 90)
+    at = lambda out, up: centre + np.stack((np.sin(where) * (np.interp(where % tau, angle, radius, period=tau) + out),
+                                            -np.cos(where) * (np.interp(where % tau, angle, radius, period=tau) + out),
+                                            np.interp(where % tau, angle, level, period=tau) + up), 1)
+    twist = np.arange(90) * 1.05
+    cords = []
+    for phase in (0, pi):
+        path = at(.0062, .009) + np.stack((0 * twist, 0 * twist, .0017 * np.sin(twist + phase)), 1)
+        path[:, 1] -= .0017 * np.cos(twist + phase)
+        cords.append(_tube(path, .0017, .0017, False, np.array((0, 0, 1.)), 6))
+    badge = np.array((0, centre[1] - np.interp(0, angle, radius) - .0045, level[0] + .027))
+    u, v = np.meshgrid(np.linspace(0, tau, 40, endpoint=False), np.linspace(0, 1, 7))
+    dome = badge + np.stack((np.cos(u.ravel()) * v.ravel() * .0125, -.0042 * np.sqrt(1 - .9 * v.ravel()**2),
+                             np.sin(u.ravel()) * v.ravel() * .0155), 1)
+    cords.append((dome, _grid(40, 7)))
+    start, points, faces = 0, [], []
+    for spots, quads in cords:
+        points.append(spots)
+        faces.append(quads + start)
+        start += len(spots)
+    trim = _mesh("Cap gilt", np.concatenate(points), np.concatenate(faces), [gold])
+    return _seat(person, [top, peak, trim], centre, level, tilt, push)
+
+
+def doff(obj: bpy.types.Object) -> Matrix:
+    """Free a sport or captain's cap from the head and move its origin to the middle of the band.
+
+    Returns its resting place: while worn, `obj.matrix_world = person.matrix("head") @ place`.
+    """
+    place = Matrix.Translation(Vector(obj["centre"]))
+    for part in (obj, *obj.children):
+        part.data.transform(place.inverted())
+    obj.parent = None
+    obj.matrix_basis = place
+    return place
+
+
 @cache
 def felt(colour: Colour) -> bpy.types.Material:
     g = Graph(f"felt {colour}")
@@ -231,7 +378,7 @@ def felt(colour: Colour) -> bpy.types.Material:
     g.put(g.shader.inputs["Base Color"], g.mix(g.math("MULTIPLY", g.math("MULTIPLY", broad, fine), 1.2), base, dust))
     g.shader.inputs["Roughness"].default_value = .94
     g.shader.inputs["Specular IOR Level"].default_value = .15
-    g.shader.inputs["Sheen Weight"].default_value = .5
+    dyed_sheen(g, base, .5)
     bump = g.node("ShaderNodeBump", Height=g.math("ADD", g.math("MULTIPLY", fine, .00025), g.math("MULTIPLY", broad, .0012)),
                   Strength=1., Distance=1.)
     g.put(g.shader.inputs["Normal"], bump.outputs[0])
@@ -480,6 +627,146 @@ def glasses(person, kind: str = "wire", frame: Colour | None = None, tint: Colou
     work.to_mesh(data)
     work.free()
     follow(obj, person.rig, "head")
+    return obj
+
+
+def goggles(person, colour: Colour = "#1f3f5c", tint: Colour = "#2c5a72", push: float = 0.) -> bpy.types.Object:
+    """Swimming goggles over the eyes; `push` in metres slides them up onto the forehead."""
+    base = np.asarray(person.base, float)[:13380]
+    eye = np.array(person.rig.data.bones["eye.L"].head_local)
+    turn = np.linspace(0, tau, 48, endpoint=False)
+    # Skin round the eyes as seen from the front: the deepest point in each 4 mm column.
+    face = base[(np.abs(base[:, 2] - eye[2] - push) < .05) & (base[:, 1] < eye[1] + .06)]
+
+    def seat(x: Array, z: Array) -> Array:
+        away = np.hypot(face[:, 0][None] - x[:, None], face[:, 2][None] - z[:, None])
+        return np.array([face[row < .009, 1].min() if (row < .009).any() else face[row.argmin(), 1] for row in away])
+
+    parts: list[tuple[Array, Array, int]] = []
+    for side in (1., -1.):
+        across, up = .0275 * np.sign(np.cos(turn)) * np.abs(np.cos(turn))**.85, .0185 * np.sign(np.sin(turn)) * np.abs(np.sin(turn))**.85
+        x, z = eye[0] + .002 + across, eye[2] + push - .001 + up
+        rim = seat(x, z)
+        # The soft seal follows the socket; the lens in front of it is flat and leans back at the temple.
+        front = np.full(48, rim.min() - .0040) + (across + .0275) * .13
+        rows = [np.stack((side * (eye[0] + .002 + across * share), depth, eye[2] + push - .001 + up * share), 1)
+                for share, depth in ((1.06, rim + .0015), (1.05, rim - .0030), (.98, front + .0010), (.95, front), (.88, front + .0004))]
+        parts.append((np.concatenate(rows), _grid(48, len(rows)), 0))
+        glass = [np.stack((side * (eye[0] + .002 + across * share), front - .0012 * (1 - share**2) + .0002, eye[2] + push - .001 + up * share), 1)
+                 for share in (.90, .6, .3, .01)]
+        parts.append((np.concatenate(glass), _grid(48, len(glass)), 1))
+    inner = eye[0] + .002 - .0275
+    s = np.linspace(-1, 1, 11)
+    span = np.stack((s * (inner + .001), np.full(11, seat(np.zeros(1), np.array([eye[2] + push]))[0] - .0035) + .003 * s**2, np.full(11, eye[2] + push + .002)), 1)
+    parts.append((*_tube(span, .0032, .0014, False, np.array((0, 1., 0))), 0))
+    # The strap leaves the outer corners, passes above the ears and sits level round the back of the head.
+    chin = base[head_layout()[3] > 0, 2].min()
+    height = (eye[2] + push - chin) / (base[:, 2].max() - chin)
+    radius, centre, level = _ring(base, height, height + .06, .004, 96)
+    angle = np.linspace(0, tau, 96, endpoint=False)
+    start = float(np.arctan2(eye[0] + .028, centre[1] - parts[0][0][48 * 3 + 0, 1]))
+    where = np.linspace(start, tau - start, 80)
+    path = centre + np.stack((np.sin(where) * np.interp(where, angle, radius), -np.cos(where) * np.interp(where, angle, radius),
+                              np.interp(where, angle, level)), 1)
+    parts.append((*_tube(path, .0045, .0010, False, np.array((0, 0, 1.))), 0))
+    offset = np.cumsum([0] + [len(p) for p, _, _ in parts])
+    obj = _mesh("Swimming goggles", np.concatenate([p for p, _, _ in parts]),
+                np.concatenate([f + o for (_, f, _), o in zip(parts, offset)]), [cloth("neoprene", colour), lens(tint, .55)],
+                np.concatenate([np.full(len(f), m) for _, f, m in parts]))
+    follow(obj, person.rig, "head")
+    return obj
+
+
+def _skinned(person, obj: bpy.types.Object) -> None:
+    """Give every point of a worn thing the weights of the nearest skin of the trunk and legs."""
+    names = np.load(ART / "people/base.npz")
+    bones, vertex, bone, value = names["bones"].astype(str), names["weight_vertex"], names["weight_bone"], names["weight_value"]
+    limb = np.array([n.startswith(("clavicle", "shoulder", "upperarm", "lowerarm", "wrist", "finger", "metacarpal")) for n in bones])
+    base = np.asarray(person.base, float)[:13380]
+    use = np.ones(13380, bool)
+    use[vertex[(vertex < 13380) & limb[bone]]] = False
+    tree = KDTree(int(use.sum()))
+    for i in np.flatnonzero(use):
+        tree.insert(Vector(base[i]), int(i))
+    tree.balance()
+    order = np.argsort(vertex, kind="stable")
+    start = np.searchsorted(vertex[order], np.arange(13381))
+    groups: dict[int, bpy.types.VertexGroup] = {}
+    for i, point in enumerate(cast(bpy.types.Mesh, obj.data).vertices):
+        for _, near, _ in tree.find_n(point.co, 4):
+            for k in order[start[near]:start[near + 1]]:
+                b = int(bone[k])
+                if b not in groups:
+                    groups[b] = obj.vertex_groups.new(name=str(bones[b]))
+                groups[b].add([i], float(value[k]) / 4, "ADD")
+    obj.parent = person.rig
+    rig = cast(bpy.types.ArmatureModifier, obj.modifiers.new("Rig", "ARMATURE"))
+    rig.object = person.rig
+
+
+def harness(person, colour: Colour = "#22262b", trim: Colour = "#c65b2c") -> bpy.types.Object:
+    """Windsurfing seat harness over a wetsuit: padded seat, two leg straps, a spreader bar and its hook.
+
+    The hook's rest place is in `obj["hook"]`; at a pose it is `person.matrix("root") @ Vector(obj["hook"])`.
+    """
+    base = np.asarray(person.base, float)[:13380]
+    names = np.load(ART / "people/base.npz")
+    arm = np.array([str(n).startswith(("upperarm", "lowerarm", "wrist", "finger", "metacarpal")) for n in names["bones"]])
+    trunk = np.ones(13380, bool)
+    trunk[names["weight_vertex"][(names["weight_vertex"] < 13380) & arm[names["weight_bone"]]]] = False
+    hip = np.array(person.rig.data.bones["upperleg01.L"].head_local)
+    count, spots = 96, base[trunk]
+    angle = np.linspace(0, tau, count, endpoint=False)
+    aim = np.stack((np.sin(angle), -np.cos(angle)), 1)
+    middle = spots[np.abs(spots[:, 2] - hip[2] - .05) < .02][:, 1]
+    centre = np.array((0, (middle.min() + middle.max()) / 2))
+
+    def around(height: Array) -> Array:
+        """Taut cloth round the hips at one height per direction."""
+        out = np.zeros(count)
+        for z in np.arange(height.min() - .01, height.max() + .02, .01):
+            ring = spots[np.abs(spots[:, 2] - z) < .014, :2] - centre
+            out += np.clip(1 - np.abs(height - z) / .01, 0, 1) * (ring @ aim.T).max(0)
+        return out
+
+    rear = .5 - .5 * np.cos(angle)
+    top, low = hip[2] + .125 - .035 * (1 - rear), hip[2] + .040 - .165 * rear**1.6
+    rows, uv = [], []
+    for t, out in ((0., .006), (.02, .0125), (.06, .0145), (.25, .0145), (.5, .0150), (.75, .0145), (.94, .0145), (.98, .0125), (1., .006)):
+        height = top + (low - top) * t
+        reach = around(height) + out
+        rows.append(np.column_stack((centre + aim * reach[:, None], height)))
+        uv.append(np.stack((angle * .16, height), 1))
+    parts: list[tuple[Array, Array, int]] = [(np.concatenate(rows), _grid(count, len(rows)), 0)]
+    seat = parts[0][0].reshape(len(rows), count, 3)
+    for edge in (seat[2], seat[6]):
+        parts.append((*_tube(edge, .0016, .0055, True, np.array((0, 0, 1.)), 8), 1))
+    leg = np.array(person.rig.data.bones["upperleg02.L"].head_local)
+    thigh = spots[(spots[:, 0] > .004) & (np.abs(spots[:, 2] - hip[2] + .10) < .10)]
+    for side in (1., -1.):
+        # A strap in a leaning plane: high outside the hip, low between the legs.
+        axis = np.array((leg[0], (hip[1] + leg[1]) / 2, hip[2] - .10))
+        turn = np.linspace(0, tau, 60, endpoint=False)
+        ray = np.stack((np.cos(turn), np.sin(turn)), 1)
+        height = axis[2] + .040 * np.cos(turn) + .012
+        near = np.abs(thigh[:, 2][:, None] - height[None]) < .016
+        far = np.where(near, (thigh[:, :2] - axis[:2]) @ ray.T, 0).max(0) + .008
+        loop = np.column_stack((axis[:2] + ray * far[:, None], height)) * (side, 1, 1)
+        parts.append((*_tube(loop, .0022, .0170, True, np.array((0, 0, 1.)), 8), 1))
+    z = hip[2] + .078
+    front = -np.interp(0., angle, around(np.full(count, z))) + centre[1] - .024
+    s = np.linspace(-1, 1, 25)
+    bar = np.stack((s * .145, front + .040 * s**2, np.full(25, z)), 1)
+    parts.append((*_tube(bar, .0045, .0150, False, np.array((0, 0, 1.)), 12), 2))
+    # The line pulls up into the closed top of the hook and drops out below when it is slack.
+    bend = np.linspace(-.2, .92 * pi, 18)
+    hook = np.stack((0 * bend, front - .006 - .026 * np.sin(bend), z - .030 + .028 * np.cos(bend)), 1)
+    parts.append((*_tube(hook, .0042, .0042, False, np.array((1., 0, 0)), 12), 2))
+    offset = np.cumsum([0] + [len(p) for p, _, _ in parts])
+    obj = _mesh("Seat harness", np.concatenate([p for p, _, _ in parts]), np.concatenate([f + o for (_, f, _), o in zip(parts, offset)]),
+                [cloth("neoprene", colour), cloth("twill", trim), metal("#b9bcbf", .25)], np.concatenate([np.full(len(f), m) for _, f, m in parts]))
+    _skinned(person, obj)
+    obj["hook"] = tuple(float(v) for v in hook[9])
     return obj
 
 
