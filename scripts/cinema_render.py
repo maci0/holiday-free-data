@@ -48,6 +48,10 @@ class Shutter:
     Cycles steps the scene through the shutter while it exports a frame. Posing from the frame handler
     makes every kind of motion available to it, needs no keys, and leaves nothing behind for the next
     frame, so frames can render in any order.
+
+    Two kinds of motion stay sharp: an object that the pose deletes and creates again, and a mesh whose number of
+    vertices changes while the shutter is open. Keep the object and swap its data, and give a mesh that changes
+    size a "velocity" point attribute in metres per second.
     """
 
     def __init__(self, scene: bpy.types.Scene, pose: Callable[[float], object], steps: int) -> None:
