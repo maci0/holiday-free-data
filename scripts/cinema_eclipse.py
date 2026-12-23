@@ -74,16 +74,18 @@ def telescope(name: str) -> Callable[[float], None]:
         # Second contact on the left limb, then third contact on the right from the flare cue.
         sun.set("Alpha", 0.)
         sun.set("Moon_Size", 1.028)
-        x = .0295 - .0595 * q
+        x = .0295 - .0595 * q + .0022 * (1 - smoothstep(q / .09))
         sun.set("Moon", (x, 0, .004 - .008 * q))
         settled = smoothstep(q / .22)
         burst = smoothstep((q - .80) / .20)
         sun.set("Disc_Gain", 30.)
-        sun.set("Corona_Gain", .35 + .65 * settled)
-        sun.set("Earthshine", .010 * settled * (1 - burst))
+        sun.set("Corona_Gain", .55 + .45 * settled)
+        # Earthlight, and early on the light the air scatters across the moon.
+        sun.set("Earthshine", .006 + .006 * settled * (1 - burst))
+        glare.inputs["Strength"].default_value = .30 + .45 * (1 - smoothstep(q / .10)) + .45 * burst
         frame(4.9 + .7 * q, 0, 0)
 
-    glare.inputs["Strength"].default_value = .30 if name == "corona" else .10
+    glare.inputs["Strength"].default_value = .10
     return pose
 
 

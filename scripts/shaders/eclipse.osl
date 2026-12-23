@@ -98,7 +98,7 @@ float chromosphere(normal n, float facing, float age, int fine)
     vector warp = 0.020 * (vector)noise("perlin", p * 17, age * 0.05) + 0.007 * (vector)noise("perlin", p * 60, age * 0.12);
     float cell = noise("uperlin", (p + warp) * 34, age * 0.07), tone = noise("uperlin", p * 5.5 + vector(3, 1, 8));
     float net = pow(ridge(cell), 3);
-    float level = 0.36 + 0.26 * (streak - 0.5) + 0.15 * net * (0.6 + 0.8 * streak) + 0.24 * (tone - 0.5);
+    float level = 0.38 + 0.21 * (streak - 0.5) + 0.15 * net * (0.6 + 0.8 * streak) + 0.24 * (tone - 0.5);
     float near = 0;
     for (int i = 0; i < SPOTS; i++) {
         float away = distance(p, spot[i]), size = 0.35 * sqrt(fabs(charge[i]));
@@ -108,8 +108,9 @@ float chromosphere(normal n, float facing, float age, int fine)
         float dark = away * (1 + 0.16 * (float)noise("perlin", p * 90 + vector(0, i, 0))) / (0.17 * size);
         level *= 1 - 0.55 * (1 - smoothstep(0.75, 1.15, dark)) * (0.75 + 0.5 * streak) - 0.35 * (1 - smoothstep(0.3, 0.6, dark));
     }
-    float plage = smoothstep(0.25, 1.1, near) * smoothstep(0.32, 0.72, 0.55 * (float)noise("uperlin", (p + warp) * 58, age * 0.1) + 0.45 * streak);
-    level += 0.62 * plage;
+    float mottle = 0.62 * (float)noise("uperlin", (p + warp) * 58, age * 0.1) + 0.26 * (float)noise("uperlin", (p + warp) * 140, age * 0.2) + 0.12 * streak;
+    float plage = smoothstep(0.12, 1.0, near) * smoothstep(0.30, 0.66, mottle);
+    level += 0.40 * plage;
     /* Filaments: cool ribbons seen against the disc, given as great-circle runs. */
     float run[30] = {-.55, .12, -.22, .27, .0105, .6, .02, .60, .36, .66, .0085, .5, .38, -.02, .62, -.16, .0075, .3,
         -.30, -.52, -.02, -.60, .0100, .7, -.72, .36, -.60, .58, .0080, .4};
@@ -132,8 +133,8 @@ float chromosphere(normal n, float facing, float age, int fine)
 /* False colour of the telescope's film: deep red through orange to pale gold. */
 color develop(float x)
 {
-    color c = color(0.85 * pow(x, 1.25), 0.30 * pow(x, 2.15), 0.055 * pow(x, 3.4));
-    return c * 1.55;
+    color c = color(0.85 * pow(x, 1.15), 0.33 * pow(x, 1.95), 0.060 * pow(x, 3.0));
+    return c * 2.9;
 }
 
 shader eclipse(
