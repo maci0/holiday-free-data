@@ -285,7 +285,7 @@ def abcamper() -> Pose:
 
     leon = people.person("leon", eyes="blue", brow="soft", hair=(.16, .055, .018), pupil=.0015)
     dress(leon, "swim", colours={"swimshorts": {"main": "#c2a02f", "second": "#e8dfc4"}})
-    hair(leon, "messy", "auburn")
+    hair(leon, "messy", "auburn", cheap=True, strands=3.)
     passers = []
     walkers: tuple[tuple[str, list[str], dict[str, Any], str, str, float, float, int], ...] = (
         ("kenji", ["tee", "shorts"], {"tee": "#a8402f", "shorts": "#c3b48e"}, "crew", "black", 3.0, .95, 1),

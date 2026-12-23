@@ -201,7 +201,7 @@ def abgeld() -> Pose:
 
     arlo = people.person("arlo", eyes="blue", pupil=.0014)
     dress(arlo, "swim", colours={"swimshorts": {"main": "#0f7f86", "second": "#e4ddcb"}})
-    hair(arlo, "crew", "brown")
+    hair(arlo, "crew", "brown", cheap=True, strands=2.5)
     heading = people.facing(-1, 0)
     begin = people.stance((8.15, LANE, 0), heading)
     walk = [people.Step(side, off, on, (x, LANE+(-.05 if side == "L" else .05)*wide, z), heading+(.10 if side == "L" else -.10))

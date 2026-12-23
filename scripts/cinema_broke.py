@@ -15,7 +15,17 @@ from cinema_buildings import pier
 from cinema_flora import Garden
 from cinema_gear import coin, room_key, suitcase
 from cinema_shapes import HALF, Matrix, Vector, bpy, frame, place
-from cinema_shore import Sand, Surf, footprints, grain, grid_mesh, open_sea, set_points
+from cinema_shore import (
+    TROPICAL,
+    Sand,
+    Surf,
+    footprints,
+    grain,
+    grid_mesh,
+    open_sea,
+    set_points,
+    water_color,
+)
 from cinema_wardrobe import beard, dress, hair, shoes
 from film_timing import duration
 
@@ -49,6 +59,10 @@ class Shoreline:
                          slope=.10, seed=seed)
         self.sea = open_sea(wind, -HALF+.35, swell=swell, swell_period=6.4, swell_heading=-HALF-.12, seed=seed, sun=sun,
                             depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=620, columns=600, reach=2200)
+        # The water around the picture lights hulls, wings and faces. Out there it is 20 m deep and dark blue, not lagoon.
+        around: Any = self.sea.skirt.data
+        shader = next(n for n in around.materials[0].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        shader.inputs["Base Color"].default_value = (*(float(c) for c in water_color(TROPICAL, np.array([20.]), 1)[0]), 1)
         self.sand = Sand(self.height, self.surf, detail=detail)
         # The visible sand ends at the picture's edge. The beach goes on behind the camera, or coins, eyes and bubbles
         # would mirror open sea there and faces would take its colour.
@@ -276,7 +290,7 @@ def abpleite() -> Pose:
 
     man = people.person("dario", eyes="brown", brow="bushy", pupil=.0014)
     clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"}, tuck=True)
-    hair(man, "messy", "salt")
+    hair(man, "messy", "salt", strands=.75)
     beard(man, "stubble", "salt")
     _linings(man, clothes["shorts"].obj, look.surface("linen", tint=(.70, .67, .60), keep=.1, mapping="object", sheer=.25))
 
@@ -412,7 +426,7 @@ def pleite() -> Pose:
     dress(man, "suit", colours={"jacket": {"main": "#1d2a48", "second": "#1d2a48", "button": "#b08a45"},
                                 "trousers": "#b9ab8d", "shirtfront_tie": {"main": "#e2e0d8", "second": "#8c1f1c"}})
     shoes(man, "lace", "#2a1710")
-    hair(man, "side_part", "salt")
+    hair(man, "side_part", "salt", strands=.75)
     case = suitcase()
     bag = shore.at(.68, .16)
     place(case, (bag.x, bag.y, bag.z-.004), -.42)
