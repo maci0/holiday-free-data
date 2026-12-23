@@ -386,7 +386,7 @@ def abpleite() -> Pose:
         near, away = ease(.25, .47, q), ease(.515, .715, q)
         push = near*(1-away)
         # Pale sand fills the opening; sky fills the rest.
-        look.grade(-.50+.30*near)
+        look.grade(-.66+.48*near)
         full = Vector((.45, -7.05, 1.62))
         face = Vector((.22, -2.35, 1.60))
         wide = Vector((.30, -4.35, 1.28))
