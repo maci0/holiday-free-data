@@ -244,14 +244,14 @@ def setup(name: str) -> Callable[[float], None]:
         guest.face(blink=max(people.blinks(t, seed=4), .55 * reel), sneer=.9 * reel, squint=.8 * reel, press=.6 * hold, puff=.45 * hold * (1 - ease(6.8, 7.6, t)),
                    brow_down=.7 * reel, frown=.5 * reel)
         guest.breathe(t, rate=.3)
+        if t > FLEE:
+            guest.spine(bend=.10 * pulse(FLEE, FLEE + .4, 8.7, 9.1, t), side=.02 * sin(tau * t))
         if hold > 0:
-            guest.update()
+            guest.solve()
             tip = guest.matrix("head") @ nose
             guest.hand("R", "pinch", hold)
             guest.arm("R", wrist=tip + spot.way(-.045, .085, -.115), palm=spot.way(.25, -1, .1), fingers=spot.way(.30, -.25, 1),
                       elbow=spot(-.33, .42, .85), blend=hold)
-        if t > FLEE:
-            guest.spine(bend=.10 * pulse(FLEE, FLEE + .4, 8.7, 9.1, t), side=.02 * sin(tau * t))
         guest.update()
 
     return pose
