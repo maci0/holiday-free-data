@@ -1410,6 +1410,9 @@ class Spray:
 
     source(times, dice) returns start positions and velocities, each N by 3, for drops born at `times`; dice holds
     six uniform random numbers per drop. rate is drops per second and size the range of radii, both in metres.
+
+    The mesh holds the rate * life drops that can be in the air at once. For a burst shorter than a drop's life give
+    span, its start and stop in seconds: the mesh then holds only the drops born in between.
     """
 
     SHAPE = np.array(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)), np.float32)
@@ -1417,10 +1420,16 @@ class Spray:
 
     def __init__(self, source: Callable[[Field, Field], tuple[Field, Field]], *, rate: float = 9000.,
                  life: float = .9, size: tuple[float, float] = (.0025, .012), wind: Sequence[float] = (0, 0, 0),
-                 floor: float = -.3, seed: int = 1, name: str = "Spray") -> None:
+                 floor: float = -.3, seed: int = 1, name: str = "Spray",
+                 span: tuple[float, float] | None = None) -> None:
         self.source, self.rate, self.life, self.size = source, rate, life, size
         self.wind, self.floor, self.seed = np.array(wind, float), floor, seed
-        self.count = int(rate * life)
+        self.burst: Field | None = None
+        if span:
+            self.burst = np.arange(int(np.ceil(span[0] * rate)), int(np.ceil(span[1] * rate)))
+            if not len(self.burst):
+                raise ValueError(f"No drop is born within the span {span}")
+        self.count = int(rate * life) if self.burst is None else len(self.burst)
         mesh = bpy.data.meshes.new(name)
         mesh.vertices.add(self.count * 6)
         faces = (np.arange(self.count)[:, None, None] * 6 + self.FACES[None]).reshape(-1, 3)
@@ -1446,11 +1455,15 @@ class Spray:
         if self._held is None or self._held[0] != frame or (marked is None and abs(seconds - self._held[1]) > .045):
             self._held = frame, seconds
         # Drops keep their place in the mesh, and the set of living drops holds while the shutter is open.
-        newest = int(np.floor(self._held[1] * self.rate))
-        ids = np.arange(newest - self.count + 1, newest + 1)
-        ids = ids[np.argsort(ids % self.count)]
+        if self.burst is None:
+            newest = int(np.floor(self._held[1] * self.rate))
+            ids = np.arange(newest - self.count + 1, newest + 1)
+            ids = ids[np.argsort(ids % self.count)]
+        else:
+            ids = self.burst
         born = ids / self.rate
-        age = (seconds - born)[:, None]
+        # Drops of a burst wait unseen where they start and end. Beyond that the formula below would fling them away.
+        age = np.clip(seconds - born, 0, self.life)[:, None] if self.burst is not None else (seconds - born)[:, None]
         dice = _hash(ids + 2**40 + self.seed * 7919, 8)
         start, speed = self.source(born, dice[:, :6])
         # Most drops are fine and stop quickly in the air; a few heavy ones fly on.
