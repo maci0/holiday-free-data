@@ -367,8 +367,10 @@ def ratten() -> Pose:
     seconds = TAKES["ratten"][1]
     day = sky("afternoon", azimuth=radians(214))
     # A dim picture whose sunlit wall still comes near white.
-    _strengthen(day, 1.35)
+    _strengthen(day, 1.4)
     grade(exposure=-1.)
+    # Half a frame of blur smears the fur of a rat that only turns its head.
+    budget(shutter=.3)
     cam = camera(30, fstop=5.6)
     front, slide = hotel_entrance()
     place(front)
@@ -557,13 +559,28 @@ def piranhas() -> Pose:
     grip_at = Vector((4.33, .93, 1.13))
 
     def tilt(now: float) -> float:
-        return radians(122)*ease(4.10, 5.02, now)
+        return radians(105)*ease(4.10, 5.02, now)
+
+    def bail(now: float) -> tuple[Vector, Vector]:
+        """Where the hand holds the bail, from the middle of the rim, and the way the wire runs there.
+
+        The bail is shorter than the rim is wide. Beyond a right angle the wall would rise into the hand and forearm, so
+        the bail swings forward over the mouth and the hand slides down it to the near side.
+        """
+        slide, swing = radians(90-58*ease(4.10, 4.75, now)), .48*tilt(now)
+        side, high = -(BUCKET[1]+.014)*cos(slide), BAIL*sin(slide)**.8
+        rise = .8*BAIL*cos(slide)
+        return Vector((-high*sin(swing), side, high*cos(swing))), Vector((-rise*sin(swing), .199*sin(slide), rise*cos(swing)))
 
     def tipped(now: float, held: Vector, turn: float) -> Matrix:
-        return Matrix.Translation((held-Vector((0, 0, BAIL)))[:]) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(-tilt(now), 4, "Y")
+        """Frame of the bucket under the hand on its bail."""
+        return Matrix.Translation((held-Matrix.Rotation(turn, 3, "Z") @ bail(now)[0])[:]) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(-tilt(now), 4, "Y")
+
+    def gripped(now: float) -> Vector:
+        return grip_at+Vector((.05*ease(4.10, 5.02, now), 0, -BAIL+.02*ease(4.10, 5.02, now)))+bail(now)[0]
 
     def poured(now: float) -> Matrix:
-        return tipped(now, grip_at, 0.)
+        return tipped(now, gripped(now), 0.)
 
     def lip(now: float) -> tuple[Vector, Vector]:
         frame = poured(now)
@@ -708,11 +725,12 @@ def piranhas() -> Pose:
         def pouring() -> None:
             prank.crouch(spot, west, depth=.16, width=.17, toes=.12)
             prank.spine(bend=.34-.1*gone, twist=-.06)
-            prank.grip("L", grip_at, (0, 1, .05), thick, palm=(-.35, 0, -.9), elbow=spot+Vector((-.1, -.8, 1.15)))
+            wire, over = bail(now)[1], Vector((-.35, 0, -.9)).lerp(Vector((-.35, .75, -.55)), ease(4.10, 4.75, now))
+            prank.grip("L", gripped(now), wire+Vector((0, 0, .008)), thick, palm=over, elbow=spot+Vector((-.1, -.8, 1.15)))
             chime = poured(now)
-            under = chime @ Vector((.100, .075, -BUCKET[2]-.004))
+            under = chime @ Vector((.105, .075, -BUCKET[2]-.036))
             prank.grip("R", under, chime.to_3x3() @ Vector((.35, 1, 0)), .022, palm=chime.to_3x3() @ Vector((-.25, 0, 1)),
-                       elbow=spot+Vector((.35, .7, .9)), close=.55)
+                       elbow=spot+Vector((.35, .7, .9)), close=.2)
 
         prank.reset()
         prank.mix(raised, carrying, pouring)
@@ -720,6 +738,8 @@ def piranhas() -> Pose:
         prank.face(smile=.5+.3*raised, grin=.5*raised, brow_down=.25*raised, squint=.2, blink=people.blinks(now, seed=8))
         prank.breathe(now)
         prank.update()
+        if raised == 1:
+            return poured(now)
         bar = prank.held("L", thick)
         along = bar.to_3x3() @ Vector((0, 1, 0))
         return tipped(now, bar.translation, atan2(-along.x, along.y)+.04*sin(now*6)*(1-raised))
