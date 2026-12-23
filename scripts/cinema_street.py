@@ -4,7 +4,7 @@ Scenes run along +Y in metres. Each builder returns pose(q); times inside are in
 """
 
 from collections.abc import Callable, Sequence
-from math import atan2, cos, exp, pi, radians, sin, tau
+from math import atan2, cos, exp, hypot, pi, radians, sin, tau
 from typing import Any
 
 import bpy
@@ -37,9 +37,13 @@ def braked(t: float, speed: float, brake: float, halt: float) -> tuple[float, fl
 
 
 def person(name: str, outfit: str | Sequence[str], hair: tuple[str, str], colours: dict[str, str] | None = None, *,
-           shoes: tuple[str, str] = ("lace", "#4a2f1d"), cheap: bool = False, **looks: Any) -> people.Person:
-    """One of the cast, dressed, shod and with hair. cheap suits anyone under about 150 pixels tall."""
-    who = people.person(name, detail=1 if cheap else 2, far=cheap, **looks)
+           shoes: tuple[str, str] = ("lace", "#4a2f1d"), cheap: bool = False, brows: tuple[float, float, float] | None = None,
+           **looks: Any) -> people.Person:
+    """One of the cast, dressed, shod and with hair. cheap suits anyone under about 150 pixels tall.
+
+    hair is the style and colour on the head, brows a linear colour where the person's own would not match it.
+    """
+    who = people.person(name, detail=1 if cheap else 2, far=cheap, hair=brows, **looks)
     wardrobe.shoes(who, *shoes)
     wardrobe.dress(who, outfit, colours=dict(colours or {}), cheap=cheap)
     wardrobe.hair(who, *hair, cheap=cheap)
@@ -128,7 +132,7 @@ def arrival() -> Pose:
     garden.tree((11, 84., 0), "rosewood", 12., detail="far")
     build.sign_board("B&B", (front, 21.68, 4.08))
     car = convertible((.60, .53, .40), (.10, .030, .022))
-    host = person("bruno", ("shirt", "trousers"), ("side_part", "grey"), {"shirt": "#d9d3c2", "trousers": "#4d4a45"}, eyes="blue", brow="soft")
+    host = person("bruno", ("shirt", "trousers"), ("side_part", "grey"), {"shirt": "#d9d3c2", "trousers": "#4d4a45"}, eyes="blue", brow="soft", brows=(.17, .155, .14))
     wardrobe.beard(host, "moustache", "grey")
     wardrobe.glasses(host, "round")
     walker = person("yuki", ("shirt", "trousers"), ("bob", "dark"), {"shirt": "#c98f7a", "trousers": "#3d4654"}, shoes=("flats", "#3a2418"), cheap=True)
@@ -242,6 +246,42 @@ def verge(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     return height - 1.55 * shore
 
 
+def footprints(rng: np.random.Generator) -> list[tuple[float, float, float]]:
+    """Old steps in the sand beside the road: x, y and the way each one points. The last trail is the man's own."""
+    trails = [((4.6, -6), (4.9, 22)), ((5.4, 22), (4.4, -6)), ((6.2, -6), (5.7, 22)), ((4.0, 1.5), (9.5, 21)), ((10.5, 3), (4.2, 13)), ((12, 14.6), (5.55, 8.35))]
+    out = []
+    for (x0, y0), (x1, y1) in trails:
+        span, way = hypot(x1 - x0, y1 - y0), atan2(y1 - y0, x1 - x0)
+        for i in range(int(span / .68) + 1):
+            k, side = i * .68 / span, .10 if i % 2 else -.10
+            drift = .22 * sin(k * 7 + x0) + rng.normal(0, .025)
+            out.append((x0 + (x1 - x0) * k - (side + drift) * sin(way), y0 + (y1 - y0) * k + (side + drift) * cos(way), way + rng.normal(side, .12)))
+    # His feet rest on the undisturbed height, so nothing is pressed in where he stands and sets off.
+    return [(x, y, a) for x, y, a in out if x > 5.45 or abs(y - 8.15) > .42]
+
+
+NEAR = (2.6, 11.6, -5., 21.)
+
+
+def inside(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Metres in from the rim of the finely divided sand; negative outside it."""
+    return np.minimum(np.minimum(x - NEAR[0], NEAR[1] - x), np.minimum(y - NEAR[2], NEAR[3] - y))
+
+
+def trampled(prints: Sequence[tuple[float, float, float]]) -> Callable[[np.ndarray, np.ndarray], np.ndarray]:
+    """The verge with footprints. Dry sand slumps, so each is a shallow bowl with a low rim."""
+    def height(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        press = np.zeros(x.shape)
+        for px, py, way in prints:
+            near = (np.abs(x - px) < .34) & (np.abs(y - py) < .34)
+            dx, dy = x[near] - px, y[near] - py
+            r = np.hypot((dx * cos(way) + dy * sin(way)) / .155, (dy * cos(way) - dx * sin(way)) / .070)
+            press[near] += .008 * np.exp(-((r - 1.4) / .35)**2) - .026 * np.exp(-r**3)
+        return verge(x, y) + np.clip(press, -.035, .012) - .08 * (1 - np.clip(inside(x, y) / .6, 0, 1))
+    return height
+
+
 def soap() -> Pose:
     from cinema_shore import TROPICAL, distant_sea
 
@@ -251,7 +291,11 @@ def soap() -> Pose:
     seconds = duration("oel")
     build.road(ROAD, -30, 210, walk=.2, kerb=-.25, marks="centre edges")
     garden = Garden(seed=23, wind=4.6, heading=.35)
-    garden.ground((190, 330), verge, "sand", center=(0, 95), cells=520, focus=2.3)
+    # Cells tighten toward the man. A finer patch with footprints covers the sand the camera comes close to.
+    garden.ground((190, 500), lambda x, y: verge(x, y) - .06 * np.clip((inside(x, y) - .3) / .6, 0, 1), "sand", center=(0, 10), cells=520, focus=2.3)
+    garden.ground((NEAR[1] - NEAR[0], NEAR[3] - NEAR[2]), trampled(footprints(np.random.default_rng(17))), "sand",
+                  center=((NEAR[0] + NEAR[1]) / 2, (NEAR[2] + NEAR[3]) / 2), cells=420, focus=1.2)
+    garden.ground_at = verge
     rng = np.random.default_rng(5)
     for i, (side, y) in enumerate((s, y) for y in (-1.5, 5.6, 12.2, 18.6, 25.2) for s in (-1, 1)):
         x = side * (ROAD + rng.uniform(1.9, 3.3))
@@ -271,9 +315,10 @@ def soap() -> Pose:
     garden.jungle((-70, 246), (100, 205), depth=120, height=44, beach=0, seed=1)
     garden.jungle((74, 250), (92, -45), depth=120, height=46, beach=0)
     sea = distant_sea(wind=4.5, heading=.4, water=TROPICAL, depth=lambda x, y: np.clip(-1.0 - verge(x, y), 0, 30), level=-1.0)
-    man = person("arlo", ("shirt", "trousers"), ("side_part", "brown"), {"shirt": "#8fb3ab", "trousers": "#b8a884"}, eyes="blue")
+    man = person("arlo", ("shirt", "trousers"), ("side_part", "brown"), {"shirt": "#a7b3ab", "trousers": "#b8a884"}, eyes="blue")
     case = soap_case()
-    cam = camera(25, fstop=4)
+    # Stopped down as in full sun, so his face holds behind the case in the close view.
+    cam = camera(25, fstop=9)
     leave, arrive = 9.15, 14.75
 
     def path(d: float) -> tuple[float, float, float, float]:
@@ -362,7 +407,7 @@ def drive() -> Pose:
     garden.jungle((-95, -90), (-95, 300), depth=130, height=52, beach=0)
     car, escort = convertible((.29, .50, .52), (.76, .70, .57), (.27, .085, .030)), saloon()
     driver = person("dario", ("shirt", "trousers"), ("side_part", "dark"), {"shirt": "#e4ddca", "trousers": "#8d7a5a"})
-    strollers = [person("emeka", ("shirt", "trousers"), ("crew", "black"), {"shirt": "#d0ab56", "trousers": "#c4b797"}, cheap=True), person("ines", ("shirt", "trousers"), ("bun", "brown"), {"shirt": "#e6ded0", "trousers": "#6f8093"}, shoes=("flats", "#7a5a3c"), cheap=True)]
+    strollers = [person("emeka", ("shirt", "trousers"), ("crew", "black"), {"shirt": "#a3afb8", "trousers": "#b9ad92"}, cheap=True), person("ines", ("shirt", "trousers"), ("bun", "brown"), {"shirt": "#e6ded0", "trousers": "#6f8093"}, shoes=("flats", "#7a5a3c"), cheap=True)]
     wardrobe.glasses(driver, "aviator")
     guest = person("sofia", ("shirt", "trousers"), ("tied", "dark"), {"shirt": "#ad4c39", "trousers": "#e3dac6"}, shoes=("flats", "#d8cbb0"), eyes="brown")
     wardrobe.glasses(guest, "sun")
