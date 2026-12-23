@@ -19,7 +19,7 @@ from itertools import product
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageFilter
+from PIL import Image, ImageDraw, ImageFilter
 
 VERTICES, BODY = 19158, 13380
 OUT = Path(__file__).resolve().parents[1] / "art/film-assets/people"
@@ -27,7 +27,7 @@ OUT = Path(__file__).resolve().parents[1] / "art/film-assets/people"
 # Macro values follow the source scales: age .5 is 25 years and 1 is 90, so nobody here is under 25.
 # `tall` is standing height in metres. `race` mixes the three source head families. `detail` lists small targets as folder/name: amount.
 CAST: dict[str, dict] = {
-    "pilot": {"sex": "m", "age": .72, "muscle": .62, "weight": .66, "height": .53, "tall": 1.76, "race": (0, .05, .95), "skin": "tan_man", "detail": {
+    "pilot": {"sex": "m", "age": .72, "muscle": .68, "weight": .74, "height": .53, "tall": 1.76, "race": (0, .05, .95), "skin": "tan_man", "detail": {
         "head/head-square": .35, "nose/nose-hump-incr": .45, "nose/nose-volume-incr": .3, "nose/nose-width3-incr": .35,
         "eyes/eye-bag-incr": .35, "chin/chin-width-incr": .3, "neck/neck-double-incr": .25, "eyebrows/eyebrows-trans-down": .3,
         "ears/ear-scale-incr": .3, "mouth/mouth-scale-horiz-incr": .3, "asym/asym-nose-2-l": .25, "asym/asym-brown-1-r": .3}},
@@ -70,6 +70,20 @@ CAST: dict[str, dict] = {
     "yuki": {"sex": "f", "age": .58, "muscle": .48, "weight": .47, "height": .60, "tall": 1.62, "race": (.02, .93, .05), "skin": "asian_woman", "cup": .45, "firm": .5,
                  "detail": {"head/head-oval": .3, "cheek/cheek-volume-incr": .2, "nose/nose-hump-incr": .15, "mouth/mouth-lowerlip-volume-incr": .2,
                          "asym/asym-brown-1-r": .2, "asym/asym-eye-4-l": .2}},
+    "victor": {"sex": "m", "age": .56, "muscle": .97, "weight": .62, "height": .52, "tall": 1.81, "race": (.05, .05, .9), "skin": "olive_man", "ideal": .8,
+               "detail": {"head/head-square": .45, "neck/neck-scale-horiz-incr": .4, "chin/chin-width-incr": .4, "nose/nose-width2-incr": .3,
+                          "eyebrows/eyebrows-trans-down": .3, "cheek/cheek-bones-incr": .3, "asym/asym-nose-1-l": .3, "asym/asym-brown-1-l": .2}},
+    "hugo": {"sex": "m", "age": .68, "muscle": .48, "weight": .60, "height": .52, "tall": 1.75, "race": (0, .1, .9), "skin": "mild_man", "detail": {
+        "head/head-oval": .3, "nose/nose-scale-vert-incr": .3, "nose/nose-point-width-incr": .25, "eyes/eye-bag-incr": .4,
+        "neck/neck-double-incr": .3, "mouth/mouth-scale-horiz-incr": .15, "ears/ear-wing-incr": .3, "chin/chin-prominent-decr": .25,
+        "asym/asym-eye-3-l": .25, "asym/asym-mouth-1-r": .2}},
+    "leon": {"sex": "m", "age": .525, "muscle": .5, "weight": .40, "height": .56, "tall": 1.80, "race": (.05, .1, .85), "skin": "freckled_man", "detail": {
+        "head/head-rectangular": .25, "nose/nose-scale-vert-incr": .3, "nose/nose-hump-incr": .25, "cheek/cheek-volume-decr": .25,
+        "chin/chin-triangle": .25, "ears/ear-wing-incr": .25, "mouth/mouth-scale-horiz-incr": .2, "asym/asym-nose-2-r": .25, "asym/asym-ear-3-l": .3}},
+    "carmen": {"sex": "f", "age": .68, "muscle": .5, "weight": .60, "height": .53, "tall": 1.66, "race": (.12, .13, .75), "skin": "mature_woman", "cup": .55, "firm": .35,
+               "detail": {"head/head-square": .2, "cheek/cheek-bones-incr": .35, "nose/nose-curve-convex": .3, "nose/nose-scale-vert-incr": .15,
+                          "eyes/eye-bag-incr": .3, "mouth/mouth-scale-horiz-incr": .25, "mouth/mouth-laugh-lines-in": .2, "chin/chin-width-incr": .2,
+                          "asym/asym-brown-2-l": .2, "asym/asym-cheek-2-l": .25}},
     "ruth": {"sex": "f", "age": .90, "muscle": .4, "weight": .5, "height": .46, "tall": 1.58, "race": (0, .05, .95), "skin": "old_woman", "cup": .5, "firm": .2,
                  "detail": {"head/head-oval": .2, "nose/nose-point-down": .3, "ears/ear-lobe-incr": .5, "eyes/eye-bag-incr": .4,
                          "cheek/cheek-inner-decr": .2, "asym/asym-eye-6-l": .3, "asym/asym-mouth-2-l": .2}},
@@ -81,7 +95,7 @@ _SYSTEM = "makehuman_system_assets_cc0/skins"
 SKINS = {
     "tan_man": f"{_SYSTEM}/middleage_caucasian_male", "fair_man": f"{_SYSTEM}/young_caucasian_male",
     "ruddy_man": f"{_SYSTEM}/middleage_caucasian_male", "olive_man": "skins02_cc0/skins/onlytheghosts_old_eurasian_male",
-    "deep_man": f"{_SYSTEM}/middleage_african_male", "old_man": f"{_SYSTEM}/old_caucasian_male",
+    "mild_man": f"{_SYSTEM}/old_asian_male", "freckled_man": "skins02_cc0/skins/toigo_light_skin_male_freckles", "deep_man": f"{_SYSTEM}/middleage_african_male", "old_man": f"{_SYSTEM}/old_caucasian_male",
     "asian_man": f"{_SYSTEM}/middleage_asian_male", "fair_woman": f"{_SYSTEM}/young_caucasian_female",
     "olive_woman": "skins01_cc0/skins/onlytheghosts_middle_aged_eurasian_female", "deep_woman": f"{_SYSTEM}/young_african_female",
     "mature_woman": f"{_SYSTEM}/middleage_caucasian_female", "tan_woman": "skins01_cc0/skins/callharvey3d_midtoned_female",
@@ -366,7 +380,35 @@ def face_shapes(source: Path) -> dict:
                 "shape_index": np.concatenate(index).astype(np.uint16), "shape_delta": np.concatenate(delta)}
 
 
-def bake_skins(source: Path, data: Path) -> None:
+def plain(image: Image.Image, base: dict, woman: bool) -> Image.Image:
+    """Continue the surrounding skin over areas that clothes always cover, so an undressed figure stays neutral."""
+    points = upright(base["points"])
+    body = base["faces"][:, 0] < BODY
+    centres = points[base["faces"]].mean(1)
+    crotch = points[[i for a, b in ((13846, 13854), (14286, 14294)) for i in range(a, b)]].mean(0) + (0, -.09, -.05)
+    spots = [(crotch, .15)] + ([(points[8451], .042), (points[1779], .042)] if woman else [])
+    mask = Image.new("L", image.size)
+    draw = ImageDraw.Draw(mask)
+    for spot, radius in spots:
+        for k in np.nonzero(body & (np.linalg.norm(centres - spot, axis=1) < radius))[0]:
+            uv = base["uv"][base["corners"][k]]
+            draw.polygon([(float(u) * image.width, (1 - float(v)) * image.height) for u, v in uv], fill=255)
+    solid = np.asarray(mask.filter(ImageFilter.MaxFilter(9)), np.float32)[..., None] / 255
+    pixels = np.asarray(image, np.float32)
+    fill = pixels[solid[..., 0] == 0].mean(0) * np.ones_like(pixels)
+    for radius in (160, 90, 45, 20, 9):
+        near = np.stack([box(box(pixels[..., c] * (1 - solid[..., 0]), radius), radius) for c in range(3)], -1)
+        share = box(box(1 - solid[..., 0], radius), radius)[..., None]
+        blend = np.clip(share * (30 if radius == 160 else 3), 0, 1)
+        fill = fill * (1 - blend) + near / np.maximum(share, 1e-4) * blend
+    # Keep some of the neighbourhood's grain so the patch does not read as airbrushed.
+    grain = pixels - np.asarray(image.filter(ImageFilter.GaussianBlur(6)), np.float32)
+    fill += np.roll(grain * (1 - solid), 190, 0) * .8
+    soft = np.asarray(mask.filter(ImageFilter.MaxFilter(9)).filter(ImageFilter.GaussianBlur(9)), np.float32)[..., None] / 255
+    return Image.fromarray(np.clip(pixels * (1 - soft) + fill * soft, 0, 255).astype(np.uint8))
+
+
+def bake_skins(source: Path, data: Path, base: dict, only: str) -> None:
     masks = [Image.open(data / f"textures/mpfb_{name}.jpg").convert("L").resize((1024, 1024), Image.Resampling.LANCZOS)
              for name in ("lips", "fingernails", "toenails")]
     nails = Image.fromarray(np.maximum(np.asarray(masks[1]), np.asarray(masks[2])))
@@ -374,13 +416,14 @@ def bake_skins(source: Path, data: Path) -> None:
     Image.merge("RGB", (masks[0], nails, ears)).save(OUT / "masks.jpg", quality=88)
     done: set[str] = set()
     for folder in SKINS.values():
-        if folder in done:
+        if folder in done or only not in folder:
             continue
         done.add(folder)
         path = max((p for p in (source / folder).glob("*.png") if not p.stem.endswith(("NRM", "SPEC"))),
                    key=lambda p: p.stat().st_size)
         image = Image.open(path).convert("RGB")
         assert image.size == (2048, 2048), path
+        image = plain(image, base, "female" in folder)
         image.save(OUT / f"skin_{Path(folder).name}.jpg", quality=90, subsampling=0)
         # Fine tone changes in the photographs mark pores and creases; the shader reads them as relief.
         grey = np.asarray(image.convert("L"), np.float32)
@@ -392,7 +435,7 @@ def bake_skins(source: Path, data: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("source", type=Path)
-    parser.add_argument("--skins", action="store_true", help="Also convert the skin images")
+    parser.add_argument("--skins", nargs="?", const="", help="Also convert the skin images, or those whose path contains this text")
     args = parser.parse_args()
     data = args.source / "mpfb2/src/mpfb/data"
     OUT.mkdir(parents=True, exist_ok=True)
@@ -413,8 +456,8 @@ def main() -> None:
     (OUT / "cast.json").write_text(json.dumps(info, indent=1) + "\n")
 
     print(json.dumps(info))
-    if args.skins:
-        bake_skins(args.source, data)
+    if args.skins is not None:
+        bake_skins(args.source, data, read_base(data), args.skins)
 
 
 if __name__ == "__main__":
