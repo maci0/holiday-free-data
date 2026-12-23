@@ -24,6 +24,7 @@ from cinema_orbit import lettering
 from cinema_shapes import place
 from cinema_shots import TAKES
 from mathutils import Matrix, Vector
+from wardrobe_props import hide
 
 Pose = Callable[[float], None]
 SUN = radians(-38)      # azimuth of the arrival film's sun, behind the camera's right shoulder looking north
@@ -134,6 +135,10 @@ class Aviator:
                 move -= along * ((move * along).sum(1) * hold)[:, None]
                 move *= 1 - hug[:, None]
                 key.data.foreach_set("co", (rest + move).astype(np.float32).ravel())
+            # The kit leaves forearm skin for sleeves that slide. These do not, and the skin would show at the elbow.
+            skin = np.asarray(self.body.base, float)[:13380]
+            arm = (skin[:, 0] * np.sign(wrist[0]) > abs(shoulder[0]) + .06) & ((skin - elbow) @ fore / reach**2 < .84)
+            hide(self.body, np.flatnonzero(arm))
 
     def sit(self, t: float, *, look: tuple[float, float] = (0., 0.), raised: float = 0., wave: float = 0., hello: float = 0.,
             at: Vector | None = None, bow: float = 0., **face: float) -> None:
