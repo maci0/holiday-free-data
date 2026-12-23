@@ -20,7 +20,7 @@ SECONDS = TAKES["headland"][1]
 TURN = 9.
 TOWER = Vector((-31., 150., 0.))
 # Waves that burst on the rocks: seconds into the shot, place and speed upward. The first answers the breaker cue.
-BURSTS = np.array(((2.45, -5., 117.5, 10.5), (4.75, 36., 127., 8.), (.25, -47., 120., 7.), (6.0, -23., 118.5, 6.5)))
+BURSTS = np.array(((2.45, -5., 117.5, 13.5), (4.75, 36., 127., 10.), (.25, -47., 120., 7.), (6.0, -23., 118.5, 6.5)))
 
 
 def glazing(name: str, color: tuple[float, float, float], rough: float) -> bpy.types.Material:
