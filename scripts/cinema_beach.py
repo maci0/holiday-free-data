@@ -1,6 +1,6 @@
-"""Beach, construction-break, and pageant news footage."""
+"""Beach news footage."""
 
-from math import cos, exp, pi, sin, sqrt, tan, tau
+from math import cos, pi, sin, tau
 from random import Random
 
 import bpy
@@ -8,9 +8,7 @@ from cinema_events import (
     aim,
     block,
     camera_and_light,
-    cylinder,
     grain,
-    light,
     material,
     mesh,
     sphere,
@@ -202,7 +200,14 @@ def umbrella(x, y, z, color, radius):
 def ableute():
     from cinema_aviator import build
     from cinema_bathers import (
-        aim_head, bather, dumbbell, fist, iced_drink, pulse, sun_banner, upright,
+        aim_head,
+        bather,
+        dumbbell,
+        fist,
+        iced_drink,
+        pulse,
+        sun_banner,
+        upright,
     )
     from cinema_passengers import combed_hair
     from cinema_pensioner import ball, paint, point_fingers, reach, stroke
@@ -335,178 +340,6 @@ def ableute():
     return pose
 
 
-def jobsite():
-    rng = Random(148)
-    earth = material("Sun-dried building site", (.42,.275,.159), .91)
-    mortar = material("Dry mortar", (.275,.26,.223), .92)
-    bricks = [material("Limestone block", (.47+d,.45+d,.39+d), .82) for d in (-.047, -.021, .006, .046)]
-    timber = material("Unpainted scaffold boards", (.33,.189,.095), .88)
-    steel = material("Steel support tubes", (.20,.231,.228), .5, .51)
-    yellow = material("Construction yellow", (.84,.332,.031), .58, .12)
-    white = material("Weathered barrier paint", (.77,.71,.54), .71)
-    red = material("Survey red", (.72,.055,.019), .6)
-    grain(earth, 27, .6, .055)
-    for mat in bricks:
-        grain(mat, 17, .69, .041)
-    block("Coastal construction yard", (0,4,-.15), (64,55,.29), earth, .04)
-    block("Bedding mortar", (0,3.91,.59), (11,.26,1.19), mortar)
-    for row in range(5):
-        for col in range(21):
-            x = -.28 + .522*(col - 10 + (.5 if row%2 else 0))
-            z = .12 + .242*row
-            block("Scored ashlar masonry", (x,3.75,z), (.504,.37,.223), rng.choice(bricks), .018)
-    for i in range(7):
-        x = -4.5 + i*1.48
-        tubes("Exposed reinforcement", [[(x,3.85,1.17),(x+.024,3.85,1.58+.17*cos(i))]], .013, steel, 1)
-    for x in (-3.4,4.2):
-        block("Sawhorse crossbar", (x,-.34,.78), (1.12,.095,.145), white, .018)
-        for i in range(5):
-            board=block("Reflective barrier stripe", (x-.435+i*.217,-.394,.781), (.114,.018,.121), red, .014)
-            board.rotation_euler.y = .35
-        for leg in (-.45,.45):
-            tubes("Sawhorse frame", [[(x+leg,-.57,.04),(x+leg,-.34,.77),(x+leg,-.05,.04)]], .027, steel, 1)
-    for i in range(11):
-        block("Stacked lumber", (2.85,1.3,.055+.061*i), (2.2-rng.random()*.18,.47,.055), timber,.016)
-    for i in range(5):
-        block("Crate timber", (-1.66,1.2,.06+.116*i), (.81,.48,.108), timber,.012)
-    for i in range(72):
-        x, y = rng.uniform(-6,6), rng.uniform(-3,3.4)
-        dis = rng.uniform(.013,.07)
-        stone = block("Slag and sawcut offcuts", (x,y,dis*.27), (dis*1.8,dis,dis*.57), rng.choice(bricks), .006)
-        stone.rotation_euler.z = rng.uniform(0,tau)
-
-    coconut_palms(((-4.7,2.03,0,3.60),(-3.92,5.3,0,2.78),(5.8,5.8,0,3.50),(-6.4,8.5,0,4.70)))
-    tower_x, tower_y, tower_z = -.31, 10.25, 5.15
-    paths = []
-    for x in (-.29,.29):
-        for y in (-.29,.29):
-            paths.append([(tower_x+x,tower_y+y,0), (tower_x+x,tower_y+y,tower_z)])
-    for i in range(12):
-        z = i*tower_z/12
-        h = z + tower_z/12
-        for y in (-.29,.29):
-            paths.append([(tower_x-.29,tower_y+y,z), (tower_x+.29,tower_y+y,z),
-                          (tower_x-.29,tower_y+y,h)])
-    for y in (-.16,.16):
-        paths.append([(-3.1,tower_y+y,tower_z), (8.3,tower_y+y,tower_z),
-                      (8.3,tower_y+y,tower_z+.45),(-3.1,tower_y+y,tower_z+.45)])
-    for i in range(19):
-        x = -3+i*.601
-        height = tower_z + .45
-        paths.append([(x,tower_y-.16,tower_z), (x+.58,tower_y-.16,height), (x+.58,tower_y-.16,tower_z)])
-    for x in (-2.5,6.3):
-        paths.append([(tower_x,tower_y,tower_z+1.42), (x,tower_y,tower_z+.43)])
-    tubes("Lattice tower crane and jib", paths, .029, yellow, 1)
-    tubes("Crane hoist cable", [[(5.29,tower_y,tower_z),(5.29,tower_y,4.04)]], .013, steel,1)
-    cylinder("Hoist block", (5.29,tower_y,4.04), .09, .21, yellow,12)
-    block("Cab of the crane", (tower_x+.56,tower_y-.24,tower_z-.22), (.78,.66,.58), steel, .041)
-
-
-def helmet(actor, x=0, color=(.84,.32,.027)):
-    paint = material("Hard-hat moulding", color, .43)
-    hat = sphere("Impact shell", (x,0,1.76), (.139,.14,.101), paint)
-    brim = cylinder("Hard-hat brim", (x+.012,0,1.757), .157, .018, paint, 36)
-    brim.scale.x = 1.10
-    ribs = tubes("Helmet reinforcing ribs", [
-        [(x+.138*cos(i*pi/24),offset,.16+.101*sin(i*pi/24)) for i in range(25)]
-        for offset in (-.034,0,.034)], .007, paint, 2)
-    ribs.parent = actor.head
-    for obj in (hat,brim):
-        obj.location.z -= 1.60
-        obj.parent = actor.head
-
-
-def mug():
-    glass = material("Pressed glass tankard", (.91,.84,.66), .10, glass=.76)
-    assert glass.node_tree is not None
-    glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value = .24
-    amber = material("Amber ale", (.94,.31,.016), .19, emission=.24, glass=.12)
-    foam = material("Ale foam", (.91,.86,.69), .63)
-    grain(foam, 94, .49, .012)
-    obj = bpy.data.objects.new("Tankard rig",None)
-    scene = bpy.context.scene
-    assert scene is not None
-    scene.collection.objects.link(obj)
-    lathe("Glass tankard", (0,0,0), [(.046,0),(.058,.011),(.058,.108),(.061,.126),
-                                      (.058,.134),(.052,.134),(.050,.016),(0,.016)], glass).parent=obj
-    angles = [tau*i/48 for i in range(48)]
-    rim = [(.048*cos(a),.048*sin(a)) for a in angles]
-    sides = [(i,(i+1)%48,48+(i+1)%48,48+i) for i in range(48)]
-    faces = sides + [tuple(range(48,96)),tuple(reversed(range(48)))]
-    liquid = mesh("Amber ale", [(x,y,z) for z in (.018,.102) for x,y in rim], faces, amber)
-    cap = mesh("Foam", [(x,y,z) for z in (.102,.116) for x,y in rim], faces, foam)
-    liquid.parent = cap.parent = obj
-    ring = [(0,-.055-.034*sin(tau*i/28),.066+.045*cos(tau*i/28)) for i in range(29)]
-    tubes("Tankard ear", [ring], .010, glass).parent=obj
-    tubes("Pressed facets", [[(.057*cos(a),.057*sin(a),z) for z in (.016,.094)]
-                            for a in angles[::3]], .0024, glass, 2).parent=obj
-
-    def pour(tilt, swallowed):
-        # Keep the free surface level in world space as the tankard turns.
-        for i,(x,y) in enumerate(rim):
-            z = .107-.028*swallowed-x*tan(tilt)
-            liquid.data.vertices[i+48].co.z = z
-            cap.data.vertices[i].co.z = z
-            cap.data.vertices[i+48].co.z = z+.013+.0015*sin(i*pi/4)
-        liquid.data.update()
-        cap.data.update()
-    return obj,pour
-
-
-def hold_tankard(worker, grip):
-    arm, forearm = worker.right_arm, worker.right_elbow
-    shoulder = arm.location
-    offset = grip-shoulder
-    direction = offset.normalized()
-    down = Vector((0,-.56,-1))
-    pole = (down-direction*down.dot(direction)).normalized()
-    hand = worker.right_hand.location + Vector((.01,0,-.05))
-    a, b = forearm.location.length, hand.length
-    projection = (a*a-b*b+offset.length_squared)/(2*offset.length)
-    elbow = shoulder + projection*direction + sqrt(max(0,a*a-projection**2))*pole
-    arm.rotation_mode = forearm.rotation_mode = "QUATERNION"
-    arm.rotation_quaternion = forearm.location.rotation_difference(elbow-shoulder)
-    forearm.rotation_quaternion = hand.rotation_difference(
-        arm.rotation_quaternion.inverted() @ (grip-elbow))
-
-
-def saufbier():
-    from cinema_guest import guest
-
-    camera = exterior(53, 5.6)
-    jobsite()
-    east = guest((.70,.17,.014), heading=-2.22, outfit="worker", skin="#94603f",
-                 shirt="#36556b", trousers="#49545e", hair="#2a211c", smile=True)
-    west = guest((-.75,-.05,.012), heading=-.87, outfit="worker", skin="#c28d5d",
-                 shirt="#466d88", trousers="#365569", hair="#4d3021")
-    helmet(east, color=(.85,.45,.041))
-    helmet(west, color=(.82,.68,.37))
-    drink,pour = mug()
-    drink.parent = west.root
-    scale = 1.27
-    drink.scale = (scale,)*3
-
-    def pose(q):
-        lift = window(q,.18,.42)*(1-window(q,.65,.82))
-        reply = window(q,.42,.58)*(1-window(q,.65,.85))
-        sip = window(q,.41,.59)
-        tilt = (.21+.45*sip)*lift
-        west.pose(head=(.4*(1-lift),.18*lift), left=(.08,.11,.33))
-        east.pose(head=(-.42,-.22*reply*(.48+.52*cos(q*35))), left=(.29*reply,.24,.53+.46*reply))
-        lip = west.head.location + west.head.rotation_euler.to_matrix() @ Vector((.125,0,-.044))
-        drink.rotation_euler = (0,-tilt,0)
-        rotation = Matrix.Rotation(-tilt, 3, "Y")
-        base = lip - rotation @ Vector((-.055*scale,0,.134*scale))
-        drink.location = Vector((.32,-.125,1.03)).lerp(base,lift)
-        hold_tankard(west,drink.location + rotation @ Vector((0,-.087*scale,.066*scale)))
-        pour(tilt,sip)
-        close = window(q,.14,.39)*(1-window(q,.65,.86))
-        pose_camera(camera, (.27+.83*q-2.02*close,-4.96+.27*q+2.85*close,1.73-.17*close),
-                    (.018-.735*close,.08,1.15+.39*close))
-
-    return pose
-
-
 def shark_fin():
     slate = material("Wet slate dorsal fin", (.039,.085,.101), .27, .16)
     grain(slate, 22, .52, .021)
@@ -614,170 +447,5 @@ def haitauch():
     return pose
 
 
-def sash(winner):
-    silk = material("Cerise pageant sash", (.61,.056,.176), .36, .12)
-    stitch = material("Pale gold braid", (.83,.535,.164), .38, .50)
-    points = []
-    for i in range(27):
-        t = i/26
-        y = .159 - .321*t
-        x = .109 + .074*sin(pi*t) - .16*(1-window(t,0,.10))
-        z = 1.51 - .517*t - .08*(1-window(t,0,.08))
-        slope = .027*window(t,0,.16)
-        points.extend(((x,y-.056,z-slope),(x,y+.056,z+slope)))
-    cloth = mesh("Sash fitted over swim costume", points,
-                 [(i,i+1,i+3,i+2) for i in range(0,len(points)-2,2)], silk)
-    cloth.parent = winner.root
-    edge = tubes("Ribbon edging", [points[::2], points[1::2]], .0065, stitch, 2)
-    edge.parent = winner.root
-    scene = bpy.context.scene
-    assert scene is not None
-    lettering = material("Ivory embroidery", (.99,.89,.63), .41, .17)
-    # Follow the ribbon's curve so the stitched letters stay above the silk.
-    for i,letter in enumerate("MISS HOLIDAY"):
-        if letter == " ":
-            continue
-        t = .5+(.5-i/11)*.72
-        front = bpy.data.curves.new("Sash monogram","FONT")
-        assert isinstance(front, bpy.types.TextCurve)
-        front.body = letter
-        front.align_x = "CENTER"
-        front.align_y = "CENTER"
-        front.size = .052
-        front.extrude = .001
-        front.materials.append(lettering)
-        text = bpy.data.objects.new(front.name,front)
-        scene.collection.objects.link(text)
-        text.parent = winner.root
-        along = Vector((-.074*pi*cos(pi*t),.321,.517)).normalized()
-        across = Vector((0,-.517,.321)).normalized()
-        normal = along.cross(across)
-        assert isinstance(normal,Vector)
-        text.matrix_basis = Matrix(((along.x,across.x,normal.x),
-                                    (along.y,across.y,normal.y),
-                                    (along.z,across.z,normal.z))).to_4x4()
-        text.location = (.114+.074*sin(pi*t),.159-.321*t,1.51-.517*t)
-    for i in range(8):
-        angle = i*tau/8
-        sphere("Gold rosette",(.127,-.15+.029*cos(angle),1.011+.029*sin(angle)),
-               (.012,.014,.014),stitch,12,8).parent=winner.root
-    sphere("Pearl clasp",(.136,-.15,1.011),(.024,.024,.024),lettering).parent=winner.root
-
-
-def tiara(winner):
-    gold = material("White gold tiara", (.86,.683,.33), .23, .73)
-    gems = material("Faceted white crystal", (.82,.93,1), .08, .32, glass=.47)
-    paths = [[(.134*cos(t), .143*sin(t), .152+.014*cos(t)) for t in
-              (-1.22+i*2.44/46 for i in range(47))]]
-    for i in range(-3,4):
-        a=i*.28
-        height = .055+.054*(1-abs(i)/4)
-        paths.append([(.137*cos(a+(j-7)*.020),.144*sin(a+(j-7)*.020),
-                       .15+height*sin(pi*j/14)) for j in range(15)])
-        sphere("Crown brilliant", (.141*cos(a),.149*sin(a),.153+height), (.016,.016,.021),
-               gems,10,6).parent=winner.head
-    tubes("Open tiara scrollwork",paths,.0075,gold,3).parent=winner.head
-
-
-
-def pageant_costume(winner):
-    from cinema_guest import attach, finish, section
-    from landmark_render import Model
-
-    for obj in winner.root.children_recursive:
-        if obj.type == "MESH" and any(
-            mat and mat.name.startswith(("guest-cloth-", "guest-trim-")) for mat in obj.data.materials
-        ):
-            obj.hide_render = True
-    marine = finish("pageant satin", "#3f8a85", .43)
-    gold = finish("embroidered gold", "#d2a45c", .54)
-    skin = finish("skin", "#d69b72", .64)
-    drape = Model()
-    section(drape, marine, (
-        (.565,-.012,0,.150,.243),(.71,-.011,0,.139,.224),(.83,-.018,0,.124,.211),(.96,-.016,0,.115,.179),
-        (1.073,-.008,0,.107,.146),(1.17,-.005,0,.121,.151),(1.25,-.005,0,.153,.178),
-        (1.323,-.012,0,.145,.163),(1.362,-.014,0,.119,.151),
-    ))
-    section(drape, gold, ((.568,-.012,0,.152,.244),(.585,-.012,0,.152,.242)))
-    section(drape, skin, ((1.326,-.016,0,.112,.153),(1.395,-.014,0,.087,.181),(1.46,-.01,0,.061,.088)))
-    attach(drape,winner.root)
-    for side, arm, leg in ((-1,winner.right_arm,winner.right_leg),(1,winner.left_arm,winner.left_leg)):
-        thigh = Model()
-        section(thigh, skin, ((-.29,.012,0,.063,.064),(-.15,.009,0,.072,.069),(-.022,0,0,.086,.077)))
-        attach(thigh,leg)
-        shoulder = Model()
-        section(shoulder, skin, ((-.125,0,0,.047,.049),(-.073,-.004,0,.054,.056),
-                                (-.01,-.004,0,.064,.061),(.04,-.004,-side*.012,.046,.050)))
-        attach(shoulder,arm)
-    tubes("Satin shoulder straps", [[(.085,side*.115,1.34),(.07,side*.128,1.44),(-.038,side*.121,1.448)]
-                                    for side in (-1,1)],.018,
-          material("Sea-green strap",(.047,.28,.245),.48)).parent=winner.root
-    hair = material("Sunkissed chestnut curls", (.215,.095,.043), .63)
-    sheen = material("Honey reflecting in curls", (.354,.165,.073), .64)
-    for side in (-1,1):
-        points = []
-        for i in range(8):
-            angle = -.3 + .245*i
-            x = -.084+.042*cos(angle*2)
-            y = side*(.097+.011*sin(i*1.6))
-            z = .084-.036*i
-            lock = sphere("Falling curled hair", (x,y,z), (.066,.045,.061), hair,16,10)
-            lock.parent = winner.head
-            points.append((x+.022,y+side*.036,z+.018))
-        tubes("Glancing hair highlights", [points],.007,sheen,2).parent=winner.head
-
-def miss():
-    from cinema_guest import guest
-
-    camera = exterior(59, 6.3)
-    water = shore(((2.3, .58, 3.01),(3.7,.76,3.86),(-6.8,-.72,3.33)))
-    winner = guest((.02,.0,.18), heading=-pi/2+.12, scale=1.06, outfit="beach",
-                   skin="#d69b72", shirt="#305b89", trousers="#305b89", hair="#b67b43", smile=True)
-    pageant_costume(winner)
-    sash(winner)
-    tiara(winner)
-    flash_a = light("Left press flash", (-1.08,-2.48,2.52), (0,0,1.39),0,(.86,.93,1),.29)
-    flash_b = light("Right press flash", (1.30,-2.2,2.18), (0,0,1.42),0,(.94,.96,1),.24)
-    fill = light("Portrait bounce from beach", (1.80,-3.7,2.5), (0,0,1.52), 135, (1,.86,.71),2.8)
-    rose = material("Hibiscus bouquets", (.55,.057,.092), .52)
-    leaf = material("Waxed tropical leaves", (.16,.29,.043), .56)
-    for x,y,z in ((-1.4,.92,.25),(1.35,.76,.11),(1.6,.93,.24),(-1.68,1.21,.18)):
-        for i in range(7):
-            angle=i*tau/7
-            sphere("Hibiscus petal", (x+.081*cos(angle), y+.08*sin(angle),z+.14),
-                   (.073,.051,.025), rose, 12,8)
-            sphere("Ground foliage", (x+.12*cos(angle),y+.12*sin(angle),z),(.14,.062,.09),leaf,12,8)
-    satin = material("Photographer lens housing", (.026,.034,.038), .45, .37)
-    optic = material("Front element", (.095,.167,.221), .11, .59)
-    chrome = material("Brushed silver camera trim",(.51,.54,.58),.28,.71)
-    for x,y,z in ((-.85,-1.80,1.04),(.72,-1.52,1.00)):
-        block("Foreground press camera",(x,y,z),(.37,.17,.22),satin,.027)
-        block("Camera top plate",(x,y,z+.106),(.36,.16,.026),chrome,.008)
-        block("Viewfinder housing",(x,y,z+.142),(.124,.165,.059),satin,.012)
-        block("Viewfinder glass",(x,y-.085,z+.142),(.086,.012,.036),optic,.005)
-        cylinder("Shutter dial",(x+.124,y,z+.135),.036,.031,satin,28)
-        for offset,radius,depth,finish in ((.142,.091,.205,satin),(.218,.093,.026,chrome),
-                                           (.24,.080,.022,optic)):
-            lens = cylinder("Press zoom barrel",(x,y+offset,z),radius,depth,finish,32)
-            lens.rotation_euler.x=pi/2
-
-    def pose(q):
-        water(q)
-        wave = window(q,.12,.31)*(1-window(q,.79,.96))
-        tempo = tau*4.2*q
-        winner.root.rotation_euler.z = -pi/2+.06+.16*sin(q*tau)
-        winner.pose(head=(-.24*sin(q*tau),.095*sin(q*tau*1.4)),
-                    right=(.74*wave,(1.02+.16*sin(tempo))*wave,1.92*wave),
-                    left=(.17,.14,.34))
-        winner.right_elbow.rotation_euler.x = .28*wave*cos(tempo)
-        winner.right_hand.rotation_euler.x = .32*wave*sin(tempo)
-        flash_a.data.energy = 495*sum(exp(-((q-t)/.013)**2) for t in (.27,.66))
-        flash_b.data.energy = 535*sum(exp(-((q-t)/.014)**2) for t in (.43,.81))
-        fill.data.energy = 125 + 15*cos(q*tau)
-        pose_camera(camera, (-.68+.92*q,-4.38+.33*q,1.70+.08*q), (-.04-.13*wave,.08,1.40+.10*wave))
-
-    return pose
-
-
 def setup(name):
-    return {"ableute": ableute, "saufbier": saufbier, "haitauch": haitauch, "miss": miss}[name]()
+    return {"ableute": ableute, "haitauch": haitauch}[name]()
