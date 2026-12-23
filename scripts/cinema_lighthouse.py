@@ -164,7 +164,7 @@ def beam(root: Any) -> Any:
     fade = nodes.math("DIVIDE", 1, nodes.math("ADD", 1, nodes.math("POWER", nodes.math("DIVIDE", away, 26), 1.5)))
     facing = nodes.new("ShaderNodeLayerWeight", Blend=.5).outputs["Facing"]
     core = nodes.math("POWER", nodes.math("SUBTRACT", 1, facing), 2.2)
-    level = nodes.math("MULTIPLY", nodes.math("MULTIPLY", fade, core), .16)
+    level = nodes.math("MULTIPLY", nodes.math("MULTIPLY", fade, core), .20)
     light = nodes.new("ShaderNodeEmission", Color=(1, .80, .52), Strength=level)
     both = nodes.new("ShaderNodeAddShader")
     nodes.put(both.inputs[0], light.outputs[0])
@@ -227,11 +227,11 @@ def breakers() -> tuple[Surf, Spray]:
 def setup(name: str) -> Callable[[float], None]:
     if name != "headland":
         raise ValueError(name)
-    # Between the sunset at -1.25 and the title at -.75, with the lamp just winning over the sky.
-    grade(exposure=-.8)
+    # The cut lies between sunset (photo .42 at -1.65 stops) and afterglow (1 at -.75), so the light does too.
+    grade(exposure=-1.3, look="AgX - High Contrast")
     lens()
     # The sun has just gone, a little left of the picture.
-    sky = dusk_sky(-.005, pi / 2 + radians(27))
+    sky = dusk_sky(-.005, pi / 2 + radians(27), warmth=.7, photo=.7, glow=(3.2, 1.5, .09))
     garden = Garden(seed=31, wind=6., heading=.3)
     land = headland(garden)
 
@@ -259,7 +259,7 @@ def setup(name: str) -> Callable[[float], None]:
     eye = camera(42, 5.6, gate="full")
     surf, burst = breakers()
     birds = [gull() for _ in range(3)]
-    sea = open_sea(5.6, -pi / 2 - .38, swell=1.0, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6, effects=[surf])
+    sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6, effects=[surf])
     for material in {slot.material for obj in bpy.context.scene.objects for slot in obj.material_slots}:
         if material and "water" not in material.name.lower() and material.name not in {"Lamp", "Beam in sea haze"}:
             add_haze(material, 9000)
