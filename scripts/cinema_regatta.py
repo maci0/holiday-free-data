@@ -289,7 +289,9 @@ class Jetty:
 
     def __init__(self, x: float, start: float, end: float) -> None:
         deck, long = 1.45, start - end
-        place(pier(long, 2.7, below=4.6, ladder=False), (x, start, deck), pi)
+        timber = pier(long, 2.7, below=4.6, ladder=False)
+        _thin(timber, .35)
+        place(timber, (x, start, deck), pi)
         white, rope = lacquer("Painted pole", (.66, .66, .62), .35), cloth("Flag line", (.55, .50, .38), thread=.012)
         poles, ties = Part("Flag poles"), []
         for side in (-1, 1):
@@ -339,15 +341,35 @@ class Jetty:
             fan.update()
 
 
+def _thin(kit: bpy.types.Collection, share: float) -> None:
+    """Keep this share of the triangles of a building that is only seen from afar."""
+    scene = bpy.context.scene.collection
+    for part in kit.all_objects:
+        if part.type == "MESH":
+            part.modifiers.new("Thin", "DECIMATE").ratio = share
+            scene.objects.link(part)  # only objects in the scene have their modifiers worked out
+            view = bpy.context.evaluated_depsgraph_get()
+            full = part.data
+            part.data = bpy.data.meshes.new_from_object(part.evaluated_get(view), preserve_all_data_layers=True, depsgraph=view)
+            part.modifiers.clear()
+            scene.objects.unlink(part)
+            if not full.users:
+                bpy.data.meshes.remove(full)
+
+
 def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], ground: float) -> None:
     """Beach houses under palms along the top of the beach."""
     kinds = [bungalow(seed=k, roof=roof, wall=wall, near=False) for k, (roof, wall) in enumerate(
         (("thatch", (.62, .66, .54)), ("tile", (.66, .47, .33)), ("thatch", (.42, .57, .60))))]
+    for kind in kinds:
+        _thin(kind, .4)
     rng = Random(9)
+    palms = []
     for i, (x, y, turn) in enumerate(places):
         place(kinds[i % 3], (x, y, ground), turn)
         for _ in range(3):
-            garden.palm((x + rng.uniform(-9, 9), y + rng.uniform(3, 11), ground - .2), rng.uniform(8, 12.5), detail="far")
+            palms.append((x + rng.uniform(-9, 9), y + rng.uniform(3, 11), ground - .2))
+    garden.palms(palms, (8., 12.5), variants=4)
 
 
 def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, air: tuple[float, float, float],
@@ -397,13 +419,13 @@ def _championship() -> Callable[[float], None]:
 
     surf = Surf(depth, (-150, 5, 190, 96), height=.45, period=5.5, heading=pi / 2 - .1)
     racers = [
-        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=24000),
+        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=16000),
         Racer("sofia", ("sun", "white"), _line(-3.6, 4.2, 9.2, -.32, 1.3, 4), style=("tied", "dark"), suit="#b5342a", seed=2, near=False),
         Racer("emeka", ("sky", "white"), _line(-9.2, 9.4, 9.7, -.35, 2.6, 4), style=("buzz", "black"), suit="#d49a2a", seed=3, near=False),
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
-                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=700, rows=800, effects=[surf, *(racer.wake for racer in racers)])
+                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=540, rows=640, effects=[surf, *(racer.wake for racer in racers)])
     # Waves move four pixels at most while the shutter is open, and their blur costs 200 MB.
     sea.object.cycles.use_motion_blur = False
     _launch(racers, sea, seconds)
@@ -488,7 +510,7 @@ def _offshore() -> Callable[[float], None]:
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
     sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4, water=TROPICAL,
-                   sun=day.sun, foam=.6, effects=[racer.wake for racer in racers])
+                   sun=day.sun, foam=.6, columns=640, rows=760, effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
     _coast(garden, (-420, 330), (230, 390), 18000, (.36, .39, .37), depth=260, height=105, beach=18, palms=70)
@@ -521,8 +543,11 @@ def setup(name: str) -> Callable[[float], None]:
     # Bright sun closes the shutter early. At half a frame the water and the forest smear behind the riders.
     budget(shutter=.3)
     bpy.context.scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
+    # Both sample counts keep a frame 1152 pixels wide under three minutes on four cores.
     if name == "surfwm":
+        budget(samples=28)
         return _championship()
     if name == "absurfer":
+        budget(samples=36)
         return _offshore()
     raise ValueError(name)
