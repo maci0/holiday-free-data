@@ -2,13 +2,25 @@
 
 from collections.abc import Callable
 from math import atan2, cos, exp, pi, radians, sin, tau
+from random import Random
 from typing import Any
 
 import bpy
+import numpy as np
+from cinema_fauna import gull
 from cinema_flora import Garden
 from cinema_interiors import Build
 from cinema_look import Nodes, camera, grade, lens, surface
-from cinema_shore import OCEAN, add_haze, dusk_sky, open_sea
+from cinema_shore import (
+    OCEAN,
+    Field,
+    Spray,
+    add_haze,
+    dusk_sky,
+    grain,
+    open_sea,
+    smooth,
+)
 from cinema_shots import TAKES
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -17,6 +29,9 @@ SECONDS = TAKES["headland"][1]
 # The optic turns once every nine seconds with two beams, and one meets the lens as the shot ends.
 TURN = 9.
 TOWER = Vector((-31., 150., 0.))
+# Waves that burst on the rocks: seconds into the shot, place along the cliff, metres off the rock and speed
+# upward. The first answers the breaker cue.
+BURSTS = np.array(((2.45, -5., .7, 13.5), (4.75, 36., .7, 10.), (.25, -47., .7, 7.), (6.0, -23., .7, 6.5)))
 
 
 def glazing(name: str, color: tuple[float, float, float], rough: float) -> bpy.types.Material:
@@ -160,7 +175,7 @@ def beam(root: Any) -> Any:
     fade = nodes.math("DIVIDE", 1, nodes.math("ADD", 1, nodes.math("POWER", nodes.math("DIVIDE", away, 26), 1.5)))
     facing = nodes.new("ShaderNodeLayerWeight", Blend=.5).outputs["Facing"]
     core = nodes.math("POWER", nodes.math("SUBTRACT", 1, facing), 2.2)
-    level = nodes.math("MULTIPLY", nodes.math("MULTIPLY", fade, core), .050)
+    level = nodes.math("MULTIPLY", nodes.math("MULTIPLY", fade, core), .20)
     light = nodes.new("ShaderNodeEmission", Color=(1, .80, .52), Strength=level)
     both = nodes.new("ShaderNodeAddShader")
     nodes.put(both.inputs[0], light.outputs[0])
@@ -184,7 +199,7 @@ def headland(garden: Garden) -> BVHTree:
     # Broken rock runs out to the right and drops into the sea, so the horizon stays open there.
     for i, (x, y, size) in enumerate(((-66, 128, 9), (-60, 121, 5), (-47, 123, 7), (-38, 120, 4.5), (-22, 121, 6), (-5, 119, 8), (9, 121, 5),
                                       (24, 124, 9), (37, 131, 11), (47, 136, 8), (55, 134, 5), (61, 139, 3.4), (-74, 131, 5), (-53, 117, 3))):
-        parts.append(garden.rock("crag" if i % 3 else "boulder", (x, y, -.4), size, sink=.30, value=.62))
+        parts.append(garden.rock("crag" if i % 3 or i == 6 else "boulder", (x, y, -.4), size, sink=.30, value=.62))
     bpy.context.view_layer.update()
     points: list[Vector] = []
     faces: list[tuple[int, ...]] = []
@@ -195,13 +210,80 @@ def headland(garden: Garden) -> BVHTree:
     return BVHTree.FromPolygons(points, faces)
 
 
+class Wash:
+    """White water that climbs the foot of the rocks as each swell arrives, for the sea's `effects`.
+
+    From a boat, foam lying on the water at this distance is thinner than a pixel. What shows is the water that
+    stands up against the rock, so the wash follows the scanned rock line and not a depth curve.
+    """
+
+    height = .8
+
+    def __init__(self, land: BVHTree) -> None:
+        self.along = np.arange(-96, 96, .5)
+        hits = [land.ray_cast(Vector((x, 60, .5)), Vector((0, 1, 0)), 100)[0] for x in self.along]
+        self.rock = np.array([hit.y if hit else 400. for hit in hits])
+
+    def front(self, x: float) -> float:
+        """Where the rock meets the water, in metres from the boat's track."""
+        return float(np.interp(x, self.along, self.rock))
+
+    def __call__(self, x: Field, y: Field, seconds: float) -> tuple[Field, Field, Field]:
+        lift, foam = np.zeros(len(x), np.float32), np.zeros(len(x), np.float32)
+        gap = np.interp(x, self.along, self.rock) - y
+        near = np.nonzero((np.abs(x) < 95) & (gap > -4) & (gap < 16))[0]
+        if not len(near):
+            return lift, foam, foam
+        x, y, gap = x[near], y[near], np.maximum(gap[near], 0)
+        ragged = grain(x, y, 4.5, 2)
+        rise, froth = np.zeros(len(near)), np.zeros(len(near))
+        # Two swells of different period reach each stretch of rock at their own time.
+        for period, share, seed in ((8.5, 1., 5), (5.3, .7, 6)):
+            beat = seconds / period + .22 * grain(x, 0 * x, 60, seed)
+            for wave in (np.floor(beat), np.floor(beat) - 1):
+                age = (beat - wave) * period
+                size = share * np.clip(.55 + .5 * grain(x + 41 * wave, 23 * wave, 17, seed), .15, 1.2)
+                rise = np.maximum(rise, size * smooth(0, .55, age) * np.exp(-np.maximum(age - .55, 0) / 1.2))
+                froth = np.maximum(froth, size * smooth(0, .3, age) * np.exp(-age / 3.2) * smooth(3 + 1.6 * age, .5 + .7 * age, gap))
+        for when, at, _, up in BURSTS:
+            late, wide = seconds - when, np.abs(x - at)
+            if late > -.6:
+                rise = np.maximum(rise, up / 11 * np.exp(-(wide / 5.5)**2) * smooth(-.6, .1, late) * exp(-max(late, 0) / .9))
+                # What was thrown up falls back and spreads along the rock.
+                froth = np.maximum(froth, smooth(6 + 2.2 * max(late, 0), 3, wide) * smooth(-.4, .2, late) * exp(-max(late, 0) / 3.6) * smooth(9, 2, gap))
+        # Rounded off at the top: heaped water sags, and only drops fly higher.
+        lift[near] = self.height * np.tanh(1.3 * rise) * np.exp(-(gap / 3.2)**2) * np.clip(1 + .16 * ragged, .6, 1.4)
+        foam[near] = np.clip(1.25 * froth * np.clip(.8 + .35 * ragged, .1, 1.3), 0, 1)
+        return lift, foam, .7 * foam
+
+
+def spray(wash: Wash) -> Spray:
+    """Single waves that burst on the rock. Each drop stands for a clot of foam, down to a tenth of a pixel."""
+    def source(times: Field, dice: Field) -> tuple[Field, Field]:
+        start, speed = np.tile((0., 125., -9.), (len(times), 1)), np.zeros((len(times), 3))
+        for when, x, out, up in BURSTS:
+            late = times - when
+            now = (late > 0) & (late < .6)
+            wide = 4.6 * (2 * dice[:, 0] - 1)
+            # The face of the rock splits the water into jets of different height, and the wave hits one end first.
+            jets = np.clip(.52 + .30 * np.sin(1.7 * wide + 7 * when) + .24 * np.sin(4.1 * wide + 3 * when), .12, 1.05)
+            height = up * jets * (1 - .4 * (wide / 4.6 + .25)**2) * (1 - 1.2 * late) * (.10 + .90 * dice[:, 1]**.8)
+            here = np.stack((x + wide + 3 * late * np.sign(wide), wash.front(x) - out + .8 * (dice[:, 2] - .5), np.full(len(times), .5)), -1)
+            throw = np.stack((.9 * wide + 3.0 * (dice[:, 3] - .5), -2.4 * dice[:, 4], height), -1)
+            start, speed = np.where(now[:, None], here, start), np.where(now[:, None], throw, speed)
+        return start, speed
+
+    return Spray(source, rate=72_000, life=2., size=(.010, .072), wind=(1.8, .6, 0), floor=-.2, seed=4, name="Breaker")
+
+
 def setup(name: str) -> Callable[[float], None]:
     if name != "headland":
         raise ValueError(name)
-    grade(exposure=.15)
+    # The cut lies between sunset (photo .42 at -1.65 stops) and afterglow (1 at -.75), so the light does too.
+    grade(exposure=-1.3, look="AgX - High Contrast")
     lens()
     # The sun has just gone, a little left of the picture.
-    sky = dusk_sky(-.004, pi / 2 + radians(27))
+    sky = dusk_sky(-.005, pi / 2 + radians(27), warmth=.7, photo=.7, glow=(3.2, 1.5, .09))
     garden = Garden(seed=31, wind=6., heading=.3)
     land = headland(garden)
 
@@ -217,10 +299,26 @@ def setup(name: str) -> Callable[[float], None]:
     house.rotation_euler.z = .12
     for x, y, tall in ((-6, 149, 8.5), (-2.5, 151, 10), (2, 148, 7.5), (15, 150, 9), (19, 151, 7), (-52, 151, 9)):
         garden.palm((x, y, top(x, y) - .2), tall, detail="far")
+    # Wind-cut scrub in low overlapping clumps, with rock showing between them, breaks the line of the cliff top.
+    chance = Random(18)
+    for _ in range(64):
+        x = chance.uniform(-86, 35)
+        edge = next((y for y in range(124, 153) if top(x, y) > 10.5), 0)
+        if not edge or abs(x - TOWER.x) < 4.5:
+            continue
+        y = edge + chance.uniform(.6, 4.5)
+        if chance.random() < .22:
+            garden.rock("crag", (x, y, top(x, y) - .1), chance.uniform(1.4, 4.2), sink=.42, value=.7)
+            continue
+        wide = chance.uniform(.5, 1.5)
+        garden.bush((x, y, top(x, y) - .35), wide, wide * chance.uniform(.45, .95), flower=None, leaf=chance.choice(("seagrape", "ficus", "ficus")), value=.75)
     garden.jungle((-150, 172), (22, 176), depth=120, height=27, beach=2, palms=9, seed=4)
     garden.island((420, 2600, -1), 300, 120, palms=0, veil=0)
     eye = camera(42, 5.6, gate="full")
-    sea = open_sea(5.6, -pi / 2 - .38, swell=1.0, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6)
+    wash = Wash(land)
+    burst = spray(wash)
+    birds = [gull() for _ in range(3)]
+    sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6, effects=[wash])
     for material in {slot.material for obj in bpy.context.scene.objects for slot in obj.material_slots}:
         if material and "water" not in material.name.lower() and material.name not in {"Lamp", "Beam in sea haze"}:
             add_haze(material, 9000)
@@ -238,7 +336,15 @@ def setup(name: str) -> Callable[[float], None]:
         optic.rotation_euler.z = rays.rotation_euler.z = turn
         off = (turn - toward + pi / 2) % pi - pi / 2
         lamp.default_value = 60 + 5200 * exp(-(off / radians(4)) ** 2)
+        for k, bird in enumerate(birds):
+            # Circling on the lift along the cliff, mostly gliding.
+            a = 2.1 * k + (.33 - .04 * k) * now
+            beat = max(0., sin(.9 * now + 2.4 * k)) ** 2
+            rise = bird.fly((2.6 + .1 * k) * now + .3 * k, effort=beat, glide=1 - beat)
+            bird.root.location = (4 + 9 * k + (9 + 3 * k) * cos(a), 96 - 6 * k + 7 * sin(a), 21 + 3.4 * k + .8 * sin(.7 * now + k) + rise)
+            bird.root.rotation_euler = (-.42, 0, a + pi / 2)
         garden.sway(now)
+        burst.pose(now)
         sea.pose(now)
 
     return pose

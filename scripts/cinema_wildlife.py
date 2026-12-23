@@ -7,6 +7,7 @@ from typing import Any
 import bpy
 import cinema_people as people
 import numpy as np
+from cinema_boats import dinghy
 from cinema_buildings import (
     POOL_WATER,
     bungalow,
@@ -74,14 +75,16 @@ def _dusk_camera(focal: float) -> Any:
 def seabird() -> Pose:
     """A gull passes the sinking sun, followed through a long lens from a boat that keeps pace."""
     seconds = TAKES["seabird"][1]
-    sky = dusk_sky(.0012, pi/2)
+    # Light between the settings of `sunset`, which comes before, and `headland`, which follows.
+    sky = dusk_sky(.0012, pi/2, photo=.5, glow=(3.7, 1.7, .085))
     camera = _dusk_camera(150)
     view = camera.data
     view.dof.use_dof, view.dof.aperture_fstop = True, 6.3
     sea = open_sea(5.2, -pi/2-.38, swell=1.1, swell_period=8.5, swell_heading=-pi/2+.3, water=OCEAN, seed=5,
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     bird = gull()
-    _scene().view_settings.exposure = -.35
+    view_settings = _scene().view_settings
+    view_settings.exposure, view_settings.look = -1.2, "AgX - High Contrast"
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
     budget(shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
@@ -107,8 +110,9 @@ def seabird() -> Pose:
         bank = .12*sin(tau*.21*now+.9)+.50*glide
         heave = bird.fly(beats*now+.18, effort=.82+.12*ease(.62, .75, q), glide=glide, bank=bank, call=call,
                          look=(-.10-.45*pulse(now, 2.5, 1.5), .04), tail=.22+.25*glide)
+        # Turned further away, the far wingtip would show in front of the bill as loose streaks.
         bird.root.location = eye.x+across, away, height+heave
-        bird.root.rotation_euler = bank, -.05-.03*sin(tau*.16*now), -.52+.24*q-.10*glide
+        bird.root.rotation_euler = bank, -.05-.03*sin(tau*.16*now), -.27+.09*q-.12*glide
         view.dof.focus_distance = (bird.root.location-eye).length
         sea.pose(5+now)
 
@@ -116,15 +120,18 @@ def seabird() -> Pose:
 
 
 class Plunge:
-    """Water after a body goes in: a cavity that closes, ring waves and a patch of foam. An effect for Sea or Pool."""
+    """Water after a body goes in: a cavity that closes, ring waves and a patch of foam. An effect for Sea or Pool.
 
-    def __init__(self, at: Spot, start: float, *, size: float = .5, height: float = .16, life: float = 4.) -> None:
-        self.at, self.start, self.size, self.height, self.life = at, start, size, height, life
+    Foam lasts longer in the sea than in a pool, so give a short life there.
+    """
+
+    def __init__(self, at: Spot, start: float, *, size: float = .5, height: float = .16, life: float = 4., foam: float = 1.) -> None:
+        self.at, self.start, self.size, self.height, self.life, self.foam = at, start, size, height, life, foam
 
     def __call__(self, x: Array, y: Array, seconds: float) -> tuple[Array, Array, Array]:
         lift, foam, air = (np.zeros(len(x), np.float32) for _ in range(3))
         age = seconds-self.start
-        if not 0 < age < 3*self.life:
+        if not 0 < age < max(5., 3*self.life):
             return lift, foam, air
         away = np.hypot(x-self.at[0], y-self.at[1])
         front = self.size+1.35*age
@@ -137,7 +144,9 @@ class Plunge:
         reach = self.size*(1.+1.5*sqrt(min(age, 1.6)))
         torn = r+.22*self.size*grain(x[near], y[near], .5, 1)+.10*self.size*grain(x[near], y[near], .13, 2)
         patch = np.clip((reach-torn)/(.5*reach), 0, 1)
-        foam[near] = np.clip(patch*(1.25*_fade(-age/1.5)+.3*_fade(-age/self.life)), 0, 1)
+        # Lace opens in the foam from the first moment, or the patch looks like whipped cream.
+        lace = np.clip(.66+.40*grain(x[near], y[near], .34, 4)+.25*grain(x[near], y[near], .12, 6), .1, 1)
+        foam[near] = np.clip(self.foam*patch*lace*(1.15*_fade(-age/min(1.3, 1.6*self.life))+.3*_fade(-age/self.life)), 0, 1)
         air[near] = np.clip(1.6*patch, 0, 1)*_fade(-age/(.6*self.life))
         return lift, foam, air
 
@@ -172,7 +181,7 @@ def haitauch() -> Pose:
     """A holidaymaker sprints down the pier and dives in. Then a fin comes by."""
     seconds = TAKES["haitauch"][1]
     day = sky("trade", azimuth=radians(212))
-    grade(exposure=.05)
+    grade(exposure=.3)
     cam = camera(48, fstop=5.6)
 
     def shoreline(x: Array) -> Array:
@@ -197,7 +206,7 @@ def haitauch() -> Pose:
     into = end+along*flight
     into.z = 0.
     diver = people.person("dario", eyes="brown")
-    dress(diver, ["shorts"], colours={"shorts": "#b8402c"})
+    dress(diver, ["swimshorts"], colours={"swimshorts": "#b8402c"})
     hair(diver, "crew", "dark")
 
     fish = shark()
@@ -208,7 +217,7 @@ def haitauch() -> Pose:
         s = (now-enter)/(leave-enter)
         return 4.6-5.7*s, 4.3-1.05*s-.6*s*s
 
-    wake = Wake(cruise, width=.13, spread=.34, rise=.035, foam=.8, life=3., start=enter+.35)
+    wake = Wake(cruise, width=.13, spread=.34, rise=.035, foam=.42, life=3., start=enter+.35)
     surf = Surf(depth, (-26, -9, 26, 30), height=.15, period=5.2, heading=-pi/2+.1, slope=.125)
     plunge = Plunge(into, entry)
     sea = open_sea(4.6, -pi/2+.5, swell=.16, swell_period=5., swell_heading=-pi/2+.1, seed=11, water=TROPICAL, depth=depth,
@@ -221,6 +230,7 @@ def haitauch() -> Pose:
     garden.island((190, 760, 0), radius=130, peak=62, seed=3)
     garden.jungle((-420, 120), (-70, 230), height=24, seed=2)
     garden.litter((2, -2.5), (9, 4), leaves=.3)
+    moored, berth = dinghy(), (-9., 40.)
     for material in bpy.data.materials:
         if not material.name.startswith(("Sea", "Splash")) and material.users and material.use_nodes:
             submerge(material, TROPICAL, visibility=11)
@@ -272,7 +282,7 @@ def haitauch() -> Pose:
         up = ease(enter+.1, enter+1.0, now)*(1-.8*ease(leave-.75, leave, now))
         fish.swim(1.05*now, power=.75, turn=.05*sin(now*1.3))
         # The swell carries the shark as it carries the water round it.
-        level = float(sea.heights(np.linspace(x-.8, x+.8, 5), np.full(5, y), now, 1.2).mean())
+        level = float(sea.heights(np.linspace(x-.8, x+.8, 5), np.full(5, y), now, 1.2, [surf]).mean())
         fish.root.location = x, y, level-1.05+.84*up+.012*sin(now*2.1)
         fish.root.rotation_euler = .05*sin(now*1.7), -.10*(1-up)*(1 if now < leave-1 else -1), course
 
@@ -285,6 +295,8 @@ def haitauch() -> Pose:
         crown.pose(now)
         jet.pose(now)
         garden.sway(now)
+        rise, bow, beam = sea.heights(np.array([berth[0], berth[0]-1.2, berth[0]]), np.array([berth[1], berth[1], berth[1]+.6]), now, 1.2)
+        moored.ride(*berth, pi-.35+.10*sin(now*.4), float(rise), .6*float(bow-rise)/1.2, .5*float(beam-rise)/.6)
         sand.pose(now)
         sea.pose(now)
 
@@ -495,7 +507,8 @@ def piranhas() -> Pose:
         under = np.clip(np.minimum(9.6-np.abs(x), 10.6-np.abs(y))/.15, 0, 1)
         return -.035-2.2*under
 
-    garden.ground((90, 90), lawn, "lawn", center=(0, 4))
+    garden.ground((90, 90), lawn, "meadow", center=(0, 4))
+    garden.meadow((-13.4, 4), (7., 15.), height=.05, style="lawn", coarse=True)
     garden.meadow((-3, 12.4), (26, 3.0), height=.05, style="lawn", coarse=True)
     garden.hedge([(-16, 12.2), (-12.6, 12.0)], height=1.5, width=.8)
     garden.hedge([(-22, 23), (22, 23)], height=3.2, width=1.4)
@@ -506,7 +519,7 @@ def piranhas() -> Pose:
 
     # The prankster walks in along y = .95 and stops with his toes at the coping.
     prank = people.person("arlo", eyes="blue")
-    dress(prank, ["shorts"], colours={"shorts": "#2f6f8f"})
+    dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})
     hair(prank, "messy", "sandy")
     west = people.facing(-1, 0)
 
@@ -550,7 +563,7 @@ def piranhas() -> Pose:
 
     # The guest dozes on a mattress with his head to the far left. Its own +X is his left, away from the lens.
     guest = people.person("bruno", eyes="brown", label="Guest")
-    dress(guest, ["shorts"], colours={"shorts": "#b23a2a"})
+    dress(guest, ["swimshorts"], colours={"swimshorts": "#b23a2a"})
     hair(guest, "fringe", "dark")
     raft = mattress()
     crown_way = Vector((-.93, .36, 0)).normalized()
@@ -577,11 +590,11 @@ def piranhas() -> Pose:
 
     left_from = raft_frame(fall_at).translation
     went_in = Vector((left_from.x, left_from.y, 0))+side*.72
-    ripples = [Plunge((x, y), at, size=.10, height=.022, life=.7) for x, y, at in
+    ripples = [Plunge((x, y), at, size=.10, height=.022, life=.7, foam=0.) for x, y, at in
                ((-1.2, -.75, 7.25), (-2.5, -.55, 7.55), (-.75, .3, 7.72), (-2.9, .1, 9.05), (-1.0, -.7, 9.3), (-2.2, -.85, 9.62))]
     water = Pool((-wide, -long, wide, long), 1.2, level=level, sun=day.sun, height=.022, seed=3,
-                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=1.4), Plunge(entry+Vector((-.1, .05, 0)), 5.05, size=.17, height=.03),
-                          Plunge(went_in, fall_at, size=.52, height=.15, life=3.), *ripples])
+                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=.5, foam=.6), Plunge(entry+Vector((-.1, .05, 0)), 5.05, size=.17, height=.03, life=.5, foam=.5),
+                          Plunge(went_in, fall_at, size=.52, height=.15, life=.7, foam=.7), *ripples])
     foot = _burst(entry, (-.5, 0), 4.82, .40, rate=16000, up=1.5, out=.9, ring=.12, seed=3, water=level, size=(.0015, .011))
     crown = _burst(went_in, side*.4, fall_at-.03, .20, rate=52000, up=3.3, out=1.5, ring=.30, seed=9, water=level)
 
@@ -595,9 +608,9 @@ def piranhas() -> Pose:
         one.root.rotation_mode = "QUATERNION"
 
     def lead(now: float) -> Vector:
-        """Middle of the school in the underwater shot, at 1.75 m/s."""
+        """Middle of the school in the underwater shot, at 2 m/s."""
         s = now-5.46
-        return Vector((1.75-1.72*s, .72-.13*s+.05*sin(s*3), -.60+.05*s))
+        return Vector((1.75-2.02*s, .72-.13*s+.05*sin(s*3), -.60+.05*s))
 
     def in_bucket(k: int, now: float, frame: Matrix, fill: float) -> Matrix:
         upper = k < 4
@@ -695,7 +708,7 @@ def piranhas() -> Pose:
         def dozing() -> None:
             guest.lie(on(0, .02, .058), head_to)
             guest.neck(bend=.30)
-            guest.arm("R", on(-.50, .20, -.22+.02*sin(now*1.3)), palm=side, fingers=(.1, 0, -1), elbow=on(-.55, .42, .06))
+            guest.arm("R", on(-.50, .22, -.30+.02*sin(now*1.3)), palm=side, fingers=(.1, 0, -1), elbow=on(-.55, .42, .06))
             guest.arm("L", on(.13, .30, .27), palm=(0, 0, -1), fingers=flat @ Vector((-1, .1, 0)), elbow=on(.52, .30, .15))
 
         def sitting() -> None:
@@ -721,8 +734,8 @@ def piranhas() -> Pose:
 
         def clinging() -> None:
             hip = frame.translation+side*.74+crown_way*.12
-            hip.z = level-.44+.03*sin(now*6)
-            guest.place(hip, toward_raft, lean=.38)
+            hip.z = level-.34+.03*sin(now*6)
+            guest.place(hip, toward_raft, lean=.30)
             guest.spine(bend=.12, twist=.16*sin(now*5.2))
             for hand, sign in (("L", 1), ("R", -1)):
                 # Facing the lens, his left hand lies toward the feet end.
@@ -732,14 +745,15 @@ def piranhas() -> Pose:
 
         guest.reset()
         if now < tip_from:
-            guest.mix(ease(6.95, 7.50, now), dozing, sitting)
+            guest.mix(ease(7.10, 7.58, now), dozing, sitting)
         elif s < .5:
             guest.mix(ease(0., .16, s), sitting, going)
         else:
             guest.mix(ease(.62, 1.05, s), going, clinging)
-        fright = ease(6.94, 7.2, now)
+        fright = ease(7.06, 7.3, now)
         nearest = swimming(int(now*2.2) % 9, now).translation
-        guest.look(nearest if fright > 0 else on(0, .9, 2.), head=.75*fright)
+        up_for_air = frame.translation-side*2.6+crown_way*(1.5*sin(now*5.2))+Vector((0, 0, .95))
+        guest.look(nearest.lerp(up_for_air, ease(8.6, 9.0, now)) if fright > 0 else on(0, .9, 2.), head=.75*fright)
         guest.face(wide=.9*fright, brow_up=.9*fright, jaw=.15+(.45+.15*sin(now*8))*fright, worry=.7*fright, smile=.35*(1-fright),
                    blink=1-fright)
         guest.breathe(now, rate=.25+.5*fright)
@@ -777,11 +791,11 @@ def piranhas() -> Pose:
             s = (q-.546)/.169
             middle = lead(now)
             eye = middle+Vector((.30-.55*s, -1.42-.25*s, -.12-.10*s))
-            aim(cam, eye+shake(q, seconds, 1.4, 5), middle+Vector((-.10-.28*s, 0, .05+.17*s)), focus=middle, focal=21)
+            aim(cam, eye+shake(q, seconds, 1.4, 5), middle+Vector((-.10-.42*s*s, 0, .05+.20*s)), focus=middle, focal=21)
         else:
             s = ease(-.25, 1.1, (q-.715)/.285)
             aim(cam, Vector((5.15-4.15*s, -8.25-1.21*s, 6.52-1.57*s))+shake(q, seconds, .8, 7),
-                Vector((-1.56-.35*s, .42, .05)), focal=36+5*s)
+                Vector((-1.62-.40*s, .46+.10*s, .10)), focal=64+12*s)
         stream.pose(now)
         loose.pose(now)
         foot.pose(now)
