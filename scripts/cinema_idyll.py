@@ -250,11 +250,11 @@ def _shutter(build: interiors.Build, x0: float, width: float, height: float, fac
 
 def _porch(garden: flora.Garden) -> None:
     coral = flora.textured("red_plaster_weathered", 2.4, saturation=1.1, value=1.02, relief=1.6, grime=.45)
-    stone = look.surface("flagstone", tint=(.42, .36, .28), keep=.35, mapping="world", rough=.05, grime=None)
-    paint = look.paint((.115, .205, .195), rough=.52, chips=.32, dust=.5, under=(.30, .25, .18), bevel=.002, name="Faded shutter paint")
+    stone = look.surface("flagstone", tint=(.65, .56, .435), keep=.35, mapping="world", rough=.05, grime=None)
+    paint = look.paint((.138, .246, .234), rough=.52, chips=.32, dust=.5, under=(.30, .25, .18), bevel=.002, name="Faded shutter paint")
     boards = flora.textured("weathered_planks", 1.6, saturation=.9, value=2.3, relief=1.3)
     lime = interiors.plaster((.70, .64, .53), rough=.86)
-    dark = interiors.plaster((.030, .026, .022))
+    dark = interiors.plaster((.065, .056, .047))
     house = interiors.Build()
     left, corner, wall, tall = -8., 2.35, 3.3, 3.05
     door, high = (-.98, 1.52), 2.34
@@ -392,11 +392,11 @@ def porch() -> Pose:
     assert day.lamp is not None
     sun: Any = day.lamp.data
     sun.energy *= .58  # evening haze: at full strength a face in the sun turns white before the roof shows its boards
-    look.grade(exposure=.50)
+    look.grade(exposure=.64)
     # The sunlit garden behind the camera, which the set leaves out, lights the shade under the roof to about a third of
     # a white card. The light stands low, or it only skims the boards overhead.
     glow = bpy.data.lights.new("Garden light", "AREA")
-    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 2.2, 420., (1., .95, .82)
+    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 2.2, 570., (1., .95, .82)
     garden_light = bpy.data.objects.new("Garden light", glow)
     bpy.context.scene.collection.objects.link(garden_light)
     garden_light.location = (-2.5, -6.5, 1.1)
@@ -418,10 +418,10 @@ def porch() -> Pose:
                    colours={"shirt": {"main": "#ab9e7c", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
-    wardrobe.hair(reader, "side_part", "grey", under=.74)
-    # White hair lets the skin through in sunlight unless it is dense, and needs grey in it to stand out from the skin.
-    for seed, colour in ((3, "grey"), (5, "white"), (9, "grey")):
-        wardrobe.beard(reader, "beard", colour, length=.030, seed=seed)
+    grizzled = (.30, 0., .80)  # melanin, redness and the share of white hairs
+    wardrobe.hair(reader, "side_part", grizzled, under=.74)
+    for seed in (3, 5, 9):  # pale hair lets the skin through in sunlight unless it is dense
+        wardrobe.beard(reader, "beard", grizzled, length=.030, seed=seed)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
