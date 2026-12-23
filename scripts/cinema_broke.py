@@ -8,18 +8,16 @@ from itertools import pairwise
 from math import cos, exp, pi, radians, sin, tau
 from typing import Any
 
-import bpy
 import cinema_look as look
 import cinema_people as people
 import numpy as np
 from cinema_buildings import pier
 from cinema_flora import Garden
 from cinema_gear import coin, room_key, suitcase
-from cinema_shapes import HALF, frame, place
+from cinema_shapes import HALF, Matrix, Vector, bpy, frame, place
 from cinema_shore import Sand, Surf, footprints, grain, open_sea
 from cinema_wardrobe import beard, dress, hair, shoes
 from film_timing import duration
-from mathutils import Matrix, Vector
 
 Array = np.ndarray
 Pose = Callable[[float], None]
@@ -74,7 +72,7 @@ def view(q: float, seconds: float, cam: Any, eye: Vector, target: Vector, focus:
 
 def pinch(who: people.Person, side: str) -> Vector:
     """Middle of the gap between thumb and forefinger. Valid after update()."""
-    tips = [who.rig.matrix_world @ who.rig.pose.bones[f"finger{k}-3.{side}"].tail for k in (1, 2)]
+    tips = [who.point(bone, who.tail[bone]-who.head[bone]) for bone in (f"finger1-3.{side}", f"finger2-3.{side}")]
     return (tips[0]+tips[1])/2
 
 
@@ -127,7 +125,7 @@ def _film(name: str) -> tuple[Any, Any]:
     mat, n, shader = _shader(name)
     n.tree.nodes.remove(shader)
     spot = n.new("ShaderNodeTexCoord").outputs["Object"]
-    swirl = n.tree.nodes.new("ShaderNodeTexNoise")
+    swirl: Any = n.tree.nodes.new("ShaderNodeTexNoise")
     swirl.noise_dimensions = "4D"
     n.put(swirl.inputs["Vector"], n.vector("MULTIPLY", spot, (2.2, 2.2, 5.5)))
     for key, value in (("Scale", 1.6), ("Detail", 5.), ("Roughness", .48), ("Distortion", 1.4)):
@@ -152,7 +150,7 @@ def _film(name: str) -> tuple[Any, Any]:
     both = n.new("ShaderNodeAddShader")
     n.put(both.inputs[0], glossy)
     n.put(both.inputs[1], through)
-    torn = n.tree.nodes.new("ShaderNodeAttribute")
+    torn: Any = n.tree.nodes.new("ShaderNodeAttribute")
     torn.attribute_name = "torn"
     gone = n.tree.nodes.new("ShaderNodeMixShader")
     light = n.new("ShaderNodeLightPath").outputs["Is Shadow Ray"]
@@ -240,10 +238,9 @@ def _linings(who: people.Person, shorts: Any, white: Any) -> None:
         bpy.context.scene.collection.objects.link(obj)
         obj.modifiers.new("Smooth", "SUBSURF").render_levels = 1
         bone = f"upperleg01.{side}"
-        rest = who.rig.data.bones[bone].matrix_local.inverted()
 
-        def follow(obj: Any = obj, bone: str = bone, rest: Matrix = rest) -> None:
-            obj.matrix_world = who.rig.matrix_world @ who.rig.pose.bones[bone].matrix @ rest
+        def follow(obj: Any = obj, bone: str = bone) -> None:
+            obj.matrix_world = who.matrix(bone)
 
         who.hooks.append(follow)
 
@@ -253,7 +250,7 @@ def abpleite() -> Pose:
     seconds = duration("abpleite")
     sky = look.sky("trade", azimuth=radians(228))
     look.grade(.05)
-    cam = look.camera(40, 4.)
+    cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
     garden = Garden(seed=9, wind=4.5, heading=radians(200))
@@ -384,14 +381,14 @@ def pleite() -> Pose:
     seconds = duration("pleite")
     sky = look.sky("golden", azimuth=radians(166))
     look.grade(.25, kelvin=5400)
-    cam = look.camera(48, 3.2)
+    cam: Any = look.camera(48, 3.2)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))
     garden = Garden(seed=4, wind=3., heading=radians(160))
     garden.ground_at = shore.height
-    garden.palm(shore.at(2.55, 2.2), 8.6, lean=1.6, turn=radians(165))
-    garden.island((-130, 620, 0), radius=170, peak=70, seed=3, haze=(.62, .44, .36), veil=1700)
-    garden.island((360, 900, 0), radius=230, peak=95, seed=8, haze=(.62, .44, .36), veil=1700)
+    garden.palm(shore.at(1.85, 1.9), 8.2, lean=1.3, turn=radians(20))
+    garden.island((-210, 900, 0), radius=190, peak=46, seed=3, haze=(.62, .44, .36), veil=1700)
+    garden.island((420, 1500, 0), radius=260, peak=70, seed=8, haze=(.62, .44, .36), veil=1700)
     garden.litter((.6, .4), (9, 6), leaves=.4, shells=.7, stones=.8, clear=[(0, 0, .5), (.62, .12, .5)])
     dock = shore.at(-2.15, 2.15)
     place(pier(11., 1.5, seed=5, below=2.6), (dock.x, dock.y, dock.z+.30), radians(38))
@@ -420,7 +417,7 @@ def pleite() -> Pose:
         man.spine(bend=.05+.05*lift+.13*slump+.04*sigh+.008*drift[2], twist=-.08*palm+.04*lift)
         # A shake at .275 makes the key ring against its fob.
         shake = .010*sin(tau*4.6*(now-.275*seconds))*pulse(.265, .285, .36, .42, q)
-        held = spot+Vector((-.115+shake, -.40, 1.42+.4*shake))
+        held = spot+Vector((-.215+shake, -.40, 1.335+.4*shake))
         man.arm("R", held, palm=(.55, .55, -.10), fingers=(.55, -.62, .18), elbow=spot+Vector((-.52, -.02, .98)), blend=lift)
         man.hand("R", "pinch", 1.)
         offer = spot+Vector((.47+.02*drift[2], -.27, 1.10+.06*sin(pi*palm)))
@@ -446,8 +443,8 @@ def pleite() -> Pose:
 
     def pose(q: float) -> None:
         near = ease(.035, .37, q)*(1-ease(.66, .985, q))
-        eye = spot+Vector((.62, -6.1, 1.50)).lerp(Vector((.42, -3.05, 1.52)), near)
-        target = spot+Vector((-.10, 0, .98)).lerp(Vector((.03, 0, 1.36)), near)
+        eye = spot+Vector((.62, -6.1, 1.10)).lerp(Vector((.42, -3.05, 1.34)), near)
+        target = spot+Vector((-.10, 0, 1.02)).lerp(Vector((.03, 0, 1.36)), near)
         view(q, seconds, cam, eye, target, face.lerp(chest, .3)+Vector((0, -.08, 0)), 48)
         act(q)
         garden.sway(q*seconds)
