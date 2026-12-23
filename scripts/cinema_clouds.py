@@ -81,7 +81,7 @@ def _shade(density: Array, voxel: float, sun: Vector) -> tuple[Array, Array]:
 
     sky = np.zeros_like(density)
     for x, y in ((0, 0), (.9, 0), (-.9, 0), (0, .9), (0, -.9)):
-        sky += np.exp(-.30 * toward(x, y, 1.)) / 5
+        sky += np.exp(-.38 * toward(x, y, 1.)) / 5
     return toward(sun.x, sun.y, max(sun.z, .12)), sky
 
 
@@ -113,9 +113,10 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
     swell = min(size[:2]) * .075 + 8
     spare = min(1., *((size[k] * (1 if k == 2 else .5) - swell) / max(abs(c[k]) + r for c, r in puffs) for k in range(3)))
     puffs = [(c * spare, r * spare) for c, r in puffs]
+    big = min(size[:2]) * .22
     field = np.full(shape, -1e3, np.float32)
     for centre, radius in puffs:
-        reach = radius + 14
+        reach = radius + .85 * big  # the noise below may swell a ball by this much
         cut = []
         for axis, n in zip((x, y, z), shape, strict=True):
             line = axis.ravel()
@@ -129,14 +130,13 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
         blend = np.clip(.5 + (value - near) / 8, 0, 1)
         field[a, b, c] = near + (value - near) * blend + 4 * blend * (1 - blend)
     # Folded noise pushes round heads outward and leaves sharp creases between them.
-    big = min(size[:2]) * .22
     wide = big
     while wide > 2.2 * voxel:
         field += (np.abs(_noise(shape, voxel, wide, rng)) - .62) * wide * .22
         wide /= 2.1
     drift = _noise(shape, voxel, big * 1.4, rng) * 3 + _noise(shape, voxel, 6 * voxel, rng) * 1.5
     field = np.minimum(field, (z - 7 + drift) * .9)
-    edge = 5. + ragged * 9
+    edge = 3.5 + ragged * 8
     solid = np.clip(field / edge, 0, 1)
     if ragged:
         torn = np.clip(.62 + .5 * _noise(shape, voxel, 11, rng) + .35 * _noise(shape, voxel, 5, rng), 0, 1)
@@ -179,7 +179,7 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
-          view: tuple[float, float, float] = (0, 1, 0), thickness: float = .085, ragged: float = .5,
+          view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, ragged: float = .5,
           body: float = 1., beam: Color = (1.22, 1.10, .93),
           sky: Color = (.27, .37, .52), below: Color = (.13, .18, .24), haze: Color = (.55, .66, .78),
           solid: bool = True) -> bpy.types.Object:
