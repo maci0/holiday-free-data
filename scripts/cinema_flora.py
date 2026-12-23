@@ -1007,6 +1007,54 @@ def _spray(name: str, rng: np.random.Generator) -> bpy.types.Mesh:
     return sheaf.mesh(f"{name} spray")
 
 
+def clover(stems: int = 15, length: float = .22, seed: int = 4) -> bpy.types.Object:
+    """A hand-picked bunch of red clover. Stems start at the origin, where a hand holds them, and grow along +Z."""
+    rng = np.random.default_rng(seed)
+    sheaf = _Sheaf()
+    leaf = _blade("clover leaves", ((.060, .130, .022), (.085, .170, .028), (.115, .205, .040)), rough=.5, rib=.7, through=.4, tips=1.2)
+    stalk = _plain("clover stalk", (.10, .17, .035), (.17, .22, .06), scale=40, rough=.55)
+    bloom = _petal("clover bloom", (.78, .60, .62), (.62, .16, .30), (.72, .24, .42))
+    t = np.linspace(0, 1, 9)
+    v, w = np.linspace(0, 1, 6), np.linspace(-1, 1, 5)
+    for i in range(stems):
+        a, wide = i * 2.39996, .055 * ((i + .5) / stems)**.5
+        tall = length * rng.uniform(.74, 1.02)
+        low = rng.uniform(.03, .06)
+        path = np.stack((cos(a) * wide * t**1.7 + rng.normal(0, .004) * np.sin(pi * t), sin(a) * wide * t**1.7 + rng.normal(0, .004) * np.sin(pi * t),
+                         -low + (tall + low) * t), -1)
+        path[:, :2] += .004 * np.array((cos(a), sin(a))) * (1 - t)[:, None]
+        sheaf.tube(path, np.linspace(.0013, .0008, 9), stalk, 5)
+        tip, up = path[-1], _unit(path[-1] - path[-2])
+        side = _unit(np.cross(up, (sin(a), -cos(a), .2)))
+        other = np.cross(up, side)
+        if i % 4 == 1:
+            # A globe of narrow florets, the lowest already drooping.
+            count = 70
+            z = 1 - 1.75 * (np.arange(count) + .5) / count
+            b = np.arange(count) * 2.39996
+            flat = np.sqrt(1 - z * z)
+            out = (flat * np.cos(b))[:, None] * side + (flat * np.sin(b))[:, None] * other + z[:, None] * up
+            root = tip + up * .009 + out * .0025
+            spread = _unit(np.cross(out, up + 1e-3))
+            size = rng.uniform(.0085, .0115, count)
+            r = np.linspace(0, 1, 4)
+            blade = (root[:, None, None] + (r[None, :, None, None] * size[:, None, None, None]) * out[:, None, None]
+                     + (np.array((-1., 0., 1.))[None, None, :, None] * .0015 * np.array((.5, .8, 1., .25))[None, :, None, None]) * spread[:, None, None]
+                     + (r[None, :, None, None]**2 * .0022) * up)
+            sheaf.grid(blade, bloom, tone=(0., r[None, :, None], rng.random(count)[:, None, None], np.array((0., .5, 1.))[None, None]))
+            continue
+        for k in range(3):
+            b = k * tau / 3 + rng.normal(0, .15)
+            ahead = _unit(cos(b) * side + sin(b) * other + up * rng.uniform(.05, .5))
+            across = _unit(np.cross(up, ahead))
+            size = rng.uniform(.019, .027)
+            half = size * .42 * np.sin(pi * np.clip(v * .90 + .02, 0, 1)**.8)**.7
+            body = (tip + (v * size)[:, None, None] * ahead + (half[:, None] * w[None])[..., None] * across
+                    + (.16 * half[:, None] * w[None]**2 - .10 * size * v[:, None]**2)[..., None] * up)
+            sheaf.grid(body, leaf, tone=(0., (v * .85)[None, :, None], rng.random(), (w * .5 + .5)[None, None]))
+    return _link("Clover bunch", sheaf.mesh("Clover bunch"))
+
+
 def aerial_trees(count: int = 7, seed: int = 1) -> list[bpy.types.Mesh]:
     """Broadleaf trees 8 to 18 m tall for views from the air, each under 5000 triangles.
 
