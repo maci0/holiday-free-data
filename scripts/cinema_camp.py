@@ -197,13 +197,13 @@ def abcamper() -> Pose:
     scene.cycles.debug_use_compact_bvh = True
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
-                   depth=lambda x, y: -height(x, y), effects=[surf], rows=500, columns=480, reach=900)
+                   depth=lambda x, y: -height(x, y), effects=[surf], rows=410, columns=400, reach=900)
     # Under the grass the sand lies lower, but only from the middle of the seam on, and its lumps flatten before
     # the seam, or the soil would end in a step.
     def lumpy(x: Array, y: Array) -> Array:
         return (.018*grain(x, y, 1.6, 5)+.010*grain(x, y, .45, 4))*np.clip((7.2-inland(x, y))/3.5, 0, 1)
 
-    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy, columns=400, rows=370)
+    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy, columns=340, rows=315)
 
     garden = Garden(seed=21, wind=4., heading=radians(35))
     _grass_cover(garden)
@@ -311,8 +311,8 @@ def abcamper() -> Pose:
     # A man of about fifty: the camera comes close to his face.
     camper = people.person("pilot", detail=1, eyes="blue", brow="bushy", hair=(.10, .045, .02), pupil=.0015)
     dress(camper, "swim", colours={"swimshorts": {"main": "#c2a02f", "second": "#e8dfc4"}})
-    hair(camper, "swept", "chestnut", cheap=True, strands=2.4)
-    beard(camper, "beard", "chestnut", length=.012)
+    hair(camper, "swept", "brown", cheap=True, strands=2.4)
+    beard(camper, "beard", "dark")
     passers = []
     walkers: tuple[tuple[str, list[str], dict[str, Any], str, str, float, float, int], ...] = (
         ("kenji", ["tee", "shorts"], {"tee": "#a8402f", "shorts": "#c3b48e"}, "crew", "black", 3.0, .95, 1),
