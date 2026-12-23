@@ -13,7 +13,18 @@ from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
 from cinema_shore import distant_sea
-from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, pulse, rest_hand
+from cinema_staging import (
+    Mark,
+    Steps,
+    bump,
+    clap,
+    drift,
+    ease,
+    fit_hands,
+    idle,
+    pulse,
+    rest_hand,
+)
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -234,6 +245,8 @@ def councillors() -> Any:
         wardrobe.hair(who, style, colour)
     wardrobe.beard(cast[0], "beard", "salt")
     wardrobe.beard(cast[3], "moustache", "grey")
+    for who in cast:
+        fit_hands(who)
     captain, olga, emeka, felix, ines = cast
     home = seats[0]
     stand = Mark(*home(0, .17, 0).xy, 0, home.heading)
@@ -292,7 +305,7 @@ def councillors() -> Any:
         # The left hand steadies him on the table edge.
         support = pulse(1.75, 2.15, 5.2, 5.75, t)
         # On its way off the table the hand clears the edge first.
-        rest_hand(captain, "L", home(.25, .43 - .10 * ease(5.0, 5.5, t), 0), TOP + .16 * ease(5.0, 5.5, t), home.way(-.1, 0, -1), home.way(-.6, 1, 0),
+        rest_hand(captain, "L", home(.25, .43 - .10 * ease(5.1, 5.6, t), 0), TOP + .20 * ease(4.95, 5.35, t), home.way(-.1, 0, -1), home.way(-.6, 1, 0),
                   elbow=home(.6, -.1, 1.1), blend=max(support, 1 - rise))
         captain.arm("L", now(.40, .02 - .03 * beat, 2.02 - .035 * beat), palm=now.way(-.5, 1, 0), fingers=now.way(-.10, .10, 1), elbow=now(.75, 0, 1.5), blend=victory)
         captain.hand("L", "open", victory, spread=.3)

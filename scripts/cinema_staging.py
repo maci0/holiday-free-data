@@ -139,12 +139,34 @@ def drift(t: float, seed: float) -> float:
     return .55 * sin(t * .47 + seed * 1.9) + .22 * sin(t * 1.13 + seed * 4.1)
 
 
-def rest_hand(who: Any, side: str, spot: Vector, top: float, palm: Vector, fingers: Vector, *, elbow: Vector | None = None, blend: float = 1.) -> None:
-    """Lay a hand on a level surface at height `top`. The fingers stay nearly straight, so the tips lie on it."""
+# How far each person's lowest fingertip hangs under the wrist of a resting hand, measured by `fit_hands`.
+_DROP: dict[tuple[str, str], float] = {}
+SKIN = .003
+
+
+def _lay(who: Any, side: str, wrist: Vector, palm: Vector, fingers: Vector, elbow: Vector | None, blend: float) -> None:
     way = Vector((fingers.x, fingers.y, 0)).normalized()
-    who.arm(side, Vector((spot.x, spot.y, top + .052)), palm=palm, fingers=way + Vector((0, 0, -.10)), elbow=elbow, blend=blend)
+    who.arm(side, wrist, palm=palm, fingers=way + Vector((0, 0, -.10)), elbow=elbow, blend=blend)
     who.hand(side, "flat", blend)
     who.hand(side, "relaxed", .18 * blend)
+
+
+def fit_hands(who: Any) -> None:
+    """Measure the resting hands of a person. Call it in setup, before `rest_hand` is used in pose()."""
+    spot = Mark(0, 0)
+    who.reset()
+    who.stand()
+    for side, sign in (("L", 1), ("R", -1)):
+        _lay(who, side, spot(sign * .2, .35, 1.05), Vector((0, 0, -1)), spot.way(-sign * .4, 1, 0), spot(sign * .6, 0, .9), 1.)
+    who.update()
+    for side in "LR":
+        tips = (who.matrix(f"finger{k}-3.{side}") @ who.tail[f"finger{k}-3.{side}"] for k in range(1, 6))
+        _DROP[who.name, side] = who.point(f"wrist.{side}").z - min(tip.z for tip in tips)
+
+
+def rest_hand(who: Any, side: str, spot: Vector, top: float, palm: Vector, fingers: Vector, *, elbow: Vector | None = None, blend: float = 1.) -> None:
+    """Lay a hand on a level surface at height `top` with the fingertips touching it."""
+    _lay(who, side, Vector((spot.x, spot.y, top + _DROP[who.name, side] + SKIN)), palm, fingers, elbow, blend)
 
 
 def clap(who: Any, spot: Mark, t: float, amount: float, *, rate: float = 3.4, phase: float = 0., up: float = .70, ahead: float = .30,

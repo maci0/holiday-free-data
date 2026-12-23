@@ -8,7 +8,7 @@ import cinema_interiors as kit
 import cinema_people as people
 import cinema_wardrobe as wardrobe
 from cinema_look import aim, camera, grade, lens
-from cinema_staging import Mark, bump, drift, ease, idle, pulse, rest_hand
+from cinema_staging import Mark, bump, drift, ease, fit_hands, idle, pulse, rest_hand
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -267,6 +267,7 @@ def anchor(display: Display) -> Any:
     wardrobe.dress(who, "suit", {"jacket": navy, "trousers": navy, "shirtfront_tie": {"main": "#e4e5e2", "second": "#7c191d"}})
     wardrobe.shoes(who, "lace", "#2a1a12")
     wardrobe.hair(who, "side_part", "dark", seed=3)
+    fit_hands(who)
     place = Mark(.98, 1.04, 0, people.facing(-.42, -1))
     top, rest = .985, Vector((.93, .555, .985))
     notes = kit.paper_stack(9, at=rest, turn=pi, seed=3)
@@ -323,7 +324,7 @@ def anchor(display: Display) -> Any:
         who.arm("L", corner + Vector((.055, .125, .055)), palm=Vector((-.45, 0, -1)), fingers=Vector((-.45, -1, -.35)), elbow=place(.6, -.1, 1.1), blend=grab)
         who.hand("L", "pinch", grab)
         rap = .055 * (1 - bump(9.36, .055, t)) * (1 - bump(9.62, .05, t))
-        who.arm("L", Vector((1.14, .70, top + .058 + rap)), palm=Vector((-.5, .1, -1)), fingers=Vector((-.35, -1, -.1)), elbow=place(.6, -.1, 1.15), blend=knock)
+        who.arm("L", Vector((1.14, .70, top + .076 + rap)), palm=Vector((-.5, .1, -1)), fingers=Vector((-.35, -1, -.1)), elbow=place(.6, -.1, 1.15), blend=knock)
         who.hand("L", "fist", .8 * knock)
 
         lens_at = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((0, -4.9, 1.62))
