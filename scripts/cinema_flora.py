@@ -1020,7 +1020,7 @@ def clover(stems: int = 15, length: float = .22, seed: int = 4) -> bpy.types.Obj
     rng = np.random.default_rng(seed)
     sheaf = _Sheaf()
     leaf = _blade("clover leaves", ((.085, .185, .030), (.120, .235, .038), (.160, .275, .055)), rough=.5, rib=.7, through=.4, tips=1.2)
-    stalk = _plain("clover stalk", (.10, .17, .035), (.17, .22, .06), scale=40, rough=.55)
+    stalk = _plain("clover stalk", (.19, .30, .06), (.28, .36, .10), scale=40, rough=.55)
     bloom = _petal("clover bloom", (.78, .60, .62), (.62, .16, .30), (.72, .24, .42))
     t = np.linspace(0, 1, 9)
     v, w = np.linspace(0, 1, 6), np.linspace(-1, 1, 5)

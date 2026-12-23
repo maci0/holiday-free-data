@@ -399,7 +399,8 @@ def porch() -> Pose:
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "grey", under=.74)
-    wardrobe.beard(reader, "beard", "white", length=.027)
+    for seed in (3, 5):
+        wardrobe.beard(reader, "beard", "white", length=.027, seed=seed)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
@@ -566,7 +567,8 @@ def meadow() -> Pose:
     _tuck(farmer)
     wardrobe.shoes(farmer, "boots", "#5b3a22")
     wardrobe.hair(farmer, "side_part", "grey", under=.74)
-    wardrobe.beard(farmer, "moustache", "white", length=.020)
+    for seed in (3, 5, 8):  # one growth is too thin to show at this distance
+        wardrobe.beard(farmer, "moustache", "white", length=.021, seed=seed)
     wardrobe.hat(farmer, "straw", push=.10)
     bunch = flora.clover(26)
     view = View(31.8, 4.)
