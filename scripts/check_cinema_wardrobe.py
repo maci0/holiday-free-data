@@ -263,12 +263,18 @@ def skirt_seated() -> None:
     pose(person, "sit")
     body, skirt, blouse = person.body, clothes["skirt"], clothes["blouse"]
     trees = []
+    # Skin of the legs more than 8 cm above the hem that the slip leaves bare.
+    base = np.asarray(person.base, float)
+    slip = len(body.data.materials) - 1
+    hidden = _covered(body)
+    bare = [f.material_index != slip and base[list(f.vertices), 2].mean() > skirt.rest[:, 2].min() + .08
+            for f in body.data.polygons if not hidden[list(f.vertices)].any()]
     for obj in (body, skirt.obj, blouse.obj):
         gone = _covered(obj) if "covered" in obj.vertex_groups else np.zeros(len(obj.data.vertices), bool)
         faces = [f.vertices[:] for f in obj.data.polygons if not gone[list(f.vertices)].any()]
         trees.append(BVHTree.FromPolygons(_posed(obj).tolist(), faces))
     knee = (person.point("lowerleg01.L") + person.point("lowerleg01.R")) / 2
-    met = 0
+    met = skin = 0
     for height in (-.3, 0, .1):
         for x in np.linspace(-.06, .06, 13):
             for z in np.linspace(-.05, .15, 21):
@@ -278,7 +284,9 @@ def skirt_seated() -> None:
                 far = [np.inf if hit[3] is None else hit[3] for hit in hits]
                 # Over the lap one sees the front of the blouse, which is right; under it, its inside.
                 met += far[2] < min(far[:2]) and hits[2][1].dot(sight) > 0
+                skin += far[0] < min(far[1:]) and bare[hits[0][2]]
     assert not met, f"{met} of 819 lines of sight past the knees end inside the blouse"
+    assert not skin, f"{skin} of 819 lines of sight past the knees end on bare skin above the slip"
 
 
 def main() -> None:
