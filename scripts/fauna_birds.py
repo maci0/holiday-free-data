@@ -140,11 +140,11 @@ def finch_skin(x: Array, y: Array, z: Array) -> Array:
 
 
 def finch_remex(k: Array, u: Array, v: Array) -> Array:
-    return lay(rgb(SMOKE, u), (.40, .36, .12), smooth(.45, .75, v)*smooth(1., .8, u))
+    return lay(rgb(SMOKE, u), (.24, .22, .08), smooth(.55, .85, v)*smooth(1., .8, u))
 
 
 def finch_cover(row: Array, u: Array, v: Array) -> Array:
-    bars = lay(rgb(OLIVE, u), (.66, .62, .38), smooth(.74, .86, u)*np.isin(row, (0, 1)))
+    bars = lay(rgb(OLIVE, u), (.40, .38, .20), smooth(.80, .94, u)*np.isin(row, (0, 1))*.6)
     return np.where((row < 0)[..., None], rgb((.55, .50, .30), u), bars)
 
 
