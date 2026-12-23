@@ -548,7 +548,7 @@ def meadow() -> Pose:
     """An old man feeds clover to his cow and strokes her brow."""
     seconds = duration("abfries")
     day = look.sky("cumulus", azimuth=atan2(-.50, -.62))
-    look.grade(exposure=.60)
+    look.grade(exposure=.50)
     look.lens()
     garden = flora.Garden(seed=33, wind=3.6, heading=.35)
     garden.ground((420, 420), meadow_height, "meadow", center=(0, 90), cells=280, focus=2.4)
@@ -568,7 +568,7 @@ def meadow() -> Pose:
     garden.island((520, 2100, -10), 420, 190, seed=6, palms=0, veil=0)
     for mat in list(bpy.data.materials):
         if mat.name.startswith("distant land"):
-            add_haze(mat, 9000.)
+            add_haze(mat, 14000., (.270, .315, .305))  # the mean of this sky low over the bay
 
     def bay(x: Any, y: Any) -> Any:
         """Depth of the water, which meets the pasture about 55 m away."""
@@ -587,9 +587,9 @@ def meadow() -> Pose:
                    fabrics={"shirt": "linen", "trousers": "twill"}, tuck=True)
     _tuck(farmer)
     wardrobe.shoes(farmer, "boots", "#5b3a22")
-    wardrobe.hair(farmer, "side_part", "grey", under=.74)
-    for seed in (3, 5, 8):  # one growth is too thin to show at this distance
-        wardrobe.beard(farmer, "moustache", "white", length=.021, seed=seed)
+    wardrobe.hair(farmer, "side_part", "white", under=.74)
+    for seed in (3, 5, 8, 13):  # one growth is too thin to show at this distance
+        wardrobe.beard(farmer, "moustache", "white", length=.027, seed=seed)
     wardrobe.hat(farmer, "straw", push=.10)
     bunch = flora.clover(26)
     view = View(31.8, 4.)
@@ -724,7 +724,7 @@ def lagoon() -> Pose:
     garden.island((330, 1350, 0), 300, 120, seed=5, palms=0, veil=0)
     for mat in list(bpy.data.materials):
         if mat.name.startswith("distant land"):
-            add_haze(mat, 9000.)
+            add_haze(mat, 9000., (.175, .183, .230))  # the mean of this sky low over the water
     def depth(x: Any, y: Any) -> Any:
         return LAGOON - beach_height(x, y)
 
