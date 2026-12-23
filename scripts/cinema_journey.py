@@ -493,10 +493,11 @@ class Strand:
         self.wheels: list[tuple[float, float, float, float]] = []      # y, half width, from x, to x
         self.trail: Callable[[Any, Any], Any] | None = None
         self.reach, self.seen = reach, seen
+        bpy.context.scene.cycles.debug_use_compact_bvh = True       # sea, sand and palms hold four million triangles
         bounds = (reach[0], -110., reach[1], 12.)
         self.surf = shore.Surf(self.depth, bounds, height=surf, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
-                                  effects=[self.surf], visibility=HAZE) if water else None
+                                  effects=[self.surf], visibility=HAZE, columns=680, rows=680) if water else None
         # Darker than coral sand is, so that ripples and tracks still show in full sun.
         grain = shore.sand_material("Landing beach", dry=(.38, .315, .23), wet=(.23, .185, .13), visibility=HAZE)
         self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=300, far=460., material=grain)
