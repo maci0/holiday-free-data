@@ -325,7 +325,7 @@ def _pencil() -> Any:
 
 def _alley() -> None:
     """A brick passage behind a hotel: old door, wall lamp, down pipe, a stack of crates and worn paving."""
-    brick = look.surface("brick", grime=(0., .55, .7), soil=(.30, .25, .20))
+    brick = look.surface("brick", tint=(.150, .072, .050), keep=1., grime=(0., .55, .7), soil=(.30, .25, .20))
     stone = look.surface("sandstone", bevel=.006, grime=(0., .3, .6))
     build = rooms.Build()
     build.box((-1.6, .62, 1.75), (4.86, .24, 3.5), brick, bevel=0.)
@@ -372,9 +372,9 @@ def alley() -> Pose:
     """18 s: the courier whispers behind his hand, the reporter writes it down, and both notice the camera."""
     seconds = 18.
     _alley()
-    look.sky("overcast", azimuth=radians(-120), strength=.85)
-    rooms.daylight((-2.6, -3.4, 3.2), (0, 0, 1.4), (2.4, 1.6), 120., color=(1., .88, .72))
-    look.grade(exposure=.35)
+    look.sky("overcast", azimuth=radians(-120), strength=.38)
+    rooms.daylight((-2.6, -3.4, 3.2), (0, 0, 1.4), (2.4, 1.6), 360., color=(1., .88, .72))
+    look.grade(exposure=.65)
     look.lens()
     cam = look.camera(50, fstop=3.2)
     man = _courier()
