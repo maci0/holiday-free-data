@@ -58,14 +58,14 @@ class Racer:
     """A sailor with a board and rig on one course, and the wake and spray they make."""
 
     def __init__(self, name: str, colors: tuple[str, str], course: Course, *, style: tuple[str, str], suit: str,
-                 seed: int, spray: float = 9000., near: bool = True) -> None:
+                 seed: int, spray: float = 14000., near: bool = True) -> None:
         self.course, self.seed = course, seed
         self.board = sailboard(colors)
         self.sailor = people.person(name, label=f"Racer {name}", detail=1 if near else 0)
         dress(self.sailor, ["tee", "shorts"], colours={"tee": suit, "shorts": "#15181c"}, cheap=not near)
         hair(self.sailor, *style, cheap=not near)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
-        self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0014, .0075), wind=WIND, seed=seed,
+        self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
                            name=f"Spray {name}")
         self.times = np.zeros(1)
         self.ride = np.zeros((1, 5))
@@ -154,10 +154,10 @@ def _launch(racers: Sequence[Racer], sea: Sea, seconds: float) -> None:
     for i, racer in enumerate(racers):
         level = np.stack([np.interp(times, coarse, found[:, i, j]) for j in range(len(under))], -1)
         hull = _soften(level, .09)
-        height = hull[:, :2].mean(1) + .035
-        pitch = np.arctan((hull[:, 2] - hull[:, 0]) / 1.7) * .75 + .055 + .012 * _wobble(times, racer.seed, 3.1)
+        height = hull[:, :2].mean(1) + .005
+        pitch = np.arctan((hull[:, 2] - hull[:, 0]) / 1.7) * .75 + .042 + .012 * _wobble(times, racer.seed, 3.1)
         heel = np.arctan((hull[:, 3] - hull[:, 4]) / .6) * .5 + .03 * _wobble(times, racer.seed + 5, 1.4)
-        body = _soften(level[:, :2].mean(1, keepdims=True), .32)[:, 0] + .035
+        body = _soften(level[:, :2].mean(1, keepdims=True), .32)[:, 0] + .005
         push = np.gradient(np.gradient(height, STEP), STEP)
         slam = _soften(np.clip(push / 9, 0, 1)[:, None], .05)[:, 0]
         racer.times, racer.ride = times, np.stack((height, pitch, heel, body, slam), -1)
@@ -361,7 +361,7 @@ def _line(offset: float, lane: float, speed: float, drift: float, seed: float, m
 
 def _championship() -> Callable[[float], None]:
     seconds, shore = 8., 66.
-    day = sky("trade", azimuth=radians(128))
+    day = sky("trade", azimuth=radians(-38))
     grade(exposure=.1)
     cam = camera(24, fstop=8)
 
@@ -376,7 +376,7 @@ def _championship() -> Callable[[float], None]:
 
     surf = Surf(depth, (-150, 5, 190, 96), height=.45, period=5.5, heading=pi / 2 - .1)
     racers = [
-        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=15000),
+        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=30000),
         Racer("sofia", ("sun", "white"), _line(-3.6, 4.2, 9.2, -.32, 1.3, 4), style=("tied", "dark"), suit="#b5342a", seed=2),
         Racer("emeka", ("sky", "white"), _line(-9.2, 9.4, 9.7, -.35, 2.6, 4), style=("buzz", "black"), suit="#d49a2a", seed=3, near=False),
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
@@ -384,7 +384,7 @@ def _championship() -> Callable[[float], None]:
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
                    depth=depth, floor=floor, sun=day.sun, effects=[surf, *(racer.wake for racer in racers)])
     _launch(racers, sea, seconds)
-    marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (31, -3.2, .95), (46, 9, 1.)))
+    marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (13, -4.6, .95), (47, 8, 1.)))
     jetty = Jetty(27, shore + 6, 27)
     garden = Garden(seed=21, wind=7.5, heading=atan2(WIND[1], WIND[0]))
     _coast(garden, (-330, shore), (360, shore), 9000, depth=190, height=40, beach=17, palms=80)
@@ -457,11 +457,11 @@ class Airliner:
 
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
-    day = sky("cumulus", azimuth=radians(112))
+    day = sky("cumulus", azimuth=radians(18))
     grade(exposure=0.)
     cam = camera(23, fstop=8)
     racers = [
-        Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=15000),
+        Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=30000),
         Racer("nadia", ("coral", "sun"), _line(-4.6, 4.4, 9.4, .12, 1.7, 0), style=("tied", "brown"), suit="#1c6f86", seed=6),
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
