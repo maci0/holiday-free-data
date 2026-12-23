@@ -724,20 +724,22 @@ def garden_wall(start: Sequence[float], stop: Sequence[float], wall: str = "whit
 # Streets -------------------------------------------------------------------------------------------
 
 
+def camber(x: float, half: float) -> float:
+    """Height of a carriageway above its gutters, 75 mm at the crown. half is half its width in metres."""
+    return .075 * (1 - min(1., abs(x) / (half - .28)) ** 2)
+
+
 def road(half: float, start: float, stop: float, *, walk: float = 3., kerb: float = .125, paving: str = "paving", marks: str = "",
          seed: int = 3) -> bpy.types.Object:
     """A cambered carriageway along Y with gutters, kerbstones and pavements. marks is "centre", "edges" or both."""
     rng = Random(seed)
     s = Shape()
-    across = [(-half, -.012), (-half + .28, .0), (-half * .5, .055), (0, .075), (half * .5, .055), (half - .28, .0), (half, -.012)]
+    channel = half - .28
+    across = [(-half, -.012), *((x, camber(x, half)) for x in (channel * k / 8 for k in range(-8, 9))), (half, -.012)]
     rows = max(2, round((stop - start) / 2))
-    points = [(x, start + (stop - start) * j / rows, z + .006 * sin(j * 1.7 + x)) for j in range(rows + 1) for x, z in across]
+    points = [(x, start + (stop - start) * j / rows, z) for j in range(rows + 1) for x, z in across]
     n = len(across)
     s.add(points, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(rows) for i in range(n - 1)], "asphalt", True)
-
-    def crown(x: float) -> float:
-        x = abs(x)
-        return .075 - .04 * (x / half) - .035 * (x / half) ** 2
 
     for side in (-1, 1):
         y = start
@@ -753,7 +755,7 @@ def road(half: float, start: float, stop: float, *, walk: float = 3., kerb: floa
     if "centre" in marks:
         y = start
         while y < stop:
-            s.add([(x, yy, crown(x) + .004) for yy in (y, y + .75, y + 1.5) for x in (-.06, .06)], ((0, 1, 3, 2), (2, 3, 5, 4)), "line")
+            s.add([(x, yy, camber(x, half) + .004) for yy in (y, y + .75, y + 1.5) for x in (-.06, .06)], ((0, 1, 3, 2), (2, 3, 5, 4)), "line")
             y += 4.2
     if "edges" in marks:
         for side in (-1, 1):
@@ -772,10 +774,14 @@ def road(half: float, start: float, stop: float, *, walk: float = 3., kerb: floa
     return place(s.mesh("road"))
 
 
-def patch(low: tuple[float, float], high: tuple[float, float], z: float = .078) -> bpy.types.Object:
-    """A darker trench repair lying on the carriageway."""
+def patch(low: tuple[float, float], high: tuple[float, float], half: float) -> bpy.types.Object:
+    """A darker trench repair 4 mm proud of a road's camber. half is the road's half width."""
     s = Shape()
-    s.quad((low[0], low[1], z), (high[0], low[1], z), (high[0], high[1], z), (low[0], high[1], z), "patch")
+    xs = [low[0] + (high[0] - low[0]) * k / 6 for k in range(7)]
+    rows = max(1, round((high[1] - low[1]) / 2))
+    ys = [low[1] + (high[1] - low[1]) * k / rows for k in range(rows + 1)]
+    points = [(x, y, camber(x, half) + .004) for y in ys for x in xs]
+    s.add(points, [(j * 7 + i, j * 7 + i + 1, (j + 1) * 7 + i + 1, (j + 1) * 7 + i) for j in range(rows) for i in range(6)], "patch", True)
     return place(s.mesh("patch"))
 
 
