@@ -85,8 +85,12 @@ def _shade(density: Array, voxel: float, sun: Vector) -> tuple[Array, Array]:
     return toward(sun.x, sun.y, max(sun.z, .12)), sky
 
 
-def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float, body: float = 1.) -> Array:
-    """Density 0..1 of a heap of rounded towers on a flat base. body widens the towers until they merge."""
+def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float, body: float = 1.,
+           lean: tuple[float, float] = (0, 0)) -> Array:
+    """Density 0..1 of a heap of rounded towers on a flat base. body widens the towers until they merge.
+
+    lean is how far they drift sideways per metre of height.
+    """
     rng = np.random.default_rng((seed, 41))
     shape = (int(size[0] / voxel) // 2 * 2, int(size[1] / voxel) // 2 * 2, int(size[2] / voxel) // 2 * 2)
     x, y, z = np.meshgrid(*((np.arange(n) + .5) * voxel for n in shape), indexing="ij", sparse=True)
@@ -101,8 +105,8 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
         foot = np.array((np.cos(a) * r * half[0], np.sin(a) * r * half[1], 0))
         # A tower is a column of balls that narrows with height.
         for level in np.arange(radius * .55, max(radius, tall * half[2]), radius * .75):
-            lean = np.array((*rng.normal(0, .14 * radius, 2), level))
-            puffs.append((foot + lean, radius * (1 - .36 * level / half[2]) * rng.uniform(.85, 1.1)))
+            offset = np.array((*(rng.normal(0, .14 * radius, 2) + np.array(lean) * (level - .3 * size[2])), level))
+            puffs.append((foot + offset, radius * (1 - .36 * level / half[2]) * rng.uniform(.85, 1.1)))
     for centre, radius in puffs[:]:
         for _ in range(4):
             out = rng.normal(size=3)
@@ -179,20 +183,21 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
-          view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, ragged: float = .5,
-          body: float = 1., beam: Color = (.62, .60, .54),
+          view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, relief: float = 1., ragged: float = .5,
+          body: float = 1., lean: tuple[float, float] = (0, 0), beam: Color = (.62, .60, .54),
           sky: Color = (.12, .175, .26), below: Color = (.065, .09, .125), haze: Color = (.44, .54, .66),
           solid: bool = True) -> bpy.types.Object:
-    """Bake one cumulus. thickness is extinction per metre and ragged 0..1 tears the edge.
+    """Bake one cumulus. thickness is extinction per metre, relief deepens its shading and ragged 0..1 tears the edge.
 
     view is the direction the camera looks in, which decides how much light comes toward it. beam, sky and below
-    are the light of the sun, the dome and the sea as radiance on white. solid clouds shade what flies through
+    are the light of the sun, the dome and the sea as radiance on white. lean tilts its towers, in metres sideways per
+    metre of height. solid clouds shade what flies through
     them; others are seen by the camera alone, which is faster.
     """
     import openvdb
 
-    shape = _shape(size, voxel, seed, ragged, body)
-    glow = _glow(*_shade(shape * thickness, voxel, sun), Vector(view).normalized().dot(sun), beam, sky, below)
+    shape = _shape(size, voxel, seed, ragged, body, lean)
+    glow = _glow(*_shade(shape * thickness * relief, voxel, sun), Vector(view).normalized().dot(sun), beam, sky, below)
     active = shape > 0
     glow *= _grow(active)[..., None]
     move = openvdb.createLinearTransform([[voxel, 0, 0, 0], [0, voxel, 0, 0], [0, 0, voxel, 0],
@@ -242,3 +247,46 @@ def again(source: bpy.types.Object, at: tuple[float, float, float], scale: float
     _quiet(obj, solid)
     return obj
 
+
+class Dust:
+    """Puffs of fine sand in sunlight. Pose each one with its place, radius in metres and extinction per metre."""
+
+    def __init__(self, count: int, lit: Color = (.50, .41, .30), shaded: Color = (.17, .135, .10)) -> None:
+        s = Shader("Sand dust")
+        place = s.coord("Object")
+        x, y, z = s.xyz(place)
+        info = s.node("ShaderNodeObjectInfo")
+        apart = s.vector(Val(s, info.outputs["Random"]) * 40, 0, 0)
+        shifted = s.node("ShaderNodeVectorMath", operation="ADD")
+        s.plug(place, shifted.inputs[0])
+        s.plug(apart, shifted.inputs[1])
+        lumps = s.noise(shifted.outputs[0], 1.9, detail=4., rough=.62)
+        edge = 1 - (x * x + y * y + z * z).sqrt() - (lumps - .30) * .95
+        density = edge.step(0, .45) * Val(s, info.outputs["Alpha"])
+        gas, dark = s.node("ShaderNodeEmission"), s.node("ShaderNodeVolumeAbsorption")
+        s.plug(s.mix((z + (lumps - .5) * 1.4).step(-.55, .60), shaded, lit), gas.inputs["Color"])     # the top shades the underside
+        s.plug(density, gas.inputs["Strength"])
+        s.plug((0, 0, 0, 1), dark.inputs["Color"])
+        s.plug(density, dark.inputs["Density"])
+        both = s.node("ShaderNodeAddShader")
+        s.plug(gas.outputs[0], both.inputs[0])
+        s.plug(dark.outputs[0], both.inputs[1])
+        s.plug(both.outputs[0], s.output.inputs["Volume"])
+        box = bpy.data.meshes.new("Dust")
+        corners = [(a, b, c) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]
+        box.from_pydata(corners, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        box.materials.append(s.material)
+        self.puffs = [bpy.data.objects.new(f"Dust {k}", box) for k in range(count)]
+        for puff in self.puffs:
+            bpy.context.scene.collection.objects.link(puff)
+            _quiet(puff, True)
+        cycles = bpy.context.scene.cycles
+        cycles.volume_biased = True
+        cycles.volume_step_rate, cycles.volume_max_steps = 1.6, 300
+
+    def pose(self, index: int, at: Vector, radius: float, thickness: float) -> None:
+        puff = self.puffs[index]
+        shown = thickness > .01
+        puff.hide_render = puff.hide_viewport = not shown
+        puff.location, puff.scale = at, (max(radius, .01),) * 3
+        puff.color = (1, 1, 1, thickness)
