@@ -18,7 +18,7 @@ import cinema_people as people
 import cinema_shore as shore
 import cinema_wardrobe as wardrobe
 import numpy as np
-from cinema_clouds import again, cloud
+from cinema_clouds import Dust, again, cloud
 from cinema_island import Island
 from cinema_look import Sky, aim, camera, grade, lens, shake, sky
 from cinema_orbit import lettering
@@ -648,6 +648,20 @@ def beach(seconds: float) -> Pose:
     grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.003, .015), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
     dust = craft.Shader("Thrown sand grains")
     grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.36, .28, .19), roughness=.95))
+    # Seconds after the touch at which a wheel leaves a puff of fine sand, a metre or two apart on the ground.
+    births = [*np.arange(0, .32, .035), *np.arange(.38, .72, .04), *np.arange(.76, 1.7, .085)]
+    plume = Dust(len(births))
+
+    def smoke(t: float) -> None:
+        for k, since in enumerate(births):
+            age = t - touch - since
+            side = -1.3 if k % 3 else 1.3       # two of three from the near wheel
+            fierce = exp(-since / .13) + (.8 * exp(-(since - .38) / .16) if since >= .38 else 0) + .10
+            size = .22 + (.35 + 1.05 * fierce**.5) * (1 - exp(-2.2 * max(0., age)))
+            start = way(touch + since) + .55
+            at = Vector((start + 2.6 * fierce * (1 - exp(-2.4 * max(0., age))), side + .5 * max(0., age), 0))
+            at.z = float(strand.height(at.x, side)) + .62 * size + .45 * max(0., age)
+            plume.pose(k, at, size, 11. * fierce**.5 * exp(-max(0., age) / .9) * (.22 / size)**1.3 if age > 0 else 0)
 
     def pose(q: float) -> None:
         t = q * seconds
@@ -678,6 +692,7 @@ def beach(seconds: float) -> Pose:
             focal=33 + 5 * ease(q, .1, .7))
         strand.pose(t)
         grit.pose(t)
+        smoke(t)
 
     return pose
 

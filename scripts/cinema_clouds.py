@@ -242,3 +242,46 @@ def again(source: bpy.types.Object, at: tuple[float, float, float], scale: float
     _quiet(obj, solid)
     return obj
 
+
+class Dust:
+    """Puffs of fine sand in sunlight. Pose each one with its place, radius in metres and extinction per metre."""
+
+    def __init__(self, count: int, lit: Color = (.50, .41, .30), shaded: Color = (.17, .135, .10)) -> None:
+        s = Shader("Sand dust")
+        place = s.coord("Object")
+        x, y, z = s.xyz(place)
+        info = s.node("ShaderNodeObjectInfo")
+        apart = s.vector(Val(s, info.outputs["Random"]) * 40, 0, 0)
+        shifted = s.node("ShaderNodeVectorMath", operation="ADD")
+        s.plug(place, shifted.inputs[0])
+        s.plug(apart, shifted.inputs[1])
+        lumps = s.noise(shifted.outputs[0], 1.9, detail=4., rough=.62)
+        edge = 1 - (x * x + y * y + z * z).sqrt() - (lumps - .30) * .95
+        density = edge.step(0, .45) * Val(s, info.outputs["Alpha"])
+        gas, dark = s.node("ShaderNodeEmission"), s.node("ShaderNodeVolumeAbsorption")
+        s.plug(s.mix((z + (lumps - .5) * 1.4).step(-.55, .60), shaded, lit), gas.inputs["Color"])     # the top shades the underside
+        s.plug(density, gas.inputs["Strength"])
+        s.plug((0, 0, 0, 1), dark.inputs["Color"])
+        s.plug(density, dark.inputs["Density"])
+        both = s.node("ShaderNodeAddShader")
+        s.plug(gas.outputs[0], both.inputs[0])
+        s.plug(dark.outputs[0], both.inputs[1])
+        s.plug(both.outputs[0], s.output.inputs["Volume"])
+        box = bpy.data.meshes.new("Dust")
+        corners = [(a, b, c) for a in (-1, 1) for b in (-1, 1) for c in (-1, 1)]
+        box.from_pydata(corners, [], [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)])
+        box.materials.append(s.material)
+        self.puffs = [bpy.data.objects.new(f"Dust {k}", box) for k in range(count)]
+        for puff in self.puffs:
+            bpy.context.scene.collection.objects.link(puff)
+            _quiet(puff, True)
+        cycles = bpy.context.scene.cycles
+        cycles.volume_biased = True
+        cycles.volume_step_rate, cycles.volume_max_steps = 1.6, 300
+
+    def pose(self, index: int, at: Vector, radius: float, thickness: float) -> None:
+        puff = self.puffs[index]
+        shown = thickness > .01
+        puff.hide_render = puff.hide_viewport = not shown
+        puff.location, puff.scale = at, (max(radius, .01),) * 3
+        puff.color = (1, 1, 1, thickness)
