@@ -1,0 +1,118 @@
+"""Check the geometry of the water kit without rendering.
+
+    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py
+
+Each check guards against a fault that once spoiled a picture: rows of the grid lying metres apart in short seas,
+faces that point down so clear water mirrors the sky, view rays that start under a wave, a step at the edge of the
+swash, and poses that depend on the frame before.
+"""
+
+import sys
+from math import hypot, pi, radians
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cinema_shore as shore
+
+SHOTS = (  # Name, eye height, lens on a 36 mm sensor, tilt in degrees, wind, fetch, swell
+    ("beach", 1.6, 32, -8, 5.5, 120_000, .3), ("lagoon", 3.3, 38, -7, 7.6, 5_000, .2),
+    ("long lens", 3.7, 150, 0, 5.2, 120_000, 1.1),
+    ("low over swell", 2.2, 150, 0, 5.2, 120_000, 1.6), ("from the air", 300., 35, -20, 7., 120_000, .8),
+)
+failures: list[str] = []
+
+
+def check(good: bool, text: str) -> None:
+    print("ok  " if good else "FAIL", text)
+    if not good:
+        failures.append(text)
+
+
+def scene_camera(height: float, lens: float, tilt: float) -> bpy.types.Object:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    scene = bpy.context.scene
+    scene.render.resolution_x, scene.render.resolution_y = 1152, 864
+    camera = bpy.data.objects.new("Eye", bpy.data.cameras.new("Eye"))
+    scene.collection.objects.link(camera)
+    scene.camera = camera
+    camera.data.lens = lens
+    camera.location = 0, 0, height
+    camera.rotation_euler = pi / 2 + radians(tilt), 0, 0
+    return camera
+
+
+def grid(name: str, height: float, lens: float, tilt: float, wind: float, fetch: float, swell: float) -> None:
+    camera = scene_camera(height, lens, tilt)
+    # Few columns keep this quick. The rows and the near edge do not depend on them.
+    sea = shore.open_sea(wind, 1.2, fetch=fetch, swell=swell, foam=0, columns=120)
+    worst = 1e9
+    for frame in range(5):
+        bpy.context.scene["film_frame"] = frame
+        sea.pose(3.1 * frame)
+        first = sea.points[:sea.fan.columns]
+        around = np.arctan2(first[:, 1], first[:, 0])
+        half = camera.data.sensor_width / 2 / lens
+        turn = shore.placed(camera).to_3x3()
+        for side in np.linspace(-1, 1, 21):
+            ray = turn @ Vector((side * half, -.75 * half, -1))
+            at = int(np.argmin(np.abs(around - np.arctan2(ray.y, ray.x))))
+            away = hypot(first[at, 0], first[at, 1])
+            worst = min(worst, height + ray.z / hypot(ray.x, ray.y) * away - first[at, 2])
+    check(worst > 0, f"{name}: view rays start {worst:.2f} m above the water")
+    ranges = sea.fan.ranges
+    near = max(1.2 * float(ranges[0]), 3 * height)  # A fixed place, since a bad grid moves every row outward.
+    step = float(np.interp(near, ranges, np.gradient(ranges)))
+    pixels = step * height / (near * near + height * height) / sea.fan.pixel
+    # Rows 5 cm apart carry every wave that the shader's ripples do not, however large they look.
+    check(pixels < 4 or step < .05, f"{name}: rows are {pixels:.1f} pixels or {100 * step:.0f} cm apart at {near:.0f} m")
+    normals = np.empty(len(sea.object.data.polygons) * 3, np.float32)
+    sea.object.data.polygons.foreach_get("normal", normals)
+    check(bool((normals[2::3] > 0).mean() > .999), f"{name}: faces point up")
+
+
+def beach() -> None:
+    """Follow the water across the waterline: sand and water must meet without a step."""
+    camera = scene_camera(1., 40, -10)
+    camera.location.y = -4.2
+
+    def depth(x: np.ndarray, y: np.ndarray) -> np.ndarray:
+        return np.where(y > 0, np.minimum(.075 * y, 6), .09 * y)
+
+    surf = shore.Surf(depth, (-80, -25, 80, 120), height=.65, heading=-pi / 2)
+    y = np.linspace(-4, 2, 6001)
+    worst = 0.
+    for seconds in np.arange(0, 7, .5):
+        lift, foam, air = surf(0 * y + .7, y, float(seconds))
+        shown = np.maximum(lift, -depth(0 * y, y))
+        worst = max(worst, float(np.abs(np.diff(shown)).max()))
+        check(not np.isnan(np.stack((lift, foam, air))).any(), f"swash at {seconds} s has no undefined values")
+    check(worst < .006, f"swash: largest step within a millimetre is {1000 * worst:.1f} mm")
+
+    sea = shore.open_sea(4, -pi / 2, swell=.2, depth=depth, effects=[surf], columns=120)
+    spray = shore.Spray(lambda times, dice: (np.zeros((len(times), 3)), dice[:, :3] * 3), rate=500)
+
+    def shape(frame: int, shift: float) -> np.ndarray:
+        bpy.context.scene["film_frame"] = frame
+        sea.pose((frame + shift) / 25)
+        spray.pose((frame + shift) / 25)
+        drops = np.empty(len(spray.object.data.vertices) * 3, np.float32)
+        spray.object.data.vertices.foreach_get("co", drops)
+        return np.concatenate((sea.points.ravel(), drops))
+
+    first = shape(40, 0)
+    shape(90, 0)
+    check(np.array_equal(first, shape(40, 0)), "a frame does not depend on the one before")
+    early, late = shape(40, -.25), shape(40, .25)
+    check(len(early) == len(late), "vertex count holds while the shutter is open")
+    check(float(np.abs(early - late).max()) < .5, "nothing jumps while the shutter is open")
+
+
+for shot in SHOTS:
+    grid(*shot)
+beach()
+if failures:
+    sys.exit(f"{len(failures)} checks failed")
