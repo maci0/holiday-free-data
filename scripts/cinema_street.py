@@ -101,8 +101,8 @@ def arrival() -> Pose:
     width, front, kerb = build.GUESTHOUSE[0], 6.4, .125
     host_at = Vector((front - .52, 22.65, kerb + .84))
     build.road(3.2, -24, 63, walk=3.2)
-    build.patch((.5, 6.2), (1.7, 14.4))
-    build.patch((-2.6, 27.), (-1.2, 33.))
+    build.patch((.5, 6.2), (1.7, 14.4), 3.2)
+    build.patch((-2.6, 27.), (-1.2, 33.), 3.2)
     rows: dict[tuple[int, int], bpy.types.Object] = {}
     for k in range(-6, 7):
         rows[1, k] = build.guesthouse((front, 23.85 + k * width, kerb), -pi / 2, "left" if k % 2 == 0 else "right", door=DOORS[k * 5 % 6], seed=k % 3)
@@ -140,12 +140,12 @@ def arrival() -> Pose:
         gone, speed = braked(t, 5.2, 4.5, 8.3)
         x, y = 1.65 + .55 * ease(t, 4.2, 7.9), halt + gone - total + .455
         slowing = sin(pi * min(1., max(0., (t - 4.5) / 3.8)))
-        car.root.location = (x, y, .045)
+        car.root.location = (x, y, build.camber(x, 3.2) - .006)
         car.root.rotation_euler = (0, 0, pi / 2)
         car.drive(gone, steer=-.05 * sin(tau * ease(t, 4.2, 7.9)), pitch=.012 * slowing - .004 * sin(9 * max(0., t - 8.3)) * exp(-3 * max(0., t - 8.3)),
                   heave=.002 * sin(t * 7.3) * speed / 5.2)
         turn = ease(t, 7.0, 10.4)
-        seat = Vector((x + .36, y - .455, 1.195 + .045))
+        seat = Vector((x + .36, y - .455, 1.195 + car.root.location.z))
         eye = seat + shake(q, seconds, .25 + .75 * speed / 5.2)
         ahead, door = Vector((seat.x + .17, seat.y + 12, 1.62)), Vector((5.4, 22.0, 2.45))
         aim(cam, eye, ahead.lerp(door, turn), focus=ahead.lerp(host_at + Vector((0, 0, 1.4)), turn))
@@ -269,7 +269,7 @@ def soap() -> Pose:
     def path(d: float) -> tuple[float, float, float, float]:
         x = 5.05 - d
         y = 8.1 + .5 * sin(pi * d / 9.9)
-        ground = max(float(verge(x, y)), .075 - .04 * abs(x / ROAD) - .035 * (x / ROAD) ** 2 if abs(x) < ROAD else -1.)
+        ground = max(float(verge(x, y)), build.camber(x, ROAD) if abs(x) < ROAD else -1.)
         return x, y, ground, people.facing(-1, .5 * pi / 9.9 * cos(pi * d / 9.9))
 
     def pose(q: float) -> None:
@@ -352,8 +352,9 @@ def drive() -> Pose:
     def pose(q: float) -> None:
         t = q * seconds
         y, x = -4 + 6.4 * t, -1.9
+        level = build.camber(x, LANE) - .006
         behind = y - 9.6 - 1.2 * ease(q)
-        for made, spot, seed in ((car, Vector((x, y, .055)), 0.), (escort, Vector((x + .1, behind, .055)), 5.)):
+        for made, spot, seed in ((car, Vector((x, y, level)), 0.), (escort, Vector((x + .1, behind, level)), 5.)):
             made.root.location, made.root.rotation_euler = spot, (0, 0, pi / 2)
             made.drive(spot.y, pitch=.0025 * sin(t * 2.1 + seed), roll=.003 * sin(t * 1.4 + seed), heave=.003 * sin(t * 7.9 + seed))
         north, idle = people.facing(0, 1), people.sway(t, seed=2)
