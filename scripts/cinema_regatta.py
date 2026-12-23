@@ -17,7 +17,7 @@ from cinema_boats import sailboard
 from cinema_buildings import bungalow, pier
 from cinema_craft import Array, Part, cloth, foil, lacquer
 from cinema_flora import Garden
-from cinema_look import aim, camera, grade, lens, paint, shake, sky
+from cinema_look import aim, budget, camera, grade, lens, paint, shake, sky
 from cinema_shapes import place
 from cinema_shore import (
     TROPICAL,
@@ -33,6 +33,7 @@ from cinema_shore import (
 )
 from cinema_wardrobe import dress, hair
 from mathutils import Matrix, Vector
+from wardrobe_props import harness
 
 Course = Callable[[Array], tuple[Array, Array]]
 LEAD_IN = 1.3  # Seconds of riding before the shot, so spray is already in the air.
@@ -61,8 +62,10 @@ class Racer:
                  seed: int, spray: float = 14000., near: bool = True) -> None:
         self.course, self.seed = course, seed
         self.board = sailboard(colors)
-        self.sailor = people.person(name, label=f"Racer {name}", detail=1 if near else 0)
-        dress(self.sailor, ["tee", "shorts"], colours={"tee": suit, "shorts": "#15181c"}, cheap=not near)
+        self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
+        dress(self.sailor, "shorty", colours={"shorty": {"main": "#15181c", "second": suit}}, wet=.7, cheap=not near)
+        if near:
+            harness(self.sailor, trim=suit)
         hair(self.sailor, *style, cheap=not near)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
@@ -112,17 +115,19 @@ class Racer:
         gust = float(_wobble(seconds, self.seed + .4, .8))
         pump = float(_wobble(seconds, self.seed + 2.3, 1.3))
         self.board.root.matrix_basis = board
-        self.board.pose(rake=.17 + .03 * pump, lean=.20 + .06 * gust, sheet=-.27 - .05 * gust, camber=1., flutter=.12 + .1 * slam,
+        self.board.pose(rake=.10 + .03 * pump, lean=.20 + .06 * gust, sheet=-.27 - .05 * gust, camber=1., flutter=.12 + .1 * slam,
                         seconds=seconds + self.seed)
         w = self.sailor
         w.reset()
         face = turn.to_3x3() @ Vector((.42, 1, 0))
-        w.place(calm @ Vector((-.60 + .03 * pump, -.66 - .06 * gust, .87 - .04 * gust - .05 * slam)),
+        # The shoulders hang square to the hands on the boom, which puts the hips over the back half of the board.
+        w.place(calm @ Vector((-.80 + .03 * pump, -.69 - .06 * gust, .85 - .04 * gust - .05 * slam)),
                 heading=people.facing(face.x, face.y), lean=-.36 - .10 * gust)
-        for side, sole, toes, knee in (("R", (-.32, -.285, .095), (.50, 1, 0), (.02, -.05, .75)),
-                                        ("L", (-.87, -.245, .075), (.24, 1, 0), (-1.00, -.02, .70))):
+        for side, strap, toes, knee in (("R", 1, (.80, .60, 0), (-.30, -.15, .75)), ("L", 3, (.80, .60, 0), (-.85, -.05, .70))):
+            # The strap crosses the ball of the foot, eleven centimetres ahead of the ankle.
+            sole = self.board.straps[strap].matrix_basis.translation - .11 * Vector(toes)
             point = board.to_3x3() @ Vector(toes)
-            w.foot(side, board @ Vector(sole), people.facing(point.x, point.y), knee=board @ Vector(knee), up=board.col[2].to_3d())
+            w.foot(side, board @ sole, people.facing(point.x, point.y), knee=board @ Vector(knee), up=board.col[2].to_3d())
         for side, name in (("R", "front_starboard"), ("L", "back_starboard")):
             hold = placed(self.board.grips[name])
             point = hold.translation
@@ -298,12 +303,14 @@ class Jetty:
         poles.finish(40)
         self.flags = Bunting("Jetty bunting", np.array(ties, float), ("red", "white", "blue", "gold"), cells=5)
         self.crowd = []
-        for i, (name, dx, y, clothes, style) in enumerate((
-                ("nadia", -.55, end + .8, "sundress", ("long", "brown")), ("dario", .15, end + .7, "holiday", ("curly", "dark")),
-                ("sofia", .75, end + 1.3, "sundress", ("tied", "chestnut")), ("emeka", -.2, end + 2.5, "holiday", ("buzz", "black")),
-                ("arlo", -.85, end + 4.2, "holiday", ("swept", "sandy")))):
-            fan = people.person(name, label=f"Fan {i} {name}", detail=0)
-            dress(fan, clothes, cheap=True)
+        for i, (name, dx, y, colours, style) in enumerate((
+                ("nadia", -.55, end + .8, {"dress": "#c9583f"}, ("long", "brown")),
+                ("dario", .15, end + .7, {"camp": "#d8cfae", "shorts": "#3f5570"}, ("curly", "dark")),
+                ("sofia", .75, end + 1.3, {"dress": "#e0b64a"}, ("tied", "chestnut")),
+                ("emeka", -.2, end + 2.5, {"camp": "#7fb0a6", "shorts": "#8f8a72"}, ("buzz", "black")),
+                ("arlo", -.85, end + 4.2, {"camp": "#a83f45", "shorts": "#cfc7b2"}, ("swept", "sandy")))):
+            fan = people.person(name, label=f"Fan {i} {name}", far=True)
+            dress(fan, list(colours), colours={**colours}, cheap=True)
             hair(fan, *style, cheap=True)
             self.crowd.append((fan, Vector((x + dx, y, deck)), i))
 
@@ -362,16 +369,20 @@ def _line(offset: float, lane: float, speed: float, drift: float, seed: float, m
 def _championship() -> Callable[[float], None]:
     seconds, shore = 8., 66.
     day = sky("trade", azimuth=radians(-38))
-    grade(exposure=.1)
+    grade(exposure=.6)
     cam = camera(24, fstop=8)
 
+    def seaward(x: Array, y: Array) -> Array:
+        return shore - y + 5 * np.sin(x * .021) + 2 * np.sin(x * .06 + 1)
+
     def depth(x: Array, y: Array) -> Array:
-        out = shore - y + 5 * np.sin(x * .021) + 2 * np.sin(x * .06 + 1)
+        out = seaward(x, y)
         shelf = np.where(out > 0, 3.4 * (1 - np.exp(-np.maximum(out, 0) * .030)), .09 * out)
         return shelf + .30 * grain(x, y, 26, 6) * np.clip(out / 20, 0, 1)
 
     def floor(x: Array, y: Array) -> Array:
-        reef = smooth(.35, 1.0, grain(x, y, 15, 3) + .35 * grain(x, y, 4, 7))[:, None]
+        reef = smooth(.35, 1.0, grain(x, y, 15, 3) + .35 * grain(x, y, 4, 7)) * smooth(5, 16, seaward(x, y))
+        reef = reef[:, None]
         return (1 - reef) * np.array(TROPICAL.floor) + reef * np.array((.085, .095, .060))
 
     surf = Surf(depth, (-150, 5, 190, 96), height=.45, period=5.5, heading=pi / 2 - .1)
@@ -382,7 +393,7 @@ def _championship() -> Callable[[float], None]:
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
-                   depth=depth, floor=floor, sun=day.sun, effects=[surf, *(racer.wake for racer in racers)])
+                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.3, effects=[surf, *(racer.wake for racer in racers)])
     _launch(racers, sea, seconds)
     marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (13, -4.6, .95), (47, 8, 1.)))
     jetty = Jetty(27, shore + 6, 27)
@@ -458,7 +469,7 @@ class Airliner:
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
     day = sky("cumulus", azimuth=radians(18))
-    grade(exposure=0.)
+    grade(exposure=.6)
     cam = camera(23, fstop=8)
     racers = [
         Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=30000),
@@ -494,6 +505,8 @@ def _offshore() -> Callable[[float], None]:
 
 def setup(name: str) -> Callable[[float], None]:
     lens()
+    # Bright sun closes the shutter early. At half a frame the water and the forest smear behind the riders.
+    budget(shutter=.3)
     if name == "surfwm":
         return _championship()
     if name == "absurfer":

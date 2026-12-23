@@ -125,13 +125,14 @@ class Panorama(NamedTuple):
     elevation: float  # of the sun, in degrees
     u: float          # of the sun, as a fraction of the panorama's width
     sun: RGB          # irradiance on a surface facing the sun
+    clouds: float = 0.  # extra brightness of white cloud where the camera sees it
 
 
 # Measured from the original panoramas. A sun of zero is veiled and stays in the picture.
 PANORAMAS = {
-    "trade": Panorama(47.9, .5952, (2.900, 2.926, 2.661)),      # noon, scattered cumulus
-    "cumulus": Panorama(43.0, .6004, (3.823, 2.998, 1.688)),    # midday, many clouds, warm sun
-    "afternoon": Panorama(12.8, .6374, (4.730, 4.226, 2.733)),  # low sun, broken high cloud
+    "trade": Panorama(47.9, .5952, (2.900, 2.926, 2.661), 1.2),  # noon, scattered cumulus
+    "cumulus": Panorama(43.0, .6004, (3.823, 2.998, 1.688), .6),  # midday, many clouds, warm sun
+    "afternoon": Panorama(12.8, .6374, (4.730, 4.226, 2.733), .3),  # low sun, broken high cloud
     "evening": Panorama(7.3, .6383, (4.684, 3.964, 1.980)),     # lower, warm cloud edges
     "golden": Panorama(6.1, .6001, (5.254, 1.820, .139)),       # orange sun in haze
     "sunset": Panorama(2.2, .6048, (0., 0., 0.)),               # pink cloud, sun on the horizon
@@ -205,6 +206,14 @@ def sky(kind: str = "trade", azimuth: float = 0., *, elevation: float | None = N
         image.image = _image(f"sky-{kind}.exr", "Linear Rec.709")
         image.interpolation = "Cubic"
         color = image.outputs[0]
+        if found.clouds:
+            # Sunlit cloud tops hold less than half of a white card in the sun and would stay grey. Only what is seen
+            # directly or through glass is lifted, so the light on the scene does not change.
+            path = n.new("ShaderNodeLightPath").outputs
+            seen = n.math("MAXIMUM", path["Is Camera Ray"], path["Is Transmission Ray"])
+            white = n.step(n.vector("DOT_PRODUCT", color, (.2126, .7152, .0722)), .17, .42)
+            gain = n.math("ADD", 1, n.math("MULTIPLY", n.math("MULTIPLY", white, seen), found.clouds))
+            color = n.mix(1, color, n.join(gain, gain, gain), "MULTIPLY")
 
     towards = Vector((1, 0, 0))
     towards.rotate(Euler((0, -height, azimuth)))
