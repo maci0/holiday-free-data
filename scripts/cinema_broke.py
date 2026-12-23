@@ -321,18 +321,23 @@ def abpleite() -> Pose:
         lost = ease(.924, .955, q)
         jolt = pulse(.922, .930, .935, .965, q)
         drift = people.sway(now, 5)
+        facing, lean = .10+.05*drift[0]-.10*dream, .35*drift[1]+.25*scratch
         man.reset()
-        man.stand(spot, heading=.10+.05*drift[0]-.10*dream, width=.21, shift=.35*drift[1]+.25*scratch, soft=.010+.012*lost)
+        man.stand(spot, heading=facing, width=.21, shift=lean, soft=.010+.012*lost)
         man.spine(bend=.07+.10*down-.09*dream+.12*lost+.01*drift[2], twist=.05*drift[0]-.05*dream, side=.03*scratch)
         rub = sin(tau*2.7*now)*pulse(.11, .14, .215, .25, q)
         # Fingertips on the crown, elbow high and out.
         man.arm("R", crown+Vector((-.105-.012*rub, .035+.030*rub, .055)), palm=(.35, -.15, -.9), fingers=(.92, .22, -.35),
                 elbow=spot+Vector((-.75, .05, 1.62)), blend=scratch)
         man.hand("R", "claw", .55*scratch)
-        tap = .020*sin(tau*1.9*now)*pulse(.30, .33, .40, .43, q)
+        # The palms rest on the limp linings, .21 m of stance and the body's turn carried along, and tap off and on.
+        # They come and go in an arc clear of the linings' edges.
+        tap = .012*(1-cos(tau*1.9*now))*pulse(.30, .33, .40, .43, q)
+        turn = Matrix.Rotation(facing, 3, "Z")
         for side, sign in (("L", 1), ("R", -1)):
-            hip = spot+Vector((sign*(.225+tap), -.085, .80))
-            man.arm(side, hip, palm=(-sign, .35, 0), fingers=(-sign*.12, -.25, -1), elbow=spot+Vector((sign*.62, .34, 1.05)), blend=pat)
+            out = Vector((sign*.60, -.78, .20))
+            hip = spot+turn @ (Vector((sign*.155+lean*.21*.33, -.180, .925))+out*(.038+tap+.28*(1-pat)))
+            man.arm(side, hip, palm=turn @ -out, fingers=turn @ Vector((sign*.10, -.18, -1)), elbow=spot+Vector((sign*.62, .30, 1.10)), blend=pat)
             man.hand(side, "flat", .5*pat)
             lift = Vector((sign*(.34+.02*drift[2]), -.36, 1.12+.03*sin(tau*.42*now+sign)))
             man.arm(side, spot+lift+Vector((0, 0, .10*ease(.8, .9, q))), palm=(-sign*.15, -.25, 1), fingers=(sign*.45, -.85, .28),
