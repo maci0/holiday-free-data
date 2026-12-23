@@ -432,7 +432,6 @@ def councillors() -> Any:
 
 def council() -> Any:
     day = sky("trade", azimuth=radians(-158))
-    grade(exposure=.6)
     lens()
     garden = Garden(seed=41, wind=3.6, heading=.6)
     garden.ground((36, 30), height=land, surface="sand", center=(0, 6), cells=360)
@@ -476,6 +475,8 @@ def council() -> Any:
     def pose(q: float) -> None:
         t = q * SECONDS
         travel, up = ease(-.05, 1.05, q), ease(.44, .62, q)
+        # The iris opens as the bright sand leaves the picture.
+        grade(exposure=.32 + .28 * up)
         aim(cam, (-.05 - .62 * travel, -4.65 + .42 * travel, 1.66 - .06 * travel), (-.18 - .42 * travel, .25, 1.02 + .70 * up),
             focus=Vector((-.8, -.35 - .5 * up, 1.2)))
         garden.sway(t)
