@@ -20,7 +20,7 @@ from cinema_interiors import (
 )
 from cinema_look import Nodes, aim, budget, camera, grade, lens, sky, surface
 from cinema_masonry import MAKERS, Shape, casement, place, shutter
-from cinema_shots import TAKES
+from cinema_shots import TAKES, count
 from cinema_staging import Mark, bump, ease, pulse
 from cinema_wardrobe import dress, hair, hat, shoes
 from mathutils import Matrix, Vector
@@ -28,7 +28,8 @@ from mathutils import Matrix, Vector
 SECONDS = TAKES["stink"][1]
 # Seconds into the shot, matched to the footsteps, hinge, fumes and exhale in film_sound.
 WALK, TOUCH, OPEN, FUMES, SMELL, COVER, FLEE = 1.0, 4.25, 4.5, 5.35, 5.85, 6.25, 7.1
-CUT = 4.7
+# Halfway between two frames: a shutter open across the cut would smear both cameras into one frame.
+CUT = 117.5 / (count("stink") - 1) * SECONDS
 WINDOWS = ((-4.8, 1), (-2.27, 0), (2.27, 2), (4.8, 0), (7.33, 1), (9.86, 2))
 MAKERS.update({
     "sage": lambda: surface("stucco", tint=(.50, .52, .40), size=.55, bump=.55, grime=(0, .8, .8), vary=.9, name="Sage limewash"),
