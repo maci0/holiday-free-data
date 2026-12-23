@@ -31,7 +31,9 @@ Whole body
                                        march(path, start, distance), pivot(ground, start, before, after) or Step rows
   crouch(ground, heading, depth)       feet planted, 0..1
   lie(at, heading, up, prop)           on the back, or face down, with the chest up on the forearms if asked
-  dive(k, ground, entry, height)       a flat racing dive, k 0..1
+  dive(k, ground, entry, height)       a flat racing dive from standing, k 0..1
+  running_dive(age, takeoff, heading, speed, distance, drop, flight)    run() up to age 0, then flight, entry and glide
+  mix(k, first, second)                cross-fades two poses given as callables, for changes no helper covers
   swim(t, hip, heading, style)         "crawl", "breast" or "tread"
 Limbs
   spine(bend, side, twist)             + is forward, own left, own left
@@ -692,6 +694,16 @@ class Person:
 
     def reset(self) -> None:
         """Forget every request. Call it first in pose()."""
+        self._face: dict[str, float] = {}
+        self._mix: tuple[float, Callable[[], None], Callable[[], None]] | None = None
+        self._clear()
+
+    def mix(self, k: float, first: Callable[[], None], second: Callable[[], None]) -> None:
+        """Cross-fade two body poses, k 0..1. Each callable makes the body requests of one pose; faces may stay outside.
+        Planted feet hold still only where both poses plant them in the same place."""
+        self._mix = max(0., min(1., k)), first, second
+
+    def _clear(self) -> None:
         self._place = Matrix.Translation(self.hip)
         self._spine = Vector((0, 0, 0))
         self._neck = Vector((0, 0, 0))
@@ -700,7 +712,6 @@ class Person:
         self._legs: dict[str, dict | None] = {"L": None, "R": None}
         self._hands: dict[str, list[tuple]] = {"L": [("relaxed", 1., None)], "R": [("relaxed", 1., None)]}
         self._shrug = {"L": 0., "R": 0.}
-        self._face: dict[str, float] = {}
         self._breath = 0.
         self._settle: float | None = None
         self._prop: float | None = None
@@ -1026,6 +1037,50 @@ class Person:
                      fingers=direction, elbow=top + axis @ Vector((sign * .5, .3, .1)))
             self.hand(side, "flat", ease(k, .25, .4))
 
+    def running_dive(self, age: float, takeoff: Triple, heading: float, *, speed: float = 4., distance: float = 2.8, drop: float = .8,
+                     flight: float = .63, slope: float = .65) -> None:
+        """Sprint to an edge, push off the left foot at age 0 and enter the water hands first `flight` seconds later,
+        `distance` ahead of and `drop` below the edge, `slope` radians nose down, then glide on under water."""
+        edge, ahead = _v(takeoff), Vector((sin(heading), -cos(heading), 0))
+        stride = .66 * self.height
+        # At the end of its stance the pushing foot stands .36 of a step behind the hips, toes on the edge.
+        origin = edge + ahead * (.36 * stride - .16)
+
+        def sprint() -> None:
+            self.run(speed * min(age, .03), lambda d: (*(origin + ahead * d), heading), start=.36)
+
+        def fly() -> None:
+            u = max(0., min(1., age / flight))
+            high = self.stature - .02
+            begin = origin + UP * high
+            axis = Vector((ahead.x * cos(slope), ahead.y * cos(slope), -sin(slope)))
+            finish = edge + ahead * distance - UP * drop - axis * .97 * self.height / 1.75
+            hip = begin.lerp(finish, u) + UP * .5 * 9.81 * flight * flight * u * (1 - u)
+            lean = .30 + (pi / 2 + slope - .30) * (.25 * u + .75 * ease(u, .05, 1.))
+            if age > flight:
+                late = age - flight
+                travelled = speed * .55 * (1 - 2.718281828 ** (-late * 1.1)) / 1.1
+                level = ease(late, 0, .9)
+                hip = finish + axis.lerp(ahead, .75 * level) * travelled
+                lean = pi / 2 + slope * (1 - level)
+            self.place(hip, heading, lean=lean)
+            self.spine(bend=.22 * sin(pi * min(1., u * 1.1)) - .05)
+            self.neck(bend=-.40 * (1 - ease(u, .3, .8)) + .16)
+            trail, tuck = 1 - ease(u, .25, .80), 1 - ease(u, .12, .72)
+            self.leg("L", flex=-.42 * trail + .10 * sin(pi * u), knee=.55 * sin(pi * min(1., u * 1.6)) * trail + .04, ankle=-.95)
+            self.leg("R", flex=1.05 * tuck, knee=1.45 * tuck + .04, ankle=-.95 + .5 * tuck)
+            frame = Matrix.Rotation(heading, 3, "Z") @ Matrix.Rotation(lean, 3, "X")
+            raised = ease(u, .02, .62)
+            for side, sign in (("L", 1), ("R", -1)):
+                top = hip + frame @ Vector((sign * .17 * (1 - .75 * raised), 0, .50 * self.height / 1.75))
+                angle = .55 + 2.62 * raised
+                way = frame @ Vector((sign * .10 * (1 - raised), -sin(angle), -cos(angle)))
+                self.arm(side, top + way * (.42 + .13 * raised) * self.height / 1.75, fingers=way, palm=frame @ Vector((-sign * (1 - raised), raised, 0)),
+                         elbow=top + frame @ Vector((sign * .5, -.1, -.1 + .3 * raised)))
+                self.hand(side, "flat", raised)
+
+        self.mix(ease(age, -.02, .12), sprint, fly)
+
     def swim(self, t: float, hip: Triple, heading: float = 0., style: str = "crawl", rate: float = .8) -> None:
         """Swim at the surface; the hip is a point just under it. `rate` is strokes a second."""
         at, beat = _v(hip), tau * rate * t
@@ -1070,6 +1125,35 @@ class Person:
 
     def update(self) -> None:
         """Solve the recorded requests, write bones and face shapes, then run the hooks."""
+        if self._mix:
+            k, first, second = self._mix
+            poses, faces = [], []
+            shown = dict(self._face)
+            for request in (first, second):
+                self._clear()
+                self._face = dict(shown)
+                request()
+                self._solve()
+                poses.append((self.world, self.local))
+                faces.append(self._face)
+            self._blend(k, *poses)
+            self._face = {key: faces[0].get(key, 0.) * (1 - k) + faces[1].get(key, 0.) * k for key in {*faces[0], *faces[1]}}
+        else:
+            self._solve()
+        self._write()
+        for hook in self.hooks:
+            hook()
+
+    def _blend(self, k: float, first: tuple[Matrix, dict[str, Matrix]], second: tuple[Matrix, dict[str, Matrix]]) -> None:
+        def between(a: Matrix, b: Matrix, pivot: Vector) -> Matrix:
+            turn = a.to_quaternion().slerp(b.to_quaternion(), k).to_matrix().to_4x4()
+            return Matrix.Translation((a @ pivot).lerp(b @ pivot, k)) @ turn @ Matrix.Translation(-pivot)
+
+        self.world = between(first[0], second[0], self.hip)
+        same = Matrix()
+        self.local = {bone: between(first[1].get(bone, same), second[1].get(bone, same), self.head[bone]) for bone in {*first[1], *second[1]}}
+
+    def _solve(self) -> None:
         self.local = {}
         self.world = self._place @ Matrix.Translation(-self.hip)
         self._solve_torso()
@@ -1083,9 +1167,6 @@ class Person:
         for bone, rotation in self._extra:
             self._turn(bone, rotation)
         self._solve_eyes(inverse)
-        self._write()
-        for hook in self.hooks:
-            hook()
 
     def _get(self, bone: str) -> Matrix:
         """Transform of a bone from rest rig space to posed rig space."""
