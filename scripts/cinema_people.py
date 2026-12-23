@@ -1533,7 +1533,10 @@ class Person:
     # Reading back ---------------------------------------------------------------------------------------------------
 
     def solve(self) -> None:
-        """Place the body for the requests made so far, so a hand can be aimed at mouth() or point(). update() still follows."""
+        """Place the body for the requests made so far, so a hand can be aimed at mouth() or point(). update() still follows.
+
+        Ask for all that moves the body first, breathe() and shrug() included: after solve() they shift the head by a centimetre.
+        """
         self._solve()
 
     def mouth(self) -> Matrix:

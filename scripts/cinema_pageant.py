@@ -166,14 +166,15 @@ def sash(who: people.Person, cloth: list[bpy.types.Object]) -> None:
     band.data.vertices.foreach_get("co", points)
     wear(who, band, points.reshape(-1, 3).astype(float), skin, [w for w, keep in zip(weights, torso, strict=True) if keep])
 
-    letters = embroidery("MISS HOLIDAY", .058, grid, normal, offsets, metal("brass", rough=.28, name="Gold thread"))
+    letters = embroidery("MISS HOLIDAY", .058, grid, normal, offsets, along, metal("brass", rough=.28, name="Gold thread"))
     points = np.empty(len(letters.data.vertices) * 3, np.float32)
     letters.data.vertices.foreach_get("co", points)
     wear(who, letters, points.reshape(-1, 3).astype(float), skin, [w for w, keep in zip(weights, torso, strict=True) if keep])
 
 
-def embroidery(text: str, size: float, grid: np.ndarray, normal: np.ndarray, offsets: np.ndarray, thread: bpy.types.Material) -> bpy.types.Object:
-    """Raised letters that follow the front of the band, centred on the breastbone."""
+def embroidery(text: str, size: float, grid: np.ndarray, normal: np.ndarray, offsets: np.ndarray, along: np.ndarray,
+               thread: bpy.types.Material) -> bpy.types.Object:
+    """Raised letters that follow the front of the band, centred on the breastbone. `along` is the band's direction."""
     curve = bpy.data.curves.new("Sash lettering", "FONT")
     assert isinstance(curve, bpy.types.TextCurve)
     curve.body, curve.size, curve.align_x, curve.align_y = text, size, "CENTER", "CENTER"
@@ -196,17 +197,23 @@ def embroidery(text: str, size: float, grid: np.ndarray, normal: np.ndarray, off
     points = np.empty(len(mesh.vertices) * 3, np.float32)
     mesh.vertices.foreach_get("co", points)
     points = points.reshape(-1, 3).astype(float)
-    centre = grid[len(grid) // 2]
-    run = np.concatenate(([0.], np.cumsum(np.linalg.norm(np.diff(centre, axis=0), axis=1))))
-    middle = run[np.abs(centre[:len(run) // 2, 0] + .012).argmin()]
-    column = np.interp(middle + points[:, 0], run, np.arange(len(run)))
+    # Rows start at different places on the hip, so each is measured from the line across the band at the breastbone.
+    front = grid.shape[1] // 2
+    centre = grid[len(grid) // 2, :front]
+    level = centre[np.abs(centre[:, 0] + .012).argmin()] @ along
+    spots, fronts = [], []
+    for line, face in zip(grid, normal, strict=True):
+        run = np.concatenate(([0.], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))))
+        at = run[np.abs(line[:front] @ along - level).argmin()] + points[:, 0]
+        spots.append(np.stack([np.interp(at, run, line[:, k]) for k in range(3)], -1))
+        fronts.append(np.stack([np.interp(at, run, face[:, k]) for k in range(3)], -1))
     row = np.interp(points[:, 1], offsets, np.arange(len(offsets)))
-    i, j = np.clip(row.astype(int), 0, len(offsets) - 2), np.clip(column.astype(int), 0, len(run) - 2)
-    a, b = (row - i)[:, None], (column - j)[:, None]
+    i = np.clip(row.astype(int), 0, len(offsets) - 2)
+    part, each = (row - i)[:, None], np.arange(len(points))
 
     def blend(field: np.ndarray) -> np.ndarray:
-        return (field[i, j] * (1 - a) + field[i + 1, j] * a) * (1 - b) + (field[i, j + 1] * (1 - a) + field[i + 1, j + 1] * a) * b
-    moved = blend(grid) + blend(normal) * (points[:, 2:] + .0012)
+        return field[i, each] * (1 - part) + field[i + 1, each] * part
+    moved = blend(np.array(spots)) + blend(np.array(fronts)) * (points[:, 2:] + .0012)
     mesh.vertices.foreach_set("co", moved.astype(np.float32).ravel())
     mesh.materials.clear()
     mesh.materials.append(thread)
@@ -352,6 +359,7 @@ def shoot(who: people.Person, tool: PressCamera, ground: Vector, heading: float,
     who.reset()
     who.crouch(ground, heading, depth=.50 + .015 * sin(t * .9 + seed), width=.42)
     who.look(target, head=.95)
+    who.breathe(t + seed)
     who.solve()
     eye = who.point("eye.R")
     toward = (target - eye).normalized()
@@ -367,7 +375,6 @@ def shoot(who: people.Person, tool: PressCamera, ground: Vector, heading: float,
     who.hand("R", "claw", .75)
     who.hand("L", "claw", .8)
     who.face(blink_l=.9, squint=.2)
-    who.breathe(t + seed)
     who.update()
 
 
@@ -429,13 +436,15 @@ def miss() -> Callable[[float], None]:
         blow = reach(q, .600, .665)
         weight = .75 - 1.35 * reach(q, .38, .56) + 1.2 * reach(q, .80, .97)
 
+        spot = Vector((-.62 + .84 * q, -4.42 + .32 * q, 2.26 + .06 * q)) + shake(q, SECONDS, .8)
         winner.reset()
         winner.stand(ground, .10 + .10 * sin(q * tau), width=.13, shift=weight, toes=.20)
         winner.spine(bend=-.03 + .05 * blow * (1 - reach(q, .70, .8)), side=-.05 * weight, twist=.10 * sin(q * tau + .6))
         winner.neck(side=.07 * sin(q * tau * .8 + .4) + .05 * kiss, bend=.02 * kiss)
         eyes = Vector((-.9, -2.2, 1.85)).lerp(Vector((.75, -2.1, 1.85)), reach(q, .30, .46))
-        eyes = eyes.lerp(cam.location, reach(q, .52, .60)).lerp(Vector((-.7, -2.6, 1.95)), reach(q, .72, .86))
+        eyes = eyes.lerp(spot, reach(q, .52, .60)).lerp(Vector((-.7, -2.6, 1.95)), reach(q, .72, .86))
         winner.look(eyes, head=.62)
+        winner.breathe(t, rate=.28)
         winner.solve()
         chest = winner.point("spine01")
         # Left hand on the hip, fingers forward.
@@ -469,7 +478,6 @@ def miss() -> Callable[[float], None]:
         winner.face(grin=(.62 + .18 * up + .14 * blow * (1 - down)) * smile, smile=.25 * smile, pucker=.95 * pucker, squint=.12 * smile,
                     brow_up=.18 + .20 * reach(q, .60, .67) * (1 - reach(q, .74, .8)), cheekPuff=.10 * pucker,
                     blink=max(people.blinks(t + .4, seed=5, every=2.6), .85 * reach(q, .555, .585) * (1 - reach(q, .600, .625))))
-        winner.breathe(t, rate=.28)
         winner.update()
 
         focus = winner.point("eye.L")
@@ -478,7 +486,6 @@ def miss() -> Callable[[float], None]:
             toward = focus - spots[k]
             shoot(press[k], tools[k], spots[k], people.facing(toward.x, toward.y) + (.12 if k else -.12), focus, t, k * 3, flashes[k])
 
-        spot = Vector((-.62 + .84 * q, -4.42 + .32 * q, 2.26 + .06 * q)) + shake(q, SECONDS, .8)
         aim(cam, spot, Vector((-.02 - .06 * up, .08, 2.165 + .05 * up)), focus=focus)
         sea.pose(t)
 

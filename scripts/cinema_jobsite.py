@@ -491,6 +491,8 @@ def saufbier() -> Callable[[float], None]:
         friend = Vector((.66, -.22, 1.66))
         gaze = friend.lerp(Vector((.30, -.62, 1.52)), up)
         west.look(gaze if q < .665 or q > .74 else gaze.lerp(friend, reach(q, .665, .74)), head=.62)
+        west.shrug(.25 * shaking + .05 * gulps)
+        west.breathe(t, rate=.3)
         west.solve()
         lips = west.mouth()
         out = -(lips.to_3x3() @ Vector((0, 1, 0)))
@@ -523,8 +525,6 @@ def saufbier() -> Callable[[float], None]:
                   grin=.85 * laugh, smile=.45 * reach(q, .09, .15) * (1 - up) * (1 - laugh) + .3 * lowered * (1 - laugh),
                   squint=.35 * up + .45 * laugh, brow_up=.25 * up, cheekPuff=.0 + .22 * gulps * up,
                   blink=max(people.blinks(t, seed=4), .55 * reach(q, .47, .54) * (1 - reach(q, .64, .67))))
-        west.shrug(.25 * shaking + .05 * gulps)
-        west.breathe(t, rate=.3)
         west.update()
 
         # East: he keeps him company, then laughs first.
@@ -536,6 +536,8 @@ def saufbier() -> Callable[[float], None]:
         east.spine(bend=.04 - .04 * chuckle + .025 * shiver, side=-.02, twist=.06)
         east.neck(bend=-.08 * chuckle + .04 * shiver - .16 * sip)
         east.look(Vector((-.56, -.30, 1.62)).lerp(Vector((-.25, -.70, 1.45)), sip), head=.66)
+        east.shrug(.28 * shiver)
+        east.breathe(t + 1.3)
         east.solve()
         lips = east.mouth()
         out = -(lips.to_3x3() @ Vector((0, 1, 0)))
@@ -558,8 +560,6 @@ def saufbier() -> Callable[[float], None]:
         east.hand("L", "relaxed")
         east.face(smile=.35 + .2 * reach(q, .1, .15) * (1 - chuckle), grin=.9 * chuckle, jaw=chuckle * (.18 + .3 * shiver) + .1 * sip,
                   funnel=.3 * sip, squint=.4 * chuckle, brow_up=.3 * reach(q, .62, .7) * (1 - chuckle), blink=people.blinks(t, seed=9, every=2.9))
-        east.shrug(.28 * shiver)
-        east.breathe(t + 1.3)
         east.update()
 
         close = reach(q, .12, .41) * (1 - reach(q, .645, .87))
