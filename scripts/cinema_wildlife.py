@@ -38,7 +38,7 @@ from cinema_shore import (
     submerge,
 )
 from cinema_shots import TAKES, count
-from cinema_wardrobe import Garment, dress, hair, hat, shoes
+from cinema_wardrobe import Garment, beard, dress, hair, hat, shoes
 from mathutils import Matrix, Vector
 from wildlife_props import BAIL, BUCKET, Bubbles, Bucket, Pour, mattress, spill
 
@@ -115,7 +115,7 @@ def seabird() -> Pose:
     bird = gull()
     grade(exposure=-1.6)
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
-    budget(shutter=.2)
+    budget(samples=64, shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
     calls = tuple((at-5, length) for at, length in ((6.45, .42), (6.98, .42), (9.65, .55)))
 
@@ -167,6 +167,8 @@ class Plunge:
         near = np.nonzero(away < front+1.2)[0]
         r = away[near]
         hollow = np.exp(-(r/self.size)**2)*(sin(min(age/.42, 1)*tau)*_fade(-age/.35) if age < .42 else 0.)
+        # The water that rushes back into the hole breaks up into lumps instead of rising as a dome.
+        hollow = np.where(hollow < 0, hollow*np.clip(.16+.55*grain(x[near], y[near], .30, 7)+.30*grain(x[near], y[near], .13, 8), 0, 1.1), hollow)
         ring = np.cos(tau*(r-front)/.62)*np.exp(-((r-front+.25)/.62)**2)*_fade(-age/1.1)/np.sqrt(1+r)
         chop = grain(x[near], y[near], .8, 3)*np.exp(-(r/(self.size*1.8))**2)*_fade(-age/.9)
         lift[near] = self.height*(-1.5*hollow+ring+.18*chop)*min(1., age/.05)
@@ -174,7 +176,7 @@ class Plunge:
         torn = r+.22*self.size*grain(x[near], y[near], .5, 1)+.10*self.size*grain(x[near], y[near], .13, 2)
         patch = np.clip((reach-torn)/(.5*reach), 0, 1)
         # Lace opens in the foam from the first moment, or the patch looks like whipped cream.
-        lace = np.clip(.66+.40*grain(x[near], y[near], .34, 4)+.25*grain(x[near], y[near], .12, 6), .1, 1)
+        lace = np.clip(.50+.36*grain(x[near], y[near], .34, 4)+.26*grain(x[near], y[near], .12, 6), .04, 1)
         foam[near] = np.clip(self.foam*patch*lace*(1.15*_fade(-age/min(1.3, 1.6*self.life))+.3*_fade(-age/self.life)), 0, 1)
         air[near] = np.clip(1.6*patch, 0, 1)*_fade(-age/(.6*self.life))
         return lift, foam, air
@@ -193,13 +195,15 @@ def _burst(at: Spot, ahead: Spot, start: float, length: float, *, rate: float, u
         born = (share >= 0) & (share < 1)
         angle = tau*dice[:, 0]
         away = np.stack((np.cos(angle), np.sin(angle), np.zeros(len(angle))), -1)
-        # Sheets break into fingers, so drops cluster at a few angles.
-        finger = .55+.45*np.cos(angle*9+seed)*np.cos(angle*4+2)
-        rise = up*finger*(1-.6*share)*(.45+.75*dice[:, 1])
-        push = out*(.35+dice[:, 2])*finger
+        # A crown is ragged: a few tall fingers of unequal height and gaps where hardly any water rises.
+        finger = np.clip(.56+.30*np.cos(7*angle+seed)*np.cos(2*angle+1.3*seed)+.20*np.cos(13*angle+2.1*seed)+.18*np.cos(3*angle-seed), .12, 1)
+        # Most drops fly side by side in a thin curtain, the others are torn off it.
+        sheet = dice[:, 5] < .6
+        rise = up*finger*(1-.6*share)*np.where(sheet, .95+.10*dice[:, 1], .45+.75*dice[:, 1])
+        push = out*np.where(sheet, .80+.08*dice[:, 2], .35+dice[:, 2])*finger
         speed = away*push[:, None]+np.array((ahead[0], ahead[1], 0.))*(.9*dice[:, 3])[:, None]
         speed[:, 2] = rise
-        begin = np.array((at[0], at[1], 0.))+away*(ring*(.7+.5*dice[:, 4]))[:, None]
+        begin = np.array((at[0], at[1], 0.))+away*(ring*np.where(sheet, .97+.06*dice[:, 4], .7+.5*dice[:, 4]))[:, None]
         begin[:, 2] = np.where(born, water+.02, -99)
         return begin, speed
 
@@ -213,7 +217,12 @@ def haitauch() -> Pose:
     _strengthen(day, 1.12)
     grade(exposure=.2)
     # The camera pans with the runner, and a longer shutter smears the whole pier.
-    budget(shutter=.22)
+    budget(samples=64, bounces=6, shutter=.22)
+    # The sea lets shadow and diffuse rays pass straight through and carries its light pattern itself, so traced caustics
+    # would only add noise. One bend into the water, one out of a drop and a spare are all the refraction there is.
+    cycles = _scene().cycles
+    cycles.caustics_reflective = cycles.caustics_refractive = False
+    cycles.transmission_bounces, cycles.diffuse_bounces, cycles.glossy_bounces = 4, 2, 2
     cam = camera(48, fstop=5.6)
 
     def shoreline(x: Array) -> Array:
@@ -259,8 +268,8 @@ def haitauch() -> Pose:
     # has haze on it, not colour it, and over this beach the air is clear anyway.
     sand = Sand(beach, surf, material=sand_material(wet=TROPICAL.floor, visibility=None))
     # Finer drops than these are lost at this distance.
-    crown = _burst(into, along*1.6, entry-.02, .16, rate=125000, up=4.7, out=1.7, ring=.26, seed=5, water=0., size=(.008, .030))
-    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=80000, up=5.6, out=.65, ring=.12, seed=8, water=0., size=(.008, .030))
+    crown = _burst(into, along*1.6, entry-.02, .16, rate=150000, up=6.2, out=1.9, ring=.26, seed=5, water=0., size=(.008, .030))
+    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=80000, up=6.4, out=.65, ring=.12, seed=8, water=0., size=(.008, .030))
 
     garden = Garden(seed=5, wind=4.6, heading=-pi/2+.5)
     garden.island((190, 760, 0), radius=130, peak=62, seed=3)
@@ -389,10 +398,10 @@ def ratten() -> Pose:
     seconds = TAKES["ratten"][1]
     day = sky("afternoon", azimuth=radians(214))
     # A dim picture whose sunlit wall still comes near white.
-    _strengthen(day, 1.55)
-    grade(exposure=-1.13)
+    _strengthen(day, 1.4)
+    grade(exposure=-1.)
     # Half a frame of blur smears the fur of a rat that only turns its head.
-    budget(shutter=.3)
+    budget(samples=64, shutter=.3)
     cam = camera(30, fstop=5.6)
     front, slide = hotel_entrance()
     place(front)
@@ -532,7 +541,7 @@ def piranhas() -> Pose:
     _strengthen(day, 1.2)
     grade(exposure=-.4)
     # Half a frame of blur would wipe the guest's face off while he flails.
-    budget(shutter=.26)
+    budget(samples=64, shutter=.26)
     cam = camera(24, fstop=5.6)
     place(pool(2*wide, 2*long, 1.3, seed=4))
 
@@ -569,9 +578,10 @@ def piranhas() -> Pose:
     greens = [thing for thing in bpy.data.objects if "Instances" in thing.modifiers]
 
     # The prankster walks in along y = .95 and stops with his toes at the coping.
-    prank = people.person("arlo", eyes="blue", detail=1)
+    prank = people.person("victor", eyes="blue", detail=1, skin="toigo_light_skin_male_freckles", age=.45, hair=(.16, .055, .018))
     _bare_thighs(prank, dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})["swimshorts"], .24)
     hair(prank, "messy", "sandy", strands=.5)
+    beard(prank, "beard", "sandy", length=.012)
     west = people.facing(-1, 0)
 
     def arrive(distance: float) -> tuple[float, float, float]:
