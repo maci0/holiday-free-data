@@ -1,10 +1,10 @@
 """Check the geometry of the water kit without rendering.
 
-    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py
+    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py [-- grids clear beach climb]
 
 Each check guards against a fault that once spoiled a picture: rows of the grid lying metres apart in short seas,
 faces that point down so clear water mirrors the sky, view rays that start under a wave, a step at the edge of the
-swash, a gap below a rising beach, and poses that depend on the frame before.
+swash, clear water that dims its own bottom, a gap below a rising beach, and poses that depend on the frame before.
 """
 
 import sys
@@ -112,6 +112,56 @@ def beach() -> None:
     check(float(np.abs(early - late).max()) < .5, "nothing jumps while the shutter is open")
 
 
+def passed(socket: bpy.types.NodeSocket, ray: str, points: dict[str, float]) -> float:
+    """Share of light a surface lets through unbent for one kind of ray, read from its nodes.
+
+    points gives the attributes there. Glass counts as closed, since it bends the light.
+    """
+    def value(entry: bpy.types.NodeSocket) -> float:
+        if not entry.is_linked:
+            return float(entry.default_value)
+        source = entry.links[0].from_socket
+        node = source.node
+        if node.type == "LIGHT_PATH":
+            return float(source.name == ray)
+        if node.type == "ATTRIBUTE":
+            return points[node.attribute_name]
+        if node.type == "MATH":
+            a, b = value(node.inputs[0]), value(node.inputs[1])
+            return {"MULTIPLY": a * b, "SUBTRACT": a - b, "MAXIMUM": max(a, b), "GREATER_THAN": float(a > b)}[node.operation]
+        raise ValueError(f"no rule for {node.type}")
+
+    node = socket.links[0].from_node if socket.is_linked else None
+    if node is None or node.type != "MIX_SHADER":
+        return float(node is not None and node.type == "BSDF_TRANSPARENT")
+    share = value(node.inputs[0])
+    return (1 - share) * passed(node.inputs[1], ray, points) + share * passed(node.inputs[2], ray, points)
+
+
+def clear_water() -> None:
+    camera = scene_camera(3., 35, -20)
+    clear = 12.
+    sea = shore.open_sea(4, 0., swell=.2, depth=2., foam=0, columns=120, clear=clear)
+    sea.pose(1.)
+    mesh = sea.object.data
+    away = np.hypot(sea.points[:, 0] - camera.location.x, sea.points[:, 1] - camera.location.y)
+    marks = {}
+    for name in ("water_clear", "water_light"):
+        marks[name] = np.empty(len(away), np.float32)
+        mesh.attributes[name].data.foreach_get("value", marks[name])
+    output = next(n for n in mesh.materials[0].node_tree.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"]
+    for ray in ("Is Shadow Ray", "Is Diffuse Ray"):
+        # The outermost ring lets light in for a bottom that is seen a little further in, under a slanting sun.
+        for near, far, wanted in ((0., .5, 1.), (.7, .9, 1.), (1.02, 1.08, 1.), (1.15, 3., 0.)):
+            ring = np.nonzero((away > near * clear) & (away < far * clear))[0][::97]
+            shares = [passed(output, ray, {k: float(v[i]) for k, v in marks.items()}) for i in ring]
+            check(len(shares) > 0 and np.allclose(shares, wanted),
+                  f"clear water, {ray[3:].lower()} at {near} to {far} of its radius: {min(shares):.2f} to {max(shares):.2f} passes, {wanted:.0f} wanted")
+    seen = marks["water_clear"]
+    # Waves carry points a few centimetres sideways.
+    check(float(seen[away > 1.02 * clear].max()) == 0, "nothing is seen through the surface beyond the clear radius")
+
+
 def climb() -> None:
     """Sand fills the frame down to its lower edge when the camera looks up a rising beach."""
     camera = scene_camera(1.7, 35, 14)
@@ -125,9 +175,13 @@ def climb() -> None:
     check(all(tree.ray_cast(camera.location, ray.normalized())[0] is not None for ray in edge), "a rising beach reaches the lower edge of the frame")
 
 
-for shot in SHOTS:
-    grid(*shot)
-beach()
-climb()
+def grids() -> None:
+    for shot in SHOTS:
+        grid(*shot)
+
+
+PARTS = {"grids": grids, "clear": clear_water, "beach": beach, "climb": climb}
+for part in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else PARTS:
+    PARTS[part]()
 if failures:
     sys.exit(f"{len(failures)} checks failed")

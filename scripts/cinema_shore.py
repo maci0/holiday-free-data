@@ -542,10 +542,12 @@ def _foam_mask(graph: Graph, rest: Any, amount: Any) -> tuple[bpy.types.NodeSock
     return cover, height
 
 
-def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any) -> bpy.types.NodeSocket:
+def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any,
+                where: bpy.types.NodeSocket | None = None) -> bpy.types.NodeSocket:
     """Let shadow and bounce rays cross the surface unbent, brightened where ripples focus the sun.
 
-    Refracting them would leave the floor in noise. The `water_light` attribute carries the focus instead.
+    Refracting them would leave the floor in noise. The `water_light` attribute carries the focus instead. where
+    limits this to the points at which it is above zero.
     """
     path = graph.node("ShaderNodeLightPath")
     focus = graph.math("MULTIPLY", graph.attribute("water_light"),
@@ -554,6 +556,8 @@ def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any) -> bpy.
     through = graph.node("ShaderNodeBsdfTransparent")
     graph.link(sun, through.inputs["Color"])
     loose = graph.math("MAXIMUM", path.outputs["Is Shadow Ray"], path.outputs["Is Diffuse Ray"])
+    if where is not None:
+        loose = graph.math("MULTIPLY", loose, graph.math("GREATER_THAN", where, 0))
     return graph.shader_mix(loose, surface, through.outputs[0])
 
 
@@ -658,9 +662,11 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         graph.feed(glass, Roughness=.02, IOR=1.333)
         if facet is not None:
             graph.link(facet, glass.inputs["Normal"])
-        window = glass.outputs[0]
-        result = graph.shader_mix(graph.attribute("water_clear"), result,
-                                  _pass_light(graph, graph.shader_mix(cover, window, result), cover))
+        window = graph.shader_mix(graph.attribute("water_clear"), result,
+                                  graph.shader_mix(cover, glass.outputs[0], result))
+        # Where the clear part fades out, all light still enters. The share seen of the bottom then counts only once,
+        # on the way to the eye, and leaves no dark band.
+        result = _pass_light(graph, window, cover, graph.attribute("water_light"))
     if visibility:
         _no_lamp(material)
         result = _veil(graph, result, visibility, haze_color)
@@ -972,7 +978,8 @@ class Sea:
             _attribute(mesh, "water_caps", "FLOAT", caps)
         if self.clear:
             _attribute(mesh, "water_clear", "FLOAT", 1 - smooth(.6 * self.clear, self.clear, r))
-            light = np.ones(len(x), np.float32)
+            # A slanting sun reaches the edge of the visible bottom through water further out, up to the hole in the skirt.
+            light = (r < 1.1 * self.clear).astype(np.float32)
             close = np.nonzero(r < self.clear)[0]
             light[close] = ocean.caustics(x[close], y[close], seconds,
                                           np.full(len(close), 2.) if column is None else column[close])
@@ -1683,6 +1690,9 @@ def submerge(material: bpy.types.Material, water: Water = TROPICAL, *, visibilit
     By default this acts only on what is seen through a refractive surface, so a fin above the water keeps its own
     colour. Use below=True when the camera itself is under water. light is the brightness of the open water, near
     1 in full sun.
+
+    This counts the way to the eye only, water_color() also the way down. For a bottom that meets opaque water, seen
+    at a low angle, pass a Water with 1.93 times the fade and a visibility of a kilometre.
     """
     graph = Graph(material.node_tree)
     output = next(n for n in material.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
