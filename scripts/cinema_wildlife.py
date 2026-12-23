@@ -701,7 +701,8 @@ def piranhas() -> Pose:
 
         def carrying() -> None:
             prank.steps(now, walk, begin)
-            prank.carry("L", thick, out=.24)
+            # Any closer and the knee swings through the bucket.
+            prank.carry("L", thick, out=.44)
             prank.spine(side=-.07)
 
         def pouring() -> None:
