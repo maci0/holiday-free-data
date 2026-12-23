@@ -93,9 +93,10 @@ def air(sky: look.Sky, haze: tuple[float, float, float], top: float, amount: flo
     blue sky, only where the camera sees it. `turn` moves the clouds round, counter-clockwise, and leaves the sun."""
     world: Any = bpy.context.scene.world
     n = look.Nodes(world.node_tree)
-    picture = next(node for node in n.tree.nodes if node.type == "MAPPING")
+    picture: Any = next(node for node in n.tree.nodes if node.type == "MAPPING")
     picture.inputs["Rotation"].default_value[2] -= turn
-    colour = sky.background.inputs[0].links[0].from_socket
+    painted: Any = sky.background.inputs[0].links
+    colour = painted[0].from_socket
     red, _, blue = n.new("ShaderNodeSeparateColor", Color=colour).outputs
     path = n.new("ShaderNodeLightPath").outputs
     seen = n.math("MAXIMUM", path["Is Camera Ray"], path["Is Transmission Ray"])
