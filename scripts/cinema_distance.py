@@ -7,11 +7,13 @@
 """
 
 from collections.abc import Iterable, Sequence
+from pathlib import Path
 from typing import Any
 
 import bpy
 import cinema_interiors as kit
 import numpy as np
+import OpenImageIO as oiio
 from cinema_flora import Garden
 
 # Light that the air adds, as radiance where a white card in the sun reads 1, and the metres that hide 63 percent of the land.
@@ -103,10 +105,30 @@ def palm_row(garden: Garden, rows: Iterable[tuple[float, float, float, float, fl
 
 
 def cap_textures(side: int, *, keep: tuple[str, ...] = ()) -> None:
-    """Shrink every loaded picture to at most this many pixels a side, except names that start with one of keep."""
-    for image in bpy.data.images:
-        if image.source != "FILE" or image.name.startswith(keep):
+    """Swap every picture larger than this many pixels a side for a small copy on disk, except names that start with one of keep.
+
+    Image.scale() would keep each copy in Blender's memory beside the one that Cycles loads.
+    """
+    folder = Path(bpy.app.tempdir) / f"textures-{side}"
+    folder.mkdir(exist_ok=True)
+    for index, image in enumerate(bpy.data.images):
+        if image.source != "FILE" or image.packed_file or image.name.startswith(keep):
             continue
-        width, height = image.size
-        if max(width, height) > side:
-            image.scale(max(1, width * side // max(width, height)), max(1, height * side // max(width, height)))
+        source = Path(bpy.path.abspath(image.filepath_raw))
+        header = oiio.ImageInput.open(str(source))
+        if not header:
+            raise OSError(f"Cannot read {source}: {oiio.geterror()}")
+        spec = header.spec()
+        header.close()
+        longest = max(spec.width, spec.height)
+        if longest <= side:
+            continue
+        small = oiio.ImageBufAlgo.resize(oiio.ImageBuf(str(source)), roi=oiio.ROI(0, spec.width * side // longest, 0, spec.height * side // longest))
+        target = folder / f"{index:03}-{source.stem}.png"
+        small.specmod().attribute("png:compressionLevel", 1)
+        if not small.write(str(target)):
+            raise OSError(f"Cannot write {target}: {small.geterror()}")
+        # The colour space belongs to the image and stays as it was set.
+        space = image.colorspace_settings.name
+        image.filepath = str(target)
+        image.colorspace_settings.name = space
