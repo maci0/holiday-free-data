@@ -523,7 +523,7 @@ def _offshore() -> Callable[[float], None]:
     seconds = 10.
     # The camera turns from 118 to 10 degrees. From here the sun is behind it or beside it all the way.
     day = sky("trade", azimuth=radians(-95))
-    grade(exposure=.5)
+    grade(exposure=.6)
     cam = camera(23, fstop=8)
     racers = [
         Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=24000),
@@ -531,7 +531,7 @@ def _offshore() -> Callable[[float], None]:
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
     sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4,
-                   water=Water(TROPICAL.fade, (.003, .024, .062)), sun=day.sun, foam=.6, streaks=True, columns=640, rows=760,
+                   water=Water(TROPICAL.fade, (.005, .042, .088)), sun=day.sun, foam=.6, streaks=True, columns=640, rows=760,
                    effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
