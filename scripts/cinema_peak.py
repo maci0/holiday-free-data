@@ -6,13 +6,14 @@ from typing import Any
 import bpy
 import cinema_interiors as kit
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel, pier
 from cinema_flora import Garden, aerial_trees, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
 from cinema_shore import TROPICAL, open_sea
-from cinema_staging import Mark, bump, dress, drift, ease, idle, pulse
+from cinema_staging import Mark, bump, drift, ease, idle, pulse
 from cinema_tuff import _normals, _smooth, facets, fbm, noise3, tuff
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -121,7 +122,9 @@ def crag() -> Any:
 def magnate() -> Any:
     """He weighs the crown at his chest, lifts it from 3.6 to 9.4 s, and holds it up to the island."""
     who = people.person("kenji", detail=2, eyes="brown", pupil=.0014)
-    dress(who, (.60, .52, .36), (.040, .085, .078))
+    wardrobe.dress(who, "office", {"shirt": "#e6d9b8", "trousers": "#2c4542"})
+    wardrobe.shoes(who, "lace", "#3a2114")
+    wardrobe.hair(who, "swept", "black", seed=5)
     crown = kit.crown(radius=.126)
     crown.rotation_mode = "QUATERNION"
     spot = Mark(0, 0, 0, FACING)

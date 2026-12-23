@@ -6,13 +6,14 @@ from typing import Any
 import bpy
 import cinema_interiors as kit
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
 from cinema_shore import distant_sea
-from cinema_staging import Mark, Steps, bump, clap, dress, drift, ease, idle, pulse
+from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, pulse
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -222,10 +223,17 @@ def councillors() -> Any:
         seats.append(Mark(SEAT * cos(a), SEAT * sin(a), 0, people.facing(-cos(a), -sin(a))))
     chairs = [kit.teak_armchair(at=seat(0, .07, 0)[:], turn=seat.heading) for seat in seats]
     cast = [people.person(name, detail=1 if k else 2, eyes=("blue", "green", "brown", "grey", "brown")[k] if k != 3 else "blue") for k, (_, name) in enumerate(PLACES)]
-    white = (.66, .64, .58)
-    for who, jacket, slacks in zip(cast, (white, (.17, .22, .16), (.20, .33, .30), (.09, .15, .24), (.20, .035, .055)),
-                                   (white, (.45, .40, .31), (.36, .31, .23), (.30, .28, .24), (.10, .11, .14)), strict=True):
-        dress(who, jacket, slacks)
+    # Jacket, trousers, tie and shoes in seating order.
+    clothes = (("#e9e6dc", "#e9e6dc", "#1a2338", "#15120f"), ("#6d8068", "#b9ab8b", "#d8cfba", "#5a3a22"), ("#8db3a8", "#b8a884", "#24475a", "#4a2c1a"),
+               ("#4c6d8f", "#a99c83", "#6b1f22", "#3a2114"), ("#7c2f3c", "#33384a", "#c9b27a", "#2a1a12"))
+    for who, (jacket, slacks, tie, leather) in zip(cast, clothes, strict=True):
+        wardrobe.dress(who, "suit", {"jacket": jacket, "trousers": slacks, "shirtfront_tie": {"main": "#ece9df", "second": tie}},
+                       fabrics={"jacket": "linen", "trousers": "linen"})
+        wardrobe.shoes(who, "lace", leather)
+    for who, style, colour in zip(cast, ("side_part", "bob", "crew", "fringe", "bun"), ("salt", "auburn", "black", "grey", "dark"), strict=True):
+        wardrobe.hair(who, style, colour)
+    wardrobe.beard(cast[0], "beard", "salt")
+    wardrobe.beard(cast[3], "moustache", "grey")
     captain, olga, emeka, felix, ines = cast
     home = seats[0]
     stand = Mark(*home(0, .17, 0).xy, 0, home.heading)

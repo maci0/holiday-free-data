@@ -156,25 +156,3 @@ def clap(who: Any, spot: Mark, t: float, amount: float, *, rate: float = 3.4, ph
         who.arm(side, wrist, palm=palm, fingers=fingers, elbow=spot(sign * .46, .06, height - .34), blend=amount)
         who.hand(side, "flat", amount * .85)
     who.neck(bend=.012 * amount * sin(2 * pi * beat))
-
-
-def dress(who: Any, shirt: tuple[float, float, float], trousers: tuple[float, float, float], shoes: tuple[float, float, float] = (.05, .035, .025)) -> None:
-    """Paint clothes on a body so that staging reads before the wardrobe is ready. Not for finished frames."""
-    import cinema_interiors as kit
-    import numpy as np
-
-    mesh = who.body.data
-    first = len(mesh.materials)
-    for k, color in enumerate((shirt, trousers, shoes)):
-        mesh.materials.append(kit.lacquer(color, rough=.9, name=f"Stand-in {k} {color}"))
-    points = np.empty(len(mesh.vertices) * 3, np.float32)
-    mesh.vertices.foreach_get("co", points)
-    points = points.reshape(-1, 3) / who.height
-    for face in mesh.polygons:
-        x, _, z = np.mean(points[list(face.vertices)], axis=0)
-        if z < .045:
-            face.material_index = first + 2
-        elif z < .55 and abs(x) < .16:
-            face.material_index = first + 1
-        elif z < .825 and abs(x) < .235 and not (z > .80 and abs(x) < .045):
-            face.material_index = first

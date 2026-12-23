@@ -6,11 +6,12 @@ from typing import Any
 
 import cinema_interiors as kit
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shore import distant_sea
-from cinema_staging import Mark, Steps, bump, clap, dress, drift, ease, idle, pulse
+from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, pulse
 from cinema_tuff import monolith, rope
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -112,10 +113,16 @@ def visitors() -> Any:
     tall = people.person("arlo", detail=1, eyes="blue")
     green = people.person("nadia", detail=1)
     coral = people.person("yuki", detail=1)
-    dress(guide, (.62, .55, .40), (.50, .42, .30))
-    dress(tall, (.10, .20, .42), (.36, .30, .21))
-    dress(green, (.07, .27, .15), (.55, .50, .42))
-    dress(coral, (.58, .19, .11), (.16, .20, .30))
+    clothes = ((guide, "#d9cba6", "#c9b995", "#6b4a2c"), (tall, "#4d6f9c", "#a8956c", "#4a2c1a"), (green, "#3f7a58", "#d6cdb9", "#8a5a34"),
+               (coral, "#c8643f", "#3d4c63", "#5a3018"))
+    for who, shirt, trousers, leather in clothes:
+        wardrobe.dress(who, "office", {"shirt": shirt, "trousers": trousers}, fabrics={"shirt": "linen", "trousers": "linen"})
+        wardrobe.shoes(who, "derby" if who in (guide, tall) else "flats", leather)
+    wardrobe.hair(guide, "side_part", "grey", under=.72)
+    wardrobe.hat(guide, "straw", push=.10)
+    wardrobe.hair(tall, "messy", "sandy", seed=2)
+    wardrobe.hair(green, "curly", "black", seed=4)
+    wardrobe.hair(coral, "bob", "black", seed=6)
     middle, left, right = (Vector((x - .55 * sin(turn), y - .5, h * .80)) for x, y, h, turn, _ in (HEADS[1], HEADS[0], HEADS[2]))
     walks = {
         "guide": Steps(guide, mark(-2.05, -.62, .62, -.80), mark(-1.95, -.50, .30, .95), begin=3.35, count=3, pace=.50, first="R", ground=floor),

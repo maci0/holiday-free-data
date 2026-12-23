@@ -6,8 +6,9 @@ from typing import Any
 import bpy
 import cinema_interiors as kit
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 from cinema_look import aim, camera, grade, lens
-from cinema_staging import Mark, bump, dress, drift, ease, idle, pulse
+from cinema_staging import Mark, bump, drift, ease, idle, pulse
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -262,7 +263,10 @@ def microphone(at: kit.Point) -> None:
 def anchor(display: Display) -> Any:
     """The presenter, the notes and the graph. Paper .6 s, latch 1.2 s, pencil 3.1 s, page 4.6 s, chime 8.4 s, knock 9.4 s."""
     who = people.person("bruno", eyes="brown", pupil=.0021)
-    dress(who, (.022, .034, .075), (.022, .034, .075))
+    navy = "#1d2842"
+    wardrobe.dress(who, "suit", {"jacket": navy, "trousers": navy, "shirtfront_tie": {"main": "#e4e5e2", "second": "#7c191d"}})
+    wardrobe.shoes(who, "lace", "#2a1a12")
+    wardrobe.hair(who, "side_part", "dark", seed=3)
     place = Mark(.98, 1.04, 0, people.facing(-.42, -1))
     top, rest = .985, Vector((.93, .555, .985))
     notes = kit.paper_stack(9, at=rest, turn=pi, seed=3)
