@@ -571,10 +571,27 @@ def fur_shader(name: str, *, base: float = .45, tip: float = 1.25, rough: float 
     return mat
 
 
+# Middle and radius of the cornea in shares of the eyeball's radius. It stands .16 proud, and because it is steeper than
+# the ball, sun and sky mirror in it well inside the lids.
+CORNEA = .48, .68
+
+
+def globe(cosine: Array) -> Array:
+    """Radius of an eyeball with a cornea, in shares of the ball's, by the cosine of the angle to the line of sight."""
+    middle, small = CORNEA
+    cap = middle*cosine+np.sqrt(small**2-middle**2*(1-cosine**2))
+    return (1+cap**40)**(1/40)
+
+
 def eye(name: str, center: Point, radius: float, side: int, *, iris: Point, pupil: float = .45, slit: float = 1.,
-        tilt: Point = (0., 0.), parent: bpy.types.Object | None = None) -> bpy.types.Object:
-    """Make a wet eyeball looking sideways. Pupil is its share of the iris; tilt turns it ahead and up."""
-    mat, tree, shader = surface(f"{name} surface", Roughness=.09, Coat_Weight=1., Coat_Roughness=.015, Coat_IOR=1.38,
+        tilt: Point = (0., 0.), parent: bpy.types.Object | None = None, domed: bool = False,
+        gleam: tuple[float, float] = (.015, 1.38)) -> bpy.types.Object:
+    """Make a wet eyeball looking sideways. Pupil is its share of the iris; tilt turns it ahead and up; domed adds a cornea.
+
+    Gleam is the roughness and refraction of the wet film. Where the eye is under ten pixels wide the sun mirrored in a
+    smooth film is far smaller than a pixel and the samples miss it; a roughness of .2 spreads the same light over a tenth of one.
+    """
+    mat, tree, shader = surface(f"{name} surface", Roughness=.09, Coat_Weight=1., Coat_Roughness=gleam[0], Coat_IOR=gleam[1],
                                 Subsurface_Weight=.08)
     shader.inputs["Subsurface Radius"].default_value = (radius*.3, radius*.2, radius*.1)
     position = node(tree, "TexCoord").outputs["Object"]
@@ -585,7 +602,10 @@ def eye(name: str, center: Point, radius: float, side: int, *, iris: Point, pupi
     dark = tuple(c*.35 for c in iris)
     color = ramp(tree, off, ((pupil*.72, (.004, .004, .005)), (pupil*.78, dark), (pupil*.98, iris), (.80, iris), (.86, dark)))
     wire(tree, blend(tree, .5, color, fibre, "OVERLAY"), shader, "Base Color")
-    shape = ball((0, 0, 0), (radius, radius, radius), sides=32, rings=20)
+    fine = 2 if domed else 1
+    shape = ball((0, 0, 0), (radius, radius, radius), sides=32*fine, rings=20*fine)
+    if domed:
+        shape = Shape(shape.points*globe(shape.points[:, 1:2]/radius), shape.faces, shape.uv)
     made = build(name, shape, [mat], parent=parent, rest=False)
     made.location = vec(center)
     made.rotation_euler = (tilt[1], 0, -side*tilt[0]+(0 if side > 0 else np.pi))
