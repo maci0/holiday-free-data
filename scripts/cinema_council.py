@@ -230,7 +230,7 @@ def councillors() -> Any:
         wardrobe.dress(who, "suit", {"jacket": jacket, "trousers": slacks, "shirtfront_tie": {"main": "#ece9df", "second": tie}},
                        fabrics={"jacket": "linen", "trousers": "linen"})
         wardrobe.shoes(who, "lace", leather)
-    for who, style, colour in zip(cast, ("side_part", "bob", "crew", "fringe", "bun"), ("salt", "auburn", "black", "grey", "dark"), strict=True):
+    for who, style, colour in zip(cast, ("crew", "bob", "crew", "fringe", "bun"), ("salt", "auburn", "black", "grey", "dark"), strict=True):
         wardrobe.hair(who, style, colour)
     wardrobe.beard(cast[0], "beard", "salt")
     wardrobe.beard(cast[3], "moustache", "grey")
