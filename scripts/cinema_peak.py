@@ -251,7 +251,7 @@ def abking() -> Any:
         at = Vector((far * cos(angle), far * sin(angle), 8.1 - 6.75 * glide)) + wander
         aim(cam, at, (0, 0, .62 + .78 * glide), focus=Vector((0, 0, 1.45)), focal=25.5 + 5.5 * glide, roll=.012 * sin(t * .8))
         # The iris opens as the drone turns away from the glitter, and closes a little once the sky is in the picture.
-        grade(exposure=.05 + .95 * ease(0., .28, q) - .38 * ease(.52, .78, q))
+        grade(exposure=.25 + .90 * ease(0., .28, q) - .43 * ease(.52, .78, q) + .10 * ease(.80, .97, q))
         garden.sway(t)
         sea.pose(t)
         acting(q)
