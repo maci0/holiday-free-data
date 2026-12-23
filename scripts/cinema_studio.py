@@ -295,7 +295,7 @@ def anchor(display: Display) -> Any:
         who.reset()
         who.stand(place.at, place.heading - .30 * ease(2.6, 3.4, t) + .16 * ease(8.9, 9.6, t), shift=.5 * drift(t, 2.))
         idle(who, t, 2., people.blinks)
-        toward = pulse(2.70, 3.50, 8.92, 9.75, t) * (1 - .82 * pulse(4.55, 5.0, 5.35, 5.8, t))
+        toward = pulse(2.70, 3.50, 8.92, 9.75, t) * (1 - .82 * pulse(4.35, 5.0, 5.35, 6.0, t))
         who.spine(bend=.10 * pulse(-.5, 0., 1.0, 1.7, t) + .05 * pulse(4.4, 4.8, 5.2, 5.6, t), twist=-.22 * toward)
 
         # Hands on the edges of the stack, then flat on the desk.
@@ -303,13 +303,13 @@ def anchor(display: Display) -> Any:
             held = near + Matrix.Rotation(-tilt, 3, "X") @ Vector((sign * .108, -.165, 0))
             palm = Vector((-sign, 0, 0))
             fingers = Vector((-sign * .10, -.72, .42)).normalized()
-            who.arm(side, held - fingers * .095 - palm * .026, palm=palm, fingers=fingers, elbow=place(sign * .55, -.1, 1.0), blend=1.)
+            who.arm(side, held - fingers * .095 - palm * .026, palm=palm, fingers=fingers, elbow=place(sign * .75, -.20, 1.08), blend=1.)
             who.hand(side, "flat", .75)
             who.hand(side, "relaxed", .35)
-            down = ease(1.12, 1.75, t)
+            down = ease(.96, 1.80, t)
             beat = .035 * (bump(1.75, .13, t) + bump(2.25, .13, t)) if side == "R" else 0.
             rest_hand(who, side, Vector((.95 + sign * .23, .735, 0)), top + beat, Vector((-sign * .12, .05, -1)), Vector((-sign * .45, -1, 0)),
-                      elbow=place(sign * .6, -.15, 1.05), blend=down)
+                      elbow=place(sign * .75, -.20, 1.08), blend=down)
 
         # An open hand rides up beside the line.
         shoulder = place(-.21, .02, 1.45)
@@ -330,7 +330,7 @@ def anchor(display: Display) -> Any:
 
         lens_at = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((0, -4.9, 1.62))
         gaze = lens_at.lerp(tip, toward)
-        gaze = gaze.lerp(rest + Vector((0, 0, .12)), max(pulse(-.8, -.2, .75, 1.1, t), pulse(4.4, 4.65, 5.0, 5.3, t)))
+        gaze = gaze.lerp(rest + Vector((0, 0, .12)), max(pulse(-.8, -.2, .75, 1.1, t), pulse(4.15, 4.80, 5.05, 5.70, t)))
         who.look(gaze, head=.72)
         who.say("good evening here is the resort score", t, start=1.2, pace=26.)
         who.say("and it climbs and climbs week after week", t, start=5.4, pace=16.)
