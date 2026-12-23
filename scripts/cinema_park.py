@@ -44,9 +44,15 @@ def beach(x: Field, y: Field) -> Field:
     return land(x, y) + .30 * (_step(.62, .90, a) - .55) + .05 * fractal(x * .6, y * .6, 4, 12)
 
 
+def _path(x: Field) -> Field:
+    """Middle line of the footpath: past the figures, then round to the beach on both sides."""
+    return -1.35 + .25 * np.sin(x * .45) - .07 * np.clip(np.abs(x) - 6.5, 0, None) ** 2
+
+
 def trodden(x: Field, y: Field) -> Field:
-    """Bare earth where people walk: a band before the rope, and a skirt around each figure."""
-    line = np.abs(y + 1.35 - .25 * np.sin(x * .45)) - 1.5
+    """Bare earth where people walk: the path, and a skirt around each figure."""
+    slope = .14 * np.clip(np.abs(x) - 6.5, 0, None)
+    line = np.abs(y - _path(x)) / np.hypot(1, slope) - 1.5 + .75 * _step(4., 10., np.abs(x))
     for hx, hy, height, _, _ in HEADS:
         line = np.minimum(line, np.hypot(x - hx, y - hy) - .34 * height)
     return land(x, y) + .035 - .055 * _step(-.35, .55, line + .55 * fractal(x * .8, y * .8, 4, 21))
@@ -113,10 +119,11 @@ def visitors() -> Any:
     tall = people.person("arlo", detail=1, eyes="blue")
     green = people.person("nadia", detail=1)
     coral = people.person("yuki", detail=1)
-    clothes = ((guide, "#d9cba6", "#c9b995", "#6b4a2c"), (tall, "#4d6f9c", "#a8956c", "#4a2c1a"), (green, "#3f7a58", "#d6cdb9", "#8a5a34"),
-               (coral, "#c8643f", "#3d4c63", "#5a3018"))
-    for who, shirt, trousers, leather in clothes:
-        wardrobe.dress(who, "office", {"shirt": shirt, "trousers": trousers}, fabrics={"shirt": "linen", "trousers": "linen"})
+    # Top, its colour, bottom, its colour, shoe leather, and whether the top goes inside the waistband.
+    clothes = ((guide, "rolled", "#d9cba6", "chinos", "#b9a67e", "#6b4a2c", True), (tall, "camp", "#4d6f9c", "chinos", "#a8956c", "#4a2c1a", False),
+               (green, "ladyshirt", "#3f7a58", "slacks", "#d6cdb9", "#8a5a34", False), (coral, "blouse", "#c8643f", "slacks", "#3d4c63", "#5a3018", True))
+    for who, top, shade, bottom, cloth, leather, tuck in clothes:
+        wardrobe.dress(who, (top, bottom), {top: shade, bottom: cloth}, fabrics={top: "linen", bottom: "linen"}, tuck=tuck)
         wardrobe.shoes(who, "derby" if who in (guide, tall) else "flats", leather)
     wardrobe.hair(guide, "side_part", "grey", under=.72)
     wardrobe.hat(guide, "straw", push=.10)
@@ -226,7 +233,8 @@ def abprwund() -> Any:
     _trail()
     _notice()
 
-    clear = [(x, y, .30 * h) for x, y, h, _, _ in HEADS] + [(-9 + 1.5 * k, -1.35 + .25 * sin((-9 + 1.5 * k) * .45), 1.55) for k in range(14)]
+    walk = [(float(x), float(_path(x)), 1.6 - .75 * float(_step(4., 10., np.abs(x)))) for x in np.linspace(-17, 17, 49)]
+    clear = [(x, y, .30 * h) for x, y, h, _, _ in HEADS] + walk
     garden.meadow((-1., 1.0), (17, 9), height=.10, clear=clear)
     # Grass runs to a ragged line short of the sand, and thins out where feet cross it.
     gx, gy = (g.ravel() for g in np.meshgrid(np.arange(-33, 33.1, 1.5), np.arange(-22, 27.1, 1.5)))

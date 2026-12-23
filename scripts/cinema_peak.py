@@ -122,7 +122,7 @@ def crag() -> Any:
 def magnate() -> Any:
     """He weighs the crown at his chest, lifts it from 3.6 to 9.4 s, and holds it up to the island."""
     who = people.person("kenji", detail=2, eyes="brown", pupil=.0014)
-    wardrobe.dress(who, "office", {"shirt": "#e6d9b8", "trousers": "#2c4542"})
+    wardrobe.dress(who, "office_tie", {"shirt_tie": {"main": "#e6d9b8", "second": "#7a2320"}, "trousers": "#2c4542"}, tuck=True)
     wardrobe.shoes(who, "lace", "#3a2114")
     wardrobe.hair(who, "swept", "black", seed=5)
     crown = kit.crown(radius=.126)

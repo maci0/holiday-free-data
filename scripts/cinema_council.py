@@ -234,10 +234,12 @@ def councillors() -> Any:
         seats.append(Mark(SEAT * cos(a), SEAT * sin(a), 0, people.facing(-cos(a), -sin(a))))
     chairs = [kit.teak_armchair(at=seat(0, .07, 0)[:], turn=seat.heading) for seat in seats]
     cast = [people.person(name, detail=1 if k else 2, eyes=("blue", "green", "brown", "grey", "brown")[k] if k != 3 else "blue") for k, (_, name) in enumerate(PLACES)]
-    # Jacket, trousers, tie and shoes in seating order.
-    clothes = (("#e9e6dc", "#e9e6dc", "#1a2338", "#15120f"), ("#6d8068", "#b9ab8b", "#d8cfba", "#5a3a22"), ("#8db3a8", "#b8a884", "#24475a", "#4a2c1a"),
+    wardrobe.dress(cast[0], "captain", {"trousers": "#eae7df"})
+    wardrobe.shoes(cast[0], "lace", "#15120f")
+    # Jacket, trousers, tie and shoes of the others in seating order.
+    clothes = (("#6d8068", "#b9ab8b", "#d8cfba", "#5a3a22"), ("#8db3a8", "#b8a884", "#24475a", "#4a2c1a"),
                ("#4c6d8f", "#a99c83", "#6b1f22", "#3a2114"), ("#7c2f3c", "#33384a", "#c9b27a", "#2a1a12"))
-    for who, (jacket, slacks, tie, leather) in zip(cast, clothes, strict=True):
+    for who, (jacket, slacks, tie, leather) in zip(cast[1:], clothes, strict=True):
         wardrobe.dress(who, "suit", {"jacket": jacket, "trousers": slacks, "shirtfront_tie": {"main": "#ece9df", "second": tie}},
                        fabrics={"jacket": "linen", "trousers": "linen"})
         wardrobe.shoes(who, "lace", leather)
