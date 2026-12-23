@@ -202,7 +202,6 @@ def _village(garden: Garden, z: Any) -> None:
 
 def abking() -> Any:
     day = sky("afternoon", azimuth=radians(-142))
-    grade(exposure=.1)
     lens(bloom=.045)
     garden = Garden(seed=61, wind=6.5, heading=.7)
     garden.ground((240, 210), height=beach, surface="sand", center=(8, 28), cells=340)
@@ -251,6 +250,8 @@ def abking() -> Any:
         wander = Vector((.05 * sin(t * .9), .05 * sin(t * .7 + 1), .035 * sin(t * 1.1 + 2)))
         at = Vector((far * cos(angle), far * sin(angle), 8.1 - 6.75 * glide)) + wander
         aim(cam, at, (0, 0, .62 + .78 * glide), focus=Vector((0, 0, 1.45)), focal=25.5 + 5.5 * glide, roll=.012 * sin(t * .8))
+        # The iris opens as the drone turns away from the glitter, and closes a little once the sky is in the picture.
+        grade(exposure=-.05 + .60 * ease(.05, .36, q) - .30 * ease(.52, .78, q))
         garden.sway(t)
         sea.pose(t)
         acting(q)

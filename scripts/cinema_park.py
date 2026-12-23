@@ -220,7 +220,6 @@ def visitors() -> Any:
 
 def abprwund() -> Any:
     day = sky("trade", azimuth=radians(-128))
-    grade(exposure=-.15)
     lens()
     garden = Garden(seed=23, wind=4.5, heading=.5)
     # Three sheets at almost one height: whichever is highest shows, so their edges wander like real wear.
@@ -267,6 +266,8 @@ def abprwund() -> Any:
     def pose(q: float) -> None:
         t = q * SECONDS
         lift, drift = ease(.29, .985, q), ease(0., .60, q)
+        # The iris closes as pale sand fills the picture.
+        grade(exposure=.35 - .40 * ease(.52, .90, q))
         start = Vector((-2.75 + .75 * drift, -6.7 + .25 * drift, 1.62))
         # A crane that first rises, then swings out over the water.
         out = Vector((17.5 * lift ** 1.35, -27. * lift ** 1.25, 34. * lift ** 1.1))
