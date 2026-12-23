@@ -253,8 +253,7 @@ def councillors() -> Any:
         share = .5 if who is cast[0] else .22
         widen(wardrobe.hair(who, style, colour, strands=share), 1 / share)
     # Single hairs are far below a pixel here and would thin to stubble, so each one stands for a few.
-    # Single hairs are far below a pixel here and would thin to stubble, so each one stands for a few.
-    widen(wardrobe.beard(cast[0], "beard", "dark", length=.015), 2.6)
+    wardrobe.beard(cast[0], "beard", "dark", length=.015)
     wardrobe.beard(cast[3], "moustache", "grey")
     for who in cast:
         fit_hands(who)
