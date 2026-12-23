@@ -481,10 +481,12 @@ def beard(person, kind: str = "beard", colour: str | tuple[float, float, float] 
     """Face hair that follows jaw and lips. Kinds: beard, goatee, moustache, stubble."""
     rng = np.random.default_rng(seed)
     base = np.asarray(person.base, float)[:13380]
-    number, size, points = {"beard": (15000, .017, 6), "goatee": (6000, .015, 6), "moustache": (3600, .016, 6),
-                            "stubble": (13000, .0016, 2)}[kind]
+    # Strands, their length, points and width at the root. With thinner or fewer strands so much skin stays bare that a
+    # beard vanishes in a full figure. EEVEE hides that: it draws every strand at least a pixel wide.
+    number, size, points, width = {"beard": (30000, .017, 6, .000200), "goatee": (16000, .015, 6, .000200),
+                                   "moustache": (3600, .016, 6, .000116), "stubble": (13000, .0016, 2, .000116)}[kind]
     size = length or size
-    number = number // 5 if cheap else number
+    number, width = (number // 5, width * 3) if cheap else (number, width)
     roots = _roots(base, _face(kind), number, rng)
     at, normal, zn = roots["at"], roots["normal"], roots["zn"]
     side = np.sign(at[:, 0]) * step(np.abs(at[:, 0]), 0, .006)
@@ -498,8 +500,8 @@ def beard(person, kind: str = "beard", colour: str | tuple[float, float, float] 
     path = (at[:, None] - normal[:, None] * .0006 + flat[:, None] * share * grow[:, None, None]
             + normal[:, None] * (lift * share * (1 - .62 * share)) * grow[:, None, None])
     path += rng.normal(0, size * .09, (len(at), 1, 3)) * share + rng.normal(0, size * .02, path.shape) * share
-    radius = np.repeat(np.linspace(1, .35, points)[None], len(at), 0) * rng.uniform(.8, 1.25, len(at))[:, None] * .000058
-    obj = _object(f"Face hair {kind}", path, radius * (2 if cheap else 1), material(f"Face hair {colour}", colour, .34), rng)
+    radius = np.repeat(np.linspace(1, .35, points)[None], len(at), 0) * rng.uniform(.8, 1.25, len(at))[:, None] * width / 2
+    obj = _object(f"Face hair {kind}", path, radius, material(f"Face hair {colour}", colour, .34), rng)
     _attach(obj, person, roots)
     return obj
 
