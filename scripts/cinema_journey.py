@@ -497,7 +497,9 @@ class Strand:
         self.surf = shore.Surf(self.depth, bounds, height=surf, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
                                   effects=[self.surf], visibility=HAZE) if water else None
-        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=300, far=460.)
+        # Darker than coral sand is, so that ripples and tracks still show in full sun.
+        grain = shore.sand_material("Landing beach", dry=(.46, .38, .28), visibility=HAZE)
+        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=300, far=460., material=grain)
         self.plants = self._plant(seed)
         self.hut = place(buildings.bungalow(seed=4, roof="thatch"), (9.5, 18.5, float(self.height(9.5, 18.5)) + .02), radians(-7))
 
