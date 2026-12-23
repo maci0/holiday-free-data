@@ -199,7 +199,7 @@ def abgeld() -> Pose:
     place(towel((red, ivory), seed=2), (-6.9, -2.6, .004), HALF+.1)
     sea = distant_sea(6., -HALF+.4, seed=3, level=-1.6)
 
-    arlo = people.person("arlo", eyes="blue", brow="straight", pupil=.0014)
+    arlo = people.person("arlo", eyes="blue", pupil=.0014)
     dress(arlo, "swim", colours={"swimshorts": {"main": "#0f7f86", "second": "#e4ddcb"}})
     hair(arlo, "crew", "brown")
     heading = people.facing(-1, 0)

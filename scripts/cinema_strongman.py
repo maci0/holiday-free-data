@@ -40,7 +40,7 @@ class Lifter:
     """Alternating curls, a rest to watch the plane, and a double biceps for it."""
 
     def __init__(self, spot: Vector) -> None:
-        who = self.who = people.person("victor", eyes="brown", brow="full", pupil=.0014)
+        who = self.who = people.person("victor", eyes="brown", pupil=.0014)
         dress(who, "swim", colours={"swimshorts": {"main": "#1f5b93", "second": "#e4ddcb"}})
         hair(who, "crew", "dark")
         self.spot = spot
@@ -141,7 +141,7 @@ class Bather:
     """She lies on her towel in sunglasses, waves at the plane and lowers one knee when it has gone."""
 
     def __init__(self, bed: Vector) -> None:
-        who = self.who = people.person("ines", eyes="brown", brow="arch", hair=(.02, .012, .008))
+        who = self.who = people.person("ines", eyes="brown", hair=(.02, .012, .008))
         dress(who, ["onepiece"], colours={"onepiece": {"main": "#a3143a", "second": "#7d0f2c"}})
         hair(who, "long", "dark")
         glasses(who, "sun")

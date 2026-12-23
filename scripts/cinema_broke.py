@@ -394,7 +394,7 @@ def pleite() -> Pose:
     dock = shore.at(-2.15, 2.15)
     place(pier(11., 1.5, seed=5, below=2.6), (dock.x, dock.y, dock.z+.30), radians(38))
 
-    man = people.person("hugo", eyes="brown", brow="straight", hair=(.10, .09, .08), pupil=.0018)
+    man = people.person("hugo", eyes="brown", hair=(.10, .09, .08), pupil=.0018)
     dress(man, "suit", colours={"jacket": {"main": "#1d2a48", "second": "#1d2a48", "button": "#b08a45"},
                                 "trousers": "#b9ab8d", "shirtfront_tie": {"main": "#e2e0d8", "second": "#8c1f1c"}})
     shoes(man, "lace", "#2a1710")
