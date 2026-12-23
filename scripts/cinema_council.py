@@ -27,6 +27,7 @@ from cinema_staging import (
     lighten,
     pulse,
     rest_hand,
+    widen,
 )
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -249,12 +250,11 @@ def councillors() -> Any:
         lighten(suit)
         wardrobe.shoes(who, "lace", leather)
     for who, style, colour in zip(cast, ("crew", "bob", "crew", "fringe", "tied"), ("dark", "auburn", "black", "grey", "dark"), strict=True):
-        wardrobe.hair(who, style, colour, strands=.5 if who is cast[0] else .22)
+        share = .5 if who is cast[0] else .22
+        widen(wardrobe.hair(who, style, colour, strands=share), 1 / share)
     # Single hairs are far below a pixel here and would thin to stubble, so each one stands for a few.
-    beard = wardrobe.beard(cast[0], "beard", "dark", length=.015)
-    thick = np.empty(len(beard.data.points), np.float32)
-    beard.data.attributes["radius"].data.foreach_get("value", thick)
-    beard.data.attributes["radius"].data.foreach_set("value", thick * 2.6)
+    # Single hairs are far below a pixel here and would thin to stubble, so each one stands for a few.
+    widen(wardrobe.beard(cast[0], "beard", "dark", length=.015), 2.6)
     wardrobe.beard(cast[3], "moustache", "grey")
     for who in cast:
         fit_hands(who)

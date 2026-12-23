@@ -11,6 +11,7 @@ from math import cos, exp, pi, sin
 from typing import Any
 
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector
 
 Height = Callable[[float, float], float]
@@ -163,6 +164,17 @@ def lighten(clothes: dict[str, Any]) -> None:
         for modifier in garment.obj.modifiers:
             if modifier.type == "SUBSURF":
                 modifier.show_render = False
+
+
+def widen(hair: Any, factor: float) -> None:
+    """Thicken every strand. A head grown with a share of its strands needs one over that share, or the scalp shows through.
+
+    Strands are .12 mm wide, so even five times that stays below a pixel from 4 m away.
+    """
+    radius = hair.data.attributes["radius"].data
+    values = np.empty(len(radius), np.float32)
+    radius.foreach_get("value", values)
+    radius.foreach_set("value", values * factor)
 
 
 def bounce(who: Any, at: Vector, aim: Vector, power: float, size: tuple[float, float] = (1.6, .9)) -> Any:

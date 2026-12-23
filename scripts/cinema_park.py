@@ -12,7 +12,18 @@ from cinema_distance import cap_textures, far_island, palm_row
 from cinema_flora import Garden, fractal, surface
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shore import distant_sea
-from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, lighten, pulse
+from cinema_staging import (
+    Mark,
+    Steps,
+    bump,
+    clap,
+    drift,
+    ease,
+    idle,
+    lighten,
+    pulse,
+    widen,
+)
 from cinema_tuff import monolith, rope
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -172,11 +183,11 @@ def visitors() -> Any:
     for who, top, shade, bottom, cloth, leather, tuck in clothes:
         lighten(wardrobe.dress(who, (top, bottom), {top: shade, bottom: cloth}, fabrics={top: "linen", bottom: "linen"}, tuck=tuck))
         wardrobe.shoes(who, "derby" if who in (guide, tall) else "flats", leather)
-    wardrobe.hair(guide, "side_part", "grey", under=.72, strands=.4)
+    widen(wardrobe.hair(guide, "side_part", "grey", under=.72, strands=.4), 1 / .4)
     wardrobe.hat(guide, "straw", push=.10)
-    wardrobe.hair(tall, "messy", "sandy", seed=2, strands=.4)
-    wardrobe.hair(green, "curly", "black", seed=4, strands=.35)
-    wardrobe.hair(coral, "bob", "black", seed=6, strands=.35)
+    widen(wardrobe.hair(tall, "messy", "sandy", seed=2, strands=.4), 1 / .4)
+    widen(wardrobe.hair(green, "curly", "black", seed=4, strands=.35), 1 / .35)
+    widen(wardrobe.hair(coral, "bob", "black", seed=6, strands=.35), 1 / .35)
     middle, left, right = (Vector((x - .55 * sin(turn), y - .5, h * .80)) for x, y, h, turn, _ in (HEADS[1], HEADS[0], HEADS[2]))
     walks = {
         "guide": Steps(guide, mark(-2.05, -.62, .62, -.80), mark(-1.95, -.50, .30, .95), begin=3.35, count=3, pace=.50, first="R", ground=floor),

@@ -14,7 +14,7 @@ from cinema_flora import Garden, aerial_trees, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
 from cinema_shore import TROPICAL, open_sea
-from cinema_staging import Mark, bump, drift, ease, idle, lighten, pulse
+from cinema_staging import Mark, bump, drift, ease, idle, lighten, pulse, widen
 from cinema_tuff import _normals, _smooth, facets, fbm, noise3, tuff
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -132,7 +132,7 @@ def magnate() -> Any:
     who = people.person("kenji", detail=1, eyes="brown", pupil=.0014)
     lighten(wardrobe.dress(who, "office_tie", {"shirt_tie": {"main": "#e6d9b8", "second": "#7a2320"}, "trousers": "#2c4542"}, tuck=True))
     wardrobe.shoes(who, "lace", "#3a2114")
-    wardrobe.hair(who, "swept", "black", seed=5, strands=.45)
+    widen(wardrobe.hair(who, "swept", "black", seed=5, strands=.45), 1 / .45)
     crown = kit.crown(radius=.126)
     crown.rotation_mode = "QUATERNION"
     spot = Mark(0, 0, 0, FACING)
