@@ -1,8 +1,9 @@
 """Rats and a dairy cow with fused anatomy, fur, planted feet and jointed legs."""
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import cos, floor, pi, sin
+from typing import Any
 
 import bpy
 import numpy as np
@@ -262,7 +263,7 @@ class Rat:
         self.ears, self.pads = [], []
         for side in (-1, 1):
             eye("Rat eye", (.1175, side*.0118, .0725), .0038, side, iris=(.012, .006, .005), pupil=.8, tilt=(.45, .25), parent=self.head)
-            hinge = empty("Rat ear", self.head, (.0965, side*.0125, .0815))
+            hinge = empty("Rat ear", self.head, (.0965, side*.0120, .0790))
             grid = np.empty((13, 11, 3))
             for i, u in enumerate(np.linspace(0, 1, 13)):
                 wide = .0098*(sin(pi*min(1., .16+.80*u))**.60)
@@ -451,8 +452,8 @@ def cow_legs() -> tuple[Leg, ...]:
     return tuple(legs)
 
 
-PATCHES = ((-.72, .30, 1.30, .36), (-.80, -.32, 1.02, .30), (.02, .34, 1.02, .30), (-.10, -.30, 1.28, .40), (.52, .20, 1.36, .30),
-           (.70, -.24, 1.10, .24), (-1.08, .10, 1.10, .16), (.36, -.30, .72, .15), (-.55, .25, .62, .12))
+PATCHES = ((-.63, .30, 1.30, .33), (-.70, -.32, 1.02, .28), (.04, .34, 1.02, .29), (-.09, -.30, 1.28, .37), (.52, .20, 1.36, .30),
+           (.70, -.24, 1.10, .24), (-.94, .10, 1.10, .15), (.36, -.30, .72, .15), (-.48, .25, .62, .11))
 
 
 def patch_mask(points: Array) -> Array:
@@ -473,23 +474,24 @@ class Cow:
     """A Holstein cow, 1.45 m at the withers, posed through its neck, head, jaw, ears, tail and feet."""
 
     TRUNK = ((-1.165, 0, 1.200, .05, .08, .10), (-1.110, 0, 1.185, .14, .175, .20), (-1.000, 0, 1.145, .215, .235, .28),
-             (-.800, 0, 1.105, .265, .285, .345), (-.550, 0, 1.065, .315, .320, .390), (-.200, 0, 1.040, .365, .345, .425),
-             (.150, 0, 1.045, .350, .345, .420), (.430, 0, 1.070, .285, .345, .395), (.640, 0, 1.090, .225, .300, .370),
+             (-.800, 0, 1.105, .265, .285, .345), (-.550, 0, 1.065, .320, .320, .430), (-.200, 0, 1.040, .375, .345, .480),
+             (.150, 0, 1.045, .360, .345, .465), (.430, 0, 1.070, .290, .345, .430), (.640, 0, 1.090, .225, .300, .370),
              (.820, 0, 1.080, .150, .230, .300), (.930, 0, 1.060, .060, .110, .150))
     NECK = ((.560, 0, 1.120, .200, .285, .360), (.760, 0, 1.225, .150, .235, .360), (.940, 0, 1.350, .122, .190, .300),
             (1.080, 0, 1.470, .108, .150, .215), (1.170, 0, 1.545, .092, .095, .130))
     SKULL = ((1.135, 0, 1.590, .060, .045, .070), (1.180, 0, 1.570, .096, .066, .105), (1.245, 0, 1.520, .112, .070, .140),
-             (1.310, 0, 1.465, .106, .062, .148), (1.385, 0, 1.405, .080, .055, .122), (1.460, 0, 1.342, .068, .052, .100),
-             (1.520, 0, 1.292, .073, .054, .078), (1.558, 0, 1.262, .070, .044, .060), (1.580, 0, 1.245, .038, .022, .032))
+             (1.310, 0, 1.465, .110, .062, .165), (1.385, 0, 1.405, .090, .057, .145), (1.460, 0, 1.342, .081, .054, .118),
+             (1.520, 0, 1.292, .086, .056, .088), (1.558, 0, 1.262, .082, .046, .066), (1.580, 0, 1.245, .044, .024, .036))
     WITHERS, POLL = (.700, 0, 1.230), (1.150, 0, 1.560)
     LIPS, BROW = (1.560, 0, 1.215), (1.300, 0, 1.530)
 
     def __init__(self, hairs: int = 110000):
         self.root = empty("Holstein cow")
-        self.legs = cow_legs()
+        long_legs = cow_legs()
+        self.legs = tuple(replace(leg, joints=tuple((self._snug(p[0]), p[1], p[2]) for p in leg.joints)) for leg in long_legs)
         parts = [sweep(self.TRUNK, 56, 40, power=2.25), sweep(self.NECK, 24, 28), sweep(self.SKULL, 34, 28, power=2.5),
                  limb([(-1.05, 0, 1.33), (-.6, 0, 1.375), (0, 0, 1.375), (.45, 0, 1.40), (.72, 0, 1.40)], [.035, .040, .038, .046, .035], up=(0, 0, 1))]
-        for leg in self.legs:
+        for leg in long_legs:
             root, middle, end, toe = leg.joints
             side = np.sign(root[1])
             if "hind" in leg.name:
@@ -502,12 +504,13 @@ class Cow:
                 parts += [ball((.500, side*.185, 1.100), (.150, .075, .280), turn=Matrix.Rotation(-.22, 4, "Y")),
                           limb([(.545, side*.185, .980), root, (.505, side*.182, .64), middle], [.125, .098, .070, .056], flat=.80),
                           limb([middle, (.505, side*.180, .36), (.498, side*.180, .20), end, toe], [.057, .037, .040, .046, .040], flat=.88, count=26)]
-        parts.append(ball((-.600, 0, .700), (.200, .160, .130)))
+        parts.append(ball((-.610, 0, .665), (.210, .165, .135)))
         for side in (-1, 1):
             parts += [ball((1.235, side*.098, 1.545), (.050, .026, .032), turn=Matrix.Rotation(.75, 4, "Y")),
                       ball((1.290, side*.072, 1.405), (.075, .034, .070))]
         shape = fuse(parts, .0125, 9)
-        bones = {"body": Bone((-1.0, 0, 1.06), (.60, 0, 1.08), .36), "neck": Bone(self.WITHERS, (1.09, 0, 1.51), .150),
+        shape.points[:, 0] = self._snug(shape.points[:, 0])
+        bones = {"body": Bone((-.87, 0, 1.06), (.60, 0, 1.08), .36), "neck": Bone(self.WITHERS, (1.09, 0, 1.51), .150),
                  "head": Bone(self.POLL, (1.55, 0, 1.262), .095)}
         for leg in self.legs:
             bones |= leg.bones()
@@ -524,6 +527,11 @@ class Cow:
         self.pose()
 
     @staticmethod
+    def _snug(x: Any) -> Any:
+        """Shorten the hindquarters to the 1.15 length to height ratio of a dairy cow."""
+        return np.where(np.asarray(x) < 0, np.asarray(x)*.87, x)+0.
+
+    @staticmethod
     def _coat(points: Array) -> Array:
         x, y, z = points.T
         dark = patch_mask(points)[:, None]
@@ -532,7 +540,7 @@ class Cow:
         # Lower legs carry dust, and the udder is bare skin.
         dusty = smooth(.42, .05, z)[:, None]*.35
         color = color+(np.array([.30, .22, .14])-color)*dusty
-        udder = (smooth(.24, .16, np.sqrt((x+.60)**2+y**2+((z-.66)*1.25)**2))*smooth(.72, .66, z))[:, None]
+        udder = (smooth(.24, .16, np.sqrt((x+.53)**2+y**2+((z-.62)*1.25)**2))*smooth(.68, .62, z))[:, None]
         return color+(pink-color)*udder
 
     def _fur(self, hairs: int) -> None:
@@ -577,20 +585,20 @@ class Cow:
 
         along, below = Vector((.775, 0, -.632)), Vector((-.632, 0, -.775))
         tip = Vector((1.548, 0, 1.270))
-        pad = [ball(tip+along*.004+below*.004, (.046, .069, .044), turn=Matrix.Rotation(.68, 4, "Y"))]
+        pad = [ball(tip+along*.004+below*.004, (.046, .080, .046), turn=Matrix.Rotation(.68, 4, "Y"))]
         for side in (-1, 1):
-            pad.append(ball(tip+along*.006-below*.012+Vector((0, side*.044, 0)), (.034, .031, .029), turn=Matrix.Rotation(.68, 4, "Y")))
+            pad.append(ball(tip+along*.006-below*.012+Vector((0, side*.050, 0)), (.036, .034, .031), turn=Matrix.Rotation(.68, 4, "Y")))
         upper = fuse(pad, .0045, 6)
         build("Cow muzzle", upper, [wet], parent=self.head)
         self.jaw = empty("Cow jaw", self.head)
         chin = [tuple(tip+along*a+below*b)+(w, h, h*.9) for a, b, w, h in
-                ((-.24, .100, .040, .030), (-.15, .076, .044, .030), (-.06, .058, .050, .028), (-.018, .050, .052, .024), (.006, .046, .030, .012))]
+                ((-.24, .108, .044, .032), (-.15, .088, .052, .033), (-.06, .068, .060, .031), (-.018, .058, .060, .026), (.006, .052, .034, .013))]
         build("Cow lower lip", sweep(chin, 20, 20), [wet], parent=self.jaw)
         self.lids, self.ears = [], []
         rng = np.random.default_rng(8)
         lash = fur_shader("Cow lashes", base=1., tip=1., rough=.35)
         for side in (-1, 1):
-            build("Cow nostril", ball(tip+along*.030-below*.016+Vector((0, side*.049, 0)), (.0075, .0165, .0105),
+            build("Cow nostril", ball(tip+along*.030-below*.016+Vector((0, side*.056, 0)), (.0080, .0185, .0115),
                                       turn=Matrix.Rotation(side*.75, 4, "Z") @ Matrix.Rotation(.35, 4, "Y")), [dark], parent=self.head)
             spot = Vector((1.248, side*.103, 1.522))
             eye("Cow eye", spot, .0215, side, iris=(.050, .022, .011), pupil=.62, slit=1.45, tilt=(.30, .02), parent=self.head)
@@ -662,10 +670,10 @@ class Cow:
         strap = np.empty((5, 73, 3))
         for i, w in enumerate(np.linspace(-.024, .024, 5)):
             for j, a in enumerate(angle):
-                strap[i, j] = center+ahead*w+Vector((0, .130*cos(a), 0))+lift*((.172 if sin(a) > 0 else .235)*sin(a))
+                strap[i, j] = center+ahead*w+Vector((0, .140*cos(a), 0))+lift*((.205 if sin(a) > 0 else .318)*sin(a))
         band = build("Cow collar", sheet(strap), [leather], parent=self.collar)
         band.modifiers.new("Thickness", "SOLIDIFY").thickness = .007
-        self.bell = empty("Cow bell", self.collar, tuple(center-lift*.240))
+        self.bell = empty("Cow bell", self.collar, tuple(center-lift*.324))
         profile = ((.016, -.012), (.046, -.022), (.057, -.060), (.068, -.115), (.076, -.142), (.072, -.143), (.060, -.112), (.048, -.055), (.010, -.030))
         turns = np.arange(40)*2*pi/40
         points = np.array([(r*cos(a)*.72, r*sin(a), z) for r, z in profile for a in turns])
@@ -708,7 +716,7 @@ class Cow:
 
     def _pose_tail(self, body: Matrix, swing: float, whip: float) -> None:
         u = self.tail_at
-        base = np.array(body @ Vector((-1.130, 0, 1.340)))
+        base = np.array(body @ Vector((-.985, 0, 1.335)))
         out = .085*np.sin(np.clip(u*2.2, 0, 1)*pi/2)
         side = swing*u*.80+whip*.34*u**2.2
         line = base+np.stack((-out+.02*u, side, -.86*u-.02+.30*side**2), 1)
