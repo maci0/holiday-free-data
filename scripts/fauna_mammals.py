@@ -1,0 +1,794 @@
+"""Rats and a dairy cow with fused anatomy, fur, planted feet and jointed legs."""
+
+from collections.abc import Callable
+from dataclasses import dataclass, replace
+from math import cos, floor, pi, sin
+from typing import Any
+
+import bpy
+import numpy as np
+from fauna_core import (
+    Array,
+    Bone,
+    Roots,
+    Shape,
+    Skin,
+    Strands,
+    attribute,
+    ball,
+    blend,
+    build,
+    bump,
+    calc,
+    carry,
+    comb,
+    empty,
+    eye,
+    fur_shader,
+    fuse,
+    grain,
+    join,
+    limb,
+    node,
+    pivot,
+    ramp,
+    reach,
+    reshape,
+    scatter,
+    sheet,
+    smooth,
+    spline,
+    stretch,
+    surface,
+    sweep,
+    unit,
+    wire,
+)
+from mathutils import Matrix, Vector
+
+Path = Callable[[float], tuple[Vector, float]]
+Ground = Callable[[float, float], float]
+
+
+def level(_x: float, _y: float) -> float:
+    return 0.
+
+
+@dataclass(frozen=True)
+class Gait:
+    """Stride in metres, share of the stride on the ground, and the phase of each leg."""
+
+    stride: float
+    duty: float
+    phases: dict[str, float]
+    lift: float
+    bounce: float
+    flex: float
+
+
+@dataclass(frozen=True)
+class Leg:
+    """Rest joints from the girdle down: root, middle, end and toe. Pole is the way the middle joint points."""
+
+    name: str
+    girdle: str
+    joints: tuple[tuple[float, float, float], ...]
+    radii: tuple[float, float, float]
+    pole: float
+
+    def bones(self) -> dict[str, Bone]:
+        return {f"{self.name} {k}": Bone(self.joints[k], self.joints[k+1], self.radii[k]) for k in range(3)}
+
+    def solve(self, girdle: Matrix, toe: Vector, tip: float) -> dict[str, Matrix]:
+        """Reach a toe position in the animal's frame. Tip raises the heel in radians."""
+        root, middle, end, rest_toe = (Vector(p) for p in self.joints)
+        start = girdle @ root
+        foot = Matrix.Rotation(tip, 3, "Y") @ (end-rest_toe)
+        pole = girdle.to_3x3() @ Vector((self.pole, .12*np.sign(root.y), 0))
+        knee, ankle = reach(start, toe+foot, (middle-root).length, (end-middle).length, pole)
+        first = carry(root, middle, start, knee, girdle)
+        second = carry(middle, end, knee, ankle, first)
+        third = carry(end, rest_toe, ankle, ankle-foot, Matrix.Identity(4))
+        return {f"{self.name} 0": first, f"{self.name} 1": second, f"{self.name} 2": third}
+
+
+@dataclass
+class Step:
+    toe: Vector
+    tip: float
+    planted: bool
+
+
+def footfall(leg: Leg, gait: Gait, path: Path, travel: float, ground: Ground) -> Step:
+    """Hold each foot still in the world while it bears weight, then swing it to the next print."""
+    toe = leg.joints[3]
+    phase = gait.phases[leg.name]
+    count = travel/gait.stride+phase
+    index = floor(count)
+    part = count-index
+
+    def print_at(step: int) -> Vector:
+        at, heading = path((step-phase+gait.duty/2)*gait.stride)
+        spot = at+Matrix.Rotation(heading, 3, "Z") @ Vector((toe[0], toe[1], 0))
+        spot.z = ground(spot.x, spot.y)+toe[2]
+        return spot
+
+    first = print_at(index)
+    if part < gait.duty:
+        roll = part/gait.duty
+        return Step(first, .55*smooth(.5, 1., roll)-.10*smooth(.25, 0., roll), True)
+    swing = (part-gait.duty)/(1-gait.duty)
+    second = print_at(index+1)
+    ease = smooth(-.05, 1.05, swing)
+    spot = first.lerp(second, ease)
+    rise = sin(pi*min(1., swing*1.02))
+    spot.z = first.z+(second.z-first.z)*smooth(0., .6, swing)+rise*(gait.lift+abs(second.z-first.z)*.35)
+    return Step(spot, .55*(1-smooth(0., .35, swing))+.45*rise-.10*smooth(.6, 1., swing), False)
+
+
+# Rats
+
+
+TROT = Gait(.145, .44, {"left fore": 0., "right hind": .02, "right fore": .5, "left hind": .52}, .012, .0022, .05)
+GALLOP = Gait(.240, .30, {"left hind": 0., "right hind": .11, "left fore": .47, "right fore": .60}, .016, .0055, .30)
+COATS = {"brown": ((.150, .100, .062), (.40, .34, .27)), "grey": ((.105, .092, .082), (.40, .38, .35)),
+         "sable": ((.052, .042, .036), (.19, .165, .145)), "russet": ((.205, .118, .060), (.46, .38, .28))}
+
+
+def rat_legs() -> tuple[Leg, ...]:
+    legs = []
+    for name, side in (("left", 1), ("right", -1)):
+        legs.append(Leg(f"{name} hind", "hips", ((-.064, side*.019, .055), (-.037, side*.029, .036), (-.077, side*.028, .018),
+                                                (-.047, side*.029, .0045)), (.013, .0075, .0048), 1.))
+        legs.append(Leg(f"{name} fore", "chest", ((.049, side*.015, .049), (.031, side*.021, .030), (.047, side*.019, .012),
+                                                 (.057, side*.019, .0035)), (.0095, .0060, .0042), -1.))
+    return tuple(legs)
+
+
+class Rat:
+    """A brown rat, 0.24 m from nose to rump at scale 1, that runs with planted feet or sits up to sniff."""
+
+    TRUNK = ((-.121, 0, .047, .004, .004, .004), (-.112, 0, .050, .016, .014, .015), (-.090, 0, .054, .028, .026, .028),
+             (-.058, 0, .058, .0335, .034, .034), (-.020, 0, .061, .0325, .034, .033), (.018, 0, .060, .0285, .029, .030),
+             (.050, 0, .060, .0245, .0245, .026), (.074, 0, .064, .0205, .0205, .021), (.092, 0, .067, .0190, .0195, .0185),
+             (.108, 0, .0665, .0180, .0180, .0165), (.122, 0, .062, .0140, .0145, .0135), (.134, 0, .057, .0098, .0105, .0100),
+             (.142, 0, .0545, .0066, .0070, .0065), (.1465, 0, .053, .0030, .0030, .0030))
+    HIPS, WAIST, WITHERS, POLL = (-.064, 0, .055), (-.022, 0, .062), (.062, 0, .063), (.090, 0, .067)
+
+    def __init__(self, coat: str = "brown", seed: int = 1, hairs: int = 42000):
+        self.root = empty("Rat")
+        self.legs = rat_legs()
+        rng = np.random.default_rng(seed)
+        self.seed = seed
+        back, belly = (np.asarray(c)*rng.uniform(.88, 1.12) for c in COATS[coat])
+        parts = [sweep(self.TRUNK, 44, 28)]
+        for leg in self.legs:
+            root, middle, end, toe = leg.joints
+            side = np.sign(root[1])
+            if leg.girdle == "hips":
+                parts += [ball((-.051, side*.0185, .044), (.029, .0145, .025), turn=Matrix.Rotation(-.35, 4, "Y")),
+                          limb([root, middle, end], [.0150, .0115, .0050]), limb([end, toe], [.0050, .0040], flat=1.1, count=8)]
+            else:
+                parts += [ball((.044, side*.0135, .046), (.017, .0105, .020)),
+                          limb([root, middle, end], [.0100, .0076, .0042]), limb([end, toe], [.0042, .0036], flat=1.15, count=8)]
+        shape = fuse(parts, .0016, 5)
+        bones = {"hips": Bone((-.110, 0, .050), (-.050, 0, .060), .031), "waist": Bone((-.050, 0, .060), (.005, 0, .062), .031),
+                 "chest": Bone((.005, 0, .062), self.WITHERS, .027), "neck": Bone(self.WITHERS, self.POLL, .020),
+                 "head": Bone(self.POLL, (.146, 0, .053), .017)}
+        for leg in self.legs:
+            bones |= leg.bones()
+        under, tree, shader = surface("Rat skin under the coat", Roughness=.75)
+        wire(tree, attribute(tree, "tint"), shader, "Base Color")
+        self.skin = Skin("Rat body", shape, bones, [under], parent=self.root, tint=self._coat(shape.points, back, belly)*.80)
+        self._fur(hairs, back, belly, rng)
+        self.head = empty("Rat head", self.root)
+        self._face(rng)
+        self._paws()
+        self.tail_rest = np.linspace(0, 1, 34)
+        self.tail = build("Rat tail", self._tail_shape(np.stack((self.tail_rest, 0*self.tail_rest, 0*self.tail_rest), 1)),
+                          [self._scaly()], parent=self.root)
+        self.stand()
+
+    @staticmethod
+    def _coat(points: Array, back: Array, belly: Array) -> Array:
+        x, y, z = points.T
+        ground = np.interp(x, (-.12, -.05, .03, .09, .145), (.034, .036, .038, .056, .051))
+        mix = smooth(-.008, .010, z-ground)
+        saddle = 1-.30*smooth(.012, .0, np.abs(y))*smooth(.075, .090, z)
+        return belly+(back*saddle[:, None]-belly)*mix[:, None]
+
+    def _fur(self, hairs: int, back: Array, belly: Array, rng: np.random.Generator) -> None:
+        material = bpy.data.materials.get("Rat fur") or fur_shader("Rat fur", base=.42, tip=1.45, rough=.42)
+
+        def bare(points: Array) -> Array:
+            """Leave the feet and the tip of the nose almost naked."""
+            return (.06+smooth(.007, .020, points[:, 2]))*(.15+smooth(.1465, .1410, points[:, 0]))*(1+3.2*smooth(.080, .125, points[:, 0]))
+
+        roots = scatter(self.skin, hairs, self.seed+40, bare)
+        x, y, z = roots.points.T
+        legs = roots.weights[:, 5:].sum(1)
+        length = np.interp(x, (-.12, -.06, .03, .075, .10, .125, .142), (.013, .0145, .012, .0095, .0068, .0040, .0018))
+        length = (length*(1-legs)+.0050*legs)*(.72+.5*roots.chance[:, 4])
+        # Longer guard hairs stand out along the back.
+        guard = (roots.chance[:, 5] > .90)*(z > .06)*(x < .08)
+        length = length*(1+.55*guard)
+        for side in (-1, 1):
+            clear = np.linalg.norm(roots.points-np.array([.1175, side*.0125, .0725]), axis=1)
+            length *= .10+.90*smooth(.0040, .0085, clear)
+        flow = np.stack((-np.ones(hairs), .10*np.sign(y), np.where(x > .09, .10, -.38)), 1)
+        flow = flow*(1-legs)[:, None]+np.array([-.45, 0, -1.])*legs[:, None]
+        strands = comb(roots, flow, length, lift=.42, stray=.20, curl=.75, clump=.55, clumps=hairs//16)
+        tint = self._coat(roots.points, back, belly)*rng.normal(1, .16, (hairs, 1)).clip(.55, 1.5)
+        tint = np.where(guard[:, None], tint*.45, tint)
+        coat = Strands("Rat coat", strands, np.where(guard, .000085, .000115), material, weights=roots.weights, tint=tint, taper=.12, parent=self.root)
+        self.skin.coats.append(coat)
+
+    @staticmethod
+    def _flesh(name: str, color: tuple[float, float, float], thin: float = 0.) -> bpy.types.Material:
+        found = bpy.data.materials.get(name)
+        if found is not None:
+            return found
+        mat, tree, shader = surface(name, Roughness=.48, Subsurface_Weight=.35, Coat_Weight=.08)
+        shader.inputs["Subsurface Radius"].default_value = (.0024, .0009, .0006)
+        rest = attribute(tree, "rest", "Vector")
+        mottled = grain(tree, rest, 260., 5.)
+        tone = blend(tree, .5, color, mottled, "OVERLAY")
+        wire(tree, tone, shader, "Base Color")
+        bump(tree, shader, grain(tree, rest, 1500., 3.), .0002, .6)
+        if thin:
+            glow = node(tree, "BsdfTranslucent", {"Color": (.62, .20, .13)})
+            mixed = node(tree, "MixShader", {0: thin, 1: shader.outputs[0], 2: glow.outputs[0]})
+            output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+            tree.links.new(mixed.outputs[0], output.inputs["Surface"])
+        return mat
+
+    @staticmethod
+    def _scaly() -> bpy.types.Material:
+        found = bpy.data.materials.get("Ringed rat tail")
+        if found is not None:
+            return found
+        mat, tree, shader = surface("Ringed rat tail", Roughness=.55, Subsurface_Weight=.2)
+        shader.inputs["Subsurface Radius"].default_value = (.002, .0009, .0006)
+        parts = node(tree, "SeparateXYZ", {0: node(tree, "TexCoord").outputs["UV"]})
+        rings = calc(tree, "ABSOLUTE", calc(tree, "SINE", calc(tree, "MULTIPLY", parts.outputs[0], 480.)))
+        lines = ramp(tree, rings, ((.0, (.42, .42, .42)), (.45, (1, 1, 1))))
+        shade = ramp(tree, parts.outputs[0], ((0., (.30, .20, .165)), (1., (.44, .27, .22))))
+        wire(tree, blend(tree, .75, shade, lines, "MULTIPLY"), shader, "Base Color")
+        bump(tree, shader, rings, .00035)
+        return mat
+
+    def _face(self, rng: np.random.Generator) -> None:
+        ear_skin = self._flesh("Rat ear skin", (.40, .235, .195), .30)
+        pink = self._flesh("Rat nose skin", (.50, .23, .19))
+        self.ears, self.pads = [], []
+        for side in (-1, 1):
+            eye("Rat eye", (.1175, side*.0118, .0725), .0038, side, iris=(.012, .006, .005), pupil=.8, tilt=(.45, .25), parent=self.head)
+            hinge = empty("Rat ear", self.head, (.0965, side*.0120, .0790))
+            grid = np.empty((13, 11, 3))
+            for i, u in enumerate(np.linspace(0, 1, 13)):
+                wide = .0098*(sin(pi*min(1., .16+.80*u))**.60)
+                for j, v in enumerate(np.linspace(-1, 1, 11)):
+                    cup = .0048*(1-v*v)*(1-.35*u)
+                    grid[i, j] = (-cup+.0012-.004*u, side*(.0085*u+.0008), .0185*u-.0025*v*v*u)
+                    grid[i, j] += np.array([.55*side, .75*side*side, 0])*np.array([wide*v*side, wide*v*side*.9, 0])
+            ear = build("Rat ear", sheet(grid), [ear_skin], parent=hinge)
+            thick = ear.modifiers.new("Thickness", "SOLIDIFY")
+            thick.thickness = .0005
+            round_ = ear.modifiers.new("Round", "SUBSURF")
+            round_.levels = round_.render_levels = 1
+            self.ears.append((side, hinge))
+        nose = ball((.1462, 0, .0535), (.0027, .0036, .0027))
+        build("Rat nose", nose, [pink], parent=self.head)
+        dark, _, _ = surface("Rat nostril", Base_Color=(.02, .008, .006), Roughness=.6)
+        teeth, _, _ = surface("Rat incisors", Base_Color=(.62, .40, .13), Roughness=.3, Coat_Weight=.3)
+        for side in (-1, 1):
+            build("Nostril", ball((.1478, side*.0018, .0532), (.0009, .0007, .0010)), [dark], parent=self.head)
+            build("Incisor", limb([(.1400, side*.0009, .0490), (.1408, side*.0009, .0455)], [.0009, .0007], count=6, sides=8), [teeth], parent=self.head)
+            pad = empty("Whisker pad", self.head, (.1360, side*.0072, .0540))
+            count = 22
+            row, column = np.arange(count) % 5, np.arange(count)//5
+            start = np.stack((-.0022*column+rng.normal(0, .0003, count), side*(.0010+.0010*column), .0042-.0021*row), 1)
+            reach_ = rng.uniform(.8, 1.1, count)*(.020+.0075*column)
+            aim = unit(np.stack((.15-.28*column+rng.normal(0, .08, count), side*np.ones(count), .42-.24*row+rng.normal(0, .07, count)), 1))
+            u = np.linspace(0, 1, 8)[None, :, None]
+            curve = start[:, None]+aim[:, None]*(reach_[:, None, None]*u)+np.array([-.35, 0, -.30])*(reach_[:, None, None]*u*u)
+            whisker = bpy.data.materials.get("Rat whiskers") or fur_shader("Rat whiskers", base=.9, tip=1., rough=.25)
+            tone = np.where(rng.random((count, 1)) < .45, np.array([[.04, .035, .03]]), np.array([[.72, .68, .60]]))
+            Strands("Rat whiskers", curve, .00016, whisker, tint=tone, taper=.10, parent=pad)
+            self.pads.append((side, pad))
+
+    def _paws(self) -> None:
+        pink = self._flesh("Rat paw skin", (.52, .29, .235))
+        claw, _, _ = surface("Rat claws", Base_Color=(.36, .27, .20), Roughness=.35)
+        self.paws = {}
+        for leg in self.legs:
+            hind = leg.girdle == "hips"
+            size, toes = (1., (-.42, -.20, 0., .20, .48)) if hind else (.72, (-.50, -.16, .16, .50))
+            parts = [ball((-.002*size, 0, -.0005), (.0065*size, .0048*size, .0032*size), sides=14, rings=8)]
+            claws = []
+            for k, angle in enumerate(toes):
+                long = size*(.0125 if 0 < k < len(toes)-1 else .0090)
+                ray = Vector((cos(angle), sin(angle), 0))
+                base, knuckle = ray*.0035*size, ray*long*.62+Vector((0, 0, .0016*size))
+                tip = ray*long+Vector((0, 0, -.0016*size))
+                parts.append(limb([base, knuckle, tip], [.0017*size, .0014*size, .0011*size], count=9, sides=9, up=(0, 0, 1)))
+                claws.append(limb([tip, tip+ray*.0016*size+Vector((0, 0, .0002)), tip+ray*.0034*size-Vector((0, 0, .0010*size))],
+                                  [.00075*size, .00055*size, .0001*size], count=7, sides=7, up=(0, 0, 1)))
+            holder = empty("Rat paw", self.root)
+            build("Rat paw", join(parts), [pink], parent=holder)
+            build("Rat claws", join(claws), [claw], parent=holder)
+            self.paws[leg.name] = holder
+
+    @staticmethod
+    def _tail_shape(path: Array) -> Shape:
+        share = np.linspace(0, 1, len(path))
+        width = .0052*(1-share)**.75+.0008
+        return sweep(np.column_stack((path, width, width, width)), len(path), 12)
+
+    def _apply(self, matrices: dict[str, Matrix], steps: dict[str, Step], tail: Array, whisk: float, ears: tuple[float, float]) -> None:
+        for leg in self.legs:
+            step = steps[leg.name]
+            matrices |= leg.solve(matrices[leg.girdle], step.toe, step.tip)
+            end = matrices[f"{leg.name} 2"] @ Vector(leg.joints[3])
+            flat = -.15 if step.planted else min(1.1, step.tip*1.1+.25)
+            self.paws[leg.name].matrix_basis = Matrix.Translation(end) @ Matrix.Rotation(flat, 4, "Y")
+        self.skin.pose(matrices)
+        self.head.matrix_basis = matrices["head"]
+        reshape(self.tail, self._tail_shape(tail).points)
+        for side, pad in self.pads:
+            pad.rotation_euler.z = side*(.12+.34*whisk)
+        for (side, ear), turn in zip(self.ears, ears, strict=True):
+            ear.rotation_euler = (0, -.12-.25*turn, side*.55*turn)
+
+    def _tail_line(self, hips: Matrix, sway: Callable[[Array], Array], raise_: float, floor_: float = .006) -> Array:
+        """Hang the tail from the rump, trail it just above the ground and swing it sideways."""
+        u = self.tail_rest
+        base = np.array(hips @ Vector((-.108, 0, .051)))
+        ahead = np.array(hips.to_3x3() @ Vector((-1, 0, -.12)))
+        length = .205
+        line = base+ahead*(length*u)[:, None]*np.array([1., 1., 0.])
+        fall = base[2]+ahead[2]*length*u*(1-u)
+        line[:, 2] = floor_+.004+(fall-floor_-.004)*np.exp(-5.2*u)+raise_*u**1.6
+        line[:, 1] += sway(u)
+        return line
+
+    def run(self, path: Path, travel: float, *, gallop: float = 0., ground: Ground = level, look: tuple[float, float] = (0., 0.),
+            clock: float = 0.) -> None:
+        """Run along path(distance) -> (position, heading). The feet stay put while they bear weight.
+
+        Gallop above one half switches from a diagonal trot to a bounding gallop. Clock in seconds drives the whiskers.
+        """
+        scale = self.root.scale.x
+        style = GALLOP if gallop > .5 else TROT
+
+        def small(distance: float) -> tuple[Vector, float]:
+            at, heading = path(distance*scale)
+            return at/scale, heading
+
+        def floor_at(x: float, y: float) -> float:
+            return ground(x*scale, y*scale)/scale
+
+        distance = travel/scale
+        at, heading = small(distance)
+        ahead = Vector((cos(heading), sin(heading), 0))
+        # The body averages the ground under each girdle, so steps tilt it before the feet arrive.
+        spots = np.linspace(-.05, .05, 7)
+        front = float(np.mean([floor_at(*(at+ahead*(.05+d)).xy) for d in spots]))
+        rear = float(np.mean([floor_at(*(at+ahead*(-.06+d)).xy) for d in spots]))
+        base = Vector((at.x, at.y, (front+rear)/2))
+        self.root.location = base*scale
+        self.root.rotation_euler = (0, 0, heading)
+        home = Matrix.Translation(base) @ Matrix.Rotation(heading, 4, "Z")
+        back = home.inverted()
+        steps = {}
+        for leg in self.legs:
+            step = footfall(leg, style, small, distance, floor_at)
+            steps[leg.name] = Step(back @ step.toe, step.tip, step.planted)
+        beat = 2*pi*distance/style.stride
+        slope = np.arctan2(rear-front, .11)
+        if gallop > .5:
+            # Hind feet land under the chest with the back arched, then the spine extends through the leap.
+            arch = cos(beat-.35)
+            heave = style.bounce*sin(beat-2.6)
+            pitch = .10*sin(beat-.3)
+        else:
+            arch, pitch = .15*cos(2*beat), .02*sin(2*beat)
+            heave = style.bounce*sin(2*beat+.8)
+        turn = float(np.clip(small(distance+.08)[1]-heading, -.6, .6))
+        whole = pivot((0, 0, .05), pitch=pitch+slope, roll=.03*sin(beat), shift=(0, 0, heave-.002))
+        hips = whole @ pivot(self.WAIST, pitch=-style.flex*.65*arch, yaw=.09*sin(beat)-turn*.35)
+        chest = whole @ pivot(self.WAIST, pitch=style.flex*.45*arch, yaw=-.05*sin(beat)+turn*.35)
+        waist = whole @ pivot(self.WAIST, shift=(0, 0, .010*arch*style.flex/.3))
+        steady = -(pitch+slope)*.75-style.flex*.30*arch
+        neck = chest @ pivot(self.WITHERS, pitch=steady*.4+look[1]*.4-.05, yaw=look[0]*.4+turn*.4)
+        head = neck @ pivot(self.POLL, pitch=steady*.6+look[1]*.6+.06, yaw=look[0]*.6+turn*.3)
+        tail = self._tail_line(hips, lambda u: (.016*np.sin(beat-5.*u)+turn*.05)*u**1.2, .022+.006*sin(beat))
+        whisk = sin(2*pi*7.3*clock+self.seed)
+        self._apply({"hips": hips, "waist": waist, "chest": chest, "neck": neck, "head": head}, steps, tail, .3+.5*whisk, (.35, .35))
+
+    def stand(self, *, rear: float = 0., look: tuple[float, float] = (0., 0.), sniff: float = 0., clock: float = 0., crouch: float = 0.,
+              ears: tuple[float, float] = (0., 0.), wash: float = 0.) -> None:
+        """Stand on all fours, or rear up on the haunches with the forepaws hanging. Wash brings the paws to the face."""
+        breath = .0008*sin(2*pi*1.8*clock+self.seed)
+        nod = sniff*(.07*sin(2*pi*3.1*clock)+.04*sin(2*pi*5.3*clock+1))
+        shift = (-.012*rear, 0, -.010*rear-.008*crouch+breath)
+        hips = pivot(self.HIPS, pitch=-.80*rear, shift=shift)
+        waist = hips @ pivot(self.WAIST, pitch=-.12*rear)
+        chest = hips @ pivot(self.WAIST, pitch=-.26*rear, shift=(0, 0, breath))
+        neck = chest @ pivot(self.WITHERS, pitch=.52*rear+.4*look[1]+.3*nod, yaw=.45*look[0])
+        head = neck @ pivot(self.POLL, pitch=.50*rear+.6*look[1]+nod+.05, yaw=.55*look[0])
+        steps = {}
+        for leg in self.legs:
+            toe = Vector(leg.joints[3])
+            side = np.sign(toe.y)
+            if leg.girdle == "hips":
+                steps[leg.name] = Step(toe+Vector((-.010*rear, side*.004*rear, 0)), -.18*rear, True)
+                continue
+            scrub = wash*.004*sin(2*pi*4.2*clock+side*.6)
+            held = chest @ Vector((.080, side*.012, .034+scrub))
+            muzzle = head @ Vector((.140+scrub*.6, side*.009, .047+scrub))
+            free = held.lerp(muzzle, wash)
+            lifted = smooth(.05, .45, rear)
+            steps[leg.name] = Step(toe.lerp(free, lifted), .9*lifted*(1-wash)-.4*wash*lifted, lifted < .02)
+        slow = 2*pi*.55*clock+self.seed
+        tail = self._tail_line(hips, lambda u: (.030*np.sin(slow-2.2*u)+.035*np.sin(self.seed*1.7+1.2))*u**1.3, .004)
+        self._apply({"hips": hips, "waist": waist, "chest": chest, "neck": neck, "head": head}, steps, tail,
+                    .35+.65*sniff*sin(2*pi*7.3*clock), ears)
+
+
+# Cow
+
+
+WALK = Gait(1.45, .64, {"left hind": 0., "left fore": .22, "right hind": .5, "right fore": .72}, .10, .018, .0)
+
+
+def cow_legs() -> tuple[Leg, ...]:
+    legs = []
+    for name, side in (("left", 1), ("right", -1)):
+        legs.append(Leg(f"{name} fore", "body", ((.500, side*.185, .815), (.520, side*.180, .455), (.500, side*.180, .155),
+                                                (.545, side*.180, .075)), (.080, .046, .050), 1.))
+        legs.append(Leg(f"{name} hind", "body", ((-.780, side*.175, 1.080), (-.640, side*.215, .800), (-.945, side*.205, .510),
+                                                (-.900, side*.205, .110)), (.150, .078, .046), 1.))
+    return tuple(legs)
+
+
+PATCHES = ((-.63, .30, 1.30, .33), (-.70, -.32, 1.02, .28), (.04, .34, 1.02, .29), (-.09, -.30, 1.28, .37), (.52, .20, 1.36, .30),
+           (.70, -.24, 1.10, .24), (-.94, .10, 1.10, .15), (.36, -.30, .72, .15), (-.48, .25, .62, .11))
+
+
+def patch_mask(points: Array) -> Array:
+    """Black areas of the coat, with irregular but crisp borders."""
+    x, y, z = points.T
+    wobble = (.045*np.sin(9*x+4*z+1.2)*np.cos(7*y-6*z)+.028*np.sin(21*z-13*x+2*y)+.016*np.sin(37*x+29*z)+.008*np.sin(83*x-71*z+61*y))
+    mask = np.zeros(len(points))
+    for px, py, pz, size in PATCHES:
+        distance = np.sqrt((x-px)**2+((y-py)*.55)**2+((z-pz)*.85)**2)
+        mask = np.maximum(mask, smooth(.012, -.012, distance-size-wobble))
+    head = smooth(1.12, 1.16, x+.10*(z-1.4))
+    blaze = smooth(.050, .060, np.abs(y)+.018*np.sin(17*z)+.05*smooth(1.42, 1.30, z))
+    muzzle = smooth(1.52, 1.47, x-.4*(1.35-z))
+    return mask*(1-head)+head*blaze*muzzle
+
+
+class Cow:
+    """A Holstein cow, 1.45 m at the withers, posed through its neck, head, jaw, ears, tail and feet."""
+
+    TRUNK = ((-1.165, 0, 1.200, .05, .08, .10), (-1.110, 0, 1.185, .14, .175, .20), (-1.000, 0, 1.145, .215, .235, .28),
+             (-.800, 0, 1.105, .265, .285, .345), (-.550, 0, 1.065, .320, .320, .430), (-.200, 0, 1.040, .375, .345, .480),
+             (.150, 0, 1.045, .360, .345, .465), (.430, 0, 1.070, .290, .345, .430), (.640, 0, 1.090, .225, .300, .370),
+             (.820, 0, 1.080, .150, .230, .300), (.930, 0, 1.060, .060, .110, .150))
+    NECK = ((.560, 0, 1.120, .200, .285, .360), (.760, 0, 1.225, .150, .235, .360), (.940, 0, 1.350, .122, .190, .300),
+            (1.080, 0, 1.470, .108, .150, .215), (1.170, 0, 1.545, .092, .095, .130))
+    SKULL = ((1.135, 0, 1.590, .060, .045, .070), (1.180, 0, 1.570, .096, .066, .105), (1.245, 0, 1.520, .112, .070, .140),
+             (1.310, 0, 1.465, .110, .062, .165), (1.385, 0, 1.405, .090, .057, .145), (1.460, 0, 1.342, .081, .054, .118),
+             (1.520, 0, 1.292, .086, .056, .088), (1.558, 0, 1.262, .082, .046, .066), (1.580, 0, 1.245, .044, .024, .036))
+    WITHERS, POLL = (.700, 0, 1.230), (1.150, 0, 1.560)
+    LIPS, BROW = (1.560, 0, 1.215), (1.300, 0, 1.530)
+
+    def __init__(self, hairs: int = 110000):
+        self.root = empty("Holstein cow")
+        long_legs = cow_legs()
+        self.legs = tuple(replace(leg, joints=tuple((self._snug(p[0]), p[1], p[2]) for p in leg.joints)) for leg in long_legs)
+        parts = [sweep(self.TRUNK, 56, 40, power=2.25), sweep(self.NECK, 24, 28), sweep(self.SKULL, 34, 28, power=2.5),
+                 limb([(-1.05, 0, 1.33), (-.6, 0, 1.375), (0, 0, 1.375), (.45, 0, 1.40), (.72, 0, 1.40)], [.035, .040, .038, .046, .035], up=(0, 0, 1))]
+        for leg in long_legs:
+            root, middle, end, toe = leg.joints
+            side = np.sign(root[1])
+            if "hind" in leg.name:
+                parts += [ball((-.70, side*.200, 1.310), (.120, .070, .060)), ball((-1.075, side*.095, 1.270), (.075, .050, .050)),
+                          ball((-.850, side*.175, 1.000), (.235, .110, .330), turn=Matrix.Rotation(.12, 4, "Y")),
+                          limb([root, middle, (-.80, side*.21, .655), end], [.150, .125, .084, .054], flat=.72),
+                          limb([(end[0]-.012, end[1], end[2]+.055), end, (-.925, side*.205, .32), (toe[0]-.010, toe[1], .165), toe],
+                               [.026, .052, .036, .046, .040], flat=.85, count=24)]
+            else:
+                parts += [ball((.500, side*.185, 1.100), (.150, .075, .280), turn=Matrix.Rotation(-.22, 4, "Y")),
+                          limb([(.545, side*.185, .980), root, (.505, side*.182, .64), middle], [.125, .098, .070, .056], flat=.80),
+                          limb([middle, (.505, side*.180, .36), (.498, side*.180, .20), end, toe], [.057, .037, .040, .046, .040], flat=.88, count=26)]
+        parts.append(ball((-.610, 0, .665), (.210, .165, .135)))
+        for side in (-1, 1):
+            parts += [ball((1.235, side*.098, 1.545), (.050, .026, .032), turn=Matrix.Rotation(.75, 4, "Y")),
+                      ball((1.290, side*.072, 1.405), (.075, .034, .070))]
+        shape = fuse(parts, .0125, 9)
+        shape.points[:, 0] = self._snug(shape.points[:, 0])
+        bones = {"body": Bone((-.87, 0, 1.06), (.60, 0, 1.08), .36), "neck": Bone(self.WITHERS, (1.09, 0, 1.51), .150),
+                 "head": Bone(self.POLL, (1.55, 0, 1.262), .095)}
+        for leg in self.legs:
+            bones |= leg.bones()
+        hide, tree, shader = surface("Cow hide", Roughness=.62, Sheen_Weight=.3, Sheen_Roughness=.4)
+        wire(tree, attribute(tree, "tint"), shader, "Base Color")
+        rest = attribute(tree, "rest", "Vector")
+        bump(tree, shader, grain(tree, stretch(tree, rest, (60, 200, 200)), 1., 4.), .0015, .5)
+        self.skin = Skin("Cow body", shape, bones, [hide], parent=self.root, tint=self._coat(shape.points)*.85, sharpness=6)
+        self._fur(hairs)
+        self.head = empty("Cow head", self.root)
+        self._face()
+        self._feet()
+        self._tail()
+        self.pose()
+
+    @staticmethod
+    def _snug(x: Any) -> Any:
+        """Shorten the hindquarters to the 1.15 length to height ratio of a dairy cow."""
+        return np.where(np.asarray(x) < 0, np.asarray(x)*.87, x)+0.
+
+    @staticmethod
+    def _coat(points: Array) -> Array:
+        x, y, z = points.T
+        dark = patch_mask(points)[:, None]
+        white, black, pink = np.array([.70, .655, .57]), np.array([.020, .0165, .015]), np.array([.50, .30, .235])
+        color = white+(black-white)*dark
+        # Lower legs carry dust, and the udder is bare skin.
+        dusty = smooth(.42, .05, z)[:, None]*.35
+        color = color+(np.array([.30, .22, .14])-color)*dusty
+        udder = (smooth(.24, .16, np.sqrt((x+.53)**2+y**2+((z-.62)*1.25)**2))*smooth(.68, .62, z))[:, None]
+        return color+(pink-color)*udder
+
+    def _fur(self, hairs: int) -> None:
+        def cover(points: Array) -> Array:
+            x, _, z = points.T
+            nose = smooth(1.565, 1.525, x-.45*(1.27-z))
+            return (.04+nose)*(1+2.2*smooth(.95, 1.15, x))
+
+        roots = scatter(self.skin, hairs, 5, cover)
+        x, y, z = roots.points.T
+        head = smooth(1.05, 1.2, x)
+        legs = roots.weights[:, 3:].sum(1)
+        length = (.026*(1-head)+.011*head)*(1-.35*legs)*(.7+.6*roots.chance[:, 4])
+        poll = smooth(.085, .03, np.sqrt((x-1.165)**2+y**2+(z-1.625)**2))
+        length = length*(1+3.2*poll)
+        for side in (-1, 1):
+            clear = np.linalg.norm(roots.points-np.array([1.248, side*.118, 1.522]), axis=1)
+            length *= .15+.85*smooth(.022, .040, clear)
+        flow = np.stack((-np.ones(hairs), .05*np.sign(y), np.full(hairs, -.55)), 1)
+        flow = flow*(1-legs)[:, None]+np.array([-.15, 0, -1.])*legs[:, None]
+        face = np.array([.62, 0, -.50])+np.stack((0*x, .5*np.sign(y)*(np.abs(y) > .04), 0*x), 1)
+        flow = flow*(1-head)[:, None]+face*head[:, None]
+        strands = comb(roots, flow, length, lift=.16, stray=.12, curl=.9, clump=.45, clumps=hairs//18, points=4)
+        tint = self._coat(roots.points)*(1+.22*(roots.chance[:, 5:6]-.5))
+        self.skin.coats.append(Strands("Cow coat", strands, .00062, fur_shader("Cow hair", base=.80, tip=1.10, rough=.36),
+                                       weights=roots.weights, tint=tint, taper=.25, parent=self.root))
+
+    def _face(self) -> None:
+        wet, tree, shader = surface("Wet cow muzzle", Roughness=.27, Coat_Weight=.6, Coat_Roughness=.12, Subsurface_Weight=.2)
+        shader.inputs["Subsurface Radius"].default_value = (.010, .004, .003)
+        rest = attribute(tree, "rest", "Vector")
+        cells = node(tree, "TexVoronoi", {"Vector": rest, "Scale": 210.}, feature="DISTANCE_TO_EDGE").outputs["Distance"]
+        spots = grain(tree, rest, 24., 4.)
+        wire(tree, ramp(tree, spots, ((.40, (.40, .215, .185)), (.56, (.12, .072, .068)), (.70, (.055, .038, .038)))), shader, "Base Color")
+        bump(tree, shader, ramp(tree, cells, ((0., (0, 0, 0)), (.16, (1, 1, 1)))), .0016)
+        dark, _, _ = surface("Cow nostril", Base_Color=(.018, .009, .008), Roughness=.45)
+        horn, horn_tree, horn_shader = surface("Cow horn", Roughness=.40, Subsurface_Weight=.1)
+        run = node(horn_tree, "SeparateXYZ", {0: node(horn_tree, "TexCoord").outputs["UV"]}).outputs[0]
+        wire(horn_tree, ramp(horn_tree, run, ((0., (.40, .33, .235)), (.55, (.50, .42, .30)), (.86, (.055, .042, .034)))), horn_shader, "Base Color")
+        bump(horn_tree, horn_shader, calc(horn_tree, "SINE", calc(horn_tree, "MULTIPLY", run, 90.)), .0008, .5)
+        lid, _, _ = surface("Cow eyelid", Base_Color=(.022, .017, .016), Roughness=.45, Coat_Weight=.2)
+
+        along, below = Vector((.775, 0, -.632)), Vector((-.632, 0, -.775))
+        tip = Vector((1.548, 0, 1.270))
+        pad = [ball(tip+along*.004+below*.004, (.046, .080, .046), turn=Matrix.Rotation(.68, 4, "Y"))]
+        for side in (-1, 1):
+            pad.append(ball(tip+along*.006-below*.012+Vector((0, side*.050, 0)), (.036, .034, .031), turn=Matrix.Rotation(.68, 4, "Y")))
+        upper = fuse(pad, .0045, 6)
+        build("Cow muzzle", upper, [wet], parent=self.head)
+        self.jaw = empty("Cow jaw", self.head)
+        chin = [tuple(tip+along*a+below*b)+(w, h, h*.9) for a, b, w, h in
+                ((-.24, .108, .044, .032), (-.15, .088, .052, .033), (-.06, .068, .060, .031), (-.018, .058, .060, .026), (.006, .052, .034, .013))]
+        build("Cow lower lip", sweep(chin, 20, 20), [wet], parent=self.jaw)
+        self.lids, self.ears = [], []
+        rng = np.random.default_rng(8)
+        lash = fur_shader("Cow lashes", base=1., tip=1., rough=.35)
+        for side in (-1, 1):
+            build("Cow nostril", ball(tip+along*.030-below*.016+Vector((0, side*.056, 0)), (.0080, .0185, .0115),
+                                      turn=Matrix.Rotation(side*.75, 4, "Z") @ Matrix.Rotation(.35, 4, "Y")), [dark], parent=self.head)
+            spot = Vector((1.248, side*.103, 1.522))
+            eye("Cow eye", spot, .0215, side, iris=(.050, .022, .011), pupil=.62, slit=1.45, tilt=(.30, .02), parent=self.head)
+            hinge = empty("Cow eyelid", self.head, spot)
+            for above in (True, False):
+                grid = np.empty((9, 17, 3))
+                for i, a in enumerate(np.linspace(.28 if above else -.62, 1.35 if above else -1.35, 9)):
+                    for j, b in enumerate(np.linspace(-1.35, 1.35, 17)):
+                        swell = .0230+.0030*sin(pi*i/8)
+                        grid[i, j] = (swell*1.10*cos(a)*sin(b)+.0045, side*swell*cos(a)*cos(b)*.98, swell*sin(a)*(1 if above else .9))
+                flap = build("Cow eyelid", sheet(grid), [lid], parent=hinge if above else self.head)
+                if not above:
+                    flap.location = spot
+                flap.modifiers.new("Thickness", "SOLIDIFY").thickness = .002
+            self.lids.append(hinge)
+            angles = np.linspace(-1.1, 1.1, 46)+rng.normal(0, .02, 46)
+            start = np.stack((.0245*np.sin(angles)+.0045, side*.0225*np.cos(angles), np.full(46, .0070)), 1)
+            out = unit(np.stack((np.sin(angles)*.9, side*np.cos(angles)*1.3, np.full(46, -.20)), 1))
+            u = np.linspace(0, 1, 6)[None, :, None]
+            Strands("Cow lashes", start[:, None]+out[:, None]*.019*u+np.array([0, 0, .011])*u*u, .00035, lash,
+                    tint=np.full((46, 3), .02), parent=hinge)
+            path = [(1.150, side*.066, 1.632), (1.145, side*.118, 1.668), (1.172, side*.172, 1.722), (1.222, side*.183, 1.790)]
+            build("Cow horn", limb(path, [.026, .022, .015, .003], count=26, sides=18, up=(1, 0, 0)), [horn], parent=self.head)
+            self._ear(side, rng)
+        self._collar()
+
+    def _ear(self, side: int, rng: np.random.Generator) -> None:
+        hinge = empty("Cow ear", self.head, (1.118, side*.092, 1.578))
+        grid = np.empty((17, 13, 3))
+        for i, u in enumerate(np.linspace(0, 1, 17)):
+            wide = .062*sin(pi*min(1., .17+.83*u))**.62
+            for j, v in enumerate(np.linspace(-1, 1, 13)):
+                roll = 1.25*(1-u*.75)
+                grid[i, j] = (.030-.030*cos(v*roll)*(1-.4*u)-.012*u, side*(.205*u), wide*sin(v*roll)/max(sin(roll), .4)-.050*u*u)
+        shape = sheet(grid)
+        inside, tree, shader = surface("Cow ear skin", Base_Color=(.42, .25, .20), Roughness=.6, Subsurface_Weight=.3)
+        shader.inputs["Subsurface Radius"].default_value = (.008, .003, .002)
+        glow = node(tree, "BsdfTranslucent", {"Color": (.45, .16, .10)})
+        mixed = node(tree, "MixShader", {0: .2, 1: shader.outputs[0], 2: glow.outputs[0]})
+        output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+        tree.links.new(mixed.outputs[0], output.inputs["Surface"])
+        skin = Skin("Cow ear", shape, {"ear": Bone((0, 0, 0), (0, side*.2, 0), .05)}, [inside], parent=hinge)
+        flap = skin.object.modifiers.new("Thickness", "SOLIDIFY")
+        flap.thickness = .003
+        roots = scatter(skin, 7000, 60+side)
+        outer = np.where(roots.normals[:, :1]*1. > 0, -1, 1)
+        roots = Roots(roots.points, roots.normals*outer, roots.weights, roots.chance)
+        fringe = roots.chance[:, 5] > .72
+        roots = Roots(roots.points, np.where(fringe[:, None], -roots.normals, roots.normals), roots.weights, roots.chance)
+        length = np.where(fringe, .030, .013)*(.7+.6*roots.chance[:, 4])
+        strands = comb(roots, np.tile([0., side*1., -.15], (7000, 1)), length, lift=.35, stray=.25, curl=.7, clump=.4, clumps=300, points=4)
+        tone = np.where(fringe[:, None], np.array([[.50, .44, .36]]), np.array([[.020, .0165, .015]]))*(1+.3*(roots.chance[:, 3:4]-.5))
+        Strands("Cow ear hair", strands, .0004, bpy.data.materials["Cow hair"], tint=tone, taper=.2, parent=hinge)
+        self.ears.append((side, hinge))
+
+    def _collar(self) -> None:
+        leather, tree, shader = surface("Worn russet collar", Roughness=.52, Coat_Weight=.1)
+        rest = attribute(tree, "rest", "Vector")
+        wire(tree, blend(tree, .6, (.20, .062, .026), grain(tree, rest, 55., 6.), "OVERLAY"), shader, "Base Color")
+        bump(tree, shader, grain(tree, rest, 420., 4.), .0010)
+        brass, brass_tree, brass_shader = surface("Dull bronze cowbell", Base_Color=(.52, .34, .13), Metallic=1.)
+        wear = grain(brass_tree, attribute(brass_tree, "rest", "Vector"), 38., 6.)
+        wire(brass_tree, ramp(brass_tree, wear, ((.3, (.24, .24, .24)), (.75, (.60, .60, .60)))), brass_shader, "Roughness")
+        wire(brass_tree, ramp(brass_tree, wear, ((.35, (.58, .39, .16)), (.70, (.27, .17, .075)))), brass_shader, "Base Color")
+        self.collar = empty("Cow collar", self.root)
+        center, ahead = Vector((.925, 0, 1.345)), Vector((.79, 0, .61)).normalized()
+        lift = Vector((-ahead.z, 0, ahead.x))
+        angle = np.linspace(0, 2*pi, 73)
+        strap = np.empty((5, 73, 3))
+        for i, w in enumerate(np.linspace(-.024, .024, 5)):
+            for j, a in enumerate(angle):
+                strap[i, j] = center+ahead*w+Vector((0, .140*cos(a), 0))+lift*((.205 if sin(a) > 0 else .318)*sin(a))
+        band = build("Cow collar", sheet(strap), [leather], parent=self.collar)
+        band.modifiers.new("Thickness", "SOLIDIFY").thickness = .007
+        self.bell = empty("Cow bell", self.collar, tuple(center-lift*.324))
+        profile = ((.016, -.012), (.046, -.022), (.057, -.060), (.068, -.115), (.076, -.142), (.072, -.143), (.060, -.112), (.048, -.055), (.010, -.030))
+        turns = np.arange(40)*2*pi/40
+        points = np.array([(r*cos(a)*.72, r*sin(a), z) for r, z in profile for a in turns])
+        faces: list[tuple[int, ...]] = [(i*40+j, i*40+(j+1) % 40, (i+1)*40+(j+1) % 40, (i+1)*40+j) for i in range(len(profile)-1) for j in range(40)]
+        faces.append(tuple(range(40)))
+        build("Cow bell", Shape(points, faces, np.zeros((len(points), 2))), [brass], parent=self.bell)
+        build("Bell clapper", limb([(0, 0, -.040), (0, 0, -.135), (0, 0, -.152)], [.004, .008, .012], count=12), [brass], parent=self.bell)
+        build("Bell staple", limb([(0, .018, -.014), (0, .014, .012), (0, -.014, .012), (0, -.018, -.014)], [.004]*4, count=16, sides=8), [brass], parent=self.bell)
+
+    def _feet(self) -> None:
+        hoof, tree, shader = surface("Cow hoof", Roughness=.46)
+        parts = node(tree, "SeparateXYZ", {0: attribute(tree, "rest", "Vector")})
+        rings = grain(tree, node(tree, "CombineXYZ", {2: calc(tree, "MULTIPLY", parts.outputs[2], 220.)}), 1., 2.)
+        wire(tree, blend(tree, .6, (.115, .080, .055), rings, "OVERLAY"), shader, "Base Color")
+        bump(tree, shader, rings, .0014)
+        self.hooves = {}
+        for leg in self.legs:
+            toe = Vector(leg.joints[3])
+            holder = empty("Cow hoof", self.root)
+            claws = []
+            for side in (-1, 1):
+                claws.append(sweep([(.052, side*.030, -toe.z+.004, .025, .055, .001), (.030, side*.030, -toe.z+.030, .030, .060, .046),
+                                    (.004, side*.028, -toe.z+.066, .029, .046, .040), (-.010, side*.024, -toe.z+.100, .024, .030, .030)],
+                                   14, 20, up=(1, 0, 0), power=2.4))
+            build("Cloven hoof", join(claws), [hoof], parent=holder)
+            self.hooves[leg.name] = holder
+
+    def _tail(self) -> None:
+        rng = np.random.default_rng(4)
+        count = 2600
+        self.tail_at = np.linspace(0, 1, 26)
+        hide = self.skin.object.data.materials[0]
+        rest = sweep([(-1.15, 0, 1.30-.85*u, .03, .03, .03) for u in self.tail_at], 26, 14, up=(1, 0, 0))
+        tone = np.tile(np.array([.55, .50, .42]), (len(rest.points), 1))
+        self.tail = build("Cow tail", rest, [hide], parent=self.root, tint=tone)
+        self.switch_at = rng.uniform(.70, 1., count)
+        self.switch_turn, self.switch_long = rng.uniform(0, 2*pi, count), rng.uniform(.16, .34, count)
+        self.switch = Strands("Cow tail switch", np.zeros((count, 7, 3)), .00075, bpy.data.materials["Cow hair"],
+                              tint=np.clip(rng.normal(.030, .01, (count, 1)), .01, .1)*np.array([[1, .85, .75]]), taper=.3, parent=self.root)
+
+    def _pose_tail(self, body: Matrix, swing: float, whip: float) -> None:
+        u = self.tail_at
+        base = np.array(body @ Vector((-.985, 0, 1.335)))
+        out = .085*np.sin(np.clip(u*2.2, 0, 1)*pi/2)
+        side = swing*u*.80+whip*.34*u**2.2
+        line = base+np.stack((-out+.02*u, side, -.86*u-.02+.30*side**2), 1)
+        width = np.interp(u, (0, .12, .5, 1), (.040, .024, .014, .009))
+        shape = sweep(np.column_stack((line, width, width, width)), len(u), 14, up=(1, 0, 0))
+        reshape(self.tail, shape.points)
+        steps = np.linspace(0, 1, 7)
+        roots = spline(np.column_stack((u, line)), 0, at=self.switch_at)[:, 1:]
+        aim = unit(line[-1]-line[-4])
+        ring = np.stack((np.cos(self.switch_turn), np.sin(self.switch_turn), 0*self.switch_turn), 1)
+        fall = (aim[None]*.9+np.array([[0, whip*.25, -.25]]))*self.switch_long[:, None]
+        points = (roots[:, None]+ring[:, None]*(.010+.040*np.sin(steps*pi*.80))[None, :, None]+fall[:, None]*steps[None, :, None])
+        self.switch.move(points)
+
+    def pose(self, *, neck: tuple[float, float] = (0., 0.), head: tuple[float, float] = (0., 0.), jaw: float = 0., grind: float = 0.,
+             blink: float = 0., ears: tuple[float, float] = (0., 0.), tail: tuple[float, float] = (0., 0.), breath: float = 0.,
+             bell: float = 0., lift: dict[str, float] | None = None, steps: dict[str, Step] | None = None, sway: float = 0.) -> None:
+        """Yaw and pitch pairs in radians. Positive yaw turns left and positive pitch lowers the nose.
+
+        Lift maps a leg such as "left fore" to a 0 to 1 step in place.
+        """
+        body = pivot((0, 0, .9), roll=.02*sway, shift=(0, .012*sway, .003*breath))
+        nape = body @ pivot(self.WITHERS, yaw=neck[0], pitch=neck[1])
+        skull = nape @ pivot(self.POLL, yaw=head[0], pitch=head[1])
+        matrices = {"body": body, "neck": nape, "head": skull}
+        for leg in self.legs:
+            raised = (lift or {}).get(leg.name, 0.)
+            step = (steps or {}).get(leg.name) or Step(Vector(leg.joints[3])+Vector((.10*raised, 0, .10*raised)), .55*raised, raised < .01)
+            matrices |= leg.solve(body, step.toe, step.tip)
+            toe = matrices[f"{leg.name} 2"] @ Vector(leg.joints[3])
+            self.hooves[leg.name].matrix_basis = Matrix.Translation(toe) @ Matrix.Rotation(0. if step.planted else step.tip*.9, 4, "Y")
+        self.skin.pose(matrices)
+        self.head.matrix_basis = skull
+        self.collar.matrix_basis = nape
+        self.jaw.matrix_basis = pivot((1.27, 0, 1.44), pitch=jaw*.8) @ Matrix.Translation((0, grind*.22, 0))
+        for lid in self.lids:
+            lid.rotation_euler = (0, 0, 0)
+            lid.scale = (1, 1, 1-1.05*blink)
+        for (side, ear), flick in zip(self.ears, ears, strict=True):
+            ear.rotation_euler = (side*(-.28+.45*flick), .10, side*(-.18+.40*flick))
+        # The bell hangs plumb whatever the neck does.
+        plumb = nape.to_3x3().inverted().to_4x4()
+        self.bell.matrix_basis = Matrix.Translation(self.bell.location) @ plumb @ Matrix.Rotation(bell, 4, "X")
+        self._pose_tail(body, tail[0], tail[1])
+
+    def lips(self) -> Vector:
+        """World position between the lips after the last pose, for a hand that feeds the cow."""
+        return self._world(self.LIPS)
+
+    def brow(self) -> Vector:
+        """World position of the forehead between the eyes after the last pose, for a hand that strokes it."""
+        return self._world(self.BROW)
+
+    def _world(self, rest: tuple[float, float, float]) -> Vector:
+        return self.root.matrix_basis @ self.head.matrix_basis @ Vector(rest)
+
+    def walk(self, path: Path, travel: float, *, ground: Ground = level, **pose: object) -> None:
+        """Walk along path(distance) -> (position, heading) with planted hooves."""
+        scale = self.root.scale.x
+        at, heading = path(travel)
+        self.root.location = (at.x, at.y, ground(at.x, at.y))
+        self.root.rotation_euler = (0, 0, heading)
+        home = (Matrix.Translation(self.root.location) @ Matrix.Rotation(heading, 4, "Z") @ Matrix.Scale(scale, 4)).inverted()
+
+        def small(distance: float) -> tuple[Vector, float]:
+            spot, turn = path(distance*scale)
+            return spot/scale, turn
+
+        steps = {}
+        for leg in self.legs:
+            step = footfall(leg, WALK, small, travel/scale, lambda x, y: ground(x*scale, y*scale)/scale)
+            steps[leg.name] = Step(home @ (step.toe*scale), step.tip, step.planted)
+        beat = 2*pi*travel/(WALK.stride*scale)
+        neck = (0., .045*cos(2*beat))
+        self.pose(**({"neck": neck, "steps": steps, "sway": sin(beat)} | pose))  # type: ignore[arg-type]

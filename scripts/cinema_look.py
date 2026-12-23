@@ -321,10 +321,11 @@ def lens(*, vignette: float = .22, bloom: float = .035, dispersion: float = .002
         picture = n.new("CompositorNodeLensdist", Image=picture, Distortion=distortion,
                         Dispersion=dispersion, Fit=True).outputs[0]
     if vignette:
-        axes = n.split(n.vector("SUBTRACT", place, (.5, .5, 0)))
+        # Uniform coordinates are zero in the middle and run from -1 to 1 along the wider side.
+        axes = n.split(place)
         square = n.math("ADD", n.math("MULTIPLY", axes[0], axes[0]), n.math("MULTIPLY", axes[1], axes[1]))
-        # Corners of a 4:3 picture sit at .39 in squared uniform units.
-        fall = n.math("SUBTRACT", 1, n.math("MULTIPLY", square, vignette / .39))
+        # The corners of a 4:3 picture are 1 + .75 ** 2 from the middle, squared.
+        fall = n.math("SUBTRACT", 1, n.math("MULTIPLY", square, vignette / 1.5625))
         picture = n.mix(1, picture, n.join(fall, fall, fall), "MULTIPLY")
     n.put(tree.nodes.new("NodeGroupOutput").inputs[0], picture)
 
