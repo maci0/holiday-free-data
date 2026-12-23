@@ -124,8 +124,50 @@ def arms_stay() -> None:
         group = person.body.vertex_groups["covered"].index
         wrist = abs(person.rig.data.bones["wrist.L"].head_local.x)
         hand = [v for v in person.body.data.vertices[:13380] if abs(v.co.x) > wrist]
+        # At the waist of a sitting man the coat lies up to 8 cm further in than the trousers would.
         lost = sum(any(g.group == group and g.weight > .5 for g in v.groups) for v in hand)
         assert not lost, f"{outfit} hides {lost} points of the hands"
+
+
+def _open(point, start: float, trees) -> bool:
+    """Whether nothing lies within 30 cm in front of a point of a surface."""
+    return all(tree.ray_cast(point.co + start * point.normal, point.normal, .30)[0] is None for tree in trees)
+
+
+def coat_covers() -> None:
+    """In a coat, sitting or crouching, no leg skin shows and no gap opens where trousers were left out."""
+    person = people.person("victor")
+    clothes = wardrobe.dress(person, "trench")
+    coat, trousers = clothes["coat"], clothes["trousers"]
+
+    def covered(obj) -> np.ndarray:
+        group = obj.vertex_groups["covered"].index
+        return np.array([any(g.group == group and g.weight > .5 for g in v.groups) for v in obj.data.vertices])
+
+    gone, bare = covered(trousers.obj), ~covered(person.body)[:13380]
+    base = np.array([v.co for v in person.body.data.vertices[:13380]])
+    legs = np.flatnonzero(bare & (base[:, 2] > .25) & (base[:, 2] < 1.) & (np.abs(base[:, 0]) < .3))
+    for obj in (coat.obj, trousers.obj, person.body):
+        for modifier in obj.modifiers:
+            modifier.show_viewport = modifier.type == "ARMATURE"
+    left = trousers.tri[:trousers.shell]
+    left = left[~gone[left].any(1)]
+    for kind in ("sit", "crouch"):
+        pose(person, "sit" if kind == "sit" else "stand")
+        if kind == "crouch":
+            person.crouch((0, 0, 0), 0., .84)
+            person.update()
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        shell, legwear, skin = (obj.evaluated_get(depsgraph).data.vertices for obj in (coat.obj, trousers.obj, person.body))
+        over = BVHTree.FromPolygons([v.co[:] for v in shell], coat.tri[:coat.shell].tolist())
+        under = BVHTree.FromPolygons([v.co[:] for v in legwear], left.tolist())
+        # On the inside of the thighs the other leg is what covers.
+        trees = (over, under)
+        shown = sum(_open(skin[i], .0005, trees) for i in legs)
+        assert shown < 5, f"{kind}: {shown} points of the legs show through"
+        # In the crease of the hip the cloth faces every way, so a coat right beside it counts as well.
+        lost = sum(_open(legwear[i], -.05, trees) and over.find_nearest(legwear[i].co)[3] > .03 for i in np.flatnonzero(gone))
+        assert lost < .005 * gone.sum(), f"{kind}: a gap of {lost} points where the trousers were left out"
 
 
 def headwear() -> None:
@@ -179,6 +221,7 @@ def main() -> None:
     follow_the_pose()
     tuck_and_hem()
     layers()
+    coat_covers()
     arms_stay()
     face_hair()
     headwear()
