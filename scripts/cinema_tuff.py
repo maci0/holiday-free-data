@@ -52,6 +52,24 @@ def fbm(points: Field, scale: float, octaves: int = 5, seed: int = 0, gain: floa
     return total
 
 
+def facets(points: Field, scale: float, seed: int = 0, slope: float = .5) -> Field:
+    """Displacement of jointed rock: each cell is a block whose face tilts its own way. `slope` is that tilt."""
+    p = (points * scale + 53.1 * seed + 1000.).astype(np.float32)
+    cell = np.floor(p).astype(np.int32)
+    best, face = np.full(p.shape[:-1], 9., np.float32), np.zeros(p.shape[:-1], np.float32)
+    shake = np.random.default_rng(seed + 17).random((256, 7)).astype(np.float32)
+    for corner in range(27):
+        there = cell + (corner % 3 - 1, corner // 3 % 3 - 1, corner // 9 - 1)
+        i, j, k = np.moveaxis(there & 255, -1, 0)
+        row = shake[_ORDER[_ORDER[_ORDER[i] + j] + k]]
+        away = p - there - .1 - .8 * row[..., :3]
+        near = np.einsum("...i,...i", away, away)
+        height = np.einsum("...i,...i", away, 2 * row[..., 3:6] - 1) * slope + .55 * (row[..., 6] - .5)
+        closer = near < best
+        best, face = np.where(closer, near, best), np.where(closer, height, face)
+    return face / scale
+
+
 def _smooth(values: Field, times: int) -> Field:
     """Blur a field over the rings: closed around the figure, open up its height."""
     for _ in range(times):
@@ -68,8 +86,11 @@ def _normals(grid: Field) -> Field:
     return normal / np.maximum(1e-9, np.linalg.norm(normal, axis=-1, keepdims=True))
 
 
-def tuff(name: str = "Weathered tuff") -> Any:
-    """Lapilli tuff in object space: grey-brown ash with dark clasts, bedding, rain streaks and lichen."""
+def tuff(name: str = "Weathered tuff", tone: kit.RGB = (1., 1., 1.), *, soil: bool = True) -> Any:
+    """Lapilli tuff in object space: grey-brown ash with dark clasts, bedding, rain streaks and lichen.
+
+    `tone` multiplies the stone, below 1 for lava. `soil` darkens the lowest metre of a figure that stands at z = 0.
+    """
     if found := bpy.data.materials.get(name):
         return found
     s = kit.Shader(name)
@@ -97,6 +118,7 @@ def tuff(name: str = "Weathered tuff") -> Any:
     hollow = s.add("Attribute", out="Fac", use={"attribute_name": "hollow"})
     ash = s.mix(s.span(hollow, .05, .8, 0., .72), ash, s.mix(1., ash, (.34, .30, .25), "MULTIPLY"))
     ash = s.mix(s.span(hollow, -.05, -.7, 0., .35), ash, s.mix(1., ash, (1.35, 1.32, 1.24), "MULTIPLY"))
+    ash = s.mix(1., ash, tone, "MULTIPLY")
     # Lichen likes the weather side and the tops: pale crusts and a few ochre rosettes.
     up = s.add("SeparateXYZ", out="Z", Vector=s.add("NewGeometry", out="Normal"))
     crust = s.math("ADD", s.noise(2.6, 8., place, .7), s.math("MULTIPLY", up, .10))
@@ -106,7 +128,8 @@ def tuff(name: str = "Weathered tuff") -> Any:
     ash = s.mix(s.math("MULTIPLY", ochre, .7), ash, (.42, .215, .035))
     # Splash and soil at the foot.
     foot = s.math("ADD", xyz[2], s.math("MULTIPLY", s.noise(2.1, 5., place), .5))
-    ash = s.mix(s.span(foot, .75, .20, 0., .55), ash, (.115, .085, .055))
+    if soil:
+        ash = s.mix(s.span(foot, .75, .20, 0., .55), ash, (.115, .085, .055))
     grey = s.add("RGBToBW", Color=coarse)
     height = s.math("ADD", s.math("MULTIPLY", grey, .9), s.math("MULTIPLY", s.noise(19., 9., place, .66), .8))
     height = s.math("SUBTRACT", s.math("ADD", height, s.math("MULTIPLY", clast, .35)), s.math("MULTIPLY", pit, 1.1))
