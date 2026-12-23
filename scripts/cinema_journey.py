@@ -560,7 +560,8 @@ class Strand:
         low, high = self.reach
         count = int((high - low) * .36)
         spots = np.stack((rng.uniform(low + 15, high - 15, count), 14 + 34 * rng.random(count)**1.4), 1)
-        keep = ((np.abs(spots[:, 0] - 3) > 36) | (spots[:, 1] > 27)) & ((np.abs(spots[:, 0] - 9.5) > 7) | (spots[:, 1] > 30))
+        room = 36 if self.seen[0] < self.seen[1] else 0     # for the large palms, where there are any
+        keep = ((np.abs(spots[:, 0] - 3) > room) | (spots[:, 1] > 27)) & ((np.abs(spots[:, 0] - 9.5) > 7) | (spots[:, 1] > 30))
         garden.palms(spots[keep], (7.5, 12.5), detail="far", variants=6)
         for x in np.arange(-62, 74, 3.1):
             x = float(x + rng.uniform(-1.2, 1.2))
@@ -780,7 +781,7 @@ def abende(seconds: float) -> Pose:
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
     lens()
-    strand = Strand(day, reach=(-420., 250.), seed=12)
+    strand = Strand(day, reach=(-420., 250.), seed=12, seen=(0., 0.))  # the palms only streak past behind the cockpit
     plane = craft.monoplane()
     crew = Aviator(plane)
     cam = camera(37, 5.6)
