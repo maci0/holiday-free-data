@@ -264,8 +264,8 @@ def abpleite() -> Pose:
     garden.palm(shore.at(2.35, 2.1), 8.2, lean=1.3, turn=radians(35))
     garden.palm(shore.at(3.75, 3.0), 9.6, lean=1.1, turn=radians(20))
     garden.scatter("tuft", garden.spread((3.3, 2.2), (3.2, 2.6), 46, patchy=.6), size=(.5, 1.1))
-    garden.island((330, 1150, 0), radius=190, peak=52, seed=2)
-    garden.island((-560, 2100, 0), radius=290, peak=78, seed=5)
+    garden.island((330, 1150, 0), radius=190, peak=52, seed=2, veil=8000)
+    garden.island((-560, 2100, 0), radius=290, peak=78, seed=5, veil=8000)
     garden.litter((.6, .4), (9, 6), leaves=.5, shells=.7, stones=.8, clear=[(0, 0, .5)])
 
     man = people.person("dario", eyes="brown", brow="bushy", pupil=.0014)

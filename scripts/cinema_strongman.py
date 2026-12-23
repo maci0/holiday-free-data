@@ -185,8 +185,8 @@ def ableute() -> Pose:
     garden.palm(shore.at(3.75, 1.7), 7.1, lean=1.2, turn=radians(140))
     garden.scatter("tuft", garden.spread((4.2, 1.5), (2.2, 1.8), 34, patchy=.5, clear=[(3.55, 1.5, .25)]), size=(.5, 1.1))
     garden.bush(shore.at(4.9, 1.2), .6, blooms=26)
-    garden.island((330, 760, 0), radius=140, peak=58, seed=4)
-    garden.island((-560, 1100, 0), radius=170, peak=48, seed=7)
+    garden.island((330, 760, 0), radius=140, peak=58, seed=4, veil=8000)
+    garden.island((-560, 1100, 0), radius=170, peak=48, seed=7, veil=8000)
     garden.litter((.2, -.6), (9, 5), leaves=.4, shells=.7, stones=.8, clear=[(-.62, -.25, .5), (.95, -.1, .5), (-1.2, -1.45, 1.1)])
 
     sun_shade, chair = shore.at(-2.75, .75), shore.at(-2.35, .35)
