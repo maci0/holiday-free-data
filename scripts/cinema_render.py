@@ -2,10 +2,15 @@
 
 import argparse
 import importlib
+import resource
 import sys
+import time
+from collections.abc import Callable
 from pathlib import Path
+from zlib import crc32
 
 import bpy
+import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cinema_shots import TAKES, count, rate
@@ -37,19 +42,64 @@ STILL = {"aboeko": .65, "abcamper": .17, "ableute": .55, "flyby": .41, "crossing
          "spreng": .84, "stink": .89, "tuschel": .32, "ratten": .9, "abfries": .93, "abrente": .68}
 
 
+class Shutter:
+    """Pose the take whenever Blender changes the frame, including both ends of the open shutter.
+
+    Cycles steps the scene through the shutter while it exports a frame. Posing from the frame handler
+    makes every kind of motion available to it, needs no keys, and leaves nothing behind for the next
+    frame, so frames can render in any order.
+    """
+
+    def __init__(self, scene: bpy.types.Scene, pose: Callable[[float], object], steps: int) -> None:
+        self.scene, self.pose, self.steps = scene, pose, steps
+        self.seen: dict[str, tuple[int, int]] = {}
+        bpy.app.handlers.frame_change_pre.append(self.follow)
+
+    def follow(self, scene: bpy.types.Scene, *_: object) -> None:
+        self.pose(min(1., max(0., (scene.frame_current_final - 1) / self.steps)))
+
+    def expose(self, number: int) -> None:
+        """Bring the scene to a frame, and let Cycles know which meshes the pose reshapes."""
+        # At shutter open Blender counts the previous frame, so a pose that keeps state reads this instead.
+        self.scene["film_frame"] = number
+        self.scene.frame_set(number + 1)
+        if not self.scene.render.use_motion_blur:
+            return
+        half = self.scene.render.motion_blur_shutter / 2
+        self.seen.clear()
+        for offset in (-half, half):
+            self.pose(min(1., max(0., (number + offset) / self.steps)))
+            self.mark()
+        self.scene.frame_set(number + 1)
+
+    def mark(self) -> None:
+        """Cycles only blurs a mesh that has a deforming modifier, not one whose vertices were rewritten."""
+        for obj in self.scene.objects:
+            if obj.type != "MESH" or obj.hide_render or "Shutter" in obj.modifiers or obj.data.shape_keys:
+                continue
+            count = len(obj.data.vertices)
+            points = np.empty(count * 3, np.float32)
+            obj.data.vertices.foreach_get("co", points)
+            shape = count, crc32(points)
+            before = self.seen.setdefault(obj.name, shape)
+            if before[0] == count and before != shape:
+                still = obj.modifiers.new("Shutter", "SIMPLE_DEFORM")
+                still.deform_method, still.angle = "TWIST", 0
+
+
 def render() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("take", choices=sorted(TAKES))
     parser.add_argument("output", type=Path)
     parser.add_argument("--device", default="CPU", choices=("CPU", "HIP", "CUDA", "OPTIX", "METAL", "ONEAPI"))
     parser.add_argument("--gpu", default="", help="Use devices whose names contain this text")
-    parser.add_argument("--samples", type=int, default=128, help="Sample ceiling for adaptive sampling")
+    parser.add_argument("--samples", type=int, default=0, help="Override the take's sample ceiling")
     parser.add_argument("--frames", default="", help="Comma-separated frame numbers, or still, to render")
     parser.add_argument("--width", type=int, default=1152)
     parser.add_argument("--proof", action="store_true", help="Render the first, middle and last frames only")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
-    if args.width % 8 or args.width <= 0 or args.samples <= 0:
-        parser.error("Use a positive multiple of eight for width and a positive sample count")
+    if args.width % 8 or args.width <= 0 or args.samples < 0:
+        parser.error("Use a positive multiple of eight for width and no negative sample count")
 
     name = args.take
     path = args.output.resolve()
@@ -66,10 +116,14 @@ def render() -> None:
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.color_depth = "8"
     scene.render.image_settings.compression = 0
+    scene.render.use_motion_blur = True
+    scene.render.motion_blur_shutter = .5
     cycles = scene.cycles
+    # One noise pattern for every frame keeps still parts of the picture still after denoising.
+    cycles.seed = 0
     cycles.use_adaptive_sampling = True
     cycles.adaptive_threshold = .02
-    cycles.samples = args.samples
+    cycles.samples = 128
     cycles.max_bounces = 10
     cycles.diffuse_bounces = 4
     cycles.glossy_bounces = 4
@@ -92,8 +146,11 @@ def render() -> None:
         cycles.denoising_use_gpu = args.device in {"CUDA", "OPTIX"}
 
     module = next(key for key, names in SETS.items() if name in names)
-    pose = importlib.import_module(f"cinema_{module}").setup(name)
     steps = count(name) - 1
+    # setup() may change any of the settings above for its own take.
+    shutter = Shutter(scene, importlib.import_module(f"cinema_{module}").setup(name), steps)
+    if args.samples:
+        cycles.samples = args.samples
     if args.frames:
         frames = args.frames.split(",")
     elif args.proof:
@@ -109,13 +166,17 @@ def render() -> None:
         if not 0 <= number <= steps:
             parser.error(f"Frame {number} is outside the take")
         scene.render.resolution_percentage = 200 if still else 100
-        scene.frame_set(number + 1)
-        pose(STILL.get(name, .5) if still else number / steps)
+        started = time.monotonic()
+        shutter.expose(number)
+        posed = time.monotonic()
         # An interrupted write must not pass for a finished frame.
         partial = path / f"partial-{frame}.png"
         scene.render.filepath = str(partial)
         bpy.ops.render.render(write_still=True)
         partial.replace(target)
+        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
+        print(f"Frame {frame}: pose {posed - started:.1f} s, render {time.monotonic() - posed:.1f} s, "
+              f"peak {peak:.0f} MB", flush=True)
 
 
 if __name__ == "__main__":
