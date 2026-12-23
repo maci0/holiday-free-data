@@ -13,7 +13,7 @@ unpacked sources below. The bake reads data files only and contains no source fr
 | `masks.jpg` | MPFB 2.0.18 region masks for lips, nails and ears | MakeHuman team | https://github.com/makehumancommunity/mpfb2 | CC0 1.0 |
 | `skin_*`, `relief_*` for young, middleage and old | MakeHuman system assets skins | MakeHuman team | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html | CC0 |
 | `*_onlytheghosts_middle_aged_eurasian_female`, `*_callharvey3d_midtoned_female` | Skins 01 | OnlyTheGhosts, callharvey3d | https://static.makehumancommunity.org/assets/assetpacks/skins01.html | CC0 |
-| `*_onlytheghosts_old_eurasian_male` | Skins 02 | OnlyTheGhosts | https://static.makehumancommunity.org/assets/assetpacks/skins02.html | CC0 |
+| `*_onlytheghosts_old_eurasian_male`, `*_toigo_light_skin_male_freckles` | Skins 02 | OnlyTheGhosts, MargaretToigo | https://static.makehumancommunity.org/assets/assetpacks/skins02.html | CC0 |
 
-`relief_*` is the fine detail of the matching skin image, used as a height map. The people are invented mixes of the
+Areas that clothes always cover are painted over with the surrounding skin. `relief_*` is the fine detail of the matching skin image, used as a height map. The people are invented mixes of the
 source shapes and depict nobody.
