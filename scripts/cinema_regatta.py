@@ -4,7 +4,7 @@ Riders sail toward +x with the wind over their starboard side, so they hang out 
 rides the water is worked out once in setup() and read back by time, so frames may render in any order.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from itertools import pairwise
 from math import atan2, pi, radians, sin, tau
 from random import Random
@@ -67,7 +67,7 @@ class Racer:
         if near:
             harness(self.sailor, trim=suit)
         # Full hair is up to 830,000 points and half a gigabyte, for heads of forty pixels.
-        hair(self.sailor, *style, cheap=not near, strands=.3 if near else .7)
+        hair(self.sailor, *style, cheap=not near, strands=.3 if near else .45)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
                            name=f"Spray {name}")
@@ -357,6 +357,22 @@ def _thin(kit: bpy.types.Collection, share: float) -> None:
                 bpy.data.meshes.remove(full)
 
 
+def _images(tree: bpy.types.NodeTree | None) -> Iterator[bpy.types.Image]:
+    for node in tree.nodes if tree else ():
+        if node.type == "TEX_IMAGE" and node.image:
+            yield node.image
+        elif node.type == "GROUP":
+            yield from _images(node.node_tree)
+
+
+def _shrink_textures(near: bpy.types.Object, side: int = 512) -> None:
+    """Scale down the 2K textures that `near` does not use. They take 16 MB each, for huts and people of forty pixels."""
+    kept = {image for slot in near.material_slots if slot.material for image in _images(slot.material.node_tree)}
+    for image in bpy.data.images:
+        if image.source == "FILE" and not image.is_float and image not in kept and min(image.size) >= 2048:
+            image.scale(side, side)
+
+
 def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], ground: float) -> None:
     """Beach houses under palms along the top of the beach."""
     kinds = [bungalow(seed=k, roof=roof, wall=wall, near=False) for k, (roof, wall) in enumerate(
@@ -434,6 +450,7 @@ def _championship() -> Callable[[float], None]:
     garden = Garden(seed=21, wind=7.5, heading=atan2(WIND[1], WIND[0]))
     _coast(garden, (-330, shore), (360, shore), 9000, (.21, .23, .28), depth=190, height=40, beach=17, palms=80)
     _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
+    _shrink_textures(racers[0].sailor.body)
 
     def pose(q: float) -> None:
         now = q * seconds
