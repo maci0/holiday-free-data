@@ -47,7 +47,7 @@ _TILE: dict[str, tuple[float, bool]] = {
     "herringbone_parquet": (3.4, False), "painted_plaster_wall": (2., False), "velour_velvet": (.28, False),
     "rough_linen": (.27, False), "dirty_carpet": (.6, False), "brown_leather": (.4, False),
     "quatrefoil_jacquard_fabric": (.28, False), "rock_boulder_dry": (1.8, False),
-    "worn_rock_natural_01": (2., False), "rock_face_03": (2.7, False),
+    "worn_rock_natural_01": (2., False),
     "Marble006": (1.6, False), "Marble009": (1.6, False), "Marble014": (1.6, False),
 }
 

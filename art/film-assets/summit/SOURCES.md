@@ -1,8 +1,12 @@
 # Interiors assets
 
-Every file here is CC0 1.0. Models and surfaces were downloaded on 2026-12-23 and checked against the published md5 or
-archive. Poly Haven states the licence on each asset page and at https://polyhaven.com/license, ambientCG at
-https://docs.ambientcg.com/license/.
+Every file here is CC0 1.0, released by its publisher. Poly Haven states the licence on each asset page and at
+https://polyhaven.com/license, ambientCG at https://docs.ambientcg.com/license/.
+
+Downloaded on 2026-12-23. Poly Haven files matched the md5 sums its API publishes. The ambientCG archives come without a
+checksum. The licence text inside the downloads was read on the same day: the USD file in each of the five ambientCG
+archives says "CC0 1.0 Public Domain Dedication", the Poly Haven glTF and image files carry no licence text, and nothing
+contradicts the pages.
 
 Processing: models were joined per part, reduced to the face count the films need, given an origin at the middle of
 their base, and saved as compressed Blender collections with 512 to 1024 px textures packed. Surfaces were resized to
@@ -17,9 +21,7 @@ their base, and saved as compressed Blender collections with 512 to 1024 px text
 | `models/ClassicConsole_01.blend` | Classic Console 01 | Kirill Sannikov | https://polyhaven.com/a/ClassicConsole_01 |
 | `models/GreenChair_01.blend` | Green Chair 01 | Kirill Sannikov | https://polyhaven.com/a/GreenChair_01 |
 | `models/antique_ceramic_vase_01.blend` | Antique Ceramic Vase 01 | James Ray Cock | https://polyhaven.com/a/antique_ceramic_vase_01 |
-| `models/bananas.blend` | Bananas | Alexander Shulha | https://polyhaven.com/a/bananas |
 | `models/book_encyclopedia_set_01.blend` | Book Encyclopedia Set 01 | John Malcolm | https://polyhaven.com/a/book_encyclopedia_set_01 |
-| `models/brass_candleholders.blend` | Brass Candleholders | Tina | https://polyhaven.com/a/brass_candleholders |
 | `models/brass_goblets.blend` | Brass Goblets | Tina | https://polyhaven.com/a/brass_goblets |
 | `models/brass_vase_03.blend` | Brass Vase 03 | Rico Cilliers | https://polyhaven.com/a/brass_vase_03 |
 | `models/ceramic_vase_01.blend` | Ceramic Vase 01 | James Ray Cock | https://polyhaven.com/a/ceramic_vase_01 |
@@ -30,10 +32,7 @@ their base, and saved as compressed Blender collections with 512 to 1024 px text
 | `models/fancy_picture_frame_01.blend` | Fancy Picture Frame 01 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fancy_picture_frame_01 |
 | `models/fancy_picture_frame_02.blend` | Fancy Picture Frame 02 | Rob Tuytel, Rico Cilliers | https://polyhaven.com/a/fancy_picture_frame_02 |
 | `models/food_apple_01.blend` | Food Apple 01 | Oliver Harries | https://polyhaven.com/a/food_apple_01 |
-| `models/food_lime_01.blend` | Food Lime 01 | Oliver Harries | https://polyhaven.com/a/food_lime_01 |
-| `models/food_pears_asian_01.blend` | Pears Asian 01 | Amal Kumar | https://polyhaven.com/a/food_pears_asian_01 |
 | `models/hanging_picture_frame_03.blend` | Hanging Picture Frame 03 | James Ray Cock | https://polyhaven.com/a/hanging_picture_frame_03 |
-| `models/jug_01.blend` | Jug 01 | Kuutti Siitonen | https://polyhaven.com/a/jug_01 |
 | `models/lemon.blend` | Lemon | Kuutti Siitonen | https://polyhaven.com/a/lemon |
 | `models/mantel_clock_01.blend` | Mantel Clock 01 | Yann Kervran, Rico Cilliers | https://polyhaven.com/a/mantel_clock_01 |
 | `models/metal_office_desk.blend` | Metal Office Desk | Ulan Cabanilla | https://polyhaven.com/a/metal_office_desk |
@@ -43,7 +42,6 @@ their base, and saved as compressed Blender collections with 512 to 1024 px text
 | `models/round_spectacles.blend` | Round Spectacles | Sean Buckley | https://polyhaven.com/a/round_spectacles |
 | `models/round_wooden_table_01.blend` | Round Wooden Table 01 | Ulan Cabanilla | https://polyhaven.com/a/round_wooden_table_01 |
 | `models/side_table_tall_01.blend` | Side Table Tall 01 | James Ray Cock | https://polyhaven.com/a/side_table_tall_01 |
-| `models/sofa_02.blend` | Sofa 02 | Kirill Sannikov | https://polyhaven.com/a/sofa_02 |
 | `models/stationery_supplies.blend` | Stationery Supplies | Mateusz Sadek | https://polyhaven.com/a/stationery_supplies |
 | `models/strawberry_chocolate_cake.blend` | Strawberry Chocolate Cake | Kuutti Siitonen | https://polyhaven.com/a/strawberry_chocolate_cake |
 | `models/tea_set_01.blend` | Tea Set 01 | James Ray Cock, Rico Cilliers, Jurita Burger | https://polyhaven.com/a/tea_set_01 |
@@ -66,7 +64,6 @@ their base, and saved as compressed Blender collections with 512 to 1024 px text
 | `textures/painted_plaster_wall_*.jpg` | Painted Plaster Wall | Amal Kumar | https://polyhaven.com/a/painted_plaster_wall |
 | `textures/quatrefoil_jacquard_fabric_*.jpg` | Quatrefoil Jacquard Fabric | colormass, Rico Cilliers | https://polyhaven.com/a/quatrefoil_jacquard_fabric |
 | `textures/rock_boulder_dry_*.jpg` | Rock Boulder Dry | Dimitrios Savva, Rico Cilliers | https://polyhaven.com/a/rock_boulder_dry |
-| `textures/rock_face_03_*.jpg` | Rock Face 03 | Dario Barresi, Rico Cilliers | https://polyhaven.com/a/rock_face_03 |
 | `textures/rosewood_veneer1_*.jpg` | Rosewood Veneer1 | Jenelle van Heerden | https://polyhaven.com/a/rosewood_veneer1 |
 | `textures/rough_linen_*.jpg` | Rough Linen | colormass, Rico Cilliers | https://polyhaven.com/a/rough_linen |
 | `textures/teak_veneer_*.jpg` | Teak Veneer | Jenelle van Heerden | https://polyhaven.com/a/teak_veneer |

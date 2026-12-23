@@ -19,8 +19,8 @@ from mathutils import Matrix, Vector
 
 SECONDS = duration("abking") - 1 / frame_rate("abking", "FILMHI")
 Field = np.ndarray
-# Heights are measured from the summit. The village lies 13 m below it, the sea 17 m.
-VILLAGE, SEA = -13., -17.
+# Heights are measured from the summit. The village lies 18 m below it, the sea 22 m.
+VILLAGE, SEA = -18., -22.
 FACING = people.facing(-.12, -1)
 
 
@@ -71,7 +71,7 @@ def crag() -> Any:
     s = np.linspace(0, 1, down)[:, None]
     cap = np.clip(s / .11, 0, 1)
     fall = np.clip((s - .11) / .89, 0, 1)
-    depth = 14.5 * fall ** 1.25
+    depth = 19.5 * fall ** 1.3
     circle = np.stack([np.cos(a) * np.ones_like(s), np.sin(a) * np.ones_like(s), np.zeros_like(s * a)], -1)
     buttress = 1 + .30 * noise3(circle * 1. + np.array([0, 0, 1.]) * depth[..., None] * .05, 1.1, 3) + .10 * noise3(circle * 1. + np.array([0, 0, .4]) * depth[..., None] * .1, 3.1, 8)
     rim = 1.02 * (1 + .16 * noise3(circle, 1.3, 21))
@@ -174,7 +174,7 @@ def _village(garden: Garden, z: Any) -> None:
         place(house, (x, y, z(x, y) - .12), turn)
         clear.append((x, y, 5.2))
     place(hotel(7, 5, seed=4, wall=(.72, .69, .62), near=False), (-46., 40., z(-46., 40.) - .1), .95)
-    clear += [(-46., 46., 17.), (-38, 50, 12.), (0, 0, 10.)]
+    clear += [(-46., 46., 17.), (-38, 50, 12.), (0, 0, 12.)]
     place(pier(26., 2.2, seed=3, below=5.), (18.5, 78.2, SEA + 1.1), 0.)
     keep = garden.spread((8, 26), (128, 104), 420, clear=clear, gap=3.4)
     a = coast(keep[:, 0], keep[:, 1])
@@ -186,11 +186,11 @@ def _village(garden: Garden, z: Any) -> None:
     near = np.hypot(shore[:, 0], shore[:, 1]) < 34
     garden.palms(shore[near], (7., 11.), detail="far", variants=4)
     garden.palms(shore[~near], (7., 11.), detail="far", variants=3)
-    garden.scatter(aerial_trees(8, seed=6), inland[far_off], size=(.5, .8), follow=.1)
+    garden.scatter(aerial_trees(8, seed=6), inland[far_off][::2], size=(.45, .7), follow=.1)
     garden.palms(inland[~far_off][::3], (6.5, 9.5), detail="far", variants=3)
     for x, y, h, kind in ((-12.5, 17.5, 6., "almond"), (19.5, 15., 6.5, "almond"), (3.5, 29.5, 6., "flametree"), (-24., 22., 7., "rosewood")):
         garden.tree((x, y, z(x, y)), kind, height=h, detail="far")
-    garden.meadow((0, 3), (38, 36), height=.16, coarse=True, clear=[(0, 1.5, 5.6), *clear[:3]])
+    garden.meadow((0, 3), (38, 36), height=.16, coarse=True, clear=[(.8, 2., 8.2), *clear[:3]])
     garden.scatter("seagrape", garden.spread((8, 26), (120, 96), 300, clear=clear, patchy=.5), size=(1.1, 2.4))
     for x, y, r, flower in ((8.6, 12.4, 1.3, "bougainvillea"), (-6.6, 20.4, 1.2, "hibiscus"), (1.0, 19.6, 1.0, "plumeria"), (19., 22.6, 1.4, "bougainvillea"),
                             (-10.4, 9.2, 1.5, "hibiscus"), (9.8, -6.4, 1.4, "plumeria"), (-8.6, -8.2, 1.6, "hibiscus"), (2.4, -11.6, 1.3, "bougainvillea")):
@@ -212,7 +212,7 @@ def abking() -> Any:
     surface = crag()
     rng = np.random.default_rng(9)
     for k in range(34):
-        a, r = rng.uniform(0, tau), rng.uniform(6.4, 11.5)
+        a, r = rng.uniform(0, tau), rng.uniform(8.2, 13.5)
         x, y = r * cos(a) + .7, r * sin(a) + 1.4
         garden.rock(("crag", "boulder", "slab")[k % 3], (x, y, z(x, y)), size=float(rng.uniform(.7, 2.9)), sink=.3, value=.62, tilt=(float(rng.uniform(-.3, .3)), .1))
     # Tufts and small succulents hold on where dust collects: ledges that face up.
