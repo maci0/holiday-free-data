@@ -1,9 +1,15 @@
 """The sun going down and the sky it leaves, first and last shots of the evening opening."""
 
 from collections.abc import Callable
-from math import cos, pi, radians, sin, tau
+from math import cos, exp, pi, radians, sin, tau
+from random import Random
+from typing import Any
 
 import bpy
+import numpy as np
+from cinema_flora import Garden
+from cinema_look import lens
+from cinema_orbit import Lettering, lettering
 from cinema_shore import OCEAN, dusk_sky, open_sea
 from cinema_shots import TAKES
 from mathutils import Vector
@@ -53,25 +59,73 @@ def _sunset() -> Callable[[float], None]:
 
 
 def _afterglow() -> Callable[[float], None]:
+    """The camera climbs from the last light on the sea to the title sign on the dune as its lamps warm up."""
     seconds = TAKES["afterglow"][1]
     dusk_sky(-.012, pi / 2, warmth=.35)
     camera = _camera(44)
-    sea = open_sea(4.2, -pi / 2 - .38, swell=.8, swell_heading=-pi / 2 + .3, water=OCEAN, seed=5, foam=0)
+    sea = open_sea(4.2, -pi / 2 - .38, swell=.7, swell_heading=-pi / 2 + .3, water=OCEAN, seed=5, foam=0)
+    sign = lettering(9.2, "shore", mount=True, clearance=.32)
+    sign.root.location = 0, 17, 3.2
+    lamps = _sign_lamps(sign)
+    garden = Garden(seed=12, wind=3.5, heading=.6)
+    garden.ground((60, 26), _dune, "sand", center=(0, 21), focus=1.)
+    rng = Random(4)
+    blades = [(x, y, float(_dune(x, y))) for x, y in ((rng.uniform(-14, 14), rng.uniform(13, 26)) for _ in range(150))]
+    garden.scatter("dune", blades, size=(.6, 1.3))
+    scene = bpy.context.scene
 
     def pose(q: float) -> None:
         now = q * seconds
-        ease = q * q * (3 - 2 * q)
-        _look(camera, (0, 0, 4), 4, 7 + 9 * ease, 0)
-        bpy.context.scene.view_settings.exposure = -.5 + .75 * ease
+        # The letters have to stand complete 1.8 s in, where the poster frame is taken.
+        climb = min(1., now / 1.65)
+        climb = climb * climb * climb * (climb * (6 * climb - 15) + 10)
+        pan, tilt, roll = _sway(now, .05)
+        _look(camera, (.9 - .5 * climb - .35 * q, -.6 + 1.1 * q, 4.2), -1.2 + 1.2 * climb + pan,
+              3.2 + 9.4 * climb + .5 * q + tilt, roll)
+        for index, lamp in enumerate(lamps):
+            lamp.data.energy = lamp["watts"] * _strike(now - .55 - .11 * index)
+        scene.view_settings.exposure = -.75 - .25 * q
+        garden.sway(now)
         sea.pose(now)
 
     return pose
+
+
+def _dune(x: Any, y: Any) -> Any:
+    """Low sand ridge under the sign that falls away toward the water."""
+    crest = 1.7 + .35 * np.sin(x * .23 + .8) + .22 * np.sin(x * .61 + y * .3)
+    return crest * np.exp(-((y - 18.5) / 5.5)**2) - .9 * np.clip((y - 24) / 10, 0, 1) - .4
+
+
+def _strike(age: float) -> float:
+    """A filament comes up in a third of a second, with one dip as the supply sags."""
+    if age <= 0:
+        return 0.
+    return (1 - exp(-age / .13)) * (1 - .35 * exp(-((age - .24) / .05)**2))
+
+
+def _sign_lamps(sign: Lettering) -> list[bpy.types.Object]:
+    """Three hooded floodlights on the ground in front of the sign."""
+    lamps = []
+    for x in (-3.1, 0, 3.1):
+        data = bpy.data.lights.new("Sign floodlight", "SPOT")
+        data.shadow_soft_size, data.spot_size, data.spot_blend = .11, 1.9, .6
+        data.color = 1, .66, .34
+        lamp = bpy.data.objects.new(data.name, data)
+        bpy.context.scene.collection.objects.link(lamp)
+        lamp.location = sign.root.location + Vector((x, -4.6, .1))
+        aim = sign.root.location + Vector((x * .92, 0, 5.4))
+        lamp.rotation_euler = (aim - lamp.location).to_track_quat("-Z", "Y").to_euler()
+        lamp["watts"] = 520.
+        lamps.append(lamp)
+    return lamps
 
 
 def setup(name: str) -> Callable[[float], None]:
     scene = bpy.context.scene
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
+    lens()
     if name == "sunset":
         return _sunset()
     if name == "afterglow":
