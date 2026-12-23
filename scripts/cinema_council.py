@@ -476,7 +476,7 @@ def council() -> Any:
         t = q * SECONDS
         travel, up = ease(-.05, 1.05, q), ease(.44, .62, q)
         # The iris opens as the bright sand leaves the picture.
-        grade(exposure=.32 + .28 * up)
+        grade(exposure=.36 + .27 * up)
         aim(cam, (-.05 - .62 * travel, -4.65 + .42 * travel, 1.66 - .06 * travel), (-.18 - .42 * travel, .25, 1.02 + .70 * up),
             focus=Vector((-.8, -.35 - .5 * up, 1.2)))
         garden.sway(t)
