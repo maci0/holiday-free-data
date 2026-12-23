@@ -2,6 +2,7 @@
 
 from collections.abc import Callable
 from math import atan2, cos, exp, pi, radians, sin, tau
+from random import Random
 from typing import Any
 
 import bpy
@@ -247,13 +248,19 @@ def setup(name: str) -> Callable[[float], None]:
     house.rotation_euler.z = .12
     for x, y, tall in ((-6, 149, 8.5), (-2.5, 151, 10), (2, 148, 7.5), (15, 150, 9), (19, 151, 7), (-52, 151, 9)):
         garden.palm((x, y, top(x, y) - .2), tall, detail="far")
-    # Wind-cut scrub breaks the line of the cliff top.
-    for k in range(27):
-        x = -84 + 4.4 * k + 1.5 * sin(5.1 * k)
+    # Wind-cut scrub in low overlapping clumps, with rock showing between them, breaks the line of the cliff top.
+    chance = Random(18)
+    for _ in range(64):
+        x = chance.uniform(-86, 35)
         edge = next((y for y in range(124, 153) if top(x, y) > 10.5), 0)
-        if edge and abs(x - TOWER.x) > 5:
-            y = edge + 1.2 + 1.5 * abs(sin(2.3 * k))
-            garden.bush((x, y, top(x, y) - .15), 1.0 + .8 * abs(sin(1.7 * k)), .7 + .9 * abs(sin(3.1 * k)), flower=None, leaf="seagrape", value=.8)
+        if not edge or abs(x - TOWER.x) < 4.5:
+            continue
+        y = edge + chance.uniform(.6, 4.5)
+        if chance.random() < .22:
+            garden.rock("crag", (x, y, top(x, y) - .1), chance.uniform(1.4, 4.2), sink=.42, value=.7)
+            continue
+        wide = chance.uniform(.5, 1.5)
+        garden.bush((x, y, top(x, y) - .35), wide, wide * chance.uniform(.45, .95), flower=None, leaf=chance.choice(("seagrape", "ficus", "ficus")), value=.75)
     garden.jungle((-150, 172), (22, 176), depth=120, height=27, beach=2, palms=9, seed=4)
     garden.island((420, 2600, -1), 300, 120, palms=0, veil=0)
     eye = camera(42, 5.6, gate="full")

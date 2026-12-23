@@ -63,7 +63,7 @@ def telescope(name: str) -> Callable[[float], None]:
             # Pull back from the limb prominences to the whole disc.
             p = smoothstep(q)
             frame(1.62 * (2.95 / 1.62) ** p, .34 * (1 - p), .74 * (1 - p) ** 1.2)
-            sun.set("Disc_Gain", 1.)
+            sun.set("Disc_Gain", .85)
         elif name == "eclipse":
             frame(2.95 + .10 * q, 0, 0)
             sun.set("Moon", (2.12 - 2.035 * q, 0, .34 - .335 * q))
@@ -74,15 +74,17 @@ def telescope(name: str) -> Callable[[float], None]:
         # Second contact on the left limb, then third contact on the right from the flare cue.
         sun.set("Alpha", 0.)
         sun.set("Moon_Size", 1.028)
-        x = .0295 - .0595 * q + .0022 * (1 - smoothstep(q / .09))
+        # The moon covers the sun while x stays within .028, which is from q .02 to .80, when the flare cue sounds.
+        x = .0295 - .0719 * q + .0040 * (1 - smoothstep(q / .06))
         sun.set("Moon", (x, 0, .004 - .008 * q))
+        sun.set("Flare", 1.)
         settled = smoothstep(q / .22)
         burst = smoothstep((q - .80) / .20)
         sun.set("Disc_Gain", 30.)
         sun.set("Corona_Gain", .55 + .45 * settled)
         # Earthlight, and early on the light the air scatters across the moon.
         sun.set("Earthshine", .008 + .020 * settled * (1 - burst))
-        glare.inputs["Strength"].default_value = .30 + .45 * (1 - smoothstep(q / .10)) + .45 * burst
+        glare.inputs["Strength"].default_value = .30
         frame(4.9 + .7 * q, 0, 0)
 
     glare.inputs["Strength"].default_value = .10

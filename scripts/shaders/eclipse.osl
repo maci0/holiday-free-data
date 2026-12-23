@@ -148,6 +148,7 @@ shader eclipse(
     point Moon = point(9, 0, 0),
     float Moon_Size = 1.02,
     float Earthshine = 0,
+    float Flare = 0,
     output color Color = 0)
 {
     int seen = raytype("camera");
@@ -209,6 +210,13 @@ shader eclipse(
         float seas = smoothstep(0.40, 0.60, 0.7 * (float)noise("uperlin", point(m) * 2.3 + vector(4, 1, 2)) + 0.3 * (float)noise("uperlin", point(m) * 8));
         float rough = (float)noise("uperlin", point(m) * 22) * 0.5 + (float)noise("uperlin", point(m) * 60) * 0.5;
         light += (1 - open) * Earthshine * (0.55 + 0.45 * mu) * mix(0.5, 1, seas) * (0.75 + 0.5 * rough) * color(.80, .90, 1);
+    }
+    /* The last or first bead of sunlight overwhelms the film and spreads round itself: the diamond ring. */
+    float shift = sqrt(Moon[0] * Moon[0] + Moon[2] * Moon[2]), bare = shift + 1 - Moon_Size;
+    if (Flare > 0 && bare > -0.0008) {
+        float bx = x + Moon[0] / shift, bz = z + Moon[2] / shift, off = sqrt(bx * bx + bz * bz);
+        float size = smoothstep(-0.0008, 0.009, bare), core = off / (0.030 + 0.055 * size);
+        light += Flare * size * color(1, .955, .87) * (9 * exp(-core * core) + 0.85 / pow(1 + pow(off / 0.085, 2), 1.25));
     }
     Color = light;
 }
