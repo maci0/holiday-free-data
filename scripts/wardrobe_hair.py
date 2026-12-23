@@ -40,6 +40,7 @@ class Style:
     tail: float = 0.
     female: bool = False
     bald: bool = False
+    lean: float = .10  # How far neighbouring locks turn from the comb direction, in radians.
 
 
 def step(x: Array, low: float, high: float) -> Array:
@@ -98,7 +99,8 @@ STYLES: dict[str, Style] = {
     "swept": Style(lambda p, z, x: _sides(p, z, .085, .034, .018), _back, .46, .017, .25, .5, .0018),
     "crew": Style(lambda p, z, x: _sides(p, z, .017, .006, .004), _back, 1.3, .010, .05, .15, .0008, points=5),
     "buzz": Style(lambda p, z, x: _sides(p, z, .005, .003, .002), _back, 1.6, .004, .0, .0, .0003, points=3),
-    "messy": Style(lambda p, z, x: _sides(p, z, .062, .030, .020), _crown, .55, .018, .3, .7, .004, (.004, .045)),
+    "messy": Style(lambda p, z, x: _sides(p, z, .062, .030, .020), _crown, .55, .018, .3, .85, .002, (.004, .045),
+                   lean=.38),
     "curly": Style(lambda p, z, x: _sides(p, z, .055, .022, .012), _crown, .9, .024, .1, .75, .003, (.0065, .017),
                    points=16),
     "fringe": Style(lambda p, z, x: _sides(p, z, .040, .020, .012), _down, .25, .006, .5, .35, .0018, bald=True),
@@ -212,6 +214,17 @@ def _guides(roots: dict[str, Array], base: Array, style: Style, tree: BVHTree, r
     number, points = len(at), style.points
     comb = style.comb(phi, zn, at[:, 0])
     length = style.length(phi, zn, at[:, 0]) * rng.uniform(.86, 1.08, number)
+    if number > 20:
+        # Locks of about 15 mm each lean their own way. One smooth direction for all strands looks like fur.
+        heads = KDTree(number // 5)
+        for k, i in enumerate(rng.choice(number, number // 5, replace=False)):
+            heads.insert(Vector(at[i]), k)
+        heads.balance()
+        lock = np.array([heads.find(Vector(point))[1] for point in at])
+        turn = rng.normal(0, style.lean, number // 5)[lock][:, None]
+        flat = unit(comb - normal * (comb * normal).sum(1, keepdims=True))
+        comb = flat * np.cos(turn) + np.cross(normal, flat) * np.sin(turn)
+        length = length * (1 + rng.uniform(-1.4, .8, number // 5)[lock] * style.lean)
     chin = base[_layout()[3] > 0, 2]
     low, high = float(chin.min()), float(base[:, 2].max())
     path = np.empty((number, points, 3))
@@ -298,7 +311,7 @@ def _children(roots: dict[str, Array], guide_roots: dict[str, Array], outer: Arr
     path = roots["at"][:, None] + shape
     # Locks: strands lean towards their nearest guide, more at the tips.
     lock = guides[index[:, 0]][:, :1] + near
-    pull = style.clump * share**1.4 * rng.uniform(.3, 1.2, number)[:, None]
+    pull = style.clump * share * rng.uniform(.3, 1.2, number)[:, None]
     path += (lock - path) * np.clip(pull, 0, .93)[..., None]
     # Uneven ends, or the hair stops at one line like a bowl.
     cut = rng.uniform(.80 if style.female else .55, 1.05, number)[:, None, None]
