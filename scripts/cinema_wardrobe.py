@@ -30,6 +30,9 @@ Layers: name everything a person wears in one `dress` call, from the inside out.
 and a shirt is held inside the garment over it, in every pose. Under a waistcoat goes "shirt" or "rolled", under
 a jacket or coat "shirtfront" or "shirtfront_tie", which have no sleeves; a jacket adds the shirt cuffs itself.
 
+With "skirt" the top is always tucked in and the hips and thighs wear a dark slip, since one looks under the hem
+of someone who sits. Give `sit` a small `width` there. The skirt has no folds for squatting: do not crouch in it.
+
 Cloth far under another garment is left out in the same way as skin, so build people with their final layers.
 Skin under cloth is hidden with a Mask modifier on the body. Cheap copies for people under about 150 pixels
 tall: `dress(..., cheap=True)` and `hair(..., cheap=True)`.
@@ -45,7 +48,7 @@ import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
-from wardrobe_cloth import Colour, material
+from wardrobe_cloth import Colour, cloth, material
 from wardrobe_hair import ART, COLOURS, STYLES, beard, follow, hair
 from wardrobe_props import (
     HATS,
@@ -355,16 +358,16 @@ def _lift(rest: Array, folds: dict[str, Array], tri: Array, count: int, sleeve: 
     return clear, {pose: raised(rest + folds.get(pose, flat), below.shape(pose)) - clear for pose in {**folds, **below.folds}}
 
 
-def _press(below: Garment, over: Garment) -> list[int]:
-    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, trousers by 5 mm.
+def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
+    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, under knitwear 3 mm, trousers by 5 mm.
 
     What the outer garment hides takes over its weights and folds first, so both move as one. Trousers keep the
-    legs' motion near a coat's hem and lose it over the next 12 cm. Returns the points too far under the outer
-    garment to be seen.
+    legs' motion near a coat's hem and lose it over the next 12 cm. Nothing is pressed into the skin. Returns the
+    points too far under the outer garment to be seen.
     """
     tri = over.tri[:over.shell]
     legs = below.name in _BOTTOMS
-    gap = .005 if legs else .0015
+    gap = .005 if legs else .003 if over.name == "waistcoat" else .0015
 
     def under(points: Array, cloth: Array) -> Iterator[tuple[int, Vector, Vector, int, float]]:
         """Points beneath the outer cloth: their number, the nearest spot, its normal and face, and the height above it."""
@@ -388,9 +391,13 @@ def _press(below: Garment, over: Garment) -> list[int]:
     border = _border(over.rest, tri)
     found = {i: (near, border.find(spot)[2]) for i, spot, _, near, _ in under(below.rest, over.rest)}
     top = over.name in (*_TUCKED, "waistcoat")
-    # A coat swings away from the legs at its hem and vent. The shoulder of a waistcoat is only 9 cm wide.
-    edge = .10 if legs and not top else .022 if over.name == "waistcoat" else .035
-    unseen = [i for i, (_, depth) in found.items() if depth > edge]
+    # Coats ride up over the thighs of a man who sits or crouches, so below the hip much more of the trousers stays.
+    # The shoulder of a waistcoat is only 9 cm wide.
+    hip = float(below.rest[:, 2].max()) - .14
+    edge = .016 if over.name == "waistcoat" else .035
+    near_hip = .05 if over.name == "jacket" else .10
+    unseen = [i for i, (_, depth) in found.items()
+              if depth > (edge if top or not legs else near_hip if below.rest[i, 2] > hip else .30)]
     if not (legs and top):
         if legs:
             found = {i: (near, float(_smooth(np.array(depth), .02, .12))) for i, (near, depth) in found.items()}
@@ -411,7 +418,8 @@ def _press(below: Garment, over: Garment) -> list[int]:
             mine, near = np.array(list(found)), np.array([near for near, _ in found.values()])
             share = np.array([hold for _, hold in found.values()])
             below.bone, below.weight = _blend(below.bone, below.weight, mine, share, over.bone[near], over.weight[near])
-            for pose in {**below.folds, **over.folds}:
+            # In a pose the coat has no folds for, the trousers keep their own.
+            for pose in over.folds if legs else {**below.folds, **over.folds}:
                 fold = below.folds.get(pose, np.zeros_like(below.rest)).copy()
                 fold[mine] += ((over.shape(pose) - over.rest)[near] - fold[mine]) * share[:, None]
                 below.folds[pose] = fold
@@ -423,6 +431,11 @@ def _press(below: Garment, over: Garment) -> list[int]:
         for i, _, normal, _, out in under(points, cloth):
             if out > -gap:
                 held[i] -= np.array(normal) * (out + gap)
+                if out > gap:
+                    # At rest the legs stand apart and a coat's hem cuts through them.
+                    near, facing, _, _ = skin.find_nearest(Vector(held[i]))
+                    if (Vector(held[i]) - near).dot(facing) < .003:
+                        held[i] = near + facing * .003
         return held
 
     held = inside(below.rest, over.rest)
@@ -452,7 +465,18 @@ def _border(points: Array, tri: Array) -> KDTree:
     corner = joined.ravel()[tri]
     edges = np.sort(np.concatenate((corner[:, :2], corner[:, 1:], corner[:, [2, 0]])), 1)
     pairs, times = np.unique(edges, axis=0, return_counts=True)
-    rim = np.unique(pairs[times == 1])
+    pairs = pairs[times == 1]
+    # A gap of a few points in a seam is a flaw of the cut, not an edge: give every ring of edges one label and count.
+    label = np.arange(len(spots))
+    while True:
+        least = label[pairs].min(1)
+        lower = label.copy()
+        np.minimum.at(lower, pairs, least[:, None])
+        if (lower == label).all():
+            break
+        label = lower
+    rim = np.unique(pairs)
+    rim = rim[np.bincount(label[rim])[label[rim]] > 12]
     tree = KDTree(len(rim))
     for i in rim:
         tree.insert(Vector(spots[i] / 1e5), int(i))
@@ -480,12 +504,14 @@ def _tuck(base: Array, rest: Array, data: dict[str, Array], waist: float) -> tup
     skin = BVHTree.FromPolygons(base.tolist(), _faces()[0].tolist())
     count = int(data["shell"][0])
     shift = np.zeros_like(rest)
+    # Under the band the cloth lies flat: the band of a skirt is only a few millimetres from the skin.
+    full = _smooth(rest[:, 2], waist, waist + .025)
     for i in np.flatnonzero(share[:count] > 0):
         spot, normal, _, _ = skin.find_nearest(Vector(rest[i]))
         angle = atan2(rest[i, 0], -rest[i, 1])
         # The gathered cloth stands in small pleats of about 2 cm above the band.
         pleat = .0011 * (sin(angle * 23) + sin(angle * 37 + 1.3))
-        shift[i] = share[i] * (np.array(spot + normal * (.0045 + pleat)) - rest[i])
+        shift[i] = share[i] * (np.array(spot + normal * (.0015 + (.003 + pleat) * full[i])) - rest[i])
     moved = rest + _carry(rest, shift, count)
     tri = data["tri"].astype(np.int64)
     keep = (sleeve[tri] | (rest[tri][:, :, 2] > waist - .030)).any(1)
@@ -577,9 +603,11 @@ def dress(person, outfit: str | Iterable[str], colours: dict[str, dict[str, Colo
           cheap: bool = False, wet: float = 0., tuck: bool = False) -> dict[str, Garment]:
     """Put an outfit on a person and hide the skin it covers. Colours are per garment.
 
-    `tuck` puts shirts inside the waistband. `wet` from 0 to 1 darkens the cloth and makes it shine.
+    `tuck` puts shirts inside the waistband; with a skirt they always are, since its lap rises through a loose hem.
+    `wet` from 0 to 1 darkens the cloth and makes it shine.
     """
     names = OUTFITS.get(outfit, (outfit,)) if isinstance(outfit, str) else tuple(outfit)
+    tuck = tuck or "skirt" in names
     colours, fabrics, patterns = dict(colours or {}), dict(fabrics or {}), dict(patterns or {})
     front = next((name for name in names if name.startswith("shirtfront")), "")
     if front and "jacket" in names and not cheap:
@@ -600,17 +628,38 @@ def dress(person, outfit: str | Iterable[str], colours: dict[str, dict[str, Colo
     if not cheap:
         layers = list(made.values())
         unseen: dict[str, set[int]] = {}
+        skin = BVHTree.FromPolygons(np.asarray(person.base, float)[:13380].tolist(), _faces()[0].tolist())
         # From the outside in, so every garment is pressed by the final shape of the one over it.
         for k in range(len(layers) - 1, 0, -1):
             for below in reversed(layers[:k]):
                 loose = layers[k].name not in _FRONTS and not (tuck and layers[k].name in _TUCKED)
                 if layers[k].name != "cuffs" and (loose or below.name not in _BOTTOMS):
-                    unseen.setdefault(below.name, set()).update(_press(below, layers[k]))
+                    unseen.setdefault(below.name, set()).update(_press(below, layers[k], skin))
+        if "skirt" in made and (band := _waist(made)) is not None:
+            # A tucked tail would show from below when the lap of a seated skirt rises off the belly.
+            for name in made.keys() & _TUCKED:
+                top = made[name]
+                unseen.setdefault(name, set()).update(np.flatnonzero(~top.sleeve & (top.rest[:, 2] < band - .008)).tolist())
         for name, points in unseen.items():
             if points:
                 _hide(made[name].obj, points)
     _cover(person, list(made.values()))
+    if "skirt" in made:
+        _slip(person, float(made["skirt"].rest[:, 2].max()))
     return made
+
+
+def _slip(person, top: float) -> None:
+    """Dye the skin from the waist to mid-thigh as a dark slip: one sees it under the skirt of someone seated."""
+    mesh = person.body.data
+    base = np.asarray(person.base, float)
+    joints = person.rig.data.bones
+    low, side = joints["upperleg01.L"].head_local.z - .20, joints["wrist.L"].head_local.x * .6
+    mesh.materials.append(cloth("swim", "#15161a"))
+    for face in mesh.polygons:
+        x, _, z = base[list(face.vertices)].mean(0)
+        if low < z < top and abs(x) < side:
+            face.material_index = len(mesh.materials) - 1
 
 
 def _waist(made: dict[str, Garment]) -> float | None:
@@ -652,7 +701,12 @@ def _cover(person, clothes: list[Garment]) -> None:
         tree = BVHTree.FromPolygons(made.rest.tolist(), tri.tolist())
         # Swimwear moves with the skin and never rides up.
         inset = np.minimum(margin, .012) if made.name in _TIGHT else margin
-        reach = .30 if made.name in {"coat", "overcoat", "dress", "skirt"} else .12
+        reach = .30 if made.name in {"coat", "overcoat", "dress"} else .12
+        if made.name == "skirt":
+            # One looks past the knees of someone seated, so only what lies close under the cloth may go.
+            reach, inset = .004, np.maximum(inset, np.where(base[:, 2] < spot("upperleg01").z - .04, .25, 0))
+        elif made.name in _TUCKED and any(other.name == "skirt" for other in clothes):
+            inset = np.maximum(inset, .065)
         for i in np.flatnonzero(~hidden):
             # At the shoulder, and where a suit squeezes the hip, the cloth runs up to 25 mm inside the skin it hides.
             hit, outward = tree.ray_cast(Vector(base[i] - normal[i] * .030), Vector(normal[i]), reach + .030)[:2]

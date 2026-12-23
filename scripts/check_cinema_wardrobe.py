@@ -124,8 +124,50 @@ def arms_stay() -> None:
         group = person.body.vertex_groups["covered"].index
         wrist = abs(person.rig.data.bones["wrist.L"].head_local.x)
         hand = [v for v in person.body.data.vertices[:13380] if abs(v.co.x) > wrist]
+        # At the waist of a sitting man the coat lies up to 8 cm further in than the trousers would.
         lost = sum(any(g.group == group and g.weight > .5 for g in v.groups) for v in hand)
         assert not lost, f"{outfit} hides {lost} points of the hands"
+
+
+def _open(point, start: float, trees) -> bool:
+    """Whether nothing lies within 30 cm in front of a point of a surface."""
+    return all(tree.ray_cast(point.co + start * point.normal, point.normal, .30)[0] is None for tree in trees)
+
+
+def coat_covers() -> None:
+    """In a coat, sitting or crouching, no leg skin shows and no gap opens where trousers were left out."""
+    person = people.person("victor")
+    clothes = wardrobe.dress(person, "trench")
+    coat, trousers = clothes["coat"], clothes["trousers"]
+
+    def covered(obj) -> np.ndarray:
+        group = obj.vertex_groups["covered"].index
+        return np.array([any(g.group == group and g.weight > .5 for g in v.groups) for v in obj.data.vertices])
+
+    gone, bare = covered(trousers.obj), ~covered(person.body)[:13380]
+    base = np.array([v.co for v in person.body.data.vertices[:13380]])
+    legs = np.flatnonzero(bare & (base[:, 2] > .25) & (base[:, 2] < 1.) & (np.abs(base[:, 0]) < .3))
+    for obj in (coat.obj, trousers.obj, person.body):
+        for modifier in obj.modifiers:
+            modifier.show_viewport = modifier.type == "ARMATURE"
+    left = trousers.tri[:trousers.shell]
+    left = left[~gone[left].any(1)]
+    for kind in ("sit", "crouch"):
+        pose(person, "sit" if kind == "sit" else "stand")
+        if kind == "crouch":
+            person.crouch((0, 0, 0), 0., .84)
+            person.update()
+        depsgraph = bpy.context.evaluated_depsgraph_get()
+        shell, legwear, skin = (obj.evaluated_get(depsgraph).data.vertices for obj in (coat.obj, trousers.obj, person.body))
+        over = BVHTree.FromPolygons([v.co[:] for v in shell], coat.tri[:coat.shell].tolist())
+        under = BVHTree.FromPolygons([v.co[:] for v in legwear], left.tolist())
+        # On the inside of the thighs the other leg is what covers.
+        trees = (over, under)
+        shown = sum(_open(skin[i], .0005, trees) for i in legs)
+        assert shown < 5, f"{kind}: {shown} points of the legs show through"
+        # In the crease of the hip the cloth faces every way, so a coat right beside it counts as well.
+        lost = sum(_open(legwear[i], -.05, trees) and over.find_nearest(legwear[i].co)[3] > .03 for i in np.flatnonzero(gone))
+        assert lost < .005 * gone.sum(), f"{kind}: a gap of {lost} points where the trousers were left out"
 
 
 def headwear() -> None:
@@ -174,11 +216,79 @@ def layers() -> None:
             assert out < most * len(points), f"{pose}: {out} of {len(points)} points of the {inner} show through the {outer}"
 
 
+def _posed(obj) -> np.ndarray:
+    """Points in world space after folds and bones, before any point is masked or added."""
+    shown = [m.show_viewport for m in obj.modifiers]
+    for modifier in obj.modifiers:
+        modifier.show_viewport = modifier.type == "ARMATURE"
+    solved = obj.evaluated_get(bpy.context.evaluated_depsgraph_get())
+    mesh = solved.to_mesh()
+    points = np.empty(len(mesh.vertices) * 3, np.float32)
+    mesh.vertices.foreach_get("co", points)
+    solved.to_mesh_clear()
+    for modifier, state in zip(obj.modifiers, shown, strict=True):
+        modifier.show_viewport = state
+    turn = np.array(obj.matrix_world)
+    return points.reshape(-1, 3) @ turn[:3, :3].T + turn[:3, 3]
+
+
+def _covered(obj) -> np.ndarray:
+    group = obj.vertex_groups["covered"].index
+    return np.array([any(g.group == group for g in v.groups) for v in obj.data.vertices])
+
+
+def jacket_front() -> None:
+    """Trousers stay behind the front of a jacket while its wearer walks."""
+    person = people.person("olga")
+    clothes = wardrobe.dress(person, ["shirtfront", "slacks", "jacket"])
+    legs, jacket = clothes["slacks"], clothes["jacket"]
+    seen = ~_covered(legs.obj)
+    for phase in (0., .3, .6):
+        person.reset()
+        person.walk(phase, lambda d: (0, -d, 0.))
+        person.update()
+        tree = BVHTree.FromPolygons(_posed(jacket.obj).tolist(), jacket.tri[:jacket.shell].tolist())
+        out = 0
+        for point in _posed(legs.obj)[seen]:
+            spot, normal, _, distance = tree.find_nearest(Vector(point))
+            height = (Vector(point) - spot).dot(normal)
+            out += .0005 < height < .045 and distance**2 - height**2 < .003**2
+        assert out < 20, f"{out} points of the trousers show through the jacket at {phase} of the stride"
+
+
+def skirt_seated() -> None:
+    """Between the knees of someone who sits in a skirt one sees a dark slip, not into the blouse."""
+    person = people.person("ruth")
+    clothes = wardrobe.dress(person, "blouse_skirt")
+    pose(person, "sit")
+    body, skirt, blouse = person.body, clothes["skirt"], clothes["blouse"]
+    trees = []
+    for obj in (body, skirt.obj, blouse.obj):
+        gone = _covered(obj) if "covered" in obj.vertex_groups else np.zeros(len(obj.data.vertices), bool)
+        faces = [f.vertices[:] for f in obj.data.polygons if not gone[list(f.vertices)].any()]
+        trees.append(BVHTree.FromPolygons(_posed(obj).tolist(), faces))
+    knee = (person.point("lowerleg01.L") + person.point("lowerleg01.R")) / 2
+    met = 0
+    for height in (-.3, 0, .1):
+        for x in np.linspace(-.06, .06, 13):
+            for z in np.linspace(-.05, .15, 21):
+                eye = knee + Vector((x * 2, -2, height))
+                sight = (knee + Vector((x, 0, z)) - eye).normalized()
+                hits = [tree.ray_cast(eye, sight) for tree in trees]
+                far = [np.inf if hit[3] is None else hit[3] for hit in hits]
+                # Over the lap one sees the front of the blouse, which is right; under it, its inside.
+                met += far[2] < min(far[:2]) and hits[2][1].dot(sight) > 0
+    assert not met, f"{met} of 819 lines of sight past the knees end inside the blouse"
+
+
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     follow_the_pose()
     tuck_and_hem()
     layers()
+    jacket_front()
+    skirt_seated()
+    coat_covers()
     arms_stay()
     face_hair()
     headwear()

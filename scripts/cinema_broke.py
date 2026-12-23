@@ -8,18 +8,26 @@ from itertools import pairwise
 from math import cos, exp, pi, radians, sin, tau
 from typing import Any
 
-import bpy
 import cinema_look as look
 import cinema_people as people
 import numpy as np
 from cinema_buildings import pier
 from cinema_flora import Garden
 from cinema_gear import coin, room_key, suitcase
-from cinema_shapes import HALF, frame, place
-from cinema_shore import Sand, Surf, footprints, grain, open_sea
+from cinema_shapes import HALF, Matrix, Vector, bpy, frame, place
+from cinema_shore import (
+    TROPICAL,
+    Sand,
+    Surf,
+    footprints,
+    grain,
+    grid_mesh,
+    open_sea,
+    set_points,
+    water_color,
+)
 from cinema_wardrobe import beard, dress, hair, shoes
 from film_timing import duration
-from mathutils import Matrix, Vector
 
 Array = np.ndarray
 Pose = Callable[[float], None]
@@ -51,7 +59,18 @@ class Shoreline:
                          slope=.10, seed=seed)
         self.sea = open_sea(wind, -HALF+.35, swell=swell, swell_period=6.4, swell_heading=-HALF-.12, seed=seed, sun=sun,
                             depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=620, columns=600, reach=2200)
+        # The water around the picture lights hulls, wings and faces. Out there it is 20 m deep and dark blue, not lagoon.
+        around: Any = self.sea.skirt.data
+        shader = next(n for n in around.materials[0].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        shader.inputs["Base Color"].default_value = (*(float(c) for c in water_color(TROPICAL, np.array([20.]), 1)[0]), 1)
         self.sand = Sand(self.height, self.surf, detail=detail)
+        # The visible sand ends at the picture's edge. The beach goes on behind the camera, or coins, eyes and bubbles
+        # would mirror open sea there and faces would take its colour.
+        x, y = np.meshgrid(np.linspace(-90, 90, 121), np.linspace(-110, waterline-1.5, 81))
+        shown: Any = self.sand.object.data
+        land = grid_mesh("Beach behind the camera", *x.shape, shown.materials[0])
+        set_points(land, np.stack((x.ravel(), y.ravel(), self.height(x.ravel(), y.ravel())-.10), -1))
+        land.visible_camera = False
 
     def height(self, x: Array, y: Array) -> Array:
         inland = self.waterline+.4*np.sin(.31*x+.8)+.012*x*x-y
@@ -74,7 +93,7 @@ def view(q: float, seconds: float, cam: Any, eye: Vector, target: Vector, focus:
 
 def pinch(who: people.Person, side: str) -> Vector:
     """Middle of the gap between thumb and forefinger. Valid after update()."""
-    tips = [who.rig.matrix_world @ who.rig.pose.bones[f"finger{k}-3.{side}"].tail for k in (1, 2)]
+    tips = [who.point(bone, who.tail[bone]-who.head[bone]) for bone in (f"finger1-3.{side}", f"finger2-3.{side}")]
     return (tips[0]+tips[1])/2
 
 
@@ -127,7 +146,7 @@ def _film(name: str) -> tuple[Any, Any]:
     mat, n, shader = _shader(name)
     n.tree.nodes.remove(shader)
     spot = n.new("ShaderNodeTexCoord").outputs["Object"]
-    swirl = n.tree.nodes.new("ShaderNodeTexNoise")
+    swirl: Any = n.tree.nodes.new("ShaderNodeTexNoise")
     swirl.noise_dimensions = "4D"
     n.put(swirl.inputs["Vector"], n.vector("MULTIPLY", spot, (2.2, 2.2, 5.5)))
     for key, value in (("Scale", 1.6), ("Detail", 5.), ("Roughness", .48), ("Distortion", 1.4)):
@@ -152,7 +171,7 @@ def _film(name: str) -> tuple[Any, Any]:
     both = n.new("ShaderNodeAddShader")
     n.put(both.inputs[0], glossy)
     n.put(both.inputs[1], through)
-    torn = n.tree.nodes.new("ShaderNodeAttribute")
+    torn: Any = n.tree.nodes.new("ShaderNodeAttribute")
     torn.attribute_name = "torn"
     gone = n.tree.nodes.new("ShaderNodeMixShader")
     light = n.new("ShaderNodeLightPath").outputs["Is Shadow Ray"]
@@ -205,12 +224,17 @@ class Drops:
 def _linings(who: people.Person, shorts: Any, white: Any) -> None:
     """Both trouser pockets pulled inside out: limp cotton bags that ride on the thighs."""
     points = np.array([v.co for v in shorts.data.vertices])
-    level = who.hip.z-.035
+    # The openings are slanted front pockets, this far round from the middle of the belly.
+    level, deep, turn = who.hip.z-.015, .20, radians(31)
     ring = points[np.abs(points[:, 2]-level) < .02]
     for side, sign in (("L", 1), ("R", -1)):
-        way = np.array((sign*sin(radians(62)), -cos(radians(62))))
+        way = np.array((sign*sin(turn), -cos(turn)))
         best = ring[np.argmax(ring[:, :2] @ way)]
-        across, down = 11, 15
+        across, down = 11, 23
+        # The legs of the shorts flare below the hip, and the bag lies on the cloth all the way down.
+        near = points[np.abs(points[:, :2] @ np.array((way[1], -way[0]))-best[:2] @ np.array((way[1], -way[0]))) < .05]
+        reach = [max((near[np.abs(near[:, 2]-level+deep*j/(down-1)) < .015][:, :2] @ way).max(initial=0.)-best[:2] @ way, 0.) for j in range(down)]
+        reach = np.maximum.accumulate(reach)
         rows = []
         for face in (1, -1):
             for j in range(down):
@@ -221,8 +245,8 @@ def _linings(who: people.Person, shorts: Any, white: Any) -> None:
                     puff = .012*face*(1-u*u)**.5*sin(pi*min(1., v*.92+.06))
                     fold = .004*sin(9*u+5*v+sign)+.003*sin(17*u-9*v)
                     corner = .010*abs(u)**3*v
-                    rows.append((u*wide, -.004-.018*sin(pi*v*.55)+puff+fold*v, -.108*v+corner))
-        local = Matrix.Translation(Vector((*best[:2], level))+Vector((way[0], way[1], 0))*.002) @ Matrix.Rotation(sign*radians(62), 4, "Z")
+                    rows.append((u*wide, -.006-.014*sin(pi*v*.55)-reach[j]+puff+fold*v, -deep*v+corner))
+        local = Matrix.Translation(Vector((*best[:2], level))+Vector((way[0], way[1], 0))*.002) @ Matrix.Rotation(sign*turn, 4, "Z") @ Matrix.Rotation(sign*.12, 4, "Y")
         verts = [local @ Vector(p) for p in rows]
         half = across*down
         faces = []
@@ -238,12 +262,12 @@ def _linings(who: people.Person, shorts: Any, white: Any) -> None:
         mesh.materials.append(white)
         obj: Any = bpy.data.objects.new(mesh.name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        obj.modifiers.new("Smooth", "SUBSURF").render_levels = 1
+        smooth = obj.modifiers.new("Smooth", "SUBSURF")
+        smooth.render_levels, smooth.use_limit_surface = 1, False
         bone = f"upperleg01.{side}"
-        rest = who.rig.data.bones[bone].matrix_local.inverted()
 
-        def follow(obj: Any = obj, bone: str = bone, rest: Matrix = rest) -> None:
-            obj.matrix_world = who.rig.matrix_world @ who.rig.pose.bones[bone].matrix @ rest
+        def follow(obj: Any = obj, bone: str = bone) -> None:
+            obj.matrix_world = who.matrix(bone)
 
         who.hooks.append(follow)
 
@@ -252,22 +276,21 @@ def abpleite() -> Pose:
     """A penniless holidaymaker pats two empty pockets, dreams of gold, and the dream bursts."""
     seconds = duration("abpleite")
     sky = look.sky("trade", azimuth=radians(228))
-    look.grade(.05)
-    cam = look.camera(40, 4.)
+    cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
     garden = Garden(seed=9, wind=4.5, heading=radians(200))
     garden.ground_at = shore.height
-    garden.palm(shore.at(2.35, 2.1), 8.2, lean=1.5, turn=radians(150))
+    garden.palm(shore.at(2.35, 2.1), 8.2, lean=1.3, turn=radians(35))
     garden.palm(shore.at(3.75, 3.0), 9.6, lean=1.1, turn=radians(20))
     garden.scatter("tuft", garden.spread((3.3, 2.2), (3.2, 2.6), 46, patchy=.6), size=(.5, 1.1))
-    garden.island((150, 560, 0), radius=150, peak=64, seed=2)
-    garden.island((-420, 1500, 0), radius=260, peak=90, seed=5)
+    garden.island((330, 1150, 0), radius=190, peak=52, seed=2, veil=8000)
+    garden.island((-560, 2100, 0), radius=290, peak=78, seed=5, veil=8000)
     garden.litter((.6, .4), (9, 6), leaves=.5, shells=.7, stones=.8, clear=[(0, 0, .5)])
 
     man = people.person("dario", eyes="brown", brow="bushy", pupil=.0014)
-    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"})
-    hair(man, "messy", "salt")
+    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"}, tuck=True)
+    hair(man, "messy", "salt", strands=.75)
     beard(man, "stubble", "salt")
     _linings(man, clothes["shorts"].obj, look.surface("linen", tint=(.70, .67, .60), keep=.1, mapping="object", sheer=.25))
 
@@ -361,6 +384,8 @@ def abpleite() -> Pose:
     def pose(q: float) -> None:
         near, away = ease(.25, .47, q), ease(.515, .715, q)
         push = near*(1-away)
+        # Pale sand fills the opening; sky fills the rest.
+        look.grade(-.50+.30*near)
         full = Vector((.45, -7.05, 1.62))
         face = Vector((.22, -2.35, 1.60))
         wide = Vector((.30, -4.35, 1.28))
@@ -382,25 +407,26 @@ def abpleite() -> Pose:
 def pleite() -> Pose:
     """The hotel is gone and so is the boat: a man in a suit looks at a key that opens nothing."""
     seconds = duration("pleite")
-    sky = look.sky("golden", azimuth=radians(166))
-    look.grade(.25, kelvin=5400)
-    cam = look.camera(48, 3.2)
+    # The sun stands behind the camera's left, or his face is lost against the sky.
+    sky = look.sky("golden", azimuth=radians(212))
+    look.grade(-.65, kelvin=5400)
+    cam: Any = look.camera(48, 3.2)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))
     garden = Garden(seed=4, wind=3., heading=radians(160))
     garden.ground_at = shore.height
-    garden.palm(shore.at(2.55, 2.2), 8.6, lean=1.6, turn=radians(165))
-    garden.island((-130, 620, 0), radius=170, peak=70, seed=3, haze=(.62, .44, .36), veil=1700)
-    garden.island((360, 900, 0), radius=230, peak=95, seed=8, haze=(.62, .44, .36), veil=1700)
+    garden.palm(shore.at(1.85, 1.9), 8.2, lean=1.3, turn=radians(20))
+    garden.island((-210, 900, 0), radius=190, peak=46, seed=3, haze=(.62, .44, .36), veil=1700)
+    garden.island((420, 1500, 0), radius=260, peak=70, seed=8, haze=(.62, .44, .36), veil=1700)
     garden.litter((.6, .4), (9, 6), leaves=.4, shells=.7, stones=.8, clear=[(0, 0, .5), (.62, .12, .5)])
     dock = shore.at(-2.15, 2.15)
     place(pier(11., 1.5, seed=5, below=2.6), (dock.x, dock.y, dock.z+.30), radians(38))
 
-    man = people.person("hugo", eyes="brown", brow="straight", hair=(.10, .09, .08), pupil=.0018)
+    man = people.person("hugo", eyes="brown", hair=(.10, .09, .08), pupil=.0018)
     dress(man, "suit", colours={"jacket": {"main": "#1d2a48", "second": "#1d2a48", "button": "#b08a45"},
                                 "trousers": "#b9ab8d", "shirtfront_tie": {"main": "#e2e0d8", "second": "#8c1f1c"}})
     shoes(man, "lace", "#2a1710")
-    hair(man, "side_part", "salt")
+    hair(man, "side_part", "salt", strands=.75)
     case = suitcase()
     bag = shore.at(.68, .16)
     place(case, (bag.x, bag.y, bag.z-.004), -.42)
@@ -420,8 +446,9 @@ def pleite() -> Pose:
         man.spine(bend=.05+.05*lift+.13*slump+.04*sigh+.008*drift[2], twist=-.08*palm+.04*lift)
         # A shake at .275 makes the key ring against its fob.
         shake = .010*sin(tau*4.6*(now-.275*seconds))*pulse(.265, .285, .36, .42, q)
-        held = spot+Vector((-.115+shake, -.40, 1.42+.4*shake))
-        man.arm("R", held, palm=(.55, .55, -.10), fingers=(.55, -.62, .18), elbow=spot+Vector((-.52, -.02, .98)), blend=lift)
+        # The fingers point down with the thumb toward the camera, so the key hangs free in front of the dark jacket.
+        held = spot+Vector((-.175+shake, -.43, 1.475+.4*shake))
+        man.arm("R", held, palm=(.98, .18, .05), fingers=(.16, -.34, -.92), elbow=spot+Vector((-.62, -.10, 1.16)), blend=lift)
         man.hand("R", "pinch", 1.)
         offer = spot+Vector((.47+.02*drift[2], -.27, 1.10+.06*sin(pi*palm)))
         man.arm("L", offer, palm=(-.10, -.30, 1), fingers=(.72, -.66, .16), elbow=spot+Vector((.52, .12, .80)), blend=palm)
@@ -429,7 +456,7 @@ def pleite() -> Pose:
         man.shrug(.55*pulse(.50, .66, .72, .80, q)-.35*slump)
         eye = Vector(cam.location)
         gone = spot+Vector((-6, 9, .4))
-        ring = held+Vector((0, 0, -.10))
+        ring = held+Vector((.03, -.06, -.24))
         gaze = gone.lerp(ring, ease(.10, .20, q)).lerp(eye, ease(.47, .56, q)).lerp(spot+Vector((.25, -1.6, .15)), ease(.76, .85, q))
         man.look(gaze, head=.68)
         man.neck(side=.09*palm, bend=.12*slump)
@@ -442,12 +469,12 @@ def pleite() -> Pose:
         lag = .30*exp(-1.6*max(0., after))*sin(11.4*after) if after > 0 else -.30*pulse(.12, .2, .24, .30, q)
         rattle = .24*sin(tau*4.6*(now-.275*seconds)+.9)*pulse(.27, .29, .36, .45, q)
         idle = .05*sin(11.4*now+1)+.16*pulse(.52, .6, .68, .74, q)*sin(11.4*now)
-        key.matrix_world = Matrix.Translation(pinch(man, "R")) @ Matrix.Rotation(.5+.35*sin(2.3*now), 4, "Z") @ frame(tilt=lag+rattle, roll=idle)
+        key.matrix_world = Matrix.Translation(pinch(man, "R")) @ Matrix.Rotation(.08+.30*sin(2.3*now), 4, "Z") @ frame(tilt=lag+rattle, roll=idle, scale=1.25)
 
     def pose(q: float) -> None:
         near = ease(.035, .37, q)*(1-ease(.66, .985, q))
-        eye = spot+Vector((.62, -6.1, 1.50)).lerp(Vector((.42, -3.05, 1.52)), near)
-        target = spot+Vector((-.10, 0, .98)).lerp(Vector((.03, 0, 1.36)), near)
+        eye = spot+Vector((.62, -6.1, 1.10)).lerp(Vector((.42, -3.05, 1.34)), near)
+        target = spot+Vector((-.10, 0, 1.02)).lerp(Vector((.03, 0, 1.36)), near)
         view(q, seconds, cam, eye, target, face.lerp(chest, .3)+Vector((0, -.08, 0)), 48)
         act(q)
         garden.sway(q*seconds)
