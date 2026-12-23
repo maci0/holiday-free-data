@@ -198,7 +198,7 @@ def haitauch() -> Pose:
     seconds = TAKES["haitauch"][1]
     day = sky("trade", azimuth=radians(212))
     _strengthen(day, 1.12)
-    grade(exposure=.3)
+    grade(exposure=.2)
     # The camera pans with the runner, and a longer shutter smears the whole pier.
     budget(shutter=.22)
     cam = camera(48, fstop=5.6)
@@ -209,7 +209,8 @@ def haitauch() -> Pose:
     def beach(x: Array, y: Array) -> Array:
         inland = shoreline(x)-y
         up = 1.7*np.tanh(.125*inland/1.7)
-        down = -4.2*(1-np.exp(-.24*np.maximum(-inland, 0)/4.2))
+        # Deep enough at the end of the pier for a dive, and for the clear water there to be turquoise.
+        down = -4.2*(1-np.exp(-.42*np.maximum(-inland, 0)/4.2))
         dry = np.clip(inland/2-.6, 0, 1)
         return np.where(inland > 0, up, down)+dry*(.016*grain(x, y, 1.3, 5)+.010*grain(x, y, .33, 4))
 
@@ -241,8 +242,9 @@ def haitauch() -> Pose:
     plunge = Plunge(into, entry)
     sea = open_sea(4.6, -pi/2+.5, swell=.16, swell_period=5., swell_heading=-pi/2+.1, seed=11, water=TROPICAL, depth=depth,
                    sun=day.sun, effects=[surf, wake, plunge], clear=26)
-    # Under water the sand has to be the floor that the colour of the bay assumes.
-    sand = Sand(beach, surf, material=sand_material(wet=TROPICAL.floor))
+    # Under water the sand has to be the floor that the colour of the bay assumes. submerge() can only dim a material that
+    # has haze on it, not colour it, and over this beach the air is clear anyway.
+    sand = Sand(beach, surf, material=sand_material(wet=TROPICAL.floor, visibility=None))
     crown = _burst(into, along*1.6, entry-.02, .16, rate=52000, up=3.9, out=1.5, ring=.26, seed=5, water=0.)
     jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=30000, up=5.2, out=.55, ring=.10, seed=8, water=0.)
 
