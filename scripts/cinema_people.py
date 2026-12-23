@@ -46,7 +46,7 @@ Limbs
   turn(bone, rotation)                                a last turn of any bone, in rest rig axes; bone names are stable
   hand(side, name, amount, spread)     "relaxed", "open", "flat", "fist", "point", "pinch", "claw"
   grip(side, point, axis, radius, palm, elbow)        closes the hand round a bar; axis runs toward the thumb side
-  carry(side, radius, swing, out)                     a loaded, nearly straight arm; move the load with held()
+  carry(side, radius, swing, out)                     a loaded, nearly straight arm, after the gait; move the load with held()
   shrug(amount, side)
 Head and face, all 0..1 and additive
   look(target, head, eyes)             head and eyes share the turn; the eyes finish it within their range
@@ -813,6 +813,7 @@ class Person:
                                  "elbow": elbow and _v(elbow), "blend": blend})
 
     def hang(self, side: str, swing: float = 0., out: float = .10, bend: float = .22) -> None:
+        """Let the arm hang from the shoulder, `swing` radians forward. The latest call counts, so call it after a gait."""
         self._arms[side].insert(0, {"hang": (swing, out, bend)})
 
     def leg(self, side: str, flex: float = 0., out: float = 0., twist: float = 0., knee: float = 0., ankle: float = 0.) -> None:
@@ -844,8 +845,11 @@ class Person:
         self._hands[side].append((radius, close, None))
 
     def carry(self, side: str, radius: float = .013, swing: float = 0., out: float = .17, bend: float = .06) -> None:
-        """Hang the arm nearly straight with the hand closed round a handle. The load follows held() after update()."""
-        self.hang(side, swing=swing, out=out, bend=bend)
+        """Hang the arm nearly straight with the hand closed round a handle. The load follows held() after update().
+
+        Called after walk(), run() or steps(), it keeps a third of their arm swing, as a heavy hand does."""
+        gait = next((plan["hang"][0] for plan in self._arms[side] if "hang" in plan), 0.)
+        self.hang(side, swing=swing + .33 * gait, out=out, bend=bend)
         self._hands[side].append((radius, 1., None))
 
     def shrug(self, amount: float, side: str = "LR") -> None:
@@ -1356,7 +1360,7 @@ class Person:
             across = Vector((-ahead.y, ahead.x, 0)) * sign
             plans = [{"wrist": elbow + ahead * self.limb["arm" + side][6] * .97 - across * .10 - UP * .008, "elbow": elbow, "palm": DOWN.copy(),
                       "fingers": ahead - across * .25, "blend": 1.}]
-        swing, out, bend = next((plan["hang"] for plan in reversed(self._arms[side]) if "hang" in plan), (0., .10, .22))
+        swing, out, bend = next((plan["hang"] for plan in self._arms[side] if "hang" in plan), (0., .10, .22))
         rig = inverse.to_3x3()
 
         # The hanging arm lives in the chest frame, so it follows the body.
