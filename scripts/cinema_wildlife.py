@@ -74,6 +74,11 @@ def _dusk_camera(focal: float) -> Any:
     return camera
 
 
+def _show(spray: Spray, shown: bool) -> None:
+    """A splash takes a few hundred megabytes even while all its drops have no size."""
+    spray.object.hide_render = spray.object.hide_viewport = not shown
+
+
 def _strengthen(day: Sky, gain: float) -> None:
     """Raise the sun against the light of the sky."""
     sun = day.lamp.data if day.lamp else None
@@ -219,9 +224,9 @@ def haitauch() -> Pose:
     leap, entry, flight = .475*seconds, .554*seconds, 2.7
     into = end+along*flight
     into.z = 0.
-    diver = people.person("dario", eyes="brown")
+    diver = people.person("dario", eyes="brown", detail=1)
     dress(diver, ["swimshorts"], colours={"swimshorts": "#b8402c"})
-    hair(diver, "crew", "dark")
+    hair(diver, "crew", "dark", strands=.5)
 
     fish = shark()
     fish.root.scale = (1.3,)*3
@@ -310,8 +315,9 @@ def haitauch() -> Pose:
         prey = Vector((.62*x+.15, y, .10))
         eye = Vector((3.1-.6*follow, -6.0+.7*follow, 2.62-.55*found))+shake(q, seconds, 2.2, 4)
         aim(cam, eye, target.lerp(prey, found), focus=runner.lerp(Vector((x, y, 0)), found), focal=52+26*found)
-        crown.pose(now)
-        jet.pose(now)
+        for spray in (crown, jet):
+            _show(spray, entry-.05 < now < entry+1.55)
+            spray.pose(now)
         garden.sway(now)
         rise, bow, beam = sea.heights(np.array([berth[0], berth[0]-1.2, berth[0]]), np.array([berth[1], berth[1], berth[1]+.6]), now, 1.2)
         moored.ride(*berth, pi-.35+.10*sin(now*.4), float(rise), .6*float(bow-rise)/1.2, .5*float(beam-rise)/.6)
@@ -546,7 +552,7 @@ def piranhas() -> Pose:
     # The prankster walks in along y = .95 and stops with his toes at the coping.
     prank = people.person("arlo", eyes="blue")
     dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})
-    hair(prank, "messy", "sandy")
+    hair(prank, "messy", "sandy", strands=.5)
     west = people.facing(-1, 0)
 
     def arrive(distance: float) -> tuple[float, float, float]:
@@ -603,9 +609,9 @@ def piranhas() -> Pose:
     loose = Spray(drops, rate=9000, life=.6, size=(.0015, .009), floor=level-.05, seed=6, name="Splash")
 
     # The guest dozes on a mattress with his head to the far left. Its own +X is his left, away from the lens.
-    guest = people.person("bruno", eyes="brown", label="Guest")
+    guest = people.person("bruno", eyes="brown", label="Guest", detail=1)
     dress(guest, ["swimshorts"], colours={"swimshorts": "#b23a2a"})
-    hair(guest, "fringe", "dark")
+    hair(guest, "fringe", "dark", strands=.5)
     raft = mattress()
     crown_way = Vector((-.93, .36, 0)).normalized()
     raft_turn = atan2(crown_way.y, crown_way.x)-pi/2
@@ -809,7 +815,7 @@ def piranhas() -> Pose:
         now = q*seconds
         frame = move_prank(min(now, 6.))
         fill = full-max(0., spill(frame, full)-.010)
-        pail.pose(frame, frame.translation+Vector((0, 0, BAIL)), fill, now)
+        pail.pose(frame, frame.translation+bail(now)[0], fill, now)
         raft.matrix_basis = raft_frame(now)
         move_guest(now)
         for k, one in enumerate(school):
@@ -842,10 +848,12 @@ def piranhas() -> Pose:
             s = ease(-.25, 1.1, (q-.715)/.285)
             aim(cam, Vector((5.15-4.15*s, -8.25-1.21*s, 6.52-1.57*s))+shake(q, seconds, .8, 7),
                 Vector((-1.62-.40*s, .46+.10*s, .10)), focal=64+12*s)
+        # Straight down there is nothing but sunlit stone in the picture.
+        grade(exposure=-.4-.6*(1-ease(.38, .468, q)) if .22 <= q < .546 else -.4)
         stream.pose(now)
-        loose.pose(now)
-        foot.pose(now)
-        crown.pose(now)
+        for spray, begin, end in ((loose, 4.40, 5.72), (foot, 4.80, 6.40), (crown, fall_at-.05, fall_at+1.35)):
+            _show(spray, begin < now < end)
+            spray.pose(now)
         bubbles.pose(now)
         garden.sway(now)
         water.pose(now)

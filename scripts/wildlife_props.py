@@ -101,7 +101,7 @@ class Bucket:
         for _ in range(4):
             z = np.clip(-tall+fill-(x*lean[0]+y*lean[1])*radius, -tall+.014, -.004)
             radius = low+(high-low)*(z+tall)/tall-.003
-        ripple = .0035*np.sin(31*x+9.*seconds)*np.cos(27*y-7.*seconds)+.0025*np.sin(47*(x*x+y*y)**.5-14*seconds)
+        ripple = .0016*np.sin(31*x+9.*seconds)*np.cos(27*y-7.*seconds)+.0010*np.sin(47*(x*x+y*y)**.5-14*seconds)
         z = z+ripple*(1-self.share**6)
         reshape(self.water, np.stack((x*radius, y*radius, z), -1).reshape(-1, 3))
 
