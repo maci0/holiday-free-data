@@ -24,7 +24,7 @@ from cinema_gear import (
 )
 from cinema_shapes import Matrix, Vector, bpy, place, prop
 from cinema_shore import TROPICAL, Sand, Surf, grain, open_sea
-from cinema_wardrobe import dress, hair, hat, shoes
+from cinema_wardrobe import beard, dress, hair, hat, shoes
 from film_timing import duration
 
 Array = np.ndarray
@@ -197,7 +197,7 @@ def abcamper() -> Pose:
     scene.cycles.debug_use_compact_bvh = True
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
-                   depth=lambda x, y: -height(x, y), effects=[surf], rows=560, columns=540, reach=900)
+                   depth=lambda x, y: -height(x, y), effects=[surf], rows=500, columns=480, reach=900)
     # Under the grass the sand lies lower, but only from the middle of the seam on, and its lumps flatten before
     # the seam, or the soil would end in a step.
     def lumpy(x: Array, y: Array) -> Array:
@@ -262,7 +262,11 @@ def abcamper() -> Pose:
     poles = [Vector(at(px-6.2, py+5.2, 1.7)), Vector(at(px-9.6, py+7.4, 1.7))]
     place(rope_line(poles, .004))
     dock = at(CENTRE[0]+HALF_SIZE[0]*.86, CENTRE[1]-HALF_SIZE[1]*.36)
-    place(pier(13., 1.8, seed=9, below=2.6), (dock[0], dock[1], .85), radians(-62))
+    landing = pier(13., 1.8, seed=9, below=2.6)
+    for part in landing.objects:
+        # Only seen from the air, where a third of its triangles looks the same.
+        part.modifiers.new("Far", "DECIMATE").ratio = .33
+    place(landing, (dock[0], dock[1], .85), radians(-62))
     linen = towel(((.55, .10, .06), (.72, .69, .60)), seed=4)
     for x, y, turn in ((24., -8., .4), (26.5, -5.5, .9), (-17., -13.6, -.3), (6., -20.2, .1)):
         place(linen, at(x, y, .02), turn)
@@ -304,9 +308,11 @@ def abcamper() -> Pose:
         garden.rock(("boulder", "slab", "crag")[k % 3], at(x, y, -.2), rng.uniform(2.2, 5.4), sink=.22)
     garden.litter((px, py-3.4), (7, 5), leaves=.5, shells=0., stones=.3)
 
-    leon = people.person("leon", detail=1, eyes="blue", brow="soft", hair=(.16, .055, .018), pupil=.0015)
-    dress(leon, "swim", colours={"swimshorts": {"main": "#c2a02f", "second": "#e8dfc4"}})
-    hair(leon, "messy", "auburn", cheap=True, strands=2.4)
+    # A man of about fifty: the camera comes close to his face.
+    camper = people.person("pilot", detail=1, eyes="blue", brow="bushy", hair=(.10, .045, .02), pupil=.0015)
+    dress(camper, "swim", colours={"swimshorts": {"main": "#c2a02f", "second": "#e8dfc4"}})
+    hair(camper, "swept", "chestnut", cheap=True, strands=2.4)
+    beard(camper, "beard", "chestnut", length=.012)
     passers = []
     walkers: tuple[tuple[str, list[str], dict[str, Any], str, str, float, float, int], ...] = (
         ("kenji", ["tee", "shorts"], {"tee": "#a8402f", "shorts": "#c3b48e"}, "crew", "black", 3.0, .95, 1),
@@ -343,12 +349,12 @@ def abcamper() -> Pose:
         greet = pulse(.070, .118, .235, .295, q)
         rest = pulse(.078, .105, .245, .300, q)
         drift = people.sway(now, 6)
-        leon.reset()
-        leon.lie(tuple(laid), heading=.03*drift[0], up=False, prop=True)
+        camper.reset()
+        camper.lie(tuple(laid), heading=.03*drift[0], up=False, prop=True)
         beat = 4.1*now
         for side, phase in (("L", 0.), ("R", pi*.9)):
             swing = sin(beat*.55+phase)
-            leon.leg(side, flex=-.10, out=.07, knee=1.62+.42*swing, ankle=-.75+.12*sin(beat*.55+phase+.8))
+            camper.leg(side, flex=-.10, out=.07, knee=1.62+.42*swing, ankle=-.75+.12*sin(beat*.55+phase+.8))
         for side, sign in (("L", -1), ("R", 1)):
             # Facing -Y, the camper's left is +X.
             across = -sign
@@ -361,20 +367,20 @@ def abcamper() -> Pose:
                 bent = elbow.lerp(Vector((px+.42, py-1.06, top+.24)), greet)
                 palm = Vector((-.35, .2, -.9)).lerp(Vector((-.05+.2*wave, -1, .05)), greet)
                 fingers = Vector((-.25, -.9, -.1)).lerp(Vector((.10+.45*wave, -.10, 1)), greet)
-                leon.hand("L", "open", .75*greet, .5)
+                camper.hand("L", "open", .75*greet, .5)
             else:
                 palm, fingers = Vector((.35, .2, -.9)), Vector((.25, -.9, -.1))
-            leon.arm(side, lifted, palm=palm, fingers=fingers, elbow=bent)
-        leon.spine(side=.10*greet, twist=.06*greet)
+            camper.arm(side, lifted, palm=palm, fingers=fingers, elbow=bent)
+        camper.spine(side=.10*greet, twist=.06*greet)
         page = comic+Vector((.06*sin(now*.9), .02+.05*sin(now*.37), 0))
         gaze = page.lerp(Vector(cam.location), rest)
-        leon.look(gaze, head=.80)
-        leon.neck(side=.12*greet*sin(tau*.8*now))
+        camper.look(gaze, head=.80)
+        camper.neck(side=.12*greet*sin(tau*.8*now))
         chuckle = pulse(.34, .38, .42, .47, q)
-        leon.face(smile=.30+.25*chuckle+.35*greet, grin=.75*greet, brow_up=.45*pulse(.08, .11, .15, .22, q), squint=.12+.2*greet,
+        camper.face(smile=.30+.25*chuckle+.35*greet, grin=.75*greet, brow_up=.45*pulse(.08, .11, .15, .22, q), squint=.12+.2*greet,
                   blink=people.blinks(now, 3))
-        leon.breathe(now, .27)
-        leon.update()
+        camper.breathe(now, .27)
+        camper.update()
         for who, start, speed, along in passers:
             who.reset()
             if along > 0:
