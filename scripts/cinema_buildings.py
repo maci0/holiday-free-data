@@ -965,13 +965,17 @@ def tennis_court(*, seed: int = 1, color: Color = (.46, .135, .058), fence: bool
     lines += [((-5.485, sy*11.885), (5.485, sy*11.885), .10) for sy in (-1, 1)]
     lines += [((-4.115, sy*6.40), (4.115, sy*6.40), .05) for sy in (-1, 1)]
     lines += [((0, -6.40), (0, 6.40), .05)]
-    lines += [((0, sy*11.885), (0, sy*11.78), .05) for sy in (-1, 1)]
+    lines += [((0, min(sy*11.83, sy*11.70)), (0, max(sy*11.83, sy*11.70)), .05) for sy in (-1, 1)]
     for (ax, ay), (bx, by), w in lines:
         if ax == bx:
             s.box(tape, (ax-w/2, ay, 0), (ax+w/2, by, .007), bevel=.0015)
         else:
             s.box(tape, (ax-.025, ay-w/2, 0), (bx+.025, ay+w/2, .007), bevel=.0015)
     _net(s)
+    kerb = surface("concrete_floor_worn_001", (.42, .41, .38), vary=.06)
+    for sx in (-1, 1):
+        s.box(kerb, (min(sx*half_x, sx*(half_x+.12)), -half_y-.12, -.3), (max(sx*half_x, sx*(half_x+.12)), half_y+.12, .025), bevel=.012)
+        s.box(kerb, (-half_x, min(sx*half_y, sx*(half_y+.12)), -.3), (half_x, max(sx*half_y, sx*(half_y+.12)), .025), bevel=.012)
     s.build("Tennis court", out)
     if furniture:
         side = half_x-.9
