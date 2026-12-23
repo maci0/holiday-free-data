@@ -246,9 +246,6 @@ def abking() -> Any:
         return np.maximum(.02, SEA - land(x, y)) + 22. * _step(1.45, 3.2, coast(x, y))
 
     sea = open_sea(wind=6.5, heading=.7, water=TROPICAL, depth=depth, level=SEA, sun=day.sun, columns=560, rows=620, foam=.3)
-    # The kit's disc under the water is for reflections only. The deepest troughs here reach below it and would mirror its dark underside.
-    for vertex in sea.skirt.data.vertices:
-        vertex.co.z -= 1.5
     acting = magnate()
     cap_textures(1024, keep=("sky",))
     cam = camera(25.5, fstop=5.6)
