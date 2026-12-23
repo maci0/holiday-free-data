@@ -11,7 +11,7 @@ The relief comes from scripts/bake_island.py. Detail holds from about 90 m above
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator
 from itertools import pairwise
 from math import cos, pi, radians, sin
 from pathlib import Path
@@ -104,10 +104,27 @@ def _jetty(length: float, width: float) -> Any:
     return out
 
 
-class Island:
-    """Land, plants, buildings and water. ``trees`` thins or thickens the forest."""
+def distant_textures(near: Iterable[bpy.types.Object] = (), side: int = 512) -> None:
+    """Scale down every picture that no object in ``near`` uses. At 2K they take 16 MB each for houses of a hundred pixels."""
 
-    def __init__(self, day: Sky, *, visibility: float = 34_000., trees: float = 1., wind: float = 6.) -> None:
+    def pictures(tree: bpy.types.NodeTree | None) -> Iterator[bpy.types.Image]:
+        for node in tree.nodes if tree else ():
+            if node.type == "TEX_IMAGE" and node.image:
+                yield node.image
+            elif node.type == "GROUP":
+                yield from pictures(node.node_tree)
+
+    kept = {image for obj in near for slot in obj.material_slots if slot.material for image in pictures(slot.material.node_tree)}
+    for image in bpy.data.images:
+        if image.source == "FILE" and not image.is_float and image not in kept and min(image.size) > side:
+            image.scale(side * image.size[0] // min(image.size), side * image.size[1] // min(image.size))
+
+
+class Island:
+    """Land, plants, buildings and water. ``trees`` thins or thickens the forest, and grid is the water's columns and rows."""
+
+    def __init__(self, day: Sky, *, visibility: float = 34_000., trees: float = 1., wind: float = 6.,
+                 grid: tuple[int, int] = (720, 760)) -> None:
         from PIL import Image
 
         bpy.context.scene.cycles.debug_use_compact_bvh = True       # land and sea hold over two million triangles
@@ -132,7 +149,7 @@ class Island:
         depth = sea.depth_map(-self.table, self.box)
         south = (-1250., -1500., 950., -420.)
         waves = sea.Surf(depth, south, height=.65, period=8.5, heading=radians(97), cells=520, slope=.09)
-        self.water = sea.open_sea(wind=wind, heading=radians(125), swell=.8, sun=day.sun, visibility=visibility, reach=2200, columns=720, rows=760,
+        self.water = sea.open_sea(wind=wind, heading=radians(125), swell=.8, sun=day.sun, visibility=visibility, reach=2200, columns=grid[0], rows=grid[1],
                                   depth=depth, water=sea.TROPICAL, floor=self._floor(), effects=[waves])
         self._moor()
         # Every material shares the sea's haze, so land and water fade alike.
@@ -206,24 +223,47 @@ class Island:
 
     # Land ------------------------------------------------------------------------------------------
 
+    def _merged(self, z: Array, cover: Array) -> tuple[Array, Array]:
+        """Join two by two cells under the forest, away from the resort. Clears them in cover and returns heights and blocks.
+
+        The full grid is 1.3 million triangles, and trees hide most of it.
+        """
+        half = cover.shape[0] // 2
+        x = (2 * np.arange(half) + 1.5) * self.cell - SPAN / 2
+        inland = x[:, None] - np.interp(x, *self._shore)
+        resort = (x > -950) & (x < 750) & (inland < 440)
+        wide = cover[:2 * half, :2 * half].reshape(half, 2, half, 2).all((1, 3)) & ~resort
+        cover[:2 * half, :2 * half] &= ~wide.repeat(2, 0).repeat(2, 1)
+        # A fine cell next to a joined pair has a corner halfway along its edge. Put on that edge, it leaves no crack.
+        ground = z.copy()
+        j, i = 2 * np.array(np.nonzero(wide))
+        for a, b in (((0, 0), (0, 2)), ((2, 0), (2, 2)), ((0, 0), (2, 0)), ((0, 2), (2, 2))):
+            ground[j + (a[0] + b[0]) // 2, i + (a[1] + b[1]) // 2] = (z[j + a[0], i + a[1]] + z[j + b[0], i + b[1]]) / 2
+        return ground, wide
+
     def _land(self) -> None:
         z = self.table
         n = z.shape[0]
         gy, gx = np.gradient(z, self.cell)
         self.slope = np.hypot(gx, gy)
         cover = np.maximum.reduce((z[:-1, :-1], z[1:, :-1], z[:-1, 1:], z[1:, 1:])) > -1.4
+        ground, wide = self._merged(z, cover)
         j, i = np.nonzero(cover)
-        used, corner = np.unique(np.stack((j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i), 1), return_inverse=True)
+        fine = np.stack((j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i), 1)
+        j, i = 2 * np.array(np.nonzero(wide))
+        used, corner = np.unique(np.concatenate((fine, np.stack((j * n + i, j * n + i + 2, (j + 2) * n + i + 2, (j + 2) * n + i), 1))),
+                                 return_inverse=True)
+        count = corner.size // 4
         row, column = used // n, used % n
-        points = np.stack(((column + .5) * self.cell - SPAN / 2, (row + .5) * self.cell - SPAN / 2, z[row, column]), 1)
+        points = np.stack(((column + .5) * self.cell - SPAN / 2, (row + .5) * self.cell - SPAN / 2, ground[row, column]), 1)
         mesh = bpy.data.meshes.new("Island")
         mesh.vertices.add(len(points))
         mesh.vertices.foreach_set("co", points.astype(np.float32).ravel())
         mesh.loops.add(corner.size)
         mesh.loops.foreach_set("vertex_index", corner.astype(np.int32).ravel())
-        mesh.polygons.add(len(i))
+        mesh.polygons.add(count)
         mesh.polygons.foreach_set("loop_start", np.arange(0, corner.size, 4, dtype=np.int32))
-        mesh.polygons.foreach_set("use_smooth", np.ones(len(i), bool))
+        mesh.polygons.foreach_set("use_smooth", np.ones(count, bool))
         mesh.update(calc_edges=True)
         mesh.attributes.new("steep", "FLOAT", "POINT").data.foreach_set("value", self.slope[row, column].astype(np.float32))
         # Hollows hold soil and water, crests are dry and open.
