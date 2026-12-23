@@ -39,6 +39,8 @@ FABRICS = {
     "knit": Fabric(.92, .55, .0046, .00090, mottle=.12, crumple=.0003),
     "silk": Fabric(.34, .10, .00035, .00003, True, .02, .0009),
     "leather": Fabric(.46, .0, .0016, .00014, mottle=.30, crumple=.0009),
+    "neoprene": Fabric(.58, .12, .0007, .00004, mottle=.03, crumple=.0003),
+    "swim": Fabric(.50, .06, .0006, .00003, mottle=.02, crumple=.0002),
 }
 
 
@@ -121,13 +123,22 @@ def material(garment: str, slot: int, look: dict[str, object], pattern: str = ""
     kind = str(look["fabric"])
     if slot == 1 and garment.endswith("tie"):
         return cloth("silk", pick("second", "#6b1f22"), pattern=pattern or "stripe")
-    return cloth(kind, pick("second" if slot else "main", "#888888"), pattern="" if slot == 1 else pattern)
+    return cloth(kind, pick("second" if slot else "main", "#888888"), pattern="" if slot == 1 else pattern,
+                 wet=float(cast(float, look.get("wet", 0.))))
+
+
+def dyed_sheen(g: Graph, base: tuple[float, ...], weight: float) -> None:
+    """Fuzz in the colour of the cloth: a white sheen draws a pale rim on every fold of dark wool."""
+    light = max(base[:3])
+    g.shader.inputs["Sheen Weight"].default_value = weight * min(1., .15 + 1.1 * light**.5)
+    g.shader.inputs["Sheen Tint"].default_value = (*(.35 + .65 * c / max(light, 1e-3) for c in base[:3]), 1.)
 
 
 @cache
-def cloth(kind: str, colour: Colour, pattern: str = "", rib: bool = False) -> bpy.types.Material:
+def cloth(kind: str, colour: Colour, pattern: str = "", rib: bool = False, wet: float = 0.) -> bpy.types.Material:
+    """Cloth in one colour. `wet` from 0 to 1 darkens it and lays a water film over the threads."""
     fabric = FABRICS[kind]
-    g = Graph(f"{kind} {colour} {pattern}")
+    g = Graph(f"{kind} {colour} {pattern} {wet}")
     weave = g.tree.nodes.new("ShaderNodeUVMap")
     weave.uv_map = "weave"
     uv = weave.outputs[0]
@@ -159,9 +170,18 @@ def cloth(kind: str, colour: Colour, pattern: str = "", rib: bool = False) -> bp
         light = tuple(min(1., c * 2.6 + .03) for c in base[:3])
         colour_out = g.mix(g.math("MULTIPLY", rub, 1.1), colour_out, (*light, 1))
     s = g.shader.inputs
+    rough = g.math("ADD", fabric.rough - .06, g.math("MULTIPLY", g.noise(uv, 55., 3.), .12))
+    if wet:
+        # Water fills the fibres, so more light is absorbed; the film breaks up where the cloth stands proud.
+        film = g.math("MULTIPLY", wet, g.math("SUBTRACT", 1.15, g.math("MULTIPLY", g.noise(uv, 21., 4.), .7)))
+        colour_out = g.scale(colour_out, g.math("SUBTRACT", 1., g.math("MULTIPLY", film, .5)))
+        rough = g.math("MULTIPLY", rough, g.math("SUBTRACT", 1., g.math("MULTIPLY", film, .35)))
+        g.put(s["Coat Weight"], g.math("MULTIPLY", film, .55))
+        s["Coat Roughness"].default_value = .16
+        s["Coat IOR"].default_value = 1.33
     g.put(s["Base Color"], colour_out)
-    g.put(s["Roughness"], g.math("ADD", fabric.rough - .06, g.math("MULTIPLY", g.noise(uv, 55., 3.), .12)))
-    s["Sheen Weight"].default_value = fabric.sheen
+    g.put(s["Roughness"], rough)
+    dyed_sheen(g, base, fabric.sheen * (1 - wet))
     s["Sheen Roughness"].default_value = .45
     s["Specular IOR Level"].default_value = .5 if kind == "leather" else .22
     # Relief in metres: threads, crumpling, the seam groove with its pucker, and separate stitches.
