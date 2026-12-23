@@ -95,12 +95,12 @@ def seabird() -> Pose:
     view = camera.data
     view.dof.use_dof, view.dof.aperture_fstop = True, 6.3
     sea = open_sea(5.2, -pi/2-.38, swell=1.1, swell_period=8.5, swell_heading=-pi/2+.3, water=OCEAN, seed=5,
-                   sun=sky.sun, reach=2600, foam=.5, rows=1200)
+                   sun=sky.sun, reach=2600, foam=.5, rows=1200, blur=.01)
     # The grid hides the gaps between waves that let so low a sun through.
     sea.object.visible_shadow = False
     sky.glitter(sea, start=(60., 200.), strength=68.)
     bird = gull()
-    grade(exposure=-1.5)
+    grade(exposure=-1.6)
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
     budget(shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
@@ -190,7 +190,7 @@ def _burst(at: Spot, ahead: Spot, start: float, length: float, *, rate: float, u
         begin[:, 2] = np.where(born, water+.02, -99)
         return begin, speed
 
-    return Spray(source, rate=rate, life=1.15, size=size, floor=-.12, seed=seed, name="Splash")
+    return Spray(source, rate=rate, life=1.15, size=size, floor=-.12, seed=seed, name="Splash", span=(start, start+length))
 
 
 def haitauch() -> Pose:
