@@ -5,12 +5,13 @@ setup(name) builds aboeko, abfries or abrente and returns pose(q), which depends
 
 from collections.abc import Callable, Sequence
 from itertools import pairwise
-from math import asin, atan2, pi, sin
+from math import atan2, pi, sin
 from typing import Any
 
 import bpy
 import cinema_flora as flora
 import cinema_interiors as interiors
+import cinema_look as look
 import numpy as np
 from cinema_shore import add_haze, distant_sea
 from film_timing import duration
@@ -29,59 +30,16 @@ def pulse(a: float, b: float, c: float, d: float, q: float) -> float:
     return ease(a, b, q) * (1 - ease(c, d, q))
 
 
-# ---------------------------------------------------------------- light and lens
+class View:
+    """The film camera with a trace of the operator's hands."""
 
-def daylight(toward: Sequence[float], power: float, color: RGB, *, sky: float = .1, exposure: float = 0., angle: float = .0095,
-             air: float = 1., dust: float = 1.5) -> bpy.types.Object:
-    """A physical sky with a matching sun lamp. Toward points from the scene to the sun."""
-    scene: Any = bpy.context.scene
-    scene.render.film_transparent = False
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
-    scene.view_settings.exposure = exposure
-    aim = Vector(toward).normalized()
-    world: Any = bpy.data.worlds.new("Island sky")
-    scene.world = world
-    world.use_nodes = True
-    nodes, links = world.node_tree.nodes, world.node_tree.links
-    dome = nodes.new("ShaderNodeTexSky")
-    dome.sky_type = "MULTIPLE_SCATTERING"
-    dome.sun_disc = False
-    dome.sun_elevation, dome.sun_rotation = asin(aim.z), atan2(aim.x, aim.y)
-    dome.air_density, dome.aerosol_density = air, dust
-    ground = next(n for n in nodes if n.type == "BACKGROUND")
-    ground.inputs[1].default_value = sky
-    links.new(dome.outputs[0], ground.inputs[0])
-    lamp: Any = bpy.data.lights.new("Sun", "SUN")
-    lamp.energy, lamp.color, lamp.angle = power, color, angle
-    sun = bpy.data.objects.new("Sun", lamp)
-    sun.rotation_euler = aim.to_track_quat("Z", "Y").to_euler()
-    scene.collection.objects.link(sun)
-    return sun
-
-
-class Lens:
-    """A camera on a tripod head: aim it, focus it, and add the small drift of an operator's hands."""
-
-    def __init__(self, focal: float, fstop: float, unrest: float = .0016) -> None:
-        scene: Any = bpy.context.scene
-        self.data: Any = bpy.data.cameras.new("Film camera")
-        self.data.lens, self.data.clip_start, self.data.clip_end = focal, .05, 40_000
-        self.data.dof.use_dof = True
-        self.data.dof.aperture_fstop = fstop
-        self.data.dof.aperture_blades = 7
-        self.body = bpy.data.objects.new("Film camera", self.data)
-        scene.collection.objects.link(self.body)
-        scene.camera = self.body
+    def __init__(self, focal: float, fstop: float, unrest: float = .35) -> None:
+        self.body: Any = look.camera(focal, fstop, name="Film camera")
         self.unrest = unrest
 
-    def aim(self, eye: Sequence[float], target: Sequence[float], focus: Sequence[float], seconds: float) -> None:
-        eye, target = Vector(eye), Vector(target)
-        reach = (target - eye).length
-        drift = Vector((sin(seconds * .83) + .5 * sin(seconds * 1.91 + 1), 0, .7 * sin(seconds * .67 + 2) + .4 * sin(seconds * 2.3)))
-        self.body.location = eye
-        self.body.rotation_euler = (target + drift * self.unrest * reach - eye).to_track_quat("-Z", "Y").to_euler()
-        self.data.dof.focus_distance = max(.3, (Vector(focus) - eye).length)
+    def aim(self, eye: Sequence[float], target: Sequence[float], focus: Sequence[float], q: float, seconds: float) -> None:
+        drift = look.shake(q, seconds, self.unrest)
+        look.aim(self.body, Vector(eye) + drift * .5, Vector(target) - drift * .5, focus=Vector(focus))
 
 
 # ---------------------------------------------------------------- the porch
@@ -174,7 +132,7 @@ def _teacup(at: Sequence[float]) -> None:
     interiors.prop("tea_set_01", "cup_small_01", at=(at[0], at[1], at[2] + .007), turn=.7)
 
 
-def binocular_mask(view: Lens) -> Callable[[float], None]:
+def binocular_mask(view: View) -> Callable[[float], None]:
     """Two soft-edged circles in front of the lens. The returned function sets their radius, or hides them at 0."""
     mat: Any = bpy.data.materials.new("Binocular field stop")
     mat.use_nodes = True
@@ -211,7 +169,7 @@ def binocular_mask(view: Lens) -> Callable[[float], None]:
     wire(black.outputs[0], mix.inputs[2])
     wire(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
     d = .08
-    w = d * view.data.sensor_width / view.data.lens * .52
+    w = d * view.body.data.sensor_width / view.body.data.lens * .52
     h = .75 * w
     data = bpy.data.meshes.new("Field stop")
     data.from_pydata([(-w, -h, -d), (w, -h, -d), (w, h, -d), (-w, h, -d)], [], [(0, 1, 2, 3)])
@@ -220,13 +178,13 @@ def binocular_mask(view: Lens) -> Callable[[float], None]:
         corner.vector = place
     data.materials.append(mat)
     stop: Any = bpy.data.objects.new("Field stop", data)
-    bpy.context.scene.collection.objects.link(stop)  # ty: ignore[possibly-missing-attribute]
+    bpy.context.scene.collection.objects.link(stop)
     stop.parent = view.body
     stop.visible_shadow = stop.visible_diffuse = stop.visible_glossy = False
 
     def set_radius(value: float) -> None:
         stop.hide_render = value <= 0
-        radius.outputs[0].default_value = value  # ty: ignore[invalid-assignment]
+        radius.outputs[0].default_value = value
 
     return set_radius
 
@@ -245,7 +203,9 @@ def rolled(base: Sequence[float], heading: float, angle: float) -> Matrix:
 def porch() -> Pose:
     """An old man reads in his rocking chair, puts the book down and lifts his binoculars."""
     seconds = duration("abrente")
-    daylight((-.50, -.80, .40), 5.2, (1., .80, .58), sky=.10, exposure=.15, angle=.012)
+    look.sky("afternoon", azimuth=atan2(-.80, -.50))
+    look.grade(exposure=.35)
+    look.lens()
     garden = flora.Garden(seed=21, wind=3.2, heading=.5)
     _porch(garden)
     _porch_garden(garden)
@@ -256,7 +216,7 @@ def porch() -> Pose:
     interiors.prop("side_table_tall_01", at=(-.72, 1.42, 0), size=.80)
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
-    view = Lens(38, 3.2)
+    view = View(26.3, 2.8)
     mask = binocular_mask(view)
 
     def pose(q: float) -> None:
@@ -266,7 +226,7 @@ def porch() -> Pose:
         chair.matrix_world = rolled(base, 0., (.062 - .034 * lift) * sin(t * 2.05) + .02)
         push = ease(.02, .70, q)
         eye = (-1.92 + 1.12 * push, -3.15 + 2.42 * push, 1.58 - .10 * push)
-        view.aim(eye, (.10 + .03 * push, 1.50, 1.0 + .13 * push), (.08, 1.35, 1.1), t)
+        view.aim(eye, (.10 + .03 * push, 1.50, 1.0 + .13 * push), (.08, 1.35, 1.1), q, seconds)
         mask(0. if q < .925 else .80 - .50 * ease(.925, .992, q))
 
     return pose
@@ -309,7 +269,9 @@ def meadow_height(x: Any, y: Any) -> Any:
 def meadow() -> Pose:
     """An old man feeds clover to his cow and strokes her brow."""
     seconds = duration("abfries")
-    daylight((-.62, -.50, .62), 4.6, (1., .93, .82), sky=.10, exposure=.05)
+    look.sky("cumulus", azimuth=atan2(-.50, -.62))
+    look.grade(exposure=.1)
+    look.lens()
     garden = flora.Garden(seed=33, wind=3.6, heading=.35)
     garden.ground((420, 420), meadow_height, "meadow", center=(0, 90), cells=280, focus=2.4)
     worn = [(-.35, .75, .24), (1.02, .2, .30)]
@@ -331,13 +293,13 @@ def meadow() -> Pose:
             add_haze(mat, 9000.)
     sea = distant_sea(6., .3)
     sea.object.location.z = -10.
-    view = Lens(46, 4.)
+    view = View(31.8, 4.)
 
     def pose(q: float) -> None:
         t = seconds * q
         garden.sway(t)
         push = ease(0, .92, q)
-        view.aim((-.42 + .52 * push, -4.75 + 1.20 * push, 1.62 - .14 * push), (.24 + .07 * push, .15, .93 + .08 * push), (.45, .1, 1.1), t)
+        view.aim((-.42 + .52 * push, -4.75 + 1.20 * push, 1.62 - .14 * push), (.24 + .07 * push, .15, .93 + .08 * push), (.45, .1, 1.1), q, seconds)
         sea.pose(t)
 
     return pose
@@ -356,7 +318,9 @@ def beach_height(x: Any, y: Any) -> Any:
 def lagoon() -> Pose:
     """A man wakes under a palm to birdsong and lends a butterfly his finger."""
     seconds = duration("aboeko")
-    daylight((-.68, -.42, .72), 4.8, (1., .92, .80), sky=.10, exposure=.05)
+    look.sky("trade", azimuth=atan2(-.42, -.68))
+    look.grade(exposure=.1)
+    look.lens()
     garden = flora.Garden(seed=12, wind=3.4, heading=2.6)
     garden.ground((160, 160), beach_height, "sand", cells=300, focus=2.6)
     seat = Vector((0, .0, float(beach_height(0., 0.))))
@@ -380,14 +344,14 @@ def lagoon() -> Pose:
             add_haze(mat, 9000.)
     sea = distant_sea(3.2, -1.3, swell=.1)
     sea.object.location.z = -.38
-    view = Lens(60, 3.5)
+    view = View(41.5, 3.5)
 
     def pose(q: float) -> None:
         t = seconds * q
         garden.sway(t)
         push = ease(.02, .62, q)
         spot = seat + Vector((-.35 + .15 * push, -(3.75 - .45 * push), 0))
-        view.aim((spot.x, spot.y, seat.z + 1.32 - .22 * push), (seat.x + .06, seat.y - .1, seat.z + .50 + .02 * push), seat + Vector((0, -.05, .6)), t)
+        view.aim((spot.x, spot.y, seat.z + 1.32 - .22 * push), (seat.x + .06, seat.y - .1, seat.z + .50 + .02 * push), seat + Vector((0, -.05, .6)), q, seconds)
         sea.pose(t)
 
     return pose
