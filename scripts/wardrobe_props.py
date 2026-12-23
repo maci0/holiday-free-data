@@ -172,7 +172,7 @@ def _band(radius: Array, centre: Array, level: Array, aim: Array, angle: Array, 
     spot = count // 4
     u, v = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(-1, 1, 7))
     where = angle[spot] + u.ravel() * .30
-    ring = np.interp(where, angle, radius) + .0045 + .0040 * np.abs(np.sin(u.ravel() * pi))**.8 * (1 - v.ravel()**4)
+    ring = np.interp(where, angle, radius) + .0045 + .0040 * np.maximum(np.abs(np.sin(u.ravel() * pi)), 1e-6)**.8 * (1 - v.ravel()**4)
     bow = centre + np.stack((np.sin(where) * ring, -np.cos(where) * ring,
                              np.interp(where, angle, level) + .003 + wide * (.5 + .46 * v.ravel() * (.72 + .28 * np.abs(u.ravel())))), 1)
     faces = np.concatenate((faces, _grid(15, 7, False) + len(points)))
@@ -585,9 +585,7 @@ class Scarf:
 
     def blow(self, seconds: float, wind: float = 1., direction: tuple[float, float, float] | Vector = (0, 1, 0)) -> None:
         """Shape the tail. `wind` is 0 at rest, 1 in a strong slipstream; `direction` is where the air goes, in world space."""
-        rig = self.person.rig
-        bone = rig.pose.bones["neck01"]
-        root = rig.matrix_world @ bone.matrix @ bone.bone.matrix_local.inverted() @ self.root
+        root = self.person.matrix("neck01") @ self.root
         air = Vector(direction).normalized() * min(1.4, wind) + Vector((0, 0, -1)) * max(.10, 1 - wind)
         air.normalize()
         side = air.cross(Vector((0, 0, 1)))
