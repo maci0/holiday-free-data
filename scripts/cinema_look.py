@@ -139,6 +139,8 @@ PANORAMAS = {
     "dusk": Panorama(20.0, .5978, (0., 0., 0.)),                # blue, no direct sun
     "overcast": Panorama(23.1, .5820, (0., 0., 0.)),            # bright cloud layer
 }
+# Radiance of haze near the horizon at noon, against 1 for a white card in the sun.
+LOW_HAZE: RGB = (.50, .64, .86)
 # Rendered irradiance of the Sky Texture by sun elevation: facing the sun, then level ground without it.
 PHYSICAL: dict[float, tuple[RGB, RGB]] = {
     1: ((16.389, 3.587, 0.000), (1.741, 1.961, 2.734)),
@@ -164,11 +166,12 @@ class Sky:
 
 
 def sky(kind: str = "trade", azimuth: float = 0., *, elevation: float | None = None, strength: float = 1.,
-        ground: RGB = (.19, .17, .14), haze: float = 1., disc: bool = True) -> Sky:
+        ground: RGB = (.19, .17, .14), haze: float = 1., disc: bool = True, low_haze: float = 0.) -> Sky:
     """Light the scene. kind is a PANORAMAS key, or "clear" with a free sun elevation in radians.
 
     azimuth points at the sun, counter-clockwise from +X. ground is the reflectance below the horizon,
-    which lights everything from beneath. haze is the aerosol density of the clear sky.
+    which lights everything from beneath. haze is the aerosol density of the clear sky. low_haze is the share of a
+    panorama's lowest 9 degrees that bright haze hides at the horizon, for example the grey bank of "trade" over water.
     """
     scene = bpy.context.scene
     world = bpy.data.worlds.new(f"Sky {kind}")
@@ -214,6 +217,12 @@ def sky(kind: str = "trade", azimuth: float = 0., *, elevation: float | None = N
             white = n.step(n.vector("DOT_PRODUCT", color, (.2126, .7152, .0722)), .17, .42)
             gain = n.math("ADD", 1, n.math("MULTIPLY", n.math("MULTIPLY", white, seen), found.clouds))
             color = n.mix(1, color, n.join(gain, gain, gain), "MULTIPLY")
+        if low_haze:
+            # Like the lift of the clouds, only where it is seen, so that exposures stay as they were.
+            path = n.new("ShaderNodeLightPath").outputs
+            seen = n.math("MAXIMUM", path["Is Camera Ray"], path["Is Transmission Ray"])
+            low = n.step(n.split(direction)[2], sin(radians(9)), 0)
+            color = n.mix(n.math("MULTIPLY", n.math("MULTIPLY", low, seen), low_haze), color, LOW_HAZE)
 
     towards = Vector((1, 0, 0))
     towards.rotate(Euler((0, -height, azimuth)))
