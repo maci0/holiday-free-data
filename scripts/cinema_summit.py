@@ -859,7 +859,8 @@ def setup(name: str):
         from cinema_park import abprwund
 
         return abprwund()
-    from cinema_council import council
+    if name == "abchalle":
+        from cinema_council import council
 
-    builds = {"abking": summit, "abchalle": council}
-    return builds[name](Island(name))
+        return council()
+    return summit(Island(name))
