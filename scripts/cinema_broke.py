@@ -410,7 +410,7 @@ def pleite() -> Pose:
     seconds = duration("pleite")
     # The sun stands behind the camera's left, or his face is lost against the sky.
     sky = look.sky("golden", azimuth=radians(212))
-    look.grade(-.65, kelvin=5400)
+    look.grade(-.75, kelvin=5400)
     cam: Any = look.camera(48, 3.2)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))
