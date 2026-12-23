@@ -22,7 +22,7 @@ from cinema_gear import (
     tent,
     towel,
 )
-from cinema_shapes import Vector, place, prop
+from cinema_shapes import Matrix, Vector, bpy, place, prop
 from cinema_shore import TROPICAL, Sand, Surf, grain, open_sea
 from cinema_wardrobe import dress, hair, hat, shoes
 from film_timing import duration
@@ -32,7 +32,7 @@ Pose = Callable[[float], None]
 CENTRE, HALF_SIZE = (1., 9.), (33., 28.)
 PITCH = (.5, -7.)
 # Camera distances in metres at the start and the end of the pull-back.
-NEAR, FAR = 5.0, 112.
+NEAR, FAR = 5.3, 112.
 
 
 def ease(a: float, b: float, q: float) -> float:
@@ -118,6 +118,42 @@ def _spots(rng: np.random.Generator, keep_out: list[tuple[float, float, float]])
     return found
 
 
+def _campers(spots: list[tuple[float, float, float, float]]) -> None:
+    """Still figures about the camp, by turns standing and sitting on the grass. Spots are x, y, z and heading."""
+    figures = []
+    rows: tuple[tuple[str, str | list[str], dict[str, Any], str], ...] = (
+        ("mara", "sundress", {"dress": "#b5482f"}, "sunhat"), ("bruno", "holiday", {"camp": "#8fa7a0", "shorts": "#6d6a52"}, "boater"),
+        ("yuki", ["tee", "shorts"], {"tee": "#d8b45a", "shorts": "#3c4a5c"}, "cap"), ("olga", "blouse_skirt", {"blouse": "#dcd6c6", "skirt": "#7a5a48"}, "straw"))
+    for name, outfit, colours, cover in rows:
+        who = people.person(name, far=True)
+        dress(who, outfit, colours=colours, cheap=True)
+        # freeze() takes meshes only, and hair is curves.
+        hat(who, cover)
+        shoes(who, "lace", "#5a4030")
+        for seated in (False, True):
+            who.reset()
+            if seated:
+                who.sit((0, 0, .115), 0., floor=0., reach=.58, width=.26, slump=.34)
+                for side, sign in (("L", 1), ("R", -1)):
+                    who.arm(side, (sign*.15, -.44, .47), palm=(0, 0, -1), fingers=(-sign*.5, -.8, -.2), elbow=(sign*.55, -.05, .45))
+            else:
+                who.stand((0, 0, 0), 0., width=.22, shift=.5)
+                who.arm("L", (.20, .01, 1.0*who.stature/.95), palm=(-1, -.15, -.1), fingers=(-.35, -.75, -.55), elbow=(.60, .22, 1.10))
+            who.look((.4, -3, 1.3), head=.7)
+            who.update()
+            figures.append(people.freeze(who, f"camper {name} {'sitting' if seated else 'standing'}"))
+        who.remove()
+    # Steps of three visit every figure before one repeats.
+    order = [figures[3*k % len(figures)] for k in range(len(figures))]
+    for k, (x, y, z, heading) in enumerate(spots):
+        figure = order[k] if k < len(order) else bpy.data.objects.new("camper", order[k % len(order)].data)
+        if k >= len(order):
+            bpy.context.scene.collection.objects.link(figure)
+        figure.matrix_world = Matrix.Translation((x, y, z)) @ Matrix.Rotation(heading, 4, "Z")
+    for figure in order[len(spots):]:
+        bpy.data.objects.remove(figure)
+
+
 def abcamper() -> Pose:
     seconds = duration("abcamper")
     sky = look.sky("trade", azimuth=radians(236))
@@ -161,6 +197,7 @@ def abcamper() -> Pose:
         keep_out.append((x, y, 5.))
     kitchen, fire = camp_kitchen(), prop("stone_fire_pit")
     names = list(kinds)
+    doors: list[tuple[float, float, float]] = []
     for k, (x, y) in enumerate(_spots(rng, keep_out)):
         if k % 9 == 4:
             place(kitchen, at(x, y), rng.uniform(0, tau))
@@ -172,8 +209,14 @@ def abcamper() -> Pose:
                 place(bench(1.5), at(x+1.7*cos(a), y+1.7*sin(a)), a+pi/2)
             continue
         kind, i = names[int(rng.integers(len(names)))]
-        place(kinds[kind, i], at(x, y), rng.uniform(0, tau), scale=rng.uniform(.95, 1.1))
+        turn = rng.uniform(0, tau)
+        place(kinds[kind, i], at(x, y), turn, scale=rng.uniform(.95, 1.1))
         clear.append((x, y, 1.5 if kind != "bell" else 2.1))
+        doors.append((x+2.9*sin(turn), y-2.9*cos(turn), turn+rng.uniform(-.8, .8)))
+
+    free = [(x, y, turn) for x, y, turn in doors if inland(np.array([x]), np.array([y]))[0] > 9 and min(hypot(x-a, y-b) for a, b in walkway) > 1.4
+            and min(hypot(x-a, y-b)-r for a, b, r in clear) > .5]
+    _campers([(*at(x, y), turn) for x, y, turn in free[:16]])
 
     # Washing between two poles, a landing stage and a board walk's worth of worn sand.
     poles = [Vector(at(px-6.2, py+5.2, 1.7)), Vector(at(px-9.6, py+7.4, 1.7))]
@@ -222,7 +265,7 @@ def abcamper() -> Pose:
     garden.litter((px, py-3.4), (7, 5), leaves=.5, shells=0., stones=.3)
 
     leon = people.person("leon", eyes="blue", brow="soft", hair=(.16, .055, .018), pupil=.0015)
-    dress(leon, ["shorts"], colours={"shorts": "#c2a02f"})
+    dress(leon, "swim", colours={"swimshorts": {"main": "#c2a02f", "second": "#e8dfc4"}})
     hair(leon, "messy", "auburn")
     passers = []
     walkers: tuple[tuple[str, list[str], dict[str, Any], str, str, float, float, int], ...] = (
@@ -230,7 +273,8 @@ def abcamper() -> Pose:
         ("carmen", ["blouse", "slacks"], {"blouse": "#d9c79a", "slacks": "#5d6f58"}, "tied", "chestnut", 19., .85, -1),
         ("felix", ["camp", "shorts"], {"camp": "#6b91a8", "shorts": "#a5916a"}, "crew", "grey", 12.5, .70, 1))
     for name, outfit, colours, style, tone, start, speed, along in walkers:
-        who = people.person(name, detail=1)
+        # Only the first walker passes close to the camera.
+        who = people.person(name, detail=1, far=name != "kenji")
         dress(who, outfit, colours=colours, cheap=name != "kenji")
         hair(who, style, tone, cheap=True)
         shoes(who, "lace", "#6b4a2c")
@@ -307,7 +351,7 @@ def abcamper() -> Pose:
         elevation, azimuth = .165+.50*ease(.27, .90, q), -.17+.12*travel
         # The aim moves up the island in step with the distance, so the tent slides out of centre gently.
         share = max(0., (distance-NEAR)/(FAR-NEAR))
-        target = Vector((px+.06, py-1.0, base.z+.66)).lerp(Vector((CENTRE[0], CENTRE[1]-1.5, 0)), share)
+        target = Vector((px-.12, py-1.0, base.z+.66)).lerp(Vector((CENTRE[0], CENTRE[1]-1.5, 0)), share)
         away = Vector((sin(azimuth)*cos(elevation), -cos(azimuth)*cos(elevation), sin(elevation)))
         drift = look.shake(q, seconds, .5+2*travel)
         look.aim(cam, target+away*distance+drift, target, focus=face if travel < .3 else None, focal=40-6*travel)
