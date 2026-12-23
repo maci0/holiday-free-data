@@ -51,8 +51,14 @@ float daylight(float r, float c)
 
 color relief_map(string file, float lat, float lon)
 {
-    float u = (lon + 84) / 20, v = (lat - 10) / 28;
-    return pow(texture(file, u, 1 - v, "wrap", "mirror", "interp", "linear"), 2.2);
+    /* Cycles draws black past the edges whatever wrap it is asked for, so the picture is mirrored here, a little
+       inside them. It also counts v from the bottom row, where other OSL renderers count from the top. */
+    float u = 0.003 + 0.994 * (1 - abs(mod((lon + 84) / 20, 2) - 1));
+    float v = 0.003 + 0.994 * (1 - abs(mod((lat - 10) / 28, 2) - 1));
+#ifdef ROWS_FROM_TOP
+    v = 1 - v;
+#endif
+    return pow(texture(file, u, v, "interp", "linear"), 2.2);
 }
 
 /* Cloud tops in kilometres above the sea, read from their whiteness. */
