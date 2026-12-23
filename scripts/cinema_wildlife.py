@@ -19,7 +19,7 @@ from cinema_buildings import (
 from cinema_fauna import Rat, gull, piranha, shark
 from cinema_flora import Garden
 from cinema_gear import deckchair, lounger, parasol, towel
-from cinema_look import aim, budget, camera, grade, lens, shake, sky
+from cinema_look import Sky, aim, budget, camera, grade, lens, shake, sky
 from cinema_shapes import place
 from cinema_shore import (
     OCEAN,
@@ -346,11 +346,20 @@ def _brake(now: float, start: float, speed: float, length: float, over: float = 
     return length-slow+slow*(2*k-k*k), arrive+over
 
 
+def _strengthen(day: Sky, gain: float) -> None:
+    """Raise the sun against the light of the sky."""
+    sun = day.lamp.data if day.lamp else None
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.energy *= gain
+
+
 def ratten() -> Pose:
     """A guest leaves the Hotel Belvedere in good order. Five rats leave after him in none."""
     seconds = TAKES["ratten"][1]
-    sky("afternoon", azimuth=radians(214))
-    grade(exposure=.1)
+    day = sky("afternoon", azimuth=radians(214))
+    # A dim picture whose sunlit wall still comes near white.
+    _strengthen(day, 1.25)
+    grade(exposure=-.75)
     cam = camera(30, fstop=5.6)
     front, slide = hotel_entrance()
     place(front)
@@ -484,6 +493,9 @@ def piranhas() -> Pose:
     seconds = TAKES["piranhas"][1]
     level, wide, long = POOL_WATER, 4.5, 5.5
     day = sky("trade", azimuth=radians(205))
+    # The pale basin throws light into every shadow. A stronger sun at a lower exposure brings the contrast back.
+    _strengthen(day, 1.2)
+    grade(exposure=-.4)
     # Half a frame of blur would wipe the guest's face off while he flails.
     budget(shutter=.26)
     cam = camera(24, fstop=5.6)
