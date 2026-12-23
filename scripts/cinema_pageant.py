@@ -475,8 +475,8 @@ def miss() -> Callable[[float], None]:
         winner.hand("L", "flat", .7)
         # At rest the arm hangs clear of the skirt.
         fall = hip + Vector((-2 * hip.x + ground.x * 2 - .235, -.055, -.04))
-        rest = {"palm": (.95, .2, 0), "fingers": (.05, -.18, -1), "elbow": fall + Vector((-.10, .25, .4))}
-        winner.arm("R", fall, **rest)
+        slack = fall + Vector((-.10, .25, .4))
+        winner.arm("R", fall, palm=(.95, .2, 0), fingers=(.05, -.18, -1), elbow=slack)
         # The wave turns the open palm from side to side; the forearm hardly moves.
         beat = sin(t * tau * 1.45) * min(1., up * 1.2)
         wave = chest + Vector((-.335 - .018 * beat, -.225, .235))
@@ -493,7 +493,7 @@ def miss() -> Callable[[float], None]:
         away = lips.translation + out * .24 - aloft * .125 + side * .19
         winner.arm("R", away, palm=aloft - out * .25, fingers=out * .92 + aloft * .22, elbow=away + side * .2 - aloft * .4 - out * .2, blend=blow * kiss)
         if down:
-            winner.arm("R", fall, **rest, blend=down)
+            winner.arm("R", fall, palm=(.95, .2, 0), fingers=(.05, -.18, -1), elbow=slack, blend=down)
         winner.hand("R", "relaxed", 1.)
         winner.hand("R", "open", .75 * max(up, kiss) * (1 - down), spread=.12)
         winner.hand("R", "flat", kiss * (1 - .3 * blow))
