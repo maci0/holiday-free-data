@@ -98,6 +98,14 @@ class Shutter:
                 still.deform_method, still.angle = "TWIST", 0
 
 
+def spare_memory(scene: bpy.types.Scene) -> None:
+    """Subdivide triangle meshes without their limit surface, which took 5.3 GB for one pair of shoes against .1 GB."""
+    for obj in scene.objects:
+        for modifier in obj.modifiers:
+            if modifier.type == "SUBSURF" and modifier.use_limit_surface and any(len(face.vertices) == 3 for face in obj.data.polygons):
+                modifier.use_limit_surface = False
+
+
 def render() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("take", choices=sorted(TAKES))
@@ -165,6 +173,7 @@ def render() -> None:
         print(f"cinema_{module} sets its own view transform; replaced by grade({view.exposure:.2f})", flush=True)
         grade(view.exposure, kelvin=view.white_balance_temperature if view.use_white_balance else 6500,
               tint=view.white_balance_tint if view.use_white_balance else 10)
+    spare_memory(scene)
     if args.samples:
         cycles.samples = args.samples
     if args.frames:
