@@ -1,4 +1,4 @@
-"""Title lettering for the opening films.
+"""Title lettering and the view from orbit for the opening films.
 
 Lettering
     sign = lettering(width=2.4, finish="orbit")     # or finish="shore", mount=True
@@ -9,7 +9,16 @@ Lettering
     Dimensions are metres. sign.glyphs holds one object per letter or emblem part, sign.size the
     width and height, and sign.faces and sign.trims the two materials.
 
-Needs art/film-assets/orbit.
+Orbital sky
+    sky, strength = orbital_sky(Altitude=300., Sun=heading_vector(230, 9))
+    sky.set("Sun", heading_vector(230, 8))          # inputs of shaders/orbital_sky.osl, also from pose(q)
+
+    A world shader traced per sample: surface map, relief and shadows of clouds, single scattering with
+    ozone, airglow, stars and the sun's disc. World Z is the local vertical and +Y the heading. The
+    camera may move by metres; the planet stays at orbital distance. A white surface facing the sun has
+    a radiance of one, so a sun lamp of strength pi matches it.
+
+Needs art/film-assets/orbit. Shaders run through Open Shading Language, so Cycles must use the CPU.
 """
 
 from collections import defaultdict
@@ -25,6 +34,7 @@ from mathutils import Vector
 from mathutils.geometry import tessellate_polygon
 
 ASSETS = Path(__file__).resolve().parents[1] / "art/film-assets/orbit"
+SHADERS = Path(__file__).resolve().parent / "shaders"
 
 Point = tuple[float, float]
 Loop = list[Point]
@@ -366,3 +376,82 @@ def heading_vector(azimuth: float, elevation: float) -> tuple[float, float, floa
     """Unit vector for degrees clockwise from +Y and above the horizontal."""
     a, e = radians(azimuth), radians(elevation)
     return sin(a) * cos(e), cos(a) * cos(e), sin(e)
+
+
+# Orbital sky
+
+@dataclass
+class Shader:
+    """An Open Shading Language node with named inputs."""
+    node: Any
+
+    def set(self, name: str, value: Any) -> None:
+        self.node.inputs[name].default_value = value
+
+
+def script(tree: Any, name: str, inputs: dict[str, Any]) -> Shader:
+    """Load scripts/shaders/<name>.osl into a node and switch this scene to Open Shading Language."""
+    scene = bpy.context.scene
+    if scene.cycles.device != "CPU":
+        raise RuntimeError(f"{name}.osl needs Cycles on the CPU; render this take without --device")
+    scene.render.engine = "CYCLES"
+    scene.cycles.shading_system = True
+    text = bpy.data.texts.new(f"{name}.osl")
+    text.write((SHADERS / f"{name}.osl").read_text())
+    node = tree.nodes.new("ShaderNodeScript")
+    node.mode, node.script = "INTERNAL", text
+    if missing := inputs.keys() - {socket.name for socket in node.inputs}:
+        raise RuntimeError(f"{name}.osl did not compile, or lacks the inputs {sorted(missing)}")
+    shader = Shader(node)
+    for key, value in inputs.items():
+        shader.set(key, value)
+    return shader
+
+
+def orbital_sky(**inputs: Any) -> tuple[Shader, Any]:
+    """Make the orbital sky the scene's world; returns its shader and the background's strength socket."""
+    world = bpy.context.scene.world = bpy.data.worlds.new("Orbital sky")
+    world.use_nodes = True
+    nodes = Nodes(world.node_tree)
+    shader = script(world.node_tree, "orbital_sky", {"Map": str(ASSETS / "caribbean.jpg"), **inputs})
+    nodes.feed(shader.node.inputs["Direction"], nodes.add("ShaderNodeTexCoord").outputs["Generated"])
+    background = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+    nodes.feed(background.inputs["Color"], shader.node.outputs[0])
+    world.cycles.sampling_method, world.cycles.sample_map_resolution = "MANUAL", 512
+    return shader, background.inputs["Strength"]
+
+
+# Eclipse
+
+def eclipsed_sun(distance: float = 100., reach: float = 12., **inputs: Any) -> Shader:
+    """Stand the sun's image on a plane at y=distance, one unit per solar radius, centred on the Y axis."""
+    bpy.context.scene.world = world = bpy.data.worlds.new("Space")
+    world.use_nodes = True
+    next(n for n in world.node_tree.nodes if n.type == "BACKGROUND").inputs["Strength"].default_value = 0
+    material = bpy.data.materials.new("Telescope image of the sun")
+    material.use_nodes = True
+    nodes = Nodes(material.node_tree)
+    nodes.tree.nodes.clear()
+    shader = script(nodes.tree, "eclipse", {"Corona": str(ASSETS / "corona.png"), **inputs})
+    nodes.feed(shader.node.inputs["At"], nodes.add("ShaderNodeTexCoord").outputs["Object"])
+    glow = nodes.add("ShaderNodeEmission", Color=shader.node.outputs[0], Strength=1.)
+    nodes.add("ShaderNodeOutputMaterial", Surface=glow.outputs[0])
+    data = bpy.data.meshes.new("Sky plane")
+    data.from_pydata([(-reach, 0, -reach), (reach, 0, -reach), (reach, 0, reach), (-reach, 0, reach)], [], [(0, 1, 2, 3)])
+    data.materials.append(material)
+    link(bpy.data.objects.new("Sky plane", data)).location.y = distance
+    return shader
+
+
+def bloom(threshold: float = 1.2, strength: float = .5, size: float = .6, kind: str = "Fog Glow") -> Any:
+    """Scatter highlights as a lens does; returns the glare node so pose(q) may change its inputs."""
+    scene = bpy.context.scene
+    tree = scene.compositing_node_group = bpy.data.node_groups.new("Lens scatter", "CompositorNodeTree")
+    tree.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
+    nodes = Nodes(tree)
+    layers = nodes.add("CompositorNodeRLayers")
+    glare = nodes.add("CompositorNodeGlare", Image=layers.outputs["Image"], Type=kind, Quality="High",
+                      Threshold=threshold, Strength=strength, Size=size)
+    nodes.feed(nodes.add("NodeGroupOutput").inputs[0], glare.outputs["Image"])
+    scene.render.use_compositing = True
+    return glare

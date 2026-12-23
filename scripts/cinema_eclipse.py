@@ -1,11 +1,15 @@
 """Total eclipse seen through a solar telescope, orbital sunset and the title in space."""
 
 from collections.abc import Callable
-from math import radians
+from math import acos, atan, cos, degrees, pi, radians, sin
 
 import bpy
-from cinema_orbit import heading_vector, lettering
+from cinema_orbit import bloom, eclipsed_sun, heading_vector, lettering, orbital_sky
+from cinema_shots import TAKES
+from film_timing import ENGLISH_SUNFLOW_SHOTS as START
 from mathutils import Vector
+
+LENGTH = {name: TAKES[name][1] for name in START}
 
 
 def sunlight(direction: tuple[float, float, float], strength: float) -> bpy.types.Object:
@@ -17,24 +21,137 @@ def sunlight(direction: tuple[float, float, float], strength: float) -> bpy.type
     return lamp
 
 
-def title() -> Callable[[float], None]:
-    scene = bpy.context.scene
-    sign = lettering(2.4, "orbit")
+def lens(focal: float) -> bpy.types.Object:
     data = bpy.data.cameras.new("Camera")
-    camera = scene.camera = bpy.data.objects.new("Camera", data)
-    scene.collection.objects.link(camera)
-    data.lens = 50
-    sunlight(heading_vector(222, 24), 4)
-    world = scene.world = bpy.data.worlds.new("Space")
-    world.use_nodes = True
+    data.lens, data.clip_end = focal, 1e5
+    camera = bpy.data.objects.new("Camera", data)
+    bpy.context.scene.collection.objects.link(camera)
+    bpy.context.scene.camera = camera
+    return camera
+
+
+def smoothstep(x: float) -> float:
+    x = min(1., max(0., x))
+    return x * x * (3 - 2 * x)
+
+
+def telescope(name: str) -> Callable[[float], None]:
+    """The sun in hydrogen light, the moon's advance across it, and totality in white light.
+
+    The moon travels right to left. One unit is a solar radius; the plane stands 100 units away.
+    """
+    camera = lens(1000)
+    camera.data.lens_unit = "FOV"
+    sun = eclipsed_sun(100.)
+    glare = bloom()
+
+    def frame(width: float, x: float, z: float) -> None:
+        """Show this many solar radii across the picture, centred on a point of the sky."""
+        camera.data.angle = 2 * atan(width / 200)
+        camera.location = (x, 0, z)
+        camera.rotation_euler = (pi / 2, 0, 0)
 
     def pose(q: float) -> None:
-        sign.root.location = (0, 6, -.6)
-        camera.location = (-.5 + .3 * q, .6, 0)
-        camera.rotation_euler = (Vector((0, 6, .1)) - camera.location).to_track_quat("-Z", "Y").to_euler()
+        seconds = START[name] + q * LENGTH[name]
+        sun.set("Age", seconds)
+        sun.set("Spin", 5 - .55 * seconds)
+        if name == "solar":
+            # Pull back from the limb prominences to the whole disc.
+            p = smoothstep(q)
+            frame(1.62 * (2.95 / 1.62) ** p, .34 * (1 - p), .74 * (1 - p) ** 1.2)
+            sun.set("Disc_Gain", 1.)
+        elif name == "eclipse":
+            frame(2.95 + .10 * q, 0, 0)
+            sun.set("Moon", (2.12 - 2.035 * q, 0, .34 - .335 * q))
+        else:
+            totality(q)
+
+    def totality(q: float) -> None:
+        # Second contact on the left limb, then third contact on the right from the flare cue.
+        sun.set("Alpha", 0.)
+        sun.set("Moon_Size", 1.028)
+        x = .0295 - .0595 * q
+        sun.set("Moon", (x, 0, .004 - .008 * q))
+        settled = smoothstep(q / .22)
+        burst = smoothstep((q - .80) / .20)
+        sun.set("Disc_Gain", 30.)
+        sun.set("Corona_Gain", .35 + .65 * settled)
+        sun.set("Earthshine", .010 * settled * (1 - burst))
+        frame(4.9 + .7 * q, 0, 0)
+
+    glare.inputs["Threshold"].default_value = .9 if name != "corona" else 1.5
+    glare.inputs["Strength"].default_value = .25 if name != "corona" else .8
+    return pose
+
+
+# An evening in early May over the Caribbean, seen by an orbiter that flies east and looks back west.
+SITE, SUN_AT, WESTWARD = 13.5, (3.0, 16.0), 284.
+
+
+def overhead(star: tuple[float, float], sidereal: float) -> tuple[float, float, float]:
+    """Direction of a right ascension in hours and declination in degrees, in the sky's own axes."""
+    turn, dec, lat, head = radians((sidereal - star[0]) * 15), radians(star[1]), radians(SITE), radians(WESTWARD)
+    north = cos(lat) * sin(dec) - sin(lat) * cos(dec) * cos(turn)
+    east = -cos(dec) * sin(turn)
+    up = sin(lat) * sin(dec) + cos(lat) * cos(dec) * cos(turn)
+    return east * cos(head) - north * sin(head), north * cos(head) + east * sin(head), up
+
+
+def sidereal_at(elevation: float) -> float:
+    """Sidereal time in hours at which the evening sun stands at this elevation in degrees."""
+    lat, dec = radians(SITE), radians(SUN_AT[1])
+    return SUN_AT[0] + degrees(acos((sin(radians(elevation)) - sin(lat) * sin(dec)) / (cos(lat) * cos(dec)))) / 15
+
+
+def nightfall() -> Callable[[float], None]:
+    """The sun's last glint on the Earth's limb, then the twilight arc slides right as Orion sets."""
+    camera = lens(28)
+    sky, strength = orbital_sky(Altitude=400., Latitude=SITE, Heading=WESTWARD, Moonlight=.0010, Towns=.030,
+                                Airglow=.00022, Stars=.075, Star_Core=.00080)
+    glare = bloom(1.6, .55, .7)
+
+    def pose(q: float) -> None:
+        # The sun is gone 1.4 seconds in; the lens then opens for the stars.
+        elevation = -19.25 - 1.1 * smoothstep(q / .17) - 7.2 * smoothstep((q - .08) / .92)
+        sidereal = sidereal_at(elevation)
+        sky.set("Sidereal", sidereal)
+        sky.set("Longitude", -66 + (sidereal - sidereal_at(-19)) * 15)
+        sky.set("Sun", overhead(SUN_AT, sidereal))
+        strength.default_value = 1.1 * 44 ** smoothstep((q - .12) / .50)
+        glare.inputs["Strength"].default_value = .75 - .45 * smoothstep(q / .3)
+        pan = radians(28 - 42 * smoothstep(.04 + .92 * q))
+        camera.rotation_euler = (pi / 2 + radians(-7.5 + 2 * q), radians(-3 + 5 * q), -pan)
+
+    return pose
+
+
+def title() -> Callable[[float], None]:
+    """The title hangs in low orbit over the Bahamas while the evening terminator crosses below."""
+    sign = lettering(2.4, "orbit")
+    camera = lens(50)
+    data = camera.data
+    sun = heading_vector(228, 17)
+    sunlight(sun, pi)
+    sky, _ = orbital_sky(Altitude=300., Latitude=13.5, Longitude=-75.5, Sun=sun, Disc=0.)
+    data.dof.use_dof = True
+    data.dof.aperture_fstop = 5.6
+    # The horizon lies 17.3 degrees below the horizontal from this height.
+    tilt = radians(-11.6)
+    ahead = Vector((0, cos(tilt), sin(tilt)))
+
+    def pose(q: float) -> None:
+        distance = 5.35 - .45 * q
+        sign.root.location = ahead * distance + Vector((0, 0, -.62))
+        sign.root.rotation_euler = (tilt, 0, radians(-9 + 7 * q))
+        camera.location = (-.16 + .16 * q, 0, 0)
+        camera.rotation_euler = (pi / 2 + tilt, 0, 0)
+        data.dof.focus_distance = distance
+        sky.set("Longitude", -75.9 + .5 * q)
 
     return pose
 
 
 def setup(name: str) -> Callable[[float], None]:
-    return {"solar_title": title}[name]()
+    if name == "starlight":
+        return nightfall()
+    return title() if name == "solar_title" else telescope(name)
