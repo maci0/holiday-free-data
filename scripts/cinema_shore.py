@@ -242,6 +242,9 @@ def _copy_sky(graph: Graph, direction: bpy.types.NodeSocket) -> tuple[object, ob
     return found[0], found[1]
 
 
+HAZE = "Haze"  # Name of the node that ends a material with haze, so _filtered() can look through it.
+
+
 def _veil(graph: Graph, shader: bpy.types.NodeSocket, visibility: float, color: RGB | None,
           strength: float = 1.) -> bpy.types.NodeSocket:
     """Blend a surface toward the sky just above the horizon as the camera ray gets longer."""
@@ -265,7 +268,9 @@ def _veil(graph: Graph, shader: bpy.types.NodeSocket, visibility: float, color: 
     # Koschmieder: contrast falls to two percent at the visibility distance.
     seen = graph.math("EXPONENT", graph.math("MULTIPLY", path.outputs["Ray Length"], -3.912 / visibility))
     amount = graph.math("MULTIPLY", graph.math("SUBTRACT", 1, seen), path.outputs["Is Camera Ray"])
-    return graph.shader_mix(amount, shader, glow.outputs[0])
+    hazed = graph.shader_mix(amount, shader, glow.outputs[0])
+    hazed.node.name = HAZE
+    return hazed
 
 
 def add_haze(material: bpy.types.Material, visibility: float = 30_000., color: RGB | None = None,
@@ -507,7 +512,7 @@ def _stretch(values: Field, at: Field, count: int, axis: int) -> Field:
 def _measure(depth: Depth | None, x: Field, y: Field) -> Field | None:
     if depth is None:
         return None
-    return depth(x, y) if callable(depth) else np.full(len(x), float(depth))
+    return np.full(len(x), float(depth)) if isinstance(depth, (int, float)) else depth(x, y)
 
 
 def water_color(water: Water, depth: Field | None, count: int, floor: Field | None = None) -> Field:
@@ -1719,6 +1724,9 @@ def submerge(material: bpy.types.Material, water: Water = TROPICAL, *, visibilit
 
     This counts the way to the eye only, water_color() also the way down. For a bottom that meets opaque water, seen
     at a low angle, pass a Water with 1.93 times the fade and a visibility of a kilometre.
+
+    Only a material that ends in a Principled shader, with or without haze, is coloured. Any other is dimmed by the
+    grey value of the tint, and so is the second of two calls on one material.
     """
     graph = Graph(material.node_tree)
     output = next(n for n in material.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
@@ -1758,6 +1766,9 @@ def submerge(material: bpy.types.Material, water: Water = TROPICAL, *, visibilit
 def _filtered(graph: Graph, shader: bpy.types.NodeSocket, tint: bpy.types.NodeSocket) -> bpy.types.NodeSocket:
     """Multiply a finished shader by a colour: split it into three masked copies by channel weight."""
     node = shader.node
+    if node.name.startswith(HAZE):
+        graph.link(_filtered(graph, node.inputs[1].links[0].from_socket, tint), node.inputs[1])
+        return shader
     if node.type == "BSDF_PRINCIPLED":
         base = node.inputs["Base Color"]
         first = base.links[0].from_socket if base.is_linked else tuple(base.default_value)[:3]

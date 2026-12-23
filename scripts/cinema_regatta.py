@@ -4,7 +4,7 @@ Riders sail toward +x with the wind over their starboard side, so they hang out 
 rides the water is worked out once in setup() and read back by time, so frames may render in any order.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from itertools import pairwise
 from math import atan2, pi, radians, sin, tau
 from random import Random
@@ -59,7 +59,7 @@ class Racer:
     """A sailor with a board and rig on one course, and the wake and spray they make."""
 
     def __init__(self, name: str, colors: tuple[str, str], course: Course, *, style: tuple[str, str], suit: str,
-                 seed: int, spray: float = 6000., near: bool = True) -> None:
+                 seed: int, spray: float = 4500., near: bool = True) -> None:
         self.course, self.seed = course, seed
         self.board = sailboard(colors)
         self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
@@ -67,7 +67,7 @@ class Racer:
         if near:
             harness(self.sailor, trim=suit)
         # Full hair is up to 830,000 points and half a gigabyte, for heads of forty pixels.
-        hair(self.sailor, *style, cheap=not near, strands=.4 if near else 1.)
+        hair(self.sailor, *style, cheap=not near, strands=.3 if near else .45)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
                            name=f"Spray {name}")
@@ -255,7 +255,7 @@ class Marks:
             radius = (.60 - .30 * h**1.15) * np.clip(1 - (2 * np.clip(h - .93, 0, 1) / .14)**2, .05, 1)**.5
             radius *= np.clip((h + .04) / .10, 0, 1)**.4 * (1 + .025 * np.abs(np.sin(h * pi * 4)))
             for low, high, skin in ((0, 22, orange), (21, 29, white), (28, 40, orange)):
-                part.lathe(skin, np.stack((h[low:high] * 1.85 - .30, radius[low:high]), -1), 56, UPRIGHT)
+                part.lathe(skin, np.stack((h[low:high] * 1.85 - .30, radius[low:high]), -1).tolist(), 56, UPRIGHT)
             for level in (10, 21, 28):
                 a = np.linspace(0, tau, 56, endpoint=False)
                 ring = np.stack((np.cos(a) * radius[level], np.sin(a) * radius[level], 0 * a + h[level] * 1.85 - .30), -1)
@@ -314,7 +314,7 @@ class Jetty:
                 ("arlo", -.85, end + 4.2, {"camp": "#a83f45", "shorts": "#cfc7b2"}, ("swept", "sandy")))):
             fan = people.person(name, label=f"Fan {i} {name}", far=True)
             dress(fan, list(colours), colours={**colours}, cheap=True)
-            hair(fan, *style, cheap=True, strands=.4)
+            hair(fan, *style, cheap=True, strands=.2)
             for part in fan.rig.children_recursive:
                 part.cycles.use_motion_blur = False
             self.crowd.append((fan, Vector((x + dx, y, deck)), i))
@@ -355,6 +355,22 @@ def _thin(kit: bpy.types.Collection, share: float) -> None:
             scene.objects.unlink(part)
             if not full.users:
                 bpy.data.meshes.remove(full)
+
+
+def _images(tree: bpy.types.NodeTree | None) -> Iterator[bpy.types.Image]:
+    for node in tree.nodes if tree else ():
+        if node.type == "TEX_IMAGE" and node.image:
+            yield node.image
+        elif node.type == "GROUP":
+            yield from _images(node.node_tree)
+
+
+def _shrink_textures(near: bpy.types.Object, side: int = 512) -> None:
+    """Scale down the 2K textures that `near` does not use. They take 16 MB each, for huts and people of forty pixels."""
+    kept = {image for slot in near.material_slots if slot.material for image in _images(slot.material.node_tree)}
+    for image in bpy.data.images:
+        if image.source == "FILE" and not image.is_float and image not in kept and min(image.size) >= 2048:
+            image.scale(side, side)
 
 
 def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], ground: float) -> None:
@@ -425,7 +441,7 @@ def _championship() -> Callable[[float], None]:
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
-                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=540, rows=640, effects=[surf, *(racer.wake for racer in racers)])
+                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=540, rows=520, effects=[surf, *(racer.wake for racer in racers)])
     # Waves move four pixels at most while the shutter is open, and their blur costs 200 MB.
     sea.object.cycles.use_motion_blur = False
     _launch(racers, sea, seconds)
@@ -434,6 +450,7 @@ def _championship() -> Callable[[float], None]:
     garden = Garden(seed=21, wind=7.5, heading=atan2(WIND[1], WIND[0]))
     _coast(garden, (-330, shore), (360, shore), 9000, (.21, .23, .28), depth=190, height=40, beach=17, palms=80)
     _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
+    _shrink_textures(racers[0].sailor.body)
 
     def pose(q: float) -> None:
         now = q * seconds
@@ -476,7 +493,7 @@ class Airliner:
         up = np.linspace(0, 1, 16)
         fin, _ = foil(up * 2.9, -5.1 - 1.3 * up, -7.3 - .8 * up, .11, camber=0.)
         part.grid(blue, fin[:, :, (0, 2, 1)] + (0, 0, .55), caps=(True, True))
-        tail, _ = foil(np.linspace(-2.8, 2.8, 21), -6.4 - .25 * np.abs(np.linspace(-1, 1, 21)), -7.75, .10, camber=0.)
+        tail, _ = foil(np.linspace(-2.8, 2.8, 21), -6.4 - .25 * np.abs(np.linspace(-1, 1, 21)), np.full(21, -7.75), .10, camber=0.)
         part.grid(white, tail + (0, 0, 3.4), caps=(True, True))
         self.object = part.finish(45)
         # At this size a turning propeller is a faint disc.
@@ -542,7 +559,10 @@ def setup(name: str) -> Callable[[float], None]:
     lens()
     # Bright sun closes the shutter early. At half a frame the water and the forest smear behind the riders.
     budget(shutter=.3)
-    bpy.context.scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
+    scene = bpy.context.scene
+    scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
+    # Nearly everything moves, so data kept from the last frame is of little use, and it grew by 140 MB in three frames.
+    scene.render.use_persistent_data = False
     # Both sample counts keep a frame 1152 pixels wide under three minutes on four cores.
     if name == "surfwm":
         budget(samples=28)
