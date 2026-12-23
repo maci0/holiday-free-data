@@ -369,7 +369,7 @@ def _line(offset: float, lane: float, speed: float, drift: float, seed: float, m
 def _championship() -> Callable[[float], None]:
     seconds, shore = 8., 66.
     day = sky("trade", azimuth=radians(-38))
-    grade(exposure=.6)
+    grade(exposure=.57)
     cam = camera(24, fstop=8)
 
     def seaward(x: Array, y: Array) -> Array:
@@ -388,12 +388,12 @@ def _championship() -> Callable[[float], None]:
     surf = Surf(depth, (-150, 5, 190, 96), height=.45, period=5.5, heading=pi / 2 - .1)
     racers = [
         Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=30000),
-        Racer("sofia", ("sun", "white"), _line(-3.6, 4.2, 9.2, -.32, 1.3, 4), style=("tied", "dark"), suit="#b5342a", seed=2),
+        Racer("sofia", ("sun", "white"), _line(-3.6, 4.2, 9.2, -.32, 1.3, 4), style=("tied", "dark"), suit="#b5342a", seed=2, near=False),
         Racer("emeka", ("sky", "white"), _line(-9.2, 9.4, 9.7, -.35, 2.6, 4), style=("buzz", "black"), suit="#d49a2a", seed=3, near=False),
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
-                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.3, effects=[surf, *(racer.wake for racer in racers)])
+                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.15, columns=700, rows=800, effects=[surf, *(racer.wake for racer in racers)])
     _launch(racers, sea, seconds)
     marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (13, -4.6, .95), (47, 8, 1.)))
     jetty = Jetty(27, shore + 6, 27)
@@ -469,7 +469,7 @@ class Airliner:
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
     day = sky("cumulus", azimuth=radians(18))
-    grade(exposure=.6)
+    grade(exposure=.48)
     cam = camera(23, fstop=8)
     racers = [
         Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=30000),

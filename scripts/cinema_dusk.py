@@ -48,7 +48,7 @@ def _sunset() -> Callable[[float], None]:
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     # A sun this low would light only the tips of the crests, because the grid hides the gaps that let it through.
     sea.object.visible_shadow = False
-    sky.glitter(sea, strength=68.)
+    sky.glitter(sea, start=(45., 150.), strength=68.)
     grade(-1.9)
 
     def pose(q: float) -> None:
@@ -87,7 +87,7 @@ def _afterglow() -> Callable[[float], None]:
         for index, lamp in enumerate(lamps):
             lamp.data.energy = lamp["watts"] * _strike(now - .55 - .11 * index)
         # The camera stops down as the lamps come up.
-        grade(-2.8 - .4 * climb - .1 * q)
+        grade(-2.8 - .55 * climb - .1 * q)
         garden.sway(now)
         sea.pose(now)
 

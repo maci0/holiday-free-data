@@ -561,15 +561,16 @@ def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any,
     return graph.shader_mix(loose, surface, through.outputs[0])
 
 
-# Wavelengths in metres of the ripples drawn by the shader where the grid is too coarse for them.
-RIPPLES = (.42, .16, .06)
+# Wavelengths in metres of the waves drawn by the shader where the grid is too coarse for them. The long ones matter
+# from a hundred metres on, where they are the fine dashes that tell water from sand.
+RIPPLES = (.42, .16, .06, 1.2, 3.4)
 
 
 def _ripple_normal(graph: Graph, heading: float) -> bpy.types.NodeSocket:
     """Tilt the normal by moving ripples, so every render sample finds its own facet instead of a blur.
 
-    The `water_ripple` attribute holds the slope deviation for each length in RIPPLES, and a value node named
-    "clock" the time in seconds.
+    The `water_ripple` and `water_chop` attributes hold the slope deviation for each length in RIPPLES, and a value
+    node named "clock" the time in seconds.
     """
     clock = graph.node("ShaderNodeValue")
     clock.name = "clock"
@@ -577,8 +578,11 @@ def _ripple_normal(graph: Graph, heading: float) -> bpy.types.NodeSocket:
     graph.feed(turned, Vector=graph.attribute("water_rest", "Vector"), Angle=-heading)
     place = graph.node("ShaderNodeSeparateXYZ")
     graph.link(turned.outputs[0], place.inputs[0])
-    size = graph.node("ShaderNodeSeparateXYZ")
-    graph.link(graph.attribute("water_ripple", "Vector"), size.inputs[0])
+    sizes: list[bpy.types.NodeSocket] = []
+    for name in ("water_ripple", "water_chop"):
+        size = graph.node("ShaderNodeSeparateXYZ")
+        graph.link(graph.attribute(name, "Vector"), size.inputs[0])
+        sizes += size.outputs[:3]
     along: Any = 0.
     across: Any = 0.
     for index, wave in enumerate(RIPPLES):
@@ -591,7 +595,7 @@ def _ripple_normal(graph: Graph, heading: float) -> bpy.types.NodeSocket:
         tilt = graph.node("ShaderNodeSeparateColor")
         graph.link(graph.noise(spot.outputs[0], 1, 1, .5).outputs["Color"], tilt.inputs[0])
         # The noise has a deviation of about .12 round one half.
-        gain = graph.math("DIVIDE", size.outputs[index], .12)
+        gain = graph.math("DIVIDE", sizes[index], .12)
         along = graph.math("ADD", along, graph.math("MULTIPLY", graph.math("SUBTRACT", tilt.outputs[0], .5), gain))
         across = graph.math("ADD", across, graph.math("MULTIPLY", graph.math("SUBTRACT", tilt.outputs[1], .5),
                                                       graph.math("MULTIPLY", gain, .7)))
@@ -620,8 +624,11 @@ def _far_caps(graph: Graph, heading: float) -> bpy.types.NodeSocket:
     graph.link(cell.outputs["Color"], dice.inputs[0])
     ragged = graph.math("MULTIPLY", graph.math("SUBTRACT", graph.noise(spot.outputs[0], 9, 4, .65).outputs[0], .5), .5)
     away = graph.math("ADD", cell.outputs["Distance"], ragged)
-    reach = graph.math("ADD", .10, graph.math("MULTIPLY", dice.outputs[1], .22))
-    shape = graph.ramp(away, graph.math("MULTIPLY", reach, .35), reach, 1, 0)
+    # Most caps are small. Foam breaks up into strands, so a cap is nowhere a solid white patch.
+    reach = graph.math("ADD", .05, graph.math("MULTIPLY", graph.math("MULTIPLY", dice.outputs[1], dice.outputs[1]), .22))
+    shape = graph.ramp(away, graph.math("MULTIPLY", reach, .2), reach, 1, 0)
+    strands = graph.noise(graph.attribute("water_rest", "Vector"), 2.6, 4, .7).outputs[0]
+    shape = graph.math("MULTIPLY", shape, graph.ramp(strands, .43, .60, .12, .9))
     return graph.math("MULTIPLY", shape, graph.math("LESS_THAN", dice.outputs[0], graph.attribute("water_caps")))
 
 
@@ -907,13 +914,13 @@ class Sea:
         eye = self.fan.eye
 
         weights, unresolved = [], np.full(len(x), self.ocean.slope, np.float32)
-        ripple = np.zeros((len(x), 3), np.float32)
+        ripple = np.zeros((len(x), 6), np.float32)
         for band in self.ocean.bands:
             wave = band.shortest * 1.7
             weight = 1 - smooth(wave / 4.2, wave / 1.7, coarse).astype(np.float32)
             weights.append(weight)
             unresolved -= band.slope * weight * weight
-            if self.clock and .5 * band.size / sqrt(BAND[0] * BAND[1]) < RIPPLES[0]:
+            if self.clock and .5 * band.size / sqrt(BAND[0] * BAND[1]) < max(RIPPLES):
                 # Ripples wider than a pixel are drawn by the shader. Only what is smaller stays a blur.
                 wave = band.size / sqrt(BAND[0] * BAND[1])
                 index = int(np.argmin([abs(log(wave / length)) for length in RIPPLES]))
@@ -969,7 +976,9 @@ class Sea:
         _attribute(mesh, "water_rough", "FLOAT", np.clip(unresolved, 2e-4, .2)**.25)
         if self.clock:
             self.clock.outputs[0].default_value = seconds
-            _attribute(mesh, "water_ripple", "FLOAT_VECTOR", np.sqrt(np.maximum(ripple, 0)))
+            ripple = np.sqrt(np.maximum(ripple, 0))
+            _attribute(mesh, "water_ripple", "FLOAT_VECTOR", ripple[:, :3])
+            _attribute(mesh, "water_chop", "FLOAT_VECTOR", ripple[:, 3:])
         if self.foamy or self.clock:
             _attribute(mesh, "water_rest", "FLOAT_VECTOR", np.stack((x, y, np.zeros(len(x))), -1))
         if self.foamy:
