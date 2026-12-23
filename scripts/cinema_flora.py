@@ -978,11 +978,12 @@ _SPRAYS = {
 }
 
 
-def _spray(name: str, rng: np.random.Generator) -> bpy.types.Mesh:
+def _spray(name: str, rng: np.random.Generator, value: float = 1.) -> bpy.types.Mesh:
     """A twig of modelled broad leaves growing up +Z from its foot."""
     count, long, wide, twig, droop, greens, turning = _SPRAYS[name]
+    greens = [(r * value, g * value, b * value) for r, g, b in greens]
     sheaf = _Sheaf()
-    blade = _blade(f"{name} leaves", greens, dry=(.34, .13, .035), rough=.36, rib=.38, through=.38, tips=1.15, feather=True)
+    blade = _blade(f"{name} leaves" + (f" {value}" if value != 1 else ""), greens, dry=(.34, .13, .035), rough=.36, rib=.38, through=.38, tips=1.15, feather=True)
     bark = _plain("twig bark", (.10, .075, .045), (.21, .165, .10), scale=60, rough=.8)
     t = np.linspace(0, 1, 7)
     sweep = rng.normal(0, .10, 2)
@@ -1483,7 +1484,7 @@ class Garden:
             flat = start + ahead * s[:, None] + side * across[:, None]
             points = np.column_stack((flat, self._z(flat[:, 0], flat[:, 1]) + np.maximum(up, .02)))
             normal = np.column_stack((side[0] * out[:, 0], side[1] * out[:, 0], out[:, 1] + .55)) + rng.normal(0, .3, (n, 3))
-            self._place("hedge", _pick(leaf, .85), points, turns=_upright(normal, rng.uniform(0, tau, n)), size=(.45, .75), rng=rng,
+            self._place("hedge", _pick(leaf, 1. if leaf in _SPRAYS else .85), points, turns=_upright(normal, rng.uniform(0, tau, n)), size=(.45, .75), rng=rng,
                         lean=.03, flutter=.04)
             for tip, away, free in ((start, -ahead, piece == 0), (end, ahead, piece == len(pieces) - 1)):
                 if not free:
@@ -1496,7 +1497,7 @@ class Garden:
                 flat = tip + away * deep[:, None] + side * across[:, None]
                 points = np.column_stack((flat, self._z(flat[:, 0], flat[:, 1]) + np.maximum(up, .02)))
                 normal = np.concatenate((np.tile(away, (n, 1)), np.full((n, 1), .55)), 1) + luck.normal(0, .3, (n, 3))
-                self._place("hedge end", _pick(leaf, .85), points, turns=_upright(normal, luck.uniform(0, tau, n)), size=(.45, .75), rng=luck,
+                self._place("hedge end", _pick(leaf, 1. if leaf in _SPRAYS else .85), points, turns=_upright(normal, luck.uniform(0, tau, n)), size=(.45, .75), rng=luck,
                             lean=.03, flutter=.04)
             box = _Sheaf()
             rows = max(2, int(long / .5))
@@ -1684,12 +1685,13 @@ _sprays: dict[str, list[bpy.types.Mesh]] = {}
 
 def _pick(kind: str, value: float = 1.) -> list[bpy.types.Mesh]:
     if kind in _SPRAYS or kind == "dune":
-        made = _sprays.get(kind)
+        key = f"{kind} {value}"
+        made = _sprays.get(key)
         if not made or not all(_alive(m) for m in made):
             rng = np.random.default_rng(len(kind) * 101 + 7)
             made = ([_turf("dune grass", rng, .16, 150, .52, width=.0062, dry=.26, material=_grass_paint("dune")) for _ in range(5)]
-                    if kind == "dune" else [_spray(kind, rng) for _ in range(5)])
-            _sprays[kind] = made
+                    if kind == "dune" else [_spray(kind, rng, value) for _ in range(5)])
+            _sprays[key] = made
         return made
     folder, prefixes, _ = PLANTS[kind]
     meshes = stock(folder, value=value, vary=.16)

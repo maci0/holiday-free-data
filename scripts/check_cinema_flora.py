@@ -74,6 +74,17 @@ def bare(line: list[tuple[float, float]], height: float, width: float) -> list[s
     return found
 
 
+def green(kind: str, value: float) -> float:
+    """Mean green of the leaf colours a shrub is given at this value."""
+    garden = flora.Garden(seed=1)
+    bush = garden.bush((0., 0., 0.), .5, flower=None, leaf=kind, value=value)
+    shelf = next(node for node in bush.modifiers["Instances"].node_group.nodes if node.type == "COLLECTION_INFO").inputs[0].default_value
+    leaves = {material for twig in shelf.objects for material in twig.data.materials if "leaves" in material.name}
+    ramps = [node.color_ramp for material in leaves for node in material.node_tree.nodes if node.type == "VALTORGB"]
+    fresh = [stop.color[1] for ramp in ramps for stop in ramp.elements if stop.color[1] > stop.color[0] > stop.color[2] > 0]
+    return float(np.mean(fresh))
+
+
 def main() -> None:
     bad, count = [], 0
     for path in sorted(flora.ASSETS.glob("*/mesh.npz")):
@@ -96,6 +107,11 @@ def main() -> None:
     if gaps:
         raise SystemExit("; ".join(gaps))
     print("hedge ends are covered")
+    for kind in ("hibiscus", "seagrape", "ficus", "frangipani"):
+        plain, lit = green(kind, 1.), green(kind, 1.5)
+        if abs(lit / plain - 1.5) > .01:
+            raise SystemExit(f"{kind} leaves at value 1.5 are {lit / plain:.2f} times as bright as at 1")
+    print("leaf brightness follows value")
     if fast:
         raise SystemExit("Palms move at the wrong speed: " + ", ".join(fast))
 
