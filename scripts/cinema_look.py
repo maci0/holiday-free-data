@@ -303,7 +303,7 @@ def shake(q: float, seconds: float, amount: float = 1., seed: int = 0) -> Vector
     return (slow * .010 + fast * .0022) * amount
 
 
-def lens(*, vignette: float = .22, bloom: float = .035, dispersion: float = .0025,
+def lens(*, vignette: float = .12, bloom: float = .035, dispersion: float = .0025,
          distortion: float = 0.) -> None:
     """Add what the glass does after the shutter: corner falloff, veiling glare, colour fringes."""
     scene = bpy.context.scene
