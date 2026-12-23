@@ -170,7 +170,9 @@ def setup(name: str) -> Callable[[float], None]:
     sky("afternoon", azimuth=radians(222))
     grade(exposure=-.4)
     lens()
-    budget(samples=96)
+    # A full-size frame with the haze in it has to stay under three minutes on a worker. Scaled from smaller frames, one
+    # takes about 8 s and another 6 s per sample.
+    budget(samples=24)
     garden = Garden(seed=18, wind=2.5, heading=.4)
     house()
     forecourt(garden)
