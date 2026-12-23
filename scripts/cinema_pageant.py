@@ -457,7 +457,7 @@ def shore() -> tuple[Garden, Sea, Sand]:
 
 def miss() -> Callable[[float], None]:
     garden, sea, sand = shore()
-    grade(exposure=-.30)
+    grade(exposure=-.65)
     lens()
     budget(samples=96)
     cam = camera(48, 3.5)

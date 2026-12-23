@@ -49,7 +49,7 @@ Limbs
   carry(side, radius, swing, out)                     a loaded, nearly straight arm, after the gait; move the load with held()
   shrug(amount, side)
 Head and face, all 0..1 and additive
-  look(target, head, eyes)             head and eyes share the turn; the eyes finish it within their range
+  look(target, head, eyes)             head and eyes share the turn; past what an eye can do the head takes the rest
   face(blink, squint, wide, smile, grin, frown, brow_up, brow_down, worry, jaw, pucker, puff, sneer, press, ...)
       with _l or _r for one side, or any source shape name from people.shapes(), for example viseme_aa=.6
   say(text, t, start, pace)            lip movement for a line of text
@@ -72,7 +72,7 @@ Fields for clothes and props
 import json
 from collections.abc import Callable, Sequence
 from functools import cache
-from math import asin, atan2, cos, exp, floor, hypot, log, pi, sin, sqrt, tau
+from math import asin, atan2, copysign, cos, exp, floor, hypot, log, pi, sin, sqrt, tau
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -90,6 +90,10 @@ SPINE = ("spine05", "spine04", "spine03", "spine02", "spine01")
 SPINE_SHARE = (.14, .24, .26, .21, .15)
 NECK = ("neck01", "neck02", "neck03", "head")
 NECK_SHARE = (.16, .2, .22, .42)
+# How far an eye turns in its socket at most, in radians: 35 degrees to a side, 25 up or down. People seldom hold
+# more than about two thirds of it; the head comes round instead.
+EYE_SIDE, EYE_TALL = .61, .436
+EYE_EASE_SIDE, EYE_EASE_TALL = .42, .33
 Triple = Sequence[float] | Vector
 
 # Shared expressions as source shapes. A trailing L or R is expanded for both sides.
@@ -156,6 +160,13 @@ def ease(x: float, start: float = 0., end: float = 1.) -> float:
     """Smooth 0..1 ramp between start and end."""
     x = max(0., min(1., (x - start) / (end - start)))
     return x * x * x * (x * (6 * x - 15) + 10)
+
+
+def held_back(angle: float, limit: float) -> float:
+    """The angle itself while it is small, then a smooth approach to the limit."""
+    knee = .7 * limit
+    over = abs(angle) - knee
+    return angle if over <= 0 else copysign(knee + (limit - knee) * (1 - exp(-over / (limit - knee))), angle)
 
 
 def facing(dx: float, dy: float) -> float:
@@ -398,9 +409,9 @@ def skin_material(name: str, image: str, *, age: float = .5, tint: Sequence[floa
     return n.material
 
 
-IRIS = {"brown": ((.115, .046, .016), (.030, .012, .005)), "hazel": ((.21, .115, .036), (.060, .058, .028)),
-        "green": ((.18, .15, .06), (.075, .115, .070)), "blue": ((.20, .23, .22), (.075, .140, .215)),
-        "grey": ((.21, .21, .18), (.120, .150, .170)), "dark": ((.040, .018, .009), (.014, .007, .004))}
+IRIS = {"brown": ((.095, .038, .013), (.026, .011, .005)), "hazel": ((.130, .070, .022), (.036, .034, .017)),
+        "green": ((.105, .088, .035), (.042, .066, .040)), "blue": ((.105, .122, .118), (.036, .070, .110)),
+        "grey": ((.110, .112, .100), (.058, .074, .086)), "dark": ((.040, .018, .009), (.014, .007, .004))}
 
 
 def _eye_material(name: str, iris: str, age: float) -> bpy.types.Material:
@@ -423,7 +434,8 @@ def _eye_material(name: str, iris: str, age: float) -> bpy.types.Material:
     veins = n.noise(where, 1.9, 5, .62)
     thread = n.ramp(n.math("ABSOLUTE", n.math("SUBTRACT", veins, .5)), 0, .030, 1, 0)
     corner = n.ramp(n.math("ABSOLUTE", x), 1.05, 2.3)
-    white = n.mix(n.math("MULTIPLY", corner, .55), (.72, .685, .64 - .05 * age, 1), (.66, .47, .40, 1))
+    # Measured whites reflect about half the light. Brighter ones glare out of a shaded face.
+    white = n.mix(n.math("MULTIPLY", corner, .55), (.56, .525, .48 - .04 * age, 1), (.50, .34, .28, 1))
     white = n.mix(n.math("MULTIPLY", n.math("MULTIPLY", thread, corner), .55), white, (.45, .11, .08, 1))
     limbus = n.ramp(radius, .93, 1.13)
     colour = n.mix(limbus, tone, white)
@@ -455,7 +467,7 @@ def _mouth_material(name: str, kind: str, age: float) -> bpy.types.Material:
     drift = n.noise(rest, 260, 3)
     if kind == "teeth":
         image = n.add("Attribute", attribute_name="gum").outputs["Fac"]
-        tooth = n.mix(drift, (.62, .55, .42 - .08 * age, 1), (.74, .68, .56 - .08 * age, 1))
+        tooth = n.mix(drift, (.72, .66, .54 - .10 * age, 1), (.83, .78, .68 - .10 * age, 1))
         gum = n.mix(drift, (.42, .13, .12, 1), (.52, .20, .18, 1))
         n.principled(Base_Color=n.mix(image, tooth, gum), Roughness=n.ramp(image, 0, 1, .20, .32), Subsurface_Weight=.6,
                      Subsurface_Radius=(.0018, .0011, .0007), Subsurface_Scale=1., Coat_Weight=.6, Coat_Roughness=.06)
@@ -642,6 +654,7 @@ class Person:
         self.hooks: list[Callable[[], None]] = []
         self.parts: dict[str, bpy.types.Object] = {}
         self.sole = 0.
+        self.ball, self.lids = .0165, 0.  # radius of the eyeball, and how far the upper lid is raised at rest
         # Nobody's resting face is even: lids hang over the top of the iris and one corner of the mouth sits higher.
         dice = np.random.default_rng(sum(map(ord, name)) * 7).random(8)
         self.neutral = {"eyeBlinkLeft": .04 + .06 * dice[0], "eyeBlinkRight": .04 + .06 * dice[1], "browInnerUp": .24 + .12 * dice[2],
@@ -803,7 +816,10 @@ class Person:
         self._neck += Vector((bend, side, twist))
 
     def look(self, target: Triple, head: float = .6, eyes: float = 1.) -> None:
-        """Turn toward a world point. `head` is the share the neck takes, the eyes do what is left."""
+        """Turn toward a world point. `head` is the share the neck takes, the eyes do what is left.
+
+        An eye turns 35 degrees to a side and 25 up or down at most, so the neck also takes what would strain it. With
+        head=0 the neck only helps near those limits."""
         self._look = (_v(target), head, eyes)
 
     def arm(self, side: str, wrist: Triple, palm: Triple | None = None, fingers: Triple | None = None, elbow: Triple | None = None,
@@ -1237,12 +1253,17 @@ class Person:
         neck = self._neck.copy()
         neck.x += .022 * breath - (.35 if self._prop is not None and not self._look else 0.)
         if self._look:
-            target, amount, _ = self._look
+            target, amount, eyes = self._look
             eye = (self.head["eye.L"] + self.head["eye.R"]) / 2
             chest = self.world @ self._get("spine01")
             aim = (chest.inverted() @ target - eye).normalized()
             yaw, pitch = atan2(aim.x, -aim.y), asin(max(-1., min(1., aim.z)))
-            neck += Vector((-pitch * amount, 0, max(-1.25, min(1.25, yaw * amount))))
+            strain = max(0., 1 - 2 * amount)
+            side, tall = yaw * (1 - amount), pitch * (1 - amount)
+            yaw = yaw * amount + eyes * (side - held_back(side, EYE_EASE_SIDE + (EYE_SIDE - EYE_EASE_SIDE) * strain))
+            nod = pitch * amount + eyes * (tall - held_back(tall, EYE_EASE_TALL + (EYE_TALL - EYE_EASE_TALL) * strain))
+            most = max(1.05, abs(pitch * amount))
+            neck += Vector((-max(-most, min(most, nod)), 0, max(-1.25, min(1.25, yaw))))
         for bone, share in zip(NECK, NECK_SHARE, strict=True):
             bend, side, twist = neck * share
             self._turn(bone, Matrix.Rotation(twist, 3, "Z") @ Matrix.Rotation(side, 3, "Y") @ Matrix.Rotation(bend, 3, "X"))
@@ -1495,25 +1516,31 @@ class Person:
         self._turn(f"finger1-3.{side}", Matrix.Rotation(end, 3, axis))
 
     def _solve_eyes(self, inverse: Matrix) -> None:
-        down = 0.
-        if self._look and self._look[2]:
-            target, _, amount = self._look
-            head = self._get("head")
-            for side in "LR":
-                bone = f"eye.{side}"
+        for key in [key for key in self._face if key.startswith(("eyeLook", "lid"))]:
+            del self._face[key]
+        head = self._get("head")
+        # The lids are made for a ball about a third larger than an eye. Turning it by the full angle would push the iris
+        # into the corner, so it turns until the iris has moved as far as on an eye of 12 mm radius.
+        share = .012 / self.ball
+        for side, name in (("L", "Left"), ("R", "Right")):
+            bone, yaw, pitch = f"eye.{side}", 0., 0.
+            if self._look and self._look[2]:
+                target, _, amount = self._look
                 aim = (head.inverted() @ (inverse @ target) - self.head[bone]).normalized()
-                yaw = max(-.62, min(.62, atan2(aim.x, -aim.y) * amount))
-                pitch = max(-.52, min(.42, asin(max(-1., min(1., aim.z))) * amount))
-                self._turn(bone, Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(-pitch, 3, "X"))
-                name = "Left" if side == "L" else "Right"
-                inward = yaw < 0 if side == "L" else yaw > 0
-                self._face[f"eyeLook{'In' if inward else 'Out'}{name}"] = abs(yaw) / .62 * .8
-                self._face[f"eyeLook{'Up' if pitch > 0 else 'Down'}{name}"] = abs(pitch) / .5 * .9
-                down += pitch / 2
-        for name in ("Left", "Right"):
-            # A lid already lowered by the gaze has less way to close.
-            if down < 0 and f"eyeBlink{name}" in self._face:
-                self._face[f"eyeBlink{name}"] *= 1 + .5 * down
+                yaw, pitch = atan2(aim.x, -aim.y) * amount, asin(max(-1., min(1., aim.z))) * amount
+                reach = max(1., hypot(yaw / EYE_SIDE, pitch / EYE_TALL))
+                yaw, pitch = yaw / reach, pitch / reach
+            # At rest the iris touches the lower lid, 1.2 mm below the middle of the ball.
+            drop = .0012 / self.ball
+            self._turn(bone, Matrix.Rotation(asin(share * sin(yaw)), 3, "Z") @ Matrix.Rotation(drop - asin(share * sin(pitch)), 3, "X"))
+            inward = yaw < 0 if side == "L" else yaw > 0
+            self._face[f"eyeLook{'In' if inward else 'Out'}{name}"] = abs(yaw) / EYE_SIDE * .8
+            up = max(0., pitch) / EYE_TALL
+            self._face[f"eyeLookUp{name}"], self._face[f"eyeLookDown{name}"] = .5 * up, max(0., -pitch) / EYE_TALL * .8
+            # The upper lid rises with the eye, unless it is closing. One already lowered has less way to close.
+            blink = min(1., self._face.get(f"eyeBlink{name}", 0.))
+            self._face[f"lidWide{name}"] = (self.lids + .72 * up) * (1 - blink)
+            self._face[f"lidBlink{name}"] = .5 * min(0., pitch) * blink
 
     def _write(self) -> None:
         self.rig.matrix_world = self.world
@@ -1532,7 +1559,8 @@ class Person:
             keys = obj.data.shape_keys
             if keys:
                 for key in keys.key_blocks[1:]:
-                    key.value = max(0., min(1., self._face.get(key.name, 0.) + self.neutral.get(key.name, 0.)))
+                    lid = self._face.get(key.name.replace("eye", "lid", 1), 0.) if key.name.startswith("eye") else 0.
+                    key.value = max(0., min(1., self._face.get(key.name, 0.) + self.neutral.get(key.name, 0.) + lid))
 
     # Reading back ---------------------------------------------------------------------------------------------------
 
@@ -1652,6 +1680,8 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     collection = collection or scene.collection
     label = label or name
     who = Person(name, base, info["sex"], collection, label)
+    # The male faces are modelled with the upper lid down at the pupil.
+    who.lids = .30 if info["sex"] == "m" else .05
     age = float(surface.pop("age", info["age"]))
     surface.setdefault("tint", info["tint"])
     surface.setdefault("tone", info["tone"])
@@ -1689,6 +1719,7 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
         solved = np.linalg.lstsq(np.c_[2 * cloud, np.ones(72)], (cloud ** 2).sum(1), rcond=None)[0]
         centre, radius = solved[:3], sqrt(solved[3] + (solved[:3] ** 2).sum())
         iris = .0061
+        who.ball = radius
         ball, dome, _, _ = _ball(radius * .996, iris, pupil)
         begin = count
         for k, profile in enumerate((ball, dome)):
@@ -1710,10 +1741,21 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
 
     for part in ("teeth", "tongue"):
         spots = _fit(base, part)
+        if part == "teeth":
+            spots[:, 1] -= .0025  # the source model sets them too deep
         obj = _mesh(f"{label} {part}", spots, data[f"{part}_faces"], [_mouth_material(f"{label} {part}", part, age)], collection)
         _uv(obj, data[f"{part}_uv"][data[f"{part}_corners"]])
         weight, near = data[f"{part}_weight"], data[f"{part}_index"]
-        _shape_keys(obj, spots, {key: spots + np.einsum("nk,nkd->nd", weight, delta[near]) for key, delta in table.items()})
+        moved = {key: spots + np.einsum("nk,nkd->nd", weight, delta[near]) for key, delta in table.items()}
+        if part == "teeth":
+            # A smile draws the lips back against the front teeth. The face shapes leave the lips where they are, so
+            # the teeth come forward instead, or they would stay in the shade of the upper lip.
+            near_middle = np.clip((.015 - np.abs(spots[:, 0])) / .008, 0, 1)
+            front = near_middle * near_middle * (3 - 2 * near_middle)
+            for key, amount in (("mouthSmile", .0006), ("mouthUpperUp", .0007)):
+                for side in ("Left", "Right"):
+                    moved[key + side][:, 1] -= amount * front
+        _shape_keys(obj, spots, moved)
         who._attach(obj, {"head": range(len(spots))})
         who.parts[part] = obj
 
