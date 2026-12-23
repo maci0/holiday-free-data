@@ -596,10 +596,10 @@ def beach(seconds: float) -> Pose:
                           .5 + 2.9 * dice[:, 5] ** 1.5), 1)
         return start, speed
 
-    # Clumps, because single grains would be far below a pixel from the boat.
+    # Clumps, because single grains would be far below a pixel from the boat. Dug-up sand is damp and darker.
     grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.003, .015), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
     dust = craft.Shader("Thrown sand grains")
-    grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.58, .48, .35), roughness=.95))
+    grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.36, .28, .19), roughness=.95))
 
     def pose(q: float) -> None:
         t = q * seconds
