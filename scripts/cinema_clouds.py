@@ -85,8 +85,12 @@ def _shade(density: Array, voxel: float, sun: Vector) -> tuple[Array, Array]:
     return toward(sun.x, sun.y, max(sun.z, .12)), sky
 
 
-def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float, body: float = 1.) -> Array:
-    """Density 0..1 of a heap of rounded towers on a flat base. body widens the towers until they merge."""
+def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float, body: float = 1.,
+           lean: tuple[float, float] = (0, 0)) -> Array:
+    """Density 0..1 of a heap of rounded towers on a flat base. body widens the towers until they merge.
+
+    lean is how far they drift sideways per metre of height.
+    """
     rng = np.random.default_rng((seed, 41))
     shape = (int(size[0] / voxel) // 2 * 2, int(size[1] / voxel) // 2 * 2, int(size[2] / voxel) // 2 * 2)
     x, y, z = np.meshgrid(*((np.arange(n) + .5) * voxel for n in shape), indexing="ij", sparse=True)
@@ -101,8 +105,8 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
         foot = np.array((np.cos(a) * r * half[0], np.sin(a) * r * half[1], 0))
         # A tower is a column of balls that narrows with height.
         for level in np.arange(radius * .55, max(radius, tall * half[2]), radius * .75):
-            lean = np.array((*rng.normal(0, .14 * radius, 2), level))
-            puffs.append((foot + lean, radius * (1 - .36 * level / half[2]) * rng.uniform(.85, 1.1)))
+            offset = np.array((*(rng.normal(0, .14 * radius, 2) + np.array(lean) * (level - .3 * size[2])), level))
+            puffs.append((foot + offset, radius * (1 - .36 * level / half[2]) * rng.uniform(.85, 1.1)))
     for centre, radius in puffs[:]:
         for _ in range(4):
             out = rng.normal(size=3)
@@ -180,18 +184,19 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
           view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, relief: float = 1., ragged: float = .5,
-          body: float = 1., beam: Color = (.62, .60, .54),
+          body: float = 1., lean: tuple[float, float] = (0, 0), beam: Color = (.62, .60, .54),
           sky: Color = (.12, .175, .26), below: Color = (.065, .09, .125), haze: Color = (.44, .54, .66),
           solid: bool = True) -> bpy.types.Object:
     """Bake one cumulus. thickness is extinction per metre, relief deepens its shading and ragged 0..1 tears the edge.
 
     view is the direction the camera looks in, which decides how much light comes toward it. beam, sky and below
-    are the light of the sun, the dome and the sea as radiance on white. solid clouds shade what flies through
+    are the light of the sun, the dome and the sea as radiance on white. lean tilts its towers, in metres sideways per
+    metre of height. solid clouds shade what flies through
     them; others are seen by the camera alone, which is faster.
     """
     import openvdb
 
-    shape = _shape(size, voxel, seed, ragged, body)
+    shape = _shape(size, voxel, seed, ragged, body, lean)
     glow = _glow(*_shade(shape * thickness * relief, voxel, sun), Vector(view).normalized().dot(sun), beam, sky, below)
     active = shape > 0
     glow *= _grow(active)[..., None]

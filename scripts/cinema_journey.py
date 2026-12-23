@@ -62,10 +62,10 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
     plane.sample(turns=rpm / 60 * t, rpm=rpm, **controls)
 
 
-def daylight() -> Sky:
-    """The arrival film's light, the same in all seven shots."""
+def daylight(exposure: float = .75) -> Sky:
+    """The arrival film's light, the same in all seven shots. Only the iris may differ, in stops."""
     day = sky("trade", azimuth=SUN)
-    grade(exposure=.75)
+    grade(exposure=exposure)
     lens()
     # Light from the haze overhead. It opens the shadows in the jungle and the cockpit and shows in no reflection.
     haze = bpy.data.lights.new("Haze", "SUN")
@@ -74,6 +74,19 @@ def daylight() -> Sky:
     lamp = bpy.data.objects.new("Haze", haze)
     bpy.context.scene.collection.objects.link(lamp)
     return day
+
+
+def polarise(share: float) -> None:
+    """Keep only a share of the light that every surface mirrors, as a filter on the lens does. Call it last in setup.
+
+    Seen 20 to 35 degrees below the horizon, water and leaves mirror mostly polarised light, so .3 is a filter well turned.
+    """
+    for mat in bpy.data.materials:
+        for node in mat.node_tree.nodes if mat.node_tree else ():
+            if node.type == "BSDF_PRINCIPLED":
+                for name in ("Specular IOR Level", "Coat Weight"):
+                    if not node.inputs[name].is_linked:
+                        node.inputs[name].default_value *= share
 
 
 def cruise_sea(day: Sky) -> shore.Sea:
@@ -299,8 +312,8 @@ def approach(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.5, view=(-.8, .55, -.1), thickness=.07, relief=2., ragged=.8, body=1.45,
-                 beam=(.46, .45, .41), sky=(.10, .14, .20), below=(.075, .10, .135))
+    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.2, view=(-.8, .55, -.1), thickness=.14, relief=1.4, ragged=.4, body=1.45,
+                 lean=(0, -.45), beam=(.40, .39, .355), sky=(.11, .15, .21), below=(.10, .13, .17))
     # Its front lies near x = -14: the camera comes out of it after .4 s and the aircraft after .7 s.
     wall.location = (-72, 14, LEVEL - 52)
     side = cloud(day.sun, (240, 200, 150), seed=11, view=(-.8, .55, 0), solid=False)
@@ -438,8 +451,8 @@ def lookout(seconds: float) -> Pose:
 
 def bank(seconds: float) -> Pose:
     """Low over the hotels, then a steep turn to the right across the lagoon and out to sea."""
-    day = daylight()
-    isle = Island(day, visibility=HAZE)
+    day = daylight(exposure=.3)  # white sand and shallow water fill half the picture
+    isle = Island(day, visibility=3 * HAZE)  # the filter takes out most of the haze as well
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
     cap = cloud(day.sun, (300, 230, 130), seed=21, voxel=2.6, solid=False)
@@ -447,6 +460,7 @@ def bank(seconds: float) -> Pose:
     again(cap, (1900, -1500, 480), 1.8, veil=.16)
     again(cap, (900, -3200, 470), 2.0, veil=.22)
     cam = camera(30, 11)
+    polarise(.3)  # the camera looks within 30 degrees of the sun, where leaves and lagoon mirror the bright sky
     # Heading follows from the bank angle: a level turn at speed v turns at g tan(bank) / v.
     steps = 400
     time = np.linspace(-1.2, seconds + .1, steps)
