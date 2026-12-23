@@ -138,7 +138,7 @@ def scaly(name: str, size: float, *, metal: float, rough: float, relief: float =
     wire(tree, calc(tree, "MULTIPLY", calc(tree, "ADD", .55, calc(tree, "MULTIPLY", parts.outputs[2], .6)), metal), shader, "Metallic")
     wire(tree, calc(tree, "ADD", rough-.06, calc(tree, "MULTIPLY", parts.outputs[2], .16)), shader, "Roughness")
     height = calc(tree, "ADD", calc(tree, "MULTIPLY", parts.outputs[0], covered), calc(tree, "MULTIPLY", blotch, .25))
-    bump(tree, shader, height, size*.12*relief, .8)
+    bump(tree, shader, height, size*.20*relief, 1.)
     return mat
 
 

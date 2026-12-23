@@ -10,6 +10,9 @@ the boom off the board's centre line; positive swings the clew to starboard. ``c
 the sail to starboard or port, and ``flutter`` from 0 to 1 shakes the leech.
 
 Grips follow the hand rule of cinema_craft: Y runs along the boom toward the thumb, Z leaves the palm.
+
+    boat = launch()                                # 6.8 m; also dinghy() 3.6 m and ferry() 34 m
+    boat.ride(x, y, heading, height, pitch, roll)  # root on the waterline, bow along +X
 """
 
 import itertools
@@ -26,11 +29,13 @@ from cinema_craft import (
     aluminium,
     cloth,
     empty,
+    glass,
     lacquer,
     rubber,
     section,
     smooth_path,
     spline,
+    varnished_wood,
 )
 from mathutils import Matrix, Vector
 
@@ -307,3 +312,184 @@ def sailboard(colors: tuple[str | Color, str | Color] = ("coral", "sky")) -> Sai
     sew.finish(60)
     rider.pose()
     return rider
+
+
+# Hulls ----------------------------------------------------------------------------------------
+
+
+@dataclass
+class Boat:
+    """A hull on its waterline, bow along +X. ``draught`` is the depth of the keel below the root."""
+
+    root: bpy.types.Object
+    length: float
+    beam: float
+    draught: float
+
+    def ride(self, x: float, y: float, heading: float, height: float = 0., pitch: float = 0., roll: float = 0.) -> None:
+        """Place the boat. A positive pitch lifts the bow and a positive roll dips the starboard side."""
+        self.root.matrix_basis = (Matrix.Translation((x, y, height)) @ Matrix.Rotation(heading, 4, "Z")
+                                  @ Matrix.Rotation(-pitch, 4, "Y") @ Matrix.Rotation(roll, 4, "X"))
+
+
+def _lines(length: float, beam: float, draught: float, freeboard: float, bow: float, *, full: float = 1.6,
+           transom: float = .80, stations: int = 44, ribs: int = 25) -> tuple[Array, Array]:
+    """Rows of hull points from the transom to the stem, and the sheer line of the port side.
+
+    freeboard is the height of the side amidships, bow the height of the stem head, full rounds the bilge.
+    """
+    t = 1 - (1 - np.linspace(0, 1, stations)) ** 1.35
+    half = beam / 2 * spline(t, (0, .25, .5, .72, .88, .97, 1), (transom, .97, 1., .84, .50, .16, .012))
+    sheer = freeboard * (1.06 - .10 * np.sin(pi * np.clip(t * 1.25, 0, 1))) + (bow - freeboard) * np.clip((t - .45) / .55, 0, 1) ** 2.1
+    keel = -draught * spline(t, (0, .3, .75, .92, 1), (.72, 1., .92, .45, -.55))
+    x = (t - .5) * length
+    u = np.linspace(-1, 1, ribs * 2 - 1)
+    a = np.abs(u)
+    sharp = full - .75 * np.clip((t - .55) / .45, 0, 1)     # sections turn from round to vee toward the stem
+    y = half[:, None] * np.sign(u) * (1 - (1 - a[None]) ** sharp[:, None])
+    z = keel[:, None] + (sheer - keel)[:, None] * a[None] ** 1.55
+    rake = .16 * freeboard / .5 * np.clip((t - .8) / .2, 0, 1) ** 2
+    rows = np.stack((x[:, None] + rake[:, None] * (z - keel[:, None]) / max(.01, bow), y, z), 2)
+    return rows, rows[:, -1]
+
+
+def hull_paint(name: str, side: Color, bottom: Color = (.16, .035, .025), line: Color | None = None, water: float = .06) -> bpy.types.Material:
+    """Gloss sides over antifouling, with a boot line, rust weeps and scum at the waterline."""
+    s = Shader(name)
+    p = s.coord()
+    z = s.xyz(p)[2]
+    broad, fine = s.noise(p, .9, 5, .6), s.noise(p, 9, 6, .65)
+    streak = s.noise(s.scale(p, (3.2, 3.2, .35)), 1.4, 6, .7)
+    color = s.mix((fine * .5 + broad * .5).step(.4, .75) * .22, side, tuple(c * .62 for c in side))
+    color = s.mix(streak.step(.62, .80) * .30, color, (.30, .19, .10))
+    if line is not None:
+        color = s.mix(z.step(water + .10, water + .10 + .004) * z.step(water + .24, water + .236), color, line)
+    slime = (z + (fine - .5) * .16).step(water + .12, water - .04)
+    color = s.mix(slime * .55, color, (.085, .10, .045))
+    color = s.mix(z.step(water + .003, water), color, bottom)
+    return s.finish(s.principled(base_color=color, roughness=.24 + fine * .22, coat_weight=.35, coat_roughness=.10))
+
+
+def dinghy(color: Color = (.70, .69, .62), *, inside: Color = (.42, .52, .46)) -> Boat:
+    """Clinker rowing boat, 3.6 m, with thwarts, oars and a coil of rope."""
+    root = empty("Dinghy")
+    rows, rail = _lines(3.6, 1.42, .16, .34, .56, full=1.9, stations=36)
+    part = Part("Dinghy", root)
+    shell = hull_paint("Dinghy sides", color, (.10, .14, .13), (.02, .06, .12), .0)
+    # Lapped strakes: each plank stands proud of the next one below it.
+    lap = np.abs(np.linspace(-1, 1, rows.shape[1])) * 7 % 1
+    out = rows * (1, 1, 1) + np.stack((0 * rows[..., 0], np.sign(rows[..., 1]) * .011 * (1 - lap), 0 * rows[..., 0]), 2)
+    part.grid(shell, out, flip=True, caps=(True, False))
+    trim = lacquer("Dinghy inside paint", inside, .5)
+    part.grid(trim, rows * (.985, .965, 1) + (0, 0, .018))
+    wood = varnished_wood("Dinghy spruce", (.44, .25, .10), (.17, .07, .025), grain=(1.6, 22., 22.), gloss=.25)
+    for sign in (-1, 1):
+        part.tube(wood, rail * (1, sign, 1) + (0, 0, .006), .022, 8, flat=.7)
+    for x, z in ((-1.35, .20), (-.35, .19), (.62, .23)):
+        k = int(np.argmin(np.abs(rail[:, 0] - x)))
+        part.block(wood, (.24, rail[k, 1] * 1.80, .022), Matrix.Translation((x, 0, z)), .005)
+    for sign in (-1, 1):
+        blade = Matrix.Translation((-.1, sign * .24, .245)) @ Matrix.Rotation(sign * .05, 4, "Z")
+        part.tube(wood, [blade @ Vector((x, 0, 0)) for x in (-1.15, 1.0)], .021, 8)
+        part.block(wood, (.52, .125, .012), blade @ Matrix.Translation((1.22, 0, 0)), .005)
+    turns = np.linspace(0, 9 * tau, 220)
+    part.tube(cloth("Mooring rope", (.50, .42, .29), thread=.006),
+              np.stack((1.02 + (.05 + .004 * turns) * np.cos(turns), (.05 + .004 * turns) * np.sin(turns), .10 + .0008 * turns), 1), .008, 6)
+    part.finish(35)
+    return Boat(root, 3.6, 1.42, .16)
+
+
+def launch(color: Color = (.72, .72, .68), stripe: Color = (.02, .12, .22)) -> Boat:
+    """Open motor launch, 6.8 m, with a varnished foredeck, windscreen and outboard engine."""
+    root = empty("Motor launch")
+    rows, rail = _lines(6.8, 2.30, .34, .62, .98, full=1.45, transom=.90)
+    part = Part("Motor launch", root)
+    part.grid(hull_paint("Launch gelcoat", color, (.03, .05, .09), stripe, .02), rows, flip=True, caps=(True, False))
+    white = lacquer("Launch moulding", (.70, .69, .64), .3)
+    part.grid(white, rows * (.985, .93, .96) + (0, 0, .05))
+    deck = varnished_wood("Launch mahogany", (.40, .15, .05), (.13, .035, .012), grain=(1.2, 26., 26.), gloss=.08)
+    front = rail[:, 0] > .85
+    bow = rail[front]
+    camber = np.linspace(-1, 1, 15)
+    part.grid(deck, np.stack([np.stack((np.full(15, p[0]), p[1] * camber, p[2] + .015 + .07 * (1 - camber**2) * p[1]), 1) for p in bow]))
+    floor = rail[rail[:, 0] < 1.0]
+    part.grid(deck, np.stack([np.stack((np.full(9, p[0]), p[1] * .78 * np.linspace(-1, 1, 9), np.full(9, .16)), 1) for p in floor]))
+    rubbing = rubber("Launch fender rail", (.05, .05, .055))
+    for sign in (-1, 1):
+        part.tube(rubbing, rail * (1, sign, 1), .032, 8)
+    vinyl = lacquer("Launch seat vinyl", (.62, .57, .46), .5)
+    for x, y, w in ((.15, .48, .52), (.15, -.48, .52), (-2.35, 0, 1.55)):
+        part.block(vinyl, (.50, w, .13), Matrix.Translation((x, y, .50)), .035, 4)
+        part.block(vinyl, (.11, w, .46), Matrix.Translation((x - .26, y, .72)) @ Matrix.Rotation(-.14, 4, "Y"), .035, 4)
+        part.block(white, (.42, w * .9, .30), Matrix.Translation((x, y, .30)), .02)
+    part.block(white, (.34, 1.62, .42), Matrix.Translation((.98, 0, .66)), .06, 4)
+    pane = glass("Launch windscreen", (.70, .80, .82), dust=.05)
+    steel = aluminium("Launch bright work", polish=.9)
+    arc = np.array([(1.02 + .30 * cos(a), .80 * sin(a), .90) for a in np.linspace(-1.35, 1.35, 21)])
+    top = arc * (1, .93, 1) + (-.17, 0, .34)
+    part.grid(pane, np.stack((arc, top)))
+    part.tube(steel, top, .010, 8)
+    part.tube(steel, [(.72, .48 + .17 * cos(a), .84 + .17 * sin(a)) for a in np.linspace(0, tau, 25)], .012, 8)
+    for sign in (-1, 1):
+        part.tube(steel, [(2.9, sign * .34, 1.0), (2.65, sign * .52, 1.24), (1.7, sign * .84, 1.12), (1.5, sign * .90, .86)], .013, 8, smooth=5)
+        part.block(steel, (.16, .03, .03), Matrix.Translation((-3.1, sign * .92, .70)), .008)
+    cowl = lacquer("Outboard cowl", (.035, .038, .042), .22)
+    part.block(cowl, (.42, .32, .44), Matrix.Translation((-3.62, 0, .92)), .09, 5)
+    part.block(cowl, (.20, .16, .90), Matrix.Translation((-3.60, 0, .28)), .05, 4)
+    part.finish(35)
+    return Boat(root, 6.8, 2.30, .34)
+
+
+def ferry(color: Color = (.70, .70, .66), band: Color = (.02, .10, .20)) -> Boat:
+    """Island ferry, 34 m: raked hull, saloon with windows, open upper deck, wheelhouse and funnel."""
+    root = empty("Island ferry")
+    rows, rail = _lines(34., 7.6, 1.5, 2.1, 3.5, full=1.9, transom=.92, stations=60, ribs=31)
+    hull = Part("Ferry hull", root)
+    hull.grid(hull_paint("Ferry hull paint", band, (.22, .045, .030), (.66, .66, .62), .15), rows, flip=True, caps=(True, False))
+    white = hull_paint("Ferry upper works", color, color, None, -9.)
+    green = lacquer("Ferry deck paint", (.085, .16, .12), .7)
+    dark = lacquer("Ferry window glass", (.020, .030, .036), .07)
+    steel, buff = lacquer("Ferry rails", (.72, .71, .66), .35), lacquer("Ferry funnel", (.55, .17, .06), .35)
+    hull.grid(green, np.stack([np.stack((np.full(11, p[0]), p[1] * np.linspace(-1, 1, 11), np.full(11, p[2] - .55)), 1) for p in rail]))
+    for sign in (-1, 1):
+        hull.tube(white, rail * (1, sign, 1), .07, 8)
+    hull.finish(35)
+    part = Part("Ferry upper works", root)
+    level = 1.55
+    blocks = ((-13.2, 7.4, 3.02, level, 2.45), (-3.6, 7.8, 2.70, level + 2.55, .10), (2.6, 7.0, 2.10, level + 2.6, 2.25))
+    for x0, x1, half, z, tall in blocks:
+        part.block(white, (x1 - x0, 2 * half, tall), Matrix.Translation(((x0 + x1) / 2, 0, z + tall / 2)), .09 if tall > 1 else .03, 3)
+    part.block(white, (21.4, 6.5, .12), Matrix.Translation((-2.8, 0, level + 2.50)), .04)
+    part.block(green, (20.9, 6.2, .02), Matrix.Translation((-2.8, 0, level + 2.575)), .005)
+    for sign in (-1, 1):
+        for x in np.arange(-12.2, 6.8, 1.52):
+            part.block(dark, (1.08, .04, .86), Matrix.Translation((x, sign * 3.02, level + 1.42)), .015)
+            part.block(steel, (1.18, .03, .96), Matrix.Translation((x, sign * 3.008, level + 1.42)), .02)
+        for x in (3.5, 4.9, 6.2):
+            part.block(dark, (1.05, .04, .80), Matrix.Translation((x, sign * 2.10, level + 4.10)), .015)
+        for height in (.42, .76, 1.08):
+            part.tube(steel, [(-13.3, sign * 3.12, level + 2.58 + height), (2.4, sign * 3.12, level + 2.58 + height)], .022, 6)
+        for x in np.arange(-13.3, 2.6, 1.3):
+            part.tube(steel, [(x, sign * 3.12, level + 2.58), (x, sign * 3.12, level + 3.68)], .024, 6)
+    for y in (-1.35, 0, 1.35):
+        part.block(dark, (.04, 1.15, .85), Matrix.Translation((7.01, y, level + 4.12)), .015)
+    part.block(white, (5.2, 4.9, .10), Matrix.Translation((4.9, 0, level + 4.92)), .04)
+    # Awning over the benches of the open deck.
+    canvas = cloth("Ferry awning", (.62, .58, .47), thread=.004)
+    wave = np.linspace(-1, 1, 15)
+    part.grid(canvas, np.stack([np.stack((np.full(15, x), 2.95 * wave, level + 4.95 - .22 * wave**2 - .06 * abs(sin(x * 1.21))), 1)
+                                for x in np.linspace(-12.6, 1.4, 45)]))
+    for x in np.arange(-12.4, 1.5, 2.6):
+        for sign in (-1, 1):
+            part.tube(steel, [(x, sign * 2.85, level + 2.58), (x, sign * 2.85, level + 4.74)], .035, 8)
+    slats = lacquer("Ferry bench", (.30, .15, .06), .5)
+    for x, y in itertools.product(np.arange(-11.4, .6, 1.5), (-1.5, 1.5)):
+        part.block(slats, (.45, 2.1, .06), Matrix.Translation((x, y, level + 3.02)), .01)
+    part.lathe(buff, ((0, .62), (1.9, .56), (1.92, .50)), 32, Matrix.Translation((3.2, 0, level + 4.9)) @ Matrix.Rotation(-pi / 2 - .12, 4, "Y"))
+    part.tube(steel, [(5.9, 0, level + 4.9), (5.6, 0, level + 8.2)], (.07, .035), 10)
+    part.tube(steel, [(5.72, -.9, level + 7.0), (5.72, .9, level + 7.0)], .025, 6)
+    ring = lacquer("Lifebuoy", (.62, .10, .035), .5)
+    for x, sign in itertools.product((-9.5, -4., .8), (-1, 1)):
+        part.tube(ring, [(x + .36 * cos(a), sign * 3.17, level + 3.15 + .36 * sin(a)) for a in np.linspace(0, tau, 24, endpoint=False)], .055, 8, closed=True)
+    part.finish(35)
+    return Boat(root, 34., 7.6, 1.5)

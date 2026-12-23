@@ -387,7 +387,7 @@ def drive() -> Pose:
         greet = ease(t, 5.4, 6.2) - ease(t, 7.5, 8.4)
         hip = placed(car.points["passenger"]).translation
         beside = local(hip, north)
-        guest.arm("R", beside(-.52 + .09 * sin(tau * 1.5 * t), .22, .86), palm=(1, .4, 0), fingers=(.15, .1, 1), elbow=beside(-.7, .1, .2), blend=greet)
+        guest.arm("R", beside(-.62 + .09 * sin(tau * 1.5 * t), .26, .84), palm=(1, .4, 0), fingers=(.15, .1, 1), elbow=beside(-.7, .1, .2), blend=greet)
         guest.hand("R", "open", greet, spread=.3)
         guest.update()
         for who, side, start, pace in zip(strollers, (0., .75), (72.0, 71.6), (1.28, 1.28), strict=True):
