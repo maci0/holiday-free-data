@@ -757,7 +757,9 @@ def arrival_title(seconds: float) -> Pose:
         up = ease(q, .60, .72)
         eye = Vector((-3.1 - .55 * ease(q), -15.6 + .5 * ease(q), 0))
         eye.z = float(strand.height(eye.x, eye.y)) + 1.62 + .12 * ease(q)
-        spotted = Vector((foot.x, foot.y, foot.z + 4.2)).lerp(Vector((-2.4, -15, 3.6)), .55)
+        # Something 18 degrees up and always as far ahead. A fixed point would end above him and hide his face.
+        here = Vector(path(far)[:3])
+        spotted = here + (Vector((eye.x, eye.y, here.z)) - here).normalized() * 6 + Vector((0, 0, 3.6))
         ahead = Vector(path(far + 6)[:3]) + Vector((0, 0, 1.5))
         who.look(ahead.lerp(spotted, up), head=.75)
         who.face(blink=people.blinks(t, seed=9), squint=.35, smile=.1 + .5 * ease(q, .62, .78), brow_up=.3 * up)
