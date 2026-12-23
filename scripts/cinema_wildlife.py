@@ -107,8 +107,9 @@ def seabird() -> Pose:
         bank = .12*sin(tau*.21*now+.9)+.50*glide
         heave = bird.fly(beats*now+.18, effort=.82+.12*ease(.62, .75, q), glide=glide, bank=bank, call=call,
                          look=(-.10-.45*pulse(now, 2.5, 1.5), .04), tail=.22+.25*glide)
+        # Turned further away, the far wingtip would show in front of the bill as loose streaks.
         bird.root.location = eye.x+across, away, height+heave
-        bird.root.rotation_euler = bank, -.05-.03*sin(tau*.16*now), -.52+.24*q-.10*glide
+        bird.root.rotation_euler = bank, -.05-.03*sin(tau*.16*now), -.27+.09*q-.12*glide
         view.dof.focus_distance = (bird.root.location-eye).length
         sea.pose(5+now)
 
@@ -595,9 +596,9 @@ def piranhas() -> Pose:
         one.root.rotation_mode = "QUATERNION"
 
     def lead(now: float) -> Vector:
-        """Middle of the school in the underwater shot, at 1.75 m/s."""
+        """Middle of the school in the underwater shot, at 2 m/s."""
         s = now-5.46
-        return Vector((1.75-1.72*s, .72-.13*s+.05*sin(s*3), -.60+.05*s))
+        return Vector((1.75-2.02*s, .72-.13*s+.05*sin(s*3), -.60+.05*s))
 
     def in_bucket(k: int, now: float, frame: Matrix, fill: float) -> Matrix:
         upper = k < 4
@@ -695,7 +696,7 @@ def piranhas() -> Pose:
         def dozing() -> None:
             guest.lie(on(0, .02, .058), head_to)
             guest.neck(bend=.30)
-            guest.arm("R", on(-.50, .20, -.22+.02*sin(now*1.3)), palm=side, fingers=(.1, 0, -1), elbow=on(-.55, .42, .06))
+            guest.arm("R", on(-.50, .22, -.30+.02*sin(now*1.3)), palm=side, fingers=(.1, 0, -1), elbow=on(-.55, .42, .06))
             guest.arm("L", on(.13, .30, .27), palm=(0, 0, -1), fingers=flat @ Vector((-1, .1, 0)), elbow=on(.52, .30, .15))
 
         def sitting() -> None:
@@ -721,8 +722,8 @@ def piranhas() -> Pose:
 
         def clinging() -> None:
             hip = frame.translation+side*.74+crown_way*.12
-            hip.z = level-.44+.03*sin(now*6)
-            guest.place(hip, toward_raft, lean=.38)
+            hip.z = level-.34+.03*sin(now*6)
+            guest.place(hip, toward_raft, lean=.30)
             guest.spine(bend=.12, twist=.16*sin(now*5.2))
             for hand, sign in (("L", 1), ("R", -1)):
                 # Facing the lens, his left hand lies toward the feet end.
@@ -732,14 +733,15 @@ def piranhas() -> Pose:
 
         guest.reset()
         if now < tip_from:
-            guest.mix(ease(6.95, 7.50, now), dozing, sitting)
+            guest.mix(ease(7.10, 7.58, now), dozing, sitting)
         elif s < .5:
             guest.mix(ease(0., .16, s), sitting, going)
         else:
             guest.mix(ease(.62, 1.05, s), going, clinging)
-        fright = ease(6.94, 7.2, now)
+        fright = ease(7.06, 7.3, now)
         nearest = swimming(int(now*2.2) % 9, now).translation
-        guest.look(nearest if fright > 0 else on(0, .9, 2.), head=.75*fright)
+        up_for_air = frame.translation-side*2.6+crown_way*(1.5*sin(now*5.2))+Vector((0, 0, .95))
+        guest.look(nearest.lerp(up_for_air, ease(8.6, 9.0, now)) if fright > 0 else on(0, .9, 2.), head=.75*fright)
         guest.face(wide=.9*fright, brow_up=.9*fright, jaw=.15+(.45+.15*sin(now*8))*fright, worry=.7*fright, smile=.35*(1-fright),
                    blink=1-fright)
         guest.breathe(now, rate=.25+.5*fright)
@@ -777,11 +779,11 @@ def piranhas() -> Pose:
             s = (q-.546)/.169
             middle = lead(now)
             eye = middle+Vector((.30-.55*s, -1.42-.25*s, -.12-.10*s))
-            aim(cam, eye+shake(q, seconds, 1.4, 5), middle+Vector((-.10-.28*s, 0, .05+.17*s)), focus=middle, focal=21)
+            aim(cam, eye+shake(q, seconds, 1.4, 5), middle+Vector((-.10-.42*s*s, 0, .05+.20*s)), focus=middle, focal=21)
         else:
             s = ease(-.25, 1.1, (q-.715)/.285)
             aim(cam, Vector((5.15-4.15*s, -8.25-1.21*s, 6.52-1.57*s))+shake(q, seconds, .8, 7),
-                Vector((-1.56-.35*s, .42, .05)), focal=36+5*s)
+                Vector((-1.62-.40*s, .46+.10*s, .10)), focal=64+12*s)
         stream.pose(now)
         loose.pose(now)
         foot.pose(now)
