@@ -31,7 +31,7 @@ WALK, TOUCH, OPEN, FUMES, SMELL, COVER, FLEE = 1.0, 4.25, 4.5, 5.35, 5.85, 6.25,
 CUT = 4.7
 WINDOWS = ((-4.8, 1), (-2.27, 0), (2.27, 2), (4.8, 0), (7.33, 1), (9.86, 2))
 MAKERS.update({
-    "sage": lambda: surface("stucco", tint=(.50, .52, .40), grime=(0, .8, .7), vary=.8, name="Sage limewash"),
+    "sage": lambda: surface("stucco", tint=(.50, .52, .40), size=.55, bump=.55, grime=(0, .8, .8), vary=.9, name="Sage limewash"),
     "coping": lambda: surface("concrete", tint=(.52, .47, .37), size=.6, bevel=.008, vary=.9, name="Cast coping"),
     "hall": lambda: surface("plaster", tint=(.58, .50, .36), vary=.4, name="Hall plaster"),
 })
@@ -174,10 +174,10 @@ def setup(name: str) -> Callable[[float], None]:
     garden = Garden(seed=18, wind=2.5, heading=.4)
     house()
     forecourt(garden)
-    entry = door("", hand=1)
+    entry = door("", hand=1, wood="walnut")
     plaque("18", at=(0, -.002, 2.46), size=.125)
     for side in (-1, 1):
-        sconce((side * .80, 0, 1.93), watts=9).dim(.35)
+        sconce((side * .80, 0, 1.93), watts=9).dim(.10)
     doormat(width=.95, depth=.52, at=(0, -.36, .001))
     age, phase = fumes()
     eye = camera(40, 4, gate="full")
