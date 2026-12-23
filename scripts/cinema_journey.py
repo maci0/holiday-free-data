@@ -65,7 +65,7 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
 def daylight() -> Sky:
     """The arrival film's light, the same in all seven shots."""
     day = sky("trade", azimuth=SUN)
-    grade(exposure=.70)
+    grade(exposure=.75)
     lens()
     # Light from the haze overhead. It opens the shadows in the jungle and the cockpit and shows in no reflection.
     haze = bpy.data.lights.new("Haze", "SUN")
