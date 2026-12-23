@@ -78,6 +78,8 @@ def main() -> None:
     who.reset()
     who.stand()
     who.look((1, -3, 1.2))
+    who.shrug(.3)
+    who.breathe(1.)
     who.solve()
     lips = who.mouth().translation.copy()
     who.arm("R", lips + Vector((-.03, -.05, -.15)))
