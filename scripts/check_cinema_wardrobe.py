@@ -259,23 +259,35 @@ def _covered(obj) -> np.ndarray:
     return np.array([any(g.group == group for g in v.groups) for v in obj.data.vertices])
 
 
-def jacket_front() -> None:
-    """Trousers stay behind the front of a jacket while its wearer walks."""
-    person = people.person("olga")
-    clothes = wardrobe.dress(person, ["shirtfront", "slacks", "jacket"])
-    legs, jacket = clothes["slacks"], clothes["jacket"]
-    seen = ~_covered(legs.obj)
-    for phase in (0., .3, .6):
-        person.reset()
-        person.walk(phase, lambda d: (0, -d, 0.))
-        person.update()
-        tree = BVHTree.FromPolygons(_posed(jacket.obj).tolist(), jacket.tri[:jacket.shell].tolist())
-        out = 0
-        for point in _posed(legs.obj)[seen]:
-            spot, normal, _, distance = tree.find_nearest(Vector(point))
-            height = (Vector(point) - spot).dot(normal)
-            out += .0005 < height < .045 and distance**2 - height**2 < .003**2
-        assert out < 20, f"{out} points of the trousers show through the jacket at {phase} of the stride"
+def coats_in_stride() -> None:
+    """Trousers stay behind a jacket and a long coat while the wearer walks.
+
+    The slit of a coat opens over the trailing leg, which may then cross the flap of the other side.
+    """
+    for who, outfit, outer in (("olga", ["shirtfront", "slacks", "jacket"], "jacket"), ("victor", "trench", "coat"),
+                               ("victor", ["shirtfront_tie", "trousers", "overcoat"], "overcoat")):
+        person = people.person(who)
+        clothes = wardrobe.dress(person, outfit)
+        coat, legs = clothes[outer], clothes.get("slacks") or clothes["trousers"]
+        seen = ~_covered(legs.obj)
+        trunk = coat.tri[:coat.shell]
+        trunk = trunk[~coat.sleeve[trunk].any(1)]
+        side = np.sign(coat.rest[trunk].mean(1)[:, 0])
+        if outer != "jacket":
+            hem, slit = coat.rest[coat.tri[:coat.shell], 2].min(), wardrobe._slit(coat)
+            seen &= np.array([spot[2] > hem + .01 and slit.find(spot)[2] > .12 for spot in legs.rest])
+        for phase in (0., .15, .3, .6, .8):
+            person.reset()
+            person.walk(phase, lambda d: (0, -d, 0.))
+            person.update()
+            tree = BVHTree.FromPolygons(_posed(coat.obj).tolist(), trunk.tolist())
+            points, out = _posed(legs.obj), 0
+            for i in np.flatnonzero(seen):
+                spot, normal, face, distance = tree.find_nearest(Vector(points[i]))
+                height = (Vector(points[i]) - spot).dot(normal)
+                out += .0005 < height < .045 and distance**2 - height**2 < .003**2 and side[face] * legs.rest[i, 0] > 0
+            print(f"{outer}: {out} of {seen.sum()} points of the trousers in front of it at {phase} of the stride")
+            assert out < 10, f"{out} points of the trousers show through the {outer} at {phase} of the stride"
 
 
 def sleeves_on_arms() -> None:
@@ -421,7 +433,7 @@ def main() -> None:
     follow_the_pose()
     tuck_and_hem()
     layers()
-    jacket_front()
+    coats_in_stride()
     sleeves_on_arms()
     suit_front()
     collar_with_arms_up()
