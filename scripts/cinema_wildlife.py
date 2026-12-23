@@ -74,14 +74,16 @@ def _dusk_camera(focal: float) -> Any:
 def seabird() -> Pose:
     """A gull passes the sinking sun, followed through a long lens from a boat that keeps pace."""
     seconds = TAKES["seabird"][1]
-    sky = dusk_sky(.0012, pi/2)
+    # Light between the settings of `sunset`, which comes before, and `headland`, which follows.
+    sky = dusk_sky(.0012, pi/2, photo=.5, glow=(3.7, 1.7, .085))
     camera = _dusk_camera(150)
     view = camera.data
     view.dof.use_dof, view.dof.aperture_fstop = True, 6.3
     sea = open_sea(5.2, -pi/2-.38, swell=1.1, swell_period=8.5, swell_heading=-pi/2+.3, water=OCEAN, seed=5,
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     bird = gull()
-    _scene().view_settings.exposure = -.35
+    view_settings = _scene().view_settings
+    view_settings.exposure, view_settings.look = -1.2, "AgX - High Contrast"
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
     budget(shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
@@ -138,7 +140,9 @@ class Plunge:
         reach = self.size*(1.+1.5*sqrt(min(age, 1.6)))
         torn = r+.22*self.size*grain(x[near], y[near], .5, 1)+.10*self.size*grain(x[near], y[near], .13, 2)
         patch = np.clip((reach-torn)/(.5*reach), 0, 1)
-        foam[near] = np.clip(patch*(1.25*_fade(-age/1.5)+.3*_fade(-age/self.life)), 0, 1)
+        # Lace opens in the foam from the first moment, or the patch looks like whipped cream.
+        lace = np.clip(.66+.40*grain(x[near], y[near], .34, 4)+.25*grain(x[near], y[near], .12, 6), .1, 1)
+        foam[near] = np.clip(patch*lace*(1.15*_fade(-age/1.3)+.3*_fade(-age/self.life)), 0, 1)
         air[near] = np.clip(1.6*patch, 0, 1)*_fade(-age/(.6*self.life))
         return lift, foam, air
 
@@ -173,7 +177,7 @@ def haitauch() -> Pose:
     """A holidaymaker sprints down the pier and dives in. Then a fin comes by."""
     seconds = TAKES["haitauch"][1]
     day = sky("trade", azimuth=radians(212))
-    grade(exposure=.05)
+    grade(exposure=.3)
     cam = camera(48, fstop=5.6)
 
     def shoreline(x: Array) -> Array:
@@ -209,7 +213,7 @@ def haitauch() -> Pose:
         s = (now-enter)/(leave-enter)
         return 4.6-5.7*s, 4.3-1.05*s-.6*s*s
 
-    wake = Wake(cruise, width=.13, spread=.34, rise=.035, foam=.8, life=3., start=enter+.35)
+    wake = Wake(cruise, width=.13, spread=.34, rise=.035, foam=.42, life=3., start=enter+.35)
     surf = Surf(depth, (-26, -9, 26, 30), height=.15, period=5.2, heading=-pi/2+.1, slope=.125)
     plunge = Plunge(into, entry)
     sea = open_sea(4.6, -pi/2+.5, swell=.16, swell_period=5., swell_heading=-pi/2+.1, seed=11, water=TROPICAL, depth=depth,
