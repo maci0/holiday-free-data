@@ -587,8 +587,9 @@ def _villa(s: Shape, plan: str, wall: str, rng: Random) -> list[tuple[str, Hole,
         s.wall(0, width, .3, 3.3, lower, wall, reveal=.16)
         s.frame = frame
         s.quad((0, .42, 3.2), (width, .42, 3.2), (width, back, 3.2), (0, back, 3.2), "stone")
-        s.quad((0, 0, .32), (0, back, .32), (width, back, .32), (width, 0, .32), "terracotta")
-        for x in (0., width):
+        s.quad((0, .42, .32), (0, back, .32), (width, back, .32), (width, .42, .32), "terracotta")
+        # Clear of the outer wall: faces in one plane shade each other black in Cycles.
+        for x in (.02, width - .02):
             s.quad((x, .42, .3), (x, back, .3), (x, back, 3.2), (x, .42, 3.2), wall)
         fits += [("inner", h, k % 3) for k, h in enumerate(lower)]
     else:
@@ -637,7 +638,7 @@ def _villa(s: Shape, plan: str, wall: str, rng: Random) -> list[tuple[str, Hole,
         for a, b in ((0, width / 2 - .97), (width / 2 + .97, width)):
             s.box((a, -.06, 0), (b, .1, .55), "stone")
     else:
-        s.box((-.02, -.06, 0), (width + .02, .42, .32), "stone")
+        s.box((-.02, -.06, 0), (width + .02, .42, .315), "stone")
     s.extrude(((-.05, 3.30), (.02, 3.30), (.02, 3.44), (-.03, 3.44), (-.05, 3.41)), 0, width, "stone")
     for k in range(12):
         long = .52 if k % 2 else .34
