@@ -274,17 +274,16 @@ class Aviator:
 
 def horizon(seconds: float) -> Pose:
     """The aircraft grows from a speck to a close pass."""
-    day = daylight()
+    day = daylight(exposure=.45)  # half the picture is sea that mirrors the bright sky
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    near = cloud(day.sun, (250, 210, 150), seed=3, voxel=1.5, view=(-1, 0, 0), solid=False)
-    far = cloud(day.sun, (300, 240, 190), seed=8, voxel=2.4, view=(-1, 0, 0), solid=False)
+    light: dict[str, Any] = {"beam": (.46, .445, .40), "sky": (.11, .15, .21), "below": (.09, .12, .16), "relief": 1.8}
+    near = cloud(day.sun, (250, 210, 150), seed=3, voxel=1.5, view=(-1, 0, 0), solid=False, **light)
+    far = cloud(day.sun, (300, 240, 190), seed=8, voxel=2.4, view=(-1, 0, 0), solid=False, **light)
+    # These two slide past the edges and show the speed. The clouds of the sky itself close the distance.
     near.location = (-360, 150, LEVEL - 35)
-    again(near, (-1500, -640, LEVEL + 40), 1.3, veil=.10)
-    again(near, (-2700, 560, LEVEL - 20), 1.9, veil=.18)
-    again(far, (-2300, -1500, LEVEL - 30), 1.7, veil=.17)
-    again(far, (-4200, -420, LEVEL + 10), 2.3, veil=.30)
+    again(near, (-1500, -640, LEVEL + 40), 1.3, veil=.22)
     far.location = (-900, -330, LEVEL - 70)
     cam = camera(42, 11)
 

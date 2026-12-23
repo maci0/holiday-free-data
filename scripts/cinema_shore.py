@@ -649,8 +649,6 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         rest = graph.attribute("water_rest", "Vector")
         amount = graph.attribute("water_foam")
         cover, height = _foam_mask(graph, rest, amount)
-        if ripples is not None:
-            cover = graph.math("MAXIMUM", cover, graph.math("MULTIPLY", _far_caps(graph, ripples), .65))
         milk = graph.math("MULTIPLY", graph.attribute("water_air"), .55)
         body = graph.mix(milk, body, (.30, .50, .50))
         body = graph.mix(cover, body, (.70, .72, .72))
@@ -664,6 +662,11 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         graph.link(facet, shader.inputs["Normal"])
     graph.feed(shader, Base_Color=body, Roughness=rough, IOR=1.333)
     result = shader.outputs[0]
+    if foam and ripples is not None:
+        # A matte layer of its own. Mixed into the roughness of the water, a cap seen at a glancing angle turns dark.
+        froth = graph.node("ShaderNodeBsdfDiffuse")
+        graph.feed(froth, Color=(.70, .72, .72))
+        result = graph.shader_mix(graph.math("MULTIPLY", _far_caps(graph, ripples), .65), result, froth.outputs[0])
     if clear:
         glass = graph.node("ShaderNodeBsdfGlass")
         graph.feed(glass, Roughness=.02, IOR=1.333)
