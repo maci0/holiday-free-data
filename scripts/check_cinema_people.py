@@ -1,0 +1,125 @@
+"""Geometry checks for the people kit. No rendering, about ten seconds.
+
+    blender -b --factory-startup --python-exit-code 1 -P scripts/check_cinema_people.py
+"""
+
+import sys
+from itertools import pairwise
+from math import pi
+from pathlib import Path
+
+import bpy
+import numpy as np
+from mathutils import Vector
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cinema_people as people
+from cinema_wardrobe import hair
+
+
+def solved(who: people.Person) -> np.ndarray:
+    return np.array([who.matrix(bone) for bone in who.order])
+
+
+def gaze(who: people.Person, target: Vector) -> float:
+    """Angle between the face and a target, in radians."""
+    face = who.matrix("head").to_3x3() @ Vector((0, -1, 0))
+    return face.angle(target - (who.point("eye.L") + who.point("eye.R")) / 2)
+
+
+def main() -> None:
+    faults: list[str] = []
+
+    def expect(good: object, fault: str) -> None:
+        if not good:
+            faults.append(fault)
+
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    who = people.person("arlo", detail=0)
+
+    # The same request gives the same pose, whatever came before.
+    def wave() -> None:
+        who.reset()
+        who.stand((1, 2, 0), .4)
+        who.arm("R", (.5, 1.6, 1.7), palm=(0, -1, 0), fingers=(0, 0, 1))
+        who.look((0, -5, 1.5))
+        who.update()
+    wave()
+    before = solved(who)
+    who.reset()
+    who.swim(3.2, (0, 0, 0))
+    who.update()
+    wave()
+    expect(np.abs(solved(who) - before).max() < 1e-6, "A pose depends on the one before it")
+
+    # A foot that carries weight stays where it is through a step.
+    def path(d: float) -> tuple[float, float, float]:
+        return d, 0., people.facing(1, 0)
+    spots: dict[str, list[Vector]] = {"L": [], "R": []}
+    for k in range(60):
+        who.reset()
+        who.walk(k * .04, path)
+        who.update()
+        for side in "LR":
+            spots[side].append(who.point(f"toe1-1.{side}"))
+    for side, track in spots.items():
+        held = [(a - b).length for a, b in pairwise(track) if max(a.z, b.z) < min(p.z for p in track) + .004]
+        expect(held and max(held) < .012, f"Foot {side} slides {max(held, default=9.):.3f} m in a frame while it is planted")
+
+    # A gripped bar lies in the fingers.
+    who.reset()
+    who.stand()
+    bar = Vector((-.25, -.40, 1.15))
+    who.grip("R", bar, (0, 0, 1), .017)
+    who.update()
+    expect((who.held("R", .017).translation - bar).length < .004, "The hand misses the bar it grips")
+
+    # solve() places the body well enough to aim a hand at the mouth.
+    who.reset()
+    who.stand()
+    who.look((1, -3, 1.2))
+    who.solve()
+    lips = who.mouth().translation.copy()
+    who.arm("R", lips + Vector((-.03, -.05, -.15)))
+    who.update()
+    expect((who.mouth().translation - lips).length < .003, "The mouth moves between solve() and update()")
+
+    # Face down on the forearms, look() still finds something close under the chin.
+    who.reset()
+    who.lie((0, 0, 0), up=False, prop=True)
+    who.update()
+    ahead = who.mouth().translation
+    book = Vector((ahead.x, ahead.y + .22, .03))
+    free = gaze(who, book)
+    who.reset()
+    who.lie((0, 0, 0), up=False, prop=True)
+    who.look(book, head=1.)
+    who.update()
+    expect(gaze(who, book) < min(.55, free), f"The face misses the book by {gaze(who, book):.2f} rad")
+
+    # Clenched eyes close, whatever the resting lids do.
+    who.face(blink=1.)
+    who.update()
+    keys = who.body.data.shape_keys.key_blocks
+    expect(abs(keys["eyeBlinkLeft"].value - 1) < 1e-6, "A full blink leaves the lid open")
+    who.remove()
+
+    # A frozen figure keeps its size and is one mesh.
+    far = people.person("ruth", far=True)
+    hair(far, "bob", "grey", cheap=True)
+    far.reset()
+    far.sit((0, 0, .45), pi / 3)
+    far.update()
+    figure = people.freeze(far, "sitting")
+    high = max(v.co.z for v in figure.data.vertices)
+    expect(any("Hair" in slot.name for slot in figure.data.materials), "The frozen figure lost its hair")
+    expect(1. < high < 1.35, f"The frozen sitter is {high:.2f} m tall")
+    far.remove()
+    expect("sitting" in bpy.data.objects, "remove() takes the frozen figure with it")
+    if faults:
+        raise SystemExit("\n".join(faults))
+    print("People kit checks passed")
+
+
+if __name__ == "__main__":
+    main()
