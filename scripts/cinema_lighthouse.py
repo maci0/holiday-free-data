@@ -353,7 +353,7 @@ def setup(name: str) -> Callable[[float], None]:
             garden.rock("crag", (x, y, top(x, y) - .1), chance.uniform(1.4, 4.2), sink=.42, value=.7)
             continue
         wide = chance.uniform(.5, 1.5)
-        garden.bush((x, y, top(x, y) - .35), wide, wide * chance.uniform(.45, .95), flower=None, leaf=chance.choice(("seagrape", "ficus", "ficus")), value=.75)
+        garden.bush((x, y, top(x, y) - .35), wide, wide * chance.uniform(.45, .95), flower=None, leaf=chance.choice(("seagrape", "ficus", "ficus")))
     garden.jungle((-150, 172), (22, 176), depth=120, height=27, beach=2, palms=9, seed=4)
     garden.island((420, 2600, -1), 300, 120, palms=0, veil=0)
     eye = camera(42, 5.6, gate="full")
