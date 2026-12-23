@@ -381,7 +381,15 @@ def porch() -> Pose:
     """An old man reads in his rocking chair, puts the book down and lifts his binoculars."""
     seconds = duration("abrente")
     look.sky("afternoon", azimuth=atan2(-.80, -.50))
-    look.grade(exposure=.80)
+    look.grade(exposure=.95)
+    # The sunlit garden behind the camera, which the set leaves out, lights the shade under the roof: a quarter of a white card.
+    glow = bpy.data.lights.new("Garden light", "AREA")
+    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 4., 300., (1., .95, .82)
+    garden_light = bpy.data.objects.new("Garden light", glow)
+    bpy.context.scene.collection.objects.link(garden_light)
+    garden_light.location = (-2.5, -8.5, 2.6)
+    garden_light.rotation_euler = (Vector((0, 2.4, 1.3)) - garden_light.location).to_track_quat("-Z", "Y").to_euler()
+    garden_light.visible_glossy = False
     look.lens()
     garden = flora.Garden(seed=21, wind=3.2, heading=.5)
     _porch(garden)
@@ -395,7 +403,7 @@ def porch() -> Pose:
     base = (.08, 1.50, 0.)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
     wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"}, tuck=True,
-                   colours={"shirt": {"main": "#cfc3a4", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
+                   colours={"shirt": {"main": "#bbae8e", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "grey", under=.74)
@@ -527,7 +535,7 @@ def meadow() -> Pose:
     """An old man feeds clover to his cow and strokes her brow."""
     seconds = duration("abfries")
     day = look.sky("cumulus", azimuth=atan2(-.50, -.62))
-    look.grade(exposure=.45)
+    look.grade(exposure=.60)
     look.lens()
     garden = flora.Garden(seed=33, wind=3.6, heading=.35)
     garden.ground((420, 420), meadow_height, "meadow", center=(0, 90), cells=280, focus=2.4)
@@ -659,7 +667,7 @@ def lagoon() -> Pose:
     """A man wakes under a palm to birdsong and lends a butterfly his finger."""
     seconds = duration("aboeko")
     day = look.sky("trade", azimuth=atan2(-.42, -.68))
-    look.grade(exposure=.1)
+    look.grade(exposure=.25)
     look.lens()
     garden = flora.Garden(seed=12, wind=3.4, heading=2.6)
     # The scanned dry sand dips under the shore's own sand, which takes over where the wash can reach.
@@ -691,7 +699,7 @@ def lagoon() -> Pose:
 
     surf = Surf(depth, (-70, 4, 70, 60), height=.11, period=4.2, heading=-pi / 2 + .12, slope=.085)
     sea = distant_sea(3.4, -1.3, swell=.05, water=TROPICAL, depth=depth, level=LAGOON, effects=[surf], sun=day.sun, columns=560, rows=520)
-    shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.62, .55, .44), wet=(.36, .30, .22)))
+    shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.47, .39, .285), wet=(.29, .235, .165)))
     napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
     worn = wardrobe.dress(napper, ["shirt", "trousers"], colours={"shirt": {"main": "#6fa39d", "second": "#6fa39d"}, "trousers": "#cdbf9f"},
                    fabrics={"shirt": "linen", "trousers": "linen"}, tuck=True)
