@@ -245,8 +245,9 @@ def haitauch() -> Pose:
     # Under water the sand has to be the floor that the colour of the bay assumes. submerge() can only dim a material that
     # has haze on it, not colour it, and over this beach the air is clear anyway.
     sand = Sand(beach, surf, material=sand_material(wet=TROPICAL.floor, visibility=None))
-    crown = _burst(into, along*1.6, entry-.02, .16, rate=52000, up=3.9, out=1.5, ring=.26, seed=5, water=0.)
-    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=30000, up=5.2, out=.55, ring=.10, seed=8, water=0.)
+    # Finer drops than these are lost at this distance.
+    crown = _burst(into, along*1.6, entry-.02, .16, rate=125000, up=4.7, out=1.7, ring=.26, seed=5, water=0., size=(.008, .030))
+    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=80000, up=5.6, out=.65, ring=.12, seed=8, water=0., size=(.008, .030))
 
     garden = Garden(seed=5, wind=4.6, heading=-pi/2+.5)
     garden.island((190, 760, 0), radius=130, peak=62, seed=3)
