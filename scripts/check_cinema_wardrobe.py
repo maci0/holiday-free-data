@@ -11,6 +11,8 @@ from pathlib import Path
 
 import bpy
 import numpy as np
+from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cinema_people as people
@@ -42,7 +44,7 @@ def strongest(values: dict[str, float], garment: str) -> str:
 
 def follow_the_pose() -> None:
     person = people.person("arlo")
-    clothes = wardrobe.dress(person, ["shirt", "trousers"])
+    clothes = wardrobe.dress(person, ["jacket", "trousers"])
     silk = wardrobe.scarf(person)
     seen = {}
     for kind in ("stand", "up", "sit", "up", "stand", "sit"):
@@ -55,7 +57,7 @@ def follow_the_pose() -> None:
             assert all(abs(now[key] - seen[kind][0][key]) < 1e-6 for key in now), f"{kind}: folds depend on the pose before"
             assert np.abs(tail - seen[kind][1]).max() < 1e-6, f"{kind}: the scarf depends on the pose before"
         seen[kind] = now, tail
-    assert strongest(seen["up"][0], "shirt") == "high.L", seen["up"][0]
+    assert strongest(seen["up"][0], "jacket") == "high.L", seen["up"][0]
     assert strongest(seen["sit"][0], "trousers") == "sit.L", seen["sit"][0]
     assert max(v for k, v in seen["stand"][0].items() if k.startswith("trousers")) < .1, seen["stand"][0]
     assert abs(seen["sit"][1].reshape(-1, 3)[:17].mean(0)[2] - person.point("neck01").z) < .08, "the scarf left the neck"
@@ -72,12 +74,74 @@ def wear_everything() -> None:
             assert min(len(v.groups) for v in mesh.vertices) > 0, f"{name} has loose vertices"
             assert not mesh.validate(), f"{name} needed repair"
         missing = {name for outfit in wardrobe.OUTFITS.values() for name in outfit} - set(names)
-        print(f"{who}: {len(names)} garments, still to come: {sorted(missing)}")
+        assert not missing, f"no file for {sorted(missing)}"
+        print(f"{who}: {len(names)} garments fit")
+
+
+def tuck_and_hem() -> None:
+    """A tucked shirt ends inside the waistband, and the shin stays visible under a hem that rides up."""
+    person = people.person("kenji")
+    clothes = wardrobe.dress(person, "office", tuck=True)
+    shirt = np.array([v.co for v in clothes["shirt"].obj.data.vertices])
+    band = np.array([v.co for v in clothes["trousers"].obj.data.vertices])
+    torso = shirt[np.abs(shirt[:, 0]) < .20]
+    assert band[:, 2].max() - .10 < torso[:, 2].min(), "the shirt hangs over the trousers"
+    waist = torso[torso[:, 2] < torso[:, 2].min() + .02]
+    ring = band[band[:, 2] > band[:, 2].max() - .03]
+    assert np.abs(waist[:, 0]).max() < np.abs(ring[:, 0]).max() + .002, "the shirt stands outside the waistband"
+    group = person.body.vertex_groups["covered"].index
+    shin = [v for v in person.body.data.vertices[:13380] if .12 < v.co.z < .22]
+    assert not any(g.group == group and g.weight > .5 for v in shin for g in v.groups), "the shin is masked near the hem"
+
+
+def headwear() -> None:
+    """Hats stay close to the skull, and a cap taken off comes back to the same place."""
+    person = people.person("olga")
+    top = np.asarray(person.base, float)[:13380, 2].max()
+    for kind in (*wardrobe.HATS, "cap", "sport", "captain", "sweatband"):
+        worn = wardrobe.hat(person, kind)
+        z = np.array([v.co.z for v in worn.data.vertices])
+        assert top - .16 < z.min() and z.max() < top + .13, f"{kind} sits at {z.min():.3f} to {z.max():.3f} m, the head ends at {top:.3f} m"
+    pose(person, "stand")
+    worn = wardrobe.hat(person, "captain")
+    before = np.array([v.co for v in worn.data.vertices])
+    place = wardrobe.doff(worn)
+    after = np.array([place @ v.co for v in worn.data.vertices])
+    assert np.abs(before - after).max() < 1e-5, "the cap moved when it was taken off"
+    assert np.linalg.norm(np.mean([v.co for v in worn.data.vertices], 0)) < .06, "the origin is not at the band"
+    eye = person.rig.data.bones["eye.L"].head_local
+    spots = np.array([v.co for v in wardrobe.goggles(person).data.vertices])
+    assert np.linalg.norm(spots - np.array(eye), axis=1).min() < .035, "the goggles miss the eyes"
+    seat = wardrobe.harness(person)
+    hip = person.rig.data.bones["upperleg01.L"].head_local
+    assert (Vector(seat["hook"]) - Vector((0, hip.y, hip.z))).length < .25, "the harness hook is not in front of the hips"
+    assert min(len(v.groups) for v in seat.data.vertices) > 0, "the harness has loose vertices"
+
+
+def layers() -> None:
+    """A shirt worn loose covers the belt all round, and a waistcoat covers the shirt, in every baked pose."""
+    person = people.person("bruno")
+    clothes = wardrobe.dress(person, ["shirt", "trousers", "waistcoat"])
+    for inner, outer in (("trousers", "shirt"), ("shirt", "waistcoat")):
+        over, below = clothes[outer], clothes[inner]
+        tri = [p.vertices[:] for p in over.obj.data.polygons[:over.shell]]
+        for pose in ("rest", *below.folds):
+            tree = BVHTree.FromPolygons(over.shape(pose).tolist(), tri)
+            points = below.shape(pose)[~below.sleeve]
+            out = 0
+            for point in points:
+                spot, normal, _, distance = tree.find_nearest(Vector(point))
+                height = (Vector(point) - spot).dot(normal)
+                out += .001 < height < .02 and distance**2 - height**2 < .003**2
+            assert out < .01 * len(points), f"{pose}: {out} of {len(points)} points of the {inner} show through the {outer}"
 
 
 def main() -> None:
     bpy.ops.wm.read_factory_settings(use_empty=True)
     follow_the_pose()
+    tuck_and_hem()
+    layers()
+    headwear()
     wear_everything()
     print("Wardrobe checks passed")
 
