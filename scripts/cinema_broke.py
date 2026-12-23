@@ -444,8 +444,14 @@ def pleite() -> Pose:
     # The sun stands behind the camera's left, or his face is lost against the sky.
     sky = look.sky("evening", azimuth=radians(212))
     air(sky, (.95, .62, .36), radians(12), .7, lit=(2., 1.45, 1.), turn=radians(12))
-    look.grade(-.75)
+    look.grade(-.62)
     cam: Any = look.camera(48, 3.2)
+    # The low sun leaves half of his face and all of it under the raised arm dark, so a warm reflector stands to the right.
+    card: Any = bpy.data.lights.new("Face fill", "AREA")
+    card.shape, card.size, card.energy, card.color = "DISK", 1.5, 28., (1., .84, .66)
+    fill = bpy.data.objects.new("Face fill", card)
+    fill.visible_camera = False
+    bpy.context.scene.collection.objects.link(fill)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))
     garden = Garden(seed=4, wind=3., heading=radians(160))
@@ -468,6 +474,8 @@ def pleite() -> Pose:
     key = place(room_key("12"), (0, 0, 0))
     chest = spot+Vector((0, 0, 1.16))
     face = spot+Vector((0, 0, man.head["head"].z+.06))
+    fill.location = face+Vector((1.15, -1.9, .25))
+    fill.rotation_euler = (fill.location-face).to_track_quat("Z", "Y").to_euler()
 
     def act(q: float) -> None:
         now = q*seconds
