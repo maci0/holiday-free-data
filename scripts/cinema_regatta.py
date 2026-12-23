@@ -122,7 +122,7 @@ class Racer:
         for side, sole, toes, knee in (("R", (-.32, -.285, .095), (.50, 1, 0), (.02, -.05, .75)),
                                         ("L", (-.87, -.245, .075), (.24, 1, 0), (-1.00, -.02, .70))):
             point = board.to_3x3() @ Vector(toes)
-            w.foot(side, board @ Vector(sole), people.facing(point.x, point.y), knee=board @ Vector(knee))
+            w.foot(side, board @ Vector(sole), people.facing(point.x, point.y), knee=board @ Vector(knee), up=board.col[2].to_3d())
         for side, name in (("R", "front_starboard"), ("L", "back_starboard")):
             hold = placed(self.board.grips[name])
             point = hold.translation
