@@ -39,7 +39,7 @@ def braked(t: float, speed: float, brake: float, halt: float) -> tuple[float, fl
 def person(name: str, outfit: str | Sequence[str], hair: tuple[str, str], colours: dict[str, str] | None = None, *,
            shoes: tuple[str, str] = ("lace", "#4a2f1d"), cheap: bool = False, **looks: Any) -> people.Person:
     """One of the cast, dressed, shod and with hair. cheap suits anyone under about 150 pixels tall."""
-    who = people.person(name, detail=1 if cheap else 2, **looks)
+    who = people.person(name, detail=1 if cheap else 2, far=cheap, **looks)
     wardrobe.shoes(who, *shoes)
     wardrobe.dress(who, outfit, colours=dict(colours or {}), cheap=cheap)
     wardrobe.hair(who, *hair, cheap=cheap)
@@ -128,10 +128,10 @@ def arrival() -> Pose:
     garden.tree((11, 84., 0), "rosewood", 12., detail="far")
     build.sign_board("B&B", (front, 21.68, 4.08))
     car = convertible((.60, .53, .40), (.10, .030, .022))
-    host = person("bruno", ("shirt", "waistcoat", "trousers"), ("side_part", "grey"), eyes="blue", brow="soft")
+    host = person("bruno", ("shirt", "trousers"), ("side_part", "grey"), {"shirt": "#d9d3c2", "trousers": "#4d4a45"}, eyes="blue", brow="soft")
     wardrobe.beard(host, "moustache", "grey")
     wardrobe.glasses(host, "round")
-    walker = person("yuki", "blouse_slacks", ("bob", "dark"), shoes=("flats", "#3a2418"), cheap=True)
+    walker = person("yuki", ("shirt", "trousers"), ("bob", "dark"), {"shirt": "#c98f7a", "trousers": "#3d4654"}, shoes=("flats", "#3a2418"), cheap=True)
     cam = camera(24, fstop=5.6)
     halt, facing = 18.0, people.facing(2.56 - host_at.x, 18.0 - host_at.y)
     near = local(host_at, facing)
@@ -180,8 +180,8 @@ def arrival() -> Pose:
 def soap_case() -> bpy.types.Object:
     """A painted tin case with raised lettering. Its origin is the middle of the handle grip; X runs along it."""
     green = (.012, .098, .036)
-    build.MAKERS["case"] = lambda: look.paint(green, rough=.24, coat=.45, chips=.75, dust=.55, under=(.30, .29, .27), name="Case enamel")
-    build.MAKERS["case trim"] = lambda: look.paint((.030, .17, .062), rough=.30, coat=.3, chips=1., dust=.5, under=(.32, .30, .28), name="Case trim")
+    build.MAKERS["case"] = lambda: look.paint(green, rough=.24, coat=.45, chips=.40, dust=.55, under=(.30, .29, .27), name="Case enamel")
+    build.MAKERS["case trim"] = lambda: look.paint((.030, .17, .062), rough=.30, coat=.3, chips=.62, dust=.5, under=(.32, .30, .28), name="Case trim")
     build.MAKERS["case letters"] = lambda: look.paint((.80, .72, .46), rough=.33, chips=.45, dust=.3, under=green, name="Case letters")
     build.MAKERS["hide"] = lambda: look.surface("leather", tint=(.07, .032, .016), size=.6)
     s = build.Shape()
@@ -246,7 +246,7 @@ def soap() -> Pose:
     from cinema_shore import TROPICAL, distant_sea
 
     look.sky("trade", azimuth=radians(238))
-    look.grade(.1)
+    look.grade(.45)
     look.lens()
     seconds = duration("oel")
     build.road(ROAD, -30, 210, walk=.2, kerb=-.25, marks="centre edges")
@@ -267,9 +267,11 @@ def soap() -> Pose:
     for x, y, r in ((7.2, 10.4, .55), (8.6, 14.2, .8), (6.6, 20.5, .6), (-6.9, 13.5, .6), (-6.4, 24., .7), (9.8, 6.8, .7), (-8., 32., .9), (7.4, 33., .9)):
         garden.bush((x, y, float(verge(x, y)) - .05), r, r * 1.05, flower=None, leaf="seagrape")
     garden.litter((ROAD + 2.4, 9), (4.2, 22))
-    garden.jungle((190, 90), (60, 330), depth=120, height=46, beach=0)
+    # Land lies to the left of each line: one ridge closes the end of the road, the other backs the palms.
+    garden.jungle((-70, 246), (100, 205), depth=120, height=44, beach=0, seed=1)
+    garden.jungle((74, 250), (92, -45), depth=120, height=46, beach=0)
     sea = distant_sea(wind=4.5, heading=.4, water=TROPICAL, depth=lambda x, y: np.clip(-1.0 - verge(x, y), 0, 30), level=-1.0)
-    man = person("arlo", ("camp", "chinos"), ("side_part", "brown"), {"camp": "#3f8f8a", "chinos": "#b3a279"}, eyes="blue")
+    man = person("arlo", ("shirt", "trousers"), ("side_part", "brown"), {"shirt": "#8fb3ab", "trousers": "#b8a884"}, eyes="blue")
     case = soap_case()
     cam = camera(25, fstop=4)
     leave, arrive = 9.15, 14.75
@@ -302,7 +304,7 @@ def soap() -> Pose:
         stride = .045 * sin(tau * t / .98) * (ease(t, leave, leave + .6) - ease(t, arrive - .5, arrive))
         case.location = grip
         # It hangs plumb from the fist and only turns with the handle.
-        case.rotation_euler = (.02 * sin(t * 1.3), stride + .05 * knock(t - 3.9) + .09 * knock(t - arrive), atan2(along.y, along.x))
+        case.rotation_euler = (.02 * sin(t * 1.3), stride + .05 * knock(t - 3.9) + .09 * knock(t - arrive), atan2(-along.y, -along.x))
         near = ease(t, 1.3, 5.6) * (1 - ease(t, 7.9, 12.0))
         track = ease(t, 9.6, 17.6)
         wide = Vector((-.39 + .85 * track, -7.4 + 3.2 * track, 1.55 + .15 * track))
@@ -359,11 +361,12 @@ def drive() -> Pose:
             garden.tree((front - 9.5 + rng.uniform(-1, 1), y, 0), ("almond", "rosewood", "flametree")[i % 3], rng.uniform(9, 12), detail="far")
     garden.jungle((-95, -90), (-95, 300), depth=130, height=52, beach=0)
     car, escort = convertible((.29, .50, .52), (.76, .70, .57), (.27, .085, .030)), saloon()
-    driver = person("dario", ("camp", "chinos"), ("side_part", "dark"), {"camp": "#dcd6c6", "chinos": "#8d7a5a"})
-    strollers = [person("emeka", "holiday", ("crew", "black"), {"camp": "#c9a24a"}, cheap=True), person("ines", "blouse_skirt", ("bun", "brown"), shoes=("flats", "#7a5a3c"), cheap=True)]
+    driver = person("dario", ("shirt", "trousers"), ("side_part", "dark"), {"shirt": "#e4ddca", "trousers": "#8d7a5a"})
+    strollers = [person("emeka", ("shirt", "trousers"), ("crew", "black"), {"shirt": "#d0ab56", "trousers": "#c4b797"}, cheap=True), person("ines", ("shirt", "trousers"), ("bun", "brown"), {"shirt": "#e6ded0", "trousers": "#6f8093"}, shoes=("flats", "#7a5a3c"), cheap=True)]
     wardrobe.glasses(driver, "aviator")
-    guest = person("sofia", "sundress", ("tied", "dark"), {"dress": "#b8402c"}, shoes=("flats", "#d8cbb0"), eyes="brown")
+    guest = person("sofia", ("shirt", "trousers"), ("tied", "dark"), {"shirt": "#ad4c39", "trousers": "#e3dac6"}, shoes=("flats", "#d8cbb0"), eyes="brown")
     wardrobe.glasses(guest, "sun")
+    silk = wardrobe.scarf(guest, "#d9c48f", tail=.55)
     cam = camera(28, fstop=4)
 
     def pose(q: float) -> None:
@@ -387,9 +390,10 @@ def drive() -> Pose:
         greet = ease(t, 5.4, 6.2) - ease(t, 7.5, 8.4)
         hip = placed(car.points["passenger"]).translation
         beside = local(hip, north)
-        guest.arm("R", beside(-.52 + .09 * sin(tau * 1.5 * t), .22, .86), palm=(1, .4, 0), fingers=(.15, .1, 1), elbow=beside(-.7, .1, .2), blend=greet)
+        guest.arm("R", beside(-.62 + .09 * sin(tau * 1.5 * t), .26, .84), palm=(1, .4, 0), fingers=(.15, .1, 1), elbow=beside(-.7, .1, .2), blend=greet)
         guest.hand("R", "open", greet, spread=.3)
         guest.update()
+        silk.blow(t, .55, (0, -1, .12))
         for who, side, start, pace in zip(strollers, (0., .75), (72.0, 71.6), (1.28, 1.28), strict=True):
             who.reset()
             who.walk(pace * t, lambda d, side=side, start=start: (-6.1 - side, start + d, kerb, north), start=side)
