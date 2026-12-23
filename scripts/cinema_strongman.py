@@ -9,7 +9,7 @@ from typing import Any
 
 import cinema_look as look
 import cinema_people as people
-from cinema_broke import Shoreline, ease, pulse
+from cinema_broke import Shoreline, air, ease, pulse
 from cinema_craft import monoplane
 from cinema_flora import Garden
 from cinema_gear import banner, deckchair, dumbbell, parasol, towel
@@ -177,7 +177,8 @@ class Bather:
 def ableute() -> Pose:
     seconds = duration("ableute")
     sky = look.sky("trade", azimuth=radians(226))
-    look.grade(-.40)
+    air(sky, (.50, .64, .86), radians(9), .8, lit=(1.4, 1.4, 1.33), turn=radians(120))
+    look.grade(-.50)
     cam: Any = look.camera(32, 6.3)
     # Four people, open water and a plane need 4.2 GB at the renderer's own settings.
     scene: Any = bpy.context.scene
