@@ -54,7 +54,8 @@ Head and face, all 0..1 and additive
       with _l or _r for one side, or any source shape name from people.shapes(), for example viseme_aa=.6
   say(text, t, start, pace)            lip movement for a line of text
   breathe(t, rate, depth), blinks(t, seed), sway(t, seed)
-After update()
+After update(), or after solve() when a hand has to find the body, as in who.solve(); who.arm("R", who.mouth().translation)
+  mouth()                               frame between the lips, for glasses, food and whistles
   point(bone, offset), matrix(bone)     world positions for props
   palm(side)                            frame on the palm: X toward the fingers, Y out of the palm
   held(side, radius)                    frame of a bar in the closed hand: Y along it toward the thumb, Z out of the palm
@@ -71,7 +72,7 @@ Fields for clothes and props
 import json
 from collections.abc import Callable, Sequence
 from functools import cache
-from math import asin, atan2, cos, floor, hypot, pi, sin, sqrt, tau
+from math import asin, atan2, cos, exp, floor, hypot, log, pi, sin, sqrt, tau
 from pathlib import Path
 from typing import Any, NamedTuple
 
@@ -322,14 +323,17 @@ def _rgb(colour: Sequence[float]) -> tuple[float, float, float, float]:
 
 
 def skin_material(name: str, image: str, *, age: float = .5, tint: Sequence[float] = (1, 1, 1), tone: float = 1.,
-                  sheen: float = .5, flush: float = .5, freckles: float = 0., wet: float = 0.) -> bpy.types.Material:
-    """Layered skin. `tint` multiplies the image, `flush` is blood colour, `sheen` oil, `wet` water, all 0..1."""
+                  sheen: float = .5, flush: float = .5, freckles: float = 0., wet: float = 0., shadow: float = 0.) -> bpy.types.Material:
+    """Layered skin. `tint` multiplies the image, `flush` is blood colour, `sheen` oil, `wet` water and `shadow` the
+    shaved beard, all 0..1."""
     n = _Nodes(name)
     rest = n.add("Attribute", attribute_name="rest_position").outputs["Vector"]
     colour = n.add("TexImage", image=_image(ASSETS / f"skin_{image}.jpg", True)).outputs["Color"]
     relief = n.add("TexImage", image=_image(ASSETS / f"relief_{image}.jpg", False)).outputs["Color"]
     region = n.add("SeparateColor", {"Color": n.add("TexImage", image=_image(ASSETS / "masks.jpg", False)).outputs["Color"]})
     lips, nails, ears = (region.outputs[k] for k in range(3))
+    zone = n.add("SeparateXYZ", {"Vector": n.add("Attribute", attribute_name="zones").outputs["Vector"]})
+    oil, blood, beard = (zone.outputs[k] for k in range(3))
 
     # Blood and melanin drift over centimetres; the images alone look evenly printed.
     broad = n.noise(rest, 21, 4)
@@ -340,13 +344,23 @@ def skin_material(name: str, image: str, *, age: float = .5, tint: Sequence[floa
     base = n.mix(n.math("MULTIPLY", n.ramp(broad, .42, .68), .75 * flush), base, red)
     base = n.mix(n.math("MULTIPLY", n.ramp(patch, .5, .72), .22), base, n.mix(1., base, (.84, .80, .76, 1), "MULTIPLY"))
     base = n.mix(n.math("MULTIPLY", n.ramp(fine, .45, .75), .16), base, n.mix(1., base, (.80, .72, .66, 1), "MULTIPLY"))
+    blotch = n.noise(rest, 270, 4, .65)
+    base = n.mix(n.math("MULTIPLY", n.ramp(blotch, .46, .66), .24), base, n.mix(1., base, (.98, .84, .79, 1), "MULTIPLY"))
+    blood = n.math("MULTIPLY", blood, n.math("ADD", .55, n.math("MULTIPLY", blotch, .9)))
+    base = n.mix(n.math("MULTIPLY", blood, .34 + .56 * flush), base, n.mix(1., base, (1.05, .70, .64, 1), "MULTIPLY"))
+    if shadow:
+        # Cut hairs show as blue-grey points under the skin, denser on the lip and chin.
+        cut = n.add("TexVoronoi", {"Vector": rest, "Scale": 1250.}, feature="F1").outputs["Distance"]
+        cover = n.math("ADD", n.ramp(cut, .16, .46, .55, 0.), n.ramp(patch, .3, .7, .32, .52))
+        cover = n.math("MULTIPLY", n.math("MULTIPLY", cover, beard), n.math("SUBTRACT", 1., lips))
+        base = n.mix(n.math("MULTIPLY", cover, shadow), base, n.mix(1., base, (.46, .47, .53, 1), "MULTIPLY"))
     if freckles:
         spots = n.add("TexVoronoi", {"Vector": rest, "Scale": 330.}, feature="F1")
         size = n.math("MULTIPLY", n.noise(rest, 60, 2), .42)
         dots = n.math("MULTIPLY", n.math("LESS_THAN", spots.outputs["Distance"], size), .55 * freckles)
         base = n.mix(dots, base, n.mix(1., base, (.60, .40, .28, 1), "MULTIPLY"))
     base = n.mix(n.math("MULTIPLY", nails, .55), base, n.mix(1., base, (1.12, .98, .97, 1), "MULTIPLY"))
-    base = n.mix(n.math("MULTIPLY", ears, .30), base, red)
+    base = n.mix(n.math("MULTIPLY", ears, .25 + .5 * flush), base, n.mix(1., base, (1.05, .74, .68, 1), "MULTIPLY"))
     n.principled(Base_Color=base)
 
     # Pores: small pits crossed by fine creases, on top of the photographed relief.
@@ -355,20 +369,32 @@ def skin_material(name: str, image: str, *, age: float = .5, tint: Sequence[floa
     height = n.math("ADD", n.math("MULTIPLY", n.ramp(pits.outputs["Distance"], 0, .55), .55),
                     n.math("MULTIPLY", n.ramp(crease.outputs["Distance"], 0, .16), .35))
     height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1., nails))
-    small = n.add("Bump", {"Strength": .34, "Distance": .00022, "Height": height})
-    large = n.add("Bump", {"Strength": .55 + .45 * age, "Distance": .0011 + .0011 * age, "Height": relief, "Normal": small.outputs[0]})
+    # Lips carry upright creases instead of pores.
+    fold = n.add("Mapping", {"Vector": rest, "Scale": (1., .35, .16)}).outputs[0]
+    pleat = n.ramp(n.noise(fold, 620, 3, .6), .36, .62)
+    height = n.mix(lips, height, n.math("MULTIPLY", pleat, 1.7))
+    open_ = n.math("ADD", .42, n.math("MULTIPLY", n.math("MAXIMUM", oil, blood), .4))
+    small = n.add("Bump", {"Strength": open_, "Distance": .00028, "Height": height})
+    # Flesh is never quite even: shallow swells a few millimetres across break the highlights.
+    swell = n.add("Bump", {"Strength": .6, "Distance": .0011, "Height": n.noise(rest, 175, 3), "Normal": small.outputs[0]})
+    large = n.add("Bump", {"Strength": .72 + .28 * age, "Distance": .0017 + .0008 * age, "Height": relief, "Normal": swell.outputs[0]})
     n.principled(Normal=large.outputs[0])
 
-    # Oil sits unevenly, lips and nails are smoother than cheeks.
-    rough = n.math("ADD", n.ramp(patch, .3, .75, .60 - .17 * sheen, .72 - .17 * sheen), n.math("MULTIPLY", fine, .05))
-    rough = n.math("SUBTRACT", rough, n.math("MULTIPLY", lips, .12))
-    rough = n.math("SUBTRACT", rough, n.math("MULTIPLY", nails, .25))
+    # Oil sits on the forehead and nose and unevenly elsewhere; lips are moist, nails smooth.
+    rough = n.ramp(patch, .3, .75, .64 - .17 * sheen, .74 - .17 * sheen)
+    rough = n.math("ADD", rough, n.math("MULTIPLY", n.math("SUBTRACT", blotch, .5), .30))
+    rough = n.math("SUBTRACT", rough, n.math("MULTIPLY", oil, .10 + .16 * sheen))
+    rough = n.math("SUBTRACT", rough, n.math("MULTIPLY", lips, .10))
+    rough = n.math("MAXIMUM", n.math("SUBTRACT", rough, n.math("MULTIPLY", nails, .25)), .18)
     n.principled(Roughness=rough, IOR=1.42, Subsurface_Weight=1., Subsurface_Radius=(.0036, .00135, .00068),
-                 Subsurface_Scale=.85, Specular_IOR_Level=.42)
+                 Subsurface_Scale=.48, Specular_IOR_Level=.45)
     n.bsdf.subsurface_method = "RANDOM_WALK_SKIN"
+    moist = n.math("MULTIPLY", lips, n.ramp(n.noise(rest, 420, 3), .35, .65, .10, .42))
+    n.principled(Coat_Weight=moist, Coat_Roughness=.20, Coat_IOR=1.38)
     if wet:
         beads = n.ramp(n.noise(rest, 260, 4), .45, .62)
-        n.principled(Coat_Weight=n.math("MULTIPLY", n.math("ADD", n.math("MULTIPLY", beads, .5), .5), wet), Coat_Roughness=.08, Coat_IOR=1.33)
+        n.principled(Coat_Weight=n.math("MAXIMUM", moist, n.math("MULTIPLY", n.math("ADD", n.math("MULTIPLY", beads, .5), .5), wet)),
+                     Coat_Roughness=.08, Coat_IOR=1.33)
     return n.material
 
 
@@ -411,7 +437,8 @@ def _eye_material(name: str, iris: str, age: float) -> bpy.types.Material:
 def _clear_material(name: str, ior: float) -> bpy.types.Material:
     """Clear refracting shell that lets light through to what lies behind it."""
     n = _Nodes(name)
-    glass = n.add("BsdfGlass", {"IOR": ior, "Roughness": 0.})
+    # A hair of roughness lets lamps be sampled, so the sun leaves its small highlight.
+    glass = n.add("BsdfGlass", {"IOR": ior, "Roughness": .045})
     clear = n.add("BsdfTransparent")
     path = n.add("LightPath")
     mixed = n.add("MixShader")
@@ -440,8 +467,10 @@ def _mouth_material(name: str, kind: str, age: float) -> bpy.types.Material:
 
 
 def _hair_material(name: str, colour: Sequence[float]) -> bpy.types.Material:
+    """Hair of one colour whose strands differ in lightness, as single hairs do."""
     n = _Nodes(name)
-    n.principled(Base_Color=_rgb(colour), Roughness=.42, IOR=1.55, Specular_IOR_Level=.5)
+    strand = n.add("NewGeometry").outputs["Random Per Island"]
+    n.principled(Base_Color=n.mix(strand, _rgb([c * .6 for c in colour]), _rgb([c * 1.7 for c in colour])), Roughness=.42, IOR=1.55, Specular_IOR_Level=.5)
     return n.material
 
 
@@ -613,6 +642,11 @@ class Person:
         self.hooks: list[Callable[[], None]] = []
         self.parts: dict[str, bpy.types.Object] = {}
         self.sole = 0.
+        # Nobody's resting face is even: lids hang over the top of the iris and one corner of the mouth sits higher.
+        dice = np.random.default_rng(sum(map(ord, name)) * 7).random(8)
+        self.neutral = {"eyeBlinkLeft": .04 + .06 * dice[0], "eyeBlinkRight": .04 + .06 * dice[1], "browInnerUp": .24 + .12 * dice[2],
+                        "browOuterUpLeft": .14 + .16 * dice[3], "browOuterUpRight": .14 + .16 * dice[4], "mouthSmileLeft": .06 + .10 * dice[5],
+                        "mouthSmileRight": .06 + .10 * dice[6], "jawOpen": .010 + .014 * dice[7], "mouthShrugLower": .05}
         data = _base()
         self.order = [str(n) for n in data["bones"]]
         self.parent = {n: (self.order[p] if p >= 0 else None) for n, p in zip(self.order, data["parents"], strict=True)}
@@ -885,8 +919,9 @@ class Person:
                     pitch = strike * (1 - ease(k, 0, .16)) + toe_off * ease(k, .55, 1.) ** 1.25
             else:
                 k = (u - stance) / (1 - stance)
-                where = planted + 2 * step * (k * k * (3 - 2 * k) * .75 + .25 * k)
-                height = lift * sin(pi * min(1., k * 1.08)) ** 1.5 if k < .926 else 0.
+                # The toe leaves from rest and clears the ground at once; the heel stops as it lands.
+                where = planted + 2 * step * k * k * (3 - 2 * k)
+                height = lift * sin(pi * k) ** (1 + .5 * k)
                 pitch = toe_off * (1 - ease(k, 0, .62)) + strike * ease(k, .5, 1.) + (.55 * sin(pi * k) if running else 0.)
             ground, turn = spot(where)
             across = Vector((cos(turn), sin(turn), 0)) * sign * width / 2
@@ -999,7 +1034,6 @@ class Person:
         frame = Matrix.Rotation(heading, 3, "Z")
         if prop:
             self._prop = _v(at).z
-            self.neck(bend=-.35)
             return
         for side, k in (("L", -1 if up else 1), ("R", 1 if up else -1)):
             spot = _v(at) + frame @ Vector((k * .30, -.02, .035))
@@ -1194,8 +1228,10 @@ class Person:
             bend, side, twist = self._spine * share
             chest = -.016 * breath if bone in {"spine02", "spine01"} else 0.
             self._turn(bone, (Matrix.Rotation(twist, 3, "Z") @ Matrix.Rotation(side, 3, "Y") @ Matrix.Rotation(bend + chest, 3, "X")))
+        if self._prop is not None:
+            self._raise_chest(self._prop)
         neck = self._neck.copy()
-        neck.x += .022 * breath
+        neck.x += .022 * breath - (.35 if self._prop is not None and not self._look else 0.)
         if self._look:
             target, amount, _ = self._look
             eye = (self.head["eye.L"] + self.head["eye.R"]) / 2
@@ -1206,8 +1242,6 @@ class Person:
         for bone, share in zip(NECK, NECK_SHARE, strict=True):
             bend, side, twist = neck * share
             self._turn(bone, Matrix.Rotation(twist, 3, "Z") @ Matrix.Rotation(side, 3, "Y") @ Matrix.Rotation(bend, 3, "X"))
-        if self._prop is not None:
-            self._raise_chest(self._prop)
 
     def _raise_chest(self, floor_z: float) -> None:
         """Arch the back until the shoulders stand one upper arm above the elbows."""
@@ -1494,9 +1528,19 @@ class Person:
             keys = obj.data.shape_keys
             if keys:
                 for key in keys.key_blocks[1:]:
-                    key.value = max(0., min(1., self._face.get(key.name, 0.)))
+                    key.value = max(0., min(1., self._face.get(key.name, 0.) + self.neutral.get(key.name, 0.)))
 
     # Reading back ---------------------------------------------------------------------------------------------------
+
+    def solve(self) -> None:
+        """Place the body for the requests made so far, so a hand can be aimed at mouth() or point(). update() still follows."""
+        self._solve()
+
+    def mouth(self) -> Matrix:
+        """World frame between the lips: X to the own left, -Y out of the mouth, Z up the face."""
+        frame = self.matrix("head")
+        lips = (self.tail["oris05"] + self.tail["oris01"]) / 2
+        return Matrix.Translation(frame @ lips) @ frame.to_3x3().to_4x4()
 
     def matrix(self, bone: str) -> Matrix:
         """World transform carrying rest rig points of a bone to where they are now."""
@@ -1581,8 +1625,8 @@ def _brow_lines(base: np.ndarray, style: str, count: int, length: float, seeds: 
     return root[:, None] + front * -.0004 + size * (direction[:, None] * s + lift)
 
 
-def person(name: str, *, label: str | None = None, collection: bpy.types.Collection | None = None, detail: int = 2, eyes: str = "brown",
-           brow: str | None = None, hair: Sequence[float] = (.035, .020, .012), pupil: float = .0017, skin: str | None = None,
+def person(name: str, *, label: str | None = None, collection: bpy.types.Collection | None = None, detail: int = 2, eyes: str | None = None,
+           brow: str | None = None, hair: Sequence[float] | None = None, pupil: float = .0017, skin: str | None = None,
            far: bool = False, **surface: Any) -> Person:
     """Build one of the cast. `detail` is the render subdivision: 2 for close shots, 1 for full figures, 0 for far ones.
 
@@ -1590,7 +1634,8 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     expressions, lashes or mouth.
 
     `eyes` is a key of IRIS, `brow` a style (soft, arch, straight, full, bushy), `hair` the linear brow colour and
-    `pupil` its radius in metres (.0013 in hard sun, .0025 indoors). Other keywords go to skin_material().
+    `pupil` its radius in metres (.0013 in hard sun, .0025 indoors). Other keywords go to skin_material(). Eyes, brows,
+    hair, age and tint have a default for each person, and men a light beard shadow.
     """
     info = cast()[name]
     base = _bodies()[name]
@@ -1602,6 +1647,8 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     who = Person(name, base, info["sex"], collection, label)
     age = float(surface.pop("age", info["age"]))
     surface.setdefault("tint", info["tint"])
+    surface.setdefault("shadow", .5 if info["sex"] == "m" else 0.)
+    eyes, hair = eyes or info["eyes"], hair or info["hair"]
     table = {} if far else _shape_table()
     detail = 0 if far else detail
 
@@ -1618,6 +1665,7 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
         body.vertex_groups[bone].add((vertex,), value, "REPLACE")
     _shape_keys(body, base[:BODY], {key: base[:BODY] + delta[:BODY] for key, delta in table.items()})
     body.add_rest_position_attribute = True
+    body.data.attributes.new("zones", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", (data["zones"] / np.float32(255)).ravel())
     who.body = body
     who._attach(body)
     if detail:
@@ -1664,7 +1712,7 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     rng = np.random.default_rng(sum(map(ord, name)))
     woman = info["sex"] == "f"
     fur = _hair_material(f"{label} brow hair", hair)
-    lash_mat = _hair_material(f"{label} lash hair", [c * .5 for c in hair])
+    lash_mat = _hair_material(f"{label} lash hair", [min(.05, c * .5) for c in hair])
     sets: list[tuple[Callable[[np.ndarray], np.ndarray], float]] = []
     for side in "lr":
         for part, number, length in (("upper", 105, .0092 if woman else .0078), ("lower", 62, .0052 if woman else .0046)):
@@ -1672,10 +1720,10 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
             size = np.full(number, length)
             sets.append((lambda b, s=side, p=part, z=size, r=seeds: _lash_lines(b, s, p, z, r), .000055 if woman else .000045))
     lash = _strands(f"{label} lashes", sets, base, table, lash_mat, collection)
-    style = brow or ("soft" if woman else "straight")
-    number = min(len(data[f"brow_{style}_near"]), 850 if woman else 1200)
+    style = brow or ("bushy" if info["age"] > .8 and not woman else "soft")
+    number = min(len(data[f"brow_{style}_near"]), 1050 if woman else 1700)
     seeds = rng.random((number, 2))
-    hairs = _strands(f"{label} brows", [(lambda b: _brow_lines(b, style, number, .0068 if woman else .0085, seeds), .000042)],
+    hairs = _strands(f"{label} brows", [(lambda b: _brow_lines(b, style, number, .0070 if woman else .0088, seeds), .000043 if woman else .000050)],
                      base, table, fur, collection)
     for key, obj in (("lashes", lash), ("brows", hairs)):
         who._attach(obj, {"head": range(len(obj.data.vertices))})
@@ -1710,7 +1758,10 @@ def freeze(who: Person, label: str) -> bpy.types.Object:
         if obj.type not in {"MESH", "CURVE", "CURVES"} or obj.hide_render:
             continue
         solved = obj.evaluated_get(graph)
-        mesh = bpy.data.meshes.new_from_object(solved, preserve_all_data_layers=True, depsgraph=graph)
+        if isinstance(solved.data, bpy.types.Curves):
+            mesh = _ribbons(solved.data, label)
+        else:
+            mesh = bpy.data.meshes.new_from_object(solved, preserve_all_data_layers=True, depsgraph=graph)
         mesh.transform(solved.matrix_world)
         parts.append(bpy.data.objects.new(label, mesh))
         scene.collection.objects.link(parts[-1])
@@ -1720,6 +1771,58 @@ def freeze(who: Person, label: str) -> bpy.types.Object:
     scene.collection.objects.unlink(figure)
     who.collection.objects.link(figure)
     return figure
+
+
+def _ribbons(curves: bpy.types.Curves, label: str, most: int = 4000) -> bpy.types.Mesh:
+    """Hair as flat strips that face away from the head. Past `most` hairs only every second, third and so on stays,
+    widened to cover the same area."""
+    starts = np.empty(len(curves.curves) + 1, np.int32)
+    curves.curve_offset_data.foreach_get("value", starts)
+    points, radius = np.empty(starts[-1] * 3, np.float32), np.empty(starts[-1], np.float32)
+    curves.attributes["position"].data.foreach_get("vector", points)
+    curves.attributes["radius"].data.foreach_get("value", radius)
+    every = max(1, -(-len(curves.curves) // most))
+    hair = np.repeat(np.arange(len(starts) - 1), np.diff(starts))
+    keep = hair % every == 0
+    points, radius, hair = points.reshape(-1, 3)[keep], radius[keep] * every, hair[keep]
+    joined = hair[1:] == hair[:-1]
+    step = np.diff(points, axis=0) * joined[:, None]
+    tangent = np.zeros_like(points)
+    tangent[:-1] += step
+    tangent[1:] += step
+    side = np.cross(tangent, points - points.mean(0))
+    side *= radius[:, None] / (np.linalg.norm(side, axis=1, keepdims=True) + 1e-12)
+    first = np.flatnonzero(joined) * 2
+    mesh = bpy.data.meshes.new(label)
+    mesh.from_pydata(np.stack((points - side, points + side), 1).reshape(-1, 3).tolist(), [],
+                     np.stack((first, first + 1, first + 3, first + 2), 1).tolist())
+    for material in curves.materials:
+        mesh.materials.append(_far_hair(material))
+    return mesh
+
+
+def _far_hair(source: bpy.types.Material) -> bpy.types.Material:
+    """A plain surface in the colour of a hair material: the fibre shader needs curves, and strips are not."""
+    fibre = next((n for n in source.node_tree.nodes if n.bl_idname == "ShaderNodeBsdfHairPrincipled"), None)
+    if fibre is None:
+        return source
+    name = f"far {source.name}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    # The wardrobe kit drives the pigment from a range whose low end is the colour of a hair that is not white.
+    pigment = fibre.inputs["Melanin"]
+    if pigment.is_linked and pigment.links[0].from_node.type == "MAP_RANGE":
+        pigment = pigment.links[0].from_node.inputs["To Min"]
+    redness, white = fibre.inputs["Melanin Redness"].default_value, float(source.get("white", 0.))
+    amount = -log(max(1e-4, 1 - pigment.default_value))
+    colour = []
+    for dark, red in ((.506, .343), (.841, .733), (1.653, 1.924)):
+        # Pigment to the colour a head of hair shows, as in the fibre shader (radial roughness .34).
+        shown = exp(-5.84 * sqrt(amount * (dark * (1 - redness) + red * redness)))
+        colour.append(shown * (1 - white) + .55 * white)
+    n = _Nodes(name)
+    n.principled(Base_Color=_rgb(colour), Roughness=.5, IOR=1.55)
+    return n.material
 
 
 def _strands(name: str, sets: list[tuple[Callable[[np.ndarray], np.ndarray], float]], base: np.ndarray, table: dict[str, np.ndarray],
