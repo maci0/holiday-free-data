@@ -32,7 +32,7 @@ from typing import cast
 
 import bpy
 import numpy as np
-from mathutils import Matrix, Vector
+from mathutils import Vector
 from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from wardrobe_cloth import Colour, material
@@ -202,23 +202,22 @@ def _folds(obj: bpy.types.Object, rest: Array, data) -> dict[str, bpy.types.Shap
     return keys
 
 
-def _turn(rig: bpy.types.Object, bone: str) -> Matrix:
-    """Rotation of a bone away from its rest direction, in rig space."""
-    pose = rig.pose.bones[bone]
-    return (pose.matrix @ pose.bone.matrix_local.inverted()).to_3x3()
+def _angles(person, side: str) -> tuple[Vector, float, float, float]:
+    """Upper arm direction on the torso, elbow bend, hip bend and knee bend, in radians.
 
-
-def _angles(rig: bpy.types.Object, side: str) -> tuple[Vector, float, float, float]:
-    """Upper arm direction on the torso, elbow bend, hip bend and knee bend, in radians."""
-    rest = rig.data.bones
+    `person.matrix` is current as soon as `update` ran. The evaluated rig still holds the previous frame then.
+    """
+    rest = person.rig.data.bones
     spot = lambda name: rest[f"{name}.{side}"].head_local
-    chest, pelvis = _turn(rig, "spine01"), _turn(rig, "root")
-    upper = _turn(rig, f"upperarm02.{side}") @ (spot("lowerarm01") - spot("upperarm01"))
-    lower = _turn(rig, f"lowerarm01.{side}") @ (spot("wrist") - spot("lowerarm01"))
-    thigh = pelvis.inverted() @ _turn(rig, f"upperleg02.{side}") @ (spot("lowerleg01") - spot("upperleg01"))
+    turn = lambda name: person.matrix(name).to_3x3()
+    chest, pelvis = turn("spine01"), turn("root")
+    upper = turn(f"upperarm02.{side}") @ (spot("lowerarm01") - spot("upperarm01"))
+    lower = turn(f"lowerarm01.{side}") @ (spot("wrist") - spot("lowerarm01"))
     before = spot("lowerleg01") - spot("upperleg01")
-    shin = _turn(rig, f"lowerleg01.{side}") @ (spot("foot") - spot("lowerleg01"))
-    bend = (_turn(rig, f"upperleg02.{side}") @ before).angle(shin) - before.angle(spot("foot") - spot("lowerleg01"))
+    knee = turn(f"upperleg02.{side}") @ before
+    thigh = pelvis.inverted() @ knee
+    shin = turn(f"lowerleg01.{side}") @ (spot("foot") - spot("lowerleg01"))
+    bend = knee.angle(shin) - before.angle(spot("foot") - spot("lowerleg01"))
     arm = (chest.inverted() @ upper).normalized()
     if side == "R":
         arm.x = -arm.x
@@ -236,7 +235,7 @@ def _fold(person, made: Garment) -> None:
     if not made.keys:
         return
     for side in "LR":
-        arm, elbow, hip, knee = _angles(person.rig, side)
+        arm, elbow, hip, knee = _angles(person, side)
         value = _shares({key: arm.angle(Vector(aim)) for key, aim in _ARMS.items()})
         value["elbow"] = min(1.3, max(0., (elbow - .25) / 1.6)) * (1 - .35 * value["high"])
         legs = {key: at for key, at in _LEGS.items() if key == "stand" or f"{key}.{side}" in made.keys}
