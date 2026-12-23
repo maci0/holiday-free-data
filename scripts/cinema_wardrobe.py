@@ -645,16 +645,15 @@ def dress(person, outfit: str | Iterable[str], colours: dict[str, dict[str, Colo
                 _hide(made[name].obj, points)
     _cover(person, list(made.values()))
     if "skirt" in made:
-        _slip(person, float(made["skirt"].rest[:, 2].max()))
+        _slip(person, made["skirt"].rest[:, 2])
     return made
 
 
-def _slip(person, top: float) -> None:
-    """Dye the skin from the waist to mid-thigh as a dark slip: one sees it under the skirt of someone seated."""
+def _slip(person, skirt: Array) -> None:
+    """Dye the skin from the waist to 7 cm above the hem as a dark slip: one sees it under the skirt of someone seated."""
     mesh = person.body.data
     base = np.asarray(person.base, float)
-    joints = person.rig.data.bones
-    low, side = joints["upperleg01.L"].head_local.z - .20, joints["wrist.L"].head_local.x * .6
+    low, top, side = skirt.min() + .07, skirt.max(), person.rig.data.bones["wrist.L"].head_local.x * .6
     mesh.materials.append(cloth("swim", "#15161a"))
     for face in mesh.polygons:
         x, _, z = base[list(face.vertices)].mean(0)
