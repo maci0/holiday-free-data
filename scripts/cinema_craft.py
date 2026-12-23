@@ -12,7 +12,7 @@ from absolute values, so frames may render in any order.
     glasses = field_glasses()              # binoculars with grip_l and grip_r
 
 Hand holds follow one rule: local Y runs along the handle toward the thumb, and Z points out of the
-palm into the object. The propeller bakes its own shutter exposure, so keep it out of motion blur.
+palm into the object. The propeller carries its own exact shutter exposure at 1/50 s, so leave blur on.
 Materials are functions that return a new material: paint, aluminium, metal, varnished_wood, leather,
 cloth, rubber, lacquer, glass, lens, printed. ``Part`` collects lofts, lathes, tubes, blocks and rivets
 into one mesh, and ``Shader`` writes node trees as arithmetic.
@@ -786,16 +786,21 @@ class Propeller:
     count: int
 
     def sample(self, turns: float, rpm: float, shutter: float = .02) -> None:
-        """Show the propeller at an absolute angle in turns while it runs at ``rpm``."""
+        """Show the propeller at an absolute angle in turns while it runs at ``rpm``.
+
+        Slow blades turn and take the renderer's motion blur. Above about 550 rpm the hub stands still and the
+        exposure carries the phase, because transform blur cannot follow most of a turn within one shutter.
+        """
         sweep = abs(rpm) / 60 * tau * shutter
-        self.hub.rotation_euler.x = turns * tau
-        fast = sweep > radians(9)
+        fast = sweep > radians(66)
+        phase = turns % 1 * tau
+        self.hub.rotation_euler.x = 0. if fast else phase
         self.blades.hide_render = self.blades.hide_viewport = fast
         self.smear.hide_render = self.smear.hide_viewport = not fast
         if not fast:
             return
         # Fraction of the exposure during which some blade covers each point of the disc.
-        w, a = self.half_width[:, None], self.angles[None]
+        w, a = self.half_width[:, None], (self.angles[None] - phase) % tau
         cover = np.zeros((len(self.radii), len(self.angles)))
         for k in range(-int(sweep / tau * self.count) - 2, self.count * 2 + int(sweep / tau * self.count) + 3):
             offset = a - k * tau / self.count
