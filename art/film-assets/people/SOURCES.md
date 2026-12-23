@@ -1,0 +1,19 @@
+# People assets
+
+Everything here is derived from CC0 data and stays CC0. `scripts/cinema_people_bake.py` makes these files from the
+unpacked sources below. The bake reads data files only and contains no source from those projects.
+
+| File | Made from | Author | Page | Licence |
+|---|---|---|---|---|
+| `base.npz` topology, UVs, skeleton, skin weights | hm08 base mesh and default rig, MPFB 2.0.18 `src/mpfb/data` | MakeHuman team | https://github.com/makehumancommunity/mpfb2 | CC0 1.0 (`LICENSE.md` section C covers the bundled assets) |
+| `base.npz` face shapes | Face units 01, Visemes 02 | Mika Suominen | https://static.makehumancommunity.org/assets/assetpacks/faceunits01.html, https://static.makehumancommunity.org/assets/assetpacks/visemes02.html | CC0 (marked per target in the pack file) |
+| `base.npz` teeth and tongue | `teeth_base`, `tongue01` from MakeHuman system assets | MakeHuman team | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html | CC0 |
+| `cast.npz` rest positions | MPFB 2.0.18 body and face targets | MakeHuman team | https://github.com/makehumancommunity/mpfb2 | CC0 1.0 |
+| `cast.npz` palm volume | `mindfront_hand_thenar_eminence`, `mindfront_hand_hypothenar` | Mindfront | https://static.makehumancommunity.org/assets/assetpacks/hands01.html | CC0 |
+| `masks.jpg` | MPFB 2.0.18 region masks for lips, nails and ears | MakeHuman team | https://github.com/makehumancommunity/mpfb2 | CC0 1.0 |
+| `skin_*`, `relief_*` for young, middleage and old | MakeHuman system assets skins | MakeHuman team | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html | CC0 |
+| `*_onlytheghosts_middle_aged_eurasian_female`, `*_callharvey3d_midtoned_female` | Skins 01 | OnlyTheGhosts, callharvey3d | https://static.makehumancommunity.org/assets/assetpacks/skins01.html | CC0 |
+| `*_onlytheghosts_old_eurasian_male` | Skins 02 | OnlyTheGhosts | https://static.makehumancommunity.org/assets/assetpacks/skins02.html | CC0 |
+
+`relief_*` is the fine detail of the matching skin image, used as a height map. The people are invented mixes of the
+source shapes and depict nobody.
