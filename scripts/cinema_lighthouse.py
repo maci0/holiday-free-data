@@ -11,7 +11,16 @@ from cinema_fauna import gull
 from cinema_flora import Garden
 from cinema_interiors import Build
 from cinema_look import Nodes, camera, grade, lens, surface
-from cinema_shore import OCEAN, Field, Spray, Surf, add_haze, dusk_sky, open_sea
+from cinema_shore import (
+    OCEAN,
+    Field,
+    Spray,
+    add_haze,
+    dusk_sky,
+    grain,
+    open_sea,
+    smooth,
+)
 from cinema_shots import TAKES
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -20,8 +29,9 @@ SECONDS = TAKES["headland"][1]
 # The optic turns once every nine seconds with two beams, and one meets the lens as the shot ends.
 TURN = 9.
 TOWER = Vector((-31., 150., 0.))
-# Waves that burst on the rocks: seconds into the shot, place and speed upward. The first answers the breaker cue.
-BURSTS = np.array(((2.45, -5., 117.5, 13.5), (4.75, 36., 127., 10.), (.25, -47., 120., 7.), (6.0, -23., 118.5, 6.5)))
+# Waves that burst on the rocks: seconds into the shot, place along the cliff, metres off the rock and speed
+# upward. The first answers the breaker cue.
+BURSTS = np.array(((2.45, -5., .7, 13.5), (4.75, 36., .7, 10.), (.25, -47., .7, 7.), (6.0, -23., .7, 6.5)))
 
 
 def glazing(name: str, color: tuple[float, float, float], rough: float) -> bpy.types.Material:
@@ -200,31 +210,69 @@ def headland(garden: Garden) -> BVHTree:
     return BVHTree.FromPolygons(points, faces)
 
 
-def breakers() -> tuple[Surf, Spray]:
-    """White water along the foot of the cliff, and the spray of single waves that burst on it.
+class Wash:
+    """White water that climbs the foot of the rocks as each swell arrives, for the sea's `effects`.
 
-    At this distance a pixel covers ten centimetres, so each drop stands for a clot of foam.
+    From a boat, foam lying on the water at this distance is thinner than a pixel. What shows is the water that
+    stands up against the rock, so the wash follows the scanned rock line and not a depth curve.
     """
-    def depth(x: Field, y: Field) -> Field:
-        rocks = 124 - .0016 * np.abs(x + 6)**1.75 + 2.2 * np.sin(x * .21) + 1.3 * np.sin(x * .57 + 1)
-        return .16 * (np.where(x > 0, 124 + .16 * x + 1.8 * np.sin(x * .33), rocks) - y)
 
+    height = 1.5
+
+    def __init__(self, land: BVHTree) -> None:
+        self.along = np.arange(-96, 96, .5)
+        hits = [land.ray_cast(Vector((x, 60, .5)), Vector((0, 1, 0)), 100)[0] for x in self.along]
+        self.rock = np.array([hit.y if hit else 400. for hit in hits])
+
+    def front(self, x: float) -> float:
+        """Where the rock meets the water, in metres from the boat's track."""
+        return float(np.interp(x, self.along, self.rock))
+
+    def __call__(self, x: Field, y: Field, seconds: float) -> tuple[Field, Field, Field]:
+        lift, foam = np.zeros(len(x), np.float32), np.zeros(len(x), np.float32)
+        gap = np.interp(x, self.along, self.rock) - y
+        near = np.nonzero((np.abs(x) < 95) & (gap > -4) & (gap < 16))[0]
+        if not len(near):
+            return lift, foam, foam
+        x, y, gap = x[near], y[near], np.maximum(gap[near], 0)
+        ragged = grain(x, y, 1.6, 2)
+        rise, froth = np.zeros(len(near)), np.zeros(len(near))
+        # Two swells of different period reach each stretch of rock at their own time.
+        for period, share, seed in ((8.5, 1., 5), (5.3, .55, 6)):
+            beat = seconds / period + .22 * grain(x, 0 * x, 60, seed)
+            for wave in (np.floor(beat), np.floor(beat) - 1):
+                age = (beat - wave) * period
+                size = share * np.clip(.55 + .5 * grain(x + 41 * wave, 23 * wave, 17, seed), .06, 1.3)
+                rise = np.maximum(rise, size * smooth(0, .55, age) * np.exp(-np.maximum(age - .55, 0) / .8))
+                froth = np.maximum(froth, size * smooth(0, .3, age) * np.exp(-age / 3.2) * smooth(3 + 1.6 * age, .5 + .7 * age, gap))
+        for when, at, _, up in BURSTS:
+            late, wide = seconds - when, np.abs(x - at)
+            if late > -.6:
+                rise = np.maximum(rise, up / 11 * np.exp(-(wide / 5.5)**2) * smooth(-.6, .1, late) * exp(-max(late, 0) / .9))
+                # What was thrown up falls back and spreads along the rock.
+                froth = np.maximum(froth, smooth(6 + 2.2 * max(late, 0), 3, wide) * smooth(-.4, .2, late) * exp(-max(late, 0) / 3.6) * smooth(9, 2, gap))
+        lift[near] = .9 * self.height * rise * np.exp(-(gap / 2.6)**2) * np.clip(1 + .38 * ragged, .2, 1.8)
+        foam[near] = np.clip(1.25 * froth * np.clip(.8 + .35 * ragged, .1, 1.3), 0, 1)
+        return lift, foam, .7 * foam
+
+
+def spray(wash: Wash) -> Spray:
+    """Single waves that burst on the rock. Each drop stands for a clot of foam, down to a tenth of a pixel."""
     def source(times: Field, dice: Field) -> tuple[Field, Field]:
         start, speed = np.tile((0., 125., -9.), (len(times), 1)), np.zeros((len(times), 3))
-        for when, x, y, up in BURSTS:
+        for when, x, out, up in BURSTS:
             late = times - when
-            now = (late > 0) & (late < .5)
-            wide = 3.2 * (2 * dice[:, 0] - 1)
-            # The face of the rock splits the water into jets of different height.
-            jets = .55 + .45 * np.sin(2.9 * wide + 7 * when) * np.sin(1.3 * wide + 3 * when)
-            height = up * jets * (1 - .35 * (wide / 3.2)**2) * (1 - 1.1 * late) * (.15 + .85 * dice[:, 1]**.8)
-            here = np.stack((x + wide + 3 * late * np.sign(wide), y + .8 * (dice[:, 2] - .5), np.full(len(times), .3)), -1)
-            throw = np.stack((1.1 * wide + 2.2 * (dice[:, 3] - .5), -2.4 * dice[:, 4], height), -1)
+            now = (late > 0) & (late < .6)
+            wide = 4.6 * (2 * dice[:, 0] - 1)
+            # The face of the rock splits the water into jets of different height, and the wave hits one end first.
+            jets = np.clip(.52 + .30 * np.sin(1.7 * wide + 7 * when) + .24 * np.sin(4.1 * wide + 3 * when), .12, 1.05)
+            height = up * jets * (1 - .4 * (wide / 4.6 + .25)**2) * (1 - 1.2 * late) * (.10 + .90 * dice[:, 1]**.8)
+            here = np.stack((x + wide + 3 * late * np.sign(wide), wash.front(x) - out + .8 * (dice[:, 2] - .5), np.full(len(times), .5)), -1)
+            throw = np.stack((.9 * wide + 3.0 * (dice[:, 3] - .5), -2.4 * dice[:, 4], height), -1)
             start, speed = np.where(now[:, None], here, start), np.where(now[:, None], throw, speed)
         return start, speed
 
-    surf = Surf(depth, (-90, 88, 72, 134), height=.75, period=8.5, heading=pi / 2, slope=.16)
-    return surf, Spray(source, rate=26_000, life=2.1, size=(.018, .16), wind=(1.8, .6, 0), floor=-.2, seed=4, name="Breaker")
+    return Spray(source, rate=52_000, life=2.1, size=(.012, .13), wind=(1.8, .6, 0), floor=-.2, seed=4, name="Breaker")
 
 
 def setup(name: str) -> Callable[[float], None]:
@@ -266,9 +314,10 @@ def setup(name: str) -> Callable[[float], None]:
     garden.jungle((-150, 172), (22, 176), depth=120, height=27, beach=2, palms=9, seed=4)
     garden.island((420, 2600, -1), 300, 120, palms=0, veil=0)
     eye = camera(42, 5.6, gate="full")
-    surf, burst = breakers()
+    wash = Wash(land)
+    burst = spray(wash)
     birds = [gull() for _ in range(3)]
-    sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6, effects=[surf])
+    sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6, effects=[wash])
     for material in {slot.material for obj in bpy.context.scene.objects for slot in obj.material_slots}:
         if material and "water" not in material.name.lower() and material.name not in {"Lamp", "Beam in sea haze"}:
             add_haze(material, 9000)
