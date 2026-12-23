@@ -553,8 +553,9 @@ def wire(tree: bpy.types.NodeTree, source: Any, shader: Any, slot: str) -> None:
     tree.links.new(source, shader.inputs[slot])
 
 
-def fur_shader(name: str, *, base: float = .45, tip: float = 1.25, rough: float = .38, sheen: float = .3) -> bpy.types.Material:
-    """Shade strands by their tint attribute, darker at the root and paler toward the tip."""
+def fur_shader(name: str, *, base: float = .45, tip: float = 1.25, rough: float = .38, sheen: float = .3,
+               ior: float = 1.55) -> bpy.types.Material:
+    """Shade strands by their tint attribute, darker at the root and paler toward the tip. A low ior keeps black hair black in the sun."""
     mat = bpy.data.materials.new(name)
     mat.use_nodes = True
     tree = mat.node_tree
@@ -564,7 +565,7 @@ def fur_shader(name: str, *, base: float = .45, tip: float = 1.25, rough: float 
     tone = calc(tree, "ADD", base, calc(tree, "MULTIPLY", along, tip-base))
     color = node(tree, "VectorMath", {0: attribute(tree, "tint"), "Scale": tone}, operation="SCALE").outputs[0]
     hair = node(tree, "BsdfHairPrincipled", {"Color": color, "Roughness": rough, "Radial Roughness": rough+.2,
-                                             "Random Roughness": sheen, "IOR": 1.55},
+                                             "Random Roughness": sheen, "IOR": ior},
                 parametrization="COLOR")
     node(tree, "OutputMaterial", {"Surface": hair.outputs[0]})
     return mat

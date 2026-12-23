@@ -1,7 +1,7 @@
 """Takes that belong to animals: the gull at sunset, the shark scare, the piranha prank and the rats."""
 
 from collections.abc import Callable, Sequence
-from math import atan2, cos, pi, radians, sin, sqrt, tau
+from math import atan2, ceil, cos, pi, radians, sin, sqrt, tau
 from typing import Any
 
 import bpy
@@ -37,8 +37,8 @@ from cinema_shore import (
     sand_material,
     submerge,
 )
-from cinema_shots import TAKES
-from cinema_wardrobe import dress, hair, hat, shoes
+from cinema_shots import TAKES, count
+from cinema_wardrobe import Garment, dress, hair, hat, shoes
 from mathutils import Matrix, Vector
 from wildlife_props import BAIL, BUCKET, Bubbles, Bucket, Pour, mattress, spill
 
@@ -77,6 +77,19 @@ def _dusk_camera(focal: float) -> Any:
 def _show(spray: Spray, shown: bool) -> None:
     """A splash takes a few hundred megabytes even while all its drops have no size."""
     spray.object.hide_render = spray.object.hide_viewport = not shown
+
+
+def _cut(name: str, q: float) -> float:
+    """The moment halfway between two frames just before the first frame at or after q, so no open shutter sees both shots."""
+    steps = count(name)-1
+    return (ceil(q*steps)-.5)/steps
+
+
+def _bare_thighs(person: people.Person, shorts: Garment, above: float) -> None:
+    """Show the skin up to so far above the hem. A deep crouch draws the cloth back beyond the skin that is kept for a walk."""
+    group = person.body.vertex_groups["covered"]
+    hem = float(shorts.rest[:, 2].min())
+    group.remove(np.flatnonzero(np.asarray(person.base)[:13380, 2] < hem+above).tolist())
 
 
 def _strengthen(day: Sky, gain: float) -> None:
@@ -440,6 +453,7 @@ def ratten() -> Pose:
                  ("brown", 1.10, 9.32, 1.05, 0., [(.02, 1.0), (.16, .3), (.44, -.32)])):
         rats.append(Runner(*kind))
     lead, hero, _, third, tail = rats
+    to_guest, to_rats = _cut("ratten", .44), _cut("ratten", .61)
 
     def pose(q: float) -> None:
         now = q*seconds
@@ -481,10 +495,10 @@ def ratten() -> Pose:
                 runner.rat.stand(settle=settle, sniff=.8, rear=.35*ease(.5, .9, rest), clock=now, look=(-.35+.2*sin(now*2.9), -.1))
             assert index < 5
 
-        if q < .44:
+        if q < to_guest:
             s = ease(0, 1, q/.44)
             aim(cam, Vector((-1.5-1.2*s, -11.4+4.7*s, 3.3-1.0*s))+shake(q, seconds, .8, 2), (0, 0, 3.45-1.65*s), focus=(0, -.2, 1.4), focal=23.5+6*s)
-        elif q < .61:
+        elif q < to_rats:
             s = (q-.44)/.17
             aim(cam, Vector((-2.62+.55*s, -5.5+.35*s, 1.75-.25*s))+shake(q, seconds, 1.2, 3), (.42+.10*s, -.9-.25*s, 1.16), focus=body+Vector((0, 0, 1.4)), focal=35)
         else:
@@ -512,6 +526,7 @@ def piranhas() -> Pose:
     """A prankster empties a bucket of piranhas into the pool, and a guest leaves his mattress in a hurry."""
     seconds = TAKES["piranhas"][1]
     level, wide, long = POOL_WATER, 4.5, 5.5
+    to_bucket, to_school, to_guest = (_cut("piranhas", q) for q in (.22, .546, .715))
     day = sky("trade", azimuth=radians(205))
     # The pale basin throws light into every shadow. A stronger sun at a lower exposure brings the contrast back.
     _strengthen(day, 1.2)
@@ -548,13 +563,14 @@ def piranhas() -> Pose:
     garden.hedge([(-16, 12.2), (-12.6, 12.0)], height=1.5, width=.8)
     garden.hedge([(-22, 23), (22, 23)], height=3.2, width=1.4)
     for x, y, high in ((-11.4, 11.7, 8.2), (-4.6, 12.2, 9.4), (3.4, 12.0, 8.6), (10.9, 11.6, 9.0), (-13.8, 5.2, 7.8), (-2.2, 21.5, 11.)):
-        garden.palm((x, y, 0), height=high)
+        garden.palm((x, y, 0), height=high, detail="far")
     for x, flower in ((-9.6, "hibiscus"), (1.4, "bougainvillea"), (6.0, "hibiscus")):
         garden.bush((x, 12.0, 0), .75, 1.0, flower=flower)
+    greens = [thing for thing in bpy.data.objects if "Instances" in thing.modifiers]
 
     # The prankster walks in along y = .95 and stops with his toes at the coping.
-    prank = people.person("arlo", eyes="blue")
-    dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})
+    prank = people.person("arlo", eyes="blue", detail=1)
+    _bare_thighs(prank, dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})["swimshorts"], .24)
     hair(prank, "messy", "sandy", strands=.5)
     west = people.facing(-1, 0)
 
@@ -613,7 +629,7 @@ def piranhas() -> Pose:
 
     # The guest dozes on a mattress with his head to the far left. Its own +X is his left, away from the lens.
     guest = people.person("bruno", eyes="brown", label="Guest", detail=1)
-    dress(guest, ["swimshorts"], colours={"swimshorts": "#b23a2a"})
+    _bare_thighs(guest, dress(guest, ["swimshorts"], colours={"swimshorts": "#b23a2a"})["swimshorts"], .24)
     hair(guest, "fringe", "dark", strands=.5)
     raft = mattress()
     crown_way = Vector((-.93, .36, 0)).normalized()
@@ -689,7 +705,7 @@ def piranhas() -> Pose:
 
     def swimming(k: int, now: float) -> Matrix:
         def track(t: float) -> Vector:
-            if t < 7.15:
+            if now < to_guest*seconds:
                 x, y, z = slots[k]
                 drift = Vector((.07*sin(t*2.1+k*1.7), .06*sin(t*2.7+k*2.9), .035*sin(t*3.3+k*4.1)))
                 return lead(t)+Vector((x, y, z))+drift
@@ -700,7 +716,7 @@ def piranhas() -> Pose:
             return Vector((middle.x+1.25*reach*cos(angle), middle.y+.92*reach*sin(angle), level-.16-.20*luck[k, 2]))
         here = track(now)
         # From above a level fish is a sliver, so they roll and flash a red flank.
-        return _fish_frame(here, track(now+.03)-here, (.15 if now < 7.15 else .65)*sin(now*3.1+k*1.9))
+        return _fish_frame(here, track(now+.03)-here, (.15 if now < to_guest*seconds else .65)*sin(now*3.1+k*1.9))
 
     def breath(born: Array, dice: Array) -> Array:
         """Bubbles under the poured water, behind the fish and where the guest went in."""
@@ -770,7 +786,8 @@ def piranhas() -> Pose:
             guest.place(on(.02, -.02, .165), feet_to, lean=-.30, roll=.6*max(0., sin(atan2(-(flat @ Vector((1, 0, 0))).z, (flat @ Vector((0, 0, 1))).z))))
             guest.spine(bend=.38, twist=.10*sin(now*11))
             for hand, sign in (("L", 1), ("R", -1)):
-                guest.leg(hand, flex=1.75+.10*sin(now*13+sign), out=.12, knee=1.75, ankle=-.2)
+                # He draws his feet up onto the vinyl and treads in turn.
+                guest.foot(hand, on(sign*.15, -.50, .072+.07*max(0., sin(now*13+sign*pi/2))), feet_to, knee=on(sign*.24, -.45, 1.), up=flat @ Vector((0, 0, 1)))
                 guest.arm(hand, on(sign*.36, .20, .085), palm=(0, 0, -1), fingers=flat @ Vector((sign*.6, .5, 0)), elbow=on(sign*.75, .45, .30))
 
         s = max(0., now-tip_from)
@@ -822,9 +839,9 @@ def piranhas() -> Pose:
         raft.matrix_basis = raft_frame(now)
         move_guest(now)
         for k, one in enumerate(school):
-            if now < min(5.46, 4.52+.052*k):
+            if now < min(to_school*seconds, 4.52+.052*k):
                 at, beat, power = in_bucket(k, now, frame, max(.05, fill)), 2.6, .8
-            elif now < 5.46:
+            elif now < to_school*seconds:
                 at, beat, power = falling_fish(k, now), 7., 1.5
             else:
                 at, beat, power = swimming(k, now), 5.2, .9
@@ -832,17 +849,17 @@ def piranhas() -> Pose:
             one.swim(beat*now+luck[k, 3], power=power, turn=(.9 if k < 4 else -.9) if now < 4.4 else .3*sin(now*2+k),
                      flap=.4*sin(now*5+k), gape=.35+.35*sin(now*(4+3*luck[k, 5])+k), breath=.5+.5*sin(now*9+k))
 
-        if q < .22:
+        if q < to_bucket:
             s = q/.22
             aim(cam, Vector((7.6-.25*s, -8.25+.1*s, 7.15-.12*s))+shake(q, seconds, .6, 2), (.9+.12*s, .42, 0), focal=23)
-        elif q < .546:
+        elif q < to_school:
             s, turn = (q-.22)/.326, ease(.38, .468, q)
             rim = frame.translation if now < 4.1 else grip_at-Vector((0, 0, BAIL))
             near = rim+Vector((.42-.75*s, -1.05-.15*s, 1.12-.12*s))
             eye = near.lerp(Vector((4.55, -2.35, 1.28)), turn)
             target = (rim+Vector((0, .03, -.10))).lerp(Vector((4.30, .93, .80)), turn)
             aim(cam, eye+shake(q, seconds, 1., 3), target, focus=rim+Vector((0, -.1, -.03)), focal=27-1.5*turn)
-        elif q < .715:
+        elif q < to_guest:
             s = (q-.546)/.169
             middle = lead(now)
             eye = middle+Vector((.30-.55*s, -1.42-.25*s, -.12-.10*s))
@@ -852,7 +869,10 @@ def piranhas() -> Pose:
             aim(cam, Vector((5.15-4.15*s, -8.25-1.21*s, 6.52-1.57*s))+shake(q, seconds, .8, 7),
                 Vector((-1.62-.40*s, .46+.10*s, .10)), focal=64+12*s)
         # Straight down there is nothing but sunlit stone in the picture.
-        grade(exposure=-.4-.6*(1-ease(.38, .468, q)) if .22 <= q < .546 else -.4)
+        grade(exposure=-.4-.6*(1-ease(.38, .468, q)) if to_bucket <= q < to_school else -.4)
+        # Grass and leaves are out of sight from above the bucket, under water and over the mattress, and they cost memory.
+        for thing in greens:
+            thing.hide_render = to_bucket <= q < .38 or q >= to_school
         stream.pose(now)
         for spray, begin, end in ((loose, 4.40, 5.72), (foot, 4.80, 6.40), (crown, fall_at-.05, fall_at+1.35)):
             _show(spray, begin < now < end)

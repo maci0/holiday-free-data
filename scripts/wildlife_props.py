@@ -44,7 +44,7 @@ def clear_water(name: str = "Loose water", *, air: bool = False) -> bpy.types.Ma
 
 def _galvanised() -> bpy.types.Material:
     """Zinc in large soft crystals, dulled by use."""
-    mat = metal("steel", rough=.34, smudge=.7, tarnish=.25, name="Galvanised zinc")
+    mat = metal("steel", rough=.46, smudge=.7, tarnish=.25, name="Galvanised zinc")
     tree: Any = mat.node_tree
     n = Nodes(tree)
     shader = next(x for x in tree.nodes if x.type == "BSDF_PRINCIPLED")
