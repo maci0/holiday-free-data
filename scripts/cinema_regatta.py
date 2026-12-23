@@ -33,6 +33,7 @@ from cinema_shore import (
 )
 from cinema_wardrobe import dress, hair
 from mathutils import Matrix, Vector
+from wardrobe_props import harness
 
 Course = Callable[[Array], tuple[Array, Array]]
 LEAD_IN = 1.3  # Seconds of riding before the shot, so spray is already in the air.
@@ -63,6 +64,8 @@ class Racer:
         self.board = sailboard(colors)
         self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
         dress(self.sailor, "shorty", colours={"shorty": {"main": "#15181c", "second": suit}}, wet=.7, cheap=not near)
+        if near:
+            harness(self.sailor, trim=suit)
         hair(self.sailor, *style, cheap=not near)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
