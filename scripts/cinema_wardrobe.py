@@ -419,7 +419,8 @@ def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
     near_hip = .05 if over.name == "jacket" else .10
     unseen = [i for i, (_, depth) in found.items()
               if depth > (edge if top or not legs else near_hip if below.rest[i, 2] > hip else .30)]
-    if below.name in _FRONTS and over.name in _TAILORED:
+    collared = below.name in _FRONTS and over.name in _TAILORED
+    if collared:
         unseen += _behind(below, over)
     if not (legs and top):
         size = int(tri.max()) + 1
@@ -468,8 +469,8 @@ def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
 
     held = inside(below.rest, over.rest)
     # A collar stands clear of the coat. When the arms rise the coat's shoulders come up under it, and must not pull it down.
-    # Legs do slip under a coat's hem when its wearer sits, so trousers are pressed wherever they meet it.
-    clear = frozenset() if legs else frozenset(range(len(held))) - frozenset(covered)
+    # Everywhere else cloth does slip under an edge, a sleeve at the armhole of a waistcoat or a leg at a coat's hem.
+    clear = frozenset(range(len(held))) - frozenset(covered) if collared else frozenset()
     moved = {pose: inside(below.shape(pose), over.shape(pose), clear) - held for pose in {**below.folds, **over.folds}}
     # A pose that changes nothing by a millimetre needs no shape key.
     below.folds = {pose: fold for pose, fold in moved.items() if np.abs(fold).max() > .001}
