@@ -47,8 +47,11 @@ def _grid(across: int, along: int, closed: bool = True) -> Array:
 
 
 def _solid(obj: bpy.types.Object, thickness: float, smooth: int = 1, offset: float = 1.) -> None:
-    if smooth:
+    # Some shoes are fine enough as they are.
+    if smooth and len(cast(bpy.types.Mesh, obj.data).polygons) < 20000:
         sub = cast(bpy.types.SubsurfModifier, obj.modifiers.new("Smooth", "SUBSURF"))
+        # In a triangle mesh every point is irregular; the limit surface would refine each one and take gigabytes.
+        sub.use_limit_surface = False
         sub.levels, sub.render_levels = 0, smooth
     if thickness:
         wall = cast(bpy.types.SolidifyModifier, obj.modifiers.new("Thickness", "SOLIDIFY"))

@@ -6,8 +6,9 @@ from typing import Any
 import bpy
 import cinema_interiors as kit
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 from cinema_look import aim, camera, grade, lens
-from cinema_staging import Mark, bump, dress, drift, ease, idle, pulse
+from cinema_staging import Mark, bump, drift, ease, fit_hands, idle, pulse, rest_hand
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -72,17 +73,17 @@ class Display:
         for i in range(5):
             v = self.low + (self.high - self.low) * i / 4
             self._sheet(picture, self.left, v - .0014, self.right, v + .0014, 1, pale if i else ink)
-            self.word(str(25 * i), .040, .085, v, ink)
+            self.word(str(25 * i), .060, .078, v, ink)
         for i in range(6):
             u = self.left + (self.right - self.left) * i / 5
             self._sheet(picture, u - .0010, self.low, u + .0010, self.high, 1, pale if i else ink)
-            self.word(str(i + 1), .038, u, .068, ink)
+            self.word(str(i + 1), .058, u, .060, ink)
         self._sheet(picture, self.left - .0022, self.low - .0030, self.right, self.low + .0030, 2, ink)
         self._sheet(picture, self.left - .0022, self.low - .003, self.left + .0022, self.high + .02, 2, ink)
         self._sheet(picture, .036, .952 - .108, .964, .952 - .104, 2, ink)
         picture.done("Graph paper")
-        self.word("WK", .032, .072, .068, ink)
-        self.word("RESORT SCORE", .062, .325, .905, ink, bold=True)
+        self.word("WK", .046, .058, .060, ink)
+        self.word("RESORT SCORE", .098, .36, .905, ink, bold=True)
 
         self.points = [on_screen(self.left + (self.right - self.left) * u, self.low + (self.high - self.low) * v, 4) for u, v in score_curve()]
         curve: Any = bpy.data.curves.new("Score line", "CURVE")
@@ -171,7 +172,7 @@ def studio() -> None:
     brass = kit.brass(age=.25)
     for z in (2.545, 3.065):
         back.box((0, 2.62, z), (9., .040, .016), brass, bevel=.002)
-    back.box((0, 2.68, 2.805), (9., .12, .50), kit.lacquer((.040, .030, .085), rough=.24), bevel=.004)
+    back.box((0, 2.68, 2.805), (9., .12, .50), kit.lacquer((.040, .030, .085), rough=.36), bevel=.004)
     back.box((0, 2.60, .10), (9., .30, .20), dark, bevel=.01)
     floor = kit.lacquer((.030, .028, .034), rough=.26, name="Studio floor")
     back.box((0, 0, -.02), (12., 9., .04), floor, bevel=0.)
@@ -181,10 +182,10 @@ def studio() -> None:
     # Returns of opal acrylic behind each letter throw a halo on the fascia.
     kit.lettering("ISLAND BULLETIN", .209, kit.porcelain((.6, .5, .4)), at=(-.62, 2.608, 2.80), depth=.012, sans=True, spacing=1.068)
     tally = kit.Build()
-    tally.box((1.72, 2.585, 2.80), (.66, .06, .26), kit.lacquer((.016, .015, .017), rough=.3), bevel=.006)
-    tally.box((1.72, 2.553, 2.80), (.62, .004, .22), glow("Tally red", (.80, .018, .012), 1.3), bevel=.001)
+    tally.box((1.55, 2.585, 2.80), (.66, .06, .26), kit.lacquer((.016, .015, .017), rough=.3), bevel=.006)
+    tally.box((1.55, 2.553, 2.80), (.62, .004, .22), glow("Tally red", (.80, .018, .012), 1.3), bevel=.001)
     tally.done("Tally light")
-    kit.lettering("LIVE", .125, glow("Tally white", (1., .93, .84), 2.4), at=(1.72, 2.5500, 2.80), depth=.001, bold=True, sans=True, spacing=1.15)
+    kit.lettering("LIVE", .125, glow("Tally white", (1., .93, .84), 2.4), at=(1.55, 2.5500, 2.80), depth=.001, bold=True, sans=True, spacing=1.15)
 
 
 def lamp_bar() -> None:
@@ -262,7 +263,11 @@ def microphone(at: kit.Point) -> None:
 def anchor(display: Display) -> Any:
     """The presenter, the notes and the graph. Paper .6 s, latch 1.2 s, pencil 3.1 s, page 4.6 s, chime 8.4 s, knock 9.4 s."""
     who = people.person("bruno", eyes="brown", pupil=.0021)
-    dress(who, (.022, .034, .075), (.022, .034, .075))
+    navy = "#1d2842"
+    wardrobe.dress(who, "suit", {"jacket": navy, "trousers": navy, "shirtfront_tie": {"main": "#e4e5e2", "second": "#7c191d"}})
+    wardrobe.shoes(who, "lace", "#2a1a12")
+    wardrobe.hair(who, "side_part", "dark", seed=3)
+    fit_hands(who)
     place = Mark(.98, 1.04, 0, people.facing(-.42, -1))
     top, rest = .985, Vector((.93, .555, .985))
     notes = kit.paper_stack(9, at=rest, turn=pi, seed=3)
@@ -274,7 +279,7 @@ def anchor(display: Display) -> Any:
         chime, knock = ease(8.3, 8.75, t), pulse(9.0, 9.33, 9.6, 9.95, t)
 
         # The stack stands on its near edge while he knocks it straight.
-        tilt = 1.32 * pulse(-.8, -.1, 1.0, 1.22, t)
+        tilt = 1.32 * pulse(-.8, -.1, .88, 1.30, t)
         hop = .030 * tilt * (abs(sin(pi * (t - .62) / .30)) if .32 < t < .92 else 0.)
         near = rest + Vector((0, .1485, hop + .010 * tilt))
         for sheet_, layer in ((notes, 0.), (page, .0030)):
@@ -290,7 +295,7 @@ def anchor(display: Display) -> Any:
         who.reset()
         who.stand(place.at, place.heading - .30 * ease(2.6, 3.4, t) + .16 * ease(8.9, 9.6, t), shift=.5 * drift(t, 2.))
         idle(who, t, 2., people.blinks)
-        toward = pulse(2.75, 3.45, 9.05, 9.7, t) * (1 - .82 * pulse(4.55, 5.0, 5.35, 5.8, t))
+        toward = pulse(2.70, 3.50, 8.92, 9.75, t) * (1 - .82 * pulse(4.35, 5.0, 5.35, 6.0, t))
         who.spine(bend=.10 * pulse(-.5, 0., 1.0, 1.7, t) + .05 * pulse(4.4, 4.8, 5.2, 5.6, t), twist=-.22 * toward)
 
         # Hands on the edges of the stack, then flat on the desk.
@@ -298,19 +303,19 @@ def anchor(display: Display) -> Any:
             held = near + Matrix.Rotation(-tilt, 3, "X") @ Vector((sign * .108, -.165, 0))
             palm = Vector((-sign, 0, 0))
             fingers = Vector((-sign * .10, -.72, .42)).normalized()
-            who.arm(side, held - fingers * .095 - palm * .026, palm=palm, fingers=fingers, elbow=place(sign * .55, -.1, 1.0), blend=1.)
+            who.arm(side, held - fingers * .095 - palm * .026, palm=palm, fingers=fingers, elbow=place(sign * .75, -.20, 1.08), blend=1.)
             who.hand(side, "flat", .75)
             who.hand(side, "relaxed", .35)
-            down = ease(1.15, 1.6, t)
+            down = ease(.96, 1.80, t)
             beat = .035 * (bump(1.75, .13, t) + bump(2.25, .13, t)) if side == "R" else 0.
-            who.arm(side, Vector((.95 + sign * .23, .735, top + .050 + beat)), palm=Vector((-sign * .25, .1, -1)), fingers=Vector((-sign * .45, -1, -.12)),
-                    elbow=place(sign * .6, -.15, 1.05), blend=down)
-            who.hand(side, "relaxed", down)
+            rest_hand(who, side, Vector((.95 + sign * .23, .735, 0)), top + beat, Vector((-sign * .12, .05, -1)), Vector((-sign * .45, -1, 0)),
+                      elbow=place(sign * .75, -.20, 1.08), blend=down)
 
         # An open hand rides up beside the line.
         shoulder = place(-.21, .02, 1.45)
         way = Vector((tip.x + .18, 1.15, tip.z + .02)) - shoulder
-        reach = shoulder + way.normalized() * (.50 + .03 * sin(t * 2.3)) + Vector((0, -.10, .012 * sin(t * 3.1)))
+        # Between desk and graph the hand swings out in front of him, so the elbow does not fold.
+        reach = shoulder + way.normalized() * (.50 + .03 * sin(t * 2.3)) + Vector((0, -.10, .012 * sin(t * 3.1))) + place.way(-.04, .20, 0) * 4 * (1 - toward)
         who.arm("R", reach, palm=Vector((-.25, -.75, .75)), fingers=way.normalized() + Vector((0, -.05, .10)), elbow=place(-.55, .1, .95), blend=toward)
         who.hand("R", "open", .75 * toward)
 
@@ -320,12 +325,12 @@ def anchor(display: Display) -> Any:
         who.arm("L", corner + Vector((.055, .125, .055)), palm=Vector((-.45, 0, -1)), fingers=Vector((-.45, -1, -.35)), elbow=place(.6, -.1, 1.1), blend=grab)
         who.hand("L", "pinch", grab)
         rap = .055 * (1 - bump(9.36, .055, t)) * (1 - bump(9.62, .05, t))
-        who.arm("L", Vector((1.14, .70, top + .044 + rap)), palm=Vector((-.5, .1, -1)), fingers=Vector((-.35, -1, -.1)), elbow=place(.6, -.1, 1.15), blend=knock)
+        who.arm("L", Vector((1.14, .70, top + .076 + rap)), palm=Vector((-.5, .1, -1)), fingers=Vector((-.35, -1, -.1)), elbow=place(.6, -.1, 1.15), blend=knock)
         who.hand("L", "fist", .8 * knock)
 
         lens_at = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((0, -4.9, 1.62))
         gaze = lens_at.lerp(tip, toward)
-        gaze = gaze.lerp(rest + Vector((0, 0, .12)), max(pulse(-.8, -.2, .75, 1.1, t), pulse(4.4, 4.65, 5.0, 5.3, t)))
+        gaze = gaze.lerp(rest + Vector((0, 0, .12)), max(pulse(-.8, -.2, .75, 1.1, t), pulse(4.15, 4.80, 5.05, 5.70, t)))
         who.look(gaze, head=.72)
         who.say("good evening here is the resort score", t, start=1.2, pace=26.)
         who.say("and it climbs and climbs week after week", t, start=5.4, pace=16.)
@@ -351,23 +356,24 @@ def abhurry() -> Any:
     lamp_bar()
     news_desk()
     display = Display()
-    microphone((1.62, .36, .985))
-    kit.tumbler(.6, "water", at=(1.40, .34, .985))
+    microphone((1.37, .36, .985))
+    kit.tumbler(.6, "water", at=(.40, .47, .985))
     presenter = anchor(display)
 
     # Key from camera left through a large frame, a weaker cool fill, a hard rim, and coloured wash on the panels.
-    spotlight("Key softbox", (-1.5, -2.3, 3.0), (1.0, .95, 1.35), 150., 1.1, (1., .87, .74))
+    # The key stands so far left that neither the monitor glass nor the fascia mirrors it to the camera.
+    spotlight("Key softbox", (-4.7, -1.8, 3.3), (1.0, .95, 1.35), 420., 1.3, (1., .87, .74))
     spotlight("Fill softbox", (2.9, -2.6, 2.4), (.9, .95, 1.2), 42., 1.6, (.78, .86, 1.))
     spotlight("Hair light", (2.1, 2.45, 3.1), (1.0, .95, 1.6), 70., .28, (.86, .90, 1.))
-    for x in (-3., -1., 1., 3.):
-        spotlight("Panel wash", (x, 2.52, .22), (x, 2.82, 1.7), 9., .20, (.55, .32, 1.))
+    for x in (-2., 0., 2., 4.):
+        spotlight("Panel wash", (x, 2.48, .22), (x, 2.82, 1.5), 20., .20, (.55, .32, 1.))
     spotlight("Fascia wash", (0., 1.6, 3.7), (0., 2.7, 2.8), 26., .9, (.80, .78, 1.))
 
-    cam = camera(34.6, fstop=2.8)
+    cam = camera(38.2, fstop=3.6)
 
     def pose(q: float) -> None:
         push = ease(-.1, 1.1, q)
-        at, target = Vector((-.12 + .22 * push, -4.95 + .38 * push, 1.62)), Vector((.02 - .02 * push, 1.3, 1.53))
+        at, target = Vector((-.12 + .22 * push, -4.95 + .38 * push, 1.62)), Vector((-.17 + .02 * push, 1.3, 1.56))
         aim(cam, at, target, focus=Vector((.95, 1.0, 1.6)))
         presenter(q)
 
