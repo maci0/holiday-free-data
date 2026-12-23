@@ -18,6 +18,7 @@ from mathutils.geometry import barycentric_transform
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cinema_people as people
 import cinema_wardrobe as wardrobe
+import wardrobe_hair as hairs
 
 
 def pose(person, kind: str) -> None:
@@ -114,6 +115,27 @@ def face_hair() -> None:
                                          *(mesh.vertices[mesh.loops[k].vertex_index].co for k in corners[face]))
             away = max(away, (skin - strands.points[curve.first_point_index].position).length)
         assert away < .004, f"a {kind} hair is tied to skin {away * 1000:.0f} mm away"
+
+
+def thick_beards() -> None:
+    """Hair hides most of the skin it grows on. Only this tells: a preview draws even a hair too thin to see a pixel wide."""
+    person = people.person("bruno")
+    base = np.asarray(person.base, float)[:13380]
+    phi, zn, tri, _ = hairs._layout()
+    sides = base[tri]
+    area = np.linalg.norm(np.cross(sides[:, 1] - sides[:, 0], sides[:, 2] - sides[:, 0]), axis=1) / 2
+    for kind, cheap, least in (("beard", False, .70), ("goatee", False, .70), ("moustache", False, .70), ("beard", True, .45)):
+        data = wardrobe.beard(person, kind, cheap=cheap).data
+        points, width = np.empty(len(data.points) * 3, np.float32), np.empty(len(data.points), np.float32)
+        data.attributes["position"].data.foreach_get("vector", points)
+        data.attributes["radius"].data.foreach_get("value", width)
+        points, width = points.reshape(len(data.curves), -1, 3), width.reshape(len(data.curves), -1) * 2
+        hair = (np.linalg.norm(np.diff(points, axis=1), axis=2) * (width[:, 1:] + width[:, :-1]) / 2).sum()
+        skin = (area * hairs._face(kind)(phi[tri].mean(1), zn[tri].mean(1), sides[..., 0].mean(1))).sum()
+        # Strands fall across each other at random.
+        cover = 1 - np.exp(-hair / skin)
+        print(f"{kind}{' cheap' if cheap else ''}: {hair * 1e4:.0f} cm2 of hair on {skin * 1e4:.0f} cm2 of skin hides {cover:.0%}")
+        assert cover > least, f"a {kind} hides only {cover:.0%} of the skin below it"
 
 
 def arms_stay() -> None:
@@ -408,6 +430,7 @@ def main() -> None:
     coat_covers()
     arms_stay()
     face_hair()
+    thick_beards()
     headwear()
     wear_everything()
     print("Wardrobe checks passed")
