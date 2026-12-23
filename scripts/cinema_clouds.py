@@ -155,7 +155,7 @@ def _glow(depth: Array, open_sky: Array, ahead: float, beam: Color, sky: Color, 
     for _ in range(4):  # Each order of scattering is weaker, travels further and forgets its direction.
         lobe = (1 - focus**2) * (1 + focus**2 - 2 * focus * ahead) ** -1.5
         light += gain * lobe * np.exp(-fade * depth)
-        gain, fade, focus = gain * .58, fade * .40, focus * .5
+        gain, fade, focus = gain * .58, fade * .46, focus * .5
     rise = np.clip(.35 + .7 * np.linspace(0, 1, depth.shape[2]), 0, 1)[None, None, :, None]
     dome = np.array(below) * (1 - rise) + np.array(sky) * rise
     return (light[..., None] * np.array(beam) + open_sky[..., None] * dome).astype(np.float32)
@@ -180,8 +180,8 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
           view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, ragged: float = .5,
-          body: float = 1., beam: Color = (1.20, 1.15, 1.04),
-          sky: Color = (.27, .37, .52), below: Color = (.13, .18, .24), haze: Color = (.55, .66, .78),
+          body: float = 1., beam: Color = (.86, .83, .75),
+          sky: Color = (.17, .25, .37), below: Color = (.085, .12, .165), haze: Color = (.44, .54, .66),
           solid: bool = True) -> bpy.types.Object:
     """Bake one cumulus. thickness is extinction per metre and ragged 0..1 tears the edge.
 

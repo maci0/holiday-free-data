@@ -292,10 +292,11 @@ def pilot(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane)
-    drift = cloud(day.sun, (260, 210, 150), seed=3, solid=False)
+    drift = cloud(day.sun, (300, 220, 140), seed=8, view=(-.6, .8, 0), solid=False)
     drift.location = (-420, 1300, LEVEL - 90)
-    again(drift, (300, 2100, LEVEL - 60), 1.6, veil=.16)
-    again(drift, (-1300, 2600, LEVEL - 110), 1.9, veil=.2)
+    bank = cloud(day.sun, (260, 210, 120), seed=21, view=(-.6, .8, 0), solid=False)
+    bank.location, bank.scale, bank.color = (250, 2300, LEVEL - 130), (1.8, 1.8, 1.8), (1, 1, 1, .78)
+    again(drift, (-1500, 2600, LEVEL - 110), 1.9, veil=.26)
     cam = camera(50, 2.8)
 
     def pose(q: float) -> None:
@@ -431,12 +432,12 @@ class Strand:
 
     LINE = -16.     # mean waterline
 
-    def __init__(self, day: Sky, *, water: bool = True, reach: tuple[float, float] = (-210., 230.), seed: int = 7) -> None:
+    def __init__(self, day: Sky, *, water: bool = True, surf: float = .5, reach: tuple[float, float] = (-210., 230.), seed: int = 7) -> None:
         self.wheels: list[tuple[float, float, float, float]] = []      # y, half width, from x, to x
         self.trail: Callable[[Any, Any], Any] | None = None
         self.reach = reach
         bounds = (reach[0], -110., reach[1], 12.)
-        self.surf = shore.Surf(self.depth, bounds, height=.5, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
+        self.surf = shore.Surf(self.depth, bounds, height=surf, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
                                   effects=[self.surf], visibility=HAZE) if water else None
         self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=720, far=460.)
@@ -623,7 +624,8 @@ def beach(seconds: float) -> Pose:
 def arrival_title(seconds: float) -> Pose:
     """The pilot leaves the parked aircraft and walks up the beach under the resort's sign."""
     day = daylight()
-    strand = Strand(day, water=False)
+    # The sea is behind the camera. A low surf keeps the damp sand there too, where it would read as tarmac.
+    strand = Strand(day, water=False, surf=.18)
     plane = craft.monoplane()
     crew = Aviator(plane)
     rest = plane.stance[1]
