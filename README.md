@@ -269,7 +269,7 @@ python3 scripts/render_cinema.py pilot eclipse
 python3 scripts/render_cinema.py --device OPTIX --samples 6
 ```
 
-The first command renders two takes on the CPU. The second renders the full set on a compatible GPU. CPU and GPU noise patterns can differ. Run `python3 scripts/build.py` afterward to encode the game and browser editions.
+The first command renders two takes on the CPU. The second renders the full set on a compatible GPU. CPU and GPU noise patterns can differ. Then run [`film_grade.py`](scripts/film_grade.py) once on each new shot, which raises its white point and midtones to the level of the disc films, and `python3 scripts/build.py` to encode the game and browser editions.
 
 To regenerate the island animations, transport, icons, buildings, terrain, controls, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
