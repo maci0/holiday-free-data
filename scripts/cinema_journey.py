@@ -779,7 +779,6 @@ def abende(seconds: float) -> Pose:
     """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
-    grade(exposure=.15, kelvin=6100)
     lens()
     strand = Strand(day, reach=(-420., 250.), seed=12)
     plane = craft.monoplane()
@@ -834,6 +833,8 @@ def abende(seconds: float) -> Pose:
 
         # The camera starts ahead, lets the aircraft draw level, holds beside the cockpit, then drops behind.
         level_up, near, leave = ease(q, .02, .37), ease(q, .30, .52), ease(q, .770, 1.)
+        # The iris opens for the shaded side of the cockpit and closes as the lens turns into the sun.
+        grade(exposure=-.35 + .50 * near - 2.9 * ease(q, .80, 1.), kelvin=6100)
         angle = -.13 - .62 * level_up - .42 * near - 1.72 * leave
         away = 40 - 31 * level_up - 5.3 * near + 44 * leave
         lean = Matrix.Rotation(h, 3, "Z")
