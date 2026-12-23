@@ -2,7 +2,7 @@
    At is a position on the sky in solar radii from the disc's centre: x to the right, z up.
    Alpha = 1 shows the chromosphere in the red line of hydrogen in false colour, 0 white light. */
 
-#define SPOTS 10
+#define SPOTS 12
 #define RIBBONS 5
 #define FLAMES 9
 
@@ -75,11 +75,15 @@ float prominence(float turn, float high, float age)
 /* Hydrogen-alpha brightness of the disc, about 0 to 1.3, at unit vector n in the sun's own frame. */
 float chromosphere(normal n, float facing, float age, int fine)
 {
+    /* Two belts, 14 to 24 degrees either side of the equator. The leading spot of a pair lies to the right and nearer
+       the equator. wide is the radius of the bright patch round each and lit its brightness; old regions are faint. */
     point spot[SPOTS] = {
-        point(-.36, -.7996, .48), point(-.25, -.8462, .47), point(.31, -.8904, .333), point(.42, -.8482, .322),
-        point(.16, -.9211, -.355), point(.05, -.9359, -.349), point(-.62, -.7288, -.291), point(-.70, -.6630, -.266),
-        point(.71, -.6592, -.247), point(-.08, -.9830, .165)};
-    float charge[SPOTS] = {.055, -.045, .040, -.034, -.050, .058, .030, -.036, .028, -.012};
+        point(-.2810, -.9193, .2756), point(-.4280, -.8399, .3338), point(-.0959, -.9120, .3987), point(.5703, -.7850, .2419),
+        point(.4794, -.8304, .2840), point(.2337, -.9372, -.2588), point(.0662, -.9460, -.3173), point(-.1130, -.9203, -.3746),
+        point(-.6522, -.6994, -.2924), point(-.7243, -.6078, -.3256), point(.7357, -.5748, -.3584), point(.8585, -.3822, .3420)};
+    float charge[SPOTS] = {.055, -.048, .018, .028, -.022, .06, -.05, -.018, .034, -.03, -.012, .02};
+    float wide[SPOTS] = {.085, .11, .07, .045, .052, .1, .135, .075, .05, .066, .04, .07};
+    float lit[SPOTS] = {1, .95, .72, .9, .75, 1, .9, .70, .9, .8, .7, .7};
     point p = point(n);
     /* Average noise along the field to draw out fibrils: nine steps of about two thousand kilometres. */
     float streak = 0, total = 0;
@@ -99,18 +103,21 @@ float chromosphere(normal n, float facing, float age, int fine)
     float cell = noise("uperlin", (p + warp) * 34, age * 0.07), tone = noise("uperlin", p * 5.5 + vector(3, 1, 8));
     float net = pow(ridge(cell), 3);
     float level = 0.38 + 0.21 * (streak - 0.5) + 0.15 * net * (0.6 + 0.8 * streak) + 0.24 * (tone - 0.5);
+    /* Bright patches: drawn out along the belt, uneven in outline, whole in the middle and frayed at the edge. */
+    vector drift = 0.030 * (vector)noise("perlin", p * 9 + vector(2, 5, 1)) + 0.016 * (vector)noise("perlin", p * 24);
     float near = 0;
     for (int i = 0; i < SPOTS; i++) {
-        float away = distance(p, spot[i]), size = 0.35 * sqrt(fabs(charge[i]));
-        float rough = 1 + 0.5 * (float)noise("perlin", p * 42 + vector(i, 0, 0)) + 0.4 * (float)noise("perlin", p * 14 + vector(0, i, 0));
-        near += exp(-pow(away * rough / (1.15 * size), 2));
+        float size = 0.35 * sqrt(fabs(charge[i])), away = distance(p, spot[i]);
+        vector d = p + drift - spot[i];
+        float up = d[2] + 0.22 * d[0] * sign(spot[i][2]), over = length(vector(d[0], d[1], 0));
+        near = max(near, lit[i] * exp(-(over * over / 2.0 + up * up * 1.5) / (wide[i] * wide[i])));
         /* Penumbra and umbra of the larger spots. */
         float dark = away * (1 + 0.16 * (float)noise("perlin", p * 90 + vector(0, i, 0))) / (0.17 * size);
         level *= 1 - 0.55 * (1 - smoothstep(0.75, 1.15, dark)) * (0.75 + 0.5 * streak) - 0.35 * (1 - smoothstep(0.3, 0.6, dark));
     }
-    float mottle = 0.62 * (float)noise("uperlin", (p + warp) * 58, age * 0.1) + 0.26 * (float)noise("uperlin", (p + warp) * 140, age * 0.2) + 0.12 * streak;
-    float plage = smoothstep(0.12, 1.0, near) * smoothstep(0.30, 0.66, mottle);
-    level += 0.40 * plage;
+    float mottle = 0.60 * (float)noise("uperlin", (p + warp) * 40, age * 0.1) + 0.40 * (float)noise("uperlin", (p + warp) * 95, age * 0.2);
+    float plage = smoothstep(0, 0.50, near - 1.25 * (1 - mottle) + 0.22) * (0.45 + 0.55 * near);
+    level += 0.40 * plage * (0.80 + 0.60 * (streak - 0.5));
     /* Filaments: cool ribbons seen against the disc, given as great-circle runs. */
     float run[30] = {-.55, .12, -.22, .27, .0105, .6, .02, .60, .36, .66, .0085, .5, .38, -.02, .62, -.16, .0075, .3,
         -.30, -.52, -.02, -.60, .0100, .7, -.72, .36, -.60, .58, .0080, .4};
