@@ -286,7 +286,7 @@ def trampled(prints: Sequence[tuple[float, float, float]]) -> Callable[[np.ndarr
 def soap() -> Pose:
     from cinema_shore import TROPICAL, distant_sea
 
-    look.sky("trade", azimuth=radians(238))
+    look.sky("trade", azimuth=radians(238), low_haze=.8)
     look.grade(.15)
     look.lens()
     seconds = duration("oel")
