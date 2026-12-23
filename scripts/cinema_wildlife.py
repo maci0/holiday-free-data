@@ -30,9 +30,11 @@ from cinema_shore import (
     Spray,
     Surf,
     Wake,
+    Water,
     dusk_sky,
     grain,
     open_sea,
+    sand_material,
     submerge,
 )
 from cinema_shots import TAKES
@@ -234,7 +236,8 @@ def haitauch() -> Pose:
     plunge = Plunge(into, entry)
     sea = open_sea(4.6, -pi/2+.5, swell=.16, swell_period=5., swell_heading=-pi/2+.1, seed=11, water=TROPICAL, depth=depth,
                    sun=day.sun, effects=[surf, wake, plunge], clear=26)
-    sand = Sand(beach, surf)
+    # Under water the sand has to be the floor that the colour of the bay assumes.
+    sand = Sand(beach, surf, material=sand_material(wet=TROPICAL.floor))
     crown = _burst(into, along*1.6, entry-.02, .16, rate=52000, up=3.9, out=1.5, ring=.26, seed=5, water=0.)
     jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=30000, up=5.2, out=.55, ring=.10, seed=8, water=0.)
 
@@ -243,10 +246,12 @@ def haitauch() -> Pose:
     garden.jungle((-420, 120), (-70, 230), height=24, seed=2)
     garden.litter((2, -2.5), (9, 4), leaves=.3)
     moored, berth = dinghy(), (-9., 40.)
+    # submerge() tints only the way from the bottom to the eye. The bay also counts the way of the sun down to it, and
+    # with 1.93 times the fade both have the same colour from .6 to 4 m of depth.
+    shallows = Water((1.93*TROPICAL.fade[0], 1.93*TROPICAL.fade[1], 1.93*TROPICAL.fade[2]), TROPICAL.deep, TROPICAL.floor)
     for material in bpy.data.materials:
         if not material.name.startswith(("Sea", "Splash")) and material.users and material.use_nodes:
-            # Less than this and the clear water near the lens turns darker than the bay beyond it.
-            submerge(material, TROPICAL, visibility=38)
+            submerge(material, shallows, visibility=1e5)
 
     def run(now: float) -> float:
         """Metres short of the end of the pier, speeding up all the way."""
