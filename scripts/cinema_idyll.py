@@ -132,6 +132,13 @@ def _novel(seed: int) -> Any:
     return interiors.paper((.76, .70, .57), image=interiors.raster(f"Novel page {seed}", page, data=False))
 
 
+def _tuck(person: Any) -> None:
+    """Hide the skin around the elbows, which would show through a sharply bent sleeve."""
+    elbow = abs(person.rig.data.bones["lowerarm01.L"].head_local.x)
+    band = [i for i, point in enumerate(person.base[:13380]) if .78 * elbow < abs(point[0]) < elbow + .09]
+    person.body.vertex_groups["covered"].add(band, 1, "REPLACE")
+
+
 class Book:
     """An open cloth-bound novel. Local X crosses the pages, +Y is their top, +Z faces the reader and the spine is at the origin."""
 
@@ -369,6 +376,7 @@ def porch() -> Pose:
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
     wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"},
                    colours={"shirt": {"main": "#cfc3a4", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
+    _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "grey", under=.74)
     wardrobe.beard(reader, "beard", "white", length=.027)
@@ -533,6 +541,7 @@ def meadow() -> Pose:
     flora.scan("painted_wooden_chair_02", seat, turn=heading, size=.78)
     farmer = people.person("felix", label="Farmer", eyes="brown", brow="bushy", hair=(.36, .34, .31))
     wardrobe.dress(farmer, ["shirt", "trousers"], colours={"shirt": {"main": "#8fa3b4", "second": "#8fa3b4"}, "trousers": "#54503f"}, fabrics={"shirt": "linen", "trousers": "twill"})
+    _tuck(farmer)
     wardrobe.shoes(farmer, "boots", "#5b3a22")
     wardrobe.hair(farmer, "side_part", "grey", under=.74)
     wardrobe.beard(farmer, "moustache", "white", length=.020)
@@ -665,6 +674,7 @@ def lagoon() -> Pose:
     # The hems ride up over bent knees, so the bare shins under them must stay visible.
     shins = [i for i, point in enumerate(napper.base[:13380]) if point[2] < .40]
     napper.body.vertex_groups["covered"].remove(shins)
+    _tuck(napper)
     wardrobe.hair(napper, "messy", "dark", under=.74)
     wardrobe.hat(napper, "boater", push=.06)
     insect = butterfly(3)
