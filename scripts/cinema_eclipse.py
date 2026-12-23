@@ -63,7 +63,6 @@ def telescope(name: str) -> Callable[[float], None]:
             # Pull back from the limb prominences to the whole disc.
             p = smoothstep(q)
             frame(1.62 * (2.95 / 1.62) ** p, .34 * (1 - p), .74 * (1 - p) ** 1.2)
-            sun.set("Disc_Gain", .85)
         elif name == "eclipse":
             frame(2.95 + .10 * q, 0, 0)
             sun.set("Moon", (2.12 - 2.035 * q, 0, .34 - .335 * q))
@@ -124,7 +123,7 @@ def nightfall() -> Callable[[float], None]:
         sky.set("Sidereal", sidereal)
         sky.set("Longitude", -66 + (sidereal - sidereal_at(-19)) * 15)
         sky.set("Sun", overhead(SUN_AT, sidereal))
-        strength.default_value = 1.1 * 46 ** smoothstep((q - .10) / .42)
+        strength.default_value = 6 * 13 ** smoothstep((q - .12) / .56)
         glare.inputs["Strength"].default_value = .35 - .28 * smoothstep(q / .25)
         pan = radians(28 - 42 * smoothstep(.04 + .92 * q))
         eye.rotation_euler = (pi / 2 + radians(-7.5 + 2 * q), radians(-3 + 5 * q), -pan)

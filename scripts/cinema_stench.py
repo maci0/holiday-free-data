@@ -168,7 +168,7 @@ def setup(name: str) -> Callable[[float], None]:
         raise ValueError(name)
     # Low sun from the left front rakes the wall and lights the face when the guest turns round.
     sky("afternoon", azimuth=radians(222))
-    grade(exposure=.1)
+    grade(exposure=-.4)
     lens()
     budget(samples=96)
     garden = Garden(seed=18, wind=2.5, heading=.4)

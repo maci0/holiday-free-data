@@ -280,7 +280,7 @@ def setup(name: str) -> Callable[[float], None]:
     if name != "headland":
         raise ValueError(name)
     # The cut lies between sunset (photo .42 at -1.65 stops) and afterglow (1 at -.75), so the light does too.
-    grade(exposure=-1.3, look="AgX - High Contrast")
+    grade(exposure=-1.3)
     lens()
     # The sun has just gone, a little left of the picture.
     sky = dusk_sky(-.005, pi / 2 + radians(27), warmth=.7, photo=.7, glow=(3.2, 1.5, .09))

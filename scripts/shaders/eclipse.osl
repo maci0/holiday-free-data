@@ -130,11 +130,16 @@ float chromosphere(normal n, float facing, float age, int fine)
     return level * (0.52 + 0.48 * pow(facing, 0.55));
 }
 
-/* False colour of the telescope's film: deep red through orange to pale gold. */
+/* False colour of the telescope's film: deep red through orange to pale gold. The steps are chosen for the picture
+   they give after the shared grade, which turns a plain bright orange pink. The quiet disc lies near x = 0.42. */
 color develop(float x)
 {
-    color c = color(0.85 * pow(x, 1.15), 0.33 * pow(x, 1.95), 0.060 * pow(x, 3.0));
-    return c * 2.9;
+    /* The first and last entries only pad the spline. */
+    color film[11] = {
+        color(0), color(0), color(.070, .0120, .0018), color(.215, .052, .006), color(.385, .128, .008),
+        color(.52, .235, .013), color(.70, .42, .032), color(1.02, .74, .10), color(1.55, 1.18, .30),
+        color(2.3, 1.8, .75), color(2.3, 1.8, .75) };
+    return spline("linear", clamp(x / 1.08, 0, 1), film);
 }
 
 shader eclipse(

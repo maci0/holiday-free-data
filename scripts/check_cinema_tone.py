@@ -22,7 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from cinema_shots import TAKES
 
 # Takes not listed play in daylight. dim is dusk and interiors.
-DIM = {"sunset", "afterglow", "seabird", "ratten", "abende", "abhurry", "headland", "spreng", "stink", "tuschel"}
+DIM = {"sunset", "afterglow", "seabird", "ratten", "abende", "abhurry", "headland", "spreng", "tuschel"}
 NIGHT = {"solar", "eclipse", "corona", "starlight", "solar_title"}
 
 
