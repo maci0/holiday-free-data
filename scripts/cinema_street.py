@@ -397,6 +397,8 @@ def drive() -> Pose:
             if close:
                 garden.bush((front + dx, y + dy + rng.uniform(-.3, .3), .1), r, r * 1.5, flower=flower)
         garden.hedge([(front + 5.0, y + 9.8), (front + .3, y + 10.4)], height=1.7, width=.6, dense=.6 if close else .3)
+        if close:  # The end of a hedge has no leaves of its own.
+            garden.bush((front + 5.1, y + 9.8, .1), .42, 1.75, flower=None, leaf="ficus")
     for i, y in enumerate(np.arange(-32, 165, 7.6)):
         near = -6 < y < 118
         garden.palm((-LANE - 1.0, y + rng.uniform(-.5, .5), kerb), rng.uniform(7.6, 10.2), detail="far")
