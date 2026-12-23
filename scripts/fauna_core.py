@@ -165,6 +165,7 @@ def thicken(made: bpy.types.Object, depth: float, rounds: int = 0) -> None:
     if rounds:
         curve: Any = made.modifiers.new("Round", "SUBSURF")
         curve.levels = curve.render_levels = rounds
+        curve.use_limit_surface = False
 
 
 def link(made: bpy.types.Object, parent: bpy.types.Object | None = None) -> bpy.types.Object:
