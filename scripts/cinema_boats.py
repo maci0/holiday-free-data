@@ -15,6 +15,8 @@ Grips follow the hand rule of cinema_craft: Y runs along the boom toward the thu
     boat.ride(x, y, heading, height, pitch, roll)  # root on the waterline, bow along +X
 """
 
+from __future__ import annotations
+
 import itertools
 from dataclasses import dataclass, field
 from math import cos, pi, sin, tau
@@ -331,6 +333,15 @@ class Boat:
         self.root.matrix_basis = (Matrix.Translation((x, y, height)) @ Matrix.Rotation(heading, 4, "Z")
                                   @ Matrix.Rotation(-pitch, 4, "Y") @ Matrix.Rotation(roll, 4, "X"))
 
+    def twin(self) -> Boat:
+        """Another boat of the same build that shares the meshes."""
+        root = empty(self.root.name)
+        for part in self.root.children:
+            copy = part.copy()
+            copy.parent = root
+            bpy.context.scene.collection.objects.link(copy)
+        return Boat(root, self.length, self.beam, self.draught)
+
 
 def _lines(length: float, beam: float, draught: float, freeboard: float, bow: float, *, full: float = 1.6,
            transom: float = .80, stations: int = 44, ribs: int = 25) -> tuple[Array, Array]:
@@ -375,7 +386,7 @@ def dinghy(color: Color = (.70, .69, .62), *, inside: Color = (.42, .52, .46)) -
     root = empty("Dinghy")
     rows, rail = _lines(3.6, 1.42, .16, .34, .56, full=1.9, stations=36)
     part = Part("Dinghy", root)
-    shell = hull_paint("Dinghy sides", color, (.10, .14, .13), (.02, .06, .12), .0)
+    shell = hull_paint("Dinghy sides", color, (.10, .14, .13), None, .0)
     # Lapped strakes: each plank stands proud of the next one below it.
     lap = np.abs(np.linspace(-1, 1, rows.shape[1])) * 7 % 1
     out = rows * (1, 1, 1) + np.stack((0 * rows[..., 0], np.sign(rows[..., 1]) * .011 * (1 - lap), 0 * rows[..., 0]), 2)
@@ -389,7 +400,7 @@ def dinghy(color: Color = (.70, .69, .62), *, inside: Color = (.42, .52, .46)) -
         k = int(np.argmin(np.abs(rail[:, 0] - x)))
         part.block(wood, (.24, rail[k, 1] * 1.80, .022), Matrix.Translation((x, 0, z)), .005)
     for sign in (-1, 1):
-        blade = Matrix.Translation((-.1, sign * .24, .245)) @ Matrix.Rotation(sign * .05, 4, "Z")
+        blade = Matrix.Translation((-.42, sign * .24, .245)) @ Matrix.Rotation(sign * .05, 4, "Z")
         part.tube(wood, [blade @ Vector((x, 0, 0)) for x in (-1.15, 1.0)], .021, 8)
         part.block(wood, (.52, .125, .012), blade @ Matrix.Translation((1.22, 0, 0)), .005)
     turns = np.linspace(0, 9 * tau, 220)

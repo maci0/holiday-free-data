@@ -8,7 +8,7 @@ from typing import Any
 import bpy
 import numpy as np
 from cinema_flora import Garden
-from cinema_look import grade, lens
+from cinema_look import budget, grade, lens
 from cinema_orbit import Lettering, lettering
 from cinema_shore import OCEAN, dusk_sky, open_sea
 from cinema_shots import TAKES
@@ -45,15 +45,16 @@ def _sunset() -> Callable[[float], None]:
     # A long lens gives the real half-degree sun the size the shot needs.
     camera = _camera(200)
     sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=5,
-                   sun=sky.sun, reach=2600, foam=.5, rows=1200)
+                   sun=sky.sun, reach=2600, foam=.5, rows=1200, blur=.01)
     # A sun this low would light only the tips of the crests, because the grid hides the gaps that let it through.
     sea.object.visible_shadow = False
-    sky.glitter(sea, strength=68.)
-    grade(-1.9)
+    sky.glitter(sea, start=(60., 200.), strength=68.)
 
     def pose(q: float) -> None:
         now = q * seconds
         sky.aim(.0068 - .0056 * q)
+        # The camera opens a little as the sun goes.
+        grade(-2.05 + .15 * q)
         pan, tilt, roll = _sway(now, .035)
         _look(camera, (-1.6 + 1.7 * q, 0, 3.6), .85 - .12 * q + pan, .62 + .10 * q + tilt, roll)
         sea.pose(now)
@@ -87,7 +88,7 @@ def _afterglow() -> Callable[[float], None]:
         for index, lamp in enumerate(lamps):
             lamp.data.energy = lamp["watts"] * _strike(now - .55 - .11 * index)
         # The camera stops down as the lamps come up.
-        grade(-2.8 - .4 * climb - .1 * q)
+        grade(-2.33 - 1.02 * climb - .1 * q)
         garden.sway(now)
         sea.pose(now)
 
@@ -126,8 +127,11 @@ def _sign_lamps(sign: Lettering) -> list[bpy.types.Object]:
 
 def setup(name: str) -> Callable[[float], None]:
     lens()
+    # Both sample counts keep a frame 1152 pixels wide under three minutes on four cores.
     if name == "sunset":
+        budget(samples=64)
         return _sunset()
     if name == "afterglow":
+        budget(samples=96)
         return _afterglow()
     raise ValueError(name)
