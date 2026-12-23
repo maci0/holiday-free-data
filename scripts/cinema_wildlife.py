@@ -549,7 +549,7 @@ def piranhas() -> Pose:
         return pulse(now, 4.40, .66, .25)
 
     stream = Pour(lip, flow, .46, .115)
-    entry = Vector((3.70, .93, level))
+    entry = Vector((3.86, .93, level))
 
     def drops(times: Array, dice: Array) -> tuple[Array, Array]:
         table = np.linspace(4.40, 5.10, 30)
@@ -593,7 +593,7 @@ def piranhas() -> Pose:
     ripples = [Plunge((x, y), at, size=.10, height=.022, life=.7, foam=0.) for x, y, at in
                ((-1.2, -.75, 7.25), (-2.5, -.55, 7.55), (-.75, .3, 7.72), (-2.9, .1, 9.05), (-1.0, -.7, 9.3), (-2.2, -.85, 9.62))]
     water = Pool((-wide, -long, wide, long), 1.2, level=level, sun=day.sun, height=.022, seed=3,
-                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=.5, foam=.6), Plunge(entry+Vector((-.1, .05, 0)), 5.05, size=.17, height=.03, life=.5, foam=.5),
+                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=.5, foam=.6), Plunge(entry+Vector((.24, .03, 0)), 5.05, size=.17, height=.03, life=.5, foam=.5),
                           Plunge(went_in, fall_at, size=.52, height=.15, life=.7, foam=.7), *ripples])
     foot = _burst(entry, (-.5, 0), 4.82, .40, rate=16000, up=1.5, out=.9, ring=.12, seed=3, water=level, size=(.0015, .011))
     crown = _burst(went_in, side*.4, fall_at-.03, .20, rate=52000, up=3.3, out=1.5, ring=.30, seed=9, water=level)
@@ -656,7 +656,7 @@ def piranhas() -> Pose:
         out = np.full((len(born), 3), 9.)
         kind = dice[:, 5]
         plume = (kind < .45) & (born > 4.85) & (born < 5.9)
-        out[plume] = np.array((3.1, .85, level-.10))+(dice[plume, :3]-.5)*(1.5, .8, .9)-(0, 0, .30)
+        out[plume] = np.array((3.4, .85, level-.10))+(dice[plume, :3]-.5)*(1.5, .8, .9)-(0, 0, .30)
         chase = (kind >= .45) & (kind < .75) & (born > 5.1) & (born < 7.15)
         middle = np.array([lead(float(t))[:] for t in born[chase]]).reshape(-1, 3)
         out[chase] = middle+slots[(dice[chase, 0]*9).astype(int)]+(dice[chase, 1:4]-.5)*.06-(.10, 0, 0)
