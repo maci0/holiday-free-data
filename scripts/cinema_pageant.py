@@ -26,8 +26,8 @@ from cinema_look import (
     sky,
 )
 from cinema_shapes import Shape, glow, surface
-from cinema_shore import distant_sea
-from cinema_wardrobe import dress, follow, hair, hat, shoes
+from cinema_shore import TROPICAL, Sand, Sea, Surf, distant_sea, sand_material
+from cinema_wardrobe import dress, follow, hair, hat
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
@@ -346,8 +346,8 @@ class PressCamera:
 
 def photographer(name: str, label: str, shirt: str, style: str, colour: str, topped: bool) -> people.Person:
     who = people.person(name, label=label, detail=1)
-    dress(who, ["shirt", "trousers"], colours={"shirt": shirt, "trousers": "#5b5748"})
-    shoes(who, "lace")
+    # Out of focus and cut off at the waist by the frame, so plain cloth will do.
+    dress(who, ["shirt", "trousers"], colours={"shirt": shirt, "trousers": "#5b5748"}, cheap=True)
     hair(who, style, colour, strands=.4, under=.66 if topped else None)
     if topped:
         hat(who, "straw")
@@ -380,16 +380,22 @@ def shoot(who: people.Person, tool: PressCamera, ground: Vector, heading: float,
 
 # The take -----------------------------------------------------------------------------------------------------------
 
-def shore() -> tuple[Garden, Any]:
-    day = sky("trade", azimuth=-1.02, ground=(.30, .27, .20))
+def shore() -> tuple[Garden, Sea, Sand]:
+    day = sky("cumulus", azimuth=-1.22, ground=(.34, .30, .22))
+
+    def beach(x: Any, y: Any) -> Any:
+        """Level where people stand, then one steady slope that meets the water about 16 m out."""
+        out = np.clip(np.asarray(y, float) - 3, 0, 90)
+        lumps = .022 * np.sin(np.asarray(x) * 1.7 + 1) * np.cos(np.asarray(y) * 1.4) + .010 * np.sin(np.asarray(x) * 5 + np.asarray(y) * 4)
+        return .95 - .086 * (out - 1.5 * (1 - np.exp(-out / 1.5))) + lumps * np.clip(1 - out / 6, 0, 1)
 
     def height(x: Any, y: Any) -> Any:
-        slope = np.clip((np.asarray(y, float) - 1.4) / 5.5, 0, 1)
-        lumps = .022 * np.sin(np.asarray(x) * 1.7 + 1) * np.cos(np.asarray(y) * 1.4) + .010 * np.sin(np.asarray(x) * 5 + np.asarray(y) * 4)
-        return .95 - 1.75 * slope * slope * (3 - 2 * slope) + lumps * (1 - slope) - .02 * np.clip(np.asarray(y, float) - 7, 0, 60)
+        # The scanned dry sand dips under the shore's own sand, which takes over where the waves can reach.
+        far = np.asarray(y, float)
+        return beach(x, y) - .05 * np.clip((far - 9.8) / 1.2, 0, 1) - 3. * (far > 13)
 
     garden = Garden(seed=59, wind=3.6, heading=.35)
-    garden.ground((90, 60), height, "sand", center=(0, 4), cells=260, focus=2.4)
+    garden.ground((60, 44), height, "sand", center=(0, 4), cells=240, focus=2.4)
     stage = Shape(9)
     boards = surface("wood_table_worn", (.50, .37, .235), size=1.3, vary=.16, rough=.7, bump=1.2)
     for k in range(17):
@@ -405,20 +411,24 @@ def shore() -> tuple[Garden, Any]:
     garden.palm((-5.4, 4.6, float(height(-5.4, 4.6))), 7.0, lean=1.2, turn=.5)
     garden.island((165, 640, 0), radius=120, peak=52)
     garden.island((-420, 1500, 0), radius=240, peak=80, seed=3, palms=0)
-    sea = distant_sea(wind=6.2, heading=-2.2, depth=lambda x, y: np.clip(-height(x, y), .02, 14), level=0., sun=day.sun)
-    return garden, sea
+    surf = Surf(lambda x, y: -beach(x, y), (-50, 11, 50, 70), height=.16, period=4.6, heading=-pi / 2 + .14, slope=.086)
+    sea = distant_sea(5.2, -1.9, swell=.10, water=TROPICAL, depth=lambda x, y: -beach(x, y), level=0., effects=[surf], sun=day.sun,
+                      columns=420, rows=400)
+    sand = Sand(lambda x, y: beach(x, y) - .05 * np.clip((11 - np.asarray(y, float)) / 1.2, 0, 1), surf, sea=sea,
+                material=sand_material(dry=(.62, .55, .44), wet=(.36, .30, .22)))
+    return garden, sea, sand
 
 
 def miss() -> Callable[[float], None]:
-    garden, sea = shore()
-    grade(exposure=-.05)
+    garden, sea, sand = shore()
+    grade(exposure=-.15)
     lens()
     budget(samples=96)
     cam = camera(48, 3.5)
     winner = people.person("mara", label="winner", eyes="green", hair=(.060, .028, .013), sheen=.55, flush=.55, tint=(1.0, .90, .80))
-    worn = dress(winner, "sundress", colours={"dress": "#1f7f7a"}, fabrics={"dress": "silk"})
-    shoes(winner, "flats", "#c9a86a")
-    hair(winner, "long", "chestnut")
+    worn = dress(winner, "sundress", colours={"dress": "#1f7f7a"}, fabrics={"dress": "poplin"})
+    # Her feet are never in the picture. Her head is at most 120 pixels high, so half the hairs cover it.
+    hair(winner, "long", "chestnut", strands=.5)
     sash(winner, [garment.obj for garment in worn.values()])
     tiara(winner)
     press = (photographer("leon", "left press", "#b9b29c", "side_part", "sandy", False),
@@ -464,9 +474,10 @@ def miss() -> Callable[[float], None]:
         out = -(lips.to_3x3() @ Vector((0, 1, 0)))
         aloft = Vector((0, 0, 1))
         side = out.cross(aloft)
-        to_lips = lips.translation + out * .012 - aloft * .126 + side * .038
-        winner.arm("R", to_lips, palm=-out * .92 - side * .2, fingers=aloft * .93 - side * .30 - out * .12, elbow=to_lips + side * .22 - aloft * .4, blend=kiss)
-        away = lips.translation + out * .235 - aloft * .145 + side * .07
+        # The fingers rise to the lower lip from below and in front, or the hand would hide the mouth from this low camera.
+        to_lips = lips.translation + out * .103 - aloft * .143 + side * .046
+        winner.arm("R", to_lips, palm=-out * .92 - side * .2 - aloft * .3, fingers=aloft * .90 - side * .28 - out * .34, elbow=to_lips + side * .22 - aloft * .4, blend=kiss)
+        away = lips.translation + out * .255 - aloft * .215 + side * .08
         winner.arm("R", away, palm=aloft - out * .25, fingers=out * .92 + aloft * .22, elbow=away + side * .2 - aloft * .4 - out * .2, blend=blow * kiss)
         if down:
             winner.arm("R", fall, **rest, blend=down)
@@ -476,7 +487,7 @@ def miss() -> Callable[[float], None]:
         pucker = reach(q, .540, .585) * (1 - reach(q, .615, .655))
         smile = 1 - .85 * pucker
         winner.face(grin=(.62 + .18 * up + .14 * blow * (1 - down)) * smile, smile=.25 * smile, pucker=.95 * pucker, squint=.12 * smile,
-                    brow_up=.18 + .20 * reach(q, .60, .67) * (1 - reach(q, .74, .8)), cheekPuff=.10 * pucker,
+                    brow_up=.34 + .20 * reach(q, .60, .67) * (1 - reach(q, .74, .8)), cheekPuff=.10 * pucker,
                     blink=max(people.blinks(t + .4, seed=5, every=2.6), .85 * reach(q, .555, .585) * (1 - reach(q, .600, .625))))
         winner.update()
 
@@ -488,6 +499,7 @@ def miss() -> Callable[[float], None]:
 
         aim(cam, spot, Vector((-.02 - .06 * up, .08, 2.165 + .05 * up)), focus=focus)
         sea.pose(t)
+        sand.pose(t)
 
     return pose
 
