@@ -267,7 +267,7 @@ def abprwund() -> Any:
         t = q * SECONDS
         lift, drift = ease(.29, .985, q), ease(0., .60, q)
         # The iris closes as pale sand fills the picture.
-        grade(exposure=.35 - .40 * ease(.52, .90, q))
+        grade(exposure=.47 + .16 * ease(.32, .54, q) - .56 * ease(.54, .90, q))
         start = Vector((-2.75 + .75 * drift, -6.7 + .25 * drift, 1.62))
         # A crane that first rises, then swings out over the water.
         out = Vector((17.5 * lift ** 1.35, -27. * lift ** 1.25, 34. * lift ** 1.1))
