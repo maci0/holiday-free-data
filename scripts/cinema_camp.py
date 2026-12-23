@@ -133,6 +133,22 @@ def _spots(rng: np.random.Generator, keep_out: list[tuple[float, float, float]])
     return found
 
 
+def _thin(figure: bpy.types.Object, share: float) -> None:
+    """Keep only this share of the triangles of a figure that stays far from the camera."""
+    fewer: Any = figure.modifiers.new("Far", "DECIMATE")
+    fewer.ratio = share
+    bpy.context.view_layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    dense, name = figure.data, figure.data.name
+    light = bpy.data.meshes.new_from_object(figure.evaluated_get(graph), preserve_all_data_layers=True, depsgraph=graph)
+    if len(light.polygons) < .5*share*len(dense.polygons):
+        raise RuntimeError(f"{figure.name} lost its mesh: {len(light.polygons)} faces of {len(dense.polygons)}")
+    figure.data = light
+    figure.modifiers.remove(fewer)
+    bpy.data.meshes.remove(dense)
+    figure.data.name = name
+
+
 def _campers(spots: list[tuple[float, float, float, float]]) -> None:
     """Still figures about the camp, by turns standing and sitting on the grass. Spots are x, y, z and heading."""
     figures = []
@@ -158,6 +174,7 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
             who.look((.4, -3, 1.3), head=.7)
             who.update()
             figures.append(people.freeze(who, f"camper {name} {'sitting' if seated else 'standing'}"))
+            _thin(figures[-1], .4)
         who.remove()
     # Steps of three visit every figure before one repeats.
     order = [figures[3*k % len(figures)] for k in range(len(figures))]
@@ -174,6 +191,10 @@ def abcamper() -> Pose:
     seconds = duration("abcamper")
     sky = look.sky("trade", azimuth=radians(236))
     cam: Any = look.camera(40, 4.5)
+    # The fullest scene of all needs 6 GB at the renderer's own settings. These two cost a few seconds a frame.
+    scene: Any = bpy.context.scene
+    scene.render.use_persistent_data = False
+    scene.cycles.debug_use_compact_bvh = True
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
                    depth=lambda x, y: -height(x, y), effects=[surf], rows=760, columns=720, reach=900)
@@ -182,7 +203,7 @@ def abcamper() -> Pose:
     def lumpy(x: Array, y: Array) -> Array:
         return (.018*grain(x, y, 1.6, 5)+.010*grain(x, y, .45, 4))*np.clip((7.2-inland(x, y))/3.5, 0, 1)
 
-    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy)
+    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy, columns=560, rows=520)
 
     garden = Garden(seed=21, wind=4., heading=radians(35))
     _grass_cover(garden)
@@ -206,11 +227,11 @@ def abcamper() -> Pose:
     keep_out = [(px, py, 4.6), (px, py-4, 5.5), (px, py-8, 6.), *((x, y, 2.6) for x, y in walkway)]
     # The pitches right behind the first tent are set by hand for the opening frame.
     fixed = [(px-4.0, py+4.6, "canvas", 1, .35), (px+7.6, py+3.8, "bell", 0, -.4), (px+1.3, py+7.6, "dome", 0, .2), (px-7.8, py+.5, "dome", 1, .9)]
-    kinds = {(kind, i): tent(kind, color, seed=i+2, near=False) for kind, colors in CANVAS.items() for i, color in enumerate(colors)}
+    kinds = {(kind, i): tent(kind, color, seed=i+2, near=False, laid=False) for kind, colors in CANVAS.items() for i, color in enumerate(colors)}
     near_kinds: dict[tuple[str, int], Any] = {}
     clear = [(px, py-.1, 1.45), (px, py-1.4, .55)]
     for x, y, kind, i, turn in fixed:
-        near_kinds[kind, i] = tent(kind, CANVAS[kind][i], seed=i+9)
+        near_kinds[kind, i] = tent(kind, CANVAS[kind][i], seed=i+9, laid=False)
         place(near_kinds[kind, i], at(x, y), turn)
         clear.append((x, y, 1.5 if kind != "bell" else 2.1))
         keep_out.append((x, y, 5.))
@@ -295,7 +316,7 @@ def abcamper() -> Pose:
         # Only the first walker passes close to the camera.
         who = people.person(name, detail=1, far=name != "kenji")
         dress(who, outfit, colours=colours, cheap=name != "kenji")
-        hair(who, style, tone, cheap=True, strands=2.5)
+        hair(who, style, tone, cheap=True, strands=2.5 if name == "kenji" else 1.2)
         shoes(who, "lace", "#6b4a2c")
         if name == "felix":
             hat(who, "straw")
