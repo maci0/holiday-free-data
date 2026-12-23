@@ -6,8 +6,8 @@ so cuts between them match. The aircraft flies along +X with the island to its l
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
-from math import atan2, cos, exp, pi, radians, sin, tan, tau
+from collections.abc import Callable
+from math import atan2, cos, exp, pi, radians, sin, tau
 from typing import Any
 
 import cinema_buildings as buildings
@@ -83,15 +83,29 @@ class Aviator:
         self.plane = plane
         self.body = people.person("pilot", eyes="hazel", brow="bushy", detail=2 if near else 1)
         khaki = {"main": "#a08d68", "second": "#a08d68", "metal": "#a9a08a", "leather": "#4a2c1a"}
-        wardrobe.dress(self.body, ("shirtfront", "trousers", "flying"), {"trousers": khaki}, fabrics={"trousers": "twill"},
-                       cheap=not near)
-        wardrobe.hair(self.body, "side_part", "grey", under=.72, cheap=not near)
+        clothes = wardrobe.dress(self.body, ("shirtfront", "trousers", "flying"), {"trousers": khaki}, fabrics={"trousers": "twill"},
+                                 cheap=not near)
+        self._trim(clothes["shirtfront"].obj)
         wardrobe.beard(self.body, "moustache", "grey")
         wardrobe.headgear(self.body, "helmet_goggles")
         wardrobe.shoes(self.body, "boots", "#3a2114")
         wardrobe.gloves(self.body)
         self.silk = wardrobe.scarf(self.body, "#1d6f70", tail=.75)
         self.glasses = craft.field_glasses() if glasses else None
+
+    @staticmethod
+    def _trim(shirt: Any) -> None:
+        """Keep the collar and the front opening. Shirt sleeves would push through the closed jacket."""
+        points = np.empty(len(shirt.data.vertices) * 3, np.float32)
+        shirt.data.vertices.foreach_get("co", points)
+        points = points.reshape(-1, 3)
+        top = points[:, 2].max()
+        seen = (np.abs(points[:, 0]) < .095) & (points[:, 2] > top - .24)
+        group = shirt.vertex_groups.new(name="seen")
+        group.add(np.flatnonzero(seen).tolist(), 1, "REPLACE")
+        mask = shirt.modifiers.new("Seen", "MASK")
+        mask.vertex_group = group.name
+        shirt.modifiers.move(len(shirt.modifiers) - 1, 0)
 
     def sit(self, t: float, *, look: tuple[float, float] = (0., 0.), raised: float = 0., wave: float = 0., hello: float = 0.,
             at: Vector | None = None, bow: float = 0., **face: float) -> None:
@@ -252,10 +266,10 @@ def pilot(seconds: float) -> Pose:
 
     def pose(q: float) -> None:
         t = q * seconds
-        offset = Vector((1.02 - .28 * ease(q), -1.62 + .10 * q, .10 + .07 * sin(pi * q)))
-        cockpit(plane, cam, t, Vector((0, 0, LEVEL)), offset, Vector((-.05, .02, -.17)), 50 + 5 * ease(q))
-        # A glance at the panel, a look out to port, then ahead with the start of a smile.
-        side = .95 * (ease(q, .30, .42) - ease(q, .62, .74)) - .16 * ease(q, .74, .9)
+        offset = Vector((1.55 - .30 * ease(q), -1.36 - .14 * ease(q), .10 + .06 * sin(pi * q)))
+        cockpit(plane, cam, t, Vector((0, 0, LEVEL)), offset, Vector((-.05, .06, -.16)), 45 + 5 * ease(q))
+        # A glance at the panel, a look round to starboard past the camera, then ahead with the start of a smile.
+        side = .10 - .85 * (ease(q, .30, .42) - ease(q, .60, .72)) + .12 * ease(q, .74, .9)
         down = -.42 * (ease(q, .06, .13) - ease(q, .24, .31)) - .10 * (ease(q, .34, .46) - ease(q, .6, .7))
         crew.sit(t, look=(side + .03 * wander(t, 8.), down), smile=.15 + .4 * ease(q, .70, .88), brow_up=.25 * ease(q, .3, .4) * (1 - ease(q, .5, .6)))
         sea.pose(t)
@@ -375,8 +389,309 @@ def bank(seconds: float) -> Pose:
     return pose
 
 
+# Beach -------------------------------------------------------------------------------------------
+
+
+class Strand:
+    """The landing beach. The sea lies toward -Y, firm sand runs along X at y = 0 and palms start near y = 12."""
+
+    LINE = -16.     # mean waterline
+
+    def __init__(self, day: Sky, *, water: bool = True, reach: tuple[float, float] = (-210., 230.), seed: int = 7) -> None:
+        self.wheels: list[tuple[float, float, float, float]] = []      # y, half width, from x, to x
+        self.trail: Callable[[Any, Any], Any] | None = None
+        self.reach = reach
+        bounds = (reach[0], -110., reach[1], 12.)
+        self.surf = shore.Surf(self.depth, bounds, height=.5, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
+        self.sand = shore.Sand(self.marked, self.surf, columns=860, rows=720, far=460.)
+        self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
+                                  effects=[self.surf], visibility=HAZE) if water else None
+        self.plants = self._plant(seed)
+        self.hut = place(buildings.bungalow(seed=4, roof="thatch"), (9.5, 18.5, float(self.height(9.5, 18.5)) + .02), radians(-7))
+
+    def height(self, x: Any, y: Any) -> Any:
+        """Sand level in metres above the mean sea."""
+        x, y = np.asarray(x, float), np.asarray(y, float)
+        d = y - self.LINE - 1.3 * np.sin(x * .043 + .6) - .5 * np.sin(x * .121 + 2)
+        face = np.where(d < 0, .095 * d, .095 * np.minimum(d, 30))
+        deep = -1.9 - 2.2 * (1 - np.exp((d + 20) * .021))
+        berm = 1.48 - .30 * np.log1p(np.exp((1.48 - face) / .30))     # rounds the top of the beach face
+        z = np.where(d < -20, deep, np.where(d < 0, face, berm - (1.48 - .30 * np.log1p(np.exp(1.48 / .30)))))
+        dune = np.clip((y - 9) / 9, 0, 1)
+        dune = dune * dune * (3 - 2 * dune)
+        z = z + dune * (.75 + .35 * flora.fractal(x / 9, y / 9, 3, 4))
+        dry = np.clip((d - 9) / 6, 0, 1)
+        return z + dry * (.020 * flora.fractal(x / 2.4, y / 1.6, 3, 5) + .035 * np.sin(x * .19 + .4 * y))
+
+    def depth(self, x: Any, y: Any) -> Any:
+        return -self.height(x, y)
+
+    def marked(self, x: Any, y: Any) -> Any:
+        """The same sand with wheel ruts and footprints pressed into it."""
+        z = self.height(x, y)
+        for line, half, start, end in self.wheels:
+            across = (y - line - .03 * np.sin(x * .8 + line)) / half
+            along = np.clip((x - start) / .5, 0, 1) * np.clip((end - x) / .12, 0, 1)
+            z = z + along * (-.030 * np.exp(-across**4) + .013 * np.exp(-((np.abs(across) - 1.45) / .40)**2))
+        return z if self.trail is None else z + self.trail(x, y)
+
+    def _plant(self, seed: int) -> flora.Garden:
+        garden = flora.Garden(seed=seed, wind=4.5, heading=radians(62))
+        garden.ground_at = self.height
+        rng = np.random.default_rng(seed)
+
+        def at(x: float, y: float, sink: float = .06) -> tuple[float, float, float]:
+            return x, y, float(self.height(x, y)) - sink
+
+        for x, y, tall, lean, turn in ((-13, 13.5, 8.6, 1.9, -1.9), (-9.2, 17, 10.4, 1.2, -.8), (-19.5, 14.5, 9.6, 2.4, -1.3),
+                                       (17.5, 14.5, 9.2, 1.8, -1.2), (2.2, 21, 11.2, 1.1, -2.2), (-3.6, 14.2, 7.4, 1.6, -1.0),
+                                       (24, 17, 10.6, 2.1, -1.9), (-27, 17.5, 10.2, 1.5, -.9), (32.5, 14.8, 8.8, 2.2, -1.5)):
+            garden.palm(at(x, y), height=tall, lean=lean, turn=turn)
+        low, high = self.reach
+        count = int((high - low) * .36)
+        spots = np.stack((rng.uniform(low + 15, high - 15, count), 14 + 34 * rng.random(count)**1.4), 1)
+        keep = ((np.abs(spots[:, 0] - 3) > 36) | (spots[:, 1] > 27)) & ((np.abs(spots[:, 0] - 9.5) > 7) | (spots[:, 1] > 30))
+        garden.palms(spots[keep], (7.5, 12.5), detail="far", variants=6)
+        for x in np.arange(-62, 74, 3.1):
+            x = float(x + rng.uniform(-1.2, 1.2))
+            y = float(15.5 + rng.uniform(-1.2, 3.4) + 1.5 * sin(x * .13))
+            if abs(x - 9.5) < 5.6 and y < 26:
+                continue
+            leaf = "seagrape" if rng.random() < .68 else "hibiscus"
+            garden.bush(at(x, y, .1), float(rng.uniform(.8, 1.5)), leaf=leaf, flower="hibiscus" if leaf == "hibiscus" else None)
+        for x in (4.4, 14.9):
+            garden.bush(at(x, 15.2), .75, flower="bougainvillea" if x > 9 else "hibiscus")
+        edge = np.stack((rng.uniform(-70, 80, 900), 10.5 + 6 * rng.random(900)**.8), 1)
+        edge = edge[(np.abs(edge[:, 0] - 9.5) > 1.6) & (flora.fractal(edge[:, 0] * .3, edge[:, 1] * .3, 3, 2) > -.1)]
+        garden.scatter("dune", edge, size=(.5, 1.1))
+        garden.litter((0, 9), (60, 12), leaves=.5, shells=.4, stones=.8)
+        garden.driftwood(at(-10.5, 8.9, .05), 2.6, turn=.35)
+        garden.driftwood(at(21., 9.6, .03), 1.7, turn=2.5, kind="branch2")
+        # Forested slopes close the view inland.
+        garden.jungle((low - 130, 34), (high + 120, 34), depth=210, height=82, beach=9, palms=60, seed=3, density=.8)
+        return garden
+
+    def pose(self, t: float) -> None:
+        self.plants.sway(t)
+        self.sand.pose(t)
+        if self.sea is not None:
+            self.sea.pose(t)
+
+
+def ground(plane: craft.Monoplane, strand: Strand, x: float, y: float, pitch: float, heading: float = 0., lift: float = 0.) -> Matrix:
+    """Set the aircraft on its main wheels, or ``lift`` metres above them. A negative pitch raises the nose."""
+    ahead = Matrix.Rotation(heading, 3, "Z") @ Vector((1, 0, 0))
+    left = Matrix.Rotation(heading, 3, "Z") @ Vector((0, 1, 0))
+    contact = Vector((x, y, 0)) + ahead * .74
+    port, starboard = (float(strand.height(*(contact + left * side).xy)) for side in (1.3, -1.3))
+    z = (port + starboard) / 2 - .022 + plane.height(pitch) + lift
+    return put(plane, Vector((x, y, z)), heading, -pitch, -atan2(starboard - port, 2.6) if lift <= 0 else 0.)
+
+
+def beach(seconds: float) -> Pose:
+    """A landing on the sand, filmed from a boat's height at the water's edge."""
+    day = daylight()
+    strand = Strand(day)
+    plane = craft.monoplane()
+    crew = Aviator(plane, near=False)
+    cam = camera(34, 8)
+    rest = plane.stance[1]
+    touch = .48 * seconds
+
+    def way(t: float) -> float:
+        """Distance along the beach: 25.5 m/s in the air, braking at 3 m/s2 on the sand."""
+        air, roll = min(t, touch), max(0., t - touch)
+        return -57 + 25.5 * air - .5 * .5 * air * air + (25.5 - .5 * touch) * roll - .5 * 3.0 * roll * roll
+
+    def kicked(born: Any, dice: Any) -> tuple[Any, Any]:
+        """Dry sand thrown by the main tyres: a burst at the touch, then a thin trail."""
+        x = np.array([way(float(b)) for b in born])
+        side = np.where(dice[:, 0] < .5, 1.3, -1.3)
+        since = born - touch
+        chance = np.where(since < 0, 0, .10 + .90 * np.exp(-since / .16))
+        pace = 25 - 3 * np.clip(since, 0, None)
+        start = np.stack((x + .70 - .1 * dice[:, 1], side + .16 * (dice[:, 2] - .5), strand.height(x + .7, side) + .01), 1)
+        start[dice[:, 3] > chance, 2] = -9
+        way_out = dice[:, 4] * tau
+        speed = np.stack((pace * (.10 + .34 * dice[:, 1] ** 2), .9 * np.cos(way_out) * dice[:, 5] + (dice[:, 2] - .5) * 2.4,
+                          .5 + 2.9 * dice[:, 5] ** 1.5), 1)
+        return start, speed
+
+    grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.0009, .0042), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
+    dust = craft.Shader("Thrown sand grains")
+    grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.58, .48, .35), roughness=.95))
+
+    def pose(q: float) -> None:
+        t = q * seconds
+        x = way(t)
+        left = max(0., 1 - t / touch)
+        # The flare eats the sink, then one short skip as the tyres catch.
+        lift = 5.4 * left**1.7 + .11 * max(0., sin(pi * (t - touch) / .42)) * (touch < t < touch + .42)
+        tail = ease(t, touch + .55, touch + 1.95)
+        pitch = -.035 - .030 * ease(q, .30, .47) + .045 * ease(t, touch, touch + .3) * (1 - tail)
+        pitch += (rest - pitch) * tail
+        wobble = .018 * wander(t, 4., 1.6) * (1 - ease(t, touch - .2, touch + .3))
+        where = ground(plane, strand, x, 0, pitch, .010 * wander(t, 1., .7), lift)
+        plane.root.matrix_basis = where @ Matrix.Rotation(wobble, 4, "X")
+        turns = 13.5 * t - .9 * t * t
+        rpm = 60 * (13.5 - 1.8 * t)
+        rolled = max(0., x - way(touch))
+        plane.sample(turns=turns, rpm=rpm, roll=.5 * wander(t + .2, 4., 1.6), pitch=.25 + .55 * ease(q, .3, .7), yaw=.2 * wander(t, 7., 1.4),
+                     throttle=.25 - .2 * ease(q, .3, .6), rolled=rolled)
+        crew.sit(t, look=(-.12 * ease(q, .5, .8), -.10), bow=.03 * sin(9 * t) * exp(-3 * max(0., t - touch)) * (t > touch))
+        first = way(touch) + .74
+        strand.wheels = [(side * 1.3, .085, first, x + .74) for side in (-1, 1)] if t > touch else []
+        if tail > .97:
+            strand.wheels.append((0., .035, way(touch + 1.92) - 4., x - 4.))
+        # The boat keeps pace for a while, then falls behind.
+        path = -36 + 15.5 * t - 1.05 * t * t
+        eye = Vector((path, -19.5, 2.25 + .10 * sin(1.3 * t))) + shake(q, seconds, 5., 8)
+        aim(cam, eye, Vector((x + .2 - 1.2 * ease(q, .5, 1), 0, 2.4 + .62 * lift)), focus=Vector((x, -1, 2)), roll=.010 * sin(1.1 * t + 1),
+            focal=33 + 5 * ease(q, .1, .7))
+        strand.pose(t)
+        grit.pose(t)
+
+    return pose
+
+
+def arrival_title(seconds: float) -> Pose:
+    """The pilot leaves the parked aircraft and walks up the beach under the resort's sign."""
+    day = daylight()
+    strand = Strand(day, water=False)
+    plane = craft.monoplane()
+    crew = Aviator(plane)
+    rest = plane.stance[1]
+    spot, turn = (3.4, .4), radians(-9)
+    ground(plane, strand, *spot, rest, turn)
+    strand.wheels = [(side * 1.3 + .4, .085, -80., spot[0] + .74) for side in (-1, 1)] + [(.4, .035, -80., spot[0] - 4.)]
+    width = 4.8
+    sign = lettering(width, "shore", mount=True, clearance=.50)
+    foot = Vector((-.35, -4.6, float(strand.height(-.35, -4.6))))
+    sign.root.location, sign.root.rotation_euler = foot, (0, 0, radians(-4))
+    cam = camera(35, 5.6)
+    # From the wing root, round the wing tip side, to the camera.
+    line = craft.smooth_path([(1.3, -2.1), (.35, -3.5), (-.25, -5.0), (-.6, -7.0), (-1.2, -9.4), (-1.9, -11.6)], 24)
+    run = np.concatenate(([0], np.cumsum(np.hypot(*np.diff(line, axis=0).T))))
+
+    def path(d: float) -> tuple[float, float, float, float]:
+        x, y = (float(np.interp(d, run, line[:, k])) for k in (0, 1))
+        dx, dy = (float(np.interp(d + .25, run, line[:, k]) - np.interp(d - .25, run, line[:, k])) for k in (0, 1))
+        return x, y, float(strand.height(x, y)), people.facing(dx, dy)
+
+    who = crew.body
+
+    def pose(q: float) -> None:
+        t = q * seconds
+        # The engine has been cut: the propeller runs down and rocks back off the last compression.
+        gone = min(t, 2.6)
+        turns = 3.1 * gone - .596 * gone * gone + .035 * sin(5 * max(0., t - 2.6)) * exp(-2.2 * max(0., t - 2.6))
+        plane.sample(turns=turns, rpm=60 * max(0., 3.1 - 1.192 * t), throttle=0., pitch=-.35)
+        far = .35 + 1.12 * t - .30 * max(0., t - 5.6)**2 * .5
+        who.reset()
+        who.walk(far, path, step=.70)
+        up = ease(q, .60, .72)
+        eye = Vector((-3.1 - .55 * ease(q), -15.6 + .5 * ease(q), 0))
+        eye.z = float(strand.height(eye.x, eye.y)) + 1.62 + .12 * ease(q)
+        spotted = Vector((foot.x, foot.y, foot.z + 4.2)).lerp(Vector((-2.4, -15, 3.6)), .55)
+        ahead = Vector(path(far + 6)[:3]) + Vector((0, 0, 1.5))
+        who.look(ahead.lerp(spotted, up), head=.75)
+        who.face(blink=people.blinks(t, seed=9), squint=.35, smile=.1 + .5 * ease(q, .62, .78), brow_up=.3 * up)
+        who.breathe(t)
+        who.update()
+        crew.silk.blow(t, wind=.28 + .08 * sin(1.1 * t), direction=(.45, .85, .05))
+        # The crane settles in two seconds, so the words stand complete by then.
+        settle = 1 - ease(t, 0, 2.0)
+        aim(cam, eye + Vector((.5 * settle, 1.3 * settle, -.25 * settle)) + shake(q, seconds, .8, 4),
+            Vector((-.35, -4.6, foot.z + 2.72 - 1.5 * settle)), focus=Vector((-.4, -5.2, 2)), focal=35)
+        strand.pose(t)
+
+    return pose
+
+
+# Departure ---------------------------------------------------------------------------------------
+
+
+def abende(seconds: float) -> Pose:
+    """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
+    glow = radians(-66)
+    day = sky("evening", azimuth=glow)
+    grade(exposure=.35, kelvin=6100)
+    lens()
+    strand = Strand(day, reach=(-420., 250.), seed=12)
+    plane = craft.monoplane()
+    crew = Aviator(plane)
+    cam = camera(37, 5.6)
+    rest = plane.stance[1]
+    # Speed over the ground, then heading, climb and height as functions of time, summed once.
+    time = np.linspace(0, seconds + .1, 900)
+    step = time[1] - time[0]
+    lift_off = 6.0
+
+    def curve(value: Any, low: float, high: float) -> Any:
+        k = np.clip((value - low) / (high - low), 0, 1)
+        return k * k * (3 - 2 * k)
+
+    speed = 34 * (1 - np.exp(-((time + 1.2) / 6.4)**1.55)) + .6
+    bank = .10 * curve(time, 7.2, 8.6) * (1 - curve(time, 9, 10.4)) + .80 * curve(time, 12.0, 13.4) * (1 - curve(time, 16.4, 18.4))
+    heading = np.cumsum(-9.81 * np.tan(bank) / np.maximum(speed, 20)) * step
+    climb = .085 * curve(time, lift_off, lift_off + 1.6) * (1 - .55 * curve(time, 12.5, 15.5))
+    up = np.cumsum(speed * np.sin(climb)) * step
+    x = -250 + np.cumsum(speed * np.cos(heading) * np.cos(climb)) * step
+    y = np.cumsum(speed * np.sin(heading) * np.cos(climb)) * step
+
+    def read(row: Any, t: float) -> float:
+        return float(np.interp(t, time, row))
+
+    def pose(q: float) -> None:
+        t = q * seconds
+        px, py, h, tilt, rise = (read(row, t) for row in (x, y, heading, bank, up))
+        nose, run = read(climb, t), read(speed, t)
+        # The tail comes up with speed, and the nose is raised again to leave the sand.
+        level = ease(t, 1.9, 3.6)
+        pitch = rest * (1 - level) + (-.012 - .085 * ease(t, lift_off - .7, lift_off + .35)) * level
+        if rise < .02:
+            bump = .012 * wander(t, 3., 3.2) * min(1., run / 15)
+            where = ground(plane, strand, px, py, pitch + .3 * bump, h)
+            at = where.translation
+        else:
+            air = ease(rise, .02, 3.)
+            pitch += (-(nose + .055) - pitch) * air
+            base = float(strand.height(px, py)) if py > -14 else 0.
+            at = Vector((px, py, base + plane.height(pitch) + rise + .10 * wander(t, 6., .8) * air))
+            put(plane, at, h, -pitch, tilt + .035 * wander(t, 2., .8) * air)
+        rpm = 700 + 1450 * ease(t, .15, 1.5)
+        spun = 700 * t + 1450 * (0 if t < .15 else (min(t, 1.5) - .15) * ease(t, .15, 1.5) * .5 + max(0., t - 1.5))
+        change = (read(bank, t + .1) - read(bank, t - .1)) / .2
+        plane.sample(turns=spun / 60, rpm=rpm, roll=min(1., max(-1., .9 * change)) + .12 * wander(t, 3., .9), yaw=.18 * wander(t, 6., 1.2),
+                     pitch=-.35 * (1 - level) + .45 * ease(t, lift_off - .8, lift_off) * (1 - ease(t, lift_off + .4, lift_off + 1.6)),
+                     throttle=.25 + .75 * ease(t, .1, 1.3), rolled=px + 250)
+        strand.wheels = [(side * 1.3, .085, -250 + .74, min(px, 60.) + .74) for side in (-1, 1)] if rise < .02 else [
+            (side * 1.3, .085, -250 + .74, read(x, lift_off) + .74) for side in (-1, 1)]
+
+        # The camera starts ahead, lets the aircraft draw level, holds beside the cockpit, then drops behind.
+        level_up, near, leave = ease(q, .02, .37), ease(q, .30, .52), ease(q, .770, 1.)
+        angle = -.13 - .62 * level_up - .42 * near - 1.72 * leave
+        away = 40 - 31 * level_up - 5.3 * near + 44 * leave
+        lean = Matrix.Rotation(h, 3, "Z")
+        target = at + lean @ Vector((-.62 * near * (1 - leave), 0, .10 + .52 * near * (1 - leave)))
+        eye = target + lean @ Vector((away * cos(angle), away * sin(angle), .25 + .95 * level_up - .75 * near + 2.2 * leave))
+        floor = max(.4, float(strand.height(eye.x, eye.y)) + .75)
+        eye.z = max(eye.z, floor)
+        eye += shake(q, seconds, 2.5 - 1.2 * near, 6)
+        toward = Vector((cos(glow), sin(glow), 0)) * 260
+        aim(cam, eye, target.lerp(target + toward, .12 * leave), focus=target if near < .5 else at + Vector((0, 0, .6)),
+            focal=37 + 9 * near - 4 * leave, roll=-.35 * tilt * (1 - leave))
+        hello = ease(q, .53, .60) * (1 - ease(q, .765, .82))
+        crew.sit(t, look=(.10 * ease(q, .42, .5), -.02), hello=hello, at=eye, wave=ease(q, .585, .635) * (1 - ease(q, .755, .80)),
+                 smile=.2 + .7 * hello, grin=.35 * hello, bow=-.04 * ease(q, .0, .1))
+        strand.pose(t)
+
+    return pose
+
+
 SCENES: dict[str, Callable[[float], Pose]] = {
     "horizon": horizon, "pilot": pilot, "approach": approach, "lookout": lookout, "bank": bank,
+    "beach": beach, "arrival_title": arrival_title, "abende": abende,
 }
 
 

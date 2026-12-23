@@ -85,8 +85,8 @@ def _shade(density: Array, voxel: float, sun: Vector) -> tuple[Array, Array]:
     return toward(sun.x, sun.y, max(sun.z, .12)), sky
 
 
-def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float) -> Array:
-    """Density 0..1 of a heap of rounded towers on a flat base."""
+def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float, body: float = 1.) -> Array:
+    """Density 0..1 of a heap of rounded towers on a flat base. body widens the towers until they merge."""
     rng = np.random.default_rng((seed, 41))
     shape = tuple(int(s / voxel) // 2 * 2 for s in size)
     x, y, z = np.meshgrid(*((np.arange(n) + .5) * voxel for n in shape), indexing="ij", sparse=True)
@@ -97,12 +97,12 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
     for i in range(count):
         a, r = i * 2.39996 + rng.uniform(-.4, .4), ((i + .3) / count) ** .5
         tall = (1 - .75 * r * r) * rng.uniform(.65, 1.05)
-        radius = min(half[0], half[1]) * rng.uniform(.38, .58) * (1 - .35 * r)
+        radius = min(half[0], half[1]) * rng.uniform(.46, .64) * (1 - .35 * r) * body
         foot = np.array((np.cos(a) * r * half[0], np.sin(a) * r * half[1], 0))
         # A tower is a column of balls that narrows with height.
         for level in np.arange(radius * .55, max(radius, tall * half[2]), radius * .75):
             lean = np.array((*rng.normal(0, .14 * radius, 2), level))
-            puffs.append((foot + lean, radius * (1 - .42 * level / half[2]) * rng.uniform(.85, 1.1)))
+            puffs.append((foot + lean, radius * (1 - .36 * level / half[2]) * rng.uniform(.85, 1.1)))
     for centre, radius in puffs[:]:
         for _ in range(4):
             out = rng.normal(size=3)
@@ -128,7 +128,7 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
     big = min(size[:2]) * .22
     wide = big
     while wide > 2.2 * voxel:
-        field += (np.abs(_noise(shape, voxel, wide, rng)) - .75) * wide * .25
+        field += (np.abs(_noise(shape, voxel, wide, rng)) - .62) * wide * .22
         wide /= 2.1
     drift = _noise(shape, voxel, big * 1.4, rng) * 3 + _noise(shape, voxel, 6 * voxel, rng) * 1.5
     field = np.minimum(field, (z - 7 + drift) * .9)
@@ -143,30 +143,24 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
     return solid.astype(np.float32)
 
 
-def _material(sun: Vector, beam: Color, sky: Color, below: Color, haze: Color, tall: float) -> bpy.types.Material:
-    s = Shader("Sunlit cumulus")
-    density = Val(s, s.attribute("density")["Fac"])
-    depth, open_sky = Val(s, s.attribute("sun")["Fac"]), Val(s, s.attribute("sky")["Fac"])
-    look = s.node("ShaderNodeNewGeometry").outputs["Incoming"]
-    dot = s.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
-    s.plug(look, dot.inputs[0])
-    dot.inputs[1].default_value = tuple(sun)
-    # Incoming points back at the camera, so looking into the sun gives -1.
-    ahead = Val(s, dot.outputs["Value"]) * -1.
-    light: Val | float = 0.
+def _glow(depth: Array, open_sky: Array, ahead: float, beam: Color, sky: Color, below: Color) -> Array:
+    """Light sent toward the viewer by each cell. ``ahead`` is the cosine between the view and the sun."""
+    light = np.zeros_like(depth)
     gain, fade, focus = 1., 1., .62
     for _ in range(4):  # Each order of scattering is weaker, travels further and forgets its direction.
         lobe = (1 - focus**2) * (1 + focus**2 - 2 * focus * ahead) ** -1.5
-        light = s.math("EXPONENT", depth * -fade) * lobe * gain + light
+        light += gain * lobe * np.exp(-fade * depth)
         gain, fade, focus = gain * .62, fade * .34, focus * .5
-    shine = s.tint(beam, light)
-    dome = s.mix((s.xyz(s.coord())[2] * (.7 / tall) + .35).clamp(), below, sky)
-    glow = s.node("ShaderNodeVectorMath", operation="MULTIPLY_ADD")
-    s.plug(dome, glow.inputs[0])
-    s.plug(s.vector(open_sky, open_sky, open_sky), glow.inputs[1])
-    s.plug(shine, glow.inputs[2])
+    rise = np.clip(.35 + .7 * np.linspace(0, 1, depth.shape[2]), 0, 1)[None, None, :, None]
+    dome = np.array(below) * (1 - rise) + np.array(sky) * rise
+    return (light[..., None] * np.array(beam) + open_sky[..., None] * dome).astype(np.float32)
+
+
+def _material(haze: Color, bright: float) -> bpy.types.Material:
+    s = Shader("Sunlit cumulus")
+    density = Val(s, s.attribute("density")["Fac"])
     far = s.node("ShaderNodeObjectInfo").outputs["Alpha"]
-    color = s.mix(far, haze, glow.outputs[0])
+    color = s.mix(far, haze, s.tint(s.attribute("glow")["Vector"], bright))
     gas, dark = s.node("ShaderNodeEmission"), s.node("ShaderNodeVolumeAbsorption")
     s.plug(color, gas.inputs["Color"])
     s.plug(density, gas.inputs["Strength"])
@@ -180,40 +174,42 @@ def _material(sun: Vector, beam: Color, sky: Color, below: Color, haze: Color, t
 
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
-          thickness: float = .085, ragged: float = .5, beam: Color = (1.15, .98, .74), sky: Color = (.30, .40, .55),
-          below: Color = (.15, .20, .26), haze: Color = (.55, .66, .78), solid: bool = True) -> bpy.types.Object:
+          view: tuple[float, float, float] = (0, 1, 0), thickness: float = .085, ragged: float = .5,
+          body: float = 1., beam: Color = (1.15, .98, .74),
+          sky: Color = (.30, .40, .55), below: Color = (.15, .20, .26), haze: Color = (.55, .66, .78),
+          solid: bool = True) -> bpy.types.Object:
     """Bake one cumulus. thickness is extinction per metre and ragged 0..1 tears the edge.
 
-    beam, sky and below are the light of the sun, the dome and the sea as radiance on white. solid clouds
-    shade what flies through them; others are seen by the camera alone, which is faster.
+    view is the direction the camera looks in, which decides how much light comes toward it. beam, sky and below
+    are the light of the sun, the dome and the sea as radiance on white. solid clouds shade what flies through
+    them; others are seen by the camera alone, which is faster.
     """
     import openvdb
 
-    shape = _shape(size, voxel, seed, ragged)
-    depth, dome = _shade(shape * thickness, voxel, sun)
-    name = f"cumulus-{seed}"
-    grids = []
-    for label, values, floor in (("density", shape * thickness, 0.), ("sun", depth, None), ("sky", dome, None)):
-        grid = openvdb.FloatGrid(0.)
-        active = shape > 0
-        grid.copyFromArray(np.where(active if floor is not None else _grow(active), values, 0.).astype(np.float32))
-        grid.transform = openvdb.createLinearTransform([[voxel, 0, 0, 0], [0, voxel, 0, 0], [0, 0, voxel, 0],
-                                                        [-size[0] / 2 + voxel / 2, -size[1] / 2 + voxel / 2, voxel / 2, 1]])
-        grid.name = label
-        if floor is not None:
-            grid.gridClass = openvdb.GridClass.FOG_VOLUME
-        grids.append(grid)
-    path = _folder() / f"{name}-{len(bpy.data.volumes)}.vdb"
-    openvdb.write(str(path), grids)
-    data = bpy.data.volumes.new(name)
+    shape = _shape(size, voxel, seed, ragged, body)
+    glow = _glow(*_shade(shape * thickness, voxel, sun), Vector(view).normalized().dot(sun), beam, sky, below)
+    active = shape > 0
+    glow *= _grow(active)[..., None]
+    move = openvdb.createLinearTransform([[voxel, 0, 0, 0], [0, voxel, 0, 0], [0, 0, voxel, 0],
+                                          [(voxel - size[0]) / 2, (voxel - size[1]) / 2, voxel / 2, 1]])
+    fog, light = openvdb.FloatGrid(0.), openvdb.Vec3SGrid((0., 0., 0.))
+    fog.copyFromArray((shape * thickness).astype(np.float32))
+    light.copyFromArray(glow)
+    fog.name, light.name = "density", "glow"
+    fog.gridClass = openvdb.GridClass.FOG_VOLUME
+    for grid in (fog, light):
+        grid.transform = move
+    path = _folder() / f"cumulus-{seed}-{len(bpy.data.volumes)}.vdb"
+    openvdb.write(str(path), [fog, light])
+    data = bpy.data.volumes.new(f"cumulus-{seed}")
     data.filepath = str(path)
-    data.materials.append(_material(sun, beam, sky, below, haze, size[2]))
-    obj = bpy.data.objects.new(name, data)
+    data.materials.append(_material(haze, 1.))
+    obj = bpy.data.objects.new(data.name, data)
     bpy.context.scene.collection.objects.link(obj)
     _quiet(obj, solid)
     cycles = bpy.context.scene.cycles
     cycles.volume_biased = True
-    cycles.volume_step_rate, cycles.volume_max_steps = 1.4, 400
+    cycles.volume_step_rate, cycles.volume_max_steps = 1.6, 300
     return obj
 
 
