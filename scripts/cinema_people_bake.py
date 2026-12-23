@@ -73,7 +73,7 @@ CAST: dict[str, dict] = {
     "victor": {"sex": "m", "eyes": "brown", "hair": (.022, .015, .011), "age": .56, "muscle": .97, "weight": .62, "height": .52, "tall": 1.81, "race": (.05, .05, .9), "skin": "olive_man", "ideal": .8,
                "detail": {"head/head-square": .45, "neck/neck-scale-horiz-incr": .4, "chin/chin-width-incr": .4, "nose/nose-width2-incr": .3,
                           "eyebrows/eyebrows-trans-down": .3, "cheek/cheek-bones-incr": .3, "asym/asym-nose-1-l": .3, "asym/asym-brown-1-l": .2}},
-    "hugo": {"sex": "m", "eyes": "brown", "hair": (.100, .090, .080), "age": .68, "muscle": .48, "weight": .60, "height": .52, "tall": 1.75, "race": (0, .1, .9), "skin": "mild_man", "tint": (.94, 1.02, 1.10), "detail": {
+    "hugo": {"sex": "m", "eyes": "brown", "hair": (.100, .090, .080), "age": .68, "muscle": .48, "weight": .60, "height": .52, "tall": 1.75, "race": (0, .1, .9), "skin": "mild_man", "tint": (.90, 1.20, 1.45), "detail": {
         "head/head-oval": .3, "nose/nose-scale-vert-incr": .3, "nose/nose-point-width-incr": .25, "eyes/eye-bag-incr": .4,
         "neck/neck-double-incr": .3, "mouth/mouth-scale-horiz-incr": .15, "ears/ear-wing-incr": .3, "chin/chin-prominent-decr": .25,
         "asym/asym-eye-3-l": .25, "asym/asym-mouth-1-r": .2}},

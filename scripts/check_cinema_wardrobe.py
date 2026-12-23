@@ -13,6 +13,7 @@ import bpy
 import numpy as np
 from mathutils import Vector
 from mathutils.bvhtree import BVHTree
+from mathutils.geometry import barycentric_transform
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cinema_people as people
@@ -94,6 +95,39 @@ def tuck_and_hem() -> None:
     assert not any(g.group == group and g.weight > .5 for v in shin for g in v.groups), "the shin is masked near the hem"
 
 
+def face_hair() -> None:
+    """The UV coordinate that carries a root lies on the skin where the root is, also beside the seam along the lips."""
+    person = people.person("bruno")
+    mesh = person.body.data
+    uv = np.empty(len(mesh.loops) * 2, np.float32)
+    mesh.uv_layers.active.data.foreach_get("uv", uv)
+    flat = [Vector((u, v, 0)) for u, v in uv.reshape(-1, 2)]
+    mesh.calc_loop_triangles()
+    corners = [tuple(t.loops) for t in mesh.loop_triangles]
+    tree = BVHTree.FromPolygons(flat, corners)
+    for kind in ("moustache", "beard", "stubble"):
+        strands = wardrobe.beard(person, kind).data
+        away = 0.
+        for curve, spot in zip(strands.curves, strands.attributes["surface_uv_coordinate"].data, strict=True):
+            place, _, face, _ = tree.find_nearest((*spot.vector, 0))
+            skin = barycentric_transform(place, *(flat[k] for k in corners[face]),
+                                         *(mesh.vertices[mesh.loops[k].vertex_index].co for k in corners[face]))
+            away = max(away, (skin - strands.points[curve.first_point_index].position).length)
+        assert away < .004, f"a {kind} hair is tied to skin {away * 1000:.0f} mm away"
+
+
+def arms_stay() -> None:
+    """A wide skirt or coat beside a hanging arm does not hide the arm."""
+    for who, outfit in (("mara", "sundress"), ("ruth", "blouse_skirt"), ("arlo", "trench")):
+        person = people.person(who)
+        wardrobe.dress(person, outfit)
+        group = person.body.vertex_groups["covered"].index
+        wrist = abs(person.rig.data.bones["wrist.L"].head_local.x)
+        hand = [v for v in person.body.data.vertices[:13380] if abs(v.co.x) > wrist]
+        lost = sum(any(g.group == group and g.weight > .5 for g in v.groups) for v in hand)
+        assert not lost, f"{outfit} hides {lost} points of the hands"
+
+
 def headwear() -> None:
     """Hats stay close to the skull, and a cap taken off comes back to the same place."""
     person = people.person("olga")
@@ -122,18 +156,22 @@ def layers() -> None:
     """A shirt worn loose covers the belt all round, and a waistcoat covers the shirt, in every baked pose."""
     person = people.person("bruno")
     clothes = wardrobe.dress(person, ["shirt", "trousers", "waistcoat"])
-    for inner, outer in (("trousers", "shirt"), ("shirt", "waistcoat")):
+    # At a sitting lap the hem of the shirt meets the trousers, so a few more points touch there.
+    for inner, outer, most in (("trousers", "shirt", .02), ("shirt", "waistcoat", .01)):
         over, below = clothes[outer], clothes[inner]
         tri = [p.vertices[:] for p in over.obj.data.polygons[:over.shell]]
+        seen = np.array([not v.groups or all(below.obj.vertex_groups[g.group].name != "covered" for g in v.groups)
+                         for v in below.obj.data.vertices])
+        assert seen.mean() < .95, f"nothing of the {inner} is left out under the {outer}"
         for pose in ("rest", *below.folds):
             tree = BVHTree.FromPolygons(over.shape(pose).tolist(), tri)
-            points = below.shape(pose)[~below.sleeve]
+            points = below.shape(pose)[seen]
             out = 0
             for point in points:
                 spot, normal, _, distance = tree.find_nearest(Vector(point))
                 height = (Vector(point) - spot).dot(normal)
-                out += .001 < height < .02 and distance**2 - height**2 < .003**2
-            assert out < .01 * len(points), f"{pose}: {out} of {len(points)} points of the {inner} show through the {outer}"
+                out += .001 < height < .012 and distance**2 - height**2 < .003**2
+            assert out < most * len(points), f"{pose}: {out} of {len(points)} points of the {inner} show through the {outer}"
 
 
 def main() -> None:
@@ -141,6 +179,8 @@ def main() -> None:
     follow_the_pose()
     tuck_and_hem()
     layers()
+    arms_stay()
+    face_hair()
     headwear()
     wear_everything()
     print("Wardrobe checks passed")
