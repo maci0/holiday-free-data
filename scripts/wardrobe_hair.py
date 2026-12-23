@@ -75,10 +75,15 @@ def _back(phi: Array, zn: Array, x: Array) -> Array:
 
 
 def _down(phi: Array, zn: Array, x: Array) -> Array:
-    over = step(zn, .8, .97)
+    beside = np.clip((x - .02) / .010, -1, 1)
+    # The front edge by the parting is combed to the side as well, or it would fall over the forehead.
+    edge = step(-np.abs(x - .02), -.055, -.02) * step(-phi, -60, -35)
+    over = np.maximum(step(zn, .8, .97), edge)
     # Behind the crown there is no parting: the hair hangs straight down.
-    away = np.where(x > .02, 1., -1.) * step(-phi, -140, -95)
-    return _stack(away * (.15 + .85 * over), .25 * step(-phi, -60, -10), -1 + .5 * over, phi)
+    away = beside * step(-phi, -140, -95)
+    # Strands on the parting run back along it and close it.
+    back = .25 * step(-phi, -60, -10) + .8 * over * (1 - np.abs(beside))
+    return _stack(away * (.15 + .85 * over), back, -1 + .5 * over, phi)
 
 
 def _crown(phi: Array, zn: Array, x: Array) -> Array:
@@ -246,9 +251,12 @@ def _guides(roots: dict[str, Array], base: Array, style: Style, tree: BVHTree, r
         elif style.female:
             # Long hair falls beside the face, not across it.
             height = (new[:, 2] - low) / (high - low)
-            clear_x = .070 * step(middle[1] - .030 - new[:, 1], 0, .03) * step(-height, -.90, -.70)
+            low_down = step(-height, -.88, -.68)
+            clear_x = .070 * step(middle[1] - .030 - new[:, 1], 0, .03) * low_down
             side = np.where(at[:, 0] > (style.part or 0.), 1., -1.)
-            new[:, 0] = side * np.maximum(side * new[:, 0], clear_x)
+            # The two halves separate at the parting and pass the face on either side of its middle.
+            centre = (style.part or 0.) * (1 - low_down)
+            new[:, 0] = centre + side * np.maximum(side * (new[:, 0] - centre), clear_x)
         path[:, k] = new
         moved = new - here
         heading = unit(moved)
@@ -460,10 +468,22 @@ def _attach(obj: bpy.types.Object, person, roots: dict[str, Array]) -> None:
     body.data.uv_layers.active.data.foreach_get("uv", uv)
     loop = np.empty(len(body.data.loops), np.int32)
     body.data.loops.foreach_get("vertex_index", loop)
-    # Face hair stays clear of UV seams, so one corner per vertex identifies its coordinate.
-    first = np.zeros(len(body.data.vertices), int)
-    first[loop[::-1]] = np.arange(len(loop))[::-1]
-    spot = np.einsum("nk,nkd->nd", roots["bary"], uv.reshape(-1, 2)[first[roots["corners"]]])
+    # The skin has a UV seam along the lips, so all three corners of a root's triangle must come from one face.
+    pick = np.array([(0, 1, 2), (1, 2, 3), (2, 3, 0), (3, 0, 1)])
+    vertex, index = loop.reshape(-1, 4)[:, pick].reshape(-1, 3), np.arange(len(loop)).reshape(-1, 4)[:, pick].reshape(-1, 3)
+    order = np.argsort(vertex, 1)
+    vertex, index = np.take_along_axis(vertex, order, 1).astype(np.int64), np.take_along_axis(index, order, 1)
+    size = int(loop.max()) + 1
+    key = lambda t: (t[:, 0] * size + t[:, 1]) * size + t[:, 2]
+    known = key(vertex)
+    rank = np.argsort(known)
+    turn = np.argsort(roots["corners"], 1)
+    wanted = key(np.take_along_axis(roots["corners"], turn, 1).astype(np.int64))
+    at = np.searchsorted(known[rank], wanted)
+    assert (known[rank][at] == wanted).all(), "a hair root lies on a triangle the skin does not have"
+    corner = np.empty_like(turn)
+    np.put_along_axis(corner, turn, index[rank][at], 1)
+    spot = np.einsum("nk,nkd->nd", roots["bary"], uv.reshape(-1, 2)[corner])
     surface = data.attributes.new("surface_uv_coordinate", "FLOAT2", "CURVE")
     surface.data.foreach_set("vector", spot.astype(np.float32).ravel())
     data.surface, data.surface_uv_map = body, layer
