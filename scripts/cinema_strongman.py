@@ -41,7 +41,7 @@ class Lifter:
 
     def __init__(self, spot: Vector) -> None:
         who = self.who = people.person("victor", eyes="brown", brow="full", pupil=.0014)
-        dress(who, ["shorts"], colours={"shorts": "#1f5b93"})
+        dress(who, "swim", colours={"swimshorts": {"main": "#1f5b93", "second": "#e4ddcb"}})
         hair(who, "crew", "dark")
         self.spot = spot
         self.irons = {side: place(dumbbell(.085), tuple(spot)) for side in "LR"}
@@ -87,7 +87,7 @@ class Drinker:
 
     def __init__(self, spot: Vector) -> None:
         who = self.who = people.person("bruno", eyes="blue", brow="bushy", hair=(.35, .24, .12), pupil=.0014)
-        dress(who, ["shorts"], colours={"shorts": "#c9702a"})
+        dress(who, "swim", colours={"swimshorts": {"main": "#c9702a", "second": "#e8dfc4"}})
         hair(who, "fringe", "sandy")
         beard(who, "moustache", "sandy")
         hat(who, "straw", tilt=.05)
@@ -142,7 +142,7 @@ class Bather:
 
     def __init__(self, bed: Vector) -> None:
         who = self.who = people.person("ines", eyes="brown", brow="arch", hair=(.02, .012, .008))
-        dress(who, ["swimsuit"], colours={"swimsuit": "#a3143a"})
+        dress(who, ["onepiece"], colours={"onepiece": {"main": "#a3143a", "second": "#7d0f2c"}})
         hair(who, "long", "dark")
         glasses(who, "sun")
         self.bed = bed

@@ -200,7 +200,7 @@ def abgeld() -> Pose:
     sea = distant_sea(6., -HALF+.4, seed=3, level=-1.6)
 
     arlo = people.person("arlo", eyes="blue", brow="straight", pupil=.0014)
-    dress(arlo, ["shorts"], colours={"shorts": "#0f7f86"})
+    dress(arlo, "swim", colours={"swimshorts": {"main": "#0f7f86", "second": "#e4ddcb"}})
     hair(arlo, "crew", "brown")
     heading = people.facing(-1, 0)
     begin = people.stance((8.15, LANE, 0), heading)
