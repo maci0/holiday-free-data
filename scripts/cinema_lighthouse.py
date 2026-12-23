@@ -199,7 +199,7 @@ def headland(garden: Garden) -> BVHTree:
     # Broken rock runs out to the right and drops into the sea, so the horizon stays open there.
     for i, (x, y, size) in enumerate(((-66, 128, 9), (-60, 121, 5), (-47, 123, 7), (-38, 120, 4.5), (-22, 121, 6), (-5, 119, 8), (9, 121, 5),
                                       (24, 124, 9), (37, 131, 11), (47, 136, 8), (55, 134, 5), (61, 139, 3.4), (-74, 131, 5), (-53, 117, 3))):
-        parts.append(garden.rock("crag" if i % 3 else "boulder", (x, y, -.4), size, sink=.30, value=.62))
+        parts.append(garden.rock("crag" if i % 3 or i == 6 else "boulder", (x, y, -.4), size, sink=.30, value=.62))
     bpy.context.view_layer.update()
     points: list[Vector] = []
     faces: list[tuple[int, ...]] = []
@@ -217,7 +217,7 @@ class Wash:
     stands up against the rock, so the wash follows the scanned rock line and not a depth curve.
     """
 
-    height = 1.5
+    height = .8
 
     def __init__(self, land: BVHTree) -> None:
         self.along = np.arange(-96, 96, .5)
@@ -235,15 +235,15 @@ class Wash:
         if not len(near):
             return lift, foam, foam
         x, y, gap = x[near], y[near], np.maximum(gap[near], 0)
-        ragged = grain(x, y, 1.6, 2)
+        ragged = grain(x, y, 4.5, 2)
         rise, froth = np.zeros(len(near)), np.zeros(len(near))
         # Two swells of different period reach each stretch of rock at their own time.
-        for period, share, seed in ((8.5, 1., 5), (5.3, .55, 6)):
+        for period, share, seed in ((8.5, 1., 5), (5.3, .7, 6)):
             beat = seconds / period + .22 * grain(x, 0 * x, 60, seed)
             for wave in (np.floor(beat), np.floor(beat) - 1):
                 age = (beat - wave) * period
-                size = share * np.clip(.55 + .5 * grain(x + 41 * wave, 23 * wave, 17, seed), .06, 1.3)
-                rise = np.maximum(rise, size * smooth(0, .55, age) * np.exp(-np.maximum(age - .55, 0) / .8))
+                size = share * np.clip(.55 + .5 * grain(x + 41 * wave, 23 * wave, 17, seed), .15, 1.2)
+                rise = np.maximum(rise, size * smooth(0, .55, age) * np.exp(-np.maximum(age - .55, 0) / 1.2))
                 froth = np.maximum(froth, size * smooth(0, .3, age) * np.exp(-age / 3.2) * smooth(3 + 1.6 * age, .5 + .7 * age, gap))
         for when, at, _, up in BURSTS:
             late, wide = seconds - when, np.abs(x - at)
@@ -251,7 +251,8 @@ class Wash:
                 rise = np.maximum(rise, up / 11 * np.exp(-(wide / 5.5)**2) * smooth(-.6, .1, late) * exp(-max(late, 0) / .9))
                 # What was thrown up falls back and spreads along the rock.
                 froth = np.maximum(froth, smooth(6 + 2.2 * max(late, 0), 3, wide) * smooth(-.4, .2, late) * exp(-max(late, 0) / 3.6) * smooth(9, 2, gap))
-        lift[near] = .9 * self.height * rise * np.exp(-(gap / 2.6)**2) * np.clip(1 + .38 * ragged, .2, 1.8)
+        # Rounded off at the top: heaped water sags, and only drops fly higher.
+        lift[near] = self.height * np.tanh(1.3 * rise) * np.exp(-(gap / 3.2)**2) * np.clip(1 + .16 * ragged, .6, 1.4)
         foam[near] = np.clip(1.25 * froth * np.clip(.8 + .35 * ragged, .1, 1.3), 0, 1)
         return lift, foam, .7 * foam
 
@@ -272,7 +273,7 @@ def spray(wash: Wash) -> Spray:
             start, speed = np.where(now[:, None], here, start), np.where(now[:, None], throw, speed)
         return start, speed
 
-    return Spray(source, rate=52_000, life=2.1, size=(.012, .13), wind=(1.8, .6, 0), floor=-.2, seed=4, name="Breaker")
+    return Spray(source, rate=72_000, life=2., size=(.010, .072), wind=(1.8, .6, 0), floor=-.2, seed=4, name="Breaker")
 
 
 def setup(name: str) -> Callable[[float], None]:
