@@ -409,7 +409,7 @@ def alley() -> Pose:
         mouth = man.head["head"].z
         # The hand on the camera's side cups the words, a palm's width from the mouth.
         cup = Vector((left.x + .23 + .05 * lean, left.y - .135, mouth + .02))
-        man.arm("R", wrist=cup + Vector((-.055, -.035, -.200)), palm=(.35, 1, .1), fingers=(.42, .10, 1), elbow=left + Vector((.10, -.46, 1.02)), blend=shield)
+        man.arm("R", wrist=cup + Vector((-.055, -.035, -.255)), palm=(.35, 1, .1), fingers=(.42, .10, 1), elbow=left + Vector((.10, -.46, 1.02)), blend=shield)
         man.hand("R", "flat", .8 * shield, spread=-.35)
         man.hang("L", swing=.05, out=.12, bend=.35)
         over = Vector((left.x - 2.4 * cos(t * 2.2), -2.6, 1.6))
