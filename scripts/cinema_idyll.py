@@ -609,7 +609,7 @@ def meadow() -> Pose:
         cow.pose(neck=(.10 * sin(t * .55) * (1 - sniff) + .20 * turn, .02 - .20 * call + .30 * sniff - .05 * settle + .012 * sin(t * 1.7)),
                  head=(.16 - .05 * sniff + .05 * stroke - .68 * turn, .16 - .33 * call + .06 * sniff - .10 * settle + .03 * sin(cycle) * chew),
                  jaw=.20 * call + .15 * pulse(.375, .41, .43, .455, q) + chew * (.045 + .045 * sin(cycle)), grind=chew * .085 * cos(cycle),
-                 blink=max(pulse(.24, .248, .253, .262, q), pulse(.60, .66, .74, .79, q) * .62, pulse(.93, .938, .943, .952, q)),
+                 blink=max(pulse(.24, .248, .253, .262, q), pulse(.60, .66, .74, .79, q) * .62, pulse(.856, .863, .867, .876, q)),
                  ears=(.8 * pulse(.33, .345, .36, .38, q) + .35 * pet, .5 * pulse(.21, .225, .24, .27, q) + .9 * pulse(.845, .857, .866, .89, q) + .35 * pet),
                  tail=(.30 * sin(t * 1.6) + .35 * pulse(.52, .56, .60, .66, q) * sin(t * 5), .42 * sin(t * 1.6 - 1.)), breath=sin(t * 1.9),
                  bell=.24 * sin(t * 6.) * (pulse(.29, .33, .38, .47, q) + pulse(.80, .84, .89, .99, q) + .10), lift={"right fore": pulse(.565, .59, .59, .625, q)})
