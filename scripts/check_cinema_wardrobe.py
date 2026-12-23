@@ -256,6 +256,111 @@ def jacket_front() -> None:
         assert out < 20, f"{out} points of the trousers show through the jacket at {phase} of the stride"
 
 
+def sleeves_on_arms() -> None:
+    """Folds baked for one pose must not end up in another: whatever the arms do, a sleeve stays round its arm."""
+    for name in ("shirt", "shirt_tie", "rolled", "jacket"):
+        person = people.person("arlo")
+        worn = wardrobe.dress(person, [name, "trousers"])[name]
+        for kind, wrist in {"ear": (-.20, .02, 1.66), "side": (-.72, -.05, 1.42), "ahead": (-.16, -.55, 1.34), "up": (-.32, -.12, 2.05)}.items():
+            person.reset()
+            person.stand((0, 0, 0))
+            person.hang("L")
+            person.arm("R", wrist=wrist)
+            person.update()
+            skin = BVHTree.FromPolygons(_posed(person.body)[:13380].tolist(), wardrobe._faces()[0].tolist())
+            away = max(skin.find_nearest(Vector(point))[3] for point in _posed(worn.obj)[:len(worn.sleeve)][worn.sleeve])
+            assert away < .08, f"the sleeve of a {name} hangs {away * 100:.0f} cm off the arm ({kind})"
+
+
+def collar_with_arms_up() -> None:
+    """Under a jacket or coat the shirt collar keeps its edge and stays inside the outer collar while both arms move."""
+    for name in ("jacket", "coat"):
+        person = people.person("hugo")
+        clothes = wardrobe.dress(person, ["shirtfront_tie", "trousers", name])
+        shirt, coat = clothes["shirtfront_tie"], clothes[name]
+        tri, seen = shirt.tri[shirt.shell:], ~_covered(shirt.obj)
+        edge = np.unique(np.sort(np.concatenate((tri[:, :2], tri[:, 1:], tri[:, [2, 0]])), 1), axis=0)
+        edge = edge[(shirt.rest[edge, 2] > shirt.rest[:, 2].max() - .09).all(1) & seen[edge].all(1)]
+        length = np.linalg.norm(shirt.rest[edge[:, 0]] - shirt.rest[edge[:, 1]], axis=1)
+        collar = np.unique(edge)
+        for kind, (x, y, z) in {"up": (.32, -.12, .28), "ahead": (.16, -.6, -.4), "out": (.75, -.05, -.1)}.items():
+            person.reset()
+            person.stand((0, 0, 0))
+            person.arm("L", wrist=(x, y, person.height + z))
+            person.arm("R", wrist=(-x, y, person.height + z))
+            person.update()
+            points = _posed(shirt.obj)
+            grown = np.linalg.norm(points[edge[:, 0]] - points[edge[:, 1]], axis=1) - length
+            assert (grown > .004).sum() < 40, f"{(grown > .004).sum()} edges of the shirt collar are torn apart under a {name}, arms {kind}"
+            over = BVHTree.FromPolygons(_posed(coat.obj).tolist(), coat.tri.tolist())
+            under = BVHTree.FromPolygons(points.tolist(), shirt.tri[seen[shirt.tri].all(1)].tolist())
+            neck, flecks = person.point("neck01"), 0
+            for point in points[collar]:
+                out = Vector((point[0] - neck.x, point[1] - neck.y, 0)).normalized()
+                # From the front the shirt shows between the lapels.
+                if out.y < -.6:
+                    continue
+                start, way = Vector(point) + out * .15 + Vector((0, 0, .05)), -(out * .15 + Vector((0, 0, .05))).normalized()
+                shirt_at, side = under.ray_cast(start, way)[3], out.cross(Vector((0, 0, 1))) * .012
+                around = (side, -side, Vector((0, 0, .012)), Vector((0, 0, -.012)))
+                if shirt_at is not None and shirt_at < (over.ray_cast(start, way)[3] or 9) - .0003:
+                    # Coat on all four sides, and this side of the neck.
+                    coats = [over.ray_cast(start + step, way)[3] or 9 for step in around]
+                    flecks += max(coats) < shirt_at + .03 and all(
+                        at < (under.ray_cast(start + step, way)[3] or 9) for at, step in zip(coats, around, strict=True))
+            assert flecks < 3, f"{flecks} points of the shirt collar show through the collar of a {name}, arms {kind}"
+
+
+def suit_front() -> None:
+    """The shirt stays under a jacket's shoulder when an arm rises, and the tie knot fills the gap between the collar points."""
+    person = people.person("hugo")
+    clothes = wardrobe.dress(person, "suit")
+    shirt, jacket = clothes["shirtfront_tie"], clothes["jacket"]
+    # Within 20 mm of the jacket's edge the collar rises out of it.
+    edge = wardrobe._border(jacket.rest, jacket.tri[:jacket.shell])
+    seen = ~_covered(shirt.obj) & np.array([point[2] > 1.2 and edge.find(Vector(point))[2] > .02 for point in shirt.rest])
+    for raised in (False, True):
+        person.reset()
+        person.stand((0, 0, 0))
+        person.hang("L")
+        person.hang("R")
+        if raised:
+            person.arm("R", wrist=(-.12, -.42, 1.47))
+        person.update()
+        tree = BVHTree.FromPolygons(_posed(jacket.obj).tolist(), jacket.tri[:jacket.shell].tolist())
+        points = _posed(shirt.obj)
+        out = 0
+        for point in points[seen]:
+            spot, normal, _, distance = tree.find_nearest(Vector(point))
+            height = (Vector(point) - spot).dot(normal)
+            out += .0005 < height < .012 and distance**2 - height**2 < .003**2
+        assert not out, f"{out} points of the shirt show through the jacket, arm {'raised' if raised else 'down'}"
+        cloth = BVHTree.FromPolygons(points.tolist(), shirt.tri.tolist())
+        skin = BVHTree.FromObject(person.body, bpy.context.evaluated_depsgraph_get())
+        # The front of the collar, 3 to 15 mm below its upper edge.
+        front = points[(np.abs(points[:, 0]) < .02) & (points[:, 1] < person.point("neck01").y)]
+        for down in (.003, .009, .015):
+            start = Vector((0, front[:, 1].min() - .3, front[:, 2].max() - down))
+            way = Vector((0, 1, 0))
+            near, bare = cloth.ray_cast(start, way)[3], skin.ray_cast(start, way)[3]
+            assert near is not None and (bare is None or near < bare), f"the throat shows between the collar points, {down * 1000:.0f} mm down"
+
+
+def cheap_layers() -> None:
+    """Shorts stay under the shirt of a background figure as well."""
+    person = people.person("bruno", far=True)
+    clothes = wardrobe.dress(person, ["camp", "shorts"], cheap=True)
+    shirt, shorts = clothes["camp"], clothes["shorts"]
+    pose(person, "stand")
+    tree = BVHTree.FromPolygons(_posed(shirt.obj).tolist(), shirt.tri[:shirt.shell].tolist())
+    out = 0
+    for point in _posed(shorts.obj)[~_covered(shorts.obj)]:
+        spot, normal, _, distance = tree.find_nearest(Vector(point))
+        height = (Vector(point) - spot).dot(normal)
+        out += .0005 < height < .03 and distance**2 - height**2 < .003**2
+    assert out < 20, f"{out} points of the shorts show through a cheap shirt"
+
+
 def skirt_seated() -> None:
     """Between the knees of someone who sits in a skirt one sees a dark slip, not into the blouse."""
     person = people.person("ruth")
@@ -295,6 +400,10 @@ def main() -> None:
     tuck_and_hem()
     layers()
     jacket_front()
+    sleeves_on_arms()
+    suit_front()
+    collar_with_arms_up()
+    cheap_layers()
     skirt_seated()
     coat_covers()
     arms_stay()
