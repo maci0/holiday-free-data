@@ -125,6 +125,7 @@ _FRONTS = ("shirtfront", "shirtfront_tie")  # Always inside the waistband.
 _BOTTOMS = ("trousers", "chinos", "slacks", "shorts", "swimshorts", "skirt")
 _BELTED = ("trousers", "chinos")
 _TAILORED = ("jacket", "coat", "overcoat")
+_LONG = ("coat", "overcoat")
 _TIGHT = ("onepiece", "rashvest", "shorty")
 # Where each simulated arm pose sits: upper arm direction on the torso (x outward) and elbow bend in radians.
 _ARMS = {"hang": ((.16, -.02, -1.), .25), "elbow": ((.20, -.22, -1.), 1.85), "face": ((.14, -.62, -.78), 2.2),
@@ -379,15 +380,19 @@ def _lift(rest: Array, folds: dict[str, Array], tri: Array, count: int, sleeve: 
 
 
 def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
-    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, under knitwear 3 mm, trousers by 5 mm.
+    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, under knitwear 3 mm, trousers by 5 mm
+    and by 8 mm in the deep folds of a long coat.
 
     What the outer garment hides takes over its weights and folds first, so both move as one. Trousers keep the
-    legs' motion near a coat's hem and lose it over the next 12 cm. Nothing is pressed into the skin. Returns the
-    points too far under the outer garment to be seen.
+    legs' motion near a jacket's hem and lose it over the next 12 cm. The hem of a long coat hangs at the knee, and
+    a knee that kept its motion up to there would come through the cloth in a stride: they keep it only beside the
+    slit, which opens over the leg. Nothing is pressed into the skin. Returns the points too far under the outer
+    garment to be seen.
     """
     tri = over.tri[:over.shell]
     legs = below.name in _BOTTOMS
-    gap = .005 if legs else .003 if over.name == "waistcoat" else .0015
+    long = legs and over.name in _LONG
+    gap = .008 if long else .005 if legs else .003 if over.name == "waistcoat" else .0015
 
     def under(points: Array, cloth: Array) -> Iterator[tuple[int, Vector, Vector, int, float]]:
         """Points beneath the outer cloth: their number, the nearest spot, its normal and face, and the height above it."""
@@ -428,7 +433,7 @@ def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
         for i in range(size):
             cloth.insert(over.rest[i], i)
         cloth.balance()
-        if legs:
+        if legs and not long:
             found = {i: (near, float(_smooth(np.array(depth), .02, .12))) for i, (near, depth) in found.items()}
         else:
             # Outside the edge the hold lets go over 5 cm, or an armhole would cut into the shirt when the arm lifts.
@@ -438,6 +443,10 @@ def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
                     _, near, away = cloth.find(point)
                     if away < .05:
                         found[i] = near, float(1 - _smooth(np.array(away), .004, .05))
+        if long:
+            slit = _slit(over)
+            found = {i: (near, hold * float(_smooth(np.array(slit.find(below.rest[i])[2]), .02, .12)))
+                     for i, (near, hold) in found.items()}
         if found:
             mine, share = np.array(list(found)), np.array([hold for _, hold in found.values()])
             # Each point moves like the mean of six: following a single one, neighbours part and a collar frays.
@@ -511,8 +520,15 @@ def _hide(obj: bpy.types.Object, points: Iterable[int]) -> None:
     obj.modifiers.move(len(obj.modifiers) - 1, 0)
 
 
-def _border(points: Array, tri: Array) -> KDTree:
-    """The open edges of a cloth: hems, neck and front. Panels that meet at a seam have separate points at the same place."""
+def _slit(coat: Garment) -> KDTree:
+    """The open edges of a long coat without its hem."""
+    tri = coat.tri[:coat.shell]
+    return _border(coat.rest, tri, float(coat.rest[tri, 2].min()) + .05)
+
+
+def _border(points: Array, tri: Array, above: float = -1.) -> KDTree:
+    """The open edges of a cloth above a height: hems, neck and front. Panels that meet at a seam have separate points
+    at the same place."""
     spots, joined = np.unique(np.round(points * 1e5).astype(np.int64), axis=0, return_inverse=True)[:2]
     corner = joined.ravel()[tri]
     edges = np.sort(np.concatenate((corner[:, :2], corner[:, 1:], corner[:, [2, 0]])), 1)
@@ -528,7 +544,7 @@ def _border(points: Array, tri: Array) -> KDTree:
             break
         label = lower
     rim = np.unique(pairs)
-    rim = rim[np.bincount(label[rim])[label[rim]] > 12]
+    rim = rim[(np.bincount(label[rim])[label[rim]] > 12) & (spots[rim, 2] > above * 1e5)]
     tree = KDTree(len(rim))
     for i in rim:
         tree.insert(Vector(spots[i] / 1e5), int(i))
