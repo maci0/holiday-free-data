@@ -39,8 +39,19 @@ def straddled(name: str) -> tuple[int, list[int]]:
     def jump(a: tuple[Vector, Vector], b: tuple[Vector, Vector]) -> bool:
         return (a[0] - b[0]).length > .25 or a[1].angle(b[1]) > .12
 
-    views = [view(frame) for frame in range(steps + 1)]
-    cuts = [frame for frame in range(steps) if jump(views[frame], views[frame + 1])]
+    def search(first: int, last: int, a: tuple[Vector, Vector], b: tuple[Vector, Vector]) -> list[int]:
+        """Frames after which the view jumps. Halves a span only while its two ends differ, as posing every frame is slow."""
+        if not jump(a, b):
+            return []
+        if last - first == 1:
+            return [first]
+        middle = (first + last) // 2
+        half = view(middle)
+        return search(first, middle, a, half) + search(middle, last, half, b)
+
+    stops = [*range(0, steps, 12), steps]
+    views = [view(frame) for frame in stops]
+    cuts = [cut for k in range(len(stops) - 1) for cut in search(stops[k], stops[k + 1], views[k], views[k + 1])]
     near = sorted({frame for cut in cuts for frame in (cut, cut + 1)})
     return len(cuts), [frame for frame in near if jump(view(frame - HALF), view(frame + HALF))]
 
