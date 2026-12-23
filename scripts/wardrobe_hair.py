@@ -57,16 +57,18 @@ def _stack(right: Array | float, back: Array | float, up: Array | float, like: A
 
 def _sides(phi: Array, zn: Array, top: float, side: float, nape: float) -> Array:
     """Taper from the crown through the sides to short sideburns and the nape."""
-    length = side + (top - side) * step(zn, .66, .86)
-    length = length * (.16 + .84 * step(zn, .36, .70))
-    return length + (nape - length) * step(phi, 125, 160) * step(-zn, -.55, -.2)
+    length = side + (top - side) * step(zn, .60, .90)
+    length = length * (.22 + .78 * step(zn, .28, .64))
+    return length + (nape - length) * step(phi, 125, 160) * step(-zn, -.48, -.14)
 
 
 def _parted(phi: Array, zn: Array, x: Array) -> Array:
-    over = step(zn, .74, .9)
-    # Strands on the parting run back along it and close it; only those beside it fall to the sides.
-    away = np.clip((x - .034) / .014, -1, 1)
-    return _stack(away * (.25 + over), .55 - .1 * over + .9 * over * (1 - np.abs(away)), -.85 + .55 * over, phi)
+    over = step(zn, .70, .88)
+    front = step(-phi, -80, -40)
+    # A narrow parting: beside it everything falls to its own side. At the front the hair rises before it falls.
+    away = np.clip((x - .034) / .004, -1, 1) * step(-phi, -150, -105)
+    return _stack(away * (.20 + .9 * over), .85 - .1 * over + .5 * over * (1 - np.abs(away)),
+                  -.62 + .50 * over + .35 * over * front, phi)
 
 
 def _back(phi: Array, zn: Array, x: Array) -> Array:
@@ -87,12 +89,13 @@ def _down(phi: Array, zn: Array, x: Array) -> Array:
 
 
 def _crown(phi: Array, zn: Array, x: Array) -> Array:
-    return _stack(.35 * np.sin(phi * .11 + x * 60), -.35 + .5 * np.cos(x * 45), -.45 * (1 - step(zn, .7, .95)), phi)
+    # Always a little to one side: where strands part both ways the scalp shows.
+    return _stack(.20 + .17 * np.sin(phi * .11 - x * 60 + .6), -.35 + .5 * np.cos(x * 45), -.45 * (1 - step(zn, .7, .95)), phi)
 
 
 STYLES: dict[str, Style] = {
-    "side_part": Style(lambda p, z, x: _sides(p, z, .072, .024, .011), _parted, .42, .012, .35, .45, .0016, part=.034),
-    "swept": Style(lambda p, z, x: _sides(p, z, .085, .034, .018), _back, .40, .013, .25, .5, .0016),
+    "side_part": Style(lambda p, z, x: _sides(p, z, .072, .024, .011), _parted, .50, .017, .35, .45, .0018, part=.034),
+    "swept": Style(lambda p, z, x: _sides(p, z, .085, .034, .018), _back, .46, .017, .25, .5, .0018),
     "crew": Style(lambda p, z, x: _sides(p, z, .017, .006, .004), _back, 1.3, .010, .05, .15, .0008, points=5),
     "buzz": Style(lambda p, z, x: _sides(p, z, .005, .003, .002), _back, 1.6, .004, .0, .0, .0003, points=3),
     "messy": Style(lambda p, z, x: _sides(p, z, .062, .030, .020), _crown, .55, .018, .3, .7, .004, (.004, .045)),
@@ -297,7 +300,8 @@ def _children(roots: dict[str, Array], guide_roots: dict[str, Array], outer: Arr
     lock = guides[index[:, 0]][:, :1] + near
     pull = style.clump * share**1.4 * rng.uniform(.3, 1.2, number)[:, None]
     path += (lock - path) * np.clip(pull, 0, .93)[..., None]
-    cut = rng.uniform(.80, 1.03, number)[:, None, None]
+    # Uneven ends, or the hair stops at one line like a bowl.
+    cut = rng.uniform(.80 if style.female else .55, 1.05, number)[:, None, None]
     path = path[:, :1] + (path - path[:, :1]) * cut
     size, pitch = style.wave
     along = np.linalg.norm(np.diff(path, axis=1), axis=2).cumsum(1)
@@ -398,7 +402,7 @@ def hair(person, style: str = "side_part", colour: str | tuple[float, float, flo
     if look.tail or style == "bun":
         path = _gathered(path, base, look, style == "bun", rng)
     taper = np.linspace(0, 1, path.shape[1])
-    radius = (1 - .75 * taper**2.5) * rng.uniform(.75, 1.2, len(path))[:, None] * (.00012 if cheap else .000052)
+    radius = (1 - .75 * taper**2.5) * rng.uniform(.75, 1.2, len(path))[:, None] * (.00012 if cheap else .000060)
     # Fine hairs at the edge let the hair fade into the skin.
     edge = step(roots["zn"] - hairline(roots["phi"], look.female), -.01, .06)
     radius[:len(edge)] *= (.5 + .5 * edge)[:, None]
