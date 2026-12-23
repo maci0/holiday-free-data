@@ -59,7 +59,7 @@ class Racer:
     """A sailor with a board and rig on one course, and the wake and spray they make."""
 
     def __init__(self, name: str, colors: tuple[str, str], course: Course, *, style: tuple[str, str], suit: str,
-                 seed: int, spray: float = 6000., near: bool = True) -> None:
+                 seed: int, spray: float = 4500., near: bool = True) -> None:
         self.course, self.seed = course, seed
         self.board = sailboard(colors)
         self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
@@ -67,7 +67,7 @@ class Racer:
         if near:
             harness(self.sailor, trim=suit)
         # Full hair is up to 830,000 points and half a gigabyte, for heads of forty pixels.
-        hair(self.sailor, *style, cheap=not near, strands=.4 if near else 1.)
+        hair(self.sailor, *style, cheap=not near, strands=.3 if near else .7)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
                            name=f"Spray {name}")
@@ -314,7 +314,7 @@ class Jetty:
                 ("arlo", -.85, end + 4.2, {"camp": "#a83f45", "shorts": "#cfc7b2"}, ("swept", "sandy")))):
             fan = people.person(name, label=f"Fan {i} {name}", far=True)
             dress(fan, list(colours), colours={**colours}, cheap=True)
-            hair(fan, *style, cheap=True, strands=.4)
+            hair(fan, *style, cheap=True, strands=.2)
             for part in fan.rig.children_recursive:
                 part.cycles.use_motion_blur = False
             self.crowd.append((fan, Vector((x + dx, y, deck)), i))
@@ -425,7 +425,7 @@ def _championship() -> Callable[[float], None]:
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
-                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=540, rows=640, effects=[surf, *(racer.wake for racer in racers)])
+                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=540, rows=520, effects=[surf, *(racer.wake for racer in racers)])
     # Waves move four pixels at most while the shutter is open, and their blur costs 200 MB.
     sea.object.cycles.use_motion_blur = False
     _launch(racers, sea, seconds)
@@ -542,7 +542,10 @@ def setup(name: str) -> Callable[[float], None]:
     lens()
     # Bright sun closes the shutter early. At half a frame the water and the forest smear behind the riders.
     budget(shutter=.3)
-    bpy.context.scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
+    scene = bpy.context.scene
+    scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
+    # Nearly everything moves, so data kept from the last frame is of little use, and it grew by 140 MB in three frames.
+    scene.render.use_persistent_data = False
     # Both sample counts keep a frame 1152 pixels wide under three minutes on four cores.
     if name == "surfwm":
         budget(samples=28)
