@@ -29,7 +29,7 @@ SETS = {
     "jobsite": ("saufbier",),
     "pageant": ("miss",),
     "fortune": ("abgeld",),
-    "corridor": ("spreng", "tuschel"),
+    "intrigue": ("spreng", "tuschel"),
     "stench": ("stink",),
     "regatta": ("absurfer", "surfwm"),
     "camp": ("abcamper",),
