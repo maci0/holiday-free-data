@@ -862,16 +862,16 @@ def abende(seconds: float) -> Pose:
         # The tail comes up with speed, and the nose is raised again to leave the sand.
         level = ease(t, 1.9, 3.6)
         pitch = rest * (1 - level) + (-.012 - .085 * ease(t, lift_off - .7, lift_off + .35)) * level
-        if rise < .02:
-            bump = .012 * wander(t, 3., 3.2) * min(1., run / 15)
-            where = ground(plane, strand, px, py, pitch + .3 * bump, h)
-            at = where.translation
-        else:
-            air = ease(rise, .02, 3.)
-            pitch += (-(nose + .055) - pitch) * air
-            base = float(strand.height(px, py)) if py > -14 else 0.
-            at = Vector((px, py, base + plane.height(pitch) + rise + .10 * wander(t, 6., .8) * air))
-            put(plane, at, h, -pitch, tilt + .035 * wander(t, 2., .8) * air)
+        bump = .012 * wander(t, 3., 3.2) * min(1., run / 15)
+        air = ease(rise, .02, 3.)
+        pitch += .3 * bump * (1 - air) + (-(nose + .055) - pitch) * air
+        where = ground(plane, strand, px, py, pitch, h)
+        at = where.translation
+        if rise >= .02:
+            # It climbs from where it stood, then follows the beach down to the sea and not to its bed.
+            sand = at.z - plane.height(pitch)
+            at = Vector((px, py, .3 * float(np.logaddexp(0, sand / .3)) + plane.height(pitch) + rise - .02 + .10 * wander(t, 6., .8) * air))
+            put(plane, at, h, -pitch, where.to_euler().x * (1 - air) + tilt + .035 * wander(t, 2., .8) * air)
         rpm = 700 + 1450 * ease(t, .15, 1.5)
         spun = 700 * t + 1450 * (0 if t < .15 else (min(t, 1.5) - .15) * ease(t, .15, 1.5) * .5 + max(0., t - 1.5))
         change = (read(bank, t + .1) - read(bank, t - .1)) / .2
