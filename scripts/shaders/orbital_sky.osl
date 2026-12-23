@@ -272,10 +272,14 @@ shader orbital_sky(
 
     if (seen) {
         if (Airglow > 0 && b < 0) {
-            /* Oxygen emits green light in a layer about eight kilometres deep near 95 km. */
-            float shell = EARTH + 95, gap = shell * shell - low2;
-            float path = 8 * shell / sqrt(max(gap, 60000)) * smoothstep(-60000, 60000, gap);
-            light += Airglow * path * color(.20, .62, .16) * (ground ? 1 : 2) * 0.01 * (ground ? through : color(1));
+            /* Oxygen emits green light in a layer about eight kilometres deep near 95 km. The line of sight
+               crosses it once above the ground and twice past the limb, where the air dims the far crossing. */
+            float path = 0;
+            for (int k = 1; k < 4; k++) {
+                float outer = EARTH + 95 + 2.6 * k, inner = EARTH + 95 - 2.6 * k;
+                path += (sqrt(max(0, outer * outer - low2)) - sqrt(max(0, inner * inner - low2))) / (1.95 * k);
+            }
+            light += Airglow * path * 0.01 * color(.20, .62, .16) * (ground ? through : 1 + through);
         }
         if (!ground) {
             if (Stars > 0) {
