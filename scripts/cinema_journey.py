@@ -86,6 +86,7 @@ class Aviator:
         clothes = wardrobe.dress(self.body, ("shirtfront", "trousers", "flying"), {"trousers": khaki}, fabrics={"trousers": "twill"},
                                  cheap=not near)
         self._trim(clothes["shirtfront"].obj)
+        self._cuffs(clothes["flying"])
         wardrobe.beard(self.body, "moustache", "grey")
         wardrobe.headgear(self.body, "helmet_goggles")
         wardrobe.shoes(self.body, "boots", "#3a2114")
@@ -106,6 +107,33 @@ class Aviator:
         mask = shirt.modifiers.new("Seen", "MASK")
         mask.vertex_group = group.name
         shirt.modifiers.move(len(shirt.modifiers) - 1, 0)
+
+    def _cuffs(self, jacket: wardrobe.Garment) -> None:
+        """Hold the knitted cuffs at the wrists. The simulated folds let a bent arm draw the sleeve up to the elbow."""
+        bones = self.body.rig.data.bones
+        rest = np.empty(len(jacket.obj.data.vertices) * 3, np.float32)
+        jacket.obj.data.vertices.foreach_get("co", rest)
+        rest = rest.reshape(-1, 3)
+        for side in "LR":
+            shoulder, elbow, wrist = (np.array(bones[f"{name}.{side}"].head_local) for name in ("upperarm01", "lowerarm01", "wrist"))
+            sleeve = rest[:, 0] * np.sign(wrist[0]) > abs(shoulder[0]) + .04
+            upper, fore = elbow - shoulder, wrist - elbow
+            reach = float(np.linalg.norm(fore))
+            down = np.clip((rest - elbow) @ fore / reach**2, 0, 1)
+            above = np.clip((rest - shoulder) @ upper / float(upper @ upper), 0, 1)
+            # The whole length of the sleeve hangs from its cuff, so the hold fades out toward the shoulder.
+            hold = sleeve * np.maximum(above * .8, np.clip(down * 5, 0, 1))
+            hug = sleeve * .7 * np.clip(down * 3 - 2, 0, 1)
+            along = np.where(down[:, None] > 0, fore / reach, upper / np.linalg.norm(upper))
+            for label, key in jacket.keys.items():
+                if not label.endswith(f".{side}"):
+                    continue
+                points = np.empty(rest.size, np.float32)
+                key.data.foreach_get("co", points)
+                move = points.reshape(-1, 3) - rest
+                move -= along * ((move * along).sum(1) * hold)[:, None]
+                move *= 1 - hug[:, None]
+                key.data.foreach_set("co", (rest + move).astype(np.float32).ravel())
 
     def sit(self, t: float, *, look: tuple[float, float] = (0., 0.), raised: float = 0., wave: float = 0., hello: float = 0.,
             at: Vector | None = None, bow: float = 0., **face: float) -> None:
@@ -403,9 +431,9 @@ class Strand:
         self.reach = reach
         bounds = (reach[0], -110., reach[1], 12.)
         self.surf = shore.Surf(self.depth, bounds, height=.5, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
-        self.sand = shore.Sand(self.marked, self.surf, columns=860, rows=720, far=460.)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
                                   effects=[self.surf], visibility=HAZE) if water else None
+        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=720, far=460.)
         self.plants = self._plant(seed)
         self.hut = place(buildings.bungalow(seed=4, roof="thatch"), (9.5, 18.5, float(self.height(9.5, 18.5)) + .02), radians(-7))
 
@@ -426,9 +454,9 @@ class Strand:
     def depth(self, x: Any, y: Any) -> Any:
         return -self.height(x, y)
 
-    def marked(self, x: Any, y: Any) -> Any:
-        """The same sand with wheel ruts and footprints pressed into it."""
-        z = self.height(x, y)
+    def marks(self, x: Any, y: Any) -> Any:
+        """Depth of the wheel ruts and footprints pressed into the sand."""
+        z = np.zeros_like(x)
         for line, half, start, end in self.wheels:
             across = (y - line - .03 * np.sin(x * .8 + line)) / half
             along = np.clip((x - start) / .5, 0, 1) * np.clip((end - x) / .12, 0, 1)
@@ -473,9 +501,9 @@ class Strand:
 
     def pose(self, t: float) -> None:
         self.plants.sway(t)
-        self.sand.pose(t)
         if self.sea is not None:
             self.sea.pose(t)
+        self.sand.pose(t)
 
 
 def ground(plane: craft.Monoplane, strand: Strand, x: float, y: float, pitch: float, heading: float = 0., lift: float = 0.) -> Matrix:
