@@ -267,8 +267,8 @@ def councillors() -> Any:
         """The captain rises, plants the flag, turns to the camera and throws his cap."""
         captain.reset()
         rise, press = ease(1.95, 3.3, t), pulse(1.6, 2.2, 2.7, 3.3, t)
-        reach = pulse(3.75, 4.75, 5.35, 6.1, t)
-        if t < 5.95:
+        reach = pulse(3.75, 4.75, 5.2, 5.85, t)
+        if t < 5.85:
             now = stand
             hip = home(0, 0, .535).lerp(stand(0, 0, captain.stature - .012 + captain.sole), rise)
             hip += home.way(0, .07 * sin(pi * rise), 0) - home.way(0, .13 * reach, .035 * reach)
@@ -276,14 +276,18 @@ def councillors() -> Any:
             for side, sign in (("L", 1), ("R", -1)):
                 captain.foot(side, stand(sign * (.105 - .02 * rise), 0, 0), home.heading + sign * .13, pitch=.16 * press * (1 - rise))
             captain.spine(bend=.13 * (1 - rise) + .20 * press + .30 * reach)
+            for side in "LR":
+                captain.hang(side, swing=.03, out=.09, bend=.24)
         else:
-            now = turn_out.pose(t, shift=.6 * drift(t, 1.))
+            now = turn_out.pose(t, shift=.6 * drift(t, 1.) * ease(6.2, 7.6, t))
         spring = pulse(7.4, 7.8, 13.2, 14.6, t)
         idle(captain, t, 1., people.blinks)
-        victory = pulse(7.0, 7.9, 15., 16., t)
+        victory = pulse(6.95, 7.95, 15., 16., t)
         beat = sin(t * 8.8)
         captain.spine(bend=-.10 * victory + .02 * beat * spring, side=.03 * sin(t * 4.4) * spring)
         captain.shrug(.45 * victory)
+        # The arms rise in a wide arc, clear of the shoulders.
+        wide = 4 * (1 - victory)
 
         # The flag stays in his right hand until it stands on the relief.
         rest, high = home(-.27, .47, TOP + .002), home(-.20, .60, TOP + .42)
@@ -293,13 +297,13 @@ def councillors() -> Any:
         tilt = Matrix.Rotation(home.heading + pi / 2 + .35, 3, "Z") @ Matrix.Rotation(.10 * sin(t * 2.) * pulse(-1, 0, 3.4, 4.0, t) + ring * .5, 3, "X")
         tilt = tilt @ Matrix.Rotation(-.14 * pulse(2.4, 3., 4.1, 4.8, t), 3, "Y")
         gold.pose(foot, tilt, t)
-        held = 1 - ease(5.35, 5.75, t)
+        held = 1 - ease(5.32, 6.1, t)
         pole = tilt @ Vector((0, 0, 1))
         captain.grip("R", foot + pole * .105, axis=pole, radius=.006, palm=home.way(.95, .25, 0), elbow=home(-.6, .05, .85), blend=1.)
         captain.hand("R", "pinch", .55)
         captain.arm("R", now(-.24, .10, .93), palm=now.way(1, 0, 0), fingers=now.way(0, .15, -1), blend=1 - held)
         captain.hand("R", "relaxed", 1 - held)
-        captain.arm("R", now(-.40, .02 + .03 * beat, 2.02 + .035 * beat), palm=now.way(.5, 1, 0), fingers=now.way(.10, .10, 1), elbow=now(-.75, 0, 1.5), blend=victory)
+        captain.arm("R", now(-.40, .02 + .03 * beat, 2.02 + .035 * beat) + now.way(-.18, .16, 0) * wide, palm=now.way(.5, 1, 0), fingers=now.way(.10, .10, 1), elbow=now(-.75, 0, 1.5), blend=victory)
         captain.hand("R", "open", victory, spread=.3)
 
         # The left hand steadies him on the table edge.
@@ -307,7 +311,7 @@ def councillors() -> Any:
         # On its way off the table the hand clears the edge first.
         rest_hand(captain, "L", home(.25, .43 - .10 * ease(5.1, 5.6, t), 0), TOP + .20 * ease(4.95, 5.35, t), home.way(-.1, 0, -1), home.way(-.6, 1, 0),
                   elbow=home(.6, -.1, 1.1), blend=max(support, 1 - rise))
-        captain.arm("L", now(.40, .02 - .03 * beat, 2.02 - .035 * beat), palm=now.way(-.5, 1, 0), fingers=now.way(-.10, .10, 1), elbow=now(.75, 0, 1.5), blend=victory)
+        captain.arm("L", now(.40, .02 - .03 * beat, 2.02 - .035 * beat) + now.way(.18, .16, 0) * wide, palm=now.way(-.5, 1, 0), fingers=now.way(-.10, .10, 1), elbow=now(.75, 0, 1.5), blend=victory)
         captain.hand("L", "open", victory, spread=.3)
         down = pulse(1.6, 2.3, 5.6, 6.3, t)
         lens_at = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((-.3, -4.4, 1.6))
@@ -320,11 +324,11 @@ def councillors() -> Any:
         worn = captain.matrix("head") @ seat_cap
         brim = worn @ Vector((-.100, -.035, -.012))
         lift = pulse(8.95, 9.55, 9.72, 10.15, t)
-        cap_eye = pulse(10.25, 10.4, 11.05, 11.6, t)
+        cap_eye = pulse(9.95, 10.42, 11.05, 11.7, t)
         captain.arm("R", brim + now.way(-.075, -.035, -.045), palm=now.way(.55, .2, -.55), fingers=now.way(.75, .35, .55), elbow=now(-.72, .12, 1.45), blend=lift)
-        dip = -.16 * pulse(10.02, 10.17, 10.19, 10.32, t) + .10 * bump(10.34, .07, t) - .09 * bump(11.14, .10, t)
+        dip = -.18 * pulse(9.90, 10.16, 10.18, 10.33, t) + .10 * bump(10.37, .11, t) - .09 * bump(11.14, .10, t)
         wag = .10 * sin((t - 11.3) * 5.6) * ease(11.3, 11.7, t)
-        carry = ease(9.75, 10.1, t)
+        carry = ease(9.62, 10.12, t)
         captain.arm("R", now(-.37 + wag, .10, 2.00 + dip + .02 * beat * (t > 11.4)), palm=now.way(.5, .5, .6), fingers=now.way(.18 + wag, .30, 1), elbow=now(-.75, 0, 1.5), blend=carry)
         captain.hand("R", "pinch", max(lift, carry * (1 - .8 * pulse(10.27, 10.33, 10.92, 11.05, t))))
         flying = 0. if t < throw else min(1., (t - throw) / (catch - throw))
@@ -378,7 +382,7 @@ def councillors() -> Any:
             if who is olga:
                 # Before the vote she murmurs something to her neighbour.
                 aside = pulse(-1., -.2, 1.3, 1.9, t)
-                gaze = gaze.lerp(emeka.point("head", (0, -.05, .05)) if t < 2 else gaze, aside)
+                gaze = gaze.lerp(seats[2](0, .10, 1.24), aside)
                 who.say("he has no chance at all", t, start=.25, pace=17.)
                 who.spine(side=-.16 * aside)
                 clap(who, seat, t, ease(6.45, 7.0, t), rate=3.6, phase=.3, tall=1.10, ahead=.30)

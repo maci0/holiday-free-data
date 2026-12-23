@@ -361,14 +361,15 @@ def abhurry() -> Any:
     presenter = anchor(display)
 
     # Key from camera left through a large frame, a weaker cool fill, a hard rim, and coloured wash on the panels.
-    spotlight("Key softbox", (-1.5, -2.3, 3.0), (1.0, .95, 1.35), 150., 1.1, (1., .87, .74))
+    # The key hangs above the line on which the monitor glass would mirror it to the camera.
+    spotlight("Key softbox", (-1.5, -2.2, 3.7), (1.0, .95, 1.35), 185., 1.1, (1., .87, .74))
     spotlight("Fill softbox", (2.9, -2.6, 2.4), (.9, .95, 1.2), 42., 1.6, (.78, .86, 1.))
     spotlight("Hair light", (2.1, 2.45, 3.1), (1.0, .95, 1.6), 70., .28, (.86, .90, 1.))
-    for x in (-3., -1., 1., 3.):
-        spotlight("Panel wash", (x, 2.52, .22), (x, 2.82, 1.7), 9., .20, (.55, .32, 1.))
+    for x in (-2., 0., 2., 4.):
+        spotlight("Panel wash", (x, 2.48, .22), (x, 2.82, 1.5), 20., .20, (.55, .32, 1.))
     spotlight("Fascia wash", (0., 1.6, 3.7), (0., 2.7, 2.8), 26., .9, (.80, .78, 1.))
 
-    cam = camera(34.6, fstop=2.8)
+    cam = camera(46., fstop=4.)
 
     def pose(q: float) -> None:
         push = ease(-.1, 1.1, q)

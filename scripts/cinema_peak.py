@@ -111,7 +111,7 @@ def crag() -> Any:
     mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
     mask = mesh.attributes.new("hollow", "FLOAT", "POINT")
     mask.data.foreach_set("value", _smooth(hollow, 1).astype(np.float32).ravel())
-    mesh.materials.append(tuff("Crag lava", (.60, .55, .52), soil=False))
+    mesh.materials.append(tuff("Crag lava", (.60, .55, .52), soil=False, lichen=.4))
     mesh.update(calc_edges=True)
     obj: Any = bpy.data.objects.new("Lava crag", mesh)
     scene: Any = bpy.context.scene

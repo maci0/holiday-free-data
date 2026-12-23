@@ -154,7 +154,7 @@ def visitors() -> Any:
         guide.arm("R", now(-.44, .30, 1.02), palm=now.way(-.1, .4, .9), fingers=now.way(-.7, .7, .1), blend=bow)
         guide.hand("L", "open", bow)
         guide.spine(bend=.16 * pulse(12.0, 12.7, 13.0, 13.9, t), twist=-.30 * bow)
-        crowd = green.point("head") if t > 10 or t < 3.3 else middle
+        crowd = walks["green"].where(t)(0, .03, 1.60).lerp(middle, pulse(3.0, 3.8, 9.6, 10.4, t))
         guide.look(crowd, head=.75)
         guide.face(smile=.55 + .3 * bow, brow_up=.35 * present)
         guide.say("voila, le parc des moai", t, start=3.9, pace=9.)
@@ -171,7 +171,7 @@ def visitors() -> Any:
         tall.arm("R", now(-.10, .19, 1.76), palm=now.way(0, .25, -1), fingers=now.way(1, .25, 0), elbow=now(-.6, .25, 1.45), blend=shade)
         tall.hand("R", "flat", shade)
         clap(tall, now, t, applause, rate=3.15, phase=.2, up=.72)
-        tall.look(middle.lerp(green.point("head"), share), head=.72)
+        tall.look(middle.lerp(walks["green"].where(t)(0, .03, 1.60), share), head=.72)
         tall.spine(bend=-.10 * (1 - applause) * ease(2.6, 4., t), twist=-.12 * point - .2 * share)
         tall.face(smile=.45 + .4 * share, jaw=.16 * pulse(3.1, 3.6, 4.6, 5.2, t), brow_up=.6 * pulse(3., 3.5, 5.4, 6.2, t))
         tall.update()

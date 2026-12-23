@@ -89,6 +89,11 @@ class Steps:
         at.z = self.ground(at.x, at.y)
         return at, between(self.start.heading, self.end.heading, progress)
 
+    def where(self, t: float) -> Mark:
+        """Where the person stands at time t, for the gaze of someone who is posed first."""
+        at, heading = self._spot(self._progress(t))
+        return Mark(at.x, at.y, at.z, heading)
+
     def pose(self, t: float, shift: float = 0., arms: float = 1.) -> Mark:
         """Stand or step at time t. `shift` moves the weight to the own left once both feet are down."""
         p = self._progress(t)
