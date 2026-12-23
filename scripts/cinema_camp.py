@@ -174,7 +174,7 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
             who.look((.4, -3, 1.3), head=.7)
             who.update()
             figures.append(people.freeze(who, f"camper {name} {'sitting' if seated else 'standing'}"))
-            _thin(figures[-1], .4)
+            _thin(figures[-1], .3)
         who.remove()
     # Steps of three visit every figure before one repeats.
     order = [figures[3*k % len(figures)] for k in range(len(figures))]
@@ -197,13 +197,13 @@ def abcamper() -> Pose:
     scene.cycles.debug_use_compact_bvh = True
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
-                   depth=lambda x, y: -height(x, y), effects=[surf], rows=760, columns=720, reach=900)
+                   depth=lambda x, y: -height(x, y), effects=[surf], rows=620, columns=600, reach=900)
     # Under the grass the sand lies lower, but only from the middle of the seam on, and its lumps flatten before
     # the seam, or the soil would end in a step.
     def lumpy(x: Array, y: Array) -> Array:
         return (.018*grain(x, y, 1.6, 5)+.010*grain(x, y, .45, 4))*np.clip((7.2-inland(x, y))/3.5, 0, 1)
 
-    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy, columns=560, rows=520)
+    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy, columns=500, rows=460)
 
     garden = Garden(seed=21, wind=4., heading=radians(35))
     _grass_cover(garden)
@@ -304,9 +304,9 @@ def abcamper() -> Pose:
         garden.rock(("boulder", "slab", "crag")[k % 3], at(x, y, -.2), rng.uniform(2.2, 5.4), sink=.22)
     garden.litter((px, py-3.4), (7, 5), leaves=.5, shells=0., stones=.3)
 
-    leon = people.person("leon", eyes="blue", brow="soft", hair=(.16, .055, .018), pupil=.0015)
+    leon = people.person("leon", detail=1, eyes="blue", brow="soft", hair=(.16, .055, .018), pupil=.0015)
     dress(leon, "swim", colours={"swimshorts": {"main": "#c2a02f", "second": "#e8dfc4"}})
-    hair(leon, "messy", "auburn", cheap=True, strands=3.)
+    hair(leon, "messy", "auburn", cheap=True, strands=2.4)
     passers = []
     walkers: tuple[tuple[str, list[str], dict[str, Any], str, str, float, float, int], ...] = (
         ("kenji", ["tee", "shorts"], {"tee": "#a8402f", "shorts": "#c3b48e"}, "crew", "black", 3.0, .95, 1),
@@ -397,7 +397,7 @@ def abcamper() -> Pose:
         look.aim(cam, target+away*distance+drift, target, focus=face if travel < .3 else None, focal=40-6*travel)
         cam.data.dof.aperture_fstop = 4.5+6*travel
         # The camera starts in the shade of trees and ends over bright sand.
-        look.grade(.36-.51*travel)
+        look.grade(.81-.96*travel)
         act(q)
         garden.sway(q*seconds)
         sea.pose(q*seconds)
