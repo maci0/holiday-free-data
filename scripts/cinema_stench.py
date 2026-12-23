@@ -196,7 +196,8 @@ def setup(name: str) -> Callable[[float], None]:
         return lambda d: (*a.lerp(b, d / (b - a).length), heading)
 
     stance = people.stance((*start, 0), away)
-    plan = [*people.march(line(start, mat, away), WALK, (mat - start).length, seconds=3.5),
+    # Short steps: the recorded footfalls come every .4 s, and a long stride would push the thigh through the coat.
+    plan = [*people.march(line(start, mat, away), WALK, (mat - start).length, step=.52, seconds=3.5),
             *people.march(line(mat, back, away), 6.12, (back - mat).length, count=2, beat=.36),
             *people.pivot((*back, 0), FLEE, away, home, count=4, beat=.2),
             *people.march(line(back, clear, home), FLEE + .84, (clear - back).length, count=3, beat=.36)]
