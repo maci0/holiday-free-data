@@ -75,6 +75,8 @@ CAST: dict[str, dict] = {
                          "cheek/cheek-inner-decr": .2, "asym/asym-eye-6-l": .3, "asym/asym-mouth-2-l": .2}},
 }
 
+BROWS = {"soft": "eyebrow001", "arch": "eyebrow002", "straight": "eyebrow004", "full": "eyebrow008", "bushy": "eyebrow009"}
+
 _SYSTEM = "makehuman_system_assets_cc0/skins"
 SKINS = {
     "tan_man": f"{_SYSTEM}/middleage_caucasian_male", "fair_man": f"{_SYSTEM}/young_caucasian_male",
@@ -251,6 +253,104 @@ def fit(path: Path) -> dict:
                 "uv": np.array(uv, np.float32), "faces": np.array(faces, np.uint16), "corners": np.array(corners, np.uint16)}
 
 
+def grid(faces: np.ndarray) -> np.ndarray:
+    """Vertex indices of a rectangular patch of quads as rows and columns, longest side last."""
+    quads = [tuple(int(i) for i in face) for face in faces]
+    uses: dict[int, int] = {}
+    for quad in quads:
+        for i in quad:
+            uses[i] = uses.get(i, 0) + 1
+    first = next(q for q in quads if any(uses[i] == 1 for i in q))
+    turn = next(k for k in range(4) if uses[first[k]] == 1)
+
+    def across(edge: tuple[int, int], cell: tuple[int, ...]) -> tuple[int, ...] | None:
+        """The next cell over an edge, listed from that edge: (near a, near b, far b, far a)."""
+        for quad in quads:
+            if set(quad) != set(cell) and set(edge) <= set(quad):
+                k = quad.index(edge[0])
+                if quad[(k + 1) % 4] == edge[1]:
+                    return edge[0], edge[1], quad[(k + 2) % 4], quad[(k + 3) % 4]
+                return edge[0], edge[1], quad[(k + 2) % 4], quad[(k + 1) % 4]
+        return None
+
+    rows = []
+    down: tuple[int, ...] | None = tuple(first[(turn + k) % 4] for k in (0, 1, 2, 3))
+    while down:
+        a, b, c, d = down
+        line: tuple[int, ...] | None = down
+        top, low = [a, b], [d, c]
+        while (line := across((line[1], line[2]), line)) is not None:
+            # Reorder so that positions 1 and 2 hold the far edge again.
+            line = line[0], line[3], line[2], line[1]
+            top.append(line[1])
+            low.append(line[2])
+        rows = [*(rows or [top]), low]
+        down = across((d, c), down)
+    out = np.array(rows)
+    return out if out.shape[0] < out.shape[1] else out.T
+
+
+def lashes(base: dict) -> dict:
+    """The four lash strips, with rows running from inside the lid to the tips."""
+    points, names = upright(base["points"]), list(base["names"])
+    out = {}
+    for side in "lr":
+        centre = points[14598 if side == "l" else 14670:][:72].mean(0)
+        for part, number in (("upper", 2), ("lower", 1)):
+            label = f"helper-{side}-eyelashes-{number}"
+            patch = grid(base["faces"][[names[g] == label for g in base["face_group"]]])
+            reach = np.linalg.norm(points[patch] - centre, axis=2).mean(1)
+            patch = patch if reach[0] < reach[-1] else patch[::-1]
+            patch = patch if abs(points[patch[0, 0], 0]) < abs(points[patch[0, -1], 0]) else patch[:, ::-1]
+            out[f"lash_{part}_{side}"] = patch.astype(np.uint16)
+    return out
+
+
+def box(image: np.ndarray, radius: int) -> np.ndarray:
+    """Mean over a square window."""
+    for axis in (0, 1):
+        total = np.cumsum(np.pad(image, [(radius + 1, radius) if a == axis else (0, 0) for a in (0, 1)], mode="edge"), axis)
+        image = (np.roll(total, -2 * radius - 1, axis) - total).take(range(image.shape[axis]), axis) / (2 * radius + 1)
+    return image
+
+
+def brows(folder: Path) -> dict:
+    """Hair roots drawn from the painted strips' coverage, with the stroke direction at each root."""
+    out = {}
+    for style, name in BROWS.items():
+        part = fit(folder / name / f"{name}.mhclo")
+        alpha = np.asarray(Image.open(folder / name / f"{name}.png").convert("RGBA"), np.float32)[..., 3] / 255
+        smooth = np.asarray(Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(1)), np.float32)
+        gy, gx = np.gradient(smooth)
+        tensor = [box(t, 5) for t in (gx * gx, gy * gy, gx * gy)]
+        size = alpha.shape[0]
+        rng = np.random.default_rng(len(name) + int(name[-3:]))
+        corner, near, far = [], [], []
+        flat = np.cumsum(np.where(alpha > .15, alpha ** 1.3, 0).ravel())
+        for pick in np.searchsorted(flat, rng.random(1500) * flat[-1]):
+            y, x = divmod(int(pick), size)
+            u, v = (x + .5) / size, 1 - (y + .5) / size
+            xx, yy, xy = (float(t[y, x]) for t in tensor)
+            # Strokes run across the strongest gradient.
+            angle = .5 * np.arctan2(2 * xy, xx - yy) + np.pi / 2
+            step = np.array([np.cos(angle), -np.sin(angle)]) * 6 / size
+            for face, corners in zip(part["faces"], part["corners"], strict=True):
+                q = part["uv"][corners]
+                if not (q.min(0) <= (u, v)).all() or not (q.max(0) >= (u, v)).all():
+                    continue
+                # Bilinear weights from a linear fit of the corner weights over the texture cell.
+                basis = np.linalg.pinv(np.c_[q, np.ones(4)])
+                corner.append(face)
+                near.append(np.array([u, v, 1]) @ basis)
+                far.append(np.array([u + step[0], v + step[1], 1]) @ basis)
+                break
+        out |= {f"brow_{style}_index": part["index"], f"brow_{style}_weight": part["weight"], f"brow_{style}_offset": part["offset"],
+                f"brow_{style}_refs": part["refs"], f"brow_{style}_dims": part["dims"],
+                f"brow_{style}_corner": np.array(corner, np.uint8), f"brow_{style}_near": np.array(near, np.float32),
+                f"brow_{style}_far": np.array(far, np.float32)}
+    return out
+
+
 def face_shapes(source: Path) -> dict:
     """Shapes in tenths of a millimetre, the resolution of the source, for body and mouth helpers."""
     names, starts, index, delta = [], [0], [], []
@@ -297,11 +397,12 @@ def main() -> None:
     data = args.source / "mpfb2/src/mpfb/data"
     OUT.mkdir(parents=True, exist_ok=True)
     base = read_base(data)
+    extra = lashes(base) | brows(args.source / "makehuman_system_assets_cc0/eyebrows")
     points = base.pop("points")
     parts = {f"{part}_{key}": value for part, path in (
         ("teeth", "teeth/teeth_base/teeth_base.mhclo"), ("tongue", "tongue/tongue01/tongue01.mhclo"))
         for key, value in fit(args.source / "makehuman_system_assets_cc0" / path).items()}
-    np.savez_compressed(OUT / "base.npz", allow_pickle=False, **base, **skeleton(data), **face_shapes(args.source), **parts)
+    np.savez_compressed(OUT / "base.npz", allow_pickle=False, **base, **skeleton(data), **face_shapes(args.source), **parts, **extra)
     for relative in ("mindfront_hand_thenar_eminence", "mindfront_hand_hypothenar"):
         index, delta = target(args.source / f"hands01_cc0/targets/hands/{relative}.target")
         np.add.at(points, index, .5 * delta)
