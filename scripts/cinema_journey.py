@@ -64,7 +64,7 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
 def daylight() -> Sky:
     """The arrival film's light, the same in all seven shots."""
     day = sky("trade", azimuth=SUN)
-    grade(exposure=.45)
+    grade(exposure=.60)
     lens()
     return day
 
