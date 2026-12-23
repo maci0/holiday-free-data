@@ -128,8 +128,8 @@ def visitors() -> Any:
     wardrobe.hair(guide, "side_part", "grey", under=.72)
     wardrobe.hat(guide, "straw", push=.10)
     wardrobe.hair(tall, "messy", "sandy", seed=2)
-    wardrobe.hair(green, "curly", "black", seed=4)
-    wardrobe.hair(coral, "bob", "black", seed=6)
+    wardrobe.hair(green, "curly", "black", seed=4, strands=.5)
+    wardrobe.hair(coral, "bob", "black", seed=6, strands=.5)
     middle, left, right = (Vector((x - .55 * sin(turn), y - .5, h * .80)) for x, y, h, turn, _ in (HEADS[1], HEADS[0], HEADS[2]))
     walks = {
         "guide": Steps(guide, mark(-2.05, -.62, .62, -.80), mark(-1.95, -.50, .30, .95), begin=3.35, count=3, pace=.50, first="R", ground=floor),
