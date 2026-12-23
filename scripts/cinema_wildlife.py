@@ -72,18 +72,28 @@ def _dusk_camera(focal: float) -> Any:
     return camera
 
 
+def _strengthen(day: Sky, gain: float) -> None:
+    """Raise the sun against the light of the sky."""
+    sun = day.lamp.data if day.lamp else None
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.energy *= gain
+
+
 def seabird() -> Pose:
     """A gull passes the sinking sun, followed through a long lens from a boat that keeps pace."""
     seconds = TAKES["seabird"][1]
-    # Light between the settings of `sunset`, which comes before, and `headland`, which follows.
-    sky = dusk_sky(.0012, pi/2, photo=.5, glow=(3.7, 1.7, .085))
+    # `sunset` ends on this light, and `headland`, which follows, is a little redder and softer.
+    sky = dusk_sky(.0012, pi/2, photo=.44, glow=(11., 2.4, .072), tint=(1., .53, .13), disc=55.)
     camera = _dusk_camera(150)
     view = camera.data
     view.dof.use_dof, view.dof.aperture_fstop = True, 6.3
     sea = open_sea(5.2, -pi/2-.38, swell=1.1, swell_period=8.5, swell_heading=-pi/2+.3, water=OCEAN, seed=5,
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
+    # The grid hides the gaps between waves that let so low a sun through.
+    sea.object.visible_shadow = False
+    sky.glitter(sea, strength=68.)
     bird = gull()
-    grade(exposure=-1.2)
+    grade(exposure=-1.8)
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
     budget(shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
@@ -180,7 +190,8 @@ def haitauch() -> Pose:
     """A holidaymaker sprints down the pier and dives in. Then a fin comes by."""
     seconds = TAKES["haitauch"][1]
     day = sky("trade", azimuth=radians(212))
-    grade(exposure=.45)
+    _strengthen(day, 1.12)
+    grade(exposure=.3)
     # The camera pans with the runner, and a longer shutter smears the whole pier.
     budget(shutter=.22)
     cam = camera(48, fstop=5.6)
@@ -346,20 +357,13 @@ def _brake(now: float, start: float, speed: float, length: float, over: float = 
     return length-slow+slow*(2*k-k*k), arrive+over
 
 
-def _strengthen(day: Sky, gain: float) -> None:
-    """Raise the sun against the light of the sky."""
-    sun = day.lamp.data if day.lamp else None
-    assert isinstance(sun, bpy.types.SunLight)
-    sun.energy *= gain
-
-
 def ratten() -> Pose:
     """A guest leaves the Hotel Belvedere in good order. Five rats leave after him in none."""
     seconds = TAKES["ratten"][1]
     day = sky("afternoon", azimuth=radians(214))
     # A dim picture whose sunlit wall still comes near white.
-    _strengthen(day, 1.25)
-    grade(exposure=-.75)
+    _strengthen(day, 1.35)
+    grade(exposure=-1.)
     cam = camera(30, fstop=5.6)
     front, slide = hotel_entrance()
     place(front)
