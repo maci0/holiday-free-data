@@ -236,7 +236,8 @@ def _linings(who: people.Person, shorts: Any, white: Any) -> None:
         mesh.materials.append(white)
         obj: Any = bpy.data.objects.new(mesh.name, mesh)
         bpy.context.scene.collection.objects.link(obj)
-        obj.modifiers.new("Smooth", "SUBSURF").render_levels = 1
+        smooth = obj.modifiers.new("Smooth", "SUBSURF")
+        smooth.render_levels, smooth.use_limit_surface = 1, False
         bone = f"upperleg01.{side}"
 
         def follow(obj: Any = obj, bone: str = bone) -> None:
@@ -417,8 +418,9 @@ def pleite() -> Pose:
         man.spine(bend=.05+.05*lift+.13*slump+.04*sigh+.008*drift[2], twist=-.08*palm+.04*lift)
         # A shake at .275 makes the key ring against its fob.
         shake = .010*sin(tau*4.6*(now-.275*seconds))*pulse(.265, .285, .36, .42, q)
-        held = spot+Vector((-.215+shake, -.40, 1.335+.4*shake))
-        man.arm("R", held, palm=(.55, .55, -.10), fingers=(.55, -.62, .18), elbow=spot+Vector((-.52, -.02, .98)), blend=lift)
+        # The fingers point down with the thumb toward the camera, so the key hangs free in front of the dark jacket.
+        held = spot+Vector((-.175+shake, -.43, 1.475+.4*shake))
+        man.arm("R", held, palm=(.98, .18, .05), fingers=(.16, -.34, -.92), elbow=spot+Vector((-.62, -.10, 1.16)), blend=lift)
         man.hand("R", "pinch", 1.)
         offer = spot+Vector((.47+.02*drift[2], -.27, 1.10+.06*sin(pi*palm)))
         man.arm("L", offer, palm=(-.10, -.30, 1), fingers=(.72, -.66, .16), elbow=spot+Vector((.52, .12, .80)), blend=palm)
@@ -426,7 +428,7 @@ def pleite() -> Pose:
         man.shrug(.55*pulse(.50, .66, .72, .80, q)-.35*slump)
         eye = Vector(cam.location)
         gone = spot+Vector((-6, 9, .4))
-        ring = held+Vector((0, 0, -.10))
+        ring = held+Vector((.03, -.06, -.24))
         gaze = gone.lerp(ring, ease(.10, .20, q)).lerp(eye, ease(.47, .56, q)).lerp(spot+Vector((.25, -1.6, .15)), ease(.76, .85, q))
         man.look(gaze, head=.68)
         man.neck(side=.09*palm, bend=.12*slump)
@@ -439,7 +441,7 @@ def pleite() -> Pose:
         lag = .30*exp(-1.6*max(0., after))*sin(11.4*after) if after > 0 else -.30*pulse(.12, .2, .24, .30, q)
         rattle = .24*sin(tau*4.6*(now-.275*seconds)+.9)*pulse(.27, .29, .36, .45, q)
         idle = .05*sin(11.4*now+1)+.16*pulse(.52, .6, .68, .74, q)*sin(11.4*now)
-        key.matrix_world = Matrix.Translation(pinch(man, "R")) @ Matrix.Rotation(.5+.35*sin(2.3*now), 4, "Z") @ frame(tilt=lag+rattle, roll=idle)
+        key.matrix_world = Matrix.Translation(pinch(man, "R")) @ Matrix.Rotation(.5+.35*sin(2.3*now), 4, "Z") @ frame(tilt=lag+rattle, roll=idle, scale=1.25)
 
     def pose(q: float) -> None:
         near = ease(.035, .37, q)*(1-ease(.66, .985, q))
