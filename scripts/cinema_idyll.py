@@ -13,6 +13,7 @@ import cinema_flora as flora
 import cinema_interiors as interiors
 import cinema_look as look
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_fauna import Cow, butterfly, crab
 from cinema_shore import TROPICAL, Sand, Surf, add_haze, distant_sea, sand_material
@@ -358,6 +359,11 @@ def porch() -> Pose:
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
+    wardrobe.dress(reader, ["shirt", "trousers"], colours={"shirt": {"main": "#cfc3a4", "second": "#8d9a86"}, "trousers": "#5d4a36"}, fabrics={"trousers": "twill"})
+    wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
+    wardrobe.hair(reader, "side_part", "grey", under=.74)
+    wardrobe.beard(reader, "beard", "white")
+    wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
     strap = Cord("Binocular strap", 90, .0042, interiors.leather((.055, .028, .016)), flat=.45)
@@ -510,6 +516,11 @@ def meadow() -> Pose:
     left = Vector((-front.y, front.x, 0))
     flora.scan("painted_wooden_chair_02", seat, turn=heading, size=.78)
     farmer = people.person("felix", label="Farmer", eyes="brown", brow="bushy", hair=(.36, .34, .31))
+    wardrobe.dress(farmer, ["shirt", "trousers"], colours={"shirt": {"main": "#8fa3b4", "second": "#8fa3b4"}, "trousers": "#54503f"}, fabrics={"shirt": "linen", "trousers": "twill"})
+    wardrobe.shoes(farmer, "boots", "#5b3a22")
+    wardrobe.hair(farmer, "side_part", "salt", under=.74)
+    wardrobe.beard(farmer, "moustache", "grey")
+    wardrobe.hat(farmer, "straw", push=.10)
     bunch = flora.clover()
     view = View(31.8, 4.)
     settled = float(meadow_height(-.47, .90))
