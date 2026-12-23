@@ -1092,7 +1092,7 @@ def hotel_entrance(sign: str = "HOTEL BELVEDERE", *, seed: int = 1, wall: Color 
         for side, start in ((-1, -half), (1, 2.4)):
             with s.at(frame((start, 0, 0))):
                 gap = ((half-2.4)/2-.6, (half-2.4)/2+.6)
-                holes = [(*gap, .75, 2.75), (*gap, 4.35, 6.1)]
+                holes = [(*gap, .75, 2.75), (*gap, 4.92, 6.42)]
                 s.wall(white, half-2.4, high-sill, .32, holes)
                 for x0, x1, z0, z1 in holes:
                     _casement(s, x0, x1, z0, z1, ashlar, rng.random() < .6)
