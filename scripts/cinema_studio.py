@@ -279,7 +279,7 @@ def anchor(display: Display) -> Any:
         chime, knock = ease(8.3, 8.75, t), pulse(9.0, 9.33, 9.6, 9.95, t)
 
         # The stack stands on its near edge while he knocks it straight.
-        tilt = 1.32 * pulse(-.8, -.1, 1.0, 1.22, t)
+        tilt = 1.32 * pulse(-.8, -.1, .88, 1.30, t)
         hop = .030 * tilt * (abs(sin(pi * (t - .62) / .30)) if .32 < t < .92 else 0.)
         near = rest + Vector((0, .1485, hop + .010 * tilt))
         for sheet_, layer in ((notes, 0.), (page, .0030)):
@@ -295,7 +295,7 @@ def anchor(display: Display) -> Any:
         who.reset()
         who.stand(place.at, place.heading - .30 * ease(2.6, 3.4, t) + .16 * ease(8.9, 9.6, t), shift=.5 * drift(t, 2.))
         idle(who, t, 2., people.blinks)
-        toward = pulse(2.75, 3.45, 9.05, 9.7, t) * (1 - .82 * pulse(4.55, 5.0, 5.35, 5.8, t))
+        toward = pulse(2.70, 3.50, 8.92, 9.75, t) * (1 - .82 * pulse(4.55, 5.0, 5.35, 5.8, t))
         who.spine(bend=.10 * pulse(-.5, 0., 1.0, 1.7, t) + .05 * pulse(4.4, 4.8, 5.2, 5.6, t), twist=-.22 * toward)
 
         # Hands on the edges of the stack, then flat on the desk.
@@ -306,7 +306,7 @@ def anchor(display: Display) -> Any:
             who.arm(side, held - fingers * .095 - palm * .026, palm=palm, fingers=fingers, elbow=place(sign * .55, -.1, 1.0), blend=1.)
             who.hand(side, "flat", .75)
             who.hand(side, "relaxed", .35)
-            down = ease(1.15, 1.6, t)
+            down = ease(1.12, 1.75, t)
             beat = .035 * (bump(1.75, .13, t) + bump(2.25, .13, t)) if side == "R" else 0.
             rest_hand(who, side, Vector((.95 + sign * .23, .735, 0)), top + beat, Vector((-sign * .12, .05, -1)), Vector((-sign * .45, -1, 0)),
                       elbow=place(sign * .6, -.15, 1.05), blend=down)
@@ -314,7 +314,8 @@ def anchor(display: Display) -> Any:
         # An open hand rides up beside the line.
         shoulder = place(-.21, .02, 1.45)
         way = Vector((tip.x + .18, 1.15, tip.z + .02)) - shoulder
-        reach = shoulder + way.normalized() * (.50 + .03 * sin(t * 2.3)) + Vector((0, -.10, .012 * sin(t * 3.1)))
+        # Between desk and graph the hand swings out in front of him, so the elbow does not fold.
+        reach = shoulder + way.normalized() * (.50 + .03 * sin(t * 2.3)) + Vector((0, -.10, .012 * sin(t * 3.1))) + place.way(-.04, .20, 0) * 4 * (1 - toward)
         who.arm("R", reach, palm=Vector((-.25, -.75, .75)), fingers=way.normalized() + Vector((0, -.05, .10)), elbow=place(-.55, .1, .95), blend=toward)
         who.hand("R", "open", .75 * toward)
 

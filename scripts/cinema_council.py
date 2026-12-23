@@ -370,7 +370,7 @@ def councillors() -> Any:
             idle(who, t, k + 1.3, people.blinks)
             who.spine(side=.03 * drift(t, k), twist=.05 * drift(t * .8, k + 2))
             for side, sign in (("L", 1), ("R", -1)):
-                rest_hand(who, side, seat(sign * (.17 + .02 * k), .47 + .02 * sin(k * 2.1), 0), TOP, seat.way(-sign * .12, .05, -1), seat.way(-sign * .75, 1, 0),
+                rest_hand(who, side, seat(sign * (.17 + .02 * k), (.435, .48, .47, .43)[k - 1], 0), TOP, seat.way(-sign * .12, .05, -1), seat.way(-sign * .75, 1, 0),
                           elbow=seat(sign * .55, .05, .60))
             watch = planted + Vector((0, 0, .12))
             gaze = head.lerp(watch, pulse(3.6, 4.4, 6.6, 7.1, t))
