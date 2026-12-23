@@ -8,7 +8,7 @@ from typing import Any
 import bpy
 import numpy as np
 from cinema_flora import Garden
-from cinema_look import lens
+from cinema_look import grade, lens
 from cinema_orbit import Lettering, lettering
 from cinema_shore import OCEAN, dusk_sky, open_sea
 from cinema_shots import TAKES
@@ -41,14 +41,15 @@ def _sway(seconds: float, scale: float) -> tuple[float, float, float]:
 
 def _sunset() -> Callable[[float], None]:
     seconds = TAKES["sunset"][1]
-    sky = dusk_sky(.006, pi / 2)
+    sky = dusk_sky(.006, pi / 2, photo=.42, glow=(12.5, 2.5, .07), tint=(1., .54, .13), disc=60.)
     # A long lens gives the real half-degree sun the size the shot needs.
     camera = _camera(200)
     sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=5,
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     # A sun this low would light only the tips of the crests, because the grid hides the gaps that let it through.
     sea.object.visible_shadow = False
-    bpy.context.scene.view_settings.exposure = -1.25
+    sky.glitter(sea, strength=68.)
+    grade(-1.9)
 
     def pose(q: float) -> None:
         now = q * seconds
@@ -74,7 +75,6 @@ def _afterglow() -> Callable[[float], None]:
     rng = Random(4)
     blades = [(x, y, float(_dune(x, y))) for x, y in ((rng.uniform(-14, 14), rng.uniform(13, 26)) for _ in range(150))]
     garden.scatter("dune", blades, size=(.6, 1.3))
-    scene = bpy.context.scene
 
     def pose(q: float) -> None:
         now = q * seconds
@@ -86,7 +86,8 @@ def _afterglow() -> Callable[[float], None]:
               3.2 + 9.4 * climb + .5 * q + tilt, roll)
         for index, lamp in enumerate(lamps):
             lamp.data.energy = lamp["watts"] * _strike(now - .55 - .11 * index)
-        scene.view_settings.exposure = -.75 - .25 * q
+        # The camera stops down as the lamps come up.
+        grade(-2.8 - .4 * climb - .1 * q)
         garden.sway(now)
         sea.pose(now)
 
@@ -118,15 +119,12 @@ def _sign_lamps(sign: Lettering) -> list[bpy.types.Object]:
         lamp.location = sign.root.location + Vector((x, -4.6, .1))
         aim = sign.root.location + Vector((x * .92, 0, 5.4))
         lamp.rotation_euler = (aim - lamp.location).to_track_quat("-Z", "Y").to_euler()
-        lamp["watts"] = 1600.
+        lamp["watts"] = 14_000.
         lamps.append(lamp)
     return lamps
 
 
 def setup(name: str) -> Callable[[float], None]:
-    scene = bpy.context.scene
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
     lens()
     if name == "sunset":
         return _sunset()
