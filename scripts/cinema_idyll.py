@@ -437,7 +437,7 @@ def porch() -> Pose:
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
     # His face is turned into the low sun, where it would lose its features without a tan and a little shade.
-    _net(day.sun, (.07, 1.40, 1.23), .46, .60)
+    _net(day.sun, (.07, 1.40, 1.23), .46, .45)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40), tone=.44, tint=(1., .97, .92))
     wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"}, tuck=True,
                    colours={"shirt": {"main": "#ab9e7c", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
