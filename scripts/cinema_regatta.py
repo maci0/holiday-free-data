@@ -17,7 +17,7 @@ from cinema_boats import sailboard
 from cinema_buildings import bungalow, pier
 from cinema_craft import Array, Part, cloth, foil, lacquer
 from cinema_flora import Garden
-from cinema_look import aim, camera, grade, lens, paint, shake, sky
+from cinema_look import aim, budget, camera, grade, lens, paint, shake, sky
 from cinema_shapes import place
 from cinema_shore import (
     TROPICAL,
@@ -61,7 +61,7 @@ class Racer:
                  seed: int, spray: float = 14000., near: bool = True) -> None:
         self.course, self.seed = course, seed
         self.board = sailboard(colors)
-        self.sailor = people.person(name, label=f"Racer {name}", detail=1 if near else 0)
+        self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
         dress(self.sailor, "shorty", colours={"shorty": {"main": "#15181c", "second": suit}}, wet=.7, cheap=not near)
         hair(self.sailor, *style, cheap=not near)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
@@ -300,12 +300,14 @@ class Jetty:
         poles.finish(40)
         self.flags = Bunting("Jetty bunting", np.array(ties, float), ("red", "white", "blue", "gold"), cells=5)
         self.crowd = []
-        for i, (name, dx, y, clothes, style) in enumerate((
-                ("nadia", -.55, end + .8, "sundress", ("long", "brown")), ("dario", .15, end + .7, "holiday", ("curly", "dark")),
-                ("sofia", .75, end + 1.3, "sundress", ("tied", "chestnut")), ("emeka", -.2, end + 2.5, "holiday", ("buzz", "black")),
-                ("arlo", -.85, end + 4.2, "holiday", ("swept", "sandy")))):
-            fan = people.person(name, label=f"Fan {i} {name}", detail=0)
-            dress(fan, clothes, cheap=True)
+        for i, (name, dx, y, colours, style) in enumerate((
+                ("nadia", -.55, end + .8, {"dress": "#c9583f"}, ("long", "brown")),
+                ("dario", .15, end + .7, {"camp": "#d8cfae", "shorts": "#3f5570"}, ("curly", "dark")),
+                ("sofia", .75, end + 1.3, {"dress": "#e0b64a"}, ("tied", "chestnut")),
+                ("emeka", -.2, end + 2.5, {"camp": "#7fb0a6", "shorts": "#8f8a72"}, ("buzz", "black")),
+                ("arlo", -.85, end + 4.2, {"camp": "#a83f45", "shorts": "#cfc7b2"}, ("swept", "sandy")))):
+            fan = people.person(name, label=f"Fan {i} {name}", far=True)
+            dress(fan, list(colours), colours={**colours}, cheap=True)
             hair(fan, *style, cheap=True)
             self.crowd.append((fan, Vector((x + dx, y, deck)), i))
 
@@ -364,7 +366,7 @@ def _line(offset: float, lane: float, speed: float, drift: float, seed: float, m
 def _championship() -> Callable[[float], None]:
     seconds, shore = 8., 66.
     day = sky("trade", azimuth=radians(-38))
-    grade(exposure=.1)
+    grade(exposure=.35)
     cam = camera(24, fstop=8)
 
     def seaward(x: Array, y: Array) -> Array:
@@ -500,6 +502,8 @@ def _offshore() -> Callable[[float], None]:
 
 def setup(name: str) -> Callable[[float], None]:
     lens()
+    # Bright sun closes the shutter early. At half a frame the water and the forest smear behind the riders.
+    budget(shutter=.3)
     if name == "surfwm":
         return _championship()
     if name == "absurfer":
