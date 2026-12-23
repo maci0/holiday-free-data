@@ -22,8 +22,8 @@ from cinema_island import Island
 from cinema_look import Sky, aim, camera, grade, lens, shake, sky
 from cinema_orbit import lettering
 from cinema_shapes import place
-from cinema_shots import TAKES
-from mathutils import Matrix, Vector
+from cinema_shots import TAKES, count
+from mathutils import Matrix, Quaternion, Vector
 from wardrobe_props import hide
 
 Pose = Callable[[float], None]
@@ -185,10 +185,11 @@ class Aviator:
         if wave:
             shoulder = seat.translation + up * .50 - left * .21 + ahead * .02
             swing = sin(tau * 1.55 * t) * .5
-            wrist = shoulder - left * (.20 + .10 * swing) + ahead * .16 + up * .36
+            # The hand rises behind the face, as the camera stands ahead of him, and swings along the aircraft.
+            wrist = shoulder - left * .25 + ahead * (.09 * swing - .05) + up * (.44 - .26 * sin(pi * wave))
             facing = ((at if at is not None else target) - wrist).normalized()
-            fingers = (up + left * -.55 * swing).normalized()
-            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .5 + ahead * .1 - up * .3, blend=wave)
+            fingers = (up + ahead * .55 * swing).normalized()
+            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .5 - ahead * .1 - up * .3, blend=wave)
             who.hand("R", "open", wave)
         who.update()
         if self.glasses is not None:
@@ -358,12 +359,15 @@ def lookout(seconds: float) -> Pose:
     again(cap, (-1900, 1900, 440), 2.1, veil=.24)
     cam = camera(50, 2.8)
     barrels = eyepieces(cam)
-    cut = .44
+    # Half way between two frames, so that no open shutter sees both sides of the cut.
+    steps = count("lookout") - 1
+    cut = (int(.44 * steps) + .5) / steps
 
     def pose(q: float) -> None:
         t = q * seconds
         if q < cut:
             barrels.hide_render = True
+            barrels.location, barrels.scale = (0, 0, -.19), (1, 1, 1)
             cam.data.dof.use_dof = True
             offset = Vector((.72 - .22 * ease(q, 0, cut), -1.80 + .06 * q, .12))
             cockpit(plane, cam, t, Vector((150, -3050, LEVEL)), offset, Vector((.06, .02, -.13)), 47 + 6 * q)
@@ -765,8 +769,12 @@ def abende(seconds: float) -> Pose:
         floor = max(.4, float(strand.height(eye.x, eye.y)) + .75)
         eye.z = max(eye.z, floor)
         eye += shake(q, seconds, 2.5 - 1.2 * near, 6)
-        toward = Vector((cos(glow), sin(glow), 0)) * 260
-        aim(cam, eye, target.lerp(target + toward, .12 * leave), focus=target if near < .5 else at + Vector((0, 0, .6)),
+        # Lead the aircraft toward the sun by a few degrees, never so far that it leaves the picture.
+        sight = target - eye
+        sunward = Vector((cos(glow), sin(glow), 0))
+        turned = min(radians(5), sight.angle(sunward)) * leave
+        sight.rotate(Quaternion(sight.cross(sunward), turned))
+        aim(cam, eye, eye + sight, focus=target if near < .5 else at + Vector((0, 0, .6)),
             focal=37 + 9 * near - 4 * leave, roll=-.35 * tilt * (1 - leave))
         hello = ease(q, .53, .60) * (1 - ease(q, .765, .82))
         crew.sit(t, look=(.10 * ease(q, .42, .5), -.02), hello=hello, at=eye, wave=ease(q, .585, .635) * (1 - ease(q, .755, .80)),
