@@ -508,9 +508,10 @@ class Cow:
     SKULL = ((1.135, 0, 1.590, .060, .045, .070), (1.180, 0, 1.570, .100, .066, .110), (1.245, 0, 1.520, .117, .070, .155),
              (1.310, 0, 1.465, .115, .062, .186), (1.385, 0, 1.405, .099, .057, .182), (1.460, 0, 1.342, .090, .056, .160),
              (1.505, 0, 1.305, .094, .058, .118), (1.540, 0, 1.276, .088, .048, .074), (1.560, 0, 1.260, .060, .030, .044))
-    # Loose skin from the throat to the brisket, narrow where the collar presses it to the neck.
-    DEWLAP = ((1.235, 0, 1.305, .020, .070, .012), (1.180, 0, 1.205, .026, .090, .034), (1.120, 0, 1.105, .026, .110, .026),
-              (1.066, 0, .995, .026, .120, .074), (1.000, 0, .890, .028, .130, .096), (.905, 0, .800, .034, .130, .084), (.790, 0, .755, .044, .110, .024))
+    # Loose skin from the throat to the brisket: x and z on the underside of the neck and how far the fold hangs from there.
+    DEWLAP = ((1.235, 1.330, .012), (1.180, 1.225, .036), (1.110, 1.110, .050), (1.035, 1.005, .066), (.960, .915, .074), (.880, .840, .062), (.790, .785, .024))
+    # Middle of the collar inside the neck, the way the neck runs there and the way up across it.
+    STRAP = np.array([.925, 0, 1.345]), unit(np.array([.79, 0, .61])), unit(np.array([-.61, 0, .79]))
     WITHERS, POLL = (.700, 0, 1.230), (1.150, 0, 1.560)
     WHITE = np.array([.70, .655, .57])
     LIPS, BROW = (1.545, 0, 1.180), (1.300, 0, 1.530)
@@ -520,7 +521,7 @@ class Cow:
         self.root = empty("Holstein cow")
         long_legs = cow_legs()
         self.legs = tuple(replace(leg, joints=tuple((self._snug(p[0]), p[1], p[2]) for p in leg.joints)) for leg in long_legs)
-        parts = [sweep(self.TRUNK, 56, 40, power=2.25), sweep(self.NECK, 24, 28), sweep(self.SKULL, 38, 32, power=2.7), sweep(self.DEWLAP, 26, 16),
+        parts = [sweep(self.TRUNK, 56, 40, power=2.25), sweep(self.NECK, 24, 28), sweep(self.SKULL, 38, 32, power=2.7), self._dewlap(),
                  limb([(-1.05, 0, 1.33), (-.6, 0, 1.375), (0, 0, 1.375), (.45, 0, 1.40), (.72, 0, 1.40)], [.035, .040, .038, .046, .035], up=(0, 0, 1))]
         for leg in long_legs:
             root, middle, end, toe = leg.joints
@@ -540,15 +541,17 @@ class Cow:
             parts += [ball((1.235, side*.103, 1.549), (.054, .030, .036), turn=Matrix.Rotation(.75, 4, "Y")),
                       ball((1.300, side*.078, 1.385), (.090, .036, .092))]
         shape = fuse(parts, .0125, 9)
+        shape.points[:] = self._creased(shape.points)
         shape.points[:, 0] = self._snug(shape.points[:, 0])
         bones = {"body": Bone((-.87, 0, 1.06), (.60, 0, 1.08), .36), "neck": Bone(self.WITHERS, (1.09, 0, 1.51), .150),
                  "head": Bone(self.POLL, (1.55, 0, 1.262), .095)}
         for leg in self.legs:
             bones |= leg.bones()
-        hide, tree, shader = surface("Cow hide", Roughness=.62, Sheen_Weight=.3, Sheen_Roughness=.4)
+        hide, tree, shader = surface("Cow hide", Roughness=.75, Specular_IOR_Level=.12)
         wire(tree, attribute(tree, "tint"), shader, "Base Color")
         rest = attribute(tree, "rest", "Vector")
         bump(tree, shader, grain(tree, stretch(tree, rest, (60, 200, 200)), 1., 4.), .0015, .5)
+        self.bones = bones
         self.skin = Skin("Cow body", shape, bones, [hide], parent=self.root, tint=self._coat(shape.points)*.85, sharpness=6)
         self._fur(hairs)
         self.head = empty("Cow head", self.root)
@@ -557,6 +560,31 @@ class Cow:
         self._feet()
         self._tail()
         self.pose()
+
+    @classmethod
+    def _fold(cls) -> tuple[Array, Array]:
+        """The dewlap's rows and the way it hangs from each."""
+        line = spline(np.array([(x, 0, z, hang) for x, z, hang in cls.DEWLAP]), 60)
+        return line, np.cross(unit(np.gradient(line[:, :3], axis=0)), np.array([0, 1., 0]))
+
+    @classmethod
+    def _dewlap(cls) -> Shape:
+        """A thin fold rooted inside the neck."""
+        line, out = cls._fold()
+        rows = np.column_stack((line[:, :3]+out*(line[:, 3:]-.075)/2, np.full(60, .020), *[(line[:, 3]+.075)/2]*2))
+        return sweep(rows, 60, 20)
+
+    @classmethod
+    def _creased(cls, points: Array) -> Array:
+        """Sway the free edge of the dewlap from side to side, so that it falls in soft creases."""
+        line, out = cls._fold()
+        near = np.linalg.norm(points[:, None, [0, 2]]-line[None, :, [0, 2]], axis=2).argmin(1)
+        hang = np.sum((points-line[near, :3])*out[near], axis=1)
+        x = points[:, 0]
+        share = smooth(-.055, .045, hang)*smooth(.090, .050, np.abs(points[:, 1]))*smooth(.78, .88, x)*smooth(1.12, 1.04, x)
+        moved = points.copy()
+        moved[:, 1] += .013*np.sin(44*x+9*points[:, 2])*share
+        return moved
 
     @staticmethod
     def _snug(x: Any) -> Any:
@@ -567,7 +595,7 @@ class Cow:
     def _coat(points: Array, dark: Array | None = None) -> Array:
         x, y, z = points.T
         dark = (patch_mask(points, .022) if dark is None else dark)[:, None]
-        white, black, pink = Cow.WHITE, np.array([.020, .0165, .015]), np.array([.50, .30, .235])
+        white, black, pink = Cow.WHITE, np.array([.0125, .0115, .0115]), np.array([.50, .30, .235])
         color = white+(black-white)*dark
         # Lower legs carry dust, and the udder is bare skin.
         dusty = smooth(.42, .05, z)[:, None]*.35
@@ -592,6 +620,9 @@ class Cow:
         for side in (-1, 1):
             clear = np.linalg.norm(roots.points-np.array([1.248, side*.136, 1.522]), axis=1)
             length *= .15+.85*smooth(.030, .052, clear)
+        # The strap presses the hair flat.
+        middle, ahead, _ = self.STRAP
+        length *= 1-.6*smooth(.048, .032, np.abs((roots.points-middle) @ ahead))*smooth(.62, .70, x)
         # The coat turns in slow whorls over the shoulder, ribs and flank.
         flow = np.stack((-np.ones(hairs), .05*np.sign(y), -.60+.75*np.sin(4.6*x+2.1*z+.6)*np.cos(3.7*z-1.2*x)), 1)
         flow = flow*(1-legs)[:, None]+np.array([-.15, 0, -1.])*legs[:, None]
@@ -605,7 +636,7 @@ class Cow:
         tint = self._coat(roots.points, dark)*(1+.24*(roots.chance[:, 5:6]-.5))
         # Tufts catch the light differently, which shows the lie of the hair from afar. Black hair varies most.
         tint = tint*(1+(.10+.55*dark[:, None])*(2*_tufts(roots.points, .034, 8)[:, :1]-1))
-        self.skin.coats.append(Strands("Cow coat", strands, .00062, fur_shader("Cow hair", base=.80, tip=1.10, rough=.36),
+        self.skin.coats.append(Strands("Cow coat", strands, .00062, fur_shader("Cow hair", base=.80, tip=1.10, rough=.36, ior=1.36),
                                        weights=roots.weights, tint=tint, taper=.25, parent=self.root))
 
     def _face(self) -> None:
@@ -695,10 +726,13 @@ class Cow:
             wide = .056*sin(pi*(.14+.86*u)**.85)**.75
             for j, v in enumerate(np.linspace(-1, 1, 13)):
                 roll = 1.45*(1-u*.65)
-                grid[i, j] = (.030-.030*cos(v*roll)*(1-.4*u)-.012*u, side*(.205*u), wide*sin(v*roll)/max(sin(roll), .4)-.060*u*u)
+                grid[i, j] = (.042-.042*cos(v*roll)*(1-.35*u)-.012*u, side*(.205*u), wide*sin(v*roll)/max(sin(roll), .4)-.060*u*u)
         shape = sheet(grid)
-        inside, tree, shader = surface("Cow ear skin", Base_Color=(.42, .25, .20), Roughness=.6, Subsurface_Weight=.3)
+        inside, tree, shader = surface("Cow ear skin", Roughness=.7, Specular_IOR_Level=.2, Subsurface_Weight=.3)
         shader.inputs["Subsurface Radius"].default_value = (.008, .003, .002)
+        # Pink skin in the hollow, black behind.
+        facing = node(tree, "SeparateXYZ", {0: node(tree, "TexCoord").outputs["Normal"]}).outputs[0]
+        wire(tree, ramp(tree, facing, ((0., (.0125, .0115, .0115)), (.08, (.36, .13, .10)))), shader, "Base Color")
         glow = node(tree, "BsdfTranslucent", {"Color": (.45, .16, .10)})
         mixed = node(tree, "MixShader", {0: .2, 1: shader.outputs[0], 2: glow.outputs[0]})
         output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
@@ -708,11 +742,17 @@ class Cow:
         roots = scatter(skin, 9000, 60+side)
         outer = np.where(roots.normals[:, :1]*1. > 0, -1, 1)
         roots = Roots(roots.points, roots.normals*outer, roots.weights, roots.chance)
-        fringe = roots.chance[:, 5] > .72
+        fringe = roots.chance[:, 5] > .80
         roots = Roots(roots.points, np.where(fringe[:, None], -roots.normals, roots.normals), roots.weights, roots.chance)
-        length = np.where(fringe, .030, .013)*(.7+.6*roots.chance[:, 4])
-        strands = comb(roots, np.tile([0., side*1., -.15], (9000, 1)), length, lift=.35, stray=.25, curl=.7, clump=.4, clumps=300, points=4)
-        tone = np.where(fringe[:, None], np.array([[.40, .33, .25]]), np.array([[.020, .0165, .015]]))*(1+.3*(roots.chance[:, 3:4]-.5))
+        # Long hair stands out over the rim, and the hollow is lined with pale hair that leaves its skin in sight.
+        edge = np.concatenate((grid[:, 0], grid[:, -1], grid[-1]))
+        rim = smooth(.016, .004, np.linalg.norm(roots.points[:, None]-edge[None], axis=2).min(1))[:, None]
+        spine = grid[np.clip((np.abs(roots.points[:, 1])/.205*16).round().astype(int), 0, 16), 6]
+        flow = np.array([[0., side*1., -.15]])*(1-.6*rim)+unit(roots.points-spine)*rim*1.6
+        length = np.where(fringe, .026, .015)*(.7+.6*roots.chance[:, 4])*(1+1.1*rim[:, 0])
+        strands = comb(roots, flow, length, lift=.35, stray=.25, curl=.7, clump=.45, clumps=420, points=4)
+        dark, pale = np.array([[.0125, .0115, .0115]]), np.array([[.36, .24, .165]])
+        tone = np.where(fringe[:, None], pale*(1-.55*(roots.chance[:, :1] < .35)), dark)*(1+.4*(roots.chance[:, 3:4]-.5))
         Strands("Cow ear hair", strands, .0004, bpy.data.materials["Cow hair"], tint=tone, taper=.2, parent=hinge)
         self.ears.append((side, hinge))
 
@@ -725,17 +765,28 @@ class Cow:
         wear = grain(brass_tree, attribute(brass_tree, "rest", "Vector"), 38., 6.)
         wire(brass_tree, ramp(brass_tree, wear, ((.3, (.24, .24, .24)), (.75, (.60, .60, .60)))), brass_shader, "Roughness")
         wire(brass_tree, ramp(brass_tree, wear, ((.35, (.58, .39, .16)), (.70, (.27, .17, .075)))), brass_shader, "Base Color")
-        self.collar = empty("Cow collar", self.root)
-        center, ahead = Vector((.925, 0, 1.345)), Vector((.79, 0, .61)).normalized()
-        lift = Vector((-ahead.z, 0, ahead.x))
-        angle = np.linspace(0, 2*pi, 73)
-        strap = np.empty((5, 73, 3))
+        # A taut strap: the convex outline of neck and dewlap in its plane, a hair's height outside. It follows the hide's bones.
+        middle, ahead, lift = self.STRAP
+        around, normals = (np.stack((np.cos(a), np.sin(a)), 1) for a in (np.linspace(0, 2*pi, 240, endpoint=False), np.linspace(0, 2*pi, 720)))
+        strap = np.empty((5, 161, 3))
         for i, w in enumerate(np.linspace(-.024, .024, 5)):
-            for j, a in enumerate(angle):
-                strap[i, j] = (center+ahead*w+Vector((0, .140*cos(a), 0))+lift*((.205 if sin(a) > 0 else .318)*sin(a)))[:]
-        band = build("Cow collar", sheet(strap), [leather], parent=self.collar)
-        thicken(band, .007)
-        self.bell = empty("Cow bell", self.collar, (center-lift*.324)[:])
+            reached = []
+            for c, d in around:
+                way = Vector((np.array([0, c, 0])+lift*d)[:])
+                gone = self.hide_tree.ray_cast(Vector((middle+ahead*w)[:])+way*.6, -way)[3]
+                assert gone is not None
+                reached.append(.6-gone)
+            outline = around*np.array(reached)[:, None]
+            taut = outline[(outline @ normals.T).argmax(0)]+normals*.008
+            run = np.concatenate(([0.], np.cumsum(np.linalg.norm(np.diff(taut, axis=0), axis=1))))
+            even = np.stack([np.interp(np.linspace(0, run[-1], 161), run, taut[:, k]) for k in (0, 1)], 1)
+            strap[i] = middle+ahead*w+np.array([0, 1., 0])*even[:, :1]+lift*even[:, 1:]
+        self.lowest = int((strap[2] @ lift).argmin())
+        self.strap = Skin("Cow collar", sheet(strap), self.bones, [leather], parent=self.root, sharpness=6)
+        thicken(self.strap.object, .006)
+        wall: Any = self.strap.object.modifiers["Thickness"]
+        wall.offset = 1  # outward
+        self.bell = empty("Cow bell", self.root)
         profile = ((.016, -.012), (.046, -.022), (.057, -.060), (.068, -.115), (.076, -.142), (.072, -.143), (.060, -.112), (.048, -.055), (.010, -.030))
         turns = np.arange(40)*2*pi/40
         points = np.array([(r*cos(a)*.72, r*sin(a), z) for r, z in profile for a in turns])
@@ -813,16 +864,15 @@ class Cow:
             self.hooves[leg.name].matrix_basis = shifted(toe) @ Matrix.Rotation(0. if step.planted else step.tip*.9, 4, "Y")
         self.skin.pose(matrices)
         self.head.matrix_basis = skull
-        self.collar.matrix_basis = nape
         self.jaw.matrix_basis = pivot((1.27, 0, 1.44), pitch=jaw*.8) @ shifted((0, grind*.22, 0))
         for side, lashes, upper, wide, shut in self.lids:
             lashes.rotation_euler = (-side*1.25*blink, 0, 0)
             reshape(upper, wide+(shut-wide)*blink)
         for (side, ear), flick in zip(self.ears, ears, strict=True):
             ear.rotation_euler = (side*(-.28+.45*flick), .10, side*(-.18+.40*flick))
-        # The bell hangs plumb whatever the neck does.
-        plumb = nape.to_3x3().inverted().to_4x4()
-        self.bell.matrix_basis = shifted(self.bell.location) @ plumb @ Matrix.Rotation(bell, 4, "X")
+        # The bell hangs plumb from the lowest point of the strap, whatever the neck does.
+        strap = self.strap.pose(matrices).reshape(5, 161, 3)
+        self.bell.matrix_basis = shifted(strap[2, self.lowest]+np.array([.006, 0, -.006])) @ Matrix.Rotation(bell, 4, "X")
         self._pose_tail(body, tail[0], tail[1])
 
     def lips(self) -> Vector:
