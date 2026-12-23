@@ -7,8 +7,10 @@ import bpy
 import cinema_interiors as kit
 import cinema_people as people
 import numpy as np
+from cinema_buildings import bungalow, hotel
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
+from cinema_shapes import place
 from cinema_shore import distant_sea
 from cinema_staging import Mark, Steps, bump, clap, dress, drift, ease, idle, pulse
 from film_timing import duration, frame_rate
@@ -32,7 +34,9 @@ PLACES = ((188, "pilot"), (141, "olga"), (105, "emeka"), (67, "felix"), (23, "in
 def land(x: Field, y: Field) -> Field:
     """A level terrace of sand behind the beach, falling to the water 15 m behind the table."""
     away = np.hypot(x, y * 1.1)
-    fall = np.clip((y - 9.5 + .8 * np.sin(x * .13)) / 13., 0, 1.6)
+    # The shore bends away on the right, where the hotel stands.
+    shore = 9.5 + 34. * np.clip((x - 7.) / 11., 0, 1) ** 1.6
+    fall = np.clip((y - shore + .8 * np.sin(x * .13)) / 13., 0, 1.6)
     dune = .34 * np.exp(-((y - 8.2 - .6 * np.sin(x * .21)) / 1.9) ** 2)
     rough = .10 * fractal(x * .23, y * .23, 4, 3) + .020 * fractal(x * 1.3, y * 1.3, 4, 8)
     return -3.1 * fall ** 1.25 + dune + rough * np.clip((away - 2.1) / 3., .10, 1.) + .004 * fractal(x * 5., y * 5., 3, 4)
@@ -400,7 +404,8 @@ def council() -> Any:
     grade(exposure=-.1)
     lens()
     garden = Garden(seed=41, wind=3.6, heading=.6)
-    garden.ground((70, 60), height=land, surface="sand", center=(0, 8), cells=360)
+    garden.ground((36, 30), height=land, surface="sand", center=(0, 6), cells=360)
+    garden.ground((120, 90), height=lambda x, y: land(x, y) - .05, surface="sand", center=(14, 30), cells=260)
 
     def z(x: float, y: float) -> float:
         return float(land(np.array(x), np.array(y)))
@@ -408,7 +413,7 @@ def council() -> Any:
     kit.table_top(TABLE, TOP, boards=15)
     relief()
     _papers()
-    for x, y, h, lean, toward, near in ((-3.4, 4.7, 8.2, 1.5, 2.0, True), (-1.3, 6.4, 9.4, 1.1, 1.9, True), (1.1, 5.4, 8.6, 1.3, .9, True), (3.6, 4.9, 9.1, 1.6, .6, True),
+    for x, y, h, lean, toward, near in ((-2.6, 8.6, 5.2, 1.0, 2.6, True), (2.6, 7.8, 4.7, .8, .4, True), (5.4, 5.6, 5.6, 1.1, 1.0, True), (-3.4, 4.7, 8.2, 1.5, 2.0, True), (-1.3, 6.4, 9.4, 1.1, 1.9, True), (1.1, 5.4, 8.6, 1.3, .9, True), (3.6, 4.9, 9.1, 1.6, .6, True),
                                         (-6.4, 3.4, 9.8, 1.8, 2.7, True), (6.4, 6.9, 10.2, 1.4, .3, False), (-8.6, 8.4, 10.4, 1.6, 2.4, False), (9.7, 4.2, 9.2, 2.0, .2, False),
                                         (-4.9, -2.6, 9.6, 1.2, .5, True), (-11.8, 5.2, 9.2, 1.9, 2.8, False)):
         garden.palm((x, y, z(x, y)), height=h, lean=lean, turn=toward, detail="near" if near else "far")
@@ -422,6 +427,11 @@ def council() -> Any:
     garden.driftwood((-4.6, 7.9, z(-4.6, 7.9)), length=2.4, turn=.5)
     for x, y, size in ((-6.9, 7.0, .9), (-6.1, 7.5, .5), (7.4, 8.4, .8)):
         garden.rock("beachrock", (x, y, z(x, y)), size=size, sink=.25)
+    place(hotel(6, 4, seed=5, wall=(.70, .67, .60), near=False), (24.5, 47., z(24.5, 47.) - .1), -.42)
+    place(bungalow(seed=2), (-15.5, 13.2, z(-15.5, 13.2) - .1), .62)
+    for x, y, h, lean, toward in ((12.4, 20.5, 8.8, 1.2, 2.6), (16.5, 29., 10.2, 1.0, 2.2), (11.2, 33., 9.4, 1.5, 2.9), (30., 31., 10.8, .9, 1.4), (20.5, 24., 7.4, 1.3, -.6)):
+        garden.palm((x, y, z(x, y)), height=h, lean=lean, turn=toward, detail="far")
+    garden.hedge([(12., 38.), (33., 28.)], height=1.4)
     garden.jungle((-620, 330), (-60, 640), depth=260, height=92, beach=10, veil=2600., seed=3)
     garden.island((520, 1500, SEA), radius=360, peak=170, seed=8)
 
@@ -435,7 +445,7 @@ def council() -> Any:
     def pose(q: float) -> None:
         t = q * SECONDS
         travel, up = ease(-.05, 1.05, q), ease(.44, .62, q)
-        aim(cam, (-.05 - .62 * travel, -4.65 + .42 * travel, 1.66 - .06 * travel), (-.18 - .42 * travel, .25, 1.02 + .34 * up),
+        aim(cam, (-.05 - .62 * travel, -4.65 + .42 * travel, 1.66 - .06 * travel), (-.18 - .42 * travel, .25, 1.02 + .66 * up),
             focus=Vector((-.8, -.35 - .5 * up, 1.2)))
         garden.sway(t)
         sea.pose(t)
