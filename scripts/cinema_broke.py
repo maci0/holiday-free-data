@@ -47,7 +47,8 @@ class Shoreline:
     """A beach that falls to the sea along +Y, with its surf, its sand and a line of old footprints."""
 
     def __init__(self, sun: Vector, waterline: float, *, wind: float, seed: int, swell: float = .22,
-                 track: Sequence[tuple[float, float]] = (), foot: float = .26) -> None:
+                 track: Sequence[tuple[float, float]] = (), foot: float = .26, fine: float = 1.) -> None:
+        """`fine` scales the rows and columns of sea and sand, which hold most of a beach's memory."""
         self.waterline = waterline
         prints = footprints(track, foot=foot, seed=seed) if track else None
 
@@ -58,12 +59,13 @@ class Shoreline:
         self.surf = Surf(lambda x, y: -self.height(x, y), (-24, -6, 26, 34), height=swell, period=6.4, heading=-HALF-.12,
                          slope=.10, seed=seed)
         self.sea = open_sea(wind, -HALF+.35, swell=swell, swell_period=6.4, swell_heading=-HALF-.12, seed=seed, sun=sun,
-                            depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=620, columns=600, reach=2200)
+                            depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=round(620*fine), columns=round(600*fine),
+                            reach=2200)
         # The water around the picture lights hulls, wings and faces. Out there it is 20 m deep and dark blue, not lagoon.
         around: Any = self.sea.skirt.data
         shader = next(n for n in around.materials[0].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
         shader.inputs["Base Color"].default_value = (*(float(c) for c in water_color(TROPICAL, np.array([20.]), 1)[0]), 1)
-        self.sand = Sand(self.height, self.surf, detail=detail)
+        self.sand = Sand(self.height, self.surf, detail=detail, columns=round(700*fine), rows=round(640*fine))
         # The visible sand ends at the picture's edge. The beach goes on behind the camera, or coins, eyes and bubbles
         # would mirror open sea there and faces would take its colour.
         x, y = np.meshgrid(np.linspace(-90, 90, 121), np.linspace(-110, waterline-1.5, 81))
@@ -444,7 +446,7 @@ def pleite() -> Pose:
     # The sun stands behind the camera's left, or his face is lost against the sky.
     sky = look.sky("evening", azimuth=radians(212))
     air(sky, (.95, .62, .36), radians(12), .7, lit=(2., 1.45, 1.), turn=radians(12))
-    look.grade(-.62)
+    look.grade(-.55)
     cam: Any = look.camera(48, 3.2)
     # The low sun leaves half of his face and all of it under the raised arm dark, so a warm reflector stands to the right.
     card: Any = bpy.data.lights.new("Face fill", "AREA")
