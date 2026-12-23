@@ -522,7 +522,8 @@ class Airliner:
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
     # The camera turns from 118 to 10 degrees. From here the sun is behind it or beside it all the way.
-    day = sky("trade", azimuth=radians(-95))
+    # Half of the haze still lets faint clouds show in the grey bank at the horizon.
+    day = sky("trade", azimuth=radians(-95), low_haze=.5)
     grade(exposure=.6)
     cam = camera(23, fstop=8)
     racers = [
