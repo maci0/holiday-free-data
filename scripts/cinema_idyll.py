@@ -15,7 +15,7 @@ import cinema_look as look
 import cinema_people as people
 import numpy as np
 from cinema_fauna import Cow, butterfly, crab
-from cinema_shore import add_haze, distant_sea
+from cinema_shore import TROPICAL, Sand, Surf, add_haze, distant_sea, sand_material
 from film_timing import duration
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -206,8 +206,8 @@ def _shutter(build: interiors.Build, x0: float, width: float, height: float, fac
 
 def _porch(garden: flora.Garden) -> None:
     coral = flora.textured("red_plaster_weathered", 2.4, saturation=1.1, value=1.02, relief=1.6, grime=.45)
-    stone = flora.textured("stone_tiles", 2.3, saturation=.55, value=1.75, relief=1.5, grime=.4)
-    paint = flora.textured("wood_peeling_paint_weathered", 1.1, saturation=.85, value=1.55, relief=1.2, grime=.3)
+    stone = look.surface("flagstone", tint=(.42, .36, .28), keep=.35, mapping="world", rough=.05, grime=None)
+    paint = look.paint((.115, .205, .195), rough=.52, chips=.32, dust=.5, under=(.30, .25, .18), bevel=.002, name="Faded shutter paint")
     boards = flora.textured("weathered_planks", 1.6, saturation=.9, value=1.5, relief=1.3)
     lime = interiors.plaster((.70, .64, .53), rough=.86)
     dark = interiors.plaster((.030, .026, .022))
@@ -345,7 +345,7 @@ def porch() -> Pose:
     """An old man reads in his rocking chair, puts the book down and lifts his binoculars."""
     seconds = duration("abrente")
     look.sky("afternoon", azimuth=atan2(-.80, -.50))
-    look.grade(exposure=.35)
+    look.grade(exposure=1.35)
     look.lens()
     garden = flora.Garden(seed=21, wind=3.2, heading=.5)
     _porch(garden)
@@ -582,22 +582,28 @@ def meadow() -> Pose:
 
 # ---------------------------------------------------------------- the lagoon
 
+LAGOON = -.20      # still water level
+
+
 def beach_height(x: Any, y: Any) -> Any:
-    """Dry sand on a low bank with the waterline past y = 9, scooped slightly where someone sits."""
+    """Dry sand that slopes under the water near y = 8.4, a wide sandy shelf about 1 m deep, then the drop past the reef."""
     x, y = np.asarray(x, float), np.asarray(y, float)
-    bank = .16 - .19 * np.clip((y - 2.8) / 5, 0, 1)**1.4 - .75 * np.clip((y - 7.5) / 9, 0, 1)
+    out = np.maximum(0, y - 4.2 - .5 * np.sin(x * .13 + .6))
+    shore = .16 - .085 * np.minimum(out, 13.) - .010 * np.clip(out - 13, 0, 85) - .12 * np.clip(out - 98, 0, 60)
     lumps = .035 * flora.fractal(x * .8, y * .8, 4, 3) + .016 * flora.noise(x * 3.1, y * 3.1, 8)
-    return bank + lumps * np.clip((10 - y) / 4, .15, 1)
+    bars = .16 * flora.fractal(x * .035, y * .11, 3, 5) * np.clip((out - 9) / 8, 0, 1)
+    return shore + bars + lumps * np.clip((7.5 - y) / 3, 0, 1)
 
 
 def lagoon() -> Pose:
     """A man wakes under a palm to birdsong and lends a butterfly his finger."""
     seconds = duration("aboeko")
-    look.sky("trade", azimuth=atan2(-.42, -.68))
+    day = look.sky("trade", azimuth=atan2(-.42, -.68))
     look.grade(exposure=.1)
     look.lens()
     garden = flora.Garden(seed=12, wind=3.4, heading=2.6)
-    garden.ground((160, 160), beach_height, "sand", cells=300, focus=2.6)
+    # The scanned dry sand dips under the shore's own sand, which takes over where the wash can reach.
+    garden.ground((160, 160), lambda x, y: beach_height(x, y) - .05 * np.clip((y - 6.2) / 1.2, 0, 1) - 3. * (y > 9.), "sand", cells=300, focus=2.6)
     seat = Vector((0, .0, float(beach_height(0., 0.))))
     trunk = (-.03, .43, float(beach_height(-.03, .43)) - .04)
     garden.palm(trunk, 8.5, lean=1.9, turn=1.25, seed=5)
@@ -617,8 +623,15 @@ def lagoon() -> Pose:
     for mat in list(bpy.data.materials):
         if mat.name.startswith("distant land"):
             add_haze(mat, 9000.)
-    sea = distant_sea(3.2, -1.3, swell=.1)
-    sea.object.location.z = -.38
+    def depth(x: Any, y: Any) -> Any:
+        return LAGOON - beach_height(x, y)
+
+    def shore_sand(x: Any, y: Any) -> Any:
+        return beach_height(x, y) - LAGOON - .05 * np.clip((7.2 - y) / 1.2, 0, 1)
+
+    surf = Surf(depth, (-70, 4, 70, 60), height=.11, period=4.2, heading=-pi / 2 + .12, slope=.085)
+    sea = distant_sea(3.4, -1.3, swell=.05, water=TROPICAL, depth=depth, level=LAGOON, effects=[surf], sun=day.sun, columns=560, rows=520)
+    shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.62, .55, .44), wet=(.36, .30, .22)))
     napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
     insect = butterfly(3)
     insect.root.scale = (1.35,) * 3
@@ -708,6 +721,7 @@ def lagoon() -> Pose:
         spot = seat + Vector((-.35 + .15 * push, -(3.75 - .45 * push), 0))
         view.aim((spot.x, spot.y, seat.z + 1.32 - .22 * push), (seat.x + .06, seat.y - .1, seat.z + .43 + .02 * push), seat + Vector((0, -.05, .6)), q, seconds)
         sea.pose(t)
+        shore.pose(t)
 
     return pose
 
