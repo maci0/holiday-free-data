@@ -4,7 +4,7 @@
 
 Each check guards against a fault that once spoiled a picture: rows of the grid lying metres apart in short seas,
 faces that point down so clear water mirrors the sky, view rays that start under a wave, a step at the edge of the
-swash, and poses that depend on the frame before.
+swash, a gap below a rising beach, and poses that depend on the frame before.
 """
 
 import sys
@@ -14,6 +14,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cinema_shore as shore
@@ -111,8 +112,22 @@ def beach() -> None:
     check(float(np.abs(early - late).max()) < .5, "nothing jumps while the shutter is open")
 
 
+def climb() -> None:
+    """Sand fills the frame down to its lower edge when the camera looks up a rising beach."""
+    camera = scene_camera(1.7, 35, 14)
+    sand = shore.Sand(lambda x, y: .095 * np.clip(y, 0, 15) + 0 * x, columns=200, rows=300)
+    bpy.context.view_layer.update()
+    sand.pose(0.)
+    tree = BVHTree.FromPolygons([tuple(v.co) for v in sand.object.data.vertices], [face.vertices[:] for face in sand.object.data.polygons])
+    half = 18 / camera.data.lens
+    turn = camera.matrix_world.to_3x3()
+    edge = [turn @ Vector((side * half, -.75 * half * .995, -1)) for side in np.linspace(-1, 1, 9)]
+    check(all(tree.ray_cast(camera.location, ray.normalized())[0] is not None for ray in edge), "a rising beach reaches the lower edge of the frame")
+
+
 for shot in SHOTS:
     grid(*shot)
 beach()
+climb()
 if failures:
     sys.exit(f"{len(failures)} checks failed")
