@@ -272,6 +272,45 @@ def sleeves_on_arms() -> None:
             assert away < .08, f"the sleeve of a {name} hangs {away * 100:.0f} cm off the arm ({kind})"
 
 
+def collar_with_arms_up() -> None:
+    """Under a jacket or coat the shirt collar keeps its edge and stays inside the outer collar while both arms move."""
+    for name in ("jacket", "coat"):
+        person = people.person("hugo")
+        clothes = wardrobe.dress(person, ["shirtfront_tie", "trousers", name])
+        shirt, coat = clothes["shirtfront_tie"], clothes[name]
+        tri, seen = shirt.tri[shirt.shell:], ~_covered(shirt.obj)
+        edge = np.unique(np.sort(np.concatenate((tri[:, :2], tri[:, 1:], tri[:, [2, 0]])), 1), axis=0)
+        edge = edge[(shirt.rest[edge, 2] > shirt.rest[:, 2].max() - .09).all(1) & seen[edge].all(1)]
+        length = np.linalg.norm(shirt.rest[edge[:, 0]] - shirt.rest[edge[:, 1]], axis=1)
+        collar = np.unique(edge)
+        for kind, (x, y, z) in {"up": (.32, -.12, .28), "ahead": (.16, -.6, -.4), "out": (.75, -.05, -.1)}.items():
+            person.reset()
+            person.stand((0, 0, 0))
+            person.arm("L", wrist=(x, y, person.height + z))
+            person.arm("R", wrist=(-x, y, person.height + z))
+            person.update()
+            points = _posed(shirt.obj)
+            grown = np.linalg.norm(points[edge[:, 0]] - points[edge[:, 1]], axis=1) - length
+            assert (grown > .004).sum() < 40, f"{(grown > .004).sum()} edges of the shirt collar are torn apart under a {name}, arms {kind}"
+            over = BVHTree.FromPolygons(_posed(coat.obj).tolist(), coat.tri.tolist())
+            under = BVHTree.FromPolygons(points.tolist(), shirt.tri[seen[shirt.tri].all(1)].tolist())
+            neck, flecks = person.point("neck01"), 0
+            for point in points[collar]:
+                out = Vector((point[0] - neck.x, point[1] - neck.y, 0)).normalized()
+                # From the front the shirt shows between the lapels.
+                if out.y < -.6:
+                    continue
+                start, way = Vector(point) + out * .15 + Vector((0, 0, .05)), -(out * .15 + Vector((0, 0, .05))).normalized()
+                shirt_at, side = under.ray_cast(start, way)[3], out.cross(Vector((0, 0, 1))) * .012
+                around = (side, -side, Vector((0, 0, .012)), Vector((0, 0, -.012)))
+                if shirt_at is not None and shirt_at < (over.ray_cast(start, way)[3] or 9) - .0003:
+                    # Coat on all four sides, and this side of the neck.
+                    coats = [over.ray_cast(start + step, way)[3] or 9 for step in around]
+                    flecks += max(coats) < shirt_at + .03 and all(
+                        at < (under.ray_cast(start + step, way)[3] or 9) for at, step in zip(coats, around, strict=True))
+            assert flecks < 3, f"{flecks} points of the shirt collar show through the collar of a {name}, arms {kind}"
+
+
 def suit_front() -> None:
     """The shirt stays under a jacket's shoulder when an arm rises, and the tie knot fills the gap between the collar points."""
     person = people.person("hugo")
@@ -363,6 +402,7 @@ def main() -> None:
     jacket_front()
     sleeves_on_arms()
     suit_front()
+    collar_with_arms_up()
     cheap_layers()
     skirt_seated()
     coat_covers()
