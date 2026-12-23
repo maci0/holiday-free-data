@@ -13,6 +13,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cinema_look import grade, graded
 from cinema_shots import TAKES, count, rate
 
 SETS = {
@@ -25,10 +26,12 @@ SETS = {
     "summit": ("abking", "abprwund", "abchalle", "abhurry"),
     "idyll": ("aboeko", "abfries", "abrente"),
     "broke": ("abpleite", "pleite"),
+    "broke": ("abpleite", "pleite"),
     "strongman": ("ableute",),
     "jobsite": ("saufbier",),
     "pageant": ("miss",),
     "fortune": ("abgeld",),
+    "corridor": ("spreng", "stink", "tuschel"),
     "corridor": ("spreng", "stink", "tuschel"),
     "regatta": ("absurfer", "surfwm"),
     "camp": ("abcamper",),
@@ -40,7 +43,7 @@ SETS = {
     "harbor": ("port", "ferry"),
     "airfield": ("grass_strip", "flyby", "airstrip_title"),
 }
-STILL = {"aboeko": .65, "abcamper": .17, "ableute": .55, "flyby": .41, "crossing": .45, "oel": .34, "abbbonly": .99, "abluxus": .34,
+STILL = {"aboeko": .65, "abcamper": .17, "ableute": .55, "flyby": .41, "crossing": .45, "oel": .24, "abbbonly": .95, "abluxus": .4,
          "lookout": .68, "horizon": .78, "abende": .68, "arrival_title": .88,
          "abgeld": .625, "piranhas": .82, "abprwund": .24, "abking": .78, "abpleite": .82, "abchalle": .62,
          "spreng": .84, "stink": .89, "tuschel": .32, "ratten": .9, "abfries": .93, "abrente": .68, "abhurry": .9}
@@ -157,6 +160,11 @@ def render() -> None:
     steps = count(name) - 1
     # setup() may change any of the settings above for its own take.
     shutter = Shutter(scene, importlib.import_module(f"cinema_{module}").setup(name), steps)
+    if not graded(scene):
+        view = scene.view_settings
+        print(f"cinema_{module} sets its own view transform; replaced by grade({view.exposure:.2f})", flush=True)
+        grade(view.exposure, kelvin=view.white_balance_temperature if view.use_white_balance else 6500,
+              tint=view.white_balance_tint if view.use_white_balance else 10)
     if args.samples:
         cycles.samples = args.samples
     if args.frames:
