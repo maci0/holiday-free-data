@@ -123,6 +123,30 @@ def main() -> None:
     expect(abs(keys["eyeBlinkLeft"].value - 1) < 1e-6, "A full blink leaves the lid open")
     who.remove()
 
+    # Teeth stay behind closed lips, and a grin brings them close enough to catch the light.
+    def teeth(someone: people.Person, **face: float) -> list[float]:
+        """Metres from the lips back to every tooth seen from the front."""
+        someone.reset()
+        someone.stand()
+        someone.face(**face)
+        someone.update()
+        bpy.context.view_layer.update()
+        graph, lips, seen = bpy.context.evaluated_depsgraph_get(), someone.mouth().translation, []
+        for x in range(-24, 25, 4):
+            for z in range(-10, 11, 2):
+                hit, at, _, _, thing, _ = bpy.context.scene.ray_cast(graph, lips + Vector((x, -60, z)) / 1000, Vector((0, 1, 0)))
+                if hit and thing.name.split(".")[0] == someone.parts["teeth"].name:
+                    seen.append(at.y - lips.y)
+        return seen
+    for name in ("mara", "bruno"):
+        someone = people.person(name, detail=0)
+        for face in ({}, {"press": 1.}, {"pucker": 1.}, {"frown": 1.}, {"mouthRollUpper": 1., "mouthRollLower": 1.}):
+            # Between parted lips one may see teeth, but well inside.
+            expect(min(teeth(someone, **face), default=1.) > .005, f"{name}'s teeth come through closed lips with {face}")
+        grin = teeth(someone, grin=1., jaw=.05)
+        expect(grin and min(grin) < .0115, f"{name}'s teeth are {1000 * min(grin, default=9.):.1f} mm behind the lips of a grin")
+        someone.remove()
+
     # A frozen figure keeps its size and is one mesh.
     far = people.person("ruth", far=True)
     hair(far, "bob", "grey", cheap=True)
