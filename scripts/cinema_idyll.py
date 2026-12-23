@@ -187,13 +187,13 @@ class Book:
             edge = [(side * self.WIDE, v * self.TALL, z) for z in (.0002, self.rise(1.)) for v in ((-.5, .5) if side > 0 else (.5, -.5))]
             build.grid(edge, 2, stock, [(0, 0), (.2, 0), (0, .016), (.2, .016)])
         # The front board is stamped in gold and faces -Z, so its letters run toward -X.
-        gilt, middle = interiors.gold(), -(.007 + wide / 2)
+        gilt, middle = look.paint((.80, .58, .24), rough=.42, chips=.12, dust=.1, name="Gilt stamping"), -(.007 + wide / 2)
         for y in (-.5 * tall + .012, .5 * tall - .012):
             build.box((middle, y, -.0031), (wide - .022, .0009, .0003), gilt)
         for x in (-.5 * wide + .011, .5 * wide - .011):
             build.box((middle + x, 0, -.0031), (.0009, tall - .024, .0003), gilt)
         build.done("Novel", self.root)
-        for words, size, y in (("BIRDS", .0125, .058), ("OF THE", .0055, .040), ("LAGOON", .0125, .022), ("A FIELD GUIDE", .0048, -.074)):
+        for words, size, y in (("BIRDS", .0185, .066), ("OF THE", .0080, .043), ("LAGOON", .0185, .020), ("A FIELD GUIDE", .0065, -.074)):
             interiors.lettering(words, size, gilt, parent=self.root, at=(middle, y, -.0030), depth=.0003, upright=False, bold=size > .01, spacing=1.15).rotation_euler.y = pi
         self.page = _sheet("Turning page", 19, 7, [_novel(2)], lambda u, v: (u, v))
         self.page.parent = self.root
@@ -381,7 +381,15 @@ def porch() -> Pose:
     """An old man reads in his rocking chair, puts the book down and lifts his binoculars."""
     seconds = duration("abrente")
     look.sky("afternoon", azimuth=atan2(-.80, -.50))
-    look.grade(exposure=.80)
+    look.grade(exposure=.95)
+    # The sunlit garden behind the camera, which the set leaves out, lights the shade under the roof: a quarter of a white card.
+    glow = bpy.data.lights.new("Garden light", "AREA")
+    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 4., 300., (1., .95, .82)
+    garden_light = bpy.data.objects.new("Garden light", glow)
+    bpy.context.scene.collection.objects.link(garden_light)
+    garden_light.location = (-2.5, -8.5, 2.6)
+    garden_light.rotation_euler = (Vector((0, 2.4, 1.3)) - garden_light.location).to_track_quat("-Z", "Y").to_euler()
+    garden_light.visible_glossy = False
     look.lens()
     garden = flora.Garden(seed=21, wind=3.2, heading=.5)
     _porch(garden)
@@ -395,12 +403,12 @@ def porch() -> Pose:
     base = (.08, 1.50, 0.)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
     wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"}, tuck=True,
-                   colours={"shirt": {"main": "#cfc3a4", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
+                   colours={"shirt": {"main": "#bbae8e", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "grey", under=.74)
-    for seed in (3, 5):
-        wardrobe.beard(reader, "beard", "white", length=.027, seed=seed)
+    for seed in (3, 5, 9):  # white hair lets the skin through in sunlight unless it is dense
+        wardrobe.beard(reader, "beard", "white", length=.030, seed=seed)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
@@ -527,7 +535,7 @@ def meadow() -> Pose:
     """An old man feeds clover to his cow and strokes her brow."""
     seconds = duration("abfries")
     day = look.sky("cumulus", azimuth=atan2(-.50, -.62))
-    look.grade(exposure=.45)
+    look.grade(exposure=.60)
     look.lens()
     garden = flora.Garden(seed=33, wind=3.6, heading=.35)
     garden.ground((420, 420), meadow_height, "meadow", center=(0, 90), cells=280, focus=2.4)
@@ -659,7 +667,7 @@ def lagoon() -> Pose:
     """A man wakes under a palm to birdsong and lends a butterfly his finger."""
     seconds = duration("aboeko")
     day = look.sky("trade", azimuth=atan2(-.42, -.68))
-    look.grade(exposure=.1)
+    look.grade(exposure=.25)
     look.lens()
     garden = flora.Garden(seed=12, wind=3.4, heading=2.6)
     # The scanned dry sand dips under the shore's own sand, which takes over where the wash can reach.
@@ -691,7 +699,7 @@ def lagoon() -> Pose:
 
     surf = Surf(depth, (-70, 4, 70, 60), height=.11, period=4.2, heading=-pi / 2 + .12, slope=.085)
     sea = distant_sea(3.4, -1.3, swell=.05, water=TROPICAL, depth=depth, level=LAGOON, effects=[surf], sun=day.sun, columns=560, rows=520)
-    shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.62, .55, .44), wet=(.36, .30, .22)))
+    shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.47, .39, .285), wet=(.29, .235, .165)))
     napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
     worn = wardrobe.dress(napper, ["shirt", "trousers"], colours={"shirt": {"main": "#6fa39d", "second": "#6fa39d"}, "trousers": "#cdbf9f"},
                    fabrics={"shirt": "linen", "trousers": "linen"}, tuck=True)
@@ -737,8 +745,9 @@ def lagoon() -> Pose:
                 skull = napper.matrix("head")
                 ear = skull @ Vector((-.098, .034, 1.70))
                 turn = skull.to_3x3()
-                napper.arm("R", ear + turn @ Vector((-.052, .020, -.108)), palm=turn @ Vector((.62, -.78, 0)), fingers=turn @ Vector((.18, .10, 1)),
-                           elbow=skull @ Vector((-.48, .02, 1.36)), blend=listen)
+                # The hand comes in from outside with the fingertips at the ear. A wrist right under the ear would sit behind the shoulder.
+                napper.arm("R", ear + turn @ Vector((-.180, -.085, -.045)), palm=turn @ Vector((.55, -.80, -.15)), fingers=turn @ Vector((.72, .38, .58)),
+                           elbow=napper.matrix("spine01") @ Vector((-.60, -.50, 1.10)), blend=listen)
                 napper.hand("R", "flat", listen * .8)
             if offer:
                 napper.arm("L", (.235, -.205, hip.z + .47 + .006 * sin(t * 1.7)), palm=(.10, .35, -1), fingers=(-.80, -.62, .16), elbow=(.62, .10, .28), blend=offer)
