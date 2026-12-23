@@ -117,7 +117,7 @@ float chromosphere(normal n, float facing, float age, int fine)
     }
     float mottle = 0.60 * (float)noise("uperlin", (p + warp) * 40, age * 0.1) + 0.40 * (float)noise("uperlin", (p + warp) * 95, age * 0.2);
     float plage = smoothstep(0, 0.50, near - 1.25 * (1 - mottle) + 0.22) * (0.45 + 0.55 * near);
-    level += 0.40 * plage * (0.80 + 0.60 * (streak - 0.5));
+    level += 0.47 * plage * (0.80 + 0.60 * (streak - 0.5));
     /* Filaments: cool ribbons seen against the disc, given as great-circle runs. */
     float run[30] = {-.55, .12, -.22, .27, .0105, .6, .02, .60, .36, .66, .0085, .5, .38, -.02, .62, -.16, .0075, .3,
         -.30, -.52, -.02, -.60, .0100, .7, -.72, .36, -.60, .58, .0080, .4};
