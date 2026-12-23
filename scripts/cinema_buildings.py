@@ -9,6 +9,8 @@ Units are metres, Z is up and fronts face -Y. Each builder returns a collection 
     street(length)             centred, runs along X, carriageway at z = 0, pavements at z = .12
     pool(width, length)        centred, coping top at z = 0; put the water surface at z = POOL_WATER
     tennis_court()             centred, baselines at y = +-11.885, surface at z = 0
+    hotel_entrance(sign)       old front with an arch, sliding doors and flagstones; also returns its door function
+    aerial(kind)               six light buildings with terraces and pools for shots from the air
     street_lamp, bench, palm_planter, springboard
 
 `near=False` drops furniture and fine parts for copies more than about 60 m from the camera.
@@ -1051,3 +1053,366 @@ def _umpire_chair() -> Any:
 def heading(a: Sequence[float], b: Sequence[float]) -> float:
     """Turn about Z that points a front (-Y) from `a` towards `b`."""
     return atan2(b[1]-a[1], b[0]-a[0])+HALF
+
+
+# Hotel entrance
+
+
+def hotel_entrance(sign: str = "HOTEL BELVEDERE", *, seed: int = 1, wall: Color = (.68, .50, .31), stone: Color = (.58, .48, .35)) -> tuple[Any, Any]:
+    """Old hotel front, 11 m wide and 7.4 m high, for shots from 2 to 15 m.
+
+    The facade is at y = 0 with its sill at z = .32, two steps lead down to flagstones that reach y = -7. Returns
+    the collection and `slide(amount)`, which opens the glass doors in the arch from 0 (shut) to 1.
+    """
+    out = asset("Hotel entrance")
+    s = Shape(seed)
+    rng = s.rng
+    white, ashlar = stucco(wall), surface("white_stucco", stone, rough=.85, dirt=.22, vary=.12, bump=1.4)
+    half, high, sill, radius, spring, deep = 5.5, 7.4, .32, 1.62, 2.45, 1.05
+    arch = [(radius*cos(a), spring+radius*sin(a)) for a in np.linspace(pi, 0, 33)]
+    with s.at(frame((0, 0, sill))):
+        ring = [(-2.4, 0), (-radius, 0), *arch, (radius, 0), (2.4, 0), (2.4, high-sill), (-2.4, high-sill)]
+        s.quad(white, [(x, 0, z) for x, z in ring], uv=ring, tone=.5)
+        path = [(-radius, 0), *arch, (radius, 0)]
+        s.sheet(ashlar, np.array([[(x, y, z) for x, z in path] for y in (0., deep)]), tone=.5)
+        # Dressed stones around the arch and a keystone.
+        for i in range(15):
+            a, b = pi-pi*i/15+.006, pi-pi*(i+1)/15-.006
+            r1, front = radius+(.40 if i != 7 else .56), -.05-(.05 if i == 7 else 0)
+            block = [(r*cos(t), spring+r*sin(t)) for r, t in ((radius, a), (r1, a), (r1, (a+b)/2), (r1, b), (radius, b), (radius, (a+b)/2))]
+            tone = rng.random()
+            s.quad(ashlar, [(x, front, z) for x, z in block[::-1]], tone=tone)
+            for (xa, za), (xb, zb) in pairwise([*block, block[0]]):
+                s.quad(ashlar, ((xa, front, za), (xa, .01, za), (xb, .01, zb), (xb, front, zb)), tone=tone)
+        for side in (-1, 1):
+            for j in range(6):
+                w = .40 if j % 2 else .52
+                x = side*radius
+                s.box(ashlar, (x, -.05, j*spring/6+.003), (x+side*w, .02, (j+1)*spring/6-.003), bevel=.010)
+        for side, start in ((-1, -half), (1, 2.4)):
+            with s.at(frame((start, 0, 0))):
+                gap = ((half-2.4)/2-.6, (half-2.4)/2+.6)
+                holes = [(*gap, .75, 2.75), (*gap, 4.92, 6.42)]
+                s.wall(white, half-2.4, high-sill, .32, holes)
+                for x0, x1, z0, z1 in holes:
+                    _casement(s, x0, x1, z0, z1, ashlar, rng.random() < .6)
+        # Moulded tablet for the sign.
+        for lo, hi in (((-2.45, 5.0), (2.45, 5.06)), ((-2.45, 5.94), (2.45, 6.0)), ((-2.45, 5.06), (-2.39, 5.94)), ((2.39, 5.06), (2.45, 5.94))):
+            s.box(ashlar, (lo[0], -.035, lo[1]), (hi[0], .01, hi[1]), bevel=.012)
+        s.box(ashlar, (-half, -.09, 4.62), (half, .02, 4.76), bevel=.02)
+        for x in (-half, half-.42):
+            for j in range(13):
+                w = .42 if j % 2 else .30
+                a = x if x < 0 else half-w
+                s.box(ashlar, (a, -.035, j*.35+.003), (a+w, .02, (j+1)*.35-.003), bevel=.010)
+        s.box(ashlar, (-half-.1, -.34, high-sill), (half+.1, .3, high-sill+.12), bevel=.02)
+        s.box(ashlar, (-half-.04, -.22, high-sill-.14), (half+.04, .3, high-sill), bevel=.03)
+        _foyer(s, out, radius, spring, deep)
+    for i, reach in enumerate((.95, .55)):
+        s.box(ashlar, (-2.3-(1-i)*.28, -reach, -.1), (2.3+(1-i)*.28, .3, .16*(i+1)), bevel=.018)
+    s.box(ashlar, (-half, -.12, -.1), (half, .05, .34), bevel=.012)
+    # Flagstones in uneven courses.
+    y = -.02
+    while y > -7.:
+        course, x = rng.uniform(.42, .66), -7.5+rng.uniform(-.4, 0)
+        while x < 7.5:
+            w = rng.uniform(.45, 1.05)
+            with s.at(frame((x+w/2, y-course/2, rng.uniform(-.004, .003)), tilt=rng.gauss(0, .003), roll=rng.gauss(0, .003))):
+                s.box(ashlar, (-w/2+.007, -course/2+.007, -.08), (w/2-.007, course/2-.007, 0), bevel=.012)
+            x += w
+        y -= course
+    s.quad(paint((.12, .10, .075), .95, bump=.004, grain=60), ((-7.5, -7.4, -.012), (7.5, -7.4, -.012), (7.5, 0, -.012), (-7.5, 0, -.012)))
+    s.box(paint((.09, .055, .03), .95, bump=.006, grain=220), (-.85, -.52, .32), (.85, .30, .338), bevel=.004)
+    s.build("Hotel front", out)
+    letters = lettering(sign, .40, paint((.60, .42, .16), .3, metal=1., bump=.0002), depth=.05, collection=out)
+    letters.location = (0, -.03, sill+5.5)
+    for side in (-1, 1):
+        place(_wall_lantern(), (side*2.32, -.02, 2.72), into=out)
+        place(palm_planter(1.35), (side*2.95, -.62, 0), side*1., into=out)
+    leaves = []
+    for side in (-1, 1):
+        leaf, d = asset("Glass door leaf"), Shape(seed+3)
+        alloy = paint((.16, .12, .075), .35, metal=.8, coat=.3)
+        window(d, alloy, -.78, .78, .02, 2.31, 0., rail=.06, depth=.045)
+        d.tube(metal(), [(-side*.64, -.05, .85), (-side*.64, -.05, 1.5)], .013, 12)
+        obj = d.build("Glass door leaf", leaf)
+        leaf.objects.unlink(obj)
+        out.objects.link(obj)
+        leaves.append((side, obj))
+
+    def slide(amount: float) -> None:
+        for side, obj in leaves:
+            obj.location = (side*(.785+.75*amount), deep+(.02 if side > 0 else -.03), sill)
+
+    slide(0.)
+    return out, slide
+
+
+def _casement(s: Shape, x0: float, x1: float, z0: float, z1: float, stone: Any, lit: bool) -> None:
+    """Recessed window with a stone surround, curtains, a shallow room and louvred shutters."""
+    white, leaf = surface("wood_table_worn", (.70, .67, .58), rough=.5, detail=.15), surface("wood_table_worn", (.045, .14, .095), rough=.55, detail=.2)
+    for a, b, c, d in ((x0-.13, x0, z0, z1), (x1, x1+.13, z0, z1), (x0-.13, x1+.13, z1, z1+.16)):
+        s.box(stone, (a, -.035, c), (b, .02, d), bevel=.008)
+    s.box(stone, (x0-.18, -.10, z0-.10), (x1+.18, .12, z0), bevel=.012)
+    window(s, white, x0, x1, z0, z1, .14, bars=(2, 3), rail=.055)
+    room = paint((.30, .24, .17), .9)
+    s.quad(room, ((x0-.6, 2.2, z0-.4), (x1+.6, 2.2, z0-.4), (x1+.6, 2.2, z1+.4), (x0-.6, 2.2, z1+.4)))
+    s.quad(room, ((x0-.6, .33, z0-.4), (x1+.6, .33, z0-.4), (x1+.6, 2.2, z0-.4), (x0-.6, 2.2, z0-.4)))
+    s.quad(room, ((x0-.6, 2.2, z1+.4), (x1+.6, 2.2, z1+.4), (x1+.6, .33, z1+.4), (x0-.6, .33, z1+.4)))
+    s.quad(room, ((x0-.6, .33, z0-.4), (x0-.6, 2.2, z0-.4), (x0-.6, 2.2, z1+.4), (x0-.6, .33, z1+.4)))
+    s.quad(room, ((x1+.6, 2.2, z0-.4), (x1+.6, .33, z0-.4), (x1+.6, .33, z1+.4), (x1+.6, 2.2, z1+.4)))
+    lace = surface("rough_linen", (.70, .66, .56), through=.5, vary=.03, bump=.5)
+    for a, b in ((x0-.02, x0+.30), (x1-.30, x1+.02)):
+        curtain(s, lace, a, b, .30, z0, z1)
+    if lit:
+        with s.at(frame(((x0+x1)/2+.2, 1.5, z0+.5))):
+            s.lathe(glow(strength=26.), [(.17, 0), (.10, .24)], 20)
+    for x, turn in ((x0-.13-(x1-x0)/2, -.05), (x1+.13, .05)):
+        with s.at(frame((x, -.045, z0), turn=turn)):
+            _shutter(s, leaf, (x1-x0)/2, z1-z0)
+
+
+def _foyer(s: Shape, out: Any, radius: float, spring: float, deep: float) -> None:
+    """Glazed screen in the arch and the hall behind it. Local floor is z = 0."""
+    alloy, dark = paint((.16, .12, .075), .35, metal=.8, coat=.3), timber((.13, .065, .035), .4)
+    head = 2.32
+    s.box(alloy, (-radius, deep-.06, head), (radius, deep+.06, head+.09), bevel=.006)
+    fan = [(radius*cos(a), spring+radius*sin(a)) for a in np.linspace(0, pi, 25)]
+    glass = [(-radius, deep, head+.09), (radius, deep, head+.09), *((x, deep, z) for x, z in fan)]
+    s.quad(glazing(), glass)
+    for a in np.linspace(pi/6, 5*pi/6, 5):
+        s.beam(alloy, (0, deep, head+.09), (radius*cos(a), deep, spring+radius*sin(a)), .045, .03)
+    s.tube(alloy, [(x*.985, deep, spring+(z-spring)*.985) for x, z in fan], .03, 8)
+    w, back, top = 3.4, 6.4, 3.9
+    floor = paint((.42, .36, .28), .14, coat=.6, bump=0.)
+    warm = paint((.50, .36, .21), .85)
+    s.quad(floor, ((-w, 0, .001), (w, 0, .001), (w, back, .001), (-w, back, .001)))
+    s.quad(warm, ((-w, back, 0), (w, back, 0), (w, back, top), (-w, back, top)))
+    s.quad(warm, ((-w, .33, 0), (-w, back, 0), (-w, back, top), (-w, .33, top)))
+    s.quad(warm, ((w, back, 0), (w, .33, 0), (w, .33, top), (w, back, top)))
+    s.quad(paint((.62, .56, .46), .9), ((-w, back, top), (w, back, top), (w, .33, top), (-w, .33, top)))
+    s.box(paint((.30, .035, .03), .95, bump=.003, grain=300), (-.8, deep+.1, 0), (.8, 4.4, .012), bevel=.004)
+    s.box(dark, (-1.9, 4.6, 0), (1.9, 5.2, 1.08), bevel=.02)
+    s.box(paint((.20, .12, .07), .15, coat=.8), (-2., 4.5, 1.08), (2., 5.3, 1.13), bevel=.012)
+    brass = metal((.6, .42, .18), .3)
+    for i, j in np.ndindex(10, 4):
+        x, z = -1.2+i*.26, 1.5+j*.28
+        s.box(dark, (x, back-.12, z), (x+.24, back-.004, z+.26), bevel=.004)
+        if s.rng.random() < .7:
+            s.box(brass, (x+.10, back-.135, z+.06), (x+.14, back-.12, z+.16), bevel=.003)
+    for x in (-1.5, 1.5):
+        with s.at(frame((x, 4.9, 1.13))):
+            s.lathe(brass, [(0, 0), (.09, 0), (.09, .02), (.015, .05), (.012, .30)], 16)
+            s.lathe(glow(strength=26.), [(.17, .27), (.10, .50)], 20)
+    for y in (1.9, 3.6):
+        with s.at(frame((0, y, top))):
+            s.lathe(glow((1., .78, .5), 18.), [(0, -.16), (.16, -.13), (.22, -.05), (.20, 0)], 24)
+    place(prop("potted_plant_02"), (-2.5, 2.2, .32), .5, scale=1.7, into=out)
+    place(prop("potted_plant_02"), (2.5, 2.6, .32), 2.5, scale=1.5, into=out)
+
+
+def _wall_lantern() -> Any:
+    """Iron and glass lantern on a bracket; the wall is y = 0 and the lamp centre is 0.27 m in front."""
+    out = asset("Wall lantern")
+    s = Shape(31)
+    iron = paint((.035, .035, .035), .5, coat=.2, bump=.0008)
+    s.box(iron, (-.04, -.012, -.12), (.04, 0, .16), bevel=.004)
+    s.tube(iron, [(0, 0, .10), (0, -.10, .16), (0, -.22, .22), (0, -.27, .20)], .009, 10)
+    with s.at(frame((0, -.27, 0))):
+        s.lathe(iron, [(0, .20), (.012, .19), (.02, .165), (.085, .10), (.09, .092), (0, .09)][::-1], 4, sharp=10)
+        s.lathe(iron, [(0, -.185), (.012, -.17), (.05, -.15), (.055, -.14), (0, -.138)], 4, sharp=10)
+        for i in range(4):
+            a, b = i*HALF, (i+1)*HALF
+            top, low = [(.080*cos(t), .080*sin(t), .092) for t in (a, b)], [(.052*cos(t), .052*sin(t), -.14) for t in (a, b)]
+            s.quad(glazing((.95, .90, .78)), (low[0], low[1], top[1], top[0]))
+            s.tube(iron, [low[0], top[0]], .004, 6)
+        s.lathe(glow((1., .72, .42), 30.), [(0, -.07), (.022, -.05), (.026, -.01), (.012, .03), (0, .035)], 14)
+    s.build("Wall lantern", out)
+    return out
+
+
+# Light buildings for aerial shots
+
+
+def _crate(s: Shape, mat: Any, lo: Sequence[float], hi: Sequence[float], *, top: Any = None, tone: float | None = None) -> None:
+    """Plain block without bevels or a floor, ten triangles."""
+    (x0, y0, z0), (x1, y1, z1) = lo, hi
+    tone = s.rng.random() if tone is None else tone
+    for ring in (((x0, y0), (x1, y0)), ((x1, y0), (x1, y1)), ((x1, y1), (x0, y1)), ((x0, y1), (x0, y0))):
+        (ax, ay), (bx, by) = ring
+        s.quad(mat, ((ax, ay, z0), (bx, by, z0), (bx, by, z1), (ax, ay, z1)), tone=tone)
+    s.quad(top or mat, ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)), tone=tone)
+
+
+def _facade(s: Shape, start: Any, turn: float, bays: int, floors: int, base: float, mats: dict[str, Any], *,
+            width: float = 3.9, storey: float = 3.05, reach: float = 1.5) -> None:
+    """Rows of recessed windows with balconies along +X from `start`, facing -Y in the turned frame."""
+    with s.at(frame((*start[:2], base), turn)):
+        for j, i in np.ndindex(floors, bays):
+            x, z = i*width, j*storey
+            s.quad(mats["glass"], ((x+.5, -.02, z), (x+width-.5, -.02, z), (x+width-.5, -.02, z+2.35), (x+.5, -.02, z+2.35)))
+            if reach:
+                s.quad(mats["rail"], ((x, -reach, z), (x+width, -reach, z), (x+width, -reach, z+1.), (x, -reach, z+1.)), tone=s.rng.random())
+                _crate(s, mats["wall"], (x-.08, -reach, z), (x+.08, 0, z+storey-.22), tone=.5)
+        if reach:
+            for j in range(floors+1):
+                z = j*storey
+                _crate(s, mats["wall"], (-.1, -reach-.04, z-.22), (bays*width+.1, 0, z), top=mats["deck"], tone=.5)
+                s.quad(mats["wall"], ((-.1, 0, z-.22), (bays*width+.1, 0, z-.22), (bays*width+.1, -reach-.04, z-.22), (-.1, -reach-.04, z-.22)), tone=.4)
+
+
+def _lagoon_pool(s: Shape, at: tuple[float, float], size: tuple[float, float], mats: dict[str, Any], lobes: float = .12, loungers: int = 12) -> None:
+    """Freeform pool with a pale rim, sunbeds and parasols on the terrace around it."""
+    a = np.arange(48)*tau/48
+    r = 1+lobes*np.cos(2*a+.6)+lobes*.6*np.sin(3*a)
+    x, y = at[0]+size[0]*r*np.cos(a), at[1]+size[1]*r*np.sin(a)
+    s.quad(mats["water"], [(float(p), float(q), .055) for p, q in zip(x, y, strict=True)])
+    rim = np.array([[(at[0]+size[0]*k*p, at[1]+size[1]*k*q, .075) for p, q in zip(np.append(r*np.cos(a), r[0]), np.append(r*np.sin(a), 0), strict=True)] for k in (1.10, 1.)])
+    rim[:, -1] = rim[:, 0]
+    s.sheet(mats["rim"], rim, tone=.5)
+    for i in range(loungers):
+        b = i*tau/loungers+s.rng.uniform(-.08, .08)
+        k = 1.32+lobes
+        with s.at(frame((at[0]+size[0]*k*cos(b), at[1]+size[1]*k*sin(b), .04), turn=b+HALF+s.rng.uniform(-.2, .2))):
+            for dx in (-.55, .55):
+                _crate(s, mats["linen"], (dx-.32, -.95, .16), (dx+.32, .55, .34))
+                s.quad(mats["linen"], ((dx-.32, .55, .34), (dx+.32, .55, .34), (dx+.32, 1.0, .72), (dx-.32, 1.0, .72)))
+            if i % 2 == 0:
+                s.tube(mats["pole"], [(0, .5, 0), (0, .5, 2.3)], .025, 5, caps=False)
+                with s.at(frame((0, .5, 0))):
+                    s.lathe(mats["shade"], [(1.35, 1.98), (.7, 2.26), (0, 2.42)], 10, sharp=10)
+
+
+def _tiled_hip(s: Shape, mats: dict[str, Any], x0: float, x1: float, y0: float, y1: float, z: float, rise: float, mat: str = "tile") -> None:
+    for a, b, _ in _hip_planes(x0, x1, y0, y1, z, rise)[0]:
+        u = (b-a).normalized()
+        inset = min(x1-x0, y1-y0)/2
+        v = Vector((-u.y, u.x, 0))*inset+Vector((0, 0, rise))
+        length = (b-a).length
+        corners = [a, b, b-u*inset+v, *([a+u*inset+v] if length-2*inset > .01 else [])]
+        s.quad(mats[mat], corners, uv=[((p-a).dot(u), (p-a).dot(v.normalized())) for p in corners], tone=.5)
+
+
+AERIAL = ("slab", "tower", "terraces", "courtyard", "villa", "cabanas")
+
+
+def aerial(kind: str = "slab", *, seed: int = 1, wall: Color = WHITE, accent: Color = TEAL) -> Any:
+    """Light building for shots from about 80 m up, front to -Y, origin at ground level and at most 20,000 triangles.
+
+    `kind` is one of AERIAL: "slab" (45 x 35 m plot), "tower" (40 x 40), "terraces" (45 x 40), "courtyard" (50 x 45),
+    "villa" (20 x 20) or "cabanas" (40 x 30). Every kind has a terrace with a pool.
+    """
+    if kind not in AERIAL:
+        raise ValueError(f"No aerial building {kind}; choose from {AERIAL}")
+    out = asset(f"Aerial {kind}")
+    s = Shape(seed)
+    rng = s.rng
+    mats = {
+        "wall": stucco(wall), "rail": paint(blend((.55, .62, .60), accent, .35), .25, vary=.3), "rim": concrete((.62, .57, .47)),
+        "glass": paint((.035, .048, .055), .10, vary=.7, bump=0.), "deck": surface("terracotta_floor_tiles", (.40, .22, .13), rough=.7),
+        "roof": concrete((.48, .46, .41)), "tile": surface("clay_roof_tiles_02", None, vary=.1, dirt=.25), "water": _pool_blue(),
+        "paving": surface("rectangular_paving", (.56, .47, .35), rough=.8, dirt=.2), "linen": paint((.70, .69, .64), .9),
+        "shade": paint(blend((.70, .66, .56), accent, .25), .9), "pole": paint((.35, .22, .12), .7),
+        "straw": surface("thatch_roof_angled", (.33, .23, .12), rough=.95, dirt=.25), "wood": timber(WEATHERED, .8),
+    }
+
+    def rooftop(x0: float, x1: float, y0: float, y1: float, z: float) -> None:
+        for lo, hi in (((x0, y0), (x1, y0+.25)), ((x0, y1-.25), (x1, y1)), ((x0, y0), (x0+.25, y1)), ((x1-.25, y0), (x1, y1))):
+            _crate(s, mats["wall"], (*lo, z), (*hi, z+.8), tone=.5)
+        _crate(s, mats["wall"], (x0+2, y0+2, z), (x0+7, min(y1-1.5, y0+6), z+2.6), top=mats["roof"], tone=.5)
+        for _ in range(int((x1-x0)/5)):
+            x, y = rng.uniform(x0+8, x1-2.5), rng.uniform(y0+1.5, y1-2.5)
+            _crate(s, mats["linen"], (x, y, z), (x+1.4, y+.9, z+1.2))
+
+    def patio(x0: float, x1: float, y0: float, y1: float) -> None:
+        _crate(s, mats["paving"], (x0, y0, -.6), (x1, y1, .04), tone=.5)
+
+    if kind == "slab":
+        w, d, floors, base = 10*3.9, 12., 6, 4.2
+        patio(-22.5, 22.5, -20, 8)
+        top = base+floors*3.05
+        _crate(s, mats["wall"], (-w/2, 0, 0), (w/2, d, top), top=mats["roof"], tone=.5)
+        for x in np.arange(-w/2, w/2+.1, 3.9):
+            _crate(s, mats["wall"], (x-.2, -1.5, 0), (x+.2, -1.1, base-.2), tone=.5)
+        s.quad(mats["glass"], ((-w/2+.3, -.03, 0), (w/2-.3, -.03, 0), (w/2-.3, -.03, base-.4), (-w/2+.3, -.03, base-.4)), tone=.4)
+        _facade(s, (-w/2, 0), 0., 10, floors, base, mats)
+        _facade(s, (w/2, d), pi, 10, floors, base, mats, reach=0.)
+        _crate(s, stucco(accent), (w/2, 1, 0), (w/2+4.5, 9, top+3), top=mats["roof"], tone=.5)
+        _crate(s, mats["wall"], (-4, -5.5, 3.1), (4, -1.5, 3.4), tone=.5)
+        rooftop(-w/2, w/2, 0, d, top)
+        _lagoon_pool(s, (0, -12.5), (9., 4.6), mats, .10, 16)
+    elif kind == "tower":
+        n, m, floors, base = 6, 4, 13, 5.
+        w, d = n*3.9, m*3.9
+        patio(-20, 20, -22, 18)
+        _crate(s, mats["wall"], (-w/2-5, -d/2-3, 0), (w/2+5, d/2+4, base-.2), top=mats["paving"], tone=.5)
+        s.quad(mats["glass"], ((-w/2-4, -d/2-3.03, .2), (w/2+4, -d/2-3.03, .2), (w/2+4, -d/2-3.03, base-1), (-w/2-4, -d/2-3.03, base-1)), tone=.4)
+        top = base+floors*3.05
+        _crate(s, mats["wall"], (-w/2, -d/2, base-.2), (w/2, d/2, top), top=mats["roof"], tone=.5)
+        for start, turn, count in (((-w/2, -d/2), 0., n), ((w/2, -d/2), HALF, m), ((w/2, d/2), pi, n), ((-w/2, d/2), -HALF, m)):
+            _facade(s, start, turn, count, floors, base, mats)
+        rooftop(-w/2, w/2, -d/2, d/2, top)
+        _lagoon_pool(s, (0, -16.5), (8., 3.6), mats, .08, 12)
+    elif kind == "terraces":
+        patio(-22, 22, -20, 14)
+        for j in range(6):
+            bays = 10-j
+            w, y = bays*3.9, j*2.6-4
+            _crate(s, mats["wall"], (-w/2, y, j*3.1), (w/2, 13, (j+1)*3.1), top=mats["deck"], tone=.5)
+            _facade(s, (-w/2, y), 0., bays, 1, j*3.1, mats, reach=0.)
+            _crate(s, mats["wall"], (-w/2, y, (j+1)*3.1), (w/2, y+.3, (j+1)*3.1+.75), top=paint((.05, .10, .025), .9), tone=.5)
+            for x in (-w/2, w/2-.3):
+                _crate(s, mats["wall"], (x, y, (j+1)*3.1), (x+.3, 13, (j+1)*3.1+.9), tone=.5)
+        _lagoon_pool(s, (0, -12.5), (8.5, 4.), mats, .13, 14)
+    elif kind == "courtyard":
+        patio(-24, 24, -21, 20)
+        for start, turn, bays, box in (((-19.5, 8), 0., 10, (-22, 22, 8, 18)), ((-13, -12), HALF, 5, (-23, -13, -12, 8)), ((13, 7.5), -HALF, 5, (13, 23, -12, 8))):
+            x0, x1, y0, y1 = box
+            _crate(s, mats["wall"], (x0, y0, 0), (x1, y1, 9.6), top=mats["roof"], tone=.5)
+            _facade(s, start, turn, bays, 3, .3, mats, reach=1.3)
+            _tiled_hip(s, mats, x0-.7, x1+.7, y0-.7, y1+.7, 9.4, 2.6)
+        for x in (-23, 23):
+            turn = -HALF if x < 0 else HALF
+            _facade(s, (x, 7.5 if x < 0 else -12), turn, 5, 3, .3, mats, reach=0.)
+        _lagoon_pool(s, (0, -4), (7., 5.), mats, .15, 14)
+    elif kind == "villa":
+        patio(-9.5, 9.5, -10, 8)
+        _crate(s, mats["wall"], (-6, 0, 0), (4.5, 7, 6.2), tone=.5)
+        _crate(s, mats["wall"], (4.5, 1.5, 0), (9, 7, 3.2), tone=.5)
+        _facade(s, (-5.6, 0), 0., 3, 2, .1, mats, width=3.3, reach=1.4)
+        _facade(s, (4.6, 1.5), 0., 1, 1, .1, mats, width=4.2, reach=0.)
+        for start, turn in (((4.52, .3), HALF), ((4.2, 7.02), pi)):
+            _facade(s, start, turn, 2, 2, .1, mats, width=3.2, reach=0.)
+        _tiled_hip(s, mats, -6.6, 5.1, -.6, 7.6, 6.1, 2.2)
+        _tiled_hip(s, mats, 4.4, 9.5, .9, 7.5, 3.1, 1.4)
+        _lagoon_pool(s, (0, -5.6), (4.2, 2.1), mats, .05, 5)
+    else:
+        patio(-9, 9, -12, 3)
+        _lagoon_pool(s, (0, -4.5), (5., 3.), mats, .15, 9)
+        for i in range(7):
+            a = pi*(-.12+1.24*i/6)
+            with s.at(frame((15.5*cos(a), -4+14*sin(a), 0), turn=a+HALF+rng.uniform(-.2, .2)+pi)):
+                _crate(s, mats["wood"], (-3.3, -5.2, .2), (3.3, 2.8, .55), tone=rng.random())
+                _crate(s, stucco(blend(wall, (.62, .40, .20), .5)), (-3, -2.6, .5), (3, 2.6, 3.1), tone=.5)
+                s.quad(mats["glass"], ((-2.2, -2.63, .6), (2.2, -2.63, .6), (2.2, -2.63, 2.7), (-2.2, -2.63, 2.7)))
+                for x in (-3, 0, 3):
+                    s.tube(mats["wood"], [(x, -5., .5), (x, -5., 3.1)], .07, 6, caps=False)
+                _tiled_hip(s, mats, -4, 4, -5.7, 3.6, 2.95, 2.9, "straw")
+                _tiled_hip(s, mats, -4.1, 4.1, -5.8, 3.7, 2.75, 2.9, "straw")
+    s.build(f"Aerial {kind}", out)
+    return out
+
+
+
+def _pool_blue() -> Any:
+    """Opaque stand-in for shallow pool water seen from the air."""
+
+    def make(name: str) -> Any:
+        mat, tree, shader = new_material(name)
+        lines = noise(tree, 2.2, 4)
+        tree.links.new(mix(tree, spread(tree, lines, .35, .7), (.03, .30, .38), (.10, .46, .52)), shader.inputs["Base Color"])
+        shader.inputs["Roughness"].default_value = .06
+        tree.links.new(_node(tree, "Bump", i_Height=noise(tree, 3.4, 3), i_Distance=.02).outputs[0], shader.inputs["Normal"])
+        return mat
+
+    return cached("pool from the air", make)
