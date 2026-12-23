@@ -357,11 +357,6 @@ def pilot(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane)
-    drift = cloud(day.sun, (300, 220, 140), seed=8, view=(-.6, .8, 0), solid=False)
-    drift.location = (-420, 1300, LEVEL - 90)
-    bank = cloud(day.sun, (260, 210, 120), seed=21, view=(-.6, .8, 0), solid=False)
-    bank.location, bank.scale, bank.color = (250, 2300, LEVEL - 130), (1.8, 1.8, 1.8), (1, 1, 1, .78)
-    again(drift, (-1500, 2600, LEVEL - 110), 1.9, veil=.26)
     cam = camera(50, 2.8)
 
     def pose(q: float) -> None:
