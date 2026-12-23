@@ -26,6 +26,7 @@ from fauna_core import (
     eye,
     fur_shader,
     fuse,
+    globe,
     grain,
     join,
     limb,
@@ -516,6 +517,8 @@ class Cow:
     WHITE = np.array([.70, .655, .57])
     LIPS, BROW = (1.545, 0, 1.180), (1.300, 0, 1.530)
     EYE = .030
+    # Angle in radians of the upper lid's rim over the middle of the eye, open and shut.
+    OPEN = .84, -.44
 
     def __init__(self, hairs: int = 110000):
         self.root = empty("Holstein cow")
@@ -597,11 +600,18 @@ class Cow:
         return np.where(np.asarray(x) < 0, np.asarray(x)*.87, x)+0.
 
     @staticmethod
+    def _spectacle(points: Array) -> Array:
+        """Share of the thin, brownish hair around each eye, which sets the dark eye off from a black face."""
+        apart = (points*[1, 0, 1]+[0, 1, 0]*np.abs(points)-[1.248, .128, 1.522])/[1.25, 1., 1.]
+        return smooth(.060, .040, np.linalg.norm(apart, axis=1))
+
+    @staticmethod
     def _coat(points: Array, dark: Array | None = None) -> Array:
         x, y, z = points.T
         dark = (patch_mask(points, .022) if dark is None else dark)[:, None]
         white, black, pink = Cow.WHITE, np.array([.0125, .0115, .0115]), np.array([.50, .30, .235])
         color = white+(black-white)*dark
+        color = color+(np.array([.072, .057, .047])-color)*dark*Cow._spectacle(points)[:, None]
         # Lower legs carry dust, and the udder is bare skin.
         dusty = smooth(.42, .05, z)[:, None]*.35
         color = color+(np.array([.30, .22, .14])-color)*dusty
@@ -612,7 +622,7 @@ class Cow:
         def cover(points: Array) -> Array:
             x, _, z = points.T
             nose = smooth(1.572, 1.556, x-.45*(1.27-z))
-            return (.04+nose)*(1+2.2*smooth(.95, 1.15, x))
+            return (.04+nose)*(1+2.2*smooth(.95, 1.15, x))*(1-.5*self._spectacle(points))
 
         rng = np.random.default_rng(6)
         roots = scatter(self.skin, hairs, 5, cover)
@@ -657,7 +667,14 @@ class Cow:
         run = node(horn_tree, "SeparateXYZ", {0: node(horn_tree, "TexCoord").outputs["UV"]}).outputs[0]
         wire(horn_tree, ramp(horn_tree, run, ((0., (.40, .33, .235)), (.55, (.50, .42, .30)), (.86, (.055, .042, .034)))), horn_shader, "Base Color")
         bump(horn_tree, horn_shader, calc(horn_tree, "SINE", calc(horn_tree, "MULTIPLY", run, 90.)), .0008, .5)
-        lid, _, _ = surface("Cow eyelid", Base_Color=(.0135, .012, .0115), Roughness=.7, Specular_IOR_Level=.25)
+        # Bare lid edges are paler than the coat, the lower one moist.
+        lids = []
+        for edge in ((.27, .205, .185), (.13, .098, .088)):
+            lid, lid_tree, lid_shader = surface("Cow eyelid", Specular_IOR_Level=.4)
+            across = node(lid_tree, "SeparateXYZ", {0: node(lid_tree, "TexCoord").outputs["UV"]}).outputs[0]
+            wire(lid_tree, ramp(lid_tree, across, ((.12, edge), (.38, (.0135, .012, .0115)))), lid_shader, "Base Color")
+            wire(lid_tree, ramp(lid_tree, across, ((.10, (.28,)*3), (.38, (.75,)*3))), lid_shader, "Roughness")
+            lids.append(lid)
 
         along, below = Vector((.775, 0, -.632)), Vector((-.632, 0, -.775))
         tip = Vector((1.548, 0, 1.270))
@@ -685,7 +702,7 @@ class Cow:
         for side in (-1, 1):
             build("Cow nostril", ball(tip+along*.035-below*.003+Vector((0, side*.070, 0)), (.0105, .0245, .0120),
                                       turn=Matrix.Rotation(side*.75, 4, "Z") @ Matrix.Rotation(.35, 4, "Y") @ Matrix.Rotation(side*.45, 4, "X")), [dark], parent=self.head)
-            # The ball sits in the skull and shows only its cap, 8 mm proud of the skin.
+            # The ball sits in the skull and shows only its cap, 10 mm proud of the skin.
             skin, _, _, _ = self.hide_tree.ray_cast((1.248, side*.4, 1.522), (0, -side, 0))
             assert skin is not None
             _, normal, _, _ = self.hide_tree.find_nearest(skin)
@@ -694,41 +711,53 @@ class Cow:
             fore = (Vector((1, 0, 0))-out*out.x).normalized()
             high = fore.cross(out)
             assert isinstance(high, Vector)
-            socket = skin-out*(self.EYE-.008), fore, out, high*side
-            spot = socket[0]
-            eye("Cow eye", spot, self.EYE, side, iris=(.050, .022, .011), pupil=.62, slit=1.45, tilt=(.30, .02), parent=self.head)
+            spot = skin-out*(self.EYE-.010)
+            orb = eye("Cow eye", spot, self.EYE, side, iris=(.085, .045, .027), pupil=.55, slit=1.45, tilt=(.30, .15), parent=self.head,
+                      domed=True, gleam=(.2, 1.7))
+            sight = orb.rotation_euler.to_matrix() @ Vector((0, 1, 0))
+            socket = spot, fore, out, high*side, sight
             hinge = empty("Cow eyelid", self.head, spot)
             hinge.rotation_mode = "AXIS_ANGLE"
-            lower = build("Cow eyelid", sheet(self._lid(socket, -.46, -1)), [lid], parent=self.head)
-            shut, wide = self._lid(socket, -.44, 1), self._lid(socket, .60, 1)
-            upper = build("Cow eyelid", sheet(wide), [lid], parent=self.head)
+            lower = build("Cow eyelid", sheet(self._lid(socket, -.46, -1)), [lids[0]], parent=self.head)
+            # Stages of a blink, close enough for the lid to slide over the ball between them.
+            stages = np.stack([self._lid(socket, gap, 1) for gap in np.linspace(*self.OPEN, 7)])
+            wide = stages[0]
+            upper = build("Cow eyelid", sheet(wide), [lids[1]], parent=self.head)
             for flap in (lower, upper):
                 thicken(flap, .0016)
-            self.lids.append((hinge, side*fore, upper, wide.reshape(-1, 3), shut.reshape(-1, 3)))
+            self.lids.append((hinge, side*fore, upper, stages.reshape(7, -1, 3)))
             # Lashes stand along the inner nine tenths of the rim.
             rim = wide[0]-np.array(spot)
-            at = np.linspace(2, 26, 52)+rng.normal(0, .25, 52)
+            at = np.linspace(2, 26, 40)+rng.normal(0, .25, 40)
             start = np.stack([np.interp(at, np.arange(29), rim[:, k]) for k in range(3)], 1)
             away = unit(start*.6+np.array(out)*.030-np.array(socket[3])*.006)
             u = np.linspace(0, 1, 6)[None, :, None]
-            Strands("Cow lashes", start[:, None]+away[:, None]*.016*u+np.array([0, 0, .010])*u*u, .00035, lash,
-                    tint=np.full((52, 3), .02), parent=hinge)
+            # They sweep upward, clear of the way from the sun to its reflection.
+            Strands("Cow lashes", start[:, None]+away[:, None]*.014*u+np.array([0, 0, .012])*u*u, .00022, lash,
+                    tint=np.full((40, 3), .02), parent=hinge)
             path = [(1.150, side*.066, 1.632), (1.145, side*.118, 1.668), (1.172, side*.172, 1.722), (1.222, side*.183, 1.790)]
             build("Cow horn", limb(path, [.026, .022, .015, .003], count=26, sides=18, up=(1, 0, 0)), [horn], parent=self.head)
             self._ear(side, rng)
         self._collar()
 
-    def _lid(self, socket: tuple[Vector, Vector, Vector, Vector], gap: float, up: int) -> Array:
+    def _lid(self, socket: tuple[Vector, Vector, Vector, Vector, Vector], gap: float, up: int) -> Array:
         """Lid from its rim on the ball to the skin around the socket, above the eye for up = 1 and below it for -1.
 
-        Socket holds the middle of the ball and its axes ahead, outward and upward; gap is the angle of the rim over the pupil.
+        Socket holds the middle of the ball, its axes ahead, outward and upward and the line of sight; gap is the angle of
+        the rim over the pupil.
         """
-        spot, fore, out, high = socket
+        spot, fore, out, high, sight = socket
+
+        def reach(way: Vector) -> float:
+            """How far from the middle of the ball a lid lies on it."""
+            return self.EYE*float(globe(np.array(way.dot(sight))))+.0014
+
         grid = np.empty((13, 29, 3))
         for j, t in enumerate(np.linspace(-1, 1, 29)):
-            b, a = .84*t, .02+gap*max(0., cos(t*pi/2))**.75
-            rim = spot+(fore*sin(b)+out*cos(b)*cos(a)+high*cos(b)*sin(a))*(self.EYE+.0014)
-            edge = spot+out*(self.EYE-.008)+fore*.047*sin(t*pi/2)+high*up*.037*cos(t*pi/2)
+            b, a = .84*t, .02+gap*max(0., cos(t*pi/2))**(.5 if up > 0 else .75)
+            way = fore*sin(b)+out*cos(b)*cos(a)+high*cos(b)*sin(a)
+            rim = spot+way*reach(way)
+            edge = spot+out*(self.EYE-.010)+fore*.047*sin(t*pi/2)+high*up*.037*cos(t*pi/2)
             for i, k in enumerate(np.linspace(0, 1, 13)):
                 point = rim.lerp(edge, k)
                 ground, normal, _, _ = self.hide_tree.find_nearest(point)
@@ -737,8 +766,9 @@ class Cow:
                 height = (1-smooth(.1, 1., k))*max(0., vec(point-ground).dot(normal))+.0034*sin(pi*k)*(1-k)+.0007*sin(k*19)*sin(pi*k)-.0045*k**3
                 point = vec(ground)+vec(normal)*(height if k else vec(point-ground).dot(normal))
                 away = point-spot
-                if away.length < self.EYE+.0014:
-                    point = spot+away.normalized()*(self.EYE+.0014)
+                least = reach(away.normalized())
+                if away.length < least:
+                    point = spot+away.normalized()*least
                 grid[i, j] = point[:]
         return grid
 
@@ -752,11 +782,11 @@ class Cow:
                 grid[i, j] = (.042-.042*cos(v*roll)*(1-.35*u)-.012*u, side*(.205*u), wide*sin(v*roll)/max(sin(roll), .4)-.060*u*u)
         shape = sheet(grid)
         inside, tree, shader = surface("Cow ear skin", Roughness=.7, Specular_IOR_Level=.2, Subsurface_Weight=.3)
-        shader.inputs["Subsurface Radius"].default_value = (.008, .003, .002)
-        # Pink skin in the hollow, black behind.
+        shader.inputs["Subsurface Radius"].default_value = (.006, .0035, .003)
+        # Pinkish grey skin in the hollow, black behind.
         facing = node(tree, "SeparateXYZ", {0: node(tree, "TexCoord").outputs["Normal"]}).outputs[0]
-        wire(tree, ramp(tree, facing, ((0., (.0125, .0115, .0115)), (.08, (.36, .13, .10)))), shader, "Base Color")
-        glow = node(tree, "BsdfTranslucent", {"Color": (.45, .16, .10)})
+        wire(tree, ramp(tree, facing, ((0., (.0125, .0115, .0115)), (.08, (.52, .39, .37)))), shader, "Base Color")
+        glow = node(tree, "BsdfTranslucent", {"Color": (.50, .34, .31)})
         mixed = node(tree, "MixShader", {0: .2, 1: shader.outputs[0], 2: glow.outputs[0]})
         output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
         tree.links.new(mixed.outputs[0], output.inputs["Surface"])
@@ -774,7 +804,7 @@ class Cow:
         flow = np.array([[0., side*1., -.15]])*(1-.6*rim)+unit(roots.points-spine)*rim*1.6
         length = np.where(fringe, .026, .015)*(.7+.6*roots.chance[:, 4])*(1+1.1*rim[:, 0])
         strands = comb(roots, flow, length, lift=.35, stray=.25, curl=.7, clump=.45, clumps=420, points=4)
-        dark, pale = np.array([[.0125, .0115, .0115]]), np.array([[.36, .24, .165]])
+        dark, pale = np.array([[.0125, .0115, .0115]]), np.array([[.68, .575, .54]])
         tone = np.where(fringe[:, None], pale*(1-.55*(roots.chance[:, :1] < .35)), dark)*(1+.4*(roots.chance[:, 3:4]-.5))
         Strands("Cow ear hair", strands, .0004, bpy.data.materials["Cow hair"], tint=tone, taper=.2, parent=hinge)
         self.ears.append((side, hinge))
@@ -888,9 +918,11 @@ class Cow:
         self.skin.pose(matrices)
         self.head.matrix_basis = skull
         self.jaw.matrix_basis = pivot((1.27, 0, 1.44), pitch=jaw*.8) @ shifted((0, grind*.22, 0))
-        for lashes, axis, upper, wide, shut in self.lids:
-            lashes.rotation_axis_angle = (-1.04*blink, *axis)
-            reshape(upper, wide+(shut-wide)*blink)
+        for lashes, axis, upper, stages in self.lids:
+            lashes.rotation_axis_angle = ((self.OPEN[1]-self.OPEN[0])*blink, *axis)
+            at = min(1., max(0., blink))*(len(stages)-1)
+            stage = min(int(at), len(stages)-2)
+            reshape(upper, stages[stage]+(stages[stage+1]-stages[stage])*(at-stage))
         for (side, ear), flick in zip(self.ears, ears, strict=True):
             ear.rotation_euler = (side*(-.28+.45*flick), .10, side*(-.18+.40*flick))
         # The bell hangs plumb from the lowest point of the strap, whatever the neck does.
