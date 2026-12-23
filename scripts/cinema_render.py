@@ -42,7 +42,8 @@ def render() -> None:
     parser.add_argument("output", type=Path)
     parser.add_argument("--device", default="CPU", choices=("CPU", "HIP", "CUDA", "OPTIX", "METAL", "ONEAPI"))
     parser.add_argument("--gpu", default="", help="Use devices whose names contain this text")
-    parser.add_argument("--samples", type=int, default=8)
+    parser.add_argument("--samples", type=int, default=128, help="Sample ceiling for adaptive sampling")
+    parser.add_argument("--frames", default="", help="Comma-separated frame numbers, or still, to render")
     parser.add_argument("--width", type=int, default=1152)
     parser.add_argument("--proof", action="store_true", help="Render the first, middle and last frames only")
     args = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -65,17 +66,19 @@ def render() -> None:
     scene.render.image_settings.color_depth = "8"
     scene.render.image_settings.compression = 0
     cycles = scene.cycles
-    cycles.use_adaptive_sampling = False
+    cycles.use_adaptive_sampling = True
+    cycles.adaptive_threshold = .02
     cycles.samples = args.samples
-    cycles.max_bounces = 4
-    cycles.diffuse_bounces = 2
-    cycles.glossy_bounces = 2
-    cycles.transmission_bounces = 4
-    cycles.sample_clamp_indirect = 4
+    cycles.max_bounces = 10
+    cycles.diffuse_bounces = 4
+    cycles.glossy_bounces = 4
+    cycles.transmission_bounces = 8
+    cycles.transparent_max_bounces = 16
+    cycles.sample_clamp_indirect = 8
     cycles.use_denoising = True
     cycles.denoiser = "OPENIMAGEDENOISE"
     cycles.denoising_input_passes = "RGB_ALBEDO_NORMAL"
-    cycles.denoising_prefilter = "FAST"
+    cycles.denoising_prefilter = "ACCURATE"
     if args.device != "CPU":
         prefs = bpy.context.preferences.addons["cycles"].preferences
         prefs.compute_device_type = args.device
@@ -90,19 +93,28 @@ def render() -> None:
     module = next(key for key, names in SETS.items() if name in names)
     pose = importlib.import_module(f"cinema_{module}").setup(name)
     steps = count(name) - 1
-    frames = (0, steps // 2, steps) if args.proof else range(steps + 1)
-    for number in frames:
+    if args.frames:
+        frames = args.frames.split(",")
+    elif args.proof:
+        frames = [f"{i:04}" for i in (0, steps // 2, steps)]
+    else:
+        frames = [*(f"{i:04}" for i in range(steps + 1)), "still"]
+    for frame in frames:
+        target = path / f"{frame}.png"
+        if target.exists():
+            continue
+        still = frame == "still"
+        number = round(STILL.get(name, .5) * steps) if still else int(frame)
+        if not 0 <= number <= steps:
+            parser.error(f"Frame {number} is outside the take")
+        scene.render.resolution_percentage = 200 if still else 100
         scene.frame_set(number + 1)
-        pose(number / steps)
-        scene.render.filepath = str(path / f"{number:04}.png")
+        pose(STILL.get(name, .5) if still else number / steps)
+        # An interrupted write must not pass for a finished frame.
+        partial = path / f"partial-{frame}.png"
+        scene.render.filepath = str(partial)
         bpy.ops.render.render(write_still=True)
-    if not args.proof:
-        scene.render.resolution_percentage = 200
-        cycles.samples = max(32, args.samples)
-        cycles.denoising_prefilter = "ACCURATE"
-        pose(STILL.get(name, .5))
-        scene.render.filepath = str(path / "still.png")
-        bpy.ops.render.render(write_still=True)
+        partial.replace(target)
 
 
 if __name__ == "__main__":
