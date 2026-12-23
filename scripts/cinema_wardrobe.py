@@ -356,15 +356,15 @@ def _lift(rest: Array, folds: dict[str, Array], tri: Array, count: int, sleeve: 
 
 
 def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
-    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, trousers by 5 mm.
+    """Hold a garment inside the one worn over it, in every pose: a shirt by 1.5 mm, under knitwear 3 mm, trousers by 5 mm.
 
     What the outer garment hides takes over its weights and folds first, so both move as one. Trousers keep the
-    legs' motion near a coat's hem and lose it over the next 12 cm. Nothing is pressed into the skin. Returns the points too far under the outer
-    garment to be seen.
+    legs' motion near a coat's hem and lose it over the next 12 cm. Nothing is pressed into the skin. Returns the
+    points too far under the outer garment to be seen.
     """
     tri = over.tri[:over.shell]
     legs = below.name in _BOTTOMS
-    gap = .005 if legs else .0015
+    gap = .005 if legs else .003 if over.name == "waistcoat" else .0015
 
     def under(points: Array, cloth: Array) -> Iterator[tuple[int, Vector, Vector, int, float]]:
         """Points beneath the outer cloth: their number, the nearest spot, its normal and face, and the height above it."""
@@ -391,7 +391,7 @@ def _press(below: Garment, over: Garment, skin: BVHTree) -> list[int]:
     # Coats ride up over the thighs of a man who sits or crouches, so below the hip much more of the trousers stays.
     # The shoulder of a waistcoat is only 9 cm wide.
     hip = float(below.rest[:, 2].max()) - .14
-    edge = .022 if over.name == "waistcoat" else .035
+    edge = .016 if over.name == "waistcoat" else .035
     unseen = [i for i, (_, depth) in found.items()
               if depth > (edge if top or not legs else .10 if below.rest[i, 2] > hip else .30)]
     if not (legs and top):
