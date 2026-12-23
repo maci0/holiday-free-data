@@ -372,10 +372,11 @@ def abpleite() -> Pose:
         turn = .85*(now-9.2)
         for k, (obj, offset) in enumerate(zip(purse, ((.03, .0, -.02), (-.205, -.05, -.105), (.185, .10, .165)), strict=True)):
             wave = Vector((.010*sin(1.3*now+k), .010*sin(.9*now+2*k), .014*sin(1.6*now+1.7*k)))
-            # Each coin swings about its upright axis and shows the value for most of its turn.
+            # Each coin swings about its upright axis and shows the value for most of its turn. It leans towards the camera
+            # to mirror the sunlit beach there: upright it would mirror blue sky, which turns gold olive.
             swing = .62*sin(turn+1.9*k)+(.25, -.35, .3)[k]
             obj.matrix_world = (Matrix.Translation(bubble+Vector(offset)*(.55+.45*shown)+wave) @ Matrix.Rotation(swing, 4, "Z")
-                                @ Matrix.Rotation(HALF+.10*sin(1.1*now+k), 4, "X") @ Matrix.Rotation(.12*sin(.8*now+2*k), 4, "Z")
+                                @ Matrix.Rotation(HALF+.27+.07*sin(1.1*now+k), 4, "X") @ Matrix.Rotation(.12*sin(.8*now+2*k), 4, "Z")
                                 @ Matrix.Diagonal((max(shown, 1e-3),)*3).to_4x4())
         age = (q-pop)*seconds
         drops.pose(age, bubble, .41, push=2.3, delay=.055, life=.95)
