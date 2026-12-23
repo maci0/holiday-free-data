@@ -1,5 +1,6 @@
 """A blue butterfly and a red shore crab."""
 
+from itertools import pairwise
 from math import cos, floor, pi, sin
 
 import bpy
@@ -27,8 +28,10 @@ from fauna_core import (
     reach,
     scatter,
     sheet,
+    shifted,
     smooth,
     spline,
+    store,
     surface,
     sweep,
     wire,
@@ -100,10 +103,10 @@ class Butterfly:
         low = low+(np.array([.055, .035, .022])-low)*(.6*vein)[..., None]
         made = build(f"Butterfly {name} wing", shape, [mat], parent=hinge, tint=top)
         under = np.concatenate((low.reshape(-1, 3), np.ones((rows*columns, 1))), 1).astype(np.float32)
-        made.data.attributes.new("under", "FLOAT_COLOR", "POINT").data.foreach_set("color", under.ravel())
-        made.data.attributes.new("vein", "FLOAT", "POINT").data.foreach_set("value", vein.astype(np.float32).ravel())
+        store(made.data, "under", "FLOAT_COLOR", "POINT", "color", under)
+        store(made.data, "vein", "FLOAT", "POINT", "value", vein)
         # Which side of the sheet is the upper one depends on the wing.
-        made.data.attributes.new("upper", "FLOAT", "POINT").data.foreach_set("value", np.full(rows*columns, float(side > 0), np.float32))
+        store(made.data, "upper", "FLOAT", "POINT", "value", np.full(rows*columns, float(side > 0)))
 
     @staticmethod
     def _scales() -> bpy.types.Material:
@@ -215,7 +218,7 @@ class Crab:
         u, v = np.linspace(0, 1, 34), np.linspace(0, 2*pi, 97)
         points, tint = np.empty((34, 97, 3)), np.empty((34, 97, 3))
         front = np.cos(v)
-        wide = .0300+.0035*np.sin(v)**4-.0045*(front < 0)*front**2
+        wide = .0300+.0035*np.square(np.square(np.sin(v)))-.0045*(front < 0)*np.square(front)
         long = np.where(front > 0, .0205, .0215)
         teeth = 1+.035*np.clip(np.cos(v*16), 0, 1)*(front > -.1)*(np.abs(np.sin(v)) > .35)
         for i, r in enumerate(u):
@@ -244,7 +247,7 @@ class Crab:
     def _leg(self, joints: tuple[tuple[float, float, float], ...], shell: bpy.types.Material) -> list[bpy.types.Object]:
         made = []
         radii = ((.0030, .0044, .0032), (.0030, .0031, .0021), (.0021, .0015, .0003))
-        for k, (a, b) in enumerate(zip(joints[:-1], joints[1:], strict=True)):
+        for k, (a, b) in enumerate(pairwise(joints)):
             start, end = Vector(a), Vector(b)
             middle = start.lerp(end, .45)+Vector((0, 0, .0012 if k < 2 else 0))
             shape = join([limb([start, middle, end], list(radii[k]), flat=.62, count=16, sides=14), ball(start, (radii[k][0]*.95,)*3, sides=12, rings=8)])
@@ -295,7 +298,7 @@ class Crab:
     def stand(self, seconds: float = 0., *, raised: tuple[float, float] = (0., 0.), open_: tuple[float, float] = (.2, .2), bob: float = 0.) -> None:
         """Stand still. Raised lifts the right and left claws from 0 to 1, open_ parts the pincers, bob dips the body."""
         steps = {leg.name: Step(Vector(leg.joints[3]), 0., True) for leg in self.legs}
-        lift = Matrix.Translation((0, 0, .0012*sin(seconds*2.4)-.004*bob)) @ Matrix.Rotation(-.10*max(raised), 4, "Y")
+        lift = shifted((0, 0, .0012*sin(seconds*2.4)-.004*bob)) @ Matrix.Rotation(-.10*max(raised), 4, "Y")
         self._place(steps, lift)
         self._arms(raised, open_, seconds)
 
@@ -306,7 +309,7 @@ class Crab:
         at, heading = path(travel)
         self.root.location = (at.x, at.y, ground(at.x, at.y))
         self.root.rotation_euler = (0, 0, heading)
-        home = (Matrix.Translation(self.root.location) @ Matrix.Rotation(heading, 4, "Z")).inverted()
+        home = (shifted(self.root.location) @ Matrix.Rotation(heading, 4, "Z")).inverted()
 
         def small(distance: float) -> tuple[Vector, float]:
             spot, turn = path(distance*scale)
@@ -317,7 +320,7 @@ class Crab:
             step = footfall(leg, SCUTTLE, small, travel/scale, lambda x, y: ground(x*scale, y*scale)/scale)
             steps[leg.name] = Step((home @ (step.toe*scale))/scale, step.tip, step.planted)
         beat = 2*pi*travel/(SCUTTLE.stride*scale)
-        self._place(steps, Matrix.Translation((0, 0, .0010*sin(2*beat))) @ Matrix.Rotation(.03*sin(beat), 4, "X"))
+        self._place(steps, shifted((0, 0, .0010*sin(2*beat))) @ Matrix.Rotation(.03*sin(beat), 4, "X"))
         self._arms(raised, open_, seconds)
 
 
