@@ -7,6 +7,7 @@ A take is built once and posed out of order: every moment must look the same wha
 """
 
 import sys
+from itertools import pairwise
 from pathlib import Path
 from typing import Any
 
@@ -78,6 +79,30 @@ def cuffs() -> None:
             assert gap < .09, f"{name}: the {side} cuff is {gap:.2f} m from the wrist"
 
 
+def wave_over_rim() -> None:
+    """The right arm rises over the padded edge of the cockpit and never through the wall below it."""
+    plane = craft.monoplane()
+    crew = journey.Aviator(plane, near=False)
+    journey.put(plane, Vector((0, 0, 0)))
+    bpy.context.view_layer.update()
+    hull = next(obj for obj in bpy.data.objects if obj.name.startswith("Fuselage"))
+    padded = [k for k, slot in enumerate(hull.material_slots) if "coaming" in slot.material.name.lower()]
+    faces = [face.vertices[:] for face in hull.data.polygons if face.material_index in padded]
+    used = np.unique(np.concatenate(faces))
+    rim = points(hull)[used] @ np.array(hull.matrix_world.to_3x3()).T + np.array(hull.matrix_world.translation)
+    rim = rim[rim[:, 1] < 0]
+    sleeve = .055       # radius of the clothed arm in metres
+    for wave in np.linspace(0, 1, 21):
+        crew.sit(1.3, wave=float(wave), hello=min(1., 2 * float(wave)), at=Vector((9, -9, 2)))
+        joints = [crew.body.point(f"{name}.R") for name in ("upperarm02", "lowerarm01", "wrist")]
+        for start, end in pairwise(joints):
+            for k in np.linspace(0, 1, 9):
+                spot = start.lerp(end, float(k))
+                near = rim[np.abs(rim[:, 0] - spot.x) < .03]
+                if len(near) and spot.y < near[:, 1].min() - sleeve:
+                    assert spot.z > near[:, 2].max() + sleeve, f"the arm cuts the cockpit wall at wave {wave:.2f}"
+
+
 def snapshot() -> dict[str, Array]:
     """Where everything is: transforms, rewritten vertices, shape key values and bones."""
     seen = {}
@@ -120,6 +145,7 @@ def main() -> None:
     cloud_walls()
     hulls()
     cuffs()
+    wave_over_rim()
     print("Aircraft checks passed")
 
 

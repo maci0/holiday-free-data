@@ -172,7 +172,9 @@ class Aviator:
         for side, sign in (("L", 1), ("R", -1)):
             who.leg(side, flex=1.62, out=.10, twist=0., knee=.62, ankle=.12)
             hold = shore.placed(self.plane.throttle if sign > 0 else self.plane.stick)
-            elbow = seat.translation + left * sign * .42 + up * .16 - ahead * .10
+            # Before the right hand leaves the stick its elbow is drawn in and back, or it would cut the cockpit wall.
+            free = ease(wave, 0, .3) if sign < 0 else 0.
+            elbow = seat.translation + left * sign * (.42 - .24 * free) + up * (.16 + .26 * free) - ahead * (.10 + .22 * free)
             who.grip(side, hold.translation, hold.to_3x3().col[1], .014 if sign > 0 else .017, palm=hold.to_3x3().col[2], elbow=elbow)
         eye = seat.translation + up * .70 + ahead * .10
         away = ahead * cos(look[0]) * cos(look[1]) + left * sin(look[0]) * cos(look[1]) + up * sin(look[1])
@@ -192,7 +194,7 @@ class Aviator:
             wrist = shoulder - left * (.10 + .15 * wave) + ahead * (.09 * swing - .05 - .10 * rise) + up * (.44 - .14 * rise)
             facing = ((at if at is not None else target) - wrist).normalized()
             fingers = (up + ahead * .55 * swing).normalized()
-            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .4 - ahead * .1 - up * (.3 - .25 * rise), blend=wave)
+            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .4 - ahead * .1 + up * (.65 * rise - .3), blend=wave)
             who.hand("R", "open", wave)
         who.update()
         if self.glasses is not None:
