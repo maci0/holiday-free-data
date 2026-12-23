@@ -37,13 +37,14 @@ def braked(t: float, speed: float, brake: float, halt: float) -> tuple[float, fl
 
 
 def person(name: str, outfit: str | Sequence[str], hair: tuple[str, str], colours: dict[str, str] | None = None, *,
-           shoes: tuple[str, str] = ("lace", "#4a2f1d"), cheap: bool = False, brows: tuple[float, float, float] | None = None,
+           shoes: tuple[str, str] = ("lace", "#4a2f1d"), cheap: bool = False, face: bool = False, brows: tuple[float, float, float] | None = None,
            **looks: Any) -> people.Person:
-    """One of the cast, dressed, shod and with hair. cheap suits anyone under about 150 pixels tall.
+    """One of the cast, dressed, shod and with hair. cheap suits anyone under about 150 pixels tall; face keeps the skin
+    and the expression of such a person.
 
     hair is the style and colour on the head, brows a linear colour where the person's own would not match it.
     """
-    who = people.person(name, detail=1 if cheap else 2, far=cheap, hair=brows, **looks)
+    who = people.person(name, detail=1 if cheap else 2, far=cheap and not face, hair=brows, **looks)
     wardrobe.shoes(who, *shoes)
     wardrobe.dress(who, outfit, colours=dict(colours or {}), cheap=cheap)
     wardrobe.hair(who, *hair, cheap=cheap)
@@ -132,7 +133,7 @@ def arrival() -> Pose:
     garden.tree((11, 84., 0), "rosewood", 12., detail="far")
     build.sign_board("B&B", (front, 21.68, 4.08))
     car = convertible((.60, .53, .40), (.10, .030, .022))
-    host = person("bruno", ("shirt", "trousers"), ("side_part", "grey"), {"shirt": "#d9d3c2", "trousers": "#4d4a45"}, eyes="blue", brow="soft", brows=(.17, .155, .14))
+    host = person("bruno", ("shirt", "trousers"), ("side_part", "grey"), {"shirt": "#8ea6bb", "trousers": "#4d4a45"}, eyes="blue", brow="soft", brows=(.17, .155, .14))
     wardrobe.beard(host, "moustache", "grey")
     wardrobe.glasses(host, "round")
     walker = person("yuki", ("shirt", "trousers"), ("bob", "dark"), {"shirt": "#c98f7a", "trousers": "#3d4654"}, shoes=("flats", "#3a2418"), cheap=True)
@@ -315,7 +316,7 @@ def soap() -> Pose:
     garden.jungle((-70, 246), (100, 205), depth=120, height=44, beach=0, seed=1)
     garden.jungle((74, 250), (92, -45), depth=120, height=46, beach=0)
     sea = distant_sea(wind=4.5, heading=.4, water=TROPICAL, depth=lambda x, y: np.clip(-1.0 - verge(x, y), 0, 30), level=-1.0)
-    man = person("arlo", ("shirt", "trousers"), ("side_part", "brown"), {"shirt": "#a7b3ab", "trousers": "#b8a884"}, eyes="blue")
+    man = person("arlo", ("camp", "trousers"), ("side_part", "brown"), {"camp": "#a7b3ab", "trousers": "#b8a884"}, eyes="blue")
     case = soap_case()
     # Stopped down as in full sun, so his face holds behind the case in the close view.
     cam = camera(25, fstop=9)
@@ -338,7 +339,9 @@ def soap() -> Pose:
         man.steps(t, plan, start)
         # He hefts the case as the camera closes in, and it swings on when he stops. Both knock the latches.
         heft = ease(t, 3.55, 3.9) - ease(t, 3.9, 4.25)
-        man.carry("L", radius=.0145, bend=.06 + .30 * heft)
+        # The case is 21 cm deep, so he holds it well out and leans away from its weight.
+        man.carry("L", radius=.0145, out=.33, bend=.06 + .30 * heft)
+        man.spine(side=-.07)
         man.shrug(.35 * heft, "L")
         man.look(Vector((-20, 9, 1.4)).lerp(Vector((1.2, -9, 1.5)), ease(t, .8, 2.) - ease(t, 8.2, 9.2) + ease(t, 16.0, 17.0)), head=.6)
         man.face(smile=.35, blink=people.blinks(t, seed=6), squint=.2)
@@ -351,6 +354,8 @@ def soap() -> Pose:
         # It hangs plumb from the fist and only turns with the handle.
         case.rotation_euler = (.02 * sin(t * 1.3), stride + .05 * knock(t - 3.9) + .09 * knock(t - arrive), atan2(-along.y, -along.x))
         near = ease(t, 1.3, 5.6) * (1 - ease(t, 7.9, 12.0))
+        # The first view is mostly dark road; the lens closes as white sand fills the frame.
+        look.grade(.25 - .10 * ease(t, 1.3, 5.6))
         track = ease(t, 9.6, 17.6)
         wide = Vector((-.39 + .85 * track, -7.4 + 3.2 * track, 1.55 + .15 * track))
         close = grip + Vector((-.62, -1.62, .10))
@@ -406,10 +411,10 @@ def drive() -> Pose:
             garden.tree((front - 9.5 + rng.uniform(-1, 1), y, 0), ("almond", "rosewood", "flametree")[i % 3], rng.uniform(9, 12), detail="far")
     garden.jungle((-95, -90), (-95, 300), depth=130, height=52, beach=0)
     car, escort = convertible((.29, .50, .52), (.76, .70, .57), (.27, .085, .030)), saloon()
-    driver = person("dario", ("shirt", "trousers"), ("side_part", "dark"), {"shirt": "#e4ddca", "trousers": "#8d7a5a"})
+    driver = person("dario", ("camp", "trousers"), ("side_part", "dark"), {"camp": "#e4ddca", "trousers": "#8d7a5a"}, cheap=True, face=True)
     strollers = [person("emeka", ("shirt", "trousers"), ("crew", "black"), {"shirt": "#a3afb8", "trousers": "#b9ad92"}, cheap=True), person("ines", ("shirt", "trousers"), ("bun", "brown"), {"shirt": "#e6ded0", "trousers": "#6f8093"}, shoes=("flats", "#7a5a3c"), cheap=True)]
     wardrobe.glasses(driver, "aviator")
-    guest = person("sofia", ("shirt", "trousers"), ("tied", "dark"), {"shirt": "#ad4c39", "trousers": "#e3dac6"}, shoes=("flats", "#d8cbb0"), eyes="brown")
+    guest = person("sofia", ("shirt", "trousers"), ("tied", "dark"), {"shirt": "#ad4c39", "trousers": "#e3dac6"}, shoes=("flats", "#d8cbb0"), cheap=True, face=True, eyes="brown")
     wardrobe.glasses(guest, "sun")
     silk = wardrobe.scarf(guest, "#d9c48f", tail=.55)
     cam = camera(28, fstop=4)
