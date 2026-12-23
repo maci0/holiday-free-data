@@ -53,7 +53,8 @@ class Shoreline:
         # The visible sand ends at the picture's edge. The beach goes on behind the camera, or coins, eyes and bubbles
         # would mirror open sea there and faces would take its colour.
         x, y = np.meshgrid(np.linspace(-90, 90, 121), np.linspace(-110, waterline-1.5, 81))
-        land = grid_mesh("Beach behind the camera", *x.shape, self.sand.object.data.materials[0])
+        shown: Any = self.sand.object.data
+        land = grid_mesh("Beach behind the camera", *x.shape, shown.materials[0])
         set_points(land, np.stack((x.ravel(), y.ravel(), self.height(x.ravel(), y.ravel())-.10), -1))
         land.visible_camera = False
 
