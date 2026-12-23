@@ -226,16 +226,17 @@ def corridor() -> Pose:
             man.arm("L", wrist=stop + Vector((.20, -.30, .56)), palm=(0, .2, -1), fingers=(-.2, -1, -.2), blend=.9 * _hump(t, 7.7, 8.4, 9.2, 9.7))
         # He checks over the shoulder while walking, both ways when he turns, and the case before he leaves.
         ahead = man.height * .93
-        x = people.ease(t, 0, arrive) * length
-        front = Vector((stop.x - length + x + 4, -.8, ahead))
+        x = man._place.translation.x
+        front = Vector((x + 4, -.8, ahead))
         shifty = _hump(t, .75, 1.05, 1.75, 2.05)
         side_eye = _hump(t, 2.95, 3.3, 4.3, 4.7)
-        aim = front.lerp(Vector((stop.x - length + x + 1.2, -3.2, ahead)), shifty).lerp(Vector((stop.x - length + x + 1.0, 1.4, ahead)), .7 * side_eye)
+        aim = front.lerp(Vector((x + 1.2, -3.2, ahead)), shifty).lerp(Vector((x + 1.0, 1.4, ahead)), .7 * side_eye)
         if t > 6.7:
             left_right = Vector((stop.x + 3.2 * sin(tau * (t - 6.9) / 1.9), -2.2, 1.45))
             aim = aim.lerp(left_right, ease(t, 6.7, 7.05)).lerp(spot + Vector((0, 0, .35)), _hump(t, 7.75, 8.1, 8.85, 9.05))
             aim = aim.lerp(Vector((stop.x + 6, -1.0, 1.5)), ease(t, 9.35, 9.9))
-        man.look(aim, head=.55, eyes=1.)
+        # The neck takes the wide turns: past about 20 degrees an eye shows little but white.
+        man.look(aim, head=.80)
         man.face(squint=.25, press=.25, brow_down=.18, blink=people.blinks(t, seed=5), smile_l=.35 * _hump(t, 8.9, 9.2, 9.7, 10.))
         man.breathe(t, depth=.7)
         man.update()
@@ -335,7 +336,7 @@ def _pencil() -> Any:
 
 def _alley() -> None:
     """A brick passage behind a hotel: old door, wall lamp, down pipe, a stack of crates and worn paving."""
-    brick = look.surface("brick", tint=(.150, .072, .050), keep=1., grime=(0., .55, .7), soil=(.30, .25, .20))
+    brick = look.surface("brick", tint=(.150, .086, .066), keep=.75, grime=(0., .55, .7), soil=(.30, .25, .20))
     stone = look.surface("sandstone", bevel=.006, grime=(0., .3, .6))
     build = rooms.Build()
     build.box((-1.6, .62, 1.75), (4.86, .24, 3.5), brick, bevel=0.)
@@ -383,13 +384,14 @@ def alley() -> Pose:
     seconds = 18.
     cut = _cut("tuschel", .56)
     _alley()
-    look.sky("overcast", azimuth=radians(-120), strength=.38)
-    rooms.daylight((-2.6, -3.4, 3.2), (0, 0, 1.4), (2.4, 1.6), 360., color=(1., .88, .72))
-    look.grade(exposure=.65)
+    look.sky("overcast", azimuth=radians(-120), strength=.44)
+    # From the side, so both faces keep a lit and a shaded half.
+    rooms.daylight((4.1, -1.0, 3.3), (0, 0, 1.4), (3.2, 2.4), 480., color=(1., .93, .84))
+    look.grade(exposure=.5)
     look.lens()
     cam = look.camera(50, fstop=3.2)
     man = _courier()
-    reporter = people.person("leon", eyes="blue")
+    reporter = people.person("leon", eyes="brown", tone=.63)
     wardrobe.dress(reporter, ["shirtfront_tie", "trousers", "jacket"],
                    colours={"shirtfront_tie": {"main": "#d8d2c0", "second": "#4a5a3a"}, "trousers": "#6d6250",
                             "jacket": {"main": "#7a6a50", "second": "#7a6a50", "button": "#3a2616"}}, fabrics={"jacket": "tweed"})
@@ -404,6 +406,9 @@ def alley() -> Pose:
     writing = ((7.20, 8.93), (11.52, 13.48))
 
     def pose(q: float) -> None:
+        # Both look into the lens at the end, so its place comes before their poses.
+        k = ease(q / .56) if q < cut else (q - .56) / .44
+        lens_at = Vector((.10 - .38 * k, -3.15 + .62 * k, 1.56 - .02 * k) if q < cut else (-.98 + .42 * k, -2.45 - .30 * k, 1.50 + .05 * k))
         t = q * seconds
         lean = _hump(t, 1.7, 2.7, 9.2, 10.4) + .55 * _hump(t, 10.6, 11.2, 12.4, 13.2)
         shield = _hump(t, 1.75, 2.6, 8.6, 9.7) + .9 * _hump(t, 10.5, 11.1, 12.3, 13.0)
@@ -423,10 +428,9 @@ def alley() -> Pose:
         man.hand("R", "flat", .8 * shield, spread=-.35)
         man.hang("L", swing=.05, out=.12, bend=.35)
         over = Vector((left.x - 2.4 * cos(t * 2.2), -2.6, 1.6))
-        lens_at = Vector(cam.location)
         aim = ear.lerp(over, check).lerp(lens_at, caught)
         aim = aim.lerp(ear + Vector((0, -1.0, .1)), .5 * _hump(t, 5.6, 5.85, 6.3, 6.6))
-        man.look(aim, head=.72 - .15 * caught)
+        man.look(aim, head=.80)
         words = (2.9, "der koffer steht vor zimmer achtzehn"), (5.35, "niemand hat etwas gesehen"), (10.95, "und sag keinem ein wort")
         for start, text in words:
             man.say(text, t, start, pace=15.5, amount=.65)
@@ -478,11 +482,9 @@ def alley() -> Pose:
         _turn_page(flip, page, turn_page)
 
         if q < cut:
-            k = ease(q / .56)
-            look.aim(cam, (.10 - .38 * k, -3.15 + .62 * k, 1.56 - .02 * k), (.02 - .02 * k, 0, 1.36 + .04 * k), focus=man.point("head") + Vector((.05, -.08, .05)), focal=50 + 4 * k)
+            look.aim(cam, lens_at, (.02 - .02 * k, 0, 1.36 + .04 * k), focus=man.point("head") + Vector((.05, -.08, .05)), focal=50 + 4 * k)
         else:
-            k = (q - .56) / .44
-            look.aim(cam, (-.98 + .42 * k, -2.45 - .30 * k, 1.50 + .05 * k), (.08 - .04 * k, 0, 1.36), focus=man.point("head").lerp(reporter.point("head"), .35 * (1 - caught)) + Vector((0, -.08, .05)),
+            look.aim(cam, lens_at, (.08 - .04 * k, 0, 1.36), focus=man.point("head").lerp(reporter.point("head"), .35 * (1 - caught)) + Vector((0, -.08, .05)),
                      focal=50)
 
     return pose
