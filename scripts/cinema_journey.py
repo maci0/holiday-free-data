@@ -399,10 +399,6 @@ def lookout(seconds: float) -> Pose:
     isle = Island(day, visibility=HAZE, trees=.75)
     plane = craft.monoplane()
     crew = Aviator(plane, glasses=True)
-    cap = cloud(day.sun, (300, 230, 130), seed=21, voxel=2.6, solid=False)
-    cap.location = (-260, 420, 395)
-    again(cap, (900, 1500, 420), 1.7, veil=.2)
-    again(cap, (-1900, 1900, 440), 2.1, veil=.24)
     cam = camera(50, 2.8)
     barrels = eyepieces(cam)
     # Half way between two frames, so that no open shutter sees both sides of the cut.
@@ -449,10 +445,6 @@ def bank(seconds: float) -> Pose:
     isle = Island(day, visibility=3 * HAZE)  # the filter takes out most of the haze as well
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    cap = cloud(day.sun, (300, 230, 130), seed=21, voxel=2.6, solid=False)
-    cap.location = (-260, 460, 380)
-    again(cap, (1900, -1500, 480), 1.8, veil=.16)
-    again(cap, (900, -3200, 470), 2.0, veil=.22)
     cam = camera(30, 11)
     polarise(.3)  # the camera looks within 30 degrees of the sun, where leaves and lagoon mirror the bright sky
     # Heading follows from the bank angle: a level turn at speed v turns at g tan(bank) / v.

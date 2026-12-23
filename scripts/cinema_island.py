@@ -244,7 +244,8 @@ class Island:
         dry = s.mix(fine.step(.35, .7), (.066, .086, .026), (.115, .125, .046))
         color = s.mix((broad * 1.4 - .4 - hollow * .8 + (z - 150) * .0012).step(.25, .62), growth, dry)
         streak = s.noise(s.scale(spot, (.12, .12, .018)), 1., 6, .66)
-        rock = s.ramp(streak + (grit - .5) * .25, ((.28, (.034, .029, .022)), (.52, (.088, .072, .052)), (.75, (.155, .13, .098))))
+        # Greener than a rock in the hand, because blue haze turns a warm brown mauve from the air.
+        rock = s.ramp(streak + (grit - .5) * .25, ((.28, (.030, .031, .019)), (.52, (.077, .077, .045)), (.75, (.138, .138, .084))))
         bare = (steep + (fine - .5) * .7 + (broad - .5) * .5).step(1.30, 1.75)
         color = s.mix(bare, color, rock)
         plan = bpy.data.images.new("Resort plan", self.plan.shape[1], self.plan.shape[0], float_buffer=True, is_data=True)
