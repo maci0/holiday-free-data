@@ -42,3 +42,9 @@ The prints are drawn by `scripts/cinema_prints.py` for this pack. The currency a
 ## Prints (`prints/`)
 
 `coin_palm`, `coin_value`, `note_front`, `note_back`, `comic` and `label`, all CC0.
+
+## Licence check (2026-12-23)
+
+- The page of each of the 25 assets above states CC0 1.0, in its licence box and in its structured data.
+- The downloaded glTF, BIN, JPG and PNG files and the packed `props.blend` were searched for licence, copyright and
+  rights text. They contain none, so nothing in them contradicts the page and nothing in them confirms it.
