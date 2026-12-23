@@ -49,7 +49,7 @@ class Water:
 
 
 OCEAN = Water((.34, .062, .032), (.0025, .017, .038))
-TROPICAL = Water((.38, .078, .066), (.004, .027, .044), (.52, .47, .38))
+TROPICAL = Water((.38, .078, .066), (.004, .027, .044), (.42, .36, .27))
 COASTAL = Water((.48, .15, .17), (.009, .036, .036))
 HARBOR = Water((.70, .28, .40), (.013, .030, .021), (.20, .18, .12))
 POOL = Water((.30, .040, .022), (.010, .110, .150), (.55, .74, .78))
@@ -489,25 +489,25 @@ def water_color(water: Water, depth: Field | None, count: int, floor: Field | No
     return deep + ((np.array(water.floor) if floor is None else floor) - deep) * seen
 
 
-def _foam_mask(graph: Graph, rest: object, amount: object) -> tuple[bpy.types.NodeSocket, bpy.types.NodeSocket]:
-    """Cover from dense froth down to the lace that is left as bubbles burst. Returns cover and bump height."""
-    bend = graph.noise(rest, 1.7, 3)
+def _foam_mask(graph: Graph, rest: Any, amount: Any) -> tuple[bpy.types.NodeSocket, bpy.types.NodeSocket]:
+    """Cover from dense froth down to the net of bubble walls that is left as it drains. Also returns its height."""
+    bend = graph.noise(rest, 2.3, 4, .6)
     shift = graph.vector("SCALE", graph.vector("SUBTRACT", bend.outputs["Color"], (.5, .5, .5)))
-    shift.node.inputs["Scale"].default_value = .62
+    shift.node.inputs["Scale"].default_value = .55
     moved = graph.vector("ADD", rest, shift)
-    large = graph.voronoi(moved, 1.55, "DISTANCE_TO_EDGE").outputs["Distance"]
-    small = graph.voronoi(moved, 6.1, "DISTANCE_TO_EDGE").outputs["Distance"]
-    fine = graph.voronoi(rest, 31, "F1").outputs["Distance"]
-    web = graph.math("MINIMUM", graph.math("MULTIPLY", large, 1.5), graph.math("MULTIPLY", small, 1.15))
-    grain = graph.noise(rest, 9, 5, .62).outputs[0]
-    # Walls of the cells survive longest, so the threshold climbs from the walls inward.
-    level = graph.math("ADD", graph.math("SUBTRACT", 1, graph.math("MULTIPLY", web, 1.7)),
-                       graph.math("MULTIPLY", graph.math("SUBTRACT", grain, .5), .95))
-    level = graph.math("SUBTRACT", level, graph.math("MULTIPLY", fine, .16))
-    start = graph.math("SUBTRACT", 1.16, graph.math("MULTIPLY", amount, 1.12))
-    cover = graph.ramp(level, start, graph.math("ADD", start, .42))
-    cover = graph.math("MULTIPLY", cover, graph.ramp(amount, .012, .10))
-    height = graph.math("MULTIPLY", cover, graph.math("ADD", .6, graph.math("MULTIPLY", fine, .8)))
+    patch = graph.noise(rest, 1.1, 5, .62).outputs[0]
+    fill = graph.math("ADD", amount, graph.math("MULTIPLY", graph.math("SUBTRACT", patch, .5), .75))
+    fill = graph.math("MULTIPLY", graph.math("MAXIMUM", fill, 0), graph.ramp(amount, .01, .12))
+    # Distances to the walls of three nested sets of cells. Froth fills the cells from the walls inward.
+    wall = graph.voronoi(moved, 2.1, "DISTANCE_TO_EDGE").outputs["Distance"]
+    for scale, weight in ((6.5, 1.25), (21, 1.7)):
+        cells = graph.voronoi(moved, scale, "DISTANCE_TO_EDGE").outputs["Distance"]
+        wall = graph.math("MINIMUM", wall, graph.math("MULTIPLY", cells, weight))
+    reach = graph.math("MULTIPLY", graph.math("POWER", fill, 2.), .62)
+    cover = graph.ramp(wall, graph.math("MULTIPLY", reach, .55), graph.math("ADD", reach, .004), 1, 0)
+    cover = graph.math("MULTIPLY", cover, graph.ramp(fill, .10, .34))
+    bubbles = graph.voronoi(rest, 130, "F1").outputs["Distance"]
+    height = graph.math("MULTIPLY", cover, graph.math("ADD", .7, graph.math("MULTIPLY", bubbles, .5)))
     return cover, height
 
 
@@ -546,7 +546,7 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         body = graph.mix(cover, body, (.80, .82, .82))
         rough = graph.mix(cover, rough, (.72, .72, .72))
         bump = graph.node("ShaderNodeBump")
-        graph.feed(bump, Strength=.7, Distance=.03, Height=height)
+        graph.feed(bump, Strength=.6, Distance=.010, Height=height)
         graph.link(bump.outputs[0], shader.inputs["Normal"])
     graph.feed(shader, Base_Color=body, Roughness=rough, IOR=1.333)
     result = shader.outputs[0]
@@ -724,8 +724,11 @@ class Sea:
         """Water outside the picture, seen only by reflections and bounced light."""
         base = bpy.data.meshes.new(f"{name} surroundings")
         z = self.level - .6 * self.ocean.height - .25
-        ring = [(r * cos(a * tau / 48), r * sin(a * tau / 48), z) for r in (3000,) for a in range(48)]
-        base.from_pydata(ring, [], [range(48)])
+        # Clear water keeps a hole here, or the disc would hide the bottom from refracted and bounced rays.
+        ring = [(r * cos(a * tau / 48), r * sin(a * tau / 48), z)
+                for r in (max(1., 1.1 * self.clear), 3000) for a in range(48)]
+        faces = [(a, (a + 1) % 48, 48 + (a + 1) % 48, 48 + a) for a in range(48)]
+        base.from_pydata(ring, [], faces if self.clear else [*faces, range(48)])
         body, graph, output = new_material(f"{name} surroundings")
         shader = graph.node("ShaderNodeBsdfPrincipled")
         tint = water_color(self.water, None if self.depth is None else np.array([6.]), 1)[0]
@@ -736,6 +739,7 @@ class Sea:
         bpy.context.scene.collection.objects.link(self.skirt)
         self.skirt.visible_camera = False
         self.skirt.visible_shadow = False
+        self.skirt.visible_transmission = False
 
     def surface(self, x: float, y: float, seconds: float) -> tuple[float, Vector]:
         """Height and unit normal at a world position, for hulls, boards and buoys."""
@@ -815,6 +819,7 @@ class Sea:
             lit = facing * np.clip(z / max(.3, self.ocean.height) + .1, 0, 1)
             glow = np.array(water_color(self.water, np.array([1.6]), 1)[0]) * np.array((.35, 1, .9))
             body += .32 * lit[:, None] * glow
+        self.points = points
         set_points(self.object, points)
         mesh = self.object.data
         _attribute(mesh, "water_body", "FLOAT_COLOR", np.concatenate((body, np.ones((len(x), 1))), 1))
@@ -1204,7 +1209,7 @@ class Spray:
 
 # ---------------------------------------------------------------- sand
 
-def sand_material(name: str = "Beach sand", *, dry: RGB = (.56, .45, .32), wet: RGB = (.235, .165, .105),
+def sand_material(name: str = "Beach sand", *, dry: RGB = (.60, .50, .37), wet: RGB = (.33, .265, .185),
                   visibility: float | None = 30_000., ripples: float = 1.) -> bpy.types.Material:
     """Sand that darkens and shines where `wet_sand` marked it. Pattern sizes are metres in world space."""
     material, graph, output = new_material(name)
@@ -1305,13 +1310,19 @@ def footprints(track: Sequence[tuple[float, float]], *, left: bool = True, strid
 class Sand:
     """Beach ground on a grid that follows the camera, damp where the surf has reached.
 
-    height(x, y) gives metres above the still water level; add footprints and castles to it freely.
+    height(x, y) gives metres above the still water level and must match the depth given to the sea. detail(x, y)
+    adds footprints, lumps and castles, which the surf smooths away within its reach. Pass the sea so both share
+    the same grid points: only then is the edge of a thin sheet of water clean. Pose the sea first.
     """
 
-    def __init__(self, height: Callable[[Field, Field], Field], surf: Surf | None = None, *, level: float = 0.,
-                 columns: int = 700, rows: int = 640, far: float = 400., material: bpy.types.Material | None = None,
+    def __init__(self, height: Callable[[Field, Field], Field], surf: Surf | None = None, *, sea: Sea | None = None,
+                 detail: Callable[[Field, Field], Field] | None = None, level: float = 0., columns: int = 700,
+                 rows: int = 640, far: float = 400., material: bpy.types.Material | None = None,
                  name: str = "Sand") -> None:
-        self.height, self.surf, self.level, self.far = height, surf, level, far
+        self.height, self.detail, self.surf, self.sea = height, detail, surf, sea
+        self.level, self.far = level, far
+        if sea:
+            rows, columns, level = sea.fan.rows, sea.fan.columns, sea.level
         self.object = grid_mesh(name, rows, columns, material or sand_material())
         self.fan = Fan(rows, columns)
 
@@ -1319,8 +1330,15 @@ class Sand:
         def ground(eye: Vector) -> float:
             return self.level + float(self.height(np.array([eye.x]), np.array([eye.y]))[0])
 
-        x, y, _, _ = self.fan.spread(camera or bpy.context.scene.camera, seconds, ground, .5, self.far, .6, self.far)
-        set_points(self.object, np.stack((x, y, self.level + self.height(x, y)), -1))
+        if self.sea:
+            x, y = self.sea.points[:, 0], self.sea.points[:, 1]
+        else:
+            x, y, _, _ = self.fan.spread(camera or bpy.context.scene.camera, seconds, ground, .5, self.far, .6, self.far)
+        z = self.height(x, y)
+        if self.detail:
+            kept = smooth(.45 * self.surf.height, .8 * self.surf.height, z) if self.surf else 1.
+            z = z + kept * self.detail(x, y)
+        set_points(self.object, np.stack((x, y, self.level + z), -1))
         if self.surf:
             damp, shine = self.surf.wetness(x, y, seconds)
             _attribute(self.object.data, "sand_wet", "FLOAT", damp)
