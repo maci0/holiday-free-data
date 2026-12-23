@@ -59,10 +59,10 @@ def height(x: Array, y: Array) -> Array:
     return np.where(d > 0, up, down)
 
 
-def turf(x: Array, y: Array) -> Array:
-    """0 on the beach, 1 where grass covers the sand."""
+def turf(x: Array, y: Array, width: float = 1.5) -> Array:
+    """0 on the beach, 1 where grass covers the sand, over a seam `width` metres wide."""
     d = inland(x, y)+1.9*grain(x, y, 5., 3)+.7*grain(x, y, 1.3, 4)
-    return np.clip((d-7.6)/1.5, 0, 1)
+    return np.clip((d-7.6)/width, 0, 1)
 
 
 def _grass_cover(garden: Garden) -> None:
@@ -72,6 +72,7 @@ def _grass_cover(garden: Garden) -> None:
     ground.data.vertices.foreach_get("co", points)
     points = points.reshape(-1, 3)
     ground.data.attributes.new("turf", "FLOAT", "POINT").data.foreach_set("value", turf(points[:, 0], points[:, 1]).astype(np.float32))
+    ground.data.attributes.new("soil", "FLOAT", "POINT").data.foreach_set("value", turf(points[:, 0], points[:, 1], 7.).astype(np.float32))
     mat = ground.data.materials[0].copy()
     ground.data.materials[0] = mat
     n = look.Nodes(mat.node_tree)
@@ -79,7 +80,21 @@ def _grass_cover(garden: Garden) -> None:
     own = out.inputs["Surface"].links[0].from_socket
     mask: Any = n.tree.nodes.new("ShaderNodeAttribute")
     mask.attribute_name = "turf"
-    ragged = n.math("ADD", mask.outputs["Fac"], n.math("MULTIPLY", n.math("SUBTRACT", n.noise(n.new("ShaderNodeNewGeometry").outputs["Position"], 9., 5, .7), .5), 1.1))
+    place = n.new("ShaderNodeNewGeometry").outputs["Position"]
+    # Soil turns to sand over the last 6 m, or the beach would end at it like the edge of old snow. Feet wear
+    # sandy spots farther in.
+    fade: Any = n.tree.nodes.new("ShaderNodeAttribute")
+    fade.attribute_name = "soil"
+    worn = n.math("MULTIPLY", n.math("SUBTRACT", n.noise(place, .55, 5, .6), .5), 1.5)
+    soil = n.math("MULTIPLY", fade.outputs["Fac"], n.math("ADD", worn, 1.))
+    shader: Any = next(node for node in n.tree.nodes if node.type == "BSDF_PRINCIPLED")
+    brown = shader.inputs["Base Color"].links[0].from_socket
+    grit = n.mix(n.step(n.noise(place, 5.5, 5, .6), .3, .7), (.45, .37, .265), (.66, .56, .42))
+    earth = n.step(soil, .2, 1.)
+    n.put(shader.inputs["Base Color"], n.mix(earth, grit, brown))
+    lumps = shader.inputs["Normal"].links[0].from_socket
+    n.put(shader.inputs["Normal"], n.mix(n.math("ADD", n.math("MULTIPLY", earth, .8), .2), n.new("ShaderNodeNewGeometry").outputs["Normal"], lumps))
+    ragged = n.math("ADD", mask.outputs["Fac"], n.math("MULTIPLY", n.math("SUBTRACT", n.noise(place, 9., 5, .7), .5), 1.1))
     blend = n.tree.nodes.new("ShaderNodeMixShader")
     n.put(blend.inputs[0], n.step(ragged, .42, .58))
     n.put(blend.inputs[1], n.new("ShaderNodeBsdfTransparent").outputs[0])
@@ -163,8 +178,12 @@ def abcamper() -> Pose:
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
                    depth=lambda x, y: -height(x, y), effects=[surf], rows=760, columns=720, reach=900)
-    # Under the grass the sand lies lower, so the two never meet at the same height.
-    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y), surf, detail=lambda x, y: (.018*grain(x, y, 1.6, 5)+.010*grain(x, y, .45, 4))*(1-turf(x, y)))
+    # Under the grass the sand lies lower, but only from the middle of the seam on, and its lumps flatten before
+    # the seam, or the soil would end in a step.
+    def lumpy(x: Array, y: Array) -> Array:
+        return (.018*grain(x, y, 1.6, 5)+.010*grain(x, y, .45, 4))*np.clip((7.2-inland(x, y))/3.5, 0, 1)
+
+    sand = Sand(lambda x, y: height(x, y)-.14*turf(x, y)**4, surf, detail=lumpy)
 
     garden = Garden(seed=21, wind=4., heading=radians(35))
     _grass_cover(garden)
