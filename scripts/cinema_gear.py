@@ -344,8 +344,9 @@ def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool) 
         else:
             s.tube(ash, [(0, y+away*-.02, 0), (0, y+away*-.02, ridge+.07)], .016, 14)
         s.tube(steel, [(0, y-away*.02, ridge+.06), (0, y-away*.02, ridge+.12)], .004, 8)
-        for x in (-.75, .75):
-            _guy(s, cord, steel, (0, y, ridge+.08), (x, y+away*1.45, 0))
+        # Wide enough apart to keep the doorway free of rope.
+        for x in (-1.35, 1.35):
+            _guy(s, cord, steel, (0, y, ridge+.08), (x, y+away*1.20, 0))
     s.tube(hem, [(0, front+(back-front)*t, ridge-.035*sin(pi*t)+.003) for t in np.linspace(0, 1, 16)], .010, 8)
     sheet = paint((.07, .10, .11), .55, bump=.004, grain=11)
     x, y = np.meshgrid(np.linspace(-half+.04, half-.04, 30), np.linspace(front+.02, back-.02, 34))
@@ -414,8 +415,8 @@ def _dome_tent(s: Shape, color: Color, trim: Color) -> None:
         _guy(s, cord, steel, (x*.62, y*.62, .72), (x*1.5, y*1.5, 0))
 
 
-def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: float = 1.9) -> Any:
-    """Ribbed cotton-covered air bed with a pillow end at -Y; the top of the ribs is at z = .15."""
+def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: float = 1.9, *, pillow: bool = True) -> Any:
+    """Ribbed cotton-covered air bed, with an optional pillow at its -Y end; the top of the ribs is at z = .15."""
     out = asset("Air bed")
     s = Shape(14)
     ribs = 7
@@ -424,8 +425,9 @@ def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: 
         with s.at(frame((-width/2+(i+.5)*pitch, 0, .078))):
             cushion(s, surface("rough_linen", colors[i % len(colors)], rough=.6, vary=.02, size=.2),
                     (pitch*.55, length/2, .073), power=2.7, wrinkle=.0022, cells=26, tone=.5)
-    with s.at(frame((0, -length/2+.18, .17))):
-        cushion(s, surface("rough_linen", colors[0], rough=.6, vary=.02, size=.2), (width/2-.02, .17, .055), power=2.8, wrinkle=.004, tone=.5)
+    if pillow:
+        with s.at(frame((0, -length/2+.18, .17))):
+            cushion(s, surface("rough_linen", colors[0], rough=.6, vary=.02, size=.2), (width/2-.02, .17, .055), power=2.8, wrinkle=.004, tone=.5)
     s.build("Air bed", out)
     return out
 
