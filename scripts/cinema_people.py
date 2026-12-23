@@ -27,6 +27,11 @@ Whole body
   sit(hip, heading, floor)             thighs level, feet planted at z = floor; override feet with foot()
   walk(distance, path, ...)            path(d) -> (x, y, heading) or (x, y, z, heading); feet never slide
   run(distance, path, ...)             the same with a flight phase and bent arms
+  steps(t, plan, stance)               timed footfalls: start, stop, turn, back and side steps; plans come from
+                                       march(path, start, distance), pivot(ground, start, before, after) or Step rows
+  crouch(ground, heading, depth)       feet planted, 0..1
+  lie(at, heading, up, prop)           on the back, or face down, with the chest up on the forearms if asked
+  dive(k, ground, entry, height)       a flat racing dive, k 0..1
   swim(t, hip, heading, style)         "crawl", "breast" or "tread"
 Limbs
   spine(bend, side, twist)             + is forward, own left, own left
@@ -34,9 +39,12 @@ Limbs
   arm(side, wrist, palm, fingers, elbow, blend)       palm is the way the palm faces, fingers the way they point
   hang(side, swing, out, bend)         relaxed arm; swing is radians forward
   leg(side, flex, out, twist, knee, ankle)            joint angles, for figures off the ground
-  foot(side, at, heading, pitch, knee)                at is the ground point under the ankle; pitch > 0 lifts the heel
+  foot(side, at, heading, pitch, knee, up)            at is the ground point under the ankle; pitch > 0 lifts the heel;
+                                                      up is the surface normal for boards and ramps
+  turn(bone, rotation)                                a last turn of any bone, in rest rig axes; bone names are stable
   hand(side, name, amount, spread)     "relaxed", "open", "flat", "fist", "point", "pinch", "claw"
   grip(side, point, axis, radius, palm, elbow)        closes the hand round a bar; axis runs toward the thumb side
+  carry(side, radius, swing, out)                     a loaded, nearly straight arm; move the load with held()
   shrug(amount, side)
 Head and face, all 0..1 and additive
   look(target, head, eyes)             head and eyes share the turn; the eyes finish it within their range
@@ -45,7 +53,9 @@ Head and face, all 0..1 and additive
   say(text, t, start, pace)            lip movement for a line of text
   breathe(t, rate, depth), blinks(t, seed), sway(t, seed)
 After update()
-  point(bone, offset), matrix(bone), palm(side)       world positions for props; palm() is a frame in the hand
+  point(bone, offset), matrix(bone)     world positions for props
+  palm(side)                            frame on the palm: X toward the fingers, Y out of the palm
+  held(side, radius)                    frame of a bar in the closed hand: Y along it toward the thumb, Z out of the palm
 Fields for clothes and props
   name sex height base (19158, 3) body rig parts hooks sole collection
   base is hm08 vertex order in rig space, helpers included. body holds hm08 vertices 0..13379, a UV map, groups named
@@ -58,7 +68,7 @@ from collections.abc import Callable, Sequence
 from functools import cache
 from math import asin, atan2, cos, floor, hypot, pi, sin, sqrt, tau
 from pathlib import Path
-from typing import Any
+from typing import Any, NamedTuple
 
 import bpy
 import numpy as np
@@ -491,6 +501,103 @@ def _twist_split(rotation: Matrix, axis: Vector) -> tuple[Matrix, float]:
     return rotation @ Matrix.Rotation(-angle, 3, axis), angle
 
 
+class Step(NamedTuple):
+    """One footfall: the side, when the foot leaves and lands in seconds, where the ankle lands, and its heading."""
+
+    side: str
+    off: float
+    on: float
+    at: tuple[float, ...]
+    heading: float
+
+
+def stance(ground: Triple = (0, 0, 0), heading: float = 0., width: float = .17, toes: float = .12) -> dict[str, tuple]:
+    """Both feet side by side as stand() leaves them, as a start for steps()."""
+    turn = Matrix.Rotation(heading, 3, "Z")
+    return {side: (tuple(_v(ground) + turn @ Vector((sign * width / 2, 0, 0))), heading + sign * toes) for side, sign in (("L", 1), ("R", -1))}
+
+
+def march(path: Callable[[float], Sequence[float]], start: float, distance: float, *, count: int | None = None, beat: float = .54,
+          first: str = "R", width: float = .10, step: float = .70, seconds: float | None = None) -> list[Step]:
+    """Steps along a path from stand() to stand(). path(d) -> (x, y, heading); the heading may differ from the
+    direction of travel, which gives backward and side steps. `beat` is seconds a step, or give `seconds` for the
+    whole walk. `count` includes the last step, which closes the feet."""
+    count = max(1, count - 1 if count else round(distance / step))
+    beat = seconds / (count + .78) if seconds else beat
+    out = []
+    for i in range(count + 1):
+        side = first if i % 2 == 0 else ("L" if first == "R" else "R")
+        x, y, *z, heading = path(min(distance, (i + 1) * distance / count))
+        sign = 1 if side == "L" else -1
+        wide = (width if i < count - 1 else .17) / 2 * sign
+        off = start + i * beat
+        out.append(Step(side, off, off + beat * .78, (x + cos(heading) * wide, y + sin(heading) * wide, *z), heading + .12 * sign))
+    return out
+
+
+def pivot(ground: Triple, start: float, before: float, after: float, *, count: int = 3, beat: float = .27, width: float = .17) -> list[Step]:
+    """Quick steps that turn on the spot from one heading to another, the inside foot opening first."""
+    turn = (after - before + pi) % tau - pi
+    side = "L" if turn > 0 else "R"
+    out = []
+    for i in range(count):
+        heading, sign = before + turn * min(1., (i + 1) / (count - 1) if count > 1 else 1.), 1 if side == "L" else -1
+        spot = _v(ground) + Matrix.Rotation(heading, 3, "Z") @ Vector((width / 2 * sign, 0, 0))
+        out.append(Step(side, start + i * beat, start + (i + .8) * beat, tuple(spot), heading + .12 * sign))
+        side = "R" if side == "L" else "L"
+    return out
+
+
+def settled(plan: Sequence[Step], start: dict[str, tuple]) -> dict[str, tuple]:
+    """Where the feet are after a plan, to chain another one."""
+    out = dict(start)
+    for row in sorted(plan, key=lambda s: s.on):
+        out[row.side] = row.at, row.heading
+    return out
+
+
+def _hip_track(plan: Sequence[Step], start: dict[str, tuple], t: float) -> tuple[Vector, float]:
+    """Ground point and heading of the hips: between the feet, moving evenly through steps, at rest in pauses."""
+    feet = {side: (_v((*spot[0], 0.)[:3]), spot[1]) for side, spot in start.items()}
+    angle = feet["L"][1] + ((feet["R"][1] - feet["L"][1] + pi) % tau - pi) / 2
+    keys: list[tuple[float, Vector, float, bool]] = []
+
+    def add(time: float, still: bool) -> None:
+        nonlocal angle
+        mean = feet["L"][1] + ((feet["R"][1] - feet["L"][1] + pi) % tau - pi) / 2
+        angle += (mean - angle + pi) % tau - pi
+        keys.append((time, (feet["L"][0] + feet["R"][0]) / 2, angle, still))
+
+    if not plan:
+        add(0., True)
+        return keys[0][1], keys[0][2]
+    add(plan[0].off - .16, True)
+    for i, row in enumerate(plan):
+        feet[row.side] = _v((*row.at, 0.)[:3]), row.heading
+        following = plan[i + 1].off if i + 1 < len(plan) else None
+        if following is not None and following - row.on < .45:
+            add((row.on + max(following, row.on)) / 2, False)
+        else:
+            add(row.on + .22, True)
+            if following is not None:
+                add(following - .12, True)
+    if t <= keys[0][0]:
+        return keys[0][1], keys[0][2]
+    for i in range(len(keys) - 1):
+        (a, p, h, still_a), (b, q, g, still_b) = keys[i], keys[i + 1]
+        if t < b:
+            def slope(j: int) -> tuple[Vector, float]:
+                before, after = keys[j - 1], keys[j + 1]
+                span = after[0] - before[0]
+                return (after[1] - before[1]) / span, (after[2] - before[2]) / span
+            (m, c) = (Vector(), 0.) if still_a else slope(i)
+            (n, d) = (Vector(), 0.) if still_b else slope(i + 1)
+            u, w = (t - a) / (b - a), b - a
+            h0, h1, h2, h3 = 2 * u ** 3 - 3 * u * u + 1, u ** 3 - 2 * u * u + u, 3 * u * u - 2 * u ** 3, u ** 3 - u * u
+            return p * h0 + m * w * h1 + q * h2 + n * w * h3, h * h0 + c * w * h1 + g * h2 + d * w * h3
+    return keys[-1][1], keys[-1][2]
+
+
 class Person:
     """One figure. Build it with person(); see the module docstring for the calls."""
 
@@ -596,6 +703,15 @@ class Person:
         self._face: dict[str, float] = {}
         self._breath = 0.
         self._settle: float | None = None
+        self._prop: float | None = None
+        self._extra: list[tuple[str, Matrix]] = []
+
+    def turn(self, bone: str, rotation: Triple | Matrix) -> None:
+        """Turn one bone on top of the solved pose, in rest rig axes: radians about X, Y and Z, or a matrix."""
+        if not isinstance(rotation, Matrix):
+            x, y, z = tuple(rotation)[:3]
+            rotation = Matrix.Rotation(z, 3, "Z") @ Matrix.Rotation(y, 3, "Y") @ Matrix.Rotation(x, 3, "X")
+        self._extra.append((bone, rotation.to_3x3()))
 
     def place(self, hip: Triple, heading: float = 0., lean: float = 0., roll: float = 0., turn: float = 0.) -> None:
         """Put the hip centre at a point. `lean` tips the whole body forward, `roll` toward its own left."""
@@ -603,7 +719,7 @@ class Person:
                        @ Matrix.Rotation(roll, 4, "Y") @ Matrix.Rotation(lean, 4, "X"))
         self._settle = None
 
-    def stand(self, ground: Triple = (0, 0, 0), heading: float = 0., width: float = .17, shift: float = 0., soft: float = .012,
+    def stand(self, ground: Triple = (0, 0, 0), heading: float = 0., width: float = .17, shift: float = 0., soft: float = .004,
               toes: float = .12) -> None:
         """Stand on a ground point. `width` separates the ankles, `shift` moves weight to the own left (-1..1)."""
         at = _v(ground)
@@ -650,9 +766,10 @@ class Person:
         self._legs[side] = {"free": (flex, out, twist, knee, ankle)}
 
     def foot(self, side: str, at: Triple, heading: float | None = None, pitch: float = 0., knee: Triple | None = None,
-             toe: float | None = None) -> None:
-        """Plant a foot. pitch > 0 rolls up over the ball, pitch < 0 back over the heel."""
-        self._legs[side] = {"at": _v(at), "heading": heading, "pitch": pitch, "knee": knee and _v(knee), "toe": toe}
+             toe: float | None = None, up: Triple = (0, 0, 1)) -> None:
+        """Plant a foot. pitch > 0 rolls up over the ball, pitch < 0 back over the heel. `up` is the normal of the
+        surface under the sole, for boards, ramps and pedals."""
+        self._legs[side] = {"at": _v(at), "heading": heading, "pitch": pitch, "knee": knee and _v(knee), "toe": toe, "up": _v(up)}
 
     def hand(self, side: str, name: str = "relaxed", amount: float = 1., spread: float = 0.) -> None:
         """Blend the fingers toward a named pose; later calls blend over earlier ones."""
@@ -672,6 +789,11 @@ class Person:
         wrist = _v(point) - turn @ (rest["centre"] + rest["normal"] * radius - self.head[f"wrist.{side}"])
         self._arms[side].append({"wrist": wrist, "turn": turn, "elbow": elbow and _v(elbow), "blend": blend})
         self._hands[side].append((radius, close, None))
+
+    def carry(self, side: str, radius: float = .013, swing: float = 0., out: float = .17, bend: float = .06) -> None:
+        """Hang the arm nearly straight with the hand closed round a handle. The load follows held() after update()."""
+        self.hang(side, swing=swing, out=out, bend=bend)
+        self._hands[side].append((radius, 1., None))
 
     def shrug(self, amount: float, side: str = "LR") -> None:
         for s in side:
@@ -713,7 +835,7 @@ class Person:
              arms: float = 1., bounce: float = 1., lean: float = .03, start: float = 0.) -> None:
         """Walk so that the body has covered `distance` metres of a path. Each foot stays put while it bears weight.
         `step` is one step's length, `start` shifts the gait phase in cycles. Ease `distance` to start or stop."""
-        self._gait(distance, path, step or .415 * self.height, width, arms, bounce, lean, start, False)
+        self._gait(distance, path, step or .40 * self.height, width, arms, bounce, lean, start, False)
 
     def run(self, distance: float, path: Callable[[float], Sequence[float]], *, step: float | None = None, width: float = .07,
             arms: float = 1., bounce: float = 1., lean: float = .16, start: float = 0.) -> None:
@@ -753,13 +875,13 @@ class Person:
             self.foot(side, spread, turn + sign * .10, pitch, knee=at + Vector((sin(heading), -cos(heading), .5)) * 3 + across * 1.6)
             swings[side] = cos(tau * (cycle + offset) - .55)
         beat = tau * cycle
-        rise = self.stature + self.sole - (.045 if running else .012)
+        rise = self.stature + self.sole - (.045 if running else .030)
         rise += (.045 * bounce * cos(2 * beat - 2.6) if running else .016 * bounce * cos(2 * beat - 3.7))
         shift = .018 * sin(beat - .35)
         hip = at + Vector((cos(heading), sin(heading), 0)) * shift + UP * rise
         turn = .085 * cos(beat - .5) * (1.4 if running else 1.)
         self.place(hip, heading, lean=lean * .45, roll=.035 * sin(beat - .5), turn=-turn)
-        self._settle = None if running else self.stature - .004
+        self._settle = None if running else self.stature - .02
         self.spine(bend=lean * .55 + (.05 if running else 0.), twist=turn * 2.1, side=-.05 * sin(beat - .5))
         self.neck(twist=-turn * 1.1, bend=-lean * .8)
         for side in "LR":
@@ -768,7 +890,141 @@ class Person:
                 self.hang(side, swing=.10 + .78 * reach, out=.16, bend=1.55 + .22 * reach)
                 self.hand(side, "fist", .55)
             else:
-                self.hang(side, swing=.05 + .40 * reach, out=.09, bend=.26 + .20 * max(0., reach))
+                self.hang(side, swing=-.02 + .36 * reach, out=.09, bend=.24 + .22 * max(0., reach))
+
+    def steps(self, t: float, plan: Sequence["Step"], stance: dict[str, tuple], *, arms: float = 1., lean: float = .02,
+              lift: float = .035) -> None:
+        """Follow timed footfalls: starts, stops, turns, side and backward steps. `stance` is where both feet are at
+        first, from stance(). Hips, sway and arm swing follow from the feet. march() and pivot() write plans."""
+        plan = sorted(plan, key=lambda s: s.off)
+        feet: dict[str, tuple[Vector, float, float]] = {}
+        push = Vector()
+        for side in "LR":
+            at, heading = _v(stance[side][0]), stance[side][1]
+            pitch = 0.
+            for row in (r for r in plan if r.side == side):
+                goal = _v((*row.at, 0.)[:3])
+                stride = (goal - at).dot(Vector((sin(row.heading), -cos(row.heading), 0)))
+                a = max(-.5, min(1., stride / (.75 * self.height / 1.75)))
+                end = heading + (row.heading - heading + pi) % tau - pi
+                leave, arrive = (.74 * a, -.30 * a) if a > 0 else (.25 * a, -.95 * a)
+                if t < row.off:
+                    pitch += leave * ease(t, row.off - .24, row.off)
+                    break
+                if t < row.on:
+                    k = (t - row.off) / (row.on - row.off)
+                    glide = k * k * (3 - 2 * k)
+                    away = (goal - at).length + .25 * abs(end - heading)
+                    at = at.lerp(goal, glide) + UP * lift * min(1.6, .5 + 1.2 * away) * sin(pi * min(1., k * 1.05)) ** 1.4 * (k < .952)
+                    heading += (end - heading) * glide
+                    pitch = leave * (1 - ease(k, 0, .65)) + arrive * ease(k, .5, 1.)
+                    other = "R" if side == "L" else "L"
+                    push = Vector((1 if other == "L" else -1, 0, 0)) * sin(pi * k) * min(1., (row.on - row.off) / .45)
+                    break
+                at, heading = goal, end
+                pitch = arrive * (1 - ease(t, row.on, row.on + .13))
+            feet[side] = at, heading, pitch
+        hip, facing_now = _hip_track(plan, stance, t)
+        pace = (_hip_track(plan, stance, t + .04)[0] - _hip_track(plan, stance, t - .04)[0]).length / .08
+        moving = ease(pace, .05, 1.1)
+        lean *= moving
+        body = Matrix.Rotation(facing_now, 3, "Z")
+        ahead = body @ FRONT
+        gap = (feet["L"][0] - feet["R"][0]).dot(ahead) / (.44 * self.height)
+        gap = max(-1.2, min(1.2, gap))
+        yaw = .085 * gap
+        rise = self.stature - .004 - .016 * moving
+        self.place(hip + body @ push * .026 + UP * (rise + self.sole), facing_now, lean=lean * .4, roll=-.03 * push.x, turn=-yaw)
+        self._settle = rise
+        self.spine(bend=lean * .6, twist=yaw * 2.1, side=.045 * push.x)
+        self.neck(twist=-yaw * 1.1, bend=-lean * .8)
+        for side, sign in (("L", 1), ("R", -1)):
+            at, heading, pitch = feet[side]
+            self.foot(side, at, heading, pitch)
+            reach = -sign * gap * arms
+            self.hang(side, swing=-.02 * moving + .36 * reach, bend=.22 + .22 * max(0., reach))
+
+    def crouch(self, ground: Triple = (0, 0, 0), heading: float = 0., depth: float = 1., width: float = .22, toes: float = .22) -> None:
+        """Bend the knees with both feet planted; depth 1 is a full squat on the balls of the feet."""
+        at, turn = _v(ground), Matrix.Rotation(heading, 3, "Z")
+        high = self.stature - .012
+        drop = depth * .66 * self.stature
+        back = .26 * sin(min(1., depth * 1.1) * pi * .72)
+        self.place(at + turn @ Vector((0, back, high - drop + self.sole)), heading, lean=.42 * sin(pi * min(1., depth) * .62))
+        self.spine(bend=.45 * depth)
+        self.neck(bend=-.55 * depth)
+        for side, sign in (("L", 1), ("R", -1)):
+            spot = at + turn @ Vector((sign * width / 2, 0, 0))
+            self.foot(side, spot, heading + sign * toes, pitch=.55 * ease(depth, .7, 1.), knee=spot + turn @ Vector((sign * .35, -2, .6)))
+
+    def lie(self, at: Triple, heading: float = 0., up: bool = True, prop: bool = False) -> None:
+        """Lie on a level surface with the hips over a point and the head toward `heading`: on the back, or face down
+        with up=False. `prop` raises the chest on both forearms. Legs rest straight; override them with leg() or foot()."""
+        skin = self.base[:BODY]
+        sign = 1 if up else -1
+
+        def depth(z: float, reach: float, wide: float) -> float:
+            near = skin[(abs(skin[:, 2] - z) < reach) & (abs(skin[:, 0]) < wide)]
+            return float((sign * (near[:, 1] - self.hip.y)).max())
+
+        seat = depth(self.hip.z, .07, .16)
+        chest_z = self.head["spine01"].z
+        chest = depth(chest_z, .08, .16)
+        tip = atan2(chest - seat, chest_z - self.hip.z)
+        self.place(_v(at) + UP * seat, heading + (pi if up else 0.), lean=(-pi / 2 + tip) if up else (pi / 2 - tip))
+        # The heel rests on the back; face down the pointed foot lies on its instep, about level with the shin.
+        foot = depth(.05, .05, .3) if up else depth(self.hip.z * .30, .05, .3) + .02
+        slope = atan2(seat - foot, self.hip.z)
+        for side in "LR":
+            self.leg(side, flex=tip - slope if up else slope - tip, out=.05, knee=.03, ankle=-.35 if up else -1.15)
+        frame = Matrix.Rotation(heading, 3, "Z")
+        if prop:
+            self._prop = _v(at).z
+            self.neck(bend=-.35)
+            return
+        for side, k in (("L", -1 if up else 1), ("R", 1 if up else -1)):
+            spot = _v(at) + frame @ Vector((k * .30, -.02, .035))
+            self.arm(side, spot, palm=(0, 0, -1), fingers=frame @ Vector((k * .12, 1, 0)), elbow=spot + frame @ Vector((k * .5, -.4, .1)))
+        if not up:
+            self.neck(bend=-.10, twist=1.15)
+
+    def dive(self, k: float, ground: Triple, entry: Triple, height: float = .16) -> None:
+        """A flat racing dive from a standing edge to an entry point: k 0 crouched, .3 leaving, 1 hands in the water."""
+        start, end = _v(ground), _v(entry)
+        course = Vector((end.x - start.x, end.y - start.y, 0))
+        heading = facing(course.x, course.y)
+        turn = Matrix.Rotation(heading, 3, "Z")
+        wind, drive = ease(k, 0, .16), ease(k, .14, .32)
+        leave = start + turn @ Vector((0, -.62, .72 * self.stature / .95))
+        reach = .92 * self.height / 1.75
+        finish = end - turn @ Vector((0, -reach, -.10))
+        if k < .3:
+            low = start + turn @ Vector((0, .05 - .22 * drive, .74 * self.stature - .12 * wind * (1 - drive)))
+            hip = low.lerp(leave, drive)
+            lean = .75 + .10 * wind + .45 * drive
+            self.place(hip, heading, lean=lean)
+            for side, sign in (("L", 1), ("R", -1)):
+                spot = start + turn @ Vector((sign * .09, 0, 0))
+                self.foot(side, spot, heading, pitch=.25 * wind + .75 * drive, knee=spot + turn @ Vector((sign * .1, -2, .5)))
+        else:
+            u = (k - .3) / .7
+            hip = leave.lerp(finish, u) + UP * 4 * height * u * (1 - u)
+            slope = atan2(finish.z - leave.z + 4 * height * (1 - 2 * u), (finish - leave).to_2d().length)
+            lean = 1.30 + (pi / 2 - slope - 1.30) * ease(u, 0, .4)
+            self.place(hip, heading, lean=lean)
+            for side in "LR":
+                self.leg(side, flex=.06 * (1 - u), knee=.05, ankle=-.95)
+        self.spine(bend=.30 * (1 - drive) + .05)
+        self.neck(bend=-.45 * (1 - drive) + .18 * ease(k, .4, .7))
+        # Arms load behind the hips, then lead the flight over the head.
+        axis = Matrix.Rotation(heading, 3, "Z") @ Matrix.Rotation(lean, 3, "X")
+        sweep = -.6 - .5 * wind + 3.55 * ease(k, .16, .42)
+        for side, sign in (("L", 1), ("R", -1)):
+            top = hip + axis @ Vector((sign * (.17 - .10 * ease(k, .3, .45)), 0, .50 * self.height / 1.75))
+            direction = axis @ Vector((0, -sin(sweep), -cos(sweep)))
+            self.arm(side, top + direction * .55 * self.height / 1.75, palm=axis @ Vector((0, 1 if k > .3 else 0, 0)) + turn @ Vector((-sign * .4, 0, 0)),
+                     fingers=direction, elbow=top + axis @ Vector((sign * .5, .3, .1)))
+            self.hand(side, "flat", ease(k, .25, .4))
 
     def swim(self, t: float, hip: Triple, heading: float = 0., style: str = "crawl", rate: float = .8) -> None:
         """Swim at the surface; the hip is a point just under it. `rate` is strokes a second."""
@@ -787,7 +1043,7 @@ class Person:
                 wrist = near(side, .62 + .62 * cos(a), .17 + .10 * max(0., sin(a)), -.10 + (.34 if sin(a) > 0 else .46) * sin(a))
                 self.arm(side, wrist, palm=(0, 0, -1), fingers=body @ Vector((0, -1, -.4 + .8 * cos(a))),
                          elbow=near(side, .5, .55, .9 if sin(a) > 0 else .2))
-                self.leg(side, flex=.12 + .24 * sin(3 * a), knee=.20 + .16 * cos(3 * a), ankle=-.75)
+                self.leg(side, flex=.05 + .15 * sin(3 * a), knee=.14 + .12 * cos(3 * a), ankle=-.75)
                 self.hand(side, "flat")
             self.neck(bend=-.35, twist=.75 * max(0., sin(beat - .4)))
             return
@@ -824,6 +1080,8 @@ class Person:
             self._solve_leg(side, inverse)
             self._solve_arm(side, inverse)
             self._solve_hand(side)
+        for bone, rotation in self._extra:
+            self._turn(bone, rotation)
         self._solve_eyes(inverse)
         self._write()
         for hook in self.hooks:
@@ -859,6 +1117,19 @@ class Person:
         for bone, share in zip(NECK, NECK_SHARE, strict=True):
             bend, side, twist = neck * share
             self._turn(bone, Matrix.Rotation(twist, 3, "Z") @ Matrix.Rotation(side, 3, "Y") @ Matrix.Rotation(bend, 3, "X"))
+        if self._prop is not None:
+            self._raise_chest(self._prop)
+
+    def _raise_chest(self, floor_z: float) -> None:
+        """Arch the back until the shoulders stand one upper arm above the elbows."""
+        goal = floor_z + .045 + self.limb["armL"][5] * .985
+        low, high = 0., 1.7
+        for _ in range(12):
+            middle = (low + high) / 2
+            for bone, share in zip(SPINE, (.30, .28, .22, .12, .08), strict=True):
+                self.local[bone] = _about(LEFT, -middle * share, self.head[bone])
+            height = (self.world @ self._get("spine01") @ self.head["upperarm01.L"]).z
+            low, high = (middle, high) if height < goal else (low, middle)
 
     def _ankle(self, side: str) -> tuple[Vector, Matrix]:
         """World ankle point and foot rotation for a planted foot."""
@@ -867,12 +1138,12 @@ class Person:
         ankle, heading, pitch = self.head[f"foot.{side}"], plan["heading"], plan["pitch"]
         if heading is None:
             heading = atan2(self._place[1][0], self._place[0][0])
-        turn = Matrix.Rotation(heading, 3, "Z")
+        turn = UP.rotation_difference(plan["up"]).to_matrix() @ Matrix.Rotation(heading, 3, "Z")
         ball, heel = self.head[f"toe1-1.{side}"], self._heel(side)
         pivot = Vector((ankle.x, ball.y, 0)) if pitch > 0 else Vector((ankle.x, heel.y, 0))
         tilt = Matrix.Rotation(pitch, 3, "X")
         local = pivot + tilt @ (ankle - pivot) - Vector((ankle.x, ankle.y, 0))
-        return plan["at"] + UP * self.sole + turn @ local, turn @ tilt
+        return plan["at"] + turn @ (UP * self.sole + local), turn @ tilt
 
     @cache  # noqa: B019  # people live as long as the render
     def _heel(self, side: str) -> Vector:
@@ -891,9 +1162,9 @@ class Person:
             p, _, _, _, _, upper, lower = self.limb["leg" + side]
             joint = self.world @ p
             flat = hypot(joint.x - ankle.x, joint.y - ankle.y)
-            limits.append(ankle.z + sqrt(max(.01, ((upper + lower) * .994) ** 2 - flat * flat)) - joint.z)
+            limits.append(ankle.z + sqrt(max(.01, ((upper + lower) * .9975) ** 2 - flat * flat)) - joint.z)
         drop = -.012 * np.log(sum(np.exp(-limit / .012) for limit in [*limits, 0.])) if limits else 0.
-        self.world = Matrix.Translation((0, 0, min(0., float(drop) + .0083))) @ self.world
+        self.world = Matrix.Translation((0, 0, min(0., float(drop) + .0083 * (len(limits) > 1)))) @ self.world
 
     def _limb(self, key: str, joint: Vector, target: Vector, hint: Vector) -> tuple[Matrix, Matrix, Vector]:
         """Two-bone solve in rig space: rotations of the upper and lower segment, and where the end lands."""
@@ -955,6 +1226,13 @@ class Person:
         rest = self.hand_rest[side]
         p, q, r, _, _, length_upper, length_lower = self.limb["arm" + side]
         plans = [plan for plan in self._arms[side] if "wrist" in plan]
+        if self._prop is not None and not plans:
+            top = self.world @ self._get("spine01") @ self.head[f"upperarm01.{side}"]
+            ahead = Vector((self.world[0][2], self.world[1][2], 0)).normalized()
+            elbow = Vector((top.x, top.y, self._prop + .045)) + ahead * .03
+            across = Vector((-ahead.y, ahead.x, 0)) * sign
+            plans = [{"wrist": elbow + ahead * self.limb["arm" + side][6] * .97 - across * .10 - UP * .008, "elbow": elbow, "palm": DOWN.copy(),
+                      "fingers": ahead - across * .25, "blend": 1.}]
         swing, out, bend = next((plan["hang"] for plan in reversed(self._arms[side]) if "hang" in plan), (0., .10, .22))
         rig = inverse.to_3x3()
 
@@ -962,7 +1240,8 @@ class Person:
         chest = self._get("spine01")
         joint = chest @ p
         frame = chest.to_3x3()
-        gravity = (frame.transposed() @ (rig @ DOWN)).lerp(DOWN, .5).normalized()
+        gravity = frame.transposed() @ (rig @ DOWN)
+        gravity = DOWN.lerp(gravity, .55 * ease(gravity.dot(DOWN), .45, .9)).normalized()
         turn_out = Matrix.Rotation(swing, 3, "X").inverted() @ Matrix.Rotation(-sign * out, 3, "Y")
         down = turn_out @ gravity
         front = turn_out @ FRONT
@@ -1146,6 +1425,15 @@ class Person:
         frame.translation = turn @ rest["centre"]
         return frame
 
+    def held(self, side: str, radius: float) -> Matrix:
+        """World frame at the middle of a bar in the closed hand: Y along the bar toward the thumb, Z out of the palm."""
+        rest = self.hand_rest[side]
+        turn = self.matrix(f"wrist.{side}")
+        across, normal = turn.to_3x3() @ rest["across"], turn.to_3x3() @ rest["normal"]
+        frame = Matrix((across.cross(normal), across, normal)).transposed().to_4x4()
+        frame.translation = turn @ (rest["centre"] + rest["normal"] * radius)
+        return frame
+
 
 _LETTERS = {"a": ("viseme_aa", 1.3), "e": ("viseme_E", 1.), "i": ("viseme_I", 1.), "o": ("viseme_O", 1.2), "u": ("viseme_U", 1.1),
             "p": ("viseme_PP", .8), "b": ("viseme_PP", .8), "m": ("viseme_PP", 1.), "f": ("viseme_FF", 1.), "v": ("viseme_FF", .8),
@@ -1323,4 +1611,5 @@ def _strands(name: str, sets: list[tuple[Callable[[np.ndarray], np.ndarray], flo
     return obj
 
 
-__all__ = ["FACE", "HANDS", "IRIS", "Person", "blinks", "cast", "ease", "facing", "person", "shapes", "skin_material", "sway"]
+__all__ = ["FACE", "HANDS", "IRIS", "Person", "Step", "blinks", "cast", "ease", "facing", "march", "person", "pivot",
+           "settled", "shapes", "skin_material", "stance", "sway"]

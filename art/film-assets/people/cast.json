@@ -64,6 +64,26 @@
   "skin": "middleage_asian_female",
   "height": 1.62
  },
+ "victor": {
+  "sex": "m",
+  "skin": "onlytheghosts_old_eurasian_male",
+  "height": 1.81
+ },
+ "hugo": {
+  "sex": "m",
+  "skin": "old_asian_male",
+  "height": 1.75
+ },
+ "leon": {
+  "sex": "m",
+  "skin": "toigo_light_skin_male_freckles",
+  "height": 1.8
+ },
+ "carmen": {
+  "sex": "f",
+  "skin": "middleage_caucasian_female",
+  "height": 1.66
+ },
  "ruth": {
   "sex": "f",
   "skin": "old_caucasian_female",
