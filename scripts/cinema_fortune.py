@@ -200,8 +200,8 @@ def abgeld() -> Pose:
 
     diver = people.person("felix", eyes="blue", brow="bushy", pupil=.0014)
     dress(diver, "swim", colours={"swimshorts": {"main": "#0f7f86", "second": "#e4ddcb"}})
-    hair(diver, "swept", "white", cheap=True, strands=3.)
-    beard(diver, "moustache", "white", length=.020)
+    hair(diver, "swept", "grey", cheap=True, strands=3.)
+    beard(diver, "beard", "grey")
     heading = people.facing(-1, 0)
     begin = people.stance((8.15, LANE, 0), heading)
     walk = [people.Step(side, off, on, (x, LANE+(-.05 if side == "L" else .05)*wide, z), heading+(.10 if side == "L" else -.10))
