@@ -41,14 +41,15 @@ def _sway(seconds: float, scale: float) -> tuple[float, float, float]:
 
 def _sunset() -> Callable[[float], None]:
     seconds = TAKES["sunset"][1]
-    sky = dusk_sky(.006, pi / 2)
+    sky = dusk_sky(.006, pi / 2, photo=.42, glow=(4., 1.9, .08))
     # A long lens gives the real half-degree sun the size the shot needs.
     camera = _camera(200)
     sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=5,
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     # A sun this low would light only the tips of the crests, because the grid hides the gaps that let it through.
     sea.object.visible_shadow = False
-    bpy.context.scene.view_settings.exposure = -1.25
+    bpy.context.scene.view_settings.exposure = -1.65
+    bpy.context.scene.view_settings.look = "AgX - Very High Contrast"
 
     def pose(q: float) -> None:
         now = q * seconds

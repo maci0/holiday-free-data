@@ -13,6 +13,7 @@ import cinema_flora as flora
 import cinema_interiors as interiors
 import cinema_look as look
 import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_fauna import Cow, butterfly, crab
 from cinema_shore import TROPICAL, Sand, Surf, add_haze, distant_sea, sand_material
@@ -358,6 +359,12 @@ def porch() -> Pose:
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
+    wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"},
+                   colours={"shirt": {"main": "#cfc3a4", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
+    wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
+    wardrobe.hair(reader, "side_part", "grey", under=.74)
+    wardrobe.beard(reader, "beard", "white")
+    wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
     strap = Cord("Binocular strap", 90, .0042, interiors.leather((.055, .028, .016)), flat=.45)
@@ -510,6 +517,11 @@ def meadow() -> Pose:
     left = Vector((-front.y, front.x, 0))
     flora.scan("painted_wooden_chair_02", seat, turn=heading, size=.78)
     farmer = people.person("felix", label="Farmer", eyes="brown", brow="bushy", hair=(.36, .34, .31))
+    wardrobe.dress(farmer, ["shirt", "trousers"], colours={"shirt": {"main": "#8fa3b4", "second": "#8fa3b4"}, "trousers": "#54503f"}, fabrics={"shirt": "linen", "trousers": "twill"})
+    wardrobe.shoes(farmer, "boots", "#5b3a22")
+    wardrobe.hair(farmer, "side_part", "salt", under=.74)
+    wardrobe.beard(farmer, "moustache", "grey")
+    wardrobe.hat(farmer, "straw", push=.10)
     bunch = flora.clover()
     view = View(31.8, 4.)
     settled = float(meadow_height(-.47, .90))
@@ -633,6 +645,13 @@ def lagoon() -> Pose:
     sea = distant_sea(3.4, -1.3, swell=.05, water=TROPICAL, depth=depth, level=LAGOON, effects=[surf], sun=day.sun, columns=560, rows=520)
     shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.62, .55, .44), wet=(.36, .30, .22)))
     napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
+    wardrobe.dress(napper, ["shirt", "trousers"], colours={"shirt": {"main": "#6fa39d", "second": "#6fa39d"}, "trousers": "#cdbf9f"},
+                   fabrics={"shirt": "linen", "trousers": "linen"})
+    # The hems ride up over bent knees, so the bare shins under them must stay visible.
+    shins = [i for i, point in enumerate(napper.base[:13380]) if point[2] < .40]
+    napper.body.vertex_groups["covered"].remove(shins)
+    wardrobe.hair(napper, "messy", "dark", under=.74)
+    wardrobe.hat(napper, "boater", push=.06)
     insect = butterfly(3)
     insect.root.scale = (1.35,) * 3
     first, second = crab(1), crab(2)
