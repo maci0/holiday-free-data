@@ -30,7 +30,7 @@ Pose = Callable[[float], None]
 SUN = radians(-38)      # azimuth of the arrival film's sun, behind the camera's right shoulder looking north
 CRUISE = 55.            # m/s
 LEVEL = 430.            # cruise height above the sea
-HAZE = 34_000.          # visibility in metres
+HAZE = 48_000.          # visibility in metres
 
 
 def ease(value: float, low: float = 0., high: float = 1.) -> float:

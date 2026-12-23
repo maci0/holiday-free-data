@@ -1,0 +1,129 @@
+"""Check the aircraft, boats, clouds and the arrival film without rendering.
+
+    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_craft.py              # the kit
+    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_craft.py -- beach     # one take
+
+A take is built once and posed out of order: every moment must look the same whatever was posed before it.
+"""
+
+import sys
+from pathlib import Path
+from typing import Any
+
+import bpy
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import cinema_boats as boats
+import cinema_clouds as clouds
+import cinema_craft as craft
+import cinema_journey as journey
+from mathutils import Vector
+
+Array = np.ndarray
+
+
+def points(obj: bpy.types.Object, mesh: bpy.types.Mesh | None = None) -> Array:
+    mesh = mesh or obj.data
+    values = np.empty(len(mesh.vertices) * 3, np.float32)
+    mesh.vertices.foreach_get("co", values)
+    return values.reshape(-1, 3)
+
+
+def cloud_walls() -> None:
+    """A cloud must thin out before the sides and top of its grid, or the picture shows a straight cut."""
+    for seed in (3, 5, 8, 11, 21):
+        for body in (1., 1.45):
+            solid = clouds._shape((240., 200., 150.), 5., seed, .6, body)
+            sides = max(solid[0].max(), solid[-1].max(), solid[:, 0].max(), solid[:, -1].max(), solid[:, :, -1].max())
+            assert sides == 0, f"cloud {seed} touches its walls"
+            assert .08 < (solid > .3).mean() < .7, f"cloud {seed} fills {(solid > .3).mean():.2f} of its grid"
+            # Neighbouring cells change gradually: a window that is too small leaves a step from empty to full.
+            for axis in (0, 1):
+                step = np.abs(np.diff(solid, axis=axis)) > .95
+                assert step.mean() < .004, f"cloud {seed} has a hard edge along axis {axis}"
+
+
+def hulls() -> None:
+    for build in (boats.dinghy, boats.launch, boats.ferry):
+        boat = build()
+        body = np.concatenate([points(part) for part in boat.root.children])
+        assert body[:, 2].min() < -.6 * boat.draught and body[:, 2].max() > 0, f"{build.__name__} is not on its waterline"
+        assert abs(np.ptp(body[:, 1]) - boat.beam) < .25 * boat.beam, f"{build.__name__} beam {np.ptp(body[:, 1]):.2f}"
+        boat.ride(3, 4, .5, .2, pitch=.1, roll=.1)
+        bow = boat.root.matrix_basis @ Vector((1, 0, 0)) - boat.root.matrix_basis.translation
+        starboard = boat.root.matrix_basis @ Vector((0, -1, 0)) - boat.root.matrix_basis.translation
+        assert bow.z > .05 and starboard.z < -.05, f"{build.__name__} pitches or rolls the wrong way"
+        other = boat.twin()
+        assert {a.data for a in other.root.children} == {a.data for a in boat.root.children}
+
+
+def cuffs() -> None:
+    """The sleeves reach the gloves whatever the arms do."""
+    plane = craft.monoplane()
+    crew = journey.Aviator(plane, glasses=True)
+    jacket = next(obj for obj in bpy.data.objects if obj.name.endswith(" flying"))
+    for modifier in jacket.modifiers:
+        if modifier.type in {"SUBSURF", "SOLIDIFY"}:
+            modifier.show_viewport = False
+    across = points(jacket)[:, 0]
+    poses: dict[str, dict[str, Any]] = {"drive": {}, "wave": {"wave": 1.}, "raised": {"raised": 1.}}
+    for name, pose in poses.items():
+        journey.put(plane, Vector((0, 0, 0)))
+        crew.sit(1.3, **pose)
+        bpy.context.view_layer.update()
+        sleeve = jacket.evaluated_get(bpy.context.evaluated_depsgraph_get())
+        worn = points(jacket, sleeve.to_mesh())
+        for side, sign in (("L", 1), ("R", -1)):
+            end = worn[across * sign > np.quantile(across * sign, .985)].mean(0)
+            gap = (sleeve.matrix_world @ Vector(end.tolist()) - crew.body.point(f"wrist.{side}")).length
+            assert gap < .09, f"{name}: the {side} cuff is {gap:.2f} m from the wrist"
+
+
+def snapshot() -> dict[str, Array]:
+    """Where everything is: transforms, rewritten vertices, shape key values and bones."""
+    seen = {}
+    for obj in bpy.context.scene.objects:
+        seen[obj.name] = np.array(obj.matrix_basis).ravel()
+        if obj.type == "MESH" and len(obj.data.vertices) < 900_000:
+            seen[f"{obj.name} points"] = points(obj)[::97].ravel()
+            if obj.data.shape_keys:
+                seen[f"{obj.name} keys"] = np.array([key.value for key in obj.data.shape_keys.key_blocks])
+        if obj.type == "ARMATURE":
+            seen[f"{obj.name} bones"] = np.array([bone.matrix_basis for bone in obj.pose.bones]).ravel()
+    return seen
+
+
+def order(name: str) -> None:
+    pose = journey.setup(name)
+    first: dict[float, dict[str, Array]] = {}
+    for q in (.2, .9, .55, .9, .2, .55):
+        # Grids that follow the camera hold still within one frame, so name the frame as the renderer does.
+        bpy.context.scene["film_frame"] = round(q * 1000)
+        pose(q)
+        now = snapshot()
+        if q not in first:
+            first[q] = now
+            continue
+        for key, value in now.items():
+            before = first[q].get(key)
+            assert before is not None and before.shape == value.shape, f"{name} {q}: {key} changed its size"
+            assert np.allclose(before, value, atol=2e-5, equal_nan=True), f"{name} {q}: {key} depends on the pose before"
+            assert np.isfinite(value).all(), f"{name} {q}: {key} holds values that are not numbers"
+    print(f"{name}: poses are independent of their order")
+
+
+def main() -> None:
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    names = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+    if names:
+        order(names[0])
+        return
+    cloud_walls()
+    hulls()
+    cuffs()
+    print("Aircraft checks passed")
+
+
+if __name__ == "__main__":
+    main()
