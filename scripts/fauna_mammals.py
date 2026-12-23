@@ -36,11 +36,13 @@ from fauna_core import (
     reshape,
     scatter,
     sheet,
+    shifted,
     smooth,
     spline,
     stretch,
     surface,
     sweep,
+    thicken,
     unit,
     wire,
 )
@@ -94,7 +96,7 @@ class Leg:
 
 @dataclass
 class Step:
-    toe: Vector
+    toe: Any
     tip: float
     planted: bool
 
@@ -272,10 +274,7 @@ class Rat:
                     grid[i, j] = (-cup+.0012-.004*u, side*(.0085*u+.0008), .0185*u-.0025*v*v*u)
                     grid[i, j] += np.array([.55*side, .75*side*side, 0])*np.array([wide*v*side, wide*v*side*.9, 0])
             ear = build("Rat ear", sheet(grid), [ear_skin], parent=hinge)
-            thick = ear.modifiers.new("Thickness", "SOLIDIFY")
-            thick.thickness = .0005
-            round_ = ear.modifiers.new("Round", "SUBSURF")
-            round_.levels = round_.render_levels = 1
+            thicken(ear, .0005, 1)
             self.ears.append((side, hinge))
         nose = ball((.1462, 0, .0535), (.0027, .0036, .0027))
         build("Rat nose", nose, [pink], parent=self.head)
@@ -331,7 +330,7 @@ class Rat:
             matrices |= leg.solve(matrices[leg.girdle], step.toe, step.tip)
             end = matrices[f"{leg.name} 2"] @ Vector(leg.joints[3])
             flat = -.15 if step.planted else min(1.1, step.tip*1.1+.25)
-            self.paws[leg.name].matrix_basis = Matrix.Translation(end) @ Matrix.Rotation(flat, 4, "Y")
+            self.paws[leg.name].matrix_basis = shifted(end) @ Matrix.Rotation(flat, 4, "Y")
         self.skin.pose(matrices)
         self.head.matrix_basis = matrices["head"]
         reshape(self.tail, self._tail_shape(tail).points)
@@ -378,7 +377,7 @@ class Rat:
         base = Vector((at.x, at.y, (front+rear)/2))
         self.root.location = base*scale
         self.root.rotation_euler = (0, 0, heading)
-        home = Matrix.Translation(base) @ Matrix.Rotation(heading, 4, "Z")
+        home = shifted(base) @ Matrix.Rotation(heading, 4, "Z")
         back = home.inverted()
         steps = {}
         for leg in self.legs:
@@ -591,7 +590,7 @@ class Cow:
         upper = fuse(pad, .0045, 6)
         build("Cow muzzle", upper, [wet], parent=self.head)
         self.jaw = empty("Cow jaw", self.head)
-        chin = [tuple(tip+along*a+below*b)+(w, h, h*.9) for a, b, w, h in
+        chin = [(*(tip+along*a+below*b)[:], w, h, h*.9) for a, b, w, h in
                 ((-.24, .108, .044, .032), (-.15, .088, .052, .033), (-.06, .068, .060, .031), (-.018, .058, .060, .026), (.006, .052, .034, .013))]
         build("Cow lower lip", sweep(chin, 20, 20), [wet], parent=self.jaw)
         self.lids, self.ears = [], []
@@ -612,7 +611,7 @@ class Cow:
                 flap = build("Cow eyelid", sheet(grid), [lid], parent=hinge if above else self.head)
                 if not above:
                     flap.location = spot
-                flap.modifiers.new("Thickness", "SOLIDIFY").thickness = .002
+                thicken(flap, .002)
             self.lids.append(hinge)
             angles = np.linspace(-1.1, 1.1, 46)+rng.normal(0, .02, 46)
             start = np.stack((.0245*np.sin(angles)+.0045, side*.0225*np.cos(angles), np.full(46, .0070)), 1)
@@ -641,8 +640,7 @@ class Cow:
         output = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
         tree.links.new(mixed.outputs[0], output.inputs["Surface"])
         skin = Skin("Cow ear", shape, {"ear": Bone((0, 0, 0), (0, side*.2, 0), .05)}, [inside], parent=hinge)
-        flap = skin.object.modifiers.new("Thickness", "SOLIDIFY")
-        flap.thickness = .003
+        thicken(skin.object, .003)
         roots = scatter(skin, 7000, 60+side)
         outer = np.where(roots.normals[:, :1]*1. > 0, -1, 1)
         roots = Roots(roots.points, roots.normals*outer, roots.weights, roots.chance)
@@ -670,10 +668,10 @@ class Cow:
         strap = np.empty((5, 73, 3))
         for i, w in enumerate(np.linspace(-.024, .024, 5)):
             for j, a in enumerate(angle):
-                strap[i, j] = center+ahead*w+Vector((0, .140*cos(a), 0))+lift*((.205 if sin(a) > 0 else .318)*sin(a))
+                strap[i, j] = (center+ahead*w+Vector((0, .140*cos(a), 0))+lift*((.205 if sin(a) > 0 else .318)*sin(a)))[:]
         band = build("Cow collar", sheet(strap), [leather], parent=self.collar)
-        band.modifiers.new("Thickness", "SOLIDIFY").thickness = .007
-        self.bell = empty("Cow bell", self.collar, tuple(center-lift*.324))
+        thicken(band, .007)
+        self.bell = empty("Cow bell", self.collar, (center-lift*.324)[:])
         profile = ((.016, -.012), (.046, -.022), (.057, -.060), (.068, -.115), (.076, -.142), (.072, -.143), (.060, -.112), (.048, -.055), (.010, -.030))
         turns = np.arange(40)*2*pi/40
         points = np.array([(r*cos(a)*.72, r*sin(a), z) for r, z in profile for a in turns])
@@ -705,7 +703,8 @@ class Cow:
         rng = np.random.default_rng(4)
         count = 2600
         self.tail_at = np.linspace(0, 1, 26)
-        hide = self.skin.object.data.materials[0]
+        body: Any = self.skin.object.data
+        hide = body.materials[0]
         rest = sweep([(-1.15, 0, 1.30-.85*u, .03, .03, .03) for u in self.tail_at], 26, 14, up=(1, 0, 0))
         tone = np.tile(np.array([.55, .50, .42]), (len(rest.points), 1))
         self.tail = build("Cow tail", rest, [hide], parent=self.root, tint=tone)
@@ -747,11 +746,11 @@ class Cow:
             step = (steps or {}).get(leg.name) or Step(Vector(leg.joints[3])+Vector((.10*raised, 0, .10*raised)), .55*raised, raised < .01)
             matrices |= leg.solve(body, step.toe, step.tip)
             toe = matrices[f"{leg.name} 2"] @ Vector(leg.joints[3])
-            self.hooves[leg.name].matrix_basis = Matrix.Translation(toe) @ Matrix.Rotation(0. if step.planted else step.tip*.9, 4, "Y")
+            self.hooves[leg.name].matrix_basis = shifted(toe) @ Matrix.Rotation(0. if step.planted else step.tip*.9, 4, "Y")
         self.skin.pose(matrices)
         self.head.matrix_basis = skull
         self.collar.matrix_basis = nape
-        self.jaw.matrix_basis = pivot((1.27, 0, 1.44), pitch=jaw*.8) @ Matrix.Translation((0, grind*.22, 0))
+        self.jaw.matrix_basis = pivot((1.27, 0, 1.44), pitch=jaw*.8) @ shifted((0, grind*.22, 0))
         for lid in self.lids:
             lid.rotation_euler = (0, 0, 0)
             lid.scale = (1, 1, 1-1.05*blink)
@@ -759,7 +758,7 @@ class Cow:
             ear.rotation_euler = (side*(-.28+.45*flick), .10, side*(-.18+.40*flick))
         # The bell hangs plumb whatever the neck does.
         plumb = nape.to_3x3().inverted().to_4x4()
-        self.bell.matrix_basis = Matrix.Translation(self.bell.location) @ plumb @ Matrix.Rotation(bell, 4, "X")
+        self.bell.matrix_basis = shifted(self.bell.location) @ plumb @ Matrix.Rotation(bell, 4, "X")
         self._pose_tail(body, tail[0], tail[1])
 
     def lips(self) -> Vector:
@@ -773,13 +772,13 @@ class Cow:
     def _world(self, rest: tuple[float, float, float]) -> Vector:
         return self.root.matrix_basis @ self.head.matrix_basis @ Vector(rest)
 
-    def walk(self, path: Path, travel: float, *, ground: Ground = level, **pose: object) -> None:
+    def walk(self, path: Path, travel: float, *, ground: Ground = level, **pose: Any) -> None:
         """Walk along path(distance) -> (position, heading) with planted hooves."""
         scale = self.root.scale.x
         at, heading = path(travel)
         self.root.location = (at.x, at.y, ground(at.x, at.y))
         self.root.rotation_euler = (0, 0, heading)
-        home = (Matrix.Translation(self.root.location) @ Matrix.Rotation(heading, 4, "Z") @ Matrix.Scale(scale, 4)).inverted()
+        home = (shifted(self.root.location) @ Matrix.Rotation(heading, 4, "Z") @ Matrix.Scale(scale, 4)).inverted()
 
         def small(distance: float) -> tuple[Vector, float]:
             spot, turn = path(distance*scale)
@@ -791,4 +790,5 @@ class Cow:
             steps[leg.name] = Step(home @ (step.toe*scale), step.tip, step.planted)
         beat = 2*pi*travel/(WALK.stride*scale)
         neck = (0., .045*cos(2*beat))
-        self.pose(**({"neck": neck, "steps": steps, "sway": sin(beat)} | pose))  # type: ignore[arg-type]
+        moves: dict[str, Any] = {"neck": neck, "steps": steps, "sway": sin(beat)}
+        self.pose(**(moves | pose))
