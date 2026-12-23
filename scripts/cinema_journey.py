@@ -187,10 +187,12 @@ class Aviator:
             shoulder = seat.translation + up * .50 - left * .21 + ahead * .02
             swing = sin(tau * 1.55 * t) * .5
             # The hand rises behind the face, as the camera stands ahead of him, and swings along the aircraft.
-            wrist = shoulder - left * .25 + ahead * (.09 * swing - .05) + up * (.44 - .26 * sin(pi * wave))
+            # On its way up it stays above the padded rim.
+            rise = sin(pi * wave)
+            wrist = shoulder - left * (.10 + .15 * wave) + ahead * (.09 * swing - .05 - .10 * rise) + up * (.44 - .14 * rise)
             facing = ((at if at is not None else target) - wrist).normalized()
             fingers = (up + ahead * .55 * swing).normalized()
-            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .5 - ahead * .1 - up * .3, blend=wave)
+            who.arm("R", wrist=wrist, palm=facing, fingers=fingers, elbow=shoulder - left * .4 - ahead * .1 - up * (.3 - .25 * rise), blend=wave)
             who.hand("R", "open", wave)
         who.update()
         if self.glasses is not None:
