@@ -802,8 +802,10 @@ class Sea:
                  sun: Vector | Sequence[float] | None = None, effects: Sequence[Effect] = (),
                  floor: Callable[[Field, Field], Field] | None = None, clear: float = 0.,
                  material: bpy.types.Material | None = None, name: str = "Sea") -> None:
-        """floor(x, y) gives the bottom colour as N by 3 linear RGB. Water within `clear` metres of the camera is
-        transparent, and then needs a real bottom whose materials went through `submerge`.
+        """`reach` is how far away single waves still matter. Where land closes the view, give the distance to it, or
+        the shore gets few of the grid's rows. floor(x, y) gives the bottom colour as N by 3 linear RGB. Water
+        within `clear` metres of the camera is transparent, and then needs a real bottom whose materials went
+        through `submerge`.
         """
         self.ocean, self.water, self.depth, self.level = ocean, water, depth, level
         self.reach, self.fan = reach, Fan(rows, columns)
@@ -1800,7 +1802,59 @@ class DuskSky:
         self.lamp = bpy.data.objects.new(lamp.name, lamp)
         bpy.context.scene.collection.objects.link(self.lamp)
         self.power = power
+        self._glints: list[tuple[bpy.types.Node, bpy.types.Node, float]] = []
         self.aim(height)
+
+    def glitter(self, sea: Sea, *, start: tuple[float, float] = (90., 320.), strength: float = 45.) -> None:
+        """Add the bright column under the disc where the sea is too far away for its waves to be in the grid.
+
+        The faces seen out there lean away from a sun this low, so the renderer leaves them unlit, although
+        facets smaller than a face still mirror it. start gives the distances in metres over which the column
+        takes over from the waves of the grid. Call it once, after the sea is made.
+        """
+        graph = Graph(sea.material.node_tree)
+        output = next(node for node in graph.tree.nodes if node.type == "OUTPUT_MATERIAL")
+        water = output.inputs["Surface"].links[0].from_socket
+        incoming = graph.node("ShaderNodeNewGeometry").outputs["Incoming"]
+        path = graph.node("ShaderNodeLightPath")
+        lift, level = graph.node("ShaderNodeValue"), graph.node("ShaderNodeValue")
+        ahead = cos(self.azimuth), sin(self.azimuth), 0.
+        across = graph.vector("DOT_PRODUCT", incoming, (-ahead[1], ahead[0], 0.))
+        faces_sun = graph.math("LESS_THAN", graph.vector("DOT_PRODUCT", incoming, ahead), 0)
+        # A facet mirrors the sun when it stands halfway between both directions. Its slope is the sideways part
+        # of their sum over the upright part, and slopes are spread normally. The sun's width blurs the result.
+        rise = graph.vector("DOT_PRODUCT", incoming, (0., 0., 1.))
+        upright = graph.math("MAXIMUM", graph.math("ADD", rise, lift.outputs[0]), 1e-4)
+        waves = graph.math("MULTIPLY", upright, sqrt(.5 * sea.ocean.slope))
+        width = graph.math("SQRT", graph.math("ADD", graph.math("MULTIPLY", waves, waves), (.5 * self.RADIUS)**2))
+        off = graph.math("DIVIDE", across, width)
+        bell = graph.math("EXPONENT", graph.math("MULTIPLY", graph.math("MULTIPLY", off, off), -.5))
+        column = graph.math("MULTIPLY", bell, graph.math("DIVIDE", waves, width))
+        turned = graph.node("ShaderNodeVectorRotate", rotation_type="Z_AXIS")
+        graph.feed(turned, Vector=graph.attribute("water_rest", "Vector"), Angle=-sea.ocean.heading)
+        place = graph.node("ShaderNodeSeparateXYZ")
+        graph.link(turned.outputs[0], place.inputs[0])
+        spot = graph.node("ShaderNodeCombineXYZ")
+        clock = graph.tree.nodes["clock"].outputs[0]
+        for value, size, socket in ((place.outputs[0], 9., 0), (place.outputs[1], 2.4, 1), (clock, .8, 2)):
+            graph.link(graph.math("DIVIDE", value, size), spot.inputs[socket])
+        spark = graph.ramp(graph.noise(spot.outputs[0], 1, 3, .6).outputs[0], .46, .66)
+        amount: Any = graph.math("MULTIPLY", level.outputs[0], path.outputs["Is Camera Ray"])
+        for factor in (faces_sun, column, spark, graph.ramp(path.outputs["Ray Length"], *start)):
+            amount = graph.math("MULTIPLY", amount, factor)
+        light = graph.node("ShaderNodeEmission")
+        graph.feed(light, Color=tuple(self.lamp.data.color), Strength=amount)
+        both = graph.node("ShaderNodeAddShader")
+        graph.link(water, both.inputs[0])
+        graph.link(light.outputs[0], both.inputs[1])
+        graph.link(both.outputs[0], output.inputs["Surface"])
+        self._glints.append((lift, level, strength))
+        self._shine()
+
+    def _shine(self) -> None:
+        for lift, level, strength in self._glints:
+            lift.outputs[0].default_value = self.sun.z
+            level.outputs[0].default_value = strength * self.lamp.data.energy / self.power
 
     @staticmethod
     def _image(name: str) -> bpy.types.Image:
@@ -1817,6 +1871,7 @@ class DuskSky:
         self.sun = Vector((cos(self.azimuth) * cos(lift), sin(self.azimuth) * cos(lift), sin(lift)))
         self.lamp.rotation_euler = (-self.sun).to_track_quat("-Z", "Y").to_euler()
         self.lamp.data.energy = self.power * shown * (.35 + .65 * min(1., max(0., height / .02)))
+        self._shine()
 
 
 def dusk_sky(height: float = .02, azimuth: float = pi / 2, **settings: Any) -> DuskSky:
