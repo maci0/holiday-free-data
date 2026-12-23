@@ -8,6 +8,7 @@ import bpy
 import cinema_people as people
 import numpy as np
 from cinema_boats import dinghy
+from cinema_broke import air
 from cinema_buildings import (
     POOL_WATER,
     bungalow,
@@ -214,6 +215,9 @@ def haitauch() -> Pose:
     """A holidaymaker sprints down the pier and dives in. Then a fin comes by."""
     seconds = TAKES["haitauch"][1]
     day = sky("trade", azimuth=radians(212))
+    # Blue over the grey bank of cloud that rings this sky. The camera sees only its lowest six degrees, where a brighter
+    # haze would be blank white. At this turn the sea mirrors blue sky and stays turquoise.
+    air(day, (.20, .37, .68), radians(9), .65, lit=(1.4, 1.4, 1.33), turn=radians(80))
     _strengthen(day, 1.12)
     grade(exposure=.2)
     # The camera pans with the runner, and a longer shutter smears the whole pier.
@@ -267,9 +271,9 @@ def haitauch() -> Pose:
     # Under water the sand has to be the floor that the colour of the bay assumes. submerge() can only dim a material that
     # has haze on it, not colour it, and over this beach the air is clear anyway.
     sand = Sand(beach, surf, material=sand_material(wet=TROPICAL.floor, visibility=None))
-    # Finer drops than these are lost at this distance.
-    crown = _burst(into, along*1.6, entry-.02, .16, rate=150000, up=6.2, out=1.9, ring=.26, seed=5, water=0., size=(.008, .030))
-    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=80000, up=6.4, out=.65, ring=.12, seed=8, water=0., size=(.008, .030))
+    # A pixel is 2 cm here. Larger drops look like beads, finer ones are lost.
+    crown = _burst(into, along*1.6, entry-.02, .16, rate=320000, up=7., out=2.1, ring=.26, seed=5, water=0., size=(.005, .016))
+    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=170000, up=7.2, out=.7, ring=.12, seed=8, water=0., size=(.005, .016))
 
     garden = Garden(seed=5, wind=4.6, heading=-pi/2+.5)
     garden.island((190, 760, 0), radius=130, peak=62, seed=3)
