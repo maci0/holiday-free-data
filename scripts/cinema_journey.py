@@ -506,6 +506,36 @@ class Strand:
         self.sand.pose(t)
 
 
+def treads(path: Callable[[float], tuple[float, float, float, float]], step: float, last: float) -> Callable[[Any, Any, float], Any]:
+    """Boot prints of Person.walk along a path, up to the distance walked, in metres of sand height."""
+    prints = []
+    for offset, sign in ((0., 1), (.5, -1)):
+        for n in range(1, int(last / (2 * step)) + 2):
+            planted = (n - offset) * 2 * step + .62 * step
+            x, y, _, turn = path(planted)
+            way = turn - pi / 2 + sign * .10      # facing() counts from -Y, where the figures look at rest
+            ahead = np.array((cos(way), sin(way)))
+            foot = np.array((x, y)) + np.array((-sin(way), cos(way))) * sign * .05 + ahead * .06
+            prints.append(((n - offset) * 2 * step, foot, ahead))
+
+    def height(x: Any, y: Any, walked: float) -> Any:
+        z = np.zeros_like(x)
+        for since, foot, ahead in prints:
+            if since > walked:
+                continue
+            near = np.nonzero((np.abs(x - foot[0]) < .3) & (np.abs(y - foot[1]) < .3))[0]
+            dx, dy = x[near] - foot[0], y[near] - foot[1]
+            u, v = dx * ahead[0] + dy * ahead[1], -dx * ahead[1] + dy * ahead[0]
+            # Sole and heel are separate pads, and the sand they push out stands round them as a low rim.
+            sole = np.hypot((u - .045) / .105, v / .050)
+            heel = np.hypot((u + .105) / .038, v / .036)
+            pad = np.minimum(sole, heel)
+            z[near] += -.020 * np.clip((1.12 - pad) * 5, 0, 1) + .008 * np.exp(-((pad - 1.35) / .25)**2)
+        return z
+
+    return height
+
+
 def ground(plane: craft.Monoplane, strand: Strand, x: float, y: float, pitch: float, heading: float = 0., lift: float = 0.) -> Matrix:
     """Set the aircraft on its main wheels, or ``lift`` metres above them. A negative pitch raises the nose."""
     ahead = Matrix.Rotation(heading, 3, "Z") @ Vector((1, 0, 0))
@@ -607,6 +637,11 @@ def arrival_title(seconds: float) -> Pose:
         return x, y, float(strand.height(x, y)), people.facing(dx, dy)
 
     who = crew.body
+    step = .70
+    own = treads(path, step, float(run[-1]))
+    # Two earlier walkers, one along the tide line and one up to the hut.
+    old = [shore.footprints([(-16, -11.4), (-6, -10.2), (2, -10.9), (16, -9.8)], seed=3),
+           shore.footprints([(-5.5, -13), (-4.2, -8), (1.6, -3.2), (7.5, 4), (9.2, 11)], seed=8)]
 
     def pose(q: float) -> None:
         t = q * seconds
@@ -616,7 +651,8 @@ def arrival_title(seconds: float) -> Pose:
         plane.sample(turns=turns, rpm=60 * max(0., 3.1 - 1.192 * t), throttle=0., pitch=-.35)
         far = .35 + 1.12 * t - .30 * max(0., t - 5.6)**2 * .5
         who.reset()
-        who.walk(far, path, step=.70)
+        who.walk(far, path, step=step)
+        strand.trail = lambda x, y: own(x, y, far) + sum(track(x, y) for track in old)
         up = ease(q, .60, .72)
         eye = Vector((-3.1 - .55 * ease(q), -15.6 + .5 * ease(q), 0))
         eye.z = float(strand.height(eye.x, eye.y)) + 1.62 + .12 * ease(q)
