@@ -31,7 +31,7 @@ from __future__ import annotations
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from itertools import pairwise
-from math import cos, pi, sin, tau
+from math import atan, cos, hypot, pi, sin, tau
 from pathlib import Path
 from typing import Any
 
@@ -638,7 +638,7 @@ class _Scatter:
     def sway(self, t: float, garden: Garden) -> None:
         ground = self.points @ np.array(self.world.to_3x3()).T + np.array(self.world.translation)
         local = np.array(self.world.to_quaternion().inverted() @ Vector((*garden.toward, 0)))
-        push = garden.gust(ground[:, 0], ground[:, 1], t)
+        push = garden.gust(ground[:, 0], ground[:, 1], t, .12)
         axis = np.array((-local[1], local[0], 0.))
         beat = np.sin(tau * (1.1 + .9 * self.phase) * t + 40 * self.phase)
         cross = np.sin(tau * (.8 + .7 * self.phase) * t + 71 * self.phase)
@@ -669,16 +669,17 @@ class _Limbs:
         wind = np.array(self.local @ Vector((*garden.toward, 0)))
         across = np.array((-wind[1], wind[0], 0.))
         r = self.chance
-        gust = garden.gust(self.at[0] + 3 * r, self.at[1] - 2 * r, t)
-        force = garden.force
-        push = force * gust * (.075 + .03 * np.sin(tau * (.42 + .16 * r) * t + 30 * r))
-        lift = force * (.040 * gust * np.sin(tau * (.55 + .22 * r) * t + 55 * r) + .02 * np.sin(tau * .31 * t + 9 * r))
-        side = force * .030 * gust * np.sin(tau * (.37 + .2 * r) * t + 77 * r)
-        flutter = force * np.sin(tau * (1.3 + 1.1 * phase) * t + 44 * phase + 9 * reach) * (.5 + .5 * gust[limb])
+        gust = garden.gust(self.at[0] + 3 * r, self.at[1] - 2 * r, t, .5)
+        # Fronds fold away from strong wind, so the bend grows more slowly than the wind speed.
+        force = garden.force**.7
+        push = force * gust * (.075 + .012 * np.sin(tau * (.34 + .14 * r) * t + 30 * r))
+        lift = force * (.013 * gust * np.sin(tau * (.45 + .18 * r) * t + 55 * r) + .012 * np.sin(tau * .27 * t + 9 * r))
+        side = force * .012 * gust * np.sin(tau * (.33 + .16 * r) * t + 77 * r)
+        flutter = force * np.sin(tau * (1.1 + .8 * phase) * t + 44 * phase + 2.5 * reach) * (.5 + .5 * gust[limb])
         bend = (reach**1.7)[:, None]
         move = bend * (push[limb][:, None] * wind + side[limb][:, None] * across + lift[limb][:, None] * np.array((0, 0, 1.)))
         curl = np.maximum(flap, 0)**1.4
-        move += (curl * flutter)[:, None] * np.array((0, 0, .16)) + (curl * force * .17)[:, None] * wind
+        move += (curl * flutter)[:, None] * np.array((0, 0, .055)) + (curl * force * .17)[:, None] * wind
         main = force * (.009 + .006 * np.sin(tau * .21 * t + 6 * r[0]) + .002 * np.sin(tau * .63 * t))
         move += (main * self.height * (np.clip(self.tall, 0, None) / self.height)**2)[:, None] * wind
         self.mesh.vertices.foreach_set("co", (self.rest + move).astype(np.float32).ravel())
@@ -1018,8 +1019,8 @@ def clover(stems: int = 15, length: float = .22, seed: int = 4) -> bpy.types.Obj
     """A hand-picked bunch of red clover. Stems start at the origin, where a hand holds them, and grow along +Z."""
     rng = np.random.default_rng(seed)
     sheaf = _Sheaf()
-    leaf = _blade("clover leaves", ((.060, .130, .022), (.085, .170, .028), (.115, .205, .040)), rough=.5, rib=.7, through=.4, tips=1.2)
-    stalk = _plain("clover stalk", (.10, .17, .035), (.17, .22, .06), scale=40, rough=.55)
+    leaf = _blade("clover leaves", ((.085, .185, .030), (.120, .235, .038), (.160, .275, .055)), rough=.5, rib=.7, through=.4, tips=1.2)
+    stalk = _plain("clover stalk", (.19, .30, .06), (.28, .36, .10), scale=40, rough=.55)
     bloom = _petal("clover bloom", (.78, .60, .62), (.62, .16, .30), (.72, .24, .42))
     t = np.linspace(0, 1, 9)
     v, w = np.linspace(0, 1, 6), np.linspace(-1, 1, 5)
@@ -1030,7 +1031,7 @@ def clover(stems: int = 15, length: float = .22, seed: int = 4) -> bpy.types.Obj
         path = np.stack((cos(a) * wide * t**1.7 + rng.normal(0, .004) * np.sin(pi * t), sin(a) * wide * t**1.7 + rng.normal(0, .004) * np.sin(pi * t),
                          -low + (tall + low) * t), -1)
         path[:, :2] += .004 * np.array((cos(a), sin(a))) * (1 - t)[:, None]
-        sheaf.tube(path, np.linspace(.0013, .0008, 9), stalk, 5)
+        sheaf.tube(path, np.linspace(.0017, .0011, 9), stalk, 5)
         tip, up = path[-1], _unit(path[-1] - path[-2])
         side = _unit(np.cross(up, (sin(a), -cos(a), .2)))
         other = np.cross(up, side)
@@ -1054,7 +1055,7 @@ def clover(stems: int = 15, length: float = .22, seed: int = 4) -> bpy.types.Obj
             b = k * tau / 3 + rng.normal(0, .15)
             ahead = _unit(cos(b) * side + sin(b) * other + up * rng.uniform(.05, .5))
             across = _unit(np.cross(up, ahead))
-            size = rng.uniform(.019, .027)
+            size = rng.uniform(.026, .038)
             half = size * .42 * np.sin(pi * np.clip(v * .90 + .02, 0, 1)**.8)**.7
             body = (tip + (v * size)[:, None, None] * ahead + (half[:, None] * w[None])[..., None] * across
                     + (.16 * half[:, None] * w[None]**2 - .10 * size * v[:, None]**2)[..., None] * up)
@@ -1176,14 +1177,22 @@ class Garden:
         self._count += 1
         return np.random.default_rng((self.seed, self._count))
 
-    def gust(self, x: ArrayLike, y: ArrayLike, t: float) -> Array:
-        """Wind strength around 1 as gusts travel downwind across the ground."""
+    def gust(self, x: ArrayLike, y: ArrayLike, t: float, lag: float = 0.) -> Array:
+        """Wind strength around 1 as gusts travel downwind across the ground.
+
+        `lag` is the seconds a plant takes to answer: heavy limbs follow the long swells and smooth out the ripples.
+        """
         x, y = np.asarray(x, float), np.asarray(y, float)
         c, s = self.toward
         along, across = x * c + y * s, y * c - x * s
-        travel = along - max(1.5, self.wind) * t
-        swell = np.sin(travel * .37 + .5 * np.sin(across * .23)) + .6 * np.sin(travel * .91 + across * .31 + 1.7)
-        return 1. + .32 * swell + .14 * np.sin(travel * 2.3 - across * 1.1 + .7)
+        speed = max(1.5, self.wind)
+        travel = along - speed * t
+
+        def ripple(size: float, wave: float, phase: Array) -> Array:
+            slow = wave * speed * lag
+            return size / hypot(1, slow) * np.sin(travel * wave + phase + atan(slow))
+
+        return 1. + ripple(.32, .37, .5 * np.sin(across * .23)) + ripple(.19, .91, across * .31 + 1.7) + ripple(.14, 2.3, .7 - across * 1.1)
 
     def sway(self, seconds: float) -> None:
         """Pose every plant for a time in seconds."""
@@ -1446,7 +1455,8 @@ class Garden:
         """A clipped hedge along a line of points."""
         rng = self._rng()
         core = _plain("hedge shade", (.010, .016, .005), (.022, .032, .010), scale=7, rough=.9)
-        for (x0, y0), (x1, y1) in pairwise(line):
+        pieces = list(pairwise(line))
+        for piece, ((x0, y0), (x1, y1)) in enumerate(pieces):
             start, end = np.array((x0, y0)), np.array((x1, y1))
             long = float(np.linalg.norm(end - start))
             ahead = (end - start) / long
@@ -1466,14 +1476,30 @@ class Garden:
             normal = np.column_stack((side[0] * out[:, 0], side[1] * out[:, 0], out[:, 1] + .55)) + rng.normal(0, .3, (n, 3))
             self._place("hedge", _pick(leaf, .85), points, turns=_upright(normal, rng.uniform(0, tau, n)), size=(.45, .75), rng=rng,
                         lean=.03, flutter=.04)
+            for tip, away, free in ((start, -ahead, piece == 0), (end, ahead, piece == len(pieces) - 1)):
+                if not free:
+                    continue
+                # Its own random numbers, so that covering the ends moves no other plant.
+                luck = np.random.default_rng((self.seed, self._count, piece, int(away @ ahead > 0)))
+                n = int(height * width * 350 * dense)  # denser than the sides, because an end is seen straight on
+                across, up = luck.uniform(-width / 2, width / 2, n), luck.uniform(0, height, n)
+                deep = luck.uniform(-.09, 0, n) + .05 * fractal(across * 1.7, up * 1.7, 3, self.seed + 5)
+                flat = tip + away * deep[:, None] + side * across[:, None]
+                points = np.column_stack((flat, self._z(flat[:, 0], flat[:, 1]) + np.maximum(up, .02)))
+                normal = np.concatenate((np.tile(away, (n, 1)), np.full((n, 1), .55)), 1) + luck.normal(0, .3, (n, 3))
+                self._place("hedge end", _pick(leaf, .85), points, turns=_upright(normal, luck.uniform(0, tau, n)), size=(.45, .75), rng=luck,
+                            lean=.03, flutter=.04)
             box = _Sheaf()
             rows = max(2, int(long / .5))
-            along = np.linspace(.04, long - .04, rows)
+            along = np.linspace(.11 if piece == 0 else .04, long - (.11 if piece == len(pieces) - 1 else .04), rows)
             w, h = width / 2 - .11, height - .07
             profile = np.array(((-w, 0.), (-w, h), (w, h), (w, 0.)))
             xy = start + ahead * along[:, None, None] + side * profile[None, :, 0, None]
             base = self._z(xy[..., 0], xy[..., 1])
-            box.grid(np.concatenate((xy, (base + profile[None, :, 1])[..., None]), -1), core)
+            shell = np.concatenate((xy, (base + profile[None, :, 1])[..., None]), -1)
+            box.grid(shell, core)
+            for row in (shell[0], shell[-1]):
+                box.grid(np.stack((row[[0, 1]], row[[3, 2]])), core)
             _link("hedge core", box.mesh("hedge core"))
 
     def litter(self, center: tuple[float, float], size: tuple[float, float], *, leaves: float = 1.2, shells: float = .8, stones: float = 1.5,
@@ -1636,7 +1662,10 @@ def _land(haze: tuple[float, float, float], veil: float) -> bpy.types.Material:
         far = paint.node("ShaderNodeCameraData").outputs["View Distance"]
         clear = paint.math("EXPONENT", paint.math("DIVIDE", far, -veil))
         air = paint.node("ShaderNodeEmission", {0: (*haze, 1), 1: 1.}).outputs[0]
-        return paint.finish(paint.node("ShaderNodeMixShader", {0: clear, 1: air, 2: body}).outputs[0])
+        land = paint.finish(paint.node("ShaderNodeMixShader", {0: clear, 1: air, 2: body}).outputs[0])
+        # The haze glows for the camera only. Without this the renderer treats every triangle as a lamp.
+        land.cycles.emission_sampling = "NONE"
+        return land
 
     return _cached(f"distant land {haze} {veil}", build)
 
