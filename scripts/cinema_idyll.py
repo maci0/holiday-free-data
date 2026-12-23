@@ -244,7 +244,7 @@ def _porch(garden: flora.Garden) -> None:
     coral = flora.textured("red_plaster_weathered", 2.4, saturation=1.1, value=1.02, relief=1.6, grime=.45)
     stone = look.surface("flagstone", tint=(.42, .36, .28), keep=.35, mapping="world", rough=.05, grime=None)
     paint = look.paint((.115, .205, .195), rough=.52, chips=.32, dust=.5, under=(.30, .25, .18), bevel=.002, name="Faded shutter paint")
-    boards = flora.textured("weathered_planks", 1.6, saturation=.9, value=1.5, relief=1.3)
+    boards = flora.textured("weathered_planks", 1.6, saturation=.9, value=2.3, relief=1.3)
     lime = interiors.plaster((.70, .64, .53), rough=.86)
     dark = interiors.plaster((.030, .026, .022))
     house = interiors.Build()
@@ -381,10 +381,10 @@ def porch() -> Pose:
     """An old man reads in his rocking chair, puts the book down and lifts his binoculars."""
     seconds = duration("abrente")
     look.sky("afternoon", azimuth=atan2(-.80, -.50))
-    look.grade(exposure=.95)
-    # The sunlit garden behind the camera, which the set leaves out, lights the shade under the roof: a quarter of a white card.
+    look.grade(exposure=.88)
+    # The sunlit garden behind the camera, which the set leaves out, lights the shade under the roof to about a third of a white card.
     glow = bpy.data.lights.new("Garden light", "AREA")
-    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 4., 300., (1., .95, .82)
+    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 4., 430., (1., .95, .82)
     garden_light = bpy.data.objects.new("Garden light", glow)
     bpy.context.scene.collection.objects.link(garden_light)
     garden_light.location = (-2.5, -8.5, 2.6)
