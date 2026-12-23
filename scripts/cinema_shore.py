@@ -526,14 +526,59 @@ def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any) -> bpy.
     return graph.shader_mix(loose, surface, through.outputs[0])
 
 
+# Wavelengths in metres of the ripples drawn by the shader where the grid is too coarse for them.
+RIPPLES = (.42, .16, .06)
+
+
+def _ripple_normal(graph: Graph, heading: float) -> bpy.types.NodeSocket:
+    """Tilt the normal by moving ripples, so every render sample finds its own facet instead of a blur.
+
+    The `water_ripple` attribute holds the slope deviation for each length in RIPPLES, and a value node named
+    "clock" the time in seconds.
+    """
+    clock = graph.node("ShaderNodeValue")
+    clock.name = "clock"
+    turned = graph.node("ShaderNodeVectorRotate", rotation_type="Z_AXIS")
+    graph.feed(turned, Vector=graph.attribute("water_rest", "Vector"), Angle=-heading)
+    place = graph.node("ShaderNodeSeparateXYZ")
+    graph.link(turned.outputs[0], place.inputs[0])
+    size = graph.node("ShaderNodeSeparateXYZ")
+    graph.link(graph.attribute("water_ripple", "Vector"), size.inputs[0])
+    along: Any = 0.
+    across: Any = 0.
+    for index, wave in enumerate(RIPPLES):
+        ahead = graph.math("SUBTRACT", place.outputs[0], graph.math("MULTIPLY", clock.outputs[0], sqrt(G * wave / tau)))
+        spot = graph.node("ShaderNodeCombineXYZ")
+        # Crests run about twice as long as they are apart, and change shape within a couple of periods.
+        graph.link(graph.math("MULTIPLY", ahead, 1.7 / wave), spot.inputs[0])
+        graph.link(graph.math("MULTIPLY", place.outputs[1], .85 / wave), spot.inputs[1])
+        graph.link(graph.math("MULTIPLY", clock.outputs[0], .45 / sqrt(wave)), spot.inputs[2])
+        tilt = graph.node("ShaderNodeSeparateColor")
+        graph.link(graph.noise(spot.outputs[0], 1, 1, .5).outputs["Color"], tilt.inputs[0])
+        # The noise has a deviation of about .12 round one half.
+        gain = graph.math("DIVIDE", size.outputs[index], .12)
+        along = graph.math("ADD", along, graph.math("MULTIPLY", graph.math("SUBTRACT", tilt.outputs[0], .5), gain))
+        across = graph.math("ADD", across, graph.math("MULTIPLY", graph.math("SUBTRACT", tilt.outputs[1], .5),
+                                                      graph.math("MULTIPLY", gain, .7)))
+    slope = graph.node("ShaderNodeCombineXYZ")
+    graph.link(along, slope.inputs[0])
+    graph.link(across, slope.inputs[1])
+    back = graph.node("ShaderNodeVectorRotate", rotation_type="Z_AXIS")
+    graph.feed(back, Vector=slope.outputs[0], Angle=heading)
+    normal = graph.node("ShaderNodeNewGeometry").outputs["Normal"]
+    return graph.vector("NORMALIZE", graph.vector("ADD", normal, back.outputs[0]))
+
+
 def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None, foam: bool,
-                 clear: bool = False) -> bpy.types.Material:
+                 clear: bool = False, ripples: float | None = None) -> bpy.types.Material:
     """Opaque sea: Fresnel mirror over the light that leaves the water column, with foam and haze on top.
 
-    With clear=True the points marked `water_clear` refract instead and let focused sunlight through.
+    With clear=True the points marked `water_clear` refract instead and let focused sunlight through. ripples is
+    the heading of the wind that raises the smallest waves, in radians.
     """
     material, graph, output = new_material(name)
     cover: Any = 0.
+    facet = None if ripples is None else _ripple_normal(graph, ripples)
     shader = graph.node("ShaderNodeBsdfPrincipled")
     body = graph.attribute("water_body", "Color")
     rough = graph.attribute("water_rough")
@@ -547,12 +592,18 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         rough = graph.mix(cover, rough, (.72, .72, .72))
         bump = graph.node("ShaderNodeBump")
         graph.feed(bump, Strength=.6, Distance=.010, Height=height)
-        graph.link(bump.outputs[0], shader.inputs["Normal"])
+        if facet is not None:
+            graph.link(facet, bump.inputs["Normal"])
+        facet = bump.outputs[0]
+    if facet is not None:
+        graph.link(facet, shader.inputs["Normal"])
     graph.feed(shader, Base_Color=body, Roughness=rough, IOR=1.333)
     result = shader.outputs[0]
     if clear:
         glass = graph.node("ShaderNodeBsdfGlass")
         graph.feed(glass, Roughness=.02, IOR=1.333)
+        if facet is not None:
+            graph.link(facet, glass.inputs["Normal"])
         window = glass.outputs[0]
         result = graph.shader_mix(graph.attribute("water_clear"), result,
                                   _pass_light(graph, graph.shader_mix(cover, window, result), cover))
@@ -635,7 +686,7 @@ class Fan:
         angles = np.linspace(first, last, self.columns)
         x = eye.x + (ranges[:, None] * np.cos(angles)).ravel()
         y = eye.y + (ranges[:, None] * np.sin(angles)).ravel()
-        self.eye, self.ranges = eye, ranges
+        self.eye, self.ranges, self.pixel = eye, ranges, pixel
         # Rows seen at a glancing angle lie far apart, yet the eye still finds the short waves across them.
         cells = np.repeat(np.sqrt(np.maximum(gap, .02) * ranges * (angles[1] - angles[0])), self.columns)
         return x, y, np.repeat(ranges, self.columns), cells
@@ -721,7 +772,8 @@ class Sea:
         self.effects, self.floor, self.clear = list(effects), floor, clear
         self.foamy = foam > 0 or bool(effects)
         self.material = material or sea_material(f"{name} water", visibility=visibility, haze_color=haze_color,
-                                                 foam=self.foamy, clear=clear > 0)
+                                                 foam=self.foamy, clear=clear > 0, ripples=ocean.heading)
+        self.clock = self.material.node_tree.nodes.get("clock")
         self.object = grid_mesh(name, rows, columns, self.material)
         self._skirt(name)
 
@@ -790,11 +842,19 @@ class Sea:
         eye = self.fan.eye
 
         weights, unresolved = [], np.full(len(x), self.ocean.slope, np.float32)
+        ripple = np.zeros((len(x), 3), np.float32)
         for band in self.ocean.bands:
             wave = band.shortest * 1.7
             weight = 1 - smooth(wave / 4.2, wave / 1.7, coarse).astype(np.float32)
             weights.append(weight)
             unresolved -= band.slope * weight * weight
+            if self.clock and .5 * band.size / sqrt(BAND[0] * BAND[1]) < RIPPLES[0]:
+                # Ripples wider than a pixel are drawn by the shader. Only what is smaller stays a blur.
+                wave = band.size / sqrt(BAND[0] * BAND[1])
+                index = int(np.argmin([abs(log(wave / length)) for length in RIPPLES]))
+                seen = smooth(.7, 2., wave / (r * self.fan.pixel)) * .85 * band.slope * (1 - weight * weight)
+                ripple[:, index] += seen
+                unresolved -= seen
         move = self._offsets(x, y, seconds, weights)
         z = move[:, 2].copy()
         depth = _measure(self.depth, x, y)
@@ -833,8 +893,12 @@ class Sea:
         mesh = self.object.data
         _attribute(mesh, "water_body", "FLOAT_COLOR", np.concatenate((body, np.ones((len(x), 1))), 1))
         _attribute(mesh, "water_rough", "FLOAT", np.clip(unresolved, 2e-4, .2)**.25)
-        if self.foamy:
+        if self.clock:
+            self.clock.outputs[0].default_value = seconds
+            _attribute(mesh, "water_ripple", "FLOAT_VECTOR", np.sqrt(np.maximum(ripple, 0)))
+        if self.foamy or self.clock:
             _attribute(mesh, "water_rest", "FLOAT_VECTOR", np.stack((x, y, np.zeros(len(x))), -1))
+        if self.foamy:
             _attribute(mesh, "water_foam", "FLOAT", np.clip(foam, 0, 1))
             _attribute(mesh, "water_air", "FLOAT", np.clip(air, 0, 1))
         if self.clear:
