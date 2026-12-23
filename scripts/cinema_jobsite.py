@@ -250,10 +250,10 @@ def yard() -> Garden:
     garden.palms([(-19, 34), (-12, 41), (-25, 48), (3, 52), (24, 45), (31, 60), (14, 66)], (7, 11))
     for x, y, r in ((-8.5, 7.5, .9), (-5.1, 6.4, .6), (4.9, 7.8, .7), (8.1, 9.4, 1.1), (1.9, 10.5, .8)):
         garden.bush((x, y, 0), r, flower=None, leaf="seagrape")
-    garden.jungle((-120, 104), (120, 112), depth=46, height=7, beach=1, density=.8, palms=14, seed=6)
+    garden.jungle((-190, 188), (190, 200), depth=50, height=6, beach=1, density=.6, palms=22, seed=6)
     for mat in list(bpy.data.materials):
         if mat.name.startswith(("distant land", "forest")):
-            add_haze(mat, 5000.)
+            add_haze(mat, 1800.)
     garden.scatter("weed", garden.spread((0, 3.2), (12, 1.0), 26, patchy=.6), size=(.7, 1.3))
     return garden
 
@@ -465,13 +465,13 @@ def saufbier() -> Callable[[float], None]:
     # The bright cloud around the sun widens it, which softens the edge of the helmets' shade on the brow.
     if day.lamp:
         day.lamp.data.angle = radians(2.4)
-    grade(exposure=-.10)
+    grade()
     lens()
     budget(samples=96)
     cam = camera(36, 4.)
     garden = yard()
     bottles()
-    west = builder("bruno", "west", "#4a7291", "#3c5166", (.90, .88, .82), "brown", detail=2, eyes="blue", flush=.8, sheen=.65, shadow=.9)
+    west = builder("bruno", "west", "#4a7291", "#3c5166", (.90, .88, .82), "brown", detail=2, eyes="blue", flush=.8, sheen=.65, shadow=1.3)
     east = builder("emeka", "east", "#9b8a63", "#474d55", (.86, .47, .03), "black", detail=1, eyes="dark", sheen=.6, shadow=.8)
     first, second = Mug("West mug", .100), Mug("East mug", .098)
     clink = Vector((.0, -.12, 1.22))
@@ -593,6 +593,8 @@ def saufbier() -> Callable[[float], None]:
         east.update()
 
         close = reach(q, .12, .41) * (1 - reach(q, .645, .87))
+        # The sunlit wall and the sky fill the close view, so the iris closes while the camera moves in.
+        grade(exposure=.205 - .42 * close)
         spot = Vector((.24 + .5 * q - 1.42 * close, -4.75 + .25 * q + 2.72 * close, 1.70 - .13 * close)) + shake(q, SECONDS, .8)
         aim(cam, spot, (.02 - .53 * close, .05, 1.12 + .42 * close),
             focus=west.point("eye.R").lerp(Vector((.0, -.1, 1.4)), 1 - close))
