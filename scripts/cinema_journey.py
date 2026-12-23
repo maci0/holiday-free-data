@@ -248,7 +248,8 @@ def approach(seconds: float) -> Pose:
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
     wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.5, view=(-.8, .55, -.1), thickness=.07, ragged=.8, body=1.45)
-    wall.location = (-118, 14, LEVEL - 78)
+    # Its front lies near x = -14: the camera comes out of it after .4 s and the aircraft after .7 s.
+    wall.location = (-72, 14, LEVEL - 52)
     side = cloud(day.sun, (240, 200, 150), seed=11, view=(-.8, .55, 0), solid=False)
     side.location = (-260, 340, LEVEL - 90)
     again(side, (120, 520, LEVEL - 120), 1.2, veil=.05)
