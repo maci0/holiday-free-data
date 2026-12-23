@@ -121,8 +121,8 @@ def forecourt(garden: Garden) -> None:
     garden.hedge(((13.2, -9.), (13.2, 1.5)), 2.4, .9)
 
 
-def fumes() -> tuple[Any, Any]:
-    """Thin yellow-green haze rolling out of the door. Returns the age in seconds and the drift phase."""
+def fumes() -> tuple[Any, Any, Any]:
+    """Thin yellow-green haze rolling out of the door. Returns its box, the age in seconds and the drift phase."""
     material = bpy.data.materials.new("Stale vapour")
     material.use_nodes = True
     n = Nodes(material.node_tree)
@@ -159,8 +159,7 @@ def fumes() -> tuple[Any, Any]:
     n.new("ShaderNodeOutputMaterial", Volume=cloud.outputs[0])
     b = Build()
     b.box((-.15, -.35, 1.28), (3.1, 5.9, 2.54), material, bevel=0)
-    b.done("Vapour").visible_shadow = True
-    return age.node, phase.node
+    return b.done("Vapour"), age.node, phase.node
 
 
 def setup(name: str) -> Callable[[float], None]:
@@ -179,7 +178,7 @@ def setup(name: str) -> Callable[[float], None]:
     for side in (-1, 1):
         sconce((side * .80, 0, 1.93), watts=9).dim(.10)
     doormat(width=.95, depth=.52, at=(0, -.36, .001))
-    age, phase = fumes()
+    vapour, age, phase = fumes()
     eye = camera(40, 4, gate="full")
 
     guest = people.person("bruno", detail=2)
@@ -215,6 +214,8 @@ def setup(name: str) -> Callable[[float], None]:
         garden.sway(t)
         entry.swing(ajar(t))
         entry.press(pulse(TOUCH + .02, TOUCH + .2, OPEN + .25, OPEN + .45, t))
+        # An empty volume still costs render time.
+        vapour.hide_render = t < FUMES
         age.outputs[0].default_value = max(0., t - FUMES)
         phase.outputs[0].default_value = t
         act(t)
