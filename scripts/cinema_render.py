@@ -97,12 +97,21 @@ class Shutter:
                 still.deform_method, still.angle = "TWIST", 0
 
 
+# Faces before subdivision from which a mesh counts as fine. Skin has 13,378.
+FINE = 5000
+
+
 def spare_memory(scene: bpy.types.Scene) -> None:
-    """Subdivide triangle meshes without their limit surface, which took 5.3 GB for one pair of shoes against .1 GB."""
+    """Subdivide triangle meshes and fine ones such as skin without their limit surface.
+
+    One pair of shoes took 5.3 GB with it and .1 GB without, three people at detail 1 .43 GB more. Half of the skin moves less
+    than .13 mm at detail 1 and .03 mm at detail 2. Coarse meshes keep it: they cost little and would change shape.
+    """
     for obj in scene.objects:
         for modifier in obj.modifiers:
-            if modifier.type == "SUBSURF" and modifier.use_limit_surface and any(len(face.vertices) == 3 for face in obj.data.polygons):
-                modifier.use_limit_surface = False
+            if modifier.type == "SUBSURF" and modifier.use_limit_surface:
+                faces = obj.data.polygons
+                modifier.use_limit_surface = len(faces) < FINE and all(len(face.vertices) != 3 for face in faces)
 
 
 def render() -> None:
