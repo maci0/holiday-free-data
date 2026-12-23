@@ -650,10 +650,10 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         amount = graph.attribute("water_foam")
         cover, height = _foam_mask(graph, rest, amount)
         if ripples is not None:
-            cover = graph.math("MAXIMUM", cover, graph.math("MULTIPLY", _far_caps(graph, ripples), .85))
+            cover = graph.math("MAXIMUM", cover, graph.math("MULTIPLY", _far_caps(graph, ripples), .65))
         milk = graph.math("MULTIPLY", graph.attribute("water_air"), .55)
         body = graph.mix(milk, body, (.30, .50, .50))
-        body = graph.mix(cover, body, (.80, .82, .82))
+        body = graph.mix(cover, body, (.70, .72, .72))
         rough = graph.mix(cover, rough, (.72, .72, .72))
         bump = graph.node("ShaderNodeBump")
         graph.feed(bump, Strength=.6, Distance=.010, Height=height)

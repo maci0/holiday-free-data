@@ -347,10 +347,17 @@ def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], gro
             garden.palm((x + rng.uniform(-9, 9), y + rng.uniform(3, 11), ground - .2), rng.uniform(8, 12.5), detail="far")
 
 
-def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, **ridge: Any) -> None:
-    land = garden.jungle(start, end, **ridge)
-    for slot in land.data.materials:
-        add_haze(slot, visibility)
+def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, air: tuple[float, float, float],
+           **ridge: Any) -> None:
+    """A forested coast in haze, whose colour `air` is the mean of the sky low above that coast.
+
+    The trees need haze as much as the ground, which would shine through between them.
+    """
+    known = {material.name for material in bpy.data.materials}
+    garden.jungle(start, end, **ridge)
+    for material in bpy.data.materials:
+        if material.name not in known:
+            add_haze(material, visibility, air)
 
 
 # ---------------------------------------------------------------- takes
@@ -394,11 +401,13 @@ def _championship() -> Callable[[float], None]:
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
                    depth=depth, floor=floor, sun=day.sun, reach=130, foam=.15, columns=700, rows=800, effects=[surf, *(racer.wake for racer in racers)])
+    # Waves move four pixels at most while the shutter is open, and their blur costs 200 MB.
+    sea.object.cycles.use_motion_blur = False
     _launch(racers, sea, seconds)
     marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (13, -4.6, .95), (47, 8, 1.)))
     jetty = Jetty(27, shore + 6, 27)
     garden = Garden(seed=21, wind=7.5, heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-330, shore), (360, shore), 9000, depth=190, height=40, beach=17, palms=80)
+    _coast(garden, (-330, shore), (360, shore), 9000, (.21, .23, .28), depth=190, height=40, beach=17, palms=80)
     _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
 
     def pose(q: float) -> None:
@@ -476,10 +485,10 @@ def _offshore() -> Callable[[float], None]:
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
     sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4, water=TROPICAL,
-                   sun=day.sun, effects=[racer.wake for racer in racers])
+                   sun=day.sun, foam=.6, effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-420, 330), (230, 390), 9000, depth=260, height=105, beach=18, palms=70)
+    _coast(garden, (-420, 330), (230, 390), 12000, (.36, .39, .37), depth=260, height=105, beach=18, palms=70)
 
     plane = Airliner()
 
