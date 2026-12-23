@@ -238,8 +238,8 @@ def councillors() -> Any:
         seats.append(Mark(SEAT * cos(a), SEAT * sin(a), 0, people.facing(-cos(a), -sin(a))))
     chairs = [kit.teak_armchair(at=seat(0, .07, 0)[:], turn=seat.heading) for seat in seats]
     cast = [people.person(name, detail=0 if k else 1, eyes=("blue", "green", "brown", "grey", "brown")[k] if k != 3 else "blue") for k, (_, name) in enumerate(PLACES)]
-    # Washed cotton, not paper white: anything paler loses its folds in this sun.
-    lighten(wardrobe.dress(cast[0], "captain", {"tunic": "#cbc8bd", "trousers": "#c6c3b7"}))
+    # Washed cotton, not paper white: anything paler loses its folds in this sun. A bare colour would paint the shoulder boards too.
+    lighten(wardrobe.dress(cast[0], "captain", {"tunic": {"main": "#cbc8bd"}, "trousers": "#c6c3b7"}))
     wardrobe.shoes(cast[0], "lace", "#15120f")
     # Jacket, trousers, tie and shoes of the others in seating order.
     clothes = (("#6d8068", "#b9ab8b", "#d8cfba", "#5a3a22"), ("#8db3a8", "#b8a884", "#24475a", "#4a2c1a"),
