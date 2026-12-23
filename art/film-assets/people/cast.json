@@ -1,0 +1,72 @@
+{
+ "pilot": {
+  "sex": "m",
+  "skin": "middleage_caucasian_male",
+  "height": 1.76
+ },
+ "arlo": {
+  "sex": "m",
+  "skin": "young_caucasian_male",
+  "height": 1.86
+ },
+ "bruno": {
+  "sex": "m",
+  "skin": "middleage_caucasian_male",
+  "height": 1.77
+ },
+ "dario": {
+  "sex": "m",
+  "skin": "onlytheghosts_old_eurasian_male",
+  "height": 1.77
+ },
+ "emeka": {
+  "sex": "m",
+  "skin": "middleage_african_male",
+  "height": 1.87
+ },
+ "felix": {
+  "sex": "m",
+  "skin": "old_caucasian_male",
+  "height": 1.71
+ },
+ "kenji": {
+  "sex": "m",
+  "skin": "middleage_asian_male",
+  "height": 1.71
+ },
+ "mara": {
+  "sex": "f",
+  "skin": "young_caucasian_female",
+  "height": 1.73
+ },
+ "ines": {
+  "sex": "f",
+  "skin": "onlytheghosts_middle_aged_eurasian_female",
+  "height": 1.64
+ },
+ "nadia": {
+  "sex": "f",
+  "skin": "young_african_female",
+  "height": 1.71
+ },
+ "olga": {
+  "sex": "f",
+  "skin": "middleage_caucasian_female",
+  "height": 1.62
+ },
+ "sofia": {
+  "sex": "f",
+  "skin": "callharvey3d_midtoned_female",
+  "height": 1.71
+ },
+ "yuki": {
+  "sex": "f",
+  "skin": "middleage_asian_female",
+  "height": 1.62
+ },
+ "ruth": {
+  "sex": "f",
+  "skin": "old_caucasian_female",
+  "height": 1.58
+ }
+}
