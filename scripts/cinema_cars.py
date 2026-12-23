@@ -156,7 +156,13 @@ def number_plate(words: str) -> bpy.types.Image:
     image = Image.new("RGB", (512, 172), (222, 214, 188))
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((8, 8, 503, 163), 18, outline=(24, 24, 26), width=6)
-    draw.text((256, 88), words, font=ImageFont.truetype("DejaVuSansCondensed-Bold.ttf", 104), anchor="mm", fill=(24, 24, 26))
+    # The render machines lack the condensed cut of this face, so the plain one is squeezed to its width.
+    font = ImageFont.truetype("DejaVuSans-Bold.ttf", 104)
+    left, top, right, bottom = font.getbbox(words)
+    text = Image.new("L", (int(right - left), int(bottom - top)))
+    ImageDraw.Draw(text).text((-left, -top), words, font=font, fill=255)
+    text = text.resize((round(text.width * .9), text.height))
+    image.paste((24, 24, 26), (256 - text.width // 2, 86 - text.height // 2), text)
     return picture(f"Number plate {words}", np.asarray(image))
 
 
@@ -176,9 +182,9 @@ def car_materials(body: Color, accent: Color, trim: Color) -> dict[str, bpy.type
         "amber": lacquer("Amber lamp glass", (.55, .16, .005), .06),
         "hide": leather("Seat hide", trim, wear=.35),
         "pale hide": leather("Seat piping hide", pale, wear=.25),
-        "pad": leather("Dashboard vinyl", tuple(c * .5 for c in trim), wear=.2, grain=950.),
+        "pad": leather("Dashboard vinyl", (trim[0] * .5, trim[1] * .5, trim[2] * .5), wear=.2, grain=950.),
         "dash": body_paint("Dashboard enamel", body, accent),
-        "carpet": cloth("Loop carpet", tuple(c * .6 + .01 for c in trim), thread=.004, fuzz=.8),
+        "carpet": cloth("Loop carpet", (trim[0] * .6 + .01, trim[1] * .6 + .01, trim[2] * .6 + .01), thread=.004, fuzz=.8),
         "ivory": lacquer("Ivory plastic", (.66, .58, .42), .16),
         "body": body_paint("Accent enamel", accent, accent),
         "mirror": metal("Mirror glass", (.92, .93, .93), .004, dirt=.04),
