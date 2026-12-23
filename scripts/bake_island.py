@@ -2,7 +2,7 @@
 # requires-python = ">=3.12"
 # dependencies = ["numba", "numpy", "pillow", "scipy"]
 # ///
-"""Erode the resort island and store it as a 16-bit height map in decimetres above -100 m.
+"""Erode the resort island and store it as a 16-bit height map in centimetres above -100 m.
 
 Run ``uv run scripts/bake_island.py``. The film scenes read the result and never import this file.
 Row 0 is north. The map spans SPAN metres with the island centred, and the resort bay faces south.
@@ -34,8 +34,11 @@ def fractal(shape: int, cells: float, octaves: int, seed: int, gain: float = .5)
 
 
 @njit(cache=True)
-def carve(h, uplift, land, dx, dt, k, m, steps, seed):
-    """Implicit stream-power erosion (Braun and Willett) with the sea as base level."""
+def carve(h, uplift, land, dx, dt, k, m, creep, steps, seed):
+    """Implicit stream-power erosion (Braun and Willett) with the sea as base level.
+
+    creep is hillslope diffusion in square metres a step. It rounds the ridges and sets how far apart valleys form.
+    """
     rows, cols = h.shape
     n = rows * cols
     np.random.seed(seed)
@@ -75,6 +78,11 @@ def carve(h, uplift, land, dx, dt, k, m, steps, seed):
             f = k * area[i] ** m * dt / length[i] if receiver[i] != i else 0.
             flat[i] = (flat[i] + dt * uplift[r, c] + f * flat[receiver[i]]) / (1 + f)
         h = flat.reshape(rows, cols).copy()
+        for r in range(1, rows - 1):
+            for c in range(1, cols - 1):
+                if land[r, c]:
+                    around = flat[(r - 1) * cols + c] + flat[(r + 1) * cols + c] + flat[r * cols + c - 1] + flat[r * cols + c + 1]
+                    h[r, c] += creep / (dx * dx) * (around - 4 * flat[r * cols + c])
     return h
 
 
@@ -89,8 +97,10 @@ def shape(size: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     x, y = np.meshgrid(axis, -axis)
     a = np.arctan2(y / 820, x / 1240)
     r = np.hypot(x / 1240, y / 820)
-    edge = 1 + .07 * np.sin(2 * a + .6) + .05 * np.sin(3 * a - 1.) + .035 * np.sin(5 * a + 2)
-    edge += fractal(size, 7, 5, 3) * .075 * smoothstep(np.abs(a + pi_half), .55, .95)
+    edge = .98 + .10 * np.sin(2 * a + .6) + .07 * np.sin(3 * a - 1.) + .05 * np.sin(5 * a + 2)
+    # Headlands and coves everywhere except along the resort beach.
+    wild = smoothstep(np.abs(a + pi_half), .55, 1.05)
+    edge += (fractal(size, 5, 6, 3, .55) * .20 + .10 * fractal(size, 14, 4, 6)) * wild
     # The resort bay is a shallow bite between two headlands.
     edge -= .17 * np.exp(-((a + pi_half - .08) / .46) ** 4)
     land = r < edge
@@ -113,14 +123,14 @@ def bake() -> None:
     uplift = np.maximum(uplift, .012)
     dx = SPAN / coarse
     h = np.where(land, 2 + 6 * smoothstep(inland, 0, 200) + fractal(coarse, 40, 4, 9) * 1.5, 0.)
-    h = carve(np.maximum(h, 0) * land, uplift, land, dx, 1., .0105, .46, 190, 1)
+    h = carve(np.maximum(h, 0) * land, uplift, land, dx, 1., .0105, .46, 2.6, 190, 1)
     h *= 430 / h.max()
     h = zoom(h, 2, order=1)
     inland, x, y = shape(SIZE)
     land = inland > 0
     # A few steps on the fine grid cut the smaller gullies.
     h = np.maximum(h + fractal(SIZE, 170, 4, 12) * 2.6 * smoothstep(h, 12, 90), 0) * land
-    h = carve(h, np.zeros_like(h), land, SPAN / SIZE, 1., .0040, .46, 14, 2)
+    h = carve(h, np.zeros_like(h), land, SPAN / SIZE, 1., .0040, .46, .25, 14, 2)
     h = gaussian_filter(h, .7)
     # Coastal plain and beach: sand rises about 1 in 11 to a berm, then the plain takes over.
     plain = 3.2 + 2.4 * fractal(SIZE, 26, 4, 15) * smoothstep(inland, 40, 120) + inland * .012
