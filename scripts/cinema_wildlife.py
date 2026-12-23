@@ -206,7 +206,7 @@ def haitauch() -> Pose:
     into = end+along*flight
     into.z = 0.
     diver = people.person("dario", eyes="brown")
-    dress(diver, ["shorts"], colours={"shorts": "#b8402c"})
+    dress(diver, ["swimshorts"], colours={"swimshorts": "#b8402c"})
     hair(diver, "crew", "dark")
 
     fish = shark()
@@ -519,7 +519,7 @@ def piranhas() -> Pose:
 
     # The prankster walks in along y = .95 and stops with his toes at the coping.
     prank = people.person("arlo", eyes="blue")
-    dress(prank, ["shorts"], colours={"shorts": "#2f6f8f"})
+    dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})
     hair(prank, "messy", "sandy")
     west = people.facing(-1, 0)
 
@@ -563,7 +563,7 @@ def piranhas() -> Pose:
 
     # The guest dozes on a mattress with his head to the far left. Its own +X is his left, away from the lens.
     guest = people.person("bruno", eyes="brown", label="Guest")
-    dress(guest, ["shorts"], colours={"shorts": "#b23a2a"})
+    dress(guest, ["swimshorts"], colours={"swimshorts": "#b23a2a"})
     hair(guest, "fringe", "dark")
     raft = mattress()
     crown_way = Vector((-.93, .36, 0)).normalized()
