@@ -118,7 +118,7 @@ def _sign_lamps(sign: Lettering) -> list[bpy.types.Object]:
         lamp.location = sign.root.location + Vector((x, -4.6, .1))
         aim = sign.root.location + Vector((x * .92, 0, 5.4))
         lamp.rotation_euler = (aim - lamp.location).to_track_quat("-Z", "Y").to_euler()
-        lamp["watts"] = 520.
+        lamp["watts"] = 1600.
         lamps.append(lamp)
     return lamps
 
