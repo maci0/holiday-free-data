@@ -387,8 +387,33 @@ def layers(phi: np.ndarray, height: np.ndarray, _x: np.ndarray) -> np.ndarray:
     return .37 + .10 * np.clip((height - .6) / .35, 0, 1) - .09 * front * front * (3 - 2 * front)
 
 
+def waves(obj: bpy.types.Object, who: people.Person) -> None:
+    """Comb large waves into hanging hair. Neighbouring strands swing together, so that the waves show from a distance."""
+    curves = obj.data
+    assert isinstance(curves, bpy.types.Curves)
+    count = len(curves.curves)
+    flat = np.empty(len(curves.points) * 3, np.float32)
+    curves.attributes["position"].data.foreach_get("vector", flat)
+    path = flat.reshape(count, -1, 3).astype(float)
+    axis = who.head["head"]
+    along = np.concatenate((np.zeros((count, 1)), np.linalg.norm(np.diff(path, axis=1), axis=2).cumsum(1)), 1)
+    tip = path[:, -1, :2] - np.array((axis.x, axis.y))
+    angle = np.arctan2(tip[:, 0], -tip[:, 1])[:, None]
+    luck = np.random.default_rng(12).normal(0, .28, (count, 1))
+    away = tip / np.maximum(np.linalg.norm(tip, axis=1, keepdims=True), 1e-6)
+    beside = np.stack((-away[:, 1], away[:, 0]), -1)
+    # The roots stay flat under the tiara. Locks about 25 mm wide part from one another toward the tips.
+    grown = np.clip((along - .09) / .16, 0, 1) ** 1.3
+    turn = along / .105 * tau + 1.5 * np.sin(angle * 2.3 + .8) + 1.1 * np.sin(angle * 5.1) + luck
+    lock = np.cos(angle * 19 + 1.2 * np.sin(angle * 4) + along * 5)
+    path[..., :2] += (grown * (.0075 * (1 + np.sin(turn)) + .0045 * lock))[..., None] * away[:, None]
+    path[..., :2] += (grown * .0085 * np.cos(turn))[..., None] * beside[:, None]
+    curves.attributes["position"].data.foreach_set("vector", path.astype(np.float32).ravel())
+    curves.update_tag()
+
+
 def shore() -> tuple[Garden, Sea, Sand]:
-    day = sky("clear", azimuth=-.98, elevation=radians(44), ground=(.34, .30, .22))
+    day = sky("clear", azimuth=-.98, elevation=radians(37), ground=(.34, .30, .22))
 
     def beach(x: Any, y: Any) -> Any:
         """Level where people stand, then one steady slope that meets the water about 16 m out."""
@@ -432,18 +457,18 @@ def shore() -> tuple[Garden, Sea, Sand]:
 
 def miss() -> Callable[[float], None]:
     garden, sea, sand = shore()
-    grade(exposure=-.15)
+    grade(exposure=-.65)
     lens()
     budget(samples=96)
     cam = camera(48, 3.5)
     winner = people.person("mara", label="winner", eyes="green", hair=(.060, .028, .013), sheen=.55, flush=.55, tint=(1.0, .90, .80))
     worn = dress(winner, "sundress", colours={"dress": "#1f7f7a"}, fabrics={"dress": "linen"})
     # Her feet are never in the picture. Her head is at most 120 pixels high, so half the hairs cover it.
-    STYLES["pageant"] = replace(STYLES["long"], length=layers, volume=.015, lift=.42, wave=(.011, .095), clump=.5, frizz=.004, fall=.95, part=.026)
-    hair(winner, "pageant", "chestnut", strands=.5)
+    STYLES["pageant"] = replace(STYLES["long"], length=layers, volume=.015, lift=.42, wave=(.002, .08), clump=.6, frizz=.003, fall=.95, part=.026)
+    waves(hair(winner, "pageant", "chestnut", strands=.6), winner)
     sash(winner, [garment.obj for garment in worn.values()])
     tiara(winner)
-    press = (photographer("leon", "left press", "#b9b29c", "side_part", "sandy", False),
+    press = (photographer("leon", "left press", "#e6e1d4", "side_part", "sandy", False),
              photographer("kenji", "right press", "#6f7f8d", "crew", "black", True))
     tools = PressCamera("Left"), PressCamera("Right")
     ground = Vector((.0, .05, .995))
@@ -501,7 +526,7 @@ def miss() -> Callable[[float], None]:
         smile = 1 - .85 * pucker
         joy = (.35 * up + .65 * blow) * (1 - down) * smile
         winner.face(grin=(.62 + .30 * joy) * smile, smile=.25 * smile, pucker=.95 * pucker, squint=.12 * smile + .08 * joy,
-                    jaw=.21 * joy, mouthUpperUpLeft=.33 * joy, mouthUpperUpRight=.33 * joy,
+                    jaw=.09 * joy, stretch=.22 * joy, mouthUpperUpLeft=.42 * joy, mouthUpperUpRight=.42 * joy,
                     brow_up=.34 + .20 * reach(q, .60, .67) * (1 - reach(q, .74, .8)), cheekPuff=.10 * pucker,
                     blink=max(people.blinks(t + .4, seed=5, every=2.6), .85 * reach(q, .555, .585) * (1 - reach(q, .600, .625))))
         winner.update()
