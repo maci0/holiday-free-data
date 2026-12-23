@@ -1,15 +1,31 @@
-"""Sea, shore and pool water for the film sets.
+"""Sea, surf, sand, pools and evening sky for the film sets.
 
-Units are metres, seconds and radians, z is up, and every surface is a function of time alone.
+Units are metres, seconds and radians, z is up, and everything is a function of time alone. Headings point where
+waves and wind go, counter-clockwise from +x.
 
-    sea = open_sea(wind=7, heading=pi/2, depth=lambda x, y: 4 + .05*y)
+    def depth(x, y): return .07 * y                        # positive under water, any numpy function
+    surf = Surf(depth, (-80, -20, 80, 120), height=.6, heading=-pi/2)
+    sea = open_sea(wind=6, heading=-pi/2, depth=depth, water=TROPICAL, effects=[surf], sun=day.sun)
+    sand = Sand(lambda x, y: -depth(x, y), surf, sea=sea)
     def pose(q):
-        ...place the camera first...
+        ...place the camera first, because the grids follow it...
         sea.pose(seconds)
+        sand.pose(seconds)                                 # after the sea, whose grid it shares
 
-A Sea fits its grid to the active camera, so call `sea.pose` after the camera has its lens and transform.
-`distant_sea` is the cheap form for water behind the action. `sea.surface(x, y, seconds)` returns the height
-and normal under a hull or a swimmer. Headings point where waves travel, counter-clockwise from +x.
+Water
+  open_sea, distant_sea       hero water, and a cheap form for behind the action. depth=None is open ocean
+  sea.surface(x, y, t)        height and normal under a hull; sea.heights takes arrays
+  clear=metres                see-through water near the camera; give every submerged material to submerge()
+  Pool(bounds, depth)         a basin with sunlight focused on what lies in it
+  depth_map(array, bounds)    depth from an image or array, for reefs and lagoons
+Effects, for the `effects` list of a sea: callables (x, y, seconds) -> lift, foam, air
+  Surf                        swell that bends, breaks and runs up any shore
+  Breaker                     one peeling, overhanging wave; ride() places a surfer on its face
+  Wake(path)                  foam track and waves behind a board, boat or swimmer
+Around it
+  Spray(source)               drops from any moving source; Breaker.drops is one
+  Sand, footprints, wet_sand  beach that the surf wets and smooths
+  dusk_sky(height, azimuth)   photographed evening with a sun that can sink; add_haze(material, visibility)
 """
 
 from __future__ import annotations
@@ -36,7 +52,8 @@ BAND = (12., 34.)
 RGB = tuple[float, float, float]
 Field = np.ndarray
 Depth = float | Callable[[Field, Field], Field]
-Effect = Callable[[Field, Field, float], tuple[Field | float, Field | float, Field | float]]
+# (x, y, seconds) -> lift, foam, air, and for waves that overhang also the sideways push as N by 2.
+Effect = Callable[[Field, Field, float], tuple[Any, ...]]
 
 
 @dataclass(frozen=True)
@@ -647,7 +664,7 @@ def set_points(obj: bpy.types.Object, points: Field) -> None:
 
 
 def placed(obj: bpy.types.Object) -> Matrix:
-    """World matrix from the current transform. A full scene update is not safe inside a frame handler."""
+    """World matrix from the current transform, without the cost of a full scene update in every pose."""
     if obj.constraints:
         bpy.context.view_layer.update()
         return obj.matrix_world.copy()
@@ -837,7 +854,8 @@ class Sea:
         """Shape the water for the time and the camera as it stands now."""
         camera = camera or bpy.context.scene.camera
         ocean = self.ocean
-        x, y, r, coarse = self.fan.spread(camera, seconds, self.level, 1.2 * ocean.height, self.reach,
+        tall = 1.2 * ocean.height + max((getattr(effect, "height", 0.) for effect in self.effects), default=0.)
+        x, y, r, coarse = self.fan.spread(camera, seconds, self.level, tall, self.reach,
                                           max(.4, ocean.dominant / 14))
         eye = self.fan.eye
 
@@ -872,8 +890,10 @@ class Sea:
         # Crests carry their water sideways, so effects are asked about the place where each point ends up.
         there = x + move[:, 0], y + move[:, 1]
         for effect in self.effects:
-            lift, froth, bubbles = effect(*there, seconds)
+            lift, froth, bubbles, *push = effect(*there, seconds)
             z = z + lift
+            if push:
+                move[:, :2] += push[0]
             foam = np.maximum(foam, froth)
             air = np.maximum(air, bubbles)
 
@@ -1199,7 +1219,7 @@ class Wake:
             crest += (1 - .3 * order) * (np.exp(-((best - line) / (.35 * width + .05 * behind**.6))**2)
                                          - .5 * np.exp(-((best - line + .5 * width) / (.4 * width + .05 * behind**.6))**2))
         grow = smooth(0, 2 * width, behind)
-        lift[near] = self.rise * (trough + .8 * crest * grow * fade + .30 * inside * fade * fine)
+        lift[near] = self.rise * (trough + .55 * crest * grow * fade + .08 * inside * fade * fine)
         band = width * (.62 + .10 * np.sqrt(behind / width))
         track_foam = smooth(1.25 * band, .55 * band, best + .16 * width * noise)
         froth = track_foam * (1.05 * np.exp(-age / 1.5) + .42 * np.exp(-age / (.5 * self.life))) * (1 + .22 * fine)
@@ -1208,6 +1228,98 @@ class Wake:
         foam[near] = np.clip(froth * self.foam, 0, 1) * smooth(self.life, .7 * self.life, age)
         air[near] = np.clip(.9 * track_foam * np.exp(-age / 2.4), 0, 1)
         return lift, foam, air
+
+
+class Breaker:
+    """A wave that peels along its crest and throws a lip, with an open face ahead of the curl to ride.
+
+    Pass it in a Sea's `effects`. The lip starts to fall at `place` (x, y) at second 0 while the wave runs toward
+    `heading`; peel is 1 when the break then runs to the left of that direction and -1 to the right. height is
+    from trough to crest in metres. `ride` gives a surfer's place, and `drops` is a source for Spray.
+    """
+
+    def __init__(self, place: tuple[float, float], heading: float, *, height: float = 1.8, peel: int = 1,
+                 speed: float | None = None, foam: float = 1., seed: int = 1) -> None:
+        self.place, self.height, self.foam, self.seed = place, height, foam, seed
+        # A wave breaks where the water is about as deep as 1.28 times its height.
+        self.speed = speed or sqrt(G * 2.28 * height)
+        self.run = .95 * self.speed
+        self.ahead = np.array((cos(heading), sin(heading)))
+        self.side = np.array((-sin(heading), cos(heading))) * peel
+        self.fall = self.run * sqrt(2 * height / G)
+
+    def _shape(self, a: Field, s: Field, seconds: float) -> tuple[Field, Field, Field, Field]:
+        """Push along the heading, height, foam and air at `a` metres before the crest and `s` along it."""
+        high = self.height * (.50 + .50 * smooth(38 * self.height, 3 * self.height, s - self.run * seconds))
+        stage = (self.run * seconds - s) / self.fall
+        ready = smooth(-3.5, 0, stage)
+        front = high * (2.1 - 1.25 * ready)
+        top = _sech2(a / np.where(a > 0, front, 2.5 * high))
+        hole = .20 * high * ready * np.exp(-((a - 1.9 * front) / (1.3 * front))**2)
+        curl = smooth(-.7, .95, stage) * (1 - smooth(1.05, 1.9, stage))
+        tip = smooth(.55, 1, top)
+        under = np.where(a > 0, 1., 0.)
+        push = high * curl * (1.30 * tip**1.6 * (1 - .10 * under) - .34 * under * smooth(.06, .4, top) * smooth(.95, .5, top))
+        z = high * top - hole - high * curl**2 * (.78 * smooth(.80, 1, top)**1.5 + .06 * under * tip)
+
+        # Behind the lip's landing the wave is a tumbling heap of foam.
+        burst = smooth(.95, 1.7, stage)
+        rough = np.tanh(.7 * grain(s + 1.7 * seconds, a, 1.8 * self.height, self.seed % 7)) + .12 * grain(a, s, .5 * self.height, 3)
+        heap = high * (.62 * _sech2(a / (1.25 * high)) * (1 + .22 * rough) * np.exp(-np.maximum(stage - 2, 0) / 14))
+        z = z * (1 - burst) + heap * burst
+        fresh = burst * smooth(.10, .35, _sech2(a / (1.7 * high)))
+        trail = burst * np.where(a < 0, np.exp(np.minimum(a, 0) / (7 * high)), 0) * (.75 + .18 * rough)
+        lip = .85 * curl * smooth(.93, 1, top) * smooth(.25, .8, stage)
+        splash = smooth(.75, 1, stage) * (1 - burst) * np.exp(-((a - 1.35 * high) / (.55 * high))**2)
+        froth = np.clip(np.maximum.reduce((fresh, trail, lip, splash)), 0, 1) * self.foam
+        return push, z, froth, np.clip(.9 * np.maximum(fresh, trail) + .3 * lip, 0, 1)
+
+    def __call__(self, x: Field, y: Field, seconds: float) -> tuple[Field, Field, Field, Field]:
+        lift, foam, air = (np.zeros(len(x), np.float32) for _ in range(3))
+        slide = np.zeros((len(x), 2), np.float32)
+        dx, dy = x - self.place[0], y - self.place[1]
+        a = dx * self.ahead[0] + dy * self.ahead[1] - self.speed * seconds
+        near = np.nonzero((a > -45 * self.height) & (a < 9 * self.height))[0]
+        if len(near):
+            s = dx[near] * self.side[0] + dy[near] * self.side[1]
+            push, lift[near], foam[near], air[near] = self._shape(a[near], s, seconds)
+            slide[near] = push[:, None] * self.ahead
+        return lift, foam, air, slide
+
+    def ride(self, seconds: float, lead: float = 1.6, high: float = .45) -> tuple[Vector, Vector, Vector]:
+        """Place, normal and direction of travel on the face, `lead` wave heights ahead of the curl.
+
+        high is the share of the wave's height, from 0 in the trough to 1 at the crest.
+        """
+        along = self.run * seconds + lead * self.height
+
+        def point(a: Field, s: float) -> Field:
+            push, z, _, _ = self._shape(a, np.full(len(a), s), seconds)
+            flat = np.array(self.place) + np.outer(a + push + self.speed * seconds, self.ahead) + s * self.side
+            return np.column_stack((flat, z))
+
+        a = np.linspace(0, 4 * self.height, 400)
+        line = point(a, along)
+        at = int(np.argmin(np.abs(line[:, 2] - (line[:, 2].min() + high * np.ptp(line[:, 2])))))
+        up_face = Vector(line[max(at - 3, 0)] - line[min(at + 3, 399)])
+        beside = Vector(point(a[at:at + 1], along + .1)[0] - point(a[at:at + 1], along - .1)[0])
+        normal = up_face.cross(beside).normalized()
+        normal = normal if normal.z > 0 else -normal
+        travel = Vector((*(self.ahead * self.speed + self.side * self.run), 0))
+        return Vector(line[at]), normal, (travel - normal * travel.dot(normal)).normalized()
+
+    def drops(self, times: Field, dice: Field) -> tuple[Field, Field]:
+        """Spray torn off the falling lip and thrown up where it lands."""
+        landed = dice[:, 0] > .45
+        s = self.run * times - self.fall * np.where(landed, 1. + .9 * dice[:, 1], 1.1 * dice[:, 1])
+        a = self.height * np.where(landed, .7 + .9 * dice[:, 2], .2 + 1.1 * dice[:, 1])
+        flat = np.array(self.place) + np.outer(a + self.speed * times, self.ahead) + np.outer(s, self.side)
+        z = self.height * np.where(landed, .15 + .3 * dice[:, 2], 1. - .3 * dice[:, 1])
+        out = self.speed * np.where(landed, .55 + .6 * dice[:, 3], .55 + .3 * dice[:, 3])
+        up = np.where(landed, 1. + 4.2 * dice[:, 4]**1.5, .2 + 1.6 * dice[:, 4]) * sqrt(self.height / 1.8)
+        across = 1.8 * (dice[:, 5] - .5)
+        return (np.column_stack((flat, z)),
+                np.column_stack((np.outer(out, self.ahead) + np.outer(across, self.side), up)))
 
 
 def _hash(ids: Field, count: int) -> Field:
