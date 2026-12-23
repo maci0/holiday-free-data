@@ -8,7 +8,7 @@ import cinema_interiors as kit
 import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
-from cinema_distance import far_island, palm_row
+from cinema_distance import cap_textures, far_island, palm_row
 from cinema_flora import Garden, fractal, surface
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shore import distant_sea
@@ -312,6 +312,7 @@ def abprwund() -> Any:
     sea = distant_sea(wind=5.5, heading=.5, depth=depth, level=-1.9, sun=day.sun)
 
     acting = visitors()
+    cap_textures(1024, keep=("sky",))
     cam = camera(24, fstop=5.6)
 
     def pose(q: float) -> None:

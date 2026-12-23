@@ -9,7 +9,7 @@ import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel
-from cinema_distance import AIR, VEIL, far_island, palm_row
+from cinema_distance import AIR, VEIL, cap_textures, far_island, palm_row
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
@@ -478,6 +478,7 @@ def council() -> Any:
 
     sea = distant_sea(wind=4.5, heading=-1.9, depth=depth, level=SEA, sun=day.sun)
     acting = councillors()
+    cap_textures(1024, keep=("sky",))
     cam = camera(25.2, fstop=4.)
 
     def pose(q: float) -> None:
