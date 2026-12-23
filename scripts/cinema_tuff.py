@@ -6,6 +6,7 @@
 The carving is the map model's own sculpt. Erosion is part of the mesh, so silhouettes break up as well.
 """
 
+from functools import cache
 from itertools import pairwise
 from math import ceil, pi
 from typing import Any
@@ -18,23 +19,29 @@ from stone_profiles import sculpt_moai
 Field = np.ndarray
 
 
+_ORDER = np.tile(np.random.default_rng(5).permutation(256), 3).astype(np.int16)
+_EDGES = np.array([(x, y, z) for x in (-1, 0, 1) for y in (-1, 0, 1) for z in (-1, 0, 1) if abs(x) + abs(y) + abs(z) == 2], np.float32)
+_SLOPE = _EDGES[np.arange(256) % 12]
+
+
 def noise3(points: Field, scale: float, seed: int = 0) -> Field:
     """Gradient noise in -1..1 at `scale` cycles per metre."""
-    p = points * scale + 37.7 * seed + 1000.
-    cell = np.floor(p).astype(np.int64)
-    f = p - cell
-    w = f * f * f * (f * (f * 6 - 15) + 10)
-    total = np.zeros(points.shape[:-1])
-    for corner in range(8):
-        offset = np.array([corner & 1, corner >> 1 & 1, corner >> 2 & 1])
-        i = cell + offset
-        h = (i[..., 0] * 374761393 + i[..., 1] * 668265263 + i[..., 2] * 2147483647 + seed * 1274126177) & 0xFFFFFFFF
-        h = (h ^ h >> 13) * 1274126177 & 0xFFFFFFFF
-        h = h ^ h >> 16
-        gradient = np.stack([(h >> s & 0xFF) / 127.5 - 1 for s in (0, 8, 16)], -1)
-        weight = np.prod(np.where(offset, w, 1 - w), axis=-1)
-        total += weight * np.sum(gradient * (f - offset), axis=-1)
-    return total * 1.4
+    p = (points * scale + 37.7 * seed + 1000.).astype(np.float32)
+    whole = np.floor(p)
+    x, y, z = np.moveaxis(p - whole, -1, 0)
+    i, j, k = np.moveaxis(whole.astype(np.int32) & 255, -1, 0)
+    u, v, w = (f * f * f * (f * (f * 6 - 15) + 10) for f in (x, y, z))
+    layers = []
+    for dz in (0, 1):
+        rows = []
+        for dy in (0, 1):
+            ends = []
+            for dx in (0, 1):
+                slope = _SLOPE[_ORDER[_ORDER[_ORDER[i + dx + seed % 64] + j + dy] + k + dz]]
+                ends.append(slope[..., 0] * (x - dx) + slope[..., 1] * (y - dy) + slope[..., 2] * (z - dz))
+            rows.append(ends[0] + u * (ends[1] - ends[0]))
+        layers.append(rows[0] + v * (rows[1] - rows[0]))
+    return layers[0] + w * (layers[1] - layers[0])
 
 
 def fbm(points: Field, scale: float, octaves: int = 5, seed: int = 0, gain: float = .5) -> Field:
@@ -108,9 +115,14 @@ def tuff(name: str = "Weathered tuff") -> Any:
                    Normal=s.add("Bump", Strength=.9, Distance=.022, Height=height))
 
 
+@cache
+def _carving(index: int) -> Field:
+    return np.array(sculpt_moai(index))
+
+
 def monolith(index: int, height: float, *, at: kit.Point = (0, 0, 0), turn: float = 0., detail: int = 2, sink: float = .25) -> Any:
     """One figure, `height` metres tall above the ground. `detail` 1 is for figures beyond 40 m, 3 for close-ups."""
-    rings = np.array(sculpt_moai(index % 4))
+    rings = _carving(index % 4)
     scale = (height + sink) / 14.23
     grid = rings * scale
     if detail > 1:
