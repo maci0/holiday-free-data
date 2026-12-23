@@ -260,6 +260,7 @@ def _physical(height: float) -> tuple[RGB, RGB]:
 GAIN, LIFT = .65, .8
 # Scene values, after exposure, between which the lift fades in. Skin in the sun lies below the upper end.
 LIFT_FROM, LIFT_TO = .3, 1.
+# grade() places one curve point per step. cinema_intrigue._lift_top() moves those points, so check it after a change here.
 LIFT_STEPS = (0., *(LIFT_FROM * (LIFT_TO / LIFT_FROM)**(i / 16) for i in range(17)), LIFT_TO * 1.25)
 
 
