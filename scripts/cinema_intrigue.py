@@ -168,7 +168,9 @@ def corridor() -> Pose:
     seconds = 14.
     near, wide = _cut("spreng", .20), _cut("spreng", .68)
     door, stop, spot = 8., Vector((8.12, -.62, 0)), Vector((7.96, -1.14, 0))
-    rooms.corridor(13.2, doors=((3.9, ""), (door, ""), (11.4, "")), lamps=(1.7, 5.9, 9.8, 12.4), pictures=(2.55, 6.7, 10.2))
+    hall = rooms.corridor(13.2, doors=((3.9, ""), (door, ""), (11.4, "")), lamps=(1.7, 5.9, 9.8, 12.4), pictures=(2.55, 6.7, 10.2))
+    # The first shot looks straight into this one.
+    hall.lamps[0].dim(.4)
     # Plates large enough to read the number across the corridor.
     for x, number in ((3.9, "16"), (door, "18"), (11.4, "20")):
         plate = rooms.plaque("", size=.085, at=(x, -.001, 1.66))
@@ -336,7 +338,7 @@ def _pencil() -> Any:
 
 def _alley() -> None:
     """A brick passage behind a hotel: old door, wall lamp, down pipe, a stack of crates and worn paving."""
-    brick = look.surface("brick", tint=(.150, .086, .066), keep=.75, grime=(0., .55, .7), soil=(.30, .25, .20))
+    brick = look.surface("brick", tint=(.195, .115, .089), keep=.68, grime=(0., .55, .7), soil=(.30, .25, .20))
     stone = look.surface("sandstone", bevel=.006, grime=(0., .3, .6))
     build = rooms.Build()
     build.box((-1.6, .62, 1.75), (4.86, .24, 3.5), brick, bevel=0.)
@@ -384,16 +386,17 @@ def alley() -> Pose:
     seconds = 18.
     cut = _cut("tuschel", .56)
     _alley()
-    look.sky("overcast", azimuth=radians(-120), strength=.44)
-    # From the side, so both faces keep a lit and a shaded half.
-    rooms.daylight((4.1, -1.0, 3.3), (0, 0, 1.4), (3.2, 2.4), 480., color=(1., .93, .84))
-    look.grade(exposure=.5)
+    look.sky("overcast", azimuth=radians(-120), strength=.38)
+    # Open shade: a wide key from the side shapes both faces, a weak cool one opposite holds the wall and the left man near its level.
+    rooms.daylight((3.9, -1.2, 3.7), (0, 0, 1.4), (4.5, 3.2), 215., color=(1., .94, .86))
+    rooms.daylight((-2.8, -2.4, 2.2), (0, 0, 1.4), (3.0, 2.5), 72., color=(.90, .95, 1.))
+    look.grade(exposure=.7)
     look.lens()
     cam = look.camera(50, fstop=3.2)
     man = _courier()
-    reporter = people.person("leon", eyes="brown", tone=.63)
+    reporter = people.person("leon", eyes="brown", tone=.50)
     wardrobe.dress(reporter, ["shirtfront_tie", "trousers", "jacket"],
-                   colours={"shirtfront_tie": {"main": "#d8d2c0", "second": "#4a5a3a"}, "trousers": "#6d6250",
+                   colours={"shirtfront_tie": {"main": "#f0ece0", "second": "#4a5a3a"}, "trousers": "#6d6250",
                             "jacket": {"main": "#7a6a50", "second": "#7a6a50", "button": "#3a2616"}}, fabrics={"jacket": "tweed"})
     wardrobe.shoes(reporter, "derby", "#2c1a10")
     wardrobe.hair(reporter, "messy", "sandy", seed=8)
