@@ -131,6 +131,47 @@ def tower() -> tuple[Any, Any, Any]:
     return root, turning, level
 
 
+def flash(optic: Any) -> None:
+    """The lens face filling with light for a viewer inside the beam, and its glare in the sea haze.
+
+    Both stand outside the lantern panes: light seen through them counts as indirect and is clamped.
+    """
+    # Name, metres from the axis, height over the lamp and radius. The halo hangs lower to line up for a boat far below.
+    for name, out, up, wide in (("Lens flash", 1.74, 0., .62), ("Lens halo", 4., -.48, 8.)):
+        material = bpy.data.materials.new(name)
+        material.use_nodes = True
+        n = Nodes(material.node_tree)
+        n.tree.nodes.clear()
+        geometry = n.new("ShaderNodeNewGeometry")
+        toward, normal = n.split(geometry.outputs["Incoming"]), n.split(geometry.outputs["Normal"])
+        # The angle off the beam as seen from above, since the boat lies far below it.
+        across = n.math("ADD", n.math("MULTIPLY", toward[0], normal[0]), n.math("MULTIPLY", toward[1], normal[1]))
+        flat = n.math("SQRT", n.math("ADD", n.math("POWER", toward[0], 2), n.math("POWER", toward[1], 2)))
+        aimed = n.math("MAXIMUM", n.math("DIVIDE", across, flat), 0)
+        # A power of 140 leaves a third of the light 7 degrees off the axis.
+        level = n.math("MULTIPLY", n.math("POWER", aimed, 140), n.math("SUBTRACT", 1, geometry.outputs["Backfacing"]))
+        at = n.split(n.new("ShaderNodeTexCoord").outputs["Object"])
+        away = n.math("SQRT", n.math("ADD", n.math("POWER", at[1], 2), n.math("POWER", at[2], 2)))
+        rim = n.math("MAXIMUM", n.math("SUBTRACT", 1, n.math("DIVIDE", away, wide)), 0)
+        if name == "Lens flash":
+            spread = n.math("MULTIPLY", n.math("POWER", rim, 1.5), 160)
+        else:
+            spread = n.math("MULTIPLY", n.math("MULTIPLY", n.math("EXPONENT", n.math("DIVIDE", away, -1.1)), rim), 3.2)
+        light = n.new("ShaderNodeEmission", Color=(1, .84, .58), Strength=n.math("MULTIPLY", level, spread))
+        both = n.new("ShaderNodeAddShader")
+        n.put(both.inputs[0], light.outputs[0])
+        n.put(both.inputs[1], n.new("ShaderNodeBsdfTransparent").outputs[0])
+        n.new("ShaderNodeOutputMaterial", Surface=both.outputs[0])
+        mesh = bpy.data.meshes.new(name)
+        corners = [(side * out, side * wide * cos(tau * i / 40), wide * sin(tau * i / 40)) for side in (1, -1) for i in range(40)]
+        mesh.from_pydata(corners, [], [tuple(range(40)), tuple(range(40, 80))])
+        mesh.materials.append(material)
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        obj.parent, obj.location.z = optic, 20.02 + up
+        obj.visible_shadow = obj.visible_diffuse = obj.visible_glossy = False
+
+
 def cottage() -> Any:
     """Keeper's house: limewashed walls, pantiles, two chimneys and two lit windows."""
     white = surface("plaster", tint=(.60, .56, .49), grime=(0, 1.4, .8), soil=(.22, .17, .11), name="Cottage walls")
@@ -294,6 +335,7 @@ def setup(name: str) -> Callable[[float], None]:
     root, optic, lamp = tower()
     root.location = TOWER.x, TOWER.y, top(TOWER.x, TOWER.y) - .3
     rays = beam(root)
+    flash(optic)
     house = cottage()
     house.location = TOWER.x + 13, TOWER.y + 1, top(TOWER.x + 13, TOWER.y + 1)
     house.rotation_euler.z = .12
@@ -320,7 +362,7 @@ def setup(name: str) -> Callable[[float], None]:
     birds = [gull() for _ in range(3)]
     sea = open_sea(5.2, -pi / 2 - .38, swell=1.1, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6, effects=[wash])
     for material in {slot.material for obj in bpy.context.scene.objects for slot in obj.material_slots}:
-        if material and "water" not in material.name.lower() and material.name not in {"Lamp", "Beam in sea haze"}:
+        if material and "water" not in material.name.lower() and material.name not in {"Lamp", "Beam in sea haze", "Lens flash", "Lens halo"}:
             add_haze(material, 9000)
 
     def pose(q: float) -> None:
@@ -332,7 +374,7 @@ def setup(name: str) -> Callable[[float], None]:
         eye.rotation_euler.rotate_axis("Z", radians(.45 * sin(tau * .13 * now + 1.1)))
         eye.data.dof.focus_distance = 139
         toward = atan2(at.y - TOWER.y, at.x - TOWER.x)
-        turn = toward + tau * (now - SECONDS + .1) / TURN
+        turn = toward + tau * (now - SECONDS + .03) / TURN
         optic.rotation_euler.z = rays.rotation_euler.z = turn
         off = (turn - toward + pi / 2) % pi - pi / 2
         lamp.default_value = 60 + 5200 * exp(-(off / radians(4)) ** 2)
