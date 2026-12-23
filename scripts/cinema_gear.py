@@ -555,22 +555,23 @@ def room_key(number: str = "12") -> Any:
     s = Shape(18)
     brass, steel = paint((.62, .42, .15), .28, metal=1., bump=.00012, grain=300, wear=.7), metal((.6, .6, .58), .25)
     s.tube(steel, arc((0, 0, 0), .017, 0, tau*1.6, 40), .0011, 8)
-    with s.at(frame((.006, .001, -.016), roll=.16)):
+    # Key and fob hang apart, so neither hides the other.
+    with s.at(frame((.006, .001, -.016), roll=-.34)):
         s.tube(brass, [(.013*cos(a)*1.15, 0, -.014+.013*sin(a)) for a in np.linspace(HALF-.0, HALF+tau, 28)], .0030, 10, caps=False)
         s.tube(brass, [(0, 0, -.026), (0, 0, -.076)], .0032, 12)
         for z in (-.030, -.034):
             s.tube(brass, arc((0, 0, z), .0042, 0, tau, 14, "XY"), .0014, 8, caps=False)
         for z0, z1, reach in ((-.056, -.062, .013), (-.0645, -.074, .016)):
             s.box(brass, (.002, -.0013, z1), (reach, .0013, z0), bevel=.0003)
-    with s.at(frame((-.008, -.002, -.018), roll=-.22) @ frame((0, 0, -.040))):
+    with s.at(frame((-.008, -.002, -.018), roll=.26) @ frame((0, 0, -.040))):
         a = np.linspace(0, tau, 49)
         rows = [np.stack((k*.019*np.cos(a), np.full_like(a, y), k*.036*np.sin(a)), -1) for k, y in ((.02, -.0042), (.86, -.0042), (.95, -.0036), (1., -.0022), (1., .0022), (.95, .0036), (.86, .0042), (.02, .0042))]
         s.sheet(brass, np.array(rows)[::-1], tone=.5)
         s.tube(brass, arc((0, 0, .036), .0045, 0, tau, 14), .0013, 8, caps=False)
     s.build("Room key", out)
     label = lettering(number, .021, paint((.05, .03, .015), .6), depth=.0006, collection=out)
-    label.location = (-.0170, -.0064, -.0570)
-    label.rotation_euler = (HALF, -.22, 0)
+    label.location = (-.0183, -.0064, -.0567)
+    label.rotation_euler = (HALF, .26, 0)
     return out
 
 

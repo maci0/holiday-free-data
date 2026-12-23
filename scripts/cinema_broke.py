@@ -446,7 +446,7 @@ def pleite() -> Pose:
         lag = .30*exp(-1.6*max(0., after))*sin(11.4*after) if after > 0 else -.30*pulse(.12, .2, .24, .30, q)
         rattle = .24*sin(tau*4.6*(now-.275*seconds)+.9)*pulse(.27, .29, .36, .45, q)
         idle = .05*sin(11.4*now+1)+.16*pulse(.52, .6, .68, .74, q)*sin(11.4*now)
-        key.matrix_world = Matrix.Translation(pinch(man, "R")) @ Matrix.Rotation(.5+.35*sin(2.3*now), 4, "Z") @ frame(tilt=lag+rattle, roll=idle, scale=1.25)
+        key.matrix_world = Matrix.Translation(pinch(man, "R")) @ Matrix.Rotation(.08+.30*sin(2.3*now), 4, "Z") @ frame(tilt=lag+rattle, roll=idle, scale=1.25)
 
     def pose(q: float) -> None:
         near = ease(.035, .37, q)*(1-ease(.66, .985, q))
