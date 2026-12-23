@@ -132,11 +132,31 @@ def _novel(seed: int) -> Any:
     return interiors.paper((.76, .70, .57), image=interiors.raster(f"Novel page {seed}", page, data=False))
 
 
-def _tuck(person: Any) -> None:
-    """Hide the skin around the elbows, which would show through a sharply bent sleeve."""
-    elbow, wrist = (abs(person.rig.data.bones[name].head_local.x) for name in ("lowerarm01.L", "wrist.L"))
-    band = [i for i, point in enumerate(person.base[:13380]) if .78 * elbow < abs(point[0]) < elbow + (wrist - elbow) / 3]
+def _tuck(person: Any, shirt: Any = None) -> None:
+    """Hide the skin around elbows and knees, which would show through sharply bent cloth.
+
+    A shirt given here also narrows by a seventh at its lower end, which keeps it inside a waistband that folds over the lap.
+    """
+    bones = person.rig.data.bones
+    elbow, wrist = (abs(bones[name].head_local.x) for name in ("lowerarm01.L", "wrist.L"))
+    knee = bones["lowerleg01.L"].head_local.z
+    band = [i for i, (x, _, z) in enumerate(person.base[:13380])
+            if .78 * elbow < abs(x) < elbow + (wrist - elbow) / 3 or abs(z - knee) < .14]
     person.body.vertex_groups["covered"].add(band, 1, "REPLACE")
+    if shirt is None:
+        return
+    keys = shirt.data.shape_keys
+    rest = np.empty(len(shirt.data.vertices) * 3, np.float32)
+    (keys.key_blocks[0].data if keys else shirt.data.vertices).foreach_get("co", rest)
+    points = rest.reshape(-1, 3)
+    share = np.clip((points[:, 2].min() + .07 - points[:, 2]) / .05, 0, 1)
+    middle = points[share > 0].mean(0)
+    inward = np.zeros_like(points)
+    inward[:, :2] = (middle[:2] - points[:, :2]) * (share * .14)[:, None]
+    for layer in ([key.data for key in keys.key_blocks] if keys else [shirt.data.vertices]):
+        shape = np.empty_like(rest)
+        layer.foreach_get("co", shape)
+        layer.foreach_set("co", shape + inward.ravel())
 
 
 class Book:
@@ -374,7 +394,7 @@ def porch() -> Pose:
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
-    wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"},
+    wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"}, tuck=True,
                    colours={"shirt": {"main": "#cfc3a4", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
@@ -404,7 +424,7 @@ def porch() -> Pose:
         chair.matrix_world = seat
         lower, flip = ease(.545, .635, q), ease(.285, .350, q)
         glance = pulse(.43, .49, 1.2, 1.3, q)
-        fetch, scan_ = ease(.645, .690, q), ease(.80, .86, q) * sin((t - 14.6) * 1.25)
+        free, fetch, scan_ = ease(.624, .646, q), ease(.656, .697, q), ease(.80, .86, q) * sin((t - 14.6) * 1.25)
 
         reader.reset()
         reader.place(seat @ hip, 0., lean=-.17 - angle)
@@ -427,9 +447,10 @@ def porch() -> Pose:
         reader.face(blink=max(pulse(a, a + .0055, a + .0075, a + .015, q) for a in (.06, .17, .27, .40, .505, .60)),
                     smile=.20 + .50 * glance, squint=.12 + .25 * glance, brow_up=.35 * pulse(.43, .47, .53, .60, q))
         for side, x in (("L", -1), ("R", 1)):
-            # Fingers support the cover from below and the thumb lies over the margin.
-            wrist = held @ Vector((x * .194, -.082, -.040 - .012 * lower))
-            reader.arm(side, wrist, palm=turn @ Vector((-x * .22, 0, 1)), fingers=turn @ Vector((-x * .80, .62, -.04 - .05 * lower)), elbow=seat @ Vector((-x * .42, .10, .60)))
+            # Fingers support the cover from below and the thumb lies over the margin. They turn forward along its edges, between book and chair arms, before they rise.
+            wrist = held @ Vector((x * (.194 + .038 * free), -.082, -.040 - .012 * lower + .120 * ease(.637, .662, q)))
+            reader.arm(side, wrist, palm=turn @ Vector((-x * (.22 + .78 * free), 0, 1 - .75 * free)),
+                       fingers=turn @ Vector((-x * .80 * (1 - .9 * free), .62 + .3 * free, -.04 - .05 * lower)), elbow=seat @ Vector((-x * .42, .10, .60)))
             reader.hand(side, "flat", .75)
         turning = pulse(.245, .285, .345, .385, q)
         nip = held @ (corner + Vector((.012, -.020, .012)))
@@ -451,7 +472,7 @@ def porch() -> Pose:
         upper, lower_chest = reader.matrix("neck01"), reader.matrix("spine01")
         sides = []
         for x in (1, -1):
-            lug = where @ Vector((x * .098, .020, .008))
+            lug = where @ Vector((x * .080, .020, .008))
             worn = [(upper if i < 3 else lower_chest) @ Vector((x * p.x, p.y, p.z)) for i, p in enumerate(collar[1:])]
             middle = worn[-1].lerp(lug, .5) + Vector((0, -.030 * lift, -.075 * lift))
             sides.append([lug, middle, *reversed(worn)])
@@ -540,7 +561,8 @@ def meadow() -> Pose:
     left = Vector((-front.y, front.x, 0))
     flora.scan("painted_wooden_chair_02", seat, turn=heading, size=.78)
     farmer = people.person("felix", label="Farmer", eyes="brown", brow="bushy", hair=(.36, .34, .31))
-    wardrobe.dress(farmer, ["shirt", "trousers"], colours={"shirt": {"main": "#8fa3b4", "second": "#8fa3b4"}, "trousers": "#54503f"}, fabrics={"shirt": "linen", "trousers": "twill"})
+    wardrobe.dress(farmer, ["shirt", "trousers"], colours={"shirt": {"main": "#8fa3b4", "second": "#8fa3b4"}, "trousers": "#54503f"},
+                   fabrics={"shirt": "linen", "trousers": "twill"}, tuck=True)
     _tuck(farmer)
     wardrobe.shoes(farmer, "boots", "#5b3a22")
     wardrobe.hair(farmer, "side_part", "grey", under=.74)
@@ -669,9 +691,9 @@ def lagoon() -> Pose:
     sea = distant_sea(3.4, -1.3, swell=.05, water=TROPICAL, depth=depth, level=LAGOON, effects=[surf], sun=day.sun, columns=560, rows=520)
     shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.62, .55, .44), wet=(.36, .30, .22)))
     napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
-    wardrobe.dress(napper, ["shirt", "trousers"], colours={"shirt": {"main": "#6fa39d", "second": "#6fa39d"}, "trousers": "#cdbf9f"},
-                   fabrics={"shirt": "linen", "trousers": "linen"})
-    _tuck(napper)
+    worn = wardrobe.dress(napper, ["shirt", "trousers"], colours={"shirt": {"main": "#6fa39d", "second": "#6fa39d"}, "trousers": "#cdbf9f"},
+                   fabrics={"shirt": "linen", "trousers": "linen"}, tuck=True)
+    _tuck(napper, worn["shirt"].obj)
     wardrobe.hair(napper, "messy", "dark", under=.74)
     wardrobe.hat(napper, "boater", push=.06)
     insect = butterfly(3)
