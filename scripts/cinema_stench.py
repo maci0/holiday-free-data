@@ -183,7 +183,7 @@ def setup(name: str) -> Callable[[float], None]:
     eye = camera(40, 4, gate="full")
 
     guest = people.person("bruno", detail=2)
-    dress(guest, ["shirtfront_tie", "trousers", "coat"], colours={"coat": "#2c2d31", "trousers": "#25262a"}, fabrics={"coat": "wool"})
+    dress(guest, ["shirtfront_tie", "trousers", "overcoat"], colours={"overcoat": "#2c2d31", "trousers": "#25262a"})
     shoes(guest, "derby", "#1a1310")
     hat(guest, "homburg", "#1f1d1c")
     hair(guest, "side_part", "salt", under=.7)
