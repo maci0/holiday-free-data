@@ -86,10 +86,13 @@ def _shade(density: Array, voxel: float, sun: Vector) -> tuple[Array, Array]:
 
 
 def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float, body: float = 1.,
-           lean: tuple[float, float] = (0, 0)) -> Array:
+           lean: tuple[float, float] = (0, 0), patchy: float = 0.,
+           shaft: tuple[Vector, Vector, float] | None = None) -> Array:
     """Density 0..1 of a heap of rounded towers on a flat base. body widens the towers until they merge.
 
-    lean is how far they drift sideways per metre of height.
+    lean is how far they drift sideways per metre of height. patchy 0..1 thins the inside in drifts of ten to twenty
+    metres and eats into the edge, as wind does to a cloud that is dissolving. shaft is a point, a direction and a
+    radius: along that line the cloud breaks up into loose shreds, so that sunlight reaches deep into it.
     """
     rng = np.random.default_rng((seed, 41))
     shape = (int(size[0] / voxel) // 2 * 2, int(size[1] / voxel) // 2 * 2, int(size[2] / voxel) // 2 * 2)
@@ -145,6 +148,17 @@ def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: fl
     if ragged:
         torn = np.clip(.62 + .5 * _noise(shape, voxel, 11, rng) + .35 * _noise(shape, voxel, 5, rng), 0, 1)
         solid *= torn + (1 - torn) * np.clip(field / edge - .6, 0, 1)
+    if patchy:
+        wisps = _noise(shape, voxel, 24, rng) + .7 * _noise(shape, voxel, 10, rng) + .45 * _noise(shape, voxel, 4.5, rng)
+        drifts = np.clip(.55 + .45 * wisps, 0, 1)
+        shallow = np.clip(1.5 - field / (2.2 * edge), .45, 1)     # the rim is torn right through, the core only thinned
+        solid *= 1 - patchy * shallow * (1 - drifts * drifts * (3 - 2 * drifts))
+    if shaft:
+        (cx, cy, cz), (ax, ay, az), radius = shaft
+        along = np.maximum((x - cx) * ax + (y - cy) * ay + (z - cz) * az, 0)
+        apart = (x - cx - along * ax) ** 2 + (y - cy - along * ay) ** 2 + (z - cz - along * az) ** 2
+        shreds = np.clip(.38 + .5 * _noise(shape, voxel, 17, rng) + .28 * _noise(shape, voxel, 7, rng), .05, 1)
+        solid *= 1 - np.exp(-(apart / radius**2) ** 2) * (1 - shreds)
     for axis, line in enumerate((x, y, z)):  # What still reaches the walls thins out over the last metres.
         gap = np.minimum(line - line.min(), line.max() - line) if axis < 2 else line.max() - line
         fade = np.clip((gap - voxel) / (.07 * size[axis]), 0, 1)
@@ -184,19 +198,21 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
           view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, relief: float = 1., ragged: float = .5,
-          body: float = 1., lean: tuple[float, float] = (0, 0), beam: Color = (.62, .60, .54),
+          body: float = 1., lean: tuple[float, float] = (0, 0), patchy: float = 0.,
+          shaft: tuple[tuple[float, float, float], float] | None = None, beam: Color = (.62, .60, .54),
           sky: Color = (.12, .175, .26), below: Color = (.065, .09, .125), haze: Color = (.44, .54, .66),
           solid: bool = True) -> bpy.types.Object:
     """Bake one cumulus. thickness is extinction per metre, relief deepens its shading and ragged 0..1 tears the edge.
 
     view is the direction the camera looks in, which decides how much light comes toward it. beam, sky and below
     are the light of the sun, the dome and the sea as radiance on white. lean tilts its towers, in metres sideways per
-    metre of height. solid clouds shade what flies through
-    them; others are seen by the camera alone, which is faster.
+    metre of height, and patchy tears them, as in _shape. shaft is a point in the cloud and a radius in metres: from there
+    toward the sun it is broken up. solid clouds shade what flies through them; others are seen by the camera alone,
+    which is faster.
     """
     import openvdb
 
-    shape = _shape(size, voxel, seed, ragged, body, lean)
+    shape = _shape(size, voxel, seed, ragged, body, lean, patchy, (Vector(shaft[0]), sun.normalized(), shaft[1]) if shaft else None)
     glow = _glow(*_shade(shape * thickness * relief, voxel, sun), Vector(view).normalized().dot(sun), beam, sky, below)
     active = shape > 0
     glow *= _grow(active)[..., None]
