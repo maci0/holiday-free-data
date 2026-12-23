@@ -15,7 +15,7 @@ from cinema_flora import Garden
 from cinema_gear import coin_heap, deckchair, lounger, parasol, settle, towel
 from cinema_shapes import HALF, Matrix, Shape, Vector, bpy, frame, paint, place
 from cinema_shore import distant_sea
-from cinema_wardrobe import dress, hair
+from cinema_wardrobe import beard, dress, hair
 from film_timing import duration
 
 Array = np.ndarray
@@ -198,9 +198,10 @@ def abgeld() -> Pose:
     place(towel((red, ivory), seed=2), (-6.9, -2.6, .004), HALF+.1)
     sea = distant_sea(6., -HALF+.4, seed=3, level=-1.6)
 
-    arlo = people.person("arlo", eyes="blue", pupil=.0014)
-    dress(arlo, "swim", colours={"swimshorts": {"main": "#0f7f86", "second": "#e4ddcb"}})
-    hair(arlo, "crew", "brown", cheap=True, strands=2.5)
+    diver = people.person("bruno", eyes="hazel", brow="bushy", hair=(.20, .18, .16), pupil=.0014)
+    dress(diver, "swim", colours={"swimshorts": {"main": "#0f7f86", "second": "#e4ddcb"}})
+    hair(diver, "side_part", "salt", cheap=True, strands=3.)
+    beard(diver, "beard", "salt")
     heading = people.facing(-1, 0)
     begin = people.stance((8.15, LANE, 0), heading)
     walk = [people.Step(side, off, on, (x, LANE+(-.05 if side == "L" else .05)*wide, z), heading+(.10 if side == "L" else -.10))
@@ -227,43 +228,43 @@ def abgeld() -> Pose:
         now = q*seconds
         dip = bend(q)
         ahead, across = Vector((-1, 0, 0)), Vector((0, -1, 0))
-        arlo.reset()
+        diver.reset()
         if q <= LEAVE:
             if now < 6.62:
                 plan = [row._replace(at=(row.at[0], row.at[1], Board.level(row.at[0], dip) if row.at[2] == BOARD else row.at[2])) for row in walk]
-                arlo.steps(now, plan, begin, lift=.075, lean=.03)
+                diver.steps(now, plan, begin, lift=.075, lean=.03)
             else:
                 deep = pulse(.462, .512, .516, LEAVE, q)
                 spot = Vector((TIP, LANE, Board.level(TIP, dip)))
-                arlo.crouch(spot, heading, depth=.70*deep, width=.17, toes=.10)
+                diver.crouch(spot, heading, depth=.70*deep, width=.17, toes=.10)
                 push = ease(.516, LEAVE, q)
                 if push > 0:
                     # Rise onto the toes and tip forward over the edge.
-                    low = spot+Vector((-.02, 0, arlo.stature-.012))
+                    low = spot+Vector((-.02, 0, diver.stature-.012))
                     hip = low.lerp(Vector((2.60, LANE, 1.44)), push)-Vector((0, 0, .46*(1-ease(.516, LEAVE-.003, q))))
-                    arlo.place(hip, heading, lean=.42*(1-push)+.50*push)
+                    diver.place(hip, heading, lean=.42*(1-push)+.50*push)
                     for side, sign in (("L", 1), ("R", -1)):
-                        arlo.foot(side, spot+across*sign*.085, heading+sign*.10, pitch=.95*push, knee=spot+ahead*2+Vector((0, 0, .6)))
+                        diver.foot(side, spot+across*sign*.085, heading+sign*.10, pitch=.95*push, knee=spot+ahead*2+Vector((0, 0, .6)))
             proud = pulse(.412, .446, .462, .492, q)
             back, drive = pulse(.478, .510, .515, .530, q), ease(.514, LEAVE, q)
             top = Vector((TIP, LANE, Board.level(TIP, dip)+1.50))
             for side, sign in (("L", 1), ("R", -1)):
-                arlo.arm(side, top+across*sign*.30+Vector((-.10, 0, .56)), palm=ahead, fingers=(-.05, 0, 1), elbow=top+across*sign*.8, blend=proud)
-                arlo.arm(side, top+across*sign*.32+Vector((.56, 0, -.62)), palm=across*-sign, fingers=(.6, 0, -.8), elbow=top+across*sign*.6+Vector((.7, 0, .2)), blend=back)
-                arlo.arm(side, Vector((2.05, LANE, 2.45))+across*sign*.34, palm=(0, 0, -1), fingers=(-.8, 0, .6), elbow=top+across*sign*.9, blend=drive)
-                arlo.hand(side, "flat", max(proud, back, drive))
-            arlo.spine(bend=-.10*proud-.12*drive)
-            arlo.shrug(.25*pulse(.02, .05, .07, .10, q)+.4*proud)
+                diver.arm(side, top+across*sign*.30+Vector((-.10, 0, .56)), palm=ahead, fingers=(-.05, 0, 1), elbow=top+across*sign*.8, blend=proud)
+                diver.arm(side, top+across*sign*.32+Vector((.56, 0, -.62)), palm=across*-sign, fingers=(.6, 0, -.8), elbow=top+across*sign*.6+Vector((.7, 0, .2)), blend=back)
+                diver.arm(side, Vector((2.05, LANE, 2.45))+across*sign*.34, palm=(0, 0, -1), fingers=(-.8, 0, .6), elbow=top+across*sign*.9, blend=drive)
+                diver.hand(side, "flat", max(proud, back, drive))
+            diver.spine(bend=-.10*proud-.12*drive)
+            diver.shrug(.25*pulse(.02, .05, .07, .10, q)+.4*proud)
             gold = Vector((.5, LANE, -.3))
             gaze = gold.lerp(Vector((-6, LANE-1, 1.6)), pulse(.07, .10, .19, .24, q)*.6+pulse(.41, .44, .46, .485, q))
-            arlo.look(gaze, head=.7)
-            arlo.face(smile=.45+.3*proud, grin=.35*pulse(.03, .07, .40, .5, q)+.3*proud, press=.6*back, squint=.25, blink=people.blinks(now, 9))
-            arlo.breathe(now, .27, 1+1.6*pulse(.41, .44, .45, .48, q))
+            diver.look(gaze, head=.7)
+            diver.face(smile=.45+.3*proud, grin=.35*pulse(.03, .07, .40, .5, q)+.3*proud, press=.6*back, squint=.25, blink=people.blinks(now, 9))
+            diver.breathe(now, .27, 1+1.6*pulse(.41, .44, .45, .48, q))
         elif q <= HIT+.10*(STROKE-HIT):
-            _fly(arlo, q, heading)
+            _fly(diver, q, heading)
         else:
-            _wade(arlo, q, now, heading)
-        arlo.update()
+            _wade(diver, q, now, heading)
+        diver.update()
 
     def pose(q: float) -> None:
         now = q*seconds
@@ -279,7 +280,7 @@ def abgeld() -> Pose:
         look.aim(cam, eye+drift, target-drift*.4, focus=Vector((body.x, LANE, body.z)) if q > .40 else Vector((8.15-5.2*ease(.08, .40, q), LANE, 1.2)),
                  focal=24+3*widen-1.*crane)
         # The coins swallow light that the pale deck gives back.
-        look.grade(-.28+.40*track-.10*crane)
+        look.grade(-.28+.15*widen+.25*track-.25*crane)
         board.pose(bend(q))
         act(q)
         hoard.pose(q, now)
@@ -289,12 +290,12 @@ def abgeld() -> Pose:
     return pose
 
 
-def _fly(arlo: Any, q: float, heading: float) -> None:
+def _fly(diver: Any, q: float, heading: float) -> None:
     """A swan dive that turns into a belly flop. The diver sees it coming too late."""
     u = (q-LEAVE)/(HIT-LEAVE)
     hip = swimmer(q)
     lean = .50+1.16*ease(0, .50, u)-.09*ease(.72, 1., u)
-    arlo.place(hip, heading, lean=lean)
+    diver.place(hip, heading, lean=lean)
     body = Matrix.Rotation(heading, 3, "Z") @ Matrix.Rotation(lean, 3, "X")
     alarm = ease(.80, .95, u)
     spread, flat = ease(.02, .38, u), ease(1., 1.03, u)
@@ -303,20 +304,20 @@ def _fly(arlo: Any, q: float, heading: float) -> None:
         reach = Vector((sign*.34, -.10, .52)).lerp(Vector((sign*.62, .02, .10)), spread)
         beat = .16*sin(tau*4.6*(u-.8)*1.2+(0 if sign > 0 else pi))*alarm
         reach = reach.lerp(Vector((sign*.36, -.30+beat, .40-beat)), alarm).lerp(Vector((sign*.42, -.02, .34)), flat)
-        arlo.arm(side, chest+body @ reach, palm=body @ Vector((0, -1, 0)), fingers=body @ Vector((sign*.7*(1-alarm), -.2*alarm, .45+.5*alarm)),
+        diver.arm(side, chest+body @ reach, palm=body @ Vector((0, -1, 0)), fingers=body @ Vector((sign*.7*(1-alarm), -.2*alarm, .45+.5*alarm)),
                  elbow=chest+body @ Vector((sign*.6, .25, 0)))
-        arlo.hand(side, "flat", 1-alarm)
-        arlo.hand(side, "open", alarm, .6*alarm)
+        diver.hand(side, "flat", 1-alarm)
+        diver.hand(side, "open", alarm, .6*alarm)
         kick = .22*sin(tau*3.4*u+(0 if sign > 0 else pi))*alarm*(1-flat)
-        arlo.leg(side, flex=-.10*spread+kick, out=.03+.05*alarm, knee=.06+.45*alarm+.3*flat, ankle=-.95+.3*alarm)
-    arlo.spine(bend=-.16*spread*(1-flat))
-    arlo.neck(bend=-.42*spread+.20*flat)
-    arlo.look(hip+Vector((-3, 0, .9-2.2*alarm)), head=.6)
+        diver.leg(side, flex=-.10*spread+kick, out=.03+.05*alarm, knee=.06+.45*alarm+.3*flat, ankle=-.95+.3*alarm)
+    diver.spine(bend=-.16*spread*(1-flat))
+    diver.neck(bend=-.42*spread+.20*flat)
+    diver.look(hip+Vector((-3, 0, .9-2.2*alarm)), head=.6)
     bliss = pulse(.14, .30, .66, .78, u)
-    arlo.face(smile=.6*(1-alarm), grin=.5*bliss, blink=max(.92*bliss, flat), wide=alarm, brow_up=.9*alarm, jaw=.55*alarm*(1-flat), press=.8*flat, squint=.3*bliss+flat*.6)
+    diver.face(smile=.6*(1-alarm), grin=.5*bliss, blink=max(.92*bliss, flat), wide=alarm, brow_up=.9*alarm, jaw=.55*alarm*(1-flat), press=.8*flat, squint=.3*bliss+flat*.6)
 
 
-def _wade(arlo: Any, q: float, now: float, heading: float) -> None:
+def _wade(diver: Any, q: float, now: float, heading: float) -> None:
     """Flat on the gold, then a slow crawl through it."""
     hip = swimmer(q)
     lying = 1-ease(.748, .795, q)
@@ -324,7 +325,7 @@ def _wade(arlo: Any, q: float, now: float, heading: float) -> None:
     beat = tau*.52*(now-STROKE*16)
     lean = HALF-.02-.13*(1-lying)
     roll = .30*sin(beat)*swim
-    arlo.place(hip, heading, lean=lean, roll=roll)
+    diver.place(hip, heading, lean=lean, roll=roll)
     turn = Matrix.Rotation(heading, 3, "Z")
     settle_ = exp(-5*max(0., (q-HIT)*16-.2))
     for side, sign, phase in (("L", 1, 0.), ("R", -1, pi)):
@@ -332,19 +333,19 @@ def _wade(arlo: Any, q: float, now: float, heading: float) -> None:
         rest = hip+turn @ Vector((sign*.56, -.66, -.02+.03*settle_))
         lift = max(0., sin(a))
         stroke = hip+turn @ Vector((sign*(.24+.14*lift), -.60-.58*cos(a), .02+.34*lift-.10*max(0., -sin(a))))
-        arlo.arm(side, rest.lerp(stroke, swim), palm=(0, 0, -1), fingers=turn @ Vector((sign*.5*(1-swim), -1, -.35*swim)),
+        diver.arm(side, rest.lerp(stroke, swim), palm=(0, 0, -1), fingers=turn @ Vector((sign*.5*(1-swim), -1, -.35*swim)),
                  elbow=hip+turn @ Vector((sign*.75, -.35, .10+.8*lift*swim)))
-        arlo.hand(side, "open", .7*(1-swim))
-        arlo.hand(side, "flat", swim)
-        arlo.leg(side, flex=.02+.16*sin(3*a)*swim, out=.07, knee=.10+.35*settle_+.16*(1+cos(3*a))*swim, ankle=-.95)
+        diver.hand(side, "open", .7*(1-swim))
+        diver.hand(side, "flat", swim)
+        diver.leg(side, flex=.02+.16*sin(3*a)*swim, out=.07, knee=.10+.35*settle_+.16*(1+cos(3*a))*swim, ankle=-.95)
     up = ease(.722, .752, q)
-    arlo.neck(bend=.20-.70*up, twist=.45*max(0., sin(beat-.4))*swim)
-    arlo.spine(bend=-.12*up)
+    diver.neck(bend=.20-.70*up, twist=.45*max(0., sin(beat-.4))*swim)
+    diver.spine(bend=-.12*up)
     dazed = pulse(.722, .738, .752, .766, q)
-    arlo.look(hip+Vector((-3, -.6-2.2*dazed, -.1+1.2*dazed)), head=.5)
+    diver.look(hip+Vector((-3, -.6-2.2*dazed, -.1+1.2*dazed)), head=.5)
     joy = ease(.755, .785, q)
-    arlo.face(blink=max(1-up, people.blinks(now, 2)), press=.7*(1-up), brow_up=.6*dazed, wide=.4*dazed, grin=.9*joy, smile=.5*joy, worry=.5*dazed)
-    arlo.breathe(now, .5, 1.5)
+    diver.face(blink=max(1-up, people.blinks(now, 2)), press=.7*(1-up), brow_up=.6*dazed, wide=.4*dazed, grin=.9*joy, smile=.5*joy, worry=.5*dazed)
+    diver.breathe(now, .5, 1.5)
 
 
 def setup(name: str) -> Pose:
