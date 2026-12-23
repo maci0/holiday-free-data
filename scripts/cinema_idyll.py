@@ -187,13 +187,13 @@ class Book:
             edge = [(side * self.WIDE, v * self.TALL, z) for z in (.0002, self.rise(1.)) for v in ((-.5, .5) if side > 0 else (.5, -.5))]
             build.grid(edge, 2, stock, [(0, 0), (.2, 0), (0, .016), (.2, .016)])
         # The front board is stamped in gold and faces -Z, so its letters run toward -X.
-        gilt, middle = interiors.gold(), -(.007 + wide / 2)
+        gilt, middle = look.paint((.80, .58, .24), rough=.42, chips=.12, dust=.1, name="Gilt stamping"), -(.007 + wide / 2)
         for y in (-.5 * tall + .012, .5 * tall - .012):
             build.box((middle, y, -.0031), (wide - .022, .0009, .0003), gilt)
         for x in (-.5 * wide + .011, .5 * wide - .011):
             build.box((middle + x, 0, -.0031), (.0009, tall - .024, .0003), gilt)
         build.done("Novel", self.root)
-        for words, size, y in (("BIRDS", .0125, .058), ("OF THE", .0055, .040), ("LAGOON", .0125, .022), ("A FIELD GUIDE", .0048, -.074)):
+        for words, size, y in (("BIRDS", .0185, .066), ("OF THE", .0080, .043), ("LAGOON", .0185, .020), ("A FIELD GUIDE", .0065, -.074)):
             interiors.lettering(words, size, gilt, parent=self.root, at=(middle, y, -.0030), depth=.0003, upright=False, bold=size > .01, spacing=1.15).rotation_euler.y = pi
         self.page = _sheet("Turning page", 19, 7, [_novel(2)], lambda u, v: (u, v))
         self.page.parent = self.root
@@ -399,8 +399,8 @@ def porch() -> Pose:
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "grey", under=.74)
-    for seed in (3, 5):
-        wardrobe.beard(reader, "beard", "white", length=.027, seed=seed)
+    for seed in (3, 5, 9):  # white hair lets the skin through in sunlight unless it is dense
+        wardrobe.beard(reader, "beard", "white", length=.030, seed=seed)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
@@ -737,8 +737,9 @@ def lagoon() -> Pose:
                 skull = napper.matrix("head")
                 ear = skull @ Vector((-.098, .034, 1.70))
                 turn = skull.to_3x3()
-                napper.arm("R", ear + turn @ Vector((-.052, .020, -.108)), palm=turn @ Vector((.62, -.78, 0)), fingers=turn @ Vector((.18, .10, 1)),
-                           elbow=skull @ Vector((-.48, .02, 1.36)), blend=listen)
+                # The hand comes in from outside with the fingertips at the ear. A wrist right under the ear would sit behind the shoulder.
+                napper.arm("R", ear + turn @ Vector((-.180, -.085, -.045)), palm=turn @ Vector((.55, -.80, -.15)), fingers=turn @ Vector((.72, .38, .58)),
+                           elbow=napper.matrix("spine01") @ Vector((-.60, -.50, 1.10)), blend=listen)
                 napper.hand("R", "flat", listen * .8)
             if offer:
                 napper.arm("L", (.235, -.205, hip.z + .47 + .006 * sin(t * 1.7)), palm=(.10, .35, -1), fingers=(-.80, -.62, .16), elbow=(.62, .10, .28), blend=offer)
