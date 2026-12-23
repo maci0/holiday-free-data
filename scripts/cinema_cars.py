@@ -156,7 +156,13 @@ def number_plate(words: str) -> bpy.types.Image:
     image = Image.new("RGB", (512, 172), (222, 214, 188))
     draw = ImageDraw.Draw(image)
     draw.rounded_rectangle((8, 8, 503, 163), 18, outline=(24, 24, 26), width=6)
-    draw.text((256, 88), words, font=ImageFont.truetype("DejaVuSansCondensed-Bold.ttf", 104), anchor="mm", fill=(24, 24, 26))
+    # The render machines lack the condensed cut of this face, so the plain one is squeezed to its width.
+    font = ImageFont.truetype("DejaVuSans-Bold.ttf", 104)
+    left, top, right, bottom = font.getbbox(words)
+    text = Image.new("L", (int(right - left), int(bottom - top)))
+    ImageDraw.Draw(text).text((-left, -top), words, font=font, fill=255)
+    text = text.resize((round(text.width * .9), text.height))
+    image.paste((24, 24, 26), (256 - text.width // 2, 86 - text.height // 2), text)
     return picture(f"Number plate {words}", np.asarray(image))
 
 
