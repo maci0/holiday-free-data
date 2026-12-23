@@ -91,7 +91,7 @@ def _down(phi: Array, zn: Array, x: Array) -> Array:
 
 def _crown(phi: Array, zn: Array, x: Array) -> Array:
     # Always a little to one side: where strands part both ways the scalp shows.
-    return _stack(.20 + .17 * np.sin(phi * .11 - x * 60 + .6), -.35 + .5 * np.cos(x * 45), -.45 * (1 - step(zn, .7, .95)), phi)
+    return _stack(.20 + .17 * np.sin(phi * .11 - x * 60 + .6), -.55 + .30 * np.cos(x * 45), -.45 * (1 - step(zn, .7, .95)), phi)
 
 
 STYLES: dict[str, Style] = {
@@ -100,7 +100,7 @@ STYLES: dict[str, Style] = {
     "crew": Style(lambda p, z, x: _sides(p, z, .017, .006, .004), _back, 1.3, .010, .05, .15, .0008, points=5),
     "buzz": Style(lambda p, z, x: _sides(p, z, .005, .003, .002), _back, 1.6, .004, .0, .0, .0003, points=3),
     "messy": Style(lambda p, z, x: _sides(p, z, .062, .030, .020), _crown, .55, .018, .3, .85, .002, (.004, .045),
-                   lean=.38),
+                   lean=.45),
     "curly": Style(lambda p, z, x: _sides(p, z, .055, .022, .012), _crown, .9, .024, .1, .75, .003, (.0065, .017),
                    points=16),
     "fringe": Style(lambda p, z, x: _sides(p, z, .040, .020, .012), _down, .25, .006, .5, .35, .0018, bald=True),
@@ -116,7 +116,7 @@ STYLES: dict[str, Style] = {
 # Melanin, redness and share of white strands. Greying hair keeps no red: sunlight turns it orange.
 COLOURS: dict[str, tuple[float, float, float]] = {
     "black": (.96, .25, 0.), "dark": (.86, .38, 0.), "brown": (.70, .50, 0.), "chestnut": (.62, .72, 0.),
-    "auburn": (.52, .95, 0.), "sandy": (.40, .55, 0.), "blond": (.24, .45, 0.), "salt": (.94, .0, .36),
+    "auburn": (.52, .95, 0.), "sandy": (.48, .24, .03), "blond": (.24, .45, 0.), "salt": (.94, .0, .36),
     "grey": (.88, .0, .64), "white": (.10, .0, .88),
 }
 
@@ -311,7 +311,7 @@ def _children(roots: dict[str, Array], guide_roots: dict[str, Array], outer: Arr
     path = roots["at"][:, None] + shape
     # Locks: strands lean towards their nearest guide, more at the tips.
     lock = guides[index[:, 0]][:, :1] + near
-    pull = style.clump * share * rng.uniform(.3, 1.2, number)[:, None]
+    pull = style.clump * share * rng.uniform(.45, 1.2, number)[:, None]
     path += (lock - path) * np.clip(pull, 0, .93)[..., None]
     # Uneven ends, or the hair stops at one line like a bowl.
     cut = rng.uniform(.80 if style.female else .55, 1.05, number)[:, None, None]
@@ -351,6 +351,14 @@ def material(name: str, colour: str | tuple[float, float, float], rough: float =
     pigment = tree.nodes.new("ShaderNodeMapRange")
     pigment.inputs["To Min"].default_value = melanin
     pigment.inputs["To Max"].default_value = min(melanin, .055)
+    # Hair is darkest where it is youngest and least bleached, and dark roots separate the locks.
+    strand = tree.nodes.new("ShaderNodeHairInfo")
+    roots = tree.nodes.new("ShaderNodeMapRange")
+    roots.inputs["From Max"].default_value = .55
+    roots.inputs["To Min"].default_value = 1 - (1 - melanin)**1.9
+    roots.inputs["To Max"].default_value = melanin
+    tree.links.new(strand.outputs["Intercept"], roots.inputs["Value"])
+    tree.links.new(roots.outputs["Result"], pigment.inputs["To Min"])
     tree.links.new(grey.outputs["Fac"], pigment.inputs["Value"])
     tree.links.new(pigment.outputs["Result"], fibre.inputs["Melanin"])
     for key, value in {"Melanin Redness": redness, "Roughness": rough, "Radial Roughness": .34, "Coat": .02,
