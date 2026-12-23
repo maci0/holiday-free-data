@@ -595,13 +595,13 @@ def set_points(obj: bpy.types.Object, points: Field) -> None:
     obj.data.update()
 
 
-def _placed(obj: bpy.types.Object) -> Matrix:
+def placed(obj: bpy.types.Object) -> Matrix:
     """World matrix from the current transform. A full scene update is not safe inside a frame handler."""
     if obj.constraints:
         bpy.context.view_layer.update()
         return obj.matrix_world.copy()
     if obj.parent:
-        return _placed(obj.parent) @ obj.matrix_parent_inverse @ obj.matrix_basis
+        return placed(obj.parent) @ obj.matrix_parent_inverse @ obj.matrix_basis
     return obj.matrix_basis.copy()
 
 
@@ -625,7 +625,7 @@ class Fan:
         # The renderer poses each frame again while the shutter is open. The grid stays put for those, so points
         # move with the water and not with the camera.
         if self._held is None or self._held[0] != frame or (marked is None and abs(seconds - self._held[1]) > .045):
-            base = level if isinstance(level, (int, float)) else level(_placed(camera).translation)
+            base = level if isinstance(level, (int, float)) else level(placed(camera).translation)
             self._held = frame, seconds, (base, *self._view(camera, base, slack))
         base, eye, first, last, near, pixel = self._held[2]
         above = max(.05, eye.z - base)
@@ -650,7 +650,7 @@ class Fan:
               slack: float) -> tuple[Vector, float, float, float, float]:
         """Camera position, first and last azimuth, nearest visible range and pixel angle."""
         render = bpy.context.scene.render
-        world = _placed(camera)
+        world = placed(camera)
         eye, turn = world.translation.copy(), world.to_3x3().normalized()
         width, height = render.resolution_x, render.resolution_y
         sx = 1 / (2 * camera.data.lens / camera.data.sensor_width)
@@ -666,7 +666,10 @@ class Fan:
                 spread.append((atan2(ray.y, ray.x) - ahead + pi) % tau - pi)
                 if ray.z < -1e-4:
                     near.append(above * hypot(ray.x, ray.y) / -ray.z)
-        closest = max(.02 * above, min(near, default=2 * above) * .82 - slack)
+        level_hit = min(near, default=2 * above)
+        # On its way to level water at range R a ray still stands above * (1 - r / R) over range r, and a crest can
+        # reach it there. Long lenses need this most, because R is large.
+        closest = max(.02 * above, min(.82 * level_hit - slack, .95 * level_hit * max(.15, 1 - slack / above)))
         first, last = min(spread), max(spread)
         down = (turn.inverted() @ Vector((0, 0, -1)))
         if down.z < 0 and abs(down.x / -down.z - cx) < 1.05 * sx and abs(down.y / -down.z - cy) < 1.05 * sy:
@@ -681,6 +684,8 @@ class Fan:
         far = max(far, 2 * near)
         r = np.geomspace(near, far, 6000)
         limit = cap * np.maximum(1, r / reach)**2.2
+        # Short waves ask for more rows out to `reach` than there are. At least half are kept for the foreground.
+        limit *= max(1., 2 * float(np.trapezoid(1 / limit, r)) / self.rows)
 
         def spacing(pixels: float) -> Field:
             return np.minimum(pixels * pixel * (r * r + above * above) / above, limit)
@@ -749,15 +754,19 @@ class Sea:
         z = self.heights(px, py, seconds)
         return float(z[0]), Vector((float(z[3] - z[1]), float(z[4] - z[2]), 2 * step)).normalized()
 
-    def heights(self, x: Field, y: Field, seconds: float, smallest: float = .3) -> Field:
-        """Water level at world positions. Waves shorter than `smallest` are left out."""
+    def heights(self, x: Field, y: Field, seconds: float, smallest: float = .3,
+                effects: Sequence[Effect] | None = None) -> Field:
+        """Water level at world positions. Waves shorter than `smallest` are left out.
+
+        effects replaces the sea's own list, so a hull can leave out the wake it makes.
+        """
         weights = [float(b.shortest * 1.7 > smallest) for b in self.ocean.bands]
         rx, ry = x.copy(), y.copy()
         for _ in range(5):
             move = self._offsets(rx, ry, seconds, weights)
             rx, ry = x - move[:, 0], y - move[:, 1]
         z = self.level + self._offsets(rx, ry, seconds, weights)[:, 2]
-        for effect in self.effects:
+        for effect in self.effects if effects is None else effects:
             z = z + effect(x, y, seconds)[0]
         return z
 

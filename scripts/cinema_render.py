@@ -28,7 +28,7 @@ SETS = {
     "beach": ("ableute", "saufbier", "haitauch", "miss"),
     "pool": ("abgeld", "piranhas"),
     "corridor": ("spreng", "stink", "tuschel", "ratten"),
-    "surf": ("absurfer", "surfwm"),
+    "regatta": ("absurfer", "surfwm"),
     "sport": ("abcamper", "tennis"),
     "bay": ("estuary", "sailing", "coastal_title", "aerial", "crossing"),
     "reef": ("reef",),
