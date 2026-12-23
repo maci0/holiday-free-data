@@ -78,7 +78,10 @@ OUTFITS: dict[str, tuple[str, ...]] = {
     "blouse_skirt": ("blouse", "skirt"),
     "blouse_slacks": ("ladyshirt", "slacks"),
 }
-_ARMS = {"hang": (.16, -.02, -1.), "front": (.12, -1., -.12), "high": (.25, -.55, .8), "side": (1., -.12, -.12)}
+# Where each simulated arm pose sits: upper arm direction on the torso (x outward) and elbow bend in radians.
+_ARMS = {"hang": ((.16, -.02, -1.), .25), "elbow": ((.20, -.22, -1.), 1.85), "face": ((.14, -.62, -.78), 2.2),
+         "front": ((.12, -1., -.12), .35), "high": ((.25, -.55, .8), .6), "side": ((1., -.12, -.12), .3),
+         "fold": ((.93, -.30, .02), 2.1)}
 _LEGS = {"stand": (0., .04), "fwd": (.48, .12), "back": (-.32, .42), "sit": (1.45, 1.45), "squat": (1.9, 2.1)}
 
 
@@ -236,8 +239,8 @@ def _fold(person, made: Garment) -> None:
         return
     for side in "LR":
         arm, elbow, hip, knee = _angles(person, side)
-        value = _shares({key: arm.angle(Vector(aim)) for key, aim in _ARMS.items()})
-        value["elbow"] = min(1.3, max(0., (elbow - .25) / 1.6)) * (1 - .35 * value["high"])
+        arms = {key: at for key, at in _ARMS.items() if key == "hang" or f"{key}.{side}" in made.keys}
+        value = _shares({key: (arm.angle(Vector(aim))**2 + (.6 * (elbow - bend))**2)**.5 for key, (aim, bend) in arms.items()})
         legs = {key: at for key, at in _LEGS.items() if key == "stand" or f"{key}.{side}" in made.keys}
         value |= _shares({key: ((hip - at[0])**2 + (.7 * (knee - at[1]))**2) ** .5 for key, at in legs.items()})
         for key, share in value.items():
@@ -271,6 +274,9 @@ def _cover(person, objects: list[bpy.types.Object], names: Iterable[str]) -> Non
         np.add.at(normal, faces[:, k], cross)
     normal /= np.maximum(np.linalg.norm(normal, axis=1, keepdims=True), 1e-9)
     hidden = np.zeros(len(base), bool)
+    # Skin stays visible 17 cm up a sleeve, because raised arms let it slide down.
+    joints = person.rig.data.bones
+    sleeved = np.abs(base[:, 0]) > abs(joints["lowerarm01.L"].head_local.x) * .9
     for obj, name in zip(objects, names):
         size = int(np.load(ART / f"wardrobe/{name}.npz")["shell"][1])
         co = np.empty(len(obj.data.vertices) * 3, np.float32)
@@ -288,6 +294,6 @@ def _cover(person, objects: list[bpy.types.Object], names: Iterable[str]) -> Non
         reach = .30 if name in {"coat", "dress", "skirt"} else .12
         for i in np.flatnonzero(~hidden):
             hit = tree.ray_cast(Vector(base[i] - normal[i] * .004), Vector(normal[i]), reach)[0]
-            if hit is not None and border.find(hit)[2] > .035:
+            if hit is not None and border.find(hit)[2] > (.17 if sleeved[i] else .035):
                 hidden[i] = True
     hide(person, np.flatnonzero(hidden))

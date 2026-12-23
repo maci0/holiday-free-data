@@ -8,6 +8,7 @@ from collections.abc import Callable, Sequence
 from itertools import pairwise
 from math import atan2, pi, radians, sin, tau
 from random import Random
+from typing import Any
 
 import bpy
 import cinema_people as people
@@ -339,7 +340,7 @@ def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], gro
             garden.palm((x + rng.uniform(-9, 9), y + rng.uniform(3, 11), ground - .2), rng.uniform(8, 12.5), detail="far")
 
 
-def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, **ridge: float) -> None:
+def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, **ridge: Any) -> None:
     land = garden.jungle(start, end, **ridge)
     for slot in land.data.materials:
         add_haze(slot, visibility)
@@ -386,7 +387,7 @@ def _championship() -> Callable[[float], None]:
     marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (31, -3.2, .95), (46, 9, 1.)))
     jetty = Jetty(27, shore + 6, 27)
     garden = Garden(seed=21, wind=7.5, heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-330, shore), (360, shore), 9000, depth=190, height=78, beach=17, palms=80)
+    _coast(garden, (-330, shore), (360, shore), 9000, depth=190, height=40, beach=17, palms=80)
     _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
 
     def pose(q: float) -> None:
