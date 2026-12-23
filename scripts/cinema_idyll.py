@@ -159,7 +159,15 @@ class Book:
                 build.grid(rows, 15, stock, [(u * .14, w * .016) for w in (0, 1) for u in order])
             edge = [(side * self.WIDE, v * self.TALL, z) for z in (.0002, self.rise(1.)) for v in ((-.5, .5) if side > 0 else (.5, -.5))]
             build.grid(edge, 2, stock, [(0, 0), (.2, 0), (0, .016), (.2, .016)])
+        # The front board is stamped in gold and faces -Z, so its letters run toward -X.
+        gilt, middle = interiors.gold(), -(.007 + wide / 2)
+        for y in (-.5 * tall + .012, .5 * tall - .012):
+            build.box((middle, y, -.0031), (wide - .022, .0009, .0003), gilt)
+        for x in (-.5 * wide + .011, .5 * wide - .011):
+            build.box((middle + x, 0, -.0031), (.0009, tall - .024, .0003), gilt)
         build.done("Novel", self.root)
+        for words, size, y in (("BIRDS", .0125, .058), ("OF THE", .0055, .040), ("LAGOON", .0125, .022), ("A FIELD GUIDE", .0048, -.074)):
+            interiors.lettering(words, size, gilt, parent=self.root, at=(middle, y, -.0030), depth=.0003, upright=False, bold=size > .01, spacing=1.15).rotation_euler.y = pi
         self.page = _sheet("Turning page", 19, 7, [_novel(2)], lambda u, v: (u, v))
         self.page.parent = self.root
 
@@ -346,7 +354,7 @@ def porch() -> Pose:
     """An old man reads in his rocking chair, puts the book down and lifts his binoculars."""
     seconds = duration("abrente")
     look.sky("afternoon", azimuth=atan2(-.80, -.50))
-    look.grade(exposure=1.35)
+    look.grade(exposure=.80)
     look.lens()
     garden = flora.Garden(seed=21, wind=3.2, heading=.5)
     _porch(garden)
@@ -363,7 +371,7 @@ def porch() -> Pose:
                    colours={"shirt": {"main": "#cfc3a4", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "grey", under=.74)
-    wardrobe.beard(reader, "beard", "white")
+    wardrobe.beard(reader, "beard", "white", length=.027)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
@@ -473,27 +481,30 @@ def _fence(line: Sequence[tuple[float, float]], height: flora.Height) -> None:
     build.done("Split-rail fence")
 
 
+BAY = -10.
+
+
 def meadow_height(x: Any, y: Any) -> Any:
     """Gentle pasture that rolls down past the fence toward the sea."""
     x, y = np.asarray(x, float), np.asarray(y, float)
     near = .035 * np.sin(x * .9 + y * .4) + .03 * np.sin(y * .8 + 1.)
     far = np.clip((y - 6) / 60, 0, 1)
     calm = np.clip(np.hypot(x - .2, y - .4) / 3 - .4, 0, 1)
-    return near * calm + .22 * np.sin(x * .16 + 1) * np.clip(y / 14, 0, 1) - 9.5 * far**1.5 - .35 * np.clip((y - 2) / 8, 0, 1)
+    return near * calm + .22 * np.sin(x * .16 + 1) * np.clip(y / 14, 0, 1) - 13. * far**1.5 - .35 * np.clip((y - 2) / 8, 0, 1)
 
 
 def meadow() -> Pose:
     """An old man feeds clover to his cow and strokes her brow."""
     seconds = duration("abfries")
-    look.sky("cumulus", azimuth=atan2(-.50, -.62))
-    look.grade(exposure=.1)
+    day = look.sky("cumulus", azimuth=atan2(-.50, -.62))
+    look.grade(exposure=.45)
     look.lens()
     garden = flora.Garden(seed=33, wind=3.6, heading=.35)
     garden.ground((420, 420), meadow_height, "meadow", center=(0, 90), cells=280, focus=2.4)
     worn = [(-.35, .75, .24), (1.02, .2, .30)]
     garden.meadow((0, .6), (8.4, 7.6), height=.085, clear=worn, flowers=1.5)
     garden.meadow((0, 15.5), (42, 23), height=.13, coarse=True)
-    garden.meadow((0, 45), (90, 38), height=.22, coarse=True, density=.35)
+    garden.meadow((0, 40), (90, 28), height=.22, coarse=True, density=.35)
     _fence([(-10.4 + 2.3 * i, 5.3 + .25 * sin(i * 1.3)) for i in range(11)], meadow_height)
     for x, y, h, lean in ((-9.5, 17, 8.8, 1.2), (-5.2, 23, 10.5, 1.7), (6.4, 20, 9.4, 1.4), (11.5, 27, 11.2, .9)):
         garden.palm((x, y, float(meadow_height(x, y))), h, lean=lean, turn=x, detail="near" if y < 21 else "far")
@@ -507,8 +518,12 @@ def meadow() -> Pose:
     for mat in list(bpy.data.materials):
         if mat.name.startswith("distant land"):
             add_haze(mat, 9000.)
-    sea = distant_sea(6., .3)
-    sea.object.location.z = -10.
+
+    def bay(x: Any, y: Any) -> Any:
+        """Depth of the water, which meets the pasture about 55 m away."""
+        return BAY - meadow_height(x, y) + .02 * np.clip(np.asarray(y, float) - 66, 0, 400)
+
+    sea = distant_sea(4.5, .3, swell=.10, water=TROPICAL, depth=bay, level=BAY, sun=day.sun)
     cow = Cow()
     cow.root.scale = (.90,) * 3
     seat = Vector((1.02, .20, float(meadow_height(1.02, .20))))
@@ -519,10 +534,10 @@ def meadow() -> Pose:
     farmer = people.person("felix", label="Farmer", eyes="brown", brow="bushy", hair=(.36, .34, .31))
     wardrobe.dress(farmer, ["shirt", "trousers"], colours={"shirt": {"main": "#8fa3b4", "second": "#8fa3b4"}, "trousers": "#54503f"}, fabrics={"shirt": "linen", "trousers": "twill"})
     wardrobe.shoes(farmer, "boots", "#5b3a22")
-    wardrobe.hair(farmer, "side_part", "salt", under=.74)
-    wardrobe.beard(farmer, "moustache", "grey")
+    wardrobe.hair(farmer, "side_part", "grey", under=.74)
+    wardrobe.beard(farmer, "moustache", "white", length=.020)
     wardrobe.hat(farmer, "straw", push=.10)
-    bunch = flora.clover()
+    bunch = flora.clover(26)
     view = View(31.8, 4.)
     settled = float(meadow_height(-.47, .90))
 

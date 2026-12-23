@@ -386,8 +386,11 @@ class Fish(Swimmer):
         dark, _, _ = surface(f"{plan.name} mouth", Base_Color=(.10, .018, .014), Roughness=.35, Coat_Weight=.5)
         lip = bpy.data.materials.get(f"{plan.name} lip")
         if lip is None:
-            lip, tree, shader = surface(f"{plan.name} lip", Roughness=.35, Coat_Weight=.6, Coat_Roughness=.1)
-            wire(tree, attribute(tree, "tint"), shader, "Base Color")
+            lip, tree, shader = surface(f"{plan.name} lip", Roughness=.42, Coat_Weight=.45, Coat_Roughness=.16)
+            rest = attribute(tree, "rest", "Vector")
+            pores = grain(tree, rest, 900., 3.)
+            wire(tree, blend(tree, .5, attribute(tree, "tint"), grain(tree, rest, 150., 4.), "OVERLAY"), shader, "Base Color")
+            bump(tree, shader, pores, .0005)
         if not plan.teeth:
             small = join([ball((nose-.001, 0, z+.0012), (.0030, .0024, .0013)), ball((nose-.002, 0, z-.0014), (.0030, .0022, .0012))])
             tint = plan.paint(small.points[:, 0]*0+nose-.004, small.points[:, 1], small.points[:, 2])*.7
@@ -405,9 +408,13 @@ class Fish(Swimmer):
             return np.stack((back+(front-back)*np.cos(a), wide*np.sin(a)/sin(1.35), np.full(count, level)), 1)
 
         # The heavy lower jaw juts past the upper one.
-        jaw = sweep([(.0600, 0, -.0170, .0080, .0040, .0090), (.0700, 0, -.0150, .0142, .0070, .0115), (.0800, 0, -.0125, .0140, .0074, .0110),
-                     (.0890, 0, -.0095, .0118, .0066, .0098), (.0965, 0, -.0068, .0082, .0050, .0078), (.1005, 0, -.0055, .0036, .0030, .0042)], 40, 36)
-        tint = over(plan.paint(jaw.points[:, 0]-.010, jaw.points[:, 1], jaw.points[:, 2]), (.075, .070, .066), smooth(.066, .086, jaw.points[:, 0])*.85)
+        jaw = sweep([(.0540, 0, -.0170, .0110, .0040, .0170), (.0640, 0, -.0150, .0150, .0068, .0166), (.0745, 0, -.0125, .0150, .0072, .0152),
+                     (.0850, 0, -.0095, .0128, .0064, .0130), (.0935, 0, -.0070, .0094, .0048, .0104), (.0985, 0, -.0056, .0052, .0032, .0068),
+                     (.1003, 0, -.0054, .0020, .0016, .0030)], 60, 40)
+        x, y, z = jaw.points.T
+        # Grey skin on the lip and the point of the chin, the red of the throat behind.
+        gum = np.maximum(smooth(.078, .098, x)*.9, smooth(-.0105, -.0065, z)*.8)
+        tint = over(plan.paint(x-.012, y, z), (.085, .080, .076), gum)
         self.add(build("Piranha jaw", jaw, [lip], parent=self.root, tint=tint), jaw.points, drop)
         inside = ball((.0820, 0, -.0060), (.0125, .0090, .0065))
         self.add(build("Piranha gape", inside, [dark], parent=self.root), inside.points)
