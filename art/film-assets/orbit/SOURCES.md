@@ -7,7 +7,8 @@
 | `corona.png` | Coronal field lines | this project | `scripts/orbit_corona.py` | CC0 1.0, computed from random charges, no observations |
 
 The satellite map is eight requests to `gibs.earthdata.nasa.gov/wms/epsg4326/best`, layer
-`MODIS_Terra_CorrectedReflectance_TrueColor`, joined and resampled to 4096 x 5734. NASA asks for this
+`MODIS_Terra_CorrectedReflectance_TrueColor`, joined and resampled to 4096 x 5734. The
+gap between satellite passes south of 15 N and east of 65 W is filled with the mirrored neighbouring picture. NASA asks for this
 credit: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse
 Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)."
 The policy page refuses automated requests, so its CC0 statement was read from a search extract on
