@@ -9,6 +9,7 @@ import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel
+from cinema_distance import AIR, VEIL, far_island
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
@@ -16,6 +17,7 @@ from cinema_shore import distant_sea
 from cinema_staging import (
     Mark,
     Steps,
+    bounce,
     bump,
     clap,
     drift,
@@ -234,8 +236,9 @@ def councillors() -> Any:
         a = radians(angle)
         seats.append(Mark(SEAT * cos(a), SEAT * sin(a), 0, people.facing(-cos(a), -sin(a))))
     chairs = [kit.teak_armchair(at=seat(0, .07, 0)[:], turn=seat.heading) for seat in seats]
-    cast = [people.person(name, detail=1 if k else 2, eyes=("blue", "green", "brown", "grey", "brown")[k] if k != 3 else "blue") for k, (_, name) in enumerate(PLACES)]
-    wardrobe.dress(cast[0], "captain", {"trousers": "#eae7df"})
+    cast = [people.person(name, detail=1, eyes=("blue", "green", "brown", "grey", "brown")[k] if k != 3 else "blue") for k, (_, name) in enumerate(PLACES)]
+    # Washed cotton, not paper white: anything paler loses its folds in this sun.
+    lighten(wardrobe.dress(cast[0], "captain", {"tunic": "#cbc8bd", "trousers": "#c6c3b7"}))
     wardrobe.shoes(cast[0], "lace", "#15120f")
     # Jacket, trousers, tie and shoes of the others in seating order.
     clothes = (("#6d8068", "#b9ab8b", "#d8cfba", "#5a3a22"), ("#8db3a8", "#b8a884", "#24475a", "#4a2c1a"),
@@ -245,9 +248,13 @@ def councillors() -> Any:
                        fabrics={"jacket": "linen", "trousers": "linen"})
         lighten(suit)
         wardrobe.shoes(who, "lace", leather)
-    for who, style, colour in zip(cast, ("crew", "bob", "crew", "fringe", "tied"), ("salt", "auburn", "black", "grey", "dark"), strict=True):
-        wardrobe.hair(who, style, colour, strands=1. if who is cast[0] else .4)
-    wardrobe.beard(cast[0], "beard", "salt")
+    for who, style, colour in zip(cast, ("crew", "bob", "crew", "fringe", "tied"), ("dark", "auburn", "black", "grey", "dark"), strict=True):
+        wardrobe.hair(who, style, colour, strands=.5 if who is cast[0] else .3)
+    # Single hairs are far below a pixel here and would thin to stubble, so each one stands for a few.
+    beard = wardrobe.beard(cast[0], "beard", "dark", length=.015)
+    thick = np.empty(len(beard.data.points), np.float32)
+    beard.data.attributes["radius"].data.foreach_get("value", thick)
+    beard.data.attributes["radius"].data.foreach_set("value", thick * 2.6)
     wardrobe.beard(cast[3], "moustache", "grey")
     for who in cast:
         fit_hands(who)
@@ -255,6 +262,7 @@ def councillors() -> Any:
     home = seats[0]
     stand = Mark(*home(0, .17, 0).xy, 0, home.heading)
     front = Mark(-1.28, -1.02, 0, people.facing(.42, -1))
+    bounce(captain, front(0, 1.55, .30), front(0, 0, 1.62), 16.)
     turn_out = Steps(captain, stand, front, begin=6.05, count=4, pace=.40, first="R", ground=lambda x, y: 0.)
 
     gold = Pin("Winning flag", (.90, .50, .022), 1.55, pennant=True)
@@ -462,8 +470,8 @@ def council() -> Any:
     for x, y, h, lean, toward in ((12.4, 20.5, 8.8, 1.2, 2.6), (16.5, 29., 10.2, 1.0, 2.2), (11.2, 33., 9.4, 1.5, 2.9), (30., 31., 10.8, .9, 1.4), (20.5, 24., 7.4, 1.3, -.6)):
         garden.palm((x, y, z(x, y)), height=h, lean=lean, turn=toward, detail="far")
     garden.hedge([(12., 38.), (33., 28.)], height=1.4)
-    garden.jungle((-620, 330), (-60, 640), depth=260, height=92, beach=10, veil=2600., seed=3)
-    garden.island((520, 1500, SEA), radius=360, peak=170, seed=8)
+    garden.jungle((-620, 330), (-60, 640), depth=260, height=92, beach=10, haze=AIR, veil=VEIL, seed=3)
+    far_island(garden, (520, 1500, SEA), radius=360, peak=170, seed=8)
 
     def depth(x: Field, y: Field) -> Field:
         return np.maximum(.02, SEA - land(x, y)) + np.clip((y - 24) * .06, 0, 9.)

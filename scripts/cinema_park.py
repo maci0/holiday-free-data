@@ -8,10 +8,11 @@ import cinema_interiors as kit
 import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
-from cinema_flora import Garden, fractal
+from cinema_distance import far_island
+from cinema_flora import Garden, fractal, surface
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shore import distant_sea
-from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, pulse
+from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, lighten, pulse
 from cinema_tuff import monolith, rope
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -56,6 +57,52 @@ def trodden(x: Field, y: Field) -> Field:
     for hx, hy, height, _, _ in HEADS:
         line = np.minimum(line, np.hypot(x - hx, y - hy) - .34 * height)
     return land(x, y) + .035 - .055 * _step(-.35, .55, line + .55 * fractal(x * .8, y * .8, 4, 21))
+
+
+def _over(source: Any, name: str) -> tuple[kit.Shader, Any]:
+    """A copy of a kit material to paint on, and the socket that carries its colour."""
+    s = kit.Shader.__new__(kit.Shader)
+    s.mat = source.copy()
+    s.mat.name = name
+    s.tree = s.mat.node_tree
+    s.bsdf = next(n for n in s.tree.nodes if n.type == "BSDF_PRINCIPLED")
+    return s, s.bsdf.inputs["Base Color"].links[0].from_socket
+
+
+def _shore_sand() -> Any:
+    """Sand as it looks from the air: wind ripples, trampled hollows, a wet edge and the line of weed that the tide left."""
+    s, color = _over(surface("sand"), "Islet sand")
+    place = s.add("TexCoord", out="Object")
+    z = s.add("SeparateXYZ", out="Z", Vector=place)
+    broad, middle = s.noise(.16, 5., place), s.noise(.9, 4., place)
+    color = s.mix(1., color, s.mix(s.span(broad, .34, .66), (.80, .77, .72), (1.10, 1.09, 1.06)), "MULTIPLY")
+    ripples = s.add("TexWave", out="Fac", Vector=place, Scale=.62, Distortion=5., Detail=2., Detail_Scale=.5)
+    calm = s.span(s.noise(.11, 3., place), .42, .60)
+    color = s.mix(1., color, s.mix(s.math("MULTIPLY", ripples, calm), (.90, .89, .87), (1.05, 1.05, 1.05)), "MULTIPLY")
+    pits = s.add("TexVoronoi", out="Distance", use={"feature": "SMOOTH_F1"}, Vector=place, Scale=2.1)
+    trampled = s.span(middle, .50, .66)
+    color = s.mix(s.math("MULTIPLY", s.span(pits, .36, .10), s.math("MULTIPLY", trampled, .30)), color, (.30, .24, .17))
+    # Heights are those of the ground; the sea stands at -1.9.
+    ragged = s.math("ADD", z, s.math("MULTIPLY", s.math("SUBTRACT", s.noise(.35, 4., place), .5), .22))
+    wrack = s.math("MULTIPLY", s.span(ragged, -1.63, -1.58), s.span(ragged, -1.49, -1.54))
+    old = s.math("MULTIPLY", s.span(ragged, -1.36, -1.33), s.span(ragged, -1.27, -1.30))
+    weed = s.math("MULTIPLY", s.math("ADD", wrack, s.math("MULTIPLY", old, .55)), s.span(s.noise(3.2, 5., place, .7), .47, .60), clamp=True)
+    color = s.mix(s.math("MULTIPLY", weed, .85), color, (.095, .068, .038))
+    color = s.mix(s.math("MULTIPLY", s.span(ragged, -1.66, -1.80), .55), color, (.27, .215, .145))
+    tall = s.math("ADD", s.math("MULTIPLY", s.math("MULTIPLY", ripples, calm), .030), s.math("MULTIPLY", s.math("MULTIPLY", pits, trampled), .16))
+    under = s.bsdf.inputs["Normal"].links[0].from_socket
+    return s.shade(Base_Color=color, Normal=s.add("Bump", Strength=.8, Distance=1., Height=tall, Normal=under))
+
+
+def _worn_grass() -> Any:
+    """Lawn with lush hollows, straw where it dries out first, and darker cushions of clover."""
+    s, color = _over(surface("lawn"), "Islet grass")
+    place = s.add("TexCoord", out="Object")
+    color = s.mix(s.span(s.noise(.17, 5., place), .47, .64), color, s.mix(1., color, (1.42, 1.36, .92), "MULTIPLY"))
+    color = s.mix(s.math("MULTIPLY", s.span(s.noise(.24, 4., s.add("VectorMath", use={"operation": "ADD"}, i0=place, i1=(31., 7., 0.))), .52, .64), .75),
+                  color, s.mix(1., color, (.48, .66, .40), "MULTIPLY"))
+    cushions = s.span(s.noise(1.3, 3., place), .56, .66)
+    return s.shade(Base_Color=s.mix(s.math("MULTIPLY", cushions, .6), color, s.mix(1., color, (.50, .72, .42), "MULTIPLY")))
 
 
 def _trail() -> None:
@@ -123,13 +170,13 @@ def visitors() -> Any:
     clothes = ((guide, "rolled", "#d9cba6", "chinos", "#b9a67e", "#6b4a2c", True), (tall, "camp", "#4d6f9c", "chinos", "#a8956c", "#4a2c1a", False),
                (green, "ladyshirt", "#3f7a58", "slacks", "#d6cdb9", "#8a5a34", False), (coral, "blouse", "#c8643f", "slacks", "#3d4c63", "#5a3018", True))
     for who, top, shade, bottom, cloth, leather, tuck in clothes:
-        wardrobe.dress(who, (top, bottom), {top: shade, bottom: cloth}, fabrics={top: "linen", bottom: "linen"}, tuck=tuck)
+        lighten(wardrobe.dress(who, (top, bottom), {top: shade, bottom: cloth}, fabrics={top: "linen", bottom: "linen"}, tuck=tuck))
         wardrobe.shoes(who, "derby" if who in (guide, tall) else "flats", leather)
-    wardrobe.hair(guide, "side_part", "grey", under=.72)
+    wardrobe.hair(guide, "side_part", "grey", under=.72, strands=.4)
     wardrobe.hat(guide, "straw", push=.10)
-    wardrobe.hair(tall, "messy", "sandy", seed=2)
-    wardrobe.hair(green, "curly", "black", seed=4, strands=.5)
-    wardrobe.hair(coral, "bob", "black", seed=6, strands=.5)
+    wardrobe.hair(tall, "messy", "sandy", seed=2, strands=.4)
+    wardrobe.hair(green, "curly", "black", seed=4, strands=.35)
+    wardrobe.hair(coral, "bob", "black", seed=6, strands=.35)
     middle, left, right = (Vector((x - .55 * sin(turn), y - .5, h * .80)) for x, y, h, turn, _ in (HEADS[1], HEADS[0], HEADS[2]))
     walks = {
         "guide": Steps(guide, mark(-2.05, -.62, .62, -.80), mark(-1.95, -.50, .30, .95), begin=3.35, count=3, pace=.50, first="R", ground=floor),
@@ -223,9 +270,9 @@ def abprwund() -> Any:
     lens()
     garden = Garden(seed=23, wind=4.5, heading=.5)
     # Three sheets at almost one height: whichever is highest shows, so their edges wander like real wear.
-    garden.ground((150, 120), height=beach, surface="sand", center=(0, 3), cells=300)
+    garden.ground((150, 120), height=beach, surface=_shore_sand(), center=(0, 3), cells=300)
     garden.ground((60, 46), height=trodden, surface="sandy_soil", center=(0, 3), cells=300)
-    garden.ground((150, 120), height=land, surface="lawn", center=(0, 3), cells=320)
+    garden.ground((150, 120), height=land, surface=_worn_grass(), center=(0, 3), cells=320)
     for index, (x, y, height, turn, detail) in enumerate(HEADS):
         monolith(index, height, at=(x, y, float(land(np.array(x), np.array(y)))), turn=turn, detail=detail)
     _rubble(garden)
@@ -241,6 +288,9 @@ def abprwund() -> Any:
     shore = [(float(x), float(y), 1.25) for x, y in zip(gx[past], gy[past], strict=True)]
     bed = [(-1. + dx, 1. + dy, 1.) for dx in np.arange(-7.8, 7.9, 1.3) for dy in np.arange(-3.8, 3.9, 1.3)]
     garden.meadow((0., 2.5), (62, 46), height=.15, clear=[*clear, *shore, *bed], coarse=True)
+    low = garden.spread((0, 2.5), (54, 38), 210, clear=[*clear, *shore, *bed], patchy=.8, gap=.7)
+    garden.scatter("seagrape", low[::2], size=(.5, 1.3))
+    garden.scatter("fern", low[1::2], size=(.6, 1.2))
     for x, y, h, lean, toward in ((-12.5, 6.5, 9.2, 1.9, 2.6), (-14.8, 9.4, 10.4, 1.2, 2.2), (12.9, 8.2, 9.8, 1.7, .5), (15.2, 4.2, 8.6, 2.1, -.2), (3.6, 13.8, 10.8, .9, 1.2),
                                   (-4.6, 15.2, 9.7, 1.4, 1.9), (-1.6, 16.6, 11.2, .6, .4), (-17.5, -2.5, 8.2, 2.3, 3.3), (18.5, -3.8, 8.9, 2.2, -.5), (9.8, 15.4, 10.1, 1.1, 1.)):
         garden.palm((x, y, float(land(np.array(x), np.array(y)))), height=h, lean=lean, turn=toward, detail="near" if y < 12 else "far")
@@ -252,8 +302,8 @@ def abprwund() -> Any:
     keep = np.array([(x, y) for x, y in fringe[:, :2] if .70 < float(_reach(np.array(x), np.array(y))) < .88])
     garden.scatter("dune", keep, size=(.5, 1.1))
     garden.litter((0, -1.5), (16, 6))
-    garden.island((-330, 760, -1.9), radius=230, peak=88, seed=2)
-    garden.island((420, 1250, -1.9), radius=330, peak=130, seed=5)
+    far_island(garden, (-330, 760, -1.9), radius=230, peak=88, seed=2)
+    far_island(garden, (420, 1250, -1.9), radius=330, peak=130, seed=5)
 
     def depth(x: Field, y: Field) -> Field:
         return np.maximum(.02, -1.9 - land(x, y)) + 9. * _step(1.6, 3.6, _reach(x, y))

@@ -10,6 +10,7 @@ from collections.abc import Callable
 from math import cos, exp, pi, sin
 from typing import Any
 
+import bpy
 from mathutils import Matrix, Vector
 
 Height = Callable[[float, float], float]
@@ -162,6 +163,24 @@ def lighten(clothes: dict[str, Any]) -> None:
         for modifier in garment.obj.modifiers:
             if modifier.type == "SUBSURF":
                 modifier.show_render = False
+
+
+def bounce(who: Any, at: Vector, aim: Vector, power: float, size: tuple[float, float] = (1.6, .9)) -> Any:
+    """Light thrown back by pale ground, for skin and eyes only, so that a face stays readable under a peak. Power in watts."""
+    data: Any = bpy.data.lights.new("Sand bounce", "AREA")
+    data.shape, data.energy, data.color = "RECTANGLE", power, (1., .92, .80)
+    data.size, data.size_y = size
+    lamp: Any = bpy.data.objects.new("Sand bounce", data)
+    scene: Any = bpy.context.scene
+    scene.collection.objects.link(lamp)
+    lamp.location, lamp.rotation_euler = at, (at - aim).to_track_quat("Z", "Y").to_euler()
+    lamp.visible_camera = lamp.visible_glossy = False
+    lit = bpy.data.collections.new(f"{who.label} skin")
+    for part in who.rig.children_recursive:
+        if part.name.startswith((f"{who.label} body", f"{who.label} eyes", "Face hair")) and "weave" not in getattr(part.data, "uv_layers", {}):
+            lit.objects.link(part)
+    lamp.light_linking.receiver_collection = lit
+    return lamp
 
 
 def fit_hands(who: Any) -> None:

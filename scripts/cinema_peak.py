@@ -9,11 +9,12 @@ import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel, pier
+from cinema_distance import AIR, VEIL, far_island
 from cinema_flora import Garden, aerial_trees, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
 from cinema_shore import TROPICAL, open_sea
-from cinema_staging import Mark, bump, drift, ease, idle, pulse
+from cinema_staging import Mark, bump, drift, ease, idle, lighten, pulse
 from cinema_tuff import _normals, _smooth, facets, fbm, noise3, tuff
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
@@ -119,12 +120,19 @@ def crag() -> Any:
     return grid
 
 
+def _along(q: float) -> float:
+    """Place on the orbit. It opens with the low sun at the side of the crag, sets off slowly and is at full speed from .6 on."""
+    u = min(1., q / .6)
+    slow = .36 * (2 * u ** 3 - 3 * u ** 2 + 1) + .6 * (.30 * (u ** 3 - 2 * u * u + u) + 3 * u * u - 2 * u ** 3 + u ** 3 - u * u)
+    return slow if q < .6 else q
+
+
 def magnate() -> Any:
     """He weighs the crown at his chest, lifts it from 3.6 to 9.4 s, and holds it up to the island."""
-    who = people.person("kenji", detail=2, eyes="brown", pupil=.0014)
-    wardrobe.dress(who, "office_tie", {"shirt_tie": {"main": "#e6d9b8", "second": "#7a2320"}, "trousers": "#2c4542"}, tuck=True)
+    who = people.person("kenji", detail=1, eyes="brown", pupil=.0014)
+    lighten(wardrobe.dress(who, "office_tie", {"shirt_tie": {"main": "#e6d9b8", "second": "#7a2320"}, "trousers": "#2c4542"}, tuck=True))
     wardrobe.shoes(who, "lace", "#3a2114")
-    wardrobe.hair(who, "swept", "black", seed=5)
+    wardrobe.hair(who, "swept", "black", seed=5, strands=.45)
     crown = kit.crown(radius=.126)
     crown.rotation_mode = "QUATERNION"
     spot = Mark(0, 0, 0, FACING)
@@ -226,10 +234,10 @@ def abking() -> Any:
     garden.scatter("weed", spots[210:290], size=(.7, 1.5), follow=0.)
     garden.scatter("fern", spots[290:], size=(.25, .5), follow=0.)
     _village(garden, z)
-    garden.jungle((-420, 420), (330, 660), depth=300, height=120, beach=12, veil=2800., seed=2)
-    garden.island((-900, 1500, SEA), radius=420, peak=230, seed=6)
-    garden.island((760, 2100, SEA), radius=560, peak=310, seed=9)
-    garden.island((-1500, -900, SEA), radius=380, peak=160, seed=4)
+    garden.jungle((-420, 420), (330, 660), depth=300, height=120, beach=12, haze=AIR, veil=VEIL, seed=2)
+    far_island(garden, (-900, 1500, SEA), radius=420, peak=230, seed=6)
+    far_island(garden, (760, 2100, SEA), radius=560, peak=310, seed=9)
+    far_island(garden, (-1500, -900, SEA), radius=380, peak=160, seed=4)
     for obj in bpy.context.scene.objects:
         if obj.name.startswith("jungle"):
             obj.location.z += SEA
@@ -243,15 +251,15 @@ def abking() -> Any:
 
     def pose(q: float) -> None:
         t = q * SECONDS
-        glide = ease(-.02, 1.02, q)
-        angle = -5.21 + 4.00 * (.6 * q + .4 * glide)
+        glide, along = ease(-.02, 1.02, q), _along(q)
+        angle = -5.21 + 4.00 * (.6 * along + .4 * ease(-.02, 1.02, along))
         far = 12.4 - 7.3 * ease(-.02, 1.02, q ** .75)
         # A light drone drifts and corrects a little.
         wander = Vector((.05 * sin(t * .9), .05 * sin(t * .7 + 1), .035 * sin(t * 1.1 + 2)))
         at = Vector((far * cos(angle), far * sin(angle), 8.1 - 6.75 * glide)) + wander
         aim(cam, at, (0, 0, .62 + .78 * glide), focus=Vector((0, 0, 1.45)), focal=25.5 + 5.5 * glide, roll=.012 * sin(t * .8))
-        # The iris opens as the drone turns away from the glitter, and closes a little once the sky is in the picture.
-        grade(exposure=.25 + .90 * ease(0., .28, q) - .43 * ease(.52, .78, q) + .10 * ease(.80, .97, q))
+        # The iris closes a little once the sky is in the picture.
+        grade(exposure=1.15 - .43 * ease(.52, .78, q) + .10 * ease(.80, .97, q))
         garden.sway(t)
         sea.pose(t)
         acting(q)
