@@ -631,7 +631,7 @@ def ground(plane: craft.Monoplane, strand: Strand, x: float, y: float, pitch: fl
 
 def beach(seconds: float) -> Pose:
     """A landing on the sand, filmed from a boat's height at the water's edge."""
-    day = daylight()
+    day = daylight(exposure=.6)  # sand and surf fill the picture
     strand = Strand(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
