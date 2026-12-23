@@ -18,6 +18,7 @@ from cinema_fauna import Cow, butterfly, crab
 from cinema_shore import add_haze, distant_sea
 from film_timing import duration
 from mathutils import Matrix, Vector
+from mathutils.bvhtree import BVHTree
 
 Pose = Callable[[float], None]
 RGB = tuple[float, float, float]
@@ -364,6 +365,12 @@ def porch() -> Pose:
     mask = binocular_mask(view)
     hip = Vector((0, -.055, .620))
     hanging = Matrix.Rotation(pi / 2 - .12, 4, "X")
+    # The strap crosses the collar and shoulders this far off the skin, which leaves room for a shirt and waistcoat.
+    skin = BVHTree.FromPolygons([v.co[:] for v in reader.body.data.vertices], [tuple(f.vertices) for f in reader.body.data.polygons])
+    collar = []
+    for x, y, z in ((0, .082, 1.450), (.045, .070, 1.452), (.078, .030, 1.456), (.094, -.030, 1.430), (.096, -.085, 1.375), (.094, -.12, 1.310)):
+        near, normal, _, _ = skin.find_nearest(Vector((x, y, z)))
+        collar.append(near + normal * .020)
 
     def pose(q: float) -> None:
         t = seconds * q
@@ -380,7 +387,7 @@ def porch() -> Pose:
         reader.place(seat @ hip, 0., lean=-.17 - angle)
         reader.spine(bend=.13 - .05 * glance)
         for side, x in (("L", 1), ("R", -1)):
-            reader.foot(side, (base[0] + x * .115, base[1] - .60, .0), x * .12, pitch=max(0., .10 - angle), knee=(base[0] + x * .17, base[1] - 2., .9))
+            reader.foot(side, (base[0] + x * .115, base[1] - .47, .0), x * .12, knee=(base[0] + x * .17, base[1] - 2., .9))
         reader.breathe(t)
         # The book tips flat as it sinks from reading height to the lap.
         slope = .92 - .74 * lower + .02 * sin(t * 1.4) * (1 - lower)
@@ -398,8 +405,8 @@ def porch() -> Pose:
                     smile=.20 + .50 * glance, squint=.12 + .25 * glance, brow_up=.35 * pulse(.43, .47, .53, .60, q))
         for side, x in (("L", -1), ("R", 1)):
             # Fingers support the cover from below and the thumb lies over the margin.
-            wrist = held @ Vector((x * .192, -.082, -.030))
-            reader.arm(side, wrist, palm=turn @ Vector((-x * .35, 0, 1)), fingers=turn @ Vector((-x * .80, .62, -.02)), elbow=seat @ Vector((-x * .42, .10, .60)))
+            wrist = held @ Vector((x * .194, -.082, -.040 - .012 * lower))
+            reader.arm(side, wrist, palm=turn @ Vector((-x * .22, 0, 1)), fingers=turn @ Vector((-x * .80, .62, -.04 - .05 * lower)), elbow=seat @ Vector((-x * .42, .10, .60)))
             reader.hand(side, "flat", .75)
         turning = pulse(.245, .285, .345, .385, q)
         nip = held @ (corner + Vector((.012, -.020, .012)))
@@ -407,7 +414,7 @@ def porch() -> Pose:
         reader.hand("R", "pinch", turning)
         reader.update()
 
-        chest = reader.matrix("spine01") @ Matrix.Translation((0, -.205 - .01 * lower, 1.115)) @ hanging
+        chest = reader.matrix("spine01") @ Matrix.Translation((0, -.200, 1.205)) @ hanging
         eyes = (reader.head["eye.L"] + reader.head["eye.R"]) / 2
         raised = reader.matrix("head") @ Matrix.Translation(eyes + Vector((0, -.124, -.004)))
         where = between(chest, raised, lift)
@@ -418,12 +425,14 @@ def porch() -> Pose:
                 reader.grip(side, where @ Vector((x * .066, -.052, -.004)), frame @ Vector((0, 1, -.12)), .031, palm=frame @ Vector((-x, 0, .35)),
                             elbow=seat @ Vector((x * .50, -.20, .30)), blend=fetch, close=fetch)
             reader.update()
-        nape = [reader.matrix("neck01") @ Vector(p) for p in ((.045, .070, 1.455), (.078, .030, 1.462), (.092, -.045, 1.430), (.088, -.105, 1.36))]
-        lugs = [where @ Vector((x * .098, .020, .008)) for x in (1, -1)]
-        other = [reader.matrix("neck01") @ Vector((-p[0], p[1], p[2])) for p in ((.045, .070, 1.455), (.078, .030, 1.462), (.092, -.045, 1.430), (.088, -.105, 1.36))]
-        low = Vector((0, -.030, -.075 * lift))
-        ends = [a.lerp(b, .5) + low for a, b in ((nape[-1], lugs[0]), (other[-1], lugs[1]))]
-        strap.through([lugs[0], ends[0], *reversed(nape), reader.matrix("neck01") @ Vector((0, .082, 1.452)), *other, ends[1], lugs[1]])
+        upper, lower_chest = reader.matrix("neck01"), reader.matrix("spine01")
+        sides = []
+        for x in (1, -1):
+            lug = where @ Vector((x * .098, .020, .008))
+            worn = [(upper if i < 3 else lower_chest) @ Vector((x * p.x, p.y, p.z)) for i, p in enumerate(collar[1:])]
+            middle = worn[-1].lerp(lug, .5) + Vector((0, -.030 * lift, -.075 * lift))
+            sides.append([lug, middle, *reversed(worn)])
+        strap.through([*sides[0], upper @ collar[0], *reversed(sides[1])])
         push = ease(.02, .70, q)
         eye = (-1.92 + 1.12 * push, -3.15 + 2.42 * push, 1.58 - .10 * push)
         view.aim(eye, (.10 + .03 * push, 1.50, 1.0 + .13 * push), (.08, 1.35, 1.1), q, seconds)
@@ -590,8 +599,8 @@ def lagoon() -> Pose:
     garden = flora.Garden(seed=12, wind=3.4, heading=2.6)
     garden.ground((160, 160), beach_height, "sand", cells=300, focus=2.6)
     seat = Vector((0, .0, float(beach_height(0., 0.))))
-    trunk = (.05, .52, float(beach_height(.05, .52)) - .04)
-    garden.palm(trunk, 8.5, lean=2.1, turn=1.0, seed=5)
+    trunk = (-.03, .43, float(beach_height(-.03, .43)) - .04)
+    garden.palm(trunk, 8.5, lean=1.9, turn=1.25, seed=5)
     garden.palm((1.75, 2.1, .05), 9.2, lean=1.4, turn=.2, seed=8)
     garden.palm((-4.4, 5.4, 0.), 7.6, lean=1.9, turn=2.4, seed=11)
     garden.palms(garden.spread((9, 8), (8, 5), 5), (7., 10.))
@@ -627,7 +636,7 @@ def lagoon() -> Pose:
         tap = pulse(.55, .60, .92, .99, q) * max(0., sin(t * 2 * pi / 1.48))
         napper.reset()
         hip = Vector((0, .075, sand(0., .075) + .088))
-        napper.place(hip, 0., lean=-.36 + .05 * wake)
+        napper.place(hip, 0., lean=-.50 + .05 * wake)
         napper.spine(bend=.14 - .04 * wake + .008 * sin(t * 1.7), side=-.03 * listen)
         napper.foot("L", (.15, -.695, sand(.15, -.695) + .004), .22, pitch=-1.02 + .07 * tap, knee=(.24, -.3, 1.4))
         napper.foot("R", (-.17, -.40, sand(-.17, -.40)), -.16, pitch=-.24 * tap, knee=(-.26, -.35, 1.6))
@@ -691,13 +700,13 @@ def lagoon() -> Pose:
             come = .10 * pulse(.12, .16, 2., 3., q) + (.62 + .02 * i) * ease(.275 + .012 * i, .435 + .010 * i, q)
 
             def track(distance: float, side: int = side, start: float = start) -> tuple[Vector, float]:
-                return Vector((side * (start - distance), -.98 + .10 * side + .05 * sin(distance * 5), 0)), -pi / 2 + side * .25
+                return Vector((side * (start - distance), -.56 + .06 * side + .04 * sin(distance * 5), 0)), -pi / 2 + side * .25
             beat = max(0., sin(t * 2 * pi / 1.48 + i * pi))
             creature.scuttle(track, come - .55 * off + sway, ground=sand, seconds=t + i * .7,
                              raised=(cheer * (.35 + .65 * beat), cheer * (1. - .65 * beat)), open_=(.2 + .6 * cheer * beat, .2 + .6 * cheer * (1 - beat)))
         push = ease(.02, .62, q)
         spot = seat + Vector((-.35 + .15 * push, -(3.75 - .45 * push), 0))
-        view.aim((spot.x, spot.y, seat.z + 1.32 - .22 * push), (seat.x + .06, seat.y - .1, seat.z + .50 + .02 * push), seat + Vector((0, -.05, .6)), q, seconds)
+        view.aim((spot.x, spot.y, seat.z + 1.32 - .22 * push), (seat.x + .06, seat.y - .1, seat.z + .43 + .02 * push), seat + Vector((0, -.05, .6)), q, seconds)
         sea.pose(t)
 
     return pose
