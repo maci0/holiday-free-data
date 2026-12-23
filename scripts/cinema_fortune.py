@@ -166,7 +166,6 @@ def swimmer(q: float) -> Vector:
 def abgeld() -> Pose:
     seconds = duration("abgeld")
     look.sky("trade", azimuth=radians(248))
-    look.grade(-.35)
     cam: Any = look.camera(24, 5.6)
     place(pool(WIDTH, LENGTH, 1.6, seed=5, deck=5., steps=False))
     board, hoard = Board(), Hoard()
@@ -279,6 +278,8 @@ def abgeld() -> Pose:
         drift = look.shake(q, seconds, 1.2)
         look.aim(cam, eye+drift, target-drift*.4, focus=Vector((body.x, LANE, body.z)) if q > .40 else Vector((8.15-5.2*ease(.08, .40, q), LANE, 1.2)),
                  focal=24+3*widen-1.*crane)
+        # The coins swallow light that the pale deck gives back.
+        look.grade(-.28+.40*track-.10*crane)
         board.pose(bend(q))
         act(q)
         hoard.pose(q, now)
