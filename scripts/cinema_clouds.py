@@ -88,7 +88,7 @@ def _shade(density: Array, voxel: float, sun: Vector) -> tuple[Array, Array]:
 def _shape(size: tuple[float, float, float], voxel: float, seed: int, ragged: float, body: float = 1.) -> Array:
     """Density 0..1 of a heap of rounded towers on a flat base. body widens the towers until they merge."""
     rng = np.random.default_rng((seed, 41))
-    shape = tuple(int(s / voxel) // 2 * 2 for s in size)
+    shape = (int(size[0] / voxel) // 2 * 2, int(size[1] / voxel) // 2 * 2, int(size[2] / voxel) // 2 * 2)
     x, y, z = np.meshgrid(*((np.arange(n) + .5) * voxel for n in shape), indexing="ij", sparse=True)
     x, y = x - size[0] / 2, y - size[1] / 2
     half = np.array((size[0] * .36, size[1] * .36, size[2] * .72))

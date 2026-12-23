@@ -82,7 +82,7 @@ class Aviator:
     def __init__(self, plane: craft.Monoplane, *, near: bool = True, glasses: bool = False) -> None:
         self.plane = plane
         self.body = people.person("pilot", eyes="hazel", brow="bushy", detail=2 if near else 1)
-        khaki = {"main": "#a08d68", "second": "#a08d68", "metal": "#a9a08a", "leather": "#4a2c1a"}
+        khaki: dict[str, str | tuple[float, float, float]] = {"main": "#a08d68", "second": "#a08d68", "metal": "#a9a08a", "leather": "#4a2c1a"}
         clothes = wardrobe.dress(self.body, ("shirtfront", "trousers", "flying"), {"trousers": khaki}, fabrics={"trousers": "twill"},
                                  cheap=not near)
         self._trim(clothes["shirtfront"].obj)

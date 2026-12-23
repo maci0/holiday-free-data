@@ -321,7 +321,7 @@ class Island:
         turn = np.zeros((count, 3))
         turn[:, 2] = self.rng.uniform(0, 2 * pi, count)
         lean = self.rng.normal(0, .035, (count, 3)) * (1, 1, 0)
-        flora._set(mesh, "kind", self.rng.integers(0, len(meshes), count), "INT")
+        flora._set(mesh, "kind", self.rng.integers(0, len(meshes), count).astype(float), "INT")
         flora._set(mesh, "turn", turn)
         flora._set(mesh, "lean", lean)
         flora._set(mesh, "size", size[:, None] * self.rng.uniform(.88, 1.12, (count, 3)))
