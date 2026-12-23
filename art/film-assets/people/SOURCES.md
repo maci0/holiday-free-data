@@ -14,8 +14,13 @@ unpacked sources below. The bake reads data files only and contains no source fr
 | `skin_*`, `relief_*` for young, middleage and old | MakeHuman system assets skins | MakeHuman team | https://static.makehumancommunity.org/assets/assetpacks/makehuman_system_assets.html | CC0 |
 | `*_onlytheghosts_middle_aged_eurasian_female` | Skins 01 | OnlyTheGhosts | https://static.makehumancommunity.org/assets/assetpacks/skins01.html | CC0 |
 | `*_onlytheghosts_old_eurasian_male`, `*_toigo_light_skin_male_freckles` | Skins 02 | OnlyTheGhosts, MargaretToigo | https://static.makehumancommunity.org/assets/assetpacks/skins02.html | CC0 |
+| `props.blend` barrel | Barrel 03 | Serhii Khromov | https://polyhaven.com/a/barrel_03 | CC0 |
+| `props.blend` cement bag | Cement Bag | PierreB3D | https://polyhaven.com/a/cement_bag | CC0 |
+| `props.blend` toolbox | Metal Toolbox | Mateusz Sadek | https://polyhaven.com/a/metal_toolbox | CC0 |
+| `props.blend` trowel | Trowel 01 | Satyaki Mandal | https://polyhaven.com/a/trowel_01 | CC0 |
+| `props.blend` ladder | Wooden Ladder 02 | JN_3DPRINTINGNERD | https://polyhaven.com/a/wooden_ladder_02 | CC0 |
 
-Areas that clothes always cover are painted over with the surrounding skin. `relief_*` is the fine detail of the matching skin image, used as a height map. The people are invented mixes of the
+`props.blend` holds the 1K glTF downloads with their textures packed as WebP. Areas that clothes always cover are painted over with the surrounding skin. `relief_*` is the fine detail of the matching skin image, used as a height map. The people are invented mixes of the
 source shapes and depict nobody.
 
 ## Licence check of the files themselves, 2026-12-23
@@ -28,3 +33,4 @@ source shapes and depict nobody.
 - Skins 01, Skins 02 and Hands 01: the files used carry no licence text. The authors' entries on the pack pages say CC0.
 - Rejected: `callharvey3d_midtoned_female` from Skins 01. Its page says CC0, its `.mhmat` says AGPLv3. It was committed in
   9a0fa5d1 and removed again; `young_caucasian_female2` from the system assets replaces it.
+- Poly Haven props: no licence text in the files. Poly Haven releases all its assets as CC0, see https://polyhaven.com/license.

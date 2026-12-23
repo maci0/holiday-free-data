@@ -83,8 +83,7 @@ def seabird() -> Pose:
     sea = open_sea(5.2, -pi/2-.38, swell=1.1, swell_period=8.5, swell_heading=-pi/2+.3, water=OCEAN, seed=5,
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     bird = gull()
-    view_settings = _scene().view_settings
-    view_settings.exposure, view_settings.look = -1.2, "AgX - High Contrast"
+    grade(exposure=-1.2)
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
     budget(shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
@@ -813,8 +812,6 @@ def piranhas() -> Pose:
 
 
 def setup(name: str) -> Pose:
-    scene = _scene()
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
+    grade()
     lens()
     return {"seabird": seabird, "haitauch": haitauch, "piranhas": piranhas, "ratten": ratten}[name]()

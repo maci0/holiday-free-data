@@ -178,7 +178,7 @@ def _band(radius: Array, centre: Array, level: Array, aim: Array, angle: Array, 
     spot = count // 4
     u, v = np.meshgrid(np.linspace(-1, 1, 15), np.linspace(-1, 1, 7))
     where = angle[spot] + u.ravel() * .30
-    ring = np.interp(where, angle, radius) + .0045 + .0040 * np.exp(.8 * np.log(np.maximum(np.abs(np.sin(u.ravel() * pi)), 1e-6))) * (1 - v.ravel()**4)
+    ring = np.interp(where, angle, radius) + .0045 + .0040 * np.exp(.8 * np.log(np.maximum(np.abs(np.sin(u.ravel() * pi)), 1e-6))) * (1 - (v.ravel()**2)**2)
     bow = centre + np.stack((np.sin(where) * ring, -np.cos(where) * ring,
                              np.interp(where, angle, level) + .003 + wide * (.5 + .46 * v.ravel() * (.72 + .28 * np.abs(u.ravel())))), 1)
     faces = np.concatenate((faces, _grid(15, 7, False) + len(points)))
