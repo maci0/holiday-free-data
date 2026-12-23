@@ -256,6 +256,21 @@ def jacket_front() -> None:
         assert out < 20, f"{out} points of the trousers show through the jacket at {phase} of the stride"
 
 
+def cheap_layers() -> None:
+    """Shorts stay under the shirt of a background figure as well."""
+    person = people.person("bruno", far=True)
+    clothes = wardrobe.dress(person, ["camp", "shorts"], cheap=True)
+    shirt, shorts = clothes["camp"], clothes["shorts"]
+    pose(person, "stand")
+    tree = BVHTree.FromPolygons(_posed(shirt.obj).tolist(), shirt.tri[:shirt.shell].tolist())
+    out = 0
+    for point in _posed(shorts.obj)[~_covered(shorts.obj)]:
+        spot, normal, _, distance = tree.find_nearest(Vector(point))
+        height = (Vector(point) - spot).dot(normal)
+        out += .0005 < height < .03 and distance**2 - height**2 < .003**2
+    assert out < 20, f"{out} points of the shorts show through a cheap shirt"
+
+
 def skirt_seated() -> None:
     """Between the knees of someone who sits in a skirt one sees a dark slip, not into the blouse."""
     person = people.person("ruth")
@@ -295,6 +310,7 @@ def main() -> None:
     tuck_and_hem()
     layers()
     jacket_front()
+    cheap_layers()
     skirt_seated()
     coat_covers()
     arms_stay()
