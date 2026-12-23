@@ -1,0 +1,306 @@
+/* The Earth, its air and the stars seen from low orbit, evaluated for one view direction.
+   Lengths are kilometres. The observer sits on +Z above the planet's centre and faces +Y.
+   A white surface facing the sun has a radiance of one before the air dims it. */
+
+#define EARTH 6371.0
+#define TOP 6471.0
+#define RAYLEIGH color(5.802e-3, 13.558e-3, 33.1e-3)
+#define MIE 3.996e-3
+#define MIE_LOSS 4.44e-3
+#define OZONE color(0.650e-3, 1.881e-3, 0.085e-3)
+#define BRIGHT 58
+#define TOWNS 26
+
+/* Relative optical depth towards zenith cosine c from h scale heights up on a sphere of X scale heights. */
+float chapman(float X, float h, float c)
+{
+    float k = sqrt(X + h);
+    if (c >= 0)
+        return k / (k * c + 1) * exp(-h);
+    float x0 = sqrt(max(0, 1 - c * c)) * (X + h);
+    return 2 * sqrt(x0) * exp(min(X - x0, 60)) - k / (1 - k * c) * exp(-h);
+}
+
+/* Path through the ozone layer, modelled as a shell 15 km thick at 25 km. */
+float ozone_path(float r, float c)
+{
+    float shell = EARTH + 25;
+    float low = r * sqrt(max(0, 1 - c * c));
+    float once = 15 * shell / sqrt(max(shell * shell - low * low, 40000));
+    if (r < shell)
+        return once;
+    return (c < 0 && low < shell) ? 2 * once : 0;
+}
+
+color sun_depth(float r, float c)
+{
+    float h = max(r - EARTH, 0);
+    return RAYLEIGH * 8.0 * chapman(EARTH / 8.0, h / 8.0, c)
+        + color(MIE_LOSS * 1.2 * chapman(EARTH / 1.2, h / 1.2, c)) + OZONE * ozone_path(r, c);
+}
+
+/* Share of the sun's disc above the solid horizon. */
+float daylight(float r, float c)
+{
+    if (c >= 0)
+        return 1;
+    float low = r * sqrt(max(0, 1 - c * c));
+    float blur = max(1, -r * c * 0.0047);
+    return smoothstep(EARTH - blur, EARTH + blur, low);
+}
+
+color relief_map(string file, float lat, float lon)
+{
+    /* Cycles draws black past the edges whatever wrap it is asked for, so the picture is mirrored here, a little
+       inside them. It also counts v from the bottom row, where other OSL renderers count from the top. */
+    float u = 0.003 + 0.994 * (1 - abs(mod((lon + 84) / 20, 2) - 1));
+    float v = 0.003 + 0.994 * (1 - abs(mod((lat - 10) / 28, 2) - 1));
+#ifdef ROWS_FROM_TOP
+    v = 1 - v;
+#endif
+    return pow(texture(file, u, v, "interp", "linear"), 2.2);
+}
+
+/* Cloud tops in kilometres above the sea, read from their whiteness. */
+float cloud_top(string file, float lat, float lon)
+{
+    color c = relief_map(file, lat, lon);
+    float w = min(c[0], min(c[1], c[2]));
+    return 0.6 * smoothstep(0.06, 0.25, w) + 6.0 * smoothstep(0.20, 0.95, w);
+}
+
+color town_lights(float lat, float lon)
+{
+    float town[104] = {
+        25.77, -80.19, 1.00, 38, 26.12, -80.15, .75, 26, 26.71, -80.06, .5, 20, 27.95, -82.46, .8, 34,
+        28.54, -81.38, .8, 34, 30.33, -81.66, .5, 24, 24.56, -81.78, .16, 5, 23.13, -82.38, .55, 17,
+        23.05, -81.57, .16, 7, 22.40, -79.97, .14, 6, 21.38, -77.92, .16, 7, 20.02, -75.83, .24, 9,
+        20.88, -76.26, .15, 7, 25.05, -77.35, .30, 9, 26.53, -78.70, .15, 7, 17.99, -76.79, .40, 13,
+        18.47, -77.92, .18, 7, 18.54, -72.34, .22, 12, 19.76, -72.20, .10, 5, 18.49, -69.93, .72, 21,
+        19.45, -70.70, .38, 13, 18.42, -68.97, .15, 7, 18.45, -66.07, .80, 24, 18.01, -66.61, .34, 13,
+        12.11, -68.93, .30, 9, 10.64, -71.61, .60, 23};
+    float scale = 111.2, squeeze = cos(radians(lat)), glow = 0;
+    for (int i = 0; i < TOWNS; i++) {
+        float dy = (lat - town[4 * i]) * scale, dx = (lon - town[4 * i + 1]) * scale * squeeze;
+        float d2 = dx * dx + dy * dy, size = town[4 * i + 3];
+        if (d2 < 9 * size * size)
+            glow += town[4 * i + 2] * (exp(-d2 / (0.10 * size * size)) + 0.30 * exp(-d2 / (0.6 * size * size)));
+    }
+    if (glow <= 0)
+        return color(0);
+    point at = point(lat * scale, lon * scale * squeeze, 0);
+    float streets = pow(noise("uperlin", at / 1.7), 2) * 2.4 + 1.6 * pow(noise("uperlin", at / 5.1), 3);
+    float speck = pow((float)cellnoise(at / 1.1), 5) * 3;
+    return glow * (0.25 + streets) * (0.35 + speck) * mix(color(1, .50, .16), color(1, .84, .62), (float)cellnoise(at / 9));
+}
+
+/* Colour of a star from its B-V index through Ballesteros' temperature formula. */
+color star_colour(float bv)
+{
+    float t = 4600 * (1 / (0.92 * bv + 1.7) + 1 / (0.92 * bv + 0.62));
+    color c = blackbody(t);
+    return c / max(luminance(c), 1e-9);
+}
+
+/* Lens image of a point source: a diffraction core one pixel wide and faint scattered wings. */
+float spread(float away, float core)
+{
+    float a = away / core;
+    return exp(-0.5 * a * a) + 0.0035 / pow(1 + a * a / 9, 1.6);
+}
+
+color star_field(vector d, float core)
+{
+    /* Right ascension in hours, declination in degrees, visual magnitude, B-V. */
+    float star[232] = {
+        6.752, -16.72, -1.46, 0.00, 6.399, -52.70, -0.74, 0.15, 14.261, 19.18, -0.05, 1.23,
+        14.660, -60.83, -0.27, 0.71, 18.616, 38.78, 0.03, 0.00, 5.278, 46.00, 0.08, 0.80,
+        5.242, -8.20, 0.13, -0.03, 7.655, 5.22, 0.34, 0.42, 1.629, -57.24, 0.46, -0.16,
+        5.919, 7.41, 0.50, 1.85, 14.064, -60.37, 0.61, -0.23, 19.846, 8.87, 0.77, 0.22,
+        12.443, -63.10, 0.77, -0.24, 4.599, 16.51, 0.85, 1.54, 16.490, -26.43, 1.09, 1.83,
+        13.420, -11.16, 0.97, -0.23, 7.755, 28.03, 1.14, 1.00, 22.961, -29.62, 1.16, 0.09,
+        20.690, 45.28, 1.25, 0.09, 12.795, -59.69, 1.25, -0.23, 10.139, 11.97, 1.35, -0.11,
+        6.977, -28.97, 1.50, -0.21, 7.577, 31.89, 1.58, 0.03, 12.519, -57.11, 1.63, 1.59,
+        17.560, -37.10, 1.63, -0.22, 5.419, 6.35, 1.64, -0.22, 5.438, 28.61, 1.65, -0.13,
+        9.220, -69.72, 1.68, 0.00, 5.604, -1.20, 1.69, -0.18, 22.137, -46.96, 1.74, -0.13,
+        5.679, -1.94, 1.77, -0.21, 12.900, 55.96, 1.77, -0.02, 11.062, 61.75, 1.79, 1.07,
+        3.405, 49.86, 1.79, 0.48, 7.140, -26.39, 1.84, 0.68, 18.403, -34.38, 1.85, -0.03,
+        13.792, 49.31, 1.86, -0.19, 5.992, 44.95, 1.90, 0.03, 6.629, 16.40, 1.92, 0.00,
+        6.378, -17.96, 1.98, -0.23, 9.460, -8.66, 1.98, 1.44, 2.530, 89.26, 2.02, 0.60,
+        2.120, 23.46, 2.00, 1.15, 0.726, -17.99, 2.02, 1.02, 5.796, -9.67, 2.06, -0.17,
+        13.399, 54.93, 2.04, 0.02, 5.533, -0.30, 2.23, -0.22, 11.031, 56.38, 2.37, -0.02,
+        11.897, 53.69, 2.44, 0.00, 12.257, 57.03, 3.31, 0.08, 11.818, 14.57, 2.11, 0.09,
+        10.333, 19.84, 2.28, 1.15, 3.136, 40.96, 2.12, -0.05, 0.675, 56.54, 2.23, 1.17,
+        0.153, 59.15, 2.27, 0.34, 0.945, 60.72, 2.47, -0.15, 1.430, 60.24, 2.68, 0.13,
+        3.791, 24.11, 2.87, -0.09};
+    color total = 0;
+    for (int i = 0; i < BRIGHT; i++) {
+        float ra = radians(star[4 * i] * 15), dec = radians(star[4 * i + 1]);
+        float away = length(d - vector(cos(dec) * cos(ra), cos(dec) * sin(ra), sin(dec)));
+        if (away < 0.05)
+            total += star_colour(star[4 * i + 3]) * pow(10, -0.4 * star[4 * i + 2]) * spread(away, core);
+    }
+    /* The galactic pole lies at 12.857 h, +27.13 degrees; the centre at 17.76 h, -28.94 degrees. */
+    float pole = dot(d, vector(-0.8677, -0.1981, 0.4560)), centre = dot(d, vector(-0.0548, -0.8734, -0.4839));
+    float band = exp(-pole * pole / 0.018), bulge = 0.35 + 0.65 * smoothstep(-0.3, 1, centre);
+    /* Fainter stars fall in one-degree cells on a cube; counts grow by 10^0.51 per magnitude. */
+    vector a = fabs(d);
+    float m = max(a[0], max(a[1], a[2]));
+    int face = (m == a[0]) ? (d[0] > 0 ? 0 : 1) : (m == a[1]) ? (d[1] > 0 ? 2 : 3) : (d[2] > 0 ? 4 : 5);
+    float u = (face < 2) ? d[1] / m : d[0] / m, v = (face < 4) ? d[2] / m : d[1] / m;
+    for (int layer = 0; layer < 3; layer++) {
+        float cells = 61 + 23 * layer;
+        float s = atan(u) * cells / M_PI_4, t = atan(v) * cells / M_PI_4;
+        point key = point(floor(s) + 0.5, floor(t) + 0.5, face * 7 + 31 * layer + 0.5);
+        color pick = cellnoise(key), more = cellnoise(key + vector(191, 77, 13));
+        float x = tan((floor(s) + 0.08 + 0.84 * pick[0]) * M_PI_4 / cells);
+        float y = tan((floor(t) + 0.08 + 0.84 * pick[1]) * M_PI_4 / cells);
+        float side = (face == 0 || face == 2 || face == 4) ? 1 : -1;
+        vector at = (face < 2) ? vector(side, x, y) : (face < 4) ? vector(x, side, y) : vector(x, y, side);
+        if (more[1] < 0.38 + 0.62 * band * bulge) {
+            float mag = 8.2 + log10(max(pick[2], 1e-5)) / 0.51;
+            float bv = (more[0] < 0.55) ? -0.2 + 1.1 * more[0] : 0.4 + 1.5 * (more[0] - 0.55) / 0.45;
+            total += star_colour(bv) * pow(10, -0.4 * mag) * spread(length(d - normalize(at)), core);
+        }
+    }
+    float dust = smoothstep(0.42, 0.62, (float)noise("uperlin", point(d) * 7) * 0.65 + 0.35 * (float)noise("uperlin", point(d) * 19));
+    float lane = 1 - 0.75 * dust * exp(-pole * pole / 0.004);
+    total += color(1, .86, .72) * 0.0015 * band * bulge * lane * (0.6 + 0.8 * (float)noise("uperlin", point(d) * 31));
+    return total;
+}
+
+shader orbital_sky(
+    vector Direction = vector(0, 1, 0),
+    string Map = "",
+    vector Sun = vector(0, 0, 1),
+    float Altitude = 300,
+    float Latitude = 13.5,
+    float Longitude = -74.5,
+    float Heading = 0,
+    float Sidereal = 0,
+    float Moonlight = 0,
+    float Towns = 0,
+    float Airglow = 0,
+    float Stars = 0,
+    float Star_Core = 0.0003,
+    float Disc = 200,
+    output color Color = 0)
+{
+    vector d = normalize(Direction), sun = normalize(Sun);
+    int seen = raytype("camera");
+    float home = EARTH + Altitude, b = home * d[2], low2 = home * home - b * b;
+    color light = 0, through = 1;
+    int ground = b < 0 && low2 < EARTH * EARTH;
+
+    float lat0 = radians(Latitude), h0 = radians(Heading);
+    vector up = vector(cos(lat0), 0, sin(lat0)), north = vector(-sin(lat0), 0, cos(lat0)), east = vector(0, 1, 0);
+    vector ahead = north * cos(h0) + east * sin(h0), right = east * cos(h0) - north * sin(h0);
+
+    float t1 = 0;
+    if (b < 0 && low2 < TOP * TOP) {
+        float middle = -b, reach = sqrt(TOP * TOP - low2);
+        t1 = middle - sqrt(max(0, EARTH * EARTH - low2));
+        float t0 = max(middle - reach, 0);
+        float facing = dot(d, sun);
+        float rayleigh = 3 / (16 * M_PI) * (1 + facing * facing);
+        float g = 0.80;
+        float mie = 3 / (8 * M_PI) * (1 - g * g) * (1 + facing * facing)
+            / ((2 + g * g) * pow(1 + g * g - 2 * g * facing, 1.5));
+        color depth = 0;
+        int steps = seen ? 32 : 14;
+        for (int i = 0; i < steps; i++) {
+            float t, dt;
+            if (ground) {
+                float s = 1 - (i + 0.5) / steps;
+                t = t1 - (t1 - t0) * s * s;
+                dt = (t1 - t0) * 2 * s / steps;
+            } else {
+                float s = -1 + (2 * i + 1.0) / steps;
+                t = middle + reach * s * fabs(s);
+                dt = reach * 4 * fabs(s) / steps;
+            }
+            vector p = vector(0, 0, home) + d * t;
+            float r = length(p), h = max(r - EARTH, 0), c = dot(p, sun) / r;
+            float air = exp(-h / 8), haze = exp(-h / 1.2);
+            color loss = (RAYLEIGH * air + color(MIE_LOSS * haze) + OZONE * max(0, 1 - fabs(h - 25) / 15)) * dt;
+            color view = exp(-(depth + 0.5 * loss));
+            color far = sun_depth(r, c);
+            color direct = exp(-far) * daylight(r, c);
+            /* Light scattered more than once arrives softened from the whole sky. */
+            color again = 0.055 * exp(-0.30 * far) * smoothstep(-0.32, 0.05, c + 0.018 * h / 8);
+            light += view * dt * M_PI * (RAYLEIGH * air * (direct * rayleigh + again)
+                + MIE * haze * (direct * mie + again));
+            depth += loss;
+        }
+        through = exp(-depth);
+    }
+
+    if (ground) {
+        vector n = normalize(vector(0, 0, home) + d * t1);
+        vector e = n[0] * right + n[1] * ahead + n[2] * up;
+        float lat = degrees(asin(clamp(e[2], -1, 1))), lon = Longitude + degrees(atan2(e[1], e[0]));
+        float squeeze = max(cos(radians(lat)), 0.2), scale = 111.2, c = dot(n, sun);
+        color base = relief_map(Map, lat, lon);
+        float white = smoothstep(0.10, 0.45, min(base[0], min(base[1], base[2])));
+        /* Slope and shadow of the cloud tops, in the local east and north directions. */
+        vector ln = normalize(vector(0, 0, 1) - e * e[2]), le = cross(ln, e);
+        vector s = sun[0] * right + sun[1] * ahead + sun[2] * up;
+        float se = dot(s, le), sn = dot(s, ln), flat = max(sqrt(se * se + sn * sn), 1e-3), shade = 1, bright = max(c, 0);
+        if (seen && c > -0.06) {
+            float step = 1.1, top = cloud_top(Map, lat, lon);
+            float gx = (cloud_top(Map, lat, lon + step / (scale * squeeze)) - cloud_top(Map, lat, lon - step / (scale * squeeze)));
+            float gy = (cloud_top(Map, lat + step / scale, lon) - cloud_top(Map, lat - step / scale, lon));
+            vector slope = normalize(vector(-gx / (2 * step), -gy / (2 * step), 1));
+            bright = max(0, slope[0] * se + slope[1] * sn + slope[2] * c);
+            float climb = max(c, 0.012) / flat;
+            for (int i = 1; i <= 9; i++) {
+                float run = 0.9 * i * i;
+                float over = cloud_top(Map, lat + sn / flat * run / scale, lon + se / flat * run / (scale * squeeze));
+                shade = min(shade, 1 - smoothstep(0.0, 1.2, over - top - run * climb));
+            }
+        }
+        color warm = exp(-sun_depth(EARTH + 0.2 + 3 * white, c)) * daylight(EARTH + 2 + 4 * white, c);
+        color sky = color(0.10, 0.17, 0.30) * smoothstep(-0.10, 0.35, c);
+        /* Wind-roughened sea after Cox and Munk, for a breeze of six metres per second. */
+        float sea = (1 - white) * smoothstep(0.9, 1.5, base[2] / max(base[0], 1e-4));
+        vector half = normalize(sun - d);
+        float tilt = max(dot(half, n), 0.05), rough = 0.034;
+        float slopes = exp(-(1 / (tilt * tilt) - 1) / rough) / (M_PI * rough);
+        float mirror = 0.02 + 0.98 * pow(1 - clamp(dot(half, sun), 0, 1), 5);
+        float glint = sea * mirror * slopes * M_PI / (4 * max(-dot(d, n), 0.06) * pow(tilt, 4)) * step(0, c);
+        color floor = base * (warm * (bright * shade + 0.10 * white * smoothstep(-0.02, 0.2, c)) + sky)
+            + warm * min(glint, 6);
+        floor += base * color(.55, .72, 1) * Moonlight * (0.4 + 0.6 * white);
+        if (Towns > 0)
+            floor += town_lights(lat, lon) * Towns * (1 - 0.85 * white);
+        light += through * floor;
+    }
+
+    if (seen) {
+        if (Airglow > 0 && b < 0) {
+            /* Oxygen emits green light in a layer about eight kilometres deep near 95 km. The line of sight
+               crosses it once above the ground and twice past the limb, where the air dims the far crossing. */
+            float path = 0;
+            for (int k = 1; k < 4; k++) {
+                float outer = EARTH + 95 + 2.6 * k, inner = EARTH + 95 - 2.6 * k;
+                path += (sqrt(max(0, outer * outer - low2)) - sqrt(max(0, inner * inner - low2))) / (1.95 * k);
+            }
+            light += Airglow * path * 0.01 * color(.20, .62, .16) * (ground ? through : 1 + through);
+        }
+        if (!ground) {
+            if (Stars > 0) {
+                float turn = radians(Sidereal * 15);
+                vector local = d[0] * right + d[1] * ahead + d[2] * up;
+                vector sky = vector(local[0] * cos(turn) - local[1] * sin(turn),
+                    local[0] * sin(turn) + local[1] * cos(turn), local[2]);
+                light += through * Stars * star_field(sky, Star_Core);
+            }
+            float off = length(d - sun) / 0.00465;
+            if (Disc > 0 && off < 1.15) {
+                float edge = sqrt(max(0, 1 - off * off));
+                light += through * Disc * (1 - smoothstep(0.94, 1.04, off)) * mix(color(.38, .30, .20), color(1), edge);
+            }
+        }
+    }
+    Color = light;
+}

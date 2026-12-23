@@ -1,0 +1,326 @@
+{
+ "pilot": {
+  "sex": "m",
+  "skin": "middleage_caucasian_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.73,
+  "eyes": "grey",
+  "hair": [
+   0.055,
+   0.038,
+   0.026
+  ],
+  "age": 0.52,
+  "height": 1.76
+ },
+ "arlo": {
+  "sex": "m",
+  "skin": "young_caucasian_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.72,
+  "eyes": "blue",
+  "hair": [
+   0.085,
+   0.048,
+   0.024
+  ],
+  "age": 0.1,
+  "height": 1.86
+ },
+ "bruno": {
+  "sex": "m",
+  "skin": "middleage_caucasian_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.76,
+  "eyes": "hazel",
+  "hair": [
+   0.06,
+   0.034,
+   0.018
+  ],
+  "age": 0.31,
+  "height": 1.77
+ },
+ "dario": {
+  "sex": "m",
+  "skin": "onlytheghosts_old_eurasian_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.71,
+  "eyes": "brown",
+  "hair": [
+   0.035,
+   0.028,
+   0.022
+  ],
+  "age": 0.15,
+  "height": 1.77
+ },
+ "emeka": {
+  "sex": "m",
+  "skin": "middleage_african_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 1.0,
+  "eyes": "dark",
+  "hair": [
+   0.008,
+   0.006,
+   0.005
+  ],
+  "age": 0.24,
+  "height": 1.87
+ },
+ "felix": {
+  "sex": "m",
+  "skin": "old_caucasian_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.69,
+  "eyes": "blue",
+  "hair": [
+   0.34,
+   0.32,
+   0.3
+  ],
+  "age": 0.95,
+  "height": 1.71
+ },
+ "kenji": {
+  "sex": "m",
+  "skin": "middleage_asian_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.76,
+  "eyes": "dark",
+  "hair": [
+   0.01,
+   0.008,
+   0.007
+  ],
+  "age": 0.29,
+  "height": 1.71
+ },
+ "mara": {
+  "sex": "f",
+  "skin": "young_caucasian_female",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.67,
+  "eyes": "green",
+  "hair": [
+   0.055,
+   0.03,
+   0.016
+  ],
+  "age": 0.11,
+  "height": 1.73
+ },
+ "ines": {
+  "sex": "f",
+  "skin": "onlytheghosts_middle_aged_eurasian_female",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.69,
+  "eyes": "brown",
+  "hair": [
+   0.02,
+   0.012,
+   0.008
+  ],
+  "age": 0.29,
+  "height": 1.64
+ },
+ "nadia": {
+  "sex": "f",
+  "skin": "young_african_female",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 1.0,
+  "eyes": "dark",
+  "hair": [
+   0.009,
+   0.006,
+   0.005
+  ],
+  "age": 0.17,
+  "height": 1.71
+ },
+ "olga": {
+  "sex": "f",
+  "skin": "middleage_caucasian_female",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.88,
+  "eyes": "grey",
+  "hair": [
+   0.11,
+   0.085,
+   0.065
+  ],
+  "age": 0.57,
+  "height": 1.62
+ },
+ "sofia": {
+  "sex": "f",
+  "skin": "young_caucasian_female2",
+  "tint": [
+   0.8,
+   0.66,
+   0.55
+  ],
+  "tone": 0.71,
+  "eyes": "hazel",
+  "hair": [
+   0.03,
+   0.017,
+   0.01
+  ],
+  "age": 0.12,
+  "height": 1.71
+ },
+ "yuki": {
+  "sex": "f",
+  "skin": "middleage_asian_female",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.7,
+  "eyes": "dark",
+  "hair": [
+   0.012,
+   0.008,
+   0.007
+  ],
+  "age": 0.19,
+  "height": 1.62
+ },
+ "victor": {
+  "sex": "m",
+  "skin": "onlytheghosts_old_eurasian_male",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.71,
+  "eyes": "brown",
+  "hair": [
+   0.022,
+   0.015,
+   0.011
+  ],
+  "age": 0.14,
+  "height": 1.81
+ },
+ "hugo": {
+  "sex": "m",
+  "skin": "old_asian_male",
+  "tint": [
+   0.9,
+   1.2,
+   1.45
+  ],
+  "tone": 0.81,
+  "eyes": "brown",
+  "hair": [
+   0.1,
+   0.09,
+   0.08
+  ],
+  "age": 0.43,
+  "height": 1.75
+ },
+ "leon": {
+  "sex": "m",
+  "skin": "toigo_light_skin_male_freckles",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.72,
+  "eyes": "green",
+  "hair": [
+   0.16,
+   0.075,
+   0.03
+  ],
+  "age": 0.1,
+  "height": 1.8
+ },
+ "carmen": {
+  "sex": "f",
+  "skin": "middleage_caucasian_female",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.74,
+  "eyes": "brown",
+  "hair": [
+   0.03,
+   0.018,
+   0.012
+  ],
+  "age": 0.43,
+  "height": 1.66
+ },
+ "ruth": {
+  "sex": "f",
+  "skin": "old_caucasian_female",
+  "tint": [
+   1,
+   1,
+   1
+  ],
+  "tone": 0.79,
+  "eyes": "hazel",
+  "hair": [
+   0.4,
+   0.38,
+   0.36
+  ],
+  "age": 0.95,
+  "height": 1.58
+ }
+}

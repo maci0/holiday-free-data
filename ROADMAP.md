@@ -46,6 +46,17 @@ The UI pass changed 138 game bitmaps. Both indexed editions displayed live bids,
 
 Win32 HD build `b6ed712d` read past the class table for a class 10 ferry pier. The resulting category caused division by zero in Word Travels. Still Lagoon also failed during accounting. The [class table fix](https://github.com/maci0/holidaydecomp/commit/f44b399cc03f8d8de5fda3a48c9729b232ead324) passed three layout tests. With Delphi 6 and [source revision b1cc92e3](https://github.com/maci0/holidaydecomp/commit/b1cc92e358c08246771ef819df9a04a5c704721f), both retail builds matched their originals byte for byte. Win32 HD advanced Word Travels from December 1998 into February 1999 and Still Lagoon from January into February 1996. Neither error recurred in these runs. The earlier intermittent access violation remains unexplained.
 
+## Film scenes waiting for their final render
+
+The scenes behind all 43 game takes have been rebuilt in this branch with modelled people, animals, buildings, water and sky. The [motion masters](art/cinema/), AVIs and catalog still hold the earlier films, so `python3 scripts/build.py` does not show the new scenes yet, and the frame counts for `TUSCHEL`, `ABLUXUS` and `OEL` in [Film timing](COMPARISON.md#film-timing) describe the next render.
+
+- **Checked:** all 43 takes load from the combined sources. Test frames at 432 or 576 pixels wide were reviewed for each take.
+- **Before rendering:** check motion between neighbouring frames, noise, time and memory at 1152 pixels. Expect `HAITAUCH` to be the slowest. `ABCAMPER` and the headland need the most memory margin.
+- **Rendering:** the solar takes use Open Shading Language and need the official Blender 5.3 build on the CPU. All takes together come to about 10,000 frames.
+- **Tour shots that do not load:** `ferry`, `grass_strip`, `flyby` and `airstrip_title` stop on the materials `marine-thread` and `graphite`. The published main branch has the same fault. Their existing films are unaffected.
+- **After rendering:** remove the flat `title_card` from `movie()` in [build.py](scripts/build.py), since the title takes now carry their own lettering. Do not run [film_grade.py](scripts/film_grade.py) on the new masters. Rebuild the pack, make room in the size-limited site, and play the films in the original game.
+- **Licences:** sources are listed in the `SOURCES.md` beside each folder in [art/film-assets](art/film-assets/). Confirm the Earthdata CC0 statement for the satellite picture by hand.
+
 ## Verification before marking work complete
 
 - **Pack** — Rebuild changed masters and run `python3 scripts/build.py`, `python3 scripts/check.py --decode-video` and `python3 scripts/test_install.py`. Compare the full-size and shipped versions in the [asset browser](https://maci0.github.io/holiday-free-data/).

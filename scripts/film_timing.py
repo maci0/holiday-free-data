@@ -49,7 +49,7 @@ def frame_rate(name: str, bank: str) -> int:
         "titel", "abprwund", "tennis", "surfwm", "absurfer", "piranhas", "abgeld",
         "haitauch", "miss", "ratten", "stink", "spreng", "saufbier", "abbbonly", "abhurry",
         "abking", "abende", "abpleite", "pleite", "abfries", "abrente",
-        "aboeko", "ableute", "abcamper", "abchalle",
+        "aboeko", "ableute", "abcamper", "abchalle", "abluxus", "oel", "tuschel",
     }:
         return 12 if bank == "FILMLO" else 25
     return 16
