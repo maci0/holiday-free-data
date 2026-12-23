@@ -81,7 +81,7 @@ def telescope(name: str) -> Callable[[float], None]:
         sun.set("Disc_Gain", 30.)
         sun.set("Corona_Gain", .55 + .45 * settled)
         # Earthlight, and early on the light the air scatters across the moon.
-        sun.set("Earthshine", .006 + .006 * settled * (1 - burst))
+        sun.set("Earthshine", .008 + .020 * settled * (1 - burst))
         glare.inputs["Strength"].default_value = .30 + .45 * (1 - smoothstep(q / .10)) + .45 * burst
         frame(4.9 + .7 * q, 0, 0)
 
@@ -112,7 +112,7 @@ def nightfall() -> Callable[[float], None]:
     """The sun's last glint on the Earth's limb, then the twilight arc slides right as Orion sets."""
     eye = camera(25, 64, gate="full")
     sky, strength = orbital_sky(Altitude=400., Latitude=SITE, Heading=WESTWARD, Moonlight=.0010, Towns=.030,
-                                Airglow=.00022, Stars=.075, Star_Core=.00080)
+                                Airglow=.00022, Stars=.10, Star_Core=.00080)
     glare = image_of_light(40)
 
     def pose(q: float) -> None:
@@ -122,7 +122,7 @@ def nightfall() -> Callable[[float], None]:
         sky.set("Sidereal", sidereal)
         sky.set("Longitude", -66 + (sidereal - sidereal_at(-19)) * 15)
         sky.set("Sun", overhead(SUN_AT, sidereal))
-        strength.default_value = 1.1 * 44 ** smoothstep((q - .12) / .50)
+        strength.default_value = 1.1 * 46 ** smoothstep((q - .10) / .42)
         glare.inputs["Strength"].default_value = .35 - .28 * smoothstep(q / .25)
         pan = radians(28 - 42 * smoothstep(.04 + .92 * q))
         eye.rotation_euler = (pi / 2 + radians(-7.5 + 2 * q), radians(-3 + 5 * q), -pan)

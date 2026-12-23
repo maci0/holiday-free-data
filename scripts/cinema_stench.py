@@ -249,7 +249,7 @@ def setup(name: str) -> Callable[[float], None]:
             tip = guest.matrix("head") @ nose
             guest.hand("R", "pinch", hold)
             guest.arm("R", wrist=tip + spot.way(-.045, .085, -.115), palm=spot.way(.25, -1, .1), fingers=spot.way(.30, -.25, 1),
-                      elbow=spot(-.62, .28, 1.12), blend=hold)
+                      elbow=spot(-.33, .42, .85), blend=hold)
         if t > FLEE:
             guest.spine(bend=.10 * pulse(FLEE, FLEE + .4, 8.7, 9.1, t), side=.02 * sin(tau * t))
         guest.update()

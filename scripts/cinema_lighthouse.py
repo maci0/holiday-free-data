@@ -5,10 +5,12 @@ from math import atan2, cos, exp, pi, radians, sin, tau
 from typing import Any
 
 import bpy
+import numpy as np
+from cinema_fauna import gull
 from cinema_flora import Garden
 from cinema_interiors import Build
 from cinema_look import Nodes, camera, grade, lens, surface
-from cinema_shore import OCEAN, add_haze, dusk_sky, open_sea
+from cinema_shore import OCEAN, Field, Spray, Surf, add_haze, dusk_sky, open_sea
 from cinema_shots import TAKES
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -17,6 +19,8 @@ SECONDS = TAKES["headland"][1]
 # The optic turns once every nine seconds with two beams, and one meets the lens as the shot ends.
 TURN = 9.
 TOWER = Vector((-31., 150., 0.))
+# Waves that burst on the rocks: seconds into the shot, place and speed upward. The first answers the breaker cue.
+BURSTS = np.array(((2.45, -5., 117.5, 10.5), (4.75, 36., 127., 8.), (.25, -47., 120., 7.), (6.0, -23., 118.5, 6.5)))
 
 
 def glazing(name: str, color: tuple[float, float, float], rough: float) -> bpy.types.Material:
@@ -160,7 +164,7 @@ def beam(root: Any) -> Any:
     fade = nodes.math("DIVIDE", 1, nodes.math("ADD", 1, nodes.math("POWER", nodes.math("DIVIDE", away, 26), 1.5)))
     facing = nodes.new("ShaderNodeLayerWeight", Blend=.5).outputs["Facing"]
     core = nodes.math("POWER", nodes.math("SUBTRACT", 1, facing), 2.2)
-    level = nodes.math("MULTIPLY", nodes.math("MULTIPLY", fade, core), .050)
+    level = nodes.math("MULTIPLY", nodes.math("MULTIPLY", fade, core), .16)
     light = nodes.new("ShaderNodeEmission", Color=(1, .80, .52), Strength=level)
     both = nodes.new("ShaderNodeAddShader")
     nodes.put(both.inputs[0], light.outputs[0])
@@ -195,13 +199,39 @@ def headland(garden: Garden) -> BVHTree:
     return BVHTree.FromPolygons(points, faces)
 
 
+def breakers() -> tuple[Surf, Spray]:
+    """White water along the foot of the cliff, and the spray of single waves that burst on it.
+
+    At this distance a pixel covers ten centimetres, so each drop stands for a clot of foam.
+    """
+    def depth(x: Field, y: Field) -> Field:
+        rocks = 124 - .0016 * np.abs(x + 6)**1.75 + 2.2 * np.sin(x * .21) + 1.3 * np.sin(x * .57 + 1)
+        return .16 * (np.where(x > 0, 124 + .16 * x + 1.8 * np.sin(x * .33), rocks) - y)
+
+    def source(times: Field, dice: Field) -> tuple[Field, Field]:
+        start, speed = np.tile((0., 125., -9.), (len(times), 1)), np.zeros((len(times), 3))
+        for when, x, y, up in BURSTS:
+            late = times - when
+            now = (late > 0) & (late < .5)
+            wide = 3.2 * (2 * dice[:, 0] - 1)
+            height = up * (1 - .5 * (wide / 3.2)**2) * (1 - 1.1 * late) * (.25 + .75 * dice[:, 1]**.6)
+            here = np.stack((x + wide + 3 * late * np.sign(wide), y + .8 * (dice[:, 2] - .5), np.full(len(times), .3)), -1)
+            throw = np.stack((1.1 * wide + 2.2 * (dice[:, 3] - .5), -2.4 * dice[:, 4], height), -1)
+            start, speed = np.where(now[:, None], here, start), np.where(now[:, None], throw, speed)
+        return start, speed
+
+    surf = Surf(depth, (-90, 88, 72, 134), height=.75, period=8.5, heading=pi / 2, slope=.16)
+    return surf, Spray(source, rate=26_000, life=2.1, size=(.018, .16), wind=(1.8, .6, 0), floor=-.2, seed=4, name="Breaker")
+
+
 def setup(name: str) -> Callable[[float], None]:
     if name != "headland":
         raise ValueError(name)
-    grade(exposure=.15)
+    # Between the sunset at -1.25 and the title at -.75, with the lamp just winning over the sky.
+    grade(exposure=-.8)
     lens()
     # The sun has just gone, a little left of the picture.
-    sky = dusk_sky(-.004, pi / 2 + radians(27))
+    sky = dusk_sky(-.005, pi / 2 + radians(27))
     garden = Garden(seed=31, wind=6., heading=.3)
     land = headland(garden)
 
@@ -217,10 +247,19 @@ def setup(name: str) -> Callable[[float], None]:
     house.rotation_euler.z = .12
     for x, y, tall in ((-6, 149, 8.5), (-2.5, 151, 10), (2, 148, 7.5), (15, 150, 9), (19, 151, 7), (-52, 151, 9)):
         garden.palm((x, y, top(x, y) - .2), tall, detail="far")
+    # Wind-cut scrub breaks the line of the cliff top.
+    for k in range(27):
+        x = -84 + 4.4 * k + 1.5 * sin(5.1 * k)
+        edge = next((y for y in range(124, 153) if top(x, y) > 10.5), 0)
+        if edge and abs(x - TOWER.x) > 5:
+            y = edge + 1.2 + 1.5 * abs(sin(2.3 * k))
+            garden.bush((x, y, top(x, y) - .15), 1.0 + .8 * abs(sin(1.7 * k)), .7 + .9 * abs(sin(3.1 * k)), flower=None, leaf="seagrape", value=.8)
     garden.jungle((-150, 172), (22, 176), depth=120, height=27, beach=2, palms=9, seed=4)
     garden.island((420, 2600, -1), 300, 120, palms=0, veil=0)
     eye = camera(42, 5.6, gate="full")
-    sea = open_sea(5.6, -pi / 2 - .38, swell=1.0, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6)
+    surf, burst = breakers()
+    birds = [gull() for _ in range(3)]
+    sea = open_sea(5.6, -pi / 2 - .38, swell=1.0, swell_period=8.5, swell_heading=-pi / 2 + .3, water=OCEAN, seed=9, sun=sky.sun, foam=.6, effects=[surf])
     for material in {slot.material for obj in bpy.context.scene.objects for slot in obj.material_slots}:
         if material and "water" not in material.name.lower() and material.name not in {"Lamp", "Beam in sea haze"}:
             add_haze(material, 9000)
@@ -238,7 +277,15 @@ def setup(name: str) -> Callable[[float], None]:
         optic.rotation_euler.z = rays.rotation_euler.z = turn
         off = (turn - toward + pi / 2) % pi - pi / 2
         lamp.default_value = 60 + 5200 * exp(-(off / radians(4)) ** 2)
+        for k, bird in enumerate(birds):
+            # Circling on the lift along the cliff, mostly gliding.
+            a = 2.1 * k + (.33 - .04 * k) * now
+            beat = max(0., sin(.9 * now + 2.4 * k)) ** 2
+            rise = bird.fly((2.6 + .1 * k) * now + .3 * k, effort=beat, glide=1 - beat)
+            bird.root.location = (4 + 9 * k + (9 + 3 * k) * cos(a), 96 - 6 * k + 7 * sin(a), 21 + 3.4 * k + .8 * sin(.7 * now + k) + rise)
+            bird.root.rotation_euler = (-.42, 0, a + pi / 2)
         garden.sway(now)
+        burst.pose(now)
         sea.pose(now)
 
     return pose
