@@ -177,7 +177,7 @@ class Bather:
 def ableute() -> Pose:
     seconds = duration("ableute")
     sky = look.sky("trade", azimuth=radians(226))
-    look.grade(.0)
+    look.grade(.50)
     cam: Any = look.camera(32, 6.3)
     shore = Shoreline(sky.sun, 3.6, wind=5., seed=9, swell=.18, track=[(4.4, -2.6), (2.8, -1.2), (1.5, -.4), (.95, -.1)], foot=.27)
     garden = Garden(seed=15, wind=4.5, heading=radians(200))

@@ -166,7 +166,7 @@ def swimmer(q: float) -> Vector:
 def abgeld() -> Pose:
     seconds = duration("abgeld")
     look.sky("trade", azimuth=radians(248))
-    look.grade(-.05)
+    look.grade(.35)
     cam: Any = look.camera(24, 5.6)
     place(pool(WIDTH, LENGTH, 1.6, seed=5, deck=5., steps=False))
     board, hoard = Board(), Hoard()

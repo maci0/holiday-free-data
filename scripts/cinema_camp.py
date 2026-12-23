@@ -173,7 +173,7 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
 def abcamper() -> Pose:
     seconds = duration("abcamper")
     sky = look.sky("trade", azimuth=radians(236))
-    look.grade(.0)
+    look.grade(.55)
     cam: Any = look.camera(40, 4.5)
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,

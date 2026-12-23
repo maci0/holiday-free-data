@@ -258,7 +258,7 @@ class Player:
 def tennis() -> Pose:
     seconds = duration("tennis")
     look.sky("trade", azimuth=radians(238))
-    look.grade(-.05)
+    look.grade(.40)
     cam: Any = look.camera(38, 8)
     # A sports camera's fast shutter: at .4 the ball smears to three times its width and fades out.
     look.budget(shutter=.15)

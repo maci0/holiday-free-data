@@ -15,7 +15,7 @@ from cinema_buildings import pier
 from cinema_flora import Garden
 from cinema_gear import coin, room_key, suitcase
 from cinema_shapes import HALF, Matrix, Vector, bpy, frame, place
-from cinema_shore import Sand, Surf, footprints, grain, open_sea
+from cinema_shore import Sand, Surf, footprints, grain, grid_mesh, open_sea, set_points
 from cinema_wardrobe import beard, dress, hair, shoes
 from film_timing import duration
 
@@ -50,6 +50,12 @@ class Shoreline:
         self.sea = open_sea(wind, -HALF+.35, swell=swell, swell_period=6.4, swell_heading=-HALF-.12, seed=seed, sun=sun,
                             depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=620, columns=600, reach=2200)
         self.sand = Sand(self.height, self.surf, detail=detail)
+        # The visible sand ends at the picture's edge. The beach goes on behind the camera, or coins, eyes and bubbles
+        # would mirror open sea there and faces would take its colour.
+        x, y = np.meshgrid(np.linspace(-90, 90, 121), np.linspace(-110, waterline-1.5, 81))
+        land = grid_mesh("Beach behind the camera", *x.shape, self.sand.object.data.materials[0])
+        set_points(land, np.stack((x.ravel(), y.ravel(), self.height(x.ravel(), y.ravel())-.10), -1))
+        land.visible_camera = False
 
     def height(self, x: Array, y: Array) -> Array:
         inland = self.waterline+.4*np.sin(.31*x+.8)+.012*x*x-y
@@ -255,7 +261,7 @@ def abpleite() -> Pose:
     """A penniless holidaymaker pats two empty pockets, dreams of gold, and the dream bursts."""
     seconds = duration("abpleite")
     sky = look.sky("trade", azimuth=radians(228))
-    look.grade(.05)
+    look.grade(.60)
     cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
