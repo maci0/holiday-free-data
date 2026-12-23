@@ -1,11 +1,11 @@
 """Check the geometry of the water kit without rendering.
 
-    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py [-- grids clear beach climb burst]
+    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py [-- grids clear beach climb burst tint]
 
 Each check guards against a fault that once spoiled a picture: rows of the grid lying metres apart in short seas,
 faces that point down so clear water mirrors the sky, view rays that start under a wave, a step at the edge of the
-swash, clear water that dims its own bottom, a gap below a rising beach, a burst of spray that
-loses drops when it is kept short, and poses that depend on the frame before.
+swash, clear water that dims its own bottom, a gap below a rising beach, a burst of spray that loses drops when it is
+kept short, a hazy bottom that the water dims but does not colour, and poses that depend on the frame before.
 """
 
 import sys
@@ -215,12 +215,33 @@ def burst() -> None:
     check(farthest < 100, f"its hidden drops stay within {farthest:.0f} m")
 
 
+def tint() -> None:
+    scene_camera(2., 35, 0)
+    # Haze takes its colour from the sky. Without one there is none.
+    world = bpy.context.scene.world = bpy.data.worlds.new("Sky")
+    world.use_nodes = True
+    for text, visibility in (("without haze", None), ("with haze", 30_000.)):
+        material = shore.sand_material(text, visibility=visibility)
+        surface = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        own = surface.inputs["Base Color"].links[0].from_socket
+        follows = [link.to_node for link in surface.outputs[0].links]
+        shore.submerge(material)
+        last = surface.inputs["Base Color"].links[0].from_node
+        sources = [link.from_socket for socket in last.inputs for link in socket.links]
+        check(last.type == "MIX" and last.blend_type == "MULTIPLY" and own in sources
+              and any(source.node.type == "COMBINE_COLOR" for source in sources if source != own),
+              f"water colours a bottom {text} channel by channel")
+        if visibility:
+            check([node.type for node in follows] == ["MIX_SHADER"]
+                  and follows == [link.to_node for link in surface.outputs[0].links], "and the haze stays in front of it")
+
+
 def grids() -> None:
     for shot in SHOTS:
         grid(*shot)
 
 
-PARTS = {"grids": grids, "clear": clear_water, "beach": beach, "climb": climb, "burst": burst}
+PARTS = {"grids": grids, "clear": clear_water, "beach": beach, "climb": climb, "burst": burst, "tint": tint}
 for part in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else PARTS:
     PARTS[part]()
 if failures:

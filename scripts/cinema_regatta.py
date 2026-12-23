@@ -59,7 +59,7 @@ class Racer:
     """A sailor with a board and rig on one course, and the wake and spray they make."""
 
     def __init__(self, name: str, colors: tuple[str, str], course: Course, *, style: tuple[str, str], suit: str,
-                 seed: int, spray: float = 6000., near: bool = True) -> None:
+                 seed: int, spray: float = 4500., near: bool = True) -> None:
         self.course, self.seed = course, seed
         self.board = sailboard(colors)
         self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
@@ -67,7 +67,7 @@ class Racer:
         if near:
             harness(self.sailor, trim=suit)
         # Full hair is up to 830,000 points and half a gigabyte, for heads of forty pixels.
-        hair(self.sailor, *style, cheap=not near, strands=.4 if near else 1.)
+        hair(self.sailor, *style, cheap=not near, strands=.3 if near else .7)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
                            name=f"Spray {name}")
@@ -255,7 +255,7 @@ class Marks:
             radius = (.60 - .30 * h**1.15) * np.clip(1 - (2 * np.clip(h - .93, 0, 1) / .14)**2, .05, 1)**.5
             radius *= np.clip((h + .04) / .10, 0, 1)**.4 * (1 + .025 * np.abs(np.sin(h * pi * 4)))
             for low, high, skin in ((0, 22, orange), (21, 29, white), (28, 40, orange)):
-                part.lathe(skin, np.stack((h[low:high] * 1.85 - .30, radius[low:high]), -1), 56, UPRIGHT)
+                part.lathe(skin, np.stack((h[low:high] * 1.85 - .30, radius[low:high]), -1).tolist(), 56, UPRIGHT)
             for level in (10, 21, 28):
                 a = np.linspace(0, tau, 56, endpoint=False)
                 ring = np.stack((np.cos(a) * radius[level], np.sin(a) * radius[level], 0 * a + h[level] * 1.85 - .30), -1)
@@ -289,7 +289,9 @@ class Jetty:
 
     def __init__(self, x: float, start: float, end: float) -> None:
         deck, long = 1.45, start - end
-        place(pier(long, 2.7, below=4.6, ladder=False), (x, start, deck), pi)
+        timber = pier(long, 2.7, below=4.6, ladder=False)
+        _thin(timber, .35)
+        place(timber, (x, start, deck), pi)
         white, rope = lacquer("Painted pole", (.66, .66, .62), .35), cloth("Flag line", (.55, .50, .38), thread=.012)
         poles, ties = Part("Flag poles"), []
         for side in (-1, 1):
@@ -312,7 +314,7 @@ class Jetty:
                 ("arlo", -.85, end + 4.2, {"camp": "#a83f45", "shorts": "#cfc7b2"}, ("swept", "sandy")))):
             fan = people.person(name, label=f"Fan {i} {name}", far=True)
             dress(fan, list(colours), colours={**colours}, cheap=True)
-            hair(fan, *style, cheap=True, strands=.4)
+            hair(fan, *style, cheap=True, strands=.2)
             for part in fan.rig.children_recursive:
                 part.cycles.use_motion_blur = False
             self.crowd.append((fan, Vector((x + dx, y, deck)), i))
@@ -339,15 +341,35 @@ class Jetty:
             fan.update()
 
 
+def _thin(kit: bpy.types.Collection, share: float) -> None:
+    """Keep this share of the triangles of a building that is only seen from afar."""
+    scene = bpy.context.scene.collection
+    for part in kit.all_objects:
+        if part.type == "MESH":
+            part.modifiers.new("Thin", "DECIMATE").ratio = share
+            scene.objects.link(part)  # only objects in the scene have their modifiers worked out
+            view = bpy.context.evaluated_depsgraph_get()
+            full = part.data
+            part.data = bpy.data.meshes.new_from_object(part.evaluated_get(view), preserve_all_data_layers=True, depsgraph=view)
+            part.modifiers.clear()
+            scene.objects.unlink(part)
+            if not full.users:
+                bpy.data.meshes.remove(full)
+
+
 def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], ground: float) -> None:
     """Beach houses under palms along the top of the beach."""
     kinds = [bungalow(seed=k, roof=roof, wall=wall, near=False) for k, (roof, wall) in enumerate(
         (("thatch", (.62, .66, .54)), ("tile", (.66, .47, .33)), ("thatch", (.42, .57, .60))))]
+    for kind in kinds:
+        _thin(kind, .4)
     rng = Random(9)
+    palms = []
     for i, (x, y, turn) in enumerate(places):
         place(kinds[i % 3], (x, y, ground), turn)
         for _ in range(3):
-            garden.palm((x + rng.uniform(-9, 9), y + rng.uniform(3, 11), ground - .2), rng.uniform(8, 12.5), detail="far")
+            palms.append((x + rng.uniform(-9, 9), y + rng.uniform(3, 11), ground - .2))
+    garden.palms(palms, (8., 12.5), variants=4)
 
 
 def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, air: tuple[float, float, float],
@@ -397,13 +419,13 @@ def _championship() -> Callable[[float], None]:
 
     surf = Surf(depth, (-150, 5, 190, 96), height=.45, period=5.5, heading=pi / 2 - .1)
     racers = [
-        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=24000),
+        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=16000),
         Racer("sofia", ("sun", "white"), _line(-3.6, 4.2, 9.2, -.32, 1.3, 4), style=("tied", "dark"), suit="#b5342a", seed=2, near=False),
         Racer("emeka", ("sky", "white"), _line(-9.2, 9.4, 9.7, -.35, 2.6, 4), style=("buzz", "black"), suit="#d49a2a", seed=3, near=False),
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
-                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=700, rows=800, effects=[surf, *(racer.wake for racer in racers)])
+                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=540, rows=520, effects=[surf, *(racer.wake for racer in racers)])
     # Waves move four pixels at most while the shutter is open, and their blur costs 200 MB.
     sea.object.cycles.use_motion_blur = False
     _launch(racers, sea, seconds)
@@ -454,7 +476,7 @@ class Airliner:
         up = np.linspace(0, 1, 16)
         fin, _ = foil(up * 2.9, -5.1 - 1.3 * up, -7.3 - .8 * up, .11, camber=0.)
         part.grid(blue, fin[:, :, (0, 2, 1)] + (0, 0, .55), caps=(True, True))
-        tail, _ = foil(np.linspace(-2.8, 2.8, 21), -6.4 - .25 * np.abs(np.linspace(-1, 1, 21)), -7.75, .10, camber=0.)
+        tail, _ = foil(np.linspace(-2.8, 2.8, 21), -6.4 - .25 * np.abs(np.linspace(-1, 1, 21)), np.full(21, -7.75), .10, camber=0.)
         part.grid(white, tail + (0, 0, 3.4), caps=(True, True))
         self.object = part.finish(45)
         # At this size a turning propeller is a faint disc.
@@ -488,7 +510,7 @@ def _offshore() -> Callable[[float], None]:
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
     sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4, water=TROPICAL,
-                   sun=day.sun, foam=.6, effects=[racer.wake for racer in racers])
+                   sun=day.sun, foam=.6, columns=640, rows=760, effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
     _coast(garden, (-420, 330), (230, 390), 18000, (.36, .39, .37), depth=260, height=105, beach=18, palms=70)
@@ -520,9 +542,15 @@ def setup(name: str) -> Callable[[float], None]:
     lens()
     # Bright sun closes the shutter early. At half a frame the water and the forest smear behind the riders.
     budget(shutter=.3)
-    bpy.context.scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
+    scene = bpy.context.scene
+    scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
+    # Nearly everything moves, so data kept from the last frame is of little use, and it grew by 140 MB in three frames.
+    scene.render.use_persistent_data = False
+    # Both sample counts keep a frame 1152 pixels wide under three minutes on four cores.
     if name == "surfwm":
+        budget(samples=28)
         return _championship()
     if name == "absurfer":
+        budget(samples=36)
         return _offshore()
     raise ValueError(name)
