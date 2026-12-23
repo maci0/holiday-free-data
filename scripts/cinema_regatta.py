@@ -4,11 +4,11 @@ Riders sail toward +x with the wind over their starboard side, so they hang out 
 rides the water is worked out once in setup() and read back by time, so frames may render in any order.
 """
 
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Callable, Generator, Iterator, Sequence
+from contextlib import contextmanager
 from itertools import pairwise
 from math import atan2, pi, radians, sin, tau
 from random import Random
-from typing import Any
 
 import bpy
 import cinema_people as people
@@ -388,14 +388,14 @@ def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], gro
     garden.palms(palms, (8., 12.5), variants=4)
 
 
-def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, air: tuple[float, float, float],
-           **ridge: Any) -> None:
-    """A forested coast in haze, whose colour `air` is the mean of the sky low above that coast.
+@contextmanager
+def _hazed(visibility: float, air: tuple[float, float, float]) -> Generator[None]:
+    """Put all that is built inside in haze, whose colour `air` is the mean of the sky low above the coast.
 
-    The trees need haze as much as the ground, which would shine through between them.
+    Trees and houses need it as much as the ground. Without it their shade is black in front of a forest that is not.
     """
     known = {material.name for material in bpy.data.materials}
-    garden.jungle(start, end, **ridge)
+    yield
     for material in bpy.data.materials:
         if material.name not in known:
             add_haze(material, visibility, air)
@@ -448,8 +448,9 @@ def _championship() -> Callable[[float], None]:
     marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (13, -4.6, .95), (47, 8, 1.)))
     jetty = Jetty(27, shore + 6, 27)
     garden = Garden(seed=21, wind=7.5, heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-330, shore), (360, shore), 9000, (.21, .23, .28), depth=190, height=40, beach=17, palms=80)
-    _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
+    with _hazed(9000, (.21, .23, .28)):
+        garden.jungle((-330, shore), (360, shore), depth=190, height=40, beach=17, palms=80)
+        _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
     _shrink_textures(racers[0].sailor.body)
 
     def pose(q: float) -> None:
@@ -530,7 +531,8 @@ def _offshore() -> Callable[[float], None]:
                    sun=day.sun, foam=.6, columns=640, rows=760, effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-420, 330), (230, 390), 18000, (.36, .39, .37), depth=260, height=105, beach=18, palms=70)
+    with _hazed(18000, (.36, .39, .37)):
+        garden.jungle((-420, 330), (230, 390), depth=260, height=105, beach=18, palms=70)
 
     plane = Airliner()
 
