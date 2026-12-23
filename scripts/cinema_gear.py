@@ -597,8 +597,8 @@ def dumbbell(load: float = .085) -> Any:
 # Money
 
 
-def _gold(face: str | None, color: Color = (.83, .53, .17)) -> Any:
-    """Struck gold alloy with darker recesses and fine scratches."""
+def _gold(face: str | None, color: Color = (.83, .53, .17), relief: float = 1.) -> Any:
+    """Struck gold alloy with darker recesses and fine scratches. Relief scales the strike with the coin."""
 
     def make(label: str) -> Any:
         mat, tree, shader = new_material(label)
@@ -615,15 +615,15 @@ def _gold(face: str | None, color: Color = (.83, .53, .17)) -> Any:
             height = _node(tree, "TexImage", image=image, i_Vector=uv, extension="EXTEND").outputs[0]
             worn = spread(tree, height, .02, .5, .62, 1.)
             tint = mix(tree, 1., tint, worn, "MULTIPLY")
-            relief = _node(tree, "Bump", i_Height=height, i_Distance=.0011, i_Strength=.9)
-            fine = _node(tree, "Bump", i_Height=smear, i_Distance=.00003, i_Normal=relief.outputs[0])
+            struck = _node(tree, "Bump", i_Height=height, i_Distance=.0011*relief, i_Strength=.9)
+            fine = _node(tree, "Bump", i_Height=smear, i_Distance=.00003, i_Normal=struck.outputs[0])
             tree.links.new(fine.outputs[0], shader.inputs["Normal"])
             rough = math(tree, "ADD", rough, spread(tree, height, .02, .6, .10, 0.))
         tree.links.new(tint, shader.inputs["Base Color"])
         tree.links.new(rough, shader.inputs["Roughness"])
         return mat
 
-    return cached(f"gold {face}|{color}", make)
+    return cached(f"gold {face}|{color}|{relief:.2f}", make)
 
 
 def coin(diameter: float = .046, *, near: bool = True) -> Any:
@@ -637,7 +637,7 @@ def coin(diameter: float = .046, *, near: bool = True) -> Any:
     for z, sign, name in ((thick, 1, "value"), (0., -1, "palm")):
         points = np.stack(((r-lip)*np.cos(a), (r-lip)*np.sin(a), np.full(sides, z)), -1)
         uv = np.stack((.5+.5*np.cos(a)*sign, .5+.5*np.sin(a)), -1)
-        s.quad(_gold(name), list(points[::sign]), uv=uv[::sign], tone=.5)
+        s.quad(_gold(name, relief=diameter/.046), list(points[::sign]), uv=uv[::sign], tone=.5)
     if near:
         b = np.arange(sides*4+1)*tau/(sides*4)
         tooth = 1-.010*(np.arange(sides*4+1) % 4 >= 2)

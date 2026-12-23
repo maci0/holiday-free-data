@@ -7,8 +7,8 @@ from typing import Any
 import bpy
 import cinema_people as people
 import numpy as np
-from cinema_buildings import pier
-from cinema_fauna import gull, shark
+from cinema_buildings import hotel_entrance, pier
+from cinema_fauna import Rat, gull, shark
 from cinema_flora import Garden
 from cinema_look import aim, budget, camera, grade, lens, shake, sky
 from cinema_shapes import place
@@ -25,7 +25,7 @@ from cinema_shore import (
     submerge,
 )
 from cinema_shots import TAKES
-from cinema_wardrobe import dress, hair
+from cinema_wardrobe import dress, hair, hat, shoes
 from mathutils import Matrix, Vector
 
 Pose = Callable[[float], None]
@@ -275,9 +275,177 @@ def haitauch() -> Pose:
     return pose
 
 
+class Trail:
+    """Smooth route through ground points, read by distance. It runs on straight past both ends."""
+
+    def __init__(self, points: Sequence[tuple[float, float]]) -> None:
+        rows = np.array([(2*points[0][0]-points[1][0], 2*points[0][1]-points[1][1]), *points,
+                         (2*points[-1][0]-points[-2][0], 2*points[-1][1]-points[-2][1])])
+        dense = []
+        for k in range(1, len(rows)-2):
+            a, b, c, d = rows[k-1:k+3]
+            for u in np.linspace(0, 1, 40, endpoint=False):
+                dense.append(.5*(2*b+(c-a)*u+(2*a-5*b+4*c-d)*u*u+(3*b-a-3*c+d)*u**3))
+        self.line = np.array([*dense, rows[-2]])
+        self.far = np.concatenate(([0], np.cumsum(np.hypot(*np.diff(self.line, axis=0).T))))
+        self.length = float(self.far[-1])
+
+    def at(self, distance: float) -> Array:
+        inside = min(max(distance, 0.), self.length)
+        spot = np.array([np.interp(inside, self.far, self.line[:, k]) for k in (0, 1)])
+        if distance < 0:
+            return spot+distance*_unit(self.line[1]-self.line[0])
+        return spot+(distance-inside)*_unit(self.line[-1]-self.line[-2])
+
+    def __call__(self, distance: float) -> tuple[Vector, float]:
+        spot, way = self.at(distance), self.at(distance+.03)-self.at(distance-.03)
+        return Vector((float(spot[0]), float(spot[1]), 0.)), atan2(way[1], way[0])
+
+
+def _unit(way: Array) -> Array:
+    return way/max(1e-9, float(np.hypot(*way)))
+
+
+def _brake(now: float, start: float, speed: float, length: float, over: float = .30) -> tuple[float, float]:
+    """Distance run at a steady speed that eases to a stop at length, and the time of the stop."""
+    slow = speed*over/2
+    arrive = start+(length-slow)/speed
+    if now < arrive:
+        return speed*(now-start), arrive+over
+    k = min(1., (now-arrive)/over)
+    return length-slow+slow*(2*k-k*k), arrive+over
+
+
+def ratten() -> Pose:
+    """A guest leaves the Hotel Belvedere in good order. Five rats leave after him in none."""
+    seconds = TAKES["ratten"][1]
+    sky("afternoon", azimuth=radians(214))
+    grade(exposure=.1)
+    cam = camera(30, fstop=5.6)
+    front, slide = hotel_entrance()
+    place(front)
+
+    def ground(x: float, y: float) -> float:
+        if y > -.55:
+            return .338 if abs(x) < .85 and -.52 < y < .30 else .32
+        return .16 if y > -.95 else 0.
+
+    garden = Garden(seed=9, wind=2.2, heading=.4)
+    garden.ground((60, 50), lambda x, y: -.03-.02*np.clip(np.hypot(x/9, (y+3)/9)-1, 0, 4), "sand", center=(0, 0))
+    for side in (-1, 1):
+        garden.hedge([(side*5.75, .5), (side*13., 1.6)], height=2.3, width=.9)
+        garden.palm((side*7.6, 3.2, 0), height=8.4+.7*side, lean=.8*side)
+        garden.palm((side*10.4, 5.8, 0), height=7.2, lean=-.6*side)
+        garden.bush((side*4.5, -.62, 0), .55, .75, flower="hibiscus")
+        garden.tree((side*13., 9., 0), "almond", height=8.)
+
+    guest = people.person("bruno", eyes="brown")
+    dress(guest, "trench")
+    shoes(guest, "lace", "#2a1a12")
+    hair(guest, "side_part", "salt", under=.72)
+    hat(guest, "fedora")
+    # Footfalls are timed so that one lands on each step.
+    pace, first, last = .67, 4.0, -1.36
+
+    def leave(distance: float) -> tuple[float, float, float, float]:
+        y = first-distance
+        x = .02+.66*ease(0, 1, (first-y)/(first-last))
+        return x, y, ground(x, y), 0.
+
+    walk = people.march(leave, 1.35, first-last, count=round((first-last)/pace)+1, seconds=5.2)
+    stop = people.stance((*leave(0.)[:3],), 0.)
+    spot = leave(first-last)
+    aside = [people.Step("L", 8.02, 8.26, (spot[0]+.62, last-.04, 0.), .10), people.Step("R", 8.16, 8.44, (spot[0]+.40, last-.02, 0.), -.25),
+             people.Step("L", 8.92, 9.18, (spot[0]+1.02, last-.10, 0.), -.35), people.Step("R", 9.10, 9.40, (spot[0]+.82, last-.16, 0.), -.65)]
+
+    class Runner:
+        def __init__(self, coat: str, size: float, door: float, speed: float, gallop: float, route: Sequence[tuple[float, float]]) -> None:
+            seed = len(rats)+1
+            self.rat, self.speed, self.gallop = Rat(coat, seed, 38000), speed, gallop
+            self.rat.root.scale = (size,)*3
+            self.trail = Trail([(-1.7, 2.9), (-.75, 2.0), *route])
+            inside = np.nonzero(self.trail.line[:, 1] < 1.05)[0][0]
+            self.start = door-float(self.trail.far[inside])/speed
+
+        def pose(self, now: float) -> float:
+            """Run the route, settle, and return the seconds since the stop."""
+            travel, stopped = _brake(now, self.start, self.speed, self.trail.length)
+            self.rat.run(self.trail, max(travel, -.4), gallop=self.gallop, ground=ground, clock=now, look=(.12*sin(now*5.1), 0.))
+            return now-stopped
+
+    rats: list[Runner] = []
+    for kind in (("brown", 1.22, 6.95, 1.35, 1., [(-.30, 1.0), (-.42, .1), (-.50, -.75), (-.70, -1.2), (-.60, -1.52)]),
+                 ("grey", 1.30, 7.50, 1.02, 0., [(-.05, 1.0), (.06, .1), (.02, -.9), (-.20, -1.65), (-.42, -2.18)]),
+                 ("russet", 1.12, 8.00, 1.42, 1., [(.22, 1.0), (.36, .1), (.42, -.8), (.20, -1.6), (.55, -2.3), (1.5, -2.9), (2.4, -3.1)]),
+                 ("sable", 1.18, 8.55, 1.10, 0., [(-.22, 1.0), (-.10, .1), (.26, -.75), (.34, -1.32), (.20, -1.62)]),
+                 ("brown", 1.10, 9.32, 1.05, 0., [(.02, 1.0), (.16, .3), (.44, -.32)])):
+        rats.append(Runner(*kind))
+    lead, hero, _, third, tail = rats
+
+    def pose(q: float) -> None:
+        now = q*seconds
+        slide(ease(.06, .18, q)*(1-ease(.73, .84, q)))
+
+        guest.reset()
+        if now < 7.6:
+            guest.steps(now, walk, stop)
+        else:
+            guest.steps(now, aside, people.settled(walk, stop), lift=.13, arms=.5)
+        up = pulse(now, 4.55, 1.3, .35)
+        body = guest_at(now)
+        # He settles his collar on the way down.
+        guest.arm("R", body+Vector((-.07, -.23, 1.31)), palm=(.35, .9, .1), fingers=(.55, .15, .8), elbow=body+Vector((-.45, -.05, .9)), blend=up)
+        guest.hand("R", "pinch", up)
+        startled = ease(7.75, 8.0, now)
+        guest.look(Vector((.1, -1.2, .1)).lerp(Vector((-.4, -8, 1.5)), 1-startled), head=.7)
+        guest.spine(bend=.22*startled, twist=-.1*startled)
+        guest.arm("L", body+Vector((.42, -.30, 1.12)), palm=(0, -.3, -1), elbow=body+Vector((.9, .2, 1.2)), blend=.8*startled)
+        guest.hand("L", "open", startled)
+        guest.face(brow_up=.8*startled, wide=.6*startled, jaw=.35*startled, smile=.3*(1-startled), blink=people.blinks(now, seed=3))
+        guest.breathe(now)
+        guest.update()
+
+        for index, runner in enumerate(rats):
+            rest = runner.pose(now)
+            if rest <= 0 or runner is rats[2]:
+                continue
+            settle = min(1., rest/.4)
+            if runner is hero:
+                up = ease(.35, .85, rest)
+                runner.rat.stand(settle=settle, rear=up, sniff=.4+.6*up, clock=now, look=(.10*sin(now*1.9), -.10*up), ears=(.2, .1))
+            elif runner is lead:
+                up = ease(.3, .7, rest)
+                runner.rat.stand(settle=settle, rear=.85*up, wash=ease(.7, 1., rest), clock=now, look=(.1, .1))
+            elif runner is third:
+                runner.rat.stand(settle=settle, sniff=1., crouch=.3, clock=now, look=(.5*sin(now*2.3), .15))
+            elif runner is tail:
+                runner.rat.stand(settle=settle, sniff=.8, rear=.35*ease(.5, .9, rest), clock=now, look=(-.35+.2*sin(now*2.9), -.1))
+            assert index < 5
+
+        if q < .44:
+            s = ease(0, 1, q/.44)
+            aim(cam, Vector((-1.5-1.2*s, -11.4+4.7*s, 3.3-1.0*s))+shake(q, seconds, .8, 2), (0, 0, 3.45-1.65*s), focus=(0, -.2, 1.4), focal=23.5+6*s)
+        elif q < .61:
+            s = (q-.44)/.17
+            aim(cam, Vector((-2.62+.55*s, -5.5+.35*s, 1.75-.25*s))+shake(q, seconds, 1.2, 3), (.42+.10*s, -.9-.25*s, 1.16), focus=body+Vector((0, 0, 1.4)), focal=35)
+        else:
+            s = (q-.61)/.39
+            near = hero.rat.root.location+Vector((0, -.03, .10))
+            eye = Vector((-.62+.03*s, -3.02+.10*s, .20+.36*(1-ease(.12, .55, s))))+shake(q, seconds, .5, 6)
+            aim(cam, eye, Vector((.34-.30*ease(.45, .95, s), 0, .34-.02*s)), focus=near.lerp(Vector((0, -.4, .3)), 1-ease(.35, .7, s)), focal=26)
+        garden.sway(now)
+
+    def guest_at(now: float) -> Vector:
+        done = min(1., max(0., (now-1.35)/5.1))
+        x, y, z, _ = leave((first-last)*done)
+        return Vector((x+.88*ease(8.0, 9.4, now), y, z))
+
+    return pose
+
+
 def setup(name: str) -> Pose:
     scene = bpy.context.scene
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.look = "AgX - Medium High Contrast"
     lens()
-    return {"seabird": seabird, "haitauch": haitauch}[name]()
+    return {"seabird": seabird, "haitauch": haitauch, "ratten": ratten}[name]()

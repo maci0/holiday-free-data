@@ -3,6 +3,10 @@
 All files derive from Poly Haven assets released under CC0 1.0. The licence is stated on each asset page and at
 <https://polyhaven.com/license>.
 
+Checked on 2026-12-23: Poly Haven publishes these files itself. The downloads carry no licence text. Their only notices
+are in embedded colour profiles ("No copyright, use freely", "Public Domain", CC0, and Adobe's 1999 profile notice in two
+roughness maps). The converted files here contain no metadata.
+
 Skies: the panorama above the horizon at 4096 pixels, with the sun removed and its measured irradiance moved to the
 table in `scripts/cinema_look.py`. Surfaces: `-color` is the diffuse map, `-rough` the roughness map, `-height` the
 displacement map normalised to 0..1 and stored as half floats.
