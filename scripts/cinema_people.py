@@ -58,6 +58,9 @@ After update()
   point(bone, offset), matrix(bone)     world positions for props
   palm(side)                            frame on the palm: X toward the fingers, Y out of the palm
   held(side, radius)                    frame of a bar in the closed hand: Y along it toward the thumb, Z out of the palm
+Background people
+  person(name, far=True)                moves and dresses like the others, for figures under about 150 pixels tall
+  freeze(who, label)                    a still mesh of a dressed person, to repeat through a crowd; who.remove() afterwards
 Fields for clothes and props
   name sex height base (19158, 3) body rig parts hooks sole collection
   base is hm08 vertex order in rig space, helpers included. body holds hm08 vertices 0..13379, a UV map, groups named
@@ -689,6 +692,11 @@ class Person:
                 "thumb_axis": (thumb - self.head[f"finger1-1.{side}"]).cross(normal - across.normalized() * .55).normalized(),
             }
         self.stature = self.hip.z
+
+    def remove(self) -> None:
+        """Delete the person and everything worn, after freeze() has kept what the take needs."""
+        for obj in (*self.rig.children_recursive, self.rig):
+            bpy.data.objects.remove(obj)
 
     # Requests -------------------------------------------------------------------------------------------------------
 
@@ -1575,8 +1583,11 @@ def _brow_lines(base: np.ndarray, style: str, count: int, length: float, seeds: 
 
 def person(name: str, *, label: str | None = None, collection: bpy.types.Collection | None = None, detail: int = 2, eyes: str = "brown",
            brow: str | None = None, hair: Sequence[float] = (.035, .020, .012), pupil: float = .0017, skin: str | None = None,
-           **surface: Any) -> Person:
+           far: bool = False, **surface: Any) -> Person:
     """Build one of the cast. `detail` is the render subdivision: 2 for close shots, 1 for full figures, 0 for far ones.
+
+    `far` is for people under about 150 pixels tall. They move and dress like the others but have flat skin shading and no
+    expressions, lashes or mouth.
 
     `eyes` is a key of IRIS, `brow` a style (soft, arch, straight, full, bushy), `hair` the linear brow colour and
     `pupil` its radius in metres (.0013 in hard sun, .0025 indoors). Other keywords go to skin_material().
@@ -1591,11 +1602,13 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     who = Person(name, base, info["sex"], collection, label)
     age = float(surface.pop("age", info["age"]))
     surface.setdefault("tint", info["tint"])
-    table = _shape_table()
+    table = {} if far else _shape_table()
+    detail = 0 if far else detail
 
     body_faces = data["face_group"] == list(data["names"]).index("body")
     faces = data["faces"][body_faces]
-    body = _mesh(f"{label} body", base[:BODY], faces, [skin_material(f"{label} skin", skin or info["skin"], age=age, **surface)], collection)
+    paint = _far_skin(skin or info["skin"], surface["tint"]) if far else skin_material(f"{label} skin", skin or info["skin"], age=age, **surface)
+    body = _mesh(f"{label} body", base[:BODY], faces, [paint], collection)
     _uv(body, data["uv"][data["corners"][body_faces]])
     for bone in who.order:
         body.vertex_groups.new(name=bone)
@@ -1623,7 +1636,7 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
         ball, dome, _, _ = _ball(radius * .996, iris, pupil)
         begin = count
         for k, profile in enumerate((ball, dome)):
-            p, f = _revolve(profile, 48)
+            p, f = _revolve(profile, 12 if far else 48)
             points.append(p + centre)
             quads.append(f + count)
             index.append(np.full(len(f), k))
@@ -1635,6 +1648,9 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     layer.data.foreach_set("vector", np.concatenate(space).astype(np.float32).ravel())
     who._attach(eye, groups)
     who.parts["eyes"] = eye
+    if far:
+        who.update()
+        return who
 
     for part in ("teeth", "tongue"):
         spots = _fit(base, part)
@@ -1668,6 +1684,44 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     return who
 
 
+def _far_skin(image: str, tint: Sequence[float]) -> bpy.types.Material:
+    name = f"far {image} {tuple(round(c, 3) for c in tint)}"
+    if name in bpy.data.materials:
+        return bpy.data.materials[name]
+    n = _Nodes(name)
+    colour = n.add("TexImage", image=_image(ASSETS / f"skin_{image}.jpg", True)).outputs["Color"]
+    # Without scattering the shaded side turns grey, so a little red goes back in.
+    n.principled(Base_Color=n.mix(1., colour, _rgb([tint[0] * 1.04, tint[1] * .95, tint[2] * .92]), "MULTIPLY"), Roughness=.55, IOR=1.42)
+    return n.material
+
+
+def freeze(who: Person, label: str) -> bpy.types.Object:
+    """One still mesh of the person and all they wear, as posed by the last update(). For setup() only.
+
+    Pose at the world origin: that point becomes the figure's own. More objects made from its `.data` cost almost nothing, so
+    a few people in a dozen poses fill a beach. Call who.remove() after the last one.
+    """
+    scene, layer = bpy.context.scene, bpy.context.view_layer
+    assert scene is not None and scene.collection is not None and layer is not None
+    layer.update()
+    graph = bpy.context.evaluated_depsgraph_get()
+    parts = []
+    for obj in who.rig.children_recursive:
+        if obj.type not in {"MESH", "CURVE", "CURVES"} or obj.hide_render:
+            continue
+        solved = obj.evaluated_get(graph)
+        mesh = bpy.data.meshes.new_from_object(solved, preserve_all_data_layers=True, depsgraph=graph)
+        mesh.transform(solved.matrix_world)
+        parts.append(bpy.data.objects.new(label, mesh))
+        scene.collection.objects.link(parts[-1])
+    with bpy.context.temp_override(active_object=parts[0], selected_editable_objects=parts):
+        bpy.ops.object.join()
+    figure = parts[0]
+    scene.collection.objects.unlink(figure)
+    who.collection.objects.link(figure)
+    return figure
+
+
 def _strands(name: str, sets: list[tuple[Callable[[np.ndarray], np.ndarray], float]], base: np.ndarray, table: dict[str, np.ndarray],
              material: bpy.types.Material, collection: bpy.types.Collection) -> bpy.types.Object:
     """Hairs as thin tapered tubes that follow the face shapes."""
@@ -1692,5 +1746,5 @@ def _strands(name: str, sets: list[tuple[Callable[[np.ndarray], np.ndarray], flo
     return obj
 
 
-__all__ = ["FACE", "HANDS", "IRIS", "Person", "Step", "blinks", "cast", "ease", "facing", "march", "person", "pivot",
+__all__ = ["FACE", "HANDS", "IRIS", "Person", "Step", "blinks", "cast", "ease", "facing", "freeze", "march", "person", "pivot",
            "settled", "shapes", "skin_material", "stance", "sway"]
