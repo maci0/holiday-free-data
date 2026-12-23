@@ -54,6 +54,26 @@ def speeds(wind: float, detail: str) -> tuple[float, float]:
     return max(float(np.percentile(v, 95)) for v in moved), max(float(v.max()) for v in moved)
 
 
+def bare(line: list[tuple[float, float]], height: float, width: float) -> list[str]:
+    """Name the free ends of a hedge that have a patch without leaves, where its dark core would show."""
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    flora.Garden(seed=5).hedge(line, height, width)
+    leaves = np.concatenate([np.array([v.co for v in obj.data.vertices]) for obj in bpy.data.objects
+                             if obj.type == "MESH" and any(m.name == "Instances" for m in obj.modifiers)])
+    found = []
+    for name, tip, inner in (("first", line[0], line[1]), ("last", line[-1], line[-2])):
+        away = np.subtract(tip, inner) / np.linalg.norm(np.subtract(tip, inner))
+        flat = leaves[:, :2] - tip
+        near = abs(flat @ away) < .13
+        across, up = (flat @ (-away[1], away[0]))[near] / width + .5, leaves[near, 2] / height
+        cells = np.histogram2d(across, up, bins=(3, 6), range=((0, 1), (0, 1)))[0]
+        # The middle column is what the sides cannot cover. A cell needs a leaf about every 9 cm.
+        need = width * height / 18 * 120
+        if cells[1].min() < need:
+            found.append(f"{name} end of a {height} m hedge has {cells[1].min():.0f} leaves in a patch that needs {need:.0f}")
+    return found
+
+
 def main() -> None:
     bad, count = [], 0
     for path in sorted(flora.ASSETS.glob("*/mesh.npz")):
@@ -72,6 +92,10 @@ def main() -> None:
             print(f"palm at {wind} m/s, {detail}: 95 percent below {usual:.2f} m/s, fastest {worst:.2f} m/s")
             if usual > most or worst > tip or worst < .3:
                 fast.append(f"{detail} palm at {wind} m/s")
+    gaps = bare([(0., 0.), (3., 0.), (3., 4.)], 1.5, .8) + bare([(-2., 1.), (2., -1.)], 2.3, .9)
+    if gaps:
+        raise SystemExit("; ".join(gaps))
+    print("hedge ends are covered")
     if fast:
         raise SystemExit("Palms move at the wrong speed: " + ", ".join(fast))
 
