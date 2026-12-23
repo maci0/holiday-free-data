@@ -828,19 +828,20 @@ class Sea:
                  columns: int = 820, rows: int = 900, reach: float = 1400., foam: float = 1.,
                  visibility: float | None = 30_000., haze_color: RGB | None = None,
                  sun: Vector | Sequence[float] | None = None, effects: Sequence[Effect] = (),
-                 floor: Callable[[Field, Field], Field] | None = None, clear: float = 0.,
+                 floor: Callable[[Field, Field], Field] | None = None, clear: float = 0., blur: float = 1.,
                  material: bpy.types.Material | None = None, name: str = "Sea") -> None:
         """`reach` is how far away single waves still matter. Where land closes the view, give the distance to it, or
         the shore gets few of the grid's rows. floor(x, y) gives the bottom colour as N by 3 linear RGB. Water
         within `clear` metres of the camera is transparent, and then needs a real bottom whose materials went
-        through `submerge`.
+        through `submerge`. blur is the share of the waves too small to draw that softens the mirror instead. At a
+        glancing angle Cycles turns that into a dull, dark surface, so a long lens at sunset wants almost none.
         """
         self.ocean, self.water, self.depth, self.level = ocean, water, depth, level
         self.reach, self.fan = reach, Fan(rows, columns)
         # Monahan's whitecap fraction, about 0.3 percent at 7 m/s.
         self.coverage = 3.84e-6 * ocean.wind**3.41 * foam
         self.sun = Vector(sun).normalized() if sun is not None else None
-        self.effects, self.floor, self.clear = list(effects), floor, clear
+        self.effects, self.floor, self.clear, self.blur = list(effects), floor, clear, blur
         self.foamy = foam > 0 or bool(effects)
         self.material = material or sea_material(f"{name} water", visibility=visibility, haze_color=haze_color,
                                                  foam=self.foamy, clear=clear > 0, ripples=ocean.heading)
@@ -973,7 +974,7 @@ class Sea:
         set_points(self.object, points)
         mesh = self.object.data
         _attribute(mesh, "water_body", "FLOAT_COLOR", np.concatenate((body, np.ones((len(x), 1))), 1))
-        _attribute(mesh, "water_rough", "FLOAT", np.clip(unresolved, 2e-4, .2)**.25)
+        _attribute(mesh, "water_rough", "FLOAT", np.clip(self.blur * unresolved, 2e-4 * self.blur, .2)**.25)
         if self.clock:
             self.clock.outputs[0].default_value = seconds
             ripple = np.sqrt(np.maximum(ripple, 0))

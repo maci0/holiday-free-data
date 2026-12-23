@@ -59,14 +59,15 @@ class Racer:
     """A sailor with a board and rig on one course, and the wake and spray they make."""
 
     def __init__(self, name: str, colors: tuple[str, str], course: Course, *, style: tuple[str, str], suit: str,
-                 seed: int, spray: float = 14000., near: bool = True) -> None:
+                 seed: int, spray: float = 6000., near: bool = True) -> None:
         self.course, self.seed = course, seed
         self.board = sailboard(colors)
         self.sailor = people.person(name, label=f"Racer {name}", detail=1, far=not near)
         dress(self.sailor, "shorty", colours={"shorty": {"main": "#15181c", "second": suit}}, wet=.7, cheap=not near)
         if near:
             harness(self.sailor, trim=suit)
-        hair(self.sailor, *style, cheap=not near)
+        # Full hair is up to 830,000 points and half a gigabyte, for heads of forty pixels.
+        hair(self.sailor, *style, cheap=not near, strands=.4 if near else 1.)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
                            name=f"Spray {name}")
@@ -311,7 +312,9 @@ class Jetty:
                 ("arlo", -.85, end + 4.2, {"camp": "#a83f45", "shorts": "#cfc7b2"}, ("swept", "sandy")))):
             fan = people.person(name, label=f"Fan {i} {name}", far=True)
             dress(fan, list(colours), colours={**colours}, cheap=True)
-            hair(fan, *style, cheap=True)
+            hair(fan, *style, cheap=True, strands=.4)
+            for part in fan.rig.children_recursive:
+                part.cycles.use_motion_blur = False
             self.crowd.append((fan, Vector((x + dx, y, deck)), i))
 
     def pose(self, seconds: float, watch: Vector) -> None:
@@ -376,7 +379,7 @@ def _line(offset: float, lane: float, speed: float, drift: float, seed: float, m
 def _championship() -> Callable[[float], None]:
     seconds, shore = 8., 66.
     day = sky("trade", azimuth=radians(-38))
-    grade(exposure=.57)
+    grade(exposure=.52)
     cam = camera(24, fstop=8)
 
     def seaward(x: Array, y: Array) -> Array:
@@ -394,13 +397,13 @@ def _championship() -> Callable[[float], None]:
 
     surf = Surf(depth, (-150, 5, 190, 96), height=.45, period=5.5, heading=pi / 2 - .1)
     racers = [
-        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=30000),
+        Racer("arlo", ("coral", "sun"), _line(1, 0, 9.4, -.30, 0, 4), style=("messy", "sandy"), suit="#1d7f93", seed=1, spray=24000),
         Racer("sofia", ("sun", "white"), _line(-3.6, 4.2, 9.2, -.32, 1.3, 4), style=("tied", "dark"), suit="#b5342a", seed=2, near=False),
         Racer("emeka", ("sky", "white"), _line(-9.2, 9.4, 9.7, -.35, 2.6, 4), style=("buzz", "black"), suit="#d49a2a", seed=3, near=False),
         Racer("mara", ("pink", "violet"), _line(-15., 6.4, 9.5, -.34, 4.1, 4), style=("tied", "auburn"), suit="#2f8a5a", seed=4, near=False),
     ]
     sea = open_sea(7.6, atan2(WIND[1], WIND[0]), fetch=5000, swell=.22, swell_period=4.5, swell_heading=pi / 2 - .1, seed=8, water=TROPICAL,
-                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.15, columns=700, rows=800, effects=[surf, *(racer.wake for racer in racers)])
+                   depth=depth, floor=floor, sun=day.sun, reach=130, foam=.03, columns=700, rows=800, effects=[surf, *(racer.wake for racer in racers)])
     # Waves move four pixels at most while the shutter is open, and their blur costs 200 MB.
     sea.object.cycles.use_motion_blur = False
     _launch(racers, sea, seconds)
@@ -480,7 +483,7 @@ def _offshore() -> Callable[[float], None]:
     day = sky("cumulus", azimuth=radians(18))
     cam = camera(23, fstop=8)
     racers = [
-        Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=30000),
+        Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=24000),
         Racer("nadia", ("coral", "sun"), _line(-4.6, 4.4, 9.4, .12, 1.7, 0), style=("tied", "brown"), suit="#1c6f86", seed=6),
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
@@ -488,7 +491,7 @@ def _offshore() -> Callable[[float], None]:
                    sun=day.sun, foam=.6, effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-420, 330), (230, 390), 12000, (.36, .39, .37), depth=260, height=105, beach=18, palms=70)
+    _coast(garden, (-420, 330), (230, 390), 18000, (.36, .39, .37), depth=260, height=105, beach=18, palms=70)
 
     plane = Airliner()
 
@@ -499,7 +502,7 @@ def _offshore() -> Callable[[float], None]:
             racer.pose(now)
         x, y, _, _ = (float(v[0]) for v in racers[0].state(np.array([now])))
         # The camera stops down as it turns toward the sun, where cloud and glitter are two stops brighter.
-        grade(exposure=.48 - 2.1 * float(smooth(.36, .64, np.array(q))))
+        grade(exposure=.44 - 1.94 * float(smooth(.38, .65, np.array(q))))
         # The chase boat keeps up for three seconds and then lets the riders go.
         release = max(0., (q - .32) / .68)
         lag = 62 * release * release * (1.5 - .5 * release)
@@ -517,6 +520,7 @@ def setup(name: str) -> Callable[[float], None]:
     lens()
     # Bright sun closes the shutter early. At half a frame the water and the forest smear behind the riders.
     budget(shutter=.3)
+    bpy.context.scene.cycles.debug_use_compact_bvh = True  # 80 MB less at the same speed
     if name == "surfwm":
         return _championship()
     if name == "absurfer":
