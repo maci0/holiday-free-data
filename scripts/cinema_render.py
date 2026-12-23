@@ -13,6 +13,7 @@ import bpy
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from cinema_look import grade, graded
 from cinema_shots import TAKES, count, rate
 
 SETS = {
@@ -158,6 +159,11 @@ def render() -> None:
     steps = count(name) - 1
     # setup() may change any of the settings above for its own take.
     shutter = Shutter(scene, importlib.import_module(f"cinema_{module}").setup(name), steps)
+    if not graded(scene):
+        view = scene.view_settings
+        print(f"cinema_{module} sets its own view transform; replaced by grade({view.exposure:.2f})", flush=True)
+        grade(view.exposure, kelvin=view.white_balance_temperature if view.use_white_balance else 6500,
+              tint=view.white_balance_tint if view.use_white_balance else 10)
     if args.samples:
         cycles.samples = args.samples
     if args.frames:

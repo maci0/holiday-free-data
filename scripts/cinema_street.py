@@ -100,7 +100,7 @@ def window_box(garden: Garden, house: bpy.types.Object, x: float, z: float, widt
 
 def arrival() -> Pose:
     look.sky("trade", azimuth=radians(213))
-    look.grade(.25)
+    look.grade(.4)
     look.lens()
     seconds = duration("abbbonly")
     width, front, kerb = build.GUESTHOUSE[0], 6.4, .125
@@ -286,7 +286,7 @@ def soap() -> Pose:
     from cinema_shore import TROPICAL, distant_sea
 
     look.sky("trade", azimuth=radians(238))
-    look.grade(.45)
+    look.grade(.15)
     look.lens()
     seconds = duration("oel")
     build.road(ROAD, -30, 210, walk=.2, kerb=-.25, marks="centre edges")
@@ -371,7 +371,7 @@ LANE = 4.6
 
 def drive() -> Pose:
     look.sky("cumulus", azimuth=radians(-42))
-    look.grade(.15)
+    look.grade(.25)
     look.lens()
     seconds = duration("abluxus")
     build.road(LANE, -40, 190, walk=3.4, paving="flags", marks="centre edges")
