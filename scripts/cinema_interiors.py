@@ -1025,10 +1025,12 @@ class Door:
             lever.rotation_euler.y = self.hand * .62 * amount
 
     def grip(self) -> Vector:
-        """World position of the outside lever's middle, for a hand to reach."""
-        layer: Any = bpy.context.view_layer
-        layer.update()
-        return self.levers[0].matrix_world @ Vector((-self.hand * .062, -.052, 0))
+        """World position of the outside lever's middle, for a hand to reach. Safe inside pose()."""
+        # matrix_world is stale until the scene updates, and updating it from a frame handler can crash.
+        spot, part = Vector((-self.hand * .062, -.052, 0)), self.levers[0]
+        while part:
+            spot, part = part.matrix_parent_inverse @ part.matrix_basis @ spot, part.parent
+        return spot
 
 
 def _lever(parent: Any, x: float, y: float, z: float, hand: int, back: bool) -> Any:
