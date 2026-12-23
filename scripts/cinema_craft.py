@@ -13,7 +13,7 @@ from absolute values, so frames may render in any order.
 
 Hand holds follow one rule: local Y runs along the handle toward the thumb, and Z points out of the
 palm into the object. The propeller carries its own exact shutter exposure at 1/50 s, so leave blur on.
-Materials are functions that return a new material: paint, aluminium, metal, varnished_wood, leather,
+Cars live in cinema_cars, sailboards and boats in cinema_boats. Materials are functions that return a new material: paint, aluminium, metal, varnished_wood, leather,
 cloth, rubber, lacquer, glass, lens, printed. ``Part`` collects lofts, lathes, tubes, blocks and rivets
 into one mesh, and ``Shader`` writes node trees as arithmetic.
 """
@@ -224,6 +224,16 @@ class Shader:
         if normal is not None:
             self.plug(normal, node.inputs["Normal"])
         return node.outputs[0]
+
+    def sheen_of_sheet(self, ior: float) -> Val:
+        """Fresnel reflectance of a thin sheet, equal from both sides.
+
+        The Fresnel node inverts the index on back faces, which would turn a pane seen from behind into a mirror.
+        """
+        node = self.node("ShaderNodeFresnel")
+        back = Val(self, self.node("ShaderNodeNewGeometry").outputs["Backfacing"])
+        self.plug(ior + back * (1 / ior - ior), node.inputs["IOR"])
+        return Val(self, node.outputs[0])
 
     def principled(self, **inputs: Any) -> Any:
         """Principled closure; ``base_color=`` sets the socket named Base Color."""
@@ -647,8 +657,6 @@ def glass(name: str, tint: Color = (.93, .965, .955), *, scratches: float = 1., 
         node.inputs["Scale"].default_value = (3., 170., 170.)
         lines = s.noise(node.outputs[0], 1.6, 2).step(.735, .76) + lines
     film = s.noise(p, 9, 6, .65).step(.40, .85)
-    fresnel = s.node("ShaderNodeFresnel")
-    fresnel.inputs["IOR"].default_value = ior
     clear = s.node("ShaderNodeBsdfTransparent")
     s.plug(tint, clear.inputs[0])
     mirror = s.node("ShaderNodeBsdfGlossy")
@@ -656,7 +664,7 @@ def glass(name: str, tint: Color = (.93, .965, .955), *, scratches: float = 1., 
     s.plug(s.bump(s.noise(p, 14, 2) * .06), mirror.inputs["Normal"])
     pane = s.node("ShaderNodeMixShader")
     # Two faces reflect, so a pane mirrors about twice a single surface.
-    s.plug((Val(s, fresnel.outputs[0]) * 1.8).clamp(), pane.inputs[0])
+    s.plug((s.sheen_of_sheet(ior) * 1.8).clamp(), pane.inputs[0])
     s.plug(clear.outputs[0], pane.inputs[1])
     s.plug(mirror.outputs[0], pane.inputs[2])
     haze = s.node("ShaderNodeBsdfDiffuse")
