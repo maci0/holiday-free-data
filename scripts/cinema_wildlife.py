@@ -119,15 +119,18 @@ def seabird() -> Pose:
 
 
 class Plunge:
-    """Water after a body goes in: a cavity that closes, ring waves and a patch of foam. An effect for Sea or Pool."""
+    """Water after a body goes in: a cavity that closes, ring waves and a patch of foam. An effect for Sea or Pool.
 
-    def __init__(self, at: Spot, start: float, *, size: float = .5, height: float = .16, life: float = 4.) -> None:
-        self.at, self.start, self.size, self.height, self.life = at, start, size, height, life
+    Foam lasts longer in the sea than in a pool, so give a short life there.
+    """
+
+    def __init__(self, at: Spot, start: float, *, size: float = .5, height: float = .16, life: float = 4., foam: float = 1.) -> None:
+        self.at, self.start, self.size, self.height, self.life, self.foam = at, start, size, height, life, foam
 
     def __call__(self, x: Array, y: Array, seconds: float) -> tuple[Array, Array, Array]:
         lift, foam, air = (np.zeros(len(x), np.float32) for _ in range(3))
         age = seconds-self.start
-        if not 0 < age < 3*self.life:
+        if not 0 < age < max(5., 3*self.life):
             return lift, foam, air
         away = np.hypot(x-self.at[0], y-self.at[1])
         front = self.size+1.35*age
@@ -142,7 +145,7 @@ class Plunge:
         patch = np.clip((reach-torn)/(.5*reach), 0, 1)
         # Lace opens in the foam from the first moment, or the patch looks like whipped cream.
         lace = np.clip(.66+.40*grain(x[near], y[near], .34, 4)+.25*grain(x[near], y[near], .12, 6), .1, 1)
-        foam[near] = np.clip(patch*lace*(1.15*_fade(-age/1.3)+.3*_fade(-age/self.life)), 0, 1)
+        foam[near] = np.clip(self.foam*patch*lace*(1.15*_fade(-age/min(1.3, 1.6*self.life))+.3*_fade(-age/self.life)), 0, 1)
         air[near] = np.clip(1.6*patch, 0, 1)*_fade(-age/(.6*self.life))
         return lift, foam, air
 
@@ -500,7 +503,8 @@ def piranhas() -> Pose:
         under = np.clip(np.minimum(9.6-np.abs(x), 10.6-np.abs(y))/.15, 0, 1)
         return -.035-2.2*under
 
-    garden.ground((90, 90), lawn, "lawn", center=(0, 4))
+    garden.ground((90, 90), lawn, "meadow", center=(0, 4))
+    garden.meadow((-13.4, 4), (7., 15.), height=.05, style="lawn", coarse=True)
     garden.meadow((-3, 12.4), (26, 3.0), height=.05, style="lawn", coarse=True)
     garden.hedge([(-16, 12.2), (-12.6, 12.0)], height=1.5, width=.8)
     garden.hedge([(-22, 23), (22, 23)], height=3.2, width=1.4)
@@ -582,11 +586,11 @@ def piranhas() -> Pose:
 
     left_from = raft_frame(fall_at).translation
     went_in = Vector((left_from.x, left_from.y, 0))+side*.72
-    ripples = [Plunge((x, y), at, size=.10, height=.022, life=.7) for x, y, at in
+    ripples = [Plunge((x, y), at, size=.10, height=.022, life=.7, foam=0.) for x, y, at in
                ((-1.2, -.75, 7.25), (-2.5, -.55, 7.55), (-.75, .3, 7.72), (-2.9, .1, 9.05), (-1.0, -.7, 9.3), (-2.2, -.85, 9.62))]
     water = Pool((-wide, -long, wide, long), 1.2, level=level, sun=day.sun, height=.022, seed=3,
-                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=1.4), Plunge(entry+Vector((-.1, .05, 0)), 5.05, size=.17, height=.03),
-                          Plunge(went_in, fall_at, size=.52, height=.15, life=3.), *ripples])
+                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=.5, foam=.6), Plunge(entry+Vector((-.1, .05, 0)), 5.05, size=.17, height=.03, life=.5, foam=.5),
+                          Plunge(went_in, fall_at, size=.52, height=.15, life=.7, foam=.7), *ripples])
     foot = _burst(entry, (-.5, 0), 4.82, .40, rate=16000, up=1.5, out=.9, ring=.12, seed=3, water=level, size=(.0015, .011))
     crown = _burst(went_in, side*.4, fall_at-.03, .20, rate=52000, up=3.3, out=1.5, ring=.30, seed=9, water=level)
 
