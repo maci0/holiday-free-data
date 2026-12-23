@@ -542,9 +542,9 @@ def stock(folder: str, **look: float) -> dict[str, bpy.types.Mesh]:
             low, span = data[f"{name}/box"]
             points = data[f"{name}/co"] / 65535. * span + low
             loops, sizes = np.cumsum(data[f"{name}/loop"]), data[f"{name}/size"].astype(np.int32)
-            weld = np.cumsum(data[f"{name}/weld"])
-            # Rows repeat a vertex once per seam side. Sharing it again keeps smooth shading.
-            first = np.unique(weld, return_index=True)[1]
+            # Rows repeat a vertex once per seam side. Sharing it again keeps smooth shading. The stored numbers skip
+            # vertices without faces, so they are renumbered.
+            _, first, weld = np.unique(np.cumsum(data[f"{name}/weld"]), return_index=True, return_inverse=True)
             mesh = bpy.data.meshes.new(f"{folder} {name}")
             _fill(mesh, points[first], weld[loops], sizes, data[f"{name}/mat"])
             low, span = data[f"{name}/uvbox"]
