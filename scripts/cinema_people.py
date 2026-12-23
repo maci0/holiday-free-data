@@ -1,0 +1,1326 @@
+"""Photoreal adults for the film takes: bodies, skin, eyes, faces, hands and movement.
+
+    import cinema_people as people
+    mara = people.person("mara", eyes="green", brow="soft")       # once, in setup(); see people.cast()
+
+    def pose(q):                                                   # any frame order gives the same result
+        t = q * SECONDS
+        mara.reset()                                               # clears every earlier request
+        mara.stand((0, 0, 0), heading=people.facing(1, -.3))       # or sit(), walk(), run(), place()
+        mara.spine(bend=.05, twist=.1)                             # radians over the whole spine
+        mara.arm("R", wrist=(-.4, -.3, 1.6), palm=(0, -1, 0), fingers=(0, 0, 1), elbow=(-.4, -.3, 1.6))
+        mara.hand("R", "open", .8)                                 # or grip("L", point, axis, radius)
+        mara.look(camera.location, head=.6)
+        mara.face(smile=.7, blink=people.blinks(t, seed=3), squint=.2)
+        mara.breathe(t)
+        mara.update()                                              # solves, writes bones and shapes, runs hooks
+
+Space and rest pose: metres, Z up, soles at z = 0, facing -Y, arms in the hm08 A-pose. `heading` is a turn about Z
+in radians from there, so facing(1, 0) turns a person toward +X. L and R are the person's own sides. +X is their left.
+All points and directions passed to a person are world space.
+
+Requests are only recorded until update(), which resolves them from the hips outward, so call order does not matter.
+
+Whole body
+  place(hip, heading, lean, roll)      hip is the midpoint between the hip joints
+  stand(ground, heading, width)        planted feet, soft knees, arms hanging
+  sit(hip, heading, floor)             thighs level, feet planted at z = floor; override feet with foot()
+  walk(distance, path, ...)            path(d) -> (x, y, heading) or (x, y, z, heading); feet never slide
+  run(distance, path, ...)             the same with a flight phase and bent arms
+  swim(t, hip, heading, style)         "crawl", "breast" or "tread"
+Limbs
+  spine(bend, side, twist)             + is forward, own left, own left
+  neck(bend, side, twist)              added to any look()
+  arm(side, wrist, palm, fingers, elbow, blend)       palm is the way the palm faces, fingers the way they point
+  hang(side, swing, out, bend)         relaxed arm; swing is radians forward
+  leg(side, flex, out, twist, knee, ankle)            joint angles, for figures off the ground
+  foot(side, at, heading, pitch, knee)                at is the ground point under the ankle; pitch > 0 lifts the heel
+  hand(side, name, amount, spread)     "relaxed", "open", "flat", "fist", "point", "pinch", "claw"
+  grip(side, point, axis, radius, palm, elbow)        closes the hand round a bar; axis runs toward the thumb side
+  shrug(amount, side)
+Head and face, all 0..1 and additive
+  look(target, head, eyes)             head and eyes share the turn; the eyes finish it within their range
+  face(blink, squint, wide, smile, grin, frown, brow_up, brow_down, worry, jaw, pucker, puff, sneer, press, ...)
+      with _l or _r for one side, or any source shape name from people.shapes(), for example viseme_aa=.6
+  say(text, t, start, pace)            lip movement for a line of text
+  breathe(t, rate, depth), blinks(t, seed), sway(t, seed)
+After update()
+  point(bone, offset), matrix(bone), palm(side)       world positions for props; palm() is a frame in the hand
+Fields for clothes and props
+  name sex height base (19158, 3) body rig parts hooks sole collection
+  base is hm08 vertex order in rig space, helpers included. body holds hm08 vertices 0..13379, a UV map, groups named
+  after the bones, one linear Armature modifier and a Subdivision modifier that stays last. Callables in hooks run at
+  the end of update(). Set `sole` to the shoe sole thickness; feet are then planted that much higher.
+"""
+
+import json
+from collections.abc import Callable, Sequence
+from functools import cache
+from math import asin, atan2, cos, floor, hypot, pi, sin, sqrt, tau
+from pathlib import Path
+from typing import Any
+
+import bpy
+import numpy as np
+from mathutils import Matrix, Quaternion, Vector
+
+ASSETS = Path(__file__).resolve().parents[1] / "art/film-assets/people"
+BODY = 13380
+FRONT = Vector((0, -1, 0))
+DOWN = Vector((0, 0, -1))
+UP = Vector((0, 0, 1))
+LEFT = Vector((1, 0, 0))
+SPINE = ("spine05", "spine04", "spine03", "spine02", "spine01")
+SPINE_SHARE = (.14, .24, .26, .21, .15)
+NECK = ("neck01", "neck02", "neck03", "head")
+NECK_SHARE = (.16, .2, .22, .42)
+Triple = Sequence[float] | Vector
+
+# Shared expressions as source shapes. A trailing L or R is expanded for both sides.
+FACE: dict[str, dict[str, float]] = {
+    "blink": {"eyeBlink*": 1.}, "squint": {"eyeSquint*": .9, "cheekSquint*": .55}, "wide": {"eyeWide*": 1.},
+    "smile": {"mouthSmile*": .75, "cheekSquint*": .45, "eyeSquint*": .22, "mouthDimple*": .15, "mouthStretch*": .1},
+    "grin": {"mouthSmile*": .85, "mouthUpperUp*": .38, "mouthLowerDown*": .16, "cheekSquint*": .6, "eyeSquint*": .32,
+             "jawOpen": .06, "mouthDimple*": .15},
+    "frown": {"mouthFrown*": .8, "browDown*": .25, "mouthShrugLower": .25}, "brow_up": {"browInnerUp": .8, "browOuterUp*": .8},
+    "brow_down": {"browDown*": 1.}, "worry": {"browInnerUp": 1., "browDown*": .15}, "jaw": {"jawOpen": 1.},
+    "pucker": {"mouthPucker": 1.}, "funnel": {"mouthFunnel": 1.}, "puff": {"cheekPuff": 1.}, "sneer": {"noseSneer*": 1.},
+    "press": {"mouthPress*": 1., "mouthRollLower": .2}, "stretch": {"mouthStretch*": 1.}, "tongue": {"tongueOut": 1.},
+}
+# Finger angles in degrees: knuckle, middle and end joint for the four fingers from index to little, then the thumb's
+# opposition, base flex, middle and end joint.
+HANDS: dict[str, tuple[tuple[tuple[float, float, float], ...], tuple[float, float, float, float]]] = {
+    "relaxed": (((16, 22, 10), (22, 27, 13), (26, 30, 15), (28, 31, 16)), (12, 6, 8, 12)),
+    "open": (((-4, 6, 3), (-2, 6, 3), (-2, 8, 4), (-3, 9, 4)), (-8, -10, 0, 2)),
+    "flat": (((2, 3, 2), (2, 3, 2), (2, 4, 2), (2, 5, 2)), (0, 2, 2, 3)),
+    "fist": (((78, 98, 62), (82, 100, 62), (84, 98, 60), (84, 94, 58)), (46, 24, 34, 48)),
+    "point": (((2, 5, 3), (72, 96, 58), (80, 97, 58), (82, 93, 56)), (42, 22, 32, 40)),
+    "pinch": (((46, 48, 24), (40, 42, 20), (32, 34, 18), (26, 30, 16)), (44, 14, 14, 18)),
+    "claw": (((20, 52, 34), (22, 54, 34), (24, 54, 34), (26, 52, 32)), (30, 12, 18, 26)),
+}
+
+
+@cache
+def _base() -> dict[str, np.ndarray]:
+    with np.load(ASSETS / "base.npz") as data:
+        return {key: data[key] for key in data.files}
+
+
+@cache
+def _bodies() -> dict[str, np.ndarray]:
+    with np.load(ASSETS / "cast.npz") as data:
+        return {key: data[key] for key in data.files}
+
+
+def cast() -> dict[str, dict]:
+    """The people on file with their sex, skin image and height."""
+    return json.loads((ASSETS / "cast.json").read_text())
+
+
+@cache
+def _shape_table() -> dict[str, np.ndarray]:
+    base = _base()
+    out = {}
+    for i, name in enumerate(base["shape_names"]):
+        a, b = base["shape_starts"][i:i + 2]
+        delta = np.zeros((len(_bodies()["mara"]), 3), np.float32)
+        delta[base["shape_index"][a:b]] = base["shape_delta"][a:b] * 1e-4
+        out[str(name)] = delta
+    return out
+
+
+def shapes() -> tuple[str, ...]:
+    """Names of the source face shapes."""
+    return tuple(_shape_table())
+
+
+# Small deterministic motion ---------------------------------------------------------------------------------------
+
+def ease(x: float, start: float = 0., end: float = 1.) -> float:
+    """Smooth 0..1 ramp between start and end."""
+    x = max(0., min(1., (x - start) / (end - start)))
+    return x * x * x * (x * (6 * x - 15) + 10)
+
+
+def facing(dx: float, dy: float) -> float:
+    """Heading that turns a person toward a world direction."""
+    return atan2(dx, -dy)
+
+
+def _chance(seed: float, n: int) -> float:
+    x = sin(seed * 91.17 + n * 47.853) * 43758.5453
+    return x - floor(x)
+
+
+def blinks(t: float, seed: float = 0, every: float = 3.4) -> float:
+    """Lid closure 0..1 at time t: a fast close and a slower opening, unevenly spaced."""
+    n = floor(t / every)
+    best = 0.
+    for k in (n - 1, n):
+        start = (k + .15 + .6 * _chance(seed, k)) * every
+        x = t - start
+        if 0 <= x < .27:
+            best = max(best, ease(x, 0, .07) * (1 - ease(x, .1, .27)))
+    return best
+
+
+def sway(t: float, seed: float = 0, rate: float = .31) -> tuple[float, float, float]:
+    """Three slow drifting values in about -1..1 for idle balance and hand movement."""
+    a, b, c = (tau * _chance(seed, k) for k in range(3))
+    w = tau * rate
+    return (.6 * sin(w * t + a) + .4 * sin(1.71 * w * t + b), .6 * sin(.83 * w * t + b) + .4 * sin(2.13 * w * t + c),
+            .6 * sin(1.13 * w * t + c) + .4 * sin(1.57 * w * t + a))
+
+
+# Mesh building ------------------------------------------------------------------------------------------------------
+
+def _mesh(name: str, points: np.ndarray, faces: np.ndarray, materials: Sequence[bpy.types.Material],
+          collection: bpy.types.Collection, index: np.ndarray | None = None) -> bpy.types.Object:
+    mesh = bpy.data.meshes.new(name)
+    mesh.vertices.add(len(points))
+    mesh.vertices.foreach_set("co", np.asarray(points, np.float32).ravel())
+    sides = faces.shape[1]
+    mesh.loops.add(faces.size)
+    mesh.loops.foreach_set("vertex_index", faces.astype(np.int32).ravel())
+    mesh.polygons.add(len(faces))
+    mesh.polygons.foreach_set("loop_start", np.arange(0, faces.size, sides, dtype=np.int32))
+    if index is not None:
+        mesh.polygons.foreach_set("material_index", index.astype(np.int32))
+    mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+    for material in materials:
+        mesh.materials.append(material)
+    mesh.update(calc_edges=True)
+    obj = bpy.data.objects.new(name, mesh)
+    collection.objects.link(obj)
+    return obj
+
+
+def _uv(obj: bpy.types.Object, coordinates: np.ndarray) -> None:
+    layer = obj.data.uv_layers.new(name="UVMap")
+    layer.uv.foreach_set("vector", coordinates.astype(np.float32).ravel())
+
+
+def _shape_keys(obj: bpy.types.Object, points: np.ndarray, moved: dict[str, np.ndarray]) -> None:
+    obj.shape_key_add(name="Basis", from_mix=False)
+    for name, position in moved.items():
+        if np.abs(position - points).max() < 2e-5:
+            continue
+        key = obj.shape_key_add(name=name, from_mix=False)
+        key.data.foreach_set("co", np.asarray(position, np.float32).ravel())
+        key.value = 0
+
+
+def _fit(base: np.ndarray, part: str) -> np.ndarray:
+    """Place a fitted part on a body; offsets scale with the body's own reference distances."""
+    data = _base()
+    index = data[f"{part}_index"]
+    source = np.stack((base[:, 0], base[:, 2], -base[:, 1]), 1) * 10
+    refs = data[f"{part}_refs"].astype(int)
+    scale = [abs(source[a, k] - source[b, k]) / data[f"{part}_dims"][k] for k, (a, b) in enumerate(refs)]
+    points = np.einsum("nk,nkd->nd", data[f"{part}_weight"], source[index]) + data[f"{part}_offset"] * scale
+    return np.stack((points[:, 0], -points[:, 2], points[:, 1]), 1) * .1
+
+
+def _fibres(lines: np.ndarray, radius: np.ndarray) -> np.ndarray:
+    """Triangular tubes round polylines (n, k, 3) with per-point radii (n, k), as points in ring order."""
+    tangent = np.gradient(lines, axis=1)
+    tangent /= np.linalg.norm(tangent, axis=2, keepdims=True) + 1e-12
+    side = np.cross(tangent, np.array([.31, .52, .79]))
+    side /= np.linalg.norm(side, axis=2, keepdims=True) + 1e-12
+    other = np.cross(tangent, side)
+    rings = [lines + radius[..., None] * (cos(a) * side + sin(a) * other) for a in (0, tau / 3, 2 * tau / 3)]
+    return np.stack(rings, 2).reshape(-1, 3)
+
+
+def _fibre_faces(count: int, length: int) -> np.ndarray:
+    ring = np.arange(count * length * 3).reshape(count, length, 3)
+    a, b = ring[:, :-1], ring[:, 1:]
+    quads = [np.stack((a[..., k], a[..., (k + 1) % 3], b[..., (k + 1) % 3], b[..., k]), -1) for k in range(3)]
+    return np.concatenate([q.reshape(-1, 4) for q in quads])
+
+
+# Materials ----------------------------------------------------------------------------------------------------------
+
+class _Nodes:
+    """Short helpers for building one node tree."""
+
+    def __init__(self, name: str) -> None:
+        self.material = bpy.data.materials.new(name)
+        tree = self.material.node_tree
+        assert tree is not None
+        self.tree = tree
+        self.out = next(n for n in tree.nodes if n.type == "OUTPUT_MATERIAL")
+        self.bsdf = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+
+    def add(self, kind: str, inputs: dict | None = None, **settings: object) -> bpy.types.Node:
+        node = self.tree.nodes.new(f"ShaderNode{kind}")
+        for key, value in settings.items():
+            setattr(node, key, value)
+        for key, value in (inputs or {}).items():
+            self.set(node.inputs[key], value)
+        return node
+
+    def set(self, socket: bpy.types.NodeSocket, value: object) -> None:
+        if isinstance(value, bpy.types.Node):
+            value = next(s for s in value.outputs if s.enabled)
+        if isinstance(value, bpy.types.NodeSocket):
+            self.tree.links.new(value, socket)
+        else:
+            socket.default_value = value  # type: ignore[attr-defined]
+
+    def math(self, operation: str, *values: object) -> bpy.types.NodeSocket:
+        node = self.add("Math", operation=operation)
+        for socket, value in zip(node.inputs, values, strict=False):
+            self.set(socket, value)
+        return node.outputs[0]
+
+    def ramp(self, value: object, low: float, high: float, a: float = 0., b: float = 1.) -> bpy.types.NodeSocket:
+        node = self.add("MapRange", interpolation_type="SMOOTHSTEP",
+                        inputs={"Value": value, "From Min": low, "From Max": high, "To Min": a, "To Max": b})
+        return node.outputs[0]
+
+    def mix(self, factor: object, a: object, b: object, blend: str = "MIX") -> bpy.types.NodeSocket:
+        node = self.add("Mix", data_type="RGBA", blend_type=blend, clamp_factor=True)
+        self.set(node.inputs[0], factor)
+        self.set(node.inputs[6], a)
+        self.set(node.inputs[7], b)
+        return node.outputs[2]
+
+    def noise(self, vector: object, scale: float, detail: float = 3, rough: float = .55) -> bpy.types.NodeSocket:
+        node = self.add("TexNoise", inputs={"Vector": vector, "Scale": scale, "Detail": detail, "Roughness": rough})
+        return node.outputs[0]
+
+    def principled(self, **inputs: object) -> None:
+        for key, value in inputs.items():
+            self.set(self.bsdf.inputs[key.replace("_", " ")], value)
+
+
+def _image(path: Path, colour: bool) -> bpy.types.Image:
+    image = bpy.data.images.load(str(path), check_existing=True)
+    if not colour:
+        image.colorspace_settings.name = "Non-Color"
+    return image
+
+
+def _rgb(colour: Sequence[float]) -> tuple[float, float, float, float]:
+    return colour[0], colour[1], colour[2], 1.
+
+
+def skin_material(name: str, image: str, *, age: float = .5, tint: Sequence[float] = (1, 1, 1), tone: float = 1.,
+                  sheen: float = .5, flush: float = .5, freckles: float = 0., wet: float = 0.) -> bpy.types.Material:
+    """Layered skin. `tint` multiplies the image, `flush` is blood colour, `sheen` oil, `wet` water, all 0..1."""
+    n = _Nodes(name)
+    rest = n.add("Attribute", attribute_name="rest_position").outputs["Vector"]
+    colour = n.add("TexImage", image=_image(ASSETS / f"skin_{image}.jpg", True)).outputs["Color"]
+    relief = n.add("TexImage", image=_image(ASSETS / f"relief_{image}.jpg", False)).outputs["Color"]
+    region = n.add("SeparateColor", {"Color": n.add("TexImage", image=_image(ASSETS / "masks.jpg", False)).outputs["Color"]})
+    lips, nails, ears = (region.outputs[k] for k in range(3))
+
+    # Blood and melanin drift over centimetres; the images alone look evenly printed.
+    broad = n.noise(rest, 21, 4)
+    patch = n.noise(rest, 95, 3)
+    fine = n.noise(rest, 780, 2)
+    base = n.mix(1., colour, _rgb([c * tone for c in tint]), "MULTIPLY")
+    red = n.mix(1., base, (1.10, .86, .82, 1), "MULTIPLY")
+    base = n.mix(n.math("MULTIPLY", n.ramp(broad, .42, .68), .75 * flush), base, red)
+    base = n.mix(n.math("MULTIPLY", n.ramp(patch, .5, .72), .22), base, n.mix(1., base, (.84, .80, .76, 1), "MULTIPLY"))
+    base = n.mix(n.math("MULTIPLY", n.ramp(fine, .45, .75), .16), base, n.mix(1., base, (.80, .72, .66, 1), "MULTIPLY"))
+    if freckles:
+        spots = n.add("TexVoronoi", {"Vector": rest, "Scale": 330.}, feature="F1")
+        size = n.math("MULTIPLY", n.noise(rest, 60, 2), .42)
+        dots = n.math("MULTIPLY", n.math("LESS_THAN", spots.outputs["Distance"], size), .55 * freckles)
+        base = n.mix(dots, base, n.mix(1., base, (.60, .40, .28, 1), "MULTIPLY"))
+    base = n.mix(n.math("MULTIPLY", nails, .55), base, n.mix(1., base, (1.12, .98, .97, 1), "MULTIPLY"))
+    base = n.mix(n.math("MULTIPLY", ears, .30), base, red)
+    n.principled(Base_Color=base)
+
+    # Pores: small pits crossed by fine creases, on top of the photographed relief.
+    pits = n.add("TexVoronoi", {"Vector": rest, "Scale": 1150., "Randomness": 1.}, feature="SMOOTH_F1")
+    crease = n.add("TexVoronoi", {"Vector": rest, "Scale": 620.}, feature="DISTANCE_TO_EDGE")
+    height = n.math("ADD", n.math("MULTIPLY", n.ramp(pits.outputs["Distance"], 0, .55), .55),
+                    n.math("MULTIPLY", n.ramp(crease.outputs["Distance"], 0, .16), .35))
+    height = n.math("MULTIPLY", height, n.math("SUBTRACT", 1., nails))
+    small = n.add("Bump", {"Strength": .34, "Distance": .00022, "Height": height})
+    large = n.add("Bump", {"Strength": .55 + .45 * age, "Distance": .0011 + .0011 * age, "Height": relief, "Normal": small.outputs[0]})
+    n.principled(Normal=large.outputs[0])
+
+    # Oil sits unevenly, lips and nails are smoother than cheeks.
+    rough = n.math("ADD", n.ramp(patch, .3, .75, .60 - .17 * sheen, .72 - .17 * sheen), n.math("MULTIPLY", fine, .05))
+    rough = n.math("SUBTRACT", rough, n.math("MULTIPLY", lips, .12))
+    rough = n.math("SUBTRACT", rough, n.math("MULTIPLY", nails, .25))
+    n.principled(Roughness=rough, IOR=1.42, Subsurface_Weight=1., Subsurface_Radius=(.0036, .00135, .00068),
+                 Subsurface_Scale=.85, Specular_IOR_Level=.42)
+    n.bsdf.subsurface_method = "RANDOM_WALK_SKIN"
+    if wet:
+        beads = n.ramp(n.noise(rest, 260, 4), .45, .62)
+        n.principled(Coat_Weight=n.math("MULTIPLY", n.math("ADD", n.math("MULTIPLY", beads, .5), .5), wet), Coat_Roughness=.08, Coat_IOR=1.33)
+    return n.material
+
+
+IRIS = {"brown": ((.115, .046, .016), (.030, .012, .005)), "hazel": ((.21, .115, .036), (.060, .058, .028)),
+        "green": ((.18, .15, .06), (.075, .115, .070)), "blue": ((.20, .23, .22), (.075, .140, .215)),
+        "grey": ((.21, .21, .18), (.120, .150, .170)), "dark": ((.040, .018, .009), (.014, .007, .004))}
+
+
+def _eye_material(name: str, iris: str, age: float) -> bpy.types.Material:
+    """Sclera, limbus, iris and pupil in one shader, from eye-space coordinates in iris radii."""
+    n = _Nodes(name)
+    where = n.add("Attribute", attribute_name="eye_space").outputs["Vector"]
+    split = n.add("SeparateXYZ", {"Vector": where})
+    x, y = split.outputs[0], split.outputs[1]
+    radius = n.math("SQRT", n.math("ADD", n.math("MULTIPLY", x, x), n.math("MULTIPLY", y, y)))
+    unit = n.math("MAXIMUM", radius, .001)
+    spoke = n.add("CombineXYZ", {"X": n.math("DIVIDE", x, unit), "Y": n.math("DIVIDE", y, unit), "Z": n.math("MULTIPLY", radius, .16)}).outputs[0]
+    # Sampling noise on the unit circle stretches it into radial fibres.
+    fibres = n.noise(spoke, 17, 4, .62)
+    coarse = n.noise(spoke, 5, 2)
+    inner, outer = IRIS[iris]
+    warp = n.math("ADD", radius, n.math("MULTIPLY", n.math("SUBTRACT", coarse, .5), .32))
+    tone = n.mix(n.ramp(warp, .42, .70), _rgb(inner), _rgb(outer))
+    tone = n.mix(n.ramp(fibres, .40, .66), n.mix(1., tone, (.42, .42, .42, 1), "MULTIPLY"), n.mix(1., tone, (1.75, 1.7, 1.6, 1), "MULTIPLY"))
+    tone = n.mix(n.ramp(radius, .78, 1.), tone, n.mix(1., tone, (.22, .22, .25, 1), "MULTIPLY"))
+    veins = n.noise(where, 1.9, 5, .62)
+    thread = n.ramp(n.math("ABSOLUTE", n.math("SUBTRACT", veins, .5)), 0, .030, 1, 0)
+    corner = n.ramp(n.math("ABSOLUTE", x), 1.05, 2.3)
+    white = n.mix(n.math("MULTIPLY", corner, .55), (.72, .685, .64 - .05 * age, 1), (.66, .47, .40, 1))
+    white = n.mix(n.math("MULTIPLY", n.math("MULTIPLY", thread, corner), .55), white, (.45, .11, .08, 1))
+    limbus = n.ramp(radius, .93, 1.13)
+    colour = n.mix(limbus, tone, white)
+    n.principled(Base_Color=colour, Roughness=n.ramp(limbus, 0, 1, .55, .30), Subsurface_Weight=n.math("MULTIPLY", limbus, .7),
+                 Subsurface_Radius=(.0022, .0011, .0008), Subsurface_Scale=1., Coat_Weight=limbus, Coat_Roughness=.02, Coat_IOR=1.34)
+    wobble = n.add("Bump", {"Strength": .08, "Distance": .0002, "Height": n.noise(where, 7, 3)})
+    n.principled(Coat_Normal=wobble.outputs[0])
+    return n.material
+
+
+def _clear_material(name: str, ior: float) -> bpy.types.Material:
+    """Clear refracting shell that lets light through to what lies behind it."""
+    n = _Nodes(name)
+    glass = n.add("BsdfGlass", {"IOR": ior, "Roughness": 0.})
+    clear = n.add("BsdfTransparent")
+    path = n.add("LightPath")
+    mixed = n.add("MixShader")
+    n.set(mixed.inputs[0], n.math("MAXIMUM", path.outputs["Is Shadow Ray"], path.outputs["Is Diffuse Ray"]))
+    n.set(mixed.inputs[1], glass.outputs[0])
+    n.set(mixed.inputs[2], clear.outputs[0])
+    n.set(n.out.inputs["Surface"], mixed.outputs[0])
+    return n.material
+
+
+def _mouth_material(name: str, kind: str, age: float) -> bpy.types.Material:
+    n = _Nodes(name)
+    rest = n.add("TexCoord").outputs["Object"]
+    drift = n.noise(rest, 260, 3)
+    if kind == "teeth":
+        image = n.add("Attribute", attribute_name="gum").outputs["Fac"]
+        tooth = n.mix(drift, (.62, .55, .42 - .08 * age, 1), (.74, .68, .56 - .08 * age, 1))
+        gum = n.mix(drift, (.42, .13, .12, 1), (.52, .20, .18, 1))
+        n.principled(Base_Color=n.mix(image, tooth, gum), Roughness=n.ramp(image, 0, 1, .20, .32), Subsurface_Weight=.6,
+                     Subsurface_Radius=(.0018, .0011, .0007), Subsurface_Scale=1., Coat_Weight=.6, Coat_Roughness=.06)
+    else:
+        n.principled(Base_Color=n.mix(drift, (.36, .11, .10, 1), (.50, .19, .17, 1)), Roughness=.38, Subsurface_Weight=.8,
+                     Subsurface_Radius=(.003, .001, .0007), Subsurface_Scale=1., Coat_Weight=.5, Coat_Roughness=.12)
+        n.principled(Normal=n.add("Bump", {"Strength": .4, "Distance": .0006, "Height": n.noise(rest, 900, 2)}).outputs[0])
+    return n.material
+
+
+def _hair_material(name: str, colour: Sequence[float]) -> bpy.types.Material:
+    n = _Nodes(name)
+    n.principled(Base_Color=_rgb(colour), Roughness=.42, IOR=1.55, Specular_IOR_Level=.5)
+    return n.material
+
+
+# Eyeball ------------------------------------------------------------------------------------------------------------
+
+def _ball(radius: float, iris: float, pupil: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, int]:
+    """Profile rings (across, forward) of the eyeball and then of the cornea, with the ring where the cornea starts."""
+    edge = asin(iris / radius)
+    plane = radius * cos(edge) - .0004
+    inner = [(0., plane - .0020), (pupil * .7, plane - .0020), (pupil * .97, plane - .0012), (pupil, plane - .00025)]
+    disc = [(pupil + (iris * .985 - pupil) * k, plane - .00025 * (1 - k) + .0002 * sin(pi * k)) for k in (.08, .25, .45, .65, .85, 1)]
+    wall = [(radius * sin(a), radius * cos(a)) for a in np.linspace(edge + .012, pi * .62, 26)]
+    lens = iris * 1.075
+    rim = asin(lens / radius)
+    sag = radius * (1 - cos(rim)) + .00085
+    curve = (lens * lens + sag * sag) / (2 * sag)
+    top = radius * cos(rim) + sag
+    dome = [(curve * sin(a), top - curve * (1 - cos(a))) for a in np.linspace(0, asin(lens / curve), 14)]
+    # A short skirt tucks the shell under the white so no edge catches light.
+    skirt = [(radius * sin(rim + .03) * .999, radius * cos(rim + .03) - .00004)]
+    ball = np.array([*inner, *disc, *wall])
+    return ball, np.array([*dome, *skirt]), np.array([lens]), len(ball)
+
+
+def _revolve(profile: np.ndarray, sides: int) -> tuple[np.ndarray, np.ndarray]:
+    """Points and quads of a profile turned about -Y, with the first ring collapsed to a point."""
+    angle = np.arange(sides) * tau / sides
+    points = np.stack((profile[:, :1] * np.cos(angle), np.repeat(-profile[:, 1:], sides, 1), profile[:, :1] * np.sin(angle)), -1)
+    ring = np.arange(len(profile) * sides).reshape(-1, sides)
+    a, b = ring[:-1], ring[1:]
+    faces = np.stack((a, b, np.roll(b, -1, 1), np.roll(a, -1, 1)), -1).reshape(-1, 4)
+    return points.reshape(-1, 3), faces
+
+
+# Rotation helpers ---------------------------------------------------------------------------------------------------
+
+def _v(value: Triple) -> Vector:
+    return Vector(tuple(value)[:3])
+
+
+def _frame(first: Vector, second: Vector) -> Matrix:
+    """Orthonormal frame whose X is `first` and whose Y is `second` made square to it."""
+    x = first.normalized()
+    y = second - x * second.dot(x)
+    if y.length < 1e-6:
+        y = x.orthogonal()
+    y.normalize()
+    z = x.cross(y)
+    return Matrix((x, y, z)).transposed()
+
+
+def _about(axis: Vector, angle: float, pivot: Vector) -> Matrix:
+    return Matrix.Translation(pivot) @ Matrix.Rotation(angle, 4, axis) @ Matrix.Translation(-pivot)
+
+
+def _twist_split(rotation: Matrix, axis: Vector) -> tuple[Matrix, float]:
+    """Split a rotation into a swing after a twist about `axis`; returns the swing and the twist angle."""
+    quaternion = rotation.to_quaternion()
+    along = Vector((quaternion.x, quaternion.y, quaternion.z)).dot(axis)
+    angle = 2 * atan2(along, quaternion.w)
+    angle = (angle + pi) % tau - pi
+    return rotation @ Matrix.Rotation(-angle, 3, axis), angle
+
+
+class Person:
+    """One figure. Build it with person(); see the module docstring for the calls."""
+
+    def __init__(self, name: str, base: np.ndarray, sex: str, collection: bpy.types.Collection, label: str) -> None:
+        self.name, self.sex, self.base, self.collection = name, sex, base, collection
+        self.label = label
+        self.height = float(base[:BODY, 2].max())
+        self.hooks: list[Callable[[], None]] = []
+        self.parts: dict[str, bpy.types.Object] = {}
+        self.sole = 0.
+        data = _base()
+        self.order = [str(n) for n in data["bones"]]
+        self.parent = {n: (self.order[p] if p >= 0 else None) for n, p in zip(self.order, data["parents"], strict=True)}
+        ends = {}
+        for bone, (head, tail) in zip(self.order, data["joints"], strict=True):
+            ends[bone] = [Vector(base[idx[idx >= 0]].mean(0).tolist()) for idx in (head, tail)]
+        self.head = {bone: end[0] for bone, end in ends.items()}
+        self.tail = {bone: end[1] for bone, end in ends.items()}
+        self.hip = (self.head["upperleg01.L"] + self.head["upperleg01.R"]) / 2
+        self.rig = self._build_rig(data["rolls"])
+        self.body: bpy.types.Object
+        self._measure()
+        self._cache: dict[tuple, tuple] = {}
+        self.local: dict[str, Matrix] = {}
+        self.posed: dict[str, Matrix] = {}
+        self.world = Matrix()
+        self.reset()
+
+    # Construction ---------------------------------------------------------------------------------------------------
+
+    def _build_rig(self, rolls: np.ndarray) -> bpy.types.Object:
+        armature = bpy.data.armatures.new(f"{self.label} rig")
+        rig = bpy.data.objects.new(f"{self.label} rig", armature)
+        self.collection.objects.link(rig)
+        layer = bpy.context.view_layer
+        assert layer is not None
+        layer.objects.active = rig
+        rig.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        for bone, roll in zip(self.order, rolls, strict=True):
+            edit = armature.edit_bones.new(bone)
+            edit.head = self.head[bone]
+            tail = self.tail[bone]
+            edit.tail = tail if (tail - edit.head).length > 1e-4 else edit.head + Vector((0, 0, .01))
+            edit.roll = float(roll)
+            parent = self.parent[bone]
+            if parent:
+                edit.parent = armature.edit_bones[parent]
+        bpy.ops.object.mode_set(mode="OBJECT")
+        rig.select_set(False)
+        rig.hide_render = True
+        self.rest = {bone.name: bone.matrix_local.copy() for bone in armature.bones}
+        self.rest_inverse = {name: matrix.inverted() for name, matrix in self.rest.items()}
+        assert rig.pose is not None
+        for bone in rig.pose.bones:
+            bone.rotation_mode = "QUATERNION"
+        return rig
+
+    def _attach(self, obj: bpy.types.Object, groups: dict[str, Sequence[int]] | None = None) -> None:
+        for bone, index in (groups or {}).items():
+            obj.vertex_groups.new(name=bone).add(list(index), 1., "REPLACE")
+        obj.parent = self.rig
+        modifier = obj.modifiers.new("Armature", "ARMATURE")
+        modifier.object = self.rig
+        modifier.use_deform_preserve_volume = False
+
+    def _measure(self) -> None:
+        """Rest lengths and frames of the limbs and hands."""
+        self.limb: dict[str, tuple] = {}
+        self.hand_rest: dict[str, dict] = {}
+        for side in "LR":
+            for key, a, b, c in (("arm", "upperarm01", "lowerarm01", "wrist"), ("leg", "upperleg01", "lowerleg01", "foot")):
+                p, q, r = (self.head[f"{bone}.{side}"] for bone in (a, b, c))
+                upper, lower = q - p, r - q
+                hinge = upper.cross(lower) if key == "arm" else LEFT
+                self.limb[key + side] = (p, q, r, _frame(upper, hinge), _frame(lower, hinge), upper.length, lower.length)
+            wrist = self.head[f"wrist.{side}"]
+            knuckle = [self.head[f"finger{k}-1.{side}"] for k in range(2, 6)]
+            fingers = (sum(knuckle, Vector()) / 4 - wrist).normalized()
+            across = knuckle[0] - knuckle[3]
+            normal = fingers.cross(across) * (1 if side == "L" else -1)
+            normal = (normal - fingers * normal.dot(fingers)).normalized()
+            thumb = self.head[f"finger1-2.{side}"]
+            self.hand_rest[side] = {
+                "frame": _frame(fingers, normal), "fingers": fingers, "normal": normal, "across": across.normalized(),
+                "centre": wrist * .30 + sum(knuckle, Vector()) * .175 + normal * .012,
+                "thumb_axis": (thumb - self.head[f"finger1-1.{side}"]).cross(normal - across.normalized() * .55).normalized(),
+            }
+        self.stature = self.hip.z
+
+    # Requests -------------------------------------------------------------------------------------------------------
+
+    def reset(self) -> None:
+        """Forget every request. Call it first in pose()."""
+        self._place = Matrix.Translation(self.hip)
+        self._spine = Vector((0, 0, 0))
+        self._neck = Vector((0, 0, 0))
+        self._look: tuple[Vector, float, float] | None = None
+        self._arms: dict[str, list[dict]] = {"L": [], "R": []}
+        self._legs: dict[str, dict | None] = {"L": None, "R": None}
+        self._hands: dict[str, list[tuple]] = {"L": [("relaxed", 1., None)], "R": [("relaxed", 1., None)]}
+        self._shrug = {"L": 0., "R": 0.}
+        self._face: dict[str, float] = {}
+        self._breath = 0.
+        self._settle: float | None = None
+
+    def place(self, hip: Triple, heading: float = 0., lean: float = 0., roll: float = 0., turn: float = 0.) -> None:
+        """Put the hip centre at a point. `lean` tips the whole body forward, `roll` toward its own left."""
+        self._place = (Matrix.Translation(_v(hip)) @ Matrix.Rotation(heading + turn, 4, "Z")
+                       @ Matrix.Rotation(roll, 4, "Y") @ Matrix.Rotation(lean, 4, "X"))
+        self._settle = None
+
+    def stand(self, ground: Triple = (0, 0, 0), heading: float = 0., width: float = .17, shift: float = 0., soft: float = .012,
+              toes: float = .12) -> None:
+        """Stand on a ground point. `width` separates the ankles, `shift` moves weight to the own left (-1..1)."""
+        at = _v(ground)
+        turn = Matrix.Rotation(heading, 3, "Z")
+        hip = at + turn @ Vector((shift * width * .33, 0, 0)) + UP * (self.stature - soft + self.sole)
+        self.place(hip, heading, roll=-shift * .05)
+        for side, sign in (("L", 1), ("R", -1)):
+            self.foot(side, at + turn @ Vector((sign * width / 2, sign * shift * .02, 0)), heading + sign * toes)
+        self._settle = self.stature - soft
+
+    def sit(self, hip: Triple, heading: float = 0., floor: float = 0., reach: float = .40, width: float = .24, recline: float = 0.,
+            slump: float = .12) -> None:
+        """Sit with the hip centre at a point and both feet planted `reach` metres ahead of it."""
+        at = _v(hip)
+        self.place(at, heading, lean=-.10 - recline)
+        self.spine(bend=slump)
+        turn = Matrix.Rotation(heading, 3, "Z")
+        for side, sign in (("L", 1), ("R", -1)):
+            spot = at + turn @ Vector((sign * width / 2, -reach, 0))
+            spot.z = floor
+            knee = at + turn @ Vector((sign * width * .75, -2, .55))
+            self.foot(side, spot, heading + sign * .12, knee=knee)
+
+    def spine(self, bend: float = 0., side: float = 0., twist: float = 0.) -> None:
+        self._spine += Vector((bend, side, twist))
+
+    def neck(self, bend: float = 0., side: float = 0., twist: float = 0.) -> None:
+        self._neck += Vector((bend, side, twist))
+
+    def look(self, target: Triple, head: float = .6, eyes: float = 1.) -> None:
+        """Turn toward a world point. `head` is the share the neck takes, the eyes do what is left."""
+        self._look = (_v(target), head, eyes)
+
+    def arm(self, side: str, wrist: Triple, palm: Triple | None = None, fingers: Triple | None = None, elbow: Triple | None = None,
+            blend: float = 1.) -> None:
+        """Bring the wrist joint to a point. `elbow` is a point the elbow swings toward. `blend` mixes from hanging."""
+        self._arms[side].append({"wrist": _v(wrist), "palm": palm and _v(palm), "fingers": fingers and _v(fingers),
+                                 "elbow": elbow and _v(elbow), "blend": blend})
+
+    def hang(self, side: str, swing: float = 0., out: float = .10, bend: float = .22) -> None:
+        self._arms[side].insert(0, {"hang": (swing, out, bend)})
+
+    def leg(self, side: str, flex: float = 0., out: float = 0., twist: float = 0., knee: float = 0., ankle: float = 0.) -> None:
+        self._legs[side] = {"free": (flex, out, twist, knee, ankle)}
+
+    def foot(self, side: str, at: Triple, heading: float | None = None, pitch: float = 0., knee: Triple | None = None,
+             toe: float | None = None) -> None:
+        """Plant a foot. pitch > 0 rolls up over the ball, pitch < 0 back over the heel."""
+        self._legs[side] = {"at": _v(at), "heading": heading, "pitch": pitch, "knee": knee and _v(knee), "toe": toe}
+
+    def hand(self, side: str, name: str = "relaxed", amount: float = 1., spread: float = 0.) -> None:
+        """Blend the fingers toward a named pose; later calls blend over earlier ones."""
+        self._hands[side].append((name, amount, spread))
+
+    def grip(self, side: str, point: Triple, axis: Triple, radius: float, palm: Triple | None = None, elbow: Triple | None = None,
+             blend: float = 1., close: float = 1.) -> None:
+        """Hold a bar of `radius` metres at a point. `axis` runs along it toward the thumb side and `palm` is the
+        way the palm faces, by default from the shoulder toward the point."""
+        rest = self.hand_rest[side]
+        along = _v(axis).normalized()
+        toward = _v(palm) if palm is not None else _v(point) - self._place @ (self.head[f"upperarm01.{side}"] - self.hip)
+        # Solve the wrist frame whose knuckle line follows the bar and whose palm faces it.
+        source = _frame(rest["across"], rest["normal"])
+        goal = _frame(along, toward)
+        turn = goal @ source.transposed()
+        wrist = _v(point) - turn @ (rest["centre"] + rest["normal"] * radius - self.head[f"wrist.{side}"])
+        self._arms[side].append({"wrist": wrist, "turn": turn, "elbow": elbow and _v(elbow), "blend": blend})
+        self._hands[side].append((radius, close, None))
+
+    def shrug(self, amount: float, side: str = "LR") -> None:
+        for s in side:
+            self._shrug[s] += amount
+
+    def face(self, **values: float) -> None:
+        """Add expression amounts; see the module docstring for names."""
+        for name, value in values.items():
+            stem, sides = name, ("Left", "Right")
+            if name.endswith(("_l", "_r")) and name[:-2] in FACE:
+                stem, sides = name[:-2], ("Left",) if name.endswith("_l") else ("Right",)
+            for shape, amount in FACE.get(stem, {name: 1.}).items():
+                for target in ([shape[:-1] + s for s in sides] if shape.endswith("*") else [shape]):
+                    if target not in _shape_table():
+                        raise KeyError(f"No face shape {target}")
+                    self._face[target] = self._face.get(target, 0.) + amount * value
+
+    def say(self, text: str, t: float, start: float = 0., pace: float = 13., amount: float = .8) -> float:
+        """Move the lips for a line of text from `start` at `pace` letters a second. Returns the end time."""
+        sounds = _sounds(text)
+        for i, (shape, length) in enumerate(sounds):
+            begin = start + sum(n for _, n in sounds[:i]) / pace
+            middle, half = begin + length / pace / 2, max(.075, length / pace * .8)
+            weight = ease(1 - abs(t - middle) / half)
+            if shape and weight > 0:
+                self.face(**{shape: amount * weight})
+                if shape in {"viseme_aa", "viseme_E", "viseme_O"}:
+                    self.face(jawOpen=.12 * amount * weight)
+        return start + sum(n for _, n in sounds) / pace
+
+    def breathe(self, t: float, rate: float = .27, depth: float = 1.) -> None:
+        """Quiet breathing: a shorter rise, a longer fall and a pause."""
+        x = (t * rate) % 1
+        self._breath += depth * (ease(x, 0, .38) - ease(x, .42, .9))
+
+    # Gaits ----------------------------------------------------------------------------------------------------------
+
+    def walk(self, distance: float, path: Callable[[float], Sequence[float]], *, step: float | None = None, width: float = .10,
+             arms: float = 1., bounce: float = 1., lean: float = .03, start: float = 0.) -> None:
+        """Walk so that the body has covered `distance` metres of a path. Each foot stays put while it bears weight.
+        `step` is one step's length, `start` shifts the gait phase in cycles. Ease `distance` to start or stop."""
+        self._gait(distance, path, step or .415 * self.height, width, arms, bounce, lean, start, False)
+
+    def run(self, distance: float, path: Callable[[float], Sequence[float]], *, step: float | None = None, width: float = .07,
+            arms: float = 1., bounce: float = 1., lean: float = .16, start: float = 0.) -> None:
+        """Run along a path; the same arguments as walk()."""
+        self._gait(distance, path, step or .66 * self.height, width, arms, bounce, lean, start, True)
+
+    def _gait(self, distance: float, path: Callable[[float], Sequence[float]], step: float, width: float, arms: float,
+              bounce: float, lean: float, start: float, running: bool) -> None:
+        def spot(d: float) -> tuple[Vector, float]:
+            row = tuple(path(d))
+            return Vector((row[0], row[1], row[2] if len(row) > 3 else 0.)), row[-1]
+
+        stance = .36 if running else .62
+        lift = .20 if running else .035
+        toe_off, strike = (.95, -.10) if running else (.80, -.32)
+        cycle = distance / (2 * step) + start
+        at, heading = spot(distance)
+        swings = {}
+        for side, offset, sign in (("L", 0., 1), ("R", .5, -1)):
+            n = floor(cycle + offset)
+            u = cycle + offset - n
+            planted = (n - offset - start) * 2 * step + stance * step
+            if u < stance:
+                k, where, height = u / stance, planted, 0.
+                if running:
+                    pitch = strike * (1 - ease(k, 0, .22)) + toe_off * ease(k, .42, 1.)
+                else:
+                    pitch = strike * (1 - ease(k, 0, .16)) + toe_off * ease(k, .55, 1.) ** 1.25
+            else:
+                k = (u - stance) / (1 - stance)
+                where = planted + 2 * step * (k * k * (3 - 2 * k) * .75 + .25 * k)
+                height = lift * sin(pi * min(1., k * 1.08)) ** 1.5 if k < .926 else 0.
+                pitch = toe_off * (1 - ease(k, 0, .62)) + strike * ease(k, .5, 1.) + (.55 * sin(pi * k) if running else 0.)
+            ground, turn = spot(where)
+            across = Vector((cos(turn), sin(turn), 0)) * sign * width / 2
+            spread = ground + across + UP * height
+            self.foot(side, spread, turn + sign * .10, pitch, knee=at + Vector((sin(heading), -cos(heading), .5)) * 3 + across * 1.6)
+            swings[side] = cos(tau * (cycle + offset) - .55)
+        beat = tau * cycle
+        rise = self.stature + self.sole - (.045 if running else .012)
+        rise += (.045 * bounce * cos(2 * beat - 2.6) if running else .016 * bounce * cos(2 * beat - 3.7))
+        shift = .018 * sin(beat - .35)
+        hip = at + Vector((cos(heading), sin(heading), 0)) * shift + UP * rise
+        turn = .085 * cos(beat - .5) * (1.4 if running else 1.)
+        self.place(hip, heading, lean=lean * .45, roll=.035 * sin(beat - .5), turn=-turn)
+        self._settle = None if running else self.stature - .004
+        self.spine(bend=lean * .55 + (.05 if running else 0.), twist=turn * 2.1, side=-.05 * sin(beat - .5))
+        self.neck(twist=-turn * 1.1, bend=-lean * .8)
+        for side in "LR":
+            reach = -swings[side] * arms
+            if running:
+                self.hang(side, swing=.10 + .78 * reach, out=.16, bend=1.55 + .22 * reach)
+                self.hand(side, "fist", .55)
+            else:
+                self.hang(side, swing=.05 + .40 * reach, out=.09, bend=.26 + .20 * max(0., reach))
+
+    def swim(self, t: float, hip: Triple, heading: float = 0., style: str = "crawl", rate: float = .8) -> None:
+        """Swim at the surface; the hip is a point just under it. `rate` is strokes a second."""
+        at, beat = _v(hip), tau * rate * t
+        body = Matrix.Rotation(heading, 3, "Z")
+
+        def near(side: str, forward: float, out: float, up: float) -> Vector:
+            sign = 1 if side == "L" else -1
+            return at + body @ Vector((sign * out, -forward, up)) * self.height / 1.75
+
+        if style == "crawl":
+            roll = .55 * sin(beat)
+            self.place(at, heading, lean=pi / 2 - .06, roll=roll)
+            for side, offset in (("L", 0.), ("R", pi)):
+                a = beat + offset
+                wrist = near(side, .62 + .62 * cos(a), .17 + .10 * max(0., sin(a)), -.10 + (.34 if sin(a) > 0 else .46) * sin(a))
+                self.arm(side, wrist, palm=(0, 0, -1), fingers=body @ Vector((0, -1, -.4 + .8 * cos(a))),
+                         elbow=near(side, .5, .55, .9 if sin(a) > 0 else .2))
+                self.leg(side, flex=.12 + .24 * sin(3 * a), knee=.20 + .16 * cos(3 * a), ankle=-.75)
+                self.hand(side, "flat")
+            self.neck(bend=-.35, twist=.75 * max(0., sin(beat - .4)))
+            return
+        x = (rate * .6 * t) % 1
+        if style == "breast":
+            pull, tuck = ease(x, 0, .35) - ease(x, .45, .72), ease(x, .22, .5) - ease(x, .55, .78)
+            self.place(at, heading, lean=pi / 2 - .22 - .38 * pull)
+            for side in "LR":
+                self.arm(side, near(side, .95 - .55 * pull, .09 + .42 * sin(pi * ease(x, 0, .45)), .02 - .16 * pull), palm=(0, 0, -1),
+                         fingers=body @ Vector((0, -1, -.2)), elbow=near(side, .3, .8, .1))
+                self.leg(side, flex=1.15 * tuck, out=.62 * tuck, twist=.3 * tuck, knee=2.0 * tuck, ankle=-.7 + 1.1 * tuck)
+                self.hand(side, "flat")
+            self.neck(bend=-.95 - .25 * pull)
+            return
+        self.place(at, heading, lean=.10 + .03 * sin(beat))
+        for side, offset in (("L", 0.), ("R", pi)):
+            a = .8 * beat + offset
+            self.arm(side, near(side, .34 + .07 * sin(a), .46 + .15 * cos(.8 * beat), .26 + .04 * sin(2 * a)), palm=body @ Vector((0, -.4, -1)),
+                     fingers=body @ Vector((.5 if side == "L" else -.5, -1, 0)), elbow=near(side, -.2, .8, .1))
+            self.leg(side, flex=.75 + .35 * sin(a), out=.24, knee=1.0 + .55 * cos(a), ankle=-.35)
+            self.hand(side, "flat", .8)
+
+    # Solving --------------------------------------------------------------------------------------------------------
+
+    def update(self) -> None:
+        """Solve the recorded requests, write bones and face shapes, then run the hooks."""
+        self.local = {}
+        self.world = self._place @ Matrix.Translation(-self.hip)
+        self._solve_torso()
+        if self._settle is not None:
+            self._settle_hips()
+        inverse = self.world.inverted()
+        for side in "LR":
+            self._solve_leg(side, inverse)
+            self._solve_arm(side, inverse)
+            self._solve_hand(side)
+        self._solve_eyes(inverse)
+        self._write()
+        for hook in self.hooks:
+            hook()
+
+    def _get(self, bone: str) -> Matrix:
+        """Transform of a bone from rest rig space to posed rig space."""
+        parent = self.parent[bone]
+        above = self._get(parent) if parent else Matrix()
+        return above @ self.local[bone] if bone in self.local else above
+
+    def _turn(self, bone: str, rotation: Matrix, pivot: Vector | None = None) -> None:
+        """Rotate a bone in rest rig axes, on top of earlier turns, about its head or another rest point."""
+        pivot = pivot or self.head[bone]
+        move = Matrix.Translation(pivot) @ rotation.to_4x4() @ Matrix.Translation(-pivot)
+        self.local[bone] = move @ self.local[bone] if bone in self.local else move
+
+    def _solve_torso(self) -> None:
+        breath = self._breath
+        for bone, share in zip(SPINE, SPINE_SHARE, strict=True):
+            bend, side, twist = self._spine * share
+            chest = -.016 * breath if bone in {"spine02", "spine01"} else 0.
+            self._turn(bone, (Matrix.Rotation(twist, 3, "Z") @ Matrix.Rotation(side, 3, "Y") @ Matrix.Rotation(bend + chest, 3, "X")))
+        neck = self._neck.copy()
+        neck.x += .022 * breath
+        if self._look:
+            target, amount, _ = self._look
+            eye = (self.head["eye.L"] + self.head["eye.R"]) / 2
+            chest = self.world @ self._get("spine01")
+            aim = (chest.inverted() @ target - eye).normalized()
+            yaw, pitch = atan2(aim.x, -aim.y), asin(max(-1., min(1., aim.z)))
+            neck += Vector((-pitch * amount, 0, max(-1.25, min(1.25, yaw * amount))))
+        for bone, share in zip(NECK, NECK_SHARE, strict=True):
+            bend, side, twist = neck * share
+            self._turn(bone, Matrix.Rotation(twist, 3, "Z") @ Matrix.Rotation(side, 3, "Y") @ Matrix.Rotation(bend, 3, "X"))
+
+    def _ankle(self, side: str) -> tuple[Vector, Matrix]:
+        """World ankle point and foot rotation for a planted foot."""
+        plan = self._legs[side]
+        assert plan is not None
+        ankle, heading, pitch = self.head[f"foot.{side}"], plan["heading"], plan["pitch"]
+        if heading is None:
+            heading = atan2(self._place[1][0], self._place[0][0])
+        turn = Matrix.Rotation(heading, 3, "Z")
+        ball, heel = self.head[f"toe1-1.{side}"], self._heel(side)
+        pivot = Vector((ankle.x, ball.y, 0)) if pitch > 0 else Vector((ankle.x, heel.y, 0))
+        tilt = Matrix.Rotation(pitch, 3, "X")
+        local = pivot + tilt @ (ankle - pivot) - Vector((ankle.x, ankle.y, 0))
+        return plan["at"] + UP * self.sole + turn @ local, turn @ tilt
+
+    @cache  # noqa: B019  # people live as long as the render
+    def _heel(self, side: str) -> Vector:
+        near = self.base[:BODY]
+        near = near[(near[:, 2] < .03) & ((near[:, 0] > 0) == (side == "L"))]
+        return Vector(near[near[:, 1].argmax()].tolist())
+
+    def _settle_hips(self) -> None:
+        """Lower the hips just enough that both planted legs can reach, with a soft minimum so nothing snaps."""
+        assert self._settle is not None
+        limits = []
+        for side in "LR":
+            if not self._legs[side] or "at" not in (self._legs[side] or {}):
+                continue
+            ankle, _ = self._ankle(side)
+            p, _, _, _, _, upper, lower = self.limb["leg" + side]
+            joint = self.world @ p
+            flat = hypot(joint.x - ankle.x, joint.y - ankle.y)
+            limits.append(ankle.z + sqrt(max(.01, ((upper + lower) * .994) ** 2 - flat * flat)) - joint.z)
+        drop = -.012 * np.log(sum(np.exp(-limit / .012) for limit in [*limits, 0.])) if limits else 0.
+        self.world = Matrix.Translation((0, 0, min(0., float(drop) + .0083))) @ self.world
+
+    def _limb(self, key: str, joint: Vector, target: Vector, hint: Vector) -> tuple[Matrix, Matrix, Vector]:
+        """Two-bone solve in rig space: rotations of the upper and lower segment, and where the end lands."""
+        _, _, _, rest_upper, rest_lower, upper, lower = self.limb[key]
+        span = target - joint
+        reach = max(abs(upper - lower) + .02, min(span.length, (upper + lower) * .9985))
+        along = span.normalized() if span.length > 1e-6 else DOWN.copy()
+        side = hint - joint
+        side -= along * side.dot(along)
+        side = side.normalized() if side.length > 1e-5 else along.orthogonal().normalized()
+        a = (upper * upper + reach * reach - lower * lower) / (2 * upper * reach)
+        a = max(-1., min(1., a))
+        middle = joint + along * upper * a + side * upper * sqrt(1 - a * a)
+        end = joint + along * reach
+        hinge = side.cross(along)
+        first = _frame(middle - joint, hinge) @ rest_upper.transposed()
+        second = _frame(end - middle, hinge) @ rest_lower.transposed()
+        return first, second, end
+
+    def _solve_leg(self, side: str, inverse: Matrix) -> None:
+        plan = self._legs[side]
+        sign = 1 if side == "L" else -1
+        thigh, thigh2, shin, shin2, foot = (f"{b}.{side}" for b in ("upperleg01", "upperleg02", "lowerleg01", "lowerleg02", "foot"))
+        p, q, _, _, _, _, _ = self.limb["leg" + side]
+        axis = (q - p).normalized()
+        if plan is None or "free" in plan:
+            flex, out, twist, knee, ankle = plan["free"] if plan else (0., 0., 0., .05, 0.)
+            self._turn(thigh, Matrix.Rotation(-sign * out, 3, "Y") @ Matrix.Rotation(-flex, 3, "X") @ Matrix.Rotation(sign * twist, 3, axis))
+            self._turn(shin, Matrix.Rotation(knee, 3, "X"))
+            self._turn(foot, Matrix.Rotation(-ankle, 3, "X"))
+            return
+        ankle, turn = self._ankle(side)
+        above = self._get(self.parent[thigh] or "root")
+        joint = above @ p
+        target = inverse @ ankle
+        rig = inverse.to_3x3()
+        toward = rig @ turn @ Vector((sign * .10, -1, 0))
+        hint = inverse @ plan["knee"] if plan["knee"] else joint + (target - joint) * .5 + toward * 2
+        first, second, _ = self._limb("leg" + side, joint, target, hint)
+        local = above.to_3x3().transposed() @ first
+        swing, angle = _twist_split(local, axis)
+        self._turn(thigh, swing @ Matrix.Rotation(angle * .55, 3, axis))
+        self._turn(thigh2, Matrix.Rotation(angle * .45, 3, axis), p)
+        self._turn(shin, first.transposed() @ second)
+        local = second.transposed() @ (rig @ turn)
+        along = (self.head[foot] - self.head[shin]).normalized()
+        swing, angle = _twist_split(local, along)
+        # `swing` acts after the twist, so the shank can take part of it without moving the ankle.
+        self._turn(shin2, Matrix.Rotation(angle * .5, 3, along), self.head[shin])
+        self._turn(foot, Matrix.Rotation(-angle * .5, 3, along) @ local)
+        curl = plan["toe"] if plan["toe"] is not None else max(0., plan["pitch"]) * .92
+        for k in range(1, 6):
+            self._turn(f"toe{k}-1.{side}", Matrix.Rotation(-curl, 3, "X"))
+
+    def _solve_arm(self, side: str, inverse: Matrix) -> None:
+        sign = 1 if side == "L" else -1
+        clavicle, shoulder, upper, upper2, fore, fore2, wrist = (
+            f"{b}.{side}" for b in ("clavicle", "shoulder01", "upperarm01", "upperarm02", "lowerarm01", "lowerarm02", "wrist"))
+        rest = self.hand_rest[side]
+        p, q, r, _, _, length_upper, length_lower = self.limb["arm" + side]
+        plans = [plan for plan in self._arms[side] if "wrist" in plan]
+        swing, out, bend = next((plan["hang"] for plan in reversed(self._arms[side]) if "hang" in plan), (0., .10, .22))
+        rig = inverse.to_3x3()
+
+        # The hanging arm lives in the chest frame, so it follows the body.
+        chest = self._get("spine01")
+        joint = chest @ p
+        frame = chest.to_3x3()
+        gravity = (frame.transposed() @ (rig @ DOWN)).lerp(DOWN, .5).normalized()
+        turn_out = Matrix.Rotation(swing, 3, "X").inverted() @ Matrix.Rotation(-sign * out, 3, "Y")
+        down = turn_out @ gravity
+        front = turn_out @ FRONT
+        elbow = down * length_upper
+        lower_dir = (down * cos(bend) + front * sin(bend) - LEFT * sign * .10).normalized()
+        goal = joint + frame @ (elbow + lower_dir * length_lower)
+        hint = joint + frame @ (elbow - front * .30 + LEFT * sign * .10)
+        fingers = (lower_dir + front * .05).normalized()
+        turn = frame @ _frame(fingers, (-LEFT * sign + front * -.28)) @ rest["frame"].transposed()
+        for plan in plans:
+            k = plan["blend"]
+            target = inverse @ plan["wrist"]
+            aim = plan["elbow"]
+            swivel = inverse @ aim if aim else joint + frame @ Vector((sign * .30, .16, -.42))
+            line = (target - joint).normalized()
+            if "turn" in plan:
+                new = rig @ plan["turn"]
+            elif plan["fingers"] or plan["palm"]:
+                to = rig @ plan["fingers"] if plan["fingers"] else line
+                face = rig @ plan["palm"] if plan["palm"] else frame @ (-LEFT * sign)
+                if plan["fingers"]:
+                    new = _frame(to, face) @ rest["frame"].transposed()
+                else:
+                    y = face.normalized()
+                    x = (to - y * to.dot(y)).normalized()
+                    new = _frame(x, y) @ rest["frame"].transposed()
+            else:
+                new = None
+            if new is None:
+                # Without a request the hand continues the forearm.
+                _, second, _ = self._limb("arm" + side, joint, target, swivel)
+                new = second
+            goal = goal.lerp(target, k)
+            hint = hint.lerp(swivel, k)
+            turn = turn.to_quaternion().slerp(new.to_quaternion(), k).to_matrix()
+
+        # The collar bone carries part of any raise above chest level and of a long reach.
+        need = chest.inverted() @ goal - p
+        raised = max(0., need.normalized().z + .15) if need.length > .05 else 0.
+        far = max(0., need.length / (length_upper + length_lower) - .92) * 2.2
+        lift = .34 * raised + self._shrug[side] * .30 + .02 * self._breath
+        push = min(.30, far) * max(0., -need.normalized().y)
+        self._turn(clavicle, Matrix.Rotation(-sign * lift * .6, 3, "Y") @ Matrix.Rotation(-sign * push * .6, 3, "Z"))
+        self._turn(shoulder, Matrix.Rotation(-sign * lift * .4, 3, "Y") @ Matrix.Rotation(-sign * push * .4, 3, "Z"))
+        above = self._get(shoulder)
+        joint = above @ p
+        first, second, _ = self._limb("arm" + side, joint, goal, hint)
+        axis = (q - p).normalized()
+        local = above.to_3x3().transposed() @ first
+        swing_part, angle = _twist_split(local, axis)
+        self._turn(upper, swing_part @ Matrix.Rotation(angle * .45, 3, axis))
+        self._turn(upper2, Matrix.Rotation(angle * .55, 3, axis), p)
+        self._turn(fore, first.transposed() @ second)
+        axis = (r - q).normalized()
+        local = second.transposed() @ turn
+        _, angle = _twist_split(local, axis)
+        # The forearm bones turn over each other, so the wrist itself takes little of the twist.
+        self._turn(fore, Matrix.Rotation(0., 3, axis))
+        self.local[fore] = self.local[fore] @ _about(axis, angle * .30, q)
+        self._turn(fore2, Matrix.Rotation(angle * .42, 3, axis), q)
+        self._turn(wrist, Matrix.Rotation(-angle * .72, 3, axis) @ local)
+
+    def _wrap(self, side: str, radius: float) -> tuple[tuple[tuple[float, float, float], ...], tuple[float, float, float, float]]:
+        """Joint angles in degrees that lay the fingers round a bar held against the palm."""
+        rest = self.hand_rest[side]
+        along, normal = rest["fingers"], rest["normal"]
+        middle = rest["centre"] + normal * radius
+        flesh = .0085
+        fingers = []
+        for k in range(2, 6):
+            joints = [self.head[f"finger{k}-{j}.{side}"] for j in (1, 2, 3)] + [self.tail[f"finger{k}-3.{side}"]]
+            here = Vector((0., 0.))
+            centre = Vector(((middle - joints[0]).dot(along), (middle - joints[0]).dot(normal)))
+            heading, angles = 0., []
+            for j, limit in enumerate((95, 110, 75)):
+                gap = centre - here
+                distance = max(gap.length, radius + flesh + 1e-4)
+                tangent = atan2(gap.y, gap.x) - asin((radius + flesh) / distance)
+                bend = max(0., min(limit * pi / 180, tangent - heading))
+                heading += bend
+                angles.append(bend * 180 / pi)
+                here += Vector((cos(heading), sin(heading))) * (joints[j + 1] - joints[j]).length
+            fingers.append((angles[0], angles[1], angles[2]))
+        # The thumb closes over the fingers on a thin bar and opens on a thick one.
+        open_up = max(0., min(1., (radius - .010) / .035))
+        thumb = (52 - 6 * open_up, 26 - 26 * open_up, 34 - 20 * open_up, 46 - 22 * open_up)
+        # A thin bar lies in the closed fist, where the fingertips meet the palm before they meet the bar.
+        thin = .8 * max(0., min(1., (.026 - radius) / .018))
+        full = HANDS["fist"][0]
+        fingers = [tuple(a + (b - a) * thin for a, b in zip(row, goal, strict=True)) for row, goal in zip(fingers, full, strict=True)]
+        return tuple(fingers), thumb  # type: ignore[return-value]
+
+    def _solve_hand(self, side: str) -> None:
+        rest = self.hand_rest[side]
+        fingers, thumb = HANDS["relaxed"]
+        angles = np.array([v for row in fingers for v in row] + list(thumb), float)
+        spread = 0.
+        for name, amount, fan in self._hands[side]:
+            if isinstance(name, str):
+                goal = HANDS[name]
+            else:
+                key = (side, round(name, 5))
+                goal = self._cache.setdefault(key, self._wrap(side, name))
+            flat = np.array([v for row in goal[0] for v in row] + list(goal[1]), float)
+            angles += (flat - angles) * amount
+            spread += ((fan if fan is not None else (.6 if name == "open" else 0.)) - spread) * amount
+        turn = np.radians(angles)
+        normal, along = rest["normal"], rest["fingers"]
+        for k in range(2, 6):
+            for j in range(3):
+                bone = f"finger{k}-{j + 1}.{side}"
+                direction = (self.tail[bone] - self.head[bone]).normalized()
+                axis = direction.cross(normal).normalized()
+                rotation = Matrix.Rotation(float(turn[(k - 2) * 3 + j]), 3, axis)
+                if not j and spread:
+                    fan = (3.4 - k) * .16 * spread * (1 if side == "L" else -1)
+                    rotation = Matrix.Rotation(fan, 3, normal) @ rotation
+                self._turn(bone, rotation)
+        oppose, base, middle, end = (float(v) for v in turn[12:])
+        sign = 1 if side == "L" else -1
+        axis = rest["thumb_axis"]
+        self._turn(f"finger1-1.{side}", Matrix.Rotation(sign * oppose, 3, along) @ Matrix.Rotation(base, 3, axis))
+        self._turn(f"finger1-2.{side}", Matrix.Rotation(middle, 3, axis))
+        self._turn(f"finger1-3.{side}", Matrix.Rotation(end, 3, axis))
+
+    def _solve_eyes(self, inverse: Matrix) -> None:
+        down = 0.
+        if self._look and self._look[2]:
+            target, _, amount = self._look
+            head = self._get("head")
+            for side in "LR":
+                bone = f"eye.{side}"
+                aim = (head.inverted() @ (inverse @ target) - self.head[bone]).normalized()
+                yaw = max(-.62, min(.62, atan2(aim.x, -aim.y) * amount))
+                pitch = max(-.52, min(.42, asin(max(-1., min(1., aim.z))) * amount))
+                self._turn(bone, Matrix.Rotation(yaw, 3, "Z") @ Matrix.Rotation(-pitch, 3, "X"))
+                name = "Left" if side == "L" else "Right"
+                inward = yaw < 0 if side == "L" else yaw > 0
+                self._face[f"eyeLook{'In' if inward else 'Out'}{name}"] = abs(yaw) / .62 * .8
+                self._face[f"eyeLook{'Up' if pitch > 0 else 'Down'}{name}"] = abs(pitch) / .5 * .9
+                down += pitch / 2
+        for name in ("Left", "Right"):
+            # A lid already lowered by the gaze has less way to close.
+            if down < 0 and f"eyeBlink{name}" in self._face:
+                self._face[f"eyeBlink{name}"] *= 1 + .5 * down
+
+    def _write(self) -> None:
+        self.rig.matrix_world = self.world
+        assert self.rig.pose is not None
+        for bone in self.rig.pose.bones:
+            name = bone.name
+            if name in self.local:
+                basis = self.rest_inverse[name] @ self.local[name] @ self.rest[name]
+                turn = basis.to_quaternion()
+                bone.rotation_quaternion = turn if turn.w >= 0 else -turn
+                bone.location = basis.translation
+            else:
+                bone.rotation_quaternion = Quaternion()
+                bone.location = (0, 0, 0)
+        for obj in (self.body, *self.parts.values()):
+            keys = obj.data.shape_keys
+            if keys:
+                for key in keys.key_blocks[1:]:
+                    key.value = max(0., min(1., self._face.get(key.name, 0.)))
+
+    # Reading back ---------------------------------------------------------------------------------------------------
+
+    def matrix(self, bone: str) -> Matrix:
+        """World transform carrying rest rig points of a bone to where they are now."""
+        return self.world @ self._get(bone)
+
+    def point(self, bone: str, offset: Triple = (0, 0, 0)) -> Vector:
+        """World position of a bone's head, moved by an offset in rest rig axes."""
+        return self.matrix(bone) @ (self.head[bone] + _v(offset))
+
+    def palm(self, side: str) -> Matrix:
+        """World frame in the palm: X toward the fingers, Y out of the palm, Z across it, origin on the skin."""
+        rest = self.hand_rest[side]
+        turn = self.matrix(f"wrist.{side}")
+        frame = (turn.to_3x3() @ rest["frame"]).to_4x4()
+        frame.translation = turn @ rest["centre"]
+        return frame
+
+
+_LETTERS = {"a": ("viseme_aa", 1.3), "e": ("viseme_E", 1.), "i": ("viseme_I", 1.), "o": ("viseme_O", 1.2), "u": ("viseme_U", 1.1),
+            "p": ("viseme_PP", .8), "b": ("viseme_PP", .8), "m": ("viseme_PP", 1.), "f": ("viseme_FF", 1.), "v": ("viseme_FF", .8),
+            "w": ("viseme_U", .8), "s": ("viseme_SS", 1.), "z": ("viseme_SS", 1.), "c": ("viseme_kk", .6), "k": ("viseme_kk", .7),
+            "g": ("viseme_kk", .7), "q": ("viseme_kk", .7), "t": ("viseme_DD", .6), "d": ("viseme_DD", .6), "l": ("viseme_nn", .8),
+            "n": ("viseme_nn", .8), "r": ("viseme_RR", .8), "j": ("viseme_CH", .9), "x": ("viseme_SS", .8), "y": ("viseme_I", .8),
+            "h": ("", .4), " ": ("", .5), ",": ("", 2.5), ".": ("", 3.5)}
+
+
+@cache
+def _sounds(text: str) -> tuple[tuple[str, float], ...]:
+    text = text.lower().replace("ch", "j").replace("sh", "j").replace("th", "d").replace("ä", "e").replace("ö", "o").replace("ü", "u")
+    return tuple(_LETTERS[c] for c in text if c in _LETTERS)
+
+
+def _lash_lines(base: np.ndarray, side: str, part: str, lengths: np.ndarray, seeds: np.ndarray) -> np.ndarray:
+    strip = base[_base()[f"lash_{part}_{side}"]]
+    count = len(seeds)
+    column = np.linspace(.4, strip.shape[1] - 1.35, count) + (seeds[:, 0] - .5) * .12
+    low = np.clip(column.astype(int), 0, strip.shape[1] - 2)
+    t = (column - low)[:, None]
+    root = strip[2, low] * (1 - t) + strip[2, low + 1] * t
+    tip = strip[4, low] * (1 - t) + strip[4, low + 1] * t
+    along = strip[2, low + 1] - strip[2, low]
+    along /= np.linalg.norm(along, axis=1, keepdims=True)
+    out = tip - root
+    out /= np.linalg.norm(out, axis=1, keepdims=True) + 1e-9
+    # Lashes fan toward the corners and curl away from the eye.
+    fan = (column / (strip.shape[1] - 1) - .5)[:, None] * .9
+    out = out + along * fan + along * (seeds[:, 1:2] - .5) * .25
+    out /= np.linalg.norm(out, axis=1, keepdims=True)
+    front = np.array([0, -1., 0])
+    curl = np.array([0, 0, 1. if part == "upper" else -1.])
+    s = np.linspace(0, 1, 6)[None, :, None]
+    size = (lengths * (.75 + .5 * seeds[:, 2]))[:, None, None]
+    lead = (out * .55 + front * .75)[:, None]
+    return root[:, None] + size * (lead * s + curl * (.55 if part == "upper" else .35) * s ** 2)
+
+
+def _brow_lines(base: np.ndarray, style: str, count: int, length: float, seeds: np.ndarray) -> np.ndarray:
+    data = _base()
+    strip = _fit(base, f"brow_{style}")
+    corner = data[f"brow_{style}_corner"][:count]
+    root = np.einsum("nk,nkd->nd", data[f"brow_{style}_near"][:count], strip[corner])
+    far = np.einsum("nk,nkd->nd", data[f"brow_{style}_far"][:count], strip[corner])
+    direction = far - root
+    direction /= np.linalg.norm(direction, axis=1, keepdims=True) + 1e-9
+    # Hairs grow outward from the nose and slightly up near it.
+    outward = np.sign(root[:, :1])
+    direction *= np.sign(direction[:, :1] * outward + 1e-6)
+    direction[:, 2] += .12 * (seeds[:, 0] - .35)
+    front = np.array([0, -1., 0])
+    s = np.linspace(0, 1, 5)[None, :, None]
+    size = (length * (.6 + .6 * seeds[:, 1]))[:, None, None]
+    lift = front * (.30 * s - .22 * s ** 2)
+    return root[:, None] + front * -.0004 + size * (direction[:, None] * s + lift)
+
+
+def person(name: str, *, label: str | None = None, collection: bpy.types.Collection | None = None, detail: int = 2, eyes: str = "brown",
+           brow: str | None = None, hair: Sequence[float] = (.035, .020, .012), pupil: float = .0017, skin: str | None = None,
+           **surface: Any) -> Person:
+    """Build one of the cast. `detail` is the render subdivision: 2 for close shots, 1 for full figures, 0 for far ones.
+
+    `eyes` is a key of IRIS, `brow` a style (soft, arch, straight, full, bushy), `hair` the linear brow colour and
+    `pupil` its radius in metres (.0013 in hard sun, .0025 indoors). Other keywords go to skin_material().
+    """
+    info = cast()[name]
+    base = _bodies()[name]
+    data = _base()
+    scene = bpy.context.scene
+    assert scene is not None and scene.collection is not None
+    collection = collection or scene.collection
+    label = label or name
+    who = Person(name, base, info["sex"], collection, label)
+    old = "old" in info["skin"] or "middleage" in info["skin"]
+    age = float(surface.pop("age", .85 if "old_" in info["skin"] else .5 if old else .15))
+    table = _shape_table()
+
+    body_faces = data["face_group"] == list(data["names"]).index("body")
+    faces = data["faces"][body_faces]
+    body = _mesh(f"{label} body", base[:BODY], faces, [skin_material(f"{label} skin", skin or info["skin"], age=age, **surface)], collection)
+    _uv(body, data["uv"][data["corners"][body_faces]])
+    for bone in who.order:
+        body.vertex_groups.new(name=bone)
+    keep = data["weight_vertex"] < BODY
+    for vertex, bone, value in zip(data["weight_vertex"][keep].tolist(), data["weight_bone"][keep].tolist(),
+                                   data["weight_value"][keep].tolist(), strict=True):
+        body.vertex_groups[bone].add((vertex,), value, "REPLACE")
+    _shape_keys(body, base[:BODY], {key: base[:BODY] + delta[:BODY] for key, delta in table.items()})
+    body.add_rest_position_attribute = True
+    who.body = body
+    who._attach(body)
+    if detail:
+        smooth = body.modifiers.new("Subdivision", "SUBSURF")
+        smooth.render_levels, smooth.levels = detail, min(1, detail)
+        smooth.boundary_smooth = "PRESERVE_CORNERS"
+
+    # Eyes: the ball radius comes from the lids' own helper sphere, the iris keeps its real size.
+    ball_mat, clear = _eye_material(f"{label} eye", eyes, age), _clear_material(f"{label} cornea", 1.36)
+    points, quads, index, space, groups, count = [], [], [], [], {}, 0
+    for side, first in (("L", 14598), ("R", 14670)):
+        cloud = base[first:first + 72].astype(float)
+        solved = np.linalg.lstsq(np.c_[2 * cloud, np.ones(72)], (cloud ** 2).sum(1), rcond=None)[0]
+        centre, radius = solved[:3], sqrt(solved[3] + (solved[:3] ** 2).sum())
+        iris = .0061
+        ball, dome, _, _ = _ball(radius * .996, iris, pupil)
+        begin = count
+        for k, profile in enumerate((ball, dome)):
+            p, f = _revolve(profile, 48)
+            points.append(p + centre)
+            quads.append(f + count)
+            index.append(np.full(len(f), k))
+            space.append(np.stack((p[:, 0], p[:, 2], p[:, 1]), 1) / iris)
+            count += len(p)
+        groups[f"eye.{side}"] = range(begin, count)
+    eye = _mesh(f"{label} eyes", np.concatenate(points), np.concatenate(quads), [ball_mat, clear], collection, np.concatenate(index))
+    layer = eye.data.attributes.new("eye_space", "FLOAT_VECTOR", "POINT")
+    layer.data.foreach_set("vector", np.concatenate(space).astype(np.float32).ravel())
+    who._attach(eye, groups)
+    who.parts["eyes"] = eye
+
+    for part in ("teeth", "tongue"):
+        spots = _fit(base, part)
+        obj = _mesh(f"{label} {part}", spots, data[f"{part}_faces"], [_mouth_material(f"{label} {part}", part, age)], collection)
+        _uv(obj, data[f"{part}_uv"][data[f"{part}_corners"]])
+        weight, near = data[f"{part}_weight"], data[f"{part}_index"]
+        _shape_keys(obj, spots, {key: spots + np.einsum("nk,nkd->nd", weight, delta[near]) for key, delta in table.items()})
+        who._attach(obj, {"head": range(len(spots))})
+        who.parts[part] = obj
+
+    rng = np.random.default_rng(sum(map(ord, name)))
+    woman = info["sex"] == "f"
+    fur = _hair_material(f"{label} brow hair", hair)
+    lash_mat = _hair_material(f"{label} lash hair", [c * .5 for c in hair])
+    sets: list[tuple[Callable[[np.ndarray], np.ndarray], float]] = []
+    for side in "lr":
+        for part, number, length in (("upper", 105, .0092 if woman else .0078), ("lower", 62, .0052 if woman else .0046)):
+            seeds = rng.random((number, 3))
+            size = np.full(number, length)
+            sets.append((lambda b, s=side, p=part, z=size, r=seeds: _lash_lines(b, s, p, z, r), .000055 if woman else .000045))
+    lash = _strands(f"{label} lashes", sets, base, table, lash_mat, collection)
+    style = brow or ("soft" if woman else "straight")
+    number = min(len(data[f"brow_{style}_near"]), 850 if woman else 1200)
+    seeds = rng.random((number, 2))
+    hairs = _strands(f"{label} brows", [(lambda b: _brow_lines(b, style, number, .0068 if woman else .0085, seeds), .000042)],
+                     base, table, fur, collection)
+    for key, obj in (("lashes", lash), ("brows", hairs)):
+        who._attach(obj, {"head": range(len(obj.data.vertices))})
+        who.parts[key] = obj
+    who.update()
+    return who
+
+
+def _strands(name: str, sets: list[tuple[Callable[[np.ndarray], np.ndarray], float]], base: np.ndarray, table: dict[str, np.ndarray],
+             material: bpy.types.Material, collection: bpy.types.Collection) -> bpy.types.Object:
+    """Hairs as thin tapered tubes that follow the face shapes."""
+    def build(body: np.ndarray) -> np.ndarray:
+        out = []
+        for lines, radius in sets:
+            line = lines(body)
+            taper = 1 - .88 * np.linspace(0, 1, line.shape[1]) ** 1.4
+            out.append(_fibres(line, np.broadcast_to(radius * taper, line.shape[:2])))
+        return np.concatenate(out)
+
+    faces, start = [], 0
+    for lines, _ in sets:
+        count, length = lines(base).shape[:2]
+        faces.append(_fibre_faces(count, length) + start)
+        start += count * length * 3
+    points = build(base)
+    obj = _mesh(name, points, np.concatenate(faces), [material], collection)
+    strips = np.unique(np.concatenate([v.ravel() for k, v in _base().items() if k.startswith("lash_")]
+                                      + [_base()[k].ravel() for k in _base() if k.startswith("brow_") and k.endswith("_index")]))
+    _shape_keys(obj, points, {key: build(base + delta) for key, delta in table.items() if np.abs(delta[strips]).max() > 1e-5})
+    return obj
+
+
+__all__ = ["FACE", "HANDS", "IRIS", "Person", "blinks", "cast", "ease", "facing", "person", "shapes", "skin_material", "sway"]
