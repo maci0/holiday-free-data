@@ -390,7 +390,7 @@ def alley() -> Pose:
     # Open shade: a wide key from the side shapes both faces, a weak cool one opposite holds the wall and the left man near its level.
     rooms.daylight((3.9, -1.2, 3.7), (0, 0, 1.4), (4.5, 3.2), 215., color=(1., .94, .86))
     rooms.daylight((-2.8, -2.4, 2.2), (0, 0, 1.4), (3.0, 2.5), 72., color=(.90, .95, 1.))
-    look.grade(exposure=.7)
+    look.grade(exposure=1.)
     look.lens()
     cam = look.camera(50, fstop=3.2)
     man = _courier()

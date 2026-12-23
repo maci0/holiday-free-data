@@ -116,7 +116,7 @@ STYLES: dict[str, Style] = {
 # Melanin, redness and share of white strands. Greying hair keeps no red: sunlight turns it orange.
 COLOURS: dict[str, tuple[float, float, float]] = {
     "black": (.96, .25, 0.), "dark": (.86, .38, 0.), "brown": (.70, .50, 0.), "chestnut": (.62, .72, 0.),
-    "auburn": (.52, .95, 0.), "sandy": (.48, .24, .03), "blond": (.24, .45, 0.), "salt": (.94, .0, .36),
+    "auburn": (.52, .95, 0.), "sandy": (.54, .06, .03), "blond": (.24, .45, 0.), "salt": (.94, .0, .36),
     "grey": (.88, .0, .64), "white": (.10, .0, .88),
 }
 
