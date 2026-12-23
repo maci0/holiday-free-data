@@ -10,6 +10,7 @@ from collections.abc import Callable
 from math import atan2, cos, exp, pi, radians, sin, tau
 from typing import Any
 
+import bpy
 import cinema_buildings as buildings
 import cinema_craft as craft
 import cinema_flora as flora
@@ -64,8 +65,14 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
 def daylight() -> Sky:
     """The arrival film's light, the same in all seven shots."""
     day = sky("trade", azimuth=SUN)
-    grade(exposure=.60)
+    grade(exposure=.75)
     lens()
+    # Light from the haze overhead. It opens the shadows in the jungle and the cockpit and shows in no reflection.
+    haze = bpy.data.lights.new("Haze", "SUN")
+    haze.energy, haze.color, haze.angle = .2 * pi, (.80, .90, 1.), radians(170)
+    haze.specular_factor = haze.volume_factor = 0
+    lamp = bpy.data.objects.new("Haze", haze)
+    bpy.context.scene.collection.objects.link(lamp)
     return day
 
 
@@ -737,7 +744,7 @@ def abende(seconds: float) -> Pose:
     """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
-    grade(exposure=.35, kelvin=6100)
+    grade(exposure=0., kelvin=6100)
     lens()
     strand = Strand(day, reach=(-420., 250.), seed=12)
     plane = craft.monoplane()

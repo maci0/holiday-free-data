@@ -180,8 +180,8 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
           view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, ragged: float = .5,
-          body: float = 1., beam: Color = (.86, .83, .75),
-          sky: Color = (.17, .25, .37), below: Color = (.085, .12, .165), haze: Color = (.44, .54, .66),
+          body: float = 1., beam: Color = (.62, .60, .54),
+          sky: Color = (.12, .175, .26), below: Color = (.065, .09, .125), haze: Color = (.44, .54, .66),
           solid: bool = True) -> bpy.types.Object:
     """Bake one cumulus. thickness is extinction per metre and ragged 0..1 tears the edge.
 

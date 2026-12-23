@@ -34,7 +34,7 @@ Row = Sequence[float] | Array
 Color = tuple[float, float, float]
 IDENTITY = Matrix.Identity(4)
 
-RED: Color = (.36, .012, .010)
+RED: Color = (.28, .009, .008)
 CREAM: Color = (.72, .62, .43)
 NAVY: Color = (.012, .022, .060)
 
