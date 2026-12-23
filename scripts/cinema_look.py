@@ -1,8 +1,9 @@
 """Photographic look shared by every take: sky and sun, exposure, camera, lens and surfaces.
 
-One unit is one metre. Light is scaled so a white card facing the open sky reads 1.0, which puts an
-18 percent grey card on middle grey at exposure 0. Lamps and emitters need the same scale: an area
-light that should match the sky on a card has to give that card an irradiance of pi.
+One unit is one metre. Light is scaled so a white card facing the open sky reads 1.0. Lamps and
+emitters need the same scale: an area light that should match the sky on a card has to give that
+card an irradiance of pi. grade() then shows the card near white, and only it may set the exposure
+or the view transform. Check every still with check_cinema_tone.py.
 
     from cinema_look import aim, budget, camera, grade, lens, sky, surface
 
@@ -20,7 +21,7 @@ again render sharp, so move or refill existing ones.
 """
 
 from dataclasses import dataclass
-from math import atan, degrees, pi, radians, sin
+from math import atan, degrees, log2, pi, radians, sin
 from pathlib import Path
 from typing import NamedTuple
 
@@ -245,9 +246,26 @@ def _physical(height: float) -> tuple[RGB, RGB]:
 # Exposure, camera and lens -------------------------------------------------------------------------
 
 
-def grade(exposure: float = 0., *, look: str = "AgX - Medium High Contrast", kelvin: float = 6500,
-          tint: float = 10) -> None:
-    """Set the view transform. exposure is in stops; kelvin is the light the film stock calls white."""
+# Stops added to every take, and how many more a sunlit white gets than a mid tone. At exposure 0 white cloth in full
+# sun (.8) reads 240 of 255, an 18 percent grey 151 and a deep shadow (.01) 11. Only values above 2 reach 255.
+GAIN, LIFT = .65, .8
+# Scene values, after exposure, between which the lift fades in. Skin in the sun lies below the upper end.
+LIFT_FROM, LIFT_TO = .3, 1.
+LIFT_STEPS = (0., *(LIFT_FROM * (LIFT_TO / LIFT_FROM)**(i / 16) for i in range(17)), LIFT_TO * 1.25)
+
+
+def _lifted(value: float) -> float:
+    """Scene brightness after the highlight lift."""
+    t = min(max(log2(max(value, 1e-6) / LIFT_FROM) / log2(LIFT_TO / LIFT_FROM), 0.), 1.)
+    return value * 2**(LIFT * t * t * (3 - 2 * t))
+
+
+def grade(exposure: float = 0., *, look: str = "AgX - High Contrast", kelvin: float = 6500, tint: float = 10) -> None:
+    """Set how scene light becomes picture. Every take calls this in place of setting the view transform itself.
+
+    exposure is in stops, 0 for a normal day, and may be called again from pose() where it changes during a take. kelvin
+    is the light the film stock calls white. check_cinema_tone.py tells whether the result is bright enough.
+    """
     view = bpy.context.scene.view_settings
     view.view_transform = "AgX"
     view.look = look
@@ -255,6 +273,29 @@ def grade(exposure: float = 0., *, look: str = "AgX - Medium High Contrast", kel
     view.use_white_balance = kelvin != 6500 or tint != 10
     view.white_balance_temperature = kelvin
     view.white_balance_tint = tint
+    # The view curve acts before the exposure, so it is laid out for this exposure and undoes it in its result.
+    view.use_curve_mapping = True
+    mapping = view.curve_mapping
+    mapping.use_clip = False
+    mapping.extend = "EXTRAPOLATED"
+    before, after = 2**(exposure + GAIN), 2**exposure
+    # Even without clipping, this range decides what the 256 steps of the curve's table cover.
+    mapping.clip_max_x, mapping.clip_max_y = LIFT_STEPS[-1] / before, _lifted(LIFT_STEPS[-1]) / after
+    points = mapping.curves[3].points
+    while len(points) < len(LIFT_STEPS):
+        points.new(1., 1.)
+    while len(points) > len(LIFT_STEPS):
+        points.remove(points[1])
+    for point, step in zip(points, LIFT_STEPS, strict=True):
+        point.location = (step / before, _lifted(step) / after)
+        point.handle_type = "VECTOR"
+    mapping.update()
+
+
+def graded(scene: bpy.types.Scene) -> bool:
+    """Whether grade() decides how this scene becomes picture."""
+    view = scene.view_settings
+    return view.view_transform == "AgX" and view.use_curve_mapping and len(view.curve_mapping.curves[3].points) == len(LIFT_STEPS)
 
 
 # Width in millimetres of the 4:3 picture on each gate.
