@@ -21,7 +21,8 @@ from cinema_interiors import (
 from cinema_look import Nodes, aim, budget, camera, grade, lens, sky, surface
 from cinema_masonry import MAKERS, Shape, casement, place, shutter
 from cinema_shots import TAKES
-from cinema_staging import Mark, Steps, bump, dress, ease, pulse
+from cinema_staging import Mark, bump, ease, pulse
+from cinema_wardrobe import dress, hair, hat, shoes
 from mathutils import Matrix, Vector
 
 SECONDS = TAKES["stink"][1]
@@ -182,20 +183,31 @@ def setup(name: str) -> Callable[[float], None]:
     eye = camera(40, 4, gate="full")
 
     guest = people.person("bruno", detail=2)
-    dress(guest, (.030, .031, .036), (.022, .023, .027))
+    dress(guest, ["shirtfront_tie", "trousers", "coat"], colours={"coat": "#2c2d31", "trousers": "#25262a"}, fabrics={"coat": "wool"})
+    shoes(guest, "derby", "#1a1310")
+    hat(guest, "homburg", "#1f1d1c")
+    hair(guest, "side_part", "salt", under=.7)
     nose = min((v.co for v in guest.body.data.vertices if v.co.z > .86 * guest.height), key=lambda co: co.y).copy()
-    away = people.facing(0, 1)
-    stop, back = Mark(-.02, -.50, 0, away), Mark(.05, -.93, 0, away)
-    turned = Mark(-.04, -1.02, 0, away + radians(120))
-    clear = Mark(-.78, -2.12, 0, away + radians(146))
-    moves = ((0., Steps(guest, Mark(.16, -3.62, 0, people.facing(-.06, 1)), stop, begin=WALK, count=7, pace=.485)),
-             (6.0, Steps(guest, stop, back, begin=6.15, count=2, pace=.33, first="L")),
-             (FLEE - .13, Steps(guest, back, turned, begin=FLEE, count=2, pace=.34, first="L")),
-             (FLEE + .74, Steps(guest, turned, clear, begin=FLEE + .84, count=3, pace=.40, first="L")))
+    away, home = people.facing(0, 1), people.facing(0, 1) + radians(146)
+    start, mat, back, clear = Vector((.16, -3.62)), Vector((-.02, -.50)), Vector((.05, -.93)), Vector((-.78, -2.12))
+
+    def line(a: Vector, b: Vector, heading: float) -> Callable[[float], tuple[float, float, float]]:
+        """A straight path whose heading may differ from the way it runs."""
+        return lambda d: (*a.lerp(b, d / (b - a).length), heading)
+
+    stance = people.stance((*start, 0), away)
+    plan = [*people.march(line(start, mat, away), WALK, (mat - start).length, seconds=3.5),
+            *people.march(line(mat, back, away), 6.12, (back - mat).length, count=2, beat=.36),
+            *people.pivot((*back, 0), FLEE, away, home, count=4, beat=.2),
+            *people.march(line(back, clear, home), FLEE + .84, (clear - back).length, count=3, beat=.36)]
 
     def ajar(t: float) -> float:
         """The door's angle: pushed, then swinging on by itself until it knocks against its stop."""
         return 1.62 * ease(OPEN, 6.25, t) ** 1.15 + .03 * bump(6.35, .12, t)
+
+    def handle(angle: float) -> Vector:
+        """Middle of the outside lever. Door.grip() needs a scene update, which a frame handler must not run."""
+        return Vector((-entry.width / 2, .034, 1.02)) + Matrix.Rotation(angle, 3, "Z") @ Vector((entry.width - .124, -.052, 0))
 
     def pose(q: float) -> None:
         t = q * SECONDS
@@ -214,20 +226,21 @@ def setup(name: str) -> Callable[[float], None]:
 
     def act(t: float) -> None:
         guest.reset()
-        steps = next(s for begin, s in reversed(moves) if t >= begin)
-        spot = steps.pose(t)
+        guest.steps(t, plan, stance)
+        hip = guest.point("root")
+        spot = Mark(hip.x, hip.y, 0, away + (home - away) * ease(FLEE, FLEE + .8, t))
         reel, hold = ease(SMELL, SMELL + .22, t) * (1 - .6 * ease(FLEE, FLEE + .5, t)), ease(COVER, COVER + .38, t)
         reach = pulse(TOUCH - .55, TOUCH - .02, OPEN + .35, OPEN + .95, t)
         guest.spine(bend=.16 * reach - .16 * reel)
         guest.neck(bend=-.26 * reel + .10 * hold)
         guest.shrug(.5 * reel)
         if t < SMELL:
-            guest.look(entry.grip() if WALK + 2 < t < OPEN + .3 else Vector((0, 1.4, 1.5)), head=.45)
+            guest.look(handle(0) if WALK + 2 < t < OPEN + .3 else Vector((0, 1.4, 1.5)), head=.45)
         elif t > 9.0:
             guest.look(Vector((0, 0, 1.3)), head=.75 * ease(9., 9.4, t))
         if reach > 0:
-            grip, angle = entry.grip(), ajar(t)
-            guest.grip("R", grip, (-cos(angle), -sin(angle), 0), .012, palm=(0, .3, -1), elbow=spot(-.55, .1, .95), blend=reach)
+            angle = ajar(t)
+            guest.grip("R", handle(angle), (-cos(angle), -sin(angle), 0), .012, palm=(0, .3, -1), elbow=spot(-.55, .1, .95), blend=reach)
         guest.face(blink=max(people.blinks(t, seed=4), .55 * reel), sneer=.9 * reel, squint=.8 * reel, press=.6 * hold, puff=.45 * hold * (1 - ease(6.8, 7.6, t)),
                    brow_down=.7 * reel, frown=.5 * reel)
         guest.breathe(t, rate=.3)

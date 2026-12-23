@@ -14,5 +14,8 @@ Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS
 The policy page refuses automated requests, so its CC0 statement was read from a search extract on
 23 December 2026. Check it in a browser before release.
 
+Licence text inside the files, checked 23 December 2026: the name and CFF tables of `Seshat.otf` say "No Rights
+Reserved.". `caribbean.jpg` was made here from the service's pictures and carries no embedded notice.
+
 Star positions, magnitudes and B-V colours in `scripts/shaders/orbital_sky.osl` are rounded facts for the
 58 brightest entries; fainter stars are random draws from the observed magnitude counts.
