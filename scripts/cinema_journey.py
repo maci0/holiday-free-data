@@ -62,9 +62,58 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
     plane.sample(turns=rpm / 60 * t, rpm=rpm, **controls)
 
 
+def hazy_horizon(day: Sky, top: float = .10, lift: tuple[float, float, float] = (1.32, 1.42, 1.40)) -> None:
+    """Fade the sky into one soft tone toward the horizon. Call it before any water or hazed material is made.
+
+    From the air the sea ends below the level of the eye, by .6 degrees at cruise height. The panorama shows a pale stripe
+    there that belongs to its own ground. The tone is the panorama's average over the lowest degrees, for each direction.
+    The haze over the water copies the sky and so ends in the same tone. top is the sine of the elevation where it starts.
+    lift brightens it: the average holds the shaded undersides of far clouds, and lit haze is brighter and less mauve.
+    """
+    tree = day.background.id_data
+    picture = next(node for node in tree.nodes if node.type == "TEX_ENVIRONMENT")
+    wide, high = picture.image.size
+    pixels = np.empty(wide * high * 4, np.float32)
+    picture.image.pixels.foreach_get(pixels)
+    rows = slice(int(high * (.5 + 1.2 / 180)), int(high * (.5 + 6 / 180)))
+    band = pixels.reshape(high, wide, 4)[rows, :, :3].mean(0)
+    # Smooth over some 12 degrees, or clouds would leave upright streaks in the haze.
+    wave = np.fft.rfftfreq(wide, 1 / wide)[:, None]
+    band = np.fft.irfft(np.fft.rfft(band, axis=0) * np.exp(-.5 * (wave * radians(12))**2), wide, axis=0)
+    band = band[wide // 256::wide // 128][:128] * lift
+    haze = bpy.data.images.new("Horizon haze", 128, 4, float_buffer=True, is_data=True)
+    haze.pixels.foreach_set(np.tile(np.concatenate((band, np.ones((128, 1))), 1), (4, 1)).astype(np.float32).ravel())
+    haze.pack()
+    tone = tree.nodes.new("ShaderNodeTexEnvironment")
+    tone.image, tone.interpolation = haze, "Cubic"
+    tree.links.new(picture.inputs["Vector"].links[0].from_socket, tone.inputs["Vector"])
+    place = tree.nodes.new("ShaderNodeTexCoord")
+    split = tree.nodes.new("ShaderNodeSeparateXYZ")
+    tree.links.new(place.outputs["Generated"], split.inputs[0])
+    share: list[Any] = []
+    for low, end, first, last in ((.013, top, 1., 0.), (-.05, -.025, 0., 1.)):     # the ground still lights from below
+        ramp = tree.nodes.new("ShaderNodeMapRange")
+        ramp.interpolation_type = "SMOOTHERSTEP"
+        for index, value in enumerate((low, end, first, last), 1):
+            ramp.inputs[index].default_value = value
+        tree.links.new(split.outputs["Z"], ramp.inputs[0])
+        share.append(ramp.outputs[0])
+    both = tree.nodes.new("ShaderNodeMath")
+    both.operation = "MULTIPLY"
+    for socket, value in zip(both.inputs, share):
+        tree.links.new(value, socket)
+    blend = tree.nodes.new("ShaderNodeMix")
+    blend.data_type = "RGBA"
+    before = day.background.inputs["Color"].links[0].from_socket
+    for name, value in (("Factor_Float", both.outputs[0]), ("A_Color", before), ("B_Color", tone.outputs["Color"])):
+        tree.links.new(value, next(socket for socket in blend.inputs if socket.identifier == name))
+    tree.links.new(next(socket for socket in blend.outputs if socket.identifier == "Result_Color"), day.background.inputs["Color"])
+
+
 def daylight(exposure: float = .75) -> Sky:
     """The arrival film's light, the same in all seven shots. Only the iris may differ, in stops."""
     day = sky("trade", azimuth=SUN)
+    hazy_horizon(day)
     grade(exposure=exposure)
     lens()
     # Light from the haze overhead. It opens the shadows in the jungle and the cockpit and shows in no reflection.
@@ -764,6 +813,7 @@ def abende(seconds: float) -> Pose:
     """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
+    hazy_horizon(day, top=.06)
     lens()
     strand = Strand(day, reach=(-420., 250.), seed=12, seen=(0., 0.))  # the palms only streak past behind the cockpit
     plane = craft.monoplane()
