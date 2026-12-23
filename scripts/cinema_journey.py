@@ -441,7 +441,7 @@ def lookout(seconds: float) -> Pose:
 
 def bank(seconds: float) -> Pose:
     """Low over the hotels, then a steep turn to the right across the lagoon and out to sea."""
-    day = daylight(exposure=.2)  # white sand and shallow water fill half the picture
+    day = daylight()
     isle = Island(day, visibility=3 * HAZE)  # the filter takes out most of the haze as well
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
@@ -464,6 +464,7 @@ def bank(seconds: float) -> Pose:
 
     def pose(q: float) -> None:
         t = q * seconds
+        grade(exposure=.5 - .95 * ease(q, .25, .9))     # from dark forest to white sand and shallow water
         at, h, r = path(t)
         put(plane, at, h, .03 + .10 * ease(r, .1, 1.) + .008 * wander(t, 2.), r + .03 * wander(t, 5.))
         change = (path(t + .05)[2] - path(t - .05)[2]) / .1
