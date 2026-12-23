@@ -17,12 +17,14 @@ from cinema_shots import TAKES, count, rate
 
 SETS = {
     "journey": ("horizon", "pilot", "approach", "lookout", "bank", "beach", "arrival_title", "abende"),
-    "sunrise": ("sunset", "seabird", "headland", "afterglow", "solar", "eclipse", "corona",
-                "starlight", "solar_title"),
+    "dusk": ("sunset", "afterglow"),
+    "sunrise": ("seabird", "headland"),
+    "eclipse": ("solar", "eclipse", "corona", "starlight", "solar_title"),
     "street": ("abbbonly", "abluxus", "oel"),
     "summit": ("abking", "abprwund", "abchalle"),
-    "passengers": ("aboeko", "abpleite", "pleite"),
-    "pastures": ("abfries", "abrente", "abhurry"),
+    "idyll": ("aboeko", "abfries", "abrente"),
+    "passengers": ("abpleite", "pleite"),
+    "pastures": ("abhurry",),
     "beach": ("ableute", "saufbier", "haitauch", "miss"),
     "pool": ("abgeld", "piranhas"),
     "corridor": ("spreng", "stink", "tuschel", "ratten"),
