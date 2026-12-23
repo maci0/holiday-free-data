@@ -9,7 +9,7 @@ kept short, a hazy bottom that the water dims but does not colour, and poses tha
 """
 
 import sys
-from math import hypot, pi, radians
+from math import hypot, pi, radians, sqrt
 from pathlib import Path
 
 import bpy
@@ -24,6 +24,7 @@ SHOTS = (  # Name, eye height, lens on a 36 mm sensor, tilt in degrees, wind, fe
     ("beach", 1.6, 32, -8, 5.5, 120_000, .3), ("lagoon", 3.3, 38, -7, 7.6, 5_000, .2),
     ("long lens", 3.7, 150, 0, 5.2, 120_000, 1.1),
     ("low over swell", 2.2, 150, 0, 5.2, 120_000, 1.6), ("from the air", 300., 35, -20, 7., 120_000, .8),
+    ("down from a crag", 30., 25.5, -31, 6.5, 120_000, .6), ("storm", 6., 28, -4, 14., 120_000, 2.),
 )
 failures: list[str] = []
 
@@ -47,14 +48,46 @@ def scene_camera(height: float, lens: float, tilt: float) -> bpy.types.Object:
     return camera
 
 
+def sight(name: str, camera: bpy.types.Object, sea: shore.Sea) -> None:
+    """Look through the whole picture, and closely along the horizon, for the unseen disc and for gaps."""
+    scene, view = bpy.context.scene, bpy.context.evaluated_depsgraph_get()
+    view.update()
+    place, half = shore.placed(camera), camera.data.sensor_width / 2 / camera.data.lens
+    eye, turn = place.translation, place.to_3x3()
+    pixel = 2 * half / scene.render.resolution_x
+    # Waves in front may hide the true horizon, but nothing may be missing below it.
+    horizon = -sqrt(2 * (eye.z - sea.level) / shore.EARTH)
+    disc = holes = rays = 0
+    for across in np.linspace(-.995, .995, 40):
+        level = turn @ Vector((across * half, 0, -1))
+        flat = Vector((level.x, level.y, 0)).normalized()
+        close = [flat + Vector((0, 0, horizon - step * pixel)) for step in (1.5, 3, 6, 12, 25)]
+        for ray in [turn @ Vector((across * half, up * .75 * half, -1)) for up in np.linspace(-.995, .995, 40)] + close:
+            ray.normalize()
+            if ray.z / hypot(ray.x, ray.y) > horizon - pixel:
+                continue
+            hit, _, _, _, found, _ = scene.ray_cast(view, eye, ray)
+            rays += 1
+            holes += not hit
+            disc += hit and found.name == sea.skirt.name
+    check(rays > 150 and holes == 0, f"{name}: {holes} of {rays} view rays below the horizon miss the water")
+    check(disc == 0, f"{name}: {disc} of them meet the unseen disc")
+
+
 def grid(name: str, height: float, lens: float, tilt: float, wind: float, fetch: float, swell: float) -> None:
     camera = scene_camera(height, lens, tilt)
     # Few columns keep this quick. The rows and the near edge do not depend on them.
     sea = shore.open_sea(wind, 1.2, fetch=fetch, swell=swell, foam=0, columns=120)
-    worst = 1e9
+    worst = gap = 1e9
+    disc = np.array([v.co for v in sea.skirt.data.vertices])
+    out = np.hypot(disc[:, 0], disc[:, 1])
+    order = np.argsort(out, kind="stable")
     for frame in range(5):
         bpy.context.scene["film_frame"] = frame
         sea.pose(3.1 * frame)
+        far = np.hypot(sea.points[:, 0], sea.points[:, 1])
+        over = far < out.max()
+        gap = min(gap, float((sea.points[over, 2] - np.interp(far[over], out[order], disc[order, 2])).min()))
         first = sea.points[:sea.fan.columns]
         around = np.arctan2(first[:, 1], first[:, 0])
         half = camera.data.sensor_width / 2 / lens
@@ -65,6 +98,9 @@ def grid(name: str, height: float, lens: float, tilt: float, wind: float, fetch:
             away = hypot(first[at, 0], first[at, 1])
             worst = min(worst, height + ray.z / hypot(ray.x, ray.y) * away - first[at, 2])
     check(worst > 0, f"{name}: view rays start {worst:.2f} m above the water")
+    # A trough below the disc mirrors its dark underside and shows as a dark slit.
+    check(gap > .2 * sea.ocean.height, f"{name}: the deepest trough stays {gap:.2f} m above the unseen disc")
+    sight(name, camera, sea)
     ranges = sea.fan.ranges
     near = max(1.2 * float(ranges[0]), 3 * height)  # A fixed place, since a bad grid moves every row outward.
     step = float(np.interp(near, ranges, np.gradient(ranges)))

@@ -4,11 +4,11 @@ Riders sail toward +x with the wind over their starboard side, so they hang out 
 rides the water is worked out once in setup() and read back by time, so frames may render in any order.
 """
 
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Generator, Iterator, Sequence
+from contextlib import contextmanager
 from itertools import pairwise
 from math import atan2, pi, radians, sin, tau
 from random import Random
-from typing import Any
 
 import bpy
 import cinema_people as people
@@ -25,6 +25,7 @@ from cinema_shore import (
     Spray,
     Surf,
     Wake,
+    Water,
     add_haze,
     grain,
     open_sea,
@@ -67,7 +68,7 @@ class Racer:
         if near:
             harness(self.sailor, trim=suit)
         # Full hair is up to 830,000 points and half a gigabyte, for heads of forty pixels.
-        hair(self.sailor, *style, cheap=not near, strands=.3 if near else .7)
+        hair(self.sailor, *style, cheap=not near, strands=.3 if near else .45)
         self.wake = Wake(self.trail, width=.46, rise=.07, life=4.5, start=-LEAD_IN - 4, seed=seed)
         self.spray = Spray(self._drops, rate=spray, life=.95, size=(.0032, .015), wind=WIND, seed=seed,
                            name=f"Spray {name}")
@@ -357,6 +358,22 @@ def _thin(kit: bpy.types.Collection, share: float) -> None:
                 bpy.data.meshes.remove(full)
 
 
+def _images(tree: bpy.types.NodeTree | None) -> Iterator[bpy.types.Image]:
+    for node in tree.nodes if tree else ():
+        if node.type == "TEX_IMAGE" and node.image:
+            yield node.image
+        elif node.type == "GROUP":
+            yield from _images(node.node_tree)
+
+
+def _shrink_textures(near: bpy.types.Object, side: int = 512) -> None:
+    """Scale down the 2K textures that `near` does not use. They take 16 MB each, for huts and people of forty pixels."""
+    kept = {image for slot in near.material_slots if slot.material for image in _images(slot.material.node_tree)}
+    for image in bpy.data.images:
+        if image.source == "FILE" and not image.is_float and image not in kept and min(image.size) >= 2048:
+            image.scale(side, side)
+
+
 def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], ground: float) -> None:
     """Beach houses under palms along the top of the beach."""
     kinds = [bungalow(seed=k, roof=roof, wall=wall, near=False) for k, (roof, wall) in enumerate(
@@ -372,14 +389,14 @@ def _bungalows(garden: Garden, places: Sequence[tuple[float, float, float]], gro
     garden.palms(palms, (8., 12.5), variants=4)
 
 
-def _coast(garden: Garden, start: tuple[float, float], end: tuple[float, float], visibility: float, air: tuple[float, float, float],
-           **ridge: Any) -> None:
-    """A forested coast in haze, whose colour `air` is the mean of the sky low above that coast.
+@contextmanager
+def _hazed(visibility: float, air: tuple[float, float, float]) -> Generator[None]:
+    """Put all that is built inside in haze, whose colour `air` is the mean of the sky low above the coast.
 
-    The trees need haze as much as the ground, which would shine through between them.
+    Trees and houses need it as much as the ground. Without it their shade is black in front of a forest that is not.
     """
     known = {material.name for material in bpy.data.materials}
-    garden.jungle(start, end, **ridge)
+    yield
     for material in bpy.data.materials:
         if material.name not in known:
             add_haze(material, visibility, air)
@@ -432,8 +449,10 @@ def _championship() -> Callable[[float], None]:
     marks = Marks(((-26, 3.4, 1.), (-9.5, 15.5, 1.05), (8, 3.6, 1.), (21, 14.5, 1.1), (13, -4.6, .95), (47, 8, 1.)))
     jetty = Jetty(27, shore + 6, 27)
     garden = Garden(seed=21, wind=7.5, heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-330, shore), (360, shore), 9000, (.21, .23, .28), depth=190, height=40, beach=17, palms=80)
-    _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
+    with _hazed(9000, (.21, .23, .28)):
+        garden.jungle((-330, shore), (360, shore), depth=190, height=40, beach=17, palms=80)
+        _bungalows(garden, [(x, shore + 24 + 3 * sin(x), .05 * sin(x * 1.7)) for x in (-92, -71, -49, -30, -8, 13, 41, 62, 84)], 2.3)
+    _shrink_textures(racers[0].sailor.body)
 
     def pose(q: float) -> None:
         now = q * seconds
@@ -502,18 +521,22 @@ class Airliner:
 
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
-    day = sky("cumulus", azimuth=radians(18))
+    # The camera turns from 118 to 10 degrees. From here the sun is behind it or beside it all the way.
+    day = sky("trade", azimuth=radians(-95))
+    grade(exposure=.6)
     cam = camera(23, fstop=8)
     racers = [
         Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=24000),
         Racer("nadia", ("coral", "sun"), _line(-4.6, 4.4, 9.4, .12, 1.7, 0), style=("tied", "brown"), suit="#1c6f86", seed=6),
         Racer("emeka", ("leaf", "sun"), _line(-9.4, 8.6, 9.55, .10, 3.3, 0), style=("buzz", "black"), suit="#d8d2c0", seed=7, near=False),
     ]
-    sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4, water=TROPICAL,
-                   sun=day.sun, foam=.6, columns=640, rows=760, effects=[racer.wake for racer in racers])
+    sea = open_sea(8.6, atan2(WIND[1], WIND[0]), fetch=45_000, swell=.8, swell_period=7.5, swell_heading=pi / 2 - .35, seed=4,
+                   water=Water(TROPICAL.fade, (.005, .042, .088)), sun=day.sun, foam=.6, streaks=True, columns=640, rows=760,
+                   effects=[racer.wake for racer in racers])
     _launch(racers, sea, seconds)
     garden = Garden(seed=33, wind=8., heading=atan2(WIND[1], WIND[0]))
-    _coast(garden, (-420, 330), (230, 390), 18000, (.36, .39, .37), depth=260, height=105, beach=18, palms=70)
+    with _hazed(18000, (.18, .19, .24)):
+        garden.jungle((-420, 330), (230, 390), depth=260, height=105, beach=18, palms=70)
 
     plane = Airliner()
 
@@ -523,8 +546,6 @@ def _offshore() -> Callable[[float], None]:
         for racer in racers:
             racer.pose(now)
         x, y, _, _ = (float(v[0]) for v in racers[0].state(np.array([now])))
-        # The camera stops down as it turns toward the sun, where cloud and glitter are two stops brighter.
-        grade(exposure=.44 - 1.94 * float(smooth(.38, .65, np.array(q))))
         # The chase boat keeps up for three seconds and then lets the riders go.
         release = max(0., (q - .32) / .68)
         lag = 62 * release * release * (1.5 - .5 * release)

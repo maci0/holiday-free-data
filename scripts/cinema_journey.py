@@ -18,7 +18,7 @@ import cinema_people as people
 import cinema_shore as shore
 import cinema_wardrobe as wardrobe
 import numpy as np
-from cinema_clouds import again, cloud
+from cinema_clouds import Dust, again, cloud
 from cinema_island import Island
 from cinema_look import Sky, aim, camera, grade, lens, shake, sky
 from cinema_orbit import lettering
@@ -62,10 +62,10 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
     plane.sample(turns=rpm / 60 * t, rpm=rpm, **controls)
 
 
-def daylight() -> Sky:
-    """The arrival film's light, the same in all seven shots."""
+def daylight(exposure: float = .75) -> Sky:
+    """The arrival film's light, the same in all seven shots. Only the iris may differ, in stops."""
     day = sky("trade", azimuth=SUN)
-    grade(exposure=.75)
+    grade(exposure=exposure)
     lens()
     # Light from the haze overhead. It opens the shadows in the jungle and the cockpit and shows in no reflection.
     haze = bpy.data.lights.new("Haze", "SUN")
@@ -74,6 +74,19 @@ def daylight() -> Sky:
     lamp = bpy.data.objects.new("Haze", haze)
     bpy.context.scene.collection.objects.link(lamp)
     return day
+
+
+def polarise(share: float) -> None:
+    """Keep only a share of the light that every surface mirrors, as a filter on the lens does. Call it last in setup.
+
+    Seen 20 to 35 degrees below the horizon, water and leaves mirror mostly polarised light, so .3 is a filter well turned.
+    """
+    for mat in bpy.data.materials:
+        for node in mat.node_tree.nodes if mat.node_tree else ():
+            if node.type == "BSDF_PRINCIPLED":
+                for name in ("Specular IOR Level", "Coat Weight"):
+                    if not node.inputs[name].is_linked:
+                        node.inputs[name].default_value *= share
 
 
 def cruise_sea(day: Sky) -> shore.Sea:
@@ -261,17 +274,16 @@ class Aviator:
 
 def horizon(seconds: float) -> Pose:
     """The aircraft grows from a speck to a close pass."""
-    day = daylight()
+    day = daylight(exposure=.45)  # half the picture is sea that mirrors the bright sky
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    near = cloud(day.sun, (250, 210, 150), seed=3, voxel=1.5, view=(-1, 0, 0), solid=False)
-    far = cloud(day.sun, (300, 240, 190), seed=8, voxel=2.4, view=(-1, 0, 0), solid=False)
+    light: dict[str, Any] = {"beam": (.46, .445, .40), "sky": (.11, .15, .21), "below": (.09, .12, .16), "relief": 1.8}
+    near = cloud(day.sun, (250, 210, 150), seed=3, voxel=1.5, view=(-1, 0, 0), solid=False, **light)
+    far = cloud(day.sun, (300, 240, 190), seed=8, voxel=2.4, view=(-1, 0, 0), solid=False, **light)
+    # These two slide past the edges and show the speed. The clouds of the sky itself close the distance.
     near.location = (-360, 150, LEVEL - 35)
-    again(near, (-1500, -640, LEVEL + 40), 1.3, veil=.10)
-    again(near, (-2700, 560, LEVEL - 20), 1.9, veil=.18)
-    again(far, (-2300, -1500, LEVEL - 30), 1.7, veil=.17)
-    again(far, (-4200, -420, LEVEL + 10), 2.3, veil=.30)
+    again(near, (-1500, -640, LEVEL + 40), 1.3, veil=.22)
     far.location = (-900, -330, LEVEL - 70)
     cam = camera(42, 11)
 
@@ -299,7 +311,8 @@ def approach(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.5, view=(-.8, .55, -.1), thickness=.07, ragged=.8, body=1.45)
+    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.2, view=(-.8, .55, -.1), thickness=.14, relief=1.4, ragged=.4, body=1.45,
+                 lean=(0, -.45), beam=(.40, .39, .355), sky=(.11, .15, .21), below=(.10, .13, .17))
     # Its front lies near x = -14: the camera comes out of it after .4 s and the aircraft after .7 s.
     wall.location = (-72, 14, LEVEL - 52)
     side = cloud(day.sun, (240, 200, 150), seed=11, view=(-.8, .55, 0), solid=False)
@@ -437,8 +450,8 @@ def lookout(seconds: float) -> Pose:
 
 def bank(seconds: float) -> Pose:
     """Low over the hotels, then a steep turn to the right across the lagoon and out to sea."""
-    day = daylight()
-    isle = Island(day, visibility=HAZE)
+    day = daylight(exposure=.2)  # white sand and shallow water fill half the picture
+    isle = Island(day, visibility=3 * HAZE)  # the filter takes out most of the haze as well
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
     cap = cloud(day.sun, (300, 230, 130), seed=21, voxel=2.6, solid=False)
@@ -446,6 +459,7 @@ def bank(seconds: float) -> Pose:
     again(cap, (1900, -1500, 480), 1.8, veil=.16)
     again(cap, (900, -3200, 470), 2.0, veil=.22)
     cam = camera(30, 11)
+    polarise(.3)  # the camera looks within 30 degrees of the sun, where leaves and lagoon mirror the bright sky
     # Heading follows from the bank angle: a level turn at speed v turns at g tan(bank) / v.
     steps = 400
     time = np.linspace(-1.2, seconds + .1, steps)
@@ -487,15 +501,20 @@ class Strand:
 
     LINE = -16.     # mean waterline
 
-    def __init__(self, day: Sky, *, water: bool = True, surf: float = .5, reach: tuple[float, float] = (-210., 230.), seed: int = 7) -> None:
+    def __init__(self, day: Sky, *, water: bool = True, surf: float = .5, reach: tuple[float, float] = (-210., 230.), seed: int = 7,
+                 seen: tuple[float, float] = (-210., 230.)) -> None:
+        """reach is the length of the wooded beach along X and seen the part where the large palms can be in the picture."""
         self.wheels: list[tuple[float, float, float, float]] = []      # y, half width, from x, to x
         self.trail: Callable[[Any, Any], Any] | None = None
-        self.reach = reach
+        self.reach, self.seen = reach, seen
+        bpy.context.scene.cycles.debug_use_compact_bvh = True       # sea, sand and palms hold four million triangles
         bounds = (reach[0], -110., reach[1], 12.)
         self.surf = shore.Surf(self.depth, bounds, height=surf, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
-                                  effects=[self.surf], visibility=HAZE) if water else None
-        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=720, far=460.)
+                                  effects=[self.surf], visibility=HAZE, columns=680, rows=680) if water else None
+        # Darker than coral sand is, so that ripples and tracks still show in full sun.
+        grain = shore.sand_material("Landing beach", dry=(.38, .315, .23), wet=(.23, .185, .13), visibility=HAZE)
+        self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=300, far=460., material=grain)
         self.plants = self._plant(seed)
         self.hut = place(buildings.bungalow(seed=4, roof="thatch"), (9.5, 18.5, float(self.height(9.5, 18.5)) + .02), radians(-7))
 
@@ -536,7 +555,8 @@ class Strand:
         for x, y, tall, lean, turn in ((-13, 13.5, 8.6, 1.9, -1.9), (-9.2, 17, 10.4, 1.2, -.8), (-19.5, 14.5, 9.6, 2.4, -1.3),
                                        (17.5, 14.5, 9.2, 1.8, -1.2), (2.2, 21, 11.2, 1.1, -2.2), (-3.6, 14.2, 7.4, 1.6, -1.0),
                                        (24, 17, 10.6, 2.1, -1.9), (-27, 17.5, 10.2, 1.5, -.9), (32.5, 14.8, 8.8, 2.2, -1.5)):
-            garden.palm(at(x, y), height=tall, lean=lean, turn=turn)
+            if self.seen[0] < x < self.seen[1]:
+                garden.palm(at(x, y), height=tall, lean=lean, turn=turn)
         low, high = self.reach
         count = int((high - low) * .36)
         spots = np.stack((rng.uniform(low + 15, high - 15, count), 14 + 34 * rng.random(count)**1.4), 1)
@@ -610,7 +630,7 @@ def ground(plane: craft.Monoplane, strand: Strand, x: float, y: float, pitch: fl
 
 def beach(seconds: float) -> Pose:
     """A landing on the sand, filmed from a boat's height at the water's edge."""
-    day = daylight()
+    day = daylight(exposure=.6)  # sand and surf fill the picture
     strand = Strand(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
@@ -642,6 +662,20 @@ def beach(seconds: float) -> Pose:
     grit = shore.Spray(kicked, rate=26_000, life=.62, size=(.003, .015), wind=(.4, 1.2, 0), floor=.2, name="Thrown sand")
     dust = craft.Shader("Thrown sand grains")
     grit.object.data.materials[0] = dust.finish(dust.principled(base_color=(.36, .28, .19), roughness=.95))
+    # Seconds after the touch at which a wheel leaves a puff of fine sand, a metre or two apart on the ground.
+    births = [*np.arange(0, .32, .035), *np.arange(.38, .72, .04), *np.arange(.76, 1.7, .085)]
+    plume = Dust(len(births))
+
+    def smoke(t: float) -> None:
+        for k, since in enumerate(births):
+            age = t - touch - since
+            side = -1.3 if k % 3 else 1.3       # two of three from the near wheel
+            fierce = exp(-since / .13) + (.8 * exp(-(since - .38) / .16) if since >= .38 else 0) + .10
+            size = .22 + (.35 + 1.05 * fierce**.5) * (1 - exp(-2.2 * max(0., age)))
+            start = way(touch + since) + .55
+            at = Vector((start + 2.6 * fierce * (1 - exp(-2.4 * max(0., age))), side + .5 * max(0., age), 0))
+            at.z = float(strand.height(at.x, side)) + .62 * size + .45 * max(0., age)
+            plume.pose(k, at, size, 11. * fierce**.5 * exp(-max(0., age) / .9) * (.22 / size)**1.3 if age > 0 else 0)
 
     def pose(q: float) -> None:
         t = q * seconds
@@ -672,6 +706,7 @@ def beach(seconds: float) -> Pose:
             focal=33 + 5 * ease(q, .1, .7))
         strand.pose(t)
         grit.pose(t)
+        smoke(t)
 
     return pose
 
@@ -679,8 +714,8 @@ def beach(seconds: float) -> Pose:
 def arrival_title(seconds: float) -> Pose:
     """The pilot leaves the parked aircraft and walks up the beach under the resort's sign."""
     day = daylight()
-    # The sea is behind the camera. A low surf keeps the damp sand there too, where it would read as tarmac.
-    strand = Strand(day, water=False, surf=.18)
+    # The sea is behind the camera, and so is the sand it wets.
+    strand = Strand(day, water=False, surf=.18, seen=(-23., 21.))
     plane = craft.monoplane()
     crew = Aviator(plane)
     rest = plane.stance[1]
@@ -744,7 +779,7 @@ def abende(seconds: float) -> Pose:
     """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
-    grade(exposure=0., kelvin=6100)
+    grade(exposure=.15, kelvin=6100)
     lens()
     strand = Strand(day, reach=(-420., 250.), seed=12)
     plane = craft.monoplane()

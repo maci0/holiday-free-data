@@ -25,7 +25,7 @@ import cinema_shore as sea
 import numpy as np
 from cinema_craft import Shader, Val
 from cinema_look import Sky
-from cinema_shapes import place
+from cinema_shapes import Shape, asset, place
 from mathutils import Vector
 
 Array = np.ndarray
@@ -89,12 +89,28 @@ def _segment(x: Array, y: Array, line: Array) -> Array:
     return found
 
 
+def _jetty(length: float, width: float) -> Any:
+    """Timber jetty for views from the air: boards, piles and a rail. The deck top is at z = 0, from y = 0 out to y = length."""
+    out, s = asset("Jetty"), Shape(3)
+    board, pile = buildings.timber((.33, .27, .21), .78, vary=.34), buildings.timber((.12, .10, .075), .8, vary=.2)
+    for y in np.arange(0, length, .5):
+        s.box(board, (-width / 2, float(y), -.05), (width / 2, float(y) + .47, 0))
+    for side in (-1, 1):
+        x = side * (width / 2 + .1)
+        for y in np.arange(.2, length, 2.4):
+            s.box(pile, (x - .11, float(y) - .11, -3), (x + .11, float(y) + .11, .9))
+        s.box(pile, (x - .04, 0, .78), (x + .04, length, .84))
+    s.build("Jetty", out)
+    return out
+
+
 class Island:
     """Land, plants, buildings and water. ``trees`` thins or thickens the forest."""
 
     def __init__(self, day: Sky, *, visibility: float = 34_000., trees: float = 1., wind: float = 6.) -> None:
         from PIL import Image
 
+        bpy.context.scene.cycles.debug_use_compact_bvh = True       # land and sea hold over two million triangles
         self.box = (-SPAN / 2, -SPAN / 2, SPAN / 2, SPAN / 2)
         raw = np.asarray(Image.open(HEIGHTS), np.float32)[::-1] / 100 - 100
         self.cell = SPAN / raw.shape[0]
@@ -116,7 +132,7 @@ class Island:
         depth = sea.depth_map(-self.table, self.box)
         south = (-1250., -1500., 950., -420.)
         waves = sea.Surf(depth, south, height=.65, period=8.5, heading=radians(97), cells=520, slope=.09)
-        self.water = sea.open_sea(wind=wind, heading=radians(125), swell=.8, sun=day.sun, visibility=visibility, reach=2200,
+        self.water = sea.open_sea(wind=wind, heading=radians(125), swell=.8, sun=day.sun, visibility=visibility, reach=2200, columns=720, rows=760,
                                   depth=depth, water=sea.TROPICAL, floor=self._floor(), effects=[waves])
         self._moor()
         # Every material shares the sea's haze, so land and water fade alike.
@@ -225,11 +241,11 @@ class Island:
         broad, fine = s.noise(spot, .011, 5, .6), s.noise(spot, .16, 5, .62)
         grit = s.noise(spot, .9, 4, .6)
         growth = s.mix(fine.step(.3, .7), (.020, .036, .010), (.052, .078, .020))
-        dry = s.mix(fine.step(.35, .7), (.10, .115, .035), (.17, .165, .062))
+        dry = s.mix(fine.step(.35, .7), (.066, .086, .026), (.115, .125, .046))
         color = s.mix((broad * 1.4 - .4 - hollow * .8 + (z - 150) * .0012).step(.25, .62), growth, dry)
         streak = s.noise(s.scale(spot, (.12, .12, .018)), 1., 6, .66)
-        rock = s.ramp(streak + (grit - .5) * .25, ((.28, (.045, .038, .030)), (.52, (.135, .108, .080)), (.75, (.24, .20, .155))))
-        bare = (steep + (fine - .5) * .7 + (broad - .5) * .5).step(1.02, 1.42)
+        rock = s.ramp(streak + (grit - .5) * .25, ((.28, (.034, .029, .022)), (.52, (.088, .072, .052)), (.75, (.155, .13, .098))))
+        bare = (steep + (fine - .5) * .7 + (broad - .5) * .5).step(1.30, 1.75)
         color = s.mix(bare, color, rock)
         plan = bpy.data.images.new("Resort plan", self.plan.shape[1], self.plan.shape[0], float_buffer=True, is_data=True)
         buffer = np.ones((*self.plan.shape[:2], 4), np.float32)
@@ -293,7 +309,7 @@ class Island:
         inland = y - np.interp(x, *self._shore)
         plain = _soft(inland, 330, 210) * ((x > -900) & (x < 700))
         open_ground = flora.fractal(x / 140, y / 140, 4, 3)
-        chance = (1 - _soft(slope, 1.05, 1.5)) * _soft(z, 2.4, 3.6) * (1 - .55 * plain) * (1 - .75 * _soft(open_ground + (z - 230) / 400, .25, .6))
+        chance = (1 - _soft(slope, 1.3, 1.85)) * _soft(z, 2.4, 3.6) * (1 - .55 * plain) * (1 - .75 * _soft(open_ground + (z - 230) / 400, .38, .8))
         chance *= (plan[:, 0] < .05) * (plan[:, 1] < .15) * (plan[:, 2] < .4)
         keep = self.rng.random(len(x)) < chance
         size = np.where(z > 200, .62, .82)[keep] * self.rng.uniform(.75, 1.2, keep.sum())
@@ -342,7 +358,7 @@ class Island:
                 made[key] = (buildings.bungalow(seed=index, roof="thatch", near=False) if kind == "bungalow"
                              else buildings.aerial(kind, seed=index + 1, wall=wall, accent=accent))
             place(made[key], (x, y - (0 if kind != "bungalow" else 1), float(self.height(x, y)) + .05), turn)
-        jetty = buildings.pier(46, 2.6)
+        jetty = _jetty(46, 2.6)
         x = -96.
         place(jetty, (x, self.shore(x) + 5, 1.35), pi)
 
