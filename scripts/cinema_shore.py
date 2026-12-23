@@ -1892,6 +1892,9 @@ class DuskSky:
         for value, size, socket in ((place.outputs[0], 9., 0), (place.outputs[1], 2.4, 1), (clock, .8, 2)):
             graph.link(graph.math("DIVIDE", value, size), spot.inputs[socket])
         spark = graph.ramp(graph.noise(spot.outputs[0], 1, 3, .6).outputs[0], .46, .66)
+        # Near by, such a patch is seen to consist of single glints. Far off these average out to one.
+        glints = graph.ramp(graph.noise(spot.outputs[0], 9, 3, .7).outputs[0], .47, .60, 0., 2.6)
+        spark = graph.math("MULTIPLY", spark, glints)
         amount: Any = graph.math("MULTIPLY", level.outputs[0], path.outputs["Is Camera Ray"])
         for factor in (faces_sun, column, spark, graph.ramp(path.outputs["Ray Length"], *start)):
             amount = graph.math("MULTIPLY", amount, factor)

@@ -469,7 +469,6 @@ class Airliner:
 def _offshore() -> Callable[[float], None]:
     seconds = 10.
     day = sky("cumulus", azimuth=radians(18))
-    grade(exposure=.48)
     cam = camera(23, fstop=8)
     racers = [
         Racer("dario", ("sky", "white"), _line(0, 0, 9.3, .10, 0, 0), style=("curly", "dark"), suit="#b8452c", seed=5, spray=30000),
@@ -490,6 +489,8 @@ def _offshore() -> Callable[[float], None]:
         for racer in racers:
             racer.pose(now)
         x, y, _, _ = (float(v[0]) for v in racers[0].state(np.array([now])))
+        # The camera stops down as it turns toward the sun, where cloud and glitter are two stops brighter.
+        grade(exposure=.48 - 2.1 * float(smooth(.36, .64, np.array(q))))
         # The chase boat keeps up for three seconds and then lets the riders go.
         release = max(0., (q - .32) / .68)
         lag = 62 * release * release * (1.5 - .5 * release)

@@ -48,7 +48,7 @@ def _sunset() -> Callable[[float], None]:
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     # A sun this low would light only the tips of the crests, because the grid hides the gaps that let it through.
     sea.object.visible_shadow = False
-    sky.glitter(sea, start=(45., 150.), strength=68.)
+    sky.glitter(sea, start=(60., 200.), strength=68.)
     grade(-1.9)
 
     def pose(q: float) -> None:
