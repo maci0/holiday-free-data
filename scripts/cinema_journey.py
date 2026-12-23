@@ -82,7 +82,7 @@ class Aviator:
 
     def __init__(self, plane: craft.Monoplane, *, near: bool = True, glasses: bool = False) -> None:
         self.plane = plane
-        self.body = people.person("pilot", eyes="hazel", brow="bushy", detail=2 if near else 1)
+        self.body = people.person("pilot", eyes="hazel", brow="bushy", detail=1)
         khaki: dict[str, str | tuple[float, float, float]] = {"main": "#a08d68", "second": "#a08d68", "metal": "#a9a08a", "leather": "#4a2c1a"}
         clothes = wardrobe.dress(self.body, ("shirtfront", "trousers", "flying"), {"trousers": khaki}, fabrics={"trousers": "twill"},
                                  cheap=not near)
@@ -93,7 +93,20 @@ class Aviator:
         wardrobe.shoes(self.body, "boots", "#3a2114")
         wardrobe.gloves(self.body)
         self.silk = wardrobe.scarf(self.body, "#1d6f70", tail=.75)
+        self._lighten(clothes)
         self.glasses = craft.field_glasses() if glasses else None
+
+    def _lighten(self, clothes: dict[str, wardrobe.Garment]) -> None:
+        """Drop the smoothing and thickness that the cockpit hides, to save memory on the render machines."""
+        for name in ("shirtfront", "trousers"):     # only a collar and a lap show
+            for modifier in [m for m in clothes[name].obj.modifiers if m.type in {"SUBSURF", "SOLIDIFY"}]:
+                clothes[name].obj.modifiers.remove(modifier)
+        for obj in self.body.rig.children_recursive:
+            for modifier in obj.modifiers:
+                if modifier.type == "SOLIDIFY":
+                    modifier.use_rim_only = True    # the inner face of a sleeve is never seen
+                elif modifier.type == "SUBSURF":
+                    modifier.render_levels = min(1, modifier.render_levels)
 
     @staticmethod
     def _trim(shirt: Any) -> None:
