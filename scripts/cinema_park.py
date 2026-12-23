@@ -8,7 +8,7 @@ import cinema_interiors as kit
 import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
-from cinema_distance import cap_textures, far_island, palm_row
+from cinema_distance import cap_textures, far_island, palm_row, plain_subdivision
 from cinema_flora import Garden, fractal, surface
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shore import distant_sea
@@ -270,9 +270,9 @@ def abprwund() -> Any:
     lens()
     garden = Garden(seed=23, wind=4.5, heading=.5)
     # Three sheets at almost one height: whichever is highest shows, so their edges wander like real wear.
-    garden.ground((150, 120), height=beach, surface=_shore_sand(), center=(0, 3), cells=300)
-    garden.ground((60, 46), height=trodden, surface="sandy_soil", center=(0, 3), cells=300)
-    garden.ground((150, 120), height=land, surface=_worn_grass(), center=(0, 3), cells=320)
+    garden.ground((150, 120), height=beach, surface=_shore_sand(), center=(0, 3), cells=230)
+    garden.ground((60, 46), height=trodden, surface="sandy_soil", center=(0, 3), cells=230)
+    garden.ground((150, 120), height=land, surface=_worn_grass(), center=(0, 3), cells=260)
     for index, (x, y, height, turn, detail) in enumerate(HEADS):
         monolith(index, height, at=(x, y, float(land(np.array(x), np.array(y)))), turn=turn, detail=detail)
     _rubble(garden)
@@ -313,6 +313,7 @@ def abprwund() -> Any:
 
     acting = visitors()
     cap_textures(1024, keep=("sky",))
+    plain_subdivision()
     cam = camera(24, fstop=5.6)
 
     def pose(q: float) -> None:

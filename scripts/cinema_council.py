@@ -8,8 +8,8 @@ import cinema_interiors as kit
 import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
-from cinema_buildings import bungalow, hotel
-from cinema_distance import AIR, VEIL, cap_textures, far_island, palm_row
+from cinema_buildings import hotel
+from cinema_distance import AIR, VEIL, cap_textures, far_island, palm_row, plain_subdivision
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
@@ -236,7 +236,7 @@ def councillors() -> Any:
         a = radians(angle)
         seats.append(Mark(SEAT * cos(a), SEAT * sin(a), 0, people.facing(-cos(a), -sin(a))))
     chairs = [kit.teak_armchair(at=seat(0, .07, 0)[:], turn=seat.heading) for seat in seats]
-    cast = [people.person(name, detail=1, eyes=("blue", "green", "brown", "grey", "brown")[k] if k != 3 else "blue") for k, (_, name) in enumerate(PLACES)]
+    cast = [people.person(name, detail=0 if k else 1, eyes=("blue", "green", "brown", "grey", "brown")[k] if k != 3 else "blue") for k, (_, name) in enumerate(PLACES)]
     # Washed cotton, not paper white: anything paler loses its folds in this sun.
     lighten(wardrobe.dress(cast[0], "captain", {"tunic": "#cbc8bd", "trousers": "#c6c3b7"}))
     wardrobe.shoes(cast[0], "lace", "#15120f")
@@ -249,7 +249,7 @@ def councillors() -> Any:
         lighten(suit)
         wardrobe.shoes(who, "lace", leather)
     for who, style, colour in zip(cast, ("crew", "bob", "crew", "fringe", "tied"), ("dark", "auburn", "black", "grey", "dark"), strict=True):
-        wardrobe.hair(who, style, colour, strands=.5 if who is cast[0] else .3)
+        wardrobe.hair(who, style, colour, strands=.5 if who is cast[0] else .22)
     # Single hairs are far below a pixel here and would thin to stubble, so each one stands for a few.
     beard = wardrobe.beard(cast[0], "beard", "dark", length=.015)
     thick = np.empty(len(beard.data.points), np.float32)
@@ -442,8 +442,8 @@ def council() -> Any:
     day = sky("trade", azimuth=radians(-158))
     lens()
     garden = Garden(seed=41, wind=3.6, heading=.6)
-    garden.ground((36, 30), height=land, surface="sand", center=(0, 6), cells=360)
-    garden.ground((120, 90), height=lambda x, y: land(x, y) - .05, surface="sand", center=(14, 30), cells=260)
+    garden.ground((36, 30), height=land, surface="sand", center=(0, 6), cells=280)
+    garden.ground((120, 90), height=lambda x, y: land(x, y) - .05, surface="sand", center=(14, 30), cells=160)
 
     def z(x: float, y: float) -> float:
         return float(land(np.array(x), np.array(y)))
@@ -468,7 +468,6 @@ def council() -> Any:
     for x, y, size in ((-6.9, 7.0, .9), (-6.1, 7.5, .5), (7.4, 8.4, .8)):
         garden.rock("beachrock", (x, y, z(x, y)), size=size, sink=.25)
     place(hotel(6, 4, seed=5, wall=(.70, .67, .60), near=False), (24.5, 47., z(24.5, 47.) - .1), -.42)
-    place(bungalow(seed=2), (-15.5, 13.2, z(-15.5, 13.2) - .1), .62)
     garden.hedge([(12., 38.), (33., 28.)], height=1.4)
     garden.jungle((-620, 330), (-60, 640), depth=260, height=92, beach=10, haze=AIR, veil=VEIL, seed=3)
     far_island(garden, (520, 1500, SEA), radius=360, peak=170, seed=8)
@@ -479,6 +478,7 @@ def council() -> Any:
     sea = distant_sea(wind=4.5, heading=-1.9, depth=depth, level=SEA, sun=day.sun)
     acting = councillors()
     cap_textures(1024, keep=("sky",))
+    plain_subdivision()
     cam = camera(25.2, fstop=4.)
 
     def pose(q: float) -> None:
