@@ -163,16 +163,19 @@ def clear_water() -> None:
 
 
 def climb() -> None:
-    """Sand fills the frame down to its lower edge when the camera looks up a rising beach."""
-    camera = scene_camera(1.7, 35, 14)
-    sand = shore.Sand(lambda x, y: .095 * np.clip(y, 0, 15) + 0 * x, columns=200, rows=300)
-    bpy.context.view_layer.update()
-    sand.pose(0.)
-    tree = BVHTree.FromPolygons([tuple(v.co) for v in sand.object.data.vertices], [face.vertices[:] for face in sand.object.data.polygons])
-    half = 18 / camera.data.lens
-    turn = camera.matrix_world.to_3x3()
-    edge = [turn @ Vector((side * half, -.75 * half * .995, -1)) for side in np.linspace(-1, 1, 9)]
-    check(all(tree.ray_cast(camera.location, ray.normalized())[0] is not None for ray in edge), "a rising beach reaches the lower edge of the frame")
+    """Sand fills the frame down to its lower edge when the camera looks up a rising beach, near or far."""
+    for lens, tilt, start in ((35, 14, 0), (150, 4.35, 62)):
+        camera = scene_camera(1.7, lens, tilt)
+        sand = shore.Sand(lambda x, y, start=start: .095 * np.clip(y - start, 0, 15) + 0 * x, columns=200, rows=300)
+        bpy.context.view_layer.update()
+        sand.pose(0.)
+        mesh = sand.object.data
+        tree = BVHTree.FromPolygons([tuple(v.co) for v in mesh.vertices], [face.vertices[:] for face in mesh.polygons])
+        half = 18 / lens
+        turn = camera.matrix_world.to_3x3()
+        edge = [turn @ Vector((side * half, -.75 * half * .995, -1)) for side in np.linspace(-1, 1, 9)]
+        check(all(tree.ray_cast(camera.location, ray.normalized())[0] is not None for ray in edge),
+              f"a beach rising {start} m away reaches the lower edge of the frame")
 
 
 def grids() -> None:
