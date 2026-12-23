@@ -515,7 +515,7 @@ class Cow:
     WITHERS, POLL = (.700, 0, 1.230), (1.150, 0, 1.560)
     WHITE = np.array([.70, .655, .57])
     LIPS, BROW = (1.545, 0, 1.180), (1.300, 0, 1.530)
-    EYE = .0275
+    EYE = .030
 
     def __init__(self, hairs: int = 110000):
         self.root = empty("Holstein cow")
@@ -553,6 +553,11 @@ class Cow:
         bump(tree, shader, grain(tree, stretch(tree, rest, (60, 200, 200)), 1., 4.), .0015, .5)
         self.bones = bones
         self.skin = Skin("Cow body", shape, bones, [hide], parent=self.root, tint=self._coat(shape.points)*.85, sharpness=6)
+        # Everything ahead of a plane from the poll to the throat is skull. Left to the distance alone, the skin around the
+        # eyes follows the neck by half and a turn of the head pushes the eyes out of it.
+        x, _, z = shape.points.T
+        stiff = smooth(-.06, .03, (x-1.15)*.946+(z-1.60)*.325)[:, None]
+        self.skin.weights = self.skin.weights*(1-stiff)+stiff*(np.array(self.skin.names) == "head")
         self._fur(hairs)
         self.head = empty("Cow head", self.root)
         self.hide_tree = BVHTree.FromPolygons([tuple(p) for p in shape.points.tolist()], [tuple(f) for f in shape.faces])
@@ -618,8 +623,8 @@ class Cow:
         poll = smooth(.085, .03, np.sqrt((x-1.165)**2+y**2+(z-1.625)**2))
         length = length*(1+2.6*poll)
         for side in (-1, 1):
-            clear = np.linalg.norm(roots.points-np.array([1.248, side*.136, 1.522]), axis=1)
-            length *= .15+.85*smooth(.030, .052, clear)
+            clear = np.linalg.norm(roots.points-np.array([1.248, side*.128, 1.522]), axis=1)
+            length *= .15+.85*smooth(.024, .044, clear)
         # The strap presses the hair flat.
         middle, ahead, _ = self.STRAP
         length *= 1-.6*smooth(.048, .032, np.abs((roots.points-middle) @ ahead))*smooth(.62, .70, x)
@@ -652,7 +657,7 @@ class Cow:
         run = node(horn_tree, "SeparateXYZ", {0: node(horn_tree, "TexCoord").outputs["UV"]}).outputs[0]
         wire(horn_tree, ramp(horn_tree, run, ((0., (.40, .33, .235)), (.55, (.50, .42, .30)), (.86, (.055, .042, .034)))), horn_shader, "Base Color")
         bump(horn_tree, horn_shader, calc(horn_tree, "SINE", calc(horn_tree, "MULTIPLY", run, 90.)), .0008, .5)
-        lid, _, _ = surface("Cow eyelid", Base_Color=(.022, .017, .016), Roughness=.45, Coat_Weight=.2)
+        lid, _, _ = surface("Cow eyelid", Base_Color=(.0135, .012, .0115), Roughness=.7, Specular_IOR_Level=.25)
 
         along, below = Vector((.775, 0, -.632)), Vector((-.632, 0, -.775))
         tip = Vector((1.548, 0, 1.270))
@@ -680,43 +685,61 @@ class Cow:
         for side in (-1, 1):
             build("Cow nostril", ball(tip+along*.035-below*.003+Vector((0, side*.070, 0)), (.0105, .0245, .0120),
                                       turn=Matrix.Rotation(side*.75, 4, "Z") @ Matrix.Rotation(.35, 4, "Y") @ Matrix.Rotation(side*.45, 4, "X")), [dark], parent=self.head)
-            spot = Vector((1.248, side*.1135, 1.522))
+            # The ball sits in the skull and shows only its cap, 8 mm proud of the skin.
+            skin, _, _, _ = self.hide_tree.ray_cast((1.248, side*.4, 1.522), (0, -side, 0))
+            assert skin is not None
+            _, normal, _, _ = self.hide_tree.find_nearest(skin)
+            assert normal is not None
+            out = (normal*.7+Vector((0, side*.3, 0))).normalized()
+            fore = (Vector((1, 0, 0))-out*out.x).normalized()
+            high = fore.cross(out)
+            assert isinstance(high, Vector)
+            socket = skin-out*(self.EYE-.008), fore, out, high*side
+            spot = socket[0]
             eye("Cow eye", spot, self.EYE, side, iris=(.050, .022, .011), pupil=.62, slit=1.45, tilt=(.30, .02), parent=self.head)
             hinge = empty("Cow eyelid", self.head, spot)
-            lower = build("Cow eyelid", sheet(self._lid(spot, side, .01, -.58, -1.75)), [lid], parent=self.head)
-            shut, wide = self._lid(spot, side, .01, -.55, 1.9), self._lid(spot, side, .03, .70, 1.9)
+            hinge.rotation_mode = "AXIS_ANGLE"
+            lower = build("Cow eyelid", sheet(self._lid(socket, -.46, -1)), [lid], parent=self.head)
+            shut, wide = self._lid(socket, -.44, 1), self._lid(socket, .60, 1)
             upper = build("Cow eyelid", sheet(wide), [lid], parent=self.head)
             for flap in (lower, upper):
                 thicken(flap, .0016)
-            self.lids.append((side, hinge, upper, wide.reshape(-1, 3), shut.reshape(-1, 3)))
-            angles = np.linspace(-1.15, 1.15, 52)+rng.normal(0, .02, 52)
-            rims = .03+.70*np.cos(angles/1.42*pi/2)**.75
-            ball_at = self.EYE+.0023
-            start = np.stack((1.05*ball_at*np.sin(angles), side*ball_at*np.cos(rims)*np.cos(angles), ball_at*np.sin(rims)), 1)
-            out = unit(np.stack((np.sin(angles)*.7, side*np.cos(angles)*1.3, np.full(52, -.25)), 1))
+            self.lids.append((hinge, side*fore, upper, wide.reshape(-1, 3), shut.reshape(-1, 3)))
+            # Lashes stand along the inner nine tenths of the rim.
+            rim = wide[0]-np.array(spot)
+            at = np.linspace(2, 26, 52)+rng.normal(0, .25, 52)
+            start = np.stack([np.interp(at, np.arange(29), rim[:, k]) for k in range(3)], 1)
+            away = unit(start*.6+np.array(out)*.030-np.array(socket[3])*.006)
             u = np.linspace(0, 1, 6)[None, :, None]
-            Strands("Cow lashes", start[:, None]+out[:, None]*.017*u+np.array([0, 0, .011])*u*u, .00035, lash,
+            Strands("Cow lashes", start[:, None]+away[:, None]*.016*u+np.array([0, 0, .010])*u*u, .00035, lash,
                     tint=np.full((52, 3), .02), parent=hinge)
             path = [(1.150, side*.066, 1.632), (1.145, side*.118, 1.668), (1.172, side*.172, 1.722), (1.222, side*.183, 1.790)]
             build("Cow horn", limb(path, [.026, .022, .015, .003], count=26, sides=18, up=(1, 0, 0)), [horn], parent=self.head)
             self._ear(side, rng)
         self._collar()
 
-    def _lid(self, spot: Vector, side: int, corner: float, gap: float, far: float) -> Array:
-        """Lid from its rim to angle far. The rims meet at the corners of the eye and the far edge runs into the skin."""
+    def _lid(self, socket: tuple[Vector, Vector, Vector, Vector], gap: float, up: int) -> Array:
+        """Lid from its rim on the ball to the skin around the socket, above the eye for up = 1 and below it for -1.
+
+        Socket holds the middle of the ball and its axes ahead, outward and upward; gap is the angle of the rim over the pupil.
+        """
+        spot, fore, out, high = socket
         grid = np.empty((13, 29, 3))
-        for j, b in enumerate(np.linspace(-1.42, 1.42, 29)):
-            rim = corner+gap*cos(b/1.42*pi/2)**.75
+        for j, t in enumerate(np.linspace(-1, 1, 29)):
+            b, a = .84*t, .02+gap*max(0., cos(t*pi/2))**.75
+            rim = spot+(fore*sin(b)+out*cos(b)*cos(a)+high*cos(b)*sin(a))*(self.EYE+.0014)
+            edge = spot+out*(self.EYE-.008)+fore*.047*sin(t*pi/2)+high*up*.037*cos(t*pi/2)
             for i, k in enumerate(np.linspace(0, 1, 13)):
-                # Rims slide over the ball, so rows are spaced along the arc and not along k alone.
-                a = rim+(far-rim)*k**1.3
-                swell = self.EYE+.0014+.0014*sin(pi*min(1., k*3))
-                point = spot+Vector((swell*1.12*sin(b), side*swell*cos(a)*cos(b*.98), swell*sin(a)))
+                point = rim.lerp(edge, k)
                 ground, normal, _, _ = self.hide_tree.find_nearest(point)
                 assert ground is not None and normal is not None
-                height = vec(point-ground).dot(normal)
-                sink = smooth(.12, .85, k)
-                grid[i, j] = point+normal*((.0015-.0045*k-height)*sink)
+                # Full at the rim, with two soft folds, and running out into the skin.
+                height = (1-smooth(.1, 1., k))*max(0., vec(point-ground).dot(normal))+.0034*sin(pi*k)*(1-k)+.0007*sin(k*19)*sin(pi*k)-.0045*k**3
+                point = vec(ground)+vec(normal)*(height if k else vec(point-ground).dot(normal))
+                away = point-spot
+                if away.length < self.EYE+.0014:
+                    point = spot+away.normalized()*(self.EYE+.0014)
+                grid[i, j] = point[:]
         return grid
 
     def _ear(self, side: int, rng: np.random.Generator) -> None:
@@ -865,8 +888,8 @@ class Cow:
         self.skin.pose(matrices)
         self.head.matrix_basis = skull
         self.jaw.matrix_basis = pivot((1.27, 0, 1.44), pitch=jaw*.8) @ shifted((0, grind*.22, 0))
-        for side, lashes, upper, wide, shut in self.lids:
-            lashes.rotation_euler = (-side*1.25*blink, 0, 0)
+        for lashes, axis, upper, wide, shut in self.lids:
+            lashes.rotation_axis_angle = (-1.04*blink, *axis)
             reshape(upper, wide+(shut-wide)*blink)
         for (side, ear), flick in zip(self.ears, ears, strict=True):
             ear.rotation_euler = (side*(-.28+.45*flick), .10, side*(-.18+.40*flick))

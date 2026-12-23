@@ -43,14 +43,15 @@ def clear_water(name: str = "Loose water", *, air: bool = False) -> bpy.types.Ma
 
 
 def _galvanised() -> bpy.types.Material:
-    """Zinc in large soft crystals, dulled by use."""
-    mat = metal("steel", rough=.46, smudge=.7, tarnish=.25, name="Galvanised zinc")
+    """Zinc in soft crystals under a dull grey skin of oxide. Bare metal mirrored the pool so well that the pail looked like glass."""
+    mat = metal("steel", rough=.62, smudge=.7, tarnish=.25, name="Galvanised zinc")
     tree: Any = mat.node_tree
     n = Nodes(tree)
     shader = next(x for x in tree.nodes if x.type == "BSDF_PRINCIPLED")
-    crystal = n.new("ShaderNodeTexVoronoi", Vector=n.new("ShaderNodeTexCoord").outputs["Object"], Scale=46.).outputs["Color"]
-    tone = n.math("ADD", .38, n.math("MULTIPLY", n.new("ShaderNodeRGBToBW", Color=crystal).outputs[0], .30))
+    crystal = n.new("ShaderNodeTexVoronoi", Vector=n.new("ShaderNodeTexCoord").outputs["Object"], Scale=74.).outputs["Color"]
+    tone = n.math("ADD", .34, n.math("MULTIPLY", n.new("ShaderNodeRGBToBW", Color=crystal).outputs[0], .16))
     n.put(shader.inputs["Base Color"], n.scaled((.92, .97, 1.), tone))
+    n.put(shader.inputs["Metallic"], .45)
     return mat
 
 
