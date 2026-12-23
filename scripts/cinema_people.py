@@ -1589,8 +1589,8 @@ def person(name: str, *, label: str | None = None, collection: bpy.types.Collect
     collection = collection or scene.collection
     label = label or name
     who = Person(name, base, info["sex"], collection, label)
-    old = "old" in info["skin"] or "middleage" in info["skin"]
-    age = float(surface.pop("age", .85 if "old_" in info["skin"] else .5 if old else .15))
+    age = float(surface.pop("age", info["age"]))
+    surface.setdefault("tint", info["tint"])
     table = _shape_table()
 
     body_faces = data["face_group"] == list(data["names"]).index("body")

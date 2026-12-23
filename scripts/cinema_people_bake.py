@@ -64,7 +64,7 @@ CAST: dict[str, dict] = {
     "olga": {"sex": "f", "age": .74, "muscle": .45, "weight": .84, "height": .52, "tall": 1.62, "race": (0, .1, .9), "skin": "mature_woman", "cup": .6, "firm": .3,
                  "detail": {"head/head-round": .45, "neck/neck-double-incr": .5, "nose/nose-volume-incr": .3, "eyes/eye-bag-incr": .35,
                          "mouth/mouth-laugh-lines-in": .3, "asym/asym-cheek-1-r": .3, "asym/asym-mouth-1-r": .2}},
-    "sofia": {"sex": "f", "age": .55, "muscle": .68, "weight": .45, "height": .55, "tall": 1.71, "race": (.2, .1, .7), "skin": "tan_woman", "cup": .45, "firm": .6,
+    "sofia": {"sex": "f", "age": .55, "muscle": .68, "weight": .45, "height": .55, "tall": 1.71, "race": (.2, .1, .7), "skin": "tan_woman", "tint": (.80, .66, .55), "cup": .45, "firm": .6,
                   "detail": {"head/head-triangular": .15, "cheek/cheek-bones-incr": .3, "chin/chin-prominent-incr": .25, "nose/nose-curve-convex": .2,
                           "mouth/mouth-scale-horiz-incr": .3, "asym/asym-nose-4-l": .2, "asym/asym-eye-2-r": .2}},
     "yuki": {"sex": "f", "age": .58, "muscle": .48, "weight": .47, "height": .60, "tall": 1.62, "race": (.02, .93, .05), "skin": "asian_woman", "cup": .45, "firm": .5,
@@ -98,7 +98,7 @@ SKINS = {
     "mild_man": f"{_SYSTEM}/old_asian_male", "freckled_man": "skins02_cc0/skins/toigo_light_skin_male_freckles", "deep_man": f"{_SYSTEM}/middleage_african_male", "old_man": f"{_SYSTEM}/old_caucasian_male",
     "asian_man": f"{_SYSTEM}/middleage_asian_male", "fair_woman": f"{_SYSTEM}/young_caucasian_female",
     "olive_woman": "skins01_cc0/skins/onlytheghosts_middle_aged_eurasian_female", "deep_woman": f"{_SYSTEM}/young_african_female",
-    "mature_woman": f"{_SYSTEM}/middleage_caucasian_female", "tan_woman": "skins01_cc0/skins/callharvey3d_midtoned_female",
+    "mature_woman": f"{_SYSTEM}/middleage_caucasian_female", "tan_woman": f"{_SYSTEM}/young_caucasian_female2",
     "asian_woman": f"{_SYSTEM}/middleage_asian_female", "old_woman": f"{_SYSTEM}/old_caucasian_female",
 }
 
@@ -451,7 +451,8 @@ def main() -> None:
         np.add.at(points, index, .5 * delta)
     cast = {name: shape(data, points, who) for name, who in CAST.items()}
     np.savez_compressed(OUT / "cast.npz", allow_pickle=False, **cast)
-    info = {name: {"sex": who["sex"], "skin": Path(SKINS[who["skin"]]).name,
+    info = {name: {"sex": who["sex"], "skin": Path(SKINS[who["skin"]]).name, "tint": who.get("tint", (1, 1, 1)),
+                   "age": round(float(np.clip((who["age"] - .5) / .42, .1, .95)), 2),
                    "height": round(float(cast[name][:BODY, 2].max()), 3)} for name, who in CAST.items()}
     (OUT / "cast.json").write_text(json.dumps(info, indent=1) + "\n")
 
