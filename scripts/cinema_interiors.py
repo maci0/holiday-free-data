@@ -182,7 +182,7 @@ def _pixels(image: Any) -> np.ndarray:
 def veneer(kind: str = "mahogany", *, gloss: float = .5, dust: float = 0.) -> Any:
     """French-polished or oiled timber: mahogany, rosewood, oak, teak, walnut or oldwood."""
     texture, tint, pale = {
-        "mahogany": ("wood_table_001", (1.35, 1.15, 1.), (.30, .13, .055)),
+        "mahogany": ("wood_table_001", (2.3, 1.85, 1.6), (.34, .15, .065)),
         "rosewood": ("rosewood_veneer1", (.80, .74, .70), (.36, .17, .07)),
         "oak": ("oak_veneer_01", (.95, .92, .86), (.55, .38, .20)),
         "teak": ("teak_veneer", (.82, .74, .66), (.62, .47, .30)),
@@ -405,22 +405,27 @@ def _damask_field(size: int = 768) -> np.ndarray:
         np.maximum(field_, np.clip((width - np.abs(np.hypot(dx, dy) - radius)) / .004, 0, 1), out=field_)
 
     for cx, cy in ((.25, .25), (.75, .75)):
+        for k in range(8):
+            leaf(cx, cy, pi / 4 * k + pi / 8, .080, .021)
+        ring(cx, cy, .019, .007)
         for k in range(-4, 5):
-            leaf(cx, cy + .02, .40 * k, .215 - .016 * abs(k), .034 - .002 * abs(k))
+            leaf(cx, cy + .066, .33 * k, .255 - .031 * abs(k), .0205 - .0015 * abs(k))
+            leaf(cx, cy - .066, pi + .33 * k, .205 - .025 * abs(k), .0175 - .001 * abs(k))
         for side in (-1, 1):
-            for k in range(6):
-                leaf(cx + side * .02 * k, cy - .02 - .045 * k, side * (2.2 - .10 * k), .12 - .011 * k, .021)
-            leaf(cx + side * .10, cy - .16, side * .95, .16, .024)
-            ring(cx + side * .155, cy + .015, .030, .0055)
-            ring(cx + side * .078, cy + .245, .022, .005)
-        leaf(cx, cy - .06, pi, .23, .026)
-        ring(cx, cy, .034, .008)
-    # Ogee stems tie the motifs into a lattice.
-    for phase in (0., .5):
+            leaf(cx + side * .074, cy, side * pi / 2, .105, .015)
+            leaf(cx + side * .066, cy + .024, side * 1.08, .100, .013)
+            leaf(cx + side * .066, cy - .024, side * 2.06, .100, .013)
+    # Ogee stems with paired leaves close around each flower and meet between them.
+    for middle in (.25, .75):
         for side in (-1, 1):
-            x = .5 * phase + side * (.155 + .085 * np.cos(tau * (v - .25 + phase)))
-            gap = np.abs((u - .25 - x + .5) % 1 - .5)
-            np.maximum(field_, np.clip((.0065 - gap) / .004, 0, 1), out=field_)
+            x = middle + side * (.128 + .115 * np.cos(tau * (v - middle)))
+            gap = np.abs((u - x + .5) % 1 - .5)
+            np.maximum(field_, np.clip((.0052 - gap) / .004, 0, 1), out=field_)
+            for k in range(16):
+                h = (k + .5) / 16
+                bend = -side * .115 * tau * sin(tau * (h - middle))
+                for way in (-1, 1):
+                    leaf(middle + side * (.128 + .115 * cos(tau * (h - middle))), h, atan2(bend, 1.25) + way * .70, .058, .0115)
     return field_
 
 
@@ -1382,10 +1387,10 @@ def key_rack(rows: int = 4, columns: int = 6, *, first: int = 11, at: Point = (0
                 swing = rng.gauss(0, .10)
                 build.frame = Matrix.Translation((x, -deep + .010, z + ch - board - .016)) @ Matrix.Rotation(swing, 4, "Y") @ Matrix.Rotation(
                     rng.uniform(-.7, .7), 4, "Z")
-                build.tube([(.007 * sin(a), 0, -.007 - .007 * cos(a)) for a in (tau * k / 14 for k in range(15))], .0011, metal, sides=6)
-                build.tube([(0, 0, -.014), (0, 0, -.050)], .0022, metal, sides=8)
-                build.box((.0045, 0, -.045), (.008, .0016, .008), metal, bevel=.0004)
-                build.lathe((.004, -.004, -.075), [(0, 0), (.007, .001), (.010, .012), (.007, .034), (.003, .050), (0, .056)], metal, segments=16)
+                build.tube([(.010 * sin(a), 0, -.010 - .010 * cos(a)) for a in (tau * k / 14 for k in range(15))], .0014, metal, sides=6)
+                build.tube([(-.004, 0, -.020), (-.007, 0, -.068)], .0026, metal, sides=8)
+                build.box((-.0125, 0, -.061), (.011, .0022, .011), metal, bevel=.0005)
+                build.lathe((.007, -.006, -.100), [(0, 0), (.011, .001), (.0145, .014), (.0115, .048), (.005, .072), (0, .080)], metal, segments=20)
                 build.frame = Matrix()
             if rng.random() < .38:
                 lean = Matrix.Rotation(rng.uniform(-.24, -.10), 3, "X") @ Matrix.Rotation(rng.uniform(-.12, .12), 3, "Y")

@@ -851,6 +851,10 @@ def summit(s):
 
 
 def setup(name: str):
+    if name == "abhurry":
+        from cinema_studio import abhurry
+
+        return abhurry()
     from cinema_council import council
 
     builds = {"abprwund": monumental_park, "abking": summit, "abchalle": council}
