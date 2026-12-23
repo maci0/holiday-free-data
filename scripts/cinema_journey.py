@@ -307,7 +307,7 @@ def horizon(seconds: float) -> Pose:
 
 def approach(seconds: float) -> Pose:
     """The aircraft breaks out of a cloud with the camera flying ahead of it."""
-    day = daylight()
+    day = daylight(exposure=.4)  # sunlit cloud fills the picture
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
