@@ -12,7 +12,8 @@ from cinema_shots import TAKES, count, rate
 
 SETS = {
     "journey": ("horizon", "pilot", "approach", "lookout", "bank", "beach", "arrival_title", "abende"),
-    "sunrise": ("sunset", "seabird", "headland", "afterglow", "solar", "eclipse", "corona",
+    "dusk": ("sunset", "afterglow"),
+    "sunrise": ("seabird", "headland", "solar", "eclipse", "corona",
                 "starlight", "solar_title"),
     "street": ("abbbonly", "abluxus", "oel"),
     "summit": ("abking", "abprwund", "abchalle"),
