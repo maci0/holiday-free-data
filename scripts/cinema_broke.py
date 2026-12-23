@@ -72,18 +72,6 @@ class Shoreline:
         self.sea.pose(seconds)
 
 
-def white_clouds(sky: Any, lift: float = 1.2) -> None:
-    """Raise sunlit cloud tops toward white in the picture and leave the light alone. Call it once the sea is built.
-
-    The noon panorama holds them at about .44 of a white card in the sun, where real ones come close to the card.
-    """
-    n = look.Nodes(sky.background.id_data)
-    seen = sky.background.inputs[0].links[0].from_socket
-    luma = n.new("ShaderNodeRGBToBW", Color=seen).outputs[0]
-    share = n.math("MULTIPLY", n.step(luma, .17, .42), n.new("ShaderNodeLightPath").outputs["Is Camera Ray"])
-    n.put(sky.background.inputs[0], n.scaled(seen, n.math("ADD", n.math("MULTIPLY", share, lift), 1.)))
-
-
 def view(q: float, seconds: float, cam: Any, eye: Vector, target: Vector, focus: Vector, focal: float, unrest: float = .5) -> None:
     drift = look.shake(q, seconds, unrest)
     look.aim(cam, eye+drift*.5, target-drift*.5, focus=focus, focal=focal)
@@ -276,7 +264,6 @@ def abpleite() -> Pose:
     sky = look.sky("trade", azimuth=radians(228))
     cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
-    white_clouds(sky)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
     garden = Garden(seed=9, wind=4.5, heading=radians(200))
     garden.ground_at = shore.height

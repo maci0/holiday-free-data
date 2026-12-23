@@ -10,7 +10,6 @@ from typing import Any
 import cinema_look as look
 import cinema_people as people
 import numpy as np
-from cinema_broke import white_clouds
 from cinema_buildings import bungalow, palm_planter, pool, springboard
 from cinema_flora import Garden
 from cinema_gear import coin_heap, deckchair, lounger, parasol, settle, towel
@@ -166,9 +165,8 @@ def swimmer(q: float) -> Vector:
 
 def abgeld() -> Pose:
     seconds = duration("abgeld")
-    sky = look.sky("trade", azimuth=radians(248))
+    look.sky("trade", azimuth=radians(248))
     look.grade(-.35)
-    white_clouds(sky)
     cam: Any = look.camera(24, 5.6)
     place(pool(WIDTH, LENGTH, 1.6, seed=5, deck=5., steps=False))
     board, hoard = Board(), Hoard()

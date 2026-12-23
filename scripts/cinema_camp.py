@@ -10,7 +10,6 @@ from typing import Any
 import cinema_look as look
 import cinema_people as people
 import numpy as np
-from cinema_broke import white_clouds
 from cinema_buildings import bench, pier
 from cinema_flora import Garden, aerial_palms, surface
 from cinema_gear import (
@@ -178,7 +177,6 @@ def abcamper() -> Pose:
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
                    depth=lambda x, y: -height(x, y), effects=[surf], rows=760, columns=720, reach=900)
-    white_clouds(sky)
     # Under the grass the sand lies lower, but only from the middle of the seam on, and its lumps flatten before
     # the seam, or the soil would end in a step.
     def lumpy(x: Array, y: Array) -> Array:
