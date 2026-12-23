@@ -259,7 +259,7 @@ def _porch(garden: flora.Garden) -> None:
     for x in (door[0] - .055, door[1] + .055):
         house.box((x, wall - .012, high / 2 + .05), (.11, .05, high + .10), lime, bevel=.005)
     house.box(((door[0] + door[1]) / 2, wall - .012, high + .10), (door[1] - door[0] + .30, .06, .16), lime, bevel=.006)
-    house.box(((door[0] + door[1]) / 2, wall + 1.5, 1.2), (3.4, .1, 2.6), dark)
+    house.box(((door[0] + door[1]) / 2, wall + 1.5, 1.9), (3.4, .1, 4.0), dark)
     middle = (door[0] + door[1]) / 2
     _shutter(house, door[0] + .008, middle - door[0] - .012, high - .02, wall + .045, paint)
     _shutter(house, door[1] - .008, -(door[1] - middle - .012), high - .02, wall + .045, paint, swing=.16)
@@ -380,15 +380,19 @@ def rolled(base: Sequence[float], heading: float, angle: float) -> Matrix:
 def porch() -> Pose:
     """An old man reads in his rocking chair, puts the book down and lifts his binoculars."""
     seconds = duration("abrente")
-    look.sky("afternoon", azimuth=atan2(-.80, -.50))
-    look.grade(exposure=.88)
-    # The sunlit garden behind the camera, which the set leaves out, lights the shade under the roof to about a third of a white card.
+    day = look.sky("afternoon", azimuth=atan2(-.80, -.50))
+    assert day.lamp is not None
+    sun: Any = day.lamp.data
+    sun.energy *= .58  # evening haze: at full strength a face in the sun turns white before the roof shows its boards
+    look.grade(exposure=.50)
+    # The sunlit garden behind the camera, which the set leaves out, lights the shade under the roof to about a third of
+    # a white card. The light stands low, or it only skims the boards overhead.
     glow = bpy.data.lights.new("Garden light", "AREA")
-    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 4., 430., (1., .95, .82)
+    glow.shape, glow.size, glow.size_y, glow.energy, glow.color = "RECTANGLE", 9., 2.2, 420., (1., .95, .82)
     garden_light = bpy.data.objects.new("Garden light", glow)
     bpy.context.scene.collection.objects.link(garden_light)
-    garden_light.location = (-2.5, -8.5, 2.6)
-    garden_light.rotation_euler = (Vector((0, 2.4, 1.3)) - garden_light.location).to_track_quat("-Z", "Y").to_euler()
+    garden_light.location = (-2.5, -6.5, 1.1)
+    garden_light.rotation_euler = (Vector((0, 2.4, 2.1)) - garden_light.location).to_track_quat("-Z", "Y").to_euler()
     garden_light.visible_glossy = False
     look.lens()
     garden = flora.Garden(seed=21, wind=3.2, heading=.5)
@@ -403,12 +407,13 @@ def porch() -> Pose:
     base = (.08, 1.50, 0.)
     reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
     wardrobe.dress(reader, ["shirt", "trousers", "waistcoat"], fabrics={"trousers": "twill"}, tuck=True,
-                   colours={"shirt": {"main": "#bbae8e", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
+                   colours={"shirt": {"main": "#ab9e7c", "second": "#8d9a86"}, "trousers": "#5d4a36", "waistcoat": {"main": "#47545f", "second": "#3e4a54"}})
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "grey", under=.74)
-    for seed in (3, 5, 9):  # white hair lets the skin through in sunlight unless it is dense
-        wardrobe.beard(reader, "beard", "white", length=.030, seed=seed)
+    # White hair lets the skin through in sunlight unless it is dense, and needs grey in it to stand out from the skin.
+    for seed, colour in ((3, "grey"), (5, "white"), (9, "grey")):
+        wardrobe.beard(reader, "beard", colour, length=.030, seed=seed)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
