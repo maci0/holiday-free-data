@@ -19,7 +19,7 @@ from cinema_buildings import (
 from cinema_fauna import Rat, gull, piranha, shark
 from cinema_flora import Garden
 from cinema_gear import deckchair, lounger, parasol, towel
-from cinema_look import aim, budget, camera, grade, lens, shake, sky
+from cinema_look import Sky, aim, budget, camera, grade, lens, shake, sky
 from cinema_shapes import place
 from cinema_shore import (
     OCEAN,
@@ -30,9 +30,11 @@ from cinema_shore import (
     Spray,
     Surf,
     Wake,
+    Water,
     dusk_sky,
     grain,
     open_sea,
+    sand_material,
     submerge,
 )
 from cinema_shots import TAKES
@@ -72,19 +74,33 @@ def _dusk_camera(focal: float) -> Any:
     return camera
 
 
+def _show(spray: Spray, shown: bool) -> None:
+    """A splash takes a few hundred megabytes even while all its drops have no size."""
+    spray.object.hide_render = spray.object.hide_viewport = not shown
+
+
+def _strengthen(day: Sky, gain: float) -> None:
+    """Raise the sun against the light of the sky."""
+    sun = day.lamp.data if day.lamp else None
+    assert isinstance(sun, bpy.types.SunLight)
+    sun.energy *= gain
+
+
 def seabird() -> Pose:
     """A gull passes the sinking sun, followed through a long lens from a boat that keeps pace."""
     seconds = TAKES["seabird"][1]
-    # Light between the settings of `sunset`, which comes before, and `headland`, which follows.
-    sky = dusk_sky(.0012, pi/2, photo=.5, glow=(3.7, 1.7, .085))
+    # `sunset` ends on this light, and `headland`, which follows, is a little redder and softer.
+    sky = dusk_sky(.0012, pi/2, photo=.44, glow=(17., 2.5, .072), tint=(1., .53, .13), disc=55.)
     camera = _dusk_camera(150)
     view = camera.data
     view.dof.use_dof, view.dof.aperture_fstop = True, 6.3
     sea = open_sea(5.2, -pi/2-.38, swell=1.1, swell_period=8.5, swell_heading=-pi/2+.3, water=OCEAN, seed=5,
-                   sun=sky.sun, reach=2600, foam=.5, rows=1200)
+                   sun=sky.sun, reach=2600, foam=.5, rows=1200, blur=.01)
+    # The grid hides the gaps between waves that let so low a sun through.
+    sea.object.visible_shadow = False
+    sky.glitter(sea, start=(60., 200.), strength=68.)
     bird = gull()
-    view_settings = _scene().view_settings
-    view_settings.exposure, view_settings.look = -1.2, "AgX - High Contrast"
+    grade(exposure=-1.6)
     # A gull beats faster than a half-frame shutter at 15 pictures a second can hold.
     budget(shutter=.2)
     speed, beats, away = 5.2, 2.85, 9.0
@@ -174,14 +190,17 @@ def _burst(at: Spot, ahead: Spot, start: float, length: float, *, rate: float, u
         begin[:, 2] = np.where(born, water+.02, -99)
         return begin, speed
 
-    return Spray(source, rate=rate, life=1.15, size=size, floor=-.12, seed=seed, name="Splash")
+    return Spray(source, rate=rate, life=1.15, size=size, floor=-.12, seed=seed, name="Splash", span=(start, start+length))
 
 
 def haitauch() -> Pose:
     """A holidaymaker sprints down the pier and dives in. Then a fin comes by."""
     seconds = TAKES["haitauch"][1]
     day = sky("trade", azimuth=radians(212))
-    grade(exposure=.3)
+    _strengthen(day, 1.12)
+    grade(exposure=.2)
+    # The camera pans with the runner, and a longer shutter smears the whole pier.
+    budget(shutter=.22)
     cam = camera(48, fstop=5.6)
 
     def shoreline(x: Array) -> Array:
@@ -190,7 +209,8 @@ def haitauch() -> Pose:
     def beach(x: Array, y: Array) -> Array:
         inland = shoreline(x)-y
         up = 1.7*np.tanh(.125*inland/1.7)
-        down = -4.2*(1-np.exp(-.24*np.maximum(-inland, 0)/4.2))
+        # Deep enough at the end of the pier for a dive, and for the clear water there to be turquoise.
+        down = -4.2*(1-np.exp(-.42*np.maximum(-inland, 0)/4.2))
         dry = np.clip(inland/2-.6, 0, 1)
         return np.where(inland > 0, up, down)+dry*(.016*grain(x, y, 1.3, 5)+.010*grain(x, y, .33, 4))
 
@@ -205,9 +225,9 @@ def haitauch() -> Pose:
     leap, entry, flight = .475*seconds, .554*seconds, 2.7
     into = end+along*flight
     into.z = 0.
-    diver = people.person("dario", eyes="brown")
+    diver = people.person("dario", eyes="brown", detail=1)
     dress(diver, ["swimshorts"], colours={"swimshorts": "#b8402c"})
-    hair(diver, "crew", "dark")
+    hair(diver, "crew", "dark", strands=.5)
 
     fish = shark()
     fish.root.scale = (1.3,)*3
@@ -222,18 +242,24 @@ def haitauch() -> Pose:
     plunge = Plunge(into, entry)
     sea = open_sea(4.6, -pi/2+.5, swell=.16, swell_period=5., swell_heading=-pi/2+.1, seed=11, water=TROPICAL, depth=depth,
                    sun=day.sun, effects=[surf, wake, plunge], clear=26)
-    sand = Sand(beach, surf)
-    crown = _burst(into, along*1.6, entry-.02, .16, rate=52000, up=3.9, out=1.5, ring=.26, seed=5, water=0.)
-    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=30000, up=5.2, out=.55, ring=.10, seed=8, water=0.)
+    # Under water the sand has to be the floor that the colour of the bay assumes. submerge() can only dim a material that
+    # has haze on it, not colour it, and over this beach the air is clear anyway.
+    sand = Sand(beach, surf, material=sand_material(wet=TROPICAL.floor, visibility=None))
+    # Finer drops than these are lost at this distance.
+    crown = _burst(into, along*1.6, entry-.02, .16, rate=125000, up=4.7, out=1.7, ring=.26, seed=5, water=0., size=(.008, .030))
+    jet = _burst(into+along*.35, along*.6, entry+.17, .20, rate=80000, up=5.6, out=.65, ring=.12, seed=8, water=0., size=(.008, .030))
 
     garden = Garden(seed=5, wind=4.6, heading=-pi/2+.5)
     garden.island((190, 760, 0), radius=130, peak=62, seed=3)
     garden.jungle((-420, 120), (-70, 230), height=24, seed=2)
     garden.litter((2, -2.5), (9, 4), leaves=.3)
     moored, berth = dinghy(), (-9., 40.)
+    # submerge() tints only the way from the bottom to the eye. The bay also counts the way of the sun down to it, and
+    # with 1.93 times the fade both have the same colour from .6 to 4 m of depth.
+    shallows = Water((1.93*TROPICAL.fade[0], 1.93*TROPICAL.fade[1], 1.93*TROPICAL.fade[2]), TROPICAL.deep, TROPICAL.floor)
     for material in bpy.data.materials:
         if not material.name.startswith(("Sea", "Splash")) and material.users and material.use_nodes:
-            submerge(material, TROPICAL, visibility=11)
+            submerge(material, shallows, visibility=1e5)
 
     def run(now: float) -> float:
         """Metres short of the end of the pier, speeding up all the way."""
@@ -292,8 +318,9 @@ def haitauch() -> Pose:
         prey = Vector((.62*x+.15, y, .10))
         eye = Vector((3.1-.6*follow, -6.0+.7*follow, 2.62-.55*found))+shake(q, seconds, 2.2, 4)
         aim(cam, eye, target.lerp(prey, found), focus=runner.lerp(Vector((x, y, 0)), found), focal=52+26*found)
-        crown.pose(now)
-        jet.pose(now)
+        for spray in (crown, jet):
+            _show(spray, entry-.05 < now < entry+1.55)
+            spray.pose(now)
         garden.sway(now)
         rise, bow, beam = sea.heights(np.array([berth[0], berth[0]-1.2, berth[0]]), np.array([berth[1], berth[1], berth[1]+.6]), now, 1.2)
         moored.ride(*berth, pi-.35+.10*sin(now*.4), float(rise), .6*float(bow-rise)/1.2, .5*float(beam-rise)/.6)
@@ -347,8 +374,12 @@ def _brake(now: float, start: float, speed: float, length: float, over: float = 
 def ratten() -> Pose:
     """A guest leaves the Hotel Belvedere in good order. Five rats leave after him in none."""
     seconds = TAKES["ratten"][1]
-    sky("afternoon", azimuth=radians(214))
-    grade(exposure=.1)
+    day = sky("afternoon", azimuth=radians(214))
+    # A dim picture whose sunlit wall still comes near white.
+    _strengthen(day, 1.55)
+    grade(exposure=-1.13)
+    # Half a frame of blur smears the fur of a rat that only turns its head.
+    budget(shutter=.3)
     cam = camera(30, fstop=5.6)
     front, slide = hotel_entrance()
     place(front)
@@ -482,7 +513,11 @@ def piranhas() -> Pose:
     seconds = TAKES["piranhas"][1]
     level, wide, long = POOL_WATER, 4.5, 5.5
     day = sky("trade", azimuth=radians(205))
-    grade(exposure=.0)
+    # The pale basin throws light into every shadow. A stronger sun at a lower exposure brings the contrast back.
+    _strengthen(day, 1.2)
+    grade(exposure=-.4)
+    # Half a frame of blur would wipe the guest's face off while he flails.
+    budget(shutter=.26)
     cam = camera(24, fstop=5.6)
     place(pool(2*wide, 2*long, 1.3, seed=4))
 
@@ -520,7 +555,7 @@ def piranhas() -> Pose:
     # The prankster walks in along y = .95 and stops with his toes at the coping.
     prank = people.person("arlo", eyes="blue")
     dress(prank, ["swimshorts"], colours={"swimshorts": "#2f6f8f"})
-    hair(prank, "messy", "sandy")
+    hair(prank, "messy", "sandy", strands=.5)
     west = people.facing(-1, 0)
 
     def arrive(distance: float) -> tuple[float, float, float]:
@@ -533,13 +568,28 @@ def piranhas() -> Pose:
     grip_at = Vector((4.33, .93, 1.13))
 
     def tilt(now: float) -> float:
-        return radians(122)*ease(4.10, 5.02, now)
+        return radians(105)*ease(4.10, 5.02, now)
+
+    def bail(now: float) -> tuple[Vector, Vector]:
+        """Where the hand holds the bail, from the middle of the rim, and the way the wire runs there.
+
+        The bail is shorter than the rim is wide. Beyond a right angle the wall would rise into the hand and forearm, so
+        the bail swings forward over the mouth and the hand slides down it to the near side.
+        """
+        slide, swing = radians(90-58*ease(4.10, 4.75, now)), .48*tilt(now)
+        side, high = -(BUCKET[1]+.014)*cos(slide), BAIL*sin(slide)**.8
+        rise = .8*BAIL*cos(slide)
+        return Vector((-high*sin(swing), side, high*cos(swing))), Vector((-rise*sin(swing), .199*sin(slide), rise*cos(swing)))
 
     def tipped(now: float, held: Vector, turn: float) -> Matrix:
-        return Matrix.Translation((held-Vector((0, 0, BAIL)))[:]) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(-tilt(now), 4, "Y")
+        """Frame of the bucket under the hand on its bail."""
+        return Matrix.Translation((held-Matrix.Rotation(turn, 3, "Z") @ bail(now)[0])[:]) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(-tilt(now), 4, "Y")
+
+    def gripped(now: float) -> Vector:
+        return grip_at+Vector((.05*ease(4.10, 5.02, now), 0, -BAIL+.02*ease(4.10, 5.02, now)))+bail(now)[0]
 
     def poured(now: float) -> Matrix:
-        return tipped(now, grip_at, 0.)
+        return tipped(now, gripped(now), 0.)
 
     def lip(now: float) -> tuple[Vector, Vector]:
         frame = poured(now)
@@ -549,7 +599,7 @@ def piranhas() -> Pose:
         return pulse(now, 4.40, .66, .25)
 
     stream = Pour(lip, flow, .46, .115)
-    entry = Vector((3.70, .93, level))
+    entry = Vector((3.86, .93, level))
 
     def drops(times: Array, dice: Array) -> tuple[Array, Array]:
         table = np.linspace(4.40, 5.10, 30)
@@ -562,9 +612,9 @@ def piranhas() -> Pose:
     loose = Spray(drops, rate=9000, life=.6, size=(.0015, .009), floor=level-.05, seed=6, name="Splash")
 
     # The guest dozes on a mattress with his head to the far left. Its own +X is his left, away from the lens.
-    guest = people.person("bruno", eyes="brown", label="Guest")
+    guest = people.person("bruno", eyes="brown", label="Guest", detail=1)
     dress(guest, ["swimshorts"], colours={"swimshorts": "#b23a2a"})
-    hair(guest, "fringe", "dark")
+    hair(guest, "fringe", "dark", strands=.5)
     raft = mattress()
     crown_way = Vector((-.93, .36, 0)).normalized()
     raft_turn = atan2(crown_way.y, crown_way.x)-pi/2
@@ -593,7 +643,7 @@ def piranhas() -> Pose:
     ripples = [Plunge((x, y), at, size=.10, height=.022, life=.7, foam=0.) for x, y, at in
                ((-1.2, -.75, 7.25), (-2.5, -.55, 7.55), (-.75, .3, 7.72), (-2.9, .1, 9.05), (-1.0, -.7, 9.3), (-2.2, -.85, 9.62))]
     water = Pool((-wide, -long, wide, long), 1.2, level=level, sun=day.sun, height=.022, seed=3,
-                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=.5, foam=.6), Plunge(entry+Vector((-.1, .05, 0)), 5.05, size=.17, height=.03, life=.5, foam=.5),
+                 effects=[Plunge(entry, 4.83, size=.19, height=.045, life=.5, foam=.6), Plunge(entry+Vector((.24, .03, 0)), 5.05, size=.17, height=.03, life=.5, foam=.5),
                           Plunge(went_in, fall_at, size=.52, height=.15, life=.7, foam=.7), *ripples])
     foot = _burst(entry, (-.5, 0), 4.82, .40, rate=16000, up=1.5, out=.9, ring=.12, seed=3, water=level, size=(.0015, .011))
     crown = _burst(went_in, side*.4, fall_at-.03, .20, rate=52000, up=3.3, out=1.5, ring=.30, seed=9, water=level)
@@ -649,14 +699,15 @@ def piranhas() -> Pose:
             middle = raft_frame(7.).translation
             return Vector((middle.x+1.25*reach*cos(angle), middle.y+.92*reach*sin(angle), level-.16-.20*luck[k, 2]))
         here = track(now)
-        return _fish_frame(here, track(now+.03)-here, .15*sin(now*4+k))
+        # From above a level fish is a sliver, so they roll and flash a red flank.
+        return _fish_frame(here, track(now+.03)-here, (.15 if now < 7.15 else .65)*sin(now*3.1+k*1.9))
 
     def breath(born: Array, dice: Array) -> Array:
         """Bubbles under the poured water, behind the fish and where the guest went in."""
         out = np.full((len(born), 3), 9.)
         kind = dice[:, 5]
         plume = (kind < .45) & (born > 4.85) & (born < 5.9)
-        out[plume] = np.array((3.1, .85, level-.10))+(dice[plume, :3]-.5)*(1.5, .8, .9)-(0, 0, .30)
+        out[plume] = np.array((3.4, .85, level-.10))+(dice[plume, :3]-.5)*(1.5, .8, .9)-(0, 0, .30)
         chase = (kind >= .45) & (kind < .75) & (born > 5.1) & (born < 7.15)
         middle = np.array([lead(float(t))[:] for t in born[chase]]).reshape(-1, 3)
         out[chase] = middle+slots[(dice[chase, 0]*9).astype(int)]+(dice[chase, 1:4]-.5)*.06-(.10, 0, 0)
@@ -676,17 +727,19 @@ def piranhas() -> Pose:
 
         def carrying() -> None:
             prank.steps(now, walk, begin)
-            prank.carry("L", thick, out=.24)
+            # Any closer and the knee swings through the bucket.
+            prank.carry("L", thick, out=.44)
             prank.spine(side=-.07)
 
         def pouring() -> None:
             prank.crouch(spot, west, depth=.16, width=.17, toes=.12)
             prank.spine(bend=.34-.1*gone, twist=-.06)
-            prank.grip("L", grip_at, (0, 1, .05), thick, palm=(-.35, 0, -.9), elbow=spot+Vector((-.1, -.8, 1.15)))
+            wire, over = bail(now)[1], Vector((-.35, 0, -.9)).lerp(Vector((-.35, .75, -.55)), ease(4.10, 4.75, now))
+            prank.grip("L", gripped(now), wire+Vector((0, 0, .008)), thick, palm=over, elbow=spot+Vector((-.1, -.8, 1.15)))
             chime = poured(now)
-            under = chime @ Vector((.100, .075, -BUCKET[2]-.004))
+            under = chime @ Vector((.105, .075, -BUCKET[2]-.036))
             prank.grip("R", under, chime.to_3x3() @ Vector((.35, 1, 0)), .022, palm=chime.to_3x3() @ Vector((-.25, 0, 1)),
-                       elbow=spot+Vector((.35, .7, .9)), close=.55)
+                       elbow=spot+Vector((.35, .7, .9)), close=.2)
 
         prank.reset()
         prank.mix(raised, carrying, pouring)
@@ -694,6 +747,8 @@ def piranhas() -> Pose:
         prank.face(smile=.5+.3*raised, grin=.5*raised, brow_down=.25*raised, squint=.2, blink=people.blinks(now, seed=8))
         prank.breathe(now)
         prank.update()
+        if raised == 1:
+            return poured(now)
         bar = prank.held("L", thick)
         along = bar.to_3x3() @ Vector((0, 1, 0))
         return tipped(now, bar.translation, atan2(-along.x, along.y)+.04*sin(now*6)*(1-raised))
@@ -763,7 +818,7 @@ def piranhas() -> Pose:
         now = q*seconds
         frame = move_prank(min(now, 6.))
         fill = full-max(0., spill(frame, full)-.010)
-        pail.pose(frame, frame.translation+Vector((0, 0, BAIL)), fill, now)
+        pail.pose(frame, frame.translation+bail(now)[0], fill, now)
         raft.matrix_basis = raft_frame(now)
         move_guest(now)
         for k, one in enumerate(school):
@@ -796,10 +851,12 @@ def piranhas() -> Pose:
             s = ease(-.25, 1.1, (q-.715)/.285)
             aim(cam, Vector((5.15-4.15*s, -8.25-1.21*s, 6.52-1.57*s))+shake(q, seconds, .8, 7),
                 Vector((-1.62-.40*s, .46+.10*s, .10)), focal=64+12*s)
+        # Straight down there is nothing but sunlit stone in the picture.
+        grade(exposure=-.4-.6*(1-ease(.38, .468, q)) if .22 <= q < .546 else -.4)
         stream.pose(now)
-        loose.pose(now)
-        foot.pose(now)
-        crown.pose(now)
+        for spray, begin, end in ((loose, 4.40, 5.72), (foot, 4.80, 6.40), (crown, fall_at-.05, fall_at+1.35)):
+            _show(spray, begin < now < end)
+            spray.pose(now)
         bubbles.pose(now)
         garden.sway(now)
         water.pose(now)
@@ -808,8 +865,6 @@ def piranhas() -> Pose:
 
 
 def setup(name: str) -> Pose:
-    scene = _scene()
-    scene.view_settings.view_transform = "AgX"
-    scene.view_settings.look = "AgX - Medium High Contrast"
+    grade()
     lens()
     return {"seabird": seabird, "haitauch": haitauch, "piranhas": piranhas, "ratten": ratten}[name]()

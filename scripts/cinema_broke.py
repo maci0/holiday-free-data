@@ -15,7 +15,17 @@ from cinema_buildings import pier
 from cinema_flora import Garden
 from cinema_gear import coin, room_key, suitcase
 from cinema_shapes import HALF, Matrix, Vector, bpy, frame, place
-from cinema_shore import Sand, Surf, footprints, grain, open_sea
+from cinema_shore import (
+    TROPICAL,
+    Sand,
+    Surf,
+    footprints,
+    grain,
+    grid_mesh,
+    open_sea,
+    set_points,
+    water_color,
+)
 from cinema_wardrobe import beard, dress, hair, shoes
 from film_timing import duration
 
@@ -49,7 +59,18 @@ class Shoreline:
                          slope=.10, seed=seed)
         self.sea = open_sea(wind, -HALF+.35, swell=swell, swell_period=6.4, swell_heading=-HALF-.12, seed=seed, sun=sun,
                             depth=lambda x, y: -self.height(x, y), effects=[self.surf], rows=620, columns=600, reach=2200)
+        # The water around the picture lights hulls, wings and faces. Out there it is 20 m deep and dark blue, not lagoon.
+        around: Any = self.sea.skirt.data
+        shader = next(n for n in around.materials[0].node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        shader.inputs["Base Color"].default_value = (*(float(c) for c in water_color(TROPICAL, np.array([20.]), 1)[0]), 1)
         self.sand = Sand(self.height, self.surf, detail=detail)
+        # The visible sand ends at the picture's edge. The beach goes on behind the camera, or coins, eyes and bubbles
+        # would mirror open sea there and faces would take its colour.
+        x, y = np.meshgrid(np.linspace(-90, 90, 121), np.linspace(-110, waterline-1.5, 81))
+        shown: Any = self.sand.object.data
+        land = grid_mesh("Beach behind the camera", *x.shape, shown.materials[0])
+        set_points(land, np.stack((x.ravel(), y.ravel(), self.height(x.ravel(), y.ravel())-.10), -1))
+        land.visible_camera = False
 
     def height(self, x: Array, y: Array) -> Array:
         inland = self.waterline+.4*np.sin(.31*x+.8)+.012*x*x-y
@@ -255,7 +276,6 @@ def abpleite() -> Pose:
     """A penniless holidaymaker pats two empty pockets, dreams of gold, and the dream bursts."""
     seconds = duration("abpleite")
     sky = look.sky("trade", azimuth=radians(228))
-    look.grade(.05)
     cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
@@ -270,7 +290,7 @@ def abpleite() -> Pose:
 
     man = people.person("dario", eyes="brown", brow="bushy", pupil=.0014)
     clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"}, tuck=True)
-    hair(man, "messy", "salt")
+    hair(man, "messy", "salt", strands=.75)
     beard(man, "stubble", "salt")
     _linings(man, clothes["shorts"].obj, look.surface("linen", tint=(.70, .67, .60), keep=.1, mapping="object", sheer=.25))
 
@@ -364,6 +384,8 @@ def abpleite() -> Pose:
     def pose(q: float) -> None:
         near, away = ease(.25, .47, q), ease(.515, .715, q)
         push = near*(1-away)
+        # Pale sand fills the opening; sky fills the rest.
+        look.grade(-.50+.30*near)
         full = Vector((.45, -7.05, 1.62))
         face = Vector((.22, -2.35, 1.60))
         wide = Vector((.30, -4.35, 1.28))
@@ -385,8 +407,9 @@ def abpleite() -> Pose:
 def pleite() -> Pose:
     """The hotel is gone and so is the boat: a man in a suit looks at a key that opens nothing."""
     seconds = duration("pleite")
-    sky = look.sky("golden", azimuth=radians(166))
-    look.grade(.25, kelvin=5400)
+    # The sun stands behind the camera's left, or his face is lost against the sky.
+    sky = look.sky("golden", azimuth=radians(212))
+    look.grade(-.65, kelvin=5400)
     cam: Any = look.camera(48, 3.2)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))
@@ -403,7 +426,7 @@ def pleite() -> Pose:
     dress(man, "suit", colours={"jacket": {"main": "#1d2a48", "second": "#1d2a48", "button": "#b08a45"},
                                 "trousers": "#b9ab8d", "shirtfront_tie": {"main": "#e2e0d8", "second": "#8c1f1c"}})
     shoes(man, "lace", "#2a1710")
-    hair(man, "side_part", "salt")
+    hair(man, "side_part", "salt", strands=.75)
     case = suitcase()
     bag = shore.at(.68, .16)
     place(case, (bag.x, bag.y, bag.z-.004), -.42)

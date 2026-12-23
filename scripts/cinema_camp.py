@@ -114,7 +114,7 @@ CANVAS = {
     "ridge": ((.30, .33, .13), (.36, .10, .055), (.55, .46, .28), (.07, .13, .20)),
     "canvas": ((.10, .16, .24), (.50, .42, .26), (.33, .075, .04), (.17, .22, .10)),
     "bell": ((.60, .53, .39), (.52, .40, .22), (.62, .58, .48)),
-    "dome": ((.55, .16, .025), (.04, .25, .26), (.62, .38, .04), (.20, .07, .20)),
+    "dome": ((.42, .10, .012), (.04, .25, .26), (.62, .38, .04), (.20, .07, .20)),
 }
 
 
@@ -149,7 +149,7 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
         for seated in (False, True):
             who.reset()
             if seated:
-                who.sit((0, 0, .115), 0., floor=0., reach=.58, width=.26, slump=.34)
+                who.sit((0, 0, .115), 0., floor=0., reach=.58, width=.12 if outfit in ("blouse_skirt", "sundress") else .26, slump=.34)
                 for side, sign in (("L", 1), ("R", -1)):
                     who.arm(side, (sign*.15, -.44, .47), palm=(0, 0, -1), fingers=(-sign*.5, -.8, -.2), elbow=(sign*.55, -.05, .45))
             else:
@@ -173,7 +173,6 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
 def abcamper() -> Pose:
     seconds = duration("abcamper")
     sky = look.sky("trade", azimuth=radians(236))
-    look.grade(.0)
     cam: Any = look.camera(40, 4.5)
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
@@ -286,7 +285,7 @@ def abcamper() -> Pose:
 
     leon = people.person("leon", eyes="blue", brow="soft", hair=(.16, .055, .018), pupil=.0015)
     dress(leon, "swim", colours={"swimshorts": {"main": "#c2a02f", "second": "#e8dfc4"}})
-    hair(leon, "messy", "auburn")
+    hair(leon, "messy", "auburn", cheap=True, strands=3.)
     passers = []
     walkers: tuple[tuple[str, list[str], dict[str, Any], str, str, float, float, int], ...] = (
         ("kenji", ["tee", "shorts"], {"tee": "#a8402f", "shorts": "#c3b48e"}, "crew", "black", 3.0, .95, 1),
@@ -376,6 +375,8 @@ def abcamper() -> Pose:
         drift = look.shake(q, seconds, .5+2*travel)
         look.aim(cam, target+away*distance+drift, target, focus=face if travel < .3 else None, focal=40-6*travel)
         cam.data.dof.aperture_fstop = 4.5+6*travel
+        # The camera starts in the shade of trees and ends over bright sand.
+        look.grade(.36-.51*travel)
         act(q)
         garden.sway(q*seconds)
         sea.pose(q*seconds)

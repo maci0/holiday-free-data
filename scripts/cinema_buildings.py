@@ -942,7 +942,7 @@ def _mesh_fence(pitch: float, wire: float, color: Color, *, diagonal: bool) -> A
     return cached(f"netting|{pitch}|{wire}|{color}|{diagonal}", make)
 
 
-def tennis_court(*, seed: int = 1, color: Color = (.46, .135, .058), fence: bool = True, furniture: bool = True) -> Any:
+def tennis_court(*, seed: int = 1, color: Color = (.35, .085, .032), fence: bool = True, furniture: bool = True) -> Any:
     """Full-size clay court with run-off, lines, a sagging net, benches, an umpire chair and a wire fence."""
     out = asset("Tennis court")
     s = Shape(seed)

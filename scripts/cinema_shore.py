@@ -242,6 +242,9 @@ def _copy_sky(graph: Graph, direction: bpy.types.NodeSocket) -> tuple[object, ob
     return found[0], found[1]
 
 
+HAZE = "Haze"  # Name of the node that ends a material with haze, so _filtered() can look through it.
+
+
 def _veil(graph: Graph, shader: bpy.types.NodeSocket, visibility: float, color: RGB | None,
           strength: float = 1.) -> bpy.types.NodeSocket:
     """Blend a surface toward the sky just above the horizon as the camera ray gets longer."""
@@ -265,7 +268,9 @@ def _veil(graph: Graph, shader: bpy.types.NodeSocket, visibility: float, color: 
     # Koschmieder: contrast falls to two percent at the visibility distance.
     seen = graph.math("EXPONENT", graph.math("MULTIPLY", path.outputs["Ray Length"], -3.912 / visibility))
     amount = graph.math("MULTIPLY", graph.math("SUBTRACT", 1, seen), path.outputs["Is Camera Ray"])
-    return graph.shader_mix(amount, shader, glow.outputs[0])
+    hazed = graph.shader_mix(amount, shader, glow.outputs[0])
+    hazed.node.name = HAZE
+    return hazed
 
 
 def add_haze(material: bpy.types.Material, visibility: float = 30_000., color: RGB | None = None,
@@ -507,7 +512,7 @@ def _stretch(values: Field, at: Field, count: int, axis: int) -> Field:
 def _measure(depth: Depth | None, x: Field, y: Field) -> Field | None:
     if depth is None:
         return None
-    return depth(x, y) if callable(depth) else np.full(len(x), float(depth))
+    return np.full(len(x), float(depth)) if isinstance(depth, (int, float)) else depth(x, y)
 
 
 def water_color(water: Water, depth: Field | None, count: int, floor: Field | None = None) -> Field:
@@ -542,10 +547,12 @@ def _foam_mask(graph: Graph, rest: Any, amount: Any) -> tuple[bpy.types.NodeSock
     return cover, height
 
 
-def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any) -> bpy.types.NodeSocket:
+def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any,
+                where: bpy.types.NodeSocket | None = None) -> bpy.types.NodeSocket:
     """Let shadow and bounce rays cross the surface unbent, brightened where ripples focus the sun.
 
-    Refracting them would leave the floor in noise. The `water_light` attribute carries the focus instead.
+    Refracting them would leave the floor in noise. The `water_light` attribute carries the focus instead. where
+    limits this to the points at which it is above zero.
     """
     path = graph.node("ShaderNodeLightPath")
     focus = graph.math("MULTIPLY", graph.attribute("water_light"),
@@ -554,18 +561,21 @@ def _pass_light(graph: Graph, surface: bpy.types.NodeSocket, cover: Any) -> bpy.
     through = graph.node("ShaderNodeBsdfTransparent")
     graph.link(sun, through.inputs["Color"])
     loose = graph.math("MAXIMUM", path.outputs["Is Shadow Ray"], path.outputs["Is Diffuse Ray"])
+    if where is not None:
+        loose = graph.math("MULTIPLY", loose, graph.math("GREATER_THAN", where, 0))
     return graph.shader_mix(loose, surface, through.outputs[0])
 
 
-# Wavelengths in metres of the ripples drawn by the shader where the grid is too coarse for them.
-RIPPLES = (.42, .16, .06)
+# Wavelengths in metres of the waves drawn by the shader where the grid is too coarse for them. The long ones matter
+# from a hundred metres on, where they are the fine dashes that tell water from sand.
+RIPPLES = (.42, .16, .06, 1.2, 3.4)
 
 
 def _ripple_normal(graph: Graph, heading: float) -> bpy.types.NodeSocket:
     """Tilt the normal by moving ripples, so every render sample finds its own facet instead of a blur.
 
-    The `water_ripple` attribute holds the slope deviation for each length in RIPPLES, and a value node named
-    "clock" the time in seconds.
+    The `water_ripple` and `water_chop` attributes hold the slope deviation for each length in RIPPLES, and a value
+    node named "clock" the time in seconds.
     """
     clock = graph.node("ShaderNodeValue")
     clock.name = "clock"
@@ -573,8 +583,11 @@ def _ripple_normal(graph: Graph, heading: float) -> bpy.types.NodeSocket:
     graph.feed(turned, Vector=graph.attribute("water_rest", "Vector"), Angle=-heading)
     place = graph.node("ShaderNodeSeparateXYZ")
     graph.link(turned.outputs[0], place.inputs[0])
-    size = graph.node("ShaderNodeSeparateXYZ")
-    graph.link(graph.attribute("water_ripple", "Vector"), size.inputs[0])
+    sizes: list[bpy.types.NodeSocket] = []
+    for name in ("water_ripple", "water_chop"):
+        size = graph.node("ShaderNodeSeparateXYZ")
+        graph.link(graph.attribute(name, "Vector"), size.inputs[0])
+        sizes += size.outputs[:3]
     along: Any = 0.
     across: Any = 0.
     for index, wave in enumerate(RIPPLES):
@@ -587,7 +600,7 @@ def _ripple_normal(graph: Graph, heading: float) -> bpy.types.NodeSocket:
         tilt = graph.node("ShaderNodeSeparateColor")
         graph.link(graph.noise(spot.outputs[0], 1, 1, .5).outputs["Color"], tilt.inputs[0])
         # The noise has a deviation of about .12 round one half.
-        gain = graph.math("DIVIDE", size.outputs[index], .12)
+        gain = graph.math("DIVIDE", sizes[index], .12)
         along = graph.math("ADD", along, graph.math("MULTIPLY", graph.math("SUBTRACT", tilt.outputs[0], .5), gain))
         across = graph.math("ADD", across, graph.math("MULTIPLY", graph.math("SUBTRACT", tilt.outputs[1], .5),
                                                       graph.math("MULTIPLY", gain, .7)))
@@ -616,8 +629,11 @@ def _far_caps(graph: Graph, heading: float) -> bpy.types.NodeSocket:
     graph.link(cell.outputs["Color"], dice.inputs[0])
     ragged = graph.math("MULTIPLY", graph.math("SUBTRACT", graph.noise(spot.outputs[0], 9, 4, .65).outputs[0], .5), .5)
     away = graph.math("ADD", cell.outputs["Distance"], ragged)
-    reach = graph.math("ADD", .10, graph.math("MULTIPLY", dice.outputs[1], .22))
-    shape = graph.ramp(away, graph.math("MULTIPLY", reach, .35), reach, 1, 0)
+    # Most caps are small. Foam breaks up into strands, so a cap is nowhere a solid white patch.
+    reach = graph.math("ADD", .05, graph.math("MULTIPLY", graph.math("MULTIPLY", dice.outputs[1], dice.outputs[1]), .22))
+    shape = graph.ramp(away, graph.math("MULTIPLY", reach, .2), reach, 1, 0)
+    strands = graph.noise(graph.attribute("water_rest", "Vector"), 2.6, 4, .7).outputs[0]
+    shape = graph.math("MULTIPLY", shape, graph.ramp(strands, .43, .60, .12, .9))
     return graph.math("MULTIPLY", shape, graph.math("LESS_THAN", dice.outputs[0], graph.attribute("water_caps")))
 
 
@@ -639,10 +655,10 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         amount = graph.attribute("water_foam")
         cover, height = _foam_mask(graph, rest, amount)
         if ripples is not None:
-            cover = graph.math("MAXIMUM", cover, graph.math("MULTIPLY", _far_caps(graph, ripples), .85))
+            cover = graph.math("MAXIMUM", cover, graph.math("MULTIPLY", _far_caps(graph, ripples), .65))
         milk = graph.math("MULTIPLY", graph.attribute("water_air"), .55)
         body = graph.mix(milk, body, (.30, .50, .50))
-        body = graph.mix(cover, body, (.80, .82, .82))
+        body = graph.mix(cover, body, (.70, .72, .72))
         rough = graph.mix(cover, rough, (.72, .72, .72))
         bump = graph.node("ShaderNodeBump")
         graph.feed(bump, Strength=.6, Distance=.010, Height=height)
@@ -658,9 +674,11 @@ def sea_material(name: str, *, visibility: float | None, haze_color: RGB | None,
         graph.feed(glass, Roughness=.02, IOR=1.333)
         if facet is not None:
             graph.link(facet, glass.inputs["Normal"])
-        window = glass.outputs[0]
-        result = graph.shader_mix(graph.attribute("water_clear"), result,
-                                  _pass_light(graph, graph.shader_mix(cover, window, result), cover))
+        window = graph.shader_mix(graph.attribute("water_clear"), result,
+                                  graph.shader_mix(cover, glass.outputs[0], result))
+        # Where the clear part fades out, all light still enters. The share seen of the bottom then counts only once,
+        # on the way to the eye, and leaves no dark band.
+        result = _pass_light(graph, window, cover, graph.attribute("water_light"))
     if visibility:
         _no_lamp(material)
         result = _veil(graph, result, visibility, haze_color)
@@ -815,19 +833,20 @@ class Sea:
                  columns: int = 820, rows: int = 900, reach: float = 1400., foam: float = 1.,
                  visibility: float | None = 30_000., haze_color: RGB | None = None,
                  sun: Vector | Sequence[float] | None = None, effects: Sequence[Effect] = (),
-                 floor: Callable[[Field, Field], Field] | None = None, clear: float = 0.,
+                 floor: Callable[[Field, Field], Field] | None = None, clear: float = 0., blur: float = 1.,
                  material: bpy.types.Material | None = None, name: str = "Sea") -> None:
         """`reach` is how far away single waves still matter. Where land closes the view, give the distance to it, or
         the shore gets few of the grid's rows. floor(x, y) gives the bottom colour as N by 3 linear RGB. Water
         within `clear` metres of the camera is transparent, and then needs a real bottom whose materials went
-        through `submerge`.
+        through `submerge`. blur is the share of the waves too small to draw that softens the mirror instead. At a
+        glancing angle Cycles turns that into a dull, dark surface, so a long lens at sunset wants almost none.
         """
         self.ocean, self.water, self.depth, self.level = ocean, water, depth, level
         self.reach, self.fan = reach, Fan(rows, columns)
         # Monahan's whitecap fraction, about 0.3 percent at 7 m/s.
         self.coverage = 3.84e-6 * ocean.wind**3.41 * foam
         self.sun = Vector(sun).normalized() if sun is not None else None
-        self.effects, self.floor, self.clear = list(effects), floor, clear
+        self.effects, self.floor, self.clear, self.blur = list(effects), floor, clear, blur
         self.foamy = foam > 0 or bool(effects)
         self.material = material or sea_material(f"{name} water", visibility=visibility, haze_color=haze_color,
                                                  foam=self.foamy, clear=clear > 0, ripples=ocean.heading)
@@ -901,13 +920,13 @@ class Sea:
         eye = self.fan.eye
 
         weights, unresolved = [], np.full(len(x), self.ocean.slope, np.float32)
-        ripple = np.zeros((len(x), 3), np.float32)
+        ripple = np.zeros((len(x), 6), np.float32)
         for band in self.ocean.bands:
             wave = band.shortest * 1.7
             weight = 1 - smooth(wave / 4.2, wave / 1.7, coarse).astype(np.float32)
             weights.append(weight)
             unresolved -= band.slope * weight * weight
-            if self.clock and .5 * band.size / sqrt(BAND[0] * BAND[1]) < RIPPLES[0]:
+            if self.clock and .5 * band.size / sqrt(BAND[0] * BAND[1]) < max(RIPPLES):
                 # Ripples wider than a pixel are drawn by the shader. Only what is smaller stays a blur.
                 wave = band.size / sqrt(BAND[0] * BAND[1])
                 index = int(np.argmin([abs(log(wave / length)) for length in RIPPLES]))
@@ -960,10 +979,12 @@ class Sea:
         set_points(self.object, points)
         mesh = self.object.data
         _attribute(mesh, "water_body", "FLOAT_COLOR", np.concatenate((body, np.ones((len(x), 1))), 1))
-        _attribute(mesh, "water_rough", "FLOAT", np.clip(unresolved, 2e-4, .2)**.25)
+        _attribute(mesh, "water_rough", "FLOAT", np.clip(self.blur * unresolved, 2e-4 * self.blur, .2)**.25)
         if self.clock:
             self.clock.outputs[0].default_value = seconds
-            _attribute(mesh, "water_ripple", "FLOAT_VECTOR", np.sqrt(np.maximum(ripple, 0)))
+            ripple = np.sqrt(np.maximum(ripple, 0))
+            _attribute(mesh, "water_ripple", "FLOAT_VECTOR", ripple[:, :3])
+            _attribute(mesh, "water_chop", "FLOAT_VECTOR", ripple[:, 3:])
         if self.foamy or self.clock:
             _attribute(mesh, "water_rest", "FLOAT_VECTOR", np.stack((x, y, np.zeros(len(x))), -1))
         if self.foamy:
@@ -972,7 +993,8 @@ class Sea:
             _attribute(mesh, "water_caps", "FLOAT", caps)
         if self.clear:
             _attribute(mesh, "water_clear", "FLOAT", 1 - smooth(.6 * self.clear, self.clear, r))
-            light = np.ones(len(x), np.float32)
+            # A slanting sun reaches the edge of the visible bottom through water further out, up to the hole in the skirt.
+            light = (r < 1.1 * self.clear).astype(np.float32)
             close = np.nonzero(r < self.clear)[0]
             light[close] = ocean.caustics(x[close], y[close], seconds,
                                           np.full(len(close), 2.) if column is None else column[close])
@@ -1393,6 +1415,9 @@ class Spray:
 
     source(times, dice) returns start positions and velocities, each N by 3, for drops born at `times`; dice holds
     six uniform random numbers per drop. rate is drops per second and size the range of radii, both in metres.
+
+    The mesh holds the rate * life drops that can be in the air at once. For a burst shorter than a drop's life give
+    span, its start and stop in seconds: the mesh then holds only the drops born in between.
     """
 
     SHAPE = np.array(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)), np.float32)
@@ -1400,10 +1425,16 @@ class Spray:
 
     def __init__(self, source: Callable[[Field, Field], tuple[Field, Field]], *, rate: float = 9000.,
                  life: float = .9, size: tuple[float, float] = (.0025, .012), wind: Sequence[float] = (0, 0, 0),
-                 floor: float = -.3, seed: int = 1, name: str = "Spray") -> None:
+                 floor: float = -.3, seed: int = 1, name: str = "Spray",
+                 span: tuple[float, float] | None = None) -> None:
         self.source, self.rate, self.life, self.size = source, rate, life, size
         self.wind, self.floor, self.seed = np.array(wind, float), floor, seed
-        self.count = int(rate * life)
+        self.burst: Field | None = None
+        if span:
+            self.burst = np.arange(int(np.ceil(span[0] * rate)), int(np.ceil(span[1] * rate)))
+            if not len(self.burst):
+                raise ValueError(f"No drop is born within the span {span}")
+        self.count = int(rate * life) if self.burst is None else len(self.burst)
         mesh = bpy.data.meshes.new(name)
         mesh.vertices.add(self.count * 6)
         faces = (np.arange(self.count)[:, None, None] * 6 + self.FACES[None]).reshape(-1, 3)
@@ -1429,11 +1460,15 @@ class Spray:
         if self._held is None or self._held[0] != frame or (marked is None and abs(seconds - self._held[1]) > .045):
             self._held = frame, seconds
         # Drops keep their place in the mesh, and the set of living drops holds while the shutter is open.
-        newest = int(np.floor(self._held[1] * self.rate))
-        ids = np.arange(newest - self.count + 1, newest + 1)
-        ids = ids[np.argsort(ids % self.count)]
+        if self.burst is None:
+            newest = int(np.floor(self._held[1] * self.rate))
+            ids = np.arange(newest - self.count + 1, newest + 1)
+            ids = ids[np.argsort(ids % self.count)]
+        else:
+            ids = self.burst
         born = ids / self.rate
-        age = (seconds - born)[:, None]
+        # Drops of a burst wait unseen where they start and end. Beyond that the formula below would fling them away.
+        age = np.clip(seconds - born, 0, self.life)[:, None] if self.burst is not None else (seconds - born)[:, None]
         dice = _hash(ids + 2**40 + self.seed * 7919, 8)
         start, speed = self.source(born, dice[:, :6])
         # Most drops are fine and stop quickly in the air; a few heavy ones fly on.
@@ -1567,6 +1602,20 @@ class Sand:
         self.object = grid_mesh(name, rows, columns, material or sand_material())
         self.fan = Fan(rows, columns)
 
+    def _climb(self, camera: bpy.types.Object) -> float:
+        """How far the ground has risen where the bottom of the frame meets it.
+
+        A rising beach comes into view nearer than level ground.
+        """
+        world, data, render = placed(camera), camera.data, bpy.context.scene.render
+        half = data.sensor_width / (2 * data.lens)
+        down = data.shift_y * 2 * half - half * render.resolution_y / render.resolution_x
+        eye, ray = world.translation, world.to_3x3().normalized() @ Vector((data.shift_x * 2 * half, down, -1))
+        steps = np.r_[0, np.geomspace(.2, self.far, 400)]
+        ground = self.level + self.height(eye.x + ray.x * steps, eye.y + ray.y * steps)
+        met = np.nonzero(eye.z + ray.z * steps <= ground)[0]
+        return max(0., float(ground[met[0]] - ground[0])) if len(met) else 0.
+
     def pose(self, seconds: float, camera: bpy.types.Object | None = None) -> None:
         def ground(eye: Vector) -> float:
             return self.level + float(self.height(np.array([eye.x]), np.array([eye.y]))[0])
@@ -1574,7 +1623,8 @@ class Sand:
         if self.sea:
             x, y = self.sea.points[:, 0], self.sea.points[:, 1]
         else:
-            x, y, _, _ = self.fan.spread(camera or bpy.context.scene.camera, seconds, ground, .5, self.far, .6, self.far)
+            camera = camera or bpy.context.scene.camera
+            x, y, _, _ = self.fan.spread(camera, seconds, ground, .5 + self._climb(camera), self.far, .6, self.far)
         z = self.height(x, y)
         if self.detail:
             kept = smooth(.45 * self.surf.height, .8 * self.surf.height, z) if self.surf else 1.
@@ -1668,6 +1718,12 @@ def submerge(material: bpy.types.Material, water: Water = TROPICAL, *, visibilit
     By default this acts only on what is seen through a refractive surface, so a fin above the water keeps its own
     colour. Use below=True when the camera itself is under water. light is the brightness of the open water, near
     1 in full sun.
+
+    This counts the way to the eye only, water_color() also the way down. For a bottom that meets opaque water, seen
+    at a low angle, pass a Water with 1.93 times the fade and a visibility of a kilometre.
+
+    Only a material that ends in a Principled shader, with or without haze, is coloured. Any other is dimmed by the
+    grey value of the tint, and so is the second of two calls on one material.
     """
     graph = Graph(material.node_tree)
     output = next(n for n in material.node_tree.nodes if n.type == "OUTPUT_MATERIAL")
@@ -1707,6 +1763,9 @@ def submerge(material: bpy.types.Material, water: Water = TROPICAL, *, visibilit
 def _filtered(graph: Graph, shader: bpy.types.NodeSocket, tint: bpy.types.NodeSocket) -> bpy.types.NodeSocket:
     """Multiply a finished shader by a colour: split it into three masked copies by channel weight."""
     node = shader.node
+    if node.name.startswith(HAZE):
+        graph.link(_filtered(graph, node.inputs[1].links[0].from_socket, tint), node.inputs[1])
+        return shader
     if node.type == "BSDF_PRINCIPLED":
         base = node.inputs["Base Color"]
         first = base.links[0].from_socket if base.is_linked else tuple(base.default_value)[:3]
@@ -1858,6 +1917,9 @@ class DuskSky:
         for value, size, socket in ((place.outputs[0], 9., 0), (place.outputs[1], 2.4, 1), (clock, .8, 2)):
             graph.link(graph.math("DIVIDE", value, size), spot.inputs[socket])
         spark = graph.ramp(graph.noise(spot.outputs[0], 1, 3, .6).outputs[0], .46, .66)
+        # Near by, such a patch is seen to consist of single glints. Far off these average out to one.
+        glints = graph.ramp(graph.noise(spot.outputs[0], 9, 3, .7).outputs[0], .47, .60, 0., 2.6)
+        spark = graph.math("MULTIPLY", spark, glints)
         amount: Any = graph.math("MULTIPLY", level.outputs[0], path.outputs["Is Camera Ray"])
         for factor in (faces_sun, column, spark, graph.ramp(path.outputs["Ray Length"], *start)):
             amount = graph.math("MULTIPLY", amount, factor)

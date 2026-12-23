@@ -1,10 +1,11 @@
 """Check the geometry of the water kit without rendering.
 
-    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py
+    blender -b --factory-startup --python-exit-code 1 --python scripts/check_cinema_shore.py [-- grids clear beach climb burst tint]
 
 Each check guards against a fault that once spoiled a picture: rows of the grid lying metres apart in short seas,
 faces that point down so clear water mirrors the sky, view rays that start under a wave, a step at the edge of the
-swash, and poses that depend on the frame before.
+swash, clear water that dims its own bottom, a gap below a rising beach, a burst of spray that loses drops when it is
+kept short, a hazy bottom that the water dims but does not colour, and poses that depend on the frame before.
 """
 
 import sys
@@ -14,6 +15,7 @@ from pathlib import Path
 import bpy
 import numpy as np
 from mathutils import Vector
+from mathutils.bvhtree import BVHTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import cinema_shore as shore
@@ -111,8 +113,136 @@ def beach() -> None:
     check(float(np.abs(early - late).max()) < .5, "nothing jumps while the shutter is open")
 
 
-for shot in SHOTS:
-    grid(*shot)
-beach()
+def passed(socket: bpy.types.NodeSocket, ray: str, points: dict[str, float]) -> float:
+    """Share of light a surface lets through unbent for one kind of ray, read from its nodes.
+
+    points gives the attributes there. Glass counts as closed, since it bends the light.
+    """
+    def value(entry: bpy.types.NodeSocket) -> float:
+        if not entry.is_linked:
+            return float(entry.default_value)
+        source = entry.links[0].from_socket
+        node = source.node
+        if node.type == "LIGHT_PATH":
+            return float(source.name == ray)
+        if node.type == "ATTRIBUTE":
+            return points[node.attribute_name]
+        if node.type == "MATH":
+            a, b = value(node.inputs[0]), value(node.inputs[1])
+            return {"MULTIPLY": a * b, "SUBTRACT": a - b, "MAXIMUM": max(a, b), "GREATER_THAN": float(a > b)}[node.operation]
+        raise ValueError(f"no rule for {node.type}")
+
+    node = socket.links[0].from_node if socket.is_linked else None
+    if node is None or node.type != "MIX_SHADER":
+        return float(node is not None and node.type == "BSDF_TRANSPARENT")
+    share = value(node.inputs[0])
+    return (1 - share) * passed(node.inputs[1], ray, points) + share * passed(node.inputs[2], ray, points)
+
+
+def clear_water() -> None:
+    camera = scene_camera(3., 35, -20)
+    clear = 12.
+    sea = shore.open_sea(4, 0., swell=.2, depth=2., foam=0, columns=120, clear=clear)
+    sea.pose(1.)
+    mesh = sea.object.data
+    away = np.hypot(sea.points[:, 0] - camera.location.x, sea.points[:, 1] - camera.location.y)
+    marks = {}
+    for name in ("water_clear", "water_light"):
+        marks[name] = np.empty(len(away), np.float32)
+        mesh.attributes[name].data.foreach_get("value", marks[name])
+    output = next(n for n in mesh.materials[0].node_tree.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"]
+    for ray in ("Is Shadow Ray", "Is Diffuse Ray"):
+        # The outermost ring lets light in for a bottom that is seen a little further in, under a slanting sun.
+        for near, far, wanted in ((0., .5, 1.), (.7, .9, 1.), (1.02, 1.08, 1.), (1.15, 3., 0.)):
+            ring = np.nonzero((away > near * clear) & (away < far * clear))[0][::97]
+            shares = [passed(output, ray, {k: float(v[i]) for k, v in marks.items()}) for i in ring]
+            check(len(shares) > 0 and np.allclose(shares, wanted),
+                  f"clear water, {ray[3:].lower()} at {near} to {far} of its radius: {min(shares):.2f} to {max(shares):.2f} passes, {wanted:.0f} wanted")
+    seen = marks["water_clear"]
+    # Waves carry points a few centimetres sideways.
+    check(float(seen[away > 1.02 * clear].max()) == 0, "nothing is seen through the surface beyond the clear radius")
+
+
+def climb() -> None:
+    """Sand fills the frame down to its lower edge when the camera looks up a rising beach, near or far."""
+    for lens, tilt, start in ((35, 14, 0), (150, 4.35, 62)):
+        camera = scene_camera(1.7, lens, tilt)
+        sand = shore.Sand(lambda x, y, start=start: .095 * np.clip(y - start, 0, 15) + 0 * x, columns=200, rows=300)
+        bpy.context.view_layer.update()
+        sand.pose(0.)
+        mesh = sand.object.data
+        tree = BVHTree.FromPolygons([tuple(v.co) for v in mesh.vertices], [face.vertices[:] for face in mesh.polygons])
+        half = 18 / lens
+        turn = camera.matrix_world.to_3x3()
+        edge = [turn @ Vector((side * half, -.75 * half * .995, -1)) for side in np.linspace(-1, 1, 9)]
+        check(all(tree.ray_cast(camera.location, ray.normalized())[0] is not None for ray in edge),
+              f"a beach rising {start} m away reaches the lower edge of the frame")
+
+
+def burst() -> None:
+    """A burst with a span shows the same drops as one without, from a mesh that holds only those it throws."""
+    scene_camera(1.7, 35, 0)
+    start, stop, rate, life = 1.2337, 1.4371, 5000., .9
+
+    def source(times: np.ndarray, dice: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+        thrown = (times >= start) & (times < stop)
+        return np.stack((dice[:, 0], dice[:, 1], np.where(thrown, .1, -99)), -1), dice[:, 2:5] * 4
+
+    whole = shore.Spray(source, rate=rate, life=life)
+    short = shore.Spray(source, rate=rate, life=life, span=(start, stop))
+
+    def points(spray: shore.Spray) -> np.ndarray:
+        found = np.empty(len(spray.object.data.vertices) * 3, np.float32)
+        spray.object.data.vertices.foreach_get("co", found)
+        return found.reshape(-1, 6, 3)
+
+    def drops(spray: shore.Spray) -> np.ndarray:
+        found = points(spray)
+        shown = found[np.abs(found[:, 0] - found[:, 1]).max(1) > 0]
+        return shown[np.lexsort(shown[:, 0].T)]
+
+    same, most, farthest = True, 0, 0.
+    for frame, seconds in enumerate((9., 0., 1.23, 1.24, 1.3, 1.4371, 1.6, 2.1, 2.3, 2.4, 9.)):
+        bpy.context.scene["film_frame"] = frame
+        whole.pose(seconds)
+        short.pose(seconds)
+        a, b = drops(whole), drops(short)
+        same &= a.shape == b.shape and np.allclose(a, b, atol=1e-6)
+        most = max(most, len(b))
+        farthest = max(farthest, float(np.abs(points(short)).max()))
+    check(same and most > 900, f"a burst with a span shows the same drops as without, up to {most}")
+    check(len(points(short)) == 1017, f"its mesh holds the {len(points(short))} drops it throws, not {len(points(whole))}")
+    check(farthest < 100, f"its hidden drops stay within {farthest:.0f} m")
+
+
+def tint() -> None:
+    scene_camera(2., 35, 0)
+    # Haze takes its colour from the sky. Without one there is none.
+    world = bpy.context.scene.world = bpy.data.worlds.new("Sky")
+    world.use_nodes = True
+    for text, visibility in (("without haze", None), ("with haze", 30_000.)):
+        material = shore.sand_material(text, visibility=visibility)
+        surface = next(n for n in material.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        own = surface.inputs["Base Color"].links[0].from_socket
+        follows = [link.to_node for link in surface.outputs[0].links]
+        shore.submerge(material)
+        last = surface.inputs["Base Color"].links[0].from_node
+        sources = [link.from_socket for socket in last.inputs for link in socket.links]
+        check(last.type == "MIX" and last.blend_type == "MULTIPLY" and own in sources
+              and any(source.node.type == "COMBINE_COLOR" for source in sources if source != own),
+              f"water colours a bottom {text} channel by channel")
+        if visibility:
+            check([node.type for node in follows] == ["MIX_SHADER"]
+                  and follows == [link.to_node for link in surface.outputs[0].links], "and the haze stays in front of it")
+
+
+def grids() -> None:
+    for shot in SHOTS:
+        grid(*shot)
+
+
+PARTS = {"grids": grids, "clear": clear_water, "beach": beach, "climb": climb, "burst": burst, "tint": tint}
+for part in sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else PARTS:
+    PARTS[part]()
 if failures:
     sys.exit(f"{len(failures)} checks failed")

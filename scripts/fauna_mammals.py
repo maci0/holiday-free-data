@@ -472,18 +472,27 @@ PATCHES = ((-.63, .30, 1.30, .33), (-.70, -.32, 1.02, .28), (.04, .34, 1.02, .29
            (.70, -.24, 1.10, .24), (-.94, .10, 1.10, .15), (.36, -.30, .72, .15), (-.48, .25, .62, .11))
 
 
-def patch_mask(points: Array) -> Array:
-    """Black areas of the coat, with irregular but crisp borders."""
+def patch_mask(points: Array, soft: float = .012) -> Array:
+    """Black areas of the coat, with irregular borders that fade over twice soft metres."""
     x, y, z = points.T
     wobble = (.045*np.sin(9*x+4*z+1.2)*np.cos(7*y-6*z)+.028*np.sin(21*z-13*x+2*y)+.016*np.sin(37*x+29*z)+.008*np.sin(83*x-71*z+61*y))
     mask = np.zeros(len(points))
     for px, py, pz, size in PATCHES:
         distance = np.sqrt((x-px)**2+((y-py)*.55)**2+((z-pz)*.85)**2)
-        mask = np.maximum(mask, smooth(.012, -.012, distance-size-wobble))
+        mask = np.maximum(mask, smooth(soft, -soft, distance-size-wobble))
     head = smooth(1.12, 1.16, x+.10*(z-1.4))
-    blaze = smooth(.050, .060, np.abs(y)+.018*np.sin(17*z)+.05*smooth(1.42, 1.30, z))
+    blaze = smooth(.044, .044+soft, np.abs(y+.008*np.sin(23*z+1))+.016*np.sin(17*z)+.006*np.sin(61*z+40*y)+.05*smooth(1.42, 1.30, z))
     muzzle = smooth(1.52, 1.47, x-.4*(1.35-z))
     return mask*(1-head)+head*blaze*muzzle
+
+
+def _tufts(points: Array, size: float, seed: int) -> Array:
+    """Three random numbers from 0 to 1 per point, shared by all points in a cell about size wide and twice as long."""
+    lean = points @ np.array([[.88, .10, .46], [-.13, .99, .04], [-.45, -.09, .89]])
+    warp = .35*np.sin(lean[:, [1, 2, 0]]*(2.1/size)+seed)
+    cell = np.floor(lean/size*np.array([.5, 1., 1.])+warp).astype(np.int64)
+    mixed = (cell*np.array([73856093, 19349663, 83492791])).sum(1)+seed*2654435761
+    return np.stack([np.modf(np.abs(np.sin((mixed % 1000003)*k))*43758.5453)[0] for k in (12.9898, 78.233, 37.719)], 1)
 
 
 class Cow:
@@ -495,17 +504,23 @@ class Cow:
              (.820, 0, 1.080, .150, .230, .300), (.930, 0, 1.060, .060, .110, .150))
     NECK = ((.560, 0, 1.120, .200, .285, .360), (.760, 0, 1.225, .150, .235, .360), (.940, 0, 1.350, .122, .190, .300),
             (1.080, 0, 1.470, .108, .150, .215), (1.170, 0, 1.545, .092, .095, .130))
-    SKULL = ((1.135, 0, 1.590, .060, .045, .070), (1.180, 0, 1.570, .096, .066, .105), (1.245, 0, 1.520, .112, .070, .140),
-             (1.310, 0, 1.465, .110, .062, .165), (1.385, 0, 1.405, .090, .057, .145), (1.460, 0, 1.342, .081, .054, .118),
-             (1.520, 0, 1.292, .086, .056, .088), (1.558, 0, 1.262, .082, .046, .066), (1.580, 0, 1.245, .044, .024, .036))
+    # The upper jaw only from the corner of the mouth on; the chin is a part of its own. The profile stays deep to the end.
+    SKULL = ((1.135, 0, 1.590, .060, .045, .070), (1.180, 0, 1.570, .100, .066, .110), (1.245, 0, 1.520, .117, .070, .155),
+             (1.310, 0, 1.465, .115, .062, .186), (1.385, 0, 1.405, .099, .057, .182), (1.460, 0, 1.342, .090, .056, .160),
+             (1.505, 0, 1.305, .094, .058, .118), (1.540, 0, 1.276, .088, .048, .074), (1.560, 0, 1.260, .060, .030, .044))
+    # Loose skin from the throat to the brisket, narrow where the collar presses it to the neck.
+    DEWLAP = ((1.235, 0, 1.305, .020, .070, .012), (1.180, 0, 1.205, .026, .090, .034), (1.120, 0, 1.105, .026, .110, .026),
+              (1.066, 0, .995, .026, .120, .074), (1.000, 0, .890, .028, .130, .096), (.905, 0, .800, .034, .130, .084), (.790, 0, .755, .044, .110, .024))
     WITHERS, POLL = (.700, 0, 1.230), (1.150, 0, 1.560)
-    LIPS, BROW = (1.560, 0, 1.215), (1.300, 0, 1.530)
+    WHITE = np.array([.70, .655, .57])
+    LIPS, BROW = (1.545, 0, 1.180), (1.300, 0, 1.530)
+    EYE = .0275
 
     def __init__(self, hairs: int = 110000):
         self.root = empty("Holstein cow")
         long_legs = cow_legs()
         self.legs = tuple(replace(leg, joints=tuple((self._snug(p[0]), p[1], p[2]) for p in leg.joints)) for leg in long_legs)
-        parts = [sweep(self.TRUNK, 56, 40, power=2.25), sweep(self.NECK, 24, 28), sweep(self.SKULL, 34, 28, power=2.5),
+        parts = [sweep(self.TRUNK, 56, 40, power=2.25), sweep(self.NECK, 24, 28), sweep(self.SKULL, 38, 32, power=2.7), sweep(self.DEWLAP, 26, 16),
                  limb([(-1.05, 0, 1.33), (-.6, 0, 1.375), (0, 0, 1.375), (.45, 0, 1.40), (.72, 0, 1.40)], [.035, .040, .038, .046, .035], up=(0, 0, 1))]
         for leg in long_legs:
             root, middle, end, toe = leg.joints
@@ -522,8 +537,8 @@ class Cow:
                           limb([middle, (.505, side*.180, .36), (.498, side*.180, .20), end, toe], [.061, .041, .043, .048, .041], flat=.88, count=26)]
         parts += [ball((-.610, 0, .665), (.210, .165, .135)), ball((.690, 0, .880), (.150, .120, .160))]
         for side in (-1, 1):
-            parts += [ball((1.235, side*.098, 1.545), (.050, .026, .032), turn=Matrix.Rotation(.75, 4, "Y")),
-                      ball((1.290, side*.072, 1.405), (.075, .034, .070))]
+            parts += [ball((1.235, side*.103, 1.549), (.054, .030, .036), turn=Matrix.Rotation(.75, 4, "Y")),
+                      ball((1.300, side*.078, 1.385), (.090, .036, .092))]
         shape = fuse(parts, .0125, 9)
         shape.points[:, 0] = self._snug(shape.points[:, 0])
         bones = {"body": Bone((-.87, 0, 1.06), (.60, 0, 1.08), .36), "neck": Bone(self.WITHERS, (1.09, 0, 1.51), .150),
@@ -549,10 +564,10 @@ class Cow:
         return np.where(np.asarray(x) < 0, np.asarray(x)*.87, x)+0.
 
     @staticmethod
-    def _coat(points: Array) -> Array:
+    def _coat(points: Array, dark: Array | None = None) -> Array:
         x, y, z = points.T
-        dark = patch_mask(points)[:, None]
-        white, black, pink = np.array([.70, .655, .57]), np.array([.020, .0165, .015]), np.array([.50, .30, .235])
+        dark = (patch_mask(points, .022) if dark is None else dark)[:, None]
+        white, black, pink = Cow.WHITE, np.array([.020, .0165, .015]), np.array([.50, .30, .235])
         color = white+(black-white)*dark
         # Lower legs carry dust, and the udder is bare skin.
         dusty = smooth(.42, .05, z)[:, None]*.35
@@ -563,36 +578,44 @@ class Cow:
     def _fur(self, hairs: int) -> None:
         def cover(points: Array) -> Array:
             x, _, z = points.T
-            nose = smooth(1.565, 1.525, x-.45*(1.27-z))
+            nose = smooth(1.572, 1.556, x-.45*(1.27-z))
             return (.04+nose)*(1+2.2*smooth(.95, 1.15, x))
 
+        rng = np.random.default_rng(6)
         roots = scatter(self.skin, hairs, 5, cover)
         x, y, z = roots.points.T
         head = smooth(1.05, 1.2, x)
         legs = roots.weights[:, 3:].sum(1)
-        length = (.026*(1-head)+.011*head)*(1-.35*legs)*(.7+.6*roots.chance[:, 4])
+        length = (.023*(1-head)+.011*head)*(1-.35*legs)*(.7+.6*roots.chance[:, 4])
         poll = smooth(.085, .03, np.sqrt((x-1.165)**2+y**2+(z-1.625)**2))
-        length = length*(1+3.2*poll)
+        length = length*(1+2.6*poll)
         for side in (-1, 1):
-            clear = np.linalg.norm(roots.points-np.array([1.248, side*.118, 1.522]), axis=1)
-            length *= .15+.85*smooth(.022, .040, clear)
-        flow = np.stack((-np.ones(hairs), .05*np.sign(y), np.full(hairs, -.55)), 1)
+            clear = np.linalg.norm(roots.points-np.array([1.248, side*.136, 1.522]), axis=1)
+            length *= .15+.85*smooth(.030, .052, clear)
+        # The coat turns in slow whorls over the shoulder, ribs and flank.
+        flow = np.stack((-np.ones(hairs), .05*np.sign(y), -.60+.75*np.sin(4.6*x+2.1*z+.6)*np.cos(3.7*z-1.2*x)), 1)
         flow = flow*(1-legs)[:, None]+np.array([-.15, 0, -1.])*legs[:, None]
         face = np.array([.62, 0, -.50])+np.stack((0*x, .5*np.sign(y)*(np.abs(y) > .04), 0*x), 1)
         flow = flow*(1-head)[:, None]+face*head[:, None]
-        strands = comb(roots, flow, length, lift=.16, stray=.12, curl=.9, clump=.45, clumps=hairs//18, points=4)
-        tint = self._coat(roots.points)*(1+.22*(roots.chance[:, 5:6]-.5))
+        strands = comb(roots, flow, length, lift=.20, stray=.14, curl=.85, clump=.50, clumps=hairs//16, points=4)
+        # Hairs take their colour from a place beside their root, in tufts and singly, so black and white grow into each other.
+        tuft, lone = _tufts(roots.points, .024, 3), rng.normal(size=(hairs, 2))
+        away = unit(flow)*(.013*(2*tuft[:, :1]-1)+.0065*lone[:, :1])+np.array([.3, 0, 1.])*(.007*(2*tuft[:, 1:2]-1)+.004*lone[:, 1:])
+        dark = patch_mask(roots.points+away*(1-.5*head[:, None]), .004)
+        tint = self._coat(roots.points, dark)*(1+.24*(roots.chance[:, 5:6]-.5))
+        # Tufts catch the light differently, which shows the lie of the hair from afar. Black hair varies most.
+        tint = tint*(1+(.10+.55*dark[:, None])*(2*_tufts(roots.points, .034, 8)[:, :1]-1))
         self.skin.coats.append(Strands("Cow coat", strands, .00062, fur_shader("Cow hair", base=.80, tip=1.10, rough=.36),
                                        weights=roots.weights, tint=tint, taper=.25, parent=self.root))
 
     def _face(self) -> None:
-        wet, tree, shader = surface("Wet cow muzzle", Roughness=.27, Coat_Weight=.6, Coat_Roughness=.12, Subsurface_Weight=.2)
+        wet, tree, shader = surface("Wet cow muzzle", Roughness=.33, Coat_Weight=.6, Coat_Roughness=.12, Subsurface_Weight=.2)
         shader.inputs["Subsurface Radius"].default_value = (.010, .004, .003)
         rest = attribute(tree, "rest", "Vector")
         cells = node(tree, "TexVoronoi", {"Vector": rest, "Scale": 210.}, feature="DISTANCE_TO_EDGE").outputs["Distance"]
         spots = grain(tree, rest, 24., 4.)
         wire(tree, ramp(tree, spots, ((.40, (.40, .215, .185)), (.56, (.12, .072, .068)), (.70, (.055, .038, .038)))), shader, "Base Color")
-        bump(tree, shader, ramp(tree, cells, ((0., (0, 0, 0)), (.16, (1, 1, 1)))), .0016)
+        bump(tree, shader, ramp(tree, cells, ((0., (0, 0, 0)), (.16, (1, 1, 1)))), .0009)
         dark, _, _ = surface("Cow nostril", Base_Color=(.018, .009, .008), Roughness=.45)
         horn, horn_tree, horn_shader = surface("Cow horn", Roughness=.40, Subsurface_Weight=.1)
         run = node(horn_tree, "SeparateXYZ", {0: node(horn_tree, "TexCoord").outputs["UV"]}).outputs[0]
@@ -602,33 +625,43 @@ class Cow:
 
         along, below = Vector((.775, 0, -.632)), Vector((-.632, 0, -.775))
         tip = Vector((1.548, 0, 1.270))
-        pad = [ball(tip+along*.004+below*.004, (.046, .080, .046), turn=Matrix.Rotation(.68, 4, "Y"))]
+        lean = Matrix.Rotation(.68, 4, "Y")
+        plate = [(*(tip+along*a+below*b)[:], w, h, d) for a, b, w, h, d in
+                 ((-.045, .010, .084, .038, .050), (-.010, .014, .091, .046, .060), (.022, .020, .089, .046, .060), (.042, .026, .074, .036, .048), (.050, .028, .040, .018, .024))]
+        pad = [sweep(plate, 24, 40, power=2.6)]
         for side in (-1, 1):
-            pad.append(ball(tip+along*.006-below*.012+Vector((0, side*.050, 0)), (.036, .034, .031), turn=Matrix.Rotation(.68, 4, "Y")))
-        upper = fuse(pad, .0045, 6)
-        build("Cow muzzle", upper, [wet], parent=self.head)
+            pad.append(ball(tip+along*.016+below*.002+Vector((0, side*.064, 0)), (.033, .030, .032), turn=lean))
+        build("Cow muzzle", fuse(pad, .0045, 14), [wet], parent=self.head)
         self.jaw = empty("Cow jaw", self.head)
-        chin = [(*(tip+along*a+below*b)[:], w, h, h*.9) for a, b, w, h in
-                ((-.24, .108, .044, .032), (-.15, .088, .052, .033), (-.06, .068, .060, .031), (-.018, .058, .060, .026), (.006, .052, .034, .013))]
-        build("Cow lower lip", sweep(chin, 20, 20), [wet], parent=self.jaw)
+        chin = [(*(tip+along*a+below*b)[:], w, h, d) for a, b, w, h, d in
+                ((-.20, .118, .040, .030, .030), (-.12, .112, .062, .034, .044), (-.05, .104, .072, .034, .050), (.006, .098, .070, .030, .044), (.036, .094, .044, .016, .022))]
+        body: Any = self.skin.object.data
+        rows = sweep(chin, 24, 24)
+        furred = Skin("Cow chin", rows, {"chin": Bone((1.4, 0, 1.3), (1.5, 0, 1.2), .05)}, [body.materials[0]], parent=self.jaw,
+                      tint=np.tile(self.WHITE*.85, (len(rows.points), 1)))
+        build("Cow lower lip", ball(tip+along*.026+below*.089, (.034, .068, .026), turn=lean), [wet], parent=self.jaw)
+        roots = scatter(furred, 5000, 31)
+        down = comb(roots, np.tile([-.3, 0, -1.], (5000, 1)), .013*(.7+.6*roots.chance[:, 4]), lift=.25, stray=.2, curl=.8, clump=.4, clumps=400, points=4)
+        Strands("Cow chin hair", down, .0005, bpy.data.materials["Cow hair"], tint=self.WHITE*(1+.24*(roots.chance[:, 5:6]-.5)), taper=.25, parent=self.jaw)
         self.lids, self.ears = [], []
         rng = np.random.default_rng(8)
         lash = fur_shader("Cow lashes", base=1., tip=1., rough=.35)
         for side in (-1, 1):
-            build("Cow nostril", ball(tip+along*.030-below*.016+Vector((0, side*.056, 0)), (.0080, .0185, .0115),
-                                      turn=Matrix.Rotation(side*.75, 4, "Z") @ Matrix.Rotation(.35, 4, "Y")), [dark], parent=self.head)
-            spot = Vector((1.248, side*.0985, 1.522))
-            eye("Cow eye", spot, .0215, side, iris=(.050, .022, .011), pupil=.62, slit=1.45, tilt=(.30, .02), parent=self.head)
+            build("Cow nostril", ball(tip+along*.035-below*.003+Vector((0, side*.070, 0)), (.0105, .0245, .0120),
+                                      turn=Matrix.Rotation(side*.75, 4, "Z") @ Matrix.Rotation(.35, 4, "Y") @ Matrix.Rotation(side*.45, 4, "X")), [dark], parent=self.head)
+            spot = Vector((1.248, side*.1135, 1.522))
+            eye("Cow eye", spot, self.EYE, side, iris=(.050, .022, .011), pupil=.62, slit=1.45, tilt=(.30, .02), parent=self.head)
             hinge = empty("Cow eyelid", self.head, spot)
-            lower = build("Cow eyelid", sheet(self._lid(spot, side, .01, -.46, -1.75)), [lid], parent=self.head)
-            shut, wide = self._lid(spot, side, .01, -.43, 1.9), self._lid(spot, side, .03, .50, 1.9)
+            lower = build("Cow eyelid", sheet(self._lid(spot, side, .01, -.58, -1.75)), [lid], parent=self.head)
+            shut, wide = self._lid(spot, side, .01, -.55, 1.9), self._lid(spot, side, .03, .70, 1.9)
             upper = build("Cow eyelid", sheet(wide), [lid], parent=self.head)
             for flap in (lower, upper):
                 thicken(flap, .0016)
             self.lids.append((side, hinge, upper, wide.reshape(-1, 3), shut.reshape(-1, 3)))
             angles = np.linspace(-1.15, 1.15, 52)+rng.normal(0, .02, 52)
-            rims = .03+.50*np.cos(angles/1.42*pi/2)**.75
-            start = np.stack((.0250*np.sin(angles), side*.0238*np.cos(rims)*np.cos(angles), .0238*np.sin(rims)), 1)
+            rims = .03+.70*np.cos(angles/1.42*pi/2)**.75
+            ball_at = self.EYE+.0023
+            start = np.stack((1.05*ball_at*np.sin(angles), side*ball_at*np.cos(rims)*np.cos(angles), ball_at*np.sin(rims)), 1)
             out = unit(np.stack((np.sin(angles)*.7, side*np.cos(angles)*1.3, np.full(52, -.25)), 1))
             u = np.linspace(0, 1, 6)[None, :, None]
             Strands("Cow lashes", start[:, None]+out[:, None]*.017*u+np.array([0, 0, .011])*u*u, .00035, lash,
@@ -646,7 +679,7 @@ class Cow:
             for i, k in enumerate(np.linspace(0, 1, 13)):
                 # Rims slide over the ball, so rows are spaced along the arc and not along k alone.
                 a = rim+(far-rim)*k**1.3
-                swell = .0229+.0014*sin(pi*min(1., k*3))
+                swell = self.EYE+.0014+.0014*sin(pi*min(1., k*3))
                 point = spot+Vector((swell*1.12*sin(b), side*swell*cos(a)*cos(b*.98), swell*sin(a)))
                 ground, normal, _, _ = self.hide_tree.find_nearest(point)
                 assert ground is not None and normal is not None
@@ -656,13 +689,13 @@ class Cow:
         return grid
 
     def _ear(self, side: int, rng: np.random.Generator) -> None:
-        hinge = empty("Cow ear", self.head, (1.118, side*.092, 1.578))
+        hinge = empty("Cow ear", self.head, (1.118, side*.096, 1.574))
         grid = np.empty((17, 13, 3))
         for i, u in enumerate(np.linspace(0, 1, 17)):
-            wide = .062*sin(pi*min(1., .17+.83*u))**.62
+            wide = .056*sin(pi*(.14+.86*u)**.85)**.75
             for j, v in enumerate(np.linspace(-1, 1, 13)):
-                roll = 1.25*(1-u*.75)
-                grid[i, j] = (.030-.030*cos(v*roll)*(1-.4*u)-.012*u, side*(.205*u), wide*sin(v*roll)/max(sin(roll), .4)-.050*u*u)
+                roll = 1.45*(1-u*.65)
+                grid[i, j] = (.030-.030*cos(v*roll)*(1-.4*u)-.012*u, side*(.205*u), wide*sin(v*roll)/max(sin(roll), .4)-.060*u*u)
         shape = sheet(grid)
         inside, tree, shader = surface("Cow ear skin", Base_Color=(.42, .25, .20), Roughness=.6, Subsurface_Weight=.3)
         shader.inputs["Subsurface Radius"].default_value = (.008, .003, .002)
@@ -672,14 +705,14 @@ class Cow:
         tree.links.new(mixed.outputs[0], output.inputs["Surface"])
         skin = Skin("Cow ear", shape, {"ear": Bone((0, 0, 0), (0, side*.2, 0), .05)}, [inside], parent=hinge)
         thicken(skin.object, .003)
-        roots = scatter(skin, 7000, 60+side)
+        roots = scatter(skin, 9000, 60+side)
         outer = np.where(roots.normals[:, :1]*1. > 0, -1, 1)
         roots = Roots(roots.points, roots.normals*outer, roots.weights, roots.chance)
         fringe = roots.chance[:, 5] > .72
         roots = Roots(roots.points, np.where(fringe[:, None], -roots.normals, roots.normals), roots.weights, roots.chance)
         length = np.where(fringe, .030, .013)*(.7+.6*roots.chance[:, 4])
-        strands = comb(roots, np.tile([0., side*1., -.15], (7000, 1)), length, lift=.35, stray=.25, curl=.7, clump=.4, clumps=300, points=4)
-        tone = np.where(fringe[:, None], np.array([[.50, .44, .36]]), np.array([[.020, .0165, .015]]))*(1+.3*(roots.chance[:, 3:4]-.5))
+        strands = comb(roots, np.tile([0., side*1., -.15], (9000, 1)), length, lift=.35, stray=.25, curl=.7, clump=.4, clumps=300, points=4)
+        tone = np.where(fringe[:, None], np.array([[.40, .33, .25]]), np.array([[.020, .0165, .015]]))*(1+.3*(roots.chance[:, 3:4]-.5))
         Strands("Cow ear hair", strands, .0004, bpy.data.materials["Cow hair"], tint=tone, taper=.2, parent=hinge)
         self.ears.append((side, hinge))
 
@@ -783,7 +816,7 @@ class Cow:
         self.collar.matrix_basis = nape
         self.jaw.matrix_basis = pivot((1.27, 0, 1.44), pitch=jaw*.8) @ shifted((0, grind*.22, 0))
         for side, lashes, upper, wide, shut in self.lids:
-            lashes.rotation_euler = (-side*.93*blink, 0, 0)
+            lashes.rotation_euler = (-side*1.25*blink, 0, 0)
             reshape(upper, wide+(shut-wide)*blink)
         for (side, ear), flick in zip(self.ears, ears, strict=True):
             ear.rotation_euler = (side*(-.28+.45*flick), .10, side*(-.18+.40*flick))
