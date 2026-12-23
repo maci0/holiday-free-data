@@ -864,7 +864,8 @@ class Sea:
         """Water outside the picture, seen only by reflections and bounced light."""
         base = bpy.data.meshes.new(f"{name} surroundings")
         # Below the deepest trough and bent with the earth. Water under the disc would mirror its dark underside.
-        z = self.level - self._tallest() - .25
+        # Over a few square kilometres and half a minute the deepest reaches 1.22 wave heights. This leaves 1.5.
+        z = self.level - 1.25 * self._tallest() - .25
         # Clear water keeps a hole here, or the disc would hide the bottom from refracted and bounced rays.
         radii = (max(1., 1.1 * self.clear), 1000, 2000, 3000)
         ring = [(r * cos(a * tau / 48), r * sin(a * tau / 48), z - r * r / (2 * EARTH)) for r in radii for a in range(48)]
