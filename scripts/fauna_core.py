@@ -16,17 +16,17 @@ from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
 
 Array = np.ndarray
-Point = Sequence[float]
+Point = Sequence[float] | Vector | Array
 
 
-def smooth(low: float, high: float, value: Any) -> Any:
+def smooth(low: Any, high: Any, value: Any) -> Any:
     """Return an eased 0 to 1 step between low and high."""
     t = np.clip((np.asarray(value, float)-low)/(high-low), 0., 1.)
     t = t*t*(3-2*t)
     return float(t) if t.ndim == 0 else t
 
 
-def spline(rows: Sequence[Point], count: int, at: Array | None = None) -> Array:
+def spline(rows: Any, count: int, at: Array | None = None) -> Array:
     """Interpolate rows without overshoot. The first column drives the others when it increases."""
     data = np.asarray(rows, float)
     if np.all(np.diff(data[:, 0]) > 0):
@@ -80,7 +80,7 @@ def join(shapes: Sequence[Shape]) -> Shape:
     return Shape(np.concatenate(points), faces, np.concatenate(uv), slots)
 
 
-def sweep(rows: Sequence[Point], count: int = 24, sides: int = 24, *, up: Point = (0, 0, 1),
+def sweep(rows: Any, count: int = 24, sides: int = 24, *, up: Point = (0, 0, 1),
           power: float = 2.) -> Shape:
     """Loft ellipses along rows of (x, y, z, half width, height above, depth below)."""
     data = spline(rows, count)
@@ -110,7 +110,7 @@ def sweep(rows: Sequence[Point], count: int = 24, sides: int = 24, *, up: Point 
     return Shape(points, faces, np.concatenate((uv, [(0, .5), (1, .5)])))
 
 
-def limb(joints: Sequence[Point], radii: Sequence[float], *, flat: float = 1., count: int = 18,
+def limb(joints: Any, radii: Any, *, flat: float = 1., count: int = 18,
          sides: int = 14, up: Point = (1, 0, 0)) -> Shape:
     """Sweep a limb through joints. Flat scales the radius across the body."""
     return sweep([(*p, r*flat, r, r) for p, r in zip(joints, radii, strict=True)], count, sides, up=up)
@@ -150,11 +150,40 @@ def sheet(points: Array) -> Shape:
     return Shape(points.reshape(-1, 3), faces, np.stack((u.ravel(), v.ravel()), 1))
 
 
-def empty(name: str, parent: bpy.types.Object | None = None, at: Point = (0, 0, 0)) -> bpy.types.Object:
-    made = bpy.data.objects.new(name, None)
-    bpy.context.scene.collection.objects.link(made)
+def vec(point: Point) -> Vector:
+    return Vector((float(point[0]), float(point[1]), float(point[2])))
+
+
+def shifted(point: Point) -> Matrix:
+    return Matrix.Translation(vec(point)[:])
+
+
+def thicken(made: bpy.types.Object, depth: float, rounds: int = 0) -> None:
+    """Give a sheet thickness, and smooth its outline when rounds is above zero."""
+    wall: Any = made.modifiers.new("Thickness", "SOLIDIFY")
+    wall.thickness = depth
+    if rounds:
+        curve: Any = made.modifiers.new("Round", "SUBSURF")
+        curve.levels = curve.render_levels = rounds
+
+
+def link(made: bpy.types.Object, parent: bpy.types.Object | None = None) -> bpy.types.Object:
+    scene = bpy.context.scene
+    assert scene is not None
+    scene.collection.objects.link(made)
     made.parent = parent
-    made.location = at
+    return made
+
+
+def store(data: Any, name: str, kind: str, domain: str, field_: str, values: Array) -> None:
+    """Write one named attribute on a mesh or on hair curves."""
+    made = data.attributes.get(name) or data.attributes.new(name, kind, domain)
+    made.data.foreach_set(field_, values.astype(np.float32).ravel())
+
+
+def empty(name: str, parent: bpy.types.Object | None = None, at: Point = (0, 0, 0)) -> bpy.types.Object:
+    made = link(bpy.data.objects.new(name, None), parent)
+    made.location = vec(at)
     return made
 
 
@@ -178,17 +207,16 @@ def build(name: str, shape: Shape, materials: Sequence[bpy.types.Material], *,
     face = np.repeat(np.arange(len(starts)), np.diff(np.append(starts, len(corners))))
     top = np.maximum.reduceat(uv[:, 1], starts)[face]
     uv[(top-uv[:, 1]) > .55, 1] += 1
-    data.uv_layers.new(name="UVMap").data.foreach_set("uv", uv.ravel())
+    layer = data.uv_layers.new(name="UVMap")
+    assert layer is not None
+    layer.data.foreach_set("uv", uv.ravel())
     if rest:
-        data.attributes.new("rest", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", shape.points.astype(np.float32).ravel())
+        store(data, "rest", "FLOAT_VECTOR", "POINT", "vector", shape.points)
     if tint is not None:
         rgba = np.concatenate((tint.reshape(-1, tint.shape[-1])[:, :3], np.ones((len(shape.points), 1))), 1)
-        data.attributes.new("tint", "FLOAT_COLOR", "POINT").data.foreach_set("color", rgba.astype(np.float32).ravel())
+        store(data, "tint", "FLOAT_COLOR", "POINT", "color", rgba)
     data.validate()
-    made = bpy.data.objects.new(name, data)
-    bpy.context.scene.collection.objects.link(made)
-    made.parent = parent
-    return made
+    return link(bpy.data.objects.new(name, data), parent)
 
 
 def reshape(obj: bpy.types.Object, points: Array) -> None:
@@ -203,13 +231,12 @@ def fuse(shapes: Sequence[Shape], voxel: float, soften: int = 6) -> Shape:
     source = join(shapes)
     data = bpy.data.meshes.new("Unfused anatomy")
     data.from_pydata(source.points.tolist(), [], source.faces)
-    made = bpy.data.objects.new(data.name, data)
-    bpy.context.scene.collection.objects.link(made)
-    union = made.modifiers.new("Union", "REMESH")
+    made = link(bpy.data.objects.new(data.name, data))
+    union: Any = made.modifiers.new("Union", "REMESH")
     union.mode, union.voxel_size = "VOXEL", voxel
-    relax = made.modifiers.new("Relax", "SMOOTH")
+    relax: Any = made.modifiers.new("Relax", "SMOOTH")
     relax.factor, relax.iterations = .5, soften
-    result = made.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    result: Any = made.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
     points = np.empty(len(result.vertices)*3, dtype=np.float32)
     result.vertices.foreach_get("co", points)
     points = points.reshape(-1, 3).astype(float)
@@ -242,18 +269,18 @@ def bone_weights(points: Array, bones: Sequence[Bone], sharpness: float = 5.) ->
 def carry(rest_a: Point, rest_b: Point, a: Point, b: Point, hint: Matrix | None = None) -> Matrix:
     """Move a rest segment onto a posed one, starting from the parent's turn to limit twist."""
     turn = hint.to_3x3() if hint is not None else Matrix.Identity(3)
-    start, end = Vector(rest_a), Vector(rest_b)
-    swing = (turn @ (end-start)).rotation_difference(Vector(b)-Vector(a)).to_matrix()
-    return Matrix.Translation(Vector(a)) @ (swing @ turn).to_4x4() @ Matrix.Translation(-start)
+    start, end = vec(rest_a), vec(rest_b)
+    swing = (turn @ (end-start)).rotation_difference(vec(b)-vec(a)).to_matrix()
+    return shifted(a) @ (swing @ turn).to_4x4() @ shifted(-start)
 
 
 def reach(root: Point, goal: Point, upper: float, lower: float, pole: Point) -> tuple[Vector, Vector]:
     """Place a middle joint between root and goal, bending toward the pole direction."""
-    start = Vector(root)
-    line = Vector(goal)-start
+    start = vec(root)
+    line = vec(goal)-start
     span = min(max(line.length, abs(upper-lower)*1.02+1e-6), (upper+lower)*.998)
     ahead = line.normalized()
-    side = Vector(pole)-ahead*Vector(pole).dot(ahead)
+    side = vec(pole)-ahead*vec(pole).dot(ahead)
     side.normalize()
     along = (upper*upper-lower*lower+span*span)/(2*span)
     out = max(0., upper*upper-along*along)**.5
@@ -263,7 +290,7 @@ def reach(root: Point, goal: Point, upper: float, lower: float, pole: Point) -> 
 def pivot(at: Point, *, yaw: float = 0., pitch: float = 0., roll: float = 0., shift: Point = (0, 0, 0)) -> Matrix:
     """Turn about a rest point. Positive pitch lowers the nose, yaw turns left, roll dips the right side."""
     turn = Matrix.Rotation(yaw, 4, "Z") @ Matrix.Rotation(pitch, 4, "Y") @ Matrix.Rotation(roll, 4, "X")
-    return Matrix.Translation(Vector(at)+Vector(shift)) @ turn @ Matrix.Translation(-Vector(at))
+    return shifted(vec(at)+vec(shift)) @ turn @ shifted(-vec(at))
 
 
 class Skin:
@@ -354,7 +381,7 @@ def comb(roots: Roots, flow: Array, length: Array, *, lift: float = .3, stray: f
         for i, leader in enumerate(leaders):
             tree.insert(roots.points[leader], i)
         tree.balance()
-        nearest = leaders[[tree.find(p)[1] for p in roots.points]]
+        nearest = leaders[np.array([tree.find(p)[1] for p in roots.points], dtype=int)]
         offset = strands[nearest]-roots.points[nearest][:, None]
         gathered = roots.points[nearest][:, None]+offset
         strands = strands+(gathered-strands)*(clump*roots.chance[:, 3:4, None]*t*t)
@@ -374,14 +401,11 @@ class Strands:
         data.materials.append(material)
         width = np.broadcast_to(np.asarray(radius, float).reshape(-1, 1), (count, 1))
         fall = 1-(1-taper)*np.linspace(0, 1, steps)**1.5
-        thickness = data.attributes.get("radius") or data.attributes.new("radius", "FLOAT", "POINT")
-        thickness.data.foreach_set("value", (width*fall).astype(np.float32).ravel())
+        store(data, "radius", "FLOAT", "POINT", "value", width*fall)
         if tint is not None:
             rgba = np.concatenate((tint[:, :3], np.ones((count, 1))), 1)
-            data.attributes.new("tint", "FLOAT_COLOR", "CURVE").data.foreach_set("color", rgba.astype(np.float32).ravel())
-        self.object = bpy.data.objects.new(name, data)
-        bpy.context.scene.collection.objects.link(self.object)
-        self.object.parent = parent
+            store(data, "tint", "FLOAT_COLOR", "CURVE", "color", rgba)
+        self.object = link(bpy.data.objects.new(name, data), parent)
         self.move(points)
 
     def move(self, points: Array) -> None:
@@ -501,7 +525,7 @@ def grain(tree: bpy.types.NodeTree, position: Any, scale: float, detail: float =
 
 
 def stretch(tree: bpy.types.NodeTree, position: Any, scale: Point) -> Any:
-    return node(tree, "VectorMath", {0: position, 1: tuple(scale)}, operation="MULTIPLY").outputs[0]
+    return node(tree, "VectorMath", {0: position, 1: vec(scale)[:]}, operation="MULTIPLY").outputs[0]
 
 
 def surface(name: str, **inputs: Any) -> tuple[bpy.types.Material, bpy.types.NodeTree, Any]:
@@ -561,7 +585,7 @@ def eye(name: str, center: Point, radius: float, side: int, *, iris: Point, pupi
     wire(tree, blend(tree, .5, color, fibre, "OVERLAY"), shader, "Base Color")
     shape = ball((0, 0, 0), (radius, radius, radius), sides=32, rings=20)
     made = build(name, shape, [mat], parent=parent, rest=False)
-    made.location = center
+    made.location = vec(center)
     made.rotation_euler = (tilt[1], 0, -side*tilt[0]+(0 if side > 0 else np.pi))
     return made
 
