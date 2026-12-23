@@ -107,6 +107,7 @@ class Aviator:
                     modifier.use_rim_only = True    # the inner face of a sleeve is never seen
                 elif modifier.type == "SUBSURF":
                     modifier.render_levels = min(1, modifier.render_levels)
+                    modifier.use_limit_surface = False      # costs over a gigabyte on each triangle mesh
 
     @staticmethod
     def _trim(shirt: Any) -> None:
