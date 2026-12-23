@@ -16,7 +16,15 @@ import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_fauna import Cow, butterfly, crab
-from cinema_shore import TROPICAL, Sand, Surf, add_haze, distant_sea, sand_material
+from cinema_shore import (
+    TROPICAL,
+    Sand,
+    Surf,
+    add_haze,
+    distant_sea,
+    footprints,
+    sand_material,
+)
 from film_timing import duration
 from mathutils import Matrix, Vector
 from mathutils.bvhtree import BVHTree
@@ -668,15 +676,36 @@ def beach_height(x: Any, y: Any) -> Any:
     return shore + bars + lumps * np.clip((7.5 - y) / 3, 0, 1)
 
 
+def _trodden() -> Callable[[Any, Any], Any]:
+    """The beach round the palm: a trail to the man's seat, another from the water and what is left of older ones. Level where he sits."""
+    rng = np.random.default_rng(4)
+    trails = [footprints([(2.0, -.92), (1.05, -.46), (.50, -.28)], stride=.50, press=.034, seed=3),
+              footprints([(-.45, 2.5), (-.36, 1.3), (-.52, .3), (-.92, -.9)], stride=.60, press=.030, seed=8)]
+    for i in range(16):
+        x, y, way = rng.uniform(-2.3, 2.3), rng.uniform(-1.9, 1.2), rng.uniform(0, 2 * pi)
+        trails.append(footprints([(x, y), (x + 1.3 * cos(way), y + 1.3 * sin(way))], stride=.55, foot=.30, press=.013, seed=20 + i))
+
+    def height(x: Any, y: Any) -> Any:
+        x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
+        away = np.min([np.hypot(x - a, y - b) for a, b in ((0., .05), (.15, -.62), (-.17, -.42))], 0)
+        loose = np.clip((away - .20) / .25, 0, 1) * np.clip((4.5 - y) / 2, 0, 1)
+        hollows = .007 * flora.noise(x * 4.3, y * 4.3, 21) + .006 * flora.noise(x * 10.7, y * 10.7, 22) + .003 * flora.noise(x * 23., y * 23., 23)
+        return beach_height(x, y) + loose * (hollows + sum(trail(x.ravel(), y.ravel()) for trail in trails).reshape(x.shape))
+
+    return height
+
+
 def lagoon() -> Pose:
     """A man wakes under a palm to birdsong and lends a butterfly his finger."""
     seconds = duration("aboeko")
     day = look.sky("trade", azimuth=atan2(-.42, -.68))
-    look.grade(exposure=.25)
+    look.grade(exposure=.35)
     look.lens()
     garden = flora.Garden(seed=12, wind=3.4, heading=2.6)
     # The scanned dry sand dips under the shore's own sand, which takes over where the wash can reach.
-    garden.ground((160, 160), lambda x, y: beach_height(x, y) - .05 * np.clip((y - 6.2) / 1.2, 0, 1) - 3. * (y > 9.), "sand", cells=300, focus=2.6)
+    trodden = _trodden()
+    garden.ground((160, 160), lambda x, y: trodden(x, y) - .05 * np.clip((y - 6.2) / 1.2, 0, 1) - 3. * (y > 9.),
+                  flora.surface("sand", value=.56, saturation=1.1), cells=200, focus=2., core=2.4)
     seat = Vector((0, .0, float(beach_height(0., 0.))))
     trunk = (-.03, .43, float(beach_height(-.03, .43)) - .04)
     garden.palm(trunk, 8.5, lean=1.9, turn=1.25, seed=5)
@@ -689,7 +718,7 @@ def lagoon() -> Pose:
     garden.scatter("fern", [(.75, .85), (-.62, .95), (2.2, 1.0)], size=(.6, .8))
     garden.plant("anthurium", (.95, .55, float(beach_height(.95, .55))), .62, which=1)
     garden.scatter("dune", garden.spread((0, 4.2), (14, 2.6), 46, patchy=.7, clear=[(-1.5, 4., 1.2)]), size=(.6, 1.1))
-    garden.litter((0, .2), (6, 5), leaves=3., shells=1.1, stones=5., clear=[(0, -.5, .55)])
+    garden.litter((0, .2), (6, 5), leaves=3., shells=1.8, stones=9., clear=[(0, -.5, .55)])
     garden.driftwood((-2.3, 2.7, .08), 1.7, turn=.4)
     garden.island((-210, 620, 0), 120, 42, seed=2, palms=60, veil=0)
     garden.island((330, 1350, 0), 300, 120, seed=5, palms=0, veil=0)
@@ -704,7 +733,7 @@ def lagoon() -> Pose:
 
     surf = Surf(depth, (-70, 4, 70, 60), height=.11, period=4.2, heading=-pi / 2 + .12, slope=.085)
     sea = distant_sea(3.4, -1.3, swell=.05, water=TROPICAL, depth=depth, level=LAGOON, effects=[surf], sun=day.sun, columns=560, rows=520)
-    shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.47, .39, .285), wet=(.29, .235, .165)))
+    shore = Sand(shore_sand, surf, sea=sea, level=LAGOON, material=sand_material(dry=(.263, .216, .154), wet=(.185, .149, .103)))
     napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
     worn = wardrobe.dress(napper, ["shirt", "trousers"], colours={"shirt": {"main": "#6fa39d", "second": "#6fa39d"}, "trousers": "#cdbf9f"},
                    fabrics={"shirt": "linen", "trousers": "linen"}, tuck=True)
@@ -717,7 +746,7 @@ def lagoon() -> Pose:
     view = View(41.5, 3.5)
 
     def sand(x: float, y: float) -> float:
-        return float(beach_height(x, y))
+        return float(trodden(x, y))
 
     def act(q: float, offer: float) -> None:
         """The man's own part. `offer` raises the hand that the butterfly lands on."""

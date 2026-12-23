@@ -1216,14 +1216,23 @@ class Garden:
     # -- ground
 
     def ground(self, size: tuple[float, float], height: Height | None = None, surface: str | bpy.types.Material = "meadow", *,
-               center: tuple[float, float] = (0., 0.), cells: int = 240, focus: float = 1.8) -> bpy.types.Object:
-        """Ground whose cells tighten toward the centre. Later plants stand on its height."""
+               center: tuple[float, float] = (0., 0.), cells: int = 240, focus: float = 1.8, core: float = 0.) -> bpy.types.Object:
+        """Ground whose cells tighten toward the centre. Later plants stand on its height.
+
+        core is the half width in metres of a middle with even 16 mm cells, fine enough for footprints. cells then
+        counts only those around it.
+        """
         self.ground_at = height
-        s = np.linspace(-1, 1, cells + 1)
-        s = np.sign(s) * np.abs(s)**focus
-        x, y = np.meshgrid(center[0] + s * size[0] / 2, center[1] + s * size[1] / 2)
+        axes = []
+        for middle, across in zip(center, size, strict=True):
+            s = np.linspace(-1, 1, cells + 1)
+            s = np.sign(s) * np.abs(s)**focus * (across / 2 - core)
+            if core:
+                s = np.concatenate((s[s < 0] - core, np.linspace(-core, core, round(core / .008) + 1), s[s > 0] + core))
+            axes.append(middle + s)
+        x, y = np.meshgrid(*axes)
         points = np.stack((x, y, self._z(x, y)), -1)
-        index = np.arange(points.size // 3).reshape(cells + 1, cells + 1)
+        index = np.arange(points.size // 3).reshape(x.shape)
         quads = np.stack((index[:-1, :-1], index[:-1, 1:], index[1:, 1:], index[1:, :-1]), -1).reshape(-1, 4)
         mesh = bpy.data.meshes.new("ground")
         _fill(mesh, points.reshape(-1, 3), quads.ravel(), np.full(len(quads), 4))
