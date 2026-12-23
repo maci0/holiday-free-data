@@ -230,17 +230,31 @@ def beam(root: Any) -> Any:
     return obj
 
 
+def east_light(power: float) -> bpy.types.Object:
+    """The sky opposite the sunset, still bright blue, on the side of the land that faces the boat.
+
+    The photographed dusk holds little light there, and without it rock and trees turn into a black cut-out.
+    """
+    lamp = bpy.data.lights.new("Eastern sky", "SUN")
+    lamp.energy, lamp.angle, lamp.color = power, radians(70), (.74, .82, 1.)
+    obj = bpy.data.objects.new(lamp.name, lamp)
+    bpy.context.scene.collection.objects.link(obj)
+    # From behind the boat and to the right, so that it rakes the rock and shows its relief.
+    obj.rotation_euler = Vector((.68, -.60, .42)).to_track_quat("Z", "Y").to_euler()
+    return obj
+
+
 def headland(garden: Garden) -> BVHTree:
     """Scanned cliffs along the water, a grassed rise behind them and broken rock at the foot."""
-    parts = [garden.rock("grass_cliff", (-34, 138, -.6), 132, turn=0, sink=.06, value=.8),
-             garden.rock("cliff", (-80, 137, -.8), 46, turn=-.9, sink=.18, value=.75),
-             garden.rock("cliff", (27, 143, -.8), 40, turn=.10, sink=.34, value=.75),
-             garden.rock("crag", (33, 147, -.5), 21, turn=.6, sink=.12, value=.7),
-             garden.rock("crag", (43, 144, -.5), 13, turn=2.1, sink=.16, value=.66)]
+    parts = [garden.rock("grass_cliff", (-34, 138, -.6), 132, turn=0, sink=.06, value=1.2),
+             garden.rock("cliff", (-80, 137, -.8), 46, turn=-.9, sink=.18, value=1.15),
+             garden.rock("cliff", (27, 143, -.8), 40, turn=.10, sink=.34, value=1.15),
+             garden.rock("crag", (33, 147, -.5), 21, turn=.6, sink=.12, value=1.05),
+             garden.rock("crag", (43, 144, -.5), 13, turn=2.1, sink=.16, value=1.)]
     # Broken rock runs out to the right and drops into the sea, so the horizon stays open there.
     for i, (x, y, size) in enumerate(((-66, 128, 9), (-60, 121, 5), (-47, 123, 7), (-38, 120, 4.5), (-22, 121, 6), (-5, 119, 8), (9, 121, 5),
                                       (24, 124, 9), (37, 131, 11), (47, 136, 8), (55, 134, 5), (61, 139, 3.4), (-74, 131, 5), (-53, 117, 3))):
-        parts.append(garden.rock("crag" if i % 3 or i == 6 else "boulder", (x, y, -.4), size, sink=.30, value=.62))
+        parts.append(garden.rock("crag" if i % 3 or i == 6 else "boulder", (x, y, -.4), size, sink=.30, value=.95))
     bpy.context.view_layer.update()
     points: list[Vector] = []
     faces: list[tuple[int, ...]] = []
@@ -320,11 +334,12 @@ def spray(wash: Wash) -> Spray:
 def setup(name: str) -> Callable[[float], None]:
     if name != "headland":
         raise ValueError(name)
-    # The cut lies between sunset (photo .42 at -1.65 stops) and afterglow (1 at -.75), so the light does too.
-    grade(exposure=-1.3)
+    # In the film this shot falls between sunset and afterglow, so its light lies between theirs.
+    grade(exposure=-1.42)
     lens()
     # The sun has just gone, a little left of the picture.
     sky = dusk_sky(-.005, pi / 2 + radians(27), warmth=.7, photo=.7, glow=(3.2, 1.5, .09))
+    east_light(4.4)
     garden = Garden(seed=31, wind=6., heading=.3)
     land = headland(garden)
 
@@ -350,7 +365,7 @@ def setup(name: str) -> Callable[[float], None]:
             continue
         y = edge + chance.uniform(.6, 4.5)
         if chance.random() < .22:
-            garden.rock("crag", (x, y, top(x, y) - .1), chance.uniform(1.4, 4.2), sink=.42, value=.7)
+            garden.rock("crag", (x, y, top(x, y) - .1), chance.uniform(1.4, 4.2), sink=.42, value=1.05)
             continue
         wide = chance.uniform(.5, 1.5)
         garden.bush((x, y, top(x, y) - .35), wide, wide * chance.uniform(.45, .95), flower=None, leaf=chance.choice(("seagrape", "ficus", "ficus")))
