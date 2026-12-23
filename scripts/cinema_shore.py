@@ -16,13 +16,13 @@ from __future__ import annotations
 
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from math import atan2, cos, hypot, log, pi, sin, sqrt, tau
+from math import atan2, cos, hypot, log, pi, sin, sqrt, tan, tau
 from pathlib import Path
 from typing import Any
 
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 ASSETS = Path(__file__).resolve().parents[1] / "art/film-assets/shore"
 G = 9.81
@@ -410,7 +410,7 @@ class Ocean:
     def _table(self, index: int, seconds: float, kind: str) -> Field:
         key = index, round(seconds, 6), kind
         if key not in self._tables:
-            if len(self._tables) > 96:
+            if len(self._tables) > 160:
                 self._tables.clear()
             self._tables[key] = getattr(self.bands[index], kind)(seconds)
         return self._tables[key]
@@ -595,6 +595,16 @@ def set_points(obj: bpy.types.Object, points: Field) -> None:
     obj.data.update()
 
 
+def _placed(obj: bpy.types.Object) -> Matrix:
+    """World matrix from the current transform. A full scene update is not safe inside a frame handler."""
+    if obj.constraints:
+        bpy.context.view_layer.update()
+        return obj.matrix_world.copy()
+    if obj.parent:
+        return _placed(obj.parent) @ obj.matrix_parent_inverse @ obj.matrix_basis
+    return obj.matrix_basis.copy()
+
+
 class Fan:
     """A polar grid laid over the part of a level plane that the camera sees, about a pixel to the cell."""
 
@@ -615,8 +625,7 @@ class Fan:
         # The renderer poses each frame again while the shutter is open. The grid stays put for those, so points
         # move with the water and not with the camera.
         if self._held is None or self._held[0] != frame or (marked is None and abs(seconds - self._held[1]) > .045):
-            bpy.context.view_layer.update()
-            base = level if isinstance(level, (int, float)) else level(camera.matrix_world.translation)
+            base = level if isinstance(level, (int, float)) else level(_placed(camera).translation)
             self._held = frame, seconds, (base, *self._view(camera, base, slack))
         base, eye, first, last, near, pixel = self._held[2]
         above = max(.05, eye.z - base)
@@ -641,8 +650,8 @@ class Fan:
               slack: float) -> tuple[Vector, float, float, float, float]:
         """Camera position, first and last azimuth, nearest visible range and pixel angle."""
         render = bpy.context.scene.render
-        eye = camera.matrix_world.translation.copy()
-        turn = camera.matrix_world.to_3x3()
+        world = _placed(camera)
+        eye, turn = world.translation.copy(), world.to_3x3().normalized()
         width, height = render.resolution_x, render.resolution_y
         sx = 1 / (2 * camera.data.lens / camera.data.sensor_width)
         sy = sx * height / width
@@ -745,7 +754,7 @@ class Sea:
             rx, ry = x - move[:, 0], y - move[:, 1]
         z = self.level + self._offsets(rx, ry, seconds, weights)[:, 2]
         for effect in self.effects:
-            z = z + effect(rx, ry, seconds)[0]
+            z = z + effect(x, y, seconds)[0]
         return z
 
     def _offsets(self, x: Field, y: Field, seconds: float, weights: Sequence[Field | float]) -> Field:
@@ -787,8 +796,10 @@ class Sea:
             grid[:used] = _stretch(_stretch(patch, across, self.fan.columns, 1), down, used, 0)
             foam *= 1 - .8 * smooth(self.reach, 2.2 * self.reach, r)
             air = .5 * foam
+        # Crests carry their water sideways, so effects are asked about the place where each point ends up.
+        there = x + move[:, 0], y + move[:, 1]
         for effect in self.effects:
-            lift, froth, bubbles = effect(x, y, seconds)
+            lift, froth, bubbles = effect(*there, seconds)
             z = z + lift
             foam = np.maximum(foam, froth)
             air = np.maximum(air, bubbles)
@@ -1055,6 +1066,140 @@ class Surf:
         # Sand above the last wave dries from the top down.
         reach = .30 * self.slope * 1.9 * sqrt(G * .34 * self.height) + .5 * (1.9**2 * .34 * self.height) / 2
         return np.maximum(damp, .55 * smooth(1.5 * reach, .8 * reach, high)), shine
+
+
+# ---------------------------------------------------------------- wakes and spray
+
+class Wake:
+    """Trough, foam track and diverging waves behind anything that follows path(seconds) -> (x, y).
+
+    Pass it in a Sea's `effects`. width is the wetted width in metres. A planing board leaves a narrow bright
+    track; spread, the half-angle of the diverging waves in radians, is about .19 for it and .34 for a slow boat.
+    """
+
+    def __init__(self, path: Callable[[float], tuple[float, float]], *, width: float = .45, rise: float = .05,
+                 spread: float = .19, foam: float = 1., life: float = 5., start: float = -1e9, seed: int = 1) -> None:
+        self.path, self.width, self.rise, self.spread = path, width, rise, spread
+        self.foam, self.life, self.start, self.seed = foam, life, start, seed
+
+    def __call__(self, x: Field, y: Field, seconds: float) -> tuple[Field, Field, Field]:
+        lift, foam, air = (np.zeros(len(x), np.float32) for _ in range(3))
+        ages = np.arange(0, self.life + .001, .07)
+        ages = ages[seconds - ages >= self.start]
+        if len(ages) < 2:
+            return lift, foam, air
+        track = np.array([self.path(seconds - float(a)) for a in ages], float)
+        reach = 3 * self.width + np.concatenate(([0], np.cumsum(np.hypot(*np.diff(track, axis=0).T)))) * tan(self.spread)
+        low, high = (track - reach[:, None]).min(0), (track + reach[:, None]).max(0)
+        near = np.nonzero((x > low[0]) & (x < high[0]) & (y > low[1]) & (y < high[1]))[0]
+        if not len(near):
+            return lift, foam, air
+        px, py = x[near], y[near]
+        best, side, age = np.full(len(near), 1e9), np.zeros(len(near)), np.zeros(len(near))
+        for k in range(len(ages) - 1):
+            (ax, ay), (bx, by) = track[k], track[k + 1]
+            dx, dy = bx - ax, by - ay
+            length = max(1e-9, dx * dx + dy * dy)
+            share = np.clip(((px - ax) * dx + (py - ay) * dy) / length, 0, 1)
+            off = np.hypot(px - ax - share * dx, py - ay - share * dy)
+            closer = off < best
+            best = np.where(closer, off, best)
+            side = np.where(closer, np.sign((px - ax) * dy - (py - ay) * dx) * off, side)
+            age = np.where(closer, ages[k] + share * (ages[k + 1] - ages[k]), age)
+        behind = np.interp(age, ages, (reach - 3 * self.width) / tan(self.spread))
+        width = self.width
+        noise = grain(px, py, .8, self.seed % 5)
+        fine = grain(px, py, .16, 2)
+        inside = np.exp(-(best / (.55 * width))**4)
+        fade = np.exp(-age / (.45 * self.life))
+        trough = -1.1 * inside * np.exp(-behind / (3.2 * width)) + .9 * np.exp(-(best / (.5 * width))**2) * np.exp(
+            -((behind - 3.4 * width) / (1.6 * width))**2)
+        arm = .55 * width + behind * tan(self.spread)
+        crest = np.zeros(len(near))
+        for order in range(3):
+            line = arm * (1 - .16 * order) - .45 * width * order
+            crest += (1 - .3 * order) * (np.exp(-((best - line) / (.35 * width + .05 * behind**.6))**2)
+                                         - .5 * np.exp(-((best - line + .5 * width) / (.4 * width + .05 * behind**.6))**2))
+        grow = smooth(0, 2 * width, behind)
+        lift[near] = self.rise * (trough + .8 * crest * grow * fade + .30 * inside * fade * fine)
+        band = width * (.62 + .10 * np.sqrt(behind / width))
+        track_foam = smooth(1.25 * band, .55 * band, best + .16 * width * noise)
+        froth = track_foam * (1.05 * np.exp(-age / 1.5) + .42 * np.exp(-age / (.5 * self.life))) * (1 + .22 * fine)
+        froth = np.maximum(froth, .55 * grow * np.exp(-age / .7) * np.exp(-((best - arm) / (.45 * width))**2))
+        # The hull itself hides the start of the track.
+        foam[near] = np.clip(froth * self.foam, 0, 1) * smooth(self.life, .7 * self.life, age)
+        air[near] = np.clip(.9 * track_foam * np.exp(-age / 2.4), 0, 1)
+        return lift, foam, air
+
+
+def _hash(ids: Field, count: int) -> Field:
+    """Uniform numbers in 0..1 that depend only on the drop, `count` per id."""
+    value = ids.astype(np.uint64)[:, None] * np.uint64(0x9E3779B97F4A7C15) + (
+        np.arange(1, count + 1, dtype=np.uint64) * np.uint64(0xD1B54A32D192ED03))
+    value ^= value >> np.uint64(30)
+    value *= np.uint64(0xBF58476D1CE4E5B9)
+    value ^= value >> np.uint64(27)
+    value *= np.uint64(0x94D049BB133111EB)
+    return (value ^ (value >> np.uint64(31))).astype(np.float64) / 2.**64
+
+
+class Spray:
+    """Drops thrown from a moving source, exact at any time without stepping a simulation.
+
+    source(times, dice) returns start positions and velocities, each N by 3, for drops born at `times`; dice holds
+    six uniform random numbers per drop. rate is drops per second and size the range of radii, both in metres.
+    """
+
+    SHAPE = np.array(((1, 0, 0), (-1, 0, 0), (0, 1, 0), (0, -1, 0), (0, 0, 1), (0, 0, -1)), np.float32)
+    FACES = np.array(((0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)))
+
+    def __init__(self, source: Callable[[Field, Field], tuple[Field, Field]], *, rate: float = 9000.,
+                 life: float = .9, size: tuple[float, float] = (.0012, .006), wind: Sequence[float] = (0, 0, 0),
+                 floor: float = -.3, seed: int = 1, name: str = "Spray") -> None:
+        self.source, self.rate, self.life, self.size = source, rate, life, size
+        self.wind, self.floor, self.seed = np.array(wind, float), floor, seed
+        self.count = int(rate * life)
+        mesh = bpy.data.meshes.new(name)
+        mesh.vertices.add(self.count * 6)
+        faces = (np.arange(self.count)[:, None, None] * 6 + self.FACES[None]).reshape(-1, 3)
+        mesh.loops.add(faces.size)
+        mesh.loops.foreach_set("vertex_index", faces.ravel().astype(np.int32))
+        mesh.polygons.add(len(faces))
+        mesh.polygons.foreach_set("loop_start", np.arange(0, faces.size, 3, dtype=np.int32))
+        mesh.polygons.foreach_set("use_smooth", np.ones(len(faces), bool))
+        mesh.update(calc_edges=True)
+        material, graph, output = new_material(name)
+        shader = graph.node("ShaderNodeBsdfPrincipled")
+        graph.feed(shader, Base_Color=(.86, .90, .92), Roughness=.12, IOR=1.333, Transmission_Weight=.35)
+        graph.link(shader.outputs[0], output.inputs["Surface"])
+        mesh.materials.append(material)
+        self.object = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(self.object)
+        self._held: tuple[int, float] | None = None
+
+    def pose(self, seconds: float) -> None:
+        scene = bpy.context.scene
+        marked = scene.get("film_frame")
+        frame = scene.frame_current if marked is None else int(marked)
+        if self._held is None or self._held[0] != frame or (marked is None and abs(seconds - self._held[1]) > .045):
+            self._held = frame, seconds
+        # Drops keep their place in the mesh, and the set of living drops holds while the shutter is open.
+        newest = int(np.floor(self._held[1] * self.rate))
+        ids = np.arange(newest - self.count + 1, newest + 1)
+        ids = ids[np.argsort(ids % self.count)]
+        born = ids / self.rate
+        age = (seconds - born)[:, None]
+        dice = _hash(ids + 2**40 + self.seed * 7919, 8)
+        start, speed = self.source(born, dice[:, :6])
+        # Most drops are fine and stop quickly in the air; a few heavy ones fly on.
+        size = self.size[0] + (self.size[1] - self.size[0]) * dice[:, 6]**5
+        drag = np.clip(.011 / size, .8, 7.)[:, None]
+        fall = self.wind + np.array((0, 0, -G)) / drag
+        place = start + (speed - fall) * (1 - np.exp(-drag * age)) / drag + fall * age
+        left = np.clip(1 - age[:, 0] / self.life, 0, 1)
+        radius = size * np.minimum(1, 4 * left) * (place[:, 2] > self.floor) * (self._held[1] > born)
+        points = place[:, None] + self.SHAPE[None] * radius[:, None, None]
+        set_points(self.object, points.reshape(-1, 3))
 
 
 # ---------------------------------------------------------------- sand
