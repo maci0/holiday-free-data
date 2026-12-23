@@ -48,7 +48,8 @@ def _sunset() -> Callable[[float], None]:
                    sun=sky.sun, reach=2600, foam=.5, rows=1200)
     # A sun this low would light only the tips of the crests, because the grid hides the gaps that let it through.
     sea.object.visible_shadow = False
-    bpy.context.scene.view_settings.exposure = -1.65
+    sky.glitter(sea)
+    bpy.context.scene.view_settings.exposure = -1.2
     bpy.context.scene.view_settings.look = "AgX - Very High Contrast"
 
     def pose(q: float) -> None:
