@@ -260,7 +260,8 @@ def tennis() -> Pose:
     look.sky("trade", azimuth=radians(238))
     look.grade(-.05)
     cam: Any = look.camera(38, 8)
-    look.budget(shutter=.4)
+    # A sports camera's fast shutter: at .4 the ball smears to three times its width and fades out.
+    look.budget(shutter=.15)
     place(tennis_court(seed=3))
     garden = Garden(seed=12, wind=3.5, heading=radians(20))
     # The lawn lies below the clay and meets the top of the kerb.
@@ -272,10 +273,11 @@ def tennis() -> Pose:
         garden.hedge([(x, -17.5), (x, 17.5)], height=1.5, width=.9)
     garden.hedge([(-9.6, 19.3), (9.6, 19.3)], height=1.6, width=.9)
     rng = np.random.default_rng(8)
-    for x, start in ((12.6, -13.), (-12.9, -15.)):
-        for k in range(6):
+    for x, start in ((12.6, -13.), (-14.2, -15.)):
+        # The camera ends above the near left corner, so no crown stands there.
+        for k in range(6) if x > 0 else range(3, 6):
             at = (x+rng.uniform(-.5, .9)*np.sign(x), start+5.4*k+rng.uniform(-.9, .9), 0)
-            garden.palm(at, rng.uniform(4.2, 7.2), detail="near" if k < 3 else "far")
+            garden.palm(at, rng.uniform(4.2, 7.2), detail="near" if k < 3 or x < 0 else "far")
     for at, kind, height in (((17.5, 4, 0), "almond", 6.5), ((18.5, -7, 0), "olive", 5.), ((-17, 9, 0), "almond", 6.), ((6, 24, 0), "olive", 5.5), ((-7, 25, 0), "almond", 7.)):
         garden.tree(at, kind, height, detail="far")
     for k in range(9):
@@ -300,8 +302,8 @@ def tennis() -> Pose:
     def pose(q: float) -> None:
         t = RALLY_SECONDS*q
         rise = .9*ease(0, .60, q)+.1*ease(.2, 1.1, q)
-        # A real ball is 33 mm in radius. It grows a little as the camera leaves, so it stays visible.
-        radius = .036+.020*rise
+        # A real ball is 33 mm in radius. It grows as the camera leaves, to stay two pixels wide in the small film.
+        radius = .042+.022*rise
         spot = ball_at(t, radius)
         press = max(max(0., 1-abs(t-b)*45) for b in bounces)
         way = ball_at(min(RALLY_SECONDS, t+.01), radius)-spot
