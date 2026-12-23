@@ -420,8 +420,7 @@ def porch() -> Pose:
     _tuck(reader)
     wardrobe.shoes(reader, "lace", "#4a2a17", socks="#4c5560")
     wardrobe.hair(reader, "side_part", "white", under=.74)
-    for seed in (3, 5, 9):  # pale hair lets the skin through in sunlight unless it is dense
-        wardrobe.beard(reader, "beard", "white", length=.030, seed=seed)
+    wardrobe.beard(reader, "beard", "white", length=.030)
     wardrobe.hat(reader, "cap", "#5f5a4c", tilt=.05)
     book = Book()
     glasses = flora.scan("vintage_binocular", value=1.1)
