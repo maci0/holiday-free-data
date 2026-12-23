@@ -73,9 +73,10 @@ ROCKS: dict[str, tuple[str, str]] = {
     "branch3": ("dry_branches_medium_01", "c"),
 }
 # Tree: asset, leaf hue shift, leaf value.
-TREES: dict[str, tuple[str, float, float]] = {
-    "almond": ("island_tree_01", .5, .9), "olive": ("island_tree_02", .485, .8),
-    "rosewood": ("tree_small_02", .5, 1.), "flametree": ("jacaranda_tree", .5, 1.),
+# Folder, hue shift, brightness and least leaf cluster scale. The rosewood scan is a sapling with half-opened leaves.
+TREES: dict[str, tuple[str, float, float, float]] = {
+    "almond": ("island_tree_01", .5, .9, 0.), "olive": ("island_tree_02", .485, .8, 0.),
+    "rosewood": ("tree_small_02", .5, 1., .46), "flametree": ("jacaranda_tree", .5, 1., 0.),
 }
 
 
@@ -378,8 +379,11 @@ def _tone(paint: _Paint) -> tuple[bpy.types.NodeSocket, ...]:
 
 
 def _blade(name: str, green: Sequence[tuple[float, float, float]], *, dry: tuple[float, float, float] = (.32, .22, .095),
-           rough: float = .42, rib: float = .5, through: float = .36, tips: float = .9) -> bpy.types.Material:
-    """Leaf blades modelled as geometry: green varies by chance, dries with age and toward the tip."""
+           rough: float = .42, rib: float = .5, through: float = .36, tips: float = .9, feather: bool = False) -> bpy.types.Material:
+    """Leaf blades modelled as geometry: green varies by chance, dries with age and toward the tip.
+
+    Feather gives side veins that leave the midrib at an angle, as broad leaves have, instead of the parallel veins of grasses.
+    """
 
     def build() -> bpy.types.Material:
         paint = _Paint(name)
@@ -396,8 +400,11 @@ def _blade(name: str, green: Sequence[tuple[float, float, float]], *, dry: tuple
         center = paint.math("ABSOLUTE", paint.math("SUBTRACT", across, .5))
         line = paint.ramp(center, (.0, (1, 1, 1)), (.10, (0, 0, 0)))
         color = paint.mix(paint.math("MULTIPLY", line, rib), color, (.42, .43, .14, 1))
-        veins = paint.math("SINE", paint.math("MULTIPLY", across, 60.))
-        normal = paint.node("ShaderNodeBump", {"Strength": .22, "Distance": .002, "Height": veins}).outputs[0]
+        if feather:
+            veins = paint.math("SINE", paint.math("SUBTRACT", paint.math("MULTIPLY", along, 52.), paint.math("MULTIPLY", center, 30.)))
+        else:
+            veins = paint.math("SINE", paint.math("MULTIPLY", across, 60.))
+        normal = paint.node("ShaderNodeBump", {"Strength": .12 if feather else .22, "Distance": .002, "Height": veins}).outputs[0]
         shine = paint.math("MULTIPLY_ADD", age, .35, rough)
         return paint.finish(leaf_shader(paint, color, shine, normal, through=through))
 
@@ -963,10 +970,10 @@ def _flower(name: str, rng: np.random.Generator, kind: str) -> bpy.types.Mesh:
 
 # Spray: leaves, leaf length, width share, twig length, droop, greens, share of turning leaves.
 _SPRAYS = {
-    "hibiscus": (9, .085, .72, .24, .55, ((.055, .120, .018), (.080, .165, .024), (.120, .205, .034)), .03),
-    "seagrape": (8, .17, 1.05, .34, .35, ((.095, .150, .030), (.135, .200, .040), (.19, .225, .055)), .06),
-    "ficus": (13, .07, .48, .26, .5, ((.035, .085, .014), (.058, .125, .020), (.095, .175, .030)), .02),
-    "frangipani": (11, .24, .27, .16, .45, ((.065, .125, .024), (.095, .175, .030), (.135, .205, .040)), .04),
+    "hibiscus": (9, .085, .72, .24, .55, ((.055, .120, .018), (.080, .165, .024), (.120, .205, .034)), .010),
+    "seagrape": (8, .17, 1.05, .34, .35, ((.095, .150, .030), (.135, .200, .040), (.19, .225, .055)), .025),
+    "ficus": (13, .07, .48, .26, .5, ((.035, .085, .014), (.058, .125, .020), (.095, .175, .030)), .006),
+    "frangipani": (11, .24, .27, .16, .45, ((.065, .125, .024), (.095, .175, .030), (.135, .205, .040)), .015),
 }
 
 
@@ -974,7 +981,7 @@ def _spray(name: str, rng: np.random.Generator) -> bpy.types.Mesh:
     """A twig of modelled broad leaves growing up +Z from its foot."""
     count, long, wide, twig, droop, greens, turning = _SPRAYS[name]
     sheaf = _Sheaf()
-    blade = _blade(f"{name} leaves", greens, dry=(.40, .10, .025), rough=.36, rib=.8, through=.38, tips=1.15)
+    blade = _blade(f"{name} leaves", greens, dry=(.34, .13, .035), rough=.36, rib=.38, through=.38, tips=1.15, feather=True)
     bark = _plain("twig bark", (.10, .075, .045), (.21, .165, .10), scale=60, rough=.8)
     t = np.linspace(0, 1, 7)
     sweep = rng.normal(0, .10, 2)
@@ -1249,7 +1256,7 @@ class Garden:
     def tree(self, at: Point, kind: str = "almond", height: float = 7., *, turn: float | None = None, detail: str = "near",
              value: float = 1.) -> bpy.types.Object:
         """A scanned broadleaf tree. Leaf clusters are instances that ride on the swaying wood."""
-        folder, hue, shade = TREES[kind]
+        folder, hue, shade, least = TREES[kind]
         rng = self._rng()
         turn = rng.uniform(0, tau) if turn is None else turn
         meshes = stock(folder, hue=hue, value=shade * value, vary=.2)
@@ -1271,6 +1278,7 @@ class Garden:
             matrices[:, :3, :3] *= 1.55
         size = np.linalg.norm(matrices[:, :3, :3], axis=1)
         turned = matrices[:, :3, :3] / size[:, None]
+        size = least + (1 - least) * size
         flipped = np.linalg.det(turned) < 0
         size[flipped, 0] *= -1
         turned[flipped, :, 0] *= -1
@@ -1444,14 +1452,14 @@ class Garden:
             ahead = (end - start) / long
             side = np.array((-ahead[1], ahead[0]))
             face = 2 * height + width
-            n = int(long * face * 210 * dense)
+            n = int(long * face * 250 * dense)
             s, p = rng.uniform(0, long, n), rng.uniform(0, face, n)
             left, top = p < height, (p >= height) & (p < height + width)
             across = np.where(left, -width / 2, np.where(top, p - height - width / 2, width / 2))
             up = np.where(left, p, np.where(top, height, face - p))
             wave = .05 * fractal(s * 1.7, p * 1.7, 3, self.seed + 3)
             out = np.stack((np.where(top, 0, np.sign(across)), np.where(top, 1., 0.)), -1)
-            inset = rng.uniform(-.09, .0, n) + wave
+            inset = np.where(top, rng.uniform(-.16, -.01, n), rng.uniform(-.09, .0, n)) + wave
             across, up = across + out[:, 0] * inset, up + out[:, 1] * inset
             flat = start + ahead * s[:, None] + side * across[:, None]
             points = np.column_stack((flat, self._z(flat[:, 0], flat[:, 1]) + np.maximum(up, .02)))
@@ -1461,7 +1469,7 @@ class Garden:
             box = _Sheaf()
             rows = max(2, int(long / .5))
             along = np.linspace(.04, long - .04, rows)
-            w, h = width / 2 - .11, height - .11
+            w, h = width / 2 - .11, height - .07
             profile = np.array(((-w, 0.), (-w, h), (w, h), (w, 0.)))
             xy = start + ahead * along[:, None, None] + side * profile[None, :, 0, None]
             base = self._z(xy[..., 0], xy[..., 1])

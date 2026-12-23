@@ -30,6 +30,7 @@ import numpy as np
 from mathutils import Matrix, Vector
 
 Array = np.ndarray
+Row = Sequence[float] | Array
 Color = tuple[float, float, float]
 IDENTITY = Matrix.Identity(4)
 
@@ -249,7 +250,7 @@ class Shader:
 
 # Geometry -------------------------------------------------------------------------------------
 
-def spline(x: Array, keys: Sequence[float], values: Sequence[float]) -> Array:
+def spline(x: Array, keys: Row, values: Row) -> Array:
     """Monotone cubic interpolation (Fritsch-Carlson), so hull lines never overshoot."""
     k, v = np.asarray(keys, float), np.asarray(values, float)
     if k[0] > k[-1]:
@@ -270,7 +271,7 @@ def spline(x: Array, keys: Sequence[float], values: Sequence[float]) -> Array:
             + t * t * (3 - 2 * t) * v[i + 1] + t * t * (t - 1) * step[i] * tangent[i + 1])
 
 
-def smooth_path(points: Sequence[Sequence[float]], per_span: int = 8, closed: bool = False) -> Array:
+def smooth_path(points: Sequence[Sequence[float]] | Sequence[Array] | Array, per_span: int = 8, closed: bool = False) -> Array:
     """Centripetal-free Catmull-Rom samples through the points."""
     p = np.asarray(points, float)
     if len(p) < 3:
@@ -369,7 +370,7 @@ class Part:
         ring = np.stack((np.repeat(x[:, None], n, 1), r[:, None] * np.cos(angle), r[:, None] * np.sin(angle)), 2)
         self.grid(mat, ring, wrap=whole, flip=True, matrix=matrix)
 
-    def tube(self, mat: bpy.types.Material, points: Any, radius: float | Sequence[float], n: int = 10, *,
+    def tube(self, mat: bpy.types.Material, points: Any, radius: float | Row, n: int = 10, *,
              closed: bool = False, smooth: int = 0, flat: float = 1., matrix: Matrix | None = None) -> None:
         """Sweep a circle, or an ellipse squeezed by ``flat`` across the path, along the points."""
         p = np.asarray(points, float)
@@ -421,7 +422,7 @@ class Part:
                          np.outer(np.sin(a), np.sin(b))), 2) * np.asarray(radii, float)
         self.grid(mat, ring, wrap=True, matrix=matrix)
 
-    def studs(self, mat: bpy.types.Material, points: Array, normals: Array, radius: float, height: float,
+    def studs(self, mat: bpy.types.Material, points: Any, normals: Any, radius: float, height: float,
               n: int = 8) -> None:
         """Domed rivets or screw heads standing on a surface."""
         p, z = np.asarray(points, float).reshape(-1, 3), np.asarray(normals, float).reshape(-1, 3)
