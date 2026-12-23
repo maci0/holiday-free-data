@@ -507,7 +507,7 @@ def _stretch(values: Field, at: Field, count: int, axis: int) -> Field:
 def _measure(depth: Depth | None, x: Field, y: Field) -> Field | None:
     if depth is None:
         return None
-    return depth(x, y) if callable(depth) else np.full(len(x), float(depth))
+    return np.full(len(x), float(depth)) if isinstance(depth, (int, float)) else depth(x, y)
 
 
 def water_color(water: Water, depth: Field | None, count: int, floor: Field | None = None) -> Field:

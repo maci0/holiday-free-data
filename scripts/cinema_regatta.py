@@ -255,7 +255,7 @@ class Marks:
             radius = (.60 - .30 * h**1.15) * np.clip(1 - (2 * np.clip(h - .93, 0, 1) / .14)**2, .05, 1)**.5
             radius *= np.clip((h + .04) / .10, 0, 1)**.4 * (1 + .025 * np.abs(np.sin(h * pi * 4)))
             for low, high, skin in ((0, 22, orange), (21, 29, white), (28, 40, orange)):
-                part.lathe(skin, np.stack((h[low:high] * 1.85 - .30, radius[low:high]), -1), 56, UPRIGHT)
+                part.lathe(skin, np.stack((h[low:high] * 1.85 - .30, radius[low:high]), -1).tolist(), 56, UPRIGHT)
             for level in (10, 21, 28):
                 a = np.linspace(0, tau, 56, endpoint=False)
                 ring = np.stack((np.cos(a) * radius[level], np.sin(a) * radius[level], 0 * a + h[level] * 1.85 - .30), -1)
@@ -476,7 +476,7 @@ class Airliner:
         up = np.linspace(0, 1, 16)
         fin, _ = foil(up * 2.9, -5.1 - 1.3 * up, -7.3 - .8 * up, .11, camber=0.)
         part.grid(blue, fin[:, :, (0, 2, 1)] + (0, 0, .55), caps=(True, True))
-        tail, _ = foil(np.linspace(-2.8, 2.8, 21), -6.4 - .25 * np.abs(np.linspace(-1, 1, 21)), -7.75, .10, camber=0.)
+        tail, _ = foil(np.linspace(-2.8, 2.8, 21), -6.4 - .25 * np.abs(np.linspace(-1, 1, 21)), np.full(21, -7.75), .10, camber=0.)
         part.grid(white, tail + (0, 0, 3.4), caps=(True, True))
         self.object = part.finish(45)
         # At this size a turning propeller is a faint disc.
