@@ -229,8 +229,8 @@ def leaf_shader(paint: _Paint, color: object, rough: object, normal: object = No
 
 
 def scanned(folder: str, slot: str = "all", *, hue: float = .5, saturation: float = 1., value: float = 1.,
-            vary: float = .12, detail: float = 0.) -> bpy.types.Material:
-    """Material from one asset's maps. Maps with alpha become translucent leaves."""
+            vary: float = .12, detail: float = 0., bleach: float = 0.) -> bpy.types.Material:
+    """Material from one asset's maps. Maps with alpha become translucent leaves. Bleach fades wood to silver."""
 
     def build() -> bpy.types.Material:
         paint = _Paint(f"{folder} {slot}")
@@ -241,6 +241,9 @@ def scanned(folder: str, slot: str = "all", *, hue: float = .5, saturation: floa
         swing = paint.math("MULTIPLY_ADD", lucky, .16 * vary, hue - .08 * vary)
         color = paint.node("ShaderNodeHueSaturation", {"Hue": swing, "Saturation": saturation, "Value": shade,
                                                        "Color": picture.outputs[0]}).outputs[0]
+        if bleach:
+            grey = paint.node("ShaderNodeRGBToBW", {0: picture.outputs[0]}).outputs[0]
+            color = paint.mix(bleach, color, paint.ramp(grey, (.0, (.17, .15, .13)), (.22, (.40, .365, .32)), (.6, (.56, .53, .48))))
         rough: object = .6
         if (base / f"{slot}_r.webp").exists():
             rough = paint.image(base / f"{slot}_r.webp", data=True).outputs[0]
@@ -270,12 +273,12 @@ def scanned(folder: str, slot: str = "all", *, hue: float = .5, saturation: floa
             surface = paint.node("ShaderNodeBsdfPrincipled", inputs).outputs[0]
         return paint.finish(surface)
 
-    return _cached(f"{folder}/{slot}/{hue}/{saturation}/{value}/{vary}/{detail}", build)
+    return _cached(f"{folder}/{slot}/{hue}/{saturation}/{value}/{vary}/{detail}/{bleach}", build)
 
 
 # Surface: texture set, tile in metres, saturation, value, relief.
 SURFACES = {
-    "sandy_soil": ("forrest_sand_01", 2.6, .9, 1.25, 1.), "meadow": ("sparse_grass", 2.2, .85, 1.5, 1.),
+    "sandy_soil": ("forrest_sand_01", 2.6, 1.25, 1.2, 1.), "meadow": ("sparse_grass", 2.2, .85, 1.5, 1.),
     "soil": ("farm_soil", 2.2, .9, 1.3, 1.), "gravel": ("rocky_trail", 2.4, .85, 1.05, 1.),
     "lawn": ("leafy_grass", 2.4, .95, .9, 1.), "upland": ("aerial_rocks_02", 60., .9, .8, 1.),
 }
@@ -330,6 +333,41 @@ def surface(kind: str, *, tile: float = 0., value: float = 1., saturation: float
             "Base Color": color, "Roughness": rough, "Normal": normal, "Specular IOR Level": .3}).outputs[0])
 
     return _cached(f"surface {kind}/{tile}/{value}/{saturation}", build)
+
+
+def textured(folder: str, tile: float, *, hue: float = .5, saturation: float = 1., value: float = 1., relief: float = 1.,
+             grime: float = .35) -> bpy.types.Material:
+    """A surface scan laid along metre UVs, with broad stains. Use it on built parts such as walls and boards."""
+
+    def build() -> bpy.types.Material:
+        paint = _Paint(f"{folder} tiled")
+        at = paint.node("ShaderNodeMapping", {"Vector": paint.node("ShaderNodeTexCoord").outputs["UV"], "Scale": (1 / tile,) * 3}).outputs[0]
+        color = paint.node("ShaderNodeHueSaturation", {"Hue": hue, "Saturation": saturation, "Value": value,
+                                                       "Color": paint.image(ASSETS / folder / "all.webp", at).outputs[0]}).outputs[0]
+        place = paint.node("ShaderNodeTexCoord").outputs["Object"]
+        low, high = 1 - grime, 1 + .3 * grime
+        color = paint.mix(1., color, paint.ramp(paint.noise(.8, 6., place), (.3, (low, low, low * .97)), (.68, (high, high, high))), "MULTIPLY")
+        normal = paint.node("ShaderNodeNormalMap", {
+            "Color": paint.image(ASSETS / folder / "all_n.jpg", at, data=True).outputs[0], "Strength": relief}).outputs[0]
+        rough = paint.image(ASSETS / folder / "all_r.webp", at, data=True).outputs[0]
+        return paint.finish(paint.node("ShaderNodeBsdfPrincipled", {
+            "Base Color": color, "Roughness": rough, "Normal": normal, "Specular IOR Level": .35}).outputs[0])
+
+    return _cached(f"textured {folder}/{tile}/{hue}/{saturation}/{value}/{relief}/{grime}", build)
+
+
+def scan(folder: str, at: Sequence[float] = (0, 0, 0), *, turn: float = 0., size: float = 1., only: tuple[str, ...] = (),
+         parent: bpy.types.Object | None = None, **look: float) -> bpy.types.Object:
+    """A whole scanned prop on an empty at its own origin, for example a potted plant or the rocking chair."""
+    root = bpy.data.objects.new(folder, None)
+    root.location, root.rotation_euler, root.scale, root.parent = at, (0, 0, turn), (size,) * 3, parent
+    scene = bpy.context.scene
+    assert scene is not None
+    scene.collection.objects.link(root)
+    for name, mesh in stock(folder, **({"vary": 0.} | look)).items():
+        if not only or name.startswith(only):
+            _link(f"{folder} {name}", mesh).parent = root
+    return root
 
 
 def _tone(paint: _Paint) -> tuple[bpy.types.NodeSocket, ...]:
@@ -657,7 +695,7 @@ class _Species:
 
 _COCONUT = _Species(27, 4.9, 92, .185, .042, .16, .55, .135,
                     ((.045, .095, .012), (.075, .135, .018), (.105, .165, .026), (.135, .17, .030)))
-_DATE = _Species(64, 3.6, 74, .125, .026, .55, .93, .235, ((.075, .115, .055), (.105, .145, .065), (.13, .155, .06)))
+_DATE = _Species(64, 3.6, 74, .125, .026, .55, .93, .235, ((.070, .115, .030), (.100, .150, .038), (.135, .165, .042)))
 _ARECA = _Species(16, 1.7, 38, .24, .030, .30, .75, .02, ((.085, .165, .018), (.13, .21, .026), (.20, .24, .035)))
 DETAIL = {"aerial": 0, "far": 1, "near": 2}
 SPECIES = {"coconut": _COCONUT, "date": _DATE, "areca": _ARECA}
@@ -925,10 +963,10 @@ def _flower(name: str, rng: np.random.Generator, kind: str) -> bpy.types.Mesh:
 
 # Spray: leaves, leaf length, width share, twig length, droop, greens, share of turning leaves.
 _SPRAYS = {
-    "hibiscus": (9, .085, .72, .24, .55, ((.035, .085, .012), (.055, .125, .016), (.090, .165, .024)), .04),
-    "seagrape": (8, .17, 1.05, .34, .35, ((.055, .095, .020), (.085, .135, .026), (.13, .16, .035)), .14),
-    "ficus": (13, .07, .48, .26, .5, ((.022, .060, .010), (.040, .095, .014), (.075, .145, .022)), .02),
-    "frangipani": (11, .24, .27, .16, .45, ((.045, .095, .016), (.070, .135, .022), (.105, .165, .030)), .05),
+    "hibiscus": (9, .085, .72, .24, .55, ((.055, .120, .018), (.080, .165, .024), (.120, .205, .034)), .03),
+    "seagrape": (8, .17, 1.05, .34, .35, ((.095, .150, .030), (.135, .200, .040), (.19, .225, .055)), .06),
+    "ficus": (13, .07, .48, .26, .5, ((.035, .085, .014), (.058, .125, .020), (.095, .175, .030)), .02),
+    "frangipani": (11, .24, .27, .16, .45, ((.065, .125, .024), (.095, .175, .030), (.135, .205, .040)), .04),
 }
 
 
@@ -936,7 +974,7 @@ def _spray(name: str, rng: np.random.Generator) -> bpy.types.Mesh:
     """A twig of modelled broad leaves growing up +Z from its foot."""
     count, long, wide, twig, droop, greens, turning = _SPRAYS[name]
     sheaf = _Sheaf()
-    blade = _blade(f"{name} leaves", greens, dry=(.40, .10, .025), rough=.36, rib=.8, through=.30, tips=1.05)
+    blade = _blade(f"{name} leaves", greens, dry=(.40, .10, .025), rough=.36, rib=.8, through=.38, tips=1.15)
     bark = _plain("twig bark", (.10, .075, .045), (.21, .165, .10), scale=60, rough=.8)
     t = np.linspace(0, 1, 7)
     sweep = rng.normal(0, .10, 2)
@@ -1046,9 +1084,9 @@ def _litter_leaf(rng: np.random.Generator) -> bpy.types.Mesh:
     """A fallen leaf, dry and curled."""
     sheaf = _Sheaf()
     v, w = np.linspace(0, 1, 11), np.linspace(-1, 1, 7)
-    long, wide, curl = rng.uniform(.10, .17), rng.uniform(.35, .6), rng.uniform(.6, 1.9)
+    long, wide, curl = rng.uniform(.10, .17), rng.uniform(.42, .66), rng.uniform(.2, .8)
     half = long * wide / 2 * np.sin(pi * np.clip(v * .96 + .02, 0, 1)**.8)
-    arch = np.sin(pi * v) * long * rng.uniform(.04, .16)
+    arch = np.sin(pi * v) * long * rng.uniform(.02, .09)
     x, y = half[:, None] * np.cos(curl * w[None] * .5) * w[None], (v - .5)[:, None] * long
     z = arch[:, None] + half[:, None] * curl * .42 * w[None]**2 + .004 * np.sin(5 * w[None] + 9 * v[:, None] + rng.uniform(0, 6))
     x, y, z = np.broadcast_arrays(x, y, z)
@@ -1100,6 +1138,11 @@ class Garden:
         x, y = np.broadcast_arrays(np.asarray(x, float), np.asarray(y, float))
         return np.zeros(x.shape) if self.ground_at is None else np.asarray(self.ground_at(x, y), float)
 
+    def _stand(self, points: ArrayLike) -> Array:
+        """Rows of x, y stand on the ground. Rows of x, y, z stay where they are."""
+        points = np.atleast_2d(np.asarray(points, float))
+        return points if points.shape[1] == 3 else np.column_stack((points, self._z(points[:, 0], points[:, 1])))
+
     def normal(self, x: ArrayLike, y: ArrayLike) -> Array:
         x, y, e = np.asarray(x, float), np.asarray(y, float), .05
         dx, dy = (self._z(x + e, y) - self._z(x - e, y)) / (2 * e), (self._z(x, y + e) - self._z(x, y - e)) / (2 * e)
@@ -1141,7 +1184,7 @@ class Garden:
     def palms(self, points: ArrayLike, height: tuple[float, float] = (7., 11.), *, species: str = "coconut",
               detail: str = "far", variants: int = 4) -> bpy.types.Object:
         """A grove that shares a few moving palms between all points."""
-        points, rng = np.asarray(points, float).reshape(-1, 3), self._rng()
+        points, rng = self._stand(points), self._rng()
         key = f"{species} {detail} {variants} {height}"
         if key not in self._groves:
             made = []
@@ -1235,9 +1278,7 @@ class Garden:
 
         Follow is how far they tilt with the slope: 0 stays vertical, 1 stands on the surface normal.
         """
-        points, rng = np.atleast_2d(np.asarray(points, float)), self._rng()
-        if points.shape[1] == 2:
-            points = np.column_stack((points, self._z(points[:, 0], points[:, 1])))
+        points, rng = self._stand(points), self._rng()
         name = kind if isinstance(kind, str) else "scatter"
         if not isinstance(kind, str):
             protos = list(kind)
@@ -1409,7 +1450,7 @@ class Garden:
     def driftwood(self, at: Point, length: float = 2., *, turn: float | None = None, kind: str = "trunk") -> bpy.types.Object:
         """A sun-bleached trunk or branch lying on the ground."""
         folder, part = ROCKS[kind]
-        meshes = stock(folder, saturation=.35, value=1.7, vary=.05)
+        meshes = stock(folder, saturation=.7, value=1.2, vary=.05, bleach=.82)
         mesh = meshes[part] if part else max(meshes.values(), key=lambda m: len(m.vertices))
         low, high = _span(mesh)
         scale = length / float((high - low).max())
