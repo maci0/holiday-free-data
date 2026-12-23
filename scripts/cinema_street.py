@@ -4,7 +4,7 @@ Scenes run along +Y in metres. Each builder returns pose(q); times inside are in
 """
 
 from collections.abc import Callable, Sequence
-from math import cos, exp, pi, radians, sin, tau
+from math import atan2, cos, exp, pi, radians, sin, tau
 from typing import Any
 
 import bpy
@@ -37,9 +37,10 @@ def braked(t: float, speed: float, brake: float, halt: float) -> tuple[float, fl
 
 
 def person(name: str, outfit: str | Sequence[str], hair: tuple[str, str], colours: dict[str, str] | None = None, *,
-           cheap: bool = False, **looks: Any) -> people.Person:
-    """One of the cast, dressed and with hair. cheap suits anyone under about 150 pixels tall."""
+           shoes: tuple[str, str] = ("lace", "#4a2f1d"), cheap: bool = False, **looks: Any) -> people.Person:
+    """One of the cast, dressed, shod and with hair. cheap suits anyone under about 150 pixels tall."""
     who = people.person(name, detail=1 if cheap else 2, **looks)
+    wardrobe.shoes(who, *shoes)
     wardrobe.dress(who, outfit, colours=dict(colours or {}), cheap=cheap)
     wardrobe.hair(who, *hair, cheap=cheap)
     return who
@@ -52,7 +53,7 @@ def local(at: Vector, heading: float) -> Callable[[float, float, float], Vector]
 
 
 def placed(obj: bpy.types.Object) -> Matrix:
-    """World matrix from the parents' settings, since a pose must not ask Blender to evaluate the scene."""
+    """World matrix from the parents' settings, which is quicker than evaluating the whole scene."""
     own = obj.matrix_parent_inverse @ obj.matrix_basis
     return placed(obj.parent) @ own if obj.parent else own
 
@@ -129,7 +130,8 @@ def arrival() -> Pose:
     car = convertible((.60, .53, .40), (.10, .030, .022))
     host = person("bruno", ("shirt", "waistcoat", "trousers"), ("side_part", "grey"), eyes="blue", brow="soft")
     wardrobe.beard(host, "moustache", "grey")
-    walker = person("yuki", "blouse_slacks", ("bob", "dark"), cheap=True)
+    wardrobe.glasses(host, "round")
+    walker = person("yuki", "blouse_slacks", ("bob", "dark"), shoes=("flats", "#3a2418"), cheap=True)
     cam = camera(24, fstop=5.6)
     halt, facing = 18.0, people.facing(2.56 - host_at.x, 18.0 - host_at.y)
     near = local(host_at, facing)
@@ -140,12 +142,13 @@ def arrival() -> Pose:
         gone, speed = braked(t, 5.2, 4.5, 8.3)
         x, y = 1.65 + .55 * ease(t, 4.2, 7.9), halt + gone - total + .455
         slowing = sin(pi * min(1., max(0., (t - 4.5) / 3.8)))
-        car.root.location = (x, y, build.camber(x, 3.2) - .006)
+        level = build.camber(x, 3.2) - .006
+        car.root.location = (x, y, level)
         car.root.rotation_euler = (0, 0, pi / 2)
         car.drive(gone, steer=-.05 * sin(tau * ease(t, 4.2, 7.9)), pitch=.012 * slowing - .004 * sin(9 * max(0., t - 8.3)) * exp(-3 * max(0., t - 8.3)),
                   heave=.002 * sin(t * 7.3) * speed / 5.2)
         turn = ease(t, 7.0, 10.4)
-        seat = Vector((x + .36, y - .455, 1.195 + car.root.location.z))
+        seat = Vector((x + .36, y - .455, 1.195 + level))
         eye = seat + shake(q, seconds, .25 + .75 * speed / 5.2)
         ahead, door = Vector((seat.x + .17, seat.y + 12, 1.62)), Vector((5.4, 22.0, 2.45))
         aim(cam, eye, ahead.lerp(door, turn), focus=ahead.lerp(host_at + Vector((0, 0, 1.4)), turn))
@@ -177,8 +180,8 @@ def arrival() -> Pose:
 def soap_case() -> bpy.types.Object:
     """A painted tin case with raised lettering. Its origin is the middle of the handle grip; X runs along it."""
     green = (.012, .098, .036)
-    build.MAKERS["case"] = lambda: look.paint(green, rough=.24, coat=.45, chips=.75, dust=.55, under=(.30, .29, .27), name="Case enamel")
-    build.MAKERS["case trim"] = lambda: look.paint((.030, .17, .062), rough=.30, coat=.3, chips=1., dust=.5, under=(.32, .30, .28), name="Case trim")
+    build.MAKERS["case"] = lambda: look.paint(green, rough=.24, coat=.45, chips=.40, dust=.55, under=(.30, .29, .27), name="Case enamel")
+    build.MAKERS["case trim"] = lambda: look.paint((.030, .17, .062), rough=.30, coat=.3, chips=.62, dust=.5, under=(.32, .30, .28), name="Case trim")
     build.MAKERS["case letters"] = lambda: look.paint((.80, .72, .46), rough=.33, chips=.45, dust=.3, under=green, name="Case letters")
     build.MAKERS["hide"] = lambda: look.surface("leather", tint=(.07, .032, .016), size=.6)
     s = build.Shape()
@@ -220,6 +223,11 @@ def soap_case() -> bpy.types.Object:
 ROAD = 3.5
 
 
+def knock(t: float) -> float:
+    """A load that keeps swinging for a second after a jolt at t = 0."""
+    return exp(-2.6 * t) * sin(7.5 * t) if t > 0 else 0.
+
+
 def verge(x: np.ndarray, y: np.ndarray) -> np.ndarray:
     """Sand that laps over the edge of the asphalt, rises to low dunes and falls to the sea on the left."""
     x, y = np.asarray(x, float), np.asarray(y, float)
@@ -238,7 +246,7 @@ def soap() -> Pose:
     from cinema_shore import TROPICAL, distant_sea
 
     look.sky("trade", azimuth=radians(238))
-    look.grade(.1)
+    look.grade(.45)
     look.lens()
     seconds = duration("oel")
     build.road(ROAD, -30, 210, walk=.2, kerb=-.25, marks="centre edges")
@@ -259,12 +267,14 @@ def soap() -> Pose:
     for x, y, r in ((7.2, 10.4, .55), (8.6, 14.2, .8), (6.6, 20.5, .6), (-6.9, 13.5, .6), (-6.4, 24., .7), (9.8, 6.8, .7), (-8., 32., .9), (7.4, 33., .9)):
         garden.bush((x, y, float(verge(x, y)) - .05), r, r * 1.05, flower=None, leaf="seagrape")
     garden.litter((ROAD + 2.4, 9), (4.2, 22))
-    garden.jungle((190, 90), (60, 330), depth=120, height=46, beach=0)
+    # Land lies to the left of each line: one ridge closes the end of the road, the other backs the palms.
+    garden.jungle((-70, 246), (100, 205), depth=120, height=44, beach=0, seed=1)
+    garden.jungle((74, 250), (92, -45), depth=120, height=46, beach=0)
     sea = distant_sea(wind=4.5, heading=.4, water=TROPICAL, depth=lambda x, y: np.clip(-1.0 - verge(x, y), 0, 30), level=-1.0)
     man = person("arlo", ("camp", "chinos"), ("side_part", "brown"), {"camp": "#3f8f8a", "chinos": "#b3a279"}, eyes="blue")
     case = soap_case()
     cam = camera(25, fstop=4)
-    leave, arrive = 9.15, 14.9
+    leave, arrive = 9.15, 14.75
 
     def path(d: float) -> tuple[float, float, float, float]:
         x = 5.05 - d
@@ -272,22 +282,29 @@ def soap() -> Pose:
         ground = max(float(verge(x, y)), build.camber(x, ROAD) if abs(x) < ROAD else -1.)
         return x, y, ground, people.facing(-1, .5 * pi / 9.9 * cos(pi * d / 9.9))
 
+    start = people.stance(path(0.)[:3], path(0.)[3])
+    plan = people.march(path, leave, 9.9, seconds=arrive - leave, first="R")
+
     def pose(q: float) -> None:
         t = q * seconds
-        stroll = ease(t, leave, arrive) * .35 + .65 * min(1., max(0., (t - leave) / (arrive - leave)))
-        x, y, ground, heading = path(9.9 * stroll)
+        d = 9.9 * min(1., max(0., (t - leave) / (arrive - leave)))
+        x, y = path(d)[:2]
         man.reset()
-        man.walk(9.9 * stroll, path, arms=.7, start=.06)
-        swing = .05 * sin(tau * t * .95) * min(1., stroll * 8) * (stroll < 1)
-        grip = local(Vector((x, y, ground)), heading)(.27, .02 + swing, .80)
-        along = Vector((sin(heading), -cos(heading), 0))
-        man.grip("L", grip, along, .0145, palm=local(Vector(), heading)(-1, 0, 0), elbow=local(Vector((x, y, ground)), heading)(.45, -.4, 1.1))
-        case.location = grip
-        case.rotation_euler = (.03 * sin(t * 1.3), 1.2 * swing, heading - pi / 2)
-        man.look(Vector((-20, 9, 1.4)).lerp(Vector((1.2, -9, 1.5)), ease(t, .8, 2.) - ease(t, 8.2, 9.2) + ease(t, 14.6, 15.8)), head=.6)
+        man.steps(t, plan, start)
+        # He hefts the case as the camera closes in, and it swings on when he stops. Both knock the latches.
+        heft = ease(t, 3.55, 3.9) - ease(t, 3.9, 4.25)
+        man.carry("L", radius=.0145, bend=.06 + .30 * heft)
+        man.shrug(.35 * heft, "L")
+        man.look(Vector((-20, 9, 1.4)).lerp(Vector((1.2, -9, 1.5)), ease(t, .8, 2.) - ease(t, 8.2, 9.2) + ease(t, 16.0, 17.0)), head=.6)
         man.face(smile=.35, blink=people.blinks(t, seed=6), squint=.2)
         man.breathe(t)
         man.update()
+        hold = man.held("L", .0145)
+        grip, along = hold.translation, hold.col[1]
+        stride = .045 * sin(tau * t / .98) * (ease(t, leave, leave + .6) - ease(t, arrive - .5, arrive))
+        case.location = grip
+        # It hangs plumb from the fist and only turns with the handle.
+        case.rotation_euler = (.02 * sin(t * 1.3), stride + .05 * knock(t - 3.9) + .09 * knock(t - arrive), atan2(-along.y, -along.x))
         near = ease(t, 1.3, 5.6) * (1 - ease(t, 7.9, 12.0))
         track = ease(t, 9.6, 17.6)
         wide = Vector((-.39 + .85 * track, -7.4 + 3.2 * track, 1.55 + .15 * track))
@@ -345,8 +362,10 @@ def drive() -> Pose:
     garden.jungle((-95, -90), (-95, 300), depth=130, height=52, beach=0)
     car, escort = convertible((.29, .50, .52), (.76, .70, .57), (.27, .085, .030)), saloon()
     driver = person("dario", ("camp", "chinos"), ("side_part", "dark"), {"camp": "#dcd6c6", "chinos": "#8d7a5a"})
-    strollers = [person("emeka", "holiday", ("crew", "black"), {"camp": "#c9a24a"}, cheap=True), person("ines", "blouse_skirt", ("bun", "brown"), cheap=True)]
-    guest = person("sofia", "sundress", ("tied", "dark"), {"dress": "#b8402c"}, eyes="brown")
+    strollers = [person("emeka", "holiday", ("crew", "black"), {"camp": "#c9a24a"}, cheap=True), person("ines", "blouse_skirt", ("bun", "brown"), shoes=("flats", "#7a5a3c"), cheap=True)]
+    wardrobe.glasses(driver, "aviator")
+    guest = person("sofia", "sundress", ("tied", "dark"), {"dress": "#b8402c"}, shoes=("flats", "#d8cbb0"), eyes="brown")
+    wardrobe.glasses(guest, "sun")
     cam = camera(28, fstop=4)
 
     def pose(q: float) -> None:
@@ -370,7 +389,7 @@ def drive() -> Pose:
         greet = ease(t, 5.4, 6.2) - ease(t, 7.5, 8.4)
         hip = placed(car.points["passenger"]).translation
         beside = local(hip, north)
-        guest.arm("R", beside(-.52 + .09 * sin(tau * 1.5 * t), .22, .86), palm=(1, .4, 0), fingers=(.15, .1, 1), elbow=beside(-.7, .1, .2), blend=greet)
+        guest.arm("R", beside(-.62 + .09 * sin(tau * 1.5 * t), .26, .84), palm=(1, .4, 0), fingers=(.15, .1, 1), elbow=beside(-.7, .1, .2), blend=greet)
         guest.hand("R", "open", greet, spread=.3)
         guest.update()
         for who, side, start, pace in zip(strollers, (0., .75), (72.0, 71.6), (1.28, 1.28), strict=True):
