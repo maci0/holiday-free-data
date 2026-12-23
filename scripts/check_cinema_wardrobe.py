@@ -256,6 +256,22 @@ def jacket_front() -> None:
         assert out < 20, f"{out} points of the trousers show through the jacket at {phase} of the stride"
 
 
+def sleeves_on_arms() -> None:
+    """Folds baked for one pose must not end up in another: whatever the arms do, a sleeve stays round its arm."""
+    for name in ("shirt", "shirt_tie", "rolled", "jacket"):
+        person = people.person("arlo")
+        worn = wardrobe.dress(person, [name, "trousers"])[name]
+        for kind, wrist in {"ear": (-.20, .02, 1.66), "side": (-.72, -.05, 1.42), "ahead": (-.16, -.55, 1.34), "up": (-.32, -.12, 2.05)}.items():
+            person.reset()
+            person.stand((0, 0, 0))
+            person.hang("L")
+            person.arm("R", wrist=wrist)
+            person.update()
+            skin = BVHTree.FromPolygons(_posed(person.body)[:13380].tolist(), wardrobe._faces()[0].tolist())
+            away = max(skin.find_nearest(Vector(point))[3] for point in _posed(worn.obj)[:len(worn.sleeve)][worn.sleeve])
+            assert away < .08, f"the sleeve of a {name} hangs {away * 100:.0f} cm off the arm ({kind})"
+
+
 def suit_front() -> None:
     """The shirt stays under a jacket's shoulder when an arm rises, and the tie knot fills the gap between the collar points."""
     person = people.person("hugo")
@@ -345,6 +361,7 @@ def main() -> None:
     tuck_and_hem()
     layers()
     jacket_front()
+    sleeves_on_arms()
     suit_front()
     cheap_layers()
     skirt_seated()
