@@ -66,6 +66,8 @@ def telescope(name: str) -> Callable[[float], None]:
         elif name == "eclipse":
             frame(2.95 + .10 * q, 0, 0)
             sun.set("Moon", (2.12 - 2.035 * q, 0, .34 - .335 * q))
+            # Open the exposure as the crescent thins, or the last seconds before totality look dull.
+            sun.set("Disc_Gain", 1 + .55 * smoothstep((q - .7) / .3))
         else:
             totality(q)
 

@@ -178,7 +178,7 @@ shader eclipse(
             if (r >= 1)
                 level = 0.46 * exp(-pow(max(skirt, 0), 1.6));
             level += 0.62 * prominence(turn, r - 1, Age) * smoothstep(0.9995, 1.0015, r);
-            light += Alpha * Disc_Gain * develop(max(level, 0));
+            light += Alpha * develop(Disc_Gain * max(level, 0));
             /* Scattered light inside the telescope. */
             light += Alpha * Disc_Gain * color(.010, .0026, .0005) * exp(-max(r - 1, 0) * 5);
         }
