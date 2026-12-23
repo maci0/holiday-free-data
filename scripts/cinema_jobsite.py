@@ -250,10 +250,10 @@ def yard() -> Garden:
     garden.palms([(-19, 34), (-12, 41), (-25, 48), (3, 52), (24, 45), (31, 60), (14, 66)], (7, 11))
     for x, y, r in ((-8.5, 7.5, .9), (-5.1, 6.4, .6), (4.9, 7.8, .7), (8.1, 9.4, 1.1), (1.9, 10.5, .8)):
         garden.bush((x, y, 0), r, flower=None, leaf="seagrape")
-    garden.jungle((-120, 104), (120, 112), depth=46, height=7, beach=1, density=.8, palms=14, seed=6)
+    garden.jungle((-190, 188), (190, 200), depth=50, height=6, beach=1, density=.6, palms=22, seed=6)
     for mat in list(bpy.data.materials):
         if mat.name.startswith(("distant land", "forest")):
-            add_haze(mat, 5000.)
+            add_haze(mat, 1800.)
     garden.scatter("weed", garden.spread((0, 3.2), (12, 1.0), 26, patchy=.6), size=(.7, 1.3))
     return garden
 
@@ -465,7 +465,7 @@ def saufbier() -> Callable[[float], None]:
     # The bright cloud around the sun widens it, which softens the edge of the helmets' shade on the brow.
     if day.lamp:
         day.lamp.data.angle = radians(2.4)
-    grade(exposure=-.10)
+    grade(exposure=.25)
     lens()
     budget(samples=96)
     cam = camera(36, 4.)
