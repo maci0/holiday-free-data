@@ -86,10 +86,11 @@ def _normals(grid: Field) -> Field:
     return normal / np.maximum(1e-9, np.linalg.norm(normal, axis=-1, keepdims=True))
 
 
-def tuff(name: str = "Weathered tuff", tone: kit.RGB = (1., 1., 1.), *, soil: bool = True) -> Any:
+def tuff(name: str = "Weathered tuff", tone: kit.RGB = (1., 1., 1.), *, soil: bool = True, lichen: float = 1.) -> Any:
     """Lapilli tuff in object space: grey-brown ash with dark clasts, bedding, rain streaks and lichen.
 
     `tone` multiplies the stone, below 1 for lava. `soil` darkens the lowest metre of a figure that stands at z = 0.
+    `lichen` below 1 gives smaller, thinner crusts that keep to the tops.
     """
     if found := bpy.data.materials.get(name):
         return found
@@ -121,9 +122,9 @@ def tuff(name: str = "Weathered tuff", tone: kit.RGB = (1., 1., 1.), *, soil: bo
     ash = s.mix(1., ash, tone, "MULTIPLY")
     # Lichen likes the weather side and the tops: pale crusts and a few ochre rosettes.
     up = s.add("SeparateXYZ", out="Z", Vector=s.add("NewGeometry", out="Normal"))
-    crust = s.math("ADD", s.noise(2.6, 8., place, .7), s.math("MULTIPLY", up, .10))
-    ragged = s.span(crust, .585, .625)
-    ash = s.mix(s.math("MULTIPLY", ragged, .78), ash, s.mix(s.noise(23., 5., place), (.33, .34, .27), (.52, .52, .44)))
+    crust = s.math("ADD", s.noise(2.6 / lichen, 8., place, .7), s.math("MULTIPLY", up, .10 / lichen))
+    ragged = s.span(crust, .545 + .04 / lichen, .585 + .04 / lichen)
+    ash = s.mix(s.math("MULTIPLY", ragged, .78 * lichen ** .7), ash, s.mix(s.noise(23., 5., place), (.33, .34, .27), (.52, .52, .44)))
     ochre = s.span(s.noise(5.2, 6., place, .68), .665, .69)
     ash = s.mix(s.math("MULTIPLY", ochre, .7), ash, (.42, .215, .035))
     # Splash and soil at the foot.

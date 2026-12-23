@@ -1206,8 +1206,8 @@ def corridor(length: float = 9., *, width: float = 1.9, height: float = 2.75,
              parent: Any = None) -> Corridor:
     """A hotel corridor along +X. The door wall stands on y = 0 and the camera side is y = -width.
 
-    `doors` holds (x, number). `lamps` defaults to a sconce midway between doors. Leave `near_wall` off to look
-    in from the camera side: a warm bounce card replaces it. The far end carries a curtained window.
+    `doors` holds (x, number). `lamps` defaults to a sconce midway between doors, except where a picture hangs.
+    Leave `near_wall` off to look in from the camera side: a warm bounce card replaces it. The far end carries a curtained window.
     """
     cover = cover or wallpaper()
     result = Corridor(empty("Corridor", parent=parent))
@@ -1244,6 +1244,7 @@ def corridor(length: float = 9., *, width: float = 1.9, height: float = 2.75,
         xs = [x for x, _ in doors]
         lamps = [(a + b) / 2 for a, b in pairwise(xs)] or [length / 2]
         lamps = [max(.5, xs[0] - 1.35), *lamps] if xs else lamps
+        lamps = [x for x in lamps if all(abs(x - spot) > .7 for spot in pictures)]
     result.lamps = [sconce((x, 0, 1.78), parent=root) for x in lamps]
     for i, x in enumerate(pictures):
         name = ("fancy_picture_frame_01", "hanging_picture_frame_03", "fancy_picture_frame_02")[i % 3]

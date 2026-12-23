@@ -89,6 +89,11 @@ class Steps:
         at.z = self.ground(at.x, at.y)
         return at, between(self.start.heading, self.end.heading, progress)
 
+    def where(self, t: float) -> Mark:
+        """Where the person stands at time t, for the gaze of someone who is posed first."""
+        at, heading = self._spot(self._progress(t))
+        return Mark(at.x, at.y, at.z, heading)
+
     def pose(self, t: float, shift: float = 0., arms: float = 1.) -> Mark:
         """Stand or step at time t. `shift` moves the weight to the own left once both feet are down."""
         p = self._progress(t)
@@ -139,6 +144,36 @@ def drift(t: float, seed: float) -> float:
     return .55 * sin(t * .47 + seed * 1.9) + .22 * sin(t * 1.13 + seed * 4.1)
 
 
+# How far each person's lowest fingertip hangs under the wrist of a resting hand, measured by `fit_hands`.
+_DROP: dict[tuple[str, str], float] = {}
+SKIN = .003
+
+
+def _lay(who: Any, side: str, wrist: Vector, palm: Vector, fingers: Vector, elbow: Vector | None, blend: float) -> None:
+    way = Vector((fingers.x, fingers.y, 0)).normalized()
+    who.arm(side, wrist, palm=palm, fingers=way + Vector((0, 0, -.10)), elbow=elbow, blend=blend)
+    who.hand(side, "flat", blend)
+    who.hand(side, "relaxed", .18 * blend)
+
+
+def fit_hands(who: Any) -> None:
+    """Measure the resting hands of a person. Call it in setup, before `rest_hand` is used in pose()."""
+    spot = Mark(0, 0)
+    who.reset()
+    who.stand()
+    for side, sign in (("L", 1), ("R", -1)):
+        _lay(who, side, spot(sign * .2, .35, 1.05), Vector((0, 0, -1)), spot.way(-sign * .4, 1, 0), spot(sign * .6, 0, .9), 1.)
+    who.update()
+    for side in "LR":
+        tips = (who.matrix(f"finger{k}-3.{side}") @ who.tail[f"finger{k}-3.{side}"] for k in range(1, 6))
+        _DROP[who.name, side] = who.point(f"wrist.{side}").z - min(tip.z for tip in tips)
+
+
+def rest_hand(who: Any, side: str, spot: Vector, top: float, palm: Vector, fingers: Vector, *, elbow: Vector | None = None, blend: float = 1.) -> None:
+    """Lay a hand on a level surface at height `top` with the fingertips touching it."""
+    _lay(who, side, Vector((spot.x, spot.y, top + _DROP[who.name, side] + SKIN)), palm, fingers, elbow, blend)
+
+
 def clap(who: Any, spot: Mark, t: float, amount: float, *, rate: float = 3.4, phase: float = 0., up: float = .70, ahead: float = .30,
          wide: float = .17, tall: float | None = None) -> None:
     """Applause. The palms meet when t * rate + phase is whole; `up` is the height of the hands as a share of stature."""
@@ -152,29 +187,7 @@ def clap(who: Any, spot: Mark, t: float, amount: float, *, rate: float = 3.4, ph
         fingers = spot.way(-sign * .16, .56 if side == "L" else .44, .80).normalized()
         palm = spot.way(-sign, .10, -.06 * sign).normalized()
         contact = spot(-.015, ahead, height)
-        wrist = contact - fingers * .082 - palm * (.031 + gap * share) - spot.way(0, 0, 1) * gap * .22 * share
+        wrist = contact - fingers * .082 - palm * (.012 + gap * share) - spot.way(0, 0, 1) * gap * .22 * share
         who.arm(side, wrist, palm=palm, fingers=fingers, elbow=spot(sign * .46, .06, height - .34), blend=amount)
         who.hand(side, "flat", amount * .85)
     who.neck(bend=.012 * amount * sin(2 * pi * beat))
-
-
-def dress(who: Any, shirt: tuple[float, float, float], trousers: tuple[float, float, float], shoes: tuple[float, float, float] = (.05, .035, .025)) -> None:
-    """Paint clothes on a body so that staging reads before the wardrobe is ready. Not for finished frames."""
-    import cinema_interiors as kit
-    import numpy as np
-
-    mesh = who.body.data
-    first = len(mesh.materials)
-    for k, color in enumerate((shirt, trousers, shoes)):
-        mesh.materials.append(kit.lacquer(color, rough=.9, name=f"Stand-in {k} {color}"))
-    points = np.empty(len(mesh.vertices) * 3, np.float32)
-    mesh.vertices.foreach_get("co", points)
-    points = points.reshape(-1, 3) / who.height
-    for face in mesh.polygons:
-        x, _, z = np.mean(points[list(face.vertices)], axis=0)
-        if z < .045:
-            face.material_index = first + 2
-        elif z < .55 and abs(x) < .16:
-            face.material_index = first + 1
-        elif z < .825 and abs(x) < .235 and not (z > .80 and abs(x) < .045):
-            face.material_index = first

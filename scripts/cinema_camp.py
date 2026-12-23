@@ -149,7 +149,7 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
         for seated in (False, True):
             who.reset()
             if seated:
-                who.sit((0, 0, .115), 0., floor=0., reach=.58, width=.26, slump=.34)
+                who.sit((0, 0, .115), 0., floor=0., reach=.58, width=.12 if outfit in ("blouse_skirt", "sundress") else .26, slump=.34)
                 for side, sign in (("L", 1), ("R", -1)):
                     who.arm(side, (sign*.15, -.44, .47), palm=(0, 0, -1), fingers=(-sign*.5, -.8, -.2), elbow=(sign*.55, -.05, .45))
             else:
