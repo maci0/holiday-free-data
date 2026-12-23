@@ -25,66 +25,68 @@ VERTICES, BODY = 19158, 13380
 OUT = Path(__file__).resolve().parents[1] / "art/film-assets/people"
 
 # Macro values follow the source scales: age .5 is 25 years and 1 is 90, so nobody here is under 25.
-# `tall` is standing height in metres and `hair` the linear brow colour. `race` mixes the three source head families. `detail` lists small targets as folder/name: amount.
+# `tall` is standing height in metres and `hair` the linear brow colour.
+# `tone` scales the skin image, which is lit too brightly, to what real skin reflects at the forehead: luminance .36 to .39
+# for fair people, .33 to .35 for medium and .26 to .29 for tanned ones. `race` mixes the three source head families. `detail` lists small targets as folder/name: amount.
 CAST: dict[str, dict] = {
-    "pilot": {"sex": "m", "eyes": "grey", "hair": (.055, .038, .026), "age": .72, "muscle": .68, "weight": .74, "height": .53, "tall": 1.76, "race": (0, .05, .95), "skin": "tan_man", "detail": {
+    "pilot": {"sex": "m", "eyes": "grey", "hair": (.055, .038, .026), "tone": .73, "age": .72, "muscle": .68, "weight": .74, "height": .53, "tall": 1.76, "race": (0, .05, .95), "skin": "tan_man", "detail": {
         "head/head-square": .35, "nose/nose-hump-incr": .45, "nose/nose-volume-incr": .3, "nose/nose-width3-incr": .35,
         "eyes/eye-bag-incr": .35, "chin/chin-width-incr": .3, "neck/neck-double-incr": .25, "eyebrows/eyebrows-trans-down": .3,
         "ears/ear-scale-incr": .3, "mouth/mouth-scale-horiz-incr": .3, "asym/asym-nose-2-l": .25, "asym/asym-brown-1-r": .3}},
-    "arlo": {"sex": "m", "eyes": "blue", "hair": (.085, .048, .024), "age": .535, "muscle": .68, "weight": .48, "height": .60, "tall": 1.86, "race": (0, .1, .9), "skin": "fair_man", "detail": {
+    "arlo": {"sex": "m", "eyes": "blue", "hair": (.085, .048, .024), "tone": .72, "age": .535, "muscle": .68, "weight": .48, "height": .60, "tall": 1.86, "race": (0, .1, .9), "skin": "fair_man", "detail": {
         "head/head-rectangular": .4, "chin/chin-prominent-incr": .3, "chin/chin-cleft-incr": .3, "nose/nose-width2-decr": .2,
         "cheek/cheek-bones-incr": .4, "eyes/eye-height2-decr": .3, "asym/asym-jaw-1-l": .3, "asym/asym-eye-3-l": .2}},
-    "bruno": {"sex": "m", "eyes": "hazel", "hair": (.060, .034, .018), "age": .63, "muscle": .55, "weight": .86, "height": .50, "tall": 1.77, "race": (0, .05, .95), "skin": "ruddy_man", "detail": {
+    "bruno": {"sex": "m", "eyes": "hazel", "hair": (.060, .034, .018), "tone": .76, "age": .63, "muscle": .55, "weight": .86, "height": .50, "tall": 1.77, "race": (0, .05, .95), "skin": "ruddy_man", "detail": {
         "head/head-round": .5, "head/head-fat-incr": .4, "neck/neck-double-incr": .6, "nose/nose-scale-horiz-incr": .4,
         "nose/nose-point-width-incr": .4, "stomach/stomach-tone-decr": .5, "eyes/eye-bag-incr": .3,
         "mouth/mouth-lowerlip-volume-incr": .3, "asym/asym-cheek-1-l": .3, "asym/asym-ear-2-r": .3}},
-    "dario": {"sex": "m", "eyes": "brown", "hair": (.035, .028, .022), "age": .565, "muscle": .6, "weight": .55, "height": .52, "tall": 1.77, "race": (.12, .28, .6), "skin": "olive_man", "detail": {
+    "dario": {"sex": "m", "eyes": "brown", "hair": (.035, .028, .022), "tone": .71, "age": .565, "muscle": .6, "weight": .55, "height": .52, "tall": 1.77, "race": (.12, .28, .6), "skin": "olive_man", "detail": {
         "head/head-oval": .35, "nose/nose-curve-convex": .35, "nose/nose-scale-vert-incr": .25, "eyebrows/eyebrows-trans-down": .2,
         "mouth/mouth-lowerlip-volume-incr": .3, "chin/chin-triangle": .3, "asym/asym-nose-1-r": .3, "asym/asym-mouth-1-l": .2}},
-    "emeka": {"sex": "m", "eyes": "dark", "hair": (.008, .006, .005), "age": .60, "muscle": .7, "weight": .58, "height": .57, "tall": 1.87, "race": (.92, 0, .08), "skin": "deep_man", "detail": {
+    "emeka": {"sex": "m", "eyes": "dark", "hair": (.008, .006, .005), "tone": 1., "age": .60, "muscle": .7, "weight": .58, "height": .57, "tall": 1.87, "race": (.92, 0, .08), "skin": "deep_man", "detail": {
         "head/head-square": .3, "cheek/cheek-bones-incr": .3, "chin/chin-width-incr": .2, "nose/nose-width3-incr": .2,
         "mouth/mouth-scale-horiz-incr": .2, "eyes/eye-bag-incr": .2, "asym/asym-brown-2-l": .25, "asym/asym-jaw-2-r": .2}},
-    "felix": {"sex": "m", "eyes": "blue", "hair": (.340, .320, .300), "age": .90, "muscle": .42, "weight": .42, "height": .46, "tall": 1.71, "race": (0, .05, .95), "skin": "old_man", "detail": {
+    "felix": {"sex": "m", "eyes": "blue", "hair": (.340, .320, .300), "tone": .69, "age": .90, "muscle": .42, "weight": .42, "height": .46, "tall": 1.71, "race": (0, .05, .95), "skin": "old_man", "detail": {
         "head/head-oval": .3, "nose/nose-hump-incr": .4, "nose/nose-point-down": .3, "ears/ear-scale-incr": .6,
         "ears/ear-lobe-incr": .6, "cheek/cheek-inner-decr": .3, "eyes/eye-bag-incr": .5, "asym/asym-eye-5-l": .3,
         "asym/asym-ear-1-l": .3}},
-    "kenji": {"sex": "m", "eyes": "dark", "hair": (.010, .008, .007), "age": .62, "muscle": .5, "weight": .52, "height": .55, "tall": 1.71, "race": (.02, .93, .05), "skin": "asian_man", "detail": {
+    "kenji": {"sex": "m", "eyes": "dark", "hair": (.010, .008, .007), "tone": .76, "age": .62, "muscle": .5, "weight": .52, "height": .55, "tall": 1.71, "race": (.02, .93, .05), "skin": "asian_man", "detail": {
         "head/head-rectangular": .2, "nose/nose-hump-incr": .2, "chin/chin-width-incr": .2, "eyes/eye-bag-incr": .3,
         "mouth/mouth-scale-horiz-incr": .15, "asym/asym-cheek-2-r": .3, "asym/asym-brown-1-l": .2}},
-    "mara": {"sex": "f", "eyes": "green", "hair": (.055, .030, .016), "age": .545, "muscle": .52, "weight": .49, "height": .56, "tall": 1.73, "race": (.05, .12, .83), "skin": "fair_woman", "cup": .5, "firm": .55,
+    "mara": {"sex": "f", "eyes": "green", "hair": (.055, .030, .016), "tone": .67, "age": .545, "muscle": .52, "weight": .49, "height": .56, "tall": 1.73, "race": (.05, .12, .83), "skin": "fair_woman", "cup": .5, "firm": .55,
                  "detail": {"head/head-oval": .45, "cheek/cheek-bones-incr": .35, "nose/nose-point-up": .2, "nose/nose-width3-decr": .25,
                          "mouth/mouth-lowerlip-volume-incr": .35, "mouth/mouth-upperlip-volume-incr": .25, "mouth/mouth-scale-horiz-incr": .25,
                          "eyes/eye-scale-incr": .12, "asym/asym-eye-3-r": .2, "asym/asym-mouth-2-r": .15}},
-    "ines": {"sex": "f", "eyes": "brown", "hair": (.020, .012, .008), "age": .62, "muscle": .5, "weight": .58, "height": .55, "tall": 1.64, "race": (.1, .25, .65), "skin": "olive_woman", "cup": .55, "firm": .45,
+    "ines": {"sex": "f", "eyes": "brown", "hair": (.020, .012, .008), "tone": .69, "age": .62, "muscle": .5, "weight": .58, "height": .55, "tall": 1.64, "race": (.1, .25, .65), "skin": "olive_woman", "cup": .55, "firm": .45,
                  "detail": {"head/head-diamond": .3, "nose/nose-hump-incr": .3, "nose/nose-scale-vert-incr": .2, "eyes/eye-bag-incr": .25,
                          "mouth/mouth-scale-horiz-incr": .2, "chin/chin-prominent-incr": .2, "asym/asym-nose-3-l": .2, "asym/asym-brown-2-r": .2}},
-    "nadia": {"sex": "f", "eyes": "dark", "hair": (.009, .006, .005), "age": .57, "muscle": .56, "weight": .54, "height": .53, "tall": 1.71, "race": (.85, .05, .1), "skin": "deep_woman", "cup": .52, "firm": .5,
+    "nadia": {"sex": "f", "eyes": "dark", "hair": (.009, .006, .005), "tone": 1., "age": .57, "muscle": .56, "weight": .54, "height": .53, "tall": 1.71, "race": (.85, .05, .1), "skin": "deep_woman", "cup": .52, "firm": .5,
                   "detail": {"head/head-oval": .35, "cheek/cheek-bones-incr": .45, "mouth/mouth-scale-vert-incr": .1, "chin/chin-triangle": .2,
                           "nose/nose-width3-decr": .2, "asym/asym-eye-1-l": .2, "asym/asym-jaw-1-r": .2}},
-    "olga": {"sex": "f", "eyes": "grey", "hair": (.110, .085, .065), "age": .74, "muscle": .45, "weight": .84, "height": .52, "tall": 1.62, "race": (0, .1, .9), "skin": "mature_woman", "cup": .6, "firm": .3,
+    "olga": {"sex": "f", "eyes": "grey", "hair": (.110, .085, .065), "tone": .88, "age": .74, "muscle": .45, "weight": .84, "height": .52, "tall": 1.62, "race": (0, .1, .9), "skin": "mature_woman", "cup": .6, "firm": .3,
                  "detail": {"head/head-round": .45, "neck/neck-double-incr": .5, "nose/nose-volume-incr": .3, "eyes/eye-bag-incr": .35,
                          "mouth/mouth-laugh-lines-in": .3, "asym/asym-cheek-1-r": .3, "asym/asym-mouth-1-r": .2}},
-    "sofia": {"sex": "f", "eyes": "hazel", "hair": (.030, .017, .010), "age": .55, "muscle": .68, "weight": .45, "height": .55, "tall": 1.71, "race": (.2, .1, .7), "skin": "tan_woman", "tint": (.80, .66, .55), "cup": .45, "firm": .6,
+    "sofia": {"sex": "f", "eyes": "hazel", "hair": (.030, .017, .010), "tone": .71, "age": .55, "muscle": .68, "weight": .45, "height": .55, "tall": 1.71, "race": (.2, .1, .7), "skin": "tan_woman", "tint": (.80, .66, .55), "cup": .45, "firm": .6,
                   "detail": {"head/head-triangular": .15, "cheek/cheek-bones-incr": .3, "chin/chin-prominent-incr": .25, "nose/nose-curve-convex": .2,
                           "mouth/mouth-scale-horiz-incr": .3, "asym/asym-nose-4-l": .2, "asym/asym-eye-2-r": .2}},
-    "yuki": {"sex": "f", "eyes": "dark", "hair": (.012, .008, .007), "age": .58, "muscle": .48, "weight": .47, "height": .60, "tall": 1.62, "race": (.02, .93, .05), "skin": "asian_woman", "cup": .45, "firm": .5,
+    "yuki": {"sex": "f", "eyes": "dark", "hair": (.012, .008, .007), "tone": .70, "age": .58, "muscle": .48, "weight": .47, "height": .60, "tall": 1.62, "race": (.02, .93, .05), "skin": "asian_woman", "cup": .45, "firm": .5,
                  "detail": {"head/head-oval": .3, "cheek/cheek-volume-incr": .2, "nose/nose-hump-incr": .15, "mouth/mouth-lowerlip-volume-incr": .2,
                          "asym/asym-brown-1-r": .2, "asym/asym-eye-4-l": .2}},
-    "victor": {"sex": "m", "eyes": "brown", "hair": (.022, .015, .011), "age": .56, "muscle": .97, "weight": .62, "height": .52, "tall": 1.81, "race": (.05, .05, .9), "skin": "olive_man", "ideal": .8,
+    "victor": {"sex": "m", "eyes": "brown", "hair": (.022, .015, .011), "tone": .71, "age": .56, "muscle": .97, "weight": .62, "height": .52, "tall": 1.81, "race": (.05, .05, .9), "skin": "olive_man", "ideal": .8,
                "detail": {"head/head-square": .45, "neck/neck-scale-horiz-incr": .4, "chin/chin-width-incr": .4, "nose/nose-width2-incr": .3,
                           "eyebrows/eyebrows-trans-down": .3, "cheek/cheek-bones-incr": .3, "asym/asym-nose-1-l": .3, "asym/asym-brown-1-l": .2}},
-    "hugo": {"sex": "m", "eyes": "brown", "hair": (.100, .090, .080), "age": .68, "muscle": .48, "weight": .60, "height": .52, "tall": 1.75, "race": (0, .1, .9), "skin": "mild_man", "tint": (.90, 1.20, 1.45), "detail": {
+    "hugo": {"sex": "m", "eyes": "brown", "hair": (.100, .090, .080), "tone": .81, "age": .68, "muscle": .48, "weight": .60, "height": .52, "tall": 1.75, "race": (0, .1, .9), "skin": "mild_man", "tint": (.90, 1.20, 1.45), "detail": {
         "head/head-oval": .3, "nose/nose-scale-vert-incr": .3, "nose/nose-point-width-incr": .25, "eyes/eye-bag-incr": .4,
         "neck/neck-double-incr": .3, "mouth/mouth-scale-horiz-incr": .15, "ears/ear-wing-incr": .3, "chin/chin-prominent-decr": .25,
         "asym/asym-eye-3-l": .25, "asym/asym-mouth-1-r": .2}},
-    "leon": {"sex": "m", "eyes": "green", "hair": (.160, .075, .030), "age": .525, "muscle": .5, "weight": .40, "height": .56, "tall": 1.80, "race": (.05, .1, .85), "skin": "freckled_man", "detail": {
+    "leon": {"sex": "m", "eyes": "green", "hair": (.160, .075, .030), "tone": .72, "age": .525, "muscle": .5, "weight": .40, "height": .56, "tall": 1.80, "race": (.05, .1, .85), "skin": "freckled_man", "detail": {
         "head/head-rectangular": .25, "nose/nose-scale-vert-incr": .3, "nose/nose-hump-incr": .25, "cheek/cheek-volume-decr": .25,
         "chin/chin-triangle": .25, "ears/ear-wing-incr": .25, "mouth/mouth-scale-horiz-incr": .2, "asym/asym-nose-2-r": .25, "asym/asym-ear-3-l": .3}},
-    "carmen": {"sex": "f", "eyes": "brown", "hair": (.030, .018, .012), "age": .68, "muscle": .5, "weight": .60, "height": .53, "tall": 1.66, "race": (.12, .13, .75), "skin": "mature_woman", "cup": .55, "firm": .35,
+    "carmen": {"sex": "f", "eyes": "brown", "hair": (.030, .018, .012), "tone": .74, "age": .68, "muscle": .5, "weight": .60, "height": .53, "tall": 1.66, "race": (.12, .13, .75), "skin": "mature_woman", "cup": .55, "firm": .35,
                "detail": {"head/head-square": .2, "cheek/cheek-bones-incr": .35, "nose/nose-curve-convex": .3, "nose/nose-scale-vert-incr": .15,
                           "eyes/eye-bag-incr": .3, "mouth/mouth-scale-horiz-incr": .25, "mouth/mouth-laugh-lines-in": .2, "chin/chin-width-incr": .2,
                           "asym/asym-brown-2-l": .2, "asym/asym-cheek-2-l": .25}},
-    "ruth": {"sex": "f", "eyes": "hazel", "hair": (.400, .380, .360), "age": .90, "muscle": .4, "weight": .5, "height": .46, "tall": 1.58, "race": (0, .05, .95), "skin": "old_woman", "cup": .5, "firm": .2,
+    "ruth": {"sex": "f", "eyes": "hazel", "hair": (.400, .380, .360), "tone": .79, "age": .90, "muscle": .4, "weight": .5, "height": .46, "tall": 1.58, "race": (0, .05, .95), "skin": "old_woman", "cup": .5, "firm": .2,
                  "detail": {"head/head-oval": .2, "nose/nose-point-down": .3, "ears/ear-lobe-incr": .5, "eyes/eye-bag-incr": .4,
                          "cheek/cheek-inner-decr": .2, "asym/asym-eye-6-l": .3, "asym/asym-mouth-2-l": .2}},
 }
@@ -496,7 +498,7 @@ def main() -> None:
     bones = skeleton(data)
     np.savez_compressed(OUT / "base.npz", allow_pickle=False, **base, **bones, **face_shapes(args.source), **parts, **extra,
                         zones=zones(cast["arlo"].astype(float), bones))
-    info = {name: {"sex": who["sex"], "skin": Path(SKINS[who["skin"]]).name, "tint": who.get("tint", (1, 1, 1)), "eyes": who["eyes"], "hair": who["hair"],
+    info = {name: {"sex": who["sex"], "skin": Path(SKINS[who["skin"]]).name, "tint": who.get("tint", (1, 1, 1)), "tone": who["tone"], "eyes": who["eyes"], "hair": who["hair"],
                    "age": round(float(np.clip((who["age"] - .5) / .42, .1, .95)), 2),
                    "height": round(float(cast[name][:BODY, 2].max()), 3)} for name, who in CAST.items()}
     (OUT / "cast.json").write_text(json.dumps(info, indent=1) + "\n")
