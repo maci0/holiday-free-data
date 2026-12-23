@@ -9,7 +9,7 @@ import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel, pier
-from cinema_distance import AIR, VEIL, cap_textures, far_island, plain_subdivision
+from cinema_distance import AIR, VEIL, cap_textures, far_island
 from cinema_flora import Garden, aerial_trees, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
@@ -251,7 +251,6 @@ def abking() -> Any:
         vertex.co.z -= 1.5
     acting = magnate()
     cap_textures(1024, keep=("sky",))
-    plain_subdivision()
     cam = camera(25.5, fstop=5.6)
 
     def pose(q: float) -> None:

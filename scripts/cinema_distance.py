@@ -3,8 +3,7 @@
     far_island(garden, (520, 1500, -1.2), radius=360, peak=170, seed=8)
     garden.jungle(start, end, haze=AIR, veil=VEIL)
     palm_row(garden, [(x, y, z, height, lean, toward), ...], shapes=3)
-    cap_textures(1024, keep=("sky",))                # these two once, at the end of the set
-    plain_subdivision()
+    cap_textures(1024, keep=("sky",))                # once, at the end of the set
 """
 
 from collections.abc import Iterable, Sequence
@@ -103,15 +102,6 @@ def palm_row(garden: Garden, rows: Iterable[tuple[float, float, float, float, fl
             stand.location, stand.rotation_euler, stand.scale = (x, y, z), (0, 0, toward), (height / tall,) * 3
             stand.empty_display_size = .1
             scene.collection.objects.link(stand)
-
-
-def plain_subdivision() -> None:
-    """Subdivide without projecting onto the limit surface. It moves skin by less than a pixel here and takes 90 MB a person."""
-    scene: Any = bpy.context.scene
-    for obj in scene.objects:
-        for modifier in obj.modifiers:
-            if modifier.type == "SUBSURF":
-                modifier.use_limit_surface = False
 
 
 def cap_textures(side: int, *, keep: tuple[str, ...] = ()) -> None:
