@@ -246,6 +246,9 @@ def abking() -> Any:
         return np.maximum(.02, SEA - land(x, y)) + 22. * _step(1.45, 3.2, coast(x, y))
 
     sea = open_sea(wind=6.5, heading=.7, water=TROPICAL, depth=depth, level=SEA, sun=day.sun, columns=560, rows=620, foam=.3)
+    # The kit's disc under the water is for reflections only. The deepest troughs here reach below it and would mirror its dark underside.
+    for vertex in sea.skirt.data.vertices:
+        vertex.co.z -= 1.5
     acting = magnate()
     cap_textures(1024, keep=("sky",))
     plain_subdivision()
@@ -260,8 +263,8 @@ def abking() -> Any:
         wander = Vector((.05 * sin(t * .9), .05 * sin(t * .7 + 1), .035 * sin(t * 1.1 + 2)))
         at = Vector((far * cos(angle), far * sin(angle), 8.1 - 6.75 * glide)) + wander
         aim(cam, at, (0, 0, .62 + .78 * glide), focus=Vector((0, 0, 1.45)), focal=25.5 + 5.5 * glide, roll=.012 * sin(t * .8))
-        # The iris closes a little once the sky is in the picture.
-        grade(exposure=1.15 - .43 * ease(.52, .78, q) + .10 * ease(.80, .97, q))
+        # The iris closes as the lit side of the crag turns to the lens, and again once the sky is in the picture.
+        grade(exposure=1.45 - .30 * ease(.12, .45, q) - .43 * ease(.52, .78, q) + .10 * ease(.80, .97, q))
         garden.sway(t)
         sea.pose(t)
         acting(q)
