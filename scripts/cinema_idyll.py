@@ -5,14 +5,16 @@ setup(name) builds aboeko, abfries or abrente and returns pose(q), which depends
 
 from collections.abc import Callable, Sequence
 from itertools import pairwise
-from math import atan2, pi, sin
+from math import atan2, cos, pi, sin
 from typing import Any
 
 import bpy
 import cinema_flora as flora
 import cinema_interiors as interiors
 import cinema_look as look
+import cinema_people as people
 import numpy as np
+from cinema_fauna import Cow, butterfly, crab
 from cinema_shore import add_haze, distant_sea
 from film_timing import duration
 from mathutils import Matrix, Vector
@@ -40,6 +42,144 @@ class View:
     def aim(self, eye: Sequence[float], target: Sequence[float], focus: Sequence[float], q: float, seconds: float) -> None:
         drift = look.shake(q, seconds, self.unrest)
         look.aim(self.body, Vector(eye) + drift * .5, Vector(target) - drift * .5, focus=Vector(focus))
+
+
+# ---------------------------------------------------------------- hands and what they hold
+
+def lies(point: Vector, along: Vector, up: Vector) -> Matrix:
+    """World matrix with local Z along a direction and local Y as near `up` as that allows."""
+    z = along.normalized()
+    x = up.cross(z).normalized()
+    return Matrix.Translation(point) @ Matrix((x, z.cross(x), z)).transposed().to_4x4()
+
+
+def between(a: Matrix, b: Matrix, t: float) -> Matrix:
+    """Blend two placements without shear."""
+    return Matrix.LocRotScale(a.translation.lerp(b.translation, t), a.to_quaternion().slerp(b.to_quaternion(), t), None)
+
+
+def _sheet(name: str, columns: int, rows: int, mats: Sequence[Any], uv: Callable[[float, float], tuple[float, float]]) -> Any:
+    """A grid whose vertices are rewritten each frame, rows running along its second side."""
+    data: Any = bpy.data.meshes.new(name)
+    faces = [(j * columns + i, j * columns + i + 1, (j + 1) * columns + i + 1, (j + 1) * columns + i) for j in range(rows - 1) for i in range(columns - 1)]
+    data.from_pydata([(i * .01, j * .01, 0) for j in range(rows) for i in range(columns)], [], faces)
+    layer = data.uv_layers.new(name="UVMap")
+    for loop, corner in zip(data.loops, layer.uv, strict=True):
+        corner.vector = uv(loop.vertex_index % columns / (columns - 1), loop.vertex_index // columns / (rows - 1))
+    for mat in mats:
+        data.materials.append(mat)
+    data.shade_smooth()
+    obj: Any = bpy.data.objects.new(name, data)
+    bpy.context.scene.collection.objects.link(obj)
+    return obj
+
+
+def _move(obj: Any, points: np.ndarray) -> None:
+    obj.data.vertices.foreach_set("co", np.asarray(points, np.float32).ravel())
+    obj.data.update()
+
+
+class Cord:
+    """A round strap through moving points."""
+
+    def __init__(self, name: str, count: int, radius: float, mat: Any, flat: float = 1.) -> None:
+        self.count, self.radius, self.flat = count, radius, flat
+        self.obj = _sheet(name, 9, count, [mat], lambda u, v: (u * .03, v * .8))
+
+    def through(self, knots: Sequence[Vector]) -> None:
+        """Lay the strap along a smooth curve through the knots."""
+        line = np.array([k[:] for k in knots])
+        step = np.concatenate(([0], np.cumsum(np.linalg.norm(np.diff(line, axis=0), axis=1))))
+        t = np.linspace(0, step[-1], self.count)
+        slope = np.gradient(line, step, axis=0)
+        k = np.clip(np.searchsorted(step, t, "right") - 1, 0, len(step) - 2)
+        h = (step[k + 1] - step[k])[:, None]
+        u = ((t - step[k]) / h[:, 0])[:, None]
+        path = ((1 + 2 * u) * (1 - u)**2 * line[k] + u * (1 - u)**2 * h * slope[k] + u * u * (3 - 2 * u) * line[k + 1] + u * u * (u - 1) * h * slope[k + 1])
+        ahead = np.gradient(path, axis=0)
+        ahead /= np.linalg.norm(ahead, axis=1, keepdims=True)
+        side = np.cross(ahead, (1., 0., 0.))
+        side /= np.maximum(1e-6, np.linalg.norm(side, axis=1, keepdims=True))
+        other = np.cross(ahead, side)
+        a = np.linspace(0, 2 * pi, 9)
+        _move(self.obj, path[:, None] + self.radius * (np.cos(a)[None, :, None] * side[:, None] * self.flat + np.sin(a)[None, :, None] * other[:, None]))
+
+
+def _novel(seed: int) -> Any:
+    """Paper printed with a page of justified prose."""
+    rng = np.random.default_rng(seed)
+    high, wide = 1024, 664
+    page = np.ones((high, wide, 3))
+    x = np.arange(wide)
+    top, count = (.80 if seed == 1 else .915), 34
+    for k in range(count):
+        base = int((top - k * .0245) * high)
+        if base < .075 * high:
+            break
+        start, stop = .13 + (.05 if k % 9 == 0 else 0.), .88 if k % 9 != 8 else rng.uniform(.35, .75)
+        gaps = np.cumsum(rng.uniform(16, 58, 40)) + start * wide
+        space = (np.abs(x[:, None] - gaps[None]) < 3.2).any(1) | (x < start * wide) | (x > stop * wide)
+        # Letters are upright strokes with bowls and the odd ascender, which is what the eye keeps at arm's length.
+        for row in range(-3, 12):
+            chance = .52 if 0 <= row < 8 else .10
+            edge = .30 if row in (0, 7) else 0.
+            letters = np.repeat(rng.random(wide // 3 + 1), 3)[:wide]
+            ink = (letters < chance + edge) & (x % 3 > 0) & ~space
+            page[base + row, ink] = (.13, .12, .11)
+    page[int(.045 * high):int(.045 * high) + 8, int(.49 * wide):int(.52 * wide)] = (.25, .24, .22)
+    return interiors.paper((.76, .70, .57), image=interiors.raster(f"Novel page {seed}", page, data=False))
+
+
+class Book:
+    """An open cloth-bound novel. Local X crosses the pages, +Y is their top, +Z faces the reader and the spine is at the origin."""
+
+    WIDE, TALL, THICK = .138, .212, .016
+
+    def __init__(self) -> None:
+        self.root = interiors.empty("Open book")
+        build = interiors.Build()
+        skin = interiors.scanned("rough_linen", "Oxblood book cloth", dye=(.115, .018, .016), rough=(.25, .95), relief=.4, worn=(.24, .08, .07))
+        stock = interiors.paper((.74, .68, .55))
+        wide, tall = self.WIDE + .005, self.TALL + .008
+        for side in (-1, 1):
+            build.box((side * (.007 + wide / 2), 0, -.0016), (wide, tall, .0028), skin, bevel=.0009)
+        build.box((0, 0, -.0020), (.020, tall, .0020), skin, bevel=.0008)
+        across = [i / 14 for i in range(15)]
+        for side in (-1, 1):
+            order = across if side > 0 else across[::-1]
+            top = [(side * u * self.WIDE, v * self.TALL, self.rise(u)) for v in (-.5, .5) for u in order]
+            print_ = _novel(0 if side > 0 else 1)
+            build.grid(top, 15, print_, [((u if side > 0 else 1 - u), v) for v in (0, 1) for u in order])
+            for v in (-.5, .5):
+                rim = [(side * u * self.WIDE, v * self.TALL, self.rise(u)) for u in order]
+                foot = [(x, y, .0002) for x, y, _ in rim]
+                rows = [*foot, *rim] if (v < 0) else [*rim, *foot]
+                build.grid(rows, 15, stock, [(u * .14, w * .016) for w in (0, 1) for u in order])
+            edge = [(side * self.WIDE, v * self.TALL, z) for z in (.0002, self.rise(1.)) for v in ((-.5, .5) if side > 0 else (.5, -.5))]
+            build.grid(edge, 2, stock, [(0, 0), (.2, 0), (0, .016), (.2, .016)])
+        build.done("Novel", self.root)
+        self.page = _sheet("Turning page", 19, 7, [_novel(2)], lambda u, v: (u, v))
+        self.page.parent = self.root
+
+    def rise(self, u: float) -> float:
+        """Height of the open pages over the cover at a share u of their width: a dip at the gutter, then a gentle fall."""
+        return .0015 + self.THICK * (1 - (1 - min(1., u * 3.4))**2) * (1 - .22 * u)
+
+    def leaf(self, turned: float) -> tuple[Vector, Vector]:
+        """Lay the loose page between the right side at 0 and the left side at 1. Returns its free lower corner and edge direction."""
+        u, v = np.linspace(0, 1, 19), np.linspace(-.5, .5, 7)
+        lag = .95 * sin(pi * turned)
+        # The lower corner leads because the hand lifts it, and the sheet bows behind.
+        angle = pi * turned - lag * (u[None, :] - .35) + .30 * sin(pi * turned) * (.5 - v[:, None]) * u[None, :]
+        step = self.WIDE / 18
+        x = np.concatenate((np.zeros((7, 1)), np.cumsum(np.cos((angle[:, 1:] + angle[:, :-1]) / 2) * step, 1)), 1)
+        z = np.concatenate((np.zeros((7, 1)), np.cumsum(np.sin((angle[:, 1:] + angle[:, :-1]) / 2) * step, 1)), 1)
+        rest = np.array([self.rise(k) for k in u])
+        floor = np.interp(np.abs(x) / self.WIDE, u, rest) + .0006
+        z = np.maximum(z + .004, floor)
+        points = np.stack((x, np.broadcast_to(v[:, None] * self.TALL, x.shape), z), -1)
+        _move(self.page, points)
+        return Vector(points[1, -1].tolist()), Vector((points[1, -1] - points[1, -4]).tolist())
 
 
 # ---------------------------------------------------------------- the porch
@@ -216,14 +356,74 @@ def porch() -> Pose:
     interiors.prop("side_table_tall_01", at=(-.72, 1.42, 0), size=.80)
     _teacup((-.66, 1.36, .609))
     base = (.08, 1.50, 0.)
+    reader = people.person("felix", label="Reader", eyes="blue", brow="bushy", hair=(.45, .43, .40))
+    book = Book()
+    glasses = flora.scan("vintage_binocular", value=1.1)
+    strap = Cord("Binocular strap", 90, .0042, interiors.leather((.055, .028, .016)), flat=.45)
     view = View(26.3, 2.8)
     mask = binocular_mask(view)
+    hip = Vector((0, -.055, .620))
+    hanging = Matrix.Rotation(pi / 2 - .12, 4, "X")
 
     def pose(q: float) -> None:
         t = seconds * q
         lift = ease(.655, .765, q)
         garden.sway(t)
-        chair.matrix_world = rolled(base, 0., (.062 - .034 * lift) * sin(t * 2.05) + .02)
+        angle = (.062 - .034 * lift) * sin(t * 2.05) + .02
+        seat = rolled(base, 0., angle)
+        chair.matrix_world = seat
+        lower, flip = ease(.545, .635, q), ease(.285, .350, q)
+        glance = pulse(.43, .49, 1.2, 1.3, q)
+        fetch, scan_ = ease(.645, .690, q), ease(.80, .86, q) * sin((t - 14.6) * 1.25)
+
+        reader.reset()
+        reader.place(seat @ hip, 0., lean=-.17 - angle)
+        reader.spine(bend=.13 - .05 * glance)
+        for side, x in (("L", 1), ("R", -1)):
+            reader.foot(side, (base[0] + x * .115, base[1] - .60, .0), x * .12, pitch=max(0., .10 - angle), knee=(base[0] + x * .17, base[1] - 2., .9))
+        reader.breathe(t)
+        # The book tips flat as it sinks from reading height to the lap.
+        slope = .92 - .74 * lower + .02 * sin(t * 1.4) * (1 - lower)
+        place = Vector((0, -.375 + .055 * lower, .985 - .225 * lower))
+        held = seat @ Matrix.Translation(place) @ Matrix.Rotation(pi, 4, "Z") @ Matrix.Rotation(slope, 4, "X")
+        book.root.matrix_world = held
+        corner, _ = book.leaf(flip)
+        turn = held.to_3x3()
+        line = sin(t * 2.3) * .055 - .02 * sin(t * .7)
+        text = held @ Vector((line, .03 - .06 * ((t * .11) % 1), .01))
+        far = Vector((-1.9 + 1.2 * scan_, -9., 1.9))
+        reader.look(text.lerp(far, glance), head=.50 + .20 * glance)
+        reader.neck(bend=.06 * (1 - glance))
+        reader.face(blink=max(pulse(a, a + .0055, a + .0075, a + .015, q) for a in (.06, .17, .27, .40, .505, .60)),
+                    smile=.20 + .50 * glance, squint=.12 + .25 * glance, brow_up=.35 * pulse(.43, .47, .53, .60, q))
+        for side, x in (("L", -1), ("R", 1)):
+            # Fingers support the cover from below and the thumb lies over the margin.
+            wrist = held @ Vector((x * .192, -.082, -.030))
+            reader.arm(side, wrist, palm=turn @ Vector((-x * .35, 0, 1)), fingers=turn @ Vector((-x * .80, .62, -.02)), elbow=seat @ Vector((-x * .42, .10, .60)))
+            reader.hand(side, "flat", .75)
+        turning = pulse(.245, .285, .345, .385, q)
+        nip = held @ (corner + Vector((.012, -.020, .012)))
+        reader.arm("R", nip + turn @ Vector((.075, -.115, .055)), palm=turn @ Vector((-.75, .1, -.65)), fingers=turn @ Vector((-.45, .80, -.35)), blend=turning)
+        reader.hand("R", "pinch", turning)
+        reader.update()
+
+        chest = reader.matrix("spine01") @ Matrix.Translation((0, -.205 - .01 * lower, 1.115)) @ hanging
+        eyes = (reader.head["eye.L"] + reader.head["eye.R"]) / 2
+        raised = reader.matrix("head") @ Matrix.Translation(eyes + Vector((0, -.124, -.004)))
+        where = between(chest, raised, lift)
+        glasses.matrix_world = where
+        if fetch:
+            frame = where.to_3x3()
+            for side, x in (("L", 1), ("R", -1)):
+                reader.grip(side, where @ Vector((x * .066, -.052, -.004)), frame @ Vector((0, 1, -.12)), .031, palm=frame @ Vector((-x, 0, .35)),
+                            elbow=seat @ Vector((x * .50, -.20, .30)), blend=fetch, close=fetch)
+            reader.update()
+        nape = [reader.matrix("neck01") @ Vector(p) for p in ((.045, .070, 1.455), (.078, .030, 1.462), (.092, -.045, 1.430), (.088, -.105, 1.36))]
+        lugs = [where @ Vector((x * .098, .020, .008)) for x in (1, -1)]
+        other = [reader.matrix("neck01") @ Vector((-p[0], p[1], p[2])) for p in ((.045, .070, 1.455), (.078, .030, 1.462), (.092, -.045, 1.430), (.088, -.105, 1.36))]
+        low = Vector((0, -.030, -.075 * lift))
+        ends = [a.lerp(b, .5) + low for a, b in ((nape[-1], lugs[0]), (other[-1], lugs[1]))]
+        strap.through([lugs[0], ends[0], *reversed(nape), reader.matrix("neck01") @ Vector((0, .082, 1.452)), *other, ends[1], lugs[1]])
         push = ease(.02, .70, q)
         eye = (-1.92 + 1.12 * push, -3.15 + 2.42 * push, 1.58 - .10 * push)
         view.aim(eye, (.10 + .03 * push, 1.50, 1.0 + .13 * push), (.08, 1.35, 1.1), q, seconds)
@@ -293,11 +493,77 @@ def meadow() -> Pose:
             add_haze(mat, 9000.)
     sea = distant_sea(6., .3)
     sea.object.location.z = -10.
+    cow = Cow()
+    cow.root.scale = (.90,) * 3
+    seat = Vector((1.02, .20, float(meadow_height(1.02, .20))))
+    front = Vector((-.31, -.95, 0)).normalized()
+    heading = people.facing(front.x, front.y)
+    left = Vector((-front.y, front.x, 0))
+    flora.scan("painted_wooden_chair_02", seat, turn=heading, size=.78)
+    farmer = people.person("felix", label="Farmer", eyes="brown", brow="bushy", hair=(.36, .34, .31))
+    bunch = flora.clover()
     view = View(31.8, 4.)
+    settled = float(meadow_height(-.47, .90))
 
     def pose(q: float) -> None:
         t = seconds * q
         garden.sway(t)
+        call, offer, sniff = pulse(.045, .085, .13, .19, q), ease(.17, .31, q), ease(.28, .385, q)
+        taken, settle, pet = ease(.415, .45, q), ease(.45, .56, q), ease(.485, .60, q)
+        stroke = pet * sin((t - 8.2) * 2.7)
+        turn, chew, eaten = pulse(.80, .88, 1.2, 1.3, q), ease(.45, .49, q), ease(.47, .70, q)
+        cycle = t * 7.4
+        cow.root.location = (-.47 + .03 * pet - .075 * (1 - sniff) + .012 * sin(t * .8), .90 + .065 * (1 - sniff), settled)
+        cow.root.rotation_euler.z = -.80
+        # The jaw travels in a sideways loop while the clover disappears.
+        cow.pose(neck=(.10 * sin(t * .55) * (1 - sniff) + .20 * turn, .02 - .20 * call + .30 * sniff - .05 * settle + .012 * sin(t * 1.7)),
+                 head=(.16 - .05 * sniff + .05 * stroke - .68 * turn, .16 - .33 * call + .06 * sniff - .10 * settle + .03 * sin(cycle) * chew),
+                 jaw=.20 * call + .15 * pulse(.375, .41, .43, .455, q) + chew * (.045 + .045 * sin(cycle)), grind=chew * .085 * cos(cycle),
+                 blink=max(pulse(.24, .248, .253, .262, q), pulse(.60, .66, .74, .79, q) * .62, pulse(.93, .938, .943, .952, q)),
+                 ears=(.8 * pulse(.33, .345, .36, .38, q) + .35 * pet, .5 * pulse(.21, .225, .24, .27, q) + .9 * pulse(.845, .857, .866, .89, q) + .35 * pet),
+                 tail=(.30 * sin(t * 1.6) + .35 * pulse(.52, .56, .60, .66, q) * sin(t * 5), .42 * sin(t * 1.6 - 1.)), breath=sin(t * 1.9),
+                 bell=.24 * sin(t * 6.) * (pulse(.29, .33, .38, .47, q) + pulse(.80, .84, .89, .99, q) + .10), lift={"right fore": pulse(.565, .59, .59, .625, q)})
+        lips, brow = cow.lips(), cow.brow()
+        skull = (cow.root.matrix_basis @ cow.head.matrix_basis).to_3x3().normalized()
+
+        farmer.reset()
+        hip = seat + front * .02 + Vector((0, 0, .545))
+        farmer.place(hip, heading, lean=-.06 + .10 * offer * (1 - .4 * pet))
+        farmer.spine(bend=.10 + .06 * offer, twist=-.16 * offer)
+        for side, x in (("L", 1), ("R", -1)):
+            spot = hip + front * (.43 + .05 * (x < 0)) + left * x * .13
+            spot.z = float(meadow_height(spot.x, spot.y))
+            farmer.foot(side, spot, heading + x * .16, knee=hip + front * 2 + left * x * .30 + Vector((0, 0, .5)))
+        farmer.breathe(t)
+        lens = view.body.location
+        gaze = (brow * .7 + lips * .3).lerp(Vector(lens), .92 * pulse(.86, .92, 1.2, 1.3, q))
+        farmer.look(gaze + Vector((0, 0, .02 * sin(t * .9))), head=.62)
+        farmer.neck(bend=.045 * pet * sin(t * 3.1), side=.05 * pet)
+        farmer.face(blink=max(pulse(a, a + .007, a + .010, a + .019, q) for a in (.11, .30, .52, .71, .90)),
+                    smile=.35 + .35 * pet + .15 * call, squint=.25 + .15 * pet, brow_up=.45 * pulse(.05, .09, .16, .24, q) + .25 * pulse(.36, .41, .47, .53, q))
+        rest = hip + front * .33 + left * -.13 + Vector((0, 0, .115))
+        # The clover is offered upright under the muzzle, its stems in the closed hand.
+        lean = (lips - hip)
+        lean.z = 0
+        stem = (lean.normalized() * .42 + Vector((0, 0, .90))).normalized()
+        before = (front * .55 + Vector((0, 0, .85))).normalized()
+        axis = before.lerp(stem, offer).normalized()
+        fist = (rest + Vector((0, 0, .055))).lerp(lips - stem * .165 + Vector((0, 0, -.010)), offer) + Vector((0, 0, .05 * sin(pi * offer)))
+        farmer.grip("R", fist, axis, .007, palm=left * .9 + front * .3)
+        out = skull @ Vector((.62, 0, .78))
+        reach = skull @ Vector((-.30, -.90, .28))
+        crown = brow + skull @ Vector((-.045 * stroke, .012, .036 * stroke)) + out * .016
+        farmer.arm("R", crown - reach.normalized() * .082 + out * .022, palm=-out, fingers=reach, blend=pet)
+        farmer.hand("R", "flat", ease(.445, .50, q))
+        farmer.arm("L", hip + front * .29 + left * .15 + Vector((0, 0, .110)), palm=(0, 0, -1), fingers=front * .9 - left * .35)
+        farmer.hand("L", "relaxed", .8)
+        farmer.update()
+
+        palm = lies(fist, axis, left)
+        inward = skull @ Vector((-.80, .10, .58)).normalized()
+        bite = lies(lips + inward * (.035 + .20 * eaten) - inward * .20, inward, Vector((0, 0, 1)))
+        bunch.matrix_world = between(palm, bite, taken) @ Matrix.Diagonal((1 - .62 * eaten, 1 - .62 * eaten, 1, 1))
+        bunch.hide_render = eaten > .985
         push = ease(0, .92, q)
         view.aim((-.42 + .52 * push, -4.75 + 1.20 * push, 1.62 - .14 * push), (.24 + .07 * push, .15, .93 + .08 * push), (.45, .1, 1.1), q, seconds)
         sea.pose(t)
@@ -344,11 +610,91 @@ def lagoon() -> Pose:
             add_haze(mat, 9000.)
     sea = distant_sea(3.2, -1.3, swell=.1)
     sea.object.location.z = -.38
+    napper = people.person("arlo", label="Napper", eyes="green", hair=(.05, .028, .015))
+    insect = butterfly(3)
+    insect.root.scale = (1.35,) * 3
+    first, second = crab(1), crab(2)
     view = View(41.5, 3.5)
+
+    def sand(x: float, y: float) -> float:
+        return float(beach_height(x, y))
+
+    def act(q: float, offer: float) -> None:
+        """The man's own part. `offer` raises the hand that the butterfly lands on."""
+        t = seconds * q
+        wake, listen = ease(.10, .165, q), pulse(.175, .245, .365, .425, q)
+        delight = ease(.47, .54, q)
+        tap = pulse(.55, .60, .92, .99, q) * max(0., sin(t * 2 * pi / 1.48))
+        napper.reset()
+        hip = Vector((0, .075, sand(0., .075) + .088))
+        napper.place(hip, 0., lean=-.36 + .05 * wake)
+        napper.spine(bend=.14 - .04 * wake + .008 * sin(t * 1.7), side=-.03 * listen)
+        napper.foot("L", (.15, -.695, sand(.15, -.695) + .004), .22, pitch=-1.02 + .07 * tap, knee=(.24, -.3, 1.4))
+        napper.foot("R", (-.17, -.40, sand(-.17, -.40)), -.16, pitch=-.24 * tap, knee=(-.26, -.35, 1.6))
+        napper.breathe(t, rate=.22 + .04 * wake)
+        glance = .9 * pulse(.145, .175, .20, .235, q) - .8 * pulse(.215, .25, .36, .40, q)
+        ahead = Vector((1.6 * glance, -2.6, .95 - 1.15 * (1 - wake) + .25 * listen))
+        napper.look(ahead.lerp(insect.root.location, ease(.30, .40, q)), head=.70)
+        napper.neck(bend=.22 * (1 - wake), side=.10 * listen - .05 * delight * sin(t * 2.1) * (1 - ease(.80, .86, q)))
+        napper.face(blink=max(1 - wake, *(pulse(a, a + .007, a + .010, a + .019, q) for a in (.20, .31, .50, .63, .77, .91))),
+                    smile=.12 + .20 * wake + .45 * delight, squint=.10 + .2 * delight, brow_up=.5 * pulse(.18, .24, .33, .42, q) + .35 * pulse(.42, .47, .52, .60, q),
+                    jaw=.12 * (1 - wake) + .08 * pulse(.44, .48, .50, .56, q))
+        # The right hand hangs over the raised knee until it cups the ear.
+        napper.arm("R", (-.165, -.155, hip.z + .435), palm=(.15, .35, -1), fingers=(.25, -.75, -.60), elbow=(-.55, .05, .35))
+        napper.hand("R", "relaxed")
+        napper.arm("L", (.215, -.145, hip.z + .115), palm=(-.1, .1, -1), fingers=(-.35, -1, -.15), elbow=(.60, .30, .30))
+        napper.hand("L", "relaxed")
+        napper.update()
+        if listen or offer:
+            if listen:
+                skull = napper.matrix("head")
+                ear = skull @ Vector((-.098, .034, 1.70))
+                turn = skull.to_3x3()
+                napper.arm("R", ear + turn @ Vector((-.052, .020, -.108)), palm=turn @ Vector((.62, -.78, 0)), fingers=turn @ Vector((.18, .10, 1)),
+                           elbow=skull @ Vector((-.48, .02, 1.36)), blend=listen)
+                napper.hand("R", "flat", listen * .8)
+            if offer:
+                napper.arm("L", (.235, -.205, hip.z + .47 + .006 * sin(t * 1.7)), palm=(.10, .35, -1), fingers=(-.80, -.62, .16), elbow=(.62, .10, .28), blend=offer)
+                napper.hand("L", "point", offer)
+            napper.update()
+
+    def fingertip() -> Vector:
+        """The top of the pointing finger, a little behind the nail."""
+        bone = "finger2-3.L"
+        return napper.matrix(bone) @ napper.head[bone].lerp(napper.tail[bone], .35) + Vector((0, 0, .0085))
+
+    act(.60, 1.)
+    landing = fingertip()
 
     def pose(q: float) -> None:
         t = seconds * q
         garden.sway(t)
+        arrive, leave = ease(.24, .47, q), ease(.80, 1.02, q)
+        aloft = max(1 - arrive, leave)
+        # It wanders in from the shrubs, settles on the finger, then climbs away.
+        stray = Vector((.22 * sin(q * 41), .15 * sin(q * 53), .12 * sin(q * 29 + 1))) * min(1., 6 * aloft) * aloft
+        path = landing + Vector((.95, .55, .62)) * (1 - arrive) + Vector((-.62, -.10, .74)) * leave + stray
+        rise = insect.fly(t) if aloft > .012 else 0.
+        insect.root.location = path + Vector((0, 0, rise))
+        offer = pulse(.355, .455, .835, .93, q)
+        act(q, offer)
+        if aloft <= .012:
+            insect.rest(t)
+            insect.root.location = fingertip()
+        insect.root.rotation_euler = (.25 * sin(q * 31) * aloft, -.12 - .25 * aloft, -2.05 + 1.3 * aloft * sin(q * 11))
+        # The crabs trade places at his feet, then raise their claws to the tune.
+        off = ease(.90, 1.04, q)
+        sway = .045 * sin(t * 2.1) * ease(.46, .50, q)
+        cheer = pulse(.47, .53, .88, .93, q)
+        for i, (creature, side) in enumerate(((first, -1), (second, 1))):
+            start = 1.12 if side > 0 else 1.18
+            come = .10 * pulse(.12, .16, 2., 3., q) + (.62 + .02 * i) * ease(.275 + .012 * i, .435 + .010 * i, q)
+
+            def track(distance: float, side: int = side, start: float = start) -> tuple[Vector, float]:
+                return Vector((side * (start - distance), -.98 + .10 * side + .05 * sin(distance * 5), 0)), -pi / 2 + side * .25
+            beat = max(0., sin(t * 2 * pi / 1.48 + i * pi))
+            creature.scuttle(track, come - .55 * off + sway, ground=sand, seconds=t + i * .7,
+                             raised=(cheer * (.35 + .65 * beat), cheer * (1. - .65 * beat)), open_=(.2 + .6 * cheer * beat, .2 + .6 * cheer * (1 - beat)))
         push = ease(.02, .62, q)
         spot = seat + Vector((-.35 + .15 * push, -(3.75 - .45 * push), 0))
         view.aim((spot.x, spot.y, seat.z + 1.32 - .22 * push), (seat.x + .06, seat.y - .1, seat.z + .50 + .02 * push), seat + Vector((0, -.05, .6)), q, seconds)
