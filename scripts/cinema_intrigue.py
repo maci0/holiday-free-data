@@ -1,7 +1,7 @@
 """Two takes with the courier: the ribboned case left at door 18, and the whispered tip in the alley."""
 
 from collections.abc import Callable
-from math import cos, pi, radians, sin, tau
+from math import ceil, cos, pi, radians, sin, tau
 from typing import Any
 
 import bpy
@@ -12,6 +12,7 @@ import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_gear import suitcase
 from cinema_people import ease, facing
+from cinema_shots import count
 from mathutils import Matrix, Vector
 from wardrobe_cloth import cloth
 
@@ -156,11 +157,20 @@ class _Case:
 # Takes ----------------------------------------------------------------------------------------------------------
 
 
+def _cut(name: str, q: float) -> float:
+    """The moment halfway between two frames just before the first frame at or after q, so no open shutter sees both shots."""
+    steps = count(name) - 1
+    return (ceil(q * steps) - .5) / steps
+
+
 def corridor() -> Pose:
     """14 s: a wary walk down the hotel corridor, the case set down at door 18, and the case alone."""
     seconds = 14.
+    near, wide = _cut("spreng", .20), _cut("spreng", .68)
     door, stop, spot = 8., Vector((8.12, -.62, 0)), Vector((7.96, -1.14, 0))
-    rooms.corridor(13.2, doors=((3.9, ""), (door, ""), (11.4, "")), lamps=(1.7, 5.9, 9.8, 12.4), pictures=(2.55, 6.7, 10.2))
+    hall = rooms.corridor(13.2, doors=((3.9, ""), (door, ""), (11.4, "")), lamps=(1.7, 5.9, 9.8, 12.4), pictures=(2.55, 6.7, 10.2))
+    # The first shot looks straight into this one.
+    hall.lamps[0].dim(.4)
     # Plates large enough to read the number across the corridor.
     for x, number in ((3.9, "16"), (door, "18"), (11.4, "20")):
         plate = rooms.plaque("", size=.085, at=(x, -.001, 1.66))
@@ -218,16 +228,17 @@ def corridor() -> Pose:
             man.arm("L", wrist=stop + Vector((.20, -.30, .56)), palm=(0, .2, -1), fingers=(-.2, -1, -.2), blend=.9 * _hump(t, 7.7, 8.4, 9.2, 9.7))
         # He checks over the shoulder while walking, both ways when he turns, and the case before he leaves.
         ahead = man.height * .93
-        x = people.ease(t, 0, arrive) * length
-        front = Vector((stop.x - length + x + 4, -.8, ahead))
+        x = man._place.translation.x
+        front = Vector((x + 4, -.8, ahead))
         shifty = _hump(t, .75, 1.05, 1.75, 2.05)
         side_eye = _hump(t, 2.95, 3.3, 4.3, 4.7)
-        aim = front.lerp(Vector((stop.x - length + x + 1.2, -3.2, ahead)), shifty).lerp(Vector((stop.x - length + x + 1.0, 1.4, ahead)), .7 * side_eye)
+        aim = front.lerp(Vector((x + 1.2, -3.2, ahead)), shifty).lerp(Vector((x + 1.0, 1.4, ahead)), .7 * side_eye)
         if t > 6.7:
             left_right = Vector((stop.x + 3.2 * sin(tau * (t - 6.9) / 1.9), -2.2, 1.45))
             aim = aim.lerp(left_right, ease(t, 6.7, 7.05)).lerp(spot + Vector((0, 0, .35)), _hump(t, 7.75, 8.1, 8.85, 9.05))
             aim = aim.lerp(Vector((stop.x + 6, -1.0, 1.5)), ease(t, 9.35, 9.9))
-        man.look(aim, head=.55, eyes=1.)
+        # The neck takes the wide turns: past about 20 degrees an eye shows little but white.
+        man.look(aim, head=.80)
         man.face(squint=.25, press=.25, brow_down=.18, blink=people.blinks(t, seed=5), smile_l=.35 * _hump(t, 8.9, 9.2, 9.7, 10.))
         man.breathe(t, depth=.7)
         man.update()
@@ -241,10 +252,12 @@ def corridor() -> Pose:
         case.put(at, float(yaw), sway)
 
         here = man.point("head")
-        if q < .20:
+        # The first shot looks into the wall lamp, the last one down at dark leather.
+        look.grade(exposure=.95 if q < near else 1.5 if q < wide else 1.95, kelvin=4700)
+        if q < near:
             drift = look.shake(q, seconds, .5, seed=3)
             look.aim(cam, Vector((here.x + 1.22, -2.02, 1.66)) + drift, (here.x + .03, here.y, here.z + .035), focus=here + Vector((.09, -.07, .05)), focal=62)
-        elif q < .68:
+        elif q < wide:
             k = ease(q, .20, .60)
             x = here.x * .72 + stop.x * .28 if t < arrive else here.x * (.72 + .28 * ease(t, arrive, 9.)) + stop.x * (.28 - .28 * ease(t, arrive, 9.))
             low = _hump(t, 7.4, 8.6, 9.4, 9.9)
@@ -325,7 +338,7 @@ def _pencil() -> Any:
 
 def _alley() -> None:
     """A brick passage behind a hotel: old door, wall lamp, down pipe, a stack of crates and worn paving."""
-    brick = look.surface("brick", tint=(.150, .072, .050), keep=1., grime=(0., .55, .7), soil=(.30, .25, .20))
+    brick = look.surface("brick", tint=(.195, .115, .089), keep=.68, grime=(0., .55, .7), soil=(.30, .25, .20))
     stone = look.surface("sandstone", bevel=.006, grime=(0., .3, .6))
     build = rooms.Build()
     build.box((-1.6, .62, 1.75), (4.86, .24, 3.5), brick, bevel=0.)
@@ -371,16 +384,19 @@ def _alley() -> None:
 def alley() -> Pose:
     """18 s: the courier whispers behind his hand, the reporter writes it down, and both notice the camera."""
     seconds = 18.
+    cut = _cut("tuschel", .56)
     _alley()
     look.sky("overcast", azimuth=radians(-120), strength=.38)
-    rooms.daylight((-2.6, -3.4, 3.2), (0, 0, 1.4), (2.4, 1.6), 360., color=(1., .88, .72))
-    look.grade(exposure=.65)
+    # Open shade: a wide key from the side shapes both faces, a weak cool one opposite holds the wall and the left man near its level.
+    rooms.daylight((3.9, -1.2, 3.7), (0, 0, 1.4), (4.5, 3.2), 215., color=(1., .94, .86))
+    rooms.daylight((-2.8, -2.4, 2.2), (0, 0, 1.4), (3.0, 2.5), 72., color=(.90, .95, 1.))
+    look.grade(exposure=1.)
     look.lens()
     cam = look.camera(50, fstop=3.2)
     man = _courier()
-    reporter = people.person("leon", eyes="blue")
+    reporter = people.person("leon", eyes="brown", tone=.50)
     wardrobe.dress(reporter, ["shirtfront_tie", "trousers", "jacket"],
-                   colours={"shirtfront_tie": {"main": "#d8d2c0", "second": "#4a5a3a"}, "trousers": "#6d6250",
+                   colours={"shirtfront_tie": {"main": "#f0ece0", "second": "#4a5a3a"}, "trousers": "#6d6250",
                             "jacket": {"main": "#7a6a50", "second": "#7a6a50", "button": "#3a2616"}}, fabrics={"jacket": "tweed"})
     wardrobe.shoes(reporter, "derby", "#2c1a10")
     wardrobe.hair(reporter, "messy", "sandy", seed=8)
@@ -393,6 +409,9 @@ def alley() -> Pose:
     writing = ((7.20, 8.93), (11.52, 13.48))
 
     def pose(q: float) -> None:
+        # Both look into the lens at the end, so its place comes before their poses.
+        k = ease(q / .56) if q < cut else (q - .56) / .44
+        lens_at = Vector((.10 - .38 * k, -3.15 + .62 * k, 1.56 - .02 * k) if q < cut else (-.98 + .42 * k, -2.45 - .30 * k, 1.50 + .05 * k))
         t = q * seconds
         lean = _hump(t, 1.7, 2.7, 9.2, 10.4) + .55 * _hump(t, 10.6, 11.2, 12.4, 13.2)
         shield = _hump(t, 1.75, 2.6, 8.6, 9.7) + .9 * _hump(t, 10.5, 11.1, 12.3, 13.0)
@@ -412,10 +431,9 @@ def alley() -> Pose:
         man.hand("R", "flat", .8 * shield, spread=-.35)
         man.hang("L", swing=.05, out=.12, bend=.35)
         over = Vector((left.x - 2.4 * cos(t * 2.2), -2.6, 1.6))
-        lens_at = Vector(cam.location)
         aim = ear.lerp(over, check).lerp(lens_at, caught)
         aim = aim.lerp(ear + Vector((0, -1.0, .1)), .5 * _hump(t, 5.6, 5.85, 6.3, 6.6))
-        man.look(aim, head=.72 - .15 * caught)
+        man.look(aim, head=.80)
         words = (2.9, "der koffer steht vor zimmer achtzehn"), (5.35, "niemand hat etwas gesehen"), (10.95, "und sag keinem ein wort")
         for start, text in words:
             man.say(text, t, start, pace=15.5, amount=.65)
@@ -466,12 +484,10 @@ def alley() -> Pose:
         pencil.matrix_basis = Matrix.Translation(nib) @ shaft.to_track_quat("Z", "Y").to_matrix().to_4x4()
         _turn_page(flip, page, turn_page)
 
-        if q < .56:
-            k = ease(q / .56)
-            look.aim(cam, (.10 - .38 * k, -3.15 + .62 * k, 1.56 - .02 * k), (.02 - .02 * k, 0, 1.36 + .04 * k), focus=man.point("head") + Vector((.05, -.08, .05)), focal=50 + 4 * k)
+        if q < cut:
+            look.aim(cam, lens_at, (.02 - .02 * k, 0, 1.36 + .04 * k), focus=man.point("head") + Vector((.05, -.08, .05)), focal=50 + 4 * k)
         else:
-            k = (q - .56) / .44
-            look.aim(cam, (-.98 + .42 * k, -2.45 - .30 * k, 1.50 + .05 * k), (.08 - .04 * k, 0, 1.36), focus=man.point("head").lerp(reporter.point("head"), .35 * (1 - caught)) + Vector((0, -.08, .05)),
+            look.aim(cam, lens_at, (.08 - .04 * k, 0, 1.36), focus=man.point("head").lerp(reporter.point("head"), .35 * (1 - caught)) + Vector((0, -.08, .05)),
                      focal=50)
 
     return pose
