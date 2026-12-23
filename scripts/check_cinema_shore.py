@@ -51,10 +51,16 @@ def grid(name: str, height: float, lens: float, tilt: float, wind: float, fetch:
     camera = scene_camera(height, lens, tilt)
     # Few columns keep this quick. The rows and the near edge do not depend on them.
     sea = shore.open_sea(wind, 1.2, fetch=fetch, swell=swell, foam=0, columns=120)
-    worst = 1e9
+    worst = gap = 1e9
+    disc = np.array([v.co for v in sea.skirt.data.vertices])
+    out = np.hypot(disc[:, 0], disc[:, 1])
+    order = np.argsort(out, kind="stable")
     for frame in range(5):
         bpy.context.scene["film_frame"] = frame
         sea.pose(3.1 * frame)
+        far = np.hypot(sea.points[:, 0], sea.points[:, 1])
+        over = far < out.max()
+        gap = min(gap, float((sea.points[over, 2] - np.interp(far[over], out[order], disc[order, 2])).min()))
         first = sea.points[:sea.fan.columns]
         around = np.arctan2(first[:, 1], first[:, 0])
         half = camera.data.sensor_width / 2 / lens
@@ -65,6 +71,8 @@ def grid(name: str, height: float, lens: float, tilt: float, wind: float, fetch:
             away = hypot(first[at, 0], first[at, 1])
             worst = min(worst, height + ray.z / hypot(ray.x, ray.y) * away - first[at, 2])
     check(worst > 0, f"{name}: view rays start {worst:.2f} m above the water")
+    # A trough below the disc mirrors its dark underside and shows as a dark slit.
+    check(gap > 0, f"{name}: the deepest trough stays {gap:.2f} m above the unseen disc")
     ranges = sea.fan.ranges
     near = max(1.2 * float(ranges[0]), 3 * height)  # A fixed place, since a bad grid moves every row outward.
     step = float(np.interp(near, ranges, np.gradient(ranges)))

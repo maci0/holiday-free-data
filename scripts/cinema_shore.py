@@ -854,14 +854,20 @@ class Sea:
         self.object = grid_mesh(name, rows, columns, self.material)
         self._skirt(name)
 
+    def _tallest(self) -> float:
+        """How far waves can move the surface up or down, in metres."""
+        return 1.2 * self.ocean.height + max((getattr(effect, "height", 0.) for effect in self.effects), default=0.)
+
     def _skirt(self, name: str) -> None:
         """Water outside the picture, seen only by reflections and bounced light."""
         base = bpy.data.meshes.new(f"{name} surroundings")
-        z = self.level - .6 * self.ocean.height - .25
+        # Below the deepest trough and bent with the earth. Water under the disc would mirror its dark underside.
+        z = self.level - self._tallest() - .25
         # Clear water keeps a hole here, or the disc would hide the bottom from refracted and bounced rays.
-        ring = [(r * cos(a * tau / 48), r * sin(a * tau / 48), z)
-                for r in (max(1., 1.1 * self.clear), 3000) for a in range(48)]
-        faces = [(a, (a + 1) % 48, 48 + (a + 1) % 48, 48 + a) for a in range(48)]
+        radii = (max(1., 1.1 * self.clear), 1000, 2000, 3000)
+        ring = [(r * cos(a * tau / 48), r * sin(a * tau / 48), z - r * r / (2 * EARTH)) for r in radii for a in range(48)]
+        faces = [(k + a, k + (a + 1) % 48, k + 48 + (a + 1) % 48, k + 48 + a)
+                 for k in range(0, 48 * len(radii) - 48, 48) for a in range(48)]
         base.from_pydata(ring, [], faces if self.clear else [*faces, range(48)])
         body, graph, output = new_material(f"{name} surroundings")
         shader = graph.node("ShaderNodeBsdfPrincipled")
@@ -914,7 +920,7 @@ class Sea:
         """Shape the water for the time and the camera as it stands now."""
         camera = camera or bpy.context.scene.camera
         ocean = self.ocean
-        tall = 1.2 * ocean.height + max((getattr(effect, "height", 0.) for effect in self.effects), default=0.)
+        tall = self._tallest()
         x, y, r, coarse = self.fan.spread(camera, seconds, self.level, tall, self.reach,
                                           max(.4, ocean.dominant / 14))
         eye = self.fan.eye
