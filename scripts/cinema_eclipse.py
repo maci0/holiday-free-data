@@ -142,13 +142,14 @@ def title() -> Callable[[float], None]:
     sun = heading_vector(228, 17)
     sunlight(sun, pi)
     sky, _ = orbital_sky(Altitude=300., Latitude=13.5, Longitude=-75.5, Sun=sun, Disc=0.)
-    # The horizon lies 17.3 degrees below the horizontal from this height.
-    tilt = radians(-11.6)
+    # The horizon lies 17.3 degrees below the horizontal from this height. ISLAND stands just clear of its bright line,
+    # which would swallow the feet of the letters in a small picture.
+    tilt = radians(-9.9)
     ahead = Vector((0, cos(tilt), sin(tilt)))
 
     def pose(q: float) -> None:
         distance = 5.35 - .45 * q
-        sign.root.location = ahead * distance + Vector((0, 0, -.62))
+        sign.root.location = ahead * distance + Vector((0, 0, -.44))
         sign.root.rotation_euler = (tilt, 0, radians(-9 + 7 * q))
         eye.location = (-.16 + .16 * q, 0, 0)
         eye.rotation_euler = (pi / 2 + tilt, 0, 0)
