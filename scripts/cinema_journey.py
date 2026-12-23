@@ -749,7 +749,7 @@ def abende(seconds: float) -> Pose:
     """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
-    grade(exposure=0., kelvin=6100)
+    grade(exposure=.15, kelvin=6100)
     lens()
     strand = Strand(day, reach=(-420., 250.), seed=12)
     plane = craft.monoplane()
