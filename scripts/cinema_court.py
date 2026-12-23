@@ -258,7 +258,7 @@ class Player:
 def tennis() -> Pose:
     seconds = duration("tennis")
     look.sky("trade", azimuth=radians(238))
-    look.grade(-.05)
+    look.grade(.15)
     cam: Any = look.camera(38, 8)
     # A sports camera's fast shutter: at .4 the ball smears to three times its width and fades out.
     look.budget(shutter=.15)
@@ -290,8 +290,8 @@ def tennis() -> Pose:
     sofia = people.person("sofia", detail=1, eyes="brown", brow="soft")
     dress(emeka, ["tee", "shorts"], colours={"tee": "#ecebe4", "shorts": "#22304e"})
     dress(sofia, ["tee", "shorts"], colours={"tee": "#e8e6de", "shorts": "#e4e1d8"})
-    hair(emeka, "buzz", "black")
-    hair(sofia, "tied", "dark")
+    hair(emeka, "buzz", "black", cheap=True, strands=2.)
+    hair(sofia, "tied", "dark", cheap=True, strands=2.)
     for who in (emeka, sofia):
         shoes(who, "lace", "#d9d6cc", socks="#e2e0da")
     near = Player(emeka, 1, ((0, "forehand"), (2, "forehand"), (4, "backhand"), (6, "backhand")), place(tennis_racket((.42, .05, .03))))
