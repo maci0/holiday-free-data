@@ -7,6 +7,12 @@
     hair(person, "side_part", "dark")            # styles in wardrobe_hair.STYLES, colours in COLOURS
     hair(person, "side_part", "grey", under=.72) # only the hair that shows below a hat
     beard(person, "stubble", "dark")             # beard, goatee, moustache, stubble
+    shoes(person, "lace", "#5a3018")             # lace, derby, boots, flats; sets person.sole
+    hat(person, "fedora")                        # fedora, homburg, boater, straw, sunhat, cap
+    glasses(person, "wire")                      # round, wire, horn, and dark: sun, aviator
+    headgear(person, "helmet_goggles")           # leather flying helmet, also "helmet"
+    gloves(person)                               # thin leather
+    silk = scarf(person); silk.blow(seconds, wind=.8, direction=(-1, 0, 0))   # after person.update()
 
 `person` needs `body`, `rig`, `base` and `hooks` as agreed with the people kit. Everything is modelled in the
 rest pose, fitted to the body when the take is set up, and skinned to the rig, so call `dress` once in `setup`.
@@ -31,8 +37,10 @@ from mathutils.bvhtree import BVHTree
 from mathutils.kdtree import KDTree
 from wardrobe_cloth import Colour, material
 from wardrobe_hair import ART, COLOURS, STYLES, beard, follow, hair
+from wardrobe_props import HATS, glasses, gloves, hat, headgear, hide, scarf, shoes
 
-__all__ = ["COLOURS", "FABRICS", "OUTFITS", "STYLES", "Garment", "beard", "dress", "follow", "garment", "hair"]
+__all__ = ["COLOURS", "FABRICS", "HATS", "OUTFITS", "STYLES", "Garment", "beard", "dress", "follow", "garment",
+           "glasses", "gloves", "hair", "hat", "headgear", "scarf", "shoes"]
 Array = np.ndarray
 
 # Fabric, main colour, second colour, button, metal, leather and knit colours of each garment.
@@ -106,7 +114,7 @@ class _Fit:
 
 def _faces() -> tuple[Array, Array]:
     data = np.load(ART / "people/base.npz")
-    hands = np.char.startswith(data["bones"].astype(str), ("finger", "metacarpal", "toe"))
+    hands = np.array([str(name).startswith(("finger", "metacarpal", "toe")) for name in data["bones"]])
     loose = np.zeros(13380)
     keep = data["weight_vertex"] < 13380
     np.add.at(loose, data["weight_vertex"][keep], data["weight_value"][keep] * hands[data["weight_bone"][keep]])
@@ -256,7 +264,6 @@ def dress(person, outfit: str | Iterable[str], colours: dict[str, dict[str, Colo
 
 def _cover(person, objects: list[bpy.types.Object], names: Iterable[str]) -> None:
     """Hide body vertices whose outward ray meets cloth well inside a garment's edge."""
-    body = person.body
     base = np.asarray(person.base, float)[:13380]
     faces, _ = _faces()
     cross = np.cross(base[faces[:, 2]] - base[faces[:, 0]], base[faces[:, 3]] - base[faces[:, 1]])
@@ -284,11 +291,4 @@ def _cover(person, objects: list[bpy.types.Object], names: Iterable[str]) -> Non
             hit = tree.ray_cast(Vector(base[i] - normal[i] * .004), Vector(normal[i]), reach)[0]
             if hit is not None and border.find(hit)[2] > .035:
                 hidden[i] = True
-    group = body.vertex_groups.get("covered") or body.vertex_groups.new(name="covered")
-    group.add(np.flatnonzero(hidden).tolist(), 1, "REPLACE")
-    if "Covered" not in body.modifiers:
-        mask = cast(bpy.types.MaskModifier, body.modifiers.new("Covered", "MASK"))
-        mask.vertex_group, mask.invert_vertex_group = group.name, True
-        rig = next(i for i, m in enumerate(body.modifiers) if m.type == "ARMATURE")
-        body.modifiers.move(len(body.modifiers) - 1, rig + 1)
-
+    hide(person, np.flatnonzero(hidden))
