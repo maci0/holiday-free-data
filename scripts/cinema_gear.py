@@ -62,20 +62,23 @@ def wood(color: Color = BEECH, rough: float = .5) -> Any:
 
 
 def cushion(s: Shape, mat: Any, half: Sequence[float], *, power: float = 3.2, wrinkle: float = .008,
-            rows: int = 20, columns: int = 40, tone: float | None = None) -> None:
-    """Closed stuffed shape around the frame origin: a superellipsoid with small creases."""
-    a = np.linspace(0, tau, columns+1)
-    b = np.linspace(-HALF, HALF, rows+1)[:, None]
-
-    def lift(v: Any) -> Any:
-        return np.sign(v)*np.abs(v)**(2/power)
-
-    x, y = lift(np.cos(b))*lift(np.cos(a)), lift(np.cos(b))*lift(np.sin(a))
-    z = np.broadcast_to(lift(np.sin(b)), x.shape)
-    phase = s.rng.uniform(0, 6)
-    fold = wrinkle*(np.sin(9*a+3*np.sin(b*3+phase))*np.cos(b)**2+.5*np.sin(17*a+7*b+phase))
-    grid = np.stack((x*(half[0]+fold), y*(half[1]+fold), z*(half[2]+fold)), -1)
-    s.sheet(mat, grid, tone=tone)
+            cells: int = 18, tone: float | None = None) -> None:
+    """Closed stuffed shape around the frame origin: a superellipsoid with small creases and seams at its edges."""
+    tone = s.rng.random() if tone is None else tone
+    size = np.asarray(half, float)
+    # Seven plane waves in random directions, 5 to 16 cm long, read as slack cloth and match across the seams.
+    waves = [(np.array([s.rng.gauss(0, 1) for _ in range(3)]), tau/s.rng.uniform(.05, .16), s.rng.uniform(0, tau)) for _ in range(7)]
+    for axis in range(3):
+        b, c = (axis+1) % 3, (axis+2) % 3
+        counts = [max(6, round(cells*min(1.6, size[k]/size.max()*1.6))) for k in (b, c)]
+        for sign in (-1, 1):
+            u, v = np.meshgrid(np.sin(np.linspace(-HALF, HALF, counts[0]+1)), np.sin(np.linspace(-HALF, HALF, counts[1]+1)))
+            p = np.empty((*u.shape, 3))
+            p[..., axis], p[..., b], p[..., c] = sign, u*sign, v
+            p /= (np.abs(p)**power).sum(-1, keepdims=True)**(1/power)
+            fold = sum(np.sin((p*size) @ (way/np.linalg.norm(way))*pitch+phase) for way, pitch, phase in waves)/2.2
+            rim = 1-np.maximum(np.abs(u), np.abs(v))**6*.8
+            s.sheet(mat, p*(size+(wrinkle*fold*rim)[..., None]), tone=tone)
 
 
 # Beach
@@ -317,7 +320,7 @@ def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool) 
             for r in t:
                 edge = np.array((side*half*r, front-.004, ridge-(ridge-wall)*r))
                 full = (.05+.30*r)*(1-.72*exp(-((r-.56)/.13)**2))
-                fold = .030*(.4+r)*np.sin(c*tau*3.5+r*2)*(1-.6*exp(-((r-.56)/.1)**2))
+                fold = .034*(.4+r)*np.sin(c*tau*2.6+1.3*np.sin(c*5+side)+r*2)*(1-.6*exp(-((r-.56)/.1)**2))
                 rows.append(np.stack((edge[0]-side*full*c, edge[1]-.02-np.abs(fold)-.03*c, np.full_like(c, edge[2])-.10*c*r), -1))
             s.sheet(canvas, np.array(rows)[:, ::-side], tone=.5)
             r = .56
@@ -334,7 +337,12 @@ def _ridge_tent(s: Shape, color: Color, trim: Color, is_open: bool, near: bool) 
             rows.append(np.stack((side*half*r*c, back+.02*np.sin(pi*r)*np.sin(pi*c), np.full_like(c, ridge-(ridge-.01)*r)), -1))
         s.sheet(canvas, np.array(rows)[:, ::-side], tone=.5)
     for y, away in ((front, -1), (back, 1)):
-        s.tube(ash, [(0, y+away*-.02, 0), (0, y+away*-.02, ridge+.07)], .016, 14)
+        if is_open:
+            # Crossed poles leave the doorway clear.
+            for x in (-1, 1):
+                s.tube(ash, [(x*(half-.04), y+away*(-.02+.018*x), 0), (-x*.07, y+away*(-.02+.018*x), ridge+.13)], .015, 14)
+        else:
+            s.tube(ash, [(0, y+away*-.02, 0), (0, y+away*-.02, ridge+.07)], .016, 14)
         s.tube(steel, [(0, y-away*.02, ridge+.06), (0, y-away*.02, ridge+.12)], .004, 8)
         for x in (-.75, .75):
             _guy(s, cord, steel, (0, y, ridge+.08), (x, y+away*1.45, 0))
@@ -415,7 +423,7 @@ def air_bed(colors: Sequence[Color] = (RED, IVORY), width: float = .78, length: 
     for i in range(ribs):
         with s.at(frame((-width/2+(i+.5)*pitch, 0, .078))):
             cushion(s, surface("rough_linen", colors[i % len(colors)], rough=.6, vary=.02, size=.2),
-                    (pitch*.55, length/2, .073), power=2.7, wrinkle=.0022, rows=18, columns=70, tone=.5)
+                    (pitch*.55, length/2, .073), power=2.7, wrinkle=.0022, cells=26, tone=.5)
     with s.at(frame((0, -length/2+.18, .17))):
         cushion(s, surface("rough_linen", colors[0], rough=.6, vary=.02, size=.2), (width/2-.02, .17, .055), power=2.8, wrinkle=.004, tone=.5)
     s.build("Air bed", out)
@@ -429,7 +437,7 @@ def rucksack(color: Color = (.42, .16, .035)) -> Any:
     canvas, hide = cloth(color, through=0.), surface("brown_leather", (.13, .055, .022), rough=.5)
     brass, mat = metal((.55, .42, .2), .35), cloth((.10, .15, .20), through=0.)
     with s.at(frame((0, 0, .235), tilt=-.10)):
-        cushion(s, canvas, (.185, .12, .235), power=3.6, wrinkle=.010, rows=30, columns=60, tone=.5)
+        cushion(s, canvas, (.185, .12, .235), power=3.6, wrinkle=.010, cells=30, tone=.5)
         with s.at(frame((0, -.125, -.06))):
             cushion(s, canvas, (.115, .05, .105), power=3.6, wrinkle=.006, tone=.4)
         for x in (-.215, .215):
@@ -725,7 +733,7 @@ def settle(bed: Any, half: tuple[float, float], layers: float = 2.4, diameter: f
         patch = floor[i-4:i+5, j-4:j+5]
         under = patch[disc]
         a, b, _ = fit @ under
-        a, b = min(1.1, max(-1.1, a+jx)), min(1.1, max(-1.1, b+jy))
+        a, b = min(.75, max(-.75, a+jx)), min(.75, max(-.75, b+jy))
         c = float((under-a*ox-b*oy).max())
         patch[disc] = np.maximum(under, a*ox+b*oy+c+thick)
         places.append((gx[i, j], gy[i, j], c))
