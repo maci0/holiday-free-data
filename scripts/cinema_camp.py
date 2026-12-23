@@ -137,12 +137,12 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
     """Still figures about the camp, by turns standing and sitting on the grass. Spots are x, y, z and heading."""
     figures = []
     rows: tuple[tuple[str, str | list[str], dict[str, Any], str, str, str], ...] = (
-        ("mara", "sundress", {"dress": "#b5482f"}, "long", "chestnut", "sunhat"), ("bruno", "holiday", {"camp": "#8fa7a0", "shorts": "#6d6a52"}, "fringe", "sandy", ""),
+        ("mara", "sundress", {"dress": "#b5482f"}, "long", "chestnut", "sunhat"), ("bruno", "holiday", {"camp": "#8fa7a0", "shorts": "#6d6a52"}, "crew", "brown", ""),
         ("yuki", ["tee", "shorts"], {"tee": "#d8b45a", "shorts": "#3c4a5c"}, "tied", "black", ""), ("olga", "blouse_skirt", {"blouse": "#dcd6c6", "skirt": "#7a5a48"}, "tied", "grey", "straw"))
     for name, outfit, colours, style, tone, cover in rows:
         who = people.person(name, far=True)
         dress(who, outfit, colours=colours, cheap=True)
-        hair(who, style, tone, cheap=True)
+        hair(who, style, tone, cheap=True, strands=2.5)
         if cover:
             hat(who, cover)
         shoes(who, "lace", "#5a4030")
@@ -295,7 +295,7 @@ def abcamper() -> Pose:
         # Only the first walker passes close to the camera.
         who = people.person(name, detail=1, far=name != "kenji")
         dress(who, outfit, colours=colours, cheap=name != "kenji")
-        hair(who, style, tone, cheap=True)
+        hair(who, style, tone, cheap=True, strands=2.5)
         shoes(who, "lace", "#6b4a2c")
         if name == "felix":
             hat(who, "straw")
