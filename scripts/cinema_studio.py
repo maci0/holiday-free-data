@@ -73,17 +73,17 @@ class Display:
         for i in range(5):
             v = self.low + (self.high - self.low) * i / 4
             self._sheet(picture, self.left, v - .0014, self.right, v + .0014, 1, pale if i else ink)
-            self.word(str(25 * i), .040, .085, v, ink)
+            self.word(str(25 * i), .060, .078, v, ink)
         for i in range(6):
             u = self.left + (self.right - self.left) * i / 5
             self._sheet(picture, u - .0010, self.low, u + .0010, self.high, 1, pale if i else ink)
-            self.word(str(i + 1), .038, u, .068, ink)
+            self.word(str(i + 1), .058, u, .060, ink)
         self._sheet(picture, self.left - .0022, self.low - .0030, self.right, self.low + .0030, 2, ink)
         self._sheet(picture, self.left - .0022, self.low - .003, self.left + .0022, self.high + .02, 2, ink)
         self._sheet(picture, .036, .952 - .108, .964, .952 - .104, 2, ink)
         picture.done("Graph paper")
-        self.word("WK", .032, .072, .068, ink)
-        self.word("RESORT SCORE", .062, .325, .905, ink, bold=True)
+        self.word("WK", .046, .058, .060, ink)
+        self.word("RESORT SCORE", .098, .36, .905, ink, bold=True)
 
         self.points = [on_screen(self.left + (self.right - self.left) * u, self.low + (self.high - self.low) * v, 4) for u, v in score_curve()]
         curve: Any = bpy.data.curves.new("Score line", "CURVE")
@@ -172,7 +172,7 @@ def studio() -> None:
     brass = kit.brass(age=.25)
     for z in (2.545, 3.065):
         back.box((0, 2.62, z), (9., .040, .016), brass, bevel=.002)
-    back.box((0, 2.68, 2.805), (9., .12, .50), kit.lacquer((.040, .030, .085), rough=.24), bevel=.004)
+    back.box((0, 2.68, 2.805), (9., .12, .50), kit.lacquer((.040, .030, .085), rough=.36), bevel=.004)
     back.box((0, 2.60, .10), (9., .30, .20), dark, bevel=.01)
     floor = kit.lacquer((.030, .028, .034), rough=.26, name="Studio floor")
     back.box((0, 0, -.02), (12., 9., .04), floor, bevel=0.)
@@ -182,10 +182,10 @@ def studio() -> None:
     # Returns of opal acrylic behind each letter throw a halo on the fascia.
     kit.lettering("ISLAND BULLETIN", .209, kit.porcelain((.6, .5, .4)), at=(-.62, 2.608, 2.80), depth=.012, sans=True, spacing=1.068)
     tally = kit.Build()
-    tally.box((1.72, 2.585, 2.80), (.66, .06, .26), kit.lacquer((.016, .015, .017), rough=.3), bevel=.006)
-    tally.box((1.72, 2.553, 2.80), (.62, .004, .22), glow("Tally red", (.80, .018, .012), 1.3), bevel=.001)
+    tally.box((1.55, 2.585, 2.80), (.66, .06, .26), kit.lacquer((.016, .015, .017), rough=.3), bevel=.006)
+    tally.box((1.55, 2.553, 2.80), (.62, .004, .22), glow("Tally red", (.80, .018, .012), 1.3), bevel=.001)
     tally.done("Tally light")
-    kit.lettering("LIVE", .125, glow("Tally white", (1., .93, .84), 2.4), at=(1.72, 2.5500, 2.80), depth=.001, bold=True, sans=True, spacing=1.15)
+    kit.lettering("LIVE", .125, glow("Tally white", (1., .93, .84), 2.4), at=(1.55, 2.5500, 2.80), depth=.001, bold=True, sans=True, spacing=1.15)
 
 
 def lamp_bar() -> None:
@@ -356,24 +356,24 @@ def abhurry() -> Any:
     lamp_bar()
     news_desk()
     display = Display()
-    microphone((1.62, .36, .985))
-    kit.tumbler(.6, "water", at=(1.40, .34, .985))
+    microphone((1.37, .36, .985))
+    kit.tumbler(.6, "water", at=(.40, .47, .985))
     presenter = anchor(display)
 
     # Key from camera left through a large frame, a weaker cool fill, a hard rim, and coloured wash on the panels.
-    # The key hangs above the line on which the monitor glass would mirror it to the camera.
-    spotlight("Key softbox", (-1.5, -2.2, 3.7), (1.0, .95, 1.35), 185., 1.1, (1., .87, .74))
+    # The key stands so far left that neither the monitor glass nor the fascia mirrors it to the camera.
+    spotlight("Key softbox", (-4.7, -1.8, 3.3), (1.0, .95, 1.35), 420., 1.3, (1., .87, .74))
     spotlight("Fill softbox", (2.9, -2.6, 2.4), (.9, .95, 1.2), 42., 1.6, (.78, .86, 1.))
     spotlight("Hair light", (2.1, 2.45, 3.1), (1.0, .95, 1.6), 70., .28, (.86, .90, 1.))
     for x in (-2., 0., 2., 4.):
         spotlight("Panel wash", (x, 2.48, .22), (x, 2.82, 1.5), 20., .20, (.55, .32, 1.))
     spotlight("Fascia wash", (0., 1.6, 3.7), (0., 2.7, 2.8), 26., .9, (.80, .78, 1.))
 
-    cam = camera(46., fstop=4.)
+    cam = camera(38.2, fstop=3.6)
 
     def pose(q: float) -> None:
         push = ease(-.1, 1.1, q)
-        at, target = Vector((-.12 + .22 * push, -4.95 + .38 * push, 1.62)), Vector((.02 - .02 * push, 1.3, 1.53))
+        at, target = Vector((-.12 + .22 * push, -4.95 + .38 * push, 1.62)), Vector((-.17 + .02 * push, 1.3, 1.56))
         aim(cam, at, target, focus=Vector((.95, 1.0, 1.6)))
         presenter(q)
 

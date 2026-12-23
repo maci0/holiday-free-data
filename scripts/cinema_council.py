@@ -73,10 +73,10 @@ def _model_paint() -> Any:
     z = s.add("SeparateXYZ", out="Z", Vector=place)
     steep = s.add("SeparateXYZ", out="Z", Vector=s.add("NewGeometry", out="Normal"))
     flock = s.noise(420., 3., place, .7)
-    green = s.mix(s.noise(16., 5., place), (.030, .072, .018), (.085, .135, .030))
+    green = s.mix(s.noise(16., 5., place), (.075, .150, .036), (.185, .260, .065))
     green = s.mix(s.span(flock, .42, .62), green, s.mix(1., green, (.55, .60, .50), "MULTIPLY"))
     sand = s.mix(s.noise(150., 3., place), (.50, .39, .22), (.62, .50, .31))
-    stone = s.mix(s.noise(60., 6., place), (.13, .115, .10), (.30, .27, .235))
+    stone = s.mix(s.noise(60., 6., place), (.22, .20, .175), (.42, .38, .33))
     ragged = s.math("ADD", z, s.math("MULTIPLY", s.math("SUBTRACT", s.noise(34., 4., place), .5), .016))
     color = s.mix(s.span(ragged, .024, .028), sand, green)
     color = s.mix(s.math("MULTIPLY", s.span(ragged, .072, .096), s.span(steep, .80, .58)), color, stone)
@@ -93,7 +93,7 @@ def relief() -> Any:
     resin = kit.Shader("Model sea")
     place = resin.add("TexCoord", out="Object")
     far = resin.add("VectorMath", out="Value", use={"operation": "LENGTH"}, i0=place)
-    deep = resin.mix(resin.span(far, .27, .385), (.030, .27, .29), (.006, .055, .115))
+    deep = resin.mix(resin.span(far, .27, .385), (.060, .40, .42), (.012, .12, .22))
     ripple = resin.math("ADD", resin.noise(26., 3., place), resin.math("MULTIPLY", resin.noise(75., 2., place), .4))
     sea = resin.shade(Base_Color=deep, Roughness=.09, Coat_Weight=.6, Coat_Roughness=.03, Normal=resin.add("Bump", Strength=.35, Distance=.0012, Height=ripple))
     water = kit.Build()
@@ -227,7 +227,7 @@ def _cap_seat(who: Any) -> Matrix:
 
 
 def councillors() -> Any:
-    """Cloth 2.0 s, flag planted 4.9 s, rivals topple 6.0 to 7.0 s, applause 6.7 to 12.4 s, cap thrown 10.3 s and caught 11.1 s."""
+    """Cloth 2.0 s, flag planted 4.9 s, rivals topple 6.0 to 7.0 s, applause 6.7 to 12.4 s, cap thrown 10.3 s and caught 10.9 s."""
     seats = []
     for angle, _ in PLACES:
         a = radians(angle)
@@ -253,14 +253,14 @@ def councillors() -> Any:
     front = Mark(-1.28, -1.02, 0, people.facing(.42, -1))
     turn_out = Steps(captain, stand, front, begin=6.05, count=4, pace=.40, first="R", ground=lambda x, y: 0.)
 
-    gold = Pin("Winning flag", (.70, .34, .012), 1.15, pennant=True)
+    gold = Pin("Winning flag", (.90, .50, .022), 1.55, pennant=True)
     rivals = [Pin("Rival flag", color, .66) for _, _, color in RIVALS]
     planted = RELIEF + Vector((*CLAIM, float(relief_height(np.array(CLAIM[0]), np.array(CLAIM[1]))) - .003))
     feet = [RELIEF + Vector((x, y, float(relief_height(np.array(x), np.array(y))) - .002)) for x, y, _ in RIVALS]
     cap, seat_cap = captains_cap(), _cap_seat(captain)
     glass = kit.tumbler(.55, "tea", ice=3)
     glass.rotation_mode = "QUATERNION"
-    throw, catch = .735 * 14, .790 * 14
+    throw, catch = .735 * 14, .781 * 14
     upright = Matrix()
 
     def lead(t: float) -> None:
@@ -324,13 +324,13 @@ def councillors() -> Any:
         worn = captain.matrix("head") @ seat_cap
         brim = worn @ Vector((-.100, -.035, -.012))
         lift = pulse(8.95, 9.55, 9.72, 10.15, t)
-        cap_eye = pulse(9.95, 10.42, 11.05, 11.7, t)
+        cap_eye = pulse(9.95, 10.42, 10.95, 11.6, t)
         captain.arm("R", brim + now.way(-.075, -.035, -.045), palm=now.way(.55, .2, -.55), fingers=now.way(.75, .35, .55), elbow=now(-.72, .12, 1.45), blend=lift)
-        dip = -.18 * pulse(9.90, 10.16, 10.18, 10.33, t) + .10 * bump(10.37, .11, t) - .09 * bump(11.14, .10, t)
+        dip = -.18 * pulse(9.90, 10.16, 10.18, 10.33, t) + .10 * bump(10.37, .11, t) - .09 * bump(11.02, .10, t)
         wag = .10 * sin((t - 11.3) * 5.6) * ease(11.3, 11.7, t)
         carry = ease(9.62, 10.12, t)
         captain.arm("R", now(-.37 + wag, .10, 2.00 + dip + .02 * beat * (t > 11.4)), palm=now.way(.5, .5, .6), fingers=now.way(.18 + wag, .30, 1), elbow=now(-.75, 0, 1.5), blend=carry)
-        captain.hand("R", "pinch", max(lift, carry * (1 - .8 * pulse(10.27, 10.33, 10.92, 11.05, t))))
+        captain.hand("R", "pinch", max(lift, carry * (1 - .8 * pulse(10.27, 10.33, 10.82, 10.93, t))))
         flying = 0. if t < throw else min(1., (t - throw) / (catch - throw))
         arc = now(-.22, .16, 2.24 + dip * (not 0 < flying < 1)) + Vector((0, 0, 9.81 / 2 * (catch - throw) ** 2 * flying * (1 - flying)))
         captain.look(gaze.lerp(arc, cap_eye), head=.75)
@@ -472,7 +472,7 @@ def council() -> Any:
     def pose(q: float) -> None:
         t = q * SECONDS
         travel, up = ease(-.05, 1.05, q), ease(.44, .62, q)
-        aim(cam, (-.05 - .62 * travel, -4.65 + .42 * travel, 1.66 - .06 * travel), (-.18 - .42 * travel, .25, 1.02 + .66 * up),
+        aim(cam, (-.05 - .62 * travel, -4.65 + .42 * travel, 1.66 - .06 * travel), (-.18 - .42 * travel, .25, 1.02 + .70 * up),
             focus=Vector((-.8, -.35 - .5 * up, 1.2)))
         garden.sway(t)
         sea.pose(t)
