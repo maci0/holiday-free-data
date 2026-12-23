@@ -1,7 +1,7 @@
 """Two takes with the courier: the ribboned case left at door 18, and the whispered tip in the alley."""
 
 from collections.abc import Callable
-from math import cos, pi, radians, sin, tau
+from math import ceil, cos, pi, radians, sin, tau
 from typing import Any
 
 import bpy
@@ -12,6 +12,7 @@ import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_gear import suitcase
 from cinema_people import ease, facing
+from cinema_shots import count
 from mathutils import Matrix, Vector
 from wardrobe_cloth import cloth
 
@@ -156,9 +157,16 @@ class _Case:
 # Takes ----------------------------------------------------------------------------------------------------------
 
 
+def _cut(name: str, q: float) -> float:
+    """The moment halfway between two frames just before the first frame at or after q, so no open shutter sees both shots."""
+    steps = count(name) - 1
+    return (ceil(q * steps) - .5) / steps
+
+
 def corridor() -> Pose:
     """14 s: a wary walk down the hotel corridor, the case set down at door 18, and the case alone."""
     seconds = 14.
+    near, wide = _cut("spreng", .20), _cut("spreng", .68)
     door, stop, spot = 8., Vector((8.12, -.62, 0)), Vector((7.96, -1.14, 0))
     rooms.corridor(13.2, doors=((3.9, ""), (door, ""), (11.4, "")), lamps=(1.7, 5.9, 9.8, 12.4), pictures=(2.55, 6.7, 10.2))
     # Plates large enough to read the number across the corridor.
@@ -241,10 +249,12 @@ def corridor() -> Pose:
         case.put(at, float(yaw), sway)
 
         here = man.point("head")
-        if q < .20:
+        # The first shot looks into the wall lamp, the last one down at dark leather.
+        look.grade(exposure=.95 if q < near else 1.5 if q < wide else 1.95, kelvin=4700)
+        if q < near:
             drift = look.shake(q, seconds, .5, seed=3)
             look.aim(cam, Vector((here.x + 1.22, -2.02, 1.66)) + drift, (here.x + .03, here.y, here.z + .035), focus=here + Vector((.09, -.07, .05)), focal=62)
-        elif q < .68:
+        elif q < wide:
             k = ease(q, .20, .60)
             x = here.x * .72 + stop.x * .28 if t < arrive else here.x * (.72 + .28 * ease(t, arrive, 9.)) + stop.x * (.28 - .28 * ease(t, arrive, 9.))
             low = _hump(t, 7.4, 8.6, 9.4, 9.9)
@@ -371,6 +381,7 @@ def _alley() -> None:
 def alley() -> Pose:
     """18 s: the courier whispers behind his hand, the reporter writes it down, and both notice the camera."""
     seconds = 18.
+    cut = _cut("tuschel", .56)
     _alley()
     look.sky("overcast", azimuth=radians(-120), strength=.38)
     rooms.daylight((-2.6, -3.4, 3.2), (0, 0, 1.4), (2.4, 1.6), 360., color=(1., .88, .72))
@@ -466,7 +477,7 @@ def alley() -> Pose:
         pencil.matrix_basis = Matrix.Translation(nib) @ shaft.to_track_quat("Z", "Y").to_matrix().to_4x4()
         _turn_page(flip, page, turn_page)
 
-        if q < .56:
+        if q < cut:
             k = ease(q / .56)
             look.aim(cam, (.10 - .38 * k, -3.15 + .62 * k, 1.56 - .02 * k), (.02 - .02 * k, 0, 1.36 + .04 * k), focus=man.point("head") + Vector((.05, -.08, .05)), focal=50 + 4 * k)
         else:

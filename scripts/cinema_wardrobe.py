@@ -625,24 +625,23 @@ def dress(person, outfit: str | Iterable[str], colours: dict[str, dict[str, Colo
                              pattern=patterns.get(name, ""), wet=wet,
                              waist=_waist(made) if inside else None,
                              under=[m for key, m in made.items() if name != "cuffs" and not (inside and key in _BOTTOMS)])
-    if not cheap:
-        layers = list(made.values())
-        unseen: dict[str, set[int]] = {}
-        skin = BVHTree.FromPolygons(np.asarray(person.base, float)[:13380].tolist(), _faces()[0].tolist())
-        # From the outside in, so every garment is pressed by the final shape of the one over it.
-        for k in range(len(layers) - 1, 0, -1):
-            for below in reversed(layers[:k]):
-                loose = layers[k].name not in _FRONTS and not (tuck and layers[k].name in _TUCKED)
-                if layers[k].name != "cuffs" and (loose or below.name not in _BOTTOMS):
-                    unseen.setdefault(below.name, set()).update(_press(below, layers[k], skin))
-        if "skirt" in made and (band := _waist(made)) is not None:
-            # A tucked tail would show from below when the lap of a seated skirt rises off the belly.
-            for name in made.keys() & _TUCKED:
-                top = made[name]
-                unseen.setdefault(name, set()).update(np.flatnonzero(~top.sleeve & (top.rest[:, 2] < band - .008)).tolist())
-        for name, points in unseen.items():
-            if points:
-                _hide(made[name].obj, points)
+    layers = list(made.values())
+    unseen: dict[str, set[int]] = {}
+    skin = BVHTree.FromPolygons(np.asarray(person.base, float)[:13380].tolist(), _faces()[0].tolist())
+    # From the outside in, so every garment is pressed by the final shape of the one over it.
+    for k in range(len(layers) - 1, 0, -1):
+        for below in reversed(layers[:k]):
+            loose = layers[k].name not in _FRONTS and not (tuck and layers[k].name in _TUCKED)
+            if layers[k].name != "cuffs" and (loose or below.name not in _BOTTOMS):
+                unseen.setdefault(below.name, set()).update(_press(below, layers[k], skin))
+    if "skirt" in made and (band := _waist(made)) is not None:
+        # A tucked tail would show from below when the lap of a seated skirt rises off the belly.
+        for name in made.keys() & _TUCKED:
+            top = made[name]
+            unseen.setdefault(name, set()).update(np.flatnonzero(~top.sleeve & (top.rest[:, 2] < band - .008)).tolist())
+    for name, points in unseen.items():
+        if points:
+            _hide(made[name].obj, points)
     _cover(person, list(made.values()))
     if "skirt" in made:
         _slip(person, made["skirt"].rest[:, 2])
