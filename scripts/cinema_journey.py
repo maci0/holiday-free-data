@@ -299,7 +299,8 @@ def approach(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.5, view=(-.8, .55, -.1), thickness=.07, ragged=.8, body=1.45)
+    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.5, view=(-.8, .55, -.1), thickness=.07, relief=2., ragged=.8, body=1.45,
+                 beam=(.46, .45, .41), sky=(.10, .14, .20), below=(.075, .10, .135))
     # Its front lies near x = -14: the camera comes out of it after .4 s and the aircraft after .7 s.
     wall.location = (-72, 14, LEVEL - 52)
     side = cloud(day.sun, (240, 200, 150), seed=11, view=(-.8, .55, 0), solid=False)

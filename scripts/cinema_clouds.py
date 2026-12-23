@@ -179,11 +179,11 @@ def _material(haze: Color, bright: float) -> bpy.types.Material:
 
 
 def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *, seed: int = 1, voxel: float = 2.2,
-          view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, ragged: float = .5,
+          view: tuple[float, float, float] = (0, 1, 0), thickness: float = .12, relief: float = 1., ragged: float = .5,
           body: float = 1., beam: Color = (.62, .60, .54),
           sky: Color = (.12, .175, .26), below: Color = (.065, .09, .125), haze: Color = (.44, .54, .66),
           solid: bool = True) -> bpy.types.Object:
-    """Bake one cumulus. thickness is extinction per metre and ragged 0..1 tears the edge.
+    """Bake one cumulus. thickness is extinction per metre, relief deepens its shading and ragged 0..1 tears the edge.
 
     view is the direction the camera looks in, which decides how much light comes toward it. beam, sky and below
     are the light of the sun, the dome and the sea as radiance on white. solid clouds shade what flies through
@@ -192,7 +192,7 @@ def cloud(sun: Vector, size: tuple[float, float, float] = (240., 200., 150.), *,
     import openvdb
 
     shape = _shape(size, voxel, seed, ragged, body)
-    glow = _glow(*_shade(shape * thickness, voxel, sun), Vector(view).normalized().dot(sun), beam, sky, below)
+    glow = _glow(*_shade(shape * thickness * relief, voxel, sun), Vector(view).normalized().dot(sun), beam, sky, below)
     active = shape > 0
     glow *= _grow(active)[..., None]
     move = openvdb.createLinearTransform([[voxel, 0, 0, 0], [0, voxel, 0, 0], [0, 0, voxel, 0],
