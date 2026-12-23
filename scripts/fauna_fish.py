@@ -386,7 +386,7 @@ class Fish(Swimmer):
         dark, _, _ = surface(f"{plan.name} mouth", Base_Color=(.10, .018, .014), Roughness=.35, Coat_Weight=.5)
         lip = bpy.data.materials.get(f"{plan.name} lip")
         if lip is None:
-            lip, tree, shader = surface(f"{plan.name} lip", Roughness=.42, Coat_Weight=.45, Coat_Roughness=.16)
+            lip, tree, shader = surface(f"{plan.name} lip", Roughness=.42, Metallic=.3, Coat_Weight=.45, Coat_Roughness=.16)
             rest = attribute(tree, "rest", "Vector")
             pores = grain(tree, rest, 900., 3.)
             wire(tree, blend(tree, .5, attribute(tree, "tint"), grain(tree, rest, 150., 4.), "OVERLAY"), shader, "Base Color")
@@ -414,7 +414,7 @@ class Fish(Swimmer):
         x, y, z = jaw.points.T
         # Grey skin on the lip and the point of the chin, the red of the throat behind.
         gum = np.maximum(smooth(.078, .098, x)*.9, smooth(-.0105, -.0065, z)*.8)
-        tint = over(plan.paint(x-.012, y, z), (.085, .080, .076), gum)
+        tint = over(plan.paint(x-.012, y, z), (.050, .054, .056), gum)
         self.add(build("Piranha jaw", jaw, [lip], parent=self.root, tint=tint), jaw.points, drop)
         inside = ball((.0820, 0, -.0060), (.0125, .0090, .0065))
         self.add(build("Piranha gape", inside, [dark], parent=self.root), inside.points)
