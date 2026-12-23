@@ -72,6 +72,18 @@ class Shoreline:
         self.sea.pose(seconds)
 
 
+def white_clouds(sky: Any, lift: float = 1.2) -> None:
+    """Raise sunlit cloud tops toward white in the picture and leave the light alone. Call it once the sea is built.
+
+    The noon panorama holds them at about .44 of a white card in the sun, where real ones come close to the card.
+    """
+    n = look.Nodes(sky.background.id_data)
+    seen = sky.background.inputs[0].links[0].from_socket
+    luma = n.new("ShaderNodeRGBToBW", Color=seen).outputs[0]
+    share = n.math("MULTIPLY", n.step(luma, .17, .42), n.new("ShaderNodeLightPath").outputs["Is Camera Ray"])
+    n.put(sky.background.inputs[0], n.scaled(seen, n.math("ADD", n.math("MULTIPLY", share, lift), 1.)))
+
+
 def view(q: float, seconds: float, cam: Any, eye: Vector, target: Vector, focus: Vector, focal: float, unrest: float = .5) -> None:
     drift = look.shake(q, seconds, unrest)
     look.aim(cam, eye+drift*.5, target-drift*.5, focus=focus, focal=focal)
@@ -262,9 +274,9 @@ def abpleite() -> Pose:
     """A penniless holidaymaker pats two empty pockets, dreams of gold, and the dream bursts."""
     seconds = duration("abpleite")
     sky = look.sky("trade", azimuth=radians(228))
-    look.grade(.60)
     cam: Any = look.camera(40, 4.)
     shore = Shoreline(sky.sun, 5.2, wind=5., seed=4, track=[(4.6, -.9), (2.6, -.55), (1.2, -.2), (.35, 0)], foot=.27)
+    white_clouds(sky)
     spot = shore.at(0, 0)-Vector((0, 0, .008))
     garden = Garden(seed=9, wind=4.5, heading=radians(200))
     garden.ground_at = shore.height
@@ -371,6 +383,8 @@ def abpleite() -> Pose:
     def pose(q: float) -> None:
         near, away = ease(.25, .47, q), ease(.515, .715, q)
         push = near*(1-away)
+        # Pale sand fills the opening; sky fills the rest.
+        look.grade(-.50+.30*near)
         full = Vector((.45, -7.05, 1.62))
         face = Vector((.22, -2.35, 1.60))
         wide = Vector((.30, -4.35, 1.28))
@@ -393,7 +407,7 @@ def pleite() -> Pose:
     """The hotel is gone and so is the boat: a man in a suit looks at a key that opens nothing."""
     seconds = duration("pleite")
     sky = look.sky("golden", azimuth=radians(166))
-    look.grade(.25, kelvin=5400)
+    look.grade(-.65, kelvin=5400)
     cam: Any = look.camera(48, 3.2)
     shore = Shoreline(sky.sun, 3.4, wind=3.6, seed=6, swell=.14, track=[(3.4, -2.2), (2.0, -1.2), (.8, -.35), (.2, 0)], foot=.30)
     spot = shore.at(0, 0)-Vector((0, 0, .010))

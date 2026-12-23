@@ -9,7 +9,7 @@ from typing import Any
 
 import cinema_look as look
 import cinema_people as people
-from cinema_broke import Shoreline, ease, pulse
+from cinema_broke import Shoreline, ease, pulse, white_clouds
 from cinema_craft import monoplane
 from cinema_flora import Garden
 from cinema_gear import banner, deckchair, dumbbell, parasol, towel
@@ -177,9 +177,10 @@ class Bather:
 def ableute() -> Pose:
     seconds = duration("ableute")
     sky = look.sky("trade", azimuth=radians(226))
-    look.grade(.50)
+    look.grade(-.40)
     cam: Any = look.camera(32, 6.3)
     shore = Shoreline(sky.sun, 3.6, wind=5., seed=9, swell=.18, track=[(4.4, -2.6), (2.8, -1.2), (1.5, -.4), (.95, -.1)], foot=.27)
+    white_clouds(sky)
     garden = Garden(seed=15, wind=4.5, heading=radians(200))
     garden.ground_at = shore.height
     garden.palm(shore.at(3.75, 1.7), 7.1, lean=1.2, turn=radians(140))

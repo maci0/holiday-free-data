@@ -10,6 +10,7 @@ from typing import Any
 import cinema_look as look
 import cinema_people as people
 import numpy as np
+from cinema_broke import white_clouds
 from cinema_buildings import bench, pier
 from cinema_flora import Garden, aerial_palms, surface
 from cinema_gear import (
@@ -114,7 +115,7 @@ CANVAS = {
     "ridge": ((.30, .33, .13), (.36, .10, .055), (.55, .46, .28), (.07, .13, .20)),
     "canvas": ((.10, .16, .24), (.50, .42, .26), (.33, .075, .04), (.17, .22, .10)),
     "bell": ((.60, .53, .39), (.52, .40, .22), (.62, .58, .48)),
-    "dome": ((.55, .16, .025), (.04, .25, .26), (.62, .38, .04), (.20, .07, .20)),
+    "dome": ((.42, .10, .012), (.04, .25, .26), (.62, .38, .04), (.20, .07, .20)),
 }
 
 
@@ -173,11 +174,11 @@ def _campers(spots: list[tuple[float, float, float, float]]) -> None:
 def abcamper() -> Pose:
     seconds = duration("abcamper")
     sky = look.sky("trade", azimuth=radians(236))
-    look.grade(.55)
     cam: Any = look.camera(40, 4.5)
     surf = Surf(lambda x, y: -height(x, y), (-52, -42, 54, 60), height=.16, period=5.5, heading=.7, slope=.10, cells=380, seed=3)
     sea = open_sea(4.5, .9, swell=.16, swell_period=5.5, swell_heading=.7, seed=8, water=TROPICAL, sun=sky.sun,
                    depth=lambda x, y: -height(x, y), effects=[surf], rows=760, columns=720, reach=900)
+    white_clouds(sky)
     # Under the grass the sand lies lower, but only from the middle of the seam on, and its lumps flatten before
     # the seam, or the soil would end in a step.
     def lumpy(x: Array, y: Array) -> Array:
@@ -376,6 +377,8 @@ def abcamper() -> Pose:
         drift = look.shake(q, seconds, .5+2*travel)
         look.aim(cam, target+away*distance+drift, target, focus=face if travel < .3 else None, focal=40-6*travel)
         cam.data.dof.aperture_fstop = 4.5+6*travel
+        # The camera starts in the shade of trees and ends over bright sand.
+        look.grade(.28-.43*travel)
         act(q)
         garden.sway(q*seconds)
         sea.pose(q*seconds)
