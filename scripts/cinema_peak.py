@@ -147,8 +147,8 @@ def magnate() -> Any:
         who.shrug(.5 * lift)
 
         # The crown leads and the palms press it from both sides. Two small thrusts mark the triumph.
-        thrust = .028 * (bump(9.75, .22, t) + bump(10.55, .22, t)) + .008 * sin(t * 2.4)
-        low, high = now(0, .30, 1.20 - .05 * ready), now(0, .11, 1.985 + thrust - .015 * settle)
+        thrust = .022 * (bump(9.75, .22, t) + bump(10.55, .22, t)) + .008 * sin(t * 2.4)
+        low, high = now(0, .30, 1.20 - .05 * ready), now(0, .12, 1.945 + thrust - .010 * settle)
         middle = low.lerp(high, lift) + now.way(0, .17 * sin(pi * lift), 0)
         turn = Matrix.Rotation(now.heading + .05 * sin(t * 1.1), 3, "Z") @ Matrix.Rotation(.42 * (1 - lift) + .12 * lift + .03 * sin(t * 1.7), 3, "X")
         crown.location, crown.rotation_quaternion = middle, turn.to_quaternion()
@@ -157,7 +157,7 @@ def magnate() -> Any:
             palm = turn @ Vector((-sign, 0, 0))
             fingers = (now.way(-sign * .05, .80, .60).lerp(now.way(-sign * .10, -.06, 1), lift)).normalized()
             fingers = (fingers - palm * fingers.dot(palm)).normalized()
-            who.arm(side, contact - fingers * .080 - palm * .031, palm=palm, fingers=fingers, elbow=now(sign * (.55 + .1 * lift), .10 + .1 * lift, .95 + .55 * lift))
+            who.arm(side, contact - fingers * .080 - palm * .013, palm=palm, fingers=fingers, elbow=now(sign * (.55 + .1 * lift), .10 + .1 * lift, .95 + .55 * lift))
             who.hand(side, "flat", 1.)
             who.hand(side, "relaxed", .35)
         view = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((1.8, -4.9, 1.3))
@@ -207,7 +207,7 @@ def abking() -> Any:
     garden = Garden(seed=61, wind=6.5, heading=.7)
     garden.ground((240, 210), height=beach, surface="sand", center=(8, 28), cells=340)
     garden.ground((190, 160), height=lambda x, y: lanes(x, y) - 9. * _step(.72, .80, coast(x, y)), surface="sandy_soil", center=(8, 28), cells=420)
-    garden.ground((190, 160), height=land, surface="meadow", center=(8, 28), cells=380)
+    garden.ground((190, 160), height=land, surface="lawn", center=(8, 28), cells=380)
 
     def z(x: float, y: float) -> float:
         return float(land(np.array(x), np.array(y)))

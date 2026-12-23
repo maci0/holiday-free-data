@@ -139,6 +139,14 @@ def drift(t: float, seed: float) -> float:
     return .55 * sin(t * .47 + seed * 1.9) + .22 * sin(t * 1.13 + seed * 4.1)
 
 
+def rest_hand(who: Any, side: str, spot: Vector, top: float, palm: Vector, fingers: Vector, *, elbow: Vector | None = None, blend: float = 1.) -> None:
+    """Lay a hand on a level surface at height `top`. The fingers stay nearly straight, so the tips lie on it."""
+    way = Vector((fingers.x, fingers.y, 0)).normalized()
+    who.arm(side, Vector((spot.x, spot.y, top + .052)), palm=palm, fingers=way + Vector((0, 0, -.10)), elbow=elbow, blend=blend)
+    who.hand(side, "flat", blend)
+    who.hand(side, "relaxed", .18 * blend)
+
+
 def clap(who: Any, spot: Mark, t: float, amount: float, *, rate: float = 3.4, phase: float = 0., up: float = .70, ahead: float = .30,
          wide: float = .17, tall: float | None = None) -> None:
     """Applause. The palms meet when t * rate + phase is whole; `up` is the height of the hands as a share of stature."""
@@ -152,7 +160,7 @@ def clap(who: Any, spot: Mark, t: float, amount: float, *, rate: float = 3.4, ph
         fingers = spot.way(-sign * .16, .56 if side == "L" else .44, .80).normalized()
         palm = spot.way(-sign, .10, -.06 * sign).normalized()
         contact = spot(-.015, ahead, height)
-        wrist = contact - fingers * .082 - palm * (.031 + gap * share) - spot.way(0, 0, 1) * gap * .22 * share
+        wrist = contact - fingers * .082 - palm * (.012 + gap * share) - spot.way(0, 0, 1) * gap * .22 * share
         who.arm(side, wrist, palm=palm, fingers=fingers, elbow=spot(sign * .46, .06, height - .34), blend=amount)
         who.hand(side, "flat", amount * .85)
     who.neck(bend=.012 * amount * sin(2 * pi * beat))

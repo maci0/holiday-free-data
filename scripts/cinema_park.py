@@ -219,7 +219,7 @@ def abprwund() -> Any:
     # Three sheets at almost one height: whichever is highest shows, so their edges wander like real wear.
     garden.ground((150, 120), height=beach, surface="sand", center=(0, 3), cells=300)
     garden.ground((60, 46), height=trodden, surface="sandy_soil", center=(0, 3), cells=300)
-    garden.ground((150, 120), height=land, surface="meadow", center=(0, 3), cells=320)
+    garden.ground((150, 120), height=land, surface="lawn", center=(0, 3), cells=320)
     for index, (x, y, height, turn, detail) in enumerate(HEADS):
         monolith(index, height, at=(x, y, float(land(np.array(x), np.array(y)))), turn=turn, detail=detail)
     _rubble(garden)
@@ -228,8 +228,12 @@ def abprwund() -> Any:
 
     clear = [(x, y, .30 * h) for x, y, h, _, _ in HEADS] + [(-9 + 1.5 * k, -1.35 + .25 * sin((-9 + 1.5 * k) * .45), 1.55) for k in range(14)]
     garden.meadow((-1., 1.0), (17, 9), height=.10, clear=clear)
-    garden.meadow((0., 8.5), (34, 14), height=.16, clear=clear, coarse=True)
-    garden.meadow((-1., -6.5), (18, 6), height=.12, clear=clear, coarse=True)
+    # Grass runs to a ragged line short of the sand, and thins out where feet cross it.
+    gx, gy = (g.ravel() for g in np.meshgrid(np.arange(-33, 33.1, 1.5), np.arange(-22, 27.1, 1.5)))
+    past = _reach(gx, gy) + .05 * fractal(gx * .35, gy * .35, 3, 31) > .70
+    shore = [(float(x), float(y), 1.25) for x, y in zip(gx[past], gy[past], strict=True)]
+    bed = [(-1. + dx, 1. + dy, 1.) for dx in np.arange(-7.8, 7.9, 1.3) for dy in np.arange(-3.8, 3.9, 1.3)]
+    garden.meadow((0., 2.5), (62, 46), height=.15, clear=[*clear, *shore, *bed], coarse=True)
     for x, y, h, lean, toward in ((-12.5, 6.5, 9.2, 1.9, 2.6), (-14.8, 9.4, 10.4, 1.2, 2.2), (12.9, 8.2, 9.8, 1.7, .5), (15.2, 4.2, 8.6, 2.1, -.2), (3.6, 13.8, 10.8, .9, 1.2),
                                   (-4.6, 15.2, 9.7, 1.4, 1.9), (-1.6, 16.6, 11.2, .6, .4), (-17.5, -2.5, 8.2, 2.3, 3.3), (18.5, -3.8, 8.9, 2.2, -.5), (9.8, 15.4, 10.1, 1.1, 1.)):
         garden.palm((x, y, float(land(np.array(x), np.array(y)))), height=h, lean=lean, turn=toward, detail="near" if y < 12 else "far")

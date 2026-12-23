@@ -8,7 +8,7 @@ import cinema_interiors as kit
 import cinema_people as people
 import cinema_wardrobe as wardrobe
 from cinema_look import aim, camera, grade, lens
-from cinema_staging import Mark, bump, drift, ease, idle, pulse
+from cinema_staging import Mark, bump, drift, ease, idle, pulse, rest_hand
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -307,9 +307,8 @@ def anchor(display: Display) -> Any:
             who.hand(side, "relaxed", .35)
             down = ease(1.15, 1.6, t)
             beat = .035 * (bump(1.75, .13, t) + bump(2.25, .13, t)) if side == "R" else 0.
-            who.arm(side, Vector((.95 + sign * .23, .735, top + .050 + beat)), palm=Vector((-sign * .25, .1, -1)), fingers=Vector((-sign * .45, -1, -.12)),
-                    elbow=place(sign * .6, -.15, 1.05), blend=down)
-            who.hand(side, "relaxed", down)
+            rest_hand(who, side, Vector((.95 + sign * .23, .735, 0)), top + beat, Vector((-sign * .12, .05, -1)), Vector((-sign * .45, -1, 0)),
+                      elbow=place(sign * .6, -.15, 1.05), blend=down)
 
         # An open hand rides up beside the line.
         shoulder = place(-.21, .02, 1.45)
@@ -324,7 +323,7 @@ def anchor(display: Display) -> Any:
         who.arm("L", corner + Vector((.055, .125, .055)), palm=Vector((-.45, 0, -1)), fingers=Vector((-.45, -1, -.35)), elbow=place(.6, -.1, 1.1), blend=grab)
         who.hand("L", "pinch", grab)
         rap = .055 * (1 - bump(9.36, .055, t)) * (1 - bump(9.62, .05, t))
-        who.arm("L", Vector((1.14, .70, top + .044 + rap)), palm=Vector((-.5, .1, -1)), fingers=Vector((-.35, -1, -.1)), elbow=place(.6, -.1, 1.15), blend=knock)
+        who.arm("L", Vector((1.14, .70, top + .058 + rap)), palm=Vector((-.5, .1, -1)), fingers=Vector((-.35, -1, -.1)), elbow=place(.6, -.1, 1.15), blend=knock)
         who.hand("L", "fist", .8 * knock)
 
         lens_at = bpy.context.scene.camera.location if bpy.context.scene.camera else Vector((0, -4.9, 1.62))

@@ -13,7 +13,7 @@ from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
 from cinema_shore import distant_sea
-from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, pulse
+from cinema_staging import Mark, Steps, bump, clap, drift, ease, idle, pulse, rest_hand
 from film_timing import duration, frame_rate
 from mathutils import Matrix, Vector
 
@@ -291,7 +291,9 @@ def councillors() -> Any:
 
         # The left hand steadies him on the table edge.
         support = pulse(1.75, 2.15, 5.2, 5.75, t)
-        captain.arm("L", home(.25, .43, TOP + .045), palm=home.way(-.3, 0, -1), fingers=home.way(-.6, 1, -.15), elbow=home(.6, -.1, 1.1), blend=max(support, 1 - rise))
+        # On its way off the table the hand clears the edge first.
+        rest_hand(captain, "L", home(.25, .43 - .10 * ease(5.0, 5.5, t), 0), TOP + .16 * ease(5.0, 5.5, t), home.way(-.1, 0, -1), home.way(-.6, 1, 0),
+                  elbow=home(.6, -.1, 1.1), blend=max(support, 1 - rise))
         captain.arm("L", now(.40, .02 - .03 * beat, 2.02 - .035 * beat), palm=now.way(-.5, 1, 0), fingers=now.way(-.10, .10, 1), elbow=now(.75, 0, 1.5), blend=victory)
         captain.hand("L", "open", victory, spread=.3)
         down = pulse(1.6, 2.3, 5.6, 6.3, t)
@@ -355,8 +357,8 @@ def councillors() -> Any:
             idle(who, t, k + 1.3, people.blinks)
             who.spine(side=.03 * drift(t, k), twist=.05 * drift(t * .8, k + 2))
             for side, sign in (("L", 1), ("R", -1)):
-                who.arm(side, seat(sign * (.17 + .02 * k % 3), .47 + .02 * sin(k * 2.1), TOP + .042), palm=seat.way(-sign * .35, .1, -1), fingers=seat.way(-sign * .75, 1, -.10),
-                        elbow=seat(sign * .55, .05, .60))
+                rest_hand(who, side, seat(sign * (.17 + .02 * k), .47 + .02 * sin(k * 2.1), 0), TOP, seat.way(-sign * .12, .05, -1), seat.way(-sign * .75, 1, 0),
+                          elbow=seat(sign * .55, .05, .60))
             watch = planted + Vector((0, 0, .12))
             gaze = head.lerp(watch, pulse(3.6, 4.4, 6.6, 7.1, t))
             joy = ease(6.7, 7.4, t)
