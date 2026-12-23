@@ -181,7 +181,9 @@ def haitauch() -> Pose:
     """A holidaymaker sprints down the pier and dives in. Then a fin comes by."""
     seconds = TAKES["haitauch"][1]
     day = sky("trade", azimuth=radians(212))
-    grade(exposure=.3)
+    grade(exposure=.45)
+    # The camera pans with the runner, and a longer shutter smears the whole pier.
+    budget(shutter=.22)
     cam = camera(48, fstop=5.6)
 
     def shoreline(x: Array) -> Array:
@@ -233,7 +235,8 @@ def haitauch() -> Pose:
     moored, berth = dinghy(), (-9., 40.)
     for material in bpy.data.materials:
         if not material.name.startswith(("Sea", "Splash")) and material.users and material.use_nodes:
-            submerge(material, TROPICAL, visibility=11)
+            # Less than this and the clear water near the lens turns darker than the bay beyond it.
+            submerge(material, TROPICAL, visibility=38)
 
     def run(now: float) -> float:
         """Metres short of the end of the pier, speeding up all the way."""
