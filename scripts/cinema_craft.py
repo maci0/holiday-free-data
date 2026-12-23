@@ -1409,7 +1409,8 @@ def _gear(part: Part, mats: dict[str, bpy.types.Material], rig: Monoplane, side:
     part.grid(mats["red"], rows, wrap=True)
     part.grid(mats["interior"], (rows[-10:] - (.62, side * cy, 0)) * (.985, .95, 1) + (.62, side * cy, .006), wrap=True, flip=True)
     seam = rows[17]
-    part.studs(mats["steel"], seam[::3], np.stack((np.zeros(16), np.sign(seam[::3, 1] - side * cy), np.zeros(16)), 1), .005, .0015)
+    outward = np.where(seam[::3, 1] < side * cy, -1., 1.)      # the rivets at the leading and trailing edge lie on the centre
+    part.studs(mats["steel"], seam[::3], np.stack((np.zeros(16), outward, np.zeros(16)), 1), .005, .0015)
     wheel = Part("Main wheel", rig.root, Matrix.Translation((cx, side * cy, cz)))
     tyre(wheel, mats, radius, .165)
     rig.wheels.append((wheel.finish(), radius))

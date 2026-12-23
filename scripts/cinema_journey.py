@@ -82,12 +82,10 @@ class Aviator:
 
     def __init__(self, plane: craft.Monoplane, *, near: bool = True, glasses: bool = False) -> None:
         self.plane = plane
-        self.body = people.person("pilot", eyes="hazel", brow="bushy", detail=1)
-        khaki: dict[str, str | tuple[float, float, float]] = {"main": "#a08d68", "second": "#a08d68", "metal": "#a9a08a", "leather": "#4a2c1a"}
-        clothes = wardrobe.dress(self.body, ("shirtfront", "trousers", "flying"), {"trousers": khaki}, fabrics={"trousers": "twill"},
-                                 cheap=not near)
+        self.body = people.person("pilot", eyes="hazel", detail=1)
+        clothes = wardrobe.dress(self.body, "aviator", cheap=not near)
         self._trim(clothes["shirtfront"].obj)
-        self._cuffs(clothes["flying"])
+        self._sleeves(clothes["flying"])
         wardrobe.beard(self.body, "moustache", "grey")
         wardrobe.headgear(self.body, "helmet_goggles")
         wardrobe.shoes(self.body, "boots", "#3a2114")
@@ -98,16 +96,13 @@ class Aviator:
 
     def _lighten(self, clothes: dict[str, wardrobe.Garment]) -> None:
         """Drop the smoothing and thickness that the cockpit hides, to save memory on the render machines."""
-        for name in ("shirtfront", "trousers"):     # only a collar and a lap show
+        for name in ("shirtfront", "chinos"):       # only a collar and a lap show
             for modifier in [m for m in clothes[name].obj.modifiers if m.type in {"SUBSURF", "SOLIDIFY"}]:
                 clothes[name].obj.modifiers.remove(modifier)
         for obj in self.body.rig.children_recursive:
             for modifier in obj.modifiers:
-                if modifier.type == "SOLIDIFY":
-                    modifier.use_rim_only = True    # the inner face of a sleeve is never seen
-                elif modifier.type == "SUBSURF":
+                if modifier.type == "SUBSURF":
                     modifier.render_levels = min(1, modifier.render_levels)
-                    modifier.use_limit_surface = False      # costs over a gigabyte on each triangle mesh
 
     @staticmethod
     def _trim(shirt: Any) -> None:
@@ -123,35 +118,23 @@ class Aviator:
         mask.vertex_group = group.name
         shirt.modifiers.move(len(shirt.modifiers) - 1, 0)
 
-    def _cuffs(self, jacket: wardrobe.Garment) -> None:
-        """Hold the knitted cuffs at the wrists. The simulated folds let a bent arm draw the sleeve up to the elbow."""
+    def _sleeves(self, jacket: wardrobe.Garment) -> None:
+        """Soften the baked folds on the arms. At full depth they crease to a spike at a bent elbow and bare the skin."""
         bones = self.body.rig.data.bones
-        rest = np.empty(len(jacket.obj.data.vertices) * 3, np.float32)
-        jacket.obj.data.vertices.foreach_get("co", rest)
-        rest = rest.reshape(-1, 3)
+        skin = np.asarray(self.body.base, float)[:13380]
         for side in "LR":
             shoulder, elbow, wrist = (np.array(bones[f"{name}.{side}"].head_local) for name in ("upperarm01", "lowerarm01", "wrist"))
-            sleeve = rest[:, 0] * np.sign(wrist[0]) > abs(shoulder[0]) + .04
-            upper, fore = elbow - shoulder, wrist - elbow
-            reach = float(np.linalg.norm(fore))
-            down = np.clip((rest - elbow) @ fore / reach**2, 0, 1)
-            above = np.clip((rest - shoulder) @ upper / float(upper @ upper), 0, 1)
-            # The whole length of the sleeve hangs from its cuff, so the hold fades out toward the shoulder.
-            hold = sleeve * np.maximum(above * .8, np.clip(down * 5, 0, 1))
-            hug = sleeve * .7 * np.clip(down * 3 - 2, 0, 1)
-            along = np.where(down[:, None] > 0, fore / reach, upper / np.linalg.norm(upper))
+            out = np.sign(wrist[0])
+            depth = 1 - .6 * np.clip((jacket.rest[:, 0] * out - abs(shoulder[0])) / .06, 0, 1)
             for label, key in jacket.keys.items():
-                if not label.endswith(f".{side}"):
-                    continue
-                points = np.empty(rest.size, np.float32)
-                key.data.foreach_get("co", points)
-                move = points.reshape(-1, 3) - rest
-                move -= along * ((move * along).sum(1) * hold)[:, None]
-                move *= 1 - hug[:, None]
-                key.data.foreach_set("co", (rest + move).astype(np.float32).ravel())
-            # The kit leaves forearm skin for sleeves that slide. These do not, and the skin would show at the elbow.
-            skin = np.asarray(self.body.base, float)[:13380]
-            arm = (skin[:, 0] * np.sign(wrist[0]) > abs(shoulder[0]) + .06) & ((skin - elbow) @ fore / reach**2 < .84)
+                if label.endswith(f".{side}"):
+                    points = np.empty(jacket.rest.size, np.float32)
+                    key.data.foreach_get("co", points)
+                    fold = points.reshape(-1, 3) - jacket.rest
+                    key.data.foreach_set("co", (jacket.rest + fold * depth[:, None]).astype(np.float32).ravel())
+            # The kit leaves forearm skin for sleeves that slide up. These stay at the gloves.
+            fore = wrist - elbow
+            arm = (skin[:, 0] * out > abs(shoulder[0]) + .06) & ((skin - elbow) @ fore / float(fore @ fore) < .84)
             hide(self.body, np.flatnonzero(arm))
 
     def sit(self, t: float, *, look: tuple[float, float] = (0., 0.), raised: float = 0., wave: float = 0., hello: float = 0.,

@@ -57,9 +57,10 @@ def hulls() -> None:
         assert {a.data for a in other.root.children} == {a.data for a in boat.root.children}
 
 
-def cuffs() -> None:
-    """The sleeves reach the gloves whatever the arms do."""
-    plane = craft.monoplane()
+def crewed() -> None:
+    """The aircraft is built from valid numbers, and the pilot's sleeves reach the gloves whatever the arms do."""
+    with np.errstate(divide="raise", invalid="raise"):      # Blender turns broken points into zeros, so look while they arise
+        plane = craft.monoplane()
     crew = journey.Aviator(plane, glasses=True)
     jacket = next(obj for obj in bpy.data.objects if obj.name.endswith(" flying"))
     for modifier in jacket.modifiers:
@@ -144,7 +145,7 @@ def main() -> None:
         return
     cloud_walls()
     hulls()
-    cuffs()
+    crewed()
     wave_over_rim()
     print("Aircraft checks passed")
 
