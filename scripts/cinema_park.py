@@ -8,7 +8,7 @@ import cinema_interiors as kit
 import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
-from cinema_distance import far_island
+from cinema_distance import far_island, palm_row
 from cinema_flora import Garden, fractal, surface
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shore import distant_sea
@@ -291,9 +291,10 @@ def abprwund() -> Any:
     low = garden.spread((0, 2.5), (54, 38), 210, clear=[*clear, *shore, *bed], patchy=.8, gap=.7)
     garden.scatter("seagrape", low[::2], size=(.5, 1.3))
     garden.scatter("fern", low[1::2], size=(.6, 1.2))
-    for x, y, h, lean, toward in ((-12.5, 6.5, 9.2, 1.9, 2.6), (-14.8, 9.4, 10.4, 1.2, 2.2), (12.9, 8.2, 9.8, 1.7, .5), (15.2, 4.2, 8.6, 2.1, -.2), (3.6, 13.8, 10.8, .9, 1.2),
-                                  (-4.6, 15.2, 9.7, 1.4, 1.9), (-1.6, 16.6, 11.2, .6, .4), (-17.5, -2.5, 8.2, 2.3, 3.3), (18.5, -3.8, 8.9, 2.2, -.5), (9.8, 15.4, 10.1, 1.1, 1.)):
-        garden.palm((x, y, float(land(np.array(x), np.array(y)))), height=h, lean=lean, turn=toward, detail="near" if y < 12 else "far")
+    palms = ((-12.5, 6.5, 9.2, 1.9, 2.6), (-14.8, 9.4, 10.4, 1.2, 2.2), (12.9, 8.2, 9.8, 1.7, .5), (15.2, 4.2, 8.6, 2.1, -.2), (3.6, 13.8, 10.8, .9, 1.2),
+             (-4.6, 15.2, 9.7, 1.4, 1.9), (-1.6, 16.6, 11.2, .6, .4), (-17.5, -2.5, 8.2, 2.3, 3.3), (18.5, -3.8, 8.9, 2.2, -.5), (9.8, 15.4, 10.1, 1.1, 1.))
+    for front in (True, False):
+        palm_row(garden, [(x, y, float(land(np.array(x), np.array(y))), h, lean, toward) for x, y, h, lean, toward in palms if (y < 12) == front], shapes=2, detail="near" if front else "far")
     for x, y, h, kind in ((-9.6, 12.4, 6.2, "almond"), (7.2, 13.2, 6.8, "almond"), (-19.5, 5.4, 5.4, "olive")):
         garden.tree((x, y, float(land(np.array(x), np.array(y)))), kind, height=h, detail="far")
     for x, y, r in ((-8.8, 8.2, 1.1), (11.2, 9.6, 1.3), (-11.4, 2.6, .8), (12.6, 1.4, .9), (1.6, 11.8, 1.2), (-2.4, 12.6, 1.)):

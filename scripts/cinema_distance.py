@@ -2,10 +2,11 @@
 
     far_island(garden, (520, 1500, -1.2), radius=360, peak=170, seed=8)
     garden.jungle(start, end, haze=AIR, veil=VEIL)
-    cap_textures(1024, keep=("sky", "skin_"))        # once, at the end of the set
+    palm_row(garden, [(x, y, z, height, lean, toward), ...], shapes=3)
+    cap_textures(1024, keep=("sky",))                # once, at the end of the set
 """
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from typing import Any
 
 import bpy
@@ -75,6 +76,30 @@ def far_island(garden: Garden, at: Sequence[float], *, radius: float, peak: floa
     mesh.materials.append(bpy.data.materials.get("Far forest") or _forest())
     mesh.update()
     return obj
+
+
+def palm_row(garden: Garden, rows: Iterable[tuple[float, float, float, float, float, float]], *, shapes: int = 3, detail: str = "near") -> None:
+    """Palms at chosen places that share a few modelled ones. A row is x, y, z, height, lean and the direction it leans to.
+
+    A modelled palm takes about 80 MB while rendering, a copy next to nothing. Copies sway like their model, turned with them.
+    """
+    wanted = sorted(rows, key=lambda row: row[4] / row[3])
+    scene: Any = bpy.context.scene
+    for k in range(shapes):
+        group = wanted[k * len(wanted) // shapes:(k + 1) * len(wanted) // shapes]
+        if not group:
+            continue
+        tall, lean = (float(np.median([row[i] for row in group])) for i in (3, 4))
+        model = garden.palm((0, 0, 0), height=tall, lean=lean, turn=0., detail=detail)
+        shelf = bpy.data.collections.new(f"{detail} palm {k}")
+        scene.collection.objects.unlink(model)
+        shelf.objects.link(model)
+        for x, y, z, height, _, toward in group:
+            stand: Any = bpy.data.objects.new("palm", None)
+            stand.instance_type, stand.instance_collection = "COLLECTION", shelf
+            stand.location, stand.rotation_euler, stand.scale = (x, y, z), (0, 0, toward), (height / tall,) * 3
+            stand.empty_display_size = .1
+            scene.collection.objects.link(stand)
 
 
 def cap_textures(side: int, *, keep: tuple[str, ...] = ()) -> None:

@@ -9,7 +9,7 @@ import cinema_people as people
 import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_buildings import bungalow, hotel
-from cinema_distance import AIR, VEIL, far_island
+from cinema_distance import AIR, VEIL, far_island, palm_row
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, grade, lens, sky
 from cinema_shapes import place
@@ -451,10 +451,12 @@ def council() -> Any:
     kit.table_top(TABLE, TOP, boards=15)
     relief()
     _papers()
-    for x, y, h, lean, toward, near in ((-2.6, 8.6, 5.2, 1.0, 2.6, True), (2.6, 7.8, 4.7, .8, .4, True), (5.4, 5.6, 5.6, 1.1, 1.0, True), (-3.4, 4.7, 8.2, 1.5, 2.0, True), (-1.3, 6.4, 9.4, 1.1, 1.9, True), (1.1, 5.4, 8.6, 1.3, .9, True), (3.6, 4.9, 9.1, 1.6, .6, True),
-                                        (-6.4, 3.4, 9.8, 1.8, 2.7, True), (6.4, 6.9, 10.2, 1.4, .3, False), (-8.6, 8.4, 10.4, 1.6, 2.4, False), (9.7, 4.2, 9.2, 2.0, .2, False),
-                                        (-4.9, -2.6, 9.6, 1.2, .5, True), (-11.8, 5.2, 9.2, 1.9, 2.8, False)):
-        garden.palm((x, y, z(x, y)), height=h, lean=lean, turn=toward, detail="near" if near else "far")
+    near = ((-2.6, 8.6, 5.2, 1.0, 2.6), (2.6, 7.8, 4.7, .8, .4), (5.4, 5.6, 5.6, 1.1, 1.0), (-3.4, 4.7, 8.2, 1.5, 2.0), (-1.3, 6.4, 9.4, 1.1, 1.9), (1.1, 5.4, 8.6, 1.3, .9),
+            (3.6, 4.9, 9.1, 1.6, .6), (-6.4, 3.4, 9.8, 1.8, 2.7), (-4.9, -2.6, 9.6, 1.2, .5))
+    palm_row(garden, [(x, y, z(x, y), h, lean, toward) for x, y, h, lean, toward in near], shapes=3)
+    far = ((6.4, 6.9, 10.2, 1.4, .3), (-8.6, 8.4, 10.4, 1.6, 2.4), (9.7, 4.2, 9.2, 2.0, .2), (-11.8, 5.2, 9.2, 1.9, 2.8), (12.4, 20.5, 8.8, 1.2, 2.6), (16.5, 29., 10.2, 1.0, 2.2),
+           (11.2, 33., 9.4, 1.5, 2.9), (30., 31., 10.8, .9, 1.4), (20.5, 24., 7.4, 1.3, -.6))
+    palm_row(garden, [(x, y, z(x, y), h, lean, toward) for x, y, h, lean, toward in far], shapes=3, detail="far")
     for x, y, r, flower in ((-5.2, 5.6, .75, "hibiscus"), (-7.6, 5.2, .95, "plumeria"), (5.2, 6.4, .8, "hibiscus"), (8.1, 6.2, 1.0, "bougainvillea")):
         garden.bush((x, y, z(x, y)), r, flower=flower)
     clear = [(0, 0, 2.8), (-1.3, -1., 1.6), (0, -4.6, 1.8)]
@@ -467,8 +469,6 @@ def council() -> Any:
         garden.rock("beachrock", (x, y, z(x, y)), size=size, sink=.25)
     place(hotel(6, 4, seed=5, wall=(.70, .67, .60), near=False), (24.5, 47., z(24.5, 47.) - .1), -.42)
     place(bungalow(seed=2), (-15.5, 13.2, z(-15.5, 13.2) - .1), .62)
-    for x, y, h, lean, toward in ((12.4, 20.5, 8.8, 1.2, 2.6), (16.5, 29., 10.2, 1.0, 2.2), (11.2, 33., 9.4, 1.5, 2.9), (30., 31., 10.8, .9, 1.4), (20.5, 24., 7.4, 1.3, -.6)):
-        garden.palm((x, y, z(x, y)), height=h, lean=lean, turn=toward, detail="far")
     garden.hedge([(12., 38.), (33., 28.)], height=1.4)
     garden.jungle((-620, 330), (-60, 640), depth=260, height=92, beach=10, haze=AIR, veil=VEIL, seed=3)
     far_island(garden, (520, 1500, SEA), radius=360, peak=170, seed=8)
