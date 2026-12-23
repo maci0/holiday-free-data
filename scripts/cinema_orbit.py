@@ -441,17 +441,3 @@ def eclipsed_sun(distance: float = 100., reach: float = 12., **inputs: Any) -> S
     data.materials.append(material)
     link(bpy.data.objects.new("Sky plane", data)).location.y = distance
     return shader
-
-
-def bloom(threshold: float = 1.2, strength: float = .5, size: float = .6, kind: str = "Fog Glow") -> Any:
-    """Scatter highlights as a lens does; returns the glare node so pose(q) may change its inputs."""
-    scene = bpy.context.scene
-    tree = scene.compositing_node_group = bpy.data.node_groups.new("Lens scatter", "CompositorNodeTree")
-    tree.interface.new_socket(name="Image", in_out="OUTPUT", socket_type="NodeSocketColor")
-    nodes = Nodes(tree)
-    layers = nodes.add("CompositorNodeRLayers")
-    glare = nodes.add("CompositorNodeGlare", Image=layers.outputs["Image"], Type=kind, Quality="High",
-                      Threshold=threshold, Strength=strength, Size=size)
-    nodes.feed(nodes.add("NodeGroupOutput").inputs[0], glare.outputs["Image"])
-    scene.render.use_compositing = True
-    return glare
