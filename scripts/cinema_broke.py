@@ -203,12 +203,17 @@ class Drops:
 def _linings(who: people.Person, shorts: Any, white: Any) -> None:
     """Both trouser pockets pulled inside out: limp cotton bags that ride on the thighs."""
     points = np.array([v.co for v in shorts.data.vertices])
-    level = who.hip.z-.035
+    # The openings are slanted front pockets, this far round from the middle of the belly.
+    level, deep, turn = who.hip.z-.015, .20, radians(31)
     ring = points[np.abs(points[:, 2]-level) < .02]
     for side, sign in (("L", 1), ("R", -1)):
-        way = np.array((sign*sin(radians(62)), -cos(radians(62))))
+        way = np.array((sign*sin(turn), -cos(turn)))
         best = ring[np.argmax(ring[:, :2] @ way)]
-        across, down = 11, 15
+        across, down = 11, 23
+        # The legs of the shorts flare below the hip, and the bag lies on the cloth all the way down.
+        near = points[np.abs(points[:, :2] @ np.array((way[1], -way[0]))-best[:2] @ np.array((way[1], -way[0]))) < .05]
+        reach = [max((near[np.abs(near[:, 2]-level+deep*j/(down-1)) < .015][:, :2] @ way).max(initial=0.)-best[:2] @ way, 0.) for j in range(down)]
+        reach = np.maximum.accumulate(reach)
         rows = []
         for face in (1, -1):
             for j in range(down):
@@ -219,8 +224,8 @@ def _linings(who: people.Person, shorts: Any, white: Any) -> None:
                     puff = .012*face*(1-u*u)**.5*sin(pi*min(1., v*.92+.06))
                     fold = .004*sin(9*u+5*v+sign)+.003*sin(17*u-9*v)
                     corner = .010*abs(u)**3*v
-                    rows.append((u*wide, -.004-.018*sin(pi*v*.55)+puff+fold*v, -.108*v+corner))
-        local = Matrix.Translation(Vector((*best[:2], level))+Vector((way[0], way[1], 0))*.002) @ Matrix.Rotation(sign*radians(62), 4, "Z")
+                    rows.append((u*wide, -.006-.014*sin(pi*v*.55)-reach[j]+puff+fold*v, -deep*v+corner))
+        local = Matrix.Translation(Vector((*best[:2], level))+Vector((way[0], way[1], 0))*.002) @ Matrix.Rotation(sign*turn, 4, "Z") @ Matrix.Rotation(sign*.12, 4, "Y")
         verts = [local @ Vector(p) for p in rows]
         half = across*down
         faces = []
@@ -264,7 +269,7 @@ def abpleite() -> Pose:
     garden.litter((.6, .4), (9, 6), leaves=.5, shells=.7, stones=.8, clear=[(0, 0, .5)])
 
     man = people.person("dario", eyes="brown", brow="bushy", pupil=.0014)
-    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"})
+    clothes = dress(man, ["camp", "shorts"], colours={"camp": "#9c8f74", "shorts": "#6f7468"}, patterns={"camp": "check"}, tuck=True)
     hair(man, "messy", "salt")
     beard(man, "stubble", "salt")
     _linings(man, clothes["shorts"].obj, look.surface("linen", tint=(.70, .67, .60), keep=.1, mapping="object", sheer=.25))
