@@ -291,9 +291,17 @@ def beer() -> bpy.types.Material:
     if mat is None:
         mat = bpy.data.materials.new("Lager")
         mat.use_nodes = True
-        shader = next(n for n in mat.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
-        for key, value in {"Base Color": (.90, .50, .075, 1), "Transmission Weight": 1., "IOR": 1.34, "Roughness": .0}.items():
+        tree = mat.node_tree
+        shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+        # A little haze catches the sun; without it the drink only shows the dark things behind it.
+        for key, value in {"Base Color": (.97, .66, .16, 1), "Transmission Weight": .84, "IOR": 1.34, "Roughness": .0}.items():
             shader.inputs[key].default_value = value
+        # Four fifths of the sunlight pass through, as no caustics are traced.
+        path, pass_ = tree.nodes.new("ShaderNodeLightPath"), tree.nodes.new("ShaderNodeMath")
+        pass_.operation = "MULTIPLY_ADD"
+        pass_.inputs[1].default_value, pass_.inputs[2].default_value = -.8, 1.
+        tree.links.new(path.outputs["Is Shadow Ray"], pass_.inputs[0])
+        tree.links.new(pass_.outputs[0], shader.inputs["Alpha"])
     return mat
 
 
@@ -411,7 +419,8 @@ class Mug:
 
 def bottles() -> None:
     s = Shape(6)
-    brown = glass((.36, .13, .018), solid=True, dirt=.2, name="Beer bottle")
+    # The tint counts at each of the four surfaces a ray crosses.
+    brown = glass((.82, .63, .40), solid=True, dirt=.2, name="Beer bottle")
     profile = ((.0, .003), (.026, .0), (.0300, .004), (.0305, .012), (.0305, .118), (.0290, .134), (.0205, .158), (.0150, .178), (.0132, .206),
                (.0138, .210), (.0138, .220), (.0125, .2225), (.0095, .2225), (.0100, .206), (.0120, .178), (.0265, .132), (.0280, .118),
                (.0280, .012), (.0, .009))
@@ -423,8 +432,9 @@ def bottles() -> None:
 
 # The men ------------------------------------------------------------------------------------------------------------
 
-def builder(name: str, label: str, shirt: str, trousers: str, helmet: tuple[float, float, float], colour: str, **looks: Any) -> people.Person:
-    who = people.person(name, label=label, detail=2, pupil=.0013, **looks)
+def builder(name: str, label: str, shirt: str, trousers: str, helmet: tuple[float, float, float], colour: str, *, detail: int,
+            **looks: Any) -> people.Person:
+    who = people.person(name, label=label, detail=detail, pupil=.0013, **looks)
     dress(who, "worker", colours={"rolled": shirt, "trousers": trousers}, fabrics={"rolled": "twill", "trousers": "twill"})
     shoes(who, "boots", "#6b4a2c")
     hair(who, "crew", colour, under=.70)
@@ -441,8 +451,8 @@ def saufbier() -> Callable[[float], None]:
     cam = camera(36, 4.)
     garden = yard()
     bottles()
-    west = builder("bruno", "west", "#4a7291", "#3c5166", (.80, .77, .66), "brown", eyes="blue", flush=.8, sheen=.65)
-    east = builder("emeka", "east", "#9b8a63", "#474d55", (.86, .47, .03), "black", eyes="dark", sheen=.6)
+    west = builder("bruno", "west", "#4a7291", "#3c5166", (.80, .77, .66), "brown", detail=2, eyes="blue", flush=.8, sheen=.65)
+    east = builder("emeka", "east", "#9b8a63", "#474d55", (.86, .47, .03), "black", detail=1, eyes="dark", sheen=.6)
     first, second = Mug("West mug", .100), Mug("East mug", .098)
     clink = Vector((.0, -.12, 1.22))
     left_home, right_home = Vector((-.62, .02, 0)), Vector((.68, -.06, 0))
