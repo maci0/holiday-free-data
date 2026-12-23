@@ -19,7 +19,7 @@ import cinema_shore as shore
 import cinema_wardrobe as wardrobe
 import numpy as np
 from cinema_clouds import Dust, again, cloud
-from cinema_island import Island
+from cinema_island import Island, distant_textures
 from cinema_look import Sky, aim, camera, grade, lens, shake, sky
 from cinema_orbit import lettering
 from cinema_shapes import place
@@ -28,6 +28,7 @@ from mathutils import Matrix, Quaternion, Vector
 from wardrobe_props import hide
 
 Pose = Callable[[float], None]
+Tone = tuple[float, float, float]
 SUN = radians(-38)      # azimuth of the arrival film's sun, behind the camera's right shoulder looking north
 CRUISE = 55.            # m/s
 LEVEL = 430.            # cruise height above the sea
@@ -62,7 +63,7 @@ def spin(plane: craft.Monoplane, t: float, rpm: float, **controls: float) -> Non
     plane.sample(turns=rpm / 60 * t, rpm=rpm, **controls)
 
 
-def hazy_horizon(day: Sky, top: float = .10, lift: tuple[float, float, float] = (1.32, 1.42, 1.40)) -> None:
+def hazy_horizon(day: Sky, top: float = .10, lift: Tone = (1.32, 1.42, 1.40)) -> None:
     """Fade the sky into one soft tone toward the horizon. Call it before any water or hazed material is made.
 
     From the air the sea ends below the level of the eye, by .6 degrees at cruise height. The panorama shows a pale stripe
@@ -353,11 +354,12 @@ def approach(seconds: float) -> Pose:
     sea = cruise_sea(day)
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
-    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.2, view=(-.8, .55, -.1), thickness=.14, relief=1.4, ragged=.4, body=1.45,
-                 lean=(0, -.45), beam=(.40, .39, .355), sky=(.11, .15, .21), below=(.10, .13, .17))
+    wall = cloud(day.sun, (280, 250, 170), seed=5, voxel=1.2, view=(-.8, .55, -.1), thickness=.17, relief=1.7, ragged=.5, body=1.45,
+                 lean=(0, -.45), patchy=.8, shaft=((4, 0, 54), 42), beam=(.66, .63, .555), sky=(.080, .118, .185), below=(.050, .078, .125))
     # Its front lies near x = -14: the camera comes out of it after .4 s and the aircraft after .7 s.
     wall.location = (-72, 14, LEVEL - 52)
-    side = cloud(day.sun, (240, 200, 150), seed=11, view=(-.8, .55, 0), solid=False)
+    side = cloud(day.sun, (240, 200, 150), seed=11, voxel=1.7, view=(-.8, .55, 0), thickness=.09, relief=1.6, ragged=.9, lean=(-.3, .3),
+                 patchy=.9, beam=(.46, .44, .39), sky=(.11, .15, .21), below=(.09, .12, .16), solid=False)
     side.location = (-260, 340, LEVEL - 90)
     again(side, (120, 520, LEVEL - 120), 1.2, veil=.05)
     again(side, (-1500, 900, LEVEL - 60), 1.8, veil=.14)
@@ -438,9 +440,11 @@ def eyepieces(cam: Any) -> Any:
 def lookout(seconds: float) -> Pose:
     """He lifts the field glasses, then we look through them at the island."""
     day = daylight()
-    isle = Island(day, visibility=HAZE, trees=.75)
+    isle = Island(day, visibility=HAZE, trees=.75, grid=(520, 560))
+    ashore = set(bpy.data.objects)
     plane = craft.monoplane()
     crew = Aviator(plane, glasses=True)
+    distant_textures(obj for obj in bpy.data.objects if obj not in ashore)
     cam = camera(50, 2.8)
     barrels = eyepieces(cam)
     # Half way between two frames, so that no open shutter sees both sides of the cut.
@@ -484,9 +488,10 @@ def lookout(seconds: float) -> Pose:
 def bank(seconds: float) -> Pose:
     """Low over the hotels, then a steep turn to the right across the lagoon and out to sea."""
     day = daylight()
-    isle = Island(day, visibility=3 * HAZE)  # the filter takes out most of the haze as well
+    isle = Island(day, visibility=3 * HAZE, grid=(660, 660))  # the filter takes out most of the haze as well
     plane = craft.monoplane()
     crew = Aviator(plane, near=False)
+    distant_textures()
     cam = camera(30, 11)
     polarise(.3)  # the camera looks within 30 degrees of the sun, where leaves and lagoon mirror the bright sky
     # Heading follows from the bank angle: a level turn at speed v turns at g tan(bank) / v.
@@ -532,8 +537,12 @@ class Strand:
     LINE = -16.     # mean waterline
 
     def __init__(self, day: Sky, *, water: bool = True, surf: float = .5, reach: tuple[float, float] = (-210., 230.), seed: int = 7,
-                 seen: tuple[float, float] = (-210., 230.)) -> None:
-        """reach is the length of the wooded beach along X and seen the part where the large palms can be in the picture."""
+                 seen: tuple[float, float] = (-210., 230.), dry: Tone = (.38, .315, .23), wet: Tone = (.23, .185, .13)) -> None:
+        """reach is the length of the wooded beach along X and seen the part where the large palms can be in the picture.
+
+        dry and wet are the colours of the sand. By default it is darker than coral sand is, so that ripples and tracks
+        still show in full sun.
+        """
         self.wheels: list[tuple[float, float, float, float]] = []      # y, half width, from x, to x
         self.trail: Callable[[Any, Any], Any] | None = None
         self.reach, self.seen = reach, seen
@@ -542,8 +551,7 @@ class Strand:
         self.surf = shore.Surf(self.depth, bounds, height=surf, period=6.5, heading=radians(83), cells=min(760, int(reach[1] - reach[0])), slope=.095)
         self.sea = shore.open_sea(wind=5., heading=radians(70), swell=.35, depth=self.depth, water=shore.TROPICAL, sun=day.sun,
                                   effects=[self.surf], visibility=HAZE, columns=680, rows=680) if water else None
-        # Darker than coral sand is, so that ripples and tracks still show in full sun.
-        grain = shore.sand_material("Landing beach", dry=(.38, .315, .23), wet=(.23, .185, .13), visibility=HAZE)
+        grain = shore.sand_material("Landing beach", dry=dry, wet=wet, visibility=HAZE)
         self.sand = shore.Sand(self.height, self.surf, sea=self.sea, detail=self.marks, columns=860, rows=300, far=460., material=grain)
         self.plants = self._plant(seed)
         self.hut = place(buildings.bungalow(seed=4, roof="thatch"), (9.5, 18.5, float(self.height(9.5, 18.5)) + .02), radians(-7))
@@ -813,9 +821,16 @@ def abende(seconds: float) -> Pose:
     """Take-off along the beach at sunset, a wave from the cockpit, and away over the sea toward the sun."""
     glow = radians(-66)
     day = sky("evening", azimuth=glow)
-    hazy_horizon(day, top=.06)
+    hazy_horizon(day, top=.06, lift=(1., .92, .82))
     lens()
-    strand = Strand(day, reach=(-420., 250.), seed=12, seen=(0., 0.))  # the palms only streak past behind the cockpit
+    # The palms only streak past behind the cockpit. A sun this low brings an eighth of its light to the ground, so the sand
+    # has the colour of dry coral sand here, or it would look like mud.
+    strand = Strand(day, reach=(-420., 250.), seed=12, seen=(0., 0.), dry=(.64, .52, .37), wet=(.36, .28, .19))
+    # The sun stands over the sea, and the palms of the beach throw their shadows inland. These stand seaward, beside and
+    # behind the camera, where no picture shows them, and send theirs across the sand of the first seconds.
+    screen = strand.plants.palms(np.array([(-214., -15), (-222, -19), (-230, -17), (-239, -22), (-249, -27), (-205, -52), (-197, -60),
+                                           (-212, -66), (-187, -57), (-226, -71)]), (7.5, 12.5), detail="far", variants=6)
+    screen.visible_camera = screen.visible_glossy = screen.visible_transmission = False
     plane = craft.monoplane()
     crew = Aviator(plane)
     cam = camera(37, 5.6)
@@ -869,7 +884,7 @@ def abende(seconds: float) -> Pose:
         # The camera starts ahead, lets the aircraft draw level, holds beside the cockpit, then drops behind.
         level_up, near, leave = ease(q, .02, .37), ease(q, .30, .52), ease(q, .770, 1.)
         # The iris opens for the shaded side of the cockpit and closes as the lens turns into the sun.
-        grade(exposure=-.35 + .50 * near - 2.9 * ease(q, .80, 1.), kelvin=6100)
+        grade(exposure=-.20 + .35 * near - 2.9 * ease(q, .80, 1.), kelvin=6100)
         angle = -.13 - .62 * level_up - .42 * near - 1.72 * leave
         away = 40 - 31 * level_up - 5.3 * near + 44 * leave
         lean = Matrix.Rotation(h, 3, "Z")
