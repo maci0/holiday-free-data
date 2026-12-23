@@ -3,17 +3,21 @@
 Scenes run along +Y in metres. Each builder returns pose(q); times inside are in seconds.
 """
 
-from collections.abc import Callable
-from math import cos, pi, radians, sin, tau
+from collections.abc import Callable, Sequence
+from math import cos, exp, pi, radians, sin, tau
+from typing import Any
 
 import bpy
 import cinema_look as look
 import cinema_masonry as build
+import cinema_people as people
+import cinema_wardrobe as wardrobe
 import numpy as np
+from cinema_cars import Car, convertible, saloon
 from cinema_flora import Garden, fractal
 from cinema_look import aim, camera, shake
 from film_timing import duration
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 Pose = Callable[[float], None]
 
@@ -32,29 +36,41 @@ def braked(t: float, speed: float, brake: float, halt: float) -> tuple[float, fl
     return speed * (brake + (halt - brake) * (s + sin(pi * s) / pi) / 2), speed * (1 + cos(pi * s)) / 2
 
 
-def figure(at: tuple[float, float, float], height: float = 1.75) -> bpy.types.Object:
-    """A plain stand-in with the bulk of a person."""
-    s = build.Shape()
-    build.MAKERS["stand-in"] = lambda: look.plastic((.45, .42, .38), name="stand-in")
-    s.lathe([(.0, 0), (.13, .02), (.12, .45), (.17, .52), (.20, .75), (.17, .80), (.06, .84), (.10, .90), (.09, .98), (.0, 1.)], (0, 0, 0), "stand-in")
-    obj = build.place(build.cached("stand-in", lambda shape: shape.__dict__.update(s.__dict__)), at)
-    obj.scale = (1, 1, height)
-    return obj
+def person(name: str, outfit: str | Sequence[str], hair: tuple[str, str], colours: dict[str, str] | None = None, *,
+           cheap: bool = False, **looks: Any) -> people.Person:
+    """One of the cast, dressed and with hair. cheap suits anyone under about 150 pixels tall."""
+    who = people.person(name, detail=1 if cheap else 2, **looks)
+    wardrobe.dress(who, outfit, colours=dict(colours or {}), cheap=cheap)
+    wardrobe.hair(who, *hair, cheap=cheap)
+    return who
 
 
-def car_stand_in(color: look.RGB) -> bpy.types.Object:
-    """The bulk of a convertible, nose along +X, until the craft kit's car is in."""
-    build.MAKERS["body"] = lambda: build._own_color(.25, 1.)
-    s = build.Shape()
-    build.MAKERS["tyre"] = look.rubber
-    outline = [(-2.25, .45), (2.2, .42), (2.3, .62), (2.1, .82), (.75, .95), (.62, .92), (-1.0, .92), (-1.9, .95), (-2.3, .78)]
-    s.frame = build.Matrix.Rotation(-pi / 2, 4, "Z")
-    s.extrude([(x, z) for x, z in outline], -.82, .82, "body")
-    s.frame = build.Matrix.Identity(4)
-    for x in (-1.35, 1.4):
-        for y in (-.72, .72):
-            s.tube(((x, y - .09, .33), (x, y + .09, .33)), .33, "tyre", 28)
-    return build.place(build.cached("car", lambda shape: shape.__dict__.update(s.__dict__)), color=color)
+def local(at: Vector, heading: float) -> Callable[[float, float, float], Vector]:
+    """Points relative to a person: own left, forward and up in metres from the ground point."""
+    turn = Matrix.Rotation(heading, 3, "Z")
+    return lambda left, ahead, up: at + turn @ Vector((left, -ahead, up))
+
+
+def placed(obj: bpy.types.Object) -> Matrix:
+    """World matrix from the parents' settings, since a pose must not ask Blender to evaluate the scene."""
+    own = obj.matrix_parent_inverse @ obj.matrix_basis
+    return placed(obj.parent) @ own if obj.parent else own
+
+
+def ride(who: people.Person, car: Car, seat: str, t: float, heading: float) -> None:
+    """Sit a person in a car. The caller adds arms and gaze, then calls update()."""
+    who.reset()
+    hip = placed(car.points[seat]).translation
+    who.sit(hip, heading, floor=hip.z - .30, reach=.80, width=.22, recline=.16, slump=.10)
+    who.breathe(t, depth=.6)
+
+
+def steer(who: people.Person, car: Car) -> None:
+    """Both hands on the wheel rim, elbows down."""
+    for side, name, out in (("L", "wheel_l", .30), ("R", "wheel_r", -.30)):
+        hold = placed(car.points[name])
+        elbow = hold.translation + placed(car.root).to_3x3() @ Vector((-.25, out, -.40))
+        who.grip(side, hold.translation, hold.col[1].to_3d(), .012, palm=hold.col[2].to_3d(), elbow=elbow)
 
 
 # abbbonly ------------------------------------------------------------------------------------------
@@ -109,25 +125,48 @@ def arrival() -> Pose:
     garden.tree((4.7, 47., kerb), "rosewood", 5.6)
     garden.tree((-14, 80., 0), "almond", 11., detail="far")
     garden.tree((11, 84., 0), "rosewood", 12., detail="far")
-    build.sign_board("B&B", (front, 21.68, 4.18))
-    host = figure((host_at.x, host_at.y, host_at.z), 1.68)
-    walker = figure((-4.6, 24., kerb), 1.76)
+    build.sign_board("B&B", (front, 21.68, 4.08))
+    car = convertible((.60, .53, .40), (.10, .030, .022))
+    host = person("bruno", ("shirt", "waistcoat", "trousers"), ("side_part", "grey"), eyes="blue", brow="soft")
+    wardrobe.beard(host, "moustache", "grey")
+    walker = person("yuki", "blouse_slacks", ("bob", "dark"), cheap=True)
     cam = camera(24, fstop=5.6)
+    halt, facing = 18.0, people.facing(2.56 - host_at.x, 18.0 - host_at.y)
+    near = local(host_at, facing)
+    total = braked(9., 5.2, 4.5, 8.3)[0]
 
     def pose(q: float) -> None:
         t = q * seconds
         gone, speed = braked(t, 5.2, 4.5, 8.3)
-        total = braked(9., 5.2, 4.5, 8.3)[0]
-        y = 20.4 + gone - total
-        x = 1.62 + .55 * ease(t, 4.2, 7.9)
+        x, y = 1.65 + .55 * ease(t, 4.2, 7.9), halt + gone - total + .455
+        slowing = sin(pi * min(1., max(0., (t - 4.5) / 3.8)))
+        car.root.location = (x, y, .045)
+        car.root.rotation_euler = (0, 0, pi / 2)
+        car.drive(gone, steer=-.05 * sin(tau * ease(t, 4.2, 7.9)), pitch=.012 * slowing - .004 * sin(9 * max(0., t - 8.3)) * exp(-3 * max(0., t - 8.3)),
+                  heave=.002 * sin(t * 7.3) * speed / 5.2)
         turn = ease(t, 7.0, 10.4)
-        eye = Vector((x + .38, y, 1.22)) + shake(q, seconds, .25 + .75 * speed / 5.2)
-        ahead = Vector((x + .55, y + 12, 1.62))
-        door = Vector((5.55, 22.55, 2.42))
+        seat = Vector((x + .36, y - .455, 1.195 + .045))
+        eye = seat + shake(q, seconds, .25 + .75 * speed / 5.2)
+        ahead, door = Vector((seat.x + .17, seat.y + 12, 1.62)), Vector((5.4, 22.0, 2.45))
         aim(cam, eye, ahead.lerp(door, turn), focus=ahead.lerp(host_at + Vector((0, 0, 1.4)), turn))
-        cam.data.lens = 24 + 2 * turn
-        walker.location.y = 27.5 - 1.25 * t
-        host.rotation_euler.z = .2 * turn
+
+        walker.reset()
+        walker.walk(1.25 * t, lambda d: (-4.6, 21.5 - d, kerb, people.facing(0, -1)))
+        walker.breathe(t)
+        walker.update()
+
+        host.reset()
+        idle = people.sway(t, seed=4)
+        host.stand(host_at, facing, width=.22, shift=.35 * idle[0])
+        raised, wave = ease(t, 9.5, 10.3), sin(tau * 1.35 * (t - 10.1)) * ease(t, 9.9, 10.5)
+        host.arm("R", near(-.46 + .11 * wave, .20, 1.60), palm=near(0, 1, 0) - host_at, fingers=near(.22 * wave, .05, 1) - host_at,
+                 elbow=near(-.55, .05, .9), blend=raised)
+        host.hand("R", "open", raised, spread=.3)
+        host.spine(side=-.03 * raised, twist=.03 * idle[1])
+        host.look(eye, head=.7)
+        host.face(smile=.35 + .45 * ease(t, 8.4, 9.6), brow_up=.25 * ease(t, 8.6, 9.3) * (1 - .6 * ease(t, 9.6, 10.6)), blink=people.blinks(t, seed=3))
+        host.breathe(t)
+        host.update()
         garden.sway(t)
     return pose
 
@@ -222,21 +261,33 @@ def soap() -> Pose:
     garden.litter((ROAD + 2.4, 9), (4.2, 22))
     garden.jungle((190, 90), (60, 330), depth=120, height=46, beach=0)
     sea = distant_sea(wind=4.5, heading=.4, water=TROPICAL, depth=lambda x, y: np.clip(-1.0 - verge(x, y), 0, 30), level=-1.0)
-    walker = figure((5.0, 8.1, .06), 1.78)
+    man = person("arlo", ("camp", "chinos"), ("side_part", "brown"), {"camp": "#3f8f8a", "chinos": "#b3a279"}, eyes="blue")
     case = soap_case()
     cam = camera(25, fstop=4)
-    stand, leave, arrive = Vector((5.05, 8.1, 0)), 9.15, 15.3
+    leave, arrive = 9.15, 14.9
+
+    def path(d: float) -> tuple[float, float, float, float]:
+        x = 5.05 - d
+        y = 8.1 + .5 * sin(pi * d / 9.9)
+        ground = max(float(verge(x, y)), .075 - .04 * abs(x / ROAD) - .035 * (x / ROAD) ** 2 if abs(x) < ROAD else -1.)
+        return x, y, ground, people.facing(-1, .5 * pi / 9.9 * cos(pi * d / 9.9))
 
     def pose(q: float) -> None:
         t = q * seconds
         stroll = ease(t, leave, arrive) * .35 + .65 * min(1., max(0., (t - leave) / (arrive - leave)))
-        x = stand.x - 9.9 * stroll
-        y = stand.y + .5 * sin(pi * stroll)
-        ground = max(float(verge(x, y)), .075 - .06 * (x / ROAD) ** 2 if abs(x) < ROAD else -1.)
-        walker.location = (x, y, ground)
-        grip = Vector((x + .02, y - .33, ground + .76))
+        x, y, ground, heading = path(9.9 * stroll)
+        man.reset()
+        man.walk(9.9 * stroll, path, arms=.7, start=.06)
+        swing = .05 * sin(tau * t * .95) * min(1., stroll * 8) * (stroll < 1)
+        grip = local(Vector((x, y, ground)), heading)(.27, .02 + swing, .80)
+        along = Vector((sin(heading), -cos(heading), 0))
+        man.grip("L", grip, along, .0145, palm=local(Vector(), heading)(-1, 0, 0), elbow=local(Vector((x, y, ground)), heading)(.45, -.4, 1.1))
         case.location = grip
-        case.rotation_euler = (.03 * sin(t * 1.3), .05 * sin(tau * t * .95) * min(1., stroll * 8) * (stroll < 1), pi)
+        case.rotation_euler = (.03 * sin(t * 1.3), 1.2 * swing, heading - pi / 2)
+        man.look(Vector((-20, 9, 1.4)).lerp(Vector((1.2, -9, 1.5)), ease(t, .8, 2.) - ease(t, 8.2, 9.2) + ease(t, 14.6, 15.8)), head=.6)
+        man.face(smile=.35, blink=people.blinks(t, seed=6), squint=.2)
+        man.breathe(t)
+        man.update()
         near = ease(t, 1.3, 5.6) * (1 - ease(t, 7.9, 12.0))
         track = ease(t, 9.6, 17.6)
         wide = Vector((-.39 + .85 * track, -7.4 + 3.2 * track, 1.55 + .15 * track))
@@ -287,20 +338,46 @@ def drive() -> Pose:
     for i, y in enumerate(np.arange(-32, 165, 7.6)):
         near = -6 < y < 118
         garden.palm((-LANE - 1.0, y + rng.uniform(-.5, .5), kerb), rng.uniform(7.6, 10.2), detail="far")
-        garden.palm((LANE + 1.2, y + 3.6 + rng.uniform(-.5, .5), kerb), rng.uniform(7.2, 9.6), detail="far")
+        if i % 2:  # Fewer on the sunny side, so the car runs through more light than shade.
+            garden.palm((LANE + 1.2, y + 3.6 + rng.uniform(-.5, .5), kerb), rng.uniform(7.2, 9.6), detail="far")
         if near and i % 3 == 1:
             garden.tree((front - 9.5 + rng.uniform(-1, 1), y, 0), ("almond", "rosewood", "flametree")[i % 3], rng.uniform(9, 12), detail="far")
     garden.jungle((-95, -90), (-95, 300), depth=130, height=52, beach=0)
-    car, escort = car_stand_in((.60, .53, .40)), car_stand_in((.030, .050, .060))
+    car, escort = convertible((.29, .50, .52), (.76, .70, .57), (.27, .085, .030)), saloon()
+    driver = person("dario", ("camp", "chinos"), ("side_part", "dark"), {"camp": "#dcd6c6", "chinos": "#8d7a5a"})
+    strollers = [person("emeka", "holiday", ("crew", "black"), {"camp": "#c9a24a"}, cheap=True), person("ines", "blouse_skirt", ("bun", "brown"), cheap=True)]
+    guest = person("sofia", "sundress", ("tied", "dark"), {"dress": "#b8402c"}, eyes="brown")
     cam = camera(28, fstop=4)
 
     def pose(q: float) -> None:
         t = q * seconds
         y, x = -4 + 6.4 * t, -1.9
-        car.location, car.rotation_euler = (x, y, .06), (0, 0, pi / 2)
-        escort.location, escort.rotation_euler = (x + .1, y - 12.4 + 3.6 * ease(q), .06), (0, 0, pi / 2)
-        around = radians(47 + 92 * (.55 * ease(q) + .45 * q))
-        reach = 7.9 - 1.5 * sin(pi * q)
+        behind = y - 9.6 - 1.2 * ease(q)
+        for made, spot, seed in ((car, Vector((x, y, .055)), 0.), (escort, Vector((x + .1, behind, .055)), 5.)):
+            made.root.location, made.root.rotation_euler = spot, (0, 0, pi / 2)
+            made.drive(spot.y, pitch=.0025 * sin(t * 2.1 + seed), roll=.003 * sin(t * 1.4 + seed), heave=.003 * sin(t * 7.9 + seed))
+        north, idle = people.facing(0, 1), people.sway(t, seed=2)
+        ride(driver, car, "driver", t, north)
+        steer(driver, car)
+        driver.look((x + 1.5 * idle[0], y + 40, 1.3), head=.7)
+        driver.face(smile=.30, blink=people.blinks(t, seed=1), squint=.25)
+        driver.update()
+        ride(guest, car, "passenger", t, north)
+        chat = ease(t, 2.2, 3.4) - ease(t, 6.4, 7.4) + ease(t, 11.2, 12.2) - ease(t, 14.4, 15.4)
+        guest.look(Vector((x + 14, y + 30, 1.6)).lerp(driver.point("head"), chat), head=.65)
+        guest.face(smile=.45 + .3 * chat, blink=people.blinks(t, seed=8), squint=.2)
+        greet = ease(t, 5.4, 6.2) - ease(t, 7.5, 8.4)
+        hip = placed(car.points["passenger"]).translation
+        beside = local(hip, north)
+        guest.arm("R", beside(-.52 + .09 * sin(tau * 1.5 * t), .22, .86), palm=(1, .4, 0), fingers=(.15, .1, 1), elbow=beside(-.7, .1, .2), blend=greet)
+        guest.hand("R", "open", greet, spread=.3)
+        guest.update()
+        for who, side, start, pace in zip(strollers, (0., .75), (72.0, 71.6), (1.28, 1.28), strict=True):
+            who.reset()
+            who.walk(pace * t, lambda d, side=side, start=start: (-6.1 - side, start + d, kerb, north), start=side)
+            who.update()
+        around = radians(33 + 104 * (.6 * ease(q) + .4 * q))
+        reach = 8.3 - 1.8 * sin(pi * q)
         eye = Vector((x + reach * sin(around), y + reach * cos(around), 1.18 + .62 * ease(q))) + shake(q, seconds, .6)
         aim(cam, eye, (x + .15, y + .15 * cos(around), .86), focus=(x, y - .2, 1.1))
         garden.sway(t)
