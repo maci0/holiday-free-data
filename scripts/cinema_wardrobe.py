@@ -124,6 +124,7 @@ _TUCKED = ("shirt", "shirt_tie", "rolled", "ladyshirt", "blouse", "tee", "polo",
 _FRONTS = ("shirtfront", "shirtfront_tie")  # Always inside the waistband.
 _BOTTOMS = ("trousers", "chinos", "slacks", "shorts", "swimshorts", "skirt")
 _BELTED = ("trousers", "chinos")
+_TAILORED = ("jacket", "coat", "overcoat")
 _TIGHT = ("onepiece", "rashvest", "shorty")
 # Where each simulated arm pose sits: upper arm direction on the torso (x outward) and elbow bend in radians.
 _ARMS = {"hang": ((.16, -.02, -1.), .25), "elbow": ((.20, -.22, -1.), 1.85), "face": ((.14, -.62, -.78), 2.2),
@@ -198,6 +199,8 @@ def garment(person, name: str, colours: dict[str, Colour] | None = None, *, fabr
     base = np.asarray(person.base, float)[:13380]
     _, solid = _faces()
     rest = _Fit(_cast(str(data["ref"]))[solid], base[solid])(data["co"].astype(float) * 2.5e-5)
+    if name in _TAILORED:
+        rest = _slim(person, rest, data["bone"], data["weight"])
     if waist is not None:
         rest, data = _tuck(base, rest, data, waist)
     folds = {str(pose): fold * 2.5e-5 for pose, fold in zip(data["poses"], data["fold"].astype(float), strict=True)}
@@ -247,6 +250,23 @@ def garment(person, name: str, colours: dict[str, Colour] | None = None, *, fabr
     person.hooks.append(lambda: _fold(person, made))
     _fold(person, made)
     return made
+
+
+def _slim(person, rest: Array, bone: Array, weight: Array) -> Array:
+    """Draw shoulder and upper sleeve towards the arm bone. The arm under them is hidden, so cloth may run inside its skin."""
+    names = np.load(ART / "people/base.npz")["bones"].astype(str)
+    joints = person.rig.data.bones
+    rest = rest.copy()
+    for side in "LR":
+        shoulder, elbow = (np.array(joints[f"{name}.{side}"].head_local) for name in ("upperarm01", "lowerarm01"))
+        along = (rest - shoulder) @ (elbow - shoulder) / ((elbow - shoulder) @ (elbow - shoulder))
+        out = rest - shoulder - along[:, None] * (elbow - shoulder)
+        arm = np.array([n.endswith(f".{side}") and n.startswith(("shoulder", "upperarm", "lowerarm")) for n in names])
+        share = (weight * arm[bone]).sum(1) / 255
+        # Full from the shoulder to three quarters of the upper arm, gone at the collar and just below the elbow.
+        share = share * _smooth(along, -.45, .0) * (1 - _smooth(along, .75, 1.25))
+        rest -= .20 * share[:, None] * out
+    return rest
 
 
 def _sleeve(data: dict[str, Array]) -> Array:
