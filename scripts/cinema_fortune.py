@@ -198,10 +198,10 @@ def abgeld() -> Pose:
     place(towel((red, ivory), seed=2), (-6.9, -2.6, .004), HALF+.1)
     sea = distant_sea(6., -HALF+.4, seed=3, level=-1.6)
 
-    diver = people.person("bruno", eyes="hazel", brow="bushy", hair=(.20, .18, .16), pupil=.0014)
+    diver = people.person("felix", eyes="blue", brow="bushy", pupil=.0014)
     dress(diver, "swim", colours={"swimshorts": {"main": "#0f7f86", "second": "#e4ddcb"}})
-    hair(diver, "side_part", "salt", cheap=True, strands=3.)
-    beard(diver, "beard", "salt")
+    hair(diver, "swept", "white", cheap=True, strands=3.)
+    beard(diver, "moustache", "white", length=.020)
     heading = people.facing(-1, 0)
     begin = people.stance((8.15, LANE, 0), heading)
     walk = [people.Step(side, off, on, (x, LANE+(-.05 if side == "L" else .05)*wide, z), heading+(.10 if side == "L" else -.10))
@@ -270,15 +270,16 @@ def abgeld() -> Pose:
         now = q*seconds
         body = swimmer(max(q, LEAVE)) if q > LEAVE else Vector((2.6, LANE, 1.30))
         widen, track, crane = ease(.045, .42, q), ease(.415, .56, q), ease(.745, .985, q)
-        eye = Vector((8.05, -2.95, 1.62)).lerp(Vector((5.9, -6.9, 3.15)), widen)
-        target = Vector((6.75, .75, 1.02)).lerp(Vector((2.7, 1.0, .72)), widen)
+        # Level with the chest and 5 m away: from closer and higher up the diver has a large head and short legs.
+        eye = Vector((7.95, -4.25, 1.18)).lerp(Vector((5.9, -6.9, 3.15)), widen)
+        target = Vector((6.85, .75, .98)).lerp(Vector((2.7, 1.0, .72)), widen)
         eye = eye.lerp(Vector((body.x+.95, -4.35, 1.05+.35*max(0., body.z))), track)
         target = target.lerp(Vector((body.x-.22, LANE, .62*body.z+.38)), track)
         eye = eye.lerp(Vector((.95, -4.9, 14.6)), crane)
         target = target.lerp(Vector((-.55, .35, 0)), crane)
         drift = look.shake(q, seconds, 1.2)
         look.aim(cam, eye+drift, target-drift*.4, focus=Vector((body.x, LANE, body.z)) if q > .40 else Vector((8.15-5.2*ease(.08, .40, q), LANE, 1.2)),
-                 focal=24+3*widen-1.*crane)
+                 focal=30-3*widen-1.*crane)
         # The coins swallow light that the pale deck gives back.
         look.grade(-.28+.15*widen+.25*track-.25*crane)
         board.pose(bend(q))
