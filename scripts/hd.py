@@ -12,7 +12,7 @@ from build import MAP_ATLASES_2X, speech_audio
 from english import SPEECH_ALIASES
 
 ROOT = Path(__file__).resolve().parents[1]
-HD_EXECUTABLES = ("HOLIDAYHD.EXE", "HOLIDAY32HD.EXE", "HOLIDAY32MP.EXE")
+HD_EXECUTABLES = ("HOLIDAYHD.EXE", "HOLIDAY32HD.EXE")
 CHALLENGES = [
     "Landzunge", "Bilde bis Ende 2015 eine einzige Landfläche mit mind. 42 Feldern.",
     "Dünencamp", "Beherberge zur Januarbilanz 2011 mindestens 5.000 Zeltgäste.",
@@ -59,10 +59,8 @@ def install_bitmaps(game: Path, catalog: list[dict[str, str]], *, rgb: bool) -> 
 
 
 def install(game: Path, executable: str, *, rgb: bool) -> None:
-    hd = executable in HD_EXECUTABLES
-    title = "Holiday Island HD" if hd else "Holiday Island"
     (game / "README.TXT").write_text(
-        f"{title}\n\n"
+        "Holiday Island HD\n\n"
         f"Starten Sie {executable} in diesem Ordner und wählen Sie Deutsch.\n"
         f"Mit {executable} /de starten Sie direkt auf Deutsch.\n\n"
         f"Run {executable} from this folder and choose English.\n"
@@ -97,13 +95,12 @@ def install(game: Path, executable: str, *, rgb: bool) -> None:
         (german / path.name).write_text("\n".join(rows) + "\n", encoding="cp1252", newline="\r\n")
     (german / "highsco2.txt").write_text("\n".join(CHALLENGES[::2]) + "\n", encoding="cp1252", newline="\r\n")
 
-    if hd:
-        # The effects mixer still needs 8-bit samples.
-        def voice(row: dict[str, str]) -> None:
-            speech_audio(ROOT / row["source"], game / row["path"], hd=True)
+    # The effects mixer still needs 8-bit samples.
+    def voice(row: dict[str, str]) -> None:
+        speech_audio(ROOT / row["source"], game / row["path"], hd=True)
 
-        with ThreadPoolExecutor(max_workers=6) as workers:
-            list(workers.map(voice, (row for row in catalog if row.get("source", "").startswith("speech/"))))
+    with ThreadPoolExecutor(max_workers=6) as workers:
+        list(workers.map(voice, (row for row in catalog if row.get("source", "").startswith("speech/"))))
     for alias, original in SPEECH_ALIASES.items():
         shutil.copyfile(game / original.replace("SPRACHE", "SPRADEU"), game / alias.replace("SPRACHE", "SPRADEU"))
 
@@ -111,11 +108,7 @@ def install(game: Path, executable: str, *, rgb: bool) -> None:
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    parser.add_argument("executable", nargs="?", default="HOLIDAYHD.EXE",
-                        choices=(*HD_EXECUTABLES, "HOLIDAY32.EXE"))
-    parser.add_argument("profile", nargs="?", choices=("free", "rgb"))
+    parser.add_argument("executable", nargs="?", default="HOLIDAYHD.EXE", choices=HD_EXECUTABLES)
+    parser.add_argument("profile", nargs="?", default="rgb", choices=("free", "rgb"))
     args = parser.parse_args()
-    profile = args.profile or ("free" if args.executable == "HOLIDAY32.EXE" else "rgb")
-    if profile == "rgb" and args.executable == "HOLIDAY32.EXE":
-        parser.error("The rgb profile requires an HD executable.")
-    install(args.game, args.executable, rgb=profile == "rgb")
+    install(args.game, args.executable, rgb=args.profile == "rgb")

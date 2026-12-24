@@ -225,7 +225,6 @@ For experimental Win32, set `DELPHI32` to the local Delphi 6 SDK root with `BIN/
 
 ```sh
 ../holidaydecomp/build.sh win32
-./install.sh classic32 ../holidaydecomp/dist/HOLIDAY32.EXE ./game-32
 ./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ./game-32-hd
 ```
 
@@ -237,14 +236,7 @@ Choose a language at launch or pass `/de` or `/en` from the game directory. Both
 
 ### LAN multiplayer
 
-For two computers on a trusted local network, build `HOLIDAY32MP.EXE` in the source tree and install it in a separate folder on each computer.
-
-```sh
-mkdir -p ../holidaydecomp/play
-./install.sh mp32 ../holidaydecomp/dist/HOLIDAY32MP.EXE ../holidaydecomp/play/mp32-rgb
-```
-
-`mp32` uses the Win32 HD dependencies and defaults to 24-bit `rgb` graphics. Pass `free` to install indexed graphics in a new folder. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
+`HOLIDAY32HD.EXE` also plays LAN games. Install `hd32` on both computers of a trusted local network. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
 
 ### Local original text
 
@@ -253,7 +245,7 @@ Set `HOLIDAY_TEXT_DE` or `HOLIDAY_TEXT_EN` to the corresponding local game root 
 ```sh
 export HOLIDAY_TEXT_DE=/path/to/german-disc
 export HOLIDAY_TEXT_EN=/path/to/english-disc
-./install.sh classic32 ../holidaydecomp/dist/HOLIDAY32.EXE ../game-32-local
+./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ../game-32-local
 ```
 
 The importer restores compatible player and building names, labels and messages. The free news captions, challenge names and objectives, music titles and gameplay data stay paired with the free assets. Labels that exceed a checked width or use an unavailable bitmap glyph keep the free wording. Missing or malformed required tables stop the install. Keep the imported text in your local installation and out of redistributed packs.

@@ -61,16 +61,15 @@ class InstallTest(unittest.TestCase):
         sidecars = {row["path"].split("/")[-1]: row["truecolor2"] for row in catalog if "truecolor2" in row}
         self.assertTrue(masters)
         self.assertTrue(sidecars)
-        for executable, rgb in (("HOLIDAY32.EXE", False), ("HOLIDAY32HD.EXE", False),
-                                ("HOLIDAYHD.EXE", True), ("HOLIDAY32HD.EXE", True),
-                                ("HOLIDAY32MP.EXE", False), ("HOLIDAY32MP.EXE", True)):
+        for executable, rgb in (("HOLIDAYHD.EXE", False), ("HOLIDAYHD.EXE", True),
+                                ("HOLIDAY32HD.EXE", False), ("HOLIDAY32HD.EXE", True)):
             with self.subTest(executable=executable, rgb=rgb), TemporaryDirectory() as temp:
                 game = Path(temp)
                 shutil.copytree(ROOT / "pack", game, dirs_exist_ok=True)
                 shutil.copytree(ROOT / "english-overlay", game, dirs_exist_ok=True)
                 with patch("hd.speech_audio") as transcode:
                     install(game, executable, rgb=rgb)
-                    self.assertEqual(transcode.called, executable != "HOLIDAY32.EXE")
+                    self.assertTrue(transcode.called)
                 for row in masters:
                     bitmap = game / row["path"]
                     data = bitmap.read_bytes()
