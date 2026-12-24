@@ -6,7 +6,7 @@ The [catalog](catalog.json) covers 1,190 replacement files. All remain drafts. T
 
 1. **Playback** — Check TV sizing and finance window stacking on Windows. Trigger the remaining reports and endings through ordinary play.
 2. **Win32** — Extend the two [accounting replays](#in-game-checks-and-open-issues) through several seasons and repeat on Windows. Check for the earlier intermittent access violation.
-3. **Sound and scenery** — Listen through a complete playlist on a second MIDI device. Check steep bridge approaches, traffic and landmark occlusion beyond the [staged resort](screenshots/hd-resort-4k-en.webp).
+3. **Sound and scenery** — Listen to the new scores in the game on two MIDI devices. Check steep bridge approaches, traffic and landmark occlusion beyond the [staged resort](screenshots/hd-resort-4k-en.webp).
 
 ## Which changes need code?
 
@@ -23,7 +23,7 @@ The [catalog](catalog.json) covers 1,190 replacement files. All remain drafts. T
 | Voices | Polish | [All 551 speech paths](SOUND-REVIEW.md#news-and-auction-voices) have recordings. The latest 36 revised cues per language include all construction announcements. Listen for delivery, pronunciation and balance against music. | Add dialogue branches, new playback cues or speaker selection rules. |
 | Illustrations | Polish | All 25 incident panels have distinct paintings. Seven of 15 endings have new scenes. Check the other eight during play and review the auctioneer’s new expressions alongside speech. | Add portrait states or event screens the game cannot currently select. |
 | Sound effects | Polish | [Reviewed all 39 effects and both WAV banks](SOUND-REVIEW.md). Check long sessions for fatigue when the same cue repeats. | Change WaveMix channel limits or select random takes for a single cue. |
-| Music | Polish | The [ten expanded arrangements](SOUND-REVIEW.md#music) have new themes, instrumentation and dynamics. Check repeats and transitions on different MIDI devices. | Play recorded orchestral tracks directly in place of MIDI or adapt arrangements to game events. |
+| Music | Polish | The [ten scores](SOUND-REVIEW.md#music) are new. Listen to balance, repeats and transitions on different MIDI devices. | Play recorded orchestral tracks directly in place of MIDI or adapt arrangements to game events. |
 | Buildings and visitors | Polish | All 127 entries keep the reference footprints across 159 variants. All nine landmarks match their [native dimensions](COMPARISON.md#building-dimensions). Check the [nine landmarks](screenshots/hd-landmarks-2x-de.png), [seven leisure venues](screenshots/hd-leisure-en.webp), [five recreation sites](screenshots/hd-recreation-de.webp) and six runway tiers in crowded saves. | Add new animation states, change placement rules or light models in real time. |
 | Fonts | Polish | The [bitmap face](https://maci0.github.io/holiday-free-data/browser/?font) restores ÉÈÊËÀÁÇáâêîô in both editions. Check input and clipping in saved names. | HD draws [outline text](screenshots/hd-finance-en.png) at 1× and 2×. Independent text sizing beyond those scales needs control reflow and hit testing. |
 

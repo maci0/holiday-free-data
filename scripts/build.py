@@ -1,4 +1,5 @@
 """Render the replacement pack and browser previews from format metadata."""
+import argparse
 from io import BytesIO
 import hashlib
 import json
@@ -25,9 +26,7 @@ from content import CAPTIONS, TABLES
 from control_art import CONTROL_PANELS, LEGACY_PANEL_DESCRIPTIONS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
-from music import (
-    PREVIEW_RATE as MUSIC_PREVIEW_RATE, RATE as MUSIC_RATE, SCORES, arrange, midi, render_arrangement,
-)
+from music import RATE as MUSIC_RATE, render as record
 from island_layout import design
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound, surf_noise
 from main_toolbar import TOOLBAR_STRIPS, application_icon, symbol, map_strip, symbol_gallery, toolbar
@@ -44,6 +43,7 @@ from cinema_shots import INSERTS, shots as cinema_shots
 from film_intro_score import intro_audio
 from film_timing import duration as film_duration, frame_rate as film_frame_rate
 from film_sound import SCENES as FILM_SOUND_SCENES, soundtrack as film_soundtrack
+from soundtrack import score
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheet_hd2, flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
@@ -57,6 +57,7 @@ from district_art import DISTRICT_SHEETS
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "pack"
 PREVIEWS = ROOT / "browser/previews"
+MUSIC_SOURCE_TAG = "MIDI_SHA256"
 ART = ROOT / "art"
 SPEECH_MASTERS = ROOT / "speech"
 MAP_ATLASES_2X = TERRAIN_ATLASES | BUILDING_PREVIEW_KINDS.keys() | {*SHEETS.values(), "GFXFLUG", "GFXPALM2"}
@@ -670,7 +671,17 @@ def lines(path: Path, rows: Sequence[str]) -> None:
     path.write_bytes(("\r\n".join(rows)+"\r\n").encode("cp1252"))
 
 
-def build(entry: Entry) -> dict[str, object]:
+def music_source(master: Path) -> str | None:
+    """Return the SHA-256 of the MIDI file a music master was recorded from."""
+    if not master.is_file():
+        return None
+    tags = json.loads(subprocess.check_output(
+        ["ffprobe", "-v", "error", "-show_entries", f"format_tags={MUSIC_SOURCE_TAG}", "-of", "json", str(master)],
+    ))["format"].get("tags", {})
+    return tags.get(MUSIC_SOURCE_TAG)
+
+
+def build(entry: Entry, soundfont: Path | None = None) -> dict[str, object]:
     relative = Path(entry["path"])
     en = entry.get("edition") == "English"
     path = (ROOT / "english-overlay" if en else OUT) / relative
@@ -1078,18 +1089,19 @@ def build(entry: Entry) -> dict[str, object]:
                    "-c:a", "pcm_u8", str(path), input_data=samples)
             row["source"] = master.relative_to(ROOT).as_posix()
     elif kind == "mid":
-        score = SCORES[name]
-        notes, end = arrange(score)
-        path.write_bytes(midi(score, notes, end))
+        song = score(name)
         master = ART / f"music-{name}.flac"
         audio_preview = preview.with_suffix(".ogg")
-        ffmpeg("-f", "s16le", "-ar", str(MUSIC_PREVIEW_RATE), "-ac", "2", "-i", "pipe:0",
-               "-compression_level", "8", str(master), input_data=render_arrangement(score, notes, end))
-        ffmpeg("-i", str(master), "-c:a", "libopus", "-b:a", "64k", "-vbr", "off",
+        path.write_bytes(song.midi())
+        if music_source(master) != (digest := hashlib.sha256(path.read_bytes()).hexdigest()):
+            if soundfont is None:
+                raise ValueError(f"{path.name} changed. Record it again with --soundfont FluidR3_GM_GS.sf2")
+            record(path, soundfont, master, song.seconds, {MUSIC_SOURCE_TAG: digest})
+        ffmpeg("-i", str(master), "-map_metadata", "-1", "-c:a", "libopus", "-b:a", "128k",
                "-fflags", "+bitexact", str(audio_preview))
         row["preview"] = audio_preview.relative_to(ROOT).as_posix()
         row["source"] = master.relative_to(ROOT).as_posix()
-        row["method"] = f"Original arrangement · {score.title}"
+        row["method"] = f"Original arrangement · {song.title}"
     elif kind == "avi":
         w,h = entry["size"]
         master = movie(path, preview, (w, h), key, english=en)
@@ -1193,6 +1205,11 @@ def build_map_sidecars(rows: list[dict[str, object]]) -> None:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--soundfont", type=Path, help="FluidR3 .sf2 that records the music whose score changed")
+    soundfont = parser.parse_args().soundfont
+    if soundfont and not soundfont.is_file():
+        parser.error(f"SoundFont not found: {soundfont}")
     with Image.open(ART / "airstrip.webp") as airstrip:
         splash_title_master(airstrip).save(ART / SPLASH_TITLE_MASTER, lossless=True)
     district_atlas(ART)
@@ -1204,7 +1221,7 @@ def main() -> None:
     inventory += overlay
     assert len({(r.get("edition"), r["path"].casefold()) for r in inventory}) == len(inventory)
     with ThreadPoolExecutor(max_workers=6) as workers:
-        rows = list(workers.map(build,inventory))
+        rows = list(workers.map(lambda entry: build(entry, soundfont), inventory))
     build_map_sidecars(rows)
     (ROOT / "catalog.json").write_text(json.dumps(rows,indent=2,ensure_ascii=False)+"\n")
     print(f"{sum(row['status']=='draft' for row in rows)} drafts / {len(rows)} entries")

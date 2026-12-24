@@ -78,9 +78,9 @@ def package(output: Path, repository: str, commit: str) -> None:
     base = f"https://raw.githubusercontent.com/{repository}/{commit}/"
     external = {path for path in files if path.parts[0] in NATIVE_DIRS and path.suffix.lower() == ".avi"}
     bmp = [path for path in files if path.parts[0] in NATIVE_DIRS and path.suffix.lower() == ".bmp"]
+    flac = [path for path in files if path.parts[0] == "art" and path.suffix.lower() == ".flac"]
     webp = [path for path in files if path.parts[0] == "art" and path.suffix.lower() == ".webp"]
-    candidates = iter(sorted(bmp, key=lambda path: (-files[path], path))
-                      + sorted(webp, key=lambda path: (-files[path], path)))
+    candidates = (path for group in (bmp, flac, webp) for path in sorted(group, key=lambda path: (-files[path], path)))
     while True:
         generated = deployment_files(files, external, base)
         total = sum(size for path, size in files.items() if path not in external and path not in generated)
@@ -101,8 +101,9 @@ def package(output: Path, repository: str, commit: str) -> None:
         destination = output / path
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_bytes(content)
-    counts = {suffix: sum(path.suffix.lower() == suffix for path in external) for suffix in (".avi", ".bmp", ".webp")}
-    print(f"Packaged {total:,} bytes with {counts['.avi']} AVI, {counts['.bmp']} BMP and {counts['.webp']} WebP files on raw GitHub")
+    counts = {suffix: sum(path.suffix.lower() == suffix for path in external) for suffix in (".avi", ".bmp", ".flac", ".webp")}
+    print(f"Packaged {total:,} bytes with {counts['.avi']} AVI, {counts['.bmp']} BMP, {counts['.flac']} FLAC "
+          f"and {counts['.webp']} WebP files on raw GitHub")
 
 
 def main() -> None:

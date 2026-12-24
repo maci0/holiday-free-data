@@ -81,13 +81,30 @@ The exporter mixes the stereo scores to mono. Both game banks use 22,050 Hz MS A
 
 ## Music
 
-The ten arrangements total 43 minutes and 51 seconds. Each has new themes and instrumental parts, with a running time within 1.63 seconds of its reference. The game reads single-track format 0 MIDI at 192 ticks per quarter note. The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) pairs 24 kHz stereo FLAC renders with full-length 64 kbps Opus previews. The [offline synthesizer](scripts/music.py) supplies the preview instruments. Playback in the game depends on the installed MIDI device.
+The [ten scores](scripts/soundtrack.py) total 43 minutes and 52 seconds. Each follows the key, tempo, groove and lead instruments of the score it replaces, with new melodies and a running time within 0.62 seconds of it. A five-note motto opens Cast Off. Flags Above the Harbor, Lamps Along the Pier and Empty Quay are built on it, and it appears once near the end of the other six. The hand drums and played basses vary their patterns from bar to bar, and the middle sections sit below the last choruses.
 
-All ten scores opened, advanced and closed in Wine WinMM. Independent checks covered note releases, tempo, rendered duration, peak level and the start and end of each preview. Listening covered excerpts of all ten scores.
+| File | Title | Style | Largest passage |
+| --- | --- | --- | --- |
+| `HOLIDAY` | Cast Off | Steel drums and marimba calypso in C | One beat of solo slap bass drops into the last chorus in D, with horns, choir and bells |
+| `CUBAN` | Market Steps | Son montuno in C minor, terrace theme in C major | Timbales and slap bass trade solos before the mambo rises a tone |
+| `UKANCHI` | On the Headland | Kalimba, balafon and choir in A mixolydian | Two drum strokes in a silent beat open a choral anthem in B, then C |
+| `SAMBA` | Saturday on the Strand | Swung samba with a full batucada | An eight-bar slap bass solo against the drums, then a whistle and the whole street in D |
+| `FLOATIN'` | Glasswater | Deep house in A minor and F | A whale answers the ocarina in the dive, a falling sub bass opens the last theme, and its second half rises a tone |
+| `DUB` | After the Last Boat | Dub reggae in D minor with played echoes | A siren, then church organ, choir and low brass on every root |
+| `ANOTRIAN` | Morning Ferry | Jazz funk in G minor | An eight-bar slap bass solo opens the chorus for horns and strings |
+| `GEWONN` | Flags Above the Harbor | Fanfare and carnival | The motto returns in D with cannons, bells and a cheering crowd |
+| `PLEITE` | Empty Quay | Honky-tonk piano and muted trumpet in A minor | A full orchestra collapses to one piano while a telephone goes unanswered |
+| `ENDELOOP` | Lamps Along the Pier | Piano and steel drums in C | The title theme in D with horns, then a curtain call of six other tunes from the set over the closing vamp in C |
+
+The files are format 1 MIDI at 384 ticks per quarter note, the resolution of the scores they replace. Every instrument and every drum has a named track. Each score has more tracks, channels and simultaneous notes than its reference, and at least as many drum sounds. Parts take turns on shared channels, and each one sets its instrument again when it returns.
+
+The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) pairs 32 kHz stereo FLAC recordings with full-length 128 kbps Opus previews. FluidSynth plays them with FluidR3 GM, which Frank Wen released under the MIT license. Playback in the game depends on the installed MIDI device.
+
+The [checker](scripts/check.py) compares each file with its score, walks every track for unreleased or repeated notes, and requires the recording to come from the same file. The balance was set by measuring each part through FluidR3, GeneralUser GS and an SC-55 soundfont. A comparison of every line with the ten references found no shared run longer than five intervals with the same rhythm, and those were scale steps and broken chords. All ten opened, played to their end and stopped in the Wine MCI sequencer. Nobody has listened to the finished scores yet, and they have not been played in the game.
 
 ### Gameplay recordings
 
-Both source-built Win16 editions ran Wealth in Wine 8 with default audio levels, separate FluidSynth instances and GeneralUser GS. Each 48 kHz stereo recording includes about 9 min 10 s of play. The German mix peaked at −2.74 dBFS and the English mix at −3.99 dBFS. Neither reached full scale.
+These recordings predate the current scores. Both source-built Win16 editions ran Wealth in Wine 8 with default audio levels, separate FluidSynth instances and GeneralUser GS. Each 48 kHz stereo recording includes about 9 min 10 s of play. The German mix peaked at −2.74 dBFS and the English mix at −3.99 dBFS. Neither reached full scale.
 
 Both games advanced from Holiday to Dub to Floatin’. Construction sounds, the news chime, all three auction calls and the sponsor result matched their source waveforms. In excerpts from both languages, the surf championship announcement stayed clear above Dub. The fitted voice level was about 19 dB above the simultaneous music. The recordings cover a single MIDI device setup and part of the playlist.
 
