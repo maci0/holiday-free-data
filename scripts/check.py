@@ -591,7 +591,7 @@ def check_midi_tracks(path: Path, raw: bytes) -> None:
     assert raw[:4] == b"MThd" and int.from_bytes(raw[4:8], "big") == 6, path
     kind, count = int.from_bytes(raw[8:10], "big"), int.from_bytes(raw[10:12], "big")
     assert kind == 1 and count > 1, path
-    position, ends = 14, set()
+    position, ends, ticks, tempos = 14, set(), set(), {}
     for _ in range(count):
         assert raw[position:position + 4] == b"MTrk", path
         stop = position + 8 + int.from_bytes(raw[position + 4:position + 8], "big")
@@ -611,12 +611,16 @@ def check_midi_tracks(path: Path, raw: bytes) -> None:
         while position < stop:
             assert not closed, path
             tick += number()
+            ticks.add(tick)
             status = raw[position]
             assert status >= 128, (path, "running status")
             if status == 255:
-                closed = raw[position + 1] == 0x2f
+                meta = raw[position + 1]
+                closed = meta == 0x2f
                 position += 2
                 length = number()
+                if meta == 0x51:
+                    tempos[tick] = int.from_bytes(raw[position:position + length], "big")
                 position += length
                 continue
             size = 1 if status >> 4 in {0xc, 0xd} else 2
@@ -631,6 +635,14 @@ def check_midi_tracks(path: Path, raw: bytes) -> None:
         assert position == stop and closed and not held, path
         ends.add(tick)
     assert position == len(raw) and len(ends) == 1, path
+
+    # Wine's sequencer cuts every step between events to whole milliseconds, which rushes files with fine ticks.
+    division, last, tempo, written, played = int.from_bytes(raw[12:14], "big"), 0, 500_000, 0.0, 0
+    for tick in sorted(ticks):
+        written += (tick - last) * tempo / division / 1000
+        played += (tick - last) * (tempo // 1000) // division
+        last, tempo = tick, tempos.get(tick, tempo)
+    assert written - played < written * .005, (path, "rushes in Wine", written, played)
 
 
 def check_music_audio(master: Path, preview: Path, seconds: float) -> None:

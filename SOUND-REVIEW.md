@@ -96,7 +96,7 @@ The [ten scores](scripts/soundtrack.py) total 43 minutes and 52 seconds. Each fo
 | `PLEITE` | Empty Quay | Honky-tonk piano and muted trumpet in A minor | A full orchestra collapses to one piano while a telephone goes unanswered |
 | `ENDELOOP` | Lamps Along the Pier | Piano and steel drums in C | The title theme in D with horns, then a curtain call of six other tunes from the set over the closing vamp in C |
 
-The files are format 1 MIDI at 384 ticks per quarter note, the resolution of the scores they replace. Every instrument and every drum has a named track. Each score has more tracks, channels and simultaneous notes than its reference, and at least as many drum sounds. Parts take turns on shared channels, and each one sets its instrument again when it returns.
+The files are format 1 MIDI with ticks one millisecond long at each score’s opening tempo. Wine’s sequencer cuts every step between events to whole milliseconds, and at 384 ticks per quarter note, the resolution of the scores they replace, it plays busy passages up to 8% too fast. Every instrument and every drum has a named track. Each score has more tracks, channels and simultaneous notes than its reference, and at least as many drum sounds. Parts take turns on shared channels, and each one sets its instrument again when it returns.
 
 The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) pairs 32 kHz stereo FLAC recordings with full-length 128 kbps Opus previews. FluidSynth plays them with FluidR3 GM, which Frank Wen released under the MIT license. Playback in the game depends on the installed MIDI device.
 

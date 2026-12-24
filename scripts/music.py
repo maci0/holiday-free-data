@@ -758,13 +758,22 @@ class Song:
                 tick = start + round((self.seconds - self.time(start)) * 1e6 * PPQ / tempo)
         return tick
 
+    @property
+    def resolution(self) -> int:
+        """Ticks per quarter note in the file, each a millisecond long at the opening tempo.
+
+        Wine's sequencer cuts every step between events to whole milliseconds, so finer ticks make busy passages rush.
+        """
+        return self.tempo_map[0][1] // 1000
+
     def midi(self) -> bytes:
         """Write a format 1 file with one named track per instrument."""
+        scale = self.resolution / PPQ
         meta = [(0, 0, text(3, self.title)), (0, 0, text(2, "CC0 1.0 Universal")),
                 (0, 0, bytes((255, 0x58, 4, self.beats if self.div == 4 else self.beats * 3,
                               2 if self.div == 4 else 3, 24 if self.div == 4 else 36, 8)))]
         meta.extend((tick, 0, b"\xff\x51\x03" + tempo.to_bytes(3, "big")) for tick, tempo in self.tempo_map)
-        tracks = [track(meta, self.end)]
+        tracks = [track(meta, self.end, scale)]
         performed: dict[int, list[tuple[int, int, bytes]]] = {}
         for tick, length, index, pitch, velocity in self.voiced:
             # Every drum gets its own track, as in the scores these replace.
@@ -781,14 +790,14 @@ class Song:
                               ((7, part.volume), (10, part.pan), (91, part.reverb), (93, part.chorus), (11, expression), (1, 0)))
             events.extend(event for event in part.events if event[0] <= self.end)
             if part.channel != DRUMS:
-                tracks.append(track(events + performed.pop(index, []), self.end))
+                tracks.append(track(events + performed.pop(index, []), self.end, scale))
                 continue
             for name, pitch in KIT.items():
                 if notes := performed.pop(128 + pitch, None):
-                    tracks.append(track((events or [(0, 0, text(3, NAMES.get(name, name.capitalize())))]) + notes, self.end))
+                    tracks.append(track((events or [(0, 0, text(3, NAMES.get(name, name.capitalize())))]) + notes, self.end, scale))
                     events = []
         assert not performed, performed.keys()
-        return b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks), PPQ) + b"".join(tracks)
+        return b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks), self.resolution) + b"".join(tracks)
 
 
 def vlq(value: int) -> bytes:
@@ -804,10 +813,12 @@ def text(kind: int, value: str) -> bytes:
     return bytes((255, kind)) + vlq(len(data)) + data
 
 
-def track(events: Iterable[tuple[int, int, bytes]], end: int) -> bytes:
+def track(events: Iterable[tuple[int, int, bytes]], end: int, scale: float) -> bytes:
     data = bytearray()
     previous = 0
-    for tick, _, message in sorted(events, key=lambda event: event[:2]):
+    end = round(end * scale)
+    for time, _, message in sorted(events, key=lambda event: event[:2]):
+        tick = round(time * scale)
         data.extend(vlq(tick - previous) + message)
         previous = tick
     assert end >= previous, (end, previous)
