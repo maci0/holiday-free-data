@@ -52,6 +52,7 @@ from landmark_art import (
     landmark as landmark_cell, landmark_strips, map_sprite as landmark_sprite, terrain_diamond,
 )
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
+from score_art import SLEEVES
 from soundtrack import SCORES, score as music_score
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
@@ -888,6 +889,15 @@ def check_splash_title() -> None:
         assert master.size == rendered.size and master.tobytes() == rendered.tobytes()
 
 
+def check_sleeves() -> None:
+    """Require one square sleeve for each score, under the score's own title."""
+    assert {name: title for name, title, *_ in SLEEVES} == {name: music_score(name).title for name in SCORES}
+    for name in SCORES:
+        path = ROOT / "art" / f"sleeve-{name}.webp"
+        with Image.open(path) as image:
+            assert image.size == (1200, 1200), path
+
+
 def main() -> None:
     rows = json.loads((ROOT / "catalog.json").read_text())
     german = json.loads((ROOT / "inventory.json").read_text())
@@ -900,6 +910,7 @@ def main() -> None:
     check_catalog_artwork(rows)
     check_building_news(rows)
     check_splash_title()
+    check_sleeves()
     for name, limit in (
         ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),
         ("island-lodgings", 32), ("island-enterprises", 32),

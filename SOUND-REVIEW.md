@@ -102,6 +102,14 @@ The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID
 
 The [checker](scripts/check.py) compares each file with its score, walks every track for unreleased or repeated notes, and requires the recording to come from the same file. The balance was set by measuring each part through FluidR3, GeneralUser GS and an SC-55 soundfont. A comparison of every line with the ten references found no shared run longer than five intervals with the same rhythm, and those were scale steps and broken chords. All ten opened, played to their end and stopped in the Wine MCI sequencer. Nobody has listened to the finished scores yet, and they have not been played in the game.
 
+### Sleeves
+
+[![The ten sleeves joined into one panorama of the island](art/sleeves.webp)](art/sleeves.webp)
+
+Each score has a sleeve, [drawn by a script](scripts/score_art.py) at 1200 × 1200. In the order above they share one horizon and one coastline, and the last joins the first. Each hides the motto as five objects, spaced by its rhythm and raised by its pitches: gulls, oranges, columns, parasols, bubbles, stars, buoys, masts, posts and lamps. The game does not show them.
+
+[Cast Off](art/sleeve-holiday.webp) · [Market Steps](art/sleeve-cuban.webp) · [On the Headland](art/sleeve-ukanchi.webp) · [Saturday on the Strand](art/sleeve-samba.webp) · [Glasswater](art/sleeve-floatin'.webp) · [After the Last Boat](art/sleeve-dub.webp) · [Morning Ferry](art/sleeve-anotrian.webp) · [Flags Above the Harbor](art/sleeve-gewonn.webp) · [Empty Quay](art/sleeve-pleite.webp) · [Lamps Along the Pier](art/sleeve-endeloop.webp)
+
 ### Gameplay recordings
 
 These recordings predate the current scores. Both source-built Win16 editions ran Wealth in Wine 8 with default audio levels, separate FluidSynth instances and GeneralUser GS. Each 48 kHz stereo recording includes about 9 min 10 s of play. The German mix peaked at −2.74 dBFS and the English mix at −3.99 dBFS. Neither reached full scale.

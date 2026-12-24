@@ -208,7 +208,7 @@ high-quality media. Launch the installed executable from its game directory.
 
 The replacement WaveMix library mixes up to four sound effects through one
 Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
-News speech, MIDI and movies use the game’s existing playback paths. Watch the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) or hear [Market Steps](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) from the [ten scores](SOUND-REVIEW.md#music).
+News speech, MIDI and movies use the game’s existing playback paths. Watch the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) or hear [Market Steps](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) from the [ten scores](SOUND-REVIEW.md#music). Each score has a [sleeve](SOUND-REVIEW.md#sleeves).
 The [sound review](SOUND-REVIEW.md) covers all 39 effects and both game rates. Compare the [bicycle bell](https://maci0.github.io/holiday-free-data/browser/?asset=CHIKLI8B.WAV) or [disco](https://maci0.github.io/holiday-free-data/browser/?asset=DISCO.WAV) with its lossless master.
 
 ### Bilingual HD preview
@@ -254,7 +254,7 @@ The importer restores compatible player and building names, labels and messages.
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings.
+After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
 
 The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots or all 56 (43 in the game and 13 in the tour) from the [shot list](scripts/cinema_shots.py). It needs Blender 5.3 with Cycles and Pillow available to Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer.
 
