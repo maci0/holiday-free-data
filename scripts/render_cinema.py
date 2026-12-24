@@ -40,7 +40,7 @@ def main() -> None:
     parser.add_argument("takes", nargs="*", metavar="TAKE", help=", ".join(TAKES))
     parser.add_argument("--device", default="CPU")
     parser.add_argument("--gpu", default="")
-    parser.add_argument("--samples", type=int, default=128)
+    parser.add_argument("--samples", type=int, default=0, help="Override the sample ceiling of the take")
     parser.add_argument("--width", type=int, default=1152)
     args = parser.parse_args()
     if unknown := set(args.takes) - TAKES.keys():

@@ -262,14 +262,13 @@ The importer restores compatible player and building names, labels and messages.
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots or all 56 (43 in the game and 13 in the tour) from the [shot list](scripts/cinema_shots.py). It needs Blender 5.3 with Cycles and Pillow available to Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer.
+The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots from the [shot list](scripts/cinema_shots.py) of 43 game takes and 13 tour takes. It needs Blender 5.3 with Cycles, and Pillow in both the system’s and Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer. The [film guide](FILMS.md) covers the scenes, test frames, checks and measured render times.
 
 ```sh
 python3 scripts/render_cinema.py pilot eclipse
-python3 scripts/render_cinema.py --device OPTIX --samples 6
 ```
 
-The first command renders two takes on the CPU. The second renders the full set on a compatible GPU. CPU and GPU noise patterns can differ. Then run [`film_grade.py`](scripts/film_grade.py) once on each new shot, which raises its white point and midtones to the level of the disc films, and `python3 scripts/build.py` to encode the game and browser editions.
+The five space shots need the official Blender build on the CPU. Four tour shots [do not load at present](ROADMAP.md#film-scenes-waiting-for-their-final-render). The checked-in masters predate the new scenes and were brightened with [`film_grade.py`](scripts/film_grade.py). The new scenes set their own exposure, so leave that step out for them. Run `python3 scripts/build.py` afterwards to encode the game and browser editions.
 
 To regenerate the island animations, transport, icons, buildings, terrain, controls, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
