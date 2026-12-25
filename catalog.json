@@ -5161,7 +5161,7 @@
     "preview": "browser/previews/de/MUSIK/ANOTRIAN.ogg",
     "source": "art/music-anotrian.flac",
     "file": "pack/MUSIK/ANOTRIAN.MID",
-    "sha256": "84bfcd78a5429884e81aed9bbcdecbaa9f11ac3dff3c6b541fc10dd944b9289e"
+    "sha256": "f275ed5d481f60b05915b15dc1a7f64eaaaf0629859be52bd71c796b4cf5a09e"
   },
   {
     "path": "MUSIK/CUBAN.MID",
@@ -5172,7 +5172,7 @@
     "preview": "browser/previews/de/MUSIK/CUBAN.ogg",
     "source": "art/music-cuban.flac",
     "file": "pack/MUSIK/CUBAN.MID",
-    "sha256": "b0bf3fdc37f22bf742476720e9dd27e78014233afa84b1623b879957945da328"
+    "sha256": "d48278cadba126192bf40bbc52efc0f22b7310adbb1c19191cdc69681da6476f"
   },
   {
     "path": "MUSIK/DUB.MID",
@@ -5183,7 +5183,7 @@
     "preview": "browser/previews/de/MUSIK/DUB.ogg",
     "source": "art/music-dub.flac",
     "file": "pack/MUSIK/DUB.MID",
-    "sha256": "21bc2e2c9a39b12ac48f30d452c349b7bc943211010428a3fdfd0992daf2abf7"
+    "sha256": "3d0d719e5593299332bce695221cdc35bb79d9bb3a015f979020f480a1e5867d"
   },
   {
     "path": "MUSIK/ENDELOOP.MID",
@@ -5194,7 +5194,7 @@
     "preview": "browser/previews/de/MUSIK/ENDELOOP.ogg",
     "source": "art/music-endeloop.flac",
     "file": "pack/MUSIK/ENDELOOP.MID",
-    "sha256": "1a8668a6f47f231899c22a5ef7d03094e45654d8086eb9e8f31226dd700d5131"
+    "sha256": "bee8c4ece06867bf5f3c793027970f8a355e8cbf1b9919b6b025814a87474b34"
   },
   {
     "path": "MUSIK/FLOATIN'.MID",
@@ -5216,7 +5216,7 @@
     "preview": "browser/previews/de/MUSIK/GEWONN.ogg",
     "source": "art/music-gewonn.flac",
     "file": "pack/MUSIK/GEWONN.MID",
-    "sha256": "7395139606dfe012a96114b7f10cfa93e34158ec9dd7e091e189f1c4e4917f81"
+    "sha256": "45a4f34b0ba99bcb3764060c5cca4dc5d2e3031a225d5c45bd78d7c7ba6aae06"
   },
   {
     "path": "MUSIK/HOLIDAY.MID",
@@ -5227,7 +5227,7 @@
     "preview": "browser/previews/de/MUSIK/HOLIDAY.ogg",
     "source": "art/music-holiday.flac",
     "file": "pack/MUSIK/HOLIDAY.MID",
-    "sha256": "4e89cf5b9550a99fc8b42b213b248ea3999efd15a8214d7193c3a329a7ea7b5b"
+    "sha256": "c045dc64dcc2a4d1fb6f1eb93f563d17846a287971397bd07bcb7906b196eb8e"
   },
   {
     "path": "MUSIK/PLEITE.MID",
@@ -5238,7 +5238,7 @@
     "preview": "browser/previews/de/MUSIK/PLEITE.ogg",
     "source": "art/music-pleite.flac",
     "file": "pack/MUSIK/PLEITE.MID",
-    "sha256": "25b70dd55f6dc2d8ef7860c2b6446a78c81febc1d5c943369ec41eaa023007aa"
+    "sha256": "34d58bb9858a5f8c0ddf8913c75839147b9723e37771560b0e4d278861dd4dc9"
   },
   {
     "path": "MUSIK/SAMBA.MID",
@@ -5249,7 +5249,7 @@
     "preview": "browser/previews/de/MUSIK/SAMBA.ogg",
     "source": "art/music-samba.flac",
     "file": "pack/MUSIK/SAMBA.MID",
-    "sha256": "4805222cc13a6bbaa80414ad610048b4cd0d433608c714df5b31e4c8a3fc2e8a"
+    "sha256": "0913dbbce92a576f32b75d8e0c81ca5369de8bd2d34fbc79d77493ddd91ca731"
   },
   {
     "path": "MUSIK/UKANCHI.MID",
@@ -5260,7 +5260,7 @@
     "preview": "browser/previews/de/MUSIK/UKANCHI.ogg",
     "source": "art/music-ukanchi.flac",
     "file": "pack/MUSIK/UKANCHI.MID",
-    "sha256": "c1f948a9ee58c34b606008b9cc79c4ddb027f7ccbe21b42df4719eb830c68c6c"
+    "sha256": "4f4a1891b8e754ef89388e22ae14970ce8051879bedc348a76b57affbc226b83"
   },
   {
     "path": "SOUND/ABRIS18B.WAV",
