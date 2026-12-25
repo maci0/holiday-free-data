@@ -81,7 +81,7 @@ The exporter mixes the stereo scores to mono. Both game banks use 22,050 Hz MS A
 
 ## Music
 
-The [ten scores](scripts/soundtrack.py) total 43 minutes and 52 seconds. Each follows the key, tempo, groove and lead instruments of the score it replaces, with new melodies and a running time within 0.62 seconds of it. A five-note motto opens Cast Off. Flags Above the Harbor, Lamps Along the Pier and Empty Quay are built on it, and it appears once near the end of the other six. The hand drums and played basses vary their patterns from bar to bar, and the middle sections sit below the last choruses.
+The [ten scores](scripts/soundtrack.py) total 43 minutes and 52 seconds. Each follows the key, tempo, groove and lead instruments of the score it replaces, with new melodies and a running time within 0.62 seconds of it. A five-note motto opens Cast Off. Flags Above the Harbor, Lamps Along the Pier and Empty Quay are built on it, with its first note an octave higher it closes the theme of Glasswater, and it appears once near the end of the other five. Hand drums and played basses hold their pattern and turn it in every fourth bar. In Cast Off, On the Headland, Morning Ferry, Flags Above the Harbor and Lamps Along the Pier a lighter kit carries the verses, and the full one waits for the solos and last choruses. The middle sections sit below those choruses.
 
 | File | Title | Style | Largest passage |
 | --- | --- | --- | --- |

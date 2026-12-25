@@ -61,7 +61,7 @@ NAMES = {
     "tri": "Muted triangle", "tri2": "Open triangle", "surdo1": "Muted surdo", "surdo2": "Open surdo",
 }
 HITS = {"X": 1.0, "x": .76, "o": .46}
-# Drums a player varies from bar to bar. Claves, bells, backbeat, surdos and shakers hold their pattern.
+# Drums that turn the corner of a four-bar phrase. The others hold their pattern.
 HANDS = {"conga", "tumba", "bongo1", "bongo2", "timbal1", "timbal2", "cuica1", "cuica2", "snare"}
 # Upright, finger and fretless bass. Synthesizers repeat their line exactly.
 PLAYED_BASSES = {32, 33, 35}
@@ -498,7 +498,7 @@ class Part:
             self.strike(*note[:4])
 
     def walk(self, line: list[tuple[int, int, int, float, int]], low: int) -> list[tuple[int, int, int, float, int]]:
-        """Vary a repeated bass line: skipped pickups between notes, and a run into every fifth bar."""
+        """Vary a repeated bass line: pickups in every fourth bar, and a run into every fifth."""
         song = self.song
         result = line[:1]
         # Pickups stay on the grid of the line: sixteenths for a syncopated one, eighths for a tumbao.
@@ -517,7 +517,7 @@ class Part:
                 result[-1] = (start, min(length, room - eighth - 10), last, force, place)
                 result += [(begin - eighth, eighth - sixteenth - 10, pitch + 2 * side, level - 14, step),
                            (begin - sixteenth, sixteenth - 10, pitch + side, level - 10, step)]
-            elif step % (4 * song.bar) >= song.bar and room >= ahead + eighth and self.rng.random() < .2:
+            elif step % (4 * song.bar) >= 3 * song.bar and room >= ahead + eighth and self.rng.random() < .3:
                 result[-1] = (start, min(length, room - ahead - 10), last, force, place)
                 result.append((begin - ahead, sixteenth // 2, pitch, level * .62, step))
             result.append(note)
@@ -569,8 +569,8 @@ class Part:
     def groove(self, bar: float, bars: float, pattern: str, vel: float = 1.0) -> None:
         """Repeat drum lines written as `name:level:pattern`, one per row.
 
-        From four bars up the hand drums drop and ghost strokes after the first bar, most of all at the end of every
-        fourth, and each four-bar phrase grows a little.
+        From four bars up the hand drums add strokes in the last beat of every fourth bar, and each four-bar phrase
+        grows a little.
         """
         song = self.song
         total = round(bars * song.bar)
@@ -582,14 +582,10 @@ class Part:
             loose = name in HANDS and total >= 4 * song.bar
             for step in range(total):
                 hit = hits[step % len(hits)]
-                if loose and step >= song.bar and hit in "-xo":
-                    ending = step % (4 * song.bar) >= 4 * song.bar - song.div
+                if loose and step >= song.bar and hit == "-" and step % (4 * song.bar) >= 4 * song.bar - song.div:
                     busy = "-" != hits[(step - 1) % len(hits)] or "-" != hits[(step + 1) % len(hits)]
-                    chance = self.rng.random()
-                    if hit != "-":
-                        hit = "-" if chance < .07 else hit
-                    elif busy and chance < (.4 if ending else .08):
-                        hit = "x" if ending and step % 2 else "o"
+                    if busy and self.rng.random() < .4:
+                        hit = "x" if step % 2 else "o"
                 if hit == "-":
                     continue
                 start = song.tick(bar) + song.steps(step)
