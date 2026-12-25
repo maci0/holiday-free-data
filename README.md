@@ -1,10 +1,14 @@
 # Holiday Free Data
 
-Replacement asset drafts for the German and English editions of [Holiday Island](https://github.com/maci0/holidaydecomp). The pack uses new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
+[![Holiday Island in large letters, each filled with a painting from the pack](browser/shop/card.jpg)](https://maci0.github.io/holiday-free-data/browser/)
+
+A free set of art and sound for [Holiday Island](https://github.com/maci0/holidaydecomp), the 1996 resort game. These replacement asset drafts cover the German and English editions with new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
+
+**[Browse the set](https://maci0.github.io/holiday-free-data/browser/)** to see the paintings and buildings and hear the music, or **[play the game](https://github.com/maci0/holidaydecomp/releases/latest)**: the launcher for Windows and Linux can download this pack and install the game with it.
 
 See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
-[Browse the assets](https://maci0.github.io/holiday-free-data/browser/) · [Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Explore the Statue of Liberty](https://maci0.github.io/holiday-free-data/browser/?landmark=35) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
+[Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Explore the Statue of Liberty](https://maci0.github.io/holiday-free-data/browser/?landmark=35) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
 
 ## In-game screenshots
 
@@ -152,7 +156,7 @@ Choose an **Illustration** and select **Play animation** in the [auction](https:
 
 All 12 reports and 15 endings use Blender animation throughout. Select **Compare motion** to play the game preview beside its silent 1152 × 864 master. Seek or switch banks to compare the same moment. Turn it off for the 2304 × 1728 still. Film links preserve the time, bank and language. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) preserves 13 earlier shots, including the coral garden and the windsurfer.
 
-[![Opening film and Blender still side by side, with a row of scene thumbnails](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12)
+[![The film window of the site: five scenes of the English opening above the game film and the Blender still of the eclipse](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12)
 
 The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large bitmaps, audio masters and artwork to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
 
