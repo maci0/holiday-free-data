@@ -165,7 +165,7 @@ color star_field(vector d, float core)
     }
     float dust = smoothstep(0.42, 0.62, (float)noise("uperlin", point(d) * 7) * 0.65 + 0.35 * (float)noise("uperlin", point(d) * 19));
     float lane = 1 - 0.75 * dust * exp(-pole * pole / 0.004);
-    total += color(1, .86, .72) * 0.0015 * band * bulge * lane * (0.6 + 0.8 * (float)noise("uperlin", point(d) * 31));
+    total += color(1, .86, .72) * 0.0050 * band * bulge * lane * (0.6 + 0.8 * (float)noise("uperlin", point(d) * 31));
     return total;
 }
 
@@ -233,6 +233,8 @@ shader orbital_sky(
             depth += loss;
         }
         through = exp(-depth);
+        /* The air scatters moonlight as it does the sun's: a blue veil that thickens towards the limb. */
+        light += (1 - through) * color(.55, .72, 1) * 0.25 * Moonlight;
     }
 
     if (ground) {

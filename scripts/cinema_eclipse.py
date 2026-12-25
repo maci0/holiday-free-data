@@ -112,10 +112,10 @@ def sidereal_at(elevation: float) -> float:
 
 
 def nightfall() -> Callable[[float], None]:
-    """The sun's last glint on the Earth's limb, then the twilight arc slides right as Orion sets."""
+    """The sun's last glint on the Earth's limb, then the twilight arc slides right over moonlit cloud as Orion sets."""
     eye = camera(25, 64, gate="full")
-    sky, strength = orbital_sky(Altitude=400., Latitude=SITE, Heading=WESTWARD, Moonlight=.0010, Towns=.030,
-                                Airglow=.00022, Stars=.10, Star_Core=.00080)
+    sky, strength = orbital_sky(Altitude=400., Latitude=SITE, Heading=WESTWARD, Towns=.050,
+                                Airglow=.00055, Stars=.16, Star_Core=.00080)
     glare = image_of_light(40)
 
     def pose(q: float) -> None:
@@ -125,10 +125,13 @@ def nightfall() -> Callable[[float], None]:
         sky.set("Sidereal", sidereal)
         sky.set("Longitude", -66 + (sidereal - sidereal_at(-19)) * 15)
         sky.set("Sun", overhead(SUN_AT, sidereal))
-        strength.default_value = 6 * 13 ** smoothstep((q - .12) / .56)
+        opening = 8 ** smoothstep((q - .10) / .50)
+        strength.default_value = 10 * opening
+        # The moon sinks as the lens opens, or the Earth would end up as bright as by day.
+        sky.set("Moonlight", .028 * opening ** -.62)
         glare.inputs["Strength"].default_value = .35 - .28 * smoothstep(q / .25)
         pan = radians(28 - 42 * smoothstep(.04 + .92 * q))
-        eye.rotation_euler = (pi / 2 + radians(-7.5 + 2 * q), radians(-3 + 5 * q), -pan)
+        eye.rotation_euler = (pi / 2 + radians(-13 + 2 * q), radians(-3 + 5 * q), -pan)
 
     return pose
 
