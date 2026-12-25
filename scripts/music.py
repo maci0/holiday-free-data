@@ -1,6 +1,6 @@
 """Notation, performance and MIDI export for the ten resort scores in soundtrack.py."""
 from bisect import bisect_left, bisect_right
-from collections.abc import Iterable, Mapping, Sequence
+from collections.abc import Callable, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
 from functools import cached_property
@@ -696,20 +696,27 @@ class Song:
 
     @property
     def resolution(self) -> int:
-        """Ticks per quarter note in the file, each a millisecond long at the opening tempo.
+        """Ticks per quarter note in the file, each exactly a millisecond long.
 
         Wine's sequencer cuts every step between events to whole milliseconds, so finer ticks make busy passages rush.
         """
         return self.tempo_map[0][1] // 1000
 
     def midi(self) -> bytes:
-        """Write a format 1 file with one named track per instrument."""
-        scale = self.resolution / PPQ
+        """Write a format 1 file with one named track per instrument.
+
+        The file has one tempo, and ritardandos are in the event times. The game starts the credits when the player's position
+        equals the length, so the last event, a marker, falls on the final millisecond.
+        """
+        def clock(tick: int) -> int:
+            return round(self.time(tick) * 1000)
+
         meta = [(0, 0, text(3, self.title)), (0, 0, text(2, "CC0 1.0 Universal")),
                 (0, 0, bytes((255, 0x58, 4, self.beats if self.div == 4 else self.beats * 3,
                               2 if self.div == 4 else 3, 24 if self.div == 4 else 36, 8)))]
-        meta.extend((tick, 0, b"\xff\x51\x03" + tempo.to_bytes(3, "big")) for tick, tempo in self.tempo_map)
-        tracks = [track(meta, self.end, scale)]
+        meta.append((0, 0, b"\xff\x51\x03" + (self.resolution * 1000).to_bytes(3, "big")))
+        meta.append((self.end, 0, text(6, "End")))
+        tracks = [track(meta, self.end, clock)]
         performed: dict[int, list[tuple[int, int, bytes]]] = {}
         for tick, length, index, pitch, velocity in self.voiced:
             # Every drum gets its own track, as in the scores these replace.
@@ -725,11 +732,11 @@ class Song:
                               ((7, part.volume), (10, part.pan), (91, part.reverb), (93, part.chorus), (11, 114), (1, 0)))
             events.extend(event for event in part.events if event[0] <= self.end)
             if part.channel != DRUMS:
-                tracks.append(track(events + performed.pop(index, []), self.end, scale))
+                tracks.append(track(events + performed.pop(index, []), self.end, clock))
                 continue
             for name, pitch in KIT.items():
                 if notes := performed.pop(128 + pitch, None):
-                    tracks.append(track((events or [(0, 0, text(3, NAMES.get(name, name.capitalize())))]) + notes, self.end, scale))
+                    tracks.append(track((events or [(0, 0, text(3, NAMES.get(name, name.capitalize())))]) + notes, self.end, clock))
                     events = []
         assert not performed, performed.keys()
         return b"MThd" + struct.pack(">IHHH", 6, 1, len(tracks), self.resolution) + b"".join(tracks)
@@ -748,12 +755,12 @@ def text(kind: int, value: str) -> bytes:
     return bytes((255, kind)) + vlq(len(data)) + data
 
 
-def track(events: Iterable[tuple[int, int, bytes]], end: int, scale: float) -> bytes:
+def track(events: Iterable[tuple[int, int, bytes]], end: int, clock: Callable[[int], int]) -> bytes:
     data = bytearray()
     previous = 0
-    end = round(end * scale)
+    end = clock(end)
     for time, _, message in sorted(events, key=lambda event: event[:2]):
-        tick = round(time * scale)
+        tick = clock(time)
         data.extend(vlq(tick - previous) + message)
         previous = tick
     assert end >= previous, (end, previous)
