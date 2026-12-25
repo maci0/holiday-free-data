@@ -227,7 +227,7 @@ def map_strip(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
         enamel = title_bar(size, scale)
         return ImageOps.colorize(enamel.convert("L"), "#0a3925", "#ffe393", "#216a40", midpoint=83)
     colors = {
-        "INFOLEI": ("#f0f0f0", "#ffffff", "#e3e3e3"),
+        "INFOLEI": ("#f7ecd4", "#fff8e8", "#f3e4c4"),
         "STATUSLE": ("#93714b", "#694629", "#4f371f"),
         "HELP": ("#ffffab", "#f7ef62", "#dfce3b"),
     }[name]
