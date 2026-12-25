@@ -165,7 +165,7 @@ def holiday() -> Song:
         marimba.comp(bar, chords, "x--x--x---x-x---", 55, 74, 2, 66)
         bass.bass(bar, chords, walk + " | " + strut, 31, 90, into="F" if bar == 16 else "")
         pulse(bar, 8, level)
-        fill(bar + 7, level)
+    fill(23)
     flute.play(16, harmony(CAST_OFF_ANSWERS, home), 70)
     guitar.comp(16, home, "--xo--x---xo--x-", 60, 77, 3, 62, gate=.6, strum=7, bars=8)
     strings.pad(16, home, 55, 74, 3, 44)
@@ -182,7 +182,6 @@ def holiday() -> Song:
     marimba.comp(24, chorus, "x--x--x---x-x---", 55, 74, 2, 60)
     bass.bass(24, chorus, "R:6 5:2 R:4 5:2 a", 31, 88)
     pulse(24, 8, .92)
-    fill(31)
 
     # Bars 32-39: the theme with brass answers.
     steel.play(32, CAST_OFF_ANSWERS, 102)
@@ -218,9 +217,8 @@ def holiday() -> Song:
         agogo1  : 74 : x--x----x-x-----
         agogo2  : 70 : ------x-----x-x-
         shaker  : 66 : xoXoxoXoxoXoxoXo
-        clap    : 74 : ----X-------X-X-""")
+        clap    : 74 : ----X-------X-X-""", .9)
     drums.groove(44, 4, "snare : 70 : ooXooXooXooXoXRR\ntamb : 66 : x-X-x-X-x-X-x-XX")
-    drums.hit(40, 0, "whistle2", 74, 2)
     drums.patch(40, 16)
     drums.hit(43, 12, "whistle2", 74, 2)
     fill(47, 1.05)
@@ -297,7 +295,10 @@ def holiday() -> Song:
     timpani.play(66, "d3+d2:16*", 116)
     drums.hit(66, 0, "crash crash2 kick kick2 tom6 china", 124, 16)
     rush(flute, 48, 1, "f g a b c d e", 72, 90)
+    drums.rest(15, 31)
     s.hush(55, 12, 4, slap)
+    s.spotlight(32, 40, steel)
+    s.spotlight(56, 64, steel, trumpet)
     s.shade((0, .86), (8, .9), (16, .93), (24, .93), (32, .97), (40, 1))
     return s
 
@@ -401,7 +402,11 @@ def cuban() -> Song:
         tamb    : 52 : ----x--x----x--x
         ride    : 50 : --x---x---x---x-"""
 
-    def fill(bar: int, vel: float = 1.0) -> None:
+    def fill(bar: int, vel: float = 1.0, short: bool = False) -> None:
+        if short:
+            drums.groove(bar + .75, .25, "timbal1 : 104 : xXRX", vel)
+            drums.hit(bar + 1, 0, "crash", 80 * vel)
+            return
         drums.groove(bar, 1, """
             timbal1 : 108 : ------X-xxX-X---
             timbal2 : 104 : ------------xxX-
@@ -413,7 +418,6 @@ def cuban() -> Song:
     montuno(piano, 0, vamp, 78, 8)
     tres.arp(4, vamp, "--0-1-2---3-2-1-", 60, 76, vel=66, bars=4)
     drums.groove(6, 2, "conga : 80 : ------------X-X-\nslap : 78 : ----X-----------")
-    fill(7, .7)
     montuno(piano, 8, vamp, 82, 16)
     bass.bass(8, vamp, tumbao, 28, 98, bars=16)
     drums.groove(8, 16, son, .95)
@@ -441,7 +445,6 @@ def cuban() -> Song:
     bass.bass(40, verse, tumbao, 28, 100)
     drums.groove(40, 16, cascara)
     strings.pad(40, verse, 55, 74, 3, 50)
-    fill(55)
 
     # Bars 56-71: the terrace opens into the major.
     trumpet.play(56, TERRACE, 86, gate=.97)
@@ -503,7 +506,6 @@ def cuban() -> Song:
     bass.bass(96, circle, tumbao, 28, 102, bars=32)
     drums.groove(96, 16, cascara)
     drums.groove(112, 16, bell, .95)
-    fill(111)
     tres.arp(112, circle, "--0-1-2---3-2-1-", 60, 76, vel=62)
     strings.pad(120, changes("Cm9 | Cm/Bb | Abmaj7 | Gm7 | Fm9 | Dm7b5 | G7b9 | Cm6"), 60, 82, 3, 52)
     fill(127)
@@ -527,7 +529,10 @@ def cuban() -> Song:
         timbal2 : 108 : ------X---X---X-------X-X---xxX-
         splash  : 70 : X---------------X---------------""")
     bass.bass(128, street, "R:4 .:2 R:4 .:6 | .:14 n:2", 28, 100, gate=.5, bars=8)
-    fill(135, 1.05)
+
+    # The last two bars lean on the dominant so that the mambo has something to land on.
+    strings.pad(134, changes("Dm7b5 | G7b9"), 60, 82, 4, 72)
+    strings.swell(134, 135.9, 60, 122)
 
     # Bars 136-151: the mambo stacks up.
     high = """
@@ -546,7 +551,6 @@ def cuban() -> Song:
     thunder(taiko, 144, street, "X-----X-X---X-xx", 100, 33, bars=8)
     drums.groove(136, 16, bell, 1.04)
     fill(143)
-    fill(151)
 
     horns.play(144, "g4:6~ eb4:2 bb4:8~ | a4:6~ c5:2 eb5:8~ | d5:6~ ab4:2 f4:8~ | g4:4 b4 d5 f5 | g5:6~ eb5:2 bb4:8~ | c5:6~ a4:2 eb5:8~ | f5:6~ d5:2 ab4:8~ | b4:4 d5 g5:8> |", 98, gate=1)
     thunder(timpani, 144, street, "X-----X-X-----X-X-----X-X-xxX-xx", 92, bars=8)
@@ -593,7 +597,6 @@ def cuban() -> Song:
     thunder(taiko, 168, raised, "X-----X-----X-XX", 110, 33, bars=16)
     rush(strings, 184, 1, "d e f g a bb c", 67, 100)
     drums.groove(168, 16, bell, 1.08)
-    fill(175)
     fill(183, 1.1)
 
     # Bars 184-191: one last look at the theme and a unison finish.
@@ -622,7 +625,12 @@ def cuban() -> Song:
     drums.groove(184, 6, bell, 1.05)
     drums.groove(190, 1, "timbal1 : 104 : X---X-X---X-X-X-\nkick : 100 : X---X-X---X-X-X-\nmaracas : 60 : x-x-x-x-x-x-x-x-")
     drums.groove(191, 1, "timbal1 : 116 : X---xxxxX-X-----\nkick : 108 : X-------X-X-X---\ncrash : 108 : X-----------X---\ntom6 : 112 : X-------X-X-X---")
+    for bar in (7, 55, 111, 151, 175):
+        fill(bar, short=True)
     s.hush(167, 12, 4, slap)
+    s.spotlight(56, 72, trumpet)
+    s.spotlight(168, 184, trumpet, coro, depth=.8)
+    s.spotlight(184, 190, solo, flute, trumpet)
     s.shade((8, .85), (24, .92), (40, .94), (56, .97), (72, 1), (96, .92), (112, .95), (120, .98), (128, 1), (152, .92), (160, .96), (168, 1))
     return s
 
@@ -865,6 +873,7 @@ def dub() -> Song:
     skank.comp(107, changes("Dm7"), "X===============", 57, 74, 3, 80, strum=14)
     ghost.comp(107, changes("Dm9"), "---X--x--x--o---", 57, 74, 3, 66, gate=.4, strum=8)
     s.hush(75, 12, 4, siren)
+    s.spotlight(76, 92, ocarina)
     s.shade((4, .9), (20, .95), (28, .92), (36, 1), (44, .97), (52, .86), (60, .94), (68, 1))
     return s
 
@@ -925,7 +934,11 @@ def anotrian() -> Song:
         c2:3 c2:1 r:2 eb2:2 g2 bb2:1 g2 r:2 c2:1 c#2 | d2:3 d2:1 r:2 f#2:2 c2 bb1:1 ab1 r:2 a1:1 f#1 |"""
     glide = "R:3 R:1 .:2 5:2 8 7:1 5 .:2 3:1 a"
 
-    def fill(bar: int, level: float = 1.0) -> None:
+    def fill(bar: int, level: float = 1.0, short: bool = False) -> None:
+        if short:
+            drums.groove(bar + .75, .25, "snare : 98 : xXoX\nkick : 98 : X--X", level)
+            drums.hit(bar + 1, 0, "crash", 80 * level)
+            return
         drums.groove(bar, 1, """
             snare : 100 : --------x-oxX-xX
             tom2  : 92  : ----------x-----
@@ -942,11 +955,11 @@ def anotrian() -> Song:
     bass.play(4, " | ".join(line.split("|")[:4]), 98)
     drums.groove(4, 12, pocket, .92)
     vibes.play(6, "r:16 | r:8 f5:1 g5 bb5 c6:3 bb5:2 |", 78)
-    fill(7, .7)
     wah.comp(8, vamp, "--x-o-xo--x-o-xx", 62, 77, 2, 66, gate=.35, bars=8)
     for bar in (8, 12):
         keys.comp(bar, vamp, pattern, 55, 74, 4, 76, strum=5)
         bass.play(bar, " | ".join(line.split("|")[:4]), 100)
+    vibes.play(8, FERRY.split("|")[0] + "| r:16 |", 74)
     organ.play(12, "r:16 | r:4 f4:1 g4 bb4 c5:3 bb4:2 r:4 | r:16 | r:4 f5:1! eb5! r c5! eb5:2 d5:1 c5 bb4:2 g4 |", 80)
     fill(15)
 
@@ -962,8 +975,6 @@ def anotrian() -> Song:
     synth.play(24, "|".join(line.split("|")[:8]) + "|", 84, gate=1)
     sax.play(24, "r:16 | r:12 g5:1 bb5 c6:2~ | r:16 | r:16 | r:16 | r:12 a5:1 c6 d6:2~ | r:16 | r:8 c6:2 bb5 a5 f#5 |", 78, up=-12)
     brass.play(24, "r:16 | r:16 | r:16 | r:8 f4+c5+eb5:1! r:3 f4+c5+eb5:1! f4+c5+eb5! r:2 | r:16 | r:16 | r:16 | c4+f#4+bb4:1! r c4+f#4+bb4! r:5 eb4+ab4+c5:6 r:2 |", 88)
-    fill(23)
-    fill(31)
 
     # Bars 32-39: the sax tune over strings.
     sax.play(32, SPRAY, 92, gate=.98)
@@ -992,7 +1003,6 @@ def anotrian() -> Song:
     stab.play(40, "g4:1!> r:15 | r:10 bb4:1!> r:5 | g4:1!> r:15 | r:16 | c5:1!> r:15 | r:10 d5:1!> r:5 | c5:1!> r:15 | r:16 |", 100)
     drums.patch(40, 16)
     drums.groove(40, 8, pocket + "\nclap : 84 : ----X-------X---", 1.08)
-    fill(47)
 
     # Bars 48-63: piano solo.
     solo.play(48, """
@@ -1008,7 +1018,6 @@ def anotrian() -> Song:
     drums.groove(48, 8, pocket, .92)
     drums.groove(56, 8, pocket + "\nride : 62 : X-xxX-xxX-xxX-xx")
     organ.pad(56, verse, 60, 78, 3, 52)
-    fill(55, .9)
     fill(63)
 
     # Bars 64-71: engines idle. Bass and hand drums talk, and the riff arrives in pieces.
@@ -1028,12 +1037,12 @@ def anotrian() -> Song:
     keys.play(64, "f5+a5+d6:16~ | f5+g5+d6:16~ | f5+a5+d6:16~ | f5+g5+bb5:8~ g5+bb5+eb6 |", 68)
     vibes.play(65, "r:4 f4:1 g4 bb4 c5:3 bb4:2 r:4 | r:16 | r:4 f5:1 g5 bb5 c6:3 bb5:2 r:4 | r:16 | r:4 a5:1 c6 d6 f6:3 d6:2 r:4 |", 84)
     flute.play(68, "g5:6~ bb5:2 d6:8~ | f6:6~ d6:2 a5:8~ | bb5:6~ c6:2 eb6:8~ | f#6:12~ r:4 |", 76)
-    drums.groove(71, 1, "snare : 92 : ooooooxxxxxxXXXX")
+    drums.groove(71, 1, "snare : 84 : --------ooxxxxXX")
     drums.hit(72, 0, "crash", 100)
     scratch = """
         scratch1 : 104 : ----X-x-----X---|--X---x-X-xx----
         scratch2 : 100 : -----x-X-----xX-|---x-X--x---X-X-""".replace("|", "")
-    for bar in (44, 66, 70, 92):
+    for bar in (44, 66, 92):
         drums.groove(bar, 2, scratch)
 
     # Bars 72-79: strings lift the sax tune.
@@ -1043,7 +1052,6 @@ def anotrian() -> Song:
     keys.arp(72, chorus, "0-1-2-3-2-1-2-31", 55, 75, vel=70, gate=2.2)
     bass.bass(72, chorus, glide, 28, 104)
     drums.groove(72, 8, pocket + "\nride : 66 : x-x-x-x-x-x-x-x-", 1.03)
-    fill(79)
     # The view opens: horns, choir and timpani under the strings.
     choir.pad(68, changes("Cm9 | Dm7 | Cm9 | D7alt"), 58, 77, 3, 58)
     choir.swell(68, 71.9, 44, 124)
@@ -1113,8 +1121,12 @@ def anotrian() -> Song:
     drums.hit(103, 4, "snare kick", 110)
     drums.hit(103, 8, "crash crash2 kick kick2 china", 122, 8)
     taiko.play(103, "r:4 f2:4> g2+d2:8> |", 118)
+    for bar in (7, 23, 31, 47, 55, 79):
+        fill(bar, short=True)
     s.hush(71, 12, 4, slap)
     s.hush(95, 8, 8, slap)
+    s.spotlight(40, 48, vibes)
+    s.spotlight(96, 102, vibes, organ, depth=.8)
     s.shade((0, .86), (8, .88), (24, .94), (32, .93), (40, 1), (48, .92), (56, .94), (64, 1), (80, .9), (88, .97), (96, 1))
     return s
 
@@ -1193,7 +1205,12 @@ def floatin() -> Song:
     pumping = "R:1 .:1 R:2 R:1 .:1 R:2 R:1 .:1 R:2 R:1 .:1 R:1 .:1"
     heave = ".:2 R:2 .:2 R:2 .:2 R:2 .:2 R:1 .:1"
 
-    def lift(bar: int, level: float = 1.0) -> None:
+    def lift(bar: int, level: float = 1.0, short: bool = False) -> None:
+        if short:
+            crash.strike(s.tick(bar + .2), 1200, 60, 84 * level)
+            drums.groove(bar + .75, .25, "clap : 84 : x-xX\nsnare : 84 : -xXX\ntom3 : 88 : x--X", level)
+            drums.hit(bar + 1, 0, "crash", 84 * level)
+            return
         drums.groove(bar, 1, "snare : 78 : --o-o-ooxxxxXXXX\ntom3 : 80 : --------x--x--x-", level)
         crash.strike(s.tick(bar + .2), 1200, 60, 90 * level)
         drums.hit(bar + 1, 0, "crash", 92 * level)
@@ -1209,7 +1226,6 @@ def floatin() -> Song:
     drums.groove(4, 4, "hat : 56 : xo-oxo-oxo-oxo-x\nshaker : 46 : xoxoxoxoxoxoxoxo")
     drums.groove(8, 8, "kick : 100 : X---X---X---X---\nhat : 62 : xo-oxo-oxo-oxo-x\nshaker : 50 : xoxoxoxoxoxoxoxo\nblock1 : 46 : ---x--x----x--x-")
     mute.arp(12, tide, "00-0-0-010-0-01-", 57, 74, 3, vel=70, gate=.7, bars=12)
-    lift(15, .8)
     drums.groove(16, 8, house, .92)
     bass.bass(16, tide, lick, 28, 98, bars=8)
     strings.pad(16, tide, 60, 79, 3, 50, bars=8)
@@ -1235,8 +1251,6 @@ def floatin() -> Song:
     pad.pad(24, verse, 57, 76, 3, 50)
     drums.groove(24, 16, house)
     harp.arp(32, answer, ripple, 65, 84, vel=60, gate=3)
-    lift(31, .7)
-    lift(39)
 
     # Bars 40-47: cello theme in the deep key.
     cello.play(40, shift(DEPTHS, -12), 96, gate=1)
@@ -1256,7 +1270,6 @@ def floatin() -> Song:
     bed(48, half)
     drums.groove(48, 8, house)
     pad.pad(48, half, 57, 76, 3, 50)
-    lift(55, .8)
     piano.play(56, """
         r:4 e5:1 g5 a5 c6 b5:2 g5 e5:4 | r:2 d5:1 e5 g5:2 b5 a5:1 g5 e5 d5 b4:4 | g5+b5:3! g5+b5:1! r:2 g5+d6:2! r g5+b5! e5+g5:4 | c6:1 b5 g5 e5 g5:2 c5 e5:1 g5 b5 d6 c6:4 |
         a5:2 c6:1 e6 f6:2 e6:1 c6 a5:2 f5 e5:1 f5 a5 c6 | e6:3 d6 c6:2 a5:3 g5 f5:2 | e5:1 g5 b5 d6 e6:2 g6 d6:1 b5 g5 e5 d5:4 | g#5:1 c6 e6 g6 f6:2 e6 c6:1 g#5 g5 e5 c5:4 |
@@ -1267,7 +1280,6 @@ def floatin() -> Song:
     drums.groove(64, 8, house, 1.02)
     strings.pad(64, answer, 60, 81, 3, 54)
     choir.pad(64, answer, 60, 76, 3, 50)
-    lift(63, .8)
 
     # Bars 72-79: the dive. No drums, only harp, choir and a distant ocarina.
     drums.hit(72, 0, "crash kick", 100, 8)
@@ -1300,8 +1312,6 @@ def floatin() -> Song:
     drums.groove(88, 16, house)
     harp.arp(96, answer, ripple, 65, 84, vel=62, gate=3)
     pad.pad(88, verse, 57, 76, 3, 50, bars=15)
-    lift(95, .8)
-    lift(103)
 
     # Bars 104-111: the deep theme on strings, broken beat.
     strings.play(104, octaves(DEPTHS, 12), 90, gate=1)
@@ -1314,7 +1324,6 @@ def floatin() -> Song:
     harp.arp(104, depths, "0123432101234321", 60, 79, vel=62, gate=2.4)
     bass.bass(104, depths, pump, 28, 104)
     drums.groove(104, 8, broken, 1.04)
-    lift(111)
 
     # Bars 112-135: ocarina solo, first loose and then climbing over the full floor.
     ocarina.play(112, """
@@ -1327,7 +1336,6 @@ def floatin() -> Song:
     drums.groove(120, 8, house, 1.05)
     strings.pad(120, answer, 60, 81, 4, 58)
     lift(119)
-    lift(127, .8)
     wind = changes("Am9 | Fmaj9 | Am9 | Fmaj9 | Am9 | Fmaj9 | Am9 | E7alt")
     keys.comp(128, wind, figure, 57, 76, 4, 78, strum=5)
     bass.bass(128, wind, lick, 28, 104)
@@ -1383,7 +1391,6 @@ def floatin() -> Song:
     bed(136, verse, 1.05)
     drums.groove(136, 16, house + "\nride : 62 : x---x---x---x---\ntamb : 54 : --x---x---x---x-", 1.06)
     lift(143)
-    lift(151)
 
     # Bars 152-169: the tide goes out the way it came in, a tone above where it started.
     tide = changes("Am9 | Fmaj9 | Am9 | Fmaj9", up=2)
@@ -1400,9 +1407,13 @@ def floatin() -> Song:
     pad2.swell(164, 169.5, 112, 40)
     slap.play(119, """
         e1:1> e1% e2! g#2! e1% c3! d3! e1% e1:2/3 g#2 d3! e1 g2 c3! e1:1/2 e1 g#2:1! c3! e3!> |""", 118, gate=.8, shape=.5)
+    for bar in (15, 31, 39, 55, 63, 95, 103, 111, 127, 151):
+        lift(bar, short=True)
     s.hush(119, 0, 16, slap)
+    s.spotlight(56, 64, piano)
+    s.spotlight(136, 152, ocarina, strings, depth=.8)
     s.hush(135, 12, 4, drop, crash)
-    piano.play(168, "b2+f#3+d4+a4+c#5:16 | a5:3 f#6 e6:2 c#6 d6:6 |", 74, gate=1.3, strum=26)
+    piano.play(168, "b2+f#3+d4+a4+c#5:16 | a5:3 f#6 e6:2 c#6 d6:6 |", 52, gate=1.3, strum=26)
     s.shade((16, .82), (24, .88), (32, .92), (40, .9), (48, .93), (56, .9), (64, .97), (72, 1), (88, .87), (96, .93), (104, 1),
             (112, .87), (120, .95), (128, .92), (136, 1))
     return s
@@ -1487,7 +1498,11 @@ def samba() -> Song:
 
     slapped = (48, 80, 96, 128, 160, 176, 180)
 
-    def turn(bar: int, level: float = 1.0) -> None:
+    def turn(bar: int, level: float = 1.0, short: bool = False) -> None:
+        if short:
+            drums.groove(bar + .75, .25, "timbal1 : 100 : xXRX\nsnare : 92 : X-XX\ntom4 : 94 : --xX", level)
+            drums.hit(bar + 1, 0, "crash", 88 * level)
+            return
         drums.groove(bar, 1, "snare : 96 : X--X--X-xxXxX-X-\ntimbal1 : 92 : ---x--x-X-X-RRXX\ntom4 : 96 : --------x---x-x-", level)
         drums.hit(bar + 1, 0, "crash", 92 * level)
 
@@ -1517,13 +1532,11 @@ def samba() -> Song:
     drums.groove(8, 8, light, .92)
     guitar.comp(12, changes("G13 | G13 | Bb7#11 | A7alt"), "x-ox--x-ox--x-o-", 52, 71, 3, 64, gate=.6, strum=6)
     kalimba.play(12, "r:12 b4:1 d5 f5 a5 | r:16 | r:12 bb5:1 ab5 e5 c5 | r:16 |", 82)
-    turn(15, .8)
     piano.play(16, STRAND_VAMP, 94)
     band(16, vamp, .95)
     piano.play(24, octaves(STRAND_VAMP, 12), 90)
     band(24, vamp)
     kalimba.arp(24, vamp, "0-2-13-2-0-31-2-", 64, 81, vel=70)
-    turn(23, .7)
     turn(31)
 
     # Bars 32-47: the tune, flute first and voices joining halfway.
@@ -1531,14 +1544,12 @@ def samba() -> Song:
     band(32, tune, 1.0, light)
     voices.play(40, "|".join(STRAND.split("|")[8:16]) + "|", 92, up=-2)
     strings.pad(40, changes(STRAND_CHORDS.rsplit("\n", 1)[1], up=-2), 57, 76, 3, 50)
-    turn(39, .7)
     turn(47)
 
     # Bars 48-55: kalimba and piano swap halves of the vamp.
     kalimba.play(48, STRAND_VAMP, 104)
     piano.play(48, "r:16 | r:8 c5+e5:2! c5+e5! r:4 | r:16 | r:8 c5+f#5:2! c5+f#5! r:4 | r:8 b4+f5:2! b4+f5! r:4 | r:16 | ab4+d5+e5:2! r ab4+d5+e5! r:10 | g4+c#5+f5:2! r:14 |", 82)
     band(48, vamp, 1.0, batucada)
-    turn(55)
 
     # Bars 56-71: under the awning. Trombone, then voices on top.
     trombone.play(56, shift(AWNING, -12), 96, up=-2, gate=.98)
@@ -1549,7 +1560,6 @@ def samba() -> Song:
     strings.pad(56, bridge, 57, 78, 4, 56)
     strings.swell(56, 72, 80, 116)
     band(56, bridge)
-    turn(71)
 
     # Bars 72-87: piano solo on the vamp.
     piano.play(72, """
@@ -1560,11 +1570,10 @@ def samba() -> Song:
     band(72, vamp, .96, light)
     band(80, vamp, 1.0, batucada)
     brass.play(80, "r:14 e4+g4+b4:2! | r:16 | r:14 e4+g4+c5:2! | r:16 | r:14 f4+a4+b4:2! | r:8 f4+b4+e5:2! f4+b4+e5! r:4 | ab4+c5+e5:3> r:13 | r:8 g4+c#5+f5:2! g4+c#5+f5! r:4 |", 84)
-    turn(79, .8)
     turn(87)
 
     # Bars 88-103: batucada with whistle calls, then the brass shout.
-    drums.groove(88, 8, parade, 1.05)
+    drums.groove(88, 8, parade, .98)
     drums.groove(88, 8, "whistle : 80 : ----------------------------XX--|--------------------x-x-x-xxX---".replace("|", "").replace(" : --", " : --"), 1)
     drums.groove(92, 4, "timbal1 : 92 : X--x--X---x-X---\ntimbal2 : 88 : ----x---x-----xX\ncuica1 : 78 : X--x-x--X--x-x-x")
     # A thumb against the whole batucada.
@@ -1577,7 +1586,6 @@ def samba() -> Song:
         d2:1> d2% d3! r d2 d2% c3! r d2 d2% d3! e3! d2% f#3! e3! c3! |
         a1:2/3> a1% a2! a1 a1% a2! c2 c2% c3! a1 a1% a2! e2 e2% e3! d2 d2% d3! g3:1! e3! c3! a2! |
         d2:1/2> d2 d2:1% d3! c3! d2:1/2 d2 d2:1% f#3! e3! e2> e2% e3! d3! g#2! b2! d3! e3!> |""", 118, gate=.8, shape=.5)
-    turn(91, .9)
     turn(95, 1.05)
     shout = """
         a4+c5+e5:2! a4+c5+e5! r:2 g4+c5+e5:1! a4+c5+g5:3 r:2 e4+g4+c5:4 | f#4+c5+e5:2! r c5+e5+a5:4\\ r:8 |
@@ -1589,7 +1597,6 @@ def samba() -> Song:
     low.blast(96, vamp, 31, 98, (0, 12))
     trombone.play(96, "a2:2! a2! r:2 a2:1! c3:3 r:2 e3:4 | d3:2! r f#3:4\\ r:8 | a2:2! a2! r:2 a2:1! c3:3 r:2 e3:4 | d3:2! r a3! r f#3:4 r | g3:3 g3 d3:2 r:4 g3:2! a3! | b3:3 b3 g3:2 d3:4 r | bb2:3> bb2 d3:2 f3:8 | a2:2! r a2! a2:4> r:6 |", 96)
     band(96, vamp, 1.04, batucada)
-    turn(103)
 
     # Bars 104-119: the tune in close harmony.
     voices.play(104, STRAND, 98, up=-2)
@@ -1597,7 +1604,6 @@ def samba() -> Song:
     sax.play(104, shift(harmony(STRAND, changes(STRAND_CHORDS)), -14), 88)
     band(104, tune, 1.02, batucada)
     strings.pad(112, changes(STRAND_CHORDS.rsplit("\n", 1)[1], up=-2), 57, 79, 4, 56)
-    turn(111, .8)
     turn(119)
 
     # Bars 120-135: tenor solo on the tune.
@@ -1613,8 +1619,6 @@ def samba() -> Song:
     band(128, band_tail, 1.0, light)
     drums.groove(128, 8, "ride : 62 : x-xxx-xxx-xxx-xx")
     kalimba.arp(128, band_tail, "0-2-13-2-0-31-2-", 64, 81, vel=68)
-    turn(127, .8)
-    turn(135)
 
     # Bars 136-151: strings and voices take the awning theme.
     strings.play(136, octaves(AWNING, 12), 88, up=-2, gate=1)
@@ -1626,7 +1630,6 @@ def samba() -> Song:
         b4:8~ d5:4 f#5 | f5:8~ d5 | e5:12~ c#5:4 | c5:8~ d#5 | e5:8~ g5 | d5:12~ e5:4 | f#5:16~ | e5:8~ c#5 |""", 98, up=-2, gate=1)
     thunder(timpani, 136, bridge, "X-----x-X-------", 88)
     brass.pad(144, changes(AWNING_CHORDS.rsplit("\n", 1)[1], up=-2), 55, 74, 3, 62)
-    turn(143, .8)
     turn(151)
 
     # Bars 152-159: everything drops away under the piano, then swells back.
@@ -1685,7 +1688,6 @@ def samba() -> Song:
     short.arp(176, changes("D69 | Bm9 | Em9 | A13"), "0-10-01-0-10-012", 50, 69, 3, vel=100, gate=.6, bars=8)
     low.blast(176, changes("D69 | Bm9 | Em9 | A13 | D69 | Bm9 | Em9 | A13"), 31, 112, (0, 12, 19))
     thunder(timpani, 176, changes("D69 | Bm9 | Em9 | A13"), "----X-------X-xx", 110, bars=8)
-    turn(183)
     horns.play(184, "g4+b4:3 g4+b4 g4+b4:2 g4+c#5:3 g4+c#5 g4+c#5:2 | f#4+a4+d5:16 | f#4+a4+d5:16 |", 104)
     low.play(184, "e2+b2:8> a1+a2:8> | d2+a2+d3:16> | d2+a2+d3:16 |", 106)
     timpani.play(184, "e3:3 e3 e3:2 a2:8* | d3:16* | d3:16 |", 112)
@@ -1703,7 +1705,10 @@ def samba() -> Song:
     drums.hit(186, 0, "tri2", 70, 16)
     # The whistle blows alone, and the street answers.
     drums.hit(159, 12, "whistle2", 70, 3.6)
+    for bar in (15, 23, 39, 55, 71, 79, 103, 111, 127, 135, 143, 183):
+        turn(bar, short=True)
     s.hush(159, 12, 4, slap, drums)
+    s.spotlight(160, 184, voices, flute)
     s.shade((4, .85), (16, .87), (24, .91), (32, .9), (40, .95), (48, 1), (56, .92), (64, .92), (72, .84), (80, .95), (88, 1),
             (104, .9), (112, .96), (120, .86), (128, .92), (136, .9), (144, .97), (152, 1))
     return s
@@ -1808,12 +1813,12 @@ def ukanchi() -> Song:
     rise(15, .85)
 
     # Bars 16-31: the call, then the piano answers it.
+    call.play(12, "|".join(HEADLAND.split("|")[:2]) + "|", 76, gate=.98)
     call.play(16, HEADLAND, 94, gate=.98)
     ground(16, verse)
     bass.play(16, "|".join(riff.split("|")[:2]) + "| " + "a1:2 r:1 a1 d2:2 f#2:1 a2:3 r:1 f#2 e2:2 d2 | a2:3 g2:1 e2:2 c#2 r b1:1 c#2 d2:2 e2 |" + """
         a1:2 r:1 a1 c#2:2 e2:1 g2:3 r:1 e2 f#2:2 g2 | g1:2 r:1 g1 b1:2 d2:1 g2:3 r:1 d2 e2:2 f#2 | d2:2 r:1 d2 f#2:2 a2:1 b2:3 r:1 a2 f#2:2 d2 | e2:2 r:1 e2 b2:2 d3 a1:2 r:1 a1 c#2:2 g2 |""", 100)
     piano.play(16, "r:16 | r:8 r:2 g4+b4+e5:2! g4+b4+e5! r | r:16 | r:8 c#5+e5+a5:2! r b4+e5+g5:4 | r:16 | r:16 | r:16 | r:12 c#5+g5:2! c#5+a5! |", 78)
-    rise(23, .8)
     piano.play(24, octaves(HEADLAND, 12), 90)
     call.play(24, "r:16 | r:8 b5:2 d6 e6:4~ | d6:12~ r:4 | r:8 e6:2 c#6 a5:4~ | r:16 | r:8 d6:4~ b5 | a5:12~ r:4 | b5:4~ d6 c#6:8~ |", 80)
     ground(24, verse, 1.03)
@@ -1828,7 +1833,6 @@ def ukanchi() -> Song:
     piano.arp(32, lift, "0-12-31-0-12-32-", 57, 76, 4, vel=66, gate=2.6)
     ground(32, lift, 1.0)
     bass.bass(32, lift, "R:3 R 5:2 8:2 .:1 7:1 5:2 a", 28, 100, into="A")
-    rise(39)
     choir.play(40, ANTHEM, 88, gate=1)
     choir.play(40, harmony(ANTHEM, anthem, 2), 74, gate=1)
     kora.arp(40, anthem, "0123432101234321", 57, 76, 4, vel=66, gate=3)
@@ -1883,7 +1887,6 @@ def ukanchi() -> Song:
     balafon.arp(64, vamp, fours, 57, 74, 4, vel=66, gate=1.4, bars=8)
     clav.comp(64, vamp, "--X--oX---Xo--X-", 67, 83, 3, 62, gate=.3, bars=8)
     drums.groove(64, 8, woods + "\nsnare : 66 : ----X-------X---", 1.05)
-    rise(63)
     rise(71)
 
     # Bars 72-87: call and cliffs again with the whole band.
@@ -1895,7 +1898,6 @@ def ukanchi() -> Song:
     organ.comp(72, verse, "--X---X---X---X-", 62, 78, 3, 66, gate=.3)
     bass.bass(72, verse, stride, 28, 104, into="D")
     drums.groove(72, 8, fire, .98)
-    rise(79)
     call.play(80, CLIFFS, 98, gate=.98)
     horns.play(80, harmony(CLIFFS, lift, gap=5), 84, gate=1)
     strings.play(80, """
@@ -1998,7 +2000,10 @@ def ukanchi() -> Song:
     harp.play(119, "b3:1 f#4 b4 c#5 d#5 f#5 b5 c#6 d#6:8 |", 70, up=1, gate=4)
     dusk.strike(s.tick(114), 5 * 1530, 66, 64)
     taiko.play(119, "c3:16 |", 70)
+    drums.rest(23, 39, 63, 79)
     s.hush(95, 12, 4, taiko, reverse)
+    s.spotlight(48, 56, breath)
+    s.spotlight(96, 112, choir, horns, depth=.86)
     s.shade((8, .82), (16, .9), (24, .93), (40, .95), (48, 1), (56, .89), (64, .95), (72, .92), (80, .98), (88, 1))
     return s
 
@@ -2131,7 +2136,7 @@ def gewonn() -> Song:
     timpani.swell(25, 25.72, 50, 126)
     timpani.control(s.tick(25.95), 11, 114)
     drums.groove(18, 7, carnival, .96)
-    drums.groove(25, 1, "snare : 108 : ooooxxxxxxxxXXRR\nkick : 108 : X---X---X-X-X-X-\ntom4 : 96 : --------x-x-xxXX")
+    drums.groove(25, 1, "snare : 100 : --------ooxxXXXX\nkick : 104 : X---X---X---X---")
 
     # Bars 26-33: the theme in D. Trumpets take the descant and the horns take the horizon.
     finale = changes(CAST_OFF_HOME, up=2)
@@ -2198,6 +2203,9 @@ def gewonn() -> Song:
     drums.hit(41, 8, "crash2", 112)
     drums.hit(42, 0, "crash crash2 kick kick2 tom6 china", 127, 16)
     s.hush(25, 12, 4, slap)
+    s.spotlight(10, 18, steel, trumpet)
+    s.spotlight(26, 34, steel, violins)
+    s.spotlight(34, 42, trumpet)
     return s
 
 
@@ -2206,7 +2214,7 @@ def pleite() -> Song:
     s = Song("Empty Quay", 83, 102.18, swing=.54)
     piano = s.part("Honky-tonk piano", 1, 3, 115, 56, 40, human=7, touch=1.15)
     bass = s.part("Upright bass", 2, 32, 122, 64, 14, lag=5, deep=.8, touch=1.15)
-    trumpet = s.part("Muted trumpet", 3, 59, 113, 76, 60, lag=6, breath=True, touch=1.06)
+    trumpet = s.part("Muted trumpet", 3, 59, 104, 76, 60, lag=6, breath=True, touch=1.06)
     clarinet = s.part("Clarinet", 4, 71, 88, 46, 54, lag=4, breath=True)
     strings = s.part("Strings", 5, 48, 94, 50, 66, human=7)
     cello = s.part("Cello", 6, 42, 85, 84, 58, breath=True)
@@ -2244,8 +2252,8 @@ def pleite() -> Song:
         a3+e4:4 g4+b4 c5:2 b4 g4:4 | g3+e4:4 a4+c5 b4:2 a4 e4:4 | f#3+e4:4 a4+c5 e5:3^ d5:1 c5:2 a4 | f3+c4+e4:6 a4:2 e3+d4+g#4:4 b4:2 f4 |""", 82, gate=1.05, strum=10)
 
     # The bank is calling. Nobody picks up, and it tries again at the very end.
-    phone.play(1, "r:12 a5:4 | r:4 a5:4 r:8 | a5:4 r:4 a5:4 r:4 |", 84, gate=.9, shape=0)
-    phone.play(32, "r:8 a5:4 r:4 |", 66, gate=.9, shape=0)
+    phone.play(1, "r:12 a5:4 | r:16 | a5:4 r:12 |", 56, gate=.9, shape=0)
+    phone.play(32, "r:8 a5:4 r:4 |", 46, gate=.9, shape=0)
 
     # Bars 4-11: the motto on muted trumpet.
     stroll = "x-----o-x-x---o-"
@@ -2318,7 +2326,7 @@ def pleite() -> Song:
     drums.groove(28, 3, "ride : 54 : x---x-x-x---x-x-\nsnare : 48 : --------x-------")
     strings.pad(28, last, 57, 76, 3, 50)
     strings.swell(28, 32.5, 104, 50)
-    trombone.play(31, "r:4 d#4:4/ d4/ c#4/ | c4:7~\\ r:9 |", 96)
+    trombone.play(31, "r:4 d#4:4/ d4/ c#4/ | c4:7~\\ r:9 |", 80)
     piano.play(31, "a3+e4+c5:16 | a2+e3+c4+b4:8 r:4 e6+a6:4 |", 74, gate=1.1, strum=24)
     vibes.play(32, "r:12 b5+e6:4 |", 60, gate=2)
     farewell.play(32, "r:2 a1+e2:14~ |", 70)
@@ -2387,7 +2395,11 @@ def endeloop() -> Song:
             bass.bass(bar, chords, walk, 31, 96 * level, bars=total)
         drums.groove(bar, total, drive, level)
 
-    def fill(bar: int, level: float = 1.0) -> None:
+    def fill(bar: int, level: float = 1.0, short: bool = False) -> None:
+        if short:
+            drums.groove(bar + .75, .25, "timbal1 : 98 : xXRX\nsnare : 74 : --xX", level)
+            drums.hit(bar + 1, 0, "crash", 76 * level)
+            return
         drums.groove(bar + .5, .5, "timbal1 : 100 : xR-xX-X-\ntimbal2 : 96 : -----x-X\nsnare : 72 : --x--xRX", level)
         drums.hit(bar + 1, 0, "crash", 84 * level)
 
@@ -2399,7 +2411,6 @@ def endeloop() -> Song:
     piano.play(4, octaves(CAST_OFF_ANSWERS, 12), 88)
     band(4, verse)
     guitar.comp(4, verse, "--xo--x---xo--x-", 57, 74, 3, 60, gate=.7, strum=8)
-    fill(11, .8)
     steel.play(12, CAST_OFF_ASKS, 100)
     piano.play(12, """
         r:12 e5+g5:2! e5+g5! | r:16 | r:8 f5:1 a5 b5 d6 f6:4 | r:8 e6:1 c6 a5 g5 e5:4 | r:12 g5+b5:2! g5+b5! | r:16 | r:8 a5:1 c6 e6 c6 a5:4 | r:8 d5+f5:2 e5+g5 f5+a5 g5+b5 |""", 80)
@@ -2415,7 +2426,6 @@ def endeloop() -> Song:
     accordion.play(20, harmony(HARBOR, chorus), 66, gate=1)
     guitar.arp(20, chorus, "0-1-2-3-1-2-3-2-", 55, 74, vel=64, gate=2.4)
     band(20, chorus, soft)
-    fill(27)
     piano.play(28, """
         r:2 e5:1 g5 a5:2 g5 c6:3 a5:1 g5:2 e5 | a5:1 c6 e6 c6 a5:2 g5 f5:1 e5 d5 c5 a4:4 | b4:1 d5 f5 a5 b5:3 a5:1 f5:2 d5 b4:4 | g5+e6:3! g5+e6! g5+d6:2! r e5+c6:6 |
         c6:1 b5 a5 e5 g5:2 b5 d6:1 c6 b5 a5 g5:4 | f#5:2 a5:1 c6 e6:4 d6:2 c6:1 a5 f#5:2 e5 | f5:1 a5 c6 e6 d6:2 c6 b5:1 d6 f6 e6 d6 b5 a5 g5 | e5+g5+c6:3> e5+g5+c6 g5:2 r:4 g4:2 b4 |""", 94)
@@ -2436,7 +2446,6 @@ def endeloop() -> Song:
     slap.slap(36, street, "T-xTPxT-P-xTHxPa|DxPTxPD-PxTTRxPp|TxPTxPT-PxTTHx5P|T-xTPxRTPxDTPpPa", 31, 106)
     drums.groove(36, 8, dance + "\nclap : 70 : ----X-------X-X-")
     piano.comp(36, street, "--x---x---x---x-", 60, 77, 3, 64, gate=.4)
-    fill(43)
     steel.play(44, """
         g5:1 a5 c6 a5 g5:2 e5 r g5:1 a5 c6:2 d6 | e6:3 c6 a5:2 f5:3 a5 c6:2 | d6:1 b5 g5 f5 d5:2 f5 b5:1 d6 f6 d6 b5:4 | c6:6* g5:2 e5 g5 c6:4* |
         a5:1 c6 e6 c6 g5 c6 e6 c6 a5:2 g5 e5 g5 | f#5:3 a5 c6:2 e6:6* d6:2 | f6:1 e6 d6 c6 a5:2 c6 b5:1 d6 g6 f6 d6:2 b5 | c6:3 g5 e5:2 c6:4* r |""", 104)
@@ -2477,7 +2486,6 @@ def endeloop() -> Song:
     bells.play(60, "d5:16> | b4 | c#5 | d5 | b4 | g#4 | e5:8 c#5 | d5:12 r:4 |", 90)
     drums.hit(60, 0, "crash crash2 kick2 tom6", 116)
     drums.groove(60, 8, "kick2 : 100 : X-----x-X-----x-\ntom6 : 104 : X--X----------XX\nclap : 88 : ----X-------X---")
-    fill(67)
     rush(flute, 52, 1, "f g a b c d e", 77, 90)
 
     # Bars 68-83: a curtain call. Every place on the island walks past the lamps with its own tune.
@@ -2497,8 +2505,13 @@ def endeloop() -> Song:
     call.play(80, "g5:4 c6:4~ d6:4 e6:4 | d6:6~ c6:2 g5:8~ |", 72, gate=1)
     voices.play(82, "r:2 f4+a4 a4+c5:3 a4+d5:1 c5+e5:4 a4+d5:2 a4+c5 | f4+a4:4 r:2 f4+a4 a4+c5:3 a4+d5:1 g4+c5:4 |", 72)
     band(76, pier, soft, bars=8)
+    for bar in (11, 27, 43, 67):
+        fill(bar, short=True)
     s.hush(59, 12, 4, slap)
-    s.shade((0, .9), (12, .95), (20, .9), (28, .95), (36, 1), (68, .92), (76, .9))
+    s.spotlight(36, 44, marimba, steel)
+    s.spotlight(44, 52, steel)
+    s.spotlight(60, 68, steel, piano, depth=.88, lift=1.08)
+    s.shade((0, .9), (12, .95), (20, .9), (28, .95), (36, .97), (52, .93), (60, 1), (68, .92), (76, .9))
     return s
 
 

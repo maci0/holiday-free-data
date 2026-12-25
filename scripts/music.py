@@ -1,4 +1,5 @@
 """Notation, performance and MIDI export for the ten resort scores in soundtrack.py."""
+from bisect import bisect_left, bisect_right
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from fractions import Fraction
@@ -265,6 +266,12 @@ class Part:
         self.notes.append((at, max(10, length), pitch, max(1, min(127, round(level)))))
         if deep and self.deep and 36 <= pitch < 48:
             self.notes.append((at, max(10, length), pitch - 12, max(1, min(127, round(level * self.deep)))))
+
+    def rest(self, *bars: float, step: float = 12, length: float = 4) -> None:
+        """Leave the close of each bar empty. Call it once the notes are written."""
+        for bar in bars:
+            start, stop = (self.song.tick(bar) + self.song.steps(place) - SETUP for place in (step, step + length))
+            self.notes = [note for note in self.notes if not start <= note[0] < stop]
 
     def play(self, bar: float, line: str | list[Note], vel: float = 84, gate: float = .93, up: int = 0,
              strum: int = 0, shape: float = 1.0) -> None:
@@ -654,6 +661,28 @@ class Song:
                               for tick, sound, pitch, velocity in part.notes if not early <= tick < stop - SETUP]
                 part.leads = [(tick, min(end, start) if tick < start else end, pitch)
                               for tick, end, pitch in part.leads if not early <= tick < stop - SETUP]
+
+    def spotlight(self, first: float, last: float, *singers: Part, depth: float = .84, lift: float = 1.05) -> None:
+        """Set the band back while a singer holds a melody note and let it answer at full level in the gaps.
+
+        Drum strokes on the beat take half of the change. Call it once the notes are written.
+        """
+        begin, end = self.tick(first) - SETUP, self.tick(last) - SETUP
+        sung = sorted(lead for part in singers for lead in part.leads if begin <= lead[0] < end)
+        starts = [start for start, _, _ in sung]
+        for part in self.parts:
+            for index, (tick, length, pitch, velocity) in enumerate(part.notes):
+                if not begin <= tick < end:
+                    continue
+                near = sung[max(0, bisect_left(starts, tick - self.bar * PPQ)):bisect_right(starts, tick + SETUP)]
+                if part in singers:
+                    level = lift if any(own == pitch and abs(start - tick) <= SETUP + part.lag for start, _, own in near) else 1.0
+                elif any(start - SETUP <= tick < stop for start, stop, _ in near):
+                    on_beat = (tick + SETUP) % PPQ <= 2 * SETUP
+                    level = (1 + depth) / 2 if part.channel == DRUMS and on_beat else depth
+                else:
+                    level = 1.0
+                part.notes[index] = (tick, length, pitch, max(1, min(127, round(velocity * level))))
 
     def shade(self, *scenes: tuple[float, float]) -> None:
         """Scale velocities from each scene's bar to the next. Melody lines take half of the change."""
