@@ -178,7 +178,7 @@ def widen(hair: Any, factor: float) -> None:
 
 
 def bounce(who: Any, at: Vector, aim: Vector, power: float, size: tuple[float, float] = (1.6, .9)) -> Any:
-    """Light thrown back by pale ground, for skin and eyes only, so that a face stays readable under a peak. Power in watts."""
+    """Light thrown back by pale ground, for skin, eyes and teeth only, so that a face stays readable under a peak. Power in watts."""
     data: Any = bpy.data.lights.new("Sand bounce", "AREA")
     data.shape, data.energy, data.color = "RECTANGLE", power, (1., .92, .80)
     data.size, data.size_y = size
@@ -188,8 +188,9 @@ def bounce(who: Any, at: Vector, aim: Vector, power: float, size: tuple[float, f
     lamp.location, lamp.rotation_euler = at, (at - aim).to_track_quat("Z", "Y").to_euler()
     lamp.visible_camera = lamp.visible_glossy = False
     lit = bpy.data.collections.new(f"{who.label} skin")
+    bare = *(f"{who.label} {kind}" for kind in ("body", "eyes", "teeth", "tongue")), "Face hair"
     for part in who.rig.children_recursive:
-        if part.name.startswith((f"{who.label} body", f"{who.label} eyes", "Face hair")) and "weave" not in getattr(part.data, "uv_layers", {}):
+        if part.name.startswith(bare) and "weave" not in getattr(part.data, "uv_layers", {}):
             lit.objects.link(part)
     lamp.light_linking.receiver_collection = lit
     return lamp

@@ -83,7 +83,7 @@ class _Case:
 
     def __init__(self) -> None:
         self.root = rooms.empty("Ribboned case")
-        parts = suitcase((.20, .022, .018), sticker=False)
+        parts = suitcase((.12, .013, .011), sticker=False)
         corners = []
         for obj in list(parts.objects):
             _scene().collection.objects.link(obj)
@@ -134,7 +134,7 @@ class _Case:
             lean = np.stack((np.full(40, .25 * side), -np.ones(40), .55 * np.cos(s * pi)), 1)
             parts.append(_strip("Bow loop", path, lean, wide * .92, pink, curl=.0016))
             fall = np.linspace(0, 1, 26)
-            tail = knot + np.stack((side * (.012 + .060 * fall**.8 + .006 * np.sin(fall * 7)), -.003 - .010 * np.sin(fall * 5 + side),
+            tail = knot + np.stack((side * (.012 + .060 * fall**.8 + .006 * np.sin(fall * 7)), -.009 - .007 * np.sin(fall * 5 + side),
                                     -.150 * fall - .004), 1)
             twist = np.stack((np.cos(.5 * np.sin(fall * 4)), -.35 * np.sin(fall * 5 + side), np.full(26, .35 * side)), 1)
             parts.append(_strip("Bow tail", tail, twist, wide * .9, pink, curl=.0022))
@@ -206,7 +206,8 @@ def corridor() -> Pose:
     turn = people.pivot(stop, arrive + .05, facing(1, 0), facing(-.12, -1))
     arrivals = [*walk, *turn]
     planted = people.settled(arrivals, start)
-    away = people.march(lambda d: (stop.x + d, -.62 - .16 * ease(d, 0, 1.6), facing(1, 0)), 9.98, 4.35, seconds=3.7, width=.09, first="L")
+    # A heel rises .24 s before its first step, so this starts that long after he stands again.
+    away = people.march(lambda d: (stop.x + d, -.62 - .16 * ease(d, 0, 1.6), facing(1, 0)), 10.14, 4.35, seconds=3.7, width=.09, first="L")
 
     down, rest, touch = 7.35, 8.61, 9.10
     handle = spot + Vector((0, 0, case.grip.z))
@@ -270,7 +271,7 @@ def corridor() -> Pose:
 
         here = man.point("head")
         # The first shot looks into the wall lamp, the last one down at dark leather.
-        look.grade(exposure=.95 if q < near else 1.5 if q < wide else 1.95, kelvin=4700)
+        look.grade(exposure=.95 if q < near else 1.5 if q < wide else 1.9, kelvin=4700)
         if q < near:
             drift = look.shake(q, seconds, .5, seed=3)
             look.aim(cam, Vector((here.x + 1.22, -2.02, 1.66)) + drift, (here.x + .03, here.y, here.z + .035), focus=here + Vector((.09, -.07, .05)), focal=62)
@@ -476,7 +477,10 @@ def alley() -> Pose:
         else:
             line = 0.
         stroke = Vector((.0022 * sin(t * 41), .0035 * sin(t * 33 + 1.), 0)) * jot
-        reach = Vector((.030 - .055 * (line * 3 % 1 if 0 < line < 1 else 0.), .020 - .018 * int(max(0., min(.99, line)) * 3), 0))
+        # The pen runs along a row and swings back to the next one in the last fifth of its time.
+        row, along = divmod(max(0., min(.9999, line)) * 3, 1)
+        back = ease(along, .8, 1.)
+        reach = Vector((.030 - .055 * along / .8 if along < .8 else -.025 + .055 * back, .020 - .018 * min(2., row + back), 0))
         reporter.update()
         palm = reporter.palm("L")
         flat = _level(palm.translation + Vector((-.012, .010, .014)), Vector((.80, .60, 0)), Vector((-.24, .10, 1)))
@@ -489,7 +493,7 @@ def alley() -> Pose:
         reporter.arm("R", wrist=pinch + Vector((.085, .075, .010)), palm=(-.45, -.35, -.75), fingers=(-.80, -.42, -.32),
                      elbow=right + Vector((.16, .40, 1.02)))
         reporter.hand("R", "pinch", .95)
-        reporter.look((Vector(man.point("head")) + Vector((.05, -.05, .04))).lerp(Vector(tip), min(1., jot + .7 * _hump(t, 9.1, 9.4, 10.1, 10.4))).lerp(lens_at, ease(t, 14.55, 15.05)),
+        reporter.look((Vector(man.point("head")) + Vector((.05, -.05, .04))).lerp(Vector(tip).lerp(flat @ Vector((0, 0, .01)), .6), min(1., jot + .7 * _hump(t, 9.1, 9.4, 10.1, 10.4))).lerp(lens_at, ease(t, 14.55, 15.05)),
                       head=.75)
         reporter.face(brow_up=.30 * listen + .5 * _hump(t, 14.6, 14.9, 16.2, 17.), blink=people.blinks(t, seed=23), smile=.22 * _hump(t, 6.2, 6.7, 9.2, 10.),
                       jaw=.10 * _hump(t, 4.8, 5.1, 5.6, 6.), wide=.4 * _hump(t, 14.6, 14.9, 15.8, 16.6))

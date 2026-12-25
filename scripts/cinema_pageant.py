@@ -28,6 +28,7 @@ from cinema_look import (
 )
 from cinema_shapes import Shape, glow, surface
 from cinema_shore import TROPICAL, Sand, Sea, Surf, add_haze, distant_sea, sand_material
+from cinema_staging import bounce
 from cinema_wardrobe import STYLES, dress, follow, hair, hat
 from mathutils import Matrix, Vector
 from mathutils.kdtree import KDTree
@@ -468,6 +469,8 @@ def miss() -> Callable[[float], None]:
     waves(hair(winner, "pageant", "chestnut", strands=.6), winner)
     sash(winner, [garment.obj for garment in worn.values()])
     tiara(winner)
+    # A reflector between the photographers, or the upper lip would shade the smile.
+    bounce(winner, Vector((-.1, -1.9, 1.1)), Vector((0, .05, 2.5)), 38., (.7, .7))
     press = (photographer("leon", "left press", "#e6e1d4", "side_part", "sandy", False),
              photographer("kenji", "right press", "#6f7f8d", "crew", "black", True))
     tools = PressCamera("Left"), PressCamera("Right")
