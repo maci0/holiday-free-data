@@ -356,9 +356,12 @@ def abpleite() -> Pose:
         man.stand(spot, heading=facing, width=.21, shift=lean, soft=.010+.012*lost)
         man.spine(bend=.07+.10*down-.09*dream+.12*lost+.01*drift[2], twist=.05*drift[0]-.05*dream, side=.03*scratch)
         rub = sin(tau*2.7*now)*pulse(.11, .14, .215, .25, q)
+        # The hand comes and goes past the front of the shoulder. Straight from hanging to the crown it could turn over either way.
+        man.arm("R", spot+Vector((-.34, -.40, 1.42)), palm=(.8, .3, -.5), fingers=(.5, -.8, .3), elbow=spot+Vector((-.52, -.05, 1.05)),
+                blend=pulse(.035, .10, .265, .33, q))
         # Fingertips on the crown, elbow high and out.
         man.arm("R", crown+Vector((-.105-.012*rub, .035+.030*rub, .055)), palm=(.35, -.15, -.9), fingers=(.92, .22, -.35),
-                elbow=spot+Vector((-.75, .05, 1.62)), blend=scratch)
+                elbow=spot+Vector((-.75, .05, 1.62)), blend=pulse(.06, .13, .235, .30, q))
         man.hand("R", "claw", .55*scratch)
         # The palms rest on the limp linings, .21 m of stance and the body's turn carried along, and tap off and on.
         # They come and go in an arc clear of the linings' edges.

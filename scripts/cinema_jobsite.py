@@ -520,7 +520,7 @@ def saufbier() -> Callable[[float], None]:
         west.neck(bend=-lean_back * 1.5 - .10 * laugh + .035 * shaking)
         friend = Vector((.66, -.22, 1.66))
         gaze = friend.lerp(Vector((.30, -.62, 1.52)), up)
-        west.look(gaze if q < .665 or q > .74 else gaze.lerp(friend, reach(q, .665, .74)), head=.62)
+        west.look(gaze.lerp(friend, reach(q, .665, .74)), head=.62)
         west.shrug(.25 * shaking + .05 * gulps)
         west.breathe(t, rate=.3)
         west.solve()

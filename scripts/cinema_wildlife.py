@@ -309,8 +309,11 @@ def haitauch() -> Pose:
         diver.place(hip, heading, lean=lean)
         spread = 1-ease(.05, .6, part)
         for side, sign in (("L", 1), ("R", -1)):
+            # The arms come up past the front. Straight from hanging to overhead a hand could turn over either way.
+            diver.arm(side, hip+turn @ Vector((sign*.20, -.52, .60)), palm=turn @ Vector((-sign, 0, 0)),
+                      fingers=turn @ Vector((0, -1, 0)), elbow=hip+turn @ Vector((sign*.5, 0, .25)), blend=ease(-.05, .26, part))
             diver.arm(side, hip+turn @ Vector((sign*.05, -.10-.25*spread, 1.08-.12*spread)), palm=turn @ Vector((-sign, 0, 0)),
-                      fingers=turn @ Vector((0, 0, 1)), elbow=hip+turn @ Vector((sign*.6, -.1, .8)), blend=ease(-.05, .42, part))
+                      fingers=turn @ Vector((0, 0, 1)), elbow=hip+turn @ Vector((sign*.6, -.1, .8)), blend=ease(.10, .46, part))
             diver.hand(side, "flat")
             drive = spread if side == "R" else 0.
             diver.leg(side, flex=-.12+1.0*drive, knee=.06+1.2*drive+.25*(spread if side == "L" else 0.), ankle=-.8*(1-spread))
@@ -320,10 +323,8 @@ def haitauch() -> Pose:
     def pose(q: float) -> None:
         now = q*seconds
         diver.reset()
-        if now < leap:
-            diver.run(run(now), path, step=1.15, start=.30)
-        else:
-            dive(now)
+        # The last stride carries on into the leap.
+        diver.mix(ease(leap, leap+.16, now), lambda: diver.run(run(now), path, step=1.15, start=.30), lambda: dive(now))
         diver.look(end+along*(6+flight)+Vector((0, 0, .3)))
         diver.breathe(now, rate=.6)
         diver.update()
@@ -775,7 +776,7 @@ def piranhas() -> Pose:
 
         prank.reset()
         prank.mix(raised, carrying, pouring)
-        prank.look(Vector((3.7, .9, level)).lerp(Vector((-1.7, .3, .3)), ease(5.0, 5.3, now)) if now > 3.3 else Vector((0, .6, .2)), head=.7)
+        prank.look(Vector((0, .6, .2)).lerp(Vector((3.7, .9, level)), ease(3.05, 3.50, now)).lerp(Vector((-1.7, .3, .3)), ease(5.0, 5.4, now)), head=.7)
         prank.face(smile=.5+.3*raised, grin=.5*raised, brow_down=.25*raised, squint=.2, blink=people.blinks(now, seed=8))
         prank.breathe(now)
         prank.update()
@@ -812,12 +813,15 @@ def piranhas() -> Pose:
         def going() -> None:
             hip = on(.02, -.02, .165).lerp(went_in+Vector((0, 0, sink)), ease(.10, .36, s))
             hip.z += .10*pulse(s, 0., .36, .5)
-            guest.place(hip, feet_to, lean=-.65, roll=1.05*ease(0., .36, s))
+            lean, roll = -.65, 1.05*ease(0., .36, s)
+            guest.place(hip, feet_to, lean=lean, roll=roll)
+            # In the tumble he stares past his feet; no head could stay on a fish.
+            guest.look(hip+Matrix.Rotation(feet_to, 3, "Z") @ Matrix.Rotation(roll, 3, "Y") @ Matrix.Rotation(lean, 3, "X") @ Vector((0, -4, .9)), head=.5)
             guest.spine(bend=.25)
             for hand, sign in (("L", 1), ("R", -1)):
                 guest.leg(hand, flex=1.0+.35*sin(s*15+sign), out=.25, knee=.9+.4*sin(s*15+1+sign), ankle=-.3)
                 reach = hip+side*(sign*.42)+crown_way*(.45+.1*sin(s*17+sign))+Vector((0, 0, .72))
-                guest.arm(hand, reach, palm=(0, 0, 1), fingers=(0, 0, 1), elbow=hip+side*(sign*.7)+crown_way*.3)
+                guest.arm(hand, reach, palm=-crown_way, fingers=(0, 0, 1), elbow=hip+side*(sign*.7)+crown_way*.3)
                 guest.hand(hand, "open")
 
         def clinging() -> None:
@@ -839,9 +843,11 @@ def piranhas() -> Pose:
         else:
             guest.mix(ease(.62, 1.05, s), going, clinging)
         fright = ease(7.06, 7.3, now)
-        nearest = swimming(int(now*2.2) % 9, now).translation
+        # His eyes follow one fish after another and swing across to the next.
+        turn, part = divmod(now*1.6, 1)
+        nearest = swimming(int(turn) % 9, now).translation.lerp(swimming(int(turn+1) % 9, now).translation, ease(.4, 1., part))
         up_for_air = frame.translation-side*2.6+crown_way*(1.5*sin(now*5.2))+Vector((0, 0, .95))
-        guest.look(nearest.lerp(up_for_air, ease(8.6, 9.0, now)) if fright > 0 else on(0, .9, 2.), head=.75*fright)
+        guest.look(on(0, .9, 2.).lerp(nearest, ease(7.06, 7.5, now)).lerp(up_for_air, ease(8.6, 9.0, now)), head=.75*fright)
         guest.face(wide=.9*fright, brow_up=.9*fright, jaw=.15+(.45+.15*sin(now*8))*fright, worry=.7*fright, smile=.35*(1-fright),
                    blink=1-fright)
         guest.breathe(now, rate=.25+.5*fright)

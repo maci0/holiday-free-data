@@ -29,6 +29,8 @@ TIP = 2.95
 COIN = .085
 # Shares of the take: feet leave the board, the belly meets the gold, the first stroke.
 LEAVE, HIT, STROKE = .538, .684, .800
+# From here he settles into the coins.
+LANDED = .6956
 
 
 def ease(a: float, b: float, q: float) -> float:
@@ -224,46 +226,50 @@ def abgeld() -> Pose:
         load = ease(.468, .512, q)
         return out+.115*load*ease(.505, .525, q)+.03*load-.06*ease(.527, LEAVE, q)
 
-    def act(q: float) -> None:
+    def on_board(q: float, gone: Vector) -> None:
+        """The walk, the crouch and the push. After takeoff the last pose travels on by `gone` while the flight takes over."""
         now = q*seconds
         dip = bend(q)
         ahead, across = Vector((-1, 0, 0)), Vector((0, -1, 0))
+        if now < 6.62:
+            plan = [row._replace(at=(row.at[0], row.at[1], Board.level(row.at[0], dip) if row.at[2] == BOARD else row.at[2])) for row in walk]
+            diver.steps(now, plan, begin, lift=.075, lean=.03)
+        else:
+            deep = pulse(.462, .512, .516, LEAVE, q)
+            spot = Vector((TIP, LANE, Board.level(TIP, dip)))
+            diver.crouch(spot, heading, depth=.70*deep, width=.17, toes=.10)
+            push = ease(.516, LEAVE, q)
+            if push > 0:
+                # Rise onto the toes and tip forward over the edge.
+                hip = diver.placed().lerp(swimmer(LEAVE), push)+gone
+                diver.place(hip, heading, lean=.41*(1-push)+.50*push)
+                for side, sign in (("L", 1), ("R", -1)):
+                    diver.foot(side, spot+across*sign*.085, heading+sign*.10, pitch=.95*push,
+                               knee=spot+across*sign*(.085+.35*(1-push))+ahead*2+Vector((0, 0, .6)))
+        proud = pulse(.412, .446, .462, .492, q)
+        back, drive = pulse(.478, .510, .515, .530, q), ease(.514, LEAVE, q)
+        top = Vector((TIP, LANE, Board.level(TIP, dip)+1.50))
+        for side, sign in (("L", 1), ("R", -1)):
+            diver.arm(side, top+across*sign*.30+Vector((-.10, 0, .56)), palm=ahead, fingers=(-.05, 0, 1), elbow=top+across*sign*.8, blend=proud)
+            diver.arm(side, top+across*sign*.32+Vector((.56, 0, -.62)), palm=across*-sign, fingers=(.6, 0, -.8), elbow=top+across*sign*.6+Vector((.7, 0, .2)), blend=back)
+            diver.arm(side, Vector((2.05, LANE, 2.45))+gone+across*sign*.34, palm=(0, 0, -1), fingers=(-.8, 0, .6), elbow=top+across*sign*.9, blend=drive)
+            diver.hand(side, "flat", max(proud, back, drive))
+        diver.spine(bend=-.10*proud-.12*drive)
+        diver.shrug(.25*pulse(.02, .05, .07, .10, q)+.4*proud)
+        gold = Vector((.5, LANE, -.3))
+        gaze = gold.lerp(Vector((-6, LANE-1, 1.6)), pulse(.07, .10, .19, .24, q)*.6+pulse(.41, .44, .46, .485, q))
+        diver.look(gaze, head=.7)
+        diver.face(smile=.45+.3*proud, grin=.35*pulse(.03, .07, .40, .5, q)+.3*proud, press=.6*back, squint=.25, blink=people.blinks(now, 9))
+        diver.breathe(now, .27, 1+1.6*pulse(.41, .44, .45, .48, q))
+
+    def act(q: float) -> None:
         diver.reset()
         if q <= LEAVE:
-            if now < 6.62:
-                plan = [row._replace(at=(row.at[0], row.at[1], Board.level(row.at[0], dip) if row.at[2] == BOARD else row.at[2])) for row in walk]
-                diver.steps(now, plan, begin, lift=.075, lean=.03)
-            else:
-                deep = pulse(.462, .512, .516, LEAVE, q)
-                spot = Vector((TIP, LANE, Board.level(TIP, dip)))
-                diver.crouch(spot, heading, depth=.70*deep, width=.17, toes=.10)
-                push = ease(.516, LEAVE, q)
-                if push > 0:
-                    # Rise onto the toes and tip forward over the edge.
-                    low = spot+Vector((-.02, 0, diver.stature-.012))
-                    hip = low.lerp(Vector((2.60, LANE, 1.44)), push)-Vector((0, 0, .46*(1-ease(.516, LEAVE-.003, q))))
-                    diver.place(hip, heading, lean=.42*(1-push)+.50*push)
-                    for side, sign in (("L", 1), ("R", -1)):
-                        diver.foot(side, spot+across*sign*.085, heading+sign*.10, pitch=.95*push, knee=spot+ahead*2+Vector((0, 0, .6)))
-            proud = pulse(.412, .446, .462, .492, q)
-            back, drive = pulse(.478, .510, .515, .530, q), ease(.514, LEAVE, q)
-            top = Vector((TIP, LANE, Board.level(TIP, dip)+1.50))
-            for side, sign in (("L", 1), ("R", -1)):
-                diver.arm(side, top+across*sign*.30+Vector((-.10, 0, .56)), palm=ahead, fingers=(-.05, 0, 1), elbow=top+across*sign*.8, blend=proud)
-                diver.arm(side, top+across*sign*.32+Vector((.56, 0, -.62)), palm=across*-sign, fingers=(.6, 0, -.8), elbow=top+across*sign*.6+Vector((.7, 0, .2)), blend=back)
-                diver.arm(side, Vector((2.05, LANE, 2.45))+across*sign*.34, palm=(0, 0, -1), fingers=(-.8, 0, .6), elbow=top+across*sign*.9, blend=drive)
-                diver.hand(side, "flat", max(proud, back, drive))
-            diver.spine(bend=-.10*proud-.12*drive)
-            diver.shrug(.25*pulse(.02, .05, .07, .10, q)+.4*proud)
-            gold = Vector((.5, LANE, -.3))
-            gaze = gold.lerp(Vector((-6, LANE-1, 1.6)), pulse(.07, .10, .19, .24, q)*.6+pulse(.41, .44, .46, .485, q))
-            diver.look(gaze, head=.7)
-            diver.face(smile=.45+.3*proud, grin=.35*pulse(.03, .07, .40, .5, q)+.3*proud, press=.6*back, squint=.25, blink=people.blinks(now, 9))
-            diver.breathe(now, .27, 1+1.6*pulse(.41, .44, .45, .48, q))
-        elif q <= HIT+.10*(STROKE-HIT):
-            _fly(diver, q, heading)
+            on_board(q, Vector())
+        elif q < LANDED:
+            diver.mix(ease(LEAVE, LEAVE+.02, q), lambda: on_board(LEAVE, swimmer(q)-swimmer(LEAVE)), lambda: _fly(diver, q, heading))
         else:
-            _wade(diver, q, now, heading)
+            diver.mix(ease(LANDED, LANDED+.02, q), lambda: _fly(diver, q, heading), lambda: _wade(diver, q, q*seconds, heading))
         diver.update()
 
     def pose(q: float) -> None:

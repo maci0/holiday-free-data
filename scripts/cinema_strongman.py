@@ -47,7 +47,7 @@ class Lifter:
         self.irons = {side: place(dumbbell(.085), tuple(spot)) for side in "LR"}
         self.size = who.height/1.81
 
-    def pose(self, q: float, now: float, plane: Vector, lens: Vector) -> None:
+    def pose(self, q: float, now: float, passes: float, lens: Vector) -> None:
         who, spot, k = self.who, self.spot, self.size
         flex, rest = pulse(.40, .455, .615, .675, q), pulse(.25, .31, .72, .78, q)
         watch = pulse(.215, .30, .70, .79, q)
@@ -70,9 +70,9 @@ class Lifter:
             joint = spot+turn @ Vector((sign*(.505-.012*squeeze), .015, 1.515+.012*squeeze))*k
             fist = spot+turn @ Vector((sign*(.415-.035*squeeze), -.045, 1.865))*k
             who.grip(side, fist, turn @ Vector((-sign*.15, .98, .10)), .0165, palm=turn @ Vector((-sign, -.10, -.35)), elbow=joint, blend=flex)
-        mine = "R" if curl["R"] > curl["L"] else "L"
-        arm = spot+turn @ Vector(((-1 if mine == "R" else 1)*.30, -.45, 1.35))
-        who.look(arm.lerp(lens, .5+.5*drift[1]*(1-watch)).lerp(plane, watch*(1-.18*flex)), head=.75)
+        # He admires whichever arm is higher.
+        arm = spot+turn @ Vector((.30*max(-1., min(1., 2.2*(curl["L"]-curl["R"]))), -.45, 1.35))
+        who.look(arm.lerp(lens, .5+.5*drift[1]*(1-watch)).lerp(over_shoulder(who, spot, passes), watch), head=.75)
         work = max(curl.values())*(1-rest)
         who.face(press=.35*work+.2*flex, squint=.25+.2*work, brow_down=.3*work, smile=.25*watch+.35*flex, grin=.75*flex, brow_up=.45*pulse(.22, .26, .32, .40, q),
                  puff=.25*pulse(.72, .74, .76, .78, q), blink=people.blinks(now, 11))
@@ -80,6 +80,12 @@ class Lifter:
         who.update()
         for side, iron in self.irons.items():
             iron.matrix_world = who.held(side, .0165) @ Matrix.Rotation(HALF, 4, "Z")
+
+
+def over_shoulder(who: Any, spot: Vector, passes: float) -> Vector:
+    """Where to look for a plane that flies past behind the back: over the right shoulder, and from `passes` seconds on over the left."""
+    side = 2.*ease(-.5, .5, passes)-1
+    return spot+Vector((sin(2.*side), -cos(2.*side), .35))*10+Vector((0, 0, .92*who.height))
 
 
 class Drinker:
@@ -98,7 +104,7 @@ class Drinker:
         s.tube(paint((.75, .08, .06), .4), [(.012, .0, .012), (-.024, .006, .152), (-.052, .012, .172)], .0032, 10)
         s.build("Drinking straw", bpy.context.scene.collection).parent = self.glass
 
-    def pose(self, q: float, now: float, plane: Vector, lens: Vector) -> None:
+    def pose(self, q: float, now: float, passes: float, lens: Vector) -> None:
         who, spot = self.who, self.spot
         k = who.height/1.77
         watch = pulse(.215, .30, .70, .79, q)
@@ -121,7 +127,7 @@ class Drinker:
         tilt = Vector((0, .42*sip, 1)).lerp(Vector((.08*sin(now*6), -.10, 1)), toast)
         who.grip("R", cup, turn @ tilt, .039, palm=turn @ Vector((.75, .10-.35*sip, 0)), elbow=spot+turn @ Vector((-.62, -.05, 1.0+.5*toast+.18*sip))*k)
         idle = lens.lerp(spot+Vector((-1.4, -.3, 1.5)), .5+.5*drift[0])
-        who.look(idle.lerp(cup, .6*sip).lerp(plane, watch), head=.72)
+        who.look(idle.lerp(cup, .6*sip).lerp(over_shoulder(who, spot, passes), watch), head=.72)
         who.face(smile=.45+.2*toast, grin=.45*toast, brow_up=.55*pulse(.22, .27, .35, .45, q)+.25*toast, pucker=.75*sip, squint=.15+.3*watch,
                  blink=max(people.blinks(now, 21), .75*sip))
         who.breathe(now, .27)
@@ -243,8 +249,8 @@ def ableute() -> Pose:
         drift = look.shake(q, seconds, .6)
         look.aim(cam, eye+drift*.5, target-drift*.5, focus=Vector((0, -.35, 1.2)))
         spot = at+Vector((.5, 0, .3))
-        lifter.pose(q, now, spot, eye)
-        drinker.pose(q, now, spot, eye)
+        for man in (lifter, drinker):
+            man.pose(q, now, (at.x-man.spot.x)/speed, eye)
         bather.pose(q, now, spot)
         garden.sway(now)
         shore.pose(now)

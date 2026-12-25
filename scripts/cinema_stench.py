@@ -1,7 +1,7 @@
 """A guest walks up to bungalow 18, opens the door and is driven back by the smell."""
 
 from collections.abc import Callable
-from math import cos, radians, sin, tau
+from math import atan2, cos, radians, remainder, sin, tau
 from random import Random
 from typing import Any
 
@@ -240,9 +240,13 @@ def setup(name: str) -> Callable[[float], None]:
         guest.neck(bend=-.26 * reel + .10 * hold)
         guest.shrug(.5 * reel)
         if t < SMELL:
-            guest.look(handle(0) if WALK + 2 < t < OPEN + .3 else Vector((0, 1.4, 1.5)), head=.45)
+            guest.look(Vector((0, 1.4, 1.5)).lerp(handle(0), pulse(WALK + 1.7, WALK + 2.3, OPEN + .1, OPEN + .65, t)), head=.45)
         elif t > 9.0:
-            guest.look(Vector((0, 0, 1.3)), head=.75 * ease(9., 9.4, t))
+            # Swing the gaze round to the door. A target set behind him at once would make the neck jump to its limit.
+            from_, door_way = guest.point("head"), Vector((0, 0, 1.3)) - guest.point("head")
+            ahead = spot.way(0, 1, 0)
+            turn = remainder(atan2(door_way.y, door_way.x) - atan2(ahead.y, ahead.x), tau) * ease(9., 9.75, t)
+            guest.look(from_ + Matrix.Rotation(turn, 3, "Z") @ ahead * 2 + Vector((0, 0, -.3 * ease(9., 9.75, t))), head=.75 * ease(9., 9.4, t))
         if reach > 0:
             angle = ajar(t)
             guest.grip("R", handle(angle), (-cos(angle), -sin(angle), 0), .012, palm=(0, .3, -1), elbow=spot(-.55, .1, .95), blend=reach)

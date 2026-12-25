@@ -169,6 +169,13 @@ def held_back(angle: float, limit: float) -> float:
     return angle if over <= 0 else copysign(knee + (limit - knee) * (1 - exp(-over / (limit - knee))), angle)
 
 
+def bearing(aim: Vector) -> tuple[float, float]:
+    """Yaw and pitch toward a direction in the frame of a face. Right behind, above or below the head no side is the nearer one,
+    so the yaw dies away there. A target that passes behind is lost over one shoulder and found again over the other."""
+    yaw = atan2(aim.x, -aim.y)
+    return yaw * (1 - ease(abs(yaw), 2.5, pi)) * ease(hypot(aim.x, aim.y), 0., .25), asin(max(-1., min(1., aim.z)))
+
+
 def facing(dx: float, dy: float) -> float:
     """Heading that turns a person toward a world direction."""
     return atan2(dx, -dy)
@@ -754,7 +761,7 @@ class Person:
         self._clear()
 
     def mix(self, k: float, first: Callable[[], None], second: Callable[[], None]) -> None:
-        """Cross-fade two body poses, k 0..1. Each callable makes the body requests of one pose; faces may stay outside.
+        """Cross-fade two body poses, k 0..1. Each callable makes the body requests of one pose. Face, gaze and breath may stay outside.
         Planted feet hold still only where both poses plant them in the same place."""
         self._mix = max(0., min(1., k)), first, second
 
@@ -784,6 +791,10 @@ class Person:
         self._place = (Matrix.Translation(_v(hip)) @ Matrix.Rotation(heading + turn, 4, "Z")
                        @ Matrix.Rotation(roll, 4, "Y") @ Matrix.Rotation(lean, 4, "X"))
         self._settle = None
+
+    def placed(self) -> Vector:
+        """The hip centre as the latest request put it."""
+        return self._place.translation.copy()
 
     def stand(self, ground: Triple = (0, 0, 0), heading: float = 0., width: float = .17, shift: float = 0., soft: float = .004,
               toes: float = .12) -> None:
@@ -1190,10 +1201,10 @@ class Person:
         if self._mix:
             k, first, second = self._mix
             poses, faces = [], []
-            shown = dict(self._face)
+            shown, look, breath = dict(self._face), self._look, self._breath
             for request in (first, second):
                 self._clear()
-                self._face = dict(shown)
+                self._face, self._look, self._breath = dict(shown), look, breath
                 request()
                 self._solve()
                 poses.append((self.world, self.local))
@@ -1257,7 +1268,7 @@ class Person:
             eye = (self.head["eye.L"] + self.head["eye.R"]) / 2
             chest = self.world @ self._get("spine01")
             aim = (chest.inverted() @ target - eye).normalized()
-            yaw, pitch = atan2(aim.x, -aim.y), asin(max(-1., min(1., aim.z)))
+            yaw, pitch = bearing(aim)
             strain = max(0., 1 - 2 * amount)
             side, tall = yaw * (1 - amount), pitch * (1 - amount)
             yaw = yaw * amount + eyes * (side - held_back(side, EYE_EASE_SIDE + (EYE_SIDE - EYE_EASE_SIDE) * strain))
@@ -1527,7 +1538,7 @@ class Person:
             if self._look and self._look[2]:
                 target, _, amount = self._look
                 aim = (head.inverted() @ (inverse @ target) - self.head[bone]).normalized()
-                yaw, pitch = atan2(aim.x, -aim.y) * amount, asin(max(-1., min(1., aim.z))) * amount
+                yaw, pitch = (angle * amount for angle in bearing(aim))
                 reach = max(1., hypot(yaw / EYE_SIDE, pitch / EYE_TALL))
                 yaw, pitch = yaw / reach, pitch / reach
             # At rest the iris touches the lower lid, 1.2 mm below the middle of the ball.
