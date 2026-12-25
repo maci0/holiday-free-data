@@ -5169,7 +5169,7 @@
     "preview": "browser/previews/de/MUSIK/CUBAN.ogg",
     "source": "art/music-cuban.flac",
     "file": "pack/MUSIK/CUBAN.MID",
-    "sha256": "853041d39be83d1e6a49ed10c8ad7b4465e2ea317e5f348cb17442e48ea9c205"
+    "sha256": "05b47cd89d614afb4d5caa4508b1ba0e76396edfb7c852ef00577a26c95fe66b"
   },
   {
     "path": "MUSIK/DUB.MID",
@@ -5202,7 +5202,7 @@
     "preview": "browser/previews/de/MUSIK/FLOATIN'.ogg",
     "source": "art/music-floatin'.flac",
     "file": "pack/MUSIK/FLOATIN'.MID",
-    "sha256": "4a6adc9fc8e0778baa25f3227ec315a9dc280fc609d2367731709a044815d720"
+    "sha256": "d150ca677a9229bcde8f042a6c70cb79202f755ef9cbd0988e0789ee9786b6fa"
   },
   {
     "path": "MUSIK/GEWONN.MID",
@@ -5235,7 +5235,7 @@
     "preview": "browser/previews/de/MUSIK/PLEITE.ogg",
     "source": "art/music-pleite.flac",
     "file": "pack/MUSIK/PLEITE.MID",
-    "sha256": "04e5812c5ff2132b18d636fa0ef9c8e004a1d4aeb8942693781c71ee2b9fcdd6"
+    "sha256": "dab2a6aa1aed3673a935d89c9689159b48051766ea0c66f23ce2f985b3a04fb4"
   },
   {
     "path": "MUSIK/SAMBA.MID",

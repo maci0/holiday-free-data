@@ -86,14 +86,14 @@ The [ten scores](scripts/soundtrack.py) total 43 minutes and 52 seconds. Each fo
 | File | Title | Style | Where it goes |
 | --- | --- | --- | --- |
 | `HOLIDAY` | Cast Off | Steel drums and marimba calypso in C | The flute takes the harbor theme, two flutes answer the steel drums, and the surf closes it |
-| `CUBAN` | Market Steps | Son montuno in C minor, terrace theme in C major | Piano, vibraphone and low flute take turns before a strolling mambo rises a tone |
+| `CUBAN` | Market Steps | Son montuno in C minor, terrace theme in C major | Flute, vibraphone and piano take turns, and the mambo keeps its trumpets low and soft |
 | `UKANCHI` | On the Headland | Kalimba, balafon and pan flute in A mixolydian | A few voices hum the last theme in B, then C, over the same hand drums |
 | `SAMBA` | Saturday on the Strand | Swung samba with a full batucada | Piano and tenor sax solos, then voices and flute share the tune in D |
-| `FLOATIN'` | Glasswater | Deep house in A minor and F | A whale answers the ocarina in the dive, a falling sub bass opens the last theme, and its second half rises a tone |
+| `FLOATIN'` | Glasswater | Deep house in A minor and F | A falling sub bass opens the dive, a whale answers the ocarina there, and piano and music box share the deep theme |
 | `DUB` | After the Last Boat | Dub reggae in D minor with played echoes | Twice the desk mutes the band and leaves bass, drums and echoes |
 | `ANOTRIAN` | Morning Ferry | Jazz funk in G minor | The fretless bass sings over the vamp, then flute, electric piano and vibes take a turn each |
 | `GEWONN` | Flags Above the Harbor | Brass call, then steel drums and kalimba in C | Piano and steel drums trade phrases before everyone plays the tune |
-| `PLEITE` | Empty Quay | Honky-tonk piano and muted trumpet in A minor | The clarinet laments over accordion and cello, and a telephone goes unanswered |
+| `PLEITE` | Empty Quay | Honky-tonk piano and muted trumpet in A minor | The vibraphone takes the tune over accordion, a low clarinet laments over cello, and a telephone goes unanswered |
 | `ENDELOOP` | Lamps Along the Pier | Piano and steel drums in C | The title theme on steel drums and piano, then a curtain call of six other tunes from the set over the closing vamp |
 
 The files are format 1 MIDI with ticks one millisecond long at each score’s opening tempo. Wine’s sequencer cuts every step between events to whole milliseconds, and at 384 ticks per quarter note, the resolution of the scores they replace, it plays busy passages up to 8% too fast. Every instrument and every drum has a named track. Each score has more named tracks and channels than its reference. Parts take turns on shared channels, and each one sets its instrument again when it returns.
