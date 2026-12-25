@@ -679,7 +679,8 @@ def piranhas() -> Pose:
                  effects=[Plunge(entry, 4.83, size=.19, height=.045, life=.5, foam=.6), Plunge(entry+Vector((.24, .03, 0)), 5.05, size=.17, height=.03, life=.5, foam=.5),
                           Plunge(went_in, fall_at, size=.52, height=.15, life=.7, foam=.7), *ripples])
     foot = _burst(entry, (-.5, 0), 4.82, .40, rate=16000, up=1.5, out=.9, ring=.12, seed=3, water=level, size=(.0015, .011))
-    crown = _burst(went_in, side*.4, fall_at-.03, .20, rate=52000, up=3.3, out=1.5, ring=.30, seed=9, water=level)
+    # A pixel is 5 mm here, and drops wider than a few pixels look like beads.
+    crown = _burst(went_in, side*.4, fall_at-.03, .20, rate=300000, up=3.3, out=1.5, ring=.30, seed=9, water=level, size=(.0018, .010))
 
     # Nine fish: in the bucket, down with the water, then as a school under the mattress.
     size, order = .82, np.random.default_rng(12)

@@ -131,6 +131,10 @@ def mattress(color: tuple[float, float, float] = (.80, .50, .015)) -> bpy.types.
     pillow = [(-.40, .80, .012, .006, .02, .012), (-.385, .80, .012, .06, .10, .055), (-.30, .80, .014, .07, .135, .075), (0, .80, .014, .07, .138, .078),
               (.30, .80, .014, .07, .135, .075), (.385, .80, .012, .06, .10, .055), (.40, .80, .012, .006, .02, .012)]
     build("Mattress pillow", sweep(pillow, 60, 36, up=(0, 0, 1)), [vinyl], parent=root)
+    # The pillow starts 2 cm past the tubes. A welded web of vinyl joins them.
+    u, v = np.meshgrid(np.linspace(-1, 1, 121), np.linspace(0, 1, 13))
+    web = np.stack((u*.385, .615+.125*v, .010+.012*v+.0025*np.sin(u*tubes*pi*3+.7)*np.sin(v*pi)), -1)
+    build("Mattress web", sheet(web), [vinyl], parent=root)
     rim = [(sx*(wide+.004), -.16+sy*long, 0) for sx, sy in ((-1, -1), (-1, 1), (1, 1), (1, -1), (-1, -1))]
     build("Mattress weld", limb(rim, [.004]*5, count=80, sides=6, flat=.3), [vinyl], parent=root)
     build("Mattress valve", ball((.30, -.90, .03), (.013, .013, .016)), [plastic((.75, .74, .70))], parent=root)
