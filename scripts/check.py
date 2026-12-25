@@ -36,14 +36,14 @@ from building_art import (HOTEL_HEIGHT, HOTEL_TOP, HARBOR_TOP, LEISURE_STRIPS, L
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
-from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS
+from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS, music_source
 from hd import CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
 from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, symbol, title_bar
 from news_media import (AUCTION_LANDMARKS, BUILDING_NEWS_CAPTION_DE, BUILDING_NEWS_CAPTION_EN,
                         BUILDING_NEWS_KINDS, PHOTOS)
-from music import PREVIEW_RATE, SCORES, TICKS, arrange, midi
+from music import MASTER_RATE, Song
 from commercial_art import DINING_SLOTS, DINING_TERRACES, SHOP_SLOTS
 from district_art import COMPACT_PREVIEW_KINDS, DISTRICT_SHEETS, TILE_DEPTH, district_models
 from landmark_art import (
@@ -52,6 +52,8 @@ from landmark_art import (
     landmark as landmark_cell, landmark_strips, map_sprite as landmark_sprite, terrain_diamond,
 )
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT, LANDSCAPE_CUTOUTS, LANDSCAPE_SQUARES, PARK_SLOTS
+from score_art import SLEEVES
+from soundtrack import SCORES, score as music_score
 from sports_art import SPORTS_SLOTS
 from overview_menu import OVERVIEW_ART, VIEWPORT_OUTLINES
 from painted_art import (
@@ -93,6 +95,11 @@ LANDMARK_BOUNDS = {
 }
 EFFECT_DURATIONS = ({key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
                     | FIELD_RECORDINGS | CONSTRUCTION_DURATIONS | {"brandung": 3.0})
+# Running times of the scores in the retail game.
+MUSIC_SECONDS = {
+    "holiday": 144.86, "cuban": 350.07, "ukanchi": 385.52, "samba": 388.88, "floatin'": 396.11, "dub": 327.0,
+    "anotrian": 263.2, "gewonn": 91.33, "pleite": 102.18, "endeloop": 182.65,
+}
 
 
 def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
@@ -570,8 +577,76 @@ def check_effect_master(path: Path, duration: float) -> None:
     }], path
 
 
+def check_shared_channels(song: Song) -> None:
+    """Require every note and controller to fall while its part holds the channel."""
+    for index, part in enumerate(song.parts):
+        moments = [(tick, tick + length) for tick, length, player, _, _ in song.voiced if player == index]
+        moments += [(tick, tick) for tick, _, _ in part.events if tick <= song.end]
+        for start, stop in moments:
+            assert any(first <= start and stop <= last for first, last in song.turns[index]), (song.title, part.name, start)
+
+
+def check_midi_tracks(path: Path, raw: bytes) -> None:
+    """Walk the chunks and events, and require every note to end in its own track."""
+    assert raw[:4] == b"MThd" and int.from_bytes(raw[4:8], "big") == 6, path
+    kind, count = int.from_bytes(raw[8:10], "big"), int.from_bytes(raw[10:12], "big")
+    assert kind == 1 and count > 1, path
+    position, ends, ticks, tempos = 14, set(), set(), {}
+    for _ in range(count):
+        assert raw[position:position + 4] == b"MTrk", path
+        stop = position + 8 + int.from_bytes(raw[position + 4:position + 8], "big")
+        position += 8
+        tick, held, closed = 0, set(), False
+
+        def number() -> int:
+            nonlocal position
+            value = 0
+            while True:
+                octet = raw[position]
+                position += 1
+                value = value << 7 | octet & 127
+                if octet < 128:
+                    return value
+
+        while position < stop:
+            assert not closed, path
+            tick += number()
+            ticks.add(tick)
+            status = raw[position]
+            assert status >= 128, (path, "running status")
+            if status == 255:
+                meta = raw[position + 1]
+                closed = meta == 0x2f
+                position += 2
+                length = number()
+                if meta == 0x51:
+                    tempos[tick] = int.from_bytes(raw[position:position + length], "big")
+                position += length
+                continue
+            size = 1 if status >> 4 in {0xc, 0xd} else 2
+            data = raw[position + 1:position + 1 + size]
+            assert status < 240 and len(data) == size and max(data) < 128, (path, tick)
+            position += 1 + size
+            if status >> 4 == 9:
+                assert data[1] and (status & 15, data[0]) not in held, (path, tick, "repeated note")
+                held.add((status & 15, data[0]))
+            elif status >> 4 == 8:
+                held.remove((status & 15, data[0]))
+        assert position == stop and closed and not held, path
+        ends.add(tick)
+    assert position == len(raw) and len(ends) == 1, path
+
+    # Wine's sequencer cuts every step between events to whole milliseconds, which rushes files with fine ticks.
+    division, last, tempo, written, played = int.from_bytes(raw[12:14], "big"), 0, 500_000, 0.0, 0
+    for tick in sorted(ticks):
+        written += (tick - last) * tempo / division / 1000
+        played += (tick - last) * (tempo // 1000) // division
+        last, tempo = tick, tempos.get(tick, tempo)
+    assert written - played < written * .005, (path, "rushes in Wine", written, played)
+
+
 def check_music_audio(master: Path, preview: Path, seconds: float) -> None:
-    for path, codec, rate in ((master, "flac", PREVIEW_RATE), (preview, "opus", 48000)):
+    for path, codec, rate in ((master, "flac", MASTER_RATE), (preview, "opus", 48000)):
         probe = subprocess.check_output([
             "ffprobe", "-v", "error", "-show_entries",
             "stream=codec_name,sample_rate,channels,duration", "-of", "json", str(path),
@@ -826,6 +901,15 @@ def check_splash_title() -> None:
         assert master.size == rendered.size and master.tobytes() == rendered.tobytes()
 
 
+def check_sleeves() -> None:
+    """Require one square sleeve for each score, under the score's own title."""
+    assert {name: title for name, title, *_ in SLEEVES} == {name: music_score(name).title for name in SCORES}
+    for name in SCORES:
+        path = ROOT / "art" / f"sleeve-{name}.webp"
+        with Image.open(path) as image:
+            assert image.size == (1200, 1200), path
+
+
 def main() -> None:
     rows = json.loads((ROOT / "catalog.json").read_text())
     german = json.loads((ROOT / "inventory.json").read_text())
@@ -838,6 +922,7 @@ def main() -> None:
     check_catalog_artwork(rows)
     check_building_news(rows)
     check_splash_title()
+    check_sleeves()
     for name, limit in (
         ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),
         ("island-lodgings", 32), ("island-enterprises", 32),
@@ -1064,17 +1149,16 @@ def main() -> None:
                         assert name not in digests and digest not in digests.values(), (path, "duplicate effect")
                         digests[name] = digest
             case "mid":
-                assert raw[:4] == b"MThd" and raw[14:18] == b"MTrk", path
-                assert int.from_bytes(raw[18:22], "big") == len(raw) - 22
-                assert raw.endswith(b"\xff\x2f\x00")
-                score = SCORES[path.stem.lower()]
-                notes, end = arrange(score)
-                assert raw == midi(score, notes, end), path
+                name = path.stem.lower()
+                song = music_score(name)
+                assert raw == song.midi(), path
+                check_midi_tracks(path, raw)
+                check_shared_channels(song)
                 master, preview = ROOT / row["source"], ROOT / row["preview"]
                 assert master.suffix == ".flac" and preview.suffix == ".ogg", path
-                seconds = end * 60 / (score.bpm * TICKS)
-                assert abs(seconds - score.reference_seconds) < 2, path
-                check_music_audio(master, preview, seconds)
+                assert abs(song.seconds - MUSIC_SECONDS[name]) < 2, path
+                assert music_source(master) == hashlib.sha256(raw).hexdigest(), (master, "recorded from another score")
+                check_music_audio(master, preview, song.seconds)
                 media.extend((master, preview))
             case "avi":
                 assert raw[:4] == b"RIFF" and raw[8:12] == b"AVI ", path

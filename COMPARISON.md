@@ -55,7 +55,7 @@ Coverage counts include partial and missing references. Frame sampling, format c
 | News | All 18 construction bulletins announce newly available buildings. Another 18 cues cover tourism, sabotage, disasters and auctions. The [casino picture](art/news-casino-pavilion.webp) has its rooftop wheel, though neither edition’s news selector calls it. |
 | Films | The [29 films](https://maci0.github.io/holiday-free-data/browser/?films) run 6 min 57 s in German and 7 min 8.6 s in English. The 62 files cover two localized openings, 12 reports and 15 endings. Both `ABKING` files preserve the silence of their references. |
 | Text | A live auction dropped the É in Élodie Löwe. Twelve additional letters now occupy spare cells in the [font atlas](art/font-atlas.webp) and both editions’ width tables. Existing advances are unchanged. |
-| Music | The [ten arrangements](SOUND-REVIEW.md#music) run for nearly 44 minutes. Each MIDI duration is within 1.63 seconds of its reference. |
+| Music | The [ten scores](SOUND-REVIEW.md#music) run for nearly 44 minutes. Each MIDI duration is within 0.62 seconds of its reference, with more instrument tracks and simultaneous notes. |
 
 ## In-game comparisons
 
@@ -127,7 +127,7 @@ The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All
 | --- | --- |
 | Buildings and terrain | The [staged resort](screenshots/hd-resort-de.webp) covers a bridge, pier and three landmarks on level ground. It cannot show every obstruction or slope. |
 | Films | Side-by-side checks used samples through each film. Faces and figures remain stylized. Framing, performances, cuts and frame rates differ. |
-| News and music | Wording, jokes, voices and compositions differ. [In-game checks](SOUND-REVIEW.md#music) cover two playlist transitions with one MIDI setup. |
+| News and music | Wording, jokes, voices and compositions differ. The [in-game recordings](SOUND-REVIEW.md#gameplay-recordings) predate the current scores. |
 | UI | Panel colors and symbols differ. Long captions and moving overlays passed in Win16 HD, with a [2× video sizing issue](ROADMAP.md#in-game-checks-and-open-issues) under Wine. |
 
 The [roadmap](ROADMAP.md) separates artwork and offline tooling from runtime changes. The [public browser](https://maci0.github.io/holiday-free-data/browser/) serves replacement media only.

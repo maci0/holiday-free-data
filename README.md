@@ -154,7 +154,7 @@ All 12 reports and 15 endings use Blender animation throughout. Select **Compare
 
 [![Opening film and Blender still side by side, with a row of scene thumbnails](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12)
 
-The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large bitmaps and artwork to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
+The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large bitmaps, audio masters and artwork to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
 
 - `pack/` contains German and shared native-format drafts.
 - `english-overlay/` contains English drafts and edition-specific additions at their expected relative paths. Shared assets come from `pack/`.
@@ -208,7 +208,7 @@ high-quality media. Launch the installed executable from its game directory.
 
 The replacement WaveMix library mixes up to four sound effects through one
 Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
-News speech, MIDI and movies use the game’s existing playback paths. Watch the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) or hear [Market Steps](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) from the [ten extended arrangements](SOUND-REVIEW.md#music).
+News speech, MIDI and movies use the game’s existing playback paths. Watch the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) or hear [Market Steps](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) from the [ten scores](SOUND-REVIEW.md#music). Each score has a [sleeve](SOUND-REVIEW.md#sleeves).
 The [sound review](SOUND-REVIEW.md) covers all 39 effects and both game rates. Compare the [bicycle bell](https://maci0.github.io/holiday-free-data/browser/?asset=CHIKLI8B.WAV) or [disco](https://maci0.github.io/holiday-free-data/browser/?asset=DISCO.WAV) with its lossless master.
 
 ### Bilingual HD preview
@@ -225,7 +225,6 @@ For experimental Win32, set `DELPHI32` to the local Delphi 6 SDK root with `BIN/
 
 ```sh
 ../holidaydecomp/build.sh win32
-./install.sh classic32 ../holidaydecomp/dist/HOLIDAY32.EXE ./game-32
 ./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ./game-32-hd
 ```
 
@@ -237,14 +236,7 @@ Choose a language at launch or pass `/de` or `/en` from the game directory. Both
 
 ### LAN multiplayer
 
-For two computers on a trusted local network, build `HOLIDAY32MP.EXE` in the source tree and install it in a separate folder on each computer.
-
-```sh
-mkdir -p ../holidaydecomp/play
-./install.sh mp32 ../holidaydecomp/dist/HOLIDAY32MP.EXE ../holidaydecomp/play/mp32-rgb
-```
-
-`mp32` uses the Win32 HD dependencies and defaults to 24-bit `rgb` graphics. Pass `free` to install indexed graphics in a new folder. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
+`HOLIDAY32HD.EXE` also plays LAN games. Install `hd32` on both computers of a trusted local network. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
 
 ### Local original text
 
@@ -253,7 +245,7 @@ Set `HOLIDAY_TEXT_DE` or `HOLIDAY_TEXT_EN` to the corresponding local game root 
 ```sh
 export HOLIDAY_TEXT_DE=/path/to/german-disc
 export HOLIDAY_TEXT_EN=/path/to/english-disc
-./install.sh classic32 ../holidaydecomp/dist/HOLIDAY32.EXE ../game-32-local
+./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ../game-32-local
 ```
 
 The importer restores compatible player and building names, labels and messages. The free news captions, challenge names and objectives, music titles and gameplay data stay paired with the free assets. Labels that exceed a checked width or use an unavailable bitmap glyph keep the free wording. Missing or malformed required tables stop the install. Keep the imported text in your local installation and out of redistributed packs.
@@ -261,6 +253,8 @@ The importer restores compatible player and building names, labels and messages.
 ## Build
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
+
+After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
 
 The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots from the [shot list](scripts/cinema_shots.py) of 43 game takes and 13 tour takes. It needs Blender 5.3 with Cycles, and Pillow in both the system’s and Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer. The [film guide](FILMS.md) covers the scenes, test frames, checks and measured render times.
 
