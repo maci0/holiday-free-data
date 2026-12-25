@@ -215,32 +215,27 @@ Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
 News speech, MIDI and movies use the game’s existing playback paths. Watch the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) or hear [Market Steps](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) from the [ten scores](SOUND-REVIEW.md#music). Each score has a [sleeve](SOUND-REVIEW.md#sleeves).
 The [sound review](SOUND-REVIEW.md) covers all 39 effects and both game rates. Compare the [bicycle bell](https://maci0.github.io/holiday-free-data/browser/?asset=CHIKLI8B.WAV) or [disco](https://maci0.github.io/holiday-free-data/browser/?asset=DISCO.WAV) with its lossless master.
 
-### Bilingual HD preview
+### Bilingual Plus edition
 
-Use the [shared source tree](https://github.com/maci0/holidaydecomp#choose-a-version). Both HD and Win32 builds compare the two retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
+Use the [shared source tree](https://github.com/maci0/holidaydecomp#choose-a-version). The Win32 build compares the two retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
 
-```sh
-../holidaydecomp/build.sh hd
-./install.sh hd ../holidaydecomp/dist/HOLIDAYHD.EXE ./game-hd
-./install.sh hd ../holidaydecomp/dist/HOLIDAYHD.EXE ./game-hd-indexed free
-```
-
-For experimental Win32, set `DELPHI32` to the local Delphi 6 SDK root with `BIN/DCC32.EXE` and `LIB/Obj`. Install Wine and `i686-w64-mingw32-windres`. The installer builds the matching 32-bit `WAVEMIX.DLL`.
+Set `DELPHI32` to the local Delphi 6 SDK root with `BIN/DCC32.EXE` and `LIB/Obj`. Install Wine and `i686-w64-mingw32-windres`. The installer builds the matching 32-bit `WAVEMIX.DLL`.
 
 ```sh
 ../holidaydecomp/build.sh win32
-./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ./game-32-hd
+./install.sh plus ../holidaydecomp/dist/HOLIDAYPLUS.EXE ./game-plus
+./install.sh plus ../holidaydecomp/dist/HOLIDAYPLUS.EXE ./game-plus-indexed free
 ```
 
-The bilingual installers need Python 3 and Pillow. Win16 HD and Win32 HD also need FFmpeg. Both default to `rgb`, which installs 24-bit BMPs in `GRAFIK` and double-size map sheets in `GRAFIK2`. Add `free` as the last argument to keep indexed graphics. HD converts news recordings in both languages to 24 kHz, 16-bit mono. Effects use 8-bit PCM.
+The installer needs Python 3, Pillow and FFmpeg. It defaults to `rgb`, which installs 24-bit BMPs in `GRAFIK` and double-size map sheets in `GRAFIK2`. Add `free` as the last argument to keep indexed graphics. HD converts news recordings in both languages to 24 kHz, 16-bit mono. Effects use 8-bit PCM.
 
-With a current HD build, choose **Free · HD** and **Map scale → 2×** in the launcher or pass `/mapscale=2`. The default `/mapscale=1` shows a wider area. Set `/scale=2` separately for larger controls. Missing double-size sheets fall back to enlarged 1× artwork. Keep both graphics folders and the placement tables from the same release.
+With a current Plus build, choose **Free · HD** and **Map scale → 2×** in the launcher or pass `/mapscale=2`. The default `/mapscale=1` shows a wider area. Set `/scale=2` separately for larger controls. Missing double-size sheets fall back to enlarged 1× artwork. Keep both graphics folders and the placement tables from the same release.
 
 Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
 
 ### LAN multiplayer
 
-`HOLIDAY32HD.EXE` also plays LAN games. Install `hd32` on both computers of a trusted local network. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
+`HOLIDAYPLUS.EXE` also plays LAN games. Install `plus` on both computers of a trusted local network. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
 
 ### Local original text
 
@@ -249,7 +244,7 @@ Set `HOLIDAY_TEXT_DE` or `HOLIDAY_TEXT_EN` to the corresponding local game root 
 ```sh
 export HOLIDAY_TEXT_DE=/path/to/german-disc
 export HOLIDAY_TEXT_EN=/path/to/english-disc
-./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ../game-32-local
+./install.sh plus ../holidaydecomp/dist/HOLIDAYPLUS.EXE ../game-plus-local
 ```
 
 The importer restores compatible player and building names, labels and messages. The free news captions, challenge names and objectives, music titles and gameplay data stay paired with the free assets. Labels that exceed a checked width or use an unavailable bitmap glyph keep the free wording. Missing or malformed required tables stop the install. Keep the imported text in your local installation and out of redistributed packs.
