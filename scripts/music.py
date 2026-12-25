@@ -23,10 +23,6 @@ DRUMS = 9
 SEMITONE = 4096
 # Ticks before its entry at which a part sets up a shared channel.
 SETUP = 16
-# The General MIDI program of the slapped bass.
-SLAP = 36
-# Ticks a damped bass string sounds.
-DEAD = 26
 
 LETTERS = {"c": 0, "d": 2, "e": 4, "f": 5, "g": 7, "a": 9, "b": 11}
 QUALITIES = {
@@ -65,7 +61,7 @@ HITS = {"X": 1.0, "x": .76, "o": .46}
 HANDS = {"conga", "tumba", "bongo1", "bongo2", "timbal1", "timbal2", "cuica1", "cuica2", "snare"}
 # Upright, finger and fretless bass. Synthesizers repeat their line exactly.
 PLAYED_BASSES = {32, 33, 35}
-TOKEN = re.compile(r"(?P<notes>[^:>!^/\\~*%]+)(?::(?P<length>\d+(?:\.\d+)?(?:/\d+)?))?(?P<marks>[>!^/\\~*%]*)")
+TOKEN = re.compile(r"(?P<notes>[^:>!^/\\~]+)(?::(?P<length>\d+(?:\.\d+)?(?:/\d+)?))?(?P<marks>[>!^/\\~]*)")
 PITCH = re.compile(r"(?P<letter>[a-g])(?P<accidental>[#b]?)(?P<octave>\d?)")
 CHORD = re.compile(r"(?P<root>[A-G][#b]?)(?P<quality>[^/:]*)(?:/(?P<bass>[A-G][#b]?))?(?::(?P<length>\d+))?")
 
@@ -224,20 +220,6 @@ class Part:
                 self.control(begin + (end - begin) * index // count, number, value)
             previous = value
 
-    def blast(self, bar: float, chords: Changes, low: int, vel: float = 104, voices: tuple[int, ...] = (0, 7, 12),
-              hold: float = .96) -> None:
-        """Hit each chord root in stacked intervals, drop back and swell for `hold` of the chord."""
-        for start, length, chord in chords.spans:
-            root = low + (chord.bass - low) % 12
-            begin, span = self.song.tick(bar) + self.song.steps(start), self.song.steps(start + length) - self.song.steps(start)
-            for voice in voices:
-                if voice % 12 == 0 or (chord.bass + voice) % 12 in chord.tones:
-                    self.strike(begin, round(span * hold), root + voice, vel - voice / 3)
-            for index in range(9):
-                place = index / 8
-                level = 124 - 150 * place if place < .25 else 86 + 38 * ((place - .25) / .75) ** 1.4
-                self.control(begin + round(span * (hold - .02) * place), 11, level)
-
     def glide(self, bar: float, pitch: int, steps: float, path: Sequence[float], vel: float = 100,
               tail: int = 0) -> None:
         """Slide one held note along `path`, evenly spaced semitones from `pitch`, with an octave of bend range.
@@ -306,12 +288,6 @@ class Part:
                 sounding = span * (.45 if "!" in note.marks else gate)
                 if self.breath and note is phrase[-1]:
                     sounding = min(sounding, max(span * .7, span - PPQ / 3))
-                if "*" in note.marks:
-                    self.roll(start, stop, note.pitches, velocity, up)
-                    continue
-                if "%" in note.marks:
-                    self.strike(start, DEAD, note.pitches[0] + up, velocity * .55, deep=False)
-                    continue
                 if "/" in note.marks:
                     for tenth in range(6):
                         self.bend(start - 6 + round(tenth * span * .05), -SEMITONE * (1 - tenth / 5) ** 1.5)
@@ -324,8 +300,7 @@ class Part:
                 if "^" in note.marks:
                     self.strike(start - 44, 42, note.pitches[0] + up - 1, velocity - 18)
                 for voice, pitch in enumerate(note.pitches):
-                    self.strike(start + voice * strum, round(sounding) - voice * strum, pitch + up, velocity - 3 * (voice > 0),
-                                deep=self.program != SLAP or "!" not in note.marks)
+                    self.strike(start + voice * strum, round(sounding) - voice * strum, pitch + up, velocity - 3 * (voice > 0))
                     self.leads.append((start + voice * strum, start + round(sounding), pitch + up))
 
     def blow(self, start: int, span: int, held: bool) -> None:
@@ -339,16 +314,6 @@ class Part:
             level = 108 - 12 * math.sin(math.pi * min(1, place * 2)) + 17 * math.sin(math.pi * max(0, place - .3) / .9)
             self.control(round(start - 2 + span * .92 * place), 11, level)
             self.control(round(start - 2 + span * .92 * place), 1, 58 * min(1, max(0, place - .22) * 2.2))
-
-    def roll(self, start: int, stop: int, pitches: Sequence[int], velocity: float, up: int) -> None:
-        """Repeat mallet strokes in a swelling roll, hand to hand."""
-        stroke = PPQ // 8
-        count = max(1, (stop - start - 20) // stroke)
-        for index in range(count):
-            level = velocity - 20 + 18 * math.sin(math.pi * (index + .5) / count) + (6 if index == 0 else 0)
-            pitch = pitches[index % len(pitches)] + up
-            self.strike(start + index * stroke, stroke - 4, pitch, level - 4 * (index % 2))
-        self.strike(start + count * stroke, 60, pitches[0] + up, velocity - 4)
 
     def voicing(self, chord: Chord, low: int, high: int, count: int) -> tuple[int, ...]:
         """Find the closest inversion to the previous chord and leave the root to the bass."""
@@ -523,49 +488,6 @@ class Part:
             result.append(note)
         return result
 
-    def slap(self, bar: float, chords: Changes, pattern: str, low: int = 28, vel: float = 104, bars: int = 0,
-             into: str = "") -> None:
-        """Slap and pop a bass line on the step grid.
-
-        T thumbs the root, 5 the fifth, n the next root and a the semitone below it. P pops the octave, p the
-        seventh and t the tenth. x is a damped thumb and X a damped pop. D thumbs twice, H hammers the fifth into the
-        seventh and R rakes root, fifth and octave. `=` holds and `-` rests.
-        """
-        song = self.song
-        pattern = pattern.replace(" ", "").replace("|", "")
-        for step in range(bars * song.bar or chords.steps):
-            hit = pattern[step % len(pattern)]
-            if hit in "-=":
-                continue
-            length = 1
-            while pattern[(step + length) % len(pattern)] == "=":
-                length += 1
-            chord, target = chords.at(step), chords.following(step)
-            if into and step >= (bars * song.bar or chords.steps) - chords.spans[-1][1]:
-                target = Chord(pitch_class(into), (), pitch_class(into))
-            tones = {(tone - chord.bass) % 12 for tone in chord.tones}
-            third = next((i for i in (4, 3, 5, 2) if i in tones), 12)
-            seventh = next((i for i in (10, 11, 9) if i in tones), 12)
-            fifth = next((i for i in (7, 6, 8) if i in tones), 7)
-            root, goal = (low + (bass - low) % 12 for bass in (chord.bass, target.bass))
-            start = song.tick(bar) + song.steps(step)
-            span = song.steps(step + length) - song.steps(step)
-            accent = 6 if step % song.bar == 0 else 0
-            if hit in "xX":
-                self.strike(start, DEAD, root + 12 * (hit == "X"), vel * (.72 if hit == "X" else .52), deep=False)
-            elif hit in "Ppt":
-                pitch = root + {"P": 12, "p": seventh, "t": 12 + third}[hit]
-                self.strike(start, round(span * .62), pitch, vel + 14, deep=False)
-            elif hit in "DHR":
-                run = {"D": (root, root), "H": (root + fifth, root + seventh), "R": (root, root + fifth, root + 12)}[hit]
-                for index, pitch in enumerate(run):
-                    self.strike(start + index * span // len(run), round(span / len(run) * .8), pitch,
-                                vel - 4 + 8 * (index == len(run) - 1), deep=False)
-            else:
-                pitch = {"T": root, "5": root + fifth if root + fifth < low + 14 else root + fifth - 12,
-                         "n": goal, "a": goal - 1}[hit]
-                self.strike(start, round(span * .86), pitch, vel + accent)
-
     def groove(self, bar: float, bars: float, pattern: str, vel: float = 1.0) -> None:
         """Repeat drum lines written as `name:level:pattern`, one per row.
 
@@ -646,17 +568,6 @@ class Song:
                     enters if isinstance(enters, tuple) else (enters,))
         self.parts.append(part)
         return part
-
-    def hush(self, bar: float, step: float, length: float, *keep: Part) -> None:
-        """Silence everyone but `keep` for a moment. Call it once the notes are written."""
-        start, stop = (self.tick(bar) + self.steps(place) for place in (step, step + length))
-        early = start - SETUP
-        for part in self.parts:
-            if part not in keep:
-                part.notes = [(tick, min(sound, max(10, start - tick)) if tick < start else sound, pitch, velocity)
-                              for tick, sound, pitch, velocity in part.notes if not early <= tick < stop - SETUP]
-                part.leads = [(tick, min(end, start) if tick < start else end, pitch)
-                              for tick, end, pitch in part.leads if not early <= tick < stop - SETUP]
 
     def spotlight(self, first: float, last: float, *singers: Part, depth: float = .84, lift: float = 1.05) -> None:
         """Set the band back while a singer holds a melody note and let it answer at full level in the gaps.
@@ -810,9 +721,8 @@ class Song:
             events = [(0, 0, text(3, part.name))]
             for start, _ in self.turns[index]:
                 events.append((start, 0, bytes((0xC0 | part.channel, part.program))))
-                expression = 127 if part.program == SLAP else 114
                 events.extend((start, 0, bytes((0xB0 | part.channel, number, value))) for number, value in
-                              ((7, part.volume), (10, part.pan), (91, part.reverb), (93, part.chorus), (11, expression), (1, 0)))
+                              ((7, part.volume), (10, part.pan), (91, part.reverb), (93, part.chorus), (11, 114), (1, 0)))
             events.extend(event for event in part.events if event[0] <= self.end)
             if part.channel != DRUMS:
                 tracks.append(track(events + performed.pop(index, []), self.end, scale))

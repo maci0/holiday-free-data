@@ -81,26 +81,26 @@ The exporter mixes the stereo scores to mono. Both game banks use 22,050 Hz MS A
 
 ## Music
 
-The [ten scores](scripts/soundtrack.py) total 43 minutes and 52 seconds. Each follows the key, tempo, groove and lead instruments of the score it replaces, with new melodies and a running time within 0.62 seconds of it. A five-note motto opens Cast Off. Flags Above the Harbor, Lamps Along the Pier and Empty Quay are built on it, with its first note an octave higher it closes the theme of Glasswater, and it appears once near the end of the other five. Hand drums and played basses hold their pattern and turn it in every fourth bar. In Cast Off, On the Headland, Morning Ferry, Flags Above the Harbor and Lamps Along the Pier a lighter kit carries the verses, and the full one waits for the solos and last choruses. The middle sections sit below those choruses.
+The [ten scores](scripts/soundtrack.py) total 43 minutes and 52 seconds. Each follows the key, tempo, groove and lead instruments of the score it replaces, with new melodies and a running time within 0.62 seconds of it. A five-note motto opens Cast Off. Flags Above the Harbor, Lamps Along the Pier and Empty Quay are built on it, with its first note an octave higher it closes the theme of Glasswater, and it appears once near the end of the other five. Hand drums and played basses hold their pattern and turn it in every fourth bar. The scores are meant to stay in the background while someone builds an island. A small band plays each one, a median of four to eight pitched instruments in any eight seconds against three to seven in the references. Solos leave rests between phrases, sixteenth-note runs are rare, and no score uses slap bass.
 
-| File | Title | Style | Largest passage |
+| File | Title | Style | Where it goes |
 | --- | --- | --- | --- |
-| `HOLIDAY` | Cast Off | Steel drums and marimba calypso in C | One beat of solo slap bass drops into the last chorus in D, with horns, choir and bells |
-| `CUBAN` | Market Steps | Son montuno in C minor, terrace theme in C major | Timbales and slap bass trade solos before the mambo rises a tone |
-| `UKANCHI` | On the Headland | Kalimba, balafon and choir in A mixolydian | Two drum strokes in a silent beat open a choral anthem in B, then C |
-| `SAMBA` | Saturday on the Strand | Swung samba with a full batucada | An eight-bar slap bass solo against the drums, then a whistle and the whole street in D |
+| `HOLIDAY` | Cast Off | Steel drums and marimba calypso in C | The flute takes the harbor theme, two flutes answer the steel drums, and the surf closes it |
+| `CUBAN` | Market Steps | Son montuno in C minor, terrace theme in C major | Piano, vibraphone and low flute take turns before a strolling mambo rises a tone |
+| `UKANCHI` | On the Headland | Kalimba, balafon and pan flute in A mixolydian | A few voices hum the last theme in B, then C, over the same hand drums |
+| `SAMBA` | Saturday on the Strand | Swung samba with a full batucada | Piano and tenor sax solos, then voices and flute share the tune in D |
 | `FLOATIN'` | Glasswater | Deep house in A minor and F | A whale answers the ocarina in the dive, a falling sub bass opens the last theme, and its second half rises a tone |
-| `DUB` | After the Last Boat | Dub reggae in D minor with played echoes | A siren, then church organ, choir and low brass on every root |
-| `ANOTRIAN` | Morning Ferry | Jazz funk in G minor | An eight-bar slap bass solo opens the chorus for horns and strings |
-| `GEWONN` | Flags Above the Harbor | Fanfare and carnival | The motto returns in D with cannons, bells and a cheering crowd |
-| `PLEITE` | Empty Quay | Honky-tonk piano and muted trumpet in A minor | A full orchestra collapses to one piano while a telephone goes unanswered |
-| `ENDELOOP` | Lamps Along the Pier | Piano and steel drums in C | The title theme in D with horns, then a curtain call of six other tunes from the set over the closing vamp in C |
+| `DUB` | After the Last Boat | Dub reggae in D minor with played echoes | Twice the desk mutes the band and leaves bass, drums and echoes |
+| `ANOTRIAN` | Morning Ferry | Jazz funk in G minor | The fretless bass sings over the vamp, then flute, electric piano and vibes take a turn each |
+| `GEWONN` | Flags Above the Harbor | Brass call, then steel drums and kalimba in C | Piano and steel drums trade phrases before everyone plays the tune |
+| `PLEITE` | Empty Quay | Honky-tonk piano and muted trumpet in A minor | The clarinet laments over accordion and cello, and a telephone goes unanswered |
+| `ENDELOOP` | Lamps Along the Pier | Piano and steel drums in C | The title theme on steel drums and piano, then a curtain call of six other tunes from the set over the closing vamp |
 
-The files are format 1 MIDI with ticks one millisecond long at each score’s opening tempo. Wine’s sequencer cuts every step between events to whole milliseconds, and at 384 ticks per quarter note, the resolution of the scores they replace, it plays busy passages up to 8% too fast. Every instrument and every drum has a named track. Each score has more tracks, channels and simultaneous notes than its reference, and at least as many drum sounds. Parts take turns on shared channels, and each one sets its instrument again when it returns.
+The files are format 1 MIDI with ticks one millisecond long at each score’s opening tempo. Wine’s sequencer cuts every step between events to whole milliseconds, and at 384 ticks per quarter note, the resolution of the scores they replace, it plays busy passages up to 8% too fast. Every instrument and every drum has a named track. Each score has more named tracks and channels than its reference. Parts take turns on shared channels, and each one sets its instrument again when it returns.
 
 The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) pairs 32 kHz stereo FLAC recordings with full-length 128 kbps Opus previews. FluidSynth plays them with FluidR3 GM, which Frank Wen released under the MIT license. Playback in the game depends on the installed MIDI device.
 
-The [checker](scripts/check.py) compares each file with its score, walks every track for unreleased or repeated notes, and requires the recording to come from the same file. The balance was set by measuring each part through FluidR3, GeneralUser GS and an SC-55 soundfont. A comparison of every line with the ten references found no shared run longer than five intervals with the same rhythm, and those were scale steps and broken chords. All ten opened, played to their end and stopped in the Wine MCI sequencer. Nobody has listened to the finished scores yet, and they have not been played in the game.
+The [checker](scripts/check.py) compares each file with its score, walks every track for unreleased or repeated notes, and requires the recording to come from the same file. The balance was set by measuring each part through FluidR3, GeneralUser GS and an SC-55 soundfont. A comparison of every line with the ten references found no shared run longer than five intervals with the same rhythm, and those were scale steps and broken chords. All ten opened, played to their end and stopped in the Wine MCI sequencer. An earlier, busier version was heard and found too hectic, with too much slap bass. These arrangements replace it. They have not been heard by a person yet or played in the game.
 
 ### Sleeves
 
