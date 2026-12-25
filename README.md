@@ -130,7 +130,7 @@ The map uses seven of the ten [coconut palm renders](art/palm-renders.webp), eac
 
 The [8192 × 4096 grass render](art/grass.webp) supplies 180,000 folded blades in 30,000 clumps, clover and seed heads to the map, airfield verges and construction preview. Front-left lighting fades toward gentle slope edges and keeps steep hills in relief. The [8192 × 2048 coast sheet](art/coast.webp) pairs wind-rippled sand and ribbed shells with fractured volcanic rock and rounded stones.
 
-The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs 141 ground frames, 34 road sprites and 40 river sprites with [8× artwork](art/terrain-tiles.webp). Height controls the transition from grass to sand, wet beach and broken surf. The 15 road shapes have sand and grass shoulders, with four more sprites for mixed slopes. Riverbanks have rocks and reeds, and four river mouths widen into the sea.
+The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs 141 ground frames, 34 road sprites and 40 river sprites with [8× artwork](art/terrain-tiles.webp). Grass thins to single tufts toward the beach, using [16 growth stages](art/grass-fringe.webp) of the same blades. Height sets how dense the turf is and where wet sand, foam and shallow water meet. The turf ends in plain sand or closed grass at the level edges of each tile, so neighbors join without a seam. The 15 road shapes have sand and grass shoulders, with four more sprites for mixed slopes. Riverbanks have rocks and reeds, and four river mouths widen into the sea.
 
 Update all three `GFXGROU*.BMP` files together with `GFXPOS.DAT`, `GROUNPOS.DAT` and `STRASPOS.DAT`. The atlases keep their original dimensions by sharing identical slope masks. Older tables point to different rectangles.
 
@@ -270,6 +270,7 @@ To regenerate the island animations, transport, icons, buildings, terrain, contr
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/fringe_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/coast_render.py
 python3 scripts/auction_props.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py

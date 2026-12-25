@@ -2219,14 +2219,15 @@
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
       "Grass": "art/grass.webp",
-      "Beach and basalt": "art/coast.webp"
+      "Beach grass": "art/grass-fringe.webp",
+      "Beach": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROU2.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROU2.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU2.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "1b31f6eaf4ed4d5c7bddd46b1e3e905321f7118ebc22269b4b9a687391967758",
+    "sha256": "d97d5429204a7b83481bf35244b17e3807152f8a236a2218a72c0ff1a7595109",
     "truecolor2": "hd2/GRAFIK/GFXGROU2.png"
   },
   {
@@ -2239,14 +2240,15 @@
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
       "Grass": "art/grass.webp",
-      "Beach and basalt": "art/coast.webp"
+      "Beach grass": "art/grass-fringe.webp",
+      "Beach": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROU3.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROU3.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU3.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "1b31f6eaf4ed4d5c7bddd46b1e3e905321f7118ebc22269b4b9a687391967758",
+    "sha256": "d97d5429204a7b83481bf35244b17e3807152f8a236a2218a72c0ff1a7595109",
     "truecolor2": "hd2/GRAFIK/GFXGROU3.png"
   },
   {
@@ -2259,14 +2261,15 @@
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
       "Grass": "art/grass.webp",
-      "Beach and basalt": "art/coast.webp"
+      "Beach grass": "art/grass-fringe.webp",
+      "Beach": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROUN.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROUN.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROUN.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "1b31f6eaf4ed4d5c7bddd46b1e3e905321f7118ebc22269b4b9a687391967758",
+    "sha256": "d97d5429204a7b83481bf35244b17e3807152f8a236a2218a72c0ff1a7595109",
     "truecolor2": "hd2/GRAFIK/GFXGROUN.png"
   },
   {

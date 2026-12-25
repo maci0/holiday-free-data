@@ -13,11 +13,29 @@ SLOPES = 19
 MATERIAL_COLORS = ("#edca8b", "#69b944", "#39a8ac", "#928862", "#236780")
 _MAP_COLORS = ("#e7c88f", "#72b34e", *MATERIAL_COLORS[2:])
 WATER = (2, 4)
+FRINGE_STAGES = 16
 
 
 def _ease(start: float, end: float, value: float) -> float:
     factor = max(0., min(1., (value - start) / (end - start)))
     return factor * factor * (3 - 2 * factor)
+
+
+def _crease(u: float, v: float, rise_u: int, rise_v: int, bend: int) -> tuple[float, float, float]:
+    """Return the bend weight and its u and v slopes for a height contour.
+
+    A curved surface bulges the contour on every other tile of a horizontal or vertical coast.
+    Folding a tile with one odd corner along its diagonal straightens the contour and leaves the edges unchanged.
+    The remaining curve rounds the headlands.
+    """
+    if abs(bend) != 9:
+        return u * v, v, u
+    if rise_u == rise_v:
+        fold = (u + v - 1, 1., 1.) if u + v > 1 else (0., 0., 0.)
+    else:
+        fold = (u, 1., 0.) if u < v else (v, 0., 1.)
+    straight, along_u, along_v = fold
+    return .8 * straight + .2 * u * v, .8 * along_u + .2 * v, .8 * along_v + .2 * u
 
 
 @cache
@@ -69,7 +87,8 @@ def water_tile(master_path: Path, terrain: int, slope: int, scale: int = 1) -> I
     bend = bottom - left - right
     rise_u, rise_v = left - 16, right - 16
     high = max(0, rise_u, rise_v, bottom - 32)
-    aqua, wet, foam_color = (113, 190, 159), (163, 154, 119), (232, 243, 213)
+    aqua, shoal_color, foam_color = (96, 184, 164), (176, 207, 168), (240, 247, 228)
+    damp = (.80, .79, .77)
     dry_sand = _terrain_background(master_path, 0, slope, sample).tobytes() if terrain == 2 else b""
     width = surface.width
     pixels = surface.tobytes()
@@ -93,37 +112,43 @@ def water_tile(master_path: Path, terrain: int, slope: int, scale: int = 1) -> I
             color = tuple((1-blend)*pixels[start+i] + blend*pixels[end+i] for i in range(3))
             if terrain == 2:
                 u, v = t + start_u, t + start_v
-                height = (high - rise_u*u - rise_v*v - bend*u*v) / 9
+                fold, fold_u, fold_v = _crease(u, v, rise_u, rise_v, bend)
+                height = (high - rise_u*u - rise_v*v - bend*fold) / 9
                 a, b = tau*u, tau*v
-                # Keep the waterline continuous where the slope meets its neighbor.
-                edge = _ease(0., .14, min(u, v, 1 - u, 1 - v))
-                swell = .67*sin(2*a+2*b+.7) + .33*cos(3*a-4*b+.4)
-                shore = height + edge * (.049*swell + .02*sin(7*a+4*b))
-                shallows = _ease(.025, .77, shore)
+                # Long waves bend the shore inside the slope. Both level edges stay exact.
+                swell = (.36*sin(a + .6) + .34*sin(b + 2.4) + .22*sin(a - 2*b + 1.1) + .20*cos(2*a + b - .4)
+                         + .10*sin(3*a + 2*b + .9))
+                shore = height + .30 * max(0., height * (1 - height)) * swell
+                clear, shoal = _ease(.02, .46, shore), _ease(.34, .62, shore)
                 detail = .85 * (color[1] - 145)
-                if .11 < shore < 1.:
+                lace = sin(5*a + 3*b + 1.7*swell) + .7*cos(4*a - 7*b + 2.3*swell) + .5*sin(9*a + 8*b - 1.4*swell)
+                if .08 < shore < .62:
                     caustic = abs(sin(3*a+5*b+2.5*swell) + .38*cos(6*a-3*b+2.2*swell))
-                    wavelets = _ease(.11, .38, shore) * (1 - _ease(.61, .80, shore))
-                    detail += wavelets * (13 * exp(-7 * caustic) - 3.1)
+                    detail += _ease(.08, .32, shore) * (1 - _ease(.48, .62, shore)) * (11 * exp(-6 * caustic) - 2.6)
                 foam = 0.
-                if .34 < shore < .96:
-                    segment = .53*cos(2*a+3*b+.3) + .31*sin(5*a-4*b+.8*swell) + .16*sin(11*a+7*b)
-                    fragments = _ease(-.52, .52, segment)
+                if .16 < shore < .80:
                     # Convert height differences into projected pixel distances.
-                    du, dv = left + bend*v, right + bend*u
-                    gradient = hypot((du-dv) / 18, (32-du-dv) / 9) / (du+dv)
-                    distance = abs(shore - .705) / max(.019, gradient)
-                    fringe = abs(shore - .61) / max(.022, gradient)
-                    foam = (.72 * fragments * (1 - _ease(.05, 1.18, distance))
-                            + .20 * (1 - fragments) * (1 - _ease(.05, .83, fringe)))
-                sand = _ease(.62, .88, shore)
-                upper = _ease(.75, .995, shore)
+                    slope_u, slope_v = rise_u + bend*fold_u, rise_v + bend*fold_v
+                    drop_u, drop_v = left + bend*v, right + bend*u
+                    steep = (slope_u + slope_v) / (drop_u + drop_v)
+                    gradient = max(.012, hypot((slope_v - steep*drop_v) / 32, steep) / 9)
+                    swash = (shore - .60) / gradient
+                    breaker = (shore - .37 - .02*sin(a + b + 2.*swell)) / gradient
+                    crest = .56 + .30*sin(a - 2*b + 1.9*swell + .8)
+                    foam = crest * exp(-(swash / (.62 + .10*lace))**2)
+                    # Thin foam trails behind the swash and along the second wave.
+                    foam += .17 * _ease(-5.2, -.4, swash) * (1 - _ease(-.4, .5, swash)) * _ease(-.1, 1.3, lace)
+                    foam += (.10 + .17*_ease(-.5, .7, sin(a + 2*b - 1.3*swell))) * exp(-(breaker / 1.05)**2)
+                    foam = min(.94, foam)
+                sand = _ease(.585, .635, shore)
+                drying = _ease(.64, .985, shore)
                 offset_sand = 3 * (y * width + x)
                 dry = dry_sand[offset_sand:offset_sand + 3]
                 color = tuple(
-                    (1 - foam) * ((1 - sand) * (water + shallows * (shoal - water + detail))
-                                  + sand * ((1 - upper) * (damp + detail) + upper * beach)) + foam * crest
-                    for water, shoal, damp, beach, crest in zip(color, aqua, wet, dry, foam_color, strict=True)
+                    (1 - foam) * ((1 - sand) * (water + clear * (lagoon + shoal * (pale - lagoon) - water + detail))
+                                  + sand * beach * (dark + drying * (1 - dark))) + foam * white
+                    for water, lagoon, pale, dark, beach, white
+                    in zip(color, aqua, shoal_color, damp, dry, foam_color, strict=True)
                 )
             projected.extend(round(channel) for channel in color)
     image = Image.frombytes("RGB", (bottom * sample, width), bytes(projected)).transpose(Image.Transpose.TRANSPOSE)
@@ -691,8 +716,7 @@ def land_material(art: Path, terrain: int) -> Image.Image:
             return grass.convert("RGB")
     with Image.open(art / "coast.webp") as coast:
         assert coast.size == (8192, 2048)
-        x = {0: 0, 3: 4096}[terrain]
-        return coast.crop((x, 0, x+4096, 2048)).convert("RGB")
+        return coast.crop((0, 0, 4096, 2048)).convert("RGB")
 
 
 @cache
@@ -700,17 +724,46 @@ def land_tile(art: Path, terrain: int, scale: int = 1) -> Image.Image:
     if scale < 8:
         return land_tile(art, terrain, 8).resize((WIDTH * scale, 32 * scale), Image.Resampling.BOX)
     material = land_material(art, terrain)
-    portion = (.62, .45, 0., .46)[terrain]
+    portion = (.62, .45)[terrain]
     inset_x = round(material.width * (1 - portion) / 2)
     inset_y = round(material.height * (1 - portion) / 2)
     patch = material.crop((inset_x, inset_y, material.width - inset_x, material.height - inset_y))
     tile = seamless_land(patch, grass=terrain == 1, scale=scale)
-    tint = ImageColor.getrgb("#837b6c" if terrain == 3 else _MAP_COLORS[terrain])
-    contrast = (.49, .67, 0., .95)[terrain]
+    tint = ImageColor.getrgb(_MAP_COLORS[terrain])
+    contrast = (.49, .67)[terrain]
     return Image.merge("RGB", [
         band.point([round(base + contrast * (value - mean)) for value in range(256)])
         for band, base, mean in zip(tile.split(), tint, ImageStat.Stat(tile).mean, strict=True)
     ])
+
+
+@cache
+def fringe_stages(art: Path, scale: int) -> tuple[bytes, ...]:
+    """Return premultiplied tuft layers from bare sand to closed turf."""
+    width, height = 512, 256
+    with Image.open(art / "grass-fringe.webp") as source:
+        assert source.size == (4 * width, FRINGE_STAGES // 4 * height)
+        sheet = source.convert("RGBA")
+    cells = [sheet.crop((x, y, x + width, y + height))
+             for y in range(0, sheet.height, height) for x in range(0, sheet.width, width)]
+    turf = cells[-1]
+    mean = ImageStat.Stat(turf.convert("RGB"), turf.getchannel("A")).mean
+    # Closed turf meets the grass tile color, bright tips soften and cast shadows turn olive.
+    tones = []
+    for tint, value, shade in zip(ImageColor.getrgb(_MAP_COLORS[1]), mean, (92, 94, 46), strict=True):
+        levels = [level * tint / value for level in range(256)]
+        tones.append([round(shade + (tint - shade) * level / tint if level < tint else
+                            min(255, tint + .42 * (level - tint))) for level in levels])
+    size = (WIDTH * scale, 32 * scale)
+    layers = [bytes(4 * size[0] * size[1])]
+    for cell in cells:
+        *bands, alpha = cell.split()
+        toned = [band.point(tone) for band, tone in zip(bands, tones, strict=True)]
+        layer = Image.merge("RGBA", (*toned, alpha))
+        if size != cell.size:
+            layer = layer.resize(size, Image.Resampling.BOX)
+        layers.append(layer.convert("RGBa").tobytes())
+    return tuple(layers)
 
 
 def unproject_land(dx: float, sample_y: float, left: int, right: int, bend: int) -> tuple[float, float]:
@@ -729,7 +782,7 @@ def _land_shade(u: float, v: float, left: int, right: int, bend: int) -> float:
 
 
 def land_surface(art: Path, terrain: int, slope: int, scale: int = 1, variant: int = 0) -> Image.Image:
-    """Project a material onto the native slope, with moisture tied to elevation."""
+    """Project a material onto the native slope and thin the turf toward the beach."""
     left, right, bottom = SLOPE_CORNERS[slope]
     bend = bottom - left - right
     width, period = WIDTH * scale, 32 * scale
@@ -738,16 +791,16 @@ def land_surface(art: Path, terrain: int, slope: int, scale: int = 1, variant: i
         return base.copy()
     texture = base.tobytes()
     turf = land_tile(art, 1, scale).tobytes() if terrain == 3 else b""
-    basalt = land_tile(art, 3, scale).tobytes() if terrain == 3 else b""
+    tufts = fringe_stages(art, scale) if terrain == 3 else ()
     lowest = min(0, 16 - left, 16 - right, 32 - bottom)
     base_level = 1 if variant == 1 and 8 <= slope <= 11 else 2
     shift_x, shift_y = 17 * variant * scale, 4 * variant * scale
     edge_weight = tuple(32 / hypot(32, rise) for rise in (left, right, bottom - left, bottom - right))
 
-    def sample(layer: bytes, x: int, y: int, fraction: float) -> tuple[float, ...]:
-        a = (y % period * width + x) * 3
-        b = ((y + 1) % period * width + x) * 3
-        return tuple(lo + fraction * (hi - lo) for lo, hi in zip(layer[a:a + 3], layer[b:b + 3], strict=True))
+    def sample(layer: bytes, x: int, y: int, fraction: float, bands: int = 3) -> tuple[float, ...]:
+        a = (y % period * width + x) * bands
+        b = ((y + 1) % period * width + x) * bands
+        return tuple(lo + fraction * (hi - lo) for lo, hi in zip(layer[a:a + bands], layer[b:b + bands], strict=True))
 
     pixels = bytearray()
     columns = [2 * (x + .5) / width - 1 for x in range(width)]
@@ -761,17 +814,19 @@ def land_surface(art: Path, terrain: int, slope: int, scale: int = 1, variant: i
             rgb = sample(texture, x, start, fraction)
             shade = _land_shade(u, v, left, right, bend)
             if terrain == 3:
-                elevation = base_level - (lowest + (left - 16) * u + (right - 16) * v + bend * u * v) / 9
-                grain = (.49 * sin(tau * (2 * u + v) + .6) + .31 * cos(tau * (u - 3 * v) - .9)
-                         + .20 * sin(tau * (4 * u + 5 * v) + 1.2))
+                fold, _, _ = _crease(u, v, left - 16, right - 16, bend)
+                elevation = base_level - (lowest + (left - 16) * u + (right - 16) * v + bend * fold) / 9
+                # Both flat levels stay exact, so the turf meets the neighboring sand and grass tiles.
+                bell = max(0., (elevation - 2) * (3 - elevation))
+                bay = .6 * sin(tau * (u - v) + .9) + .4 * cos(tau * (u + 2 * v) - .5)
+                growth = FRINGE_STAGES * max(0., min(1., (elevation + .42 * bell * bay - 2) / .94))
+                stage = min(FRINGE_STAGES - 1, floor(growth))
+                young, old = (sample(tufts[i], x, start, fraction, 4) for i in (stage, stage + 1))
+                *blade, cover = (lo + (growth - stage) * (hi - lo) for lo, hi in zip(young, old, strict=True))
+                meadow = _ease(2.58, 2.97, elevation)
                 green = sample(turf, x, start, fraction)
-                tuft = .13 * max(-1., min(1., (green[1] - 168) / 42))
-                meadow = _ease(2.10, 2.88, elevation + .24 * grain + tuft)
-                stone = sample(basalt, x, start, fraction)
-                shore = _ease(2.08, 2.43, elevation) * (1 - _ease(2.48, 2.72, elevation))
-                rock = .43 * shore * _ease(-.25, .85, (stone[0] - 139) / 34 + .55 * grain)
-                rgb = tuple((sand + meadow * (grass - sand)) * (1 - rock) + gray * rock
-                            for sand, grass, gray in zip(rgb, green, stone, strict=True))
+                rgb = tuple((1 - meadow) * (sand * (1 - cover / 255) + tuft) + meadow * grass
+                            for sand, tuft, grass in zip(rgb, blade, green, strict=True))
                 shade *= .70 + .30 * meadow
             elif variant:
                 edge = min((rise + left * dx) * edge_weight[0], (rise - right * dx) * edge_weight[1],
