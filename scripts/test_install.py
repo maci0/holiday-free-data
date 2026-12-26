@@ -61,9 +61,9 @@ class InstallTest(unittest.TestCase):
         sidecars = {row["path"].split("/")[-1]: row["truecolor2"] for row in catalog if "truecolor2" in row}
         self.assertTrue(masters)
         self.assertTrue(sidecars)
-        for executable, rgb in (("HOLIDAYHD.EXE", False), ("HOLIDAYHD.EXE", True),
-                                ("HOLIDAY32HD.EXE", False), ("HOLIDAY32HD.EXE", True)):
-            with self.subTest(executable=executable, rgb=rgb), TemporaryDirectory() as temp:
+        executable = "HOLIDAYPLUS.EXE"
+        for rgb in (False, True):
+            with self.subTest(rgb=rgb), TemporaryDirectory() as temp:
                 game = Path(temp)
                 shutil.copytree(ROOT / "pack", game, dirs_exist_ok=True)
                 shutil.copytree(ROOT / "english-overlay", game, dirs_exist_ok=True)

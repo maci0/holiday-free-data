@@ -6,6 +6,7 @@ from random import Random
 import sys
 from tempfile import TemporaryDirectory
 
+import bmesh
 import bpy
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -45,6 +46,39 @@ def clover(model: Model, x: float, y: float, z: float, angle: float, size: float
                    (x + .72 * size * u, y + .72 * size * v, z + .12 * size + .01), .009)
 
 
+def turf_materials() -> None:
+    for tone, tint in enumerate(("#368838", "#62aa28", "#85c62f", "#badd44", "#ebd979")):
+        material(str(tone), tint, vary=.28, grain=2, rough=.68)
+        tree = MATERIALS[str(tone)].node_tree
+        assert tree
+        shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
+        socket(shader.inputs, "Sheen Weight").default_value = .18
+        socket(shader.inputs, "Sheen Roughness").default_value = .52
+
+
+def grass_blade(mesh: bmesh.types.BMesh, x: float, y: float, h: float, angle: float, wind: float) -> None:
+    u, v = cos(angle), sin(angle)
+    dx, dy = h * (.55*u + wind), h * .55*v
+    # A folded cross-section opens at the root and twists into the wind.
+    previous = []
+    for t in (0, .14, .28, .42, .56, .70, .83, .94):
+        bend = t*(.35+.65*t)
+        cx, cy = x+bend*dx, y+bend*dy
+        z = h*t*(1.38-.38*t)
+        w = .079*(1-t*t)*(.9+.1*sin(2*tau*t))
+        angle_t = angle+(wind+.3*sin(angle*4))*t
+        a, b = -w*sin(angle_t), w*cos(angle_t)
+        row = [mesh.verts.new(point) for point in (
+            (cx-a, cy-b, z), (cx+w*.38*cos(angle_t), cy+w*.38*sin(angle_t), z), (cx+a, cy+b, z))]
+        if previous:
+            for j in (0, 1):
+                mesh.faces.new((previous[j], previous[j+1], row[j+1], row[j])).smooth = True
+        previous = row
+    tip = mesh.verts.new((x+dx, y+dy, h))
+    for j in (0, 1):
+        mesh.faces.new((previous[j], previous[j+1], tip)).smooth = True
+
+
 def main() -> None:
     setup()
     scene = bpy.context.scene
@@ -61,13 +95,7 @@ def main() -> None:
     patch = Model()
     material("sod", "#529535", grain=3, vary=.45)
     patch.box("sod", (-43, -43, -1), (43, 43, 0))
-    for tone, tint in enumerate(("#368838", "#62aa28", "#85c62f", "#badd44", "#ebd979")):
-        material(str(tone), tint, vary=.28, grain=2, rough=.68)
-        tree = MATERIALS[str(tone)].node_tree
-        assert tree
-        shader = next(n for n in tree.nodes if n.type == "BSDF_PRINCIPLED")
-        socket(shader.inputs, "Sheen Weight").default_value = .18
-        socket(shader.inputs, "Sheen Roughness").default_value = .52
+    turf_materials()
     material("seed", "#f9d882", vary=.32, grain=8)
     material("awn", "#c9ab4f", vary=.23, grain=5)
     material("clover", "#4e9c47", vary=.18, grain=4, rough=.69)
@@ -81,27 +109,7 @@ def main() -> None:
         mesh = patch.mesh(str(shade))
         for blade in range(6):
             angle = blade * tau / 6 + rng.random()
-            u, v = cos(angle), sin(angle)
-            h = size * rng.uniform(.6, 1.2)
-            dx, dy = h * (.55*u + wind), h * .55*v
-            # A folded cross-section opens at the root and twists into the wind.
-            previous = []
-            for t in (0, .14, .28, .42, .56, .70, .83, .94):
-                bend = t*(.35+.65*t)
-                cx, cy = x+bend*dx, y+bend*dy
-                z = h*t*(1.38-.38*t)
-                w = .079*(1-t*t)*(.9+.1*sin(2*tau*t))
-                angle_t = angle+(wind+.3*sin(angle*4))*t
-                a, b = -w*sin(angle_t), w*cos(angle_t)
-                row = [mesh.verts.new(point) for point in (
-                    (cx-a, cy-b, z), (cx+w*.38*cos(angle_t), cy+w*.38*sin(angle_t), z), (cx+a, cy+b, z))]
-                if previous:
-                    for j in (0, 1):
-                        mesh.faces.new((previous[j], previous[j+1], row[j+1], row[j])).smooth = True
-                previous = row
-            tip = mesh.verts.new((x+dx, y+dy, h))
-            for j in (0, 1):
-                mesh.faces.new((previous[j], previous[j+1], tip)).smooth = True
+            grass_blade(mesh, x, y, size * rng.uniform(.6, 1.2), angle, wind)
     for _ in range(88):
         x, y = rng.uniform(-39, 39), rng.uniform(-39, 39)
         for _ in range(rng.randint(2, 5)):

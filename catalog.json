@@ -2219,14 +2219,15 @@
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
       "Grass": "art/grass.webp",
-      "Beach and basalt": "art/coast.webp"
+      "Beach grass": "art/grass-fringe.webp",
+      "Beach": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROU2.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROU2.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU2.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU2.png",
     "file": "pack/GRAFIK/GFXGROU2.BMP",
-    "sha256": "1b31f6eaf4ed4d5c7bddd46b1e3e905321f7118ebc22269b4b9a687391967758",
+    "sha256": "d97d5429204a7b83481bf35244b17e3807152f8a236a2218a72c0ff1a7595109",
     "truecolor2": "hd2/GRAFIK/GFXGROU2.png"
   },
   {
@@ -2239,14 +2240,15 @@
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
       "Grass": "art/grass.webp",
-      "Beach and basalt": "art/coast.webp"
+      "Beach grass": "art/grass-fringe.webp",
+      "Beach": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROU3.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROU3.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROU3.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROU3.png",
     "file": "pack/GRAFIK/GFXGROU3.BMP",
-    "sha256": "1b31f6eaf4ed4d5c7bddd46b1e3e905321f7118ebc22269b4b9a687391967758",
+    "sha256": "d97d5429204a7b83481bf35244b17e3807152f8a236a2218a72c0ff1a7595109",
     "truecolor2": "hd2/GRAFIK/GFXGROU3.png"
   },
   {
@@ -2259,14 +2261,15 @@
     "detailSource": "art/terrain-materials.webp",
     "renderSheets": {
       "Grass": "art/grass.webp",
-      "Beach and basalt": "art/coast.webp"
+      "Beach grass": "art/grass-fringe.webp",
+      "Beach": "art/coast.webp"
     },
     "truecolor": "hd/GRAFIK/GFXGROUN.png",
     "comparisonPreview": "browser/previews/de/GRAFIK/GFXGROUN.comparison.png",
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXGROUN.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXGROUN.png",
     "file": "pack/GRAFIK/GFXGROUN.BMP",
-    "sha256": "1b31f6eaf4ed4d5c7bddd46b1e3e905321f7118ebc22269b4b9a687391967758",
+    "sha256": "d97d5429204a7b83481bf35244b17e3807152f8a236a2218a72c0ff1a7595109",
     "truecolor2": "hd2/GRAFIK/GFXGROUN.png"
   },
   {
@@ -2571,7 +2574,7 @@
     "source": "art/map-infolei.webp",
     "preview": "browser/previews/de/GRAFIK/INFOLEI.png",
     "file": "pack/GRAFIK/INFOLEI.BMP",
-    "sha256": "469e3d06ce6cee31c385388d8a68c2f130ec7c7cbfe31685bb90d65ae8a02f91"
+    "sha256": "2d96808d20e86ff561fe3f03fe625b190fe77a3d1acf1f25b041a706ad2ac5c7"
   },
   {
     "path": "GRAFIK/KAMERA2.BMP",
@@ -5158,7 +5161,7 @@
     "preview": "browser/previews/de/MUSIK/ANOTRIAN.ogg",
     "source": "art/music-anotrian.flac",
     "file": "pack/MUSIK/ANOTRIAN.MID",
-    "sha256": "b60cee222641f2215e7290b1829f77f08d459525e83d31954758692b9e9d78ed"
+    "sha256": "f275ed5d481f60b05915b15dc1a7f64eaaaf0629859be52bd71c796b4cf5a09e"
   },
   {
     "path": "MUSIK/CUBAN.MID",
@@ -5169,7 +5172,7 @@
     "preview": "browser/previews/de/MUSIK/CUBAN.ogg",
     "source": "art/music-cuban.flac",
     "file": "pack/MUSIK/CUBAN.MID",
-    "sha256": "effbce1ca4f299d81b866d5fcdc920c3b632b3fff5cb14d8d402775bacb85ebf"
+    "sha256": "d48278cadba126192bf40bbc52efc0f22b7310adbb1c19191cdc69681da6476f"
   },
   {
     "path": "MUSIK/DUB.MID",
@@ -5180,7 +5183,7 @@
     "preview": "browser/previews/de/MUSIK/DUB.ogg",
     "source": "art/music-dub.flac",
     "file": "pack/MUSIK/DUB.MID",
-    "sha256": "f5c645ece62ef4bcfbde6e6579778ed01a83cf9e6366afa51723e3ea9726bd2b"
+    "sha256": "3d0d719e5593299332bce695221cdc35bb79d9bb3a015f979020f480a1e5867d"
   },
   {
     "path": "MUSIK/ENDELOOP.MID",
@@ -5191,7 +5194,7 @@
     "preview": "browser/previews/de/MUSIK/ENDELOOP.ogg",
     "source": "art/music-endeloop.flac",
     "file": "pack/MUSIK/ENDELOOP.MID",
-    "sha256": "7c1484c68b97f8c95391d5264150f2d53f062da6997384a729e823bc97d7ae5a"
+    "sha256": "bee8c4ece06867bf5f3c793027970f8a355e8cbf1b9919b6b025814a87474b34"
   },
   {
     "path": "MUSIK/FLOATIN'.MID",
@@ -5202,7 +5205,7 @@
     "preview": "browser/previews/de/MUSIK/FLOATIN'.ogg",
     "source": "art/music-floatin'.flac",
     "file": "pack/MUSIK/FLOATIN'.MID",
-    "sha256": "a1a69a5353478d3f7b2d1a62d131e408ffb716d01091231b974e7718a94cb224"
+    "sha256": "760df22f456df5738e7b612073030ae7ad8936340e046994a1097c3351b97009"
   },
   {
     "path": "MUSIK/GEWONN.MID",
@@ -5213,7 +5216,7 @@
     "preview": "browser/previews/de/MUSIK/GEWONN.ogg",
     "source": "art/music-gewonn.flac",
     "file": "pack/MUSIK/GEWONN.MID",
-    "sha256": "d351e91ad942eab5f52c2957891cd7d4b8e2294ad4383e0ca1d0a74d26b31460"
+    "sha256": "45a4f34b0ba99bcb3764060c5cca4dc5d2e3031a225d5c45bd78d7c7ba6aae06"
   },
   {
     "path": "MUSIK/HOLIDAY.MID",
@@ -5224,7 +5227,7 @@
     "preview": "browser/previews/de/MUSIK/HOLIDAY.ogg",
     "source": "art/music-holiday.flac",
     "file": "pack/MUSIK/HOLIDAY.MID",
-    "sha256": "3869e5107d8eb6a0c5c2bc8cc13b5c9b5202838677d00748f0bec4d736e29e5a"
+    "sha256": "c045dc64dcc2a4d1fb6f1eb93f563d17846a287971397bd07bcb7906b196eb8e"
   },
   {
     "path": "MUSIK/PLEITE.MID",
@@ -5235,7 +5238,7 @@
     "preview": "browser/previews/de/MUSIK/PLEITE.ogg",
     "source": "art/music-pleite.flac",
     "file": "pack/MUSIK/PLEITE.MID",
-    "sha256": "ac0f178849182087a149a2595c55e56b5c55df53878382fa375b3a71479e43c5"
+    "sha256": "34d58bb9858a5f8c0ddf8913c75839147b9723e37771560b0e4d278861dd4dc9"
   },
   {
     "path": "MUSIK/SAMBA.MID",
@@ -5246,7 +5249,7 @@
     "preview": "browser/previews/de/MUSIK/SAMBA.ogg",
     "source": "art/music-samba.flac",
     "file": "pack/MUSIK/SAMBA.MID",
-    "sha256": "7520a769a375a1e6c42e6851c3667169e6aed8fda1fdcb09eb10533f29ec45ff"
+    "sha256": "0913dbbce92a576f32b75d8e0c81ca5369de8bd2d34fbc79d77493ddd91ca731"
   },
   {
     "path": "MUSIK/UKANCHI.MID",
@@ -5257,7 +5260,7 @@
     "preview": "browser/previews/de/MUSIK/UKANCHI.ogg",
     "source": "art/music-ukanchi.flac",
     "file": "pack/MUSIK/UKANCHI.MID",
-    "sha256": "02291a175095d9638ada22f2f0191e8b07b5ff3f179a86ceb1343f5c2a5e21fa"
+    "sha256": "4f4a1891b8e754ef89388e22ae14970ce8051879bedc348a76b57affbc226b83"
   },
   {
     "path": "SOUND/ABRIS18B.WAV",

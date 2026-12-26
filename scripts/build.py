@@ -913,7 +913,8 @@ def build(entry: Entry, soundfont: Path | None = None) -> dict[str, object]:
             elif terrain:
                 row["source"] = f"art/{TERRAIN_MASTER}"
                 row["detailSource"] = "art/terrain-materials.webp"
-                row["renderSheets"] = {"Grass": "art/grass.webp", "Beach and basalt": "art/coast.webp"}
+                row["renderSheets"] = {"Grass": "art/grass.webp", "Beach grass": "art/grass-fringe.webp",
+                                       "Beach": "art/coast.webp"}
                 row["method"] = "8× terrain, road and river artwork with native slope masks"
             elif name == "gfxpalm2":
                 row["source"] = "art/palm-grove.webp"

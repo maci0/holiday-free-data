@@ -12,7 +12,7 @@ from build import MAP_ATLASES_2X, speech_audio
 from english import SPEECH_ALIASES
 
 ROOT = Path(__file__).resolve().parents[1]
-HD_EXECUTABLES = ("HOLIDAYHD.EXE", "HOLIDAY32HD.EXE")
+HD_EXECUTABLE = "HOLIDAYPLUS.EXE"
 CHALLENGES = [
     "Landzunge", "Bilde bis Ende 2015 eine einzige Landfläche mit mind. 42 Feldern.",
     "Dünencamp", "Beherberge zur Januarbilanz 2011 mindestens 5.000 Zeltgäste.",
@@ -108,7 +108,7 @@ def install(game: Path, executable: str, *, rgb: bool) -> None:
 if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("game", type=Path)
-    parser.add_argument("executable", nargs="?", default="HOLIDAYHD.EXE", choices=HD_EXECUTABLES)
+    parser.add_argument("executable", nargs="?", default=HD_EXECUTABLE, choices=(HD_EXECUTABLE,))
     parser.add_argument("profile", nargs="?", default="rgb", choices=("free", "rgb"))
     args = parser.parse_args()
     install(args.game, args.executable, rgb=args.profile == "rgb")

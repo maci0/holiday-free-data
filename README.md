@@ -1,10 +1,14 @@
 # Holiday Free Data
 
-Replacement asset drafts for the German and English editions of [Holiday Island](https://github.com/maci0/holidaydecomp). The pack uses new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
+[![Holiday Island in large letters, each filled with a painting from the pack](browser/shop/card.jpg)](https://maci0.github.io/holiday-free-data/browser/)
+
+A free set of art and sound for [Holiday Island](https://github.com/maci0/holidaydecomp), the 1996 resort game. These replacement asset drafts cover the German and English editions with new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
+
+**[Browse the set](https://maci0.github.io/holiday-free-data/browser/)** to see the paintings and buildings and hear the music in the [jukebox](https://maci0.github.io/holiday-free-data/browser/#jukebox), or **[play the game](https://github.com/maci0/holidaydecomp/releases/latest)**: the launcher for Windows and Linux can download this pack and install the game with it.
 
 See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
-[Browse the assets](https://maci0.github.io/holiday-free-data/browser/) · [Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Explore the Statue of Liberty](https://maci0.github.io/holiday-free-data/browser/?landmark=35) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
+[Watch the 29 films](https://maci0.github.io/holiday-free-data/browser/?films) · [Explore the Statue of Liberty](https://maci0.github.io/holiday-free-data/browser/?landmark=35) · [Explore the resort in 4K](screenshots/hd-resort-4k-en.webp)
 
 ## In-game screenshots
 
@@ -130,7 +134,7 @@ The map uses seven of the ten [coconut palm renders](art/palm-renders.webp), eac
 
 The [8192 × 4096 grass render](art/grass.webp) supplies 180,000 folded blades in 30,000 clumps, clover and seed heads to the map, airfield verges and construction preview. Front-left lighting fades toward gentle slope edges and keeps steep hills in relief. The [8192 × 2048 coast sheet](art/coast.webp) pairs wind-rippled sand and ribbed shells with fractured volcanic rock and rounded stones.
 
-The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs 141 ground frames, 34 road sprites and 40 river sprites with [8× artwork](art/terrain-tiles.webp). Height controls the transition from grass to sand, wet beach and broken surf. The 15 road shapes have sand and grass shoulders, with four more sprites for mixed slopes. Riverbanks have rocks and reeds, and four river mouths widen into the sea.
+The [terrain gallery](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) pairs 141 ground frames, 34 road sprites and 40 river sprites with [8× artwork](art/terrain-tiles.webp). Grass thins to single tufts toward the beach, using [16 growth stages](art/grass-fringe.webp) of the same blades. Height sets how dense the turf is and where wet sand, foam and shallow water meet. The turf ends in plain sand or closed grass at the level edges of each tile, so neighbors join without a seam. The 15 road shapes have sand and grass shoulders, with four more sprites for mixed slopes. Riverbanks have rocks and reeds, and four river mouths widen into the sea.
 
 Update all three `GFXGROU*.BMP` files together with `GFXPOS.DAT`, `GROUNPOS.DAT` and `STRASPOS.DAT`. The atlases keep their original dimensions by sharing identical slope masks. Older tables point to different rectangles.
 
@@ -152,7 +156,7 @@ Choose an **Illustration** and select **Play animation** in the [auction](https:
 
 All 12 reports and 15 endings use Blender animation throughout. Select **Compare motion** to play the game preview beside its silent 1152 × 864 master. Seek or switch banks to compare the same moment. Turn it off for the 2304 × 1728 still. Film links preserve the time, bank and language. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) preserves 13 earlier shots, including the coral garden and the windsurfer.
 
-[![Opening film and Blender still side by side, with a row of scene thumbnails](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12)
+[![The film window of the site: five scenes of the English opening above the game film and the Blender still of the eclipse](screenshots/films-browser.webp)](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12)
 
 The [Pages build](scripts/build_pages.py) serves previews on the site and links native AVIs and selected large bitmaps, audio masters and artwork to the same Git commit. A local checkout serves every file directly. To test the deployment bundle, run `python3 scripts/build_pages.py .scratch/site-preview` with a new output directory.
 
@@ -211,32 +215,27 @@ Windows audio stream. It accepts the pack's 11,025 Hz and 22,050 Hz effects.
 News speech, MIDI and movies use the game’s existing playback paths. Watch the [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) or hear [Market Steps](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID) from the [ten scores](SOUND-REVIEW.md#music). Each score has a [sleeve](SOUND-REVIEW.md#sleeves).
 The [sound review](SOUND-REVIEW.md) covers all 39 effects and both game rates. Compare the [bicycle bell](https://maci0.github.io/holiday-free-data/browser/?asset=CHIKLI8B.WAV) or [disco](https://maci0.github.io/holiday-free-data/browser/?asset=DISCO.WAV) with its lossless master.
 
-### Bilingual HD preview
+### Bilingual Plus edition
 
-Use the [shared source tree](https://github.com/maci0/holidaydecomp#choose-a-version). Both HD and Win32 builds compare the two retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
+Use the [shared source tree](https://github.com/maci0/holidaydecomp#choose-a-version). The Win32 build compares the two retail executables against local originals before compiling. The [pre-HD source](https://github.com/maci0/holidaydecomp/tree/pre-hd) and [asset pack](https://github.com/maci0/holiday-free-data/tree/pre-hd) remain tagged.
 
-```sh
-../holidaydecomp/build.sh hd
-./install.sh hd ../holidaydecomp/dist/HOLIDAYHD.EXE ./game-hd
-./install.sh hd ../holidaydecomp/dist/HOLIDAYHD.EXE ./game-hd-indexed free
-```
-
-For experimental Win32, set `DELPHI32` to the local Delphi 6 SDK root with `BIN/DCC32.EXE` and `LIB/Obj`. Install Wine and `i686-w64-mingw32-windres`. The installer builds the matching 32-bit `WAVEMIX.DLL`.
+Set `DELPHI32` to the local Delphi 6 SDK root with `BIN/DCC32.EXE` and `LIB/Obj`. Install Wine and `i686-w64-mingw32-windres`. The installer builds the matching 32-bit `WAVEMIX.DLL`.
 
 ```sh
 ../holidaydecomp/build.sh win32
-./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ./game-32-hd
+./install.sh plus ../holidaydecomp/dist/HOLIDAYPLUS.EXE ./game-plus
+./install.sh plus ../holidaydecomp/dist/HOLIDAYPLUS.EXE ./game-plus-indexed free
 ```
 
-The bilingual installers need Python 3 and Pillow. Win16 HD and Win32 HD also need FFmpeg. Both default to `rgb`, which installs 24-bit BMPs in `GRAFIK` and double-size map sheets in `GRAFIK2`. Add `free` as the last argument to keep indexed graphics. HD converts news recordings in both languages to 24 kHz, 16-bit mono. Effects use 8-bit PCM.
+The installer needs Python 3, Pillow and FFmpeg. It defaults to `rgb`, which installs 24-bit BMPs in `GRAFIK` and double-size map sheets in `GRAFIK2`. Add `free` as the last argument to keep indexed graphics. HD converts news recordings in both languages to 24 kHz, 16-bit mono. Effects use 8-bit PCM.
 
-With a current HD build, choose **Free · HD** and **Map scale → 2×** in the launcher or pass `/mapscale=2`. The default `/mapscale=1` shows a wider area. Set `/scale=2` separately for larger controls. Missing double-size sheets fall back to enlarged 1× artwork. Keep both graphics folders and the placement tables from the same release.
+With a current Plus build, choose **Free · HD** and **Map scale → 2×** in the launcher or pass `/mapscale=2`. The default `/mapscale=1` shows a wider area. Set `/scale=2` separately for larger controls. Missing double-size sheets fall back to enlarged 1× artwork. Keep both graphics folders and the placement tables from the same release.
 
 Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
 
 ### LAN multiplayer
 
-`HOLIDAY32HD.EXE` also plays LAN games. Install `hd32` on both computers of a trusted local network. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
+`HOLIDAYPLUS.EXE` also plays LAN games. Install `plus` on both computers of a trusted local network. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
 
 ### Local original text
 
@@ -245,7 +244,7 @@ Set `HOLIDAY_TEXT_DE` or `HOLIDAY_TEXT_EN` to the corresponding local game root 
 ```sh
 export HOLIDAY_TEXT_DE=/path/to/german-disc
 export HOLIDAY_TEXT_EN=/path/to/english-disc
-./install.sh hd32 ../holidaydecomp/dist/HOLIDAY32HD.EXE ../game-32-local
+./install.sh plus ../holidaydecomp/dist/HOLIDAYPLUS.EXE ../game-plus-local
 ```
 
 The importer restores compatible player and building names, labels and messages. The free news captions, challenge names and objectives, music titles and gameplay data stay paired with the free assets. Labels that exceed a checked width or use an unavailable bitmap glyph keep the free wording. Missing or malformed required tables stop the install. Keep the imported text in your local installation and out of redistributed packs.
@@ -254,7 +253,7 @@ The importer restores compatible player and building names, labels and messages.
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
+After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. The [jukebox](SOUND-REVIEW.md#jukebox) needs new ones too, from [`scripts/jukebox.py`](scripts/jukebox.py). `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
 
 The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots from the [shot list](scripts/cinema_shots.py) of 43 game takes and 13 tour takes. It needs Blender 5.3 with Cycles, and Pillow in both the system’s and Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer. The [film guide](FILMS.md) covers the scenes, test frames, checks and measured render times.
 
@@ -269,6 +268,7 @@ To regenerate the island animations, transport, icons, buildings, terrain, contr
 ```sh
 blender -b --factory-startup --python-exit-code 1 --python scripts/garden_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/grass_render.py
+blender -b --factory-startup --python-exit-code 1 --python scripts/fringe_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/coast_render.py
 python3 scripts/auction_props.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/landmark_render.py
@@ -314,4 +314,4 @@ The build uses five edited mono FLAC masters in `art/`. Each clip is trimmed, fi
 
 ## License
 
-New content and repository code are dedicated under [CC0 1.0 Universal](LICENSE). The game's name identifies the compatibility target.
+New content and repository code are dedicated under [CC0 1.0 Universal](LICENSE). The jukebox recordings on the [`jukebox` branch](https://github.com/maci0/holiday-free-data/tree/jukebox#instruments) are not, because their instruments belong to the makers of the soundfonts. The game's name identifies the compatibility target.

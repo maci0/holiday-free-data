@@ -6,6 +6,7 @@ from array import array
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+import re
 import struct
 import subprocess
 from pathlib import Path
@@ -105,7 +106,7 @@ MUSIC_SECONDS = {
 def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
     blender_sheets = {
         "airfield-terminals", "airfield-towers", "airport-terminals", "bridges", "coast", "control-materials",
-        "dining-facilities", "dune-campsite", "fleet-renders", "grass", "island-activities",
+        "dining-facilities", "dune-campsite", "fleet-renders", "grass", "grass-fringe", "island-activities",
         "island-services", "landmark-renders", "landscape-features", "leisure-facilities",
         "marquetry", "medals", "menu-renders", "palm-renders", "port-renders", "resort-buildings",
         "resort-renders", "scroll-rail", "shop-facilities", "sports-facilities", "surf-rental",
@@ -145,7 +146,7 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
         if Path(row["path"]).stem in TERRAIN_ATLASES:
             assert row["source"] == f"art/{TERRAIN_MASTER}"
             assert row["detailSource"] == "art/terrain-materials.webp"
-            assert set(sheets) == {"art/grass.webp", "art/coast.webp"}
+            assert set(sheets) == {"art/grass.webp", "art/grass-fringe.webp", "art/coast.webp"}
     assert len(incident_masters) == len(INCIDENT_PANELS), "Incident masters must be distinct"
     missing = {f"art/{name}.webp" for name in blender_sheets} - artwork
     assert not missing, f"Unlinked Blender sheets: {', '.join(sorted(missing))}"
@@ -215,8 +216,19 @@ def check_terrain_master() -> None:
             assert center.tobytes() == expected.tobytes(), terrain
 
 
+def level_edges(slope: int, raised: bool) -> tuple[int, ...]:
+    """Return the edges that lie level at the bottom or top of a one-step slope."""
+    left, right, bottom = SLOPE_CORNERS[slope]
+    drops = (0, left - 16, bottom - 32, right - 16)
+    if max(drops) - min(drops) != 9:
+        return ()
+    level = min(drops) if raised else max(drops)
+    top, west, south, east = (drop == level for drop in drops)
+    return tuple(i for i, joined in enumerate((west and south, south and east, top and east, west and top)) if joined)
+
+
 def check_terrain_joins(atlas: Image.Image, road_banks: list[list[list[int]]], rivers: list[list[int]],
-                        water: list[list[int]], *, scale: int = 1) -> None:
+                        water: list[list[int]], land: tuple[list[list[int]], ...], *, scale: int = 1) -> None:
     rgb = atlas.convert("RGB")
 
     # Traffic uses both lanes on the flat approaches. Measure clear asphalt between dashes.
@@ -284,6 +296,38 @@ def check_terrain_joins(atlas: Image.Image, road_banks: list[list[list[int]]], r
                 assert actual_rise == rise, (rect, direction)
                 assert all(abs(a - b) <= tolerance for actual_rgb, expected_rgb in zip(actual, expected, strict=True)
                            for a, b in zip(actual_rgb, expected_rgb, strict=True)), (rect, direction)
+
+    # The turf thins out inside a transition tile. Its level edges match the same slope in plain sand or grass.
+    *plain, transition = land
+    for raised, bank in enumerate(plain):
+        for slope, (rect, expected_rect) in enumerate(zip(transition, bank, strict=True)):
+            for direction in level_edges(slope, bool(raised)):
+                _, actual = edge_pixels(rect, slope, direction, range(1, 31))
+                _, expected = edge_pixels(expected_rect, slope, direction, range(1, 31))
+                assert all(abs(a - b) <= 8 for actual_rgb, expected_rgb in zip(actual, expected, strict=True)
+                           for a, b in zip(actual_rgb, expected_rgb, strict=True)), (rect, direction)
+
+
+def check_shoreline(atlas: Image.Image, water: list[list[int]], *, scale: int = 1) -> None:
+    """Follow the waterline down the two tiles that alternate along a vertical coast."""
+    rgb = atlas.convert("RGB")
+    for land_side, tiles in ((0, ((13, 0), (5, 32))), (1, ((15, 32), (7, 0)))):
+        shore = []
+        for slope, offset in tiles:
+            height, x, y, width, mx, my = water[slope]
+            for row in range(8 * scale, (height - 8) * scale):
+                columns = [column for column in range(width * scale)
+                           if rgb.getpixel((mx * scale + column, my * scale + row)) == (0, 0, 0)]
+                dry = []
+                for column in columns:
+                    pixel = rgb.getpixel((x * scale + column, y * scale + row))
+                    assert isinstance(pixel, tuple)
+                    if pixel[0] > pixel[2] + 24:
+                        dry.append(column)
+                if dry and len(dry) < len(columns):
+                    shore.append((min(dry) if land_side else max(dry)) / scale + offset)
+        assert len(shore) > 16 * scale, (land_side, len(shore))
+        assert max(shore) - min(shore) <= 8, (land_side, "sawtooth waterline", min(shore), max(shore))
 
 
 def check_ground_colors(atlas: Image.Image, ground: list[list[int]], positions: list[list[int]], path: Path) -> None:
@@ -591,7 +635,7 @@ def check_midi_tracks(path: Path, raw: bytes) -> None:
     assert raw[:4] == b"MThd" and int.from_bytes(raw[4:8], "big") == 6, path
     kind, count = int.from_bytes(raw[8:10], "big"), int.from_bytes(raw[10:12], "big")
     assert kind == 1 and count > 1, path
-    position, ends, ticks, tempos = 14, set(), set(), {}
+    position, ends, tempos, last = 14, set(), [], 0
     for _ in range(count):
         assert raw[position:position + 4] == b"MTrk", path
         stop = position + 8 + int.from_bytes(raw[position + 4:position + 8], "big")
@@ -611,16 +655,16 @@ def check_midi_tracks(path: Path, raw: bytes) -> None:
         while position < stop:
             assert not closed, path
             tick += number()
-            ticks.add(tick)
             status = raw[position]
             assert status >= 128, (path, "running status")
             if status == 255:
                 meta = raw[position + 1]
                 closed = meta == 0x2f
+                last = max(last, 0 if closed else tick)
                 position += 2
                 length = number()
                 if meta == 0x51:
-                    tempos[tick] = int.from_bytes(raw[position:position + length], "big")
+                    tempos.append((tick, int.from_bytes(raw[position:position + length], "big")))
                 position += length
                 continue
             size = 1 if status >> 4 in {0xc, 0xd} else 2
@@ -636,13 +680,10 @@ def check_midi_tracks(path: Path, raw: bytes) -> None:
         ends.add(tick)
     assert position == len(raw) and len(ends) == 1, path
 
-    # Wine's sequencer cuts every step between events to whole milliseconds, which rushes files with fine ticks.
-    division, last, tempo, written, played = int.from_bytes(raw[12:14], "big"), 0, 500_000, 0.0, 0
-    for tick in sorted(ticks):
-        written += (tick - last) * tempo / division / 1000
-        played += (tick - last) * (tempo // 1000) // division
-        last, tempo = tick, tempos.get(tick, tempo)
-    assert written - played < written * .005, (path, "rushes in Wine", written, played)
+    # The game starts the credits, and repeats them, when the player's position equals the length.
+    # Wine counts position in whole milliseconds per step up to the last event, and length from the tempo.
+    assert tempos == [(0, int.from_bytes(raw[12:14], "big") * 1000)], (path, "needs one tempo with ticks of a millisecond", tempos[:3])
+    assert ends == {last}, (path, "silence after the last event", last, ends)
 
 
 def check_music_audio(master: Path, preview: Path, seconds: float) -> None:
@@ -910,6 +951,20 @@ def check_sleeves() -> None:
             assert image.size == (1200, 1200), path
 
 
+def check_jukebox() -> None:
+    """Require the soundfonts of the browser's list, each with recordings of the current scores."""
+    book = json.loads((ROOT / "browser/shop/jukebox.json").read_text())
+    shelves = (ROOT / "browser/shelves.js").read_text().partition("export const sounds = [")[2].partition("];")[0]
+    assert list(book["sizes"]) == re.findall(r'id: "([^"]+)"', shelves)
+    assert len(book["scores"]) == len(SCORES)
+    for path in sorted((ROOT / "pack/MUSIK").glob("*.MID")):
+        name = path.stem.lower().rstrip("'")
+        row = book["scores"][name]
+        assert row["midi"] == hashlib.sha256(path.read_bytes()).hexdigest(), (path, "the jukebox plays another score")
+        for sound, sizes in book["sizes"].items():
+            assert len(sizes[name]) == math.ceil(row["seconds"] / book["step"]), (sound, name)
+
+
 def main() -> None:
     rows = json.loads((ROOT / "catalog.json").read_text())
     german = json.loads((ROOT / "inventory.json").read_text())
@@ -923,6 +978,7 @@ def main() -> None:
     check_building_news(rows)
     check_splash_title()
     check_sleeves()
+    check_jukebox()
     for name, limit in (
         ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),
         ("island-lodgings", 32), ("island-enterprises", 32),
@@ -1971,7 +2027,7 @@ def check_render_tables(directory: Path) -> None:
         assert footprints[turn][3:5] == [height,width] or turn == kind
         assert sheet in {1,2,4,9}
 
-    for terrain in (0, 1, 3):
+    for terrain in (0, 1):
         tile = land_tile(ROOT / "art", terrain)
         assert tile.tobytes() == ImageChops.offset(tile, 32, 16).tobytes()
 
@@ -1989,6 +2045,9 @@ def check_render_tables(directory: Path) -> None:
         assert (road_banks[2][index] == road_banks[0][index]) == (slope == 16), (directory, index)
     river_positions = table("FLUSSPOS", 40, 30)
     flat_water = [group_positions[ground[terrain * SLOPES + 16][1]] for terrain in WATER]
+    land = tuple([group_positions[first] for _, first in ground[terrain * SLOPES:(terrain + 1) * SLOPES]]
+                 for terrain in (0, 1, 3))
+    shores = [group_positions[first] for _, first in ground[2 * SLOPES:3 * SLOPES]]
     heights = (41, 23, 23, 41, 41, 32, 23, 32, 50, 32, 14, 32, 41, 32, 23, 32, 32, 32, 32)
     ground_slopes = [slope for _, slope, count, _ in groups for _ in range(count)]
     assert [row[0] for row in group_positions] == [heights[slope] for slope in ground_slopes], directory
@@ -2009,11 +2068,13 @@ def check_render_tables(directory: Path) -> None:
         hd_path = ROOT / "hd/GRAFIK" / f"{atlas_name}.png"
         hd2_path = ROOT / "hd2/GRAFIK" / f"{atlas_name}.png"
         with Image.open(hd2_path) as hd2_atlas:
-            check_terrain_joins(hd2_atlas, road_banks, river_positions, flat_water, scale=2)
+            check_terrain_joins(hd2_atlas, road_banks, river_positions, flat_water, land, scale=2)
+            check_shoreline(hd2_atlas, shores, scale=2)
         with Image.open(native_path) as image, Image.open(hd_path) as hd_atlas:
             assert image.mode == "P" and hd_atlas.mode == "RGB" and image.size == hd_atlas.size, native_path
             for atlas, path in ((image, native_path), (hd_atlas, hd_path)):
-                check_terrain_joins(atlas, road_banks, river_positions, flat_water)
+                check_terrain_joins(atlas, road_banks, river_positions, flat_water, land)
+                check_shoreline(atlas, shores)
                 check_ground_colors(atlas, ground, group_positions, path)
             for positions, route_slopes, _ in routes:
                 for (height, _, _, width, mx, my), slope in zip(positions, route_slopes, strict=True):

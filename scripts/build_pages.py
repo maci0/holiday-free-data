@@ -19,7 +19,7 @@ SITE_DIRS = {"art", "browser", "english-overlay", "hd", "hd2", "pack", "screensh
 NATIVE_DIRS = {"english-overlay", "pack"}
 # Materials of the film scenes, which only Blender reads.
 SCENE_DIR = Path("art/film-assets")
-APP = Path("browser/app.js")
+APP = Path("browser/site.js")
 REMOTE_DECLARATION = "const remoteAssets = {};"
 HTML_LINK = re.compile(r"""(?P<attr>\b(?:href|src)=)(?P<quote>["'])(?P<url>.*?)(?P=quote)""")
 
@@ -33,7 +33,8 @@ def tracked_files() -> dict[Path, int]:
         metadata, name = record.split(b"\t", 1)
         path = Path(os.fsdecode(name))
         if path.as_posix() not in SITE_FILES and (
-            path.parts[0] not in SITE_DIRS or any(part.startswith(".") for part in path.parts) or path.is_relative_to(SCENE_DIR)
+            path.parts[0] not in SITE_DIRS or path.suffix == ".py" or any(part.startswith(".") for part in path.parts)
+            or path.is_relative_to(SCENE_DIR)
         ):
             continue
         source = ROOT / path
