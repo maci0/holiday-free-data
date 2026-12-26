@@ -48,13 +48,24 @@ Win32 HD build `b6ed712d` read past the class table for a class 10 ferry pier. T
 
 ## Film scenes waiting for their final render
 
-The scenes behind all 43 game takes have been rebuilt in this branch with modelled people, animals, buildings, water and sky. The [motion masters](art/cinema/), AVIs and catalog still hold the earlier films, so `python3 scripts/build.py` does not show the new scenes yet, and the frame counts for `TUSCHEL`, `ABLUXUS` and `OEL` in [Film timing](COMPARISON.md#film-timing) describe the next render.
+The scenes behind all 43 game takes have been rebuilt in this branch with modelled people, animals, buildings, water and sky. Rendering paused on 26 December 2026 with 23 takes finished. The [motion masters](art/cinema/), AVIs and catalog still hold the earlier films, so `python3 scripts/build.py` does not show the new scenes yet, and the frame counts for `TUSCHEL`, `ABLUXUS` and `OEL` in [Film timing](COMPARISON.md#film-timing) describe the next render.
 
-- **Checked:** five full-size frames of each of the 43 takes were reviewed for motion, noise, time and memory. The [film guide](FILMS.md#takes) lists the measurements.
-- **Rendering:** the solar takes use Open Shading Language and need the official Blender 5.3 build on the CPU. All takes together hold 10,721 frames.
+- **Checked:** the figures in all 33 takes with people pass the [jump check](scripts/check_cinema_jumps.py), and five full-size frames of each of the 43 takes were reviewed for motion, noise, time and memory. The [film guide](FILMS.md#takes) lists the measurements.
+- **Finished:** `abchalle`, `abende`, `abfries`, `abgeld`, `abhurry`, `abluxus`, `abprwund`, `abrente`, `afterglow`, `corona`, `eclipse`, `headland`, `horizon`, `lookout`, `miss`, `oel`, `piranhas`, `seabird`, `solar`, `solar_title`, `starlight`, `sunset` and `tuschel`. Contact sheets and brightness of each whole take were reviewed. The frames and new masters are kept outside Git.
+- **Partly rendered:** `ableute` (323 of 400 frames), `abking` (237 of 350), `abpleite` (232 of 350) and `aboeko` (149 of 316).
+- **Not started:** `abbbonly`, `abcamper`, `absurfer`, `approach`, `arrival_title`, `bank`, `beach`, `haitauch`, `pilot`, `pleite`, `ratten`, `saufbier`, `spreng`, `stink`, `surfwm` and `tennis`. With the four partial takes, 4,082 frames remain, about 278 hours on one four-core machine.
+- **Rendering:** the solar takes use Open Shading Language and need the official Blender 5.3 build on the CPU. Finish a partial take from the scene code it was started with. Review each finished take from start to end: the faults in `piranhas` and `abrente` showed only there.
 - **Tour shots that do not load:** `ferry`, `grass_strip`, `flyby` and `airstrip_title` stop on the materials `marine-thread` and `graphite`. The published main branch has the same fault. Their existing films are unaffected.
-- **After rendering:** remove the flat `title_card` from `movie()` in [build.py](scripts/build.py), since the title takes now carry their own lettering. Do not run [film_grade.py](scripts/film_grade.py) on the new masters. Rebuild the pack, make room in the size-limited site, and play the films in the original game.
-- **Licences:** sources are listed in the `SOURCES.md` beside each folder in [art/film-assets](art/film-assets/). Confirm the Earthdata CC0 statement for the satellite picture by hand.
+
+After rendering:
+
+1. Choose one compression setting for all new masters in [render_cinema.py](scripts/render_cinema.py). At CRF 15 the first 23 are about 1.5 times as large as the films they replace, too much for the size-limited site. On 60-frame samples CRF 21 saved 26 % and CRF 25 saved 40 %, at 42 dB PSNR or better.
+2. Replace the masters and previews. Do not run [film_grade.py](scripts/film_grade.py) on them. In the same commit remove the flat `title_card` from `movie()` in [build.py](scripts/build.py), since the title takes now carry their own lettering.
+3. Merge main. `tracked_files()` in [build_pages.py](scripts/build_pages.py) needs both exclusions, `.py` files and `art/film-assets`. Then rebuild the pack and run `browser/make_shop.py films` for the film pictures of the asset browser.
+4. Measure the site with `build_pages.py`, run the checks below, and play all films in the original game in both languages, including both openings to the end.
+5. Update this section, the [film guide](FILMS.md), the README paragraph on the checked-in masters and the frame counts in COMPARISON.md. Publish and check the live site.
+
+Confirm the Earthdata CC0 statement for the satellite picture by hand in a browser. Sources are listed in the `SOURCES.md` beside each folder in [art/film-assets](art/film-assets/).
 
 ## Verification before marking work complete
 
