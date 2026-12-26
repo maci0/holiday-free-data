@@ -65,7 +65,7 @@ After rendering:
 4. Measure the site with `build_pages.py`, run the checks below, and play all films in the original game in both languages, including both openings to the end.
 5. Update this section, the [film guide](FILMS.md), the README paragraph on the checked-in masters and the frame counts in COMPARISON.md. Publish and check the live site.
 
-Confirm the Earthdata CC0 statement for the satellite picture by hand in a browser. Sources are listed in the `SOURCES.md` beside each folder in [art/film-assets](art/film-assets/).
+Sources and licences are listed in the `SOURCES.md` beside each folder in [art/film-assets](art/film-assets/).
 
 ## Verification before marking work complete
 

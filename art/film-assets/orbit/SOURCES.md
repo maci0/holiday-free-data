@@ -12,7 +12,7 @@ gap between satellite passes south of 15 N and east of 65 W is filled with the m
 credit: "We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse
 Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS)."
 The policy page refuses automated requests, so its CC0 statement was read from a search extract on
-23 December 2026. Check it in a browser before release.
+23 December 2026. The project owner confirmed on 26 December 2026 that NASA Earth data is free to use.
 
 Licence text inside the files, checked 23 December 2026: the name and CFF tables of `Seshat.otf` say "No Rights
 Reserved.". `caribbean.jpg` was made here from the service's pictures and carries no embedded notice.
