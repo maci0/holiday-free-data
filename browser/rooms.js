@@ -1,7 +1,8 @@
-import { isCurrent, isPlaying, onTrack, playTrack } from "./player.js";
-import { effectGroups, filmFiles, filmNames, filmSubjects, fleet, landmarks, records, resortTour, scenes, sheets, swatches } from "./shelves.js";
+import { deck } from "./deck.js";
+import { isCurrent, isFailed, isPlaying, onTrack, playTrack } from "./player.js";
+import { effectGroups, filmFiles, filmNames, filmSubjects, fleet, landmarks, records, resortTour, scenes, sheets, sounds, swatches } from "./shelves.js";
 import stock from "./shop/stock.js";
-import { byId, choices, clock, create, icon, leave, loadSpeech, picture, reduced, url, visit } from "./site.js";
+import { byId, choices, clock, create, icon, leave, loadSpeech, picture, reduced, url, visit, whenNear } from "./site.js";
 import { openViewer } from "./viewer.js";
 
 const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
@@ -554,14 +555,20 @@ export function setupTour() {
 
 // ---------------------------------------------------------------- records
 
-export const recordTracks = records.map(({ file, title, style }) => ({
-  key: `music/${file}`,
-  title,
-  note: style,
-  src: url(`browser/previews/de/MUSIK/${file}.ogg`),
-  art: `browser/shop/sleeves/${file.toLowerCase().replace("'", "")}.webp`,
-  follow: true,
-}));
+export const recordTracks = records.map(({ file, title }) => {
+  const score = file.toLowerCase().replace("'", "");
+  return {
+    key: `music/${file}`,
+    title,
+    get note() {
+      return `${deck.sound.name}, ${deck.sound.year}`;
+    },
+    src: score,
+    deck: true,
+    art: `browser/shop/sleeves/${score}.webp`,
+    follow: true,
+  };
+});
 
 export function setupMusic() {
   const rail = byId("sleeves");
@@ -607,6 +614,74 @@ export function setupMusic() {
   };
   rail.addEventListener("scroll", ends, { passive: true });
   new ResizeObserver(ends).observe(rail);
+}
+
+export function setupJukebox() {
+  const box = byId("jukebox");
+  let shown = recordTracks[0];
+  let missing;
+  const label = byId("jukebox-label");
+  const title = byId("jukebox-now");
+  const status = byId("jukebox-status");
+  const word = create("span");
+  const toggle = byId("jukebox-play");
+  const press = (track) => {
+    missing = undefined;
+    playTrack(track, recordTracks);
+  };
+  toggle.onclick = () => press(shown);
+
+  const strips = recordTracks.map((track, number) => {
+    const button = create("button", { type: "button" }, create("span", { textContent: track.title }), create("time", { textContent: clock(records[number].seconds) }));
+    button.onclick = () => press(track);
+    byId("jukebox-records").append(create("li", {}, button));
+    return [track, button];
+  });
+
+  const keys = sounds.map((sound) => {
+    const button = create("button", { type: "button" }, create("time", { textContent: sound.year }), create("span", { textContent: sound.name }));
+    button.onclick = async () => {
+      missing = undefined;
+      try {
+        await deck.choose(sound);
+      } catch (error) {
+        missing = error.message;
+        draw();
+      }
+      if (!isPlaying(shown.key)) playTrack(shown, recordTracks);
+    };
+    byId("jukebox-sounds").append(create("li", {}, button));
+    return [sound, button];
+  });
+
+  const draw = () => {
+    shown = recordTracks.find(({ key }) => isCurrent(key)) || shown;
+    const playing = isPlaying(shown.key);
+    const { sound } = deck;
+    box.classList.toggle("turning", playing);
+    if (label.dataset.of !== shown.key) {
+      label.dataset.of = shown.key;
+      label.src = url(shown.art);
+    }
+    title.textContent = shown.title;
+    word.textContent = playing ? "Pause" : "Play";
+    toggle.replaceChildren(icon(playing ? "pause" : "play"), word);
+    if (isFailed(shown.key)) status.textContent = "This record did not load.";
+    else if (missing) status.textContent = `${missing} did not load, so ${sound.name} plays on.`;
+    else status.textContent = playing && deck.waiting ? `${sound.name} is loading` : `${sound.name}, ${sound.year}`;
+    for (const [track, button] of strips) {
+      button.setAttribute("aria-pressed", String(isPlaying(track.key)));
+      button.classList.toggle("on", track === shown);
+    }
+    for (const [other, button] of keys) {
+      button.setAttribute("aria-pressed", String(other === sound));
+      button.classList.toggle("coming", other === sound && playing && deck.waiting);
+    }
+    byId("jukebox-about").textContent = sound.about;
+  };
+  onTrack(draw);
+  draw();
+  whenNear(box, () => deck.prepare().catch(() => {}));
 }
 
 // ---------------------------------------------------------------- sound effects

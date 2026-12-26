@@ -1,6 +1,6 @@
 import { openAsset } from "./details.js";
 import { findFiles, setupFiles, setupFind } from "./files.js";
-import { openPostcard, openShot, setupBuildings, setupCounter, setupEffects, setupFilms, setupLandmarks, setupLetters, setupMusic, setupNews, setupPhotos, setupTour } from "./rooms.js";
+import { openPostcard, openShot, setupBuildings, setupCounter, setupEffects, setupFilms, setupJukebox, setupLandmarks, setupLetters, setupMusic, setupNews, setupPhotos, setupTour } from "./rooms.js";
 import { arrive, byId, closeDialogs, depart, plainClick, reduced, whenNear } from "./site.js";
 
 setupLetters();
@@ -9,6 +9,7 @@ const openBuilding = setupBuildings();
 const showFilm = setupFilms();
 const openTour = setupTour();
 setupMusic();
+setupJukebox();
 setupEffects();
 setupCounter();
 setupPhotos();

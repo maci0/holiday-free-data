@@ -90,6 +90,27 @@ export const records = [
   { file: "ENDELOOP", title: "Lamps Along the Pier", style: "Piano and steel drums in C", seconds: 183, note: "The title theme on steel drums and piano, then a curtain call of six other tunes from the set." },
 ];
 
+// The soundfonts of the jukebox. The year is roughly the time whose sound a font stands for, not its release.
+export const sounds = [
+  { id: "chiptune", year: 1985, name: "Chiptune", about: "The plain waves of an 8-bit console, from Chiptune Soundfont 4.0." },
+  { id: "piconica", year: 1985, name: "Piconica 8-bit", about: "The Android app Piconica as a soundfont, by William Borges dos Santos." },
+  { id: "opl2", year: 1987, name: "AdLib OPL2", about: "FM tones of the AdLib card, from the soundfont OPL-2 FM v2 FAT." },
+  { id: "sc-55", year: 1991, name: "Roland SC-55", about: "Samples of the Sound Canvas, a module many games of the time were scored for." },
+  { id: "opl3", year: 1992, name: "AdLib OPL3", about: "FM tones of the Yamaha YMF262, from OPL-3 FM 128M by Zandro Reveille." },
+  { id: "ultrasound", year: 1992, name: "Gravis Ultrasound", about: "The patches that came with the Gravis card, converted to a soundfont." },
+  { id: "mario-paint", year: 1992, name: "Mario Paint", about: "The composer’s icons in Nintendo’s Mario Paint, from the soundfont of Super Mario Paint." },
+  { id: "s-yxg50", year: 1997, name: "Yamaha S-YXG50", about: "Yamaha’s software synthesizer for Windows, as a soundfont." },
+  { id: "airfont", year: 1999, name: "Airfont 380", about: "Airfont 380 Final by Milton Paredes, MPJ Factory." },
+  { id: "jv-1010", year: 1999, name: "Roland JV-1010", about: "The General MIDI bank of the Roland module, sampled by Thomas K." },
+  { id: "fluidr3", year: 2000, name: "FluidR3", about: "Fluid R3 GM by Frank Wen, which also plays the pack’s own recordings." },
+  { id: "generaluser", year: 2000, name: "GeneralUser GS", about: "GeneralUser GS 2.0.3 by S. Christian Collins." },
+  { id: "windows", year: 2001, name: "Windows XP", about: "The Roland set of 1996 that Windows plays MIDI files with." },
+  { id: "windows-spessa", year: 2001, name: "Windows XP, SpessaSynth", about: "The same Roland set, converted by SpessaSynth instead." },
+  { id: "sgm", year: 2003, name: "SGM", about: "SGM V2.01 by David Shan." },
+  { id: "arachno", year: 2010, name: "Arachno", about: "Arachno SoundFont 1.0 by Maxime Abbey." },
+  { id: "timbres", year: 2021, name: "Timbres of Heaven", about: "Timbres of Heaven 4.00 by Don Allen." },
+];
+
 export const effectGroups = {
   "Building site": {
     HAMMER: "Hammer", SAEGE: "Hand saw", KREISSE: "Circular saw", PRESSL: "Jackhammer", KRANKU: "Crane winch",

@@ -4,7 +4,7 @@
 
 A free set of art and sound for [Holiday Island](https://github.com/maci0/holidaydecomp), the 1996 resort game. These replacement asset drafts cover the German and English editions with new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
 
-**[Browse the set](https://maci0.github.io/holiday-free-data/browser/)** to see the paintings and buildings and hear the music, or **[play the game](https://github.com/maci0/holidaydecomp/releases/latest)**: the launcher for Windows and Linux can download this pack and install the game with it.
+**[Browse the set](https://maci0.github.io/holiday-free-data/browser/)** to see the paintings and buildings and hear the music in the [jukebox](https://maci0.github.io/holiday-free-data/browser/#jukebox), or **[play the game](https://github.com/maci0/holidaydecomp/releases/latest)**: the launcher for Windows and Linux can download this pack and install the game with it.
 
 See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
@@ -253,7 +253,7 @@ The importer restores compatible player and building names, labels and messages.
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
+After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. The [jukebox](SOUND-REVIEW.md#jukebox) needs new ones too, from [`scripts/jukebox.py`](scripts/jukebox.py). `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
 
 The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots or all 56 (43 in the game and 13 in the tour) from the [shot list](scripts/cinema_shots.py). It needs Blender 5.3 with Cycles and Pillow available to Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer.
 
@@ -315,4 +315,4 @@ The build uses five edited mono FLAC masters in `art/`. Each clip is trimmed, fi
 
 ## License
 
-New content and repository code are dedicated under [CC0 1.0 Universal](LICENSE). The game's name identifies the compatibility target.
+New content and repository code are dedicated under [CC0 1.0 Universal](LICENSE). The jukebox recordings on the [`jukebox` branch](https://github.com/maci0/holiday-free-data/tree/jukebox#instruments) are not, because their instruments belong to the makers of the soundfonts. The game's name identifies the compatibility target.

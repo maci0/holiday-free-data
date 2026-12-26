@@ -102,6 +102,12 @@ The [browser](https://maci0.github.io/holiday-free-data/browser/?asset=CUBAN.MID
 
 The [checker](scripts/check.py) compares each file with its score, walks every track for unreleased or repeated notes, and requires the recording to come from the same file. The balance was set by measuring each part through FluidR3, GeneralUser GS and an SC-55 soundfont. A comparison of every line with the ten references found no shared run longer than five intervals with the same rhythm, and those were scale steps and broken chords. The German, English and HD Win16 builds and the Win32 build play all ten under Wine 8. The start screen, the options screen and both endings opened their scores, the credits followed the win and the bankruptcy and started again at their end, and the playlist moved on by itself after Cast Off. In Wine 11 the player stops exactly at the length of every file. Windows itself was not tested. An earlier, busier version was heard and found too hectic, with too much slap bass. These arrangements replace it and have not been heard by a person yet.
 
+### Jukebox
+
+The [jukebox](https://maci0.github.io/holiday-free-data/browser/#jukebox) plays each score with 17 soundfonts, from FM chips and 8-bit waves to large sample sets, and changes the soundfont during a score without a gap or a jump. The [recorder](scripts/jukebox.py) plays the same MIDI file through every soundfont, levels each soundfont as one album, and then gives a score the same loudness in all of them. The 170 recordings are Ogg Opus at about 100 kbps and take 568 MB. They stream from the [`jukebox` branch](https://github.com/maci0/holiday-free-data/tree/jukebox), which credits the instruments, so a local copy of the site needs a connection to play them. No soundfont is distributed.
+
+A recording is cut into parts of five seconds that overlap. The [player](browser/deck.js) schedules them 20 seconds ahead, keeps the old sound until the new one has arrived, and fades between the two at the same sample. In Chromium and Firefox, the output captured while a score changed between three soundfonts matched the chosen recording at one fixed offset, with no gap, also when every download took 1.5 seconds. Safari was not tested. The checker requires recordings of the current scores.
+
 ### Sleeves
 
 [![The ten sleeves joined into one panorama of the island](art/sleeves.webp)](art/sleeves.webp)

@@ -1,14 +1,18 @@
+import { deck } from "./deck.js";
 import { byId, clock, create, icon, picture } from "./site.js";
 
 // One player for the whole page. A film, a clip or a dialog that starts pauses it, and it pauses them.
-const audio = new Audio();
-audio.preload = "metadata";
+// Most sounds are files for one audio element. The scores play on the deck of the jukebox.
+const element = new Audio();
+element.preload = "metadata";
+let audio = element;
 const listeners = new Set();
 let current;
 let queue = [];
 let failed = false;
 
 export const isCurrent = (key) => current?.key === key;
+export const isFailed = (key) => isCurrent(key) && failed;
 export const isPlaying = (key) => isCurrent(key) && !audio.paused;
 export function onTrack(update) {
   listeners.add(update);
@@ -29,6 +33,10 @@ export function stopTrack() {
 }
 
 function load(track) {
+  const next = track.deck ? deck : element;
+  if (next !== audio) audio.pause();
+  next.muted = audio.muted;
+  audio = next;
   current = track;
   failed = false;
   audio.src = track.src;
@@ -82,7 +90,7 @@ mute.onclick = () => {
 };
 close.onclick = () => {
   audio.pause();
-  audio.removeAttribute("src");
+  element.removeAttribute("src");
   current = undefined;
   draw();
 };
@@ -112,17 +120,22 @@ function progress() {
   time.textContent = length ? `${clock(audio.currentTime)} / ${clock(length)}` : "Loading…";
   if (current?.progress) current.progress(length ? audio.currentTime / length : 0);
 }
-for (const event of ["play", "pause", "loadedmetadata"]) audio.addEventListener(event, draw);
-for (const event of ["timeupdate", "loadedmetadata", "emptied", "seeked"]) audio.addEventListener(event, progress);
-audio.addEventListener("error", () => {
-  if (!current) return;
-  failed = true;
-  draw();
-});
-audio.addEventListener("ended", () => {
-  if (current?.follow && step(1)) load(step(1));
-  else draw();
-});
+for (const source of [element, deck]) {
+  for (const event of ["play", "pause", "loadedmetadata", "sound", "playing"]) source.addEventListener(event, draw);
+  for (const event of ["timeupdate", "loadedmetadata", "emptied", "seeked"]) source.addEventListener(event, progress);
+  source.addEventListener("error", () => {
+    if (!current || source !== audio) return;
+    failed = true;
+    draw();
+  });
+  source.addEventListener("ended", () => {
+    if (current?.follow && step(1)) load(step(1));
+    else draw();
+  });
+  source.addEventListener("play", () => {
+    for (const other of document.querySelectorAll("audio, video")) other.pause();
+  });
+}
 
 // Media events do not bubble, so listen on the way down. Silent partners of another player are marked.
 document.addEventListener(
@@ -136,6 +149,3 @@ document.addEventListener(
   },
   true,
 );
-audio.addEventListener("play", () => {
-  for (const other of document.querySelectorAll("audio, video")) other.pause();
-});

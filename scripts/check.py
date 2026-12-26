@@ -6,6 +6,7 @@ from array import array
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+import re
 import struct
 import subprocess
 from pathlib import Path
@@ -950,6 +951,20 @@ def check_sleeves() -> None:
             assert image.size == (1200, 1200), path
 
 
+def check_jukebox() -> None:
+    """Require the soundfonts of the browser's list, each with recordings of the current scores."""
+    book = json.loads((ROOT / "browser/shop/jukebox.json").read_text())
+    shelves = (ROOT / "browser/shelves.js").read_text().partition("export const sounds = [")[2].partition("];")[0]
+    assert list(book["sizes"]) == re.findall(r'id: "([^"]+)"', shelves)
+    assert len(book["scores"]) == len(SCORES)
+    for path in sorted((ROOT / "pack/MUSIK").glob("*.MID")):
+        name = path.stem.lower().rstrip("'")
+        row = book["scores"][name]
+        assert row["midi"] == hashlib.sha256(path.read_bytes()).hexdigest(), (path, "the jukebox plays another score")
+        for sound, sizes in book["sizes"].items():
+            assert len(sizes[name]) == math.ceil(row["seconds"] / book["step"]), (sound, name)
+
+
 def main() -> None:
     rows = json.loads((ROOT / "catalog.json").read_text())
     german = json.loads((ROOT / "inventory.json").read_text())
@@ -963,6 +978,7 @@ def main() -> None:
     check_building_news(rows)
     check_splash_title()
     check_sleeves()
+    check_jukebox()
     for name, limit in (
         ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),
         ("island-lodgings", 32), ("island-enterprises", 32),
