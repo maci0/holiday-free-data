@@ -258,7 +258,7 @@
     "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
-    "sha256": "a86146a0ccb218fbc893e45b3170215a654f6c619afaf8237d53654faee296a9"
+    "sha256": "71ddd1982d505c4cac969caa3e352fdb64f42ba02234ad4ab29a8f852f1a5b30"
   },
   {
     "path": "DATA/HAUSPREI.DAT",
@@ -2362,7 +2362,7 @@
     "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXHAUS9.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXHAUS9.png",
     "file": "pack/GRAFIK/GFXHAUS9.BMP",
-    "sha256": "2d50d29144f21b17f45c60b84540caca84ec8862f133db7fcbcad3019c69ddfa",
+    "sha256": "4efda05300f60eea664b443a5a8e07a5886fdea9910d9c7b88d1bb286f58e763",
     "truecolor2": "hd2/GRAFIK/GFXHAUS9.png"
   },
   {
@@ -2401,7 +2401,7 @@
     "comparisonPreview": "browser/previews/de/GRAFIK/GRANIM2.comparison.png",
     "preview": "browser/previews/de/GRAFIK/GRANIM2.png",
     "file": "pack/GRAFIK/GRANIM2.BMP",
-    "sha256": "26fa73cdd21c9db221c67ee2c29115623f05cfd793266f644328908569238f25",
+    "sha256": "b9c75deb7b2eaade1732135ae4fadc1ff879ec91febf3427bfe493633a0b56a2",
     "truecolor2": "hd2/GRAFIK/GRANIM2.png"
   },
   {
@@ -9301,7 +9301,7 @@
     "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
-    "sha256": "a86146a0ccb218fbc893e45b3170215a654f6c619afaf8237d53654faee296a9"
+    "sha256": "71ddd1982d505c4cac969caa3e352fdb64f42ba02234ad4ab29a8f852f1a5b30"
   },
   {
     "path": "DATA/HAUSPREI.DAT",

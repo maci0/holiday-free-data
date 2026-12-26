@@ -32,7 +32,7 @@ from film_timing import duration as film_duration, frame_rate as film_frame_rate
 from finance_menu import FINANCE_ART, FINANCE_SCALE, PRINTS, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
-from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, CRANE_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
+from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, CRANE_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics, venue_renders
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
 from building_art import BIKE_HIRE, BIKE_HIRE_HEIGHT, BIKE_HIRE_LIFT, BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_SLOTS, DUNE_CAMPSITE, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
 from building_art import (HOTEL_HEIGHT, HOTEL_TOP, HARBOR_TOP, LEISURE_STRIPS, LEISURE_TOP_EDGES, RIVER_BRIDGE_HEIGHT, RIVER_BRIDGE_Y,
@@ -70,7 +70,7 @@ from terrain_art import (
 from terrain_preview import MASTER_SCALE, TERRAIN_ATLASES, TERRAIN_MASTER, gallery_layout, terrain_preview
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE, appended_gallery
 from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES
-from venue_animation import BLANK_FRAMES, RENDER_SCALE, SHEETS as VENUE_SHEETS
+from venue_animation import BLANK_FRAMES, FRAME_SIZES, GROUPS, RENDER_SCALE, SHEETS as VENUE_SHEETS, SHOWS
 from utility_animation import SPORT_SEQUENCES, SPORT_SIZES
 
 # Saved slopes index corner heights before the renderer rotates them.
@@ -766,7 +766,9 @@ def check_animation_renders() -> None:
                     if frame in BLANK_FRAMES:
                         assert bounds is None, frame
                         continue
-                    assert bounds and min(bounds[:2]) > 0 and bounds[2] < tile.width and bounds[3] < tile.height, frame
+                    # A show is cut out of its building, so check_venue_shows() compares its edges with the building.
+                    assert bounds and (group.start in SHOWS or min(bounds[:2]) > 0 and bounds[2] < tile.width
+                                       and bounds[3] < tile.height), frame
                     poses.add(hashlib.sha256(tile.tobytes()).digest())
                 assert len(poses) == len(set(group) - set(BLANK_FRAMES)), group
     for name, w, h, counts, margin in (
@@ -814,6 +816,32 @@ def check_stripped_building(atlas: Image.Image, model: Image.Image, columns: int
         painted.paste(255, (x, y - lift * scale), opaque)
     survived = painted.point(lambda a: 255 if a == 255 else 0)
     assert survived.tobytes() == expected.tobytes(), (kind, scale)
+
+
+def check_venue_shows() -> None:
+    """The moving lights repaint part of a building, so the rest of each frame must match it."""
+    frames = venue_renders(ROOT / "art")
+    with Image.open(ROOT / "art/leisure-facilities.webp") as artwork:
+        venues = artwork.convert("RGBA")
+    for first, (kind, left, top) in SHOWS.items():
+        # The front tile starts 32 pixels right and 23 pixels below the corner of the footprint.
+        x, y = 2 * (left + 32), 2 * (top + 23 - LEISURE_TOP_EDGES[kind])
+        building = leisure_model(venues, kind, 2)
+        sequence = next(group for group in GROUPS if group.start == first)
+        repainted = []
+        for frame in sequence:
+            w, h = (2 * side for side in FRAME_SIZES[frame])
+            show = frames[frame].resize((w, h), Image.Resampling.LANCZOS)
+            under = building.crop((x, y, x + w, y + h))
+            edges = ImageChops.difference(*(
+                image.getchannel("A").point(lambda a: 255 if a >= 128 else 0) for image in (show, under)
+            )).histogram()[255] / (w * h)
+            assert edges <= .008, ("lights drift off the building", frame, edges)
+            red, green, blue = ImageChops.difference(show.convert("RGB"), under.convert("RGB")).split()
+            shift = ImageChops.lighter(ImageChops.lighter(red, green), blue)
+            repainted.append(sum(shift.histogram()[48:]) / (w * h))
+        # A frame drawn one map pixel off repaints over a third of the wheel, the sign and the dance floor.
+        assert min(repainted) <= .32, ("lights drift off the building", first, min(repainted))
 
 
 def check_bridge_approaches(alpha: Image.Image) -> None:
@@ -1094,6 +1122,7 @@ def main() -> None:
         ("menu-renders", 180),  # Dark recesses raise the baseline in the menu scenes.
     ):
         check_render_dark_patches(ROOT / "art" / f"{name}.webp", limit)
+    check_venue_shows()
     check_terrain_master()
     rgb_files = {ROOT / row["truecolor"] for row in rows if "truecolor" in row}
     assert rgb_files == set((ROOT / "hd").rglob("*.png")), "HD catalog mismatch"
@@ -2370,7 +2399,9 @@ def check_render_tables(directory: Path) -> None:
                     assert mask.getextrema() == ((255, 255),) * 3
                     assert image.crop((x,y,x+width,y+height)).convert("RGB").getbbox() is None
                     continue
-                assert {color for _,color in (mask.getcolors() or [])} == {(0,0,0),(255,255,255)}
+                colors = {color for _,color in (mask.getcolors() or [])}
+                # The casino sign lies wholly inside its building and has no transparent pixels.
+                assert colors == {(0,0,0),(255,255,255)} or 593 <= frame < 603 and colors == {(0,0,0)}, frame
     assert all(row[-1] in SHEETS for row in sprites)
     for sheet, artwork, sequences, sizes, gallery in (
         ("GRANIM2", "secondary-animations", SECONDARY_SEQUENCES, SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE),

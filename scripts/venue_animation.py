@@ -75,13 +75,20 @@ FRAME_SIZES = {
     for group, (w, h) in zip(GROUPS, SIZES + RESORT_SIZES, strict=True)
     for frame in group
 }
+# The game draws these sequences over a leisure venue. The first frame gives the building
+# and the pixel offset that the game adds to its front tile.
+SHOWS = {
+    364: (72, 33, 5),
+    502: (74, -16, -29),
+    583: (73, 2, -35),
+    593: (73, 16, -7),
+}
 
 
 # Five rows of pixels keep the counters open when a sign is only 16 pixels wide.
 LETTERS = {
     "A": ("010", "101", "111", "101", "101"),
     "B": ("110", "101", "110", "101", "110"),
-    "C": ("011", "100", "100", "100", "011"),
     "D": ("1110", "1001", "1001", "1001", "1110"),
     "E": ("111", "100", "110", "100", "111"),
     "G": ("0111", "1000", "1011", "1001", "0111"),
@@ -91,23 +98,18 @@ LETTERS = {
     "L": ("100", "100", "100", "100", "111"),
     "N": ("1001", "1101", "1011", "1001", "1001"),
     "O": ("111", "101", "101", "101", "111"),
-    "P": ("1110", "1001", "1110", "1000", "1000"),
     "R": ("1110", "1001", "1110", "1010", "1001"),
-    "S": ("111", "100", "111", "001", "111"),
     "T": ("111", "010", "010", "010", "010"),
     "Y": ("101", "101", "010", "010", "010"),
 }
 SIGNS = (
     (range(359, 364), "BAR", 3, (2, 3, 6, 22), "#ffba43"),
-    (range(364, 372), "PLAY", 4, (8, 4, 28, 10), "#ff4594"),
     (range(504, 514), "GRAND", 6, (5, 5, 34, 12), "#ff60a9"),
     (range(514, 522), "BAY", 3, (2, 3, 14, 8), "#b3edff"),
     (range(524, 533), "KING", 9, (3, 8, 20, 14), "#ffda57"),
     (range(543, 553), "HOTEL", 6, (3, 6, 27, 12), "#5bfff2"),
-    (range(593, 603), "CASINO", 4, (2, 4, 27, 9), "#ff6cac"),
 )
 SIGN_FRAMES = {frame: sign for sign in SIGNS for frame in sign[0]}
-DISCO_FRAMES = range(502, 504)
 
 
 def light_tubes(
@@ -131,14 +133,9 @@ def sign_text(ink: Image.Image, frame: int) -> None:
     from PIL import Image
 
     if frame not in SIGN_FRAMES:
-        if frame in DISCO_FRAMES:
-            ink.paste(sign_glow(ink, frame))
         return
     frames, text, y, box, color = SIGN_FRAMES[frame]
     phase = (frame - frames.start + .5) / len(frames)
-    if text == "PLAY" and frame >= 368:
-        color = "#63fff0"
-
     face = ink.crop(box)
     left, top, _, _ = box
     vertical = text == "BAR"
@@ -167,39 +164,28 @@ def sign_text(ink: Image.Image, frame: int) -> None:
 
 
 def sign_glow(tile: Image.Image, frame: int) -> Image.Image:
-    if frame not in SIGN_FRAMES and frame not in DISCO_FRAMES:
+    if frame not in SIGN_FRAMES:
         return tile
     from PIL import ImageChops
 
-    if frame in DISCO_FRAMES:
-        phase = .25 + (frame - DISCO_FRAMES.start) / len(DISCO_FRAMES)
-        color = "#ff4594" if frame == DISCO_FRAMES.stop - 1 else "#63fff0"
-        boxes = ((20, 24, 39, 38), (55, 24, 74, 38))
-        vertical = False
-    else:
-        frames, text, _, box, color = SIGN_FRAMES[frame]
-        phase = (frame - frames.start + .5) / len(frames)
-        if text == "PLAY" and frame >= 368:
-            color = "#63fff0"
-        boxes = (box,)
-        vertical = text == "BAR"
-
+    frames, text, _, box, color = SIGN_FRAMES[frame]
+    phase = (frame - frames.start + .5) / len(frames)
     scale = tile.width // FRAME_SIZES[frame][0]
     result = tile.convert("RGB")
-    for index, (left, top, right, bottom) in enumerate(boxes):
-        bounds = (left * scale, top * scale, right * scale, bottom * scale)
-        face = result.crop(bounds)
-        red, green, blue = face.split()
-        # Hue separation picks out the original letter faces and keeps the enamel dark.
-        if color in ("#63fff0", "#5bfff2", "#b3edff"):
-            contrast = ImageChops.subtract(blue, red)
-        elif color in ("#ffba43", "#ffda57"):
-            contrast = ImageChops.subtract(red, blue)
-        else:
-            contrast = ImageChops.subtract(red, green)
-        tubes = contrast.point(lambda a: max(0, min(255, (a - 36) * 4)))
-        light_tubes(face, tubes, phase + index / 2, color, scale, vertical=vertical)
-        result.paste(face, bounds)
+    left, top, right, bottom = box
+    bounds = (left * scale, top * scale, right * scale, bottom * scale)
+    face = result.crop(bounds)
+    red, green, blue = face.split()
+    # Hue separation picks out the original letter faces and keeps the enamel dark.
+    if color in ("#5bfff2", "#b3edff"):
+        contrast = ImageChops.subtract(blue, red)
+    elif color in ("#ffba43", "#ffda57"):
+        contrast = ImageChops.subtract(red, blue)
+    else:
+        contrast = ImageChops.subtract(red, green)
+    tubes = contrast.point(lambda a: max(0, min(255, (a - 36) * 4)))
+    light_tubes(face, tubes, phase, color, scale, vertical=text == "BAR")
+    result.paste(face, bounds)
     if tile.mode == "RGBA":
         result.putalpha(tile.getchannel("A"))
     return result

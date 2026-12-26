@@ -7,6 +7,21 @@ The [catalog](catalog.json) covers 1,190 replacement files. All remain drafts. T
 1. **Playback** — Check TV sizing and finance window stacking on Windows. Trigger the remaining reports and endings through ordinary play.
 2. **Win32** — Extend the two [accounting replays](#in-game-checks-and-open-issues) through several seasons and repeat on Windows. Check for the earlier intermittent access violation.
 3. **Sound and scenery** — Listen to the new scores in the game on two MIDI devices. Check steep bridge approaches, traffic and landmark occlusion beyond the [staged resort](screenshots/hd-resort-4k-en.webp).
+4. **Map artwork** — Redo the [weak map sprites](#map-artwork-to-redo), starting with the airfield grass. Review the interface panels, story and news paintings and record sleeves, which the last review did not reach.
+
+### Map artwork to redo
+
+A review of the double-size sheets on 25 December 2026 compared every building, vehicle, animal and palm with the new leisure venues. These need work, most visible first:
+
+| Slots | Artwork | What is wrong |
+| --- | --- | --- |
+| 40–45, 48–51, 81–86 | Airfields | The grass is dull olive and stands out from the map. Only the regional airport, slots 46 and 47, matches. |
+| 87 | Lookout deck | The model is a small fountain garden with no deck. |
+| 53 | Terrace hotel | A plain yellow block with a flat roof beside far more detailed hotels. |
+| 64, 65 | Resort pool and mini golf | Greyish lawns and little relief. The golf lanes are hard to read at 640 × 480. |
+| 114, 115, 118, 119 | Beach arena and surf stands from behind | Bare blue panels fill most of the view. |
+
+The disco, casino wheel and arcade shows lined up with their buildings in a private save under Wine. Still to watch in the game are the casino sign, all four shows in the 640 × 480 editions and the shows on a busy island, where they start as guests arrive.
 
 ## Which changes need code?
 

@@ -15,7 +15,8 @@ from fleet_render import limb, paints
 from garden_render import water
 from island_render import curve
 from landmark_render import IDENTITY, MATERIALS, ROOT, Model, material, render_frame, save_webp, setup, socket, sphere
-from venue_animation import BLANK_FRAMES, FRAME_SIZES, GROUPS, RENDER_SCALE, SHEETS
+from leisure_render import render_show
+from venue_animation import BLANK_FRAMES, FRAME_SIZES, GROUPS, RENDER_SCALE, SHEETS, SHOWS
 
 
 def palette() -> None:
@@ -25,7 +26,6 @@ def palette() -> None:
         ("rose", "#ff277f"),
         ("lemon", "#ffb31f"),
         ("ice", "#9bddff"),
-        ("violet", "#924aff"),
     ):
         material(name, color, glow=.67, rough=.23, vary=.09, grain=4)
     material("brass", "#d8a648", metal=.83, rough=.29, vary=.26, grain=4.1)
@@ -144,39 +144,6 @@ def crane(m, phase):
     return 11.5
 
 
-def arcade(m, phase):
-    m.frustum("graphite", (0, 0), 0, .62, 15.36, 15.52, 96)
-    m.frustum("plum", (0, 0), .6, 6.5, 15.1, 15.68, 96)
-    for i in range(24):
-        a = turn(tau * i / 24)
-        m.box("pane", (-1.82, -15.22, 0.15), (1.82, -14.9, 5.71), a)
-        m.box("brass", (-0.16, -15.4, 0.1), (0.16, -14.8, 5.86), a)
-        m.box("plum", (-1.75, -15.37, .38), (1.75, -15.18, 1.22), a)
-        m.frustum("bronze", (0, -15.76), 6.15, 6.55, .88, .83, 28, a)
-        orb(m, ("mint", "rose", "lemon")[i // 8] if i % 8 == phase else "glass", (0, -15.83, 6.5), 0.85, a)
-    for z, mat in ((5.4, "brass"), (6.8, "violet")):
-        m.frustum(mat, (0, 0), z, z + 0.44, 16, 16, 96)
-    m.frustum("navy", (0, 0), 7.24, 7.65, 15.91, 15.51, 96)
-    m.frustum("roof", (0, 0), 7.6, 7.91, 13.96, 13.83, 96)
-    m.box("enamel", (-3.22, -15.98, .62), (3.22, -14.94, 5.4))
-    for s in (-1, 1):
-        x = s * 1.44
-        m.box("glass", (x-1.25, -16.04, .82), (x+1.25, -15.87, 4.69))
-        m.beam("chrome", (x-.31, -16.16, 2.54), (x+.31, -16.16, 2.54), .16)
-        m.beam("brass", (s*3.16, -16.05, .59), (s*3.16, -16.05, 5.4), .22)
-    m.box("brass", (-3.27, -16.28, 5.05), (3.27, -15.77, 5.4))
-    m.box("graphite", (-11, -3, 7.5), (11, -1, 14.6))
-    m.box("brass", (-11.5, -3, 14.5), (11.5, 0, 15.1))
-    for s in (-1, 1):
-        m.beam("chrome", (s*10.88, -3.17, 8.45), (s*10.88, -3.17, 14.38), .19)
-        m.beam("brass", (s*9.96, -2, 8.14), (s*9.96, 2.55, 7.93), .28)
-    letters("PLAY", ("rose", "mint")[phase // 4], 18, 0, -3.3, 11.28)
-    for s in (-1, 1):
-        for j in range(4):
-            orb(m, "lemon" if phase % 4 == j else "coral", (s * (5 + j * 2.7), -10 + j, 7.82), 0.76)
-    return 3
-
-
 def marquee(m, phase, word, width, height, color):
     count = 8 if width == 16 else 9 if height == 27 else 10
     span = width * 0.44
@@ -188,7 +155,6 @@ def marquee(m, phase, word, width, height, color):
         "BAY": ((1, .2), (1, .73), (.77, .95), (0, 1)),
         "KING": ((1, .12), (1, .85), (.55, .85), (.42, 1), (0, .95)),
         "HOTEL": ((1, .09), (1, 1), (0, 1)),
-        "CASINO": ((1, .22), (1, .78), (.73, 1), (0, 1)),
     }[word]
     outline = [(0, 0), (.86, 0)] + list(profile) + [(-x, y) for x, y in reversed(profile) if x] + [(-.86, 0)]
     face = Matrix.Rotation(pi/2, 4, "X")
@@ -487,95 +453,6 @@ def wave_pool(m, phase):
     return 0.91
 
 
-def disco(m, phase):
-    neon, stripe = ("rose", "mint") if phase else ("mint", "rose")
-    for mat, z, depth, r in (
-        ("graphite", 0, 1.4, 31),
-        ("plum", 1, 17, 25),
-        ("pane", 15, 3, 26),
-        (stripe, 18, 0.74, 26.5),
-        ("navy", 18.8, 1, 26.7),
-    ):
-        m.box(mat, (-r, -r, z), (r, r, z + depth), turn(pi / 4))
-    for s in (-1, 1):
-        wall = turn(s * pi / 4)
-        for i in range(-5, 6):
-            x = i * 4.4
-            m.box("pane", (x - 1.93, -25.62, 2), (x + 1.93, -24.8, 13.5), wall)
-            for z in (3, 11):
-                m.box("brass", (x - 2, -25.7, z), (x + 2, -25.55, z + 0.31), wall)
-            orb(m, neon if i % 2 == phase else stripe, (x, -26, 14.6), 0.79, wall)
-        for j in range(5):
-            m.box("graphite", (-16, -26.2, 16.6 + j * 0.42), (16, -25.74, 17 + j * 0.42), wall)
-        letters("DISCO", neon, 26, 0, -26.65, 16.83, wall)
-        for i in range(3):
-            m.box("plum", (-9, -30 + i, 1.5 + i * 0.69), (9, -25, 2.21 + i * 0.69), wall)
-            m.box(stripe, (-9, -30 + i, 2 + i * 0.69), (9, -29.82, 2.26 + i * 0.69), wall)
-    for i in range(32):
-        a = turn(i * tau / 32)
-        m.box(neon if i % 2 else stripe, (10, -0.21, 19.85), (21, 0.21, 20.12), a)
-    for s in (-1, 1):
-        wall = turn(s * pi / 4)
-        m.box("graphite", (-5.1, -25.86, 3.07), (5.1, -25.65, 10.08), wall)
-        for x in (-4.8, 0, 4.8):
-            m.beam("chrome", (x, -25.98, 3.23), (x, -25.98, 9.87), .26, wall)
-        m.beam("chrome", (-4.83, -25.98, 9.87), (4.83, -25.98, 9.87), .24, wall)
-        for x in (-1.1, 1.1):
-            m.beam("brass", (x, -26.11, 5.94), (x, -26.11, 7.24), .29, wall)
-    m.frustum("graphite", (0, 0), 19.82, 21.5, 3.4, 2.9, 48)
-    m.frustum("chrome", (0, 0), 21.38, 22.18, 2.9, 2.6, 48)
-    # Individual mirrored facets catch the sky as the globe rotates.
-    for i in range(24):
-        for j in range(-5, 6):
-            mat = ("chrome", "brass", neon, "chrome", stripe)[(i + 2 * j + phase) % 5]
-            a = (
-                Matrix.Translation((0, 0, 27))
-                @ turn((i + phase * 0.5) * tau / 24)
-                @ Matrix.Rotation(j * pi / 12, 4, "Y")
-            )
-            m.box(mat, (7.44, -0.94 * cos(j * pi / 12), -0.96), (8.1, 0.94 * cos(j * pi / 12), 0.96), a)
-    return 5.8
-
-
-def roulette(m, phase):
-    t = phase * tau / 10
-    table = Matrix.Diagonal((1, 0.79, 1, 1))
-    for z, top, r, end, mat in (
-        (0, 3, 24, 26, "walnut"),
-        (3, 3.7, 26, 26, "brass"),
-        (3.7, 4.1, 26, 25.7, "walnut"),
-        (4.1, 4.32, 24, 24, "brass"),
-        (4.32, 4.42, 23.5, 23.5, "turf"),
-        (4.42, 4.78, 20.7, 20.7, "brass"),
-    ):
-        m.frustum(mat, (0, 0), z, top, r, end, 160, table)
-    for i in range(37):
-        mat = "lagoon" if i == 0 else ("coral" if i % 2 else "graphite")
-        a = table @ turn(t * .2 + i * tau / 37)
-        m.prism(mat, [(10, -.73), (20.4, -1.56), (20.4, 1.56), (10, .73)], 4.74, 5.07, a)
-        m.beam("chrome", (12, 1.02, 5.15), (20.3, 1.68, 5.23), .13, a)
-        m.box("enamel", (13.25, -.72, 5.06), (15.87, .72, 5.13), a)
-        for j in range(1 + i % 3):
-            m.frustum("pearl", (17 + j*.79, 0), 5.06, 5.17, .24, .24, 16, a)
-    for i in range(8):
-        a = table @ turn(i*tau/8)
-        m.prism("chrome", [(22.07, -.46), (22.47, 0), (22.07, .46), (21.67, 0)], 4.43, 4.68, a)
-    for z, top, r, end, mat in (
-        (4.78, 5.42, 12, 11.8, "chrome"),
-        (5.42, 7.2, 11.8, 6, "walnut"),
-        (7.2, 7.6, 6, 6, "brass"),
-        (7.6, 10, 2.3, 1.12, "brass"),
-    ):
-        m.frustum(mat, (0, 0), z, top, r, end, 80, table)
-    orb(m, "chrome", (0, 0, 10.1), 1.57)
-    for j in range(4):
-        a = turn(j * pi / 2 + t * 0.2)
-        m.beam("brass", (0, 0, 9.7), (6.7, 0, 9.7), 0.65, a)
-        orb(m, "brass", (6.4, 0, 9.7), 0.81, a)
-    orb(m, "dial", (22 * cos(t), 17.35 * sin(-t), 6.25), 1.84)
-    return 2.75
-
-
 def golf(m, phase, index):
     w, h = FRAME_SIZES[603 + 10 * index]
     t = phase / 10
@@ -800,7 +677,6 @@ def football(m, phase):
 BUILDERS: dict[int, Callable[[Model, int], float]] = {
     339: crane,
     359: bar,
-    364: arcade,
     372: jewel,
     432: lambda m, p: fountain(m, p, 12, 8, 6),
     438: lambda m, p: fountain(m, p, 22, 15, 9),
@@ -808,7 +684,6 @@ BUILDERS: dict[int, Callable[[Model, int], float]] = {
     454: lighthouse,
     461: lambda m, p: slide(m, p, True),
     467: lambda m, p: slide(m, p, False),
-    502: disco,
     504: lambda m, p: marquee(m, p, "GRAND", 39, 21, "rose"),
     514: lambda m, p: marquee(m, p, "BAY", 16, 13, "ice"),
     524: lambda m, p: marquee(m, p, "KING", 23, 27, "lemon"),
@@ -817,19 +692,20 @@ BUILDERS: dict[int, Callable[[Model, int], float]] = {
     553: pageant,
     563: beach,
     573: football,
-    583: roulette,
-    593: lambda m, p: marquee(m, p, "CASINO", 29, 13, "rose"),
 }
 for index in range(6):
     BUILDERS[478 + 4 * index] = lambda m, p, i=index: runway(m, p, 36 if i < 2 else 30, (-1) ** i, i // 2)
     BUILDERS[603 + 10 * index] = lambda m, p, i=index: golf(m, p, i)
-assert set(BUILDERS) == {group.start for group in GROUPS}
+assert BUILDERS.keys() | SHOWS.keys() == {group.start for group in GROUPS}
 
 
 def render(frame, path):
     group = next(g for g in GROUPS if frame in g)
     phase = frame - group.start
     w, h = FRAME_SIZES[frame]
+    if group.start in SHOWS:
+        render_show(group.start, phase, (w, h), RENDER_SCALE, path)
+        return
     setup(32)
     palette()
     m = Model()

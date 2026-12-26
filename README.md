@@ -26,7 +26,7 @@ Follow the road from the pier across the river in the same staged resort at [640
 | --- | --- |
 | [![Helicopter tours, beach chairs, a lifeguard tower, an arcade, a casino, a disco and a theatre](screenshots/hd-leisure-en.webp)](screenshots/hd-leisure-en.webp) | [![Football pitch, tennis court, pondside park, pool and miniature golf course](screenshots/hd-recreation-de.webp)](screenshots/hd-recreation-de.webp) |
 
-Open the [leisure](art/leisure-facilities.webp) and [sports](art/sports-facilities.webp) renders for a closer look at the roulette wheel on the casino roof, the helipad markings and the paths through the miniature golf course.
+Open the [leisure](art/leisure-facilities.webp) and [sports](art/sports-facilities.webp) renders for a closer look at the dancers below the disco’s mirror ball, the masks above the theatre stage, the cards behind the casino’s roulette wheel and the paths through the miniature golf course.
 
 | [Shops and rentals · 2× map](screenshots/hd-shops-en.webp) | [Shops and rentals · 640 × 480](screenshots/shops-en.png) |
 | --- | --- |
@@ -128,7 +128,7 @@ The [transport sheet](art/fleet-renders.webp) has 160 transparent 640 × 640 ren
 
 The island animations use lossless sheets. [Wildlife and utilities](art/utility-wildlife-animations.webp) uses 896 × 896 frames for the animals, generator arcs and treatment tanks. [Tennis and marine life](art/island-activities.webp) uses 1240 × 640 frames for three court surfaces, a shark fin, a surfacing whale and piranhas.
 
-The 270 [venue](art/venue-renders.webp) and [resort](art/resort-animations.webp) frames are rendered at 20 times their game dimensions. The crane lifts a suspended load, swimmers move between lane ropes and the disco ball uses individual mirror tiles. Highlights travel along [eight illuminated signs](art/secondary-animations.webp). The pack keeps the two empty hotel frames for timing and draws the terrain outlines separately.
+The 270 [venue](art/venue-renders.webp) and [resort](art/resort-animations.webp) frames are rendered at 20 times their game dimensions. The crane lifts a suspended load and swimmers move between lane ropes. The flashing disco, the arcade buttons, the casino sign and its roulette wheel come from the [building models](scripts/leisure_models.py), so every frame lines up with the building on the map. Highlights travel along [five illuminated signs](art/secondary-animations.webp). The pack keeps the two empty hotel frames for timing and draws the terrain outlines separately.
 
 The map uses seven of the ten [coconut palm renders](art/palm-renders.webp), each 1638 × 1638 with folded fronds, curved ribs, fibrous trunks and exposed roots. The other three slots hold a flowering prickly pear, a sprouting coconut and a young palm. The 4096 × 4096 cactus master has individually modeled spines and stamens. Its three scarlet flowers stay separate at 14 × 20 pixels.
 

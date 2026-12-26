@@ -49,7 +49,7 @@ SURF_RENTAL_Y = BUNGALOW_Y + 4 * BUNGALOW_HEIGHT
 DUNE_CAMPSITE_Y = SURF_RENTAL_Y + HEIGHT
 LEISURE_SLOTS = {23: 0, 24: 1, 34: 2, 72: 3, 73: 7, 74: 11, 75: 15}
 LEISURE_LARGE = (72, 73, 74, 75)
-LEISURE_TOP_EDGES = {23: -6, 24: -6, 34: -21, 72: -31, 73: -19, 74: -35, 75: -30}
+LEISURE_TOP_EDGES = {23: -6, 24: -6, 34: -16, 72: -39, 73: -36, 74: -41, 75: -37}
 LEISURE_STRIPS = {kind: map_strips(2 if kind in LEISURE_LARGE else 1, top, edge_overlap=1)
                   for kind, top in LEISURE_TOP_EDGES.items()}
 RIVER_BRIDGE_KIND = 11
@@ -76,10 +76,10 @@ def pack_leisure_atlas() -> dict[tuple[int, int], tuple[int, int]]:
     ends = [480] * 5
     locations = {}
     for height, kind, frame in sorted(strips, reverse=True):
-        column = min(range(len(ends)), key=ends.__getitem__)
+        # The tallest strips fill the first columns and leave the last one for the small venues.
+        column = next(i for i, end in enumerate(ends) if end + height <= RIVER_BRIDGE_Y)
         locations[kind, frame] = (column * 2 * WIDTH, ends[column])
         ends[column] += height
-    assert max(ends) <= RIVER_BRIDGE_Y
     return locations
 
 
