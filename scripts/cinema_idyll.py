@@ -376,13 +376,14 @@ def binocular_mask(view: View) -> Callable[[float], None]:
     wire(clear.outputs[0], mix.inputs[1])
     wire(black.outputs[0], mix.inputs[2])
     wire(mix.outputs[0], nodes.new("ShaderNodeOutputMaterial").inputs[0])
+    # Three times the picture's size: this close to the lens, depth of field blurs the rim of a tighter plate into view.
     d = .08
-    w = d * view.body.data.sensor_width / view.body.data.lens * .52
+    w = d * view.body.data.sensor_width / view.body.data.lens * 1.5
     h = .75 * w
     data = bpy.data.meshes.new("Field stop")
     data.from_pydata([(-w, -h, -d), (w, -h, -d), (w, h, -d), (-w, h, -d)], [], [(0, 1, 2, 3)])
     layer = data.uv_layers.new()
-    for corner, place in zip(layer.uv, ((0, 0), (1, 0), (1, 1), (0, 1)), strict=True):
+    for corner, place in zip(layer.uv, ((-1, -1), (2, -1), (2, 2), (-1, 2)), strict=True):
         corner.vector = place
     data.materials.append(mat)
     stop: Any = bpy.data.objects.new("Field stop", data)
