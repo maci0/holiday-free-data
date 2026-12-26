@@ -48,7 +48,7 @@ Win32 HD build `b6ed712d` read past the class table for a class 10 ferry pier. T
 
 ## Film scenes waiting for their final render
 
-The scenes behind all 43 game takes have been rebuilt with modelled people, animals, buildings, water and sky. Rendering paused on 26 December 2026 with 23 takes finished. The [motion masters](art/cinema/), AVIs and catalog still hold the earlier films, so `python3 scripts/build.py` does not show the new scenes yet, and the frame counts for `TUSCHEL`, `ABLUXUS` and `OEL` in [Film timing](COMPARISON.md#film-timing) describe the next render.
+The scenes behind all 43 game takes have been rebuilt with modelled people, animals, buildings, water and sky. Rendering paused on 26 December 2026 with 23 takes finished. The [motion masters](art/cinema/), AVIs and catalog still hold the earlier films, so `python3 scripts/build.py` does not show the new scenes yet.
 
 - **Checked:** the figures in all 33 takes with people pass the [jump check](scripts/check_cinema_jumps.py), and five full-size frames of each of the 43 takes were reviewed for motion, noise, time and memory. The [film guide](FILMS.md#takes) lists the measurements.
 - **Finished:** `abchalle`, `abende`, `abfries`, `abgeld`, `abhurry`, `abluxus`, `abprwund`, `abrente`, `afterglow`, `corona`, `eclipse`, `headland`, `horizon`, `lookout`, `miss`, `oel`, `piranhas`, `seabird`, `solar`, `solar_title`, `starlight`, `sunset` and `tuschel`. Contact sheets and brightness of each whole take were reviewed. The frames and new masters are kept outside Git.
@@ -60,7 +60,7 @@ The scenes behind all 43 game takes have been rebuilt with modelled people, anim
 After rendering:
 
 1. Choose one compression setting for all new masters in [render_cinema.py](scripts/render_cinema.py). At CRF 15 the first 23 are about 1.5 times as large as the films they replace, too much for the size-limited site. On 60-frame samples CRF 21 saved 26 % and CRF 25 saved 40 %, at 42 dB PSNR or better.
-2. Replace the masters and previews. Do not run [film_grade.py](scripts/film_grade.py) on them. In the same commit remove the flat `title_card` from `movie()` in [build.py](scripts/build.py), since the title takes now carry their own lettering.
+2. Replace the masters and previews. Do not run [film_grade.py](scripts/film_grade.py) on them. In the same commit remove the flat `title_card` from `movie()` in [build.py](scripts/build.py), since the title takes now carry their own lettering, and add `abluxus`, `oel` and `tuschel` to the 25 fps films in [film_timing.py](scripts/film_timing.py). The new takes of these three have 400, 450 and 450 frames.
 3. Rebuild the pack and run `browser/make_shop.py films` for the film pictures of the asset browser.
 4. Measure the site with `build_pages.py`, run the checks below, and play all films in the original game in both languages, including both openings to the end.
 5. Update this section, the [film guide](FILMS.md), the README paragraph on the checked-in masters and the frame counts in COMPARISON.md. Publish and check the live site.

@@ -97,7 +97,7 @@ The [timing table](scripts/film_timing.py) gives the 27 reports and endings indi
 
 The German `SUNFLOW` follows a seabird past a headland in four shots over 23 seconds, compared with 22.67 seconds on disc. The five-shot [English version](https://maci0.github.io/holiday-free-data/browser/?asset=Sunflow.avi&edition=English&bank=FILMHI&t=12) follows the eclipse into the corona and blue rays over 34.60 seconds, matching its reference. Both versions of `TITEL` follow the pilot through seven shots from open sea to a beach hut. They run 41 seconds against 40.92 on disc. The title cards use new lettering and omit the original publisher marks.
 
-The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All reports and endings use continuous 3D animation at each bank’s frame dimensions. All 27 run at the disc rates, 25 fps in the high bank and 12 fps in the low bank. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
+The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All reports and endings use continuous 3D animation at each bank’s frame dimensions. Twenty-four use the disc rates of 25 fps in the high bank and 12 fps in the low bank. The other three run at 16 fps. The [resort tour](https://maci0.github.io/holiday-free-data/browser/?tour=reef) collects 13 additional takes.
 
 | Reports and endings at disc rates | High bank compared with disc | Low bank compared with disc |
 | --- | --- | --- |
@@ -106,7 +106,6 @@ The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All
 | [Pageant](https://maci0.github.io/holiday-free-data/browser/?asset=Miss.avi&bank=FILMHI&t=3) (6 s), [shark](https://maci0.github.io/holiday-free-data/browser/?asset=Haitauch.avi&bank=FILMHI&t=4) (8 s) and [piranha](https://maci0.github.io/holiday-free-data/browser/?asset=Piranhas.avi&bank=FILMHI&t=6) (10 s) reports | One frame shorter each | Same frame count |
 | [Hotel rats](https://maci0.github.io/holiday-free-data/browser/?asset=Ratten.avi&bank=FILMHI&t=10) (12 s) and [green mist](https://maci0.github.io/holiday-free-data/browser/?asset=Stink.avi&bank=FILMHI&t=8) (10 s) | One frame shorter each | Same frame count |
 | [Suitcase delivery](https://maci0.github.io/holiday-free-data/browser/?asset=Spreng.avi&bank=FILMHI&t=8) (14 s) and [construction break](https://maci0.github.io/holiday-free-data/browser/?asset=Saufbier.avi&bank=FILMHI&t=5) (10 s) | One frame shorter each | Same frame count |
-| [Whispered tip](https://maci0.github.io/holiday-free-data/browser/?asset=Tuschel.avi&bank=FILMHI&t=8) (18 s) | One frame shorter | Same frame count |
 | [Guesthouse arrival](https://maci0.github.io/holiday-free-data/browser/?asset=ABBBonly.avi&bank=FILMHI&t=11) (12 s, English upgrade) | One frame shorter | Same frame count |
 | [High-score bulletin](https://maci0.github.io/holiday-free-data/browser/?asset=ABHurry.avi&bank=FILMHI&t=9) (10 s, English upgrade) | One frame longer | One frame longer |
 | [Island crown](https://maci0.github.io/holiday-free-data/browser/?asset=Abking.avi&bank=FILMHI&t=12) (14 s, silent) and [pilot’s farewell](https://maci0.github.io/holiday-free-data/browser/?asset=Abende.avi&bank=FILMHI&t=11) (17 s) | One frame shorter each | Same frame count |
@@ -118,8 +117,6 @@ The [cut list](scripts/cinema_shots.py) covers 43 Blender takes in the game. All
 | [Beach ending](https://maci0.github.io/holiday-free-data/browser/?asset=Ableute.avi&bank=FILMHI&t=9) (16 s) | One frame shorter | Same frame count |
 | [Campsite ending](https://maci0.github.io/holiday-free-data/browser/?asset=ABCamper.avi&bank=FILMHI&t=2) and [council ending](https://maci0.github.io/holiday-free-data/browser/?asset=ABChalle.avi&bank=FILMHI&t=9) (14 s, English upgrade) | One frame shorter each | Same frame count |
 | [Gold-pool ending](https://maci0.github.io/holiday-free-data/browser/?asset=Abgeld.avi&bank=FILMHI&t=10) (16 s) | Nine frames longer | Five frames longer |
-| [Boulevard ending](https://maci0.github.io/holiday-free-data/browser/?asset=Abluxus.avi&bank=FILMHI&t=5) (16 s) | 400 frames, disc has 399 | 192 frames, disc has 191 |
-| [Soap gag](https://maci0.github.io/holiday-free-data/browser/?asset=Oel.avi&bank=FILMHI&t=6) (18 s) | 450 frames, disc has 457 | 216 frames, disc has 219 |
 
 ## Differences still visible or audible
 
