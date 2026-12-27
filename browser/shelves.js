@@ -1,4 +1,10 @@
 // Names and groupings the pack's own tables do not hold.
+import { say } from "./language.js";
+
+// In a table of groups, the names of the groups and titles are texts. The keys within a group are file names.
+const titles = (names) => Object.fromEntries(Object.entries(names).map(([file, title]) => [file, say(title)]));
+const grouped = (groups) => Object.fromEntries(Object.entries(groups).map(([group, names]) => [say(group), titles(names)]));
+
 export const landmarks = [
   { id: 29, name: "Moai statues", picture: "oster", triptych: "moai" },
   { id: 30, name: "Stonehenge", picture: "stone", triptych: "stone-circle" },
@@ -9,9 +15,9 @@ export const landmarks = [
   { id: 125, name: "Maya Pyramid", picture: "pyrami", triptych: "pyramid" },
   { id: 126, name: "Brandenburg Gate", picture: "branden", triptych: "brandenburg-gate" },
   { id: 110, name: "Big Ben", picture: "bigben", triptych: "clock-tower" },
-];
+].map((landmark) => ({ ...landmark, name: say(landmark.name) }));
 
-export const filmSubjects = {
+export const filmSubjects = grouped({
   Openings: {
     titel: "The pilot arrives",
     sunflow: "Studio opening",
@@ -47,7 +53,7 @@ export const filmSubjects = {
     abhurry: "High-score bulletin",
     abprwund: "Visitors at the stone heads",
   },
-};
+});
 export const filmNames = Object.assign({}, ...Object.values(filmSubjects));
 
 // Catalogue spelling, which the address keeps.
@@ -60,7 +66,7 @@ export const filmFiles = {
   abcamper: "ABCamper.avi", abchalle: "ABChalle.avi", abfries: "ABFries.avi", abhurry: "ABHurry.avi", abprwund: "ABPRWund.avi",
 };
 
-export const resortTour = {
+export const resortTour = titles({
   estuary: "Coastal estuary",
   sailing: "Sailing the bay",
   reef: "Reef garden",
@@ -74,7 +80,7 @@ export const resortTour = {
   flyby: "Airstrip flyby",
   crossing: "Bay crossing",
   airstrip_title: "Airstrip title",
-};
+});
 
 // In the order of the sleeves, which join into one coastline.
 export const records = [
@@ -88,7 +94,7 @@ export const records = [
   { file: "GEWONN", title: "Flags Above the Harbor", style: "Brass call, then steel drums and kalimba in C", seconds: 91, note: "Piano and steel drums trade phrases before everyone plays the tune." },
   { file: "PLEITE", title: "Empty Quay", style: "Honky-tonk piano and muted trumpet in A minor", seconds: 102, note: "The clarinet laments over accordion and cello, and a telephone goes unanswered." },
   { file: "ENDELOOP", title: "Lamps Along the Pier", style: "Piano and steel drums in C", seconds: 183, note: "The title theme on steel drums and piano, then a curtain call of six other tunes from the set." },
-];
+].map((record) => ({ ...record, title: say(record.title), style: say(record.style), note: say(record.note) }));
 
 // The soundfonts of the jukebox. The year is roughly the time whose sound a font stands for, not its release.
 export const sounds = [
@@ -111,7 +117,7 @@ export const sounds = [
   { id: "timbres", year: 2021, name: "Timbres of Heaven", about: "Timbres of Heaven 4.00 by Don Allen." },
 ];
 
-export const effectGroups = {
+export const effectGroups = grouped({
   "Building site": {
     HAMMER: "Hammer", SAEGE: "Hand saw", KREISSE: "Circular saw", PRESSL: "Jackhammer", KRANKU: "Crane winch",
     KLONGA8B: "Building placed", STRASB8B: "Road laid", ABRIS18B: "Demolition", CRASHKU1: "Collapse",
@@ -131,13 +137,13 @@ export const effectGroups = {
     NEWSKURZ: "News chime", AUKHA8B: "Auction gavel", AUF8B: "Window opens", ZU8B: "Window closes",
     BUTTHI8B: "High button", BUTTMI8B: "Middle button", BUTTLO8B: "Low button", CLICLA8B: "Latch",
   },
-};
+});
 
 export const fleet = [
   "Harbor ferry", "Coastal boat", "Ocean liner", "Tracked crane", "Violet airliner", "Small plane", "Red airliner", "Red car", "Taxi",
   "Red limousine", "Magenta limousine", "Surf wagon", "Pickup", "Helicopter", "Helicopter, second rotor frame", "Orange windsurfer",
   "Blue windsurfer", "Cyclist in blue", "Cyclist in red",
-];
+].map((name) => say(name));
 
 export const swatches = [
   ["grass", "Grass", "art/grass.webp", "8192 × 4096"],
@@ -148,10 +154,10 @@ export const swatches = [
   ["walnut", "Walnut", "art/marquetry.webp", "8192 × 1024"],
   ["brass", "Brass and amber", "art/marquetry.webp", "8192 × 1024"],
   ["steel", "Brushed controls", "art/control-materials.webp", "8192 × 4096"],
-];
+].map(([file, name, ...rest]) => [file, say(name), ...rest]);
 
 // Every sheet the site links to, by what it shows.
-export const sheets = {
+export const sheets = Object.fromEntries(Object.entries({
   "Buildings": [
     ["Island buildings", "resort-buildings"], ["Villas and hotels", "island-lodgings"], ["Lodging and transport", "resort-renders"],
     ["Restaurants and shops", "commercial-buildings"], ["Dining", "dining-facilities"], ["Shops", "shop-facilities"],
@@ -175,10 +181,10 @@ export const sheets = {
     ["Walnut and brass", "marquetry"], ["Enamel title bar", "title-enamel"], ["Scroll rail", "scroll-rail"], ["Medals", "medals"],
     ["Font master", "font-atlas"],
   ],
-};
+}).map(([group, entries]) => [say(group), entries.map(([name, file]) => [say(name), file])]));
 
 // file, label, language, width, height. The first view is the print on the wall.
-const view = (file, label, language, width = 640, height = 480) => ({ file, label, language, width, height });
+const view = (file, label, language, width = 640, height = 480) => ({ file, label: say(label), language, width, height });
 export const scenes = [
   { group: "island", title: "Nine landmarks", alt: "Nine landmarks in a clearing, with the Eiffel Tower between the Maya Pyramid and the Statue of Liberty", big: true,
     views: [view("hd-landmarks-2x-de.png", "2× map", "German", 1920, 1080), view("hd-landmarks-de.png", "1× map", "German", 1280, 720), view("landmarks.png", "Native", "English")],
@@ -261,13 +267,15 @@ export const scenes = [
   { group: "results", title: "Word travels results", alt: "Word travels victory and saved score", views: [view("word-travels-victory.png", "Native", "English")] },
   { group: "results", title: "Turning tide results", alt: "Turning tide victory and saved score", views: [view("turning-tide-victory.png", "Native", "English")] },
   { group: "results", title: "The far shore results", alt: "The far shore victory and saved score", views: [view("far-shore-victory.png", "Native", "English")] },
-];
+].map(({ title, alt, note, links = [], ...scene }) => ({
+  ...scene, title: say(title), alt: say(alt), note: note && say(note), links: links.map(([name, target]) => [say(name), target]),
+}));
 
-const auctions = Object.fromEntries(landmarks.flatMap(({ name, picture }) => [["", "open"], ["v", "up for auction"], ["n", "under construction"]].map(([end, step]) => [(picture + end).toUpperCase(), `${name}, ${step}`])));
-const pictureNames = {
+const auctions = Object.fromEntries(landmarks.flatMap(({ name, picture }) => [["", say("{name}, open", { name })], ["v", say("{name}, up for auction", { name })], ["n", say("{name}, under construction", { name })]].map(([end, title]) => [(picture + end).toUpperCase(), title])));
+const pictureNames = titles({
   AUKTBILD: "Auction studio", TVBILD: "Television studio", GFXGROUN: "Terrain, roads and rivers", GFXPALM2: "Palms and plants",
   BUTTOFF: "Toolbar", FONT: "Game font", HOLIDA1A: "Program icon", INSTALL: "Installer icon", GFXHAUS9: "Landmarks, lodgings and piers",
-};
+});
 const effectNames = Object.assign({}, ...Object.values(effectGroups));
 export const lines = new Map();
 

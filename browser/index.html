@@ -22,7 +22,19 @@
   <link rel="preload" href="fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/BarlowCondensed-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/HolidaySans.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    {
+      let saved;
+      try {
+        saved = localStorage.getItem("holiday-language");
+      } catch {} // Storage can be off.
+      const language = new URLSearchParams(location.search).get("language") || saved || navigator.language;
+      if (language.startsWith("de")) document.documentElement.lang = "de";
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="language.js">
+  <link rel="modulepreload" href="german.js">
   <link rel="modulepreload" href="site.js">
   <link rel="modulepreload" href="shelves.js">
   <link rel="modulepreload" href="shop/stock.js">
@@ -58,7 +70,11 @@
         <div id="find-results" class="find-results" role="listbox" aria-label="Search results" hidden></div>
       </form>
     </search>
-    <a class="play-link" href="https://github.com/maci0/holidaydecomp/releases/latest">Play the game</a>
+    <fieldset class="choices tongue" aria-label="Language">
+      <button type="button" lang="en" translate="no" aria-label="English" aria-pressed="true"><span class="long">English</span><span class="short">EN</span></button>
+      <button type="button" lang="de" translate="no" aria-label="Deutsch" aria-pressed="false"><span class="long">Deutsch</span><span class="short">DE</span></button>
+    </fieldset>
+    <a class="play-link" href="https://github.com/maci0/holidaydecomp/releases/latest"><span class="long">Play the game</span><span class="short" data-say="Play|the game">Play</span></a>
   </header>
 
   <main id="top">
@@ -187,7 +203,7 @@
         <div class="jukebox-panel">
           <h4 id="jukebox-records-title">Records</h4>
           <ol id="jukebox-records" class="strips" aria-labelledby="jukebox-records-title"></ol>
-          <h4 id="jukebox-sounds-title">Sounds</h4>
+          <h4 id="jukebox-sounds-title" data-say="Sounds|of the jukebox">Sounds</h4>
           <ol id="jukebox-sounds" class="keys-row" aria-labelledby="jukebox-sounds-title"></ol>
           <p class="small">The instruments belong to their makers, so these recordings are not part of the CC0 set. The scores and their MIDI files are.</p>
         </div>

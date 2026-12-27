@@ -1,22 +1,25 @@
 import { deck } from "./deck.js";
+import { german, locale, say } from "./language.js";
 import { isCurrent, isFailed, isPlaying, onTrack, playTrack } from "./player.js";
 import { effectGroups, filmFiles, filmNames, filmSubjects, fleet, landmarks, records, resortTour, scenes, sheets, sounds, swatches } from "./shelves.js";
 import stock from "./shop/stock.js";
 import { byId, choices, clock, create, icon, leave, loadSpeech, picture, reduced, url, visit, whenNear } from "./site.js";
 import { openViewer } from "./viewer.js";
 
-const pounds = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP", maximumFractionDigits: 0 });
+// The German edition counts the same prices in marks.
+const money = (amount) => (german ? `${amount.toLocaleString(locale)} DM` : `£${amount.toLocaleString(locale)}`);
+const nameOf = (building) => (german ? building.de : building.name);
 
 // ---------------------------------------------------------------- the letters
 
 export const paintings = stock.postcards.map(({ art, title, goal, de }) => ({
-  title,
-  note: goal ? `Challenge${de ? ` (${de})` : ""}: ${goal}` : "The harbor beach, used for the title pictures",
+  title: say(title),
+  note: goal && `${say("Challenge")}${german ? ` (${title})` : de ? ` (${de})` : ""}: ${say(goal)}`,
   address: { postcard: art },
-  links: [["Original, lossless", `art/${art}.webp`]],
+  links: [[say("Original, lossless"), `art/${art}.webp`]],
   views: [{ src: `browser/shop/cards/${art}.webp`, thumb: `browser/shop/cards/${art}-s.webp`, width: 1448, height: 1086 }],
 }));
-paintings.at(-1).note = "A bay below the hills";
+paintings.at(-1).note = say("A bay below the hills");
 
 export function openPostcard(art) {
   const index = stock.postcards.findIndex((card) => card.art === art);
@@ -33,7 +36,7 @@ export function setupLetters() {
   const show = async (art) => {
     wanted = art;
     const card = stock.postcards.find((postcard) => postcard.art === art);
-    tag.textContent = `${card.title}. Press to open the painting`;
+    tag.textContent = say("{title}. Press to open the painting", { title: say(card.title) });
     const image = create("img", { src: url(`browser/shop/cards/${art}.webp`), alt: "" });
     try {
       await image.decode();
@@ -100,15 +103,15 @@ export function setupLandmarks() {
     return button;
   });
 
-  const triptychLink = create("a", { target: "_blank", rel: "noopener", textContent: "All three in one sheet" });
-  const permalink = create("a", { id: "landmark-permalink", textContent: "Link to this landmark" });
+  const triptychLink = create("a", { target: "_blank", rel: "noopener", textContent: say("All three in one sheet") });
+  const permalink = create("a", { id: "landmark-permalink", textContent: say("Link to this landmark") });
   byId("landmark-links").append(triptychLink, permalink);
 
   function fit(full) {
     if (full) viewport.tabIndex = 0;
     else viewport.removeAttribute("tabindex");
     zoom.setAttribute("aria-pressed", String(full));
-    zoom.textContent = full ? "Fit the frame" : "Actual pixels";
+    zoom.textContent = say(full ? "Fit the frame" : "Actual pixels");
     viewport.classList.toggle("full", full);
     viewport.scrollTo((viewport.scrollWidth - viewport.clientWidth) / 2, (viewport.scrollHeight - viewport.clientHeight) / 2);
   }
@@ -123,23 +126,23 @@ export function setupLandmarks() {
     });
     if (picker.scrollWidth > picker.clientWidth) buttons[index].scrollIntoView({ block: "nearest", inline: "nearest" });
     const path = `browser/shop/landmarks/${id}.webp`;
-    const model = create("img", { width: 1536, height: 1792, alt: `3D model of ${name}`, src: url(path) });
+    const model = create("img", { width: 1536, height: 1792, alt: say("3D model of {name}", { name }), src: url(path) });
     model.style.backgroundImage = `url("${url(`browser/previews/landmarks/${id}@2x.png`)}")`;
     model.onload = () => model.style.removeProperty("background-image");
-    model.onerror = () => viewport.replaceChildren(create("p", { className: "problem", textContent: "The render did not load." }));
+    model.onerror = () => viewport.replaceChildren(create("p", { className: "problem", textContent: say("The render did not load.") }));
     viewport.replaceChildren(model);
     fit(viewport.classList.contains("full"));
     const native = byId("landmark-native");
     const double = byId("landmark-hd");
     native.src = url(`browser/previews/landmarks/${id}.png`);
     double.src = url(`browser/previews/landmarks/${id}@2x.png`);
-    native.alt = `${name}, native sprite`;
-    double.alt = `${name}, 2× sprite`;
-    const steps = [["v", "Up for auction"], ["n", "Under construction"], ["", "Open"]].map(([suffix, step]) => ({
-      title: `${name}: ${step.toLowerCase()}`,
+    native.alt = say("{name}, native sprite", { name });
+    double.alt = say("{name}, 2× sprite", { name });
+    const steps = [["v", say("Up for auction")], ["n", say("Under construction")], ["", say("Open|a landmark")]].map(([suffix, step]) => ({
+      title: `${name}: ${german ? step : step.toLowerCase()}`,
       views: [{ src: `art/illustration-${file}${suffix}.webp`, thumb: `browser/shop/landmarks/${file}${suffix}.webp` }],
       label: step,
-      links: [["The game picture", `?asset=${file.toUpperCase()}${suffix.toUpperCase()}.BMP`]],
+      links: [[say("The game picture"), `?asset=${file.toUpperCase()}${suffix.toUpperCase()}.BMP`]],
     }));
     byId("landmark-paintings").replaceChildren(
       ...steps.map((step, number) => {
@@ -204,13 +207,13 @@ export function setupBuildings() {
           "button",
           { type: "button" },
           picture(`browser/shop/buildings/${building.id}-s.webp`, 140, 110),
-          create("span", { textContent: building.name }),
+          create("span", { textContent: nameOf(building) }),
         );
         button.onclick = () => select(building, true);
         tiles.set(building.id, button);
         list.append(create("li", {}, button));
       }
-      shelf.append(create("section", { className: list.children.length < 4 ? "few" : "" }, create("h3", { textContent: name }), list));
+      shelf.append(create("section", { className: list.children.length < 4 ? "few" : "" }, create("h3", { textContent: say(name) }), list));
     }
     mark();
   }
@@ -246,15 +249,15 @@ export function setupBuildings() {
   function drawing(building) {
     const box = create("div", { className: `drawing ${mode}` });
     if (mode === "render") {
-      const image = create("img", { loading: "lazy", alt: `${building.name}, 3D render`, src: url(`browser/shop/buildings/${building.id}.webp`) });
-      image.onerror = () => box.replaceChildren(create("p", { className: "problem", textContent: "The render did not load." }));
+      const image = create("img", { loading: "lazy", alt: say("{name}, 3D render", { name: nameOf(building) }), src: url(`browser/shop/buildings/${building.id}.webp`) });
+      image.onerror = () => box.replaceChildren(create("p", { className: "problem", textContent: say("The render did not load.") }));
       box.append(image);
       return box;
     }
-    const native = create("img", { alt: `${building.name}, native sprite`, src: url(`browser/shop/buildings/${building.id}@1x.webp`) });
-    const double = create("img", { alt: `${building.name}, 2× sprite`, src: url(`browser/shop/buildings/${building.id}@2x.webp`) });
+    const native = create("img", { alt: say("{name}, native sprite", { name: nameOf(building) }), src: url(`browser/shop/buildings/${building.id}@1x.webp`) });
+    const double = create("img", { alt: say("{name}, 2× sprite", { name: nameOf(building) }), src: url(`browser/shop/buildings/${building.id}@2x.webp`) });
     const pair = create("div", { className: "pair" }, double, native);
-    const slider = create("input", { type: "range", min: 0, max: 100, value: 50, aria: { label: "Slide between the native sprite and the 2× sprite" } });
+    const slider = create("input", { type: "range", min: 0, max: 100, value: 50, aria: { label: say("Slide between the native sprite and the 2× sprite") } });
     slider.oninput = () => pair.style.setProperty("--cut", `${slider.value}%`);
     native.onload = () => {
       const room = Math.min((plate.clientWidth - 48) / native.naturalWidth, 380 / native.naturalHeight);
@@ -265,7 +268,7 @@ export function setupBuildings() {
     };
     box.append(
       pair,
-      create("div", { className: "wipe" }, create("span", { textContent: "Native" }), slider, create("span", { textContent: "2×" })),
+      create("div", { className: "wipe" }, create("span", { textContent: say("Native") }), slider, create("span", { textContent: "2×" })),
     );
     return box;
   }
@@ -274,10 +277,10 @@ export function setupBuildings() {
     current = building;
     mark();
     const facts = [
-      ["Ground", `${building.tiles.join(" × ")} ${building.tiles[0] * building.tiles[1] === 1 ? "tile" : "tiles"}`],
-      building.price && ["Price", pounds.format(building.price)],
-      building.upkeep && ["Upkeep", `${pounds.format(building.upkeep)} a month`],
-      building.places && ["Capacity", `${building.places.toLocaleString("en-GB")} places`],
+      [say("Ground"), say(building.tiles[0] * building.tiles[1] === 1 ? "{size} tile" : "{size} tiles", { size: building.tiles.join(" × ") })],
+      building.price && [say("Price"), money(building.price)],
+      building.upkeep && [say("Upkeep"), say("{price} a month", { price: money(building.upkeep) })],
+      building.places && [say("Capacity"), say("{count} places", { count: building.places.toLocaleString(locale) })],
     ].filter(Boolean);
     const list = visible();
     const place = list.indexOf(building);
@@ -294,21 +297,21 @@ export function setupBuildings() {
       create(
         "div",
         { className: "plate-top" },
-        choices([["render", "3D render"], ["sprites", "Native and 2×"]], mode, (value) => {
+        choices([["render", say("3D render")], ["sprites", say("Native and 2×")]], mode, (value) => {
           mode = value;
           holder.replaceChildren(drawing(building));
-        }, "Picture"),
-        create("div", { className: "plate-steps" }, step(-1, "←", "Previous building"), step(1, "→", "Next building")),
+        }, say("Picture")),
+        create("div", { className: "plate-steps" }, step(-1, "←", say("Previous building")), step(1, "→", say("Next building"))),
       ),
       holder,
       create(
         "div",
         { className: "plate-text" },
-        create("h3", { textContent: building.name }),
-        create("p", { className: "german", lang: "de", textContent: building.de }),
-        create("dl", {}, ...facts.map(([name, value]) => create("div", {}, create("dt", { textContent: name }), create("dd", { textContent: value }, ...(name === "Ground" ? [footprint(building.tiles)] : []))))),
-        building.news && create("p", { className: "small", textContent: "Joins the menu when the news announces it." }),
-        building.dept === "Events" && create("p", { className: "small", textContent: "Comes to the island with a sponsored event." }),
+        create("h3", { textContent: nameOf(building) }),
+        create("p", { className: "other-name", lang: german ? "en" : "de", textContent: german ? building.name : building.de }),
+        create("dl", {}, ...facts.map(([name, value]) => create("div", {}, create("dt", { textContent: name }), create("dd", { textContent: value }, ...(name === say("Ground") ? [footprint(building.tiles)] : []))))),
+        building.news && create("p", { className: "small", textContent: say("Joins the menu when the news announces it.") }),
+        building.dept === "Events" && create("p", { className: "small", textContent: say("Comes to the island with a sponsored event.") }),
       ),
     );
     if (!chosen) return;
@@ -318,11 +321,11 @@ export function setupBuildings() {
   }
 
   byId("departments").append(
-    choices([["", "Everything"], ...order.map((name) => [name, name])], "", (value) => {
+    choices([["", say("Everything")], ...order.map((name) => [name, say(name)])], "", (value) => {
       department = value;
       fill();
       if (department) select(visible()[0]);
-    }, "Department"),
+    }, say("Department")),
   );
   shelf.addEventListener("keydown", (event) => {
     const by = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
@@ -362,7 +365,7 @@ export function setupFilms() {
   for (const [part, names] of Object.entries(filmSubjects)) {
     const list = create("ol");
     for (const [name, title] of Object.entries(names)) {
-      const versions = name === "sunflow" ? [["de", "German"], ["en", "English"]] : [[stock.films[`de/${name}`] ? "de" : "en", ""]];
+      const versions = name === "sunflow" ? [["de", say("German")], ["en", say("English")]] : [[stock.films[`de/${name}`] ? "de" : "en", ""]];
       for (const [folder, edition] of versions) {
         const entry = { name, folder, edition, title: edition ? `${title}, ${edition}` : title, seconds: stock.films[`${folder}/${name}`] };
         const button = create(
@@ -419,24 +422,24 @@ export function setupFilms() {
     }
 
     const status = create("p", { className: "screen-status", role: "status" });
-    const cover = create("button", { type: "button", className: "screen-play", aria: { label: `Play ${title}` } }, icon("play"));
-    const toggle = create("button", { type: "button", aria: { label: "Play" } }, icon("play"));
-    const seek = create("input", { type: "range", min: 0, max: seconds, step: "any", value: 0, aria: { label: "Position" } });
+    const cover = create("button", { type: "button", className: "screen-play", aria: { label: say("Play {title}", { title }) } }, icon("play"));
+    const toggle = create("button", { type: "button", aria: { label: say("Play") } }, icon("play"));
+    const seek = create("input", { type: "range", min: 0, max: seconds, step: "any", value: 0, aria: { label: say("Position") } });
     const time = create("span", { className: "player-time", textContent: `0:00 / ${clock(seconds)}` });
-    const mute = create("button", { type: "button", textContent: "Mute", aria: { pressed: "false" } });
-    const large = create("button", { type: "button", textContent: "Full screen" });
+    const mute = create("button", { type: "button", textContent: say("Mute"), aria: { pressed: "false" } });
+    const large = create("button", { type: "button", textContent: say("Full screen") });
     const play = () => {
-      status.textContent = "Loading…";
+      status.textContent = say("Loading…");
       if (sound !== video) sound.load();
       video.play().catch((error) => {
-        if (error.name !== "AbortError") status.textContent = "This film did not load.";
+        if (error.name !== "AbortError") status.textContent = say("This film did not load.");
       });
     };
     const flip = () => (video.paused ? play() : video.pause());
     cover.onclick = toggle.onclick = video.onclick = flip;
     const state = () => {
       cover.hidden = !video.paused || video.currentTime > 0;
-      toggle.setAttribute("aria-label", video.paused ? "Play" : "Pause");
+      toggle.setAttribute("aria-label", say(video.paused ? "Play" : "Pause"));
       toggle.replaceChildren(icon(video.paused ? "play" : "pause"));
     };
     video.addEventListener("play", state);
@@ -445,10 +448,10 @@ export function setupFilms() {
       status.textContent = "";
     });
     video.addEventListener("waiting", () => {
-      status.textContent = "Loading…";
+      status.textContent = say("Loading…");
     });
     video.addEventListener("error", () => {
-      if (video.isConnected && video.getAttribute("src")) status.textContent = "This film did not load.";
+      if (video.isConnected && video.getAttribute("src")) status.textContent = say("This film did not load.");
     });
     video.addEventListener("timeupdate", () => {
       const length = Number.isFinite(video.duration) ? video.duration : seconds;
@@ -470,7 +473,7 @@ export function setupFilms() {
 
     const more = create("a", {
       href: `?${new URLSearchParams({ asset: filmFiles[name], edition: folder === "en" ? "English" : name in { titel: 1, sunflow: 1 } ? "German" : "Shared", bank: "FILMHI" })}`,
-      textContent: hasMaster ? "Compare with the game version" : "Shot list and stills",
+      textContent: hasMaster ? say("Compare with the game version") : say("Shot list and stills"),
     });
     screen.replaceChildren(
       frame,
@@ -481,16 +484,16 @@ export function setupFilms() {
         { className: "screen-text" },
         create("h3", { textContent: title }),
         hasMaster &&
-          choices([[true, "Large picture"], [false, "As in the game"]], sharp, (value) => {
+          choices([[true, say("Large picture")], [false, say("As in the game")]], sharp, (value) => {
             const at = video.currentTime;
             const playing = !video.paused;
             sharp = value;
             show(entry, playing);
             const next = screen.querySelector("video");
             if (at) next.addEventListener("loadedmetadata", () => { next.currentTime = at; }, { once: true });
-          }, "Picture size"),
-        create("p", { className: "small", textContent: hasMaster ? (useMaster ? `1152 × 864, ${stock.megabytes[name]} MB` : "The game’s own size") : "The game’s own size" }),
-        create("p", { className: "links" }, more, hasMaster && create("a", { href: url(`art/cinema/${name}.webp`), target: "_blank", rel: "noopener", textContent: "Still at 2304 × 1728" })),
+          }, say("Picture size")),
+        create("p", { className: "small", textContent: hasMaster ? (useMaster ? `1152 × 864, ${stock.megabytes[name]} MB` : say("The game’s own size")) : say("The game’s own size") }),
+        create("p", { className: "links" }, more, hasMaster && create("a", { href: url(`art/cinema/${name}.webp`), target: "_blank", rel: "noopener", textContent: say("Still at 2304 × 1728") })),
       ),
     );
     stop = () => {
@@ -512,7 +515,7 @@ export function setupFilms() {
 export function setupTour() {
   const dialog = byId("tour-detail");
   const video = byId("tour-video");
-  const still = create("a", { target: "_blank", rel: "noopener", textContent: "Open HD still" });
+  const still = create("a", { target: "_blank", rel: "noopener", textContent: say("Open HD still") });
   byId("tour-links").append(still);
   let current;
   function open(shot) {
@@ -576,14 +579,14 @@ export function setupMusic() {
     const track = recordTracks[number];
     const button = create(
       "button",
-      { type: "button", className: "sleeve", aria: { label: `Play ${record.title}` } },
+      { type: "button", className: "sleeve", aria: { label: say("Play {title}", { title: record.title }) } },
       create("span", { className: "disc", aria: { hidden: "true" } }),
-      picture(track.art, 640, 640, `Sleeve of ${record.title}`),
+      picture(track.art, 640, 640, say("Sleeve of {title}", { title: record.title })),
     );
     button.onclick = () => playTrack(track, recordTracks);
     const text = create("div", { className: "record" }, create("h3", { textContent: record.title }), create("p", { textContent: record.style }), create("p", { className: "small", textContent: record.note }));
-    const more = create("a", { href: `?asset=${encodeURIComponent(`${record.file}.MID`)}`, textContent: "MIDI file and lossless recording" });
-    const label = create("span", { textContent: `Play, ${clock(record.seconds)}` });
+    const more = create("a", { href: `?asset=${encodeURIComponent(`${record.file}.MID`)}`, textContent: say("MIDI file and lossless recording") });
+    const label = create("span", { textContent: say("Play, {time}", { time: clock(record.seconds) }) });
     const play = create("button", { type: "button", className: "button" }, icon("play"), label);
     play.onclick = button.onclick;
     text.append(play, more);
@@ -598,8 +601,8 @@ export function setupMusic() {
       item.classList.toggle("out", isCurrent(track.key));
       item.classList.toggle("turning", playing);
       play.replaceChildren(icon(playing ? "pause" : "play"), label);
-      label.textContent = playing ? "Pause" : `Play, ${clock(record.seconds)}`;
-      button.setAttribute("aria-label", `${playing ? "Pause" : "Play"} ${record.title}`);
+      label.textContent = playing ? say("Pause") : say("Play, {time}", { time: clock(record.seconds) });
+      button.setAttribute("aria-label", say(playing ? "Pause {title}" : "Play {title}", { title: record.title }));
     }
   });
   const move = (by) => {
@@ -664,11 +667,11 @@ export function setupJukebox() {
       label.src = url(shown.art);
     }
     title.textContent = shown.title;
-    word.textContent = playing ? "Pause" : "Play";
+    word.textContent = say(playing ? "Pause" : "Play");
     toggle.replaceChildren(icon(playing ? "pause" : "play"), word);
-    if (isFailed(shown.key)) status.textContent = "This record did not load.";
-    else if (missing) status.textContent = `${missing} did not load, so ${sound.name} plays on.`;
-    else status.textContent = playing && deck.waiting ? `${sound.name} is loading` : `${sound.name}, ${sound.year}`;
+    if (isFailed(shown.key)) status.textContent = say("This record did not load.");
+    else if (missing) status.textContent = say("{missing} did not load, so {name} plays on.", { missing, name: sound.name });
+    else status.textContent = playing && deck.waiting ? say("{name} is loading", { name: sound.name }) : `${sound.name}, ${sound.year}`;
     for (const [track, button] of strips) {
       button.setAttribute("aria-pressed", String(isPlaying(track.key)));
       button.classList.toggle("on", track === shown);
@@ -677,7 +680,7 @@ export function setupJukebox() {
       button.setAttribute("aria-pressed", String(other === sound));
       button.classList.toggle("coming", other === sound && playing && deck.waiting);
     }
-    byId("jukebox-about").textContent = sound.about;
+    byId("jukebox-about").textContent = say(sound.about);
   };
   onTrack(draw);
   draw();
@@ -687,7 +690,7 @@ export function setupJukebox() {
 // ---------------------------------------------------------------- sound effects
 
 export const effectTracks = Object.values(effectGroups).flatMap((group) =>
-  Object.entries(group).map(([file, title]) => ({ key: `effect/${file}`, file, title, note: "Sound effect", src: url(`pack/SOUND/${file}.WAV`) })),
+  Object.entries(group).map(([file, title]) => ({ key: `effect/${file}`, file, title, note: say("Sound effect"), src: url(`pack/SOUND/${file}.WAV`) })),
 );
 
 export function setupEffects() {
@@ -716,7 +719,7 @@ export function setupEffects() {
               path.setAttribute("d", line);
               wave.append(path);
             }
-            const button = create("button", { type: "button" }, wave, create("span", { textContent: track.title }), create("time", { textContent: `${seconds.toFixed(1)} s` }));
+            const button = create("button", { type: "button" }, wave, create("span", { textContent: track.title }), create("time", { textContent: `${seconds.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s` }));
             track.progress = (part) => button.style.setProperty("--heard", String(part));
             button.onclick = () => playTrack(track);
             buttons.set(track.key, button);
@@ -738,35 +741,36 @@ export function setupEffects() {
 // ---------------------------------------------------------------- news
 
 const desks = {
-  all: ["All stories", () => true],
-  auctions: ["Auctions", ({ art, photo }) => /illustration-(oster|stone|eifel|frei|schief|sphinx|pyrami|branden|bigben)/.test(art) || photo === "kamera2"],
-  buildings: ["New buildings", ({ speech }) => speech.startsWith("NEUGEB")],
-  events: ["Sport and events", ({ art }) => /surf|tennis|pageant/.test(art)],
+  all: [say("All stories"), () => true],
+  auctions: [say("Auctions"), ({ art, photo }) => /illustration-(oster|stone|eifel|frei|schief|sphinx|pyrami|branden|bigben)/.test(art) || photo === "kamera2"],
+  buildings: [say("New buildings"), ({ speech }) => speech.startsWith("NEUGEB")],
+  events: [say("Sport and events"), ({ art }) => /surf|tennis|pageant/.test(art)],
 };
-desks.incidents = ["Island life", (item) => !["auctions", "buildings", "events"].some((desk) => desks[desk][1](item))];
+desks.incidents = [say("Island life"), (item) => !["auctions", "buildings", "events"].some((desk) => desks[desk][1](item))];
 
 export function setupNews() {
   const grid = byId("stories");
   const more = byId("more-stories");
   const first = 9;
-  let language = "English";
+  let language = german ? "German" : "English";
   let voice = 1;
   let desk = "all";
   let whole = false;
   let buttons = new Map();
+  const press = stock.press.map((item) => ({ ...item, text: german ? item.de : item.text }));
   const pictures = (stories) =>
     stories.map(({ text, photo, art, slot }) => ({
-      title: text, note: "News painting", address: { story: slot }, links: [["The game picture", `?asset=${photo.toUpperCase()}.BMP`]],
+      title: text, note: say("News painting"), address: { story: slot }, links: [[say("The game picture"), `?asset=${photo.toUpperCase()}.BMP`]],
       views: [{ src: art, thumb: `browser/shop/news/${photo}.webp` }],
     }));
 
   function print({ text, photo, film }, lead) {
     const headline = create("button", { type: "button", className: "headline" }, icon("play"), create("span", { textContent: text }));
-    const open = create("button", { type: "button", className: "story-picture", aria: { label: `Open the painting: ${text}` } }, picture(`browser/shop/news/${photo}.webp`, 480, 480));
+    const open = create("button", { type: "button", className: "story-picture", aria: { label: say("Open the painting: {text}", { text }) } }, picture(`browser/shop/news/${photo}.webp`, 480, 480));
     const story = lead ? create("article", {}, headline, open) : create("article", {}, open, headline);
     if (film) {
-      const link = create("a", { href: `?asset=${filmFiles[film]}`, textContent: `Film: ${filmNames[film]}` });
-      link.lang = "en";
+      const link = create("a", { href: `?asset=${filmFiles[film]}`, textContent: say("Film: {title}", { title: filmNames[film] }) });
+      link.lang = document.documentElement.lang;
       story.append(link);
     }
     return { story, headline, open };
@@ -776,16 +780,16 @@ export function setupNews() {
     try {
       texts = await loadSpeech(language);
     } catch {
-      grid.replaceChildren(create("p", { className: "problem", textContent: "The headlines did not load. Reload the page to try again." }));
+      grid.replaceChildren(create("p", { className: "problem", textContent: say("The headlines did not load. Reload the page to try again.") }));
       return;
     }
-    const stories = stock.press.filter(desks[desk][1]).flatMap((item) => {
+    const stories = press.filter(desks[desk][1]).flatMap((item) => {
       const takes = texts.get(item.speech.toLowerCase());
       const take = takes?.[voice] || Object.values(takes || {})[0];
       return take ? [{ ...item, ...take }] : [];
     });
     const tracks = stories.map((story) => ({
-      key: `news/${story.path}/${story.slot}`, title: story.text, note: `Presenter ${voice}, ${language}`,
+      key: `news/${story.path}/${story.slot}`, title: story.text, note: say("Presenter {number}, {language}", { number: voice, language: say(language) }),
       src: url(`${language === "English" ? "english-overlay" : "pack"}/${story.path}`), art: `browser/shop/news/${story.photo}.webp`, follow: true,
     }));
     buttons = new Map();
@@ -801,7 +805,7 @@ export function setupNews() {
       }),
     );
     more.hidden = shown.length === stories.length;
-    more.textContent = `Show all ${stories.length} stories`;
+    more.textContent = say("Show all {count} stories", { count: stories.length });
     mark();
   }
   function mark() {
@@ -817,22 +821,22 @@ export function setupNews() {
     draw().then(() => grid.children[first]?.querySelector("button").focus({ preventScroll: true }));
   };
   byId("news-controls").append(
-    choices([["English", "English"], ["German", "Deutsch"]], language, (value) => { language = value; draw(); }, "Language"),
-    choices([[1, "Presenter 1"], [2, "2"], [3, "3"]], voice, (value) => { voice = value; draw(); }, "Presenter"),
-    choices(Object.entries(desks).map(([key, [name]]) => [key, name]), desk, (value) => { desk = value; draw(); }, "Stories"),
+    choices([["English", "English"], ["German", "Deutsch"]], language, (value) => { language = value; draw(); }, say("Language")),
+    choices([[1, say("Presenter 1")], [2, "2"], [3, "3"]], voice, (value) => { voice = value; draw(); }, say("Presenter")),
+    choices(Object.entries(desks).map(([key, [name]]) => [key, name]), desk, (value) => { desk = value; draw(); }, say("Stories")),
   );
   // The front page stands at once, so the rooms below keep their place. The recordings come when it is near.
   grid.replaceChildren(
-    ...stock.press.slice(0, first).map((item, number) => {
+    ...press.slice(0, first).map((item, number) => {
       const { story } = print(item, number === 0);
       story.inert = true;
       return story;
     }),
   );
-  more.textContent = `Show all ${stock.press.length} stories`;
+  more.textContent = say("Show all {count} stories", { count: press.length });
   const open = (slot) => {
-    const index = stock.press.findIndex((story) => String(story.slot) === slot);
-    if (index >= 0) openViewer(pictures(stock.press), index, "#news");
+    const index = press.findIndex((story) => String(story.slot) === slot);
+    if (index >= 0) openViewer(pictures(press), index, "#news");
     return index >= 0;
   };
   return { draw, open };
@@ -844,7 +848,7 @@ export function setupCounter() {
   const vehicles = create("ul", { className: "vehicles" });
   fleet.forEach((name, row) => {
     if (row === 14) return; // the helicopter's second rotor frame
-    const sticker = create("button", { type: "button", className: "vehicle", aria: { label: `${name}. Press to turn` } });
+    const sticker = create("button", { type: "button", className: "vehicle", aria: { label: say("{name}. Press to turn", { name }) } });
     let turn = [3, 4, 2, 0][row % 4];
     const draw = () => {
       sticker.style.backgroundPosition = `${-turn * 160}px ${-row * 160}px`;
@@ -900,12 +904,12 @@ export function setupCounter() {
     "ul",
     { className: "machines" },
     ...[
-      ["?font", "Type in the game’s font", "Your own words in the bitmap letters, at both sizes"],
-      ["?asset=AUKTBILD.BMP", "Run the auction", "The auctioneer bangs the gavel over ten lots"],
-      ["?asset=TVBILD.BMP", "Run the TV studio", "The presenter reads over five pictures"],
-      ["?asset=GFXGROUN.BMP", "Terrain tiles", "141 ground frames, 34 roads and 40 rivers"],
-      ["?asset=GFXPALM2.BMP", "Plants", "Palms, a cactus and a sprouting coconut as sprites"],
-      ["?asset=BUTTOFF.BMP", "Toolbar", "23 keys, up and pressed"],
+      ["?font", say("Type in the game’s font"), say("Your own words in the bitmap letters, at both sizes")],
+      ["?asset=AUKTBILD.BMP", say("Run the auction"), say("The auctioneer bangs the gavel over ten lots")],
+      ["?asset=TVBILD.BMP", say("Run the TV studio"), say("The presenter reads over five pictures")],
+      ["?asset=GFXGROUN.BMP", say("Terrain tiles"), say("141 ground frames, 34 roads and 40 rivers")],
+      ["?asset=GFXPALM2.BMP", say("Plants"), say("Palms, a cactus and a sprouting coconut as sprites")],
+      ["?asset=BUTTOFF.BMP", say("Toolbar"), say("23 keys, up and pressed")],
     ].map(([target, name, text]) => create("li", {}, create("a", { href: target }, create("strong", { textContent: name }), create("span", { textContent: text })))),
   );
 
@@ -915,15 +919,15 @@ export function setupCounter() {
       create("section", {}, create("h4", { textContent: group }), create("ul", {}, ...entries.map(([name, file]) => create("li", {}, create("a", { href: url(`art/${file}.webp`), target: "_blank", rel: "noopener", textContent: name }))))),
     );
   }
-  const icons = create("a", { className: "icons", href: url("art/menu-symbols.webp"), target: "_blank", rel: "noopener" }, picture("browser/shop/icons.webp", 1152, 1008, "All 52 menu and application icons, from island construction to finance"));
+  const icons = create("a", { className: "icons", href: url("art/menu-symbols.webp"), target: "_blank", rel: "noopener" }, picture("browser/shop/icons.webp", 1152, 1008, say("All 52 menu and application icons, from island construction to finance")));
 
   byId("counter").append(
-    create("div", { className: "tray" }, create("h3", { textContent: "Vehicles" }), vehicles),
-    create("div", { className: "tray" }, create("h3", { textContent: "Palms and beach" }), strip("palms", 10, 220, 260, "Ten palms"), strip("beach", 10, 260, 170, "Ten beach scenes")),
-    create("div", { className: "tray half" }, create("h3", { textContent: "Icons" }), icons, create("p", { className: "links" }, create("a", { href: url("art/menu-icons.svg"), download: "", textContent: "SVG sketches" }), create("a", { href: url("art/menu-renders.webp"), target: "_blank", rel: "noopener", textContent: "Full renders" }))),
-    create("div", { className: "tray half" }, create("h3", { textContent: "Try it" }), machines, strip("medals", 4, 260, 340, "Three medals and the compass")),
-    create("div", { className: "tray" }, create("h3", { textContent: "Swatches at actual pixels" }), cloth),
-    create("details", { className: "tray" }, create("summary", { textContent: "Every full-size sheet" }), list),
+    create("div", { className: "tray" }, create("h3", { textContent: say("Vehicles") }), vehicles),
+    create("div", { className: "tray" }, create("h3", { textContent: say("Palms and beach") }), strip("palms", 10, 220, 260, say("Ten palms")), strip("beach", 10, 260, 170, say("Ten beach scenes"))),
+    create("div", { className: "tray half" }, create("h3", { textContent: say("Icons") }), icons, create("p", { className: "links" }, create("a", { href: url("art/menu-icons.svg"), download: "", textContent: say("SVG sketches") }), create("a", { href: url("art/menu-renders.webp"), target: "_blank", rel: "noopener", textContent: say("Full renders") }))),
+    create("div", { className: "tray half" }, create("h3", { textContent: say("Try it") }), machines, strip("medals", 4, 260, 340, say("Three medals and the compass"))),
+    create("div", { className: "tray" }, create("h3", { textContent: say("Swatches at actual pixels") }), cloth),
+    create("details", { className: "tray" }, create("summary", { textContent: say("Every full-size sheet") }), list),
   );
 }
 
@@ -934,7 +938,7 @@ export const photos = scenes.map((scene) => ({
   address: { shot: scene.views[0].file.replace(/\.[^.]+$/, "") },
   links: scene.links,
   views: scene.views.map(({ file, label, language, width, height }) => ({
-    label: `${label}, ${language}`, src: `screenshots/${file}`, thumb: `browser/shop/shots/${file.replace(/\.[^.]+$/, "")}.webp`, width, height, pixels: true, language,
+    label: `${label}, ${say(language)}`, src: `screenshots/${file}`, thumb: `browser/shop/shots/${file.replace(/\.[^.]+$/, "")}.webp`, width, height, pixels: true, language,
   })),
 }));
 
@@ -943,10 +947,11 @@ export function setupPhotos() {
   let group = "";
   let language = "";
   function draw() {
+    const first = language || (german && "German");
     const list = photos
       .filter((photo) => !group || photo.group === group)
       .flatMap((photo) => {
-        const views = [...photo.views].sort((a, b) => (b.language === language) - (a.language === language));
+        const views = [...photo.views].sort((a, b) => (b.language === first) - (a.language === first));
         return language && views[0].language !== language ? [] : [{ ...photo, views }];
       });
     wall.replaceChildren(
@@ -956,7 +961,7 @@ export function setupPhotos() {
           "button",
           { type: "button" },
           picture(thumb, 640, Math.round((640 * height) / width), photo.alt),
-          create("span", {}, create("strong", { textContent: photo.title }), create("small", { textContent: photo.views.length > 1 ? `${photo.views.length} versions` : photo.views[0].label })),
+          create("span", {}, create("strong", { textContent: photo.title }), create("small", { textContent: photo.views.length > 1 ? say("{count} versions", { count: photo.views.length }) : photo.views[0].label })),
         );
         button.onclick = () => openViewer(list, number, "#screenshots");
         const item = create("li", { className: photo.big ? "big" : "" }, button);
@@ -967,8 +972,8 @@ export function setupPhotos() {
     );
   }
   byId("photo-controls").append(
-    choices([["", "All"], ["island", "The island"], ["windows", "Windows and menus"], ["results", "Challenge results"]], "", (value) => { group = value; draw(); }, "Subject"),
-    choices([["", "Both languages"], ["English", "English"], ["German", "German"]], "", (value) => { language = value; draw(); }, "Language"),
+    choices([["", say("All")], ["island", say("The island")], ["windows", say("Windows and menus")], ["results", say("Challenge results")]], "", (value) => { group = value; draw(); }, say("Subject")),
+    choices([["", say("Both languages")], ["English", say("English")], ["German", say("German")]], "", (value) => { language = value; draw(); }, say("Language")),
   );
   draw();
 }

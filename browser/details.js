@@ -1,21 +1,22 @@
+import { german, say } from "./language.js";
 import { filmNames, filmSubjects, resortTour, titleOf } from "./shelves.js";
 import { base, byId, create, leave, loadCatalog, remote, url, visit } from "./site.js";
 
 const anchor = (id, textContent, props) => create("a", {id, textContent, ...props});
 const inTab = {target: "_blank", rel: "noopener"};
 byId("asset-links").append(
-  anchor("download", "Download native file", {download: ""}),
-  anchor("master", "View full-resolution artwork", {...inTab, hidden: true}),
-  anchor("hd-artwork", "Download 24-bit PNG", {download: "", hidden: true}),
-  anchor("hd2-artwork", "Download 2× map PNG", {download: "", hidden: true}),
-  anchor("detail-source", "View individual artwork", {...inTab, hidden: true}),
-  anchor("film-permalink", "Link to this version", {hidden: true}),
+  anchor("download", say("Download native file"), {download: ""}),
+  anchor("master", say("View full-resolution artwork"), {...inTab, hidden: true}),
+  anchor("hd-artwork", say("Download 24-bit PNG"), {download: "", hidden: true}),
+  anchor("hd2-artwork", say("Download 2× map PNG"), {download: "", hidden: true}),
+  anchor("detail-source", say("View individual artwork"), {...inTab, hidden: true}),
+  anchor("film-permalink", say("Link to this version"), {hidden: true}),
 );
 const dialog = byId("detail");
 const media = byId("media");
 export const labels = {
-  bmp: "Bitmap", ico: "Icon", wav: "Audio", mid: "MIDI", avi: "Video",
-  txt: "Text", dat: "Data table", map: "Map", his: "Scenario", score: "Score table",
+  bmp: say("Bitmap"), ico: say("Icon"), wav: say("Audio"), mid: say("MIDI"), avi: say("Video"),
+  txt: say("Text"), dat: say("Data table"), map: say("Map"), his: say("Scenario"), score: say("Score table"),
 };
 let rows = [];
 let shelf = [];
@@ -23,28 +24,28 @@ let current;
 let returnHash = "";
 let stopAnimation;
 
-const filmBanks = {FILMHI: "High (FILMHI)", FILMLO: "Low (FILMLO)"};
+const filmBanks = {FILMHI: say("High (FILMHI)"), FILMLO: say("Low (FILMLO)")};
 const filmBank = (row) => row.path.split("/")[0];
 const filmName = (row) => base(row.path).replace(/\.avi$/i, "").toLowerCase();
 
 const introArtworkNames = {
   ...resortTour,
-  sunset: "Sunset",
-  seabird: "Seabird",
-  headland: "Headland",
-  afterglow: "Afterglow",
-  solar: "Solar surface",
-  eclipse: "Eclipse",
-  corona: "Corona",
-  starlight: "Starlight",
-  solar_title: "Solar title",
-  horizon: "On the horizon",
-  pilot: "The pilot",
-  approach: "Head-on approach",
-  lookout: "Through the binoculars",
-  bank: "Banking turn",
-  beach: "Beach landing",
-  arrival_title: "Arrival title",
+  sunset: say("Sunset"),
+  seabird: say("Seabird"),
+  headland: say("Headland"),
+  afterglow: say("Afterglow"),
+  solar: say("Solar surface"),
+  eclipse: say("Eclipse"),
+  corona: say("Corona"),
+  starlight: say("Starlight"),
+  solar_title: say("Solar title"),
+  horizon: say("On the horizon"),
+  pilot: say("The pilot"),
+  approach: say("Head-on approach"),
+  lookout: say("Through the binoculars"),
+  bank: say("Banking turn"),
+  beach: say("Beach landing"),
+  arrival_title: say("Arrival title"),
 };
 
 // The WebM stores millisecond timestamps. Choose the first frame at or after the cut.
@@ -71,7 +72,7 @@ function filmInsert(row, title) {
   if (!row.insert || !row.source) return;
   const [start, end] = row.insert;
   const path = `cinema/${filmName(row)}`;
-  const reference = {title, still: row.source, label: "Concept painting"};
+  const reference = {title, still: row.source, label: say("Concept painting")};
   const render = {
     title, still: `art/${path}.webp`, thumbnail: `browser/previews/${path}.webp`,
     frameTime: firstFrameTime(start, row.frameRate),
@@ -118,7 +119,7 @@ function openFilms(initial, initialTime = 0) {
   function update(startTime = 0) {
     const family = films.filter(row => filmName(row) === subject.value);
     const editions = [...new Set(family.map(row => row.edition))];
-    edition.replaceChildren(...editions.map(value => new Option(value === "Shared" ? "Both editions" : value, value)));
+    edition.replaceChildren(...editions.map(value => new Option(value === "Shared" ? say("Both editions") : say(value), value)));
     edition.value = editions.includes(preferredEdition) ? preferredEdition : editions[0];
     edition.disabled = editions.length < 2;
     const variants = family.filter(row => row.edition === edition.value);
@@ -134,7 +135,7 @@ function openFilms(initial, initialTime = 0) {
       if (seconds > 0) params.set("t", seconds);
       else params.delete("t");
       permalink.href = `?${params}`;
-      permalink.textContent = params.has("t") ? `Link to ${filmTime(time)}` : "Link to this version";
+      permalink.textContent = params.has("t") ? say("Link to {time}", { time: filmTime(time) }) : say("Link to this version");
     }
     linkToTime(startTime);
     details(row, startTime, linkToTime);
@@ -171,14 +172,14 @@ function openFilms(initial, initialTime = 0) {
 // Native destination rectangles and patch origins from AUKTION and MONITOR.
 const sceneAnimations = {
   "GRAFIK/AUKTBILD.BMP": {
-    label: "Auctioneer",
+    label: say("Auctioneer"),
     sheet: "GRAFIK/AUKTANIM.BMP",
     illustrationY: 42,
     illustrations: {
-      OSTER: "Moai statues", STONE: "Stonehenge", EIFEL: "Eiffel Tower",
-      FREI: "Statue of Liberty", SCHIEF: "Leaning Tower", SPHINX: "Sphinx",
-      PYRAMI: "Maya Pyramid", BRANDEN: "Brandenburg Gate", BIGBEN: "Big Ben",
-      SURFWM: "Surfing championship",
+      OSTER: say("Moai statues"), STONE: "Stonehenge", EIFEL: say("Eiffel Tower"),
+      FREI: say("Statue of Liberty"), SCHIEF: say("Leaning Tower"), SPHINX: say("Sphinx"),
+      PYRAMI: say("Maya Pyramid"), BRANDEN: say("Brandenburg Gate"), BIGBEN: "Big Ben",
+      SURFWM: say("Surfing championship"),
     },
     patches: [
       [240, 77, 20, 18, 0], [237, 53, 24, 8, 18], [234, 37, 32, 15, 26],
@@ -193,12 +194,12 @@ const sceneAnimations = {
     },
   },
   "GRAFIK/TVBILD.BMP": {
-    label: "News presenter",
+    label: say("News presenter"),
     sheet: "GRAFIK/TVANIM.BMP",
     illustrationY: 72,
     illustrations: {
-      SAPIRANH: "Piranha report", PIRANISZ: "Piranha incident",
-      SAHAI: "Shark scare", SURFWM: "Surfing championship", HAI: "Shark sighting",
+      SAPIRANH: say("Piranha report"), PIRANISZ: say("Piranha incident"),
+      SAHAI: say("Shark scare"), SURFWM: say("Surfing championship"), HAI: say("Shark sighting"),
     },
     patches: [[242, 117, 40, 16, 0], [243, 91, 40, 20, 16]],
     phases(tick) {
@@ -213,7 +214,7 @@ function previewPanel(label, asset, inspect) {
   const panel = document.createElement("figure");
   const caption = create("figcaption", {textContent: label});
   const size = create("span", {className: "preview-size"});
-  const error = create("p", {className: "preview-error", textContent: "Preview unavailable.", hidden: true});
+  const error = create("p", {className: "preview-error", textContent: say("Preview unavailable."), hidden: true});
   const showSize = () => {
     const width = asset.naturalWidth || asset.videoWidth;
     const height = asset.naturalHeight || asset.videoHeight;
@@ -248,7 +249,7 @@ function previewPanel(label, asset, inspect) {
 
 function introChapters(player, shots) {
   const nav = create("nav", {className: "film-chapters"});
-  nav.setAttribute("aria-label", "Opening shots");
+  nav.setAttribute("aria-label", say("Opening shots"));
   const list = create("ol", {className: "film-chapter-list"});
   const buttons = shots.map(({start, title, thumbnail, frameTime}) => {
     const chapter = create("button", {className: "film-chapter", type: "button"});
@@ -271,7 +272,7 @@ function introChapters(player, shots) {
     event.preventDefault();
     buttons[Math.max(0, Math.min(next, buttons.length - 1))].focus();
   });
-  nav.append(create("h3", {textContent: "Opening shots"}), list);
+  nav.append(create("h3", {textContent: say("Opening shots")}), list);
   return {
     nav,
     mark(index, previous) {
@@ -295,7 +296,7 @@ function introChapters(player, shots) {
 function synchronizedArtwork(player, shots, {chapters, insert}) {
   const panel = create("figure", {id: "film-artwork"});
   const caption = create("figcaption");
-  const label = create("span", {textContent: "Full-resolution artwork"});
+  const label = create("span", {textContent: say("Full-resolution artwork")});
   const size = create("span", {className: "preview-size"});
   caption.append(label, size);
   const frame = create("div", {className: "preview-frame"});
@@ -304,13 +305,13 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
   frame.append(inspect, status);
   const actions = create("div", {className: insert ? "film-artwork-actions film-insert-actions" : "film-artwork-actions"});
   const hdClip = create("a", {
-    className: "film-motion", textContent: "Play HD shot", target: "_blank", rel: "noopener", hidden: !insert,
+    className: "film-motion", textContent: say("Play HD shot"), target: "_blank", rel: "noopener", hidden: !insert,
   });
   let selected = -1;
   let fullFilm = Boolean(insert && insert.frameTime === 0);
-  const renderLabel = () => fullFilm ? "HD film still" : "HD insert still";
+  const renderLabel = () => fullFilm ? say("HD film still") : say("HD insert still");
   if (insert) {
-    const jump = create("button", {type: "button", className: "preview-playback", textContent: "Jump to insert"});
+    const jump = create("button", {type: "button", className: "preview-playback", textContent: say("Jump to insert")});
     jump.onclick = () => { player.currentTime = insert.frameTime; };
     jump.setAttribute("aria-controls", "film-playback film-artwork");
     hdClip.href = url(insert.motion);
@@ -318,8 +319,8 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
       fullFilm = insert.frameTime === 0 && (!Number.isFinite(player.duration) ||
         insert.endFrameTime >= player.duration - insert.frameDuration);
       jump.hidden = fullFilm;
-      hdClip.textContent = fullFilm ? "Play HD film" : "Play HD insert";
-      hdClip.setAttribute("aria-label", `${hdClip.textContent} (opens in a new tab)`);
+      hdClip.textContent = fullFilm ? say("Play HD film") : say("Play HD insert");
+      hdClip.setAttribute("aria-label", say("{name} (opens in a new tab)", { name: hdClip.textContent }));
       if (selected === 1) label.textContent = `${renderLabel()} · ${shots[1].title}`;
     }
     updateFilmControls();
@@ -334,7 +335,7 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
   master.hidden = !insert;
   if (insert) {
     master.href = url(insert.reference);
-    master.textContent = "View concept painting";
+    master.textContent = say("View concept painting");
   }
   const images = new Map();
   let active = true;
@@ -357,30 +358,30 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
     selected = index;
     const shot = shots[index];
     const {title, still, thumbnail, motion} = shot;
-    const previewLabel = shot.label || (insert ? renderLabel() : motion ? "HD still" : "Full-resolution artwork");
+    const previewLabel = shot.label || (insert ? renderLabel() : motion ? say("HD still") : say("Full-resolution artwork"));
     label.textContent = `${previewLabel} · ${title}`;
     size.textContent = "";
     inspect.href = url(still);
     if (chapters) master.href = inspect.href;
-    inspect.setAttribute("aria-label", `Open ${title} (${previewLabel.toLowerCase()}) in a new tab`);
+    inspect.setAttribute("aria-label", say("Open {title} ({label}) in a new tab", { title, label: german ? previewLabel : previewLabel.toLowerCase() }));
     if (chapters) {
       hdClip.hidden = !motion;
       if (motion) {
         hdClip.href = url(motion);
-        hdClip.setAttribute("aria-label", `Play HD shot: ${title} (opens in a new tab)`);
+        hdClip.setAttribute("aria-label", say("Play HD shot: {title} (opens in a new tab)", { title }));
       }
     }
     const lowResolution = Boolean(thumbnail && thumbnail !== still);
     inspect.hidden = !lowResolution;
     status.hidden = lowResolution;
-    status.textContent = "Loading artwork…";
+    status.textContent = say("Loading artwork…");
     if (lowResolution) inspect.replaceChildren(create("img", {alt: title, src: url(thumbnail)}));
     const image = await load(shot);
     if (!active || index !== selected) return;
     inspect.hidden = !image;
     if (chapters) master.hidden = !image;
     status.hidden = Boolean(image);
-    status.textContent = "Preview unavailable.";
+    status.textContent = say("Preview unavailable.");
     if (image) {
       size.textContent = `${image.naturalWidth} × ${image.naturalHeight}`;
       inspect.replaceChildren(image);
@@ -425,13 +426,13 @@ function synchronizedArtwork(player, shots, {chapters, insert}) {
 // The game preview owns the soundtrack and clock. Fetch the silent master on demand.
 function compareMotion(player, insert, comparison, still, actions) {
   const toggle = create("button", {
-    id: "compare-motion", type: "button", className: "preview-playback", textContent: "Compare motion",
+    id: "compare-motion", type: "button", className: "preview-playback", textContent: say("Compare motion"),
   });
   toggle.setAttribute("aria-pressed", "false");
   actions.prepend(toggle);
   // The player's one-at-a-time rule leaves this silent copy alone.
   const hd = create("video", {muted: true, playsInline: true, data: {partner: "yes"}});
-  const panel = previewPanel("HD motion master", hd);
+  const panel = previewPanel(say("HD motion master"), hd);
   panel.hidden = true;
   comparison.append(panel);
 
@@ -473,7 +474,7 @@ function filmPreview(row, title, shots, startTime, linkToTime) {
   if (row.poster && !shots) player.poster = url(row.poster);
   if (startTime) player.currentTime = startTime;
   player.setAttribute("aria-label", `${title}, ${filmBank(row)}`);
-  const filmPanel = previewPanel("Game film", player);
+  const filmPanel = previewPanel(say("Game film"), player);
   player.addEventListener("loadedmetadata", () => {
     if (!Number.isFinite(player.duration)) return;
     const time = Math.round(player.duration * 10) / 10;
@@ -507,9 +508,9 @@ function filmPreview(row, title, shots, startTime, linkToTime) {
     const inspect = create("a", {
       className: "artwork-inspect", href: url(row.source), target: "_blank", rel: "noopener",
     });
-    inspect.setAttribute("aria-label", `Open full-resolution artwork for ${title} in a new tab`);
-    const artwork = create("img", {src: inspect.href, alt: `Illustration for ${title}`});
-    comparison.append(previewPanel("Full-resolution artwork", artwork, inspect));
+    inspect.setAttribute("aria-label", say("Open full-resolution artwork for {title} in a new tab", { title }));
+    const artwork = create("img", {src: inspect.href, alt: say("Illustration for {title}", { title })});
+    comparison.append(previewPanel(say("Full-resolution artwork"), artwork, inspect));
   }
   return comparison;
 }
@@ -525,21 +526,21 @@ function clearMedia() {
 
 function artworkSwitcher(artwork, master, sources) {
   const inspect = create("a", {className: "artwork-inspect", target: "_blank", rel: "noopener"});
-  const panel = previewPanel("Full-resolution artwork", artwork, inspect);
+  const panel = previewPanel(say("Full-resolution artwork"), artwork, inspect);
   const select = document.createElement("select");
   for (const [path, label] of sources) select.add(create("option", {value: path, textContent: label}));
   const caption = panel.querySelector("figcaption");
   const frame = panel.querySelector(".preview-frame");
   frame.id = "artwork-sheet";
   select.setAttribute("aria-controls", frame.id);
-  const label = create("label", {className: "artwork-select", textContent: "Artwork sheet"});
+  const label = create("label", {className: "artwork-select", textContent: say("Artwork sheet")});
   label.append(select);
   caption.append(label);
   select.onchange = () => {
     const title = sources.get(select.value);
     master.href = inspect.href = url(select.value);
     artwork.alt = title;
-    inspect.setAttribute("aria-label", `Open ${title} at full resolution in a new tab`);
+    inspect.setAttribute("aria-label", say("Open {title} at full resolution in a new tab", { title }));
     inspect.hidden = true;
     frame.querySelector(".preview-error").hidden = true;
     caption.querySelector(".preview-size").textContent = "";
@@ -558,13 +559,13 @@ function scenePreview(row, panel, still, colorToggle) {
   const sprite = findAsset(scene.sheet);
   if (!sprite?.file) return;
 
-  const play = create("button", {type: "button", className: "preview-playback", textContent: "Play animation"});
+  const play = create("button", {type: "button", className: "preview-playback", textContent: say("Play animation")});
   const canvas = create("canvas", {id: "scene-preview", className: "scene-preview", hidden: true});
   canvas.setAttribute("role", "img");
   play.setAttribute("aria-controls", canvas.id);
   const illustrations = new Map();
   const select = document.createElement("select");
-  select.add(create("option", {value: "", textContent: "None"}));
+  select.add(create("option", {value: "", textContent: say("None")}));
   for (const [name, label] of Object.entries(scene.illustrations)) {
     const asset = findAsset(`GRAFIK/${name}.BMP`);
     if (!asset?.file) continue;
@@ -572,7 +573,7 @@ function scenePreview(row, panel, still, colorToggle) {
     select.add(create("option", {value: name, textContent: label}));
   }
   select.setAttribute("aria-controls", canvas.id);
-  const label = create("label", {className: "preview-illustration", textContent: "Illustration"});
+  const label = create("label", {className: "preview-illustration", textContent: say("Illustration")});
   label.append(select);
   const status = create("span", {className: "preview-error"});
   status.setAttribute("role", "status");
@@ -583,7 +584,7 @@ function scenePreview(row, panel, still, colorToggle) {
   function pause() {
     playing = false;
     clearInterval(timer);
-    play.textContent = "Play animation";
+    play.textContent = say("Play animation");
   }
 
   async function renderFrame() {
@@ -606,8 +607,9 @@ function scenePreview(row, panel, still, colorToggle) {
       if (request !== generation) return;
       canvas.width = still.naturalWidth;
       canvas.height = still.naturalHeight;
-      const description = illustration ? ` with ${select.selectedOptions[0].textContent}` : "";
-      canvas.setAttribute("aria-label", `${scene.label}${description} at game size`);
+      canvas.setAttribute("aria-label", illustration
+        ? say("{scene} with {illustration} at game size", { scene: scene.label, illustration: select.selectedOptions[0].textContent })
+        : say("{scene} at game size", { scene: scene.label }));
       const ctx = canvas.getContext("2d");
       function draw() {
         ctx.drawImage(still, 0, 0);
@@ -629,7 +631,7 @@ function scenePreview(row, panel, still, colorToggle) {
       pause();
       canvas.hidden = true;
       still.hidden = false;
-      status.textContent = illustration ? "Illustrated preview unavailable." : "Animation unavailable.";
+      status.textContent = illustration ? say("Illustrated preview unavailable.") : say("Animation unavailable.");
     }
   }
 
@@ -639,7 +641,7 @@ function scenePreview(row, panel, still, colorToggle) {
       return;
     }
     playing = true;
-    play.textContent = "Pause animation";
+    play.textContent = say("Pause animation");
     renderFrame();
   };
   select.onchange = renderFrame;
@@ -667,7 +669,7 @@ async function fontPreview(comparison, artwork, game) {
     return values;
   };
   const [columns, advances] = await Promise.all([metrics(1), metrics(2), artwork.decode(), game.decode()]);
-  const label = create("label", {textContent: "Try the game font", className: "font-sample"});
+  const label = create("label", {textContent: say("Try the game font"), className: "font-sample"});
   const input = create("input", {value: "Größe  1,245 £", maxLength: 80});
   label.append(input);
   comparison.before(label);
@@ -700,7 +702,7 @@ async function fontPreview(comparison, artwork, game) {
     const missing = codes.some(code => !columns[code] && code !== 32 && code !== 95);
     const mapped = codes.map(code => code < 256 ? code : 32);
     for (const paint of painters) paint(mapped);
-    hint.textContent = missing ? "Unsupported characters appear as spaces." : "";
+    hint.textContent = missing ? say("Unsupported characters appear as spaces.") : "";
   };
   input.oninput();
 }
@@ -713,10 +715,11 @@ async function details(row, startTime, linkToTime) {
   current = row;
   byId("file-back").hidden = byId("file-on").hidden = shelf.length < 2;
   byId("file-title").textContent = title;
-  byId("file-meta").textContent = [row.path, labels[row.kind], row.edition === "Shared" ? "Both editions" : row.edition].join(" · ");
+  byId("file-meta").textContent = [row.path, labels[row.kind], row.edition === "Shared" ? say("Both editions") : say(row.edition)].join(" · ");
   byId("film-controls").hidden = byId("film-permalink").hidden = !film;
   dialog.classList.toggle("film-detail", film);
-  byId("method").textContent = row.method || "Replacement pending.";
+  byId("method").textContent = row.method || say("Replacement pending.");
+  byId("method").lang = row.method ? "en" : document.documentElement.lang;
   const download = byId("download");
   const downloadable = row.file || row.design;
   download.hidden = !downloadable;
@@ -734,12 +737,12 @@ async function details(row, startTime, linkToTime) {
       location.href = remoteDownload;
     }
   } : null;
-  download.textContent = film ? "Download native AVI" : row.file ? "Download native file" : "Download terrain design";
+  download.textContent = film ? say("Download native AVI") : row.file ? say("Download native file") : say("Download terrain design");
   const master = byId("master");
   master.hidden = !row.source;
   if (row.source) {
     master.href = url(row.source);
-    master.textContent = ["mid", "wav"].includes(row.kind) ? "Open lossless audio" : "View full-resolution artwork";
+    master.textContent = ["mid", "wav"].includes(row.kind) ? say("Open lossless audio") : say("View full-resolution artwork");
   }
   const hd = byId("hd-artwork");
   hd.hidden = !row.truecolor;
@@ -751,42 +754,42 @@ async function details(row, startTime, linkToTime) {
   detailSource.hidden = !row.detailSource;
   if (row.detailSource) detailSource.href = url(row.detailSource);
   detailSource.textContent = ({
-    "art/medals.webp": "View medals and slider grip",
-    "art/scroll-rail.webp": "View the 8K scroll rail",
-    "art/coast.webp": "View the 8K beach and rock sheet",
-    "art/grass.webp": "View the 8K grass render",
-    "art/terrain-materials.webp": "View the water colour reference",
-    "art/palm-renders.webp": "View palm renders",
-    "art/dune-campsite.webp": "View the dune campsite",
-    "art/airport-terminals.webp": "View airport terminals",
-    "art/landscape-features.webp": "View landscape features",
-    "art/port-renders.webp": "View 8K piers and towers",
-    "art/menu-symbols.webp": "View all menu icons",
-    "art/utility-wildlife-animations.webp": "View 896 × 896 wildlife and utility renders",
-    "art/island-activities.webp": "View 1240 × 640 sport and marine renders",
-    "art/fleet-renders.webp": "View 640 × 640 transport renders",
-    "art/auctioneer.webp": "View auctioneer portrait (1024 × 1536)",
-    "art/news-presenter.webp": "View news presenter portrait (1254 × 1254)",
-    "art/moai.webp": "View the landmark triptych",
-    "art/stone-circle.webp": "View the landmark triptych",
-    "art/lattice-tower.webp": "View the landmark triptych",
-    "art/liberty-statue.webp": "View the landmark triptych",
-    "art/leaning-tower.webp": "View the landmark triptych",
-    "art/sphinx.webp": "View the landmark triptych",
-    "art/pyramid.webp": "View the landmark triptych",
-    "art/brandenburg-gate.webp": "View the landmark triptych",
-    "art/clock-tower.webp": "View the landmark triptych",
-  })[row.detailSource] || "View individual artwork";
+    "art/medals.webp": say("View medals and slider grip"),
+    "art/scroll-rail.webp": say("View the 8K scroll rail"),
+    "art/coast.webp": say("View the 8K beach and rock sheet"),
+    "art/grass.webp": say("View the 8K grass render"),
+    "art/terrain-materials.webp": say("View the water colour reference"),
+    "art/palm-renders.webp": say("View palm renders"),
+    "art/dune-campsite.webp": say("View the dune campsite"),
+    "art/airport-terminals.webp": say("View airport terminals"),
+    "art/landscape-features.webp": say("View landscape features"),
+    "art/port-renders.webp": say("View 8K piers and towers"),
+    "art/menu-symbols.webp": say("View all menu icons"),
+    "art/utility-wildlife-animations.webp": say("View 896 × 896 wildlife and utility renders"),
+    "art/island-activities.webp": say("View 1240 × 640 sport and marine renders"),
+    "art/fleet-renders.webp": say("View 640 × 640 transport renders"),
+    "art/auctioneer.webp": say("View auctioneer portrait (1024 × 1536)"),
+    "art/news-presenter.webp": say("View news presenter portrait (1254 × 1254)"),
+    "art/moai.webp": say("View the landmark triptych"),
+    "art/stone-circle.webp": say("View the landmark triptych"),
+    "art/lattice-tower.webp": say("View the landmark triptych"),
+    "art/liberty-statue.webp": say("View the landmark triptych"),
+    "art/leaning-tower.webp": say("View the landmark triptych"),
+    "art/sphinx.webp": say("View the landmark triptych"),
+    "art/pyramid.webp": say("View the landmark triptych"),
+    "art/brandenburg-gate.webp": say("View the landmark triptych"),
+    "art/clock-tower.webp": say("View the landmark triptych"),
+  })[row.detailSource] || say("View individual artwork");
   for (const link of dialog.querySelectorAll(".render-sheet")) link.remove();
   const renderSheets = Object.entries(row.renderSheets || {}).filter(([, path]) => path !== "art/landmark-renders.webp");
   if (row.path === "GRAFIK/GFXHAUS9.BMP") {
     detailSource.parentElement.append(create("a", {
-      className: "render-sheet", href: "?landmark=35", textContent: "Browse individual landmarks",
+      className: "render-sheet", href: "?landmark=35", textContent: say("Browse individual landmarks"),
     }));
   }
   for (const [label, path] of renderSheets) {
     detailSource.parentElement.append(create("a", {
-      className: "render-sheet", href: url(path), target: "_blank", rel: "noopener", textContent: label,
+      className: "render-sheet", href: url(path), target: "_blank", rel: "noopener", textContent: say(label),
     }));
   }
   clearMedia();
@@ -800,44 +803,44 @@ async function details(row, startTime, linkToTime) {
     return;
   }
   if (row.design) {
-    media.append(create("img", {src: url(row.preview), alt: `Terrain design for ${row.path}`}));
+    media.append(create("img", {src: url(row.preview), alt: say("Terrain design for {path}", { path: row.path })}));
     return;
   }
   if (!row.file || row.kind === "score") return;
   const path = url(row.preview || row.file);
   if (["bmp", "ico"].includes(row.kind)) {
     const gameSource = row.comparisonPreview ? url(row.comparisonPreview) : path;
-    const gamePreview = create("img", {src: gameSource, alt: `Game-size preview of ${row.path}`});
+    const gamePreview = create("img", {src: gameSource, alt: say("Game-size preview of {path}", { path: row.path })});
     if (compareArtwork) {
-      const artwork = create("img", {alt: `Full-resolution artwork for ${row.path}`});
+      const artwork = create("img", {alt: say("Full-resolution artwork for {path}", { path: row.path })});
       let artworkPanel;
       if (renderSheets.length) {
-        const sources = new Map([[row.source, "Default artwork"], ...renderSheets.map(([label, path]) => [path, label])]);
+        const sources = new Map([[row.source, say("Default artwork")], ...renderSheets.map(([label, path]) => [path, say(label)])]);
         if (row.detailSource && !sources.has(row.detailSource)) {
-          const name = detailSource.textContent.replace(/^View (the )?/, "");
+          const name = detailSource.textContent.replace(/^View (the )?| ansehen$/g, "");
           sources.set(row.detailSource, name[0].toUpperCase() + name.slice(1));
         }
         artworkPanel = artworkSwitcher(artwork, master, sources);
       } else {
         artwork.src = url(row.source);
-        artworkPanel = previewPanel("Full-resolution artwork", artwork);
+        artworkPanel = previewPanel(say("Full-resolution artwork"), artwork);
       }
       const comparison = create("div", {className: "artwork-comparison"});
-      const gamePanel = previewPanel("Game-size preview", gamePreview);
+      const gamePanel = previewPanel(say("Game-size preview"), gamePreview);
       let toggle;
       if (row.comparisonPreview) comparison.classList.add("animation-sheets");
       if (row.comparisonTruecolor) {
         const frame = gamePanel.querySelector(".preview-frame");
         frame.classList.add("assembled-sprites");
         frame.setAttribute("role", "region");
-        frame.setAttribute("aria-label", "Game-size sprite gallery");
+        frame.setAttribute("aria-label", say("Game-size sprite gallery"));
         frame.tabIndex = 0;
       }
       const truecolor = row.comparisonTruecolor || (!row.comparisonPreview && row.truecolor);
       if (truecolor) {
         toggle = create("input", {type: "checkbox", checked: true});
         const label = document.createElement("label");
-        label.append(toggle, " 24-bit color");
+        label.append(toggle, ` ${say("24-bit color")}`);
         gamePanel.querySelector("figcaption").append(label);
         gamePreview.src = url(truecolor);
         toggle.onchange = () => { gamePreview.src = toggle.checked ? url(truecolor) : gameSource; };
@@ -849,7 +852,7 @@ async function details(row, startTime, linkToTime) {
         try {
           await fontPreview(comparison, artwork, gamePreview);
         } catch {
-          comparison.before(create("p", {textContent: "Font sample unavailable."}));
+          comparison.before(create("p", {textContent: say("Font sample unavailable.")}));
         }
       }
     } else {
@@ -857,7 +860,7 @@ async function details(row, startTime, linkToTime) {
     }
   } else if (["mid", "wav"].includes(row.kind)) {
     const comparison = create("div", {className: "artwork-comparison audio-comparison"});
-    const clips = [["Lossless master", url(row.source)], [row.kind === "mid" ? "Score preview" : "Game audio", path]];
+    const clips = [[say("Lossless master"), url(row.source)], [row.kind === "mid" ? say("Score preview") : say("Game audio"), path]];
     for (const [label, src] of clips) {
       const player = create("audio", {src, controls: true, preload: "metadata"});
       player.setAttribute("aria-label", label);
@@ -865,14 +868,14 @@ async function details(row, startTime, linkToTime) {
     }
     media.append(comparison);
   } else {
-    const text = create("pre", {textContent: "Loading preview…"});
+    const text = create("pre", {textContent: say("Loading preview…")});
     media.append(text);
     try {
       const response = await fetch(path);
       if (!response.ok) throw Error(response.status);
       text.textContent = new TextDecoder("windows-1252").decode(await response.arrayBuffer());
     } catch {
-      text.textContent = "Preview unavailable.";
+      text.textContent = say("Preview unavailable.");
     }
   }
 }

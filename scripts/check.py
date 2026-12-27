@@ -6,6 +6,7 @@ from array import array
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
+from html.parser import HTMLParser
 import re
 import struct
 import subprocess
@@ -982,6 +983,61 @@ def check_jukebox() -> None:
             assert len(sizes[name]) == math.ceil(row["seconds"] / book["step"]), (sound, name)
 
 
+class PageTexts(HTMLParser):
+    """The texts and labels of the asset browser's page, as browser/language.js looks them up."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.open: list[tuple[str, dict[str, str | None]]] = []
+        self.texts: set[str] = set()
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        row = dict(attrs)
+        if row.get("translate") != "no":
+            self.texts.update(text for name in ("alt", "aria-label", "placeholder") if (text := row.get(name)))
+        if tag not in {"img", "input", "link", "meta", "br", "hr", "source"}:
+            self.open.append((tag, row))
+
+    def handle_endtag(self, tag: str) -> None:
+        if any(name == tag for name, _ in self.open):
+            while self.open.pop()[0] != tag:
+                pass
+
+    def handle_data(self, data: str) -> None:
+        text = data.strip()
+        if text and not any(tag in {"script", "style", "noscript"} or row.get("translate") == "no" for tag, row in self.open):
+            self.texts.add(self.open[-1][1].get("data-say") or text)
+
+
+def check_browser_language(rows: list[dict[str, Any]]) -> None:
+    """Require German for every text of the asset browser, and no German that nothing shows."""
+    browser = ROOT / "browser"
+    words = json.loads((browser / "german.js").read_text().removeprefix("export default ").rstrip().removesuffix(";"))
+    scripts = {path.name: path.read_text() for path in browser.glob("*.js") if path.name != "german.js"}
+    literal = r'"(?:[^"\\\n]|\\.)*"'
+    page = PageTexts()
+    page.feed((browser / "index.html").read_text())
+    texts = {text for text in page.texts if text != "Holiday Island" and re.search("[a-z]{2}", text)}
+    for script in scripts.values():
+        texts.update(json.loads(text) for text in re.findall(rf"\bsay\(\s*({literal})", script))
+        texts.update(json.loads(text) for pair in re.findall(rf"\bsay\([^\"]*\? ({literal}) : ({literal})", script) for text in pair)
+    # The names on the shelves. A soundfont keeps its own name.
+    before, _, rest = scripts["shelves.js"].partition("export const sounds = [")
+    sounds, _, after = rest.partition("];")
+    shelves = before + re.sub(rf"\bname: {literal}", "", sounds) + after
+    names = {json.loads(text) for text in re.findall(literal, shelves)}
+    texts.update(name for name in names if re.search("[A-Z].*[a-z]{2}", name) and not name.endswith(".avi"))
+    texts.update(re.findall(r"^\s+([A-Z]\w+): [{\[]", shelves, re.MULTILINE))
+    stock = (browser / "shop/stock.js").read_text()
+    texts.update(json.loads(text) for text in re.findall(rf'"(?:dept|title|goal)": ({literal})', stock))
+    texts.update(label for row in rows for label in row.get("renderSheets", ()))
+    assert not texts - set(words), ("No German in browser/german.js", sorted(texts - set(words)))
+    unused = {text for text in set(words) - texts if not any(json.dumps(text, ensure_ascii=False) in script for script in scripts.values())}
+    assert not unused, ("Unused in browser/german.js", sorted(unused))
+    for text, translation in words.items():
+        assert sorted(re.findall(r"\{\w+\}", text)) == sorted(re.findall(r"\{\w+\}", translation)), (text, translation)
+
+
 def main() -> None:
     rows = json.loads((ROOT / "catalog.json").read_text())
     german = json.loads((ROOT / "inventory.json").read_text())
@@ -996,6 +1052,7 @@ def main() -> None:
     check_splash_title()
     check_sleeves()
     check_jukebox()
+    check_browser_language(rows)
     for name, limit in (
         ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),
         ("island-lodgings", 32), ("island-enterprises", 32),

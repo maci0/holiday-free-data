@@ -1,5 +1,6 @@
 import { openAsset } from "./details.js";
 import { findFiles, setupFiles, setupFind } from "./files.js";
+import { say } from "./language.js";
 import { openPostcard, openShot, setupBuildings, setupCounter, setupEffects, setupFilms, setupJukebox, setupLandmarks, setupLetters, setupMusic, setupNews, setupPhotos, setupTour } from "./rooms.js";
 import { arrive, byId, closeDialogs, depart, plainClick, reduced, whenNear } from "./site.js";
 
@@ -38,7 +39,7 @@ async function go(search, hash) {
   try {
     found = await route(search, hash);
   } catch {
-    byId("summary").textContent = "The list did not load. Reload the page to try again.";
+    byId("summary").textContent = say("The list did not load. Reload the page to try again.");
     return;
   }
   if (found) {
@@ -58,9 +59,9 @@ async function copy(link) {
   const text = link.textContent;
   try {
     await navigator.clipboard.writeText(link.href);
-    link.textContent = "Link copied";
+    link.textContent = say("Link copied");
   } catch {
-    link.textContent = "Copy it from the address bar";
+    link.textContent = say("Copy it from the address bar");
   }
   setTimeout(() => {
     link.textContent = text;
