@@ -26,7 +26,7 @@ from cinema_wardrobe import dress, hair, hat, shoes
 from mathutils import Matrix, Vector
 
 SECONDS = TAKES["stink"][1]
-# Seconds into the shot, matched to the footsteps, hinge, fumes and exhale in film_sound.
+# Seconds into the shot, matched to the footsteps, hinge, fumes and breath in art/film-audio/cues.json.
 WALK, TOUCH, OPEN, FUMES, SMELL, COVER, FLEE = 1.0, 4.25, 4.5, 5.35, 5.85, 6.25, 7.1
 # Halfway between two frames: a shutter open across the cut would smear both cameras into one frame.
 CUT = 117.5 / (count("stink") - 1) * SECONDS

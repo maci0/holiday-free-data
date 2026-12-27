@@ -1,7 +1,7 @@
 """Two builders and their beer, for the take `saufbier`.
 
 The left man taps his mug on the cable drum, they clink, he empties half of it and both end up laughing.
-Times in pose() are fractions of the ten seconds and match the sound cues in film_sound.py.
+Times in pose() are fractions of the ten seconds and match the sound cues in art/film-audio/cues.json.
 """
 
 from collections.abc import Callable, Sequence

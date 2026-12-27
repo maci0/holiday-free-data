@@ -1,10 +1,9 @@
-"""Score and scene sound for the two resort films."""
+"""Score of the two resort films. Its glints and the eclipse drone belong to the music."""
 
 from array import array
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from math import expm1, pi, sin, sqrt, tau
-from random import Random
 from sys import byteorder
 
 from film_samples import note, take
@@ -181,7 +180,7 @@ def english_sunflow(mix: Mix, length: float) -> None:
     foley(mix, (
         Cue(0., corona, "solar", .34, .46), Cue(3., 8., "solar", .14, .72),
         Cue(eclipse - .29, .67, "glint", .055, .36), Cue(corona - .22, 5.9, "solar", .33, .58),
-        Cue(blue - 1.3, 1.85, "flare", .22, .56), Cue(blue + .12, 1.4, "glint", .092, .6),
+        Cue(blue + .12, 1.4, "glint", .092, .6),
         Cue(title, 1.4, "glint", .064, .42),
     ))
 
@@ -195,27 +194,7 @@ class Cue:
     pan: float
 
 
-SUN_SOUNDS = (
-    Cue(0, 22.9, "surf", .24, .33), Cue(1.4, 1.1, "gull", .067, .74),
-    Cue(3.9, 8.3, "wash", .18, .66), Cue(4.7, 1.84, "breaker", .28, .69),
-    Cue(6.45, .52, "seabird", .082, .32), Cue(6.98, .46, "seabird", .076, .39),
-    Cue(9.65, .59, "seabird", .064, .64), Cue(11., 6.5, "wash", .20, .56),
-    Cue(13.62, 2.4, "breaker", .26, .52), Cue(17.45, 1.55, "glint", .051, .54),
-)
-TITLE_SOUNDS = (
-    Cue(0, 6., "engine", .19, .56), Cue(4.97, 7.7, "prop", .18, .37),
-    Cue(6.1, 11., "wash", .1, .69), Cue(10.3, 6.8, "engine", .24, .62),
-    Cue(15.6, 9.4, "prop", .142, .42), Cue(18.62, .13, "click", .077, .55),
-    Cue(18.74, .13, "click", .082, .51), Cue(19.1, 6.7, "surf", .12, .32),
-    Cue(23.7, 5.25, "engine", .28, .65), Cue(27.9, 6.1, "prop", .165, .39),
-    Cue(28., 13., "surf", .24, .64), Cue(29.9, 1.72, "breaker", .17, .33),
-    Cue(33.2, 1.3, "glint", .05, .47), Cue(36.78, .66, "seabird", .073, .58),
-    Cue(37.7, .57, "seabird", .056, .65), Cue(39., 1.45, "gull", .038, .76),
-)
-
-
 def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
-    rng = Random(4904)
     for cue in cues:
         if cue.kind == "solar":
             # Keep the eclipse drone in tune with the opening D chord.
@@ -227,31 +206,9 @@ def foley(mix: Mix, cues: tuple[Cue, ...]) -> None:
                 wave.append(sin(pi * i / size) * (.051 * sin(phase) + .029 * sin(1.5 * phase)))
             mix.add(wave, cue.start, cue.gain, cue.pan)
             continue
-        if cue.kind == "engine":
-            clip = take("pass", cue.length, offset=6.12 - .66 * cue.length, attack=.67, release=.92)
-            gain = .63
-        elif cue.kind == "prop":
-            clip = take("plane", cue.length, offset=rng.uniform(1., 8.), attack=.65, release=.78)
-            gain = .71
-        elif cue.kind == "surf":
-            clip = take("shore", cue.length, offset=2., attack=.72, release=1.2)
-            gain = .39
-        elif cue.kind in {"breaker", "wash"}:
-            clip = take("wash", cue.length, offset=rng.uniform(.2, 5.),
-                        speed=.81 if cue.kind == "breaker" else 1.05, attack=.32, release=.57)
-            gain = .42 if cue.kind == "breaker" else .28
-        elif cue.kind in {"seabird", "gull"}:
-            clip = take("gull", cue.length, offset=.17, speed=rng.uniform(.84, 1.16), release=.18)
-            gain = 1.24 if cue.kind == "gull" else .83
-        elif cue.kind == "click":
-            clip = take("shutter", cue.length, speed=.91)
-            gain = .93
-        elif cue.kind == "glint":
+        if cue.kind == "glint":
             clip = take("tree", cue.length, offset=.12, release=.43)
             gain = .78
-        elif cue.kind == "flare":
-            clip = take("swing", speed=.45)
-            gain = .58
         else:
             raise ValueError(cue.kind)
         mix.add(clip, cue.start, cue.gain * gain, cue.pan)
@@ -266,10 +223,10 @@ def intro_audio(name: str, *, english: bool = False) -> bytes:
         english_sunflow(mix, length)
     elif name == "sunflow":
         play(mix, FIRST_LIGHT)
-        foley(mix, SUN_SOUNDS)
+        foley(mix, (Cue(17.45, 1.55, "glint", .051, .54),))
     elif name == "titel":
         play(mix, ISLAND_APPROACH)
-        foley(mix, TITLE_SOUNDS)
+        foley(mix, (Cue(33.2, 1.3, "glint", .05, .47),))
     else:
         raise ValueError(f"No intro score for {name}")
     return mix.pcm(length)

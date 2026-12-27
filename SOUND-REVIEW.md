@@ -4,80 +4,91 @@ The German and English packs share 39 effects. Each has a 48 kHz, 16-bit mono [m
 
 Compare the master and game versions of the [auction gavel](https://maci0.github.io/holiday-free-data/browser/?asset=AUKHA8B.WAV), [jackhammer](https://maci0.github.io/holiday-free-data/browser/?asset=PRESSL.WAV), [disco](https://maci0.github.io/holiday-free-data/browser/?asset=DISCO.WAV) and [harbor horn](https://maci0.github.io/holiday-free-data/browser/?asset=NEBEL48B.WAV).
 
-## Listening notes
+## Effects
 
-The review covered each master and both game exports. The 34 synthesized effects use new renders. The five [wildlife recordings](README.md#wildlife-recordings) keep their original FLACs and use quieter game exports.
+36 effects were generated from written descriptions, then cut, layered and levelled. The gull and the duck are [field recordings](README.md#wildlife-recordings). The crane winch is still synthesized, because five generated versions lost to it.
 
-| Cue | Finding and change |
+| Cue | Sound |
 | --- | --- |
-| BUTTHI8B | The high beep cut through speech. A light spring click keeps it distinct. |
-| BUTTMI8B | The middle button now has a lower body resonance and a softer release. |
-| BUTTLO8B | A deeper, slower return gives the low button more weight. |
-| CLICLA8B | Two pitched blips became a press and a heavier latch. |
-| AUF8B | A short slide joins two rising clicks as the window opens. |
-| ZU8B | A falling latch and a quiet rebound distinguish closing. |
-| AUKHA8B | A pitched knock sounded like a button. A sharp block strike, rebound and room reflections mark the sale. |
-| NEWSKURZ | The bright ident competed with the first words. A softer D major chime leaves more room for the presenter. |
-| CHIKLI8B | Cyclists triggered a 125 ms interface chirp. A ratchet now leads into a light 650 ms bell. |
-| BIKE38B | Two pure beeps became a lower double ring with uneven strikes. |
-| BREMS8B | Tire friction and judder interrupt the sliding whistle. |
-| FLIEGST2 | The overhead pass changes from intake whine to a lower exhaust rumble. |
-| HUBLOP8B | Rotor pulses vary in speed over the engine and airflow. |
-| HUPE | The car horn has staggered reeds and a quicker release. |
-| HUPE3 | The lower road horn takes longer to build pressure and drops in pitch. |
-| NEBEL48B | A slower swell, breath and fading reflections separate the foghorn from traffic. |
-| STRASB8B | Laying a road now produces short rolling knocks and scattered gravel. |
-| ABRIS18B | Irregular impacts break up the demolition rhythm as rubble settles. |
-| CRASHKU1 | Short cracks lead into rattling material, distinct from the heavier collapse. |
-| HAMMER | Four identical notes became strikes of varying force, spacing and resonance. |
-| KRANKU | Ratchet clicks over a low motor replace the steady buzz. |
-| KREISSE | The circular saw slows under load and the cut is audible over the motor. |
-| PRESSL | Two bursts of hiss became three runs of piston strokes at different speeds. |
-| SAEGE | Alternating pressure separates the push and pull strokes of the hand saw. |
-| DISCO | The repeated beat now has syncopated bass, guitar chords, handclaps and offbeat hats. |
-| ELEKTRIZ | Uneven crackles interrupt a low electrical hum. |
-| EXPLOKU1 | A short crack and reflected burst give the smaller blast a fast decay. |
-| EXPLOKU2 | The larger blast rolls out in several low surges. |
-| PUTT | A short club contact leaves space for the cup sound. |
-| HOLE-IN | The ball hits the rim, drops and rattles to a stop. |
-| KLAERKU | A churning pump and rising bubbles replace the repeated whine. |
-| KLONGA8B | Successful placement gives a damped thud and settling grit, distinct from a payment. |
-| PAYEDIT2 | A scatter of high coins and a paper rustle replace the ringing chord. |
-| BRANDUNG | Staggered breakers and receding wash keep surf behind the voices. |
-| DUCK8B | Kept the short quack. Reduced its abrupt entrance by 4 dB. |
-| ELEFANT | Kept the trumpet. Reduced the loudest wildlife peak by 5 dB. |
-| LOEWE8B | Kept the low growl. Reduced its sustained level by 4 dB. |
-| MOEW2 | Kept the space between gull calls. A 2 dB reduction keeps them audible above surf. |
-| WAAL | Kept the whale call. Reduced the sustained high note by 4 dB. |
+| BUTTHI8B | A short, bright switch click for the high button. |
+| BUTTMI8B | A rounder mechanical knock for the middle button. |
+| BUTTLO8B | A bright contact leads a short, low wooden return for the low button. |
+| CLICLA8B | Two brass contacts of a latch, 107 ms apart. |
+| AUF8B | A soft lift of air and a bright bamboo tap as the window opens. |
+| ZU8B | A low latch closes the window without a ring. |
+| AUKHA8B | One sharp crack of a hardwood gavel with a short, dry ring. |
+| NEWSKURZ | Three struck notes over a low chord. |
+| PAYEDIT2 | Coins jingle at once, with a single till bell behind them. |
+| KLONGA8B | A placed building lands with a deep slam and a gritty bounce. |
+| STRASB8B | A tamper hits the road bed and small stones scatter. |
+| HAMMER | Four natural blows on a nail in a beam. The last one rings. |
+| SAEGE | Bright steel teeth rasp through wood in both directions. |
+| KREISSE | A circular saw bites twice and slows under load each time. |
+| PRESSL | A pneumatic breaker in three bursts with 150 ms gaps. |
+| KRANKU | Ratchet clicks over a low motor, kept from the earlier set. |
+| ABRIS18B | A heavy impact, then several waves of falling rubble. |
+| CRASHKU1 | A heavy thump and cracking beams, then boards tumble after it. |
+| EXPLOKU1 | A sharp blast with a short trail of debris. |
+| EXPLOKU2 | A larger, distant blast with a long, low roll. |
+| ELEKTRIZ | Separate sparks with silence between them, one large discharge and a last snap. |
+| KLAERKU | A struggling pump pulls thick sludge through a pipe and ends on one large bubble. |
+| DISCO | Two bars of round bass and muted guitar over a dance beat. |
+| PUTT | A putter taps the ball. |
+| HOLE-IN | The ball circles the cup and drops with a hollow knock. |
+| CHIKLI8B | Two strikes of a bright chrome bell run into one ring. |
+| BIKE38B | A lower bell with a small spring bounce. |
+| BREMS8B | Tires slide, drop in pitch and judder to a stop. |
+| HUPE | A brassy double toot with a clean release. |
+| HUPE3 | Two layered air horns, deeper than the car horn. |
+| NEBEL48B | A round, low ship's horn swells and fades across open water. |
+| FLIEGST2 | A turbine whistle drops into a rolling roar as the plane passes. |
+| HUBLOP8B | Heavy blade slaps, about 11 a second, over a turbine. |
+| BRANDUNG | A breaker splashes into shallow water, bubbles and drags back over the sand. |
+| DUCK8B | A short quack from a field recording, exported 4 dB below its master. |
+| ELEFANT | A squeal rises and breaks into a rough trumpet. |
+| LOEWE8B | A throaty roar drops into a rolling growl. |
+| MOEW2 | Gull calls with pauses from a field recording, exported 2 dB below their master. |
+| WAAL | A wet breath from the blowhole, then a distant, sliding whale call. |
 
-## Playback and level checks
+### Comparison with the earlier effects
 
-The car, truck and harbor horns fell from about −14 dBFS RMS to −22, −22 and −24 dBFS respectively. The 8-bit conversion uses floating-point resampling and half-strength triangular dither. The quiet lead-in to HAMMER now stays at unsigned silence (128).
+An audio model heard each effect next to the one it replaces, at 22,050 Hz mono and without knowing which was new. Every pair was played in both orders, because the model favors whatever it hears first. Of the 36 new effects, 31 won every vote, the pump, the middle button and the hammer won three of four, and the high and low button tied. Effects that lost were generated again and compared again.
 
-An offline stress test summed four distinct effects with independent start offsets of 0–400 ms, using [WaveMix](runtime/WAVEMIX.DPR) sample arithmetic. Each bank used the same 500 combinations per scene before and after the change. A mix counts once if any sum falls outside −128 to 127.
+No person has listened to the whole set yet.
 
-| Scene | Clipped mixes at 22,050 Hz before | At 11,025 Hz before | After, both rates combined |
+## Level checks
+
+Each effect was matched to the loudest 100 ms of the one it replaced. Explosions, collapses, horns and vehicles were aimed up to 6 dB higher, and buttons stayed where they were. The 8-bit conversion uses floating-point resampling and half-strength triangular dither. HAMMER starts with 45 ms of unsigned silence (128).
+
+An offline stress test summed four distinct effects with independent start offsets of 0 to 400 ms, using [WaveMix](runtime/WAVEMIX.DPR) sample arithmetic and 500 combinations per scene and bank. A mix counts once if any sum falls outside −128 to 127.
+
+| Scene | Clipped mixes at 22,050 Hz | At 11,025 Hz | Longest clip |
 | --- | ---: | ---: | ---: |
-| Traffic and construction | 353 | 262 | 0 |
-| Transport, wildlife and surf | 289 | 269 | 0 |
-| Construction and venues | 136 | 60 | 0 |
-| Interface and venue cues | 26 | 18 | 0 |
+| Traffic and construction | 1 | 0 | under 0.1 ms |
+| Transport, wildlife and surf | 0 | 0 | none |
+| Construction and venues | 0 | 0 | none |
+| Interface and venues | 0 | 0 | none |
+| Disasters | 75 | 44 | 1.0 ms |
 
-The baseline was [089995e](https://github.com/maci0/holiday-free-data/commit/089995e382a72f12621389b6879d7d98b42642f8). These simulated overlaps test headroom. Other combinations can still clip. Listening checks also paired German and English auction and news lines with effects at both rates.
+The earlier effects clipped in 7 and 1 of the disaster mixes and in none of the others. The new blasts are louder and longer. A clip of 1 ms is hard to hear inside an explosion.
 
 ### WaveMix playback
 
-Under Wine, the installed Win32 WaveMix DLL played all 78 files into an isolated audio sink. Every expected sample was present in order. Five first-pass captures (CHIKLI8B, ELEFANT, ELEKTRIZ, FLIEGST2 and HUBLOP8B) had 10 ms of extra silence between buffers. All five played continuously on retest. Native Windows and extended sessions remain unchecked.
+In the German Win16 build under Wine 8, the recorded output of the three button clicks matched the current files sample for sample. The soundtracks of the German opening, the title film and the ending `ABPLEITE` matched too.
+
+The following test used the earlier effects, which have the same format. Under Wine, the installed Win32 WaveMix DLL played all 78 files into an isolated audio sink. Every expected sample was present in order. Five first-pass captures (CHIKLI8B, ELEFANT, ELEKTRIZ, FLIEGST2 and HUBLOP8B) had 10 ms of extra silence between buffers. All five played continuously on retest. Native Windows and extended sessions remain unchecked.
 
 Run `python3 scripts/check.py --decode-video` to verify cue coverage, distinct PCM, format, duration, level bounds, endpoints and the hammer’s silent lead-in. Each trigger still plays the same take. The variations are within the sound files. Random take selection would require game code.
 
 ## Film soundtracks
 
-The [film mixer](scripts/film_sound.py) scores 26 reports and endings with seven musical themes. It plays [sampled instruments and field recordings](art/film-audio/README.md), including footsteps, coins, camera shutters and splashes. The score drops under foreground sounds, and nearby sounds have short reflections. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) uses the same trajectory for animation and sound. Six racket strikes and six clay bounces draw on different recorded hits. Both `ABKING` clips remain silent.
+The 28 films with sound have 29 soundtracks, because the opening differs by language. Each has its own ambience and events: 392 placed sounds, from footsteps, latches and coins to propellers, surf and applause. They were generated from written descriptions of the shots and cut to the picture. The [cue sheets](art/film-audio/cues.json) hold every time, level and stereo position, and the [film mixer](scripts/film_sound.py) lays them out. The [tennis rally](https://maci0.github.io/holiday-free-data/browser/?asset=TENNIS.AVI) takes its six racket hits and five bounces from the trajectory of the ball. Both `ABKING` clips remain silent.
 
-The [opening scores](scripts/film_intro_score.py) pair surf and gull calls with the 23-second German sunset. The 34.6-second English score filters the melody as the moon covers the sun. Recorded propeller passes give way to beach ambience in the 41-second title sequence.
+The scores are unchanged: seven themes for 26 reports and endings and one each for the [openings](scripts/film_intro_score.py) and the title sequence, on [sampled instruments](art/film-audio/README.md#instruments). In reports and endings they play about 7 LU below the scene and drop further under foreground sounds. The finished mixes measure −25.5 to −17.9 LUFS and reach at most −4 dBFS. In every film the main event is at least 17 dB louder than the ambience.
 
-The exporter mixes the stereo scores to mono. Both game banks use 22,050 Hz MS ADPCM. The browser plays Opus. Standalone Blender shots are silent. The [checker](scripts/check.py) compares the banks and verifies levels, fades, duration and agreement between the native and browser mixes. See [film timing](COMPARISON.md#film-timing) for edition differences.
+Under Wine 8, all 31 high-quality films played through MCI to the last frame. The cues were set from the scene code, and eight films were checked against contact sheets of their pictures. The [new renders](ROADMAP.md#film-scenes-waiting-for-their-final-render) keep the staging and timing of the films in the pack, so the same cue sheets fit both.
+
+The exporter folds the stereo mixes to mono for the game. Both banks use 22,050 Hz MS ADPCM. The browser plays stereo Opus. Standalone Blender shots are silent. The [checker](scripts/check.py) compares the banks and verifies levels, fades, duration and agreement between the native and browser mixes. See [film timing](COMPARISON.md#film-timing) for edition differences.
 
 ## Music
 

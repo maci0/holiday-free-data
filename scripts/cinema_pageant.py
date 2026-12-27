@@ -1,7 +1,7 @@
 """The winner of the island pageant and two press photographers, for the take `miss`.
 
 She waves, blows a kiss and waves again while the flashes go off. Times in pose() are fractions of the six seconds
-and match the sound cues in film_sound.py.
+and match the sound cues in art/film-audio/cues.json.
 """
 
 from collections.abc import Callable

@@ -21,7 +21,8 @@ from content import BUILDINGS, ENGLISH_BUILDINGS
 from control_art import AUCTION_SWATCHES, hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
 from english import SPEECH_ALIASES
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
-from film_sound import SCENES as FILM_SOUND_SCENES
+from film_samples import BANK as FILM_BANK
+from film_sound import CUES as FILM_CUES, SCENES as FILM_SOUND_SCENES
 from film_camera import SHOTS as STORY_CUTS
 from cinema_frames import artwork_timeline, frame_index
 from cinema_shots import INSERTS, TAKES, TOUR, SIZE as CINEMA_SIZE, count as cinema_count, rate as cinema_rate
@@ -36,11 +37,10 @@ from building_art import (HOTEL_HEIGHT, HOTEL_TOP, HARBOR_TOP, LEISURE_STRIPS, L
                           leisure_model, river_bridge_road_overlap)
 from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
-from interface_sounds import CUES, SAMPLE_RATE
-from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS, music_source
+from sound_effects import EFFECT_SECONDS, SAMPLE_RATE
+from build import MAP_ATLASES_2X, MENU_ICON_PANELS, music_source
 from hd import CHALLENGES
 from island_layout import native_heights
-from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
 from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, symbol, title_bar
 from news_media import (AUCTION_LANDMARKS, BUILDING_NEWS_CAPTION_DE, BUILDING_NEWS_CAPTION_EN,
                         BUILDING_NEWS_KINDS, PHOTOS)
@@ -66,7 +66,6 @@ from terrain_art import (
     frames, group_tiles, land_tile, water_tile,
 )
 from terrain_preview import MASTER_SCALE, TERRAIN_ATLASES, TERRAIN_MASTER, gallery_layout, terrain_preview
-from transport_sounds import TRANSPORT_DURATIONS
 from animation_art import SECONDARY_FRAME_SIZES, SECONDARY_GALLERY_SIZE, SECONDARY_SEQUENCES, SPORT_GALLERY_SIZE, UTILITY_SCALE, appended_gallery
 from field_animation import BICYCLES, EMPTY_MASKS, FIELD_SEQUENCES, FIELD_SIZES
 from venue_animation import BLANK_FRAMES, RENDER_SCALE, SHEETS as VENUE_SHEETS
@@ -94,8 +93,6 @@ LANDMARK_BOUNDS = {
     29: (126, 67), 30: (126, 67), 35: (126, 174), 37: (126, 103), 60: (190, 212),
     108: (190, 99), 110: (62, 118), 125: (126, 74), 126: (126, 85),
 }
-EFFECT_DURATIONS = ({key: cue[0] for key, cue in CUES.items()} | TRANSPORT_DURATIONS | ISLAND_DURATIONS
-                    | FIELD_RECORDINGS | CONSTRUCTION_DURATIONS | {"brandung": 3.0})
 # Running times of the scores in the retail game.
 MUSIC_SECONDS = {
     "holiday": 144.86, "cuban": 350.07, "ukanchi": 385.52, "samba": 388.88, "floatin'": 396.11, "dub": 327.0,
@@ -550,10 +547,10 @@ def film_audio_streams(path: Path) -> list[dict[str, Any]]:
 
 def check_film_audio(avi: Path, webm: Path) -> tuple[bytes, bytes]:
     tracks = []
-    for path, codec, source_rate in ((avi, "adpcm_ms", "22050"), (webm, "opus", "48000")):
-        assert film_audio_streams(path) == [{"codec_name": codec, "sample_rate": source_rate, "channels": 1}], path
+    for path, codec, source_rate, channels in ((avi, "adpcm_ms", "22050", 1), (webm, "opus", "48000", 2)):
+        assert film_audio_streams(path) == [{"codec_name": codec, "sample_rate": source_rate, "channels": channels}], path
         raw = subprocess.check_output([
-            "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ar", "22050", "-f", "s16le", "-",
+            "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ac", "1", "-ar", "22050", "-f", "s16le", "-",
         ])
         samples = array("h", raw)
         if sys.byteorder == "big":
@@ -573,6 +570,26 @@ def check_film_audio(avi: Path, webm: Path) -> tuple[bytes, bytes]:
     return hashlib.sha256(tracks[0].tobytes()).digest(), hashlib.sha256(tracks[1].tobytes()).digest()
 
 
+def check_film_cues() -> None:
+    films = {name: film_duration(name) for name in (*FILM_SOUND_SCENES, "sunflow", "titel")}
+    films["sunflow-en"] = film_duration("sunflow", english=True)
+    assert FILM_CUES.keys() == films.keys()
+    used = set()
+    for name, sheet in FILM_CUES.items():
+        reached = 0.
+        for bed in sheet["beds"]:
+            assert abs(bed["start"] - reached) <= .05 and bed["start"] < bed["end"], (name, bed, "gap in the ambience")
+            reached = bed["end"]
+            used.add(bed["file"])
+        assert abs(reached - films[name]) <= .05, (name, "ambience ends early", reached)
+        assert sheet["events"], name
+        for event in sheet["events"]:
+            assert 0 <= event["at"] < films[name] and -1 <= event.get("pan", 0) <= 1, (name, event)
+            used.add(event["file"])
+    stored = {path.relative_to(FILM_BANK).as_posix() for path in FILM_BANK.glob("*/*.flac")}
+    assert used == stored, ("film cuts", used ^ stored)
+
+
 def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
     groups: dict[str, dict[str, tuple[bytes, bytes]]] = {}
     scores: dict[tuple[str, float, str], bytes] = {}
@@ -588,10 +605,10 @@ def check_film_soundtracks(rows: list[dict[str, Any]]) -> None:
         else:
             assert name in {"sunflow", "titel"}, avi
             seconds = film_duration(name, english=row["edition"] == "English")
-            for path, codec, rate in ((avi, "adpcm_ms", "22050"), (webm, "opus", "48000")):
-                assert film_audio_streams(path) == [{"codec_name": codec, "sample_rate": rate, "channels": 1}], path
+            for path, codec, rate, channels in ((avi, "adpcm_ms", "22050", 1), (webm, "opus", "48000", 2)):
+                assert film_audio_streams(path) == [{"codec_name": codec, "sample_rate": rate, "channels": channels}], path
                 raw = subprocess.check_output([
-                    "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ar", "22050", "-f", "s16le", "-",
+                    "ffmpeg", "-v", "error", "-i", str(path), "-map", "0:a:0", "-ac", "1", "-ar", "22050", "-f", "s16le", "-",
                 ])
                 assert abs(len(raw) // 2 - seconds * 22050) <= 882, (path, "score duration")
                 digest = hashlib.sha256(raw).digest()
@@ -1182,8 +1199,8 @@ def main() -> None:
                         assert any(abs(sample - 128) > 3 for sample in frames[:audio.getframerate() // 5 + 1]), path
                     else:
                         name = path.stem.lower()
-                        assert name in EFFECT_DURATIONS and path.parent.name in effect_digests, path
-                        duration = EFFECT_DURATIONS[name]
+                        assert name in EFFECT_SECONDS and path.parent.name in effect_digests, path
+                        duration = EFFECT_SECONDS[name]
                         assert abs(audio.getnframes() - duration * audio.getframerate()) <= 1, path
                         assert row["source"] == f"art/{name}.flac", path
                         if audio.getframerate() == 22050:
@@ -1483,7 +1500,7 @@ def main() -> None:
                 assert not raw.replace(b"\r\n",b"").count(b"\n"), path
 
     for bank, digests in effect_digests.items():
-        assert digests.keys() == EFFECT_DURATIONS.keys(), (bank, sorted(EFFECT_DURATIONS.keys() - digests.keys()))
+        assert digests.keys() == EFFECT_SECONDS.keys(), (bank, sorted(EFFECT_SECONDS.keys() - digests.keys()))
 
     upgrade = ROOT / "english-overlay" / "UPGRADE"
     for name in ("sonstige.txt", "schluss.txt", "szenario.txt"):
@@ -1778,6 +1795,7 @@ def main() -> None:
         assert (begin, end) == (0., film_duration(name)), (name, begin, end)
         fps = cinema_rate(name)
         assert frame_index(end, fps) - frame_index(begin, fps) == cinema_count(name), name
+    check_film_cues()
     check_film_soundtracks(rows)
     check_animation_frames(graphics, "BMP")
     check_animation_frames(ROOT / "hd/GRAFIK", "png")

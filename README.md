@@ -165,7 +165,7 @@ The [Pages build](scripts/build_pages.py) serves previews on the site and links 
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
 - `hd/` contains lossless RGB images at the game’s sprite and panel dimensions.
 - `hd2/` contains the 2× RGB map sheets. Open a [map entry](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) and choose **Download 2× map PNG** for its color and mask rectangles.
-- `art/` contains high-resolution artwork and lossless sound-effect masters. [`art/film-audio/`](art/film-audio/README.md) holds the film recordings and their credits.
+- `art/` contains high-resolution artwork and lossless sound-effect masters. [`art/film-audio/`](art/film-audio/README.md) holds the sounds of the films, their cue sheets and the instrument credits.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
 
@@ -302,15 +302,14 @@ HD installs use mono 24,000 Hz signed 16-bit PCM.
 
 ## Wildlife recordings
 
-The build uses five edited mono FLAC masters in `art/`. Each clip is trimmed, filtered, faded and levelled at 48 kHz before conversion to both game rates.
+Two of the 39 effects are edited field recordings. Each is trimmed, filtered, faded and levelled at 48 kHz before conversion to both game rates.
 
 | Master | Recording | Contributor | Source dedication |
 | --- | --- | --- | --- |
 | `duck8b.flac` | [Ducks snatching](https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg) | Bert76 | CC0 |
-| `elefant.flac` | [Elephant trumpeting](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | Info-farmer | CC0 |
-| `loewe8b.flac` | [Lion in captivity](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg) | Info-farmer | Public domain |
 | `moew2.flac` | [Herring gull](https://commons.wikimedia.org/wiki/File:Gull_1.ogg) | avphillips | Public domain |
-| `waal.flac` | [Humpback whale song](https://commons.wikimedia.org/wiki/File:Humpbackwhale2.ogg) | Spyrogumas | CC0 |
+
+The crane winch is synthesized. The other 36 effects and the sounds of the films were generated from written descriptions, then cut, layered and levelled for the game.
 
 ## License
 
