@@ -129,7 +129,7 @@ Each score has a sleeve, [drawn by a script](scripts/score_art.py) at 1200 × 12
 
 ### Gameplay recordings
 
-These recordings predate the current scores. Both source-built Win16 editions ran Wealth in Wine 8 with default audio levels, separate FluidSynth instances and GeneralUser GS. Each 48 kHz stereo recording includes about 9 min 10 s of play. The German mix peaked at −2.74 dBFS and the English mix at −3.99 dBFS. Neither reached full scale.
+These recordings predate the current scores, effects and voices. Both source-built Win16 editions ran Wealth in Wine 8 with default audio levels, separate FluidSynth instances and GeneralUser GS. Each 48 kHz stereo recording includes about 9 min 10 s of play. The German mix peaked at −2.74 dBFS and the English mix at −3.99 dBFS. Neither reached full scale.
 
 Both games advanced from Holiday to Dub to Floatin’. Construction sounds, the news chime, all three auction calls and the sponsor result matched their source waveforms. In excerpts from both languages, the surf championship announcement stayed clear above Dub. The fitted voice level was about 19 dB above the simultaneous music. The recordings cover a single MIDI device setup and part of the playlist.
 
@@ -139,10 +139,14 @@ In the German run, the panel for the previous three-second surf film stayed open
 
 Each language has three fictional presenters. The [scripts and 24 kHz mono FLAC masters](speech/) cover 271 German paths and 280 English paths. Nine English CD aliases and four `PYARAMID.WAV` slots play the same takes as their canonical filenames.
 
+Both casts have the same three parts: an older man, a bright younger woman and a lively reporter. The English presenters are British, like the spelling of the scripts. News bulletins rotate through all three voices, and the three calls of an auction always come from the first.
+
 All 18 construction reports now tell the player when a building becomes available to build, including four airport upgrades. Another 18 cues per language clarify tourism, sabotage, disaster outcomes and auctions. The Maya Pyramid has separate announcements before, during and after bidding. The sale caption includes the winner’s name.
 
-These 36 cues across two languages and three presenters produced 216 distinct takes. Including filename aliases, the update changed 220 FLAC files and 226 native WAVs. Listening checks sampled German and English construction and auction announcements. A full listening pass in both languages remains open.
+Of the 551 recordings, 450 are new. All but two were generated from written descriptions, with a separate direction for each line, from relief after a storm to disgust at rats. Every line had at least two takes. Takes with wrong words were dropped, and the rest were chosen by performance and by how well the voice matched the presenter. Pauses inside sentences were shortened to about 0.1 seconds. Two English words were repaired by hand: the k in “earthquake” and the d in “custody”.
 
-The presenter references came from voice descriptions using [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3). The dialogue masters use those references with [Qwen3-TTS Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3). Both checkpoints carry Apache-2.0 licenses. The pack dedicates the dialogue text and recordings under [CC0](LICENSE).
+The other 101 paths keep their earlier recordings: all but two lines of the second German presenter, whose earlier takes won the blind vote against the new ones, eleven German auction and road bulletins and an English one. Her two new lines correct the pronunciation of “Königshotel” and “Inselzoo” and use her earlier voice. The presenter references for this group came from voice descriptions using [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3), and [Qwen3-TTS Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3) spoke the lines. Both checkpoints carry Apache-2.0 licenses. The pack dedicates the dialogue text and all recordings under [CC0](LICENSE).
 
-The export compresses peaks before loudness matching and moves excess lead-in to the tail. Both Win16 editions opened and played a test bulletin through the news monitor under Wine. Run `python3 scripts/check.py` to verify classic formats, onset within 200 ms, presenter mappings and alias parity.
+Blind votes in both orders compared the finished game files of the other five presenters with the files they replaced, ten lines at a time. The new recordings won all 60. An automated listener then scored each of the 538 distinct lines for wording, pronunciation, voice and delivery, with a mean of 7.6 out of 10. A full listening pass by a person remains open in both languages.
+
+The export compresses peaks before loudness matching and moves excess lead-in to the tail. Under Wine 8, both Win16 editions ran an auction from the announcement to the sale. The recorded bulletins and all three calls matched their files. Run `python3 scripts/check.py` to verify classic formats, onset within 200 ms, presenter mappings and alias parity.

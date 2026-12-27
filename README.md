@@ -309,7 +309,7 @@ Two of the 39 effects are edited field recordings. Each is trimmed, filtered, fa
 | `duck8b.flac` | [Ducks snatching](https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg) | Bert76 | CC0 |
 | `moew2.flac` | [Herring gull](https://commons.wikimedia.org/wiki/File:Gull_1.ogg) | avphillips | Public domain |
 
-The crane winch is synthesized. The other 36 effects and the sounds of the films were generated from written descriptions, then cut, layered and levelled for the game.
+The crane winch is synthesized. The other 36 effects, the sounds of the films and 448 of the 551 speech files were generated from written descriptions, then cut, layered and levelled for the game.
 
 ## License
 
