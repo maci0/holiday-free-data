@@ -22,17 +22,17 @@
   {
     "path": "SPRADEU1/NEUGEB1.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Herrenhaus."
+    "text": "Neu im Baumenü: Luxusvilla."
   },
   {
     "path": "SPRADEU1/NEUGEB10.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Grandrestaurant."
+    "text": "Neu im Baumenü: Gourmettempel."
   },
   {
     "path": "SPRADEU1/NEUGEB11.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Inselzoo."
+    "text": "Neu im Baumenü: Zoo."
   },
   {
     "path": "SPRADEU1/NEUGEB12.WAV",
@@ -42,72 +42,72 @@
   {
     "path": "SPRADEU1/NEUGEB13.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Hangarflugplatz."
+    "text": "Neu im Baumenü: Wolke Sieben."
   },
   {
     "path": "SPRADEU1/NEUGEB14.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Regionalflughafen."
+    "text": "Neu im Baumenü: Flugsbüttel."
   },
   {
     "path": "SPRADEU1/NEUGEB15.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Inselflughafen."
+    "text": "Neu im Baumenü: Holiday Pegel."
   },
   {
     "path": "SPRADEU1/NEUGEB16.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Fernflughafen."
+    "text": "Neu im Baumenü: Aerodrom."
   },
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Fährterminal."
+    "text": "Neu im Baumenü: Shipperman's Friend."
   },
   {
     "path": "SPRADEU1/NEUGEB18.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Großhafen."
+    "text": "Neu im Baumenü: Bigport."
   },
   {
     "path": "SPRADEU1/NEUGEB2.WAV",
     "voice": 1,
-    "text": "Im Baumenü gibt es jetzt die Ferienvilla."
+    "text": "Neu im Baumenü: Villa Holiday Island."
   },
   {
     "path": "SPRADEU1/NEUGEB3.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Grandhotel Deco."
+    "text": "Neu im Baumenü: Hotel Treppina."
   },
   {
     "path": "SPRADEU1/NEUGEB4.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Königshotel."
+    "text": "Neu im Baumenü: Bananorama Hotel."
   },
   {
     "path": "SPRADEU1/NEUGEB5.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Paradieshotel."
+    "text": "Neu im Baumenü: Hotel Paradieso."
   },
   {
     "path": "SPRADEU1/NEUGEB6.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Resort der Königin."
+    "text": "Neu im Baumenü: Queen's Hotel."
   },
   {
     "path": "SPRADEU1/NEUGEB7.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Meeresclub."
+    "text": "Neu im Baumenü: Club Maritime."
   },
   {
     "path": "SPRADEU1/NEUGEB8.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Dschungelclub."
+    "text": "Neu im Baumenü: Jungle Club."
   },
   {
     "path": "SPRADEU1/NEUGEB9.WAV",
     "voice": 1,
-    "text": "Neu im Baumenü: Einkaufszentrum."
+    "text": "Neu im Baumenü: Big Store."
   },
   {
     "path": "SPRADEU1/SAgeldwe.wav",
@@ -237,17 +237,17 @@
   {
     "path": "SPRADEU1/oster.wav",
     "voice": 1,
-    "text": "Ab jetzt kann für die Moai-Statuen geboten werden."
+    "text": "Ab jetzt kann für die Statuen der Osterinseln geboten werden."
   },
   {
     "path": "SPRADEU1/ostern.wav",
     "voice": 1,
-    "text": "Die Moai-Statuen sind versteigert."
+    "text": "Die Statuen der Osterinseln sind versteigert."
   },
   {
     "path": "SPRADEU1/osterv.wav",
     "voice": 1,
-    "text": "Die Moai-Statuen kommen als Nächstes zur Versteigerung."
+    "text": "Die Statuen der Osterinseln kommen als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU1/piraniSZ.wav",
@@ -567,17 +567,17 @@
   {
     "path": "SPRADEU2/NEUGEB1.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Herrenhaus."
+    "text": "Neu in der Bauauswahl: Luxusvilla."
   },
   {
     "path": "SPRADEU2/NEUGEB10.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Grandrestaurant."
+    "text": "Neu in der Bauauswahl: Gourmettempel."
   },
   {
     "path": "SPRADEU2/NEUGEB11.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Inselzoo."
+    "text": "Neu in der Bauauswahl: Zoo."
   },
   {
     "path": "SPRADEU2/NEUGEB12.WAV",
@@ -587,72 +587,72 @@
   {
     "path": "SPRADEU2/NEUGEB13.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Hangarflugplatz."
+    "text": "Neu in der Bauauswahl: Wolke Sieben."
   },
   {
     "path": "SPRADEU2/NEUGEB14.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Regionalflughafen."
+    "text": "Neu in der Bauauswahl: Flugsbüttel."
   },
   {
     "path": "SPRADEU2/NEUGEB15.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Inselflughafen."
+    "text": "Neu in der Bauauswahl: Holiday Pegel."
   },
   {
     "path": "SPRADEU2/NEUGEB16.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Fernflughafen."
+    "text": "Neu in der Bauauswahl: Aerodrom."
   },
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Fährterminal."
+    "text": "Neu in der Bauauswahl: Shipperman's Friend."
   },
   {
     "path": "SPRADEU2/NEUGEB18.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Großhafen."
+    "text": "Neu in der Bauauswahl: Bigport."
   },
   {
     "path": "SPRADEU2/NEUGEB2.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Ferienvilla."
+    "text": "Neu in der Bauauswahl: Villa Holiday Island."
   },
   {
     "path": "SPRADEU2/NEUGEB3.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Grandhotel Deco."
+    "text": "Neu in der Bauauswahl: Hotel Treppina."
   },
   {
     "path": "SPRADEU2/NEUGEB4.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Königshotel."
+    "text": "Neu in der Bauauswahl: Bananorama Hotel."
   },
   {
     "path": "SPRADEU2/NEUGEB5.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Paradieshotel."
+    "text": "Neu in der Bauauswahl: Hotel Paradieso."
   },
   {
     "path": "SPRADEU2/NEUGEB6.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Resort der Königin."
+    "text": "Neu in der Bauauswahl: Queen's Hotel."
   },
   {
     "path": "SPRADEU2/NEUGEB7.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Meeresclub."
+    "text": "Neu in der Bauauswahl: Club Maritime."
   },
   {
     "path": "SPRADEU2/NEUGEB8.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Dschungelclub."
+    "text": "Neu in der Bauauswahl: Jungle Club."
   },
   {
     "path": "SPRADEU2/NEUGEB9.WAV",
     "voice": 2,
-    "text": "Neu in der Bauauswahl: Einkaufszentrum."
+    "text": "Neu in der Bauauswahl: Big Store."
   },
   {
     "path": "SPRADEU2/OELPEST.WAV",
@@ -667,17 +667,17 @@
   {
     "path": "SPRADEU2/OSTER.WAV",
     "voice": 2,
-    "text": "Ab jetzt kann für die Moai-Statuen geboten werden."
+    "text": "Ab jetzt kann für die Statuen der Osterinseln geboten werden."
   },
   {
     "path": "SPRADEU2/OSTERN.WAV",
     "voice": 2,
-    "text": "Die Moai-Statuen sind versteigert."
+    "text": "Die Statuen der Osterinseln sind versteigert."
   },
   {
     "path": "SPRADEU2/OSTERV.WAV",
     "voice": 2,
-    "text": "Die Moai-Statuen kommen als Nächstes zur Versteigerung."
+    "text": "Die Statuen der Osterinseln kommen als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU2/PIRANISZ.WAV",
@@ -1022,17 +1022,17 @@
   {
     "path": "SPRADEU3/NEUGEB1.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Herrenhaus."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Luxusvilla."
   },
   {
     "path": "SPRADEU3/NEUGEB10.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Grandrestaurant."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Gourmettempel."
   },
   {
     "path": "SPRADEU3/NEUGEB11.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Inselzoo."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Zoo."
   },
   {
     "path": "SPRADEU3/NEUGEB12.WAV",
@@ -1042,72 +1042,72 @@
   {
     "path": "SPRADEU3/NEUGEB13.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Hangarflugplatz."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Wolke Sieben."
   },
   {
     "path": "SPRADEU3/NEUGEB14.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Regionalflughafen."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Flugsbüttel."
   },
   {
     "path": "SPRADEU3/NEUGEB15.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Inselflughafen."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Holiday Pegel."
   },
   {
     "path": "SPRADEU3/NEUGEB16.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Fernflughafen."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Aerodrom."
   },
   {
     "path": "SPRADEU3/NEUGEB17.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Fährterminal."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Shipperman's Friend."
   },
   {
     "path": "SPRADEU3/NEUGEB18.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Großhafen."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Bigport."
   },
   {
     "path": "SPRADEU3/NEUGEB2.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Ferienvilla."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Villa Holiday Island."
   },
   {
     "path": "SPRADEU3/NEUGEB3.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Grandhotel Deco."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Hotel Treppina."
   },
   {
     "path": "SPRADEU3/NEUGEB4.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Königshotel."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Bananorama Hotel."
   },
   {
     "path": "SPRADEU3/NEUGEB5.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Paradieshotel."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Hotel Paradieso."
   },
   {
     "path": "SPRADEU3/NEUGEB6.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Resort der Königin."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Queen's Hotel."
   },
   {
     "path": "SPRADEU3/NEUGEB7.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Meeresclub."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Club Maritime."
   },
   {
     "path": "SPRADEU3/NEUGEB8.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Dschungelclub."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Jungle Club."
   },
   {
     "path": "SPRADEU3/NEUGEB9.WAV",
     "voice": 3,
-    "text": "Die Baupläne sind da. Neu im Bauangebot: Einkaufszentrum."
+    "text": "Die Baupläne sind da. Neu im Bauangebot: Big Store."
   },
   {
     "path": "SPRADEU3/OELPEST.WAV",
@@ -1122,17 +1122,17 @@
   {
     "path": "SPRADEU3/OSTER.WAV",
     "voice": 3,
-    "text": "Ab jetzt kann für die Moai-Statuen geboten werden."
+    "text": "Ab jetzt kann für die Statuen der Osterinseln geboten werden."
   },
   {
     "path": "SPRADEU3/OSTERN.WAV",
     "voice": 3,
-    "text": "Die Moai-Statuen sind versteigert."
+    "text": "Die Statuen der Osterinseln sind versteigert."
   },
   {
     "path": "SPRADEU3/OSTERV.WAV",
     "voice": 3,
-    "text": "Die Moai-Statuen kommen als Nächstes zur Versteigerung."
+    "text": "Die Statuen der Osterinseln kommen als Nächstes zur Versteigerung."
   },
   {
     "path": "SPRADEU3/PIRANISZ.WAV",
