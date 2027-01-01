@@ -126,6 +126,8 @@ All 18 construction reports now tell the player when a building becomes availabl
 
 These 36 cues across two languages and three presenters produced 216 distinct takes. Including filename aliases, the update changed 220 FLAC files and 226 native WAVs. Listening checks sampled German and English construction and auction announcements. A full listening pass in both languages remains open.
 
+A later revision re-recorded 112 masters so that the announcements use the original building names, such as “Easter Island statues” for “Moai”. Whisper transcripts of the new takes matched their scripts, and loudness follows the masters they replace. Nobody has listened to every new take.
+
 The presenter references came from voice descriptions using [Qwen3-TTS VoiceDesign](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-VoiceDesign/tree/5ecdb67327fd37bb2e042aab12ff7391903235d3). The dialogue masters use those references with [Qwen3-TTS Base](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-Base/tree/fd4b254389122332181a7c3db7f27e918eec64e3). Both checkpoints carry Apache-2.0 licenses. The pack dedicates the dialogue text and recordings under [CC0](LICENSE).
 
 The export compresses peaks before loudness matching and moves excess lead-in to the tail. Both Win16 editions opened and played a test bulletin through the news monitor under Wine. Run `python3 scripts/check.py` to verify classic formats, onset within 200 ms, presenter mappings and alias parity.

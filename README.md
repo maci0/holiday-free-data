@@ -2,7 +2,7 @@
 
 [![Holiday Island in large letters, each filled with a painting from the pack](browser/shop/card.jpg)](https://maci0.github.io/holiday-free-data/browser/)
 
-A free set of art and sound for [Holiday Island](https://github.com/maci0/holidaydecomp), the 1996 resort game. These replacement asset drafts cover the German and English editions with new artwork, compositions, sound effects, speech, text, tuning values, and island layouts.
+A free set of art and sound for [Holiday Island](https://github.com/maci0/holidaydecomp), the 1996 resort game. These replacement asset drafts cover the German and English editions with new artwork, compositions, sound effects, speech, news bulletins and island layouts. Building names, menus, messages, challenge goals, prices and rules [match the original game](#original-names-text-and-rules).
 
 **[Browse the set](https://maci0.github.io/holiday-free-data/browser/)** to see the paintings and buildings and hear the music, or **[play the game](https://github.com/maci0/holidaydecomp/releases/latest)**: the launcher for Windows and Linux can download this pack and install the game with it.
 
@@ -58,7 +58,7 @@ Both 1280 × 720 showcase maps show an earlier build of the gardens and leisure 
 
 The [auctioneer](art/auctioneer.webp) calls bids and blinks behind a brass bid panel. The [animation sheet](art/auction-animation.webp) includes the paddles and [eleven Blender poses](art/auction-props.webp) of the rosewood gavel and brass desk bell. Compare the Statue of Liberty auction in [English](screenshots/auction-en.png) and [German](screenshots/auction-de.png). Both auctions were scheduled early. Each [landmark close-up](https://maci0.github.io/holiday-free-data/browser/?asset=FREI.BMP) links to the complete three-panel painting.
 
-[Island Dispatch](screenshots/news-en.png) frames the presenter and harbor in curved glass above a recessed headline display and twin speakers. Both windows keep the original control positions. The [resorts](art/resort-renders.webp) have ridged tile roofs, curved awnings, pool steps and pier ladders.
+The [news studio](screenshots/news-en.png) frames the presenter and harbor in curved glass above a recessed headline display and twin speakers. Both windows keep the original control positions. The [resorts](art/resort-renders.webp) have ridged tile roofs, curved awnings, pool steps and pier ladders.
 
 Each of the 18 building reports has a dedicated painting. Compare the [water park](art/news-water-park.webp), [Jungle Club](art/news-canopy-club.webp), [Paradise Hotel](art/news-paradise-hotel.webp) and [Grand Port](art/news-grand-port.webp). The [25 incident panels](art/illustration-sahaigw.webp) include [beach patrol](art/illustration-schaivor.webp) and a [diver with a false fin](art/illustration-sahaitau.webp). Compare the [painted pool inspection](art/illustration-piranisz.webp) with the [underwater shot](https://maci0.github.io/holiday-free-data/browser/?asset=Piranhas.avi&edition=English&bank=FILMHI&t=6).
 
@@ -68,11 +68,11 @@ Each of the 18 building reports has a dedicated painting. Compare the [water par
 
 The [52 menu and application icons](art/menu-symbols.webp) use [768 × 768 Blender renders](art/menu-renders.webp) in [SVG slot order](art/menu-icons.svg). The [23 toolbar keys](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP) have champagne faces, darker icon edges and [recessed green pressed states](art/toolbar-button.webp). The cabin and hotel use a lower camera angle than their map models. A red car marks rentals. Button sizes and click areas are unchanged.
 
-The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, amber and red keys, slotted screws and walnut trim. [Walnut and brass](art/marquetry.webp) frame the status strip, compass roses and panel pins. Nine-slice scaling preserves rounded corners. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. The [scroll rails](art/scroll-rail.webp) have recessed tracks and brass graduations. [Medals and the slider grip](art/medals.webp) share an 8192 × 2048 sheet.
+The [8192 × 4096 control sheet](art/control-materials.webp) supplies brushed silver, amber and red keys, slotted screws and walnut trim. [Walnut and brass](art/marquetry.webp) frame the status strip, compass roses and panel pins. Nine-slice scaling preserves rounded corners. The [8192 × 512 enamel title bar](art/title-enamel.webp) frames captions with a sunrise and brass waves. The [scroll rails](art/scroll-rail.webp) have recessed tracks and brass graduations. [Medals](art/medals.webp) have an 8192 × 2048 sheet and mark the first three places in the [high-score table](screenshots/records-en.png).
 
-Compare the [ledger](screenshots/finance-en.png) and [cash chart](screenshots/cash-en.png) at 640 × 480 with the [ledger](screenshots/hd-ledger-en.png) and [chart](screenshots/hd-cash-en.png) at 1920 × 1080 in Win16 HD with 2× controls. The current period has a green header. Brass rules separate expenses and totals. The game draws the figures and graph lines.
+Compare the [ledger](screenshots/finance-en.png) and [cash chart](screenshots/cash-en.png) at 640 × 480 with the [ledger](screenshots/hd-ledger-en.png) and [chart](screenshots/hd-cash-en.png) at 1920 × 1080 in Win16 HD with 2× controls. The current period has a green header. Ledger rows alternate between white and pale green, and totals are tan. Brass rules separate expenses and totals. Sepia prints of a beach and a lagoon pavilion fill the empty corners of the ledger and the loan page. The game draws the figures and graph lines.
 
-[Try the bitmap font](https://maci0.github.io/holiday-free-data/browser/?font) at both sizes with the game’s character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) has antialiased outlines. At 12 × 14 pixels, a hooked lowercase l and dotted zero distinguish Il1 and O0. Wider umlaut dots sit above unchanged base letters. Hand-fitted curves and accents keep ß, é, è, à and ç legible. Eight-pixel digits align prices, and two-pixel tails distinguish commas from decimal points.
+[Try the bitmap font](https://maci0.github.io/holiday-free-data/browser/?font) at both sizes with the game’s character tables and spacing. The [11,584 × 1,344 master](art/font-atlas.webp) has antialiased outlines. At 12 × 14 pixels, a hooked lowercase l and dotted zero distinguish Il1 and O0. Wider umlaut dots sit above unchanged base letters. Hand-fitted curves and accents keep ß, é, è, à and ç legible. Seven-pixel digits align prices, and two-pixel tails distinguish commas from decimal points.
 
 The [classic Terrace Hotels](screenshots/terrace-hotels.png) and both classic hotel menus show the eight-storey model. The older HD hotel view, HD construction menus, finance windows, overview and challenge results show earlier buildings.
 
@@ -92,25 +92,25 @@ At 2×, look for the awnings and glazed galleries of the [Eiffel Tower](https://
 | **English edition · West wind coast** | **HD preview · German · Westwind coast** |
 | [![Windsurfers beside the beach huts at 640 × 480](screenshots/island-coast-en.png)](screenshots/island-coast-en.png) | [![Windsurfers along a row of beach huts at 1280 × 720](screenshots/hd-coast-de.png)](screenshots/hd-coast-de.png) |
 | **Menu and application icons · 3456 × 3024** | **English edition · Finances** |
-| [![All 52 icons](art/menu-symbols.webp)](art/menu-symbols.webp) | [![Income and expenses with the finance toolbar](screenshots/finance-en.png)](screenshots/finance-en.png) |
-| **English edition · Island Dispatch** · [German press report (scheduled early)](screenshots/news-de.png) | **German edition · Business directory** |
-| [![Island Dispatch reports a resort takeover](screenshots/news-en.png)](screenshots/news-en.png) | [![German directory showing bungalow occupancy, condition and earnings](screenshots/directory-de.png)](screenshots/directory-de.png) |
-| **English edition · Cash position** | **German edition · File menu** |
-| [![Cash history for competing companies on the English finance chart](screenshots/cash-en.png)](screenshots/cash-en.png) | [![A selected save in the German file menu](screenshots/files-de.png)](screenshots/files-de.png) |
-| **German edition · Settings** | **English edition · Island overview** |
-| [![German sound, news and map settings](screenshots/options-de.png)](screenshots/options-de.png) | [![Island overview with map layers in English](screenshots/overview-en.png)](screenshots/overview-en.png) |
-| **German edition · Hotel construction** · [Shops in HD](screenshots/hd-construction-de.webp) | **English edition · Island challenges** |
-| [![Terrace hotel preview in the German construction menu](screenshots/construction-de.png)](screenshots/construction-de.png) | [![English scenario list on the start screen](screenshots/scenarios-en.png)](screenshots/scenarios-en.png) |
+| [![All 52 icons](art/menu-symbols.webp)](art/menu-symbols.webp) | [![Income and expenses above a beach print and the finance toolbar](screenshots/finance-en.png)](screenshots/finance-en.png) |
+| **English edition · News** · [German press report (scheduled early)](screenshots/news-de.png) | **German edition · Building overview** |
+| [![The English news reports a resort takeover](screenshots/news-en.png)](screenshots/news-en.png) | [![German overview showing a campsite's occupancy, condition and earnings](screenshots/directory-de.png)](screenshots/directory-de.png) |
+| **English edition · Money chart** | **German edition · File menu** |
+| [![Cash history for competing companies on the English finance chart](screenshots/cash-en.png)](screenshots/cash-en.png) | [![A typed save name in the German file menu](screenshots/files-de.png)](screenshots/files-de.png) |
+| **German edition · Settings** | **English edition · General map** |
+| [![German sound, news and map settings](screenshots/options-de.png)](screenshots/options-de.png) | [![General map with its layer buttons in English](screenshots/overview-en.png)](screenshots/overview-en.png) |
+| **German edition · Hotel construction** · [Shops in HD](screenshots/hd-construction-de.webp) | **English edition · Scenarios** |
+| [![Hotel Plattenia in the German construction menu](screenshots/construction-de.png)](screenshots/construction-de.png) | [![English scenario list on the start screen](screenshots/scenarios-en.png)](screenshots/scenarios-en.png) |
 | **English edition · Hotel construction** · [HD view](screenshots/hd-construction-en.webp) | **German edition · Sabotage menu** |
-| [![Terrace Hotel preview with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
+| [![The Hellton in the English construction menu with a lighthouse engraving](screenshots/construction-en.png)](screenshots/construction-en.png) | [![Piranha preview with eligible buildings and price in German](screenshots/sabotage-de.png)](screenshots/sabotage-de.png) |
 | **English edition · Terrace hotels** | **English edition · Ferry pier and construction sites** |
 | [![Terrace Hotels with rooftop pergolas and balconies](screenshots/terrace-hotels.png)](screenshots/terrace-hotels.png) | [![Ferry pier beside the new construction sites on the beach](screenshots/ferry-pier.png)](screenshots/ferry-pier.png) |
 | **English edition · Island hills** | **English edition · Island parks** |
 | [![Sunlit and shaded grass slopes forming hills in the English game window](screenshots/island-hills.png)](screenshots/island-hills.png) | [![Flower gardens and a red footbridge over a lily pond](screenshots/island-parks.png)](screenshots/island-parks.png) |
 | **German edition · Sports facilities** | **German edition · Island runway** |
 | [![Football pitch, swimming pool and miniature golf course in the German game](screenshots/sports-facilities.png)](screenshots/sports-facilities.png) | [![Completed runway in the German game](screenshots/island-runway.png)](screenshots/island-runway.png) |
-| **German edition · Auction (scheduled early for this capture)** | **English edition · West wind records** |
-| [![Bidding at the auction house in German](screenshots/auction-de.png)](screenshots/auction-de.png) | [![A saved West wind score in the English records table](screenshots/records-en.png)](screenshots/records-en.png) |
+| **German edition · Auction (scheduled early for this capture)** | **English edition · High scores** |
+| [![Bidding at the auction house in German](screenshots/auction-de.png)](screenshots/auction-de.png) | [![Empty English high-score table with three medals above its scenario selector](screenshots/records-en.png)](screenshots/records-en.png) |
 | **German edition · Westwind results** | **English edition · West wind results** |
 | [![Westwind victory and saved score in German](screenshots/west-wind-de.png)](screenshots/west-wind-de.png) | [![West wind victory and saved score in English](screenshots/west-wind-en.png)](screenshots/west-wind-en.png) |
 
@@ -173,13 +173,13 @@ The [Pages build](scripts/build_pages.py) serves previews on the site and links 
 
 The German catalog covers 799 paths from the local German extraction. The English installation covers all 841 asset paths found in the local English CD extraction, including alternate speech filenames. Both installations also cover the media and data basenames embedded in their executables. The installer creates `setup.dat`, and the game writes `Last.map`.
 
-Each catalog entry has a replacement file. The tutorial and the in-game save and reload menus worked in both source-built editions. All 18 challenge entries loaded their expected saves and event tables. Turning Tide reached victory and saved a score of 4 at the January 2001 review in the public English source build. The playthrough used two in-game save and reload checkpoints. [Turning Tide results](screenshots/turning-tide-victory.png). The Far Shore reached victory and saved a score of 5 at the January 1997 review in the public English source build. Each of its three islands had one runway and twelve campsites built through the game menus. The resort served all 288 lodging guests on each island in the November 1996 save. The results screenshot comes from replaying that save. Word Travels reached victory in the public English source build at the January 2013 review and saved a score of 37. All nine landmarks were won at auction, built through the Leisure menu, and operating at 93–100% occupancy in the December 2012 save. Dune Camp reached victory and saved a score of 12 at the January 1998 review after building 299 campsites and an overseas airport through the public English build’s construction menu. [Dune Camp results](screenshots/dune-camp-victory.png). [The Far Shore results](screenshots/far-shore-victory.png) · [Word Travels results](screenshots/word-travels-victory.png). West Wind reached victory in both public source-built editions at the January 1997 review and saved a score of 5 in each. The resorts built through the game menus served 8,400 rental customers in German and 5,405 in English in the last pre-review saves. Reef View reached victory in both public source-built editions at the January 1998 review and saved a score of 30 in each. Both resorts served 4,816 guests in premium lodgings after building 172 terrace hotels through the game menus. [German results](screenshots/reef-view-de.png) · [English results](screenshots/reef-view-en.png). Still Lagoon also reached victory and saved scores in both editions. Still Lagoon starts with a campground and parks. With a loan from the in-game bank, it recorded 18,310 guests and region ratings of 78 in German and 79 in English. [German results](screenshots/still-lagoon-de.png) · [English results](screenshots/still-lagoon-en.png). Guest Book reached victory in both public source-built editions at the January 1998 review. Each resort built 610 campsites and two overseas airports through the game menus. The German edition recorded 175,603 guests in twelve months and saved a score of 30. The English edition recorded 174,056 guests and saved a score of 29. [German results](screenshots/guest-book-de.png) · [English results](screenshots/guest-book-en.png). The Headland reached victory at the January 1997 review and saved a score of 4 after the raise-terrain tool joined both land regions in a public source build. [See The Headland results](screenshots/headland-victory.png).
+Each catalog entry has a replacement file. The tutorial and the in-game save and reload menus worked in both source-built editions. All 18 challenge entries loaded their expected saves and event tables. These playthroughs predate the original goals, prices and opening loans now in the pack, so their scores and requirements no longer apply and each challenge needs a new playthrough. The linked screenshots show the earlier names. Hurry Up reached victory and saved a score of 4 at the January 2001 review in the public English source build. The playthrough used two in-game save and reload checkpoints. [Hurry Up results](screenshots/turning-tide-victory.png). Challenge reached victory and saved a score of 5 at the January 1997 review in the public English source build. Each of its three islands had one runway and twelve campsites built through the game menus. The resort served all 288 lodging guests on each island in the November 1996 save. The results screenshot comes from replaying that save. PR Wonder reached victory in the public English source build at the January 2013 review and saved a score of 37. All nine landmarks were won at auction, built through the Leisure menu, and operating at 93–100% occupancy in the December 2012 save. Campers Dream reached victory and saved a score of 12 at the January 1998 review after building 299 campsites and an overseas airport through the public English build’s construction menu. [Campers Dream results](screenshots/dune-camp-victory.png). [Challenge results](screenshots/far-shore-victory.png) · [PR Wonder results](screenshots/word-travels-victory.png). Surfers Paradise reached victory in both public source-built editions at the January 1997 review and saved a score of 5 in each. The resorts built through the game menus served 8,400 rental customers in German and 5,405 in English in the last pre-review saves. Golden Island reached victory in both public source-built editions at the January 1998 review and saved a score of 30 in each. Both resorts served 4,816 guests in premium lodgings after building 172 terrace hotels through the game menus. [German results](screenshots/reef-view-de.png) · [English results](screenshots/reef-view-en.png). Green Island also reached victory and saved scores in both editions. Green Island starts with a campground and parks. With a loan from the in-game bank, it recorded 18,310 guests and region ratings of 78 in German and 79 in English. [German results](screenshots/still-lagoon-de.png) · [English results](screenshots/still-lagoon-en.png). Tourist Trap reached victory in both public source-built editions at the January 1998 review. Each resort built 610 campsites and two overseas airports through the game menus. The German edition recorded 175,603 guests in twelve months and saved a score of 30. The English edition recorded 174,056 guests and saved a score of 29. [German results](screenshots/guest-book-de.png) · [English results](screenshots/guest-book-en.png). North Indies reached victory at the January 1997 review and saved a score of 4 after the raise-terrain tool joined both land regions in a public source build. [See North Indies results](screenshots/headland-victory.png).
 
-Pier Trade reached victory and saved a score of 31 in both editions at the January 1999 review. Net worth reached 53,970,844 DM in German and £53,944,146 in English. [German results](screenshots/pier-trade-de.png) · [English results](screenshots/pier-trade-en.png).
+Money Maker reached victory and saved a score of 31 in both editions at the January 1999 review. Net worth reached 53,970,844 DM in German and £53,944,146 in English. [German results](screenshots/pier-trade-de.png) · [English results](screenshots/pier-trade-en.png).
 
-Pier Café saved a score of 24 at the January 2021 review with £94,078,643 in net worth. [English results](screenshots/pier-cafe-victory.png).
+B & B Only saved a score of 24 at the January 2021 review with £94,078,643 in net worth. [English results](screenshots/pier-cafe-victory.png).
 
-Island Crown saved a score of 54 on Hard in the German edition with 76,730,247 DM in net worth. The English edition saved a score of 24 with £79,528,861 in net worth. [German results](screenshots/island-crown-de-victory.png) · [English results](screenshots/island-crown-en-victory.png).
+Monopolus saved a score of 54 on Hard in the German edition with 76,730,247 DM in net worth. The English edition saved a score of 24 with £79,528,861 in net worth. [German results](screenshots/island-crown-de-victory.png) · [English results](screenshots/island-crown-en-victory.png).
 
 Individual assets still need in-game verification.
 
@@ -187,20 +187,20 @@ Individual assets still need in-game verification.
 
 In the [English game at 640 × 480](screenshots/river-seams.png), orange dots trace the tile edges beside the river bend in the upper right. The [renderer](https://github.com/maci0/holidaydecomp/blob/fb92bf622ba2bc4d1754af65e247796880358503/src/main/DARSTELL.PAS#L650-L718) can combine overlapping pixels with `SRCPAINT` without first clearing the overlap. The [river bridge](screenshots/resort-en.webp) avoids the same problem by leaving the shared edge to the adjoining road. This mask change applies only to bridge sprites.
 
-The classic builds keep the original road and river drawing sequence. Win16 free-data builds clear land tiles first. The [hills screenshot](screenshots/island-hills.png) shows the older renderer. On Win16 HD, loading the same saved river bend with `/fixes` removed the dotted edges visible with `/original`.
+The classic builds keep the original road and river drawing sequence. Earlier Win16 builds made for this pack cleared land tiles first. The [hills screenshot](screenshots/island-hills.png) shows the older renderer. On Win16 HD, loading the same saved river bend with `/fixes` removed the dotted edges visible with `/original`.
 
 ## Running a source build
 
 On Linux with Docker, uv, and the `rebrew/delphi:1.0-win16` compiler
-image, use a local `holidaydecomp` checkout that includes the free-data build
-support and the AVI completion fix (source commit `94abcf7e` or later). Run these commands from the asset pack
+image, use a local `holidaydecomp` checkout at commit `d8811997` or later. Earlier
+`--free-data` builds expect different table sizes. Run these commands from the asset pack
 checkout, with the source checkout next to it.
 
 ```sh
-../holidaydecomp/build.sh main --free-data
-../holidaydecomp/build.sh english --free-data
-./install.sh german ../holidaydecomp/dist/free-data/main/HOLIDAY.EXE ./game-de
-./install.sh english ../holidaydecomp/dist/free-data/english/HOLIDAYE.EXE ./game-en
+../holidaydecomp/build.sh main
+../holidaydecomp/build.sh english
+./install.sh german ../holidaydecomp/dist/HOLIDAY.EXE ./game-de
+./install.sh english ../holidaydecomp/dist/HOLIDAYE.EXE ./game-en
 ```
 
 Both builds work without a reference game executable or original media.
@@ -231,15 +231,28 @@ The installer needs Python 3, Pillow and FFmpeg. It defaults to `rgb`, which ins
 
 With a current Plus build, choose **Free · HD** and **Map scale → 2×** in the launcher or pass `/mapscale=2`. The default `/mapscale=1` shows a wider area. Set `/scale=2` separately for larger controls. Missing double-size sheets fall back to enlarged 1× artwork. Keep both graphics folders and the placement tables from the same release.
 
-Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
+Choose a language at launch or pass `/de` or `/en` from the game directory. Both languages use the same twelve challenges and write the currency before the amount in the building, finance and info windows. HD defaults to `/fixes` for seamless terrain. Use `/original` to restore the original mask conditions. The [launcher](https://github.com/maci0/holidaydecomp/tree/main/launcher) can select an installed folder for each build and graphics profile.
 
 ### LAN multiplayer
 
 `HOLIDAYPLUS.EXE` also plays LAN games. Install `plus` on both computers of a trusted local network. Each computer renders the shared island with its own graphics, language and display settings. The host keeps the `.lan` save. See the [launcher guide](https://github.com/maci0/holidaydecomp/tree/main/launcher) for connection settings.
 
-### Local original text
+### Original names, text and rules
 
-Set `HOLIDAY_TEXT_DE` or `HOLIDAY_TEXT_EN` to the corresponding local game root before running `install.sh`. German needs `TEXTE/`. English needs `TEXTE/` and `UPGRADE/`. Set both for a bilingual install, or leave one unset to use free text for that language. The import needs Python 3.
+Building names, menu labels, messages, player names, challenge names and goals, sabotage texts and rule tables repeat the original German and English editions row for row, as do the terms, loans and building menus inside the challenge saves. [`data/`](data/) holds these rows. They come from the 1996 game and are included for compatibility. The [CC0 dedication](LICENSE) does not cover them.
+
+These parts differ:
+
+- The news bulletins and their recordings are our own, on the same subjects as the originals.
+- The Plus music menu names our own scores. The German and English builds show the original track names, which are part of the program.
+- The six add-on challenges appeared only in English. The Plus edition adds our German translation.
+- The islands are our own designs. “Challenge” speaks of five islands and “North Indies” of four, but our maps have three and two.
+
+`python3 scripts/align_original.py GERMAN ENGLISH` reads both game folders and rewrites `data/` and the saves. `scripts/check.py` fails on any row that differs beyond this list. The 640 × 480 window screenshots show the original names. The HD, island and result screenshots predate the change and show earlier names and prices.
+
+### Original news bulletins and voices
+
+Set `HOLIDAY_TEXT_DE` or `HOLIDAY_TEXT_EN` to the corresponding local game root before running `install.sh`. Each needs `TEXTE/`. The import also copies the presenters’ recordings from `SPRADEU1` to `SPRADEU3` or `SPRACHE1` to `SPRACHE3` when they exist. Set both variables for a bilingual install, or leave one unset to keep the free bulletins in that language. The import needs Python 3.
 
 ```sh
 export HOLIDAY_TEXT_DE=/path/to/german-disc
@@ -247,7 +260,7 @@ export HOLIDAY_TEXT_EN=/path/to/english-disc
 ./install.sh plus ../holidaydecomp/dist/HOLIDAYPLUS.EXE ../game-plus-local
 ```
 
-The importer restores compatible player and building names, labels and messages. The free news captions, challenge names and objectives, music titles and gameplay data stay paired with the free assets. Labels that exceed a checked width or use an unavailable bitmap glyph keep the free wording. Missing or malformed required tables stop the install. Keep the imported text in your local installation and out of redistributed packs.
+A missing or malformed bulletin table or a damaged recording stops the install. Missing and empty recordings keep the free voice, which then reads different words from the caption. Keep the imported files in your local installation and out of redistributed packs.
 
 ## Build
 
