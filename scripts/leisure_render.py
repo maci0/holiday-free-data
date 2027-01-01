@@ -388,13 +388,13 @@ def draw(scene: bpy.types.Scene, model: Model, output: Path, samples: int) -> No
     render_frame(output)
 
 
-def render(kind: int, output: Path) -> None:
+def render(kind: int, output: Path, phase: int | None = None) -> None:
     park = kind in PARK_KINDS
     scene = sprite_scene(61, 61, 42, filmic=True) if park else sprite_scene(36, 36, 24, filmic=True)
     scene.render.resolution_x = scene.render.resolution_y = 768 if park else 1024
     paint(kind)
     model = Model()
-    BUILDERS[kind](model)
+    BUILDERS[kind](model, *(() if phase is None else (phase,)))
     draw(scene, model, output, 64 if kind == 76 else 32)
 
 

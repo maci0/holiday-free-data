@@ -1,5 +1,6 @@
 import { deck } from "./deck.js";
 import { german, locale, say } from "./language.js";
+import { setupHours, view } from "./night.js";
 import { isCurrent, isFailed, isPlaying, onTrack, playTrack } from "./player.js";
 import { effectGroups, filmFiles, filmNames, filmSubjects, fleet, landmarks, records, resortTour, scenes, sheets, sounds, swatches } from "./shelves.js";
 import stock from "./shop/stock.js";
@@ -231,7 +232,7 @@ export function setupBuildings(build) {
         const button = create(
           "button",
           { type: "button" },
-          picture(`browser/shop/buildings/${building.id}-s.webp`, 140, 110),
+          create("span", { className: "view-room" }, view(building, "", true)),
           create("span", { textContent: nameOf(building) }),
         );
         button.onclick = () => select(building, true);
@@ -274,9 +275,9 @@ export function setupBuildings(build) {
   function drawing(building) {
     const box = create("div", { className: `drawing ${mode}` });
     if (mode === "render") {
-      const image = create("img", { loading: "lazy", alt: say("{name}, 3D render", { name: nameOf(building) }), src: url(`browser/shop/buildings/${building.id}.webp`) });
-      image.onerror = () => box.replaceChildren(create("p", { className: "problem", textContent: say("The render did not load.") }));
-      box.append(image);
+      const model = view(building, say("{name}, 3D render", { name: nameOf(building) }));
+      model.firstChild.onerror = () => box.replaceChildren(create("p", { className: "problem", textContent: say("The render did not load.") }));
+      box.append(model);
       return box;
     }
     const native = create("img", { alt: say("{name}, native sprite", { name: nameOf(building) }), src: url(`browser/shop/buildings/${building.id}@1x.webp`) });
@@ -363,6 +364,7 @@ export function setupBuildings(build) {
     tiles.get(next.id).focus();
     select(next);
   });
+  setupHours(byId("buildings"), byId("hours"));
   fill();
   select(buildings.find((building) => building.id === 55));
 

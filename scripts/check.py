@@ -1045,6 +1045,34 @@ def check_jukebox() -> None:
             assert len(sizes[name]) == math.ceil(row["seconds"] / book["step"]), (sound, name)
 
 
+def check_night_catalogue() -> None:
+    """Require a night picture that covers its day picture, and strips that hold whole frames."""
+    shop = ROOT / "browser/shop"
+    scenes = json.loads((shop / "night.js").read_text().partition("export default ")[2].rstrip().removesuffix(";"))
+    buildings = re.search(r"^  buildings: (.*),$", (shop / "stock.js").read_text(), re.MULTILINE)
+    assert buildings and list(scenes) == [str(row["id"]) for row in json.loads(buildings[1])]
+    expected = set()
+    for kind, scene in scenes.items():
+        expected.update(f"{kind}{part}.webp" for part in ("", "-s", "-night", "-night-s", "@1x", "@2x"))
+        for small in ("", "-s"):
+            with Image.open(shop / f"buildings/{kind}{small}.webp") as day, Image.open(shop / f"buildings/{kind}-night{small}.webp") as night:
+                assert day.size == night.size and (small or list(day.size) == scene["size"]), (kind, small)
+                outlines = [image.convert("RGBA").getchannel("A").point(lambda a: 255 if a >= 128 else 0) for image in (day, night)]
+                boxes = [outline.getbbox() for outline in outlines]
+                assert boxes[0] and boxes[1] and all(abs(a - b) <= 1 for a, b in zip(*boxes)), ("night picture beside its building", kind, small, boxes)
+                # Palm fronds differ by a pixel at their edges.
+                beyond = sum(ImageChops.subtract(one, other.filter(ImageFilter.MaxFilter(3))).histogram()[255] for one, other in (outlines, outlines[::-1]))
+                assert beyond <= day.width * day.height * .0005, ("night picture of another building", kind, small, beyond)
+        for time in {"day", "night"} & set(scene):
+            left, top, width, height = scene[time]["box"]
+            assert left >= 0 and top >= 0 and left + width <= 101 and top + height <= 101, ("moving part off its building", kind)
+            for name in (f"{kind}-live.webp",) if time == "day" else (f"{kind}-live-night.webp", f"{kind}-live-night-s.webp"):
+                expected.add(name)
+                with Image.open(shop / "buildings" / name) as strip:
+                    assert not strip.height % scene[time]["frames"], ("cut through a frame", name)
+    assert {path.name for path in (shop / "buildings").iterdir()} == expected
+
+
 class PageTexts(HTMLParser):
     """The texts and labels of the asset browser's page, as browser/language.js looks them up."""
 
@@ -1115,6 +1143,7 @@ def main() -> None:
     check_splash_title()
     check_sleeves()
     check_jukebox()
+    check_night_catalogue()
     check_browser_language(rows)
     for name, limit in (
         ("leisure-facilities", 32), ("landscape-features", 32), ("resort-buildings", 32),

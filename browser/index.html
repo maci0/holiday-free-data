@@ -38,6 +38,8 @@
   <link rel="modulepreload" href="site.js">
   <link rel="modulepreload" href="shelves.js">
   <link rel="modulepreload" href="shop/stock.js">
+  <link rel="modulepreload" href="night.js">
+  <link rel="modulepreload" href="shop/night.js">
   <script src="app.js" type="module"></script>
 </head>
 <body>
@@ -146,7 +148,8 @@
     <section id="buildings" class="room buildings" aria-labelledby="buildings-title">
       <header>
         <h2 id="buildings-title">Building catalogue</h2>
-        <p>Everything you can build, with the prices from the game’s own tables. Pick one, then slide between its native sprite and the 2× version.</p>
+        <p>Everything you can build, with the prices from the game’s own tables. Pick one, slide between its native sprite and the 2× version, or switch on the lights.</p>
+        <div id="hours" class="hours"></div>
       </header>
       <div class="catalogue">
         <div id="plate" class="plate" aria-live="polite"></div>

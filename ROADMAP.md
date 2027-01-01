@@ -21,6 +21,16 @@ A review of the double-size sheets on 25 December 2026 compared every building, 
 | 64, 65 | Resort pool and mini golf | Greyish lawns and little relief. The golf lanes are hard to read at 640 × 480. |
 | 114, 115, 118, 119 | Beach arena and surf stands from behind | Bare blue panels fill most of the view. |
 
+These moving frames no longer fit the building under them. The asset browser leaves them out of its running catalogue:
+
+| Frames | Building | What is wrong |
+| --- | --- | --- |
+| 504–521, 524–532 | Paradise Hotel, Deco Grand Hotel, Queen's Resort | The signs read GRAND, BAY and KING. GRAND floats over the rooftop pool and BAY covers a palm. |
+| 533–542 | Resort pool | The swimmers bring their own slab of pool, which lies across the deck between the two basins. |
+| 461–477 | Water park | The rider goes down a tall slide and then a short one, each with its own pool. Neither is part of the model. |
+| 563–582 | Beach court, soccer pitch | The volleyball players bring a second net at another angle. The soccer player stands on a dark disc of grass. |
+| 603–662 | Island mini golf | Each putt brings its own lane, which lies across the lanes of the course. |
+
 The disco, casino wheel and arcade shows lined up with their buildings in a private save under Wine. Still to watch in the game are the casino sign, all four shows in the 640 × 480 editions and the shows on a busy island, where they start as guests arrive.
 
 ## Which changes need code?

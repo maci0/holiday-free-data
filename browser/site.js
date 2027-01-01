@@ -142,6 +142,8 @@ const icons = {
   pause: "M5 3h5v18H5zM14 3h5v18h-5z",
   back: "M4 3h4v18H4zM21 3v18L9 12z",
   on: "M16 3h4v18h-4zM3 3v18l12-9z",
+  sun: "M12 7a5 5 0 1 0 0 10a5 5 0 1 0 0-10zM11 1h2v4h-2zM11 19h2v4h-2zM1 11h4v2H1zM19 11h4v2h-4zM3.5 4.9l1.4-1.4l2.9 2.9l-1.4 1.4zM16.2 17.6l1.4-1.4l2.9 2.9l-1.4 1.4zM3.5 19.1l2.9-2.9l1.4 1.4l-2.9 2.9zM16.2 6.4l2.9-2.9l1.4 1.4l-2.9 2.9z",
+  moon: "M20.5 14.6A9 9 0 0 1 9.4 3.5a9 9 0 1 0 11.1 11.1z",
 };
 export function icon(name) {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

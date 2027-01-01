@@ -2,14 +2,18 @@
 """Cut the site's smaller pictures and lists from the pack. The art itself is only read.
 
 uv run --no-project --with pillow --with shapely --with fonttools --with brotli python browser/make_shop.py [part ...]
+
+The night part reads the folders .scratch/night and .scratch/day that scripts/night_render.py fills, so it runs only by name.
 """
 
 import json
 import random
+import shutil
 import subprocess
 import sys
 from array import array
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
@@ -220,6 +224,15 @@ DEPARTMENTS = {0: "Holiday homes", 1: "Hotels", 2: "Dining", 3: "Shops", 4: "Spo
                8: "Rentals", 9: "Airfields", 10: "Harbors", 11: "Utilities"}
 EVENTS = (112, 113, 117, 121, 123)
 LANDMARKS = (29, 30, 60, 35, 37, 108, 125, 126, 110)
+
+
+# Buildings that move on the map. Each has its first frame, its front tile (column, row) and the game's offset from that tile.
+ACTIVITY = {
+    20: (359, 0, 0, 14, 3), 39: (543, 2, 2, 10, 2), 57: (372, 0, 0, 32, 3),
+    78: (438, 1, 1, 19, -2), 80: (447, 2, 2, 24, -22), 87: (432, 0, 0, 25, 15), 123: (553, 0, 1, 18, 12),
+}
+# The lights of these venues fall on the whole building. Each has the first frame of its show.
+LIGHTS = {72: 364, 73: 583, 74: 502}
 
 
 def solid(image: Image.Image) -> tuple[int, int, int, int]:
@@ -446,6 +459,137 @@ def island() -> None:
         for row, terrain in enumerate((1, 0)):
             roads.alpha_composite(tile(ROAD_SLOTS[terrain, road]), (road * 128, row * 64))
     webp(roads, "island/roads.webp", lossless=True)
+def lights(kind: int, night: bool) -> dict[str, object]:
+    """Cut the part of a venue that its light show changes."""
+    from venue_animation import GROUPS
+
+    folder = ROOT / ".scratch" / ("night" if night else "day")
+    frames = []
+    for frame in next(group for group in GROUPS if group.start == LIGHTS[kind]):
+        with Image.open(folder / f"f{frame}.png") as image:
+            picture = image.convert("RGBA")
+        frames.append(fit(picture.crop(solid(picture)), 800, 700))
+    assert len({frame.size for frame in frames}) == 1, kind
+    changed = Image.new("L", frames[0].size)
+    for frame in frames[1:]:
+        for channel in ImageChops.difference(frame.convert("RGB"), frames[0].convert("RGB")).split():
+            changed = ImageChops.lighter(changed, channel)
+    # Render noise differs between two frames by a few shades in single pixels.
+    box = changed.filter(ImageFilter.MedianFilter(5)).point(lambda value: 255 if value > 12 else 0).getbbox()
+    assert box, kind
+    return strip(kind, [frame.crop(box) for frame in frames], night, box, frames[0].size)
+
+
+def activity(kind: int, night: bool) -> dict[str, object]:
+    """Put the frames of a building's moving part where the game draws them."""
+    from animation_art import venue_renders
+    from building_art import footprints, sprite_positions
+    from venue_animation import FRAME_SIZES, GROUPS
+
+    first, column, row, left, top = ACTIVITY[kind]
+    _, _, start, columns, _, span, _, _ = footprints()[kind]
+    tiles = []
+    for index, (height, width, _, _, _, _, lift, shift, *_) in enumerate(sprite_positions(ROOT / "art")[start:start + span]):
+        down, across = divmod(index, columns)
+        tiles.append(((across - down) * 32 + shift, (across + down) * 16 - lift, width, height))
+    with Image.open(SHOP / f"buildings/{kind}@1x.webp") as sprite, Image.open(SHOP / f"buildings/{kind}.webp") as picture:
+        bounds, size = sprite.size, picture.size
+    # The sprite is cut at its outline, which keeps the middle and the lowest corner of its ground.
+    middle = (min(x for x, *_ in tiles) + max(x + width for x, _, width, _ in tiles)) / 2
+    foot = max(y + height for _, y, _, height in tiles)
+    width, height = FRAME_SIZES[first]
+    scale = size[0] / bounds[0]
+    x = ((column - row) * 32 + left - middle + bounds[0] / 2) * scale
+    y = ((column + row) * 16 + top - 9 - foot + bounds[1]) * scale
+    masters = {} if night else venue_renders(ROOT / "art")
+    frames = []
+    for frame in next(group for group in GROUPS if group.start == first):
+        if night:
+            with Image.open(ROOT / f".scratch/night/f{frame}.png") as image:
+                masters[frame] = image.convert("RGBA")
+        frames.append(masters[frame].convert("RGBa").resize((round(width * scale), round(height * scale)), Image.Resampling.LANCZOS).convert("RGBA"))
+    return strip(kind, frames, night, (x, y, x + width * scale, y + height * scale), size)
+
+
+def strip(kind: int, frames: list[Image.Image], night: bool, box: tuple[float, ...], size: tuple[int, int]) -> dict[str, object]:
+    """Stack the frames in one picture and give their place on the building in percent."""
+    sheet = Image.new("RGBA", (frames[0].width, frames[0].height * len(frames)))
+    for index, frame in enumerate(frames):
+        sheet.paste(frame, (0, index * frame.height))
+    name = f"buildings/{kind}-live{'-night' if night else ''}"
+    webp(sheet, f"{name}.webp", 80, alpha_quality=90)
+    if night:
+        height = max(1, round(frames[0].height * .35))
+        small = sheet.convert("RGBa").resize((max(1, round(sheet.width * .35)), height * len(frames)), Image.Resampling.LANCZOS)
+        webp(small.convert("RGBA"), f"{name}-s.webp", 80, alpha_quality=90)
+    left, top, right, bottom = box
+    place = (left / size[0], top / size[1], (right - left) / size[0], (bottom - top) / size[1])
+    return {"box": [round(value * 100, 2) for value in place], "frames": len(frames)}
+
+
+def moonlit(image: Image.Image) -> Image.Image:
+    """Darken a painted surface to the shade that the night renders give grass and asphalt."""
+    red, green, blue = image.convert("RGB").split()
+    dim = Image.merge("RGB", (red.point(lambda v: round(v * .17)), green.point(lambda v: round(v * .24)), blue.point(lambda v: round(v * .36))))
+    # White and yellow runway markings reflect the lamps along the edge.
+    marks = ImageChops.darker(red, green).point(lambda v: max(0, min(255, (v - 190) * 6)))
+    halo = marks.filter(ImageFilter.GaussianBlur(7)).point(lambda v: round(v * .55))
+    dim.paste((255, 214, 138), mask=halo)
+    dim.paste((255, 241, 205), mask=marks)
+    return Image.merge("RGBA", (*dim.split(), image.getchannel("A")))
+
+
+def airfields() -> Image.Image:
+    """Stand the lit terminals and towers on a dark runway."""
+    import airfield_art
+
+    surface = airfield_art.surface_tile
+    with TemporaryDirectory() as folder:
+        for name, columns, count in (("airfield-terminals", 1, 2), ("airport-terminals", 2, 4), ("airfield-towers", 3, 3)):
+            cells = [Image.open(ROOT / f".scratch/night/{name}-{index}.png").convert("RGBA") for index in range(count)]
+            width, height = cells[0].size
+            sheet = Image.new("RGBA", (width * columns, height * -(-count // columns)))
+            for index, image in enumerate(cells):
+                sheet.paste(image, (index % columns * width, index // columns * height))
+            sheet.save(Path(folder) / f"{name}.webp", lossless=True)
+        shutil.copy(ROOT / "art/grass.webp", folder)
+        airfield_art.surface_tile = lambda *args: moonlit(surface(*args))
+        try:
+            airfield_art.airport_tiles(Path(folder))
+        finally:
+            airfield_art.surface_tile = surface
+        with Image.open(Path(folder) / "airfield-layouts.webp") as image:
+            return image.convert("RGBA")
+
+
+def night() -> None:
+    """Light the catalogue: the same pictures after dark, and the moving parts by day and by night."""
+    scenes: dict[int, dict[str, object]] = {}
+    layouts = airfields().crop((0, 0, 3072, 9600))
+    for row in building_rows():
+        kind = int(str(row["id"]))
+        if kind in AIRFIELDS:
+            model = layouts.crop(bands(layouts)[AIRFIELDS[kind]][0])
+        elif kind == 12:
+            model = moonlit(render(kind))
+        elif kind == 0:
+            with Image.open(ROOT / ".scratch/night/0.webp") as sheet:
+                model = sheet.convert("RGBA").crop((0, 0, sheet.width // 3, sheet.height))
+        else:
+            with Image.open(ROOT / f".scratch/night/{kind}.png") as image:
+                model = image.convert("RGBA")
+        model = model.crop(solid(model))
+        for small, room in (("-s", (280, 220)), ("", (800, 700))):
+            with Image.open(SHOP / f"buildings/{kind}{small}.webp") as day:
+                size = day.size
+            picture = fit(model, *room)
+            assert abs(picture.width / picture.height - size[0] / size[1]) < .02, (kind, picture.size, size)
+            webp(picture.resize(size, Image.Resampling.LANCZOS), f"buildings/{kind}-night{small}.webp", 80, alpha_quality=85)
+        scenes[kind] = {"size": size}
+        if kind in ACTIVITY or kind in LIGHTS:
+            cut = lights if kind in LIGHTS else activity
+            scenes[kind] |= {"day": cut(kind, False), "night": cut(kind, True)}
+    (SHOP / "night.js").write_text(f"// Written by make_shop.py.\nexport default {json.dumps(scenes)};\n", encoding="utf-8")
 
 
 def landmarks() -> None:
@@ -631,3 +775,5 @@ if __name__ == "__main__":
     for part in sys.argv[1:] or PARTS:
         if part in PARTS:
             PARTS[part]()
+        elif part == "night":
+            night()

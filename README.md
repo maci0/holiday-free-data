@@ -148,6 +148,8 @@ python -m http.server 8000 --bind 127.0.0.1
 
 Filter the [asset browser](https://maci0.github.io/holiday-free-data/) by edition or format. Choose an **Artwork sheet** to compare a full-resolution render with its game-size graphics. The catalog links to all 35 Blender sheets, including [hotels, shops and ports](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS1.BMP), [landmarks](https://maci0.github.io/holiday-free-data/browser/?asset=GFXHAUS9.BMP) and [menu icons](https://maci0.github.io/holiday-free-data/browser/?asset=BUTTOFF.BMP). The building and terrain galleries use the game’s tiles and masks at native size in both color modes.
 
+The [building catalogue](https://maci0.github.io/holiday-free-data/browser/#buildings) has a switch for day and night. After dark, rooms, pools, lanterns and signs light each building. The fountains, signs and shows of ten buildings move with the frames and offsets of the game. The catalogue opens at night between 19:00 and 6:00 on the visitor’s clock.
+
 Choose an **Illustration** and select **Play animation** in the [auction](https://maci0.github.io/holiday-free-data/browser/?asset=AUKTBILD.BMP) or [TV studio](https://maci0.github.io/holiday-free-data/browser/?asset=TVBILD.BMP). The ten auction lots and five news illustrations use the same 125 × 125 crop as the game. Switch **24-bit color** off for indexed graphics. Audio pairs lossless masters with game sounds or rendered music. For a checkout, start the server above and open the [local browser](http://127.0.0.1:8000/browser/).
 
 ### Films
@@ -303,6 +305,14 @@ blender -b --factory-startup --python-exit-code 1 --python scripts/control_rende
 blender -b --factory-startup --python-exit-code 1 --python scripts/fleet_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/island_render.py
 blender -b --factory-startup --python-exit-code 1 --python scripts/venue_render.py
+```
+
+The night pictures of the asset browser come from the same models. [`night_render.py`](scripts/night_render.py) also needs Pillow in Blender:
+
+```sh
+blender -b --factory-startup --python-exit-code 1 --python scripts/night_render.py -- .scratch/night
+blender -b --factory-startup --python-exit-code 1 --python scripts/night_render.py -- .scratch/day --day $(printf 'f%s ' {364..371} {502..503} {583..592})
+uv run --no-project --with pillow python browser/make_shop.py night
 ```
 
 `scripts/inventory.py` is optional. It records paths and bitmap/video dimensions from a local extraction using Pillow and ffprobe. The asset generator uses no original pixel, sound, video, dialogue, or terrain data.
