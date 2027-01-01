@@ -1,12 +1,12 @@
 Auktion
-Verlassen
-Bieten
-Höchstgebot
-Bieter
-Zum Ersten
-Zum Zweiten
-Zum Dritten
-Mindestgebot
-erhält den Zuschlag
-Auktionshaus
-Starten
+verlassen
+Mehr bieten
+Aktuelles Gebot:
+von
+zum ersten
+zum zweiten
+zum dritten
+Startgebot:
+erhielt den Zuschlag
+AUKTION
+starten

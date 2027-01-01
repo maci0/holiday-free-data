@@ -1,12 +1,12 @@
 Auction
-Leave
-Place bid
-Leading bid
-Bidder
-Going once
-Going twice
-Sold
-Opening bid
-wins the lot
-Auction house
+Quit
+Keep bidding
+Present bid:
+by
+going...
+going...
+gone
+Start bidding:
+Sold!
+AUCTION
 Start

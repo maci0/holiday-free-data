@@ -1,14 +1,14 @@
-Feld 1 =
-Holiday Island
-Feld 2 =
-Holiday Island verlassen?
-Feld 3 =
-Beenden
-Feld 4 =
-Weiterspielen
-Feld 5 =
-Neues Spiel
-Feld 6 =
-Laden
-Feld 7 =
-Speichern
+TextSpielname =
+HOLIDAY ISLAND
+TextExitmenuueberschrift =
+Holiday Island verlassen ?
+TextExitlabel =
+Hiermit verlassen Sie Ihre Insel-Sitzung !
+TextOK =
+OK
+TextAbbruch =
+Abbruch
+TextInfoboxueberschrift =
+Infobox
+TextWaehrung=
+DM

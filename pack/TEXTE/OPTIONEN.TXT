@@ -1,29 +1,29 @@
-Optionen
+OPTIONEN
 Musik
 Lautstärke:
 Geräusche
 Lautstärke:
 Sprachausgabe
 Lautstärke:
-Spieltempo:
-Nachrichten
+Spielgeschwindigkeit:
+Nachrichten:
 Auktionen
 Neue Gebäude
 Sabotage
 Gratulationen
-Kartenansicht
+Gebäudeumrandung:
 Besitzer
 Auslastung
 Keine
-Sonstiges
+Sonstiges:
 Jahresbilanz
-Auktion melden
+Auktion wartet
 Buttonhilfe
 Animationen
 Katastrophen
 OK
-Rekorde
-Info
+TOP
+INFO
 Morgenfähre
 Letzte Fähre
 Glaswasser

@@ -1,6 +1,6 @@
-Titel
-Sabotage
-Zurück
-Abbrechen
-Auftrag
-Ausführen
+TextSabotagemenueueberschrift:
+SABOTAGE
+Schliessen:
+Schliessen
+Sabotieren:
+Sabotieren

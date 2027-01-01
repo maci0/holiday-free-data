@@ -3,16 +3,16 @@
     "path": "DATA/ABRECHNE.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/ABRECHNE.DAT",
-    "sha256": "fda761eb67a2411503e20a26231639982e0cc2f2f9a1565a9985a026c60c33f0"
+    "sha256": "d004f12c0184ec940f1fe7fa9e2bf87357f62fd89bb037ca222c1511a71ce43c"
   },
   {
     "path": "DATA/ANIMDAT1.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT1.DAT",
     "sha256": "4cdc2e0e43c5ee674d468c84e1c2a037dd9b558180e1c99c592a7fa417cbe07e"
@@ -21,7 +21,7 @@
     "path": "DATA/ANIMDAT2.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT2.DAT",
     "sha256": "faa4cdb794aa471e11f85bdcecaa2cb853add122172b07bb9af4937da50b1bc1"
@@ -30,7 +30,7 @@
     "path": "DATA/ANIMDAT3.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT3.DAT",
     "sha256": "c0673a048eff5ebe1d77abbc1e29694bdcdf4507b73dfe0f5700d69292cf71f1"
@@ -39,7 +39,7 @@
     "path": "DATA/ANIMDAT4.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/ANIMDAT4.DAT",
     "sha256": "f8354f33a7b6a9027d1c5fa25e48bed04d8cf0e60da9e7378f275becdcd7ad32"
@@ -48,25 +48,25 @@
     "path": "DATA/BAUMENU.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/BAUMENU.DAT",
-    "sha256": "2e6ed87911fab9634f30619ef54b36c1334fc4b6fc4833d11d0fbdddb713712a"
+    "sha256": "3a209378f8d7e91303d43566cedb46ebb309db219bd0f436fe24bf80108daea3"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/BAUWAHR.DAT",
-    "sha256": "9596f5e6cbcb7789329e984e706133d0c1366fcd1bd26063a07821b71bf60281"
+    "sha256": "f50f7785c4b41c024625002ba4702d82f6585670fbb7320de1281e1b3f8653dc"
   },
   {
     "path": "DATA/BILANZ.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/BILANZ.DAT",
     "sha256": "b3c838fb80fdb8ecc77085faae9a77460a9a52e9448d54d86ca1f9d627548bb3"
@@ -75,16 +75,16 @@
     "path": "DATA/COMPBAU.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/COMPBAU.DAT",
-    "sha256": "2fe512f631912b0d502fb2a90b4c118dcf3b6c2c505644765ffeea4209ae6947"
+    "sha256": "2a288a049b6df042b9ab06c3e94aa0b8f0c6a21fde89466c291cde58b178a09f"
   },
   {
     "path": "DATA/DARSTELL.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/DARSTELL.DAT",
     "sha256": "33b1a2b5083ab47d33b7af8fe575f465e4a50dbfd56ef66caf9c00f3faa70ced"
@@ -93,70 +93,70 @@
     "path": "DATA/EREIGN1.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/EREIGN1.DAT",
-    "sha256": "d8e0e9ce5db95f423cb691c4d44ebf757b312e51711d114d8e2e9757df571aae"
+    "sha256": "09d26e7f36e4ff1e9d6793fff9b3187ce91c9fd59fabd13d409738ff688eb346"
   },
   {
     "path": "DATA/EREIGN2.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/EREIGN2.DAT",
-    "sha256": "844b33120edbedfed0f9e9c7f0095415e1003a5afbe5fe4592ba58a231579aa0"
+    "sha256": "c4d44c91acde187c7384574ca0f189dd5d17c7e9f434a086bf1ad55ab24e803d"
   },
   {
     "path": "DATA/EREIGN3.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/EREIGN3.DAT",
-    "sha256": "3e7f974fd3c608edf9ecd3a3847128f11a48286bb19c647ea6e43742d3bc66a6"
+    "sha256": "c4d44c91acde187c7384574ca0f189dd5d17c7e9f434a086bf1ad55ab24e803d"
   },
   {
     "path": "DATA/EREIGN4.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/EREIGN4.DAT",
-    "sha256": "472b0b737bc5c72e2e6658d1de700ec152c9c8dfd749f9ef61569c3905f3a6ac"
+    "sha256": "09d26e7f36e4ff1e9d6793fff9b3187ce91c9fd59fabd13d409738ff688eb346"
   },
   {
     "path": "DATA/EREIGN5.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/EREIGN5.DAT",
-    "sha256": "ea7330c31dc3aae83741669164e2c7815887f69d79d8ecae1d5f47cb6b582f0b"
+    "sha256": "c4d44c91acde187c7384574ca0f189dd5d17c7e9f434a086bf1ad55ab24e803d"
   },
   {
     "path": "DATA/EREIGN6.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/EREIGN6.DAT",
-    "sha256": "64aef21950efb3c9fce18caf90aa3344f3f78e7bbb8b932679d2ae04bf03ee9a"
+    "sha256": "16e115aef3741b65acb235cb712bdca5102c2e1b704c7dc92f3163634dcf62d9"
   },
   {
     "path": "DATA/EREIGNIS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/EREIGNIS.DAT",
-    "sha256": "f753c52ac730311cc12be546845aba4a456d345a4926949903a76e68cb4da1a7"
+    "sha256": "1654f2652c0c665d4ea6bd09ab98298646ed47d0314cdfa5a6c87f4b9f007176"
   },
   {
     "path": "DATA/FILENAME.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/FILENAME.DAT",
     "sha256": "35976a463c15c7be56f2e0418a2ed2c68a9e314ada0bc0665b13270d95921b98"
@@ -165,7 +165,7 @@
     "path": "DATA/FILMNAME.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/FILMNAME.DAT",
     "sha256": "cdde9fb4c2bb384565342703c1d91a9922ec64dff821e449e13286a304612391"
@@ -174,7 +174,7 @@
     "path": "DATA/FLUSSPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/FLUSSPOS.DAT",
     "sha256": "9a2038a59655ba36edf124919e594fc91728cfee9b55c461c164dfd7e6562d77"
@@ -183,7 +183,7 @@
     "path": "DATA/FONTDAT1.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/FONTDAT1.DAT",
     "sha256": "9ec28e46264f39ab913ae0695ff5c91b1f783854220d1bbfdeb17202bf0d3ee1"
@@ -192,25 +192,25 @@
     "path": "DATA/FONTDAT2.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/FONTDAT2.DAT",
-    "sha256": "845fa30aaec20fdf1a49a4f5bac63164f05c9c60a46fe8113115c109c92bc70f"
+    "sha256": "62be95c706e47e5fa5b520b85af7439b5fbe24bfdb40c96586fa263e96f6b5a4"
   },
   {
     "path": "DATA/GELDMENU.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/GELDMENU.DAT",
-    "sha256": "5b900664ddbdefb0568bcc3207cc1e9416bc853bab78fd92409017e308dda5ac"
+    "sha256": "f104020e5efba709a61641ec22046d2bb8223201eaff0d1a93c8d1efb7288382"
   },
   {
     "path": "DATA/GFXPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/GFXPOS.DAT",
     "sha256": "479565c0f14ad6b8c428674c9d2930d10735e0e1d506744958ecefbb423dadd2"
@@ -219,7 +219,7 @@
     "path": "DATA/GROUNDNR.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/GROUNDNR.DAT",
     "sha256": "37182fc71bf86f04c19317ccc484c3157412d9e44ebda7cfce6440c9e8e530d4"
@@ -228,7 +228,7 @@
     "path": "DATA/GROUNPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/GROUNPOS.DAT",
     "sha256": "5776d3ff54e7997d5c8e95eb0611744901afdad25ae33f8a5852be2501b01928"
@@ -237,16 +237,16 @@
     "path": "DATA/HAUSDATA.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/HAUSDATA.DAT",
-    "sha256": "b3b1efd6b89eaf46695ff492fac57f17c7ad660f067c3ecfa858ec4d3300d468"
+    "sha256": "b58eabb53877f0d4d7823239e9cb2bd9ed0443a3e9c0628cc9d553c4597cd4e0"
   },
   {
     "path": "DATA/HAUSNR.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/HAUSNR.DAT",
     "sha256": "a778e81ceedddb637cf57e7000300946914935a0664c3d7e88ee9995aa0b7652"
@@ -255,7 +255,7 @@
     "path": "DATA/HAUSPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/HAUSPOS.DAT",
     "sha256": "a86146a0ccb218fbc893e45b3170215a654f6c619afaf8237d53654faee296a9"
@@ -264,43 +264,43 @@
     "path": "DATA/HAUSPREI.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/HAUSPREI.DAT",
-    "sha256": "6be9f0f99e1d488cddd8e69342c35e2f1d49e393fce6695853cb05598fa07d7b"
+    "sha256": "52ef91a12c81f4ffdeb7b0cbe0df36b85986d391bc100e7d4fa2da82b709e698"
   },
   {
     "path": "DATA/INFOBOX.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/INFOBOX.DAT",
-    "sha256": "2c5f68e526c827747cfe98232aedd42d8ea8a98977bbcb24f5adee95a96fb7dc"
+    "sha256": "ef8aee3bef070029e2656e6e3b9d2d80b0b897b330fe21061e649d2ad02735a8"
   },
   {
     "path": "DATA/MAPERSTE.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/MAPERSTE.DAT",
-    "sha256": "42d999eb6ddc2a536469a634f2364435fd66afe40d4e9ac701388dcb86bdc8c1"
+    "sha256": "4a64ea8026939eeb81c1dd7f45f2263bdb9ed6998c719365f49bc00a5972a823"
   },
   {
     "path": "DATA/MODATYP.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/MODATYP.DAT",
-    "sha256": "5cedeb33cc02cda15f4c3ca99e046354e040a262d77cea4679bab1321f7a6995"
+    "sha256": "f02c571ed5508f73a212e7f3a020ad13af3420750f2fefd89eeda0d309f1c77c"
   },
   {
     "path": "DATA/NEINTRAG.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/NEINTRAG.DAT",
     "sha256": "8745675f2363d9626a91366b29c21fed6bfa4115d6eeb5d4bd1f92bdda4e597a"
@@ -309,7 +309,7 @@
     "path": "DATA/PALMEPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/PALMEPOS.DAT",
     "sha256": "bf786a54d822e171209e176ef53f2a4a605b375851ac033cd17dc3a1350723b2"
@@ -318,7 +318,7 @@
     "path": "DATA/SOUNDDAT.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/SOUNDDAT.DAT",
     "sha256": "cf661a3050f3736ed33e16a32184d906e7b0aa46805be263d00029452612202c"
@@ -327,7 +327,7 @@
     "path": "DATA/SOUNNAME.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/SOUNNAME.DAT",
     "sha256": "557710ed57adf7dccd22f2fcc409f2cdecf87777cc004603f3e4020e08813751"
@@ -336,7 +336,7 @@
     "path": "DATA/STRASPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/STRASPOS.DAT",
     "sha256": "51f3d6433b12624ca6e7a0fecd57cfd65a832fcfe2831e60d7c1852f2ddc1ace"
@@ -345,7 +345,7 @@
     "path": "DATA/UEBERMAP.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/DATA/UEBERMAP.DAT",
     "sha256": "0bdccf263568d9ab6188b7003014a00b205aaa9e81eb6f4a03c8a5d689173725"
@@ -1268,7 +1268,7 @@
     "truecolor": "hd/GRAFIK/AUKTFENS.png",
     "preview": "browser/previews/de/GRAFIK/AUKTFENS.png",
     "file": "pack/GRAFIK/AUKTFENS.BMP",
-    "sha256": "c437d3397e1f428463d7f31dc1a2acd8a7c1b0da9c16b3309955a8d909ca624e"
+    "sha256": "edb88ad3b0c0cc9ae198efa60a94c9aa83144fb604e074cf6c272597c5d32851"
   },
   {
     "path": "GRAFIK/AUKTHAND.BMP",
@@ -1316,7 +1316,7 @@
     "source": "art/control-auktknop.webp",
     "preview": "browser/previews/de/GRAFIK/AUKTKNOP.png",
     "file": "pack/GRAFIK/AUKTKNOP.BMP",
-    "sha256": "56b9f2f624776abc2338e765fe32da058826d3c6e752ac934da3b6460b894ad4"
+    "sha256": "ff09bf74295c9639bdc29aaa484859e4ec6ceb4aac901bd5f04ef252fc7e4bac"
   },
   {
     "path": "GRAFIK/AUKTLEIS.BMP",
@@ -1328,7 +1328,7 @@
     "truecolor": "hd/GRAFIK/AUKTLEIS.png",
     "preview": "browser/previews/de/GRAFIK/AUKTLEIS.png",
     "file": "pack/GRAFIK/AUKTLEIS.BMP",
-    "sha256": "1d3319443642b4be2c2f93748f83685e9c90a9e1e95b07926cfcf43ad24fe7e4"
+    "sha256": "95bb10dccdfd8b33d684f10d3bd7b4bb9777f4904be669f0557a5b0a22e4f677"
   },
   {
     "path": "GRAFIK/AUTO.BMP",
@@ -1381,7 +1381,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN1.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN1.png",
     "file": "pack/GRAFIK/BAUWIN1.BMP",
-    "sha256": "ae1473bd7ba9e21222860e6d80fcc6174cc6d823be8463766873b8400fd3d99f"
+    "sha256": "948d033d280852a9da5118bc1a5f4782b2cc09c6b7be63f2ebb02258d5e2b4e7"
   },
   {
     "path": "GRAFIK/BAUWIN2.BMP",
@@ -1393,7 +1393,7 @@
     "truecolor": "hd/GRAFIK/BAUWIN2.png",
     "preview": "browser/previews/de/GRAFIK/BAUWIN2.png",
     "file": "pack/GRAFIK/BAUWIN2.BMP",
-    "sha256": "d257d598b4e35d9a6a73c44ae79fac700d999f8f8a9fb90f8377ff86b336c315"
+    "sha256": "fbdb9e43a9c72ca35e9223f05b334e66e7902fde9c9720a4726e04399eecd848"
   },
   {
     "path": "GRAFIK/BCK10X76.BMP",
@@ -1574,7 +1574,7 @@
     "source": "art/control-bmbutpre.webp",
     "preview": "browser/previews/de/GRAFIK/BMBUTPRE.png",
     "file": "pack/GRAFIK/BMBUTPRE.BMP",
-    "sha256": "e6d94ff1e18e37156549bad4ef389e8f1d3f50c943345d68bb67b514570eab6e"
+    "sha256": "67c6600d4ee7cf9f255961f767c7f5096636625d739c054f80f098813c5d1e51"
   },
   {
     "path": "GRAFIK/BMDOWNPR.BMP",
@@ -1783,7 +1783,7 @@
     "source": "art/control-datb1.webp",
     "preview": "browser/previews/de/GRAFIK/DATB1.png",
     "file": "pack/GRAFIK/DATB1.BMP",
-    "sha256": "82227e89eae5b344f167b506aec586fa156182daa3d8727a6803142032793a02"
+    "sha256": "da01c404ef6130d96b086f4ec484ac8116290697912f5eaef1ad3cea883a0074"
   },
   {
     "path": "GRAFIK/DATB1PR.BMP",
@@ -1794,7 +1794,7 @@
     "source": "art/control-datb1pr.webp",
     "preview": "browser/previews/de/GRAFIK/DATB1PR.png",
     "file": "pack/GRAFIK/DATB1PR.BMP",
-    "sha256": "54377bdb679d21b42a9fa477ecb584f3da7520f65eba297b58c313a414921351"
+    "sha256": "d7a0a8f906967fa3bd4619e478c245944fbf7e65e3d5679654dff3dad652cb8b"
   },
   {
     "path": "GRAFIK/DATDOW.BMP",
@@ -1805,7 +1805,7 @@
     "source": "art/control-datdow.webp",
     "preview": "browser/previews/de/GRAFIK/DATDOW.png",
     "file": "pack/GRAFIK/DATDOW.BMP",
-    "sha256": "1a5155f9db1ceb0cdfec7ef1e8ea5a9c66b2c5b1485020f9feb955295a435963"
+    "sha256": "5f225ccd925f1ca6be5e69f5a8e89ef6dab2cf8f529a3d734a18e32abdbf02f2"
   },
   {
     "path": "GRAFIK/DATDOWPR.BMP",
@@ -1816,7 +1816,7 @@
     "source": "art/control-datdowpr.webp",
     "preview": "browser/previews/de/GRAFIK/DATDOWPR.png",
     "file": "pack/GRAFIK/DATDOWPR.BMP",
-    "sha256": "3460bfa91c6923b191561a398f2b545b1a73efbef479f8d373f2b6bc3504a1f4"
+    "sha256": "8aa304ab522186baec4eda385446a310f3d85cccdce556a425b1f7d0d14595a6"
   },
   {
     "path": "GRAFIK/DATLISTE.BMP",
@@ -1827,7 +1827,7 @@
     "source": "art/control-datliste.webp",
     "preview": "browser/previews/de/GRAFIK/DATLISTE.png",
     "file": "pack/GRAFIK/DATLISTE.BMP",
-    "sha256": "22f0b653dcfd9eb63d92afb7611054d2b9041e46922d7fc5c90c1b6cac5ccca3"
+    "sha256": "abe0a25440d274b96e2d5a624ac97fcabe60b7dd9554d29174e690837cbedbe2"
   },
   {
     "path": "GRAFIK/DATUP.BMP",
@@ -1838,7 +1838,7 @@
     "source": "art/control-datup.webp",
     "preview": "browser/previews/de/GRAFIK/DATUP.png",
     "file": "pack/GRAFIK/DATUP.BMP",
-    "sha256": "8f9f8f67120b2b8ed52fd8968e8b559845e2e95b2d21c6332dc15805c940d575"
+    "sha256": "23a30dc4ad5eef191964710961ce8932cf870648d7f3da3bc955050c42a42033"
   },
   {
     "path": "GRAFIK/DATUPPR.BMP",
@@ -1849,7 +1849,7 @@
     "source": "art/control-datuppr.webp",
     "preview": "browser/previews/de/GRAFIK/DATUPPR.png",
     "file": "pack/GRAFIK/DATUPPR.BMP",
-    "sha256": "43f5e9b1d01c826209f6745435f0e0fb679b5f22d566cfe389d373bac728f8f8"
+    "sha256": "adf022b2952535d52f0e9ec04b6ba484b7bcc6e101acdd28e7caa8c158b63121"
   },
   {
     "path": "GRAFIK/DATWIN1B.BMP",
@@ -1873,7 +1873,7 @@
     "truecolor": "hd/GRAFIK/DATWIN1C.png",
     "preview": "browser/previews/de/GRAFIK/DATWIN1C.png",
     "file": "pack/GRAFIK/DATWIN1C.BMP",
-    "sha256": "4237cd9704c4baa923dc3beb52b10694d46cc52cc13af8b1cc8477ea0a0de4ce"
+    "sha256": "0295f56e1aa9ed8f402a38d6e2d13679dd45d62c889809c5a8602dfbfbcdedc7"
   },
   {
     "path": "GRAFIK/DATWIN2A.BMP",
@@ -1982,7 +1982,7 @@
     "source": "art/font-atlas.webp",
     "preview": "browser/previews/de/GRAFIK/FONT.png",
     "file": "pack/GRAFIK/FONT.BMP",
-    "sha256": "fdb6475a7380cb6563bb45cb59ea5db90946b0d01bdcc3489eeedf66a9bb6ccc"
+    "sha256": "b982b2bdd04a58cca01b1ef5e39b45711a1ac35ca27511f71b861b55c2cf02da"
   },
   {
     "path": "GRAFIK/FREI.BMP",
@@ -2110,9 +2110,10 @@
     "method": "Full-resolution finance artwork and native ledger layout",
     "edition": "Shared",
     "source": "art/finance-geldbil.webp",
+    "truecolor": "hd/GRAFIK/GELDBIL.png",
     "preview": "browser/previews/de/GRAFIK/GELDBIL.png",
     "file": "pack/GRAFIK/GELDBIL.BMP",
-    "sha256": "b6b8a56540f8638c97123483e42165572d0cb9b719144dbb73bada2aba4319ac"
+    "sha256": "73953b17914d4707f4f0bd636e2e9316e2969e9f020eb4e508358f568c28917f"
   },
   {
     "path": "GRAFIK/GELDCH.BMP",
@@ -2146,7 +2147,7 @@
     "truecolor": "hd/GRAFIK/GELDFIN.png",
     "preview": "browser/previews/de/GRAFIK/GELDFIN.png",
     "file": "pack/GRAFIK/GELDFIN.BMP",
-    "sha256": "df56195e1c0ca02aecea9f1f5d50873e131e738e5db490afd2f108eaef3a86ad"
+    "sha256": "822b05bbcd1275ae67daa3438d79062c1411f5f30705b1308720173b91f65af5"
   },
   {
     "path": "GRAFIK/GELDMENU.BMP",
@@ -2181,7 +2182,7 @@
     "source": "art/finance-geldstat.webp",
     "preview": "browser/previews/de/GRAFIK/GELDSTAT.png",
     "file": "pack/GRAFIK/GELDSTAT.BMP",
-    "sha256": "65757150857d87c1b88c08c4a25773881645c4f8d080f3d172866326bed98ad5"
+    "sha256": "f0974c2ec54ef3f6f8ddbb9a4dbe6ed4560e7b76b15aaa85e2cf795acea992ef"
   },
   {
     "path": "GRAFIK/GELDUEB.BMP",
@@ -2193,7 +2194,7 @@
     "truecolor": "hd/GRAFIK/GELDUEB.png",
     "preview": "browser/previews/de/GRAFIK/GELDUEB.png",
     "file": "pack/GRAFIK/GELDUEB.BMP",
-    "sha256": "f5de7a22f7ca3bf9a6484484597192c1ca69dd06bbf1e219fa0fe97784b0dc0f"
+    "sha256": "6e61ac24e9d4dfc4dc1a5fec65a9289d52d8efaf523d6b3644649e7f5f414e06"
   },
   {
     "path": "GRAFIK/GFXFLUG.BMP",
@@ -2377,12 +2378,12 @@
       "Two young palms": "art/palm-saplings.webp"
     },
     "truecolor": "hd/GRAFIK/GFXPALM2.png",
+    "comparisonPreview": "browser/previews/de/GRAFIK/GFXPALM2.comparison.png",
+    "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXPALM2.comparison-rgb.png",
     "preview": "browser/previews/de/GRAFIK/GFXPALM2.png",
     "file": "pack/GRAFIK/GFXPALM2.BMP",
     "sha256": "43f191347e2aabd9902a22c9c546175b2ca83f276f5c26856eb8375a5533ba10",
-    "truecolor2": "hd2/GRAFIK/GFXPALM2.png",
-    "comparisonPreview": "browser/previews/de/GRAFIK/GFXPALM2.comparison.png",
-    "comparisonTruecolor": "browser/previews/de/GRAFIK/GFXPALM2.comparison-rgb.png"
+    "truecolor2": "hd2/GRAFIK/GFXPALM2.png"
   },
   {
     "path": "GRAFIK/GRANIM2.BMP",
@@ -2474,7 +2475,7 @@
     "truecolor": "hd/GRAFIK/HIGHSCOR.png",
     "preview": "browser/previews/de/GRAFIK/HIGHSCOR.png",
     "file": "pack/GRAFIK/HIGHSCOR.BMP",
-    "sha256": "e70a8f9374fc234a6dbeb3d624fa728edc5bf308804356aa5a62d8fa6acf7cca"
+    "sha256": "b940eed9bad243461c268de35f7e78afd4c2be1af437dd2190d08f710b641a3e"
   },
   {
     "path": "GRAFIK/IBBLNK.BMP",
@@ -2529,7 +2530,7 @@
     "source": "art/control-ibbutpre.webp",
     "preview": "browser/previews/de/GRAFIK/IBBUTPRE.png",
     "file": "pack/GRAFIK/IBBUTPRE.BMP",
-    "sha256": "7676756c3f9055b0e89d99b070f5db259cfe4f63835d2c8040f4824c66e1d6b7"
+    "sha256": "75207aba2bb3678bc4bb93a687f74cb221d5e514638eeddd40d4e75468c9b888"
   },
   {
     "path": "GRAFIK/IBBUTTON.BMP",
@@ -2540,7 +2541,7 @@
     "source": "art/control-ibbutton.webp",
     "preview": "browser/previews/de/GRAFIK/IBBUTTON.png",
     "file": "pack/GRAFIK/IBBUTTON.BMP",
-    "sha256": "5d6196e37ff10804ca19ac9eeb283fa47e9d746917ce3f0d9e9d842b38d70a6f"
+    "sha256": "4807e3748e986790bdb3e4279b98f880f50721ffcbd89911619c2b9e91da8862"
   },
   {
     "path": "GRAFIK/ICON.BMP",
@@ -2680,10 +2681,9 @@
     "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompno.webp",
-    "truecolor": "hd/GRAFIK/KOMPNO.png",
     "preview": "browser/previews/de/GRAFIK/KOMPNO.png",
     "file": "pack/GRAFIK/KOMPNO.BMP",
-    "sha256": "b1aef219115400abc647d6682b5ceaa6edb813f31806dafff15a7954fa061ed8"
+    "sha256": "b4b9fe1102f662024fb27f7141f3ca85b7cedf023d0033dc522eccd98b78319b"
   },
   {
     "path": "GRAFIK/KOMPNOPR.BMP",
@@ -2694,7 +2694,7 @@
     "source": "art/control-kompnopr.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPNOPR.png",
     "file": "pack/GRAFIK/KOMPNOPR.BMP",
-    "sha256": "e3755561b1a2c0701c88725cb07ba0115ca3046bb52fb00ac565b69199654fde"
+    "sha256": "5212653587c8b9bed2a4f4ee65c0bbdc88b4be1a74b9aa4a274b4d0683eeeb19"
   },
   {
     "path": "GRAFIK/KOMPOS.BMP",
@@ -2706,7 +2706,7 @@
     "truecolor": "hd/GRAFIK/KOMPOS.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOS.png",
     "file": "pack/GRAFIK/KOMPOS.BMP",
-    "sha256": "0bb708e143a4fc8c158e6d65ab3a3d49192247847442eee115316e33573b0e8c"
+    "sha256": "49b778ca7488360386b6d9092fc91617956d4d6b0bb44cb1fbde6081caa31ed9"
   },
   {
     "path": "GRAFIK/KOMPOSPR.BMP",
@@ -2718,7 +2718,7 @@
     "truecolor": "hd/GRAFIK/KOMPOSPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPOSPR.png",
     "file": "pack/GRAFIK/KOMPOSPR.BMP",
-    "sha256": "110c3ede339e221e83f8f5056254b0f53b81d1664d983875b3d0b1da63d41263"
+    "sha256": "8eb975bc441e7f02fe7fb44888a713b4367268fe1ff8285980c48cb938d2fd3c"
   },
   {
     "path": "GRAFIK/KOMPSU.BMP",
@@ -2729,7 +2729,7 @@
     "source": "art/control-kompsu.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPSU.png",
     "file": "pack/GRAFIK/KOMPSU.BMP",
-    "sha256": "c1eb5a62b2001d25ef7fd6ccb7d315b84c5245e2c060676c1038ea7fa7aeca46"
+    "sha256": "b07600c5a17a8c2905a63767d038912d3ed220915440a4d77ed73ea2917cac43"
   },
   {
     "path": "GRAFIK/KOMPSUPR.BMP",
@@ -2740,7 +2740,7 @@
     "source": "art/control-kompsupr.webp",
     "preview": "browser/previews/de/GRAFIK/KOMPSUPR.png",
     "file": "pack/GRAFIK/KOMPSUPR.BMP",
-    "sha256": "1719a2bcdff24ca8a54b81cc0d2e375488d88fbc817f61d0304f461817296ad4"
+    "sha256": "6691ba4569590c485ac6c15525c12c493773201291e23d8c8fa1f3032764301a"
   },
   {
     "path": "GRAFIK/KOMPWE.BMP",
@@ -2749,10 +2749,9 @@
     "method": "Prerendered icons fitted to the native control bounds",
     "edition": "Shared",
     "source": "art/control-kompwe.webp",
-    "truecolor": "hd/GRAFIK/KOMPWE.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWE.png",
     "file": "pack/GRAFIK/KOMPWE.BMP",
-    "sha256": "c579b9a15069b21668fb4fdf590d11d5d43c50bfea0aa778fdb39ffea7d3cb46"
+    "sha256": "164efcafb14ce3561733f1e97e3f0433c762b826906e4dd8c03ca8cb10a9da81"
   },
   {
     "path": "GRAFIK/KOMPWEPR.BMP",
@@ -2764,7 +2763,7 @@
     "truecolor": "hd/GRAFIK/KOMPWEPR.png",
     "preview": "browser/previews/de/GRAFIK/KOMPWEPR.png",
     "file": "pack/GRAFIK/KOMPWEPR.BMP",
-    "sha256": "5a92e944d091187887f49ff2f8dbfaeb1cf314c20e9b7d23578fa812ba6f42b5"
+    "sha256": "08b76034869f184eb996a3abb9d7e4983e0a060fa1ccc60d801c29d6db60468f"
   },
   {
     "path": "GRAFIK/MENU.BMP",
@@ -2776,7 +2775,7 @@
     "truecolor": "hd/GRAFIK/MENU.png",
     "preview": "browser/previews/de/GRAFIK/MENU.png",
     "file": "pack/GRAFIK/MENU.BMP",
-    "sha256": "348cbc8ff2c105d8b678fc279fdb36ed3d82762102a04656441568c5b0920d1d"
+    "sha256": "9c8b4e92ca15ac0f8937f5334c96cf8474d704c058e2d4a9c758d7d11a88d091"
   },
   {
     "path": "GRAFIK/MENUAUS.BMP",
@@ -2878,10 +2877,10 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/menuscli-scrollbar.webp",
-    "detailSource": "art/medals.webp",
+    "detailSource": "art/control-materials.webp",
     "preview": "browser/previews/de/GRAFIK/MENUSCLI.png",
     "file": "pack/GRAFIK/MENUSCLI.BMP",
-    "sha256": "92e152ce13a3206a7e7047e82ec83e0cea39749a37e8ce5df20f3db22f83fcb9"
+    "sha256": "b10ca4787255a6eed37188dd12797a6bff58d9d03bc0e7a10a66e9f0d7f65edf"
   },
   {
     "path": "GRAFIK/MENUSCRL.BMP",
@@ -3224,7 +3223,7 @@
     "truecolor": "hd/GRAFIK/OPTIONEN.png",
     "preview": "browser/previews/de/GRAFIK/OPTIONEN.png",
     "file": "pack/GRAFIK/OPTIONEN.BMP",
-    "sha256": "bc42c023f874159d62743d010ea42c36134d3b5557a8d2cd653ddd67aa89b946"
+    "sha256": "857d552664eb4bf7c5a70abf25744bef7c183933bc8671d1a968dbb43039dd00"
   },
   {
     "path": "GRAFIK/OPTKN.BMP",
@@ -3235,7 +3234,7 @@
     "source": "art/settings-optkn.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKN.png",
     "file": "pack/GRAFIK/OPTKN.BMP",
-    "sha256": "50f258696f23faeb7f6c3b71b448b86f5313aaedf7ffa7b3c5c17e9de4347711"
+    "sha256": "b4c1f8417177ef498891bcb38b0075358bddb43218ed3689460053267351ed5a"
   },
   {
     "path": "GRAFIK/OPTKNPR.BMP",
@@ -3246,7 +3245,7 @@
     "source": "art/settings-optknpr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTKNPR.png",
     "file": "pack/GRAFIK/OPTKNPR.BMP",
-    "sha256": "38d39837f38d002bac837762663b29aba4d931da4497b889268eab8640fa6e00"
+    "sha256": "4eb455202811b190a151a4de21c7dc829c6ccf1b11982fbc2a971cc0282366c4"
   },
   {
     "path": "GRAFIK/OPTLI.BMP",
@@ -3334,10 +3333,10 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/optscrol-scrollbar.webp",
-    "detailSource": "art/medals.webp",
+    "detailSource": "art/control-materials.webp",
     "preview": "browser/previews/de/GRAFIK/OPTSCROL.png",
     "file": "pack/GRAFIK/OPTSCROL.BMP",
-    "sha256": "92e152ce13a3206a7e7047e82ec83e0cea39749a37e8ce5df20f3db22f83fcb9"
+    "sha256": "0c18b4e3dfbca8cb78479da2a9190e1ce839c5709f73048caa12d977cd3da365"
   },
   {
     "path": "GRAFIK/OPTTOP.BMP",
@@ -3348,7 +3347,7 @@
     "source": "art/settings-opttop.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOP.png",
     "file": "pack/GRAFIK/OPTTOP.BMP",
-    "sha256": "997d506c97bf9f4abcb55b6c48b89ef4a45e71354d29f2338a06fe3a8ba6b81b"
+    "sha256": "75148cb8a88ecc502dde2d03172826816849b38b923519e4474d22241bc24cdf"
   },
   {
     "path": "GRAFIK/OPTTOPPR.BMP",
@@ -3359,7 +3358,7 @@
     "source": "art/settings-opttoppr.webp",
     "preview": "browser/previews/de/GRAFIK/OPTTOPPR.png",
     "file": "pack/GRAFIK/OPTTOPPR.BMP",
-    "sha256": "245b5be45c25cef3f6160343ad0bd14f404456004a6d4d7db246b96446a32d1a"
+    "sha256": "8ffe8dbc7d57f6d9ef5fb4dfa97e55264b509b4e0e47cbb39e2bdea322a18170"
   },
   {
     "path": "GRAFIK/OSTER.BMP",
@@ -3795,7 +3794,7 @@
     "truecolor": "hd/GRAFIK/SAMENU.png",
     "preview": "browser/previews/de/GRAFIK/SAMENU.png",
     "file": "pack/GRAFIK/SAMENU.BMP",
-    "sha256": "3c28aaa37a4a4d16a30c7d0ba477596293740228fb7a969d20de2b7798eee295"
+    "sha256": "d02cad1ecb34d55db22a7c46a28d685c15befe2fabfe2393d5fd9c624662392e"
   },
   {
     "path": "GRAFIK/SAOELAUF.BMP",
@@ -4119,7 +4118,7 @@
     "truecolor": "hd/GRAFIK/SCHLUSS.png",
     "preview": "browser/previews/de/GRAFIK/SCHLUSS.png",
     "file": "pack/GRAFIK/SCHLUSS.BMP",
-    "sha256": "f5ba2906cd802e254a6beedeee2b073572e772aff1cb6acfb13fae9d82af9708"
+    "sha256": "61e0c94233c3a69973b0a19278d23b0f2c3da10bde2e4962577ca6c2b211c64d"
   },
   {
     "path": "GRAFIK/SCPIRANH.BMP",
@@ -4229,10 +4228,10 @@
     "method": "Supersampled scrollbar artwork with native control bounds",
     "edition": "Shared",
     "source": "art/scrolli-scrollbar.webp",
-    "detailSource": "art/medals.webp",
+    "detailSource": "art/control-materials.webp",
     "preview": "browser/previews/de/GRAFIK/SCROLLI.png",
     "file": "pack/GRAFIK/SCROLLI.BMP",
-    "sha256": "92e152ce13a3206a7e7047e82ec83e0cea39749a37e8ce5df20f3db22f83fcb9"
+    "sha256": "0c18b4e3dfbca8cb78479da2a9190e1ce839c5709f73048caa12d977cd3da365"
   },
   {
     "path": "GRAFIK/SCRONOSU.BMP",
@@ -4440,7 +4439,7 @@
     "truecolor": "hd/GRAFIK/START1.png",
     "preview": "browser/previews/de/GRAFIK/START1.png",
     "file": "pack/GRAFIK/START1.BMP",
-    "sha256": "87cf22ae67df18748fb07b3b8b1f754c1bd585e315378aadc9fca2d523fef37d"
+    "sha256": "a7b176896b4298bb5faba2bceb8458c25afc6ec741e78d8125383c7da0b96cb2"
   },
   {
     "path": "GRAFIK/STARTSZE.BMP",
@@ -4453,7 +4452,7 @@
     "truecolor": "hd/GRAFIK/STARTSZE.png",
     "preview": "browser/previews/de/GRAFIK/STARTSZE.png",
     "file": "pack/GRAFIK/STARTSZE.BMP",
-    "sha256": "61fdcffd7cfa64d002fb15e0731bc8895457547404e282821c154794aa812c2b"
+    "sha256": "53de1570456b78fdcdaee394d3eefe1d391ab0c7ca91c243eb5533c06f4672d2"
   },
   {
     "path": "GRAFIK/STATUSLE.BMP",
@@ -4576,7 +4575,7 @@
     "source": "art/control-stkn.webp",
     "preview": "browser/previews/de/GRAFIK/STKN.png",
     "file": "pack/GRAFIK/STKN.BMP",
-    "sha256": "83cbfd2402db72f4970499ba3d8be9734e4fe4788b365bdf9830004730051edc"
+    "sha256": "382d7f0ab1cc6072173c4329b84f3e417dce98310ed5f9d4eae7d5381b730800"
   },
   {
     "path": "GRAFIK/STKNPR.BMP",
@@ -4587,7 +4586,7 @@
     "source": "art/control-stknpr.webp",
     "preview": "browser/previews/de/GRAFIK/STKNPR.png",
     "file": "pack/GRAFIK/STKNPR.BMP",
-    "sha256": "0862a758293e3bb921758ebda2c604e809119dd7a4dd2f110f15a3be3f04507e"
+    "sha256": "eb25e5cb37461fe9bfb60b36c45132626dc9ab5748809becde30eeb4b854e408"
   },
   {
     "path": "GRAFIK/STLILA.BMP",
@@ -4921,7 +4920,7 @@
     "truecolor": "hd/GRAFIK/TVLEIS.png",
     "preview": "browser/previews/de/GRAFIK/TVLEIS.png",
     "file": "pack/GRAFIK/TVLEIS.BMP",
-    "sha256": "4d457e16262053f7b47fab73484792462a5c3b02d7845064f0c1410236890b15"
+    "sha256": "9789f8d3a595ea051cfeeeb0c1969638ccd3365d775a900e464c2ba39da39182"
   },
   {
     "path": "GRAFIK/TVRAHMEN.BMP",
@@ -4956,7 +4955,7 @@
     "truecolor": "hd/GRAFIK/UEBIGMEN.png",
     "preview": "browser/previews/de/GRAFIK/UEBIGMEN.png",
     "file": "pack/GRAFIK/UEBIGMEN.BMP",
-    "sha256": "654eddf70b63c8738fbf43d7d3ea094f924c02cb9a0a1eea04e1b908b9d9ff2c"
+    "sha256": "8d3f0c56d0a355f649a68c9d5a4e91458d6c2bbc5f31f94ca951c5ac17be70b1"
   },
   {
     "path": "GRAFIK/UEBIGNS.BMP",
@@ -5070,7 +5069,7 @@
     "truecolor": "hd/GRAFIK/UESMAMEN.png",
     "preview": "browser/previews/de/GRAFIK/UESMAMEN.png",
     "file": "pack/GRAFIK/UESMAMEN.BMP",
-    "sha256": "fcc05989e2faf9e889c6aff0e260a110bdb91db3c1072eba3f6c29be15692844"
+    "sha256": "38d02f2cc1ae80366203fe22c7ca064d84d364c887f4ad1c044e3fac951834f9"
   },
   {
     "path": "GRAFIK/UESMANS.BMP",
@@ -5150,7 +5149,7 @@
     "preview": "browser/previews/de/MAPS/TUTORIAL.png",
     "design": "terrain/de/MAPS/TUTORIAL.json",
     "file": "pack/MAPS/TUTORIAL.MAP",
-    "sha256": "63e53f3dcbac2ab67d913fc2f3652d191d4b77142254f0b0f1ea113e6e2265f2"
+    "sha256": "058e7064cc001714645f17509d6ff6569c6398eb9a277767f3db13eb1d3a7beb"
   },
   {
     "path": "MUSIK/ANOTRIAN.MID",
@@ -6108,7 +6107,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB1.flac",
     "file": "pack/SPRADEU1/NEUGEB1.WAV",
-    "sha256": "56a1a4e4139e6e31e2ee7bc6ee74cd19dd6c5e66bdfe71f36bbd880f18d49ecd"
+    "sha256": "5f1cbe059a944eb60bc61840dd627144cf2736e8c596104f733e0377365315ab"
   },
   {
     "path": "SPRADEU1/NEUGEB10.WAV",
@@ -6118,7 +6117,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB10.flac",
     "file": "pack/SPRADEU1/NEUGEB10.WAV",
-    "sha256": "524f72dda881f97cb6f3d7591329c42b3d2832cc325d43eab30b409460fd989a"
+    "sha256": "b458b284395b4b303ccd40eb1da8c5819f9cb191adda3bf605cfdad962af995c"
   },
   {
     "path": "SPRADEU1/NEUGEB11.WAV",
@@ -6128,7 +6127,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB11.flac",
     "file": "pack/SPRADEU1/NEUGEB11.WAV",
-    "sha256": "b139dbafb0c81b4e41f17825a7bb2aa4a472ef22ec5d5a4cfab43f287405257f"
+    "sha256": "0678022b0ca68b2250cbd1b2008723d6fd1e71f6e51828dd0ce25cae0c394668"
   },
   {
     "path": "SPRADEU1/NEUGEB12.WAV",
@@ -6148,7 +6147,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB13.flac",
     "file": "pack/SPRADEU1/NEUGEB13.WAV",
-    "sha256": "99802c929b60d0ba8a6759b08f7e2f51346dff4208b72ece951ee3b7d49f55a6"
+    "sha256": "e377b9d3c3a9564698be2d9f064261380789803071e74c8a588fe5c0da7a8fd9"
   },
   {
     "path": "SPRADEU1/NEUGEB14.WAV",
@@ -6158,7 +6157,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB14.flac",
     "file": "pack/SPRADEU1/NEUGEB14.WAV",
-    "sha256": "0d3100179061b2973c0dec958336a90119820d7a5e5debca3d838bfdc1ceda52"
+    "sha256": "a4ec7539ae4e0dbc1ceabe0bbb09e3d5c95492afc8cff765b3a9579f27c80aa2"
   },
   {
     "path": "SPRADEU1/NEUGEB15.WAV",
@@ -6168,7 +6167,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB15.flac",
     "file": "pack/SPRADEU1/NEUGEB15.WAV",
-    "sha256": "7134470b2b25b50043fb0f5cbf7084bcfa9d4cdd215fec72d3500a253036fd72"
+    "sha256": "5b4c94eee1ca1aa6cd6d96f13f3bc09a70cf3132d3218cf3eecc1cec958e21f5"
   },
   {
     "path": "SPRADEU1/NEUGEB16.WAV",
@@ -6178,7 +6177,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB16.flac",
     "file": "pack/SPRADEU1/NEUGEB16.WAV",
-    "sha256": "648b014fa9015f2335c8dfafa246dc8272044fbab4c30854ecdca2373412258a"
+    "sha256": "845a97fde213f1ddad1a20e977d3c03901a66fb243af05e65db3ad6d9bcaa5cd"
   },
   {
     "path": "SPRADEU1/NEUGEB17.WAV",
@@ -6188,7 +6187,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB17.flac",
     "file": "pack/SPRADEU1/NEUGEB17.WAV",
-    "sha256": "8f4573d3a8ce376a28300004a0ed56dbaff632287ebdf2786d72557cc3cbbe1f"
+    "sha256": "03e3ec17c09165f93d896b41a96d6538df59c61222a1fc4b9a9a291cc81eaad7"
   },
   {
     "path": "SPRADEU1/NEUGEB18.WAV",
@@ -6198,7 +6197,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB18.flac",
     "file": "pack/SPRADEU1/NEUGEB18.WAV",
-    "sha256": "6899ff514ba4749a2ed08e9ed6f9ff08cd897e8d2fa38da7c3a8759331d5262d"
+    "sha256": "15d897788fe5e80d9a374f5b12f75f4b8e47eb83fac8d1ceca2899f4dfafdc48"
   },
   {
     "path": "SPRADEU1/NEUGEB2.WAV",
@@ -6208,7 +6207,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB2.flac",
     "file": "pack/SPRADEU1/NEUGEB2.WAV",
-    "sha256": "f5e90e49fa3e315660420718f3e750222ad416714e5350c3e2cd65378cea090c"
+    "sha256": "31e0f24977282476ca05af3b24fdbf8ca51fb537a101f72770f461112aeeeff0"
   },
   {
     "path": "SPRADEU1/NEUGEB3.WAV",
@@ -6218,7 +6217,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB3.flac",
     "file": "pack/SPRADEU1/NEUGEB3.WAV",
-    "sha256": "6293c1efb1eb9173cc79349cd7e8376c6bca866fcf0ece3f8099750467305747"
+    "sha256": "92f62dd01e2542ea926001895996c6b17a47ac564cc50b0c4d0dd7cf72dc5e07"
   },
   {
     "path": "SPRADEU1/NEUGEB4.WAV",
@@ -6228,7 +6227,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB4.flac",
     "file": "pack/SPRADEU1/NEUGEB4.WAV",
-    "sha256": "fde6a33ca78f65da7c46db3434d14639f46099741ec59cfad1c7c8443085ec7a"
+    "sha256": "ec0633c3a03b27744882d91afdc5e6a6a9687343f1055a8c0ab632828d63abfa"
   },
   {
     "path": "SPRADEU1/NEUGEB5.WAV",
@@ -6238,7 +6237,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB5.flac",
     "file": "pack/SPRADEU1/NEUGEB5.WAV",
-    "sha256": "9b31d672f6978f70e060624bf7e8493e5b85547c3aadc8eea5efcea08dff9595"
+    "sha256": "78bbad75ac1f31d3ad96ff062b9b7888b49f077970128cf775ac64bae01b79c4"
   },
   {
     "path": "SPRADEU1/NEUGEB6.WAV",
@@ -6248,7 +6247,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB6.flac",
     "file": "pack/SPRADEU1/NEUGEB6.WAV",
-    "sha256": "b1ffe07fe8cd26a02fdcdb8dc3f39f3a836dacde3aa355ae01bfc0f3201bcd5f"
+    "sha256": "d3d760fecd36984276a61550a72ec8ccebb668a355a8230bb4c4421d1169b73d"
   },
   {
     "path": "SPRADEU1/NEUGEB7.WAV",
@@ -6258,7 +6257,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB7.flac",
     "file": "pack/SPRADEU1/NEUGEB7.WAV",
-    "sha256": "e2ec137a7283f3c48eae01e6dc766e34f13e04f4d04bcb0664dbfad1b88377ce"
+    "sha256": "11e1dd4523c071b689f885099ace75488cf70f0acb3a54973f6b65d7098162d2"
   },
   {
     "path": "SPRADEU1/NEUGEB8.WAV",
@@ -6268,7 +6267,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB8.flac",
     "file": "pack/SPRADEU1/NEUGEB8.WAV",
-    "sha256": "3f6d73e1a8b56e09fb4b90b722016471ef190b6cb8a5c1d385c6c85d4a872a32"
+    "sha256": "77c5e85730208374536dfe78ad64247de0d0017259ef8304db73f687eca77ee6"
   },
   {
     "path": "SPRADEU1/NEUGEB9.WAV",
@@ -6278,7 +6277,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/NEUGEB9.flac",
     "file": "pack/SPRADEU1/NEUGEB9.WAV",
-    "sha256": "a5cf0aa40e0a7d4e860a203587efa2f026e70462891543781325021c0734488a"
+    "sha256": "dd414aafd94b1611619ab9df82efefd12a120a7447c25ee143dad19e0bad5ef6"
   },
   {
     "path": "SPRADEU1/SAgeldwe.wav",
@@ -6538,7 +6537,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/oster.flac",
     "file": "pack/SPRADEU1/oster.wav",
-    "sha256": "f8392a39111c3999a10f981e5473a0e4541a0a314be965835a86cfcf2dd0d711"
+    "sha256": "356eed3a369b75372eedcc0df6ee2505735a9f868e2639b2669307a5e86486e5"
   },
   {
     "path": "SPRADEU1/ostern.wav",
@@ -6548,7 +6547,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/ostern.flac",
     "file": "pack/SPRADEU1/ostern.wav",
-    "sha256": "9c9b8de70c9d08e9460a29e1665d63ad04bdfa7a37a00f1a88bc7a4f6388a1df"
+    "sha256": "dd42f1397aeb2d3afafd1c5bb05bc164c83bfefe9807c83e417468d0b86d9299"
   },
   {
     "path": "SPRADEU1/osterv.wav",
@@ -6558,7 +6557,7 @@
     "edition": "German",
     "source": "speech/SPRADEU1/osterv.flac",
     "file": "pack/SPRADEU1/osterv.wav",
-    "sha256": "c80ef94cac2814e4b50f220e03f0c6fe39da02825faec27c984a6f1958dc4f6c"
+    "sha256": "8f3ba61c5ea343ceab95f3bc7292062ef37b1c79955ae78601215d086e6610d5"
   },
   {
     "path": "SPRADEU1/piraniSZ.wav",
@@ -7198,7 +7197,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB1.flac",
     "file": "pack/SPRADEU2/NEUGEB1.WAV",
-    "sha256": "2dd2b182cd01c388ef839fae9df3e3192162acf2de40c0ddbcbd98b04145f303"
+    "sha256": "5c940a7e0192e5b0fa9cac3b93d771ab8349c2bf0e0c5b98a65e13c89e4aa3d0"
   },
   {
     "path": "SPRADEU2/NEUGEB10.WAV",
@@ -7208,7 +7207,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB10.flac",
     "file": "pack/SPRADEU2/NEUGEB10.WAV",
-    "sha256": "4c8e208d17d8afef452a51d7d4ef1c64897199e75daaef2f0c731f568531329f"
+    "sha256": "f00516fdbbab429264a7d2ca6c1b610025a01a70ce5c790692e41aae66ed10ef"
   },
   {
     "path": "SPRADEU2/NEUGEB11.WAV",
@@ -7218,7 +7217,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB11.flac",
     "file": "pack/SPRADEU2/NEUGEB11.WAV",
-    "sha256": "904c96d046895478df2bf9372d1f7127f47564bf8904fc9a31658b694b61b6ea"
+    "sha256": "84627369066cedb1e8b4fc870fea3a88349e24a43a3c7d32577c86bb90136ff8"
   },
   {
     "path": "SPRADEU2/NEUGEB12.WAV",
@@ -7238,7 +7237,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB13.flac",
     "file": "pack/SPRADEU2/NEUGEB13.WAV",
-    "sha256": "df5f8e0f03a5a0bbead3a6d4d6c4674172b7e47e1b3224f85d33bd1ae646cb87"
+    "sha256": "625a960909a69d8e32a18cd4dd5624bdb37db3d8d5e5e251a649d07551ad91db"
   },
   {
     "path": "SPRADEU2/NEUGEB14.WAV",
@@ -7248,7 +7247,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB14.flac",
     "file": "pack/SPRADEU2/NEUGEB14.WAV",
-    "sha256": "aea062519a5eff74f8e56f0b90f011dd186af0ab90e76ef535f96356ee231550"
+    "sha256": "5524fe38a6cf2d731cde6f8aaede9460a2380aecd5db25455a4068f49814311e"
   },
   {
     "path": "SPRADEU2/NEUGEB15.WAV",
@@ -7258,7 +7257,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB15.flac",
     "file": "pack/SPRADEU2/NEUGEB15.WAV",
-    "sha256": "94fff4aa320de8f442b2e3da900e171b861901d8624c5e3cdacff921bfdae7db"
+    "sha256": "d1ad275d9dc1cfa3fa12f5b894f031b5f6994baefd705f2b45c4d87c72bf86f1"
   },
   {
     "path": "SPRADEU2/NEUGEB16.WAV",
@@ -7268,7 +7267,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB16.flac",
     "file": "pack/SPRADEU2/NEUGEB16.WAV",
-    "sha256": "8c628e325f2406819bd7db633a96ffa273839a305f9affb3a339d0fac48c6b4b"
+    "sha256": "a56935bcbf4a2e7e100f15cab1654f0391dcd3db5252aea024ab8a299450202f"
   },
   {
     "path": "SPRADEU2/NEUGEB17.WAV",
@@ -7278,7 +7277,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB17.flac",
     "file": "pack/SPRADEU2/NEUGEB17.WAV",
-    "sha256": "c30886d9168bfcbabd2c7b00195b2399a15105f0dcfcacd8bc175b4f016dfd03"
+    "sha256": "04566101fea547d2d9a93df16671a209f90c8108c8dab7287b3eb7c88b5ebfd0"
   },
   {
     "path": "SPRADEU2/NEUGEB18.WAV",
@@ -7288,7 +7287,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB18.flac",
     "file": "pack/SPRADEU2/NEUGEB18.WAV",
-    "sha256": "267fbac1428fa4b4695dc5d2b7176c9ae2819225321cea8b43dd3a2694812f6f"
+    "sha256": "bf2aaccf94bdf0bca2884e8968774d32668e5689ee6951aeee52e351bd0a1c3c"
   },
   {
     "path": "SPRADEU2/NEUGEB2.WAV",
@@ -7298,7 +7297,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB2.flac",
     "file": "pack/SPRADEU2/NEUGEB2.WAV",
-    "sha256": "ed301c29f2f659a858447edb24ee1500ff9bdcc424a8e3162d1fb0a48fc405c0"
+    "sha256": "e2b6d8edb47d032eb843285c28fe83a39661af699fe6784b35897839dab57efd"
   },
   {
     "path": "SPRADEU2/NEUGEB3.WAV",
@@ -7308,7 +7307,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB3.flac",
     "file": "pack/SPRADEU2/NEUGEB3.WAV",
-    "sha256": "99be78c6e17dc194ecc847ce859024407026b91a7faa7bea59218ca79874e051"
+    "sha256": "53b92fc28f332af39b3fb3512b9be03be27887e6e44969205e8b4caba9a223fe"
   },
   {
     "path": "SPRADEU2/NEUGEB4.WAV",
@@ -7318,7 +7317,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB4.flac",
     "file": "pack/SPRADEU2/NEUGEB4.WAV",
-    "sha256": "e3f05a9a08690d81f1e5815c45e0b255a88395e17608f1777343f2b8f9d3cb9b"
+    "sha256": "fdeb52904b62da701c66ee7aae9acc2f2522b863a6328665804dee7b1889ca10"
   },
   {
     "path": "SPRADEU2/NEUGEB5.WAV",
@@ -7328,7 +7327,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB5.flac",
     "file": "pack/SPRADEU2/NEUGEB5.WAV",
-    "sha256": "981380791d06719d7379fb224bcf67e127bb9d41dd11972830e14133c85956b5"
+    "sha256": "290d683d391256b7ccb164798b50155200e02f82a414c07e30659631bb4d4ac3"
   },
   {
     "path": "SPRADEU2/NEUGEB6.WAV",
@@ -7338,7 +7337,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB6.flac",
     "file": "pack/SPRADEU2/NEUGEB6.WAV",
-    "sha256": "ed58da1d597b0cec73f6767fbea7dfd81a472c488f072cb4c78adee782b7d43d"
+    "sha256": "c2700ff4e2b13d0eaf7aa17d74b36a2e319e378be2dd1aabd7229f7b7498bbe9"
   },
   {
     "path": "SPRADEU2/NEUGEB7.WAV",
@@ -7348,7 +7347,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB7.flac",
     "file": "pack/SPRADEU2/NEUGEB7.WAV",
-    "sha256": "826fb3bc1373d5fd2f9b2d5afe9e1e70720eda46ff643678810d9f52da721e19"
+    "sha256": "dc7e24b06e92700d99c02b4e227e1f2808723d664ed88dd1d4735df823e2a1f0"
   },
   {
     "path": "SPRADEU2/NEUGEB8.WAV",
@@ -7358,7 +7357,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB8.flac",
     "file": "pack/SPRADEU2/NEUGEB8.WAV",
-    "sha256": "851ba4c2edf06da5b566f59c91259c1d01b2df63e5765f83c8884fbfe51cf213"
+    "sha256": "15e72fea5042df3f738541b99fed4921df65c954a9c787a5be841fc5457468f9"
   },
   {
     "path": "SPRADEU2/NEUGEB9.WAV",
@@ -7368,7 +7367,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/NEUGEB9.flac",
     "file": "pack/SPRADEU2/NEUGEB9.WAV",
-    "sha256": "997369e596a9d54a8c74da803f2cf7f48b640f8184c5ee4d0452caa80be030ff"
+    "sha256": "652524d8253cf06a903c76d6a07a3622434576cfdb78bdb2225d2d165343023b"
   },
   {
     "path": "SPRADEU2/OELPEST.WAV",
@@ -7398,7 +7397,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OSTER.flac",
     "file": "pack/SPRADEU2/OSTER.WAV",
-    "sha256": "73fb417bda607f3e5ebd14294eccf10e96801a87d0d32d23658b72ad4e353638"
+    "sha256": "6421b52d1a3c2fa464741882ce3f0a82b64e454b52f5d0b0b591ad846b2d61a9"
   },
   {
     "path": "SPRADEU2/OSTERN.WAV",
@@ -7408,7 +7407,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OSTERN.flac",
     "file": "pack/SPRADEU2/OSTERN.WAV",
-    "sha256": "9ac1d03b2032a29da35adf64939f1fba09a4abc3d48fb326db543fe9b98b02df"
+    "sha256": "45c2752b30a6c6a94339149847a10b2d371a8f51360fd7d17f6846893ecdb193"
   },
   {
     "path": "SPRADEU2/OSTERV.WAV",
@@ -7418,7 +7417,7 @@
     "edition": "German",
     "source": "speech/SPRADEU2/OSTERV.flac",
     "file": "pack/SPRADEU2/OSTERV.WAV",
-    "sha256": "31c5251711b81be17ff20320b4ead5c16a00048a9d80084f60f922f541c02bbd"
+    "sha256": "178edf8e8bfd5bde799a4015f29b0299c470fa12821290ba7a1b73537519c7b0"
   },
   {
     "path": "SPRADEU2/PIRANISZ.WAV",
@@ -8108,7 +8107,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB1.flac",
     "file": "pack/SPRADEU3/NEUGEB1.WAV",
-    "sha256": "0c622d6fef3e065ca319c29fba18cb7b27477682bb31e4a4f151911a67b2f1e6"
+    "sha256": "de5ac5e24afe0b47508fbf6937e2cb2701c649180d72232794b0089d626fb3f0"
   },
   {
     "path": "SPRADEU3/NEUGEB10.WAV",
@@ -8118,7 +8117,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB10.flac",
     "file": "pack/SPRADEU3/NEUGEB10.WAV",
-    "sha256": "00ef56a622427d801702388f78d97e7324a1c53e98c2ef7a24fdb9250fe83bf1"
+    "sha256": "34ff5c6d7b56c56367f6a7b1b2abedc7f11e13e9ea830b203233f31da325c0d0"
   },
   {
     "path": "SPRADEU3/NEUGEB11.WAV",
@@ -8128,7 +8127,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB11.flac",
     "file": "pack/SPRADEU3/NEUGEB11.WAV",
-    "sha256": "f0c344749bd58858e11c2b46d591d4c80ec47e5861604e0b358905f3f348588d"
+    "sha256": "7b483e445cf9a18415ab8bc0f97b23c4b53ccf262deba569b727a5da500eea84"
   },
   {
     "path": "SPRADEU3/NEUGEB12.WAV",
@@ -8148,7 +8147,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB13.flac",
     "file": "pack/SPRADEU3/NEUGEB13.WAV",
-    "sha256": "5ca99e7b1c7d34a49d12f0bc10c43fd84398a075dee63b7690ee8150823cf0aa"
+    "sha256": "846c713ca74fac601642f9b586d52f25502959c4092558711e76717c6d820cb2"
   },
   {
     "path": "SPRADEU3/NEUGEB14.WAV",
@@ -8158,7 +8157,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB14.flac",
     "file": "pack/SPRADEU3/NEUGEB14.WAV",
-    "sha256": "8e69f5bbe1a8d1f61e6bee3943f3f8faae5f7be8e1f4b94426415080e773209c"
+    "sha256": "ac52b0de63a3b77f3cce8cd8a8dcad17c2d3b9e8eb016091a44a9d8089384d35"
   },
   {
     "path": "SPRADEU3/NEUGEB15.WAV",
@@ -8168,7 +8167,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB15.flac",
     "file": "pack/SPRADEU3/NEUGEB15.WAV",
-    "sha256": "60ca095e2ba24481e6a5e05e93f535b296f7eb607a97329380635000908dc2ff"
+    "sha256": "c18bbe278e8412e712d5ded9c3ae010391ec49f4444461884fcdaa932f595557"
   },
   {
     "path": "SPRADEU3/NEUGEB16.WAV",
@@ -8178,7 +8177,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB16.flac",
     "file": "pack/SPRADEU3/NEUGEB16.WAV",
-    "sha256": "68c8c1cc47865aee4be05e8ca0c296a566106fedb1080b022869985f19fa5118"
+    "sha256": "cd7267f74652f0cf0fe4ea27b7ffdd30bba7ab3d9a7b4a90b7a9ad9db6647a39"
   },
   {
     "path": "SPRADEU3/NEUGEB17.WAV",
@@ -8188,7 +8187,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB17.flac",
     "file": "pack/SPRADEU3/NEUGEB17.WAV",
-    "sha256": "4cc33095d99dc50eaee9a49185ece97832dd78d7c2aafcff868ecffad84d958a"
+    "sha256": "547a558368763004ff65189e749ad075607a865442871ed660840eaf91a9e4df"
   },
   {
     "path": "SPRADEU3/NEUGEB18.WAV",
@@ -8198,7 +8197,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB18.flac",
     "file": "pack/SPRADEU3/NEUGEB18.WAV",
-    "sha256": "32e9494779205deafb727f50b0c34300671bad56817bf985e057634d5a702814"
+    "sha256": "b749ec22e35396e98aa1cb453fe82e5f7d0ba87e997fbd3d8e26131e36238c21"
   },
   {
     "path": "SPRADEU3/NEUGEB2.WAV",
@@ -8208,7 +8207,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB2.flac",
     "file": "pack/SPRADEU3/NEUGEB2.WAV",
-    "sha256": "18cc894837cf4aea5b58a0d4f8df56b7ed53047589ae65f26c44e69001635582"
+    "sha256": "96fdca88f28125d6208c89714ebbdce52acfe528d64797eac5f2503db676305c"
   },
   {
     "path": "SPRADEU3/NEUGEB3.WAV",
@@ -8218,7 +8217,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB3.flac",
     "file": "pack/SPRADEU3/NEUGEB3.WAV",
-    "sha256": "324a55c88aee3528dafe1d09a0890b94eaeb4bbc5e708c6a8213fc4aa3806d0f"
+    "sha256": "e2776342c0d61158108bba96ab5b7135e11862da867088d5e9415a3554f2210a"
   },
   {
     "path": "SPRADEU3/NEUGEB4.WAV",
@@ -8228,7 +8227,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB4.flac",
     "file": "pack/SPRADEU3/NEUGEB4.WAV",
-    "sha256": "1853804b89326b13e28313c0bbe79754d0be1b487dba3f4bd5d069c664269251"
+    "sha256": "418e4d6487bfc02ec7ab3c2660c026503d74959b606387a1f8fcd33c0da2f786"
   },
   {
     "path": "SPRADEU3/NEUGEB5.WAV",
@@ -8238,7 +8237,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB5.flac",
     "file": "pack/SPRADEU3/NEUGEB5.WAV",
-    "sha256": "d202f08b8fd220254733030430778812677a482c713d72c4c81273098bbfb561"
+    "sha256": "66f9af0ba847d1542922751344d8b0722747cbeb4c43803b057d7a22ab869d4a"
   },
   {
     "path": "SPRADEU3/NEUGEB6.WAV",
@@ -8248,7 +8247,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB6.flac",
     "file": "pack/SPRADEU3/NEUGEB6.WAV",
-    "sha256": "d04d21b3594c045538f18ccd562268ac3881c4f1062180928f0c7db4b08daa3f"
+    "sha256": "5793749e21671c30d5dd53cca7f46af8936adad38a2a349132510579e3051154"
   },
   {
     "path": "SPRADEU3/NEUGEB7.WAV",
@@ -8258,7 +8257,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB7.flac",
     "file": "pack/SPRADEU3/NEUGEB7.WAV",
-    "sha256": "85d9f437c21854ce46d7708a6f5ac0ef22f5c45dbebeb9a31595547f96a161aa"
+    "sha256": "8a586e83493d420bc7d2d8c91e2914a8dde8b4e625e5c8086f3085016f9a9b88"
   },
   {
     "path": "SPRADEU3/NEUGEB8.WAV",
@@ -8268,7 +8267,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB8.flac",
     "file": "pack/SPRADEU3/NEUGEB8.WAV",
-    "sha256": "4f6b15eaef9496961d15c447a1f7758288b16aaba67501a469e0467cbb82e15f"
+    "sha256": "f81e98eab464d1a1ad6277faa7d48ebbf1524a246e5e54ea828e6fbfc3550416"
   },
   {
     "path": "SPRADEU3/NEUGEB9.WAV",
@@ -8278,7 +8277,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/NEUGEB9.flac",
     "file": "pack/SPRADEU3/NEUGEB9.WAV",
-    "sha256": "de4362b8244bbd829ad902dfa257b38e1dbb47d16b062c48c71f9b52a468a7f7"
+    "sha256": "9a7ab44ebe3a3122b89d8e28a10e865288e58fa08f3dfecc33c8eef892c9023d"
   },
   {
     "path": "SPRADEU3/OELPEST.WAV",
@@ -8308,7 +8307,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OSTER.flac",
     "file": "pack/SPRADEU3/OSTER.WAV",
-    "sha256": "1b4f13eb00ce55ead13c44266acbb79edcbec797bab5048faef762a3f6bcabfe"
+    "sha256": "4c0e42014d92624c63996ed91fb6b66f742a9c1aa9546d06ee7d6b1b26b6170b"
   },
   {
     "path": "SPRADEU3/OSTERN.WAV",
@@ -8318,7 +8317,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OSTERN.flac",
     "file": "pack/SPRADEU3/OSTERN.WAV",
-    "sha256": "509122884a6418dd7955bb8a679f3396e98ad36a63eed72c97044e1892aaa72a"
+    "sha256": "2dc7d022a664cde385a01a0af5b737fa765d1c59b16e04a8d8a2f50fcc80ae2a"
   },
   {
     "path": "SPRADEU3/OSTERV.WAV",
@@ -8328,7 +8327,7 @@
     "edition": "German",
     "source": "speech/SPRADEU3/OSTERV.flac",
     "file": "pack/SPRADEU3/OSTERV.WAV",
-    "sha256": "63c8e182a3a116e2ab9952a6c0c508a143330502b053a8e05af312219e3140bb"
+    "sha256": "bf88fc7e616e0842f52dcbf0c016bb14493c5e68d44778480e20a6d4a15286e8"
   },
   {
     "path": "SPRADEU3/PIRANISZ.WAV",
@@ -8779,7 +8778,7 @@
     "preview": "browser/previews/de/SZENARIO/GELD.png",
     "design": "terrain/de/SZENARIO/GELD.json",
     "file": "pack/SZENARIO/GELD.HIS",
-    "sha256": "861212cf14a027891aea787d36063205855f0fcd881b91ba636d9958133b6e7f"
+    "sha256": "202b6076df2f1499f52317e71a9b2e602472de80c6403468394197cb9be19df5"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -8790,7 +8789,7 @@
     "preview": "browser/previews/de/SZENARIO/KOENIG.png",
     "design": "terrain/de/SZENARIO/KOENIG.json",
     "file": "pack/SZENARIO/KOENIG.HIS",
-    "sha256": "e4c9bf6ebbb4f75554c35c4ed5fb918361435b08681738939f0b92d81b570eb6"
+    "sha256": "61e0d705d90b2ead57440bfa64303e713f59f74cea6085c13fbe3c59e188ce04"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -8801,7 +8800,7 @@
     "preview": "browser/previews/de/SZENARIO/LUXUS.png",
     "design": "terrain/de/SZENARIO/LUXUS.json",
     "file": "pack/SZENARIO/LUXUS.HIS",
-    "sha256": "89a1f90ac2b5d3f9ebd148b43e49dea87d68a972650c39063f6748ee01e132b6"
+    "sha256": "97e30ee44e4c3ad48bcdb37fadca976cb9d8b786a9c641da9abe8e86e7b321ee"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
@@ -8812,7 +8811,7 @@
     "preview": "browser/previews/de/SZENARIO/OEKO.png",
     "design": "terrain/de/SZENARIO/OEKO.json",
     "file": "pack/SZENARIO/OEKO.HIS",
-    "sha256": "5a87dc89dcd348e557a1652447a5adf610243f1cf6899c17e0a3410f87bd8281"
+    "sha256": "e6bad6156eaca6534474f35e04677f538a97391bd15221641828bb3ff92c04df"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -8823,7 +8822,7 @@
     "preview": "browser/previews/de/SZENARIO/SURFER.png",
     "design": "terrain/de/SZENARIO/SURFER.json",
     "file": "pack/SZENARIO/SURFER.HIS",
-    "sha256": "52b6193e42dc93e1546c8645d2a023529f976ae84588ec0d5d34f176a290834c"
+    "sha256": "2cd4a8278668882d16739f20bcd66889b2d976fde4f63a3a8164e3c6d5a85776"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
@@ -8834,103 +8833,103 @@
     "preview": "browser/previews/de/SZENARIO/URLAUBER.png",
     "design": "terrain/de/SZENARIO/URLAUBER.json",
     "file": "pack/SZENARIO/URLAUBER.HIS",
-    "sha256": "ceda9c037ed339ac4724f8a6eaf333ad458471e02103ce007fb7584893ef1f41"
+    "sha256": "c6ad786d8afc915e2a974168717d0b0f5b1f10dbf2dde578361fbf6c57f52463"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/AUKTION.TXT",
-    "sha256": "61448cb8d85622ebdbc747c83d3f55413a4cfe9f51dbb34c1be2c8f5e895e60d"
+    "sha256": "9230c41c3a458d29bc9af253d8c2a78e5606086438af6b7baff2f0d140af2858"
   },
   {
     "path": "TEXTE/AUSWAHL.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/AUSWAHL.TXT",
-    "sha256": "7e96d494ba7b26bdebe3669669a29d108b0745d9e0e584f1a44b0c38cbcd93ca"
+    "sha256": "3fdb2d6fac99a60738b80c3cddb38a95af6701df2488ef1b7033481caf055c06"
   },
   {
     "path": "TEXTE/BAUMENU.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/BAUMENU.TXT",
-    "sha256": "c725ff2327f73b9b872345099ff00d4452c7638aec2f932d8506ecec750f2824"
+    "sha256": "6ac11a568906ec3b683e18fed5edcbb5fd963edef282efcf98dad3dc4cc14808"
   },
   {
     "path": "TEXTE/FEHLER.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/FEHLER.TXT",
-    "sha256": "80f6199a352b96593905c3025a803c7176fbcdb3dd2917e29941fb98b93355cc"
+    "sha256": "c4593d93df1c9c472b18d90479c1f8028666712ef98b3c7cc007a7005306cbfd"
   },
   {
     "path": "TEXTE/GELDMENU.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/GELDMENU.TXT",
-    "sha256": "024a24012e149b5f606940effd95545af98e568d6e1e7ba555635a7dc66f4e26"
+    "sha256": "15a69ab25b8b5167742134837b36b926541a18e6d4c0876247d51fe07a94a136"
   },
   {
     "path": "TEXTE/HAUPTSCH.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/HAUPTSCH.TXT",
-    "sha256": "a0c12d3df696fa966b06bfbb8528097b766d9cf4c40e141342fb92b8db4f7e89"
+    "sha256": "b95504f60cf09f2ae97b85adae06ebb337c0a5a17dfea106ed75ce1cf9285d5b"
   },
   {
     "path": "TEXTE/HAUSNAME.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/HAUSNAME.TXT",
-    "sha256": "4ab436049f14638660d25bac62d79048bfc3bb41e23dee353fa681caa0ebfdbe"
+    "sha256": "dd7ac4ba11ab229c69c9fb78b97264863f260a74ee4a4fe7e715a07a91077e15"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/HIGHSCOR.TXT",
-    "sha256": "982584b468aea80234fdf4826e784ede314a63044aaf5dd4da861c31ab58a737"
+    "sha256": "3c53f6b73caf30fa20432db09b54448d188cc4fb412187307908cf2497aab04e"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/INFOBOX.TXT",
-    "sha256": "c066bf28010c87221cffb60ab2e4ad999f79d4ab61c98af57a75bfa2efb451e2"
+    "sha256": "da5b1e875a4c32d8aa95c6b8cabb2b4417c149714ee0e980cf60252bc592f8f2"
   },
   {
     "path": "TEXTE/MODATYP.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/MODATYP.TXT",
-    "sha256": "2f5327613f6700ad6d727b5d573973bf07f58e516a25f888d7a4746220b594b7"
+    "sha256": "40931edd06612b1c9eea1a146196419c68f3601875ba0932c77259ebe00a2b2c"
   },
   {
     "path": "TEXTE/MONATE.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/MONATE.TXT",
     "sha256": "fa929701873369a6d10d43f0825d2637927b70168c8d645b474667cfac4752bb"
@@ -8939,124 +8938,124 @@
     "path": "TEXTE/NACHRICH.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/NACHRICH.TXT",
-    "sha256": "d1b1082e9ef34e19c10e30405742786277af3833aba6952a7c9fb6da9dea5a57"
+    "sha256": "8bed7bc5ea07fb632339d3ad3b8c139f2f22274e56fafe76f687270056b4c5d8"
   },
   {
     "path": "TEXTE/NAMEN.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/NAMEN.TXT",
-    "sha256": "297b5ca81d4622fbe4b5658eac02d9146a910899b45bed22a041e38d8cfc7cbe"
+    "sha256": "4972b91bd256d77d652828c30a723873f4b68839efa743153d94d169fbd60909"
   },
   {
     "path": "TEXTE/OPTIONEN.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/OPTIONEN.TXT",
-    "sha256": "26a717e25f7858bd92b56ad01f1661c1bdc64ee1702db91a9175421ef0427d19"
+    "sha256": "82318b988e8190a2f208654dd971f0981aa61d6edebfa9fc57f9eb0283198250"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/SABOTAGE.TXT",
-    "sha256": "b7fd0427f9cab5085ce911bfe4cccaa572c69d0d166b492d0c112ab8a311d248"
+    "sha256": "44d4b2887c32e4f4a12b66edfe80dcdd4cf0bc73f233b96d91000fececfc87b5"
   },
   {
     "path": "TEXTE/SABOTEXT.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/SABOTEXT.TXT",
-    "sha256": "6d3ea578fb8b73c17f4015cca158a178d3d25bdce1b0668ccf7631870446743a"
+    "sha256": "a7013d2fba5e159cdcb65ebe9cf79d324bcb5e99cc0f1b967fe84ba791617abd"
   },
   {
     "path": "TEXTE/SCHLUSS.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/SCHLUSS.TXT",
-    "sha256": "44e7c42f9855123693324d9f46403924b5f928d5e93d5ed26ad9269ed40f6897"
+    "sha256": "2e828baafc24f9983869a9afcc9e413dd216007ac83421f4c28d5e7991cdd071"
   },
   {
     "path": "TEXTE/SONSTIGE.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/SONSTIGE.TXT",
-    "sha256": "4ca7389181e8d0ff66aec69c476453c7ab22c557811204ea52a4dd90ca5473be"
+    "sha256": "8e7059556e873a4ce035914e32fb53f27117db969e60f4a274dd9740a38927af"
   },
   {
     "path": "TEXTE/START.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/START.TXT",
-    "sha256": "b1b1050ba31fefa7f36cd1189f12b601c5c0f56d5b6ea70f748d79a6a8eda9c4"
+    "sha256": "d5c72cdebb26fe4beb5cd66e58161407c227ded2e454f49d20b0769a9d9f667a"
   },
   {
     "path": "TEXTE/SZENARIO.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/SZENARIO.TXT",
-    "sha256": "44bfd23cff6381dea2a5690bc446028649cecbae78e51daefb0fe81b84727908"
+    "sha256": "fc4275e002e2efbfd11e5740ae52793696ed3a3c8fd3fd3d726162a3c69f01f4"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/UEBERMAP.TXT",
-    "sha256": "ce42cb6d6cd253235ef9cc93099d19290e6e9387dd3e3fbad072a139e33355d9"
+    "sha256": "88d710a858fd849b6823a9a2a7d147f34ea1d7ae90d942d21b6b44bfe0b42eef"
   },
   {
     "path": "TEXTE/UMENU.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/UMENU.TXT",
-    "sha256": "18df8aad48106f43f3c07bf75bbbc2e6c464dda96ea1a49c9968c9b5a0afc064"
+    "sha256": "250fa07beed486b1794662d7ccaa678e292f6d344c35174b0fe8f1f5c983b14e"
   },
   {
     "path": "TEXTE/WASNUN.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "German",
     "file": "pack/TEXTE/WASNUN.TXT",
-    "sha256": "ed34806069347b04c8fa7aec3a110e051cef7277d5a14cfb14c8b65534cacc7a"
+    "sha256": "7374740b09ebef27968c8e5db734aea65140a5e57ecd706281ef92e6dc3fa36d"
   },
   {
     "path": "DATA/ABRECHNE.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/ABRECHNE.DAT",
-    "sha256": "fda761eb67a2411503e20a26231639982e0cc2f2f9a1565a9985a026c60c33f0"
+    "sha256": "d004f12c0184ec940f1fe7fa9e2bf87357f62fd89bb037ca222c1511a71ce43c"
   },
   {
     "path": "DATA/ANIMDAT1.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT1.DAT",
     "sha256": "4cdc2e0e43c5ee674d468c84e1c2a037dd9b558180e1c99c592a7fa417cbe07e"
@@ -9065,7 +9064,7 @@
     "path": "DATA/ANIMDAT2.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT2.DAT",
     "sha256": "faa4cdb794aa471e11f85bdcecaa2cb853add122172b07bb9af4937da50b1bc1"
@@ -9074,7 +9073,7 @@
     "path": "DATA/ANIMDAT3.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT3.DAT",
     "sha256": "c0673a048eff5ebe1d77abbc1e29694bdcdf4507b73dfe0f5700d69292cf71f1"
@@ -9083,7 +9082,7 @@
     "path": "DATA/ANIMDAT4.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/ANIMDAT4.DAT",
     "sha256": "f8354f33a7b6a9027d1c5fa25e48bed04d8cf0e60da9e7378f275becdcd7ad32"
@@ -9092,25 +9091,25 @@
     "path": "DATA/BAUMENU.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/BAUMENU.DAT",
-    "sha256": "2e6ed87911fab9634f30619ef54b36c1334fc4b6fc4833d11d0fbdddb713712a"
+    "sha256": "7af2c727afb991c426f117501df82f024e741020afd78983e932dd0419bd2164"
   },
   {
     "path": "DATA/BAUWAHR.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/BAUWAHR.DAT",
-    "sha256": "2acdd48fdc5f4a10701228cbe7715c9c49f50eb0262c4f00c73f4dff4f5396a2"
+    "sha256": "f50f7785c4b41c024625002ba4702d82f6585670fbb7320de1281e1b3f8653dc"
   },
   {
     "path": "DATA/BILANZ.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/BILANZ.DAT",
     "sha256": "b3c838fb80fdb8ecc77085faae9a77460a9a52e9448d54d86ca1f9d627548bb3"
@@ -9119,16 +9118,16 @@
     "path": "DATA/COMPBAU.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/COMPBAU.DAT",
-    "sha256": "2fe512f631912b0d502fb2a90b4c118dcf3b6c2c505644765ffeea4209ae6947"
+    "sha256": "2a288a049b6df042b9ab06c3e94aa0b8f0c6a21fde89466c291cde58b178a09f"
   },
   {
     "path": "DATA/DARSTELL.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/DARSTELL.DAT",
     "sha256": "33b1a2b5083ab47d33b7af8fe575f465e4a50dbfd56ef66caf9c00f3faa70ced"
@@ -9137,70 +9136,70 @@
     "path": "DATA/EREIGN1.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/EREIGN1.DAT",
-    "sha256": "d8e0e9ce5db95f423cb691c4d44ebf757b312e51711d114d8e2e9757df571aae"
+    "sha256": "09d26e7f36e4ff1e9d6793fff9b3187ce91c9fd59fabd13d409738ff688eb346"
   },
   {
     "path": "DATA/EREIGN2.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/EREIGN2.DAT",
-    "sha256": "844b33120edbedfed0f9e9c7f0095415e1003a5afbe5fe4592ba58a231579aa0"
+    "sha256": "c4d44c91acde187c7384574ca0f189dd5d17c7e9f434a086bf1ad55ab24e803d"
   },
   {
     "path": "DATA/EREIGN3.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/EREIGN3.DAT",
-    "sha256": "3e7f974fd3c608edf9ecd3a3847128f11a48286bb19c647ea6e43742d3bc66a6"
+    "sha256": "c4d44c91acde187c7384574ca0f189dd5d17c7e9f434a086bf1ad55ab24e803d"
   },
   {
     "path": "DATA/EREIGN4.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/EREIGN4.DAT",
-    "sha256": "472b0b737bc5c72e2e6658d1de700ec152c9c8dfd749f9ef61569c3905f3a6ac"
+    "sha256": "09d26e7f36e4ff1e9d6793fff9b3187ce91c9fd59fabd13d409738ff688eb346"
   },
   {
     "path": "DATA/EREIGN5.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/EREIGN5.DAT",
-    "sha256": "ea7330c31dc3aae83741669164e2c7815887f69d79d8ecae1d5f47cb6b582f0b"
+    "sha256": "c4d44c91acde187c7384574ca0f189dd5d17c7e9f434a086bf1ad55ab24e803d"
   },
   {
     "path": "DATA/EREIGN6.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/EREIGN6.DAT",
-    "sha256": "64aef21950efb3c9fce18caf90aa3344f3f78e7bbb8b932679d2ae04bf03ee9a"
+    "sha256": "16e115aef3741b65acb235cb712bdca5102c2e1b704c7dc92f3163634dcf62d9"
   },
   {
     "path": "DATA/EREIGNIS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/EREIGNIS.DAT",
-    "sha256": "f753c52ac730311cc12be546845aba4a456d345a4926949903a76e68cb4da1a7"
+    "sha256": "1654f2652c0c665d4ea6bd09ab98298646ed47d0314cdfa5a6c87f4b9f007176"
   },
   {
     "path": "DATA/FILENAME.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/FILENAME.DAT",
     "sha256": "35976a463c15c7be56f2e0418a2ed2c68a9e314ada0bc0665b13270d95921b98"
@@ -9209,7 +9208,7 @@
     "path": "DATA/FILMNAME.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/FILMNAME.DAT",
     "sha256": "cdde9fb4c2bb384565342703c1d91a9922ec64dff821e449e13286a304612391"
@@ -9218,7 +9217,7 @@
     "path": "DATA/FLUSSPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/FLUSSPOS.DAT",
     "sha256": "9a2038a59655ba36edf124919e594fc91728cfee9b55c461c164dfd7e6562d77"
@@ -9227,7 +9226,7 @@
     "path": "DATA/FONTDAT1.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/FONTDAT1.DAT",
     "sha256": "9ec28e46264f39ab913ae0695ff5c91b1f783854220d1bbfdeb17202bf0d3ee1"
@@ -9236,25 +9235,25 @@
     "path": "DATA/FONTDAT2.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/FONTDAT2.DAT",
-    "sha256": "845fa30aaec20fdf1a49a4f5bac63164f05c9c60a46fe8113115c109c92bc70f"
+    "sha256": "62be95c706e47e5fa5b520b85af7439b5fbe24bfdb40c96586fa263e96f6b5a4"
   },
   {
     "path": "DATA/GELDMENU.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/GELDMENU.DAT",
-    "sha256": "5b900664ddbdefb0568bcc3207cc1e9416bc853bab78fd92409017e308dda5ac"
+    "sha256": "4d8abc01766e75bfbb82454a4b02b9b353ce25a0655afa57cab6fa994012d1b6"
   },
   {
     "path": "DATA/GFXPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/GFXPOS.DAT",
     "sha256": "479565c0f14ad6b8c428674c9d2930d10735e0e1d506744958ecefbb423dadd2"
@@ -9263,7 +9262,7 @@
     "path": "DATA/GROUNDNR.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/GROUNDNR.DAT",
     "sha256": "37182fc71bf86f04c19317ccc484c3157412d9e44ebda7cfce6440c9e8e530d4"
@@ -9272,7 +9271,7 @@
     "path": "DATA/GROUNPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/GROUNPOS.DAT",
     "sha256": "5776d3ff54e7997d5c8e95eb0611744901afdad25ae33f8a5852be2501b01928"
@@ -9281,16 +9280,16 @@
     "path": "DATA/HAUSDATA.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSDATA.DAT",
-    "sha256": "b3b1efd6b89eaf46695ff492fac57f17c7ad660f067c3ecfa858ec4d3300d468"
+    "sha256": "b58eabb53877f0d4d7823239e9cb2bd9ed0443a3e9c0628cc9d553c4597cd4e0"
   },
   {
     "path": "DATA/HAUSNR.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSNR.DAT",
     "sha256": "a778e81ceedddb637cf57e7000300946914935a0664c3d7e88ee9995aa0b7652"
@@ -9299,7 +9298,7 @@
     "path": "DATA/HAUSPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPOS.DAT",
     "sha256": "a86146a0ccb218fbc893e45b3170215a654f6c619afaf8237d53654faee296a9"
@@ -9308,43 +9307,43 @@
     "path": "DATA/HAUSPREI.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/HAUSPREI.DAT",
-    "sha256": "6be9f0f99e1d488cddd8e69342c35e2f1d49e393fce6695853cb05598fa07d7b"
+    "sha256": "52ef91a12c81f4ffdeb7b0cbe0df36b85986d391bc100e7d4fa2da82b709e698"
   },
   {
     "path": "DATA/INFOBOX.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/INFOBOX.DAT",
-    "sha256": "2c5f68e526c827747cfe98232aedd42d8ea8a98977bbcb24f5adee95a96fb7dc"
+    "sha256": "6257b43d742962cf43c45c674aae786f579c241ca2cd5040931e76ddd71b8caa"
   },
   {
     "path": "DATA/MAPERSTE.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/MAPERSTE.DAT",
-    "sha256": "42d999eb6ddc2a536469a634f2364435fd66afe40d4e9ac701388dcb86bdc8c1"
+    "sha256": "4a64ea8026939eeb81c1dd7f45f2263bdb9ed6998c719365f49bc00a5972a823"
   },
   {
     "path": "DATA/MODATYP.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/MODATYP.DAT",
-    "sha256": "7b66163dc6b18335c8b16efa89d7d4be1228f5cf08771563d749215dcd663a53"
+    "sha256": "e9b9f418b0e263cd9d6386301d5af1467a0c357549ef8466809ce163184f86c6"
   },
   {
     "path": "DATA/NEINTRAG.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/NEINTRAG.DAT",
     "sha256": "8745675f2363d9626a91366b29c21fed6bfa4115d6eeb5d4bd1f92bdda4e597a"
@@ -9353,7 +9352,7 @@
     "path": "DATA/PALMEPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/PALMEPOS.DAT",
     "sha256": "bf786a54d822e171209e176ef53f2a4a605b375851ac033cd17dc3a1350723b2"
@@ -9362,7 +9361,7 @@
     "path": "DATA/SOUNDDAT.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/SOUNDDAT.DAT",
     "sha256": "cf661a3050f3736ed33e16a32184d906e7b0aa46805be263d00029452612202c"
@@ -9371,7 +9370,7 @@
     "path": "DATA/SOUNNAME.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/SOUNNAME.DAT",
     "sha256": "557710ed57adf7dccd22f2fcc409f2cdecf87777cc004603f3e4020e08813751"
@@ -9380,7 +9379,7 @@
     "path": "DATA/STRASPOS.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/STRASPOS.DAT",
     "sha256": "51f3d6433b12624ca6e7a0fecd57cfd65a832fcfe2831e60d7c1852f2ddc1ace"
@@ -9389,7 +9388,7 @@
     "path": "DATA/UEBERMAP.DAT",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/DATA/UEBERMAP.DAT",
     "sha256": "0bdccf263568d9ab6188b7003014a00b205aaa9e81eb6f4a03c8a5d689173725"
@@ -9618,7 +9617,7 @@
     "preview": "browser/previews/en/MAPS/TUTORIAL.png",
     "design": "terrain/en/MAPS/TUTORIAL.json",
     "file": "english-overlay/MAPS/TUTORIAL.MAP",
-    "sha256": "5f5b71504392d6e585a76c705f98d77a6e64f72aa4c159afbad185bf28a3a5e2"
+    "sha256": "fc28c36c34e7e99422496218c7e3b1ee11036f87156345d96c839945abb2ca14"
   },
   {
     "path": "SPRACHE1/FLUGAB.WAV",
@@ -9678,7 +9677,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB10.WAV",
-    "sha256": "de8e73c61c000eba7dafa39250f389233272536841ee88517144118a4e00b984"
+    "sha256": "fdd2b18c25ff3580074a2f8964a84294b21ded1addee2f8128f1f531469c76c8"
   },
   {
     "path": "SPRACHE1/NEUGEB11.WAV",
@@ -9688,7 +9687,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB11.WAV",
-    "sha256": "10f3b308f50dfcbbef2c32a9ec5ed469b2ff291eacb137037161d8daded1a8dc"
+    "sha256": "5400e74a6baba465906510fd2ce56483ed2351d66b67315a6ced3d062abf004e"
   },
   {
     "path": "SPRACHE1/NEUGEB12.WAV",
@@ -9708,7 +9707,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB13.WAV",
-    "sha256": "d4dfdaa2dc402cf87e1d5155b04aa6a1f955150fc2ce58007e55f1975466a6e9"
+    "sha256": "2ccbfc1975c76533c5841b845339a6914adf2839fedbb5b99ab888ddeb8dd805"
   },
   {
     "path": "SPRACHE1/NEUGEB14.WAV",
@@ -9718,7 +9717,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB14.WAV",
-    "sha256": "ed698c67f16101651f5b1fcf18ec7ccf8b5d59f71e1113317f7bffb0d86becbf"
+    "sha256": "998ddd468f02ca2f9f1fc17296c7ba385e84f767d63e71ba52043e1ad4ff215f"
   },
   {
     "path": "SPRACHE1/NEUGEB15.WAV",
@@ -9728,7 +9727,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB15.WAV",
-    "sha256": "bb011f0df492ae030c0dcbfbf9dd954b1f4ce7295a512cf1c8a195b280bd4aca"
+    "sha256": "4fea857603867ebf1eda67ff015e8437cfee37af22c1018356cc8bf768819f09"
   },
   {
     "path": "SPRACHE1/NEUGEB16.WAV",
@@ -9738,7 +9737,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB16.WAV",
-    "sha256": "18f3f6b70ac4cc3005c4062ee099d60542d0c794a16e8cb7f7612b7dca70f894"
+    "sha256": "bfdd244ece534b9d31afded3c3994a17e035d9af8c2a80a80e150ff0676192fd"
   },
   {
     "path": "SPRACHE1/NEUGEB17.WAV",
@@ -9748,7 +9747,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB17.WAV",
-    "sha256": "e426a77afa2b0d4dc8fbe1fffac8b998bc5fe0610a5fd8645487687b675a26c7"
+    "sha256": "5e6c6ddba53b32fc789f1ef5f0f54cafc5fb47343e91914752000d22594bf17b"
   },
   {
     "path": "SPRACHE1/NEUGEB18.WAV",
@@ -9758,7 +9757,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB18.WAV",
-    "sha256": "e29cd29d86eb49221c06c07b9529b9f12ce911878647dcb20bdb8fe39ad52c92"
+    "sha256": "e4d98de82edd88a74fc729ccc87582acb08698af97a3d192c05f4b7c51d9d9b6"
   },
   {
     "path": "SPRACHE1/NEUGEB2.WAV",
@@ -9768,7 +9767,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB2.WAV",
-    "sha256": "d14a54d6e72ffba6d1e79e5dba7bc3a227dc0ed925be97a54dbcab68ebf0c1f5"
+    "sha256": "20c0bdac6b11837158f7f17423e442842bd05c1ae4024fb2ae35353b3c9bb242"
   },
   {
     "path": "SPRACHE1/NEUGEB3.WAV",
@@ -9778,7 +9777,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB3.WAV",
-    "sha256": "5be76f87db208fa2a76908ee314488348caec830ec4dbfb93d109f5a55ac3395"
+    "sha256": "9c7e749109d27e951d5c6189b047b14de54966e628c5678ac752f1c99f591ec9"
   },
   {
     "path": "SPRACHE1/NEUGEB4.WAV",
@@ -9788,7 +9787,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB4.WAV",
-    "sha256": "3245a94688ea57b2f18e516ebad39f06f724d1d9d4a3f87eba71af4ae1751a5b"
+    "sha256": "76eec456c4175dac1310ae16a8e2dd9bd7a87699ea4d252bb4bce2375f52c66f"
   },
   {
     "path": "SPRACHE1/NEUGEB5.WAV",
@@ -9798,7 +9797,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB5.WAV",
-    "sha256": "c0fcc56a7c0ff9fdc50869e511265cec4a2243dff7c2f837dc7aa87f19436874"
+    "sha256": "5970a6f5e91f7f850415b8d11ddd363c3fa963447e9987d0098deb2c825c87de"
   },
   {
     "path": "SPRACHE1/NEUGEB6.WAV",
@@ -9808,7 +9807,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB6.WAV",
-    "sha256": "317c2c69800c094dde543bc21110f4f7a133b1fd362accd1e5b323bc8235c481"
+    "sha256": "9de1643a86659003f8443da5f852e971b447d8748dcfb73dad875e284635fb06"
   },
   {
     "path": "SPRACHE1/NEUGEB7.WAV",
@@ -9838,7 +9837,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE1/NEUGEB9.WAV",
-    "sha256": "25495227d1e7789d7fc356615ce83f912a0f719239459d2d6060cc6e74334ce4"
+    "sha256": "d7acd17385d06715dd4978619eed1649d01d66df60e71a0aa60dea3b32d65e3a"
   },
   {
     "path": "SPRACHE1/SAgeldwe.wav",
@@ -10098,7 +10097,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/oster.flac",
     "file": "english-overlay/SPRACHE1/oster.wav",
-    "sha256": "552db03e5b5966c9860fca09194ae5f576efc7be3b3abeb7d2aa4dd2a0f8e912"
+    "sha256": "59fef1bd326ebc683e29ca14aec44423ac7c552ba4a6fc17886c3649a8bc0b5c"
   },
   {
     "path": "SPRACHE1/ostern.wav",
@@ -10108,7 +10107,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/ostern.flac",
     "file": "english-overlay/SPRACHE1/ostern.wav",
-    "sha256": "6f1f1a9093ce87a3583e61630f064d0a360ac8a5c8f3ad9c3401545b8302caef"
+    "sha256": "f650c99839498709fd7f198c419573f91681e485d4a87309376aa7b2003614be"
   },
   {
     "path": "SPRACHE1/osterv.wav",
@@ -10118,7 +10117,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/osterv.flac",
     "file": "english-overlay/SPRACHE1/osterv.wav",
-    "sha256": "176d9a58d5e640082dfc158ccc0a3f29f02390e03e9d18efe2f3a2350dd30798"
+    "sha256": "83d0b3886fd5b41a1e9b03832439dffc4751865d40796db85caf5e6af826cdd7"
   },
   {
     "path": "SPRACHE1/piraniSZ.wav",
@@ -10768,7 +10767,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB10.WAV",
-    "sha256": "c1e9289b9f9b3eb8e54358532d982fd62a70caae8146dc8c981ad3d582e82b07"
+    "sha256": "d9808f26c36fcaaec5c6f2ed93be9b83f8d419e5b422668f8e175662d60bf303"
   },
   {
     "path": "SPRACHE2/NEUGEB11.WAV",
@@ -10778,7 +10777,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB11.WAV",
-    "sha256": "b6a6a950b674183b15ed9fba4eca4abfb8a4b5bb0dde4f76196d977d0f6f4143"
+    "sha256": "4025dec7ae7fa2e8d597e210ed9710d06a6e298b558a718c3597dede336eeb6c"
   },
   {
     "path": "SPRACHE2/NEUGEB12.WAV",
@@ -10798,7 +10797,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB13.WAV",
-    "sha256": "561635472455e5fdcd226deb8fb258aded2ee38ecc3bdbfb7fc2d95c4cd9a5e4"
+    "sha256": "0d1e3e7d300e6c303ffe5b52e4ea6c8036e5626870b0bf802128f5a1ae471850"
   },
   {
     "path": "SPRACHE2/NEUGEB14.WAV",
@@ -10808,7 +10807,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB14.WAV",
-    "sha256": "da7f1e0dac6287e6542139f6e45180cb4fa6425227309b7e6f03342c0bfdb05b"
+    "sha256": "4d7f6d97a234c58c46a215a15b415f918fa91e9b5a4b0bcdb260d0d380edc6ce"
   },
   {
     "path": "SPRACHE2/NEUGEB15.WAV",
@@ -10818,7 +10817,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB15.WAV",
-    "sha256": "8654d1952e546f6f6b90528fc7fe8ebc344d1841aca97536c1dbfb7fc42f1628"
+    "sha256": "2c50e9643b1b89516757fa495b5ade00d5dc2f0ed127a934fe062a7a4492d705"
   },
   {
     "path": "SPRACHE2/NEUGEB16.WAV",
@@ -10828,7 +10827,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB16.WAV",
-    "sha256": "0e79fc51bad71a15d63f0bc8d3e25cfd2144db9c02662dcc8665381ca584c9a0"
+    "sha256": "87bdff0cdb2cd37015a74a43753fd7cdf1fb6ca162d34ee0020dad0d72ec0b42"
   },
   {
     "path": "SPRACHE2/NEUGEB17.WAV",
@@ -10838,7 +10837,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB17.WAV",
-    "sha256": "699af2569a23833b3e7e92239896a0eb1c9db1bc28f392994ce1cc477936fc5e"
+    "sha256": "9a360fc9530ff9539f4d95887ed944ab6a44116494a642416755e4b3945daa6c"
   },
   {
     "path": "SPRACHE2/NEUGEB18.WAV",
@@ -10848,7 +10847,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB18.WAV",
-    "sha256": "6e7a5619b222c6e4771dd624275284cf3f512259e0b376159fd8e73583adaf5b"
+    "sha256": "4a18860d4db151d4153806993dddfe8454e508bb65f560bfbe329166dd74eb79"
   },
   {
     "path": "SPRACHE2/NEUGEB2.WAV",
@@ -10858,7 +10857,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB2.WAV",
-    "sha256": "2bc747bcfaa70ecbfccc28bb0dc6b9e70359d7658e2628038d73dd3ec9bbc1d2"
+    "sha256": "0123a547d0c28858b91f2a1b1737c824e069b217df3d2ab9ad6dd1070a89fe93"
   },
   {
     "path": "SPRACHE2/NEUGEB3.WAV",
@@ -10868,7 +10867,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB3.WAV",
-    "sha256": "b99ae55dd45971ac9da6fa6468f5c0a1ccfaf69e25980b6834303b62d4eb5c88"
+    "sha256": "3229f07675fd67f6829a8e7b5cc1823f5135fd58eb9c7e184486deaf488580a3"
   },
   {
     "path": "SPRACHE2/NEUGEB4.WAV",
@@ -10878,7 +10877,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB4.WAV",
-    "sha256": "84bd6d8fe23a70029f3b06f45decbeff408c2d90e5c3ac532fe47b3be556f098"
+    "sha256": "385f6285b4bbf27d1ed51ae375ef3e0b6f1e8d3436d56b7a0d58d8104efe9715"
   },
   {
     "path": "SPRACHE2/NEUGEB5.WAV",
@@ -10888,7 +10887,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB5.WAV",
-    "sha256": "45651307e52bc33bd9a0b90266e741632b46c7c349f22ac88bf0a897347c7b60"
+    "sha256": "5e64fa838255de8673775f5dca30ce93dfb16ca51820a789226ad0838ae8bc89"
   },
   {
     "path": "SPRACHE2/NEUGEB6.WAV",
@@ -10898,7 +10897,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB6.WAV",
-    "sha256": "6a89abc980095ed0acfcb46e3c4cfeb39dbd4b78f58e693670dc5cad6f2486da"
+    "sha256": "3c0053a85e14d702e245c8ada94f07fe934f9265512d9920175cedf819a49bcf"
   },
   {
     "path": "SPRACHE2/NEUGEB7.WAV",
@@ -10928,7 +10927,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE2/NEUGEB9.WAV",
-    "sha256": "56bafb6ca9c849d06f18d845fc9b078e0cbc85f8c767d36550a86c573fb12699"
+    "sha256": "73dd3567f2b24127a78efd98bc720800f00946c862ef15cf9f65b0a3727ee79f"
   },
   {
     "path": "SPRACHE2/OELPEST.WAV",
@@ -10958,7 +10957,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OSTER.flac",
     "file": "english-overlay/SPRACHE2/OSTER.WAV",
-    "sha256": "98717680209ac3f90e4ebf8480ddfaa64b41cde5de348856d00abed82fa65754"
+    "sha256": "fa43ed52b57abe0aba963956afa1644bb52626ee6e2e678a072db9a7f1ab6cfb"
   },
   {
     "path": "SPRACHE2/OSTERN.WAV",
@@ -10968,7 +10967,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OSTERN.flac",
     "file": "english-overlay/SPRACHE2/OSTERN.WAV",
-    "sha256": "f46b065943d4d022a97d7f1c3e02a530507bb03b3cd20db962a96b9c665b1eef"
+    "sha256": "18da0a34d2edc93e4b996585431209cb169d166dd0e31f3695714ab80998f49f"
   },
   {
     "path": "SPRACHE2/OSTERV.WAV",
@@ -10978,7 +10977,7 @@
     "edition": "English",
     "source": "speech/SPRACHE2/OSTERV.flac",
     "file": "english-overlay/SPRACHE2/OSTERV.WAV",
-    "sha256": "922f48e986a12a1010a560a9fa87b1fc5c9577100aedc7b458d1c93a566df696"
+    "sha256": "a62f65f01b7adfc1fc05ebbd1006c059ff52da95844581fe2034a936025f021e"
   },
   {
     "path": "SPRACHE2/PIRANISZ.WAV",
@@ -11678,7 +11677,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB10.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB10.WAV",
-    "sha256": "d657a32f46d1838eaf2bcd3012f8266191bc672a783743314091cc058dac2a32"
+    "sha256": "4032a8b884f65034ad2cb5ec0226ecaf8bb2fecb030058050f6006a085433c36"
   },
   {
     "path": "SPRACHE3/NEUGEB11.WAV",
@@ -11688,7 +11687,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB11.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB11.WAV",
-    "sha256": "c6127a0c0da4f14e9d22b77e14060771885653b0504e7412cea31b2022854d9e"
+    "sha256": "466b6ead4cf7fd731a4baebb25c49ab17573317f3ff26e02ae389ed77d339c41"
   },
   {
     "path": "SPRACHE3/NEUGEB12.WAV",
@@ -11708,7 +11707,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB13.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB13.WAV",
-    "sha256": "25d5b18010c23e4f92507d71da46bf124db25c702cb4f12900a5976c5b831616"
+    "sha256": "f45baa5e9941562dfcd3ef1b1384d3754ac53fa2e892b7589bd58e98f13ecb87"
   },
   {
     "path": "SPRACHE3/NEUGEB14.WAV",
@@ -11718,7 +11717,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB14.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB14.WAV",
-    "sha256": "6d2b52d82966779d416baf64fb5f867246eaad4a2a8b3fb0827e1fa22bb553df"
+    "sha256": "bbdfa1227ace7bbab894754cdae4ffd59bf76567332642557719ad955ac7e9a6"
   },
   {
     "path": "SPRACHE3/NEUGEB15.WAV",
@@ -11728,7 +11727,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB15.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB15.WAV",
-    "sha256": "66d1e0b4a568a73b7d1369bfec02deaec05f7d3ac3a41210535ec4877fc696b2"
+    "sha256": "34b2e4ba99ee1a6430108017ce937e2499e7ed4fdf4b193989a53c1368a404f7"
   },
   {
     "path": "SPRACHE3/NEUGEB16.WAV",
@@ -11738,7 +11737,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB16.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB16.WAV",
-    "sha256": "3d03ec1f1f8e8862d2a0c74c41dfc0abd927140249c83589194308f3709b9fa6"
+    "sha256": "799f44dbb1a313c33066d19444e77c30324ebbae54ac03c9f6841d8859e6f668"
   },
   {
     "path": "SPRACHE3/NEUGEB17.WAV",
@@ -11748,7 +11747,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB17.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB17.WAV",
-    "sha256": "cdfc291ae76af739ea3a9abc4207b1f07b9b394424fd4e2e693f969f0c3446a8"
+    "sha256": "855b9af103704052bde1d2a4a5f989bbd90937540aa7da973834cfad1b0916d0"
   },
   {
     "path": "SPRACHE3/NEUGEB18.WAV",
@@ -11758,7 +11757,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB18.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB18.WAV",
-    "sha256": "a9d997d4de1b67b4fbfa2881c3af4db4ffb89d60c91669f360acee7f1ba1e2dc"
+    "sha256": "630bc37fc6e87879a35f0b2e5b2bffdcbbebca74b03ea2231b66897fbba0eaee"
   },
   {
     "path": "SPRACHE3/NEUGEB2.WAV",
@@ -11768,7 +11767,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB2.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB2.WAV",
-    "sha256": "278a584ad87087b434ecab5fa8912fc5dbbba60ce29ba7832bffcc7dab820db9"
+    "sha256": "c0feb68c517686002b862f8c0acef2798701fb3dc36495769ed36fba0c404f45"
   },
   {
     "path": "SPRACHE3/NEUGEB3.WAV",
@@ -11778,7 +11777,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB3.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB3.WAV",
-    "sha256": "b3e87b9f24602f9854ea72168bba7689f5277bb717ed8aac53c16da2323d1d12"
+    "sha256": "902da297151b6f64c7f74170b25f87dbc775616e08955b1302ef6920ec5ef0f4"
   },
   {
     "path": "SPRACHE3/NEUGEB4.WAV",
@@ -11788,7 +11787,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB4.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB4.WAV",
-    "sha256": "0833e4bcc4d3b13b60f512ae39c061a41d5efb202849f7bdd56df06aecc63085"
+    "sha256": "aefa6145b72b576ee315b2f749fbd0797f2d52c621a732f74bd62510c4448f6b"
   },
   {
     "path": "SPRACHE3/NEUGEB5.WAV",
@@ -11798,7 +11797,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB5.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB5.WAV",
-    "sha256": "2fc97505fde38b226c045ed2e4f70da4d7e358d314b1783fc53b9ea2670b78f4"
+    "sha256": "24bd55472b6e2a1704fe691b335055d432c7a13a99d73c966a112375a02fd70c"
   },
   {
     "path": "SPRACHE3/NEUGEB6.WAV",
@@ -11808,7 +11807,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB6.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB6.WAV",
-    "sha256": "0f8d5f339bbea76294fa2a6fa0a7f89b6ab98cb0fb4ee1de94ce6e738022a46b"
+    "sha256": "b42a0fbd7e15c44ee40400d2bee4075a3b866f2181ae1c184cc673d86ae10887"
   },
   {
     "path": "SPRACHE3/NEUGEB7.WAV",
@@ -11838,7 +11837,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE3/NEUGEB9.WAV",
-    "sha256": "3642cb4ed77d851195df35191314b8ff2897070f7aaa306e8edc06bb1b50ff89"
+    "sha256": "36e12f09c1038a0c5f4454fdec50c9e082ebe2226afb32055e6f954ea110890b"
   },
   {
     "path": "SPRACHE3/OELPEST.WAV",
@@ -11868,7 +11867,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OSTER.flac",
     "file": "english-overlay/SPRACHE3/OSTER.WAV",
-    "sha256": "afc3a3cd7889bf1d720010288c42730c12a374f51cc4327d98d30a02143f8ffc"
+    "sha256": "f8ee7f90323534bdcacf043b0e4b984660433c0b35d76cd6c9686b1b992bbe60"
   },
   {
     "path": "SPRACHE3/OSTERN.WAV",
@@ -11878,7 +11877,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OSTERN.flac",
     "file": "english-overlay/SPRACHE3/OSTERN.WAV",
-    "sha256": "2f5da2643dcd4783341ec285dc54f27b0d661912fdddf4dcdcd40b4c2c6a8987"
+    "sha256": "4b15b4452000a0a1f220fa654a4356618714c23c12ee1a1af9ac6f8896d927d4"
   },
   {
     "path": "SPRACHE3/OSTERV.WAV",
@@ -11888,7 +11887,7 @@
     "edition": "English",
     "source": "speech/SPRACHE3/OSTERV.flac",
     "file": "english-overlay/SPRACHE3/OSTERV.WAV",
-    "sha256": "efae17c2448f68316ab7451335d9e1f5c78e748a45e81b0385d7c582d208db38"
+    "sha256": "22114ebd6c633c92bc4f7de15a9831661c6571b061f4202969d032edac32623e"
   },
   {
     "path": "SPRACHE3/PIRANISZ.WAV",
@@ -12339,7 +12338,7 @@
     "preview": "browser/previews/en/SZENARIO/GELD.png",
     "design": "terrain/en/SZENARIO/GELD.json",
     "file": "english-overlay/SZENARIO/GELD.HIS",
-    "sha256": "220b8e419431677c3bee7a231ee120417499799cd1c993c0a531a675596d33ac"
+    "sha256": "cfb535c21f6bac6fa2b2e3577360449d8b28baff76ff39f08ab14a001d1cc9b3"
   },
   {
     "path": "SZENARIO/KOENIG.HIS",
@@ -12350,7 +12349,7 @@
     "preview": "browser/previews/en/SZENARIO/KOENIG.png",
     "design": "terrain/en/SZENARIO/KOENIG.json",
     "file": "english-overlay/SZENARIO/KOENIG.HIS",
-    "sha256": "46943e929fbe59700b8661bfa8092a1875ea53909f5a39ec356f18710d9c3d47"
+    "sha256": "b0272850dcbf32796b7f0db267395937d52721c030f4ca97fcad88779e58a420"
   },
   {
     "path": "SZENARIO/LUXUS.HIS",
@@ -12361,7 +12360,7 @@
     "preview": "browser/previews/en/SZENARIO/LUXUS.png",
     "design": "terrain/en/SZENARIO/LUXUS.json",
     "file": "english-overlay/SZENARIO/LUXUS.HIS",
-    "sha256": "938ebc78fa805b5c7ee4669fa8df455311011524adefc45b27b8146df45f2050"
+    "sha256": "241e370d1d2cca5b3ff9df8147b081d0a936b91aa6b95b0a9a68cb95ce8601d5"
   },
   {
     "path": "SZENARIO/OEKO.HIS",
@@ -12372,7 +12371,7 @@
     "preview": "browser/previews/en/SZENARIO/OEKO.png",
     "design": "terrain/en/SZENARIO/OEKO.json",
     "file": "english-overlay/SZENARIO/OEKO.HIS",
-    "sha256": "b13533c5dd30ab5ccace9d7b657d8d06fd94a5562deb55bf32d4cc04582695af"
+    "sha256": "55f137bb4b3586b65202a1e744f8366a43fdc256b2357829800fc043650299c9"
   },
   {
     "path": "SZENARIO/SURFER.HIS",
@@ -12383,7 +12382,7 @@
     "preview": "browser/previews/en/SZENARIO/SURFER.png",
     "design": "terrain/en/SZENARIO/SURFER.json",
     "file": "english-overlay/SZENARIO/SURFER.HIS",
-    "sha256": "585b337fade427d4e9181a1dd85b67adfd92b3341476f6d536fccdc620f9fb2b"
+    "sha256": "1ac2afc256aa446f9b6f585fc02f56b2008cb63a56e91f9a2ff25887b97f49ac"
   },
   {
     "path": "SZENARIO/URLAUBER.HIS",
@@ -12394,103 +12393,103 @@
     "preview": "browser/previews/en/SZENARIO/URLAUBER.png",
     "design": "terrain/en/SZENARIO/URLAUBER.json",
     "file": "english-overlay/SZENARIO/URLAUBER.HIS",
-    "sha256": "47fb2be1702df011ddd0a9855cadcf727e6cfb1a5427a018ee7089393a0ae9cb"
+    "sha256": "9a53e1b13758200eb954f34f7ed0dcde6e9693fbf2f6dc8f5db6b49b3b8ec3cb"
   },
   {
     "path": "TEXTE/AUKTION.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/AUKTION.TXT",
-    "sha256": "5765768bcc1b3ea8f3ade686396e716106f6ac1442633893794a1ca354a12e38"
+    "sha256": "6d14df7c570acdfdffff737fad108ea87a10acc0f33f7776fd8cfbe909cf050b"
   },
   {
     "path": "TEXTE/AUSWAHL.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/AUSWAHL.TXT",
-    "sha256": "f01661e0b5ef9f701f0123cd175d121fe1334b2e9eeaadefd03b78a6a4737a84"
+    "sha256": "73f226026682d358801b79ac3dd9b2cd2400a73a9671a9b58675813a04f80f95"
   },
   {
     "path": "TEXTE/BAUMENU.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/BAUMENU.TXT",
-    "sha256": "ef271c06f3cad4cd050a3c5af516c6fbfa87e37c294facaa52fcd5be83c965e6"
+    "sha256": "cc04b5fdba22d9dfdb5b3a9341d9a742dfc62c9dd7d71078521aba3bb6e0e6b4"
   },
   {
     "path": "TEXTE/FEHLER.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/FEHLER.TXT",
-    "sha256": "38569f06424e3b7f7a82c0af0b5c812846802db5c139907044e596120613bf78"
+    "sha256": "fb2441d4a9ff744b204589898a76f094569d414d0f499dc2359e5154ab3559c8"
   },
   {
     "path": "TEXTE/GELDMENU.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/GELDMENU.TXT",
-    "sha256": "016309752e5796a591af22eca5e3babd18ff40fadf21592b70cb66ca45371357"
+    "sha256": "0493b66ee808ef6aef78a4bab6754c3154c89633e6e8ea04779c6c6637e55c1f"
   },
   {
     "path": "TEXTE/HAUPTSCH.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUPTSCH.TXT",
-    "sha256": "3bcf2edff525af11493d6f376d2b5aea6a991e99fd8312918f0264119d0fbfe9"
+    "sha256": "3302daa6eaf72a2696894d1463d5e24dd458e6c6dd78d40ec7fe75e79e10aafd"
   },
   {
     "path": "TEXTE/HAUSNAME.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/HAUSNAME.TXT",
-    "sha256": "86c2e7e6c307cffd739d959a7123064552b726e14811de47dd708768aa1f7c7b"
+    "sha256": "64eff4a70d0fe98acea94fa340ad7081bb38746bf4046dc3ec362d34ca149801"
   },
   {
     "path": "TEXTE/HIGHSCOR.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/HIGHSCOR.TXT",
-    "sha256": "a21c5f7245ff12956e37a205104fbe2a7e68f7290d99419f936f3b1dd5bdff94"
+    "sha256": "8b65db1264c3d6a27c0cae69e8dae685304700687ba0ec8e31a4271fe0a35d3b"
   },
   {
     "path": "TEXTE/INFOBOX.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/INFOBOX.TXT",
-    "sha256": "5cc2afba75926e4dc950694389050e1d86296f926eeae2ed08745ecfec42b79d"
+    "sha256": "3d05e4218faca8da716bb1d9973da6e7362ad4ee24a9edcb2316bc3d54e59ac5"
   },
   {
     "path": "TEXTE/MODATYP.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/MODATYP.TXT",
-    "sha256": "1eabdc0296d8f6a13bb903ee5015d1e49712ea2edc99df7ca8e3d800322622f1"
+    "sha256": "0268390a154a857034c229f277af1b6454546552f72608360421f1955b2c2160"
   },
   {
     "path": "TEXTE/MONATE.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/MONATE.TXT",
     "sha256": "6162fdda37c882fcb322aed92c897594ae441b6f568686c580224f9a9a25a78f"
@@ -12499,109 +12498,109 @@
     "path": "TEXTE/NACHRICH.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/NACHRICH.TXT",
-    "sha256": "b55588e46c7c0dddef86dcbb3e4127f4bbda7bf3d1cd29620462aeb4f0ce37c9"
+    "sha256": "aad3f54e257a4d13eb761fa8a4e1d7f58d2333218bfa268e589bfb6d7cc146dd"
   },
   {
     "path": "TEXTE/NAMEN.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/NAMEN.TXT",
-    "sha256": "672bf8af126d39d14762a76fffcfa7b2003b3a94fb99dab5e53021bfbff0e34e"
+    "sha256": "dcd0809e1ab3f2a70b27fe1f7c84528a32ea78776b17007fcc0591641ca97886"
   },
   {
     "path": "TEXTE/OPTIONEN.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/OPTIONEN.TXT",
-    "sha256": "31773d1d944aea14cdf1142b8cb38cd96bc3792320aa3507059e7b4bc111ed7e"
+    "sha256": "98d4e2c8ed66012933216c65a3fb897cbf5df053d728e1c7f654f57e564fc7ec"
   },
   {
     "path": "TEXTE/SABOTAGE.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/SABOTAGE.TXT",
-    "sha256": "c0c98c2534a71b55a49e75b658aabe85d50a710b75be4646f4e11e1139d85c25"
+    "sha256": "a273a6d62ea91e8afd91abba9989c201c4d8c56003c42ff4971da6b528be5770"
   },
   {
     "path": "TEXTE/SABOTEXT.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/SABOTEXT.TXT",
-    "sha256": "2b29fa5be0c39c396b8a21e810fd9283d9d11f002a7a09bee86b58746fc9a611"
+    "sha256": "577aeb5e79b49d9cb2fb1b0b83d7cca5763ef1cba36c963183f43137d8e6746b"
   },
   {
     "path": "TEXTE/SCHLUSS.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/SCHLUSS.TXT",
-    "sha256": "be3e793fc0ef58b9780d72ff35606fcb42b87e9b46cdecff514b297ac9f96a34"
+    "sha256": "e3f0075da00ae79c38bec742d1033705a8e68fc4caffd3ba748be074644e8e24"
   },
   {
     "path": "TEXTE/SONSTIGE.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/SONSTIGE.TXT",
-    "sha256": "29c09c7c0033e278fe584f37a5b9829e6a03a3454c44a625991dcb491f8b3b25"
+    "sha256": "0f88de61f6b4272edc404e4347008cd20e4ce4328ed06967ab3f02359ad713c1"
   },
   {
     "path": "TEXTE/START.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/START.TXT",
-    "sha256": "f66fd380b4131a516f5131e29ae0a6037181baeeec52a83f307e990c918380ab"
+    "sha256": "bcdb359d279fb07140f009f87ef4e35051c1e2569b4831e6ee51c17545bc4e16"
   },
   {
     "path": "TEXTE/SZENARIO.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/SZENARIO.TXT",
-    "sha256": "ef0a73c7ee7ef21c2ac8c6c7294ac8f7dbcec0bea2322e096db1f376ff4b35da"
+    "sha256": "7dd83532aeb094413c73dbaf871d6e465dd4c32090d6f58404234ca23bf0dcf3"
   },
   {
     "path": "TEXTE/UEBERMAP.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/UEBERMAP.TXT",
-    "sha256": "fc0389c3d1ab9fa1bcf11c1f9493cf2abdc8fe9c722c4c20507fa34006f789cb"
+    "sha256": "a08e2054e0a5d8648a0706748f96bf8b8f91e796eec678aedc16dffeb029e637"
   },
   {
     "path": "TEXTE/UMENU.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/UMENU.TXT",
-    "sha256": "22033c0f43bfcfb38c2ff014ad378ebf9c17b9d8dca90677e40d01601597dfd9"
+    "sha256": "bae660c00a1a1afe686b827de161a1118a2a312738a0e1a203aa781014664ce3"
   },
   {
     "path": "TEXTE/WASNUN.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/TEXTE/WASNUN.TXT",
-    "sha256": "ef19b65e7a276c247e3639546d986e839bdeb4aebb370a229920072a214b0962"
+    "sha256": "bdbca6aea98451cf66092046807f71b2f7126cb131387a61bbd2f515c897f24f"
   },
   {
     "path": "UPGRADE/BBonly.his",
@@ -12612,7 +12611,7 @@
     "preview": "browser/previews/en/UPGRADE/BBonly.png",
     "design": "terrain/en/UPGRADE/BBonly.json",
     "file": "english-overlay/UPGRADE/BBonly.his",
-    "sha256": "bb0b3ccc8a5738f052c5c0a07c254cf36620416f5ad062ff2fd50355d420d0b6"
+    "sha256": "da67a519ff54970e6ca10bed1e7d5f1ff5f9d157efdeabe90c379984fc887586"
   },
   {
     "path": "UPGRADE/Camper.his",
@@ -12623,7 +12622,7 @@
     "preview": "browser/previews/en/UPGRADE/Camper.png",
     "design": "terrain/en/UPGRADE/Camper.json",
     "file": "english-overlay/UPGRADE/Camper.his",
-    "sha256": "909f57112612280b5bade546b93aab0d424396d8444a2ce9ca9d7582dc4fcbd9"
+    "sha256": "e6daba79d28abe41c5e7b5f4da0f0b8820a56ccca409879c7978eb7b303e1fa7"
   },
   {
     "path": "UPGRADE/Challeng.his",
@@ -12634,7 +12633,7 @@
     "preview": "browser/previews/en/UPGRADE/Challeng.png",
     "design": "terrain/en/UPGRADE/Challeng.json",
     "file": "english-overlay/UPGRADE/Challeng.his",
-    "sha256": "cbc77ebefed2d360d90a2a3bf44667632ce07f35fb82d866451e4a0c00efe240"
+    "sha256": "2d8c5e9b9a9e4019820d4bc23e618548c8de0d71adeaa70403cd67360a16d685"
   },
   {
     "path": "UPGRADE/Hurryup.his",
@@ -12645,7 +12644,7 @@
     "preview": "browser/previews/en/UPGRADE/Hurryup.png",
     "design": "terrain/en/UPGRADE/Hurryup.json",
     "file": "english-overlay/UPGRADE/Hurryup.his",
-    "sha256": "ad2d472d4798499804bd65b2cd8141840ab5809f5d5a3afce0fde2896926e51f"
+    "sha256": "f0db3a5fa751908ab04cb29a2af253a72cfce3a190e1fff795164547bf828e84"
   },
   {
     "path": "UPGRADE/PRWunder.his",
@@ -12656,7 +12655,7 @@
     "preview": "browser/previews/en/UPGRADE/PRWunder.png",
     "design": "terrain/en/UPGRADE/PRWunder.json",
     "file": "english-overlay/UPGRADE/PRWunder.his",
-    "sha256": "a2b74d38ee08315c40f2540b55400615a4cdf29fae1f8e0d90920779bcf00381"
+    "sha256": "ed576f973b4c03e25a0b97c1f6e01978c33c26123b6b5a9178779d1f78cba031"
   },
   {
     "path": "UPGRADE/Weltwund.his",
@@ -12667,7 +12666,7 @@
     "preview": "browser/previews/en/UPGRADE/Weltwund.png",
     "design": "terrain/en/UPGRADE/Weltwund.json",
     "file": "english-overlay/UPGRADE/Weltwund.his",
-    "sha256": "109f4057c9ef8e860979bc827d906fe88a61b49e897fde16929ac7ced5abc540"
+    "sha256": "d0f673a44e44c96e6a04c039b8351fe6cdb43e1b49ff723821500b9812e23ac0"
   },
   {
     "path": "UPGRADE/credits.bmp",
@@ -12691,70 +12690,70 @@
     "truecolor": "hd/UPGRADE/datwin1d.png",
     "preview": "browser/previews/en/UPGRADE/datwin1d.png",
     "file": "english-overlay/UPGRADE/datwin1d.bmp",
-    "sha256": "c8dc47cced949f93434b903acdf4902ef61e0ecf7a3493579e89eb8f6215603b"
+    "sha256": "fe438fb82be51733bef3bd6fac4969e133a326e5fe46d1c1801a15898fb9f55c"
   },
   {
     "path": "UPGRADE/ereign10.dat",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/ereign10.dat",
-    "sha256": "ff5353f86126c8217094ca4816d36ba40044d0f2cedd50567c602e84ee4341dc"
+    "sha256": "eb61c7b7efce2d86b91427b1b68710110a0ccf9364f8975b389b8f48dc85a8ff"
   },
   {
     "path": "UPGRADE/ereign11.dat",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/ereign11.dat",
-    "sha256": "a73d52e339be3181c9ccd0086c2a40f57b99b35ce1010f87333cb3fa83268817"
+    "sha256": "fe23b4a67d53f2a443b2c30710ead503d788433af3b99aee22d67530c7d50c39"
   },
   {
     "path": "UPGRADE/ereign12.dat",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/ereign12.dat",
-    "sha256": "0ddf3586b8636bf5cda710ef91c6b7c40b67e1762455196dead63aaea6f6cd58"
+    "sha256": "84ed46698aaad87c4c7994b8b3bffb20e42037fef84850978da349177ab13bd3"
   },
   {
     "path": "UPGRADE/ereign7.dat",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/ereign7.dat",
-    "sha256": "0cc7ec0770ef50d28d0e4fafa42bcecdf6d7e5ad0f9005395f9bbf2a53db545d"
+    "sha256": "fbea8da4c10acebfcc1392c30b44d5264bc042e54f61517e4f604b0936ed92de"
   },
   {
     "path": "UPGRADE/ereign8.dat",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/ereign8.dat",
-    "sha256": "048bb2c1c74404c51f17c81fb8e67af082fd3e1c810aad44e6a45ba53e986c14"
+    "sha256": "1654f2652c0c665d4ea6bd09ab98298646ed47d0314cdfa5a6c87f4b9f007176"
   },
   {
     "path": "UPGRADE/ereign9.dat",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/ereign9.dat",
-    "sha256": "3bfca62c1458fe12e20cfe457cd434515d3447aaba5bcd18e0180daa5c26a1f8"
+    "sha256": "d378e4a22991848bf2cf8b3b29a448f119a86ed8bd33315dcf3f4821cc3085a6"
   },
   {
     "path": "UPGRADE/hausprei.dat",
     "kind": "dat",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/hausprei.dat",
-    "sha256": "6be9f0f99e1d488cddd8e69342c35e2f1d49e393fce6695853cb05598fa07d7b"
+    "sha256": "33c2e8685b5f4cd9b68c763709179447e10b30b149c41275c50dee7c7ea43fe5"
   },
   {
     "path": "UPGRADE/highsco2.bmp",
@@ -12767,7 +12766,7 @@
     "truecolor": "hd/UPGRADE/highsco2.png",
     "preview": "browser/previews/en/UPGRADE/highsco2.png",
     "file": "english-overlay/UPGRADE/highsco2.bmp",
-    "sha256": "3ec98f1fca865eeb6ad031c3ddb340b1c5f8543373d1c47b96cf9481ad86fce1"
+    "sha256": "13dcc0509908b34f1ed5e5040c5ca7d9c1c6496862287bbdd91cf0eecedd0f03"
   },
   {
     "path": "UPGRADE/highsco2.wav",
@@ -12782,28 +12781,28 @@
     "path": "UPGRADE/highsco2.txt",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/highsco2.txt",
-    "sha256": "137e299cb0a44d33162b4fb2df5872b0219aba6a6d087659fffe249159767d79"
+    "sha256": "40868c0fc0000ae6fcfe7abd47f406abdf6dd6c5ff31142596a470ce54c5bfe5"
   },
   {
     "path": "UPGRADE/schluss.txt",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/schluss.txt",
-    "sha256": "be3e793fc0ef58b9780d72ff35606fcb42b87e9b46cdecff514b297ac9f96a34"
+    "sha256": "e3f0075da00ae79c38bec742d1033705a8e68fc4caffd3ba748be074644e8e24"
   },
   {
     "path": "UPGRADE/sonstige.txt",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/sonstige.txt",
-    "sha256": "29c09c7c0033e278fe584f37a5b9829e6a03a3454c44a625991dcb491f8b3b25"
+    "sha256": "0f88de61f6b4272edc404e4347008cd20e4ce4328ed06967ab3f02359ad713c1"
   },
   {
     "path": "UPGRADE/startsz1.bmp",
@@ -12811,12 +12810,12 @@
     "status": "draft",
     "method": "Coastal start window and scenario selector with native text clearance",
     "edition": "English",
-    "source": "art/start-scenarios.webp",
+    "source": "art/start-challenges.webp",
     "detailSource": "art/resort-bay.webp",
     "truecolor": "hd/UPGRADE/startsz1.png",
     "preview": "browser/previews/en/UPGRADE/startsz1.png",
     "file": "english-overlay/UPGRADE/startsz1.bmp",
-    "sha256": "61fdcffd7cfa64d002fb15e0731bc8895457547404e282821c154794aa812c2b"
+    "sha256": "5dd8fd0aee620e3604c0062c80bba1bcd670f8e4be90fca1278dc53e43ebb726"
   },
   {
     "path": "UPGRADE/strakn2.bmp",
@@ -12844,10 +12843,10 @@
     "path": "UPGRADE/szenario.txt",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/UPGRADE/szenario.txt",
-    "sha256": "ef0a73c7ee7ef21c2ac8c6c7294ac8f7dbcec0bea2322e096db1f376ff4b35da"
+    "sha256": "7dd83532aeb094413c73dbaf871d6e465dd4c32090d6f58404234ca23bf0dcf3"
   },
   {
     "path": "FILMHI/Sunflow.avi",
@@ -13009,7 +13008,7 @@
     "path": "README.TXT",
     "kind": "txt",
     "status": "draft",
-    "method": "New text or table values",
+    "method": "Original names, messages and rules with our own bulletins, track names and layouts",
     "edition": "English",
     "file": "english-overlay/README.TXT",
     "sha256": "5d43410550870aca77533346b52a02e53c433329f1fc6e4efc67b7aa0d838750"
@@ -13022,7 +13021,7 @@
     "edition": "English",
     "source": "speech/SPRACHE1/NEUGEB9.flac",
     "file": "english-overlay/SPRACHE1/beugeb9.wav",
-    "sha256": "25495227d1e7789d7fc356615ce83f912a0f719239459d2d6060cc6e74334ce4"
+    "sha256": "d7acd17385d06715dd4978619eed1649d01d66df60e71a0aa60dea3b32d65e3a"
   },
   {
     "path": "SPRACHE1/strum.wav",

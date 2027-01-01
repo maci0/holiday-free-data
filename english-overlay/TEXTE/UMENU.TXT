@@ -1,11 +1,11 @@
-Business directory
+Buildings Overview
 Name
-Booked
-Condition
+Occupation
+Quality
 Profit
-Sort
-Rate
-£
-Show
-Repair
-Locate
+£/M
+Rent
+£/W
+Price
+Renovate
+Jump to

@@ -1,81 +1,81 @@
-Daten zum Betrieb
+ZeilenTexte : array[TIBZeilen,TIBTextart] of string =
 
 
 
 
+Baustelle
 
+Besitzer:
 
-Besitz
+Einnahmen:
+DM/M
+Kosten:
+DM/M
+Belegung:
+Url.
+Auslastung:
 
-Wert
+Miete:
+DM/W
+Menüpreis:
+DM
+Zustand:
+%
+Fertig
 
-Unterhalt
+Hoehe:
+müNN
+INSEL-INFORMATION
 
-Belegung
+Qualität:
+%
+Urlauber:
 
-Auslastung
+Größe:
 
-Zimmerpreis
-
-Preis
-
-Zustand
-
-
-
-Höhe
-
-Region
-
-Bewertung
-
-Schlafplätze
-
-Landfläche
-
-
-Wasser
-Untiefe
+*** Beschreibungstexte: ***
+Ozean
+Ufer
+Grasland
 Sand
-Gras
-Fels
-Wiese
-Gestrüpp
-Wald
-Hochland
-Küste
+Übergang Gras-Sand
+Straße auf Sand
+Straße auf Gras
+Straße auf Gras-Sand
+Brücke
+Fluß
 
+IBButtonzeile  :TIBButtonzeile =
+Text:
 
-
-
-Preis
-
-
-
+Miete:
+Preis:
 
 
 
 
 
 
-Reparieren
+IBButton       :TIBButton =
+Text:
+Renovieren
 
 
-Schneller
-Auktion
+Bestechen
+Verkaufen
+Abbruch
+OK
+Insel-Info
+Übersicht
 
-Schließen
-Markieren
-Menü
-
-
-Hotel
-Café
-Bad
-Kai
-Garten
-Pension
-Tour
-Park
-Boot
-Kiosk
+Kommerzsache To TagesPreisart:
+Menüpreis:
+Preis:
+Gebühren:
+Gebühren:
+Eintritt:
+Eintritt:
+Gebühren:
+Preis:
+Preis:
+Gebühren:

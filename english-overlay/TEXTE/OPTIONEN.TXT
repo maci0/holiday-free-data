@@ -1,29 +1,29 @@
-Options
+OPTIONS
 Music
 Volume:
 Sound
 Volume:
 Speech
 Volume:
-Game speed:
-News
+Game Speed:
+News:
 Auctions
-New properties
+New Properties
 Sabotage
 Congratulations
-Map view
+Property marking:
 Owner
-Occupancy
-Clear overlay
-Other
-Annual balance
-Auction prompts
-Button help
+Occupation
+Neutral
+Others:
+Annual Balance
+Auction waits
+Help on buttons
 Animations
 Disasters
 OK
-Scores
-Credits
+TOP
+CREDITS
 Morning Ferry
 Last Boat
 Glasswater

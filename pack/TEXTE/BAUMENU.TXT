@@ -1,24 +1,24 @@
-Baukategorien
-Ferienhäuser
-Hotels
-Gastronomie
-Läden
-Sport
-Freizeit
-Grünanlagen
-Wege
-Verleih
-Flugplätze
-Häfen
-Versorgung
-Bauoptionen
-Preis
-Bauzeit
-Unterhalt
-/ Monat
-Kapazität
-Plätze
-Miete
-Umsatz
+Baumenuueberschriften:
+HÄUSER
+HOTELS
+GASTSTÄTTEN
+EINKAUFSMÖGLICHKEITEN
+SPORTANLAGEN
+ATTRAKTIONEN
+PARKS & PALMEN
+Fehler !!!
+FAHRZEUGVERLEIHE
+FLUGHÄFEN
+HÄFEN
+VERSORGUNG
+Andere Baumenuetexte:
+Preis:
+Bauzeit:
+Unterhalt:
+DM/M
+Kapazität:
+Url./M
+Miete:
+Umsatz:
 Schließen
 Bauen

@@ -1,14 +1,14 @@
-Field 1 =
-Holiday Island
-Field 2 =
-Quit Holiday Island?
-Field 3 =
-Quit
-Field 4 =
-Keep playing
-Field 5 =
-New game
-Field 6 =
-Load
-Field 7 =
-Save
+TextSpielname =
+HOLIDAY ISLAND
+TextExitmenuueberschrift =
+Quit Holiday Island ?
+TextExitlabel =
+You're now leaving the island!
+TextOK =
+OK
+TextAbbruch =
+Cancel
+TextInfoboxueberschrift =
+Infobox
+TextWaehrung=
+£

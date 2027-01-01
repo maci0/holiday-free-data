@@ -1,57 +1,57 @@
-Sprache
+Land: (D=Deutschland, A=Amerika, F=Frankreich, E=England)
 D
-Wirkungsradius
+_MaxLageeinfluss_{Bitte nicht ändern!}{Maximaler Radius, in dem die Lagequalitaetsmap bei einem Ereignis beeinflußt wird}
+30
+_MaxGrueneinfluss_ {Bitte nicht ändern!}{-"-}
+0
+_Renovierungskosten_
 5
-Strukturübersicht
-3
-Reparaturfaktor
-12
-Verwaltungsfaktor
-8
-Kreditschritt
-75000
-Kreditgrenze
-2000000
-Kreditzinsfaktor
+_Werbungskosten_
+5
+Kreditgroesse
+50000
+MaxSchulden
+1000000
+Zinssatz in Prozent im Jahr
 6
-Startkapital
-250000
-Anheben am Ufer
-380
-Anheben im Inland
-750
-Absenken am Ufer
-450
-Absenken im Inland
-660
-Abriss
-260
-Leitungsbau
-180
-Palmenentfernung
-90
-Ausgleichskosten
-120
-Fixkosten
-500
-Statistikteiler
-100
-Statistikmatrix
-10 12 14 16 18 20 22 24 26 28
-13 15 17 19 21 23 25 27 29 31
-16 18 20 22 24 26 28 30 32 34
-19 21 23 25 27 29 31 33 35 37
-22 24 26 28 30 32 34 36 38 40
-25 27 29 31 33 35 37 39 41 43
-28 30 32 34 36 38 40 42 44 46
-31 33 35 37 39 41 43 45 47 49
-34 36 38 40 42 44 46 48 50 52
-37 39 41 43 45 47 49 51 53 55
-Strassenanschluss: Teiler
-12
-Strassenanschluss: Umrechnung
-1 2 4 6 9 12
-Verschleiss
-1 3 6
-Kategorien
-70 95 125 155 195 232 278 320
+Startgeld
+500000
+LandausWasserhebekosten
+100000
+Landhebekosten
+5000
+LandinWassersenkkosten
+20000
+Landsenkkosten
+5000
+Strassenabrisskosten
+1000
+Strassenbaukosten
+2000
+Palmenabrisskosten
+50
+Fundamentbaukosten
+1000
+Lebenshaltungskosten im Monat
+200
+Klassenmischungdivisor {Bitte nicht ändern!}
+20
+Klassenmischung : array [ 0..BesteKlasse , 0..BesteKlasse ] of Integer {Bitte nicht ändern!}
+   14     4     2     0     0     0     0     0     0     0
+    4    10     4     2     0     0     0     0     0     0
+    2     4     8     4     2     0     0     0     0     0
+    0     2     4     8     4     2     0     0     0     0
+    0     0     2     4     8     4     2     0     0     0
+    0     0     0     2     4     8     4     2     0     0
+    0     0     0     0     2     4     8     4     2     0
+    0     0     0     0     0     2     4     8     4     2
+    0     0     0     0     0     0     2     4    10     4
+    0     0     0     0     0     0     0     2     4    14
+Angeschlossendivisor{Bitte nicht ändern!}
+10
+Angeschlossenumrechnung:array[-1..AbwoistStrassezuweitweg-1] of Byte{Bitte nicht ändern!}
+0  100  100  80  55  30
+Verfallwahrscheinlichkeit : array [GAASchlaf..GAAKommerz2] of Byte { in Prozent: }
+25   25   25
+
+

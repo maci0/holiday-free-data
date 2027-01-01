@@ -1,27 +1,27 @@
-Finances
-Advertising
-Monthly ad costs
-Automatic maintenance
+BText : array [TTextDing] of String[25] =
+Advertising:
+Cost per month:
+Automatic renovation:
 Insurance
 Borrow
-Repay
-Previous period
-Current period
-Revenue
-Holiday homes
-Hotels
-Dining
-Other businesses
-Expenses
-Holiday homes
-Hotels
-Dining
-Other businesses
-Construction
-Advertising
-Interest
-Other
-Period total
-Balance
-Loan
+Pay off
+last year
+this year
+Income
+Houses:
+Hotels:
+Restaurants:
+Other Buildings:
+Expenditures
+Houses:
+Hotels:
+Restaurants:
+Other Buildings:
+New Buildings:
+Advertising:
+Interest:
+Other:
+Total Balance:
+Credit:
+Debts:
 Close

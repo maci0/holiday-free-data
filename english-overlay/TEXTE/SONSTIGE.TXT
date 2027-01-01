@@ -1,88 +1,88 @@
-Currency factor
-1
-Label 1
-Holiday Island
-Label 2
-Quit Holiday Island?
-Label 3
-End this session?
-Label 4
+Waehrungsfaktor
+4
+_TXTSpielname_
+HOLIDAY ISLAND
+_TXTExitmenuueberschrift_
+QUIT HOLIDAY ISLAND?
+_TXTExitlabel_
+This will end your island session!
+_TXTok_
 OK
-Label 5
+_TXTAbbruch_
 Cancel
-Label 6
+_TXTWaehrung_
 £
-Label 7
-File menu
-Label 8
+_TXTDateimenuueberschrift_
+FILE MENU
+_TXTLaden_
 Load
-Label 9
+_TXTSichern_
 Save
-Label 10
-New game
-Label 11
+_TXTNeuesSpiel_
+New Game
+_TXTQuit_
 Quit
-Label 12
-Island map
-Label 13
-Options
-Label 14
+_TXTSabotagenmenuueberschrift_
+SABOTAGE
+_TXTSabotieren_
+Sabotage
+_TXTSchliessen_
 Close
-Label 15
-Finances
-Label 16
-New game
-Label 17
-Build
-Label 18
-Rotate
-Label 19
-Finances
-Label 20
-News
-Label 21
-Help
-Label 22
-Business list
-Label 23
-Disaster cover
-Label 24
-Monthly premium
-Label 25
+_TXTGeldmenuueberschrift_
+FINANCES
+_TXTMiete_
+Rent
+_TXTRenovieren_
+Renovate
+_TXTBestechen_
+Bribe
+_TXTVerkaufen_
+Sell
+_TXTIBin_
+in
+_TXTIBTagen_
+days
+_TXTGebauedeuebersicht_
+Properties-o-view
+_TXTKatastrophenschutz_
+Protection from catastrophes:
+_TXTKatastrophenschutzkosten_
+Monthly Costs:
+_TXTLoeschen_
 Delete
-Hints
-File
+___ButtontoTextHilfetexte___
+File Menu
 Pause
-Settings
+Options
 News
 Finances
-Island overview
-Raise terrain
-Lower terrain
+Map
+Raise Land
+Lower Land
 Demolish
-Holiday homes
+Houses
 Hotels
-Dining
+Bars & Restaurants
 Shops
 Sports
-Leisure
-Landscaping
-Build paths
-Rentals
-Airfields
-Harbors
-Utilities
+Attractions
+Parks & Palms
+Roads & Bridges
+Vehicle Rental
+Airports
+Harbours
+Energy
 Sabotage
-Information
-Open harbor
-Open report
-Open planning office
-Open menu
-Open list
-Close map
-Close cash book
-Close harbor
-Cash position
-Net worth
-Lodging guests
-Island rating
+Info Mode
+___Buttonhilfe___
+Owner
+Property Types
+Location Quality
+Nature
+Occupancy
+Desk
+Balance Sheet
+Money
+Property
+Tourists
+Reputation

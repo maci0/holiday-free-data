@@ -2,7 +2,7 @@
 from functools import cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 from auction_art import auction_stage
 from main_toolbar import application_icon, control_face, gradient, inlay, native_icon, symbol, title_bar
@@ -11,7 +11,15 @@ INK = "#333132"
 HIGHLIGHT = "#f7f7f7"
 PAPER = "#fcf5dc"
 TITLE_FACE = "#552587"
+PAPER_WHITE = "#fffefa"
 BRASS = "#98652d"
+# The red ink also has to read on the black status field, so the table rows stay pale.
+STRIPE = "#e5eedb"
+# Distance from the middle of the records window to the rules beside its heading.
+RECORD_RULE_GAPS = {"HIGHSCOR": 72, "HIGHSCO2": 42}
+TABLE_RULE = "#c7b18e"
+# Black and white captions share these cells.
+SELECTOR = "#687a74"
 PLAYER_COLORS = {
     "BLAU":"#264da7", "CYAN":"#2799a7", "GELB":"#e7bb52", "GRUE":"#56804d",
     "LILA":"#7a5e94", "ORAN":"#d48a46", "ROSA":"#c37698", "ROT":"#b74b3e",
@@ -86,8 +94,14 @@ def scrollbar_art(size: tuple[int, int], name: str) -> Image.Image:
         return navigation_icon(direction, size, pressed, scale)
     if name in SCROLL_THUMBS:
         assert size == (16, 16)
-        grip = hardware(16 * scale)[3].convert("L")
-        return ImageOps.colorize(grip, "#282e26", "#fff0ce", "#a59b80", midpoint=147)
+        # A dark column on each side keeps the knob apart from the arrow at the end of its travel.
+        thumb = Image.new("RGB", (16*scale, 16*scale), "#232b25")
+        bevel(thumb, (1, 0, 14, 15), False, scale, primary=True)
+        draw = ImageDraw.Draw(thumb)
+        for x in (5, 8, 11):
+            draw.rectangle(scaled_bounds((x-1, 4, x-1, 11), scale), fill="#6d5636")
+            draw.rectangle(scaled_bounds((x, 4, x, 11), scale), fill="#fff5da")
+        return thumb.transpose(Image.Transpose.TRANSPOSE) if name == "MENUSCLI" else thumb
     w, h = (value * scale for value in size)
     vertical = size[0] < size[1]
     length, width = (h, w) if vertical else (w, h)
@@ -127,8 +141,13 @@ def inset_panel(draw: ImageDraw.ImageDraw, box: tuple[int,int,int,int], scale: i
 
 
 def bevel(image: Image.Image, box: tuple[int, int, int, int], pressed: bool,
-          scale: int = 1, *, primary: bool = False) -> None:
+          scale: int = 1, *, primary: bool = False, lip: int = 0) -> None:
+    """Draw a key. `lip` shows its front edge below the face where the game sets the caption high."""
     left, top, right, bottom = box
+    if lip:
+        ImageDraw.Draw(image).rounded_rectangle(scaled_bounds((left, bottom-lip-2, right, bottom), scale),
+                                                radius=scale, fill="#8b775e", outline="#554732", width=scale)
+        bottom -= lip
     size = (right-left+1, bottom-top+1)
     if pressed:
         face = "steel"
@@ -224,6 +243,36 @@ def close_icon(size: tuple[int, int], scale: int) -> Image.Image:
     return navigation_icon("close", size, False, scale)
 
 
+def coast_print(image: Image.Image, box: tuple[int, int, int, int], painting: str,
+                centering: tuple[float, float], scale: int) -> None:
+    """Sepia print of a painting in a pinned frame, for corners the game leaves empty."""
+    left, top, right, bottom = box
+    size = ((right-left+1)*scale, (bottom-top+1)*scale)
+    with Image.open(ART / painting) as source:
+        view = ImageOps.fit(source.convert("L"), size, Image.Resampling.LANCZOS, centering=centering)
+    image.paste(ImageOps.colorize(view, "#21362c", "#ffe9b8", "#9b8862", midpoint=141), (left*scale, top*scale))
+    draw = ImageDraw.Draw(image)
+    for inset, shade in enumerate(("#4e5139", "#bb955c", "#f1d5a3")):
+        draw.rectangle(scaled_bounds((left+inset, top+inset, right-inset, bottom-inset), scale),
+                       outline=shade, width=scale if inset < 2 else max(1, scale//2))
+    for x in (left+4, right-4):
+        for y in (top+4, bottom-4):
+            pin = inlay(7, 5*scale)
+            image.paste(pin, ((x-2)*scale, (y-2)*scale), pin)
+
+
+def medal(row: int, side: int) -> Image.Image:
+    """The medal without its ribbon, which blurs in a 16-pixel table row, sharpened at the native size."""
+    disc = hardware(2048)[row].crop((272, 494, 1772, 1994))
+    mask = Image.new("L", disc.size)
+    ImageDraw.Draw(mask).ellipse((0, 0, 1499, 1499), fill=255)
+    disc.putalpha(mask)
+    disc = disc.resize((side, side), Image.Resampling.LANCZOS)
+    face = disc.convert("RGB").filter(ImageFilter.UnsharpMask(side / 14, 130, 0))
+    face.putalpha(disc.getchannel("A"))
+    return ImageEnhance.Brightness(face).enhance(1.15)
+
+
 def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, scale: int) -> None:
     """Enamel pictogram between two engraved rules."""
     draw = ImageDraw.Draw(image)
@@ -238,7 +287,7 @@ def panel_badge(image: Image.Image, icon: str, left: int, right: int, y: int, sc
     image.paste(badge, ((x-11)*scale, (y-11)*scale), badge)
 
 
-def auction_button(scale: int, *, pressed: bool = False, primary: bool = False) -> Image.Image:
+def auction_button(scale: int, *, pressed: bool = False, primary: bool = False, height: int = 26) -> Image.Image:
     if pressed:
         rim, shade, glint = "#654a37", "#2a1e19", "#a17c54"
         colors = ("#1b2623", "#213630", "#283f36")
@@ -248,21 +297,21 @@ def auction_button(scale: int, *, pressed: bool = False, primary: bool = False) 
     else:
         rim, shade, glint = "#aa7d4c", "#291813", "#dfb485"
         colors = ("#533a34", "#412820", "#2e1d18")
-    button = gradient((102*scale, 26*scale), *colors)
-    grain = ImageOps.colorize(control_face((102, 26), scale, "steel").convert("L"), "#152520", "#6e7353")
+    button = gradient((102*scale, height*scale), *colors)
+    grain = ImageOps.colorize(control_face((102, height), scale, "steel").convert("L"), "#152520", "#6e7353")
     button = Image.blend(button, grain, .13)
     sheen = Image.radial_gradient("L").resize(button.size, Image.Resampling.BICUBIC).point(
         lambda value: max(0, 14 - value // 10)
     )
     button.paste(glint, (0, 0, *button.size), sheen)
     draw = ImageDraw.Draw(button)
-    draw.rounded_rectangle(scaled_bounds((0, 0, 101, 25), scale), radius=2*scale, outline=shade, width=scale)
-    draw.rounded_rectangle(scaled_bounds((1, 1, 100, 24), scale), radius=2*scale, outline=rim,
-                           width=max(1, scale//2))
-    draw.line((4*scale, scale, 98*scale, scale), fill=colors[0], width=max(1, scale//2))
-    draw.line((4*scale, 24*scale, 98*scale, 24*scale), fill=glint if pressed else shade, width=scale)
+    draw.rounded_rectangle(scaled_bounds((0, 0, 101, height-1), scale), radius=2*scale, outline=rim, width=scale)
+    if pressed:
+        # AUKTION blits this 26-row face over the lower rows of the taller bid button.
+        draw.rectangle(scaled_bounds((1, 0, 100, 0), scale), fill=colors[0])
+    draw.line((4*scale, (height-2)*scale, 98*scale, (height-2)*scale), fill=glint if pressed else shade, width=scale)
     for x in (2, 99):
-        draw.line((x*scale, 4*scale, x*scale, 20*scale), fill=shade, width=scale)
+        draw.line((x*scale, 4*scale, x*scale, (height-6)*scale), fill=shade, width=scale)
         draw.line((x*scale, 3*scale, x*scale, 8*scale), fill=glint, width=max(1, scale//2))
     for x in (5, 96):
         draw.ellipse(scaled_bounds((x-1, 11, x+1, 13), scale), fill="#33251a")
@@ -279,13 +328,14 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
         draw = ImageDraw.Draw(image)
         for y, color in ((0, "#be9663"), (14, "#785536"), (15, "#281a16")):
             draw.rectangle(scaled_bounds((16, y, 339, y), scale), fill=color)
-        for left, right in ((26, 103), (237, 311)):
+        for left, right in ((26, 103), (219, 296)):
             for y, color in ((4, "#22423b"), (7, "#9c845b"), (10, "#173c34")):
                 draw.rectangle(scaled_bounds((left, y, right, y), scale), fill=color)
             for x in (left, right):
                 draw.polygon([(a*scale, b*scale) for a, b in ((x-2,7), (x,5), (x+2,7), (x,9))],
                              fill="#d1a96c")
-        for x in (114, 225):
+        # The caption is centered at x 161.
+        for x in (114, 208):
             draw.ellipse(scaled_bounds((x-2, 6, x+2, 9), scale), fill="#6e573a")
             draw.arc(scaled_bounds((x-2, 6, x+2, 9), scale), 180, 288,
                      fill="#dab887", width=max(1, scale//2))
@@ -305,29 +355,30 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
     for y, color in ((0, "#21150e"), (1, "#bf8d5d"), (2, "#72472d"),
                      (62, "#4a2a1a"), (63, "#ae7c52"), (64, "#21150e")):
         draw.rectangle(scaled_bounds((0, y, 339, y), scale), fill=color)
-    # The status text spans x 46–173, including the auction result and bidding phase.
-    draw.rounded_rectangle(scaled_bounds((9, 5, 182, 59), scale), radius=4*scale, fill="#251b16",
+    # The status text is centered at x 109 in a field that spans x 46–173.
+    draw.rounded_rectangle(scaled_bounds((9, 5, 181, 59), scale), radius=4*scale, fill="#251b16",
                            outline="#bd9764", width=scale)
-    glass = gradient((168*scale, 49*scale), "#182820", "#263d33", "#132820")
+    glass = gradient((167*scale, 49*scale), "#182820", "#263d33", "#132820")
     reflection = Image.new("L", glass.size)
     ImageDraw.Draw(reflection).polygon([(x*scale, y*scale) for x, y in
-                                         ((0, 0), (168, 0), (168, 11), (0, 30))], fill=36)
+                                         ((0, 0), (167, 0), (167, 11), (0, 30))], fill=36)
     glass.paste("#567568", (0, 0, *glass.size), reflection.filter(ImageFilter.GaussianBlur(scale)))
     mask = Image.new("L", glass.size)
-    ImageDraw.Draw(mask).rounded_rectangle(scaled_bounds((0, 0, 167, 48), scale), radius=2*scale, fill=255)
+    ImageDraw.Draw(mask).rounded_rectangle(scaled_bounds((0, 0, 166, 48), scale), radius=2*scale, fill=255)
     image.paste(glass, (12*scale, 8*scale), mask)
     for y, color in ((7, "#100f0b"), (57, "#6c593e")):
-        draw.rectangle(scaled_bounds((13, y, 178, y), scale), fill=color)
-    draw.rectangle(scaled_bounds((41, 10, 42, 54), scale), fill="#493d2d")
-    draw.rectangle(scaled_bounds((41, 11, 41, 53), scale), fill="#98825b")
-    draw.ellipse(scaled_bounds((14, 20, 38, 44), scale), fill="#161d1a", outline="#876c44", width=scale)
-    draw.arc(scaled_bounds((15, 21, 37, 43), scale), 194, 306, fill="#c9a877", width=scale)
+        draw.rectangle(scaled_bounds((13, y, 177, y), scale), fill=color)
+    draw.rectangle(scaled_bounds((39, 10, 40, 54), scale), fill="#493d2d")
+    draw.rectangle(scaled_bounds((39, 11, 39, 53), scale), fill="#98825b")
+    draw.ellipse(scaled_bounds((13, 20, 37, 44), scale), fill="#161d1a", outline="#876c44", width=scale)
+    draw.arc(scaled_bounds((14, 21, 36, 43), scale), 194, 306, fill="#c9a877", width=scale)
     coins = symbol("coins").resize((21*scale, 21*scale), Image.Resampling.LANCZOS)
-    image.paste(coins, (16*scale, 22*scale), coins)
+    image.paste(coins, (15*scale, 22*scale), coins)
     # Captions start at the top of each face. Keep the rails clear of the text.
-    draw.rounded_rectangle(scaled_bounds((194, 4, 301, 61), scale), radius=3*scale, fill="#231a15",
+    draw.rounded_rectangle(scaled_bounds((194, 2, 301, 61), scale), radius=3*scale, fill="#231a15",
                            outline="#97754d", width=scale)
-    image.paste(auction_button(scale, primary=True), (197*scale, 7*scale))
+    # The bid amount starts at y 8, so the face begins three rows above the clickable area.
+    image.paste(auction_button(scale, primary=True, height=29), (197*scale, 4*scale))
     image.paste(auction_button(scale), (197*scale, 35*scale))
     for x in (307, 328):
         draw.line((x*scale, 12*scale, x*scale, 53*scale), fill="#39271d", width=max(1, scale//2))
@@ -346,6 +397,11 @@ def auction_panel(size: tuple[int, int], name: str, scale: int) -> Image.Image:
     return image
 
 
+# Middle column and row of the captions that the game draws at fixed positions.
+CAPTION_CENTERS = {"MENU": (175, 7), "HIGHSCOR": (327, 6), "HIGHSCO2": (327, 6), "SCHLUSS": (222.5, 8),
+                   "DATWIN1C": (107.5, 7), "DATWIN1D": (107.5, 7), "SABOTAGE": (212, 6)}
+
+
 def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     if name in {"AUKTLEIS", "AUKTFENS", "AUKTKNOP"}:
         return auction_panel(size, name, scale)
@@ -358,7 +414,10 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                   outline: str | None = None) -> None:
         if fill == TITLE_FACE:
             left, top, right, bottom = box
-            image.paste(title_bar((right-left+1, bottom-top+1), scale), (left*scale, top*scale))
+            center, middle = CAPTION_CENTERS.get(name, (None, None))
+            bar = title_bar((right-left+1, bottom-top+1), scale,
+                            None if center is None else center-left, None if middle is None else middle-top)
+            image.paste(bar, (left*scale, top*scale))
         else:
             d.rectangle(scaled_bounds(box, scale), fill=fill, outline=outline, width=scale)
 
@@ -410,20 +469,25 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
     if name == "MENU":
         # Rows start at y 48 every 16 pixels beside the scroll bar at x 299; see InitializeMenu in UBERMENU.PAS.
         rectangle((0, 0, 319, 319), outline="#706d70")
-        header = title_bar((318, 16), scale).convert("L")
-        image.paste(ImageOps.colorize(header, "#003a42", "#86fcf0"), (scale, scale))
-        image.paste(gradient((310*scale, 19*scale), "#f9fffb", "#d3e9e6", "#aecdc9"), (5*scale, 27*scale))
-        rectangle((4, 26, 315, 46), outline="#557576")
+        center, middle = CAPTION_CENTERS[name]
+        header = title_bar((318, 17), scale, center-1, middle).convert("L")
+        image.paste(ImageOps.colorize(header, "#003a42", "#86fcf0"), (scale, 0))
+        # The headings' capitals fill y 34 to 42.
+        image.paste(gradient((310*scale, 16*scale), "#f9fffb", "#d3e9e6", "#aecdc9"), (5*scale, 30*scale))
+        rectangle((4, 29, 315, 46), outline="#557576")
         rectangle((4, 46, 297, 246), fill="#f6f4ee", outline="#78777a")
-        # Pair the rows so the rate field copied from x 200–266, y 67–82 stays solid.
+        # Bands of three rows keep the rate field copied from x 200–266, y 67–82 solid.
         for row in range(12):
             y = 47 + row*16
-            rectangle((5, y, 155, y+15), fill="#ebf0f0" if (row+1)//2 % 2 == 0 else "#d4e1e1")
-            rectangle((156, y, 296, y+15), fill="#fbfaf6" if (row+1)//2 % 2 == 0 else "#ebe9e5")
-        rectangle((156, 47, 156, 245), fill="#aca9a6")
-        rectangle((157, 47, 157, 245), fill=HIGHLIGHT)
+            rectangle((5, y, 155, y+15), fill="#ebf0f0" if row//3 % 2 == 0 else "#d4e1e1")
+            rectangle((156, y, 296, y+15), fill="#fbfaf6" if row//3 % 2 == 0 else "#ebe9e5")
+        rectangle((156, 47, 156, 238), fill="#aca9a6")
+        rectangle((157, 47, 157, 238), fill=HIGHLIGHT)
+        # The twelfth row ends at y 238.
+        rectangle((5, 239, 296, 245), fill="#c3dad7")
+        rectangle((5, 239, 296, 239), fill="#557576")
         inset_panel(d, (178, 247, 286, 282), scale)
-        rectangle((180, 249, 284, 264), fill="#f2dfbb")
+        rectangle((180, 249, 284, 263), fill="#f2dfbb")
         rectangle((199, 264, 267, 281), fill="#ebe9e5", outline="#706e6c")
         rectangle((7, 285, 283, 311), fill=INK)
         rectangle((7, 312, 283, 312), fill=HIGHLIGHT)
@@ -431,41 +495,50 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         image.paste(badge, (289*scale, 255*scale), badge)
         return image
     if name in {"HIGHSCOR", "HIGHSCO2"}:
-        rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
-        inset_panel(d, (3, 26, 636, 209), scale)
-        header = gradient((630*scale, 20*scale), "#fffcf2", "#fff6d8", "#e1cda0")
-        image.paste(header, (5*scale, 28*scale))
-        rectangle((5, 47, 634, 47), fill=BRASS)
+        rectangle((1, 0, w - 2, 16), fill=TITLE_FACE)
+        # Capitals fill y 34 to 42 in the heading and y 50 to 58 in the first row. The first column starts at x 0.
+        inset_panel(d, (1, 28, 636, 208), scale)
+        header = gradient((632*scale, 16*scale), "#fffcf2", "#fff6d8", "#e1cda0")
+        image.paste(header, (3*scale, 30*scale))
+        rectangle((3, 46, 634, 46), fill=BRASS)
         ribbons = (("#ce8c12", "#ffdd72", "#fff8d9"), ("#8295af", "#bccfe6", "#edf5fc"),
                    ("#b65c33", "#f7af74", "#fff1e4"))
         for row in range(10):
-            top = 48 + 16 * row
-            rectangle((5, top, 634, top + 15), fill=("#dad9dc" if row % 2 == 0 else "#eeedee"))
+            top = 47 + 16 * row
+            rectangle((3, top, 634, top + 15), fill=(STRIPE if row % 2 else PAPER_WHITE))
             if row < 3:
                 edge, foil, paper = ribbons[row]
-                rectangle((5, top, 634, top+15), fill=paper)
-                band = gradient((16*scale, 120*scale), foil, paper, foil)
-                image.paste(band.transpose(Image.Transpose.TRANSPOSE), (8*scale, top*scale))
-                rectangle((5, top, 7, top+15), fill=edge)
-                medal = hardware(16 * scale)[row]
-                image.paste(medal, (31*scale, top*scale), medal)
+                image.paste(gradient((632*scale, 16*scale), paper, paper, foil), (3*scale, top*scale))
+                rectangle((3, top, 6, top+15), fill=edge)
+                badge = medal(row, 14*scale)
+                image.paste(badge, (32*scale, (top+1)*scale), badge)
         for x in (128, 256, 384, 512):
-            rectangle((x, 28, x, 207), fill="#999699")
+            rectangle((x, 30, x, 206), fill=TABLE_RULE)
         # HIGHSCOR uses white and black ink over the same selector cells.
         english = name == "HIGHSCO2"
-        top, split = (228, 411) if english else (234, 381)
-        for box in ((1, top, split, 296), (split+3, top, 636, 257)):
-            left, y, right, bottom = box
-            inset_panel(d, box, scale)
-            rectangle((left+2, y+2, right-2, bottom-2), fill="#767676")
-        for x in ((124, 258) if english else (181,)):
-            rectangle((x, top+5, x, 291), fill="#514e51")
-            rectangle((x+1, top+5, x+1, 291), fill="#a5a5a5")
+        # The heading's capitals fill y 216 to 224 in the English panel and 222 to 230 in the German one.
+        middle = 220 if english else 226
+        gap = RECORD_RULE_GAPS[name]
+        for start, end in ((4, 319-gap), (320+gap, 635)):
+            for dy, color in enumerate(("#6c5744", "#fff6d6")):
+                rectangle((start, middle+dy, end, middle+dy), fill=color)
+            for pin in (start+3, end-3):
+                cap = inlay(7, 6*scale)
+                image.paste(cap, ((pin-3)*scale, (middle-2)*scale), cap)
+        # Every option box keeps the same distance to the edge or divider on its left: 3 pixels in the
+        # English panel, 6 in the German one. The first English column leaves room for 1.
+        top, split, bottom, low = (228, 412, 295, 244) if english else (233, 380, 296, 256)
+        for box in ((1, top, split, bottom), (split+5, top, 636, low)):
+            rectangle(box, fill=SELECTOR, outline="#3d4f48")
+        for x in ((124, 260) if english else (184,)):
+            rectangle((x, top+4, x, bottom-4), fill="#46574f")
+            rectangle((x+1, top+4, x+1, bottom-4), fill="#91a59c")
         return image
     if name == "DATLISTE":
         # Both file lists blit 96×108 and draw black or white text at 15-pixel intervals.
-        rectangle((0, 0, w-1, h-1), fill="#687a74")
-        for y in range(14, 106, 15):
+        rectangle((0, 0, w-1, h-1), fill=SELECTOR)
+        # The last of the seven rows runs to the edge.
+        for y in range(14, 91, 15):
             rectangle((0, y, w-1, y), fill="#586b64")
         return image
     if name in {"DATWIN2A", "DATWIN1C", "DATWIN1D"}:
@@ -486,11 +559,12 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         image.paste(folder, (x*scale, y*scale), folder)
         if loader:
             return image
-        inset_panel(d, (7, 90, 89, 109), scale)
+        # The name is typed between the buttons that end at y 89 and start at y 114.
+        rectangle((8, 92, 85, 106), fill="#fffaf0", outline="#847562")
         rows = (49, 71, 114, 136, 158, 186) if name == "DATWIN1D" else (49, 71, 114, 136, 186)
-        buttons = [(8, y, 85, y + 18) for y in rows] + [(106, 186, 183, 204)]
+        buttons = [(8, y, 85, y + 16) for y in rows] + [(106, 186, 183, 202)]
         for left, top, right, bottom in buttons:
-            bevel(image, (left, top, right, bottom), False, scale, primary=left == 106)
+            bevel(image, (left, top, right, bottom), False, scale, primary=left == 106, lip=2)
         return image
     if name == "SCHLRAHM":
         # The 442×330 movie frame surrounds a 432×320 playback panel.
@@ -499,21 +573,21 @@ def control_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
         return image
     if name == "SCHLUSS":
         rectangle((1, 1, w - 2, 16), fill=TITLE_FACE)
-        inset_panel(d, (9, 23, 422, 231), scale)
-        for row, icon in enumerate(("ledger", "flag", "map", "coins", "guests")):
-            top = 25 + 42 * row
+        # The first capitals fill y 36 to 44 and each message follows 42 rows later.
+        inset_panel(d, (9, 20, 422, 228), scale)
+        for row in range(5):
+            top = 22 + 42 * row
             face = (("#fff8df", "#f5e4bf", "#e2c792") if not row else
                     ("#f8f8f8", "#e0e0e0", "#cac9cc"))
             image.paste(gradient((410*scale, 36*scale), *face), (11*scale, top*scale))
             rectangle((11, top+36, 420, top+36), fill="#837e7b")
-            badge = symbol(icon).resize((30*scale, 30*scale), Image.Resampling.LANCZOS)
-            image.paste(badge, (18*scale, (top+2)*scale), badge)
-            rectangle((55, top+5, 55, top+29), fill="#a09a96")
-            rectangle((56, top+5, 56, top+29), fill=HIGHLIGHT)
-        inset_panel(d, (9, 236, 422, 287), scale)
-        image.paste(gradient((410*scale, 22*scale), "#fff3c4", "#f5db91", "#deb46c"),
-                    (11*scale, 238*scale))
-        rectangle((11, 260, 420, 260), fill=BRASS)
+        # Only the short heading leaves room for a picture. The other messages fill their rows.
+        badge = symbol("ledger").resize((30*scale, 30*scale), Image.Resampling.LANCZOS)
+        image.paste(badge, (18*scale, 25*scale), badge)
+        inset_panel(d, (9, 237, 422, 289), scale)
+        image.paste(gradient((410*scale, 23*scale), "#fff3c4", "#f5db91", "#deb46c"),
+                    (11*scale, 239*scale))
+        rectangle((11, 262, 420, 262), fill=BRASS)
         return image
     raise ValueError(name)
 
@@ -527,19 +601,21 @@ def sabotage_art(size: tuple[int, int], name: str, scale: int = 1) -> Image.Imag
 
     # SabotageControlBounds in src/data/SCHIRM.INC has exclusive right and bottom edges.
     draw.rectangle(scaled_bounds((0, 0, 410, 216), scale), outline="#706d70", width=scale)
-    image.paste(title_bar((409, 15), scale), (scale, scale))
-    draw.rectangle(scaled_bounds((16, 15, 409, 15), scale), fill="#633659")
+    center, middle = CAPTION_CENTERS["SABOTAGE"]
+    image.paste(title_bar((409, 16), scale, center-1, int(middle)), (scale, 0))
     image.paste(close_icon((15, 15), scale), (0, 0))
-    for icon, left, right in (("warning", 9, 109), ("camera", 116, 238), ("ledger", 245, 400)):
+    for icon, left, right in (("warning", 5, 109), ("camera", 116, 238), ("ledger", 245, 400)):
         panel_badge(image, icon, left, right, 29, scale)
-    for box in ((8, 43, 111, 188), (113, 44, 241, 188), (242, 43, 402, 188)):
+    for box in ((3, 43, 111, 188), (113, 44, 241, 188), (242, 43, 402, 188)):
         inset_panel(draw, box, scale)
-    draw.rectangle(scaled_bounds((10, 45, 109, 186), scale), fill="white")
+    draw.rectangle(scaled_bounds((5, 45, 109, 186), scale), fill="white")
     draw.rectangle(scaled_bounds((115, 171, 239, 186), scale), fill="#f8e6bf")
-    for y in (41, 190):
-        for x in range(115, 236, 10):
-            draw.rectangle(scaled_bounds((x,y,x+9,y+2),scale), fill="#443633")
-            draw.polygon([((x+u)*scale,(y+v)*scale) for u,v in ((0,3),(3,0),(8,0),(5,3))], "#ffcc4e")
+    # Hazard tape exactly as wide as the photograph.
+    tape = Image.new("RGB", (129*scale, 3*scale), "#443633")
+    for x in range(-2, 129, 10):
+        ImageDraw.Draw(tape).polygon([((x+u)*scale, v*scale) for u,v in ((0,3),(3,0),(8,0),(5,3))], "#ffcc4e")
+    for y in (39, 190):
+        image.paste(tape, (113*scale, y*scale))
     draw.rectangle(scaled_bounds((244, 45, 400, 186), scale), fill="#f8f7f4")
     for top in (130, 158):
         image.paste(gradient((157*scale,14*scale), "#e3eeee", "#c4d9d9", "#afc5c4"), (244*scale, top*scale))
@@ -722,7 +798,7 @@ def control(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     if name in {"RECHTECK", "HIGHBU", "HIGHBUPR", "DATB1", "DATB1PR", "STSTKN", "STSTKNPR"}:
         # LADEN and HIGHSCOR crop the padding off the right side.
         width = {"DATB1": 78, "HIGHBU": 100}.get(name.removesuffix("PR"), w)
-        bevel(image, (0, 0, width-1, h-1), pressed, scale)
+        bevel(image, (0, 0, width-1, h-1), pressed, scale, lip=2 if name.startswith("DATB1") else 0)
         return image
     swatch = PLAYER_COLORS.get(name[2:].removesuffix("PR")) if name.startswith("ST") else None
     if swatch:
@@ -736,5 +812,8 @@ def control(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
         (("DATDOW","SADOWN","KOMPSU"), "down"), (("DATUP","SAUP","KOMPNO"), "up"),
     ):
         if name.startswith(prefixes):
-            return navigation_icon(icon, size, pressed, scale)
+            # The compass and file list crop the padding off the right side.
+            visible = {"KOMP": 20, "DATU": 28, "DATD": 28}.get(name[:4], w)
+            image.paste(navigation_icon(icon, (visible, h), pressed, scale))
+            return image
     raise ValueError(name)

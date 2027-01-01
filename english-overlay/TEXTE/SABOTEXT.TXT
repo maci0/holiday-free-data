@@ -1,6 +1,6 @@
-Title
+TextSabotagemenueueberschrift:
+SABOTAGE
+Schliessen:
+Close
+Sabotieren:
 Sabotage
-Back
-Cancel
-Job
-Proceed

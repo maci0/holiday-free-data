@@ -44,9 +44,7 @@ HARBOR_TOP = HOTEL_TOP + HOTEL_HEIGHT
 HARBOR_KINDS = (88, 89, 90, 91)
 HARBOR_X = 512
 DUNE_CAMPSITE = 0
-DUNE_CAMPSITE_CAPACITY = 30
 SURF_RENTAL = 109
-SURF_RENTAL_CAPACITY = 100
 SURF_RENTAL_Y = BUNGALOW_Y + 4 * BUNGALOW_HEIGHT
 DUNE_CAMPSITE_Y = SURF_RENTAL_Y + HEIGHT
 LEISURE_SLOTS = {23: 0, 24: 1, 34: 2, 72: 3, 73: 7, 74: 11, 75: 15}
@@ -117,22 +115,6 @@ GEOMETRY = json.loads((ROOT / "building-geometry.json").read_text())
 NATIVE_FOOTPRINTS: list[list[int]] = GEOMETRY["footprints"]
 NATIVE_PALMS: list[list[int]] = GEOMETRY["palms"]
 FOOTPRINTS = [(width, height) for width, height, _, _, _ in NATIVE_FOOTPRINTS]
-ROTATED_BASE_KIND = {
-    **{turn: kind for kind, (_, _, turn, _, _) in enumerate(NATIVE_FOOTPRINTS) if kind < turn},
-    **dict.fromkeys(HARBOR_KINDS[1:], HARBOR_KINDS[0]),
-}
-# Aircraft capacity limits how many guests accounting can allocate on each island.
-AIRFIELD_RULES = {
-    40: (24, 650, 85_000, 1_900, 2_700),
-    42: (48, 1150, 175_000, 4_600, 6_500),
-    44: (75, 1700, 340_000, 9_200, 13_000),
-    46: (105, 2400, 525_000, 18_000, 24_000),
-    48: (200, 3600, 780_000, 38_000, 52_000),
-    50: (280, 6500, 1_340_000, 98_000, 136_000),
-    81: (24, 650, 85_000, 1_900, 2_700),
-    83: (75, 1700, 340_000, 9_200, 13_000),
-    85: (200, 3600, 780_000, 38_000, 52_000),
-}
 
 
 def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
@@ -152,82 +134,6 @@ def footprints() -> list[tuple[int, int, int, int, int, int, int, int]]:
         rows.append((variant_count, turn, first, width, height, span, frame_count, sheet))
         first += frame_count
     assert first <= 673
-    return rows
-
-
-# Category and placement codes index dispatch tables in GFX, BAUEN and DATEN.
-# They stay attached to native kind IDs while the economy is authored separately.
-KIND_CODES = (
-    (1, 0, 0, 1, 0), (3, 0, 0, 2, 1), (3, 0, 0, 2, 1), (2, 2, 0, 0, 0),
-    (2, 2, 0, 0, 0), (4, 2, 0, 0, 1), (1, 4, 0, 2, 0), (1, 4, 0, 2, 0),
-    (1, 6, 3, 2, 0), (3, 4, 0, 2, 0), (1, 8, 0, 2, 1), (0, -1, 0, 0, 0),
-    (1, -1, 0, 2, 8), (5, 0, 0, 2, 1), (5, 0, 0, 2, 1), (5, 0, 0, 2, 1),
-    (5, 0, 0, 2, 1), (5, 0, 2, 2, 1), (5, 0, 2, 2, 1), (4, 2, 0, 2, 1),
-    (4, 2, 0, 2, 1), (2, 3, 0, 2, 0), (4, 3, 0, 2, 1), (1, 5, 0, 2, 1),
-    (1, 5, 0, 0, 0), (5, 2, 0, 2, 1), (3, 8, 0, 2, 1), (3, 8, 0, 2, 1),
-    (5, 11, 0, 2, 1), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0), (0, -1, 3, 2, 1),
-    (5, 11, 0, 2, 1), (5, 11, 0, 2, 1), (1, 5, 0, 0, 0), (0, 5, 1, 2, 0),
-    (1, -1, 3, 0, 0), (0, 5, 1, 2, 0), (5, 1, 2, 2, 1), (5, 1, 2, 2, 1),
-    (4, 9, 0, 1, 0), (4, 9, 0, 1, 0), (5, 9, 0, 1, 0), (5, 9, 0, 1, 0),
-    (5, 9, 2, 1, 0), (5, 9, 2, 1, 0), (5, 9, 2, 1, 0), (5, 9, 2, 1, 0),
-    (5, 9, 2, 1, 0), (5, 9, 2, 1, 0), (6, 9, 2, 1, 0), (6, 9, 2, 1, 0),
-    (0, -1, 0, 0, 0), (5, 1, 0, 2, 1), (5, 1, 0, 2, 1), (5, 1, 2, 2, 1),
-    (5, 1, 2, 2, 1), (4, 3, 0, 2, 1), (1, 4, 0, 0, 0), (0, 3, 0, 2, 0),
-    (0, 5, 1, 2, 0), (5, 2, 0, 2, 1), (5, 2, 2, 2, 1), (5, 3, 0, 2, 1),
-    (5, 4, 0, 2, 1), (5, 4, 0, 2, 1), (5, 1, 2, 2, 1), (5, 1, 2, 2, 1),
-    (5, 3, 2, 2, 1), (5, 5, 2, 2, 1), (5, 4, 2, 2, 1), (4, 2, 0, 2, 1),
-    (5, 5, 0, 2, 1), (5, 5, 0, 2, 1), (5, 5, 0, 2, 1), (5, 5, 0, 2, 1),
-    (1, 6, 0, 2, 0), (3, 6, 0, 2, 0), (3, 6, 0, 2, 0), (3, 6, 0, 2, 0),
-    (3, 6, 0, 2, 0), (4, 9, 3, 1, 0), (4, 9, 3, 1, 0), (5, 9, 3, 1, 0),
-    (5, 9, 3, 1, 0), (5, 9, 3, 1, 0), (5, 9, 3, 1, 0), (1, 6, 0, 2, 0),
-    (3, 10, 0, 4, 4), (3, 10, 0, 5, 5), (3, 10, 0, 6, 6), (3, 10, 0, 7, 7),
-    (3, 10, 0, 4, 4), (3, 10, 0, 5, 5), (3, 10, 0, 6, 6), (3, 10, 0, 7, 7),
-    (3, 10, 0, 4, 4), (3, 10, 0, 5, 5), (3, 10, 0, 6, 6), (3, 10, 0, 7, 7),
-    (3, 10, 2, 4, 4), (3, 10, 2, 5, 5), (3, 10, 2, 6, 6), (3, 10, 2, 7, 7),
-    (5, 10, 2, 4, 4), (5, 10, 2, 5, 5), (5, 10, 2, 6, 6), (5, 10, 2, 7, 7),
-    (0, 5, 1, 2, 0), (3, 4, 0, 0, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0),
-    (0, 5, 1, 2, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0),
-    (0, 5, 1, 0, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0), (0, 5, 1, 0, 0),
-    (0, 5, 1, 0, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0),
-    (0, 5, 1, 2, 0), (0, 5, 1, 2, 0), (0, 5, 1, 2, 0),
-)
-
-
-def attributes() -> list[str]:
-    rows = []
-    for kind, ((width,height),(_,class_id,exclusion,terrain,slope)) in enumerate(
-        zip(FOOTPRINTS, KIND_CODES, strict=True)
-    ):
-        area = width*height
-        base_kind = ROTATED_BASE_KIND.get(kind, kind)
-        capacity = area*(8+base_kind%6) if class_id >= 0 else 0
-        duration = 3 * (2 + area // 2) if class_id >= 0 else 0
-        if kind == DUNE_CAMPSITE:
-            capacity = DUNE_CAMPSITE_CAPACITY
-            duration = 4
-        elif kind == SURF_RENTAL:
-            capacity = SURF_RENTAL_CAPACITY
-            duration = 12
-        elif base_kind in AIRFIELD_RULES:
-            duration, capacity, *_ = AIRFIELD_RULES[base_kind]
-        score = 8+area*4+base_kind%5 if class_id >= 0 else 0
-        row = (duration, duration, 1, capacity, score, class_id, exclusion, terrain, slope, 100)
-        rows.append(" ".join(str(value) for value in row))
-    return rows
-
-
-def ai_rules() -> list[str]:
-    # Bucket order follows SelectActorBuildingChoice. The last two rows are
-    # alternate lodging rules used by the native table format.
-    choices = ((9,10),(32,),(33,),(28,),(6,),(5,),(3,),(4,),(2,),(8,),(0,1),(0,1),(0,1))
-    rows = []
-    for ix, choice in enumerate(choices):
-        if ix in (1,2,3):
-            row = (-1,-1,-1,*(choice*4))
-        else:
-            class1,class2 = choice if len(choice)==2 else choice*2
-            row = (-1,class1,class2,-1,-1,-1,-1)
-        rows.append(" ".join(str(value) for value in row))
     return rows
 
 
@@ -667,25 +573,6 @@ def building_preview(name: str, sheet: Image.Image, art: Path = ROOT / "art", *,
 
 def footprint_rows() -> list[str]:
     return ["".join(f"{value:5d}" for value in row) for row in footprints()]
-
-
-def construction_weights(names: Sequence[str]) -> list[str]:
-    rows = []
-    for kind in range(259):
-        if kind < len(FOOTPRINTS) and KIND_CODES[kind][1] >= 0:
-            width, height = FOOTPRINTS[kind]
-            scale = width * height
-            rating = min(42, 2 * scale + ROTATED_BASE_KIND.get(kind, kind) % 7)
-            fields = (rating, *(max(1, 8 + region - scale) for region in range(6)))
-            label = names[kind][:23]
-        else:
-            fields = (0,) * 7
-            label = ""
-        row = "".join(f"{value:5d}" for value in fields)
-        if label or kind == 258:
-            row += f" {label:23}{min(kind,255):4d}"
-        rows.append(row)
-    return [*rows, ""]
 
 
 def palm_positions() -> list[tuple[int, int, int, int, int, int, int, int, int]]:

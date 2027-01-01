@@ -3,7 +3,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageEnhance, ImageFilter, ImageFont, ImageOps
 
-from control_art import surface
+from control_art import scaled_bounds, surface
 from main_toolbar import symbol
 
 # The coordinates are focal points in the painting, as fractions of its dimensions.
@@ -217,9 +217,12 @@ def splash_title_master(source: Image.Image) -> Image.Image:
     return image
 
 
-def start_backdrop(size: tuple[int, int], source: Image.Image, scenarios: bool) -> Image.Image:
+def start_backdrop(size: tuple[int, int], source: Image.Image, name: str) -> Image.Image:
     # The visible client is 500 pixels wide. START draws its first centered label at y=60.
     width, height = size
+    scenarios = name != "START1"
+    # STARTSZ1 lists twelve challenges. Its first column starts at x 5 and its text at y 269.
+    side, story = (1, 267) if name == "STARTSZ1" else (5, 258)
     scale = width // 504
     banner_height = 169 * scale
     screen = surface((width // scale, height // scale), scale)
@@ -239,22 +242,32 @@ def start_backdrop(size: tuple[int, int], source: Image.Image, scenarios: bool) 
         face = ImageFont.truetype(font, pt * scale)
         draw.text((x*scale, y*scale), text, font=face, anchor="ls", fill=color,
                   stroke_width=scale, stroke_fill="#092a45")
-    for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (213, "#a29479"), (301, "#847562")):
+    if not scenarios:
+        # START draws "A game by:" at y=85. The original's picture carries the three names.
+        names = ImageFont.truetype("DejaVuSans.ttf", 12 * scale)
+        for row, author in enumerate(("Moritz Baer", "Niels Kokkelink", "Rainer Michael")):
+            draw.text((118*scale, (98+17*row)*scale), author, font=names, anchor="ls", fill="#ffffff",
+                      stroke_width=scale//2, stroke_fill="#092a45")
+    for y, color in ((167, "#0c2847"), (168, "#ffcb59"), (303, "#847562")):
         screen.paste(color, (0, y*scale, width, (y+1)*scale))
-    screen.paste("#c8c4af", (0, 302*scale, width, height))
-    for top, bottom in ((173, 209), (217, 299)):
-        draw.rounded_rectangle((5*scale, top*scale, 494*scale, bottom*scale), radius=4*scale,
+    screen.paste("#c8c4af", (0, 304*scale, width, height))
+    # START places controls at y 174..209 and 220..295. Keep 4 pixels below the last slider.
+    for top, bottom in ((171, 214), (217, 301 if scenarios else 299)):
+        draw.rounded_rectangle((side*scale, top*scale, (499-side)*scale, bottom*scale), radius=4*scale,
                                outline="#847562", width=scale, fill="#efe6d2")
-        draw.line((9*scale, (top+1)*scale, 490*scale, (top+1)*scale), fill="#fff6e2", width=scale)
+        draw.line(((side+4)*scale, (top+1)*scale, (495-side)*scale, (top+1)*scale), fill="#fff6e2", width=scale)
     # Selection changes the lettering from black to white without repainting the row.
-    screen.paste("#687a74", (6*scale, (218 if scenarios else 239)*scale,
-                            (494 if scenarios else 149)*scale, 298*scale))
+    screen.paste("#687a74", ((side+1)*scale, (218 if scenarios else 239)*scale,
+                            (499-side if scenarios else 149)*scale, (300 if scenarios else 298)*scale))
     if scenarios:
-        screen.paste("#29433f", (6*scale, 268*scale, 494*scale, 298*scale))
+        screen.paste("#29433f", ((side+1)*scale, story*scale, (499-side)*scale, 299*scale))
     else:
         screen.paste("#cbdecf", (6*scale, 218*scale, 149*scale, 239*scale))
-    for x in (10,490):
-        for y in (178,204,222,294):
+    # Input fields behind the player name and the opponent count.
+    for box in ((73, 173, 230, 190),) + (() if scenarios else ((303, 219, 319, 236),)):
+        draw.rectangle(scaled_bounds(box, scale), outline="#847562", width=scale, fill="#fffaf0")
+    for x in () if scenarios else (10,490):
+        for y in (176,209,222,295):
             draw.ellipse(((x-1)*scale,(y-1)*scale,(x+1)*scale,(y+1)*scale), fill="#e3c795")
     for side in (-1, 1):
         draw.line(((250+side*10)*scale, 164*scale, (250+side*70)*scale, 164*scale),
@@ -281,7 +294,7 @@ def painting(name: str, size: tuple[int, int], art: Path) -> tuple[Image.Image, 
     if name in START_BACKDROPS:
         path = art / "resort-bay.webp"
         with Image.open(path) as source:
-            return start_backdrop(size, source.convert("RGB"), name != "START1"), path
+            return start_backdrop(size, source.convert("RGB"), name), path
     if name in SPLASH_TITLES:
         path = art / SPLASH_TITLE_MASTER
         with Image.open(path) as source:

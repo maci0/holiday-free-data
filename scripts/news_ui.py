@@ -360,9 +360,9 @@ def monitor(size: tuple[int, int], name: str, art: Path, *, truecolor: bool = Fa
         for index, icon in enumerate(BUTTONS):
             paste(image, console_key(icon, active=True), index * 36, 0)
     elif name == "TVLEIS":
-        enamel = title_bar(size, NEWS_SCALE).convert("L")
+        # The caption is centered at x 167, y 6.
+        enamel = title_bar(size, NEWS_SCALE, 167, 6).convert("L")
         image = ImageOps.colorize(enamel, "#0b1926", "#ffe1aa", "#315365", midpoint=92)
-        ImageDraw.Draw(image).rectangle(box((16, 15, width, 16)), fill=GOLD)
         paste(image, icon_tile("close", (16, 16), scale=NEWS_SCALE), 0, 0)
     else:
         image = cabinet(size)

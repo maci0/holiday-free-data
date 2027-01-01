@@ -21,8 +21,8 @@ from art_export import save_gallery
 from airfield_art import AIRFIELD_ATLAS_HEIGHT
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, SHEETS, SECONDARY_ATLAS_HEIGHT, actor_preview, actor_sheets
 from auction_art import auction_art, auction_images, auction_paddles
-from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, PLANT_RENDER_SHEETS, building_preview, building_sheet, construction_weights, district_atlas, palm_preview, palm_sheet, positions, save_landmark_previews
-from content import CAPTIONS, TABLES
+from building_art import BUILDING_PREVIEW_KINDS, DETAIL_ATLAS_HEIGHT, PLANT_RENDER_SHEETS, building_preview, building_sheet, district_atlas, palm_preview, palm_sheet, positions, save_landmark_previews
+from content import CAPTIONS, RULES, TABLES
 from control_art import CONTROL_PANELS, LEGACY_PANEL_DESCRIPTIONS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
@@ -257,6 +257,21 @@ def glyph_mask(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Ima
     return mask
 
 
+def glyph_cell(char: str, font: ImageFont.FreeTypeFont, scale: int) -> Image.Image:
+    """Letters start at the cell edge. One blank column between them matches the original's text widths."""
+    mask = glyph_mask(char, font, scale)
+    if char in LOOSE:
+        return mask
+    ink = (mask if scale == 1 else glyph_mask(char, text_font(1), 1)).getbbox()
+    cell = Image.new(mask.mode, mask.size)
+    cell.paste(mask, (-min(1, ink[0]) * scale if ink else 0, 0))
+    return cell
+
+
+# These keep a blank column on both sides, or they would merge with a neighboring stem.
+LOOSE = "iI'\"|-+=<>*"
+
+
 # Only replace the affected scanlines. Dots denote blank columns from the cell origin.
 PIXEL_ROWS = {
     "*": (2, "...# .#.#.# ..### .#.#.# ...# ."),
@@ -267,10 +282,16 @@ PIXEL_ROWS = {
     "<": (4, ".......## .....## ...## .## ...## .....## .......##"),
     ">": (4, ".## ...## .....## .......## .....## ...## .##"),
     "%": (2, ".##.....# #..#...# #..#..# .##..# ....## ....#..## ...#..#..# ..#...#..# .#.....##"),
-    "A": (2, "...## ..#..# ..#..# ..#..# .#....# .#....# .###### #......# #......#"),
+    # Six pixels wide, so the capitals of the window titles fit where the original's do.
+    "A": (2, "...## ..#..# ..#..# ..#..# .#....# .###### .#....# .#....# .#....#"),
+    "H": (2, ".#....# .#....# .#....# .#....# .###### .#....# .#....# .#....# .#....#"),
+    "N": (2, ".#....# .##...# .#.#..# .#.#..# .#..#.# .#..#.# .#...## .#....# .#....#"),
+    "O": (2, "..#### .#....# .#....# .#....# .#....# .#....# .#....# .#....# ..####"),
+    "U": (2, ".#....# .#....# .#....# .#....# .#....# .#....# .#....# .#....# ..####"),
+    "V": (2, ".#....# .#....# .#....# .#....# .#....# ..#..# ..#..# ..#..# ...##"),
+    "Y": (2, ".#...# .#...# ..#.# ..#.# ...# ...# ...# ...# ...#"),
     "B": (2, ".#### .#...# .#....# .#...# .#### .#...# .#....# .#...# .####"),
     **dict.fromkeys("PR", (2, ".#### .#...# .#....# .#...# .####")),
-    "V": (6, ".#....# ..#..# ..#..# ..#..# ...##"),
     "v": (6, "#....# .#..# .#..# .#..# ..##"),
     "W": (2, "#....#....# #....#....# .#...#...# .#..#.#..# .#..#.#..# ..#.#.#.# ..#.#.#.# ...#...# ...#...#"),
     "w": (4, "#...#...# #...#...# .#..#..# .#.#.#.# .#.#.#.# ..#...# ..#...#"),
@@ -284,7 +305,6 @@ PIXEL_ROWS = {
     "9": (2, "..#### .#....# .#....# .#....# .#...## ..###.# ......# .....# ..###"),
     "£": (2, "...### ..#...# ..# ..# .##### ..# ..# ..# .######"),
     "M": (2, ".#......# .##....## .#.#..#.# .#.#..#.# .#..##..# .#......# .#......#"),
-    "N": (2, ".#.....# .##....# .#.#...# .#.#...# .#..#..# .#...#.# .#...#.# .#....## .#.....#"),
     "Q": (8, ".#.....# ..#..## ...#### .......# ."),
     "X": (2, "#.....#"),
     "ß": (4, ".#...# .#.## .#...# .#....# .#....# .#....# .#.###"),
@@ -319,7 +339,6 @@ BOWL_CORNERS = {
     "o": ((2, 5), (5, 5), (2, 9), (5, 9)),
     "e": ((2, 5), (5, 5)),
     "c": ((2, 5), (2, 9)),
-    "U": ((2, 9), (6, 9)),
     "2": ((5, 3),),
     "5": ((5, 6), (5, 9)),
 }
@@ -342,8 +361,8 @@ def font_atlases(size: tuple[int, int]) -> tuple[Image.Image, Image.Image]:
     hinted_font = text_font(1)
     for index, glyph in enumerate(GLYPHS):
         # Render directly to the Win16 mask so one-pixel strokes stay aligned.
-        silhouette = glyph_mask(glyph, hinted_font, 1)
-        outline = glyph_mask(glyph, font, 2 * scale)
+        silhouette = glyph_cell(glyph, hinted_font, 1)
+        outline = glyph_cell(glyph, font, 2 * scale)
         coverage = Image.new("L", (12 * scale, 14 * scale))
         # Fit the outline inside the native bearings so both atlases use the same spacing.
         if (bounds := outline.getbbox()) and (ink := silhouette.getbbox()):
@@ -815,7 +834,7 @@ def build(entry: Entry, soundfont: Path | None = None) -> dict[str, object]:
             row["source"] = source.relative_to(ROOT).as_posix()
             row["method"] = "Supersampled scrollbar artwork with native control bounds"
             if name.upper() not in SCROLL_ARROWS:
-                row["detailSource"] = "art/medals.webp" if name.upper() in SCROLL_THUMBS else "art/scroll-rail.webp"
+                row["detailSource"] = "art/control-materials.webp" if name.upper() in SCROLL_THUMBS else "art/scroll-rail.webp"
         elif name in {"button", "buttoff"}:
             high_res = toolbar((w, h), name == "button")
             im = high_res.resize((w, h), Image.Resampling.LANCZOS)
@@ -876,9 +895,9 @@ def build(entry: Entry, soundfont: Path | None = None) -> dict[str, object]:
         elif name.upper() in START_BACKDROPS:
             assert painted is not None
             master, scene = painted
-            source = ART / ("start-window.webp" if name == "start1" else "start-scenarios.webp")
-            if name != "startsz1":
-                master.save(source, lossless=True)
+            source = ART / {"start1": "start-window.webp", "startsze": "start-scenarios.webp",
+                            "startsz1": "start-challenges.webp"}[name]
+            master.save(source, lossless=True)
             im = master.resize((w, h), Image.Resampling.LANCZOS)
             row["source"] = source.relative_to(ROOT).as_posix()
             row["detailSource"] = scene.relative_to(ROOT).as_posix()
@@ -1143,22 +1162,26 @@ def build(entry: Entry, soundfont: Path | None = None) -> dict[str, object]:
             metrics = []
             for char in chars:
                 glyph = char if char in GLYPHS and char != "_" else " "
-                width = len(SYMBOLS[glyph][1][0]) + 2 if glyph in SYMBOLS else round(font.getlength(glyph, mode="1"))
-                # Keep a blank column after the ink; the hinted advances let pairs such as vv and rt touch.
-                ink = glyph_mask(glyph, font, 1).getbbox()
+                width = 0 if glyph.isprintable() and glyph not in LOOSE and glyph != " " else (
+                    len(SYMBOLS[glyph][1][0]) + 2 if glyph in SYMBOLS else round(font.getlength(glyph, mode="1")))
+                if glyph.isdigit():
+                    width = 7
+                ink = glyph_cell(glyph, font, 1).getbbox()
                 advance = 3 if char == "_" else min(12, max(1, width, ink[2] + 1 if ink else 0))
                 metrics.append(GLYPHS.index(glyph) if name == "fontdat1" else advance)
             content = ["".join(f"{value:5d}" for value in metrics[i:i+8]) for i in range(0,256,8)]
         if en:
             if name == "modatyp" and kind == "dat":
                 content = english.ECONOMY
-            elif name == "bauwahr" and kind == "dat":
-                content = construction_weights(english.ENGLISH_BUILDINGS)
+            elif relative.as_posix().casefold() == "upgrade/hausprei.dat":
+                content = RULES["UPGRADE/HAUSPREI"]
+            elif kind == "dat" and name.upper() in english.LAYOUTS:
+                content = english.LAYOUTS[name.upper()]
             elif kind == "txt":
                 content = english.CAPTIONS.get(name.upper())
         if content is not None:
             lines(path, content)
-            row["method"] = "New text or table values"
+            row["method"] = "Original names, messages and rules with our own bulletins, track names and layouts"
     if row["method"]:
         assert path.is_file() and path.stat().st_size > 0, relative
         row["status"] = "draft"

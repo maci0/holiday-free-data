@@ -44,7 +44,7 @@ def info_box_bitmap(size: tuple[int, int], name: str, scale: int = 1) -> Image.I
     else:
         if name in {"SCHLKN", "SCHLKNPR"}:
             width = 90
-        bevel(image, (0, 0, width-1, height-1), pressed, scale)
+        bevel(image, (0, 0, width-1, height-1), pressed, scale, lip=2 if name.startswith("IBBUT") else 0)
     return image
 
 
@@ -52,7 +52,9 @@ def masks(size: int, groups: list[tuple[int, ...]]) -> list[str]:
     return [" ".join(str(int(i in group)) for i in range(size)) for group in groups]
 
 
-def info_box_table() -> list[str]:
+def info_box_table(currency_first: bool = False) -> list[str]:
+    """The English edition writes the pound sign before the amount."""
+    money = (4, 5, 8, 9) if currency_first else ()
     # The row and action numbers are the dispatch indices in INFOBOXU.PAS.
     lodging = (0, 3, 4, 5, 6, 8, 10)
     business = (0, 3, 4, 5, 7, 9, 10)
@@ -65,8 +67,13 @@ def info_box_table() -> list[str]:
             fields = (15, 0, 0, 8, 216, 0, 0, 0, 224)
         elif row == 13:
             fields = (15, 8, 216, 0, 0, 0, 0, 0, 224)
+        elif row in money:
+            fields = (15, 8, 105, 137, 214, 108, 134, 0, 224)
+        elif row in (3, 15, 16):
+            fields = (15, 8, 105, 108, 214, 0, 0, 0, 224)
         else:
-            fields = (15, 8, 105, 108, 186, 189, 216, 0, 224)
+            # "DM/W" is the widest unit at 34 pixels.
+            fields = (15, 8, 105, 108, 175, 179, 214, 0, 224)
         geometry.append("".join(f"{value:5d}" for value in fields))
 
     group_layouts = [(224, 22, 0, 0, 0, 0, 0, 0)] * 8
@@ -83,7 +90,7 @@ def info_box_table() -> list[str]:
         "", "Panel width", f"{288:5d}",
         "", "Panel height", f"{206:5d}",
         "", "Text alignment",
-        *[" left  left " + (" left " if i in (0, 1, 11) else "right ") for i in range(17)],
+        *[f" left {'right' if i in money else ' left'} " + (" left " if i in (0, 1, 11) else "right ") for i in range(17)],
         "", "Action layout", "width height header left width footer left width",
         *[" ".join(map(str, row)) for row in group_layouts],
         "", "Button geometry", "left width height",

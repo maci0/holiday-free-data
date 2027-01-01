@@ -1,27 +1,27 @@
 
-New island
-Cast off
-Color
-Rivals
-Island type
+A game by:
+Start
+Colour:
+Opponents:
+Island Type:
 Atoll
-Island chain
-One island
-Terrain
-Flat
-Rugged
-Land area
-Small
-Large
-Rivers
-None
-Many
-Name
+Group
+Large Island
+Terrain:
+flat
+hilly
+Land:
+little
+plenty
+Rivers:
+none
+several
+Name:
+Cancel
+Version: English
+Continue old game
 
-Records
-Load
-
-Free play
-Harbor
-Player
-Rivals
+Scenarios
+Level:
+easy
+hard

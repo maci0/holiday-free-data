@@ -1,16 +1,16 @@
-Hafenrekorde
+HIGH-SCORES
 Schließen
-Liste leeren
-Inselaufgaben
-Molenhandel
-Gästebuch
-Inselkrone
-Riffblick
-Westwind
-Stille Lagune
-Freies Spiel
-Rang
-Betrieb
+Löschen
+Spielziele/Szenarien
+Money-Maker
+Touristenfalle
+Monopolus
+Golden Island
+Surfers Paradise
+Green Island
+Standardspiel
+Plazierung
+Name
 Datum
 Punkte
-Vermögen
+Geld

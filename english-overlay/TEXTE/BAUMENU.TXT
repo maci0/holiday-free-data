@@ -1,24 +1,24 @@
-Construction categories
-Holiday homes
-Hotels
-Dining
-Shops
-Sports
-Leisure
-Landscaping
-Paths
-Rentals
-Airfields
-Harbors
-Utilities
-Construction controls
-Price
-Time
-Upkeep
-/ month
-Capacity
-places
-Rate
-Income
+Baumenuueberschriften:
+HOUSES
+HOTELS
+RESTAURANTS
+SHOPS
+SPORTS
+ATTRACTIONS
+PARKS & PALM TREES
+Error !!!
+TRANSPORTATION
+AIRPORTS
+HARBOURS
+ENERGY
+Andere Baumenuetexte:
+Price:
+Constr. Time:
+Cost:
+£/m
+Capacity:
+tour./m
+Rent:
+Income:
 Close
 Build

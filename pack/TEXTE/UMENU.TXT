@@ -1,11 +1,11 @@
-Betriebsliste
+GEBÄUDEÜBERSICHT
 Name
-Belegung
+Auslastung
 Zustand
-Erlös
-Sortieren
+Gewinn
+DM/M
 Miete
-DM
-Anzeigen
-Reparieren
-Zeigen
+DM/W
+Menükosten
+Renovieren
+Springe hin

@@ -1,31 +1,31 @@
- 1 A building blocks the site.
- 2 A road blocks the site.
- 3 Lowest terrain level.
- 4 Highest terrain level.
- 5 Near the southeast edge.
- 6 Near the northeast edge.
- 7 Near the northwest edge.
- 8 Near the southwest edge.
- 9 Insufficient funds.
-10 The slope is too steep.
-11 Cannot build on water.
-12 Ground is too uneven.
-13 The water is too deep.
-14 You cannot afford this.
-15 A bridge blocks the site.
-16 A river blocks the site.
-17 Build on sand.
-18 Build on grass.
-19 Build at the shoreline.
-20 Build on level ground.
-21 Cannot build at this site.
-22 Outside the map.
-23 You do not own this land.
-24 Action unavailable here.
-25 You already own this land.
-26 Sabotage unavailable here.
-27 A palm already grows here.
-28 A moving object blocks it.
-29 The spectators protest.
-30 blocks it.
-31 Cannot build a bridge here.
+1  Demolish building first!
+2  Demolish street first!
+3  Too deep here!
+4  Maximum Height!
+5  Off the map!
+6  Off the map!
+7  Off the map!
+8  Off the map!
+9  Not enough money!
+10 Too steep here!
+11 You can't build on water!
+12 Terrain too difficult!
+13 Water too deep!
+14 Not enough money!
+15 Demolish bridge first!
+16 River in the way!
+17 Can only be built on sand!
+18 Can only be built on grass!
+19 Can only be built by the seaside!
+20 Can only be built on level ground!
+21 Can't be built!
+22 Off the map!
+23 It's not yours!
+24 No way!
+25 It's yours!
+26 Sabotage not possible here!
+27 There is a Palm-Tree here!
+28 Something's moving here!
+29 The spectators are protesting!
+30 in the way!
+31 Bridge not possible here!

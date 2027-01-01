@@ -1,7 +1,7 @@
 """Shared finance window geometry and button artwork."""
 
 from PIL import Image, ImageDraw
-from control_art import bevel, scaled_bounds, surface
+from control_art import PAPER_WHITE as PAPER, STRIPE, TABLE_RULE, bevel, coast_print, scaled_bounds, surface
 from main_toolbar import gradient, icon_tile, native_icon, title_bar
 
 TABS = [(124 + i * 36, 5, 155 + i * 36, 36) for i in range(6)]
@@ -9,9 +9,13 @@ CLOSE = (346, 5, 441, 36)
 RULE = "#84745d"
 BRASS = "#a37a42"
 EMERALD = "#36665a"
-PAPER = "#fffefa"
-PAPER_ALT = "#fffdf9"
+TOTAL = "#f8eac8"
 FINANCE_SCALE = 8
+# Corners of the two pages that hold no text, button or balance.
+PRINTS = {
+    "GELDFIN": ((4, 172, 232, 259), "still-lagoon.webp", (.5, .3)),
+    "GELDBIL": ((236, 263, 443, 322), "lagoon-landing.webp", (.5, .42)),
+}
 FINANCE_PANELS = {
     "GELDFIN", "GELDBIL", "GELDSTAT", "GELDUEB", "GELDB1PR", "GELDB2PR",
     "GELDB3PR", "GELDB7PR", "GELDB5", "GELDB5PR",
@@ -25,45 +29,53 @@ def finance_icon(symbol: str, size: tuple[int, int], pressed: bool, scale: int) 
     return icon_tile(symbol, size, pressed, scale)
 
 
-def finance_rectangles() -> list[tuple[int, int, int, int]]:
+def finance_rectangles(currency_first: bool = False) -> list[tuple[int, int, int, int]]:
+    """The English edition writes the pound sign before the amount."""
     frame = [
         (0, 0, 447, 386), (0, 0, 447, 15), (0, 16, 447, 344), (0, 345, 447, 386),
         (0, 0, 447, 15), (0, 0, 15, 15), (16, 0, 447, 15), (18, 2, 441, 15),
         (0, 0, 447, 41), *TABS, CLOSE, (352, 14, 435, 29), (0, 0, 447, 328),
     ]
     controls = [
-        (241, 80, 264, 100), (391, 80, 414, 100), (241, 32, 264, 52), (391, 32, 414, 52),
-        (248, 151, 335, 172), (248, 197, 335, 218), (248, 224, 335, 245),
-        (268, 34, 386, 50), (268, 56, 386, 72), (268, 82, 386, 98),
-        (12, 34, 232, 50), (20, 56, 232, 72), (12, 82, 232, 98), (12, 124, 222, 141),
-        (251, 200, 332, 215), (251, 227, 332, 242),
+        (241, 89, 264, 109), (391, 89, 414, 109), (241, 33, 264, 53), (391, 33, 414, 53),
+        (248, 151, 335, 172), (283, 197, 370, 218), (283, 224, 370, 245),
+        (268, 37, 386, 53), (268, 59, 369, 75), (268, 93, 386, 109),
+        (10, 37, 232, 53), (20, 59, 232, 75), (10, 93, 232, 109), (10, 124, 222, 141),
+        (286, 202, 367, 217), (286, 229, 367, 244),
     ]
-    ledger_top = [35 + 16 * i + (16 if i >= 4 else 0) for i in range(13)]
-    totals_top = [264, 283, 302]
+    # Capitals start two rows into a cell. A cell starts one row below its band, which centers them.
+    ledger_top = [36 + 16 * i + (16 if i >= 4 else 0) for i in range(13)]
+    totals_top = [267, 286, 306]
 
     def cells(left: int, right: int, tops: list[int]) -> list[tuple[int, int, int, int]]:
         return [(left, top, right, top + 15) for top in tops]
 
+    # Currency and amount columns for last year, this year and the totals.
+    currency, amounts = ((273, 294), (422, 443), (211, 232)), ((148, 268), (298, 417), (84, 207))
+    if currency_first:
+        currency, amounts = ((150, 180), (300, 330), (88, 110)), ((184, 289), (334, 438), (114, 227))
+    columns = [cell for sides in (currency, amounts)
+               for side, tops in zip(sides, (ledger_top, ledger_top, totals_top), strict=True) for cell in cells(*side, tops)]
     return [
-        *frame, *controls, (148, 12, 292, 27), (296, 12, 441, 27),
-        (12, 17, 141, 32), *cells(12, 141, ledger_top[:4]), (12, 99, 141, 114),
-        *cells(12, 141, ledger_top[4:]), *cells(12, 82, totals_top[:2]),
-        *cells(256, 292, ledger_top), *cells(405, 440, ledger_top), *cells(186, 224, totals_top),
-        *cells(148, 251, ledger_top), *cells(296, 400, ledger_top), *cells(84, 182, totals_top),
-        (103, 24, 428, 283), (103, 5, 428, 20), (8, 24, 99, 39), (8, 146, 99, 161),
-        (8, 270, 99, 285), (103, 301, 247, 316), (280, 301, 428, 316),
+        *frame, *controls, (150, 15, 290, 30), (300, 15, 438, 30),
+        (10, 15, 141, 30), *cells(20, 141, ledger_top[:4]), (10, 100, 141, 115),
+        *cells(20, 141, ledger_top[4:8]), *cells(10, 141, ledger_top[8:]), *cells(10, 82, totals_top[:2]),
+        *columns,
+        # The widest axis label, "-100.000.000 DM", needs 96 pixels.
+        (120, 30, 432, 283), (119, 4, 433, 19), (8, 28, 105, 43), (8, 150, 105, 165),
+        (8, 272, 105, 287), (119, 301, 259, 316), (293, 301, 433, 316),
     ]
 
 
-def finance_table() -> list[str]:
-    return ["Finance window bounds", *[" ".join(map(str, rect)) for rect in finance_rectangles()]]
+def finance_table(currency_first: bool = False) -> list[str]:
+    return ["Finance window bounds", *[" ".join(map(str, rect)) for rect in finance_rectangles(currency_first)]]
 
 
 def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Image:
     width, height = size
     pressed = name.endswith("PR")
     if name == "GELDUEB":
-        return title_bar(size, scale)
+        return title_bar(size, scale, 229)
     image = surface(size, scale)
     draw = ImageDraw.Draw(image)
 
@@ -87,13 +99,13 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
 
     rows = finance_rectangles()
     if name == "GELDFIN":
-        for top, bottom in ((24, 74), (76, 106)):
-            rectangle((8, top, 440, bottom), fill=PAPER, outline=RULE)
-            rectangle((9, top+1, 10, bottom-1), fill=EMERALD)
-        for index in (25, 26, 27):
-            left, top, right, bottom = rows[index]
-            plate((left-1, top-1, right+1, bottom+1), "#ece5d2", "#fffaf0", PAPER)
-            rectangle((left-1, top-1, right+1, bottom+1), outline=RULE)
+        # GELDMENU.PAS places the insurance rows at y 124 and 145. The other two panels follow their
+        # spacing: five pixels around the controls, three between panels.
+        for top, bottom in ((28, 80), (84, 114), (118, 168)):
+            rectangle((4, top, 443, bottom), fill=PAPER, outline=RULE)
+        for top, bottom in ((34, 52), (56, 74), (90, 108), (144, 162)):
+            plate((267, top, 387, bottom), "#ece5d2", "#fffaf0", PAPER)
+            rectangle((267, top, 387, bottom), outline=RULE)
         for index in (18, 19, 20, 21, 23, 24):
             left, top, right, bottom = rows[index]
             if index <= 21:
@@ -102,28 +114,21 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                 image.paste(icon, (left*scale, top*scale))
             else:
                 bevel(image, (left, top, right, bottom), False, scale)
-        rectangle((10, 113, width-11, 113), fill=BRASS)
-        rectangle((10, 114, width-11, 114), fill="#fff4d8")
     elif name == "GELDBIL":
-        last = rows[94][3]
-        rectangle((7, 7, 442, last+1), fill=PAPER, outline=RULE)
-        plate((8, 8, 441, 33), "#fcf5e4", "#efdfbc", "#e4cea2")
-        plate((296, 8, 441, 33), "#f1f4df", "#dfebd3", "#ccddc4")
+        last = rows[94][3] - 1
+        rectangle((4, 7, 443, last+1), fill=PAPER, outline=RULE)
+        plate((5, 8, 442, 33), "#fcf5e4", "#efdfbc", "#e4cea2")
+        plate((295, 8, 442, 33), "#f1f4df", "#dfebd3", "#ccddc4")
         for _, top, _, bottom in rows[37:41:2] + rows[42:50:2]:
-            rectangle((8, top, 441, bottom), fill=PAPER_ALT)
-        for _, top, _, _ in rows[37:41] + rows[42:51]:
-            rectangle((9, top-1, 441, top-1), fill="#f0e8d9")
-        expense_top, expense_bottom = rows[41][1], rows[41][3]
-        plate((8, expense_top, 441, expense_bottom), "#f8efdb", "#f2e6c9", "#e9d9b6")
-        total_top = rows[94][1]
-        rectangle((8, total_top, 141, last), fill="#e4eddb")
+            rectangle((5, top-1, 442, bottom-1), fill=STRIPE)
+        expense_top, expense_bottom = rows[41][1]-1, rows[41][3]-1
+        plate((5, expense_top, 442, expense_bottom), "#f8efdb", "#f2e6c9", "#e9d9b6")
+        total_top = rows[94][1] - 1
+        rectangle((5, total_top, 442, last), fill=TOTAL)
         for x in (144, 294):
-            rectangle((x, 8, x, last), fill="#c7b18e")
-        for y in (34, expense_top, total_top-1):
-            rectangle((8, y, 441, y), fill=BRASS)
-        for index, color in ((36, EMERALD), (41, BRASS), (50, EMERALD)):
-            _, top, _, bottom = rows[index]
-            rectangle((8, top, 9, bottom), fill=color)
+            rectangle((x, 8, x, last), fill=TABLE_RULE)
+        for y in (34, expense_top-1, total_top-1):
+            rectangle((5, y, 442, y), fill=BRASS)
     elif name == "GELDSTAT":
         left, top, right, bottom = rows[111]
         rectangle((left-4, top-4, right+4, bottom+4), fill="#e5d5b4", outline=RULE)
@@ -139,18 +144,20 @@ def finance_panel(size: tuple[int, int], name: str, scale: int = 1) -> Image.Ima
                 rectangle((left-4, y, left-2, y), fill=EMERALD)
         for index in (112, 113, 114, 115, 116, 117):
             x, y, end, lower = rows[index]
-            plate((x, y-1, end, lower+1), "#fff9e9", "#f6ebd3", "#ead9b7")
-            rectangle((x, lower+2, end, lower+2), fill=BRASS)
-        rectangle((103, 4, 428, 4), fill=EMERALD)
+            x, end = x-3, end+3
+            plate((x, y-2, end, lower-1), "#fff9e9", "#f6ebd3", "#ead9b7")
+            rectangle((x, lower, end, lower), fill=BRASS)
 
     if name in {"GELDFIN", "GELDBIL"}:
-        first, middle, last = rows[51][1], rows[52][3], rows[81]
-        divide = (middle + last[1]) // 2
-        rectangle((8, first-4, 232, last[3]+4), fill=PAPER, outline=RULE)
-        rectangle((9, first+16, 231, first+16), fill="#efe5d3")
-        plate((9, divide+1, 83, last[3]+3), "#edf1dd", "#e3e9d2", "#dbe3cc")
-        rectangle((9, divide, 231, divide), fill=BRASS)
-        rectangle((9, divide+1, 10, last[3]+3), fill=EMERALD)
+        # Three rows of 19 pixels, the last one below a rule.
+        top = rows[51][1] - 3
+        divide = top + 38
+        rectangle((4, top-1, 232, divide+20), fill=PAPER, outline=RULE)
+        rectangle((5, top+19, 231, divide-1), fill=STRIPE)
+        rectangle((5, divide+1, 231, divide+19), fill=TOTAL)
+        rectangle((5, divide, 231, divide), fill=BRASS)
+        box, painting, centering = PRINTS[name]
+        coast_print(image, box, painting, centering, scale)
     return image
 
 

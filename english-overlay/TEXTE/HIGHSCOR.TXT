@@ -1,16 +1,16 @@
-Harbor records
+HIGH-SCORES
 Close
-Clear table
-Island challenges
-Pier trade
-Guest book
-Island crown
-Reef view
-West wind
-Still lagoon
-Free play
+Clear
+Scenarios
+Money Maker
+Tourist Trap
+Monopolus
+Golden Island
+Surfers Paradise
+Ecology
+Standard Game
 Rank
-Business
+Name
 Date
-Score
-Net worth
+Points
+Money

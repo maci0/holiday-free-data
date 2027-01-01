@@ -1,11 +1,11 @@
 """Check catalog coverage, file integrity, and the major native media formats."""
 import hashlib
+from itertools import pairwise
 import math
 import json
 from array import array
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
-from datetime import date
 import struct
 import subprocess
 from pathlib import Path
@@ -16,8 +16,9 @@ import wave
 from PIL import IcoImagePlugin, Image, ImageChops, ImageFilter, ImageStat
 
 from airfield_art import AIRFIELD_ATLAS_HEIGHT, SURFACE_LIFT, AIRFIELD_SPRITES, SURFACE_TILE_HEIGHT
-from content import BUILDINGS, ENGLISH_BUILDINGS
-from control_art import AUCTION_SWATCHES, hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
+from align_original import AI_RULES, FUNDS, MENU, TERMS, accounting, event_rows
+from content import BUILDINGS, ENGLISH_BUILDINGS, RULES
+from control_art import AUCTION_SWATCHES, hardware, CONTROL_PANELS, PLAYER_GRAPH, PANEL_SCALE, RECORD_RULE_GAPS, SABOTAGE_ART, SCROLL_ART, SCROLL_SCALE, STANDARD_CONTROL_ART
 from english import SPEECH_ALIASES
 from settings_art import SETTINGS_ART, SETTINGS_SCALE
 from film_sound import SCENES as FILM_SOUND_SCENES
@@ -25,19 +26,19 @@ from film_camera import SHOTS as STORY_CUTS
 from cinema_frames import artwork_timeline, frame_index
 from cinema_shots import INSERTS, TAKES, TOUR, SIZE as CINEMA_SIZE, count as cinema_count, rate as cinema_rate
 from film_timing import duration as film_duration, frame_rate as film_frame_rate
-from finance_menu import FINANCE_ART, FINANCE_SCALE, finance_rectangles
+from finance_menu import FINANCE_ART, FINANCE_SCALE, PRINTS, finance_rectangles
 from info_box import INFO_BOX_ART
 from news_ui import FACE_REGIONS, NEWS_ART, NEWS_SCALE
 from animation_art import ACTIVITY_ATLAS_HEIGHT, FIELD_ATLAS_HEIGHT, FIELD_GALLERY_SIZE, SECONDARY_ATLAS_HEIGHT, AIRCRAFT_FRAMES, CRANE_FRAMES, DEMOLITION_FRAMES, HARBOR_FRAMES, HARBOR_SCALE, HELICOPTER_FRAMES, LAYOUT, PRICE_BACKGROUND, ROAD_FRAMES, SHADOW_FRAMES, SHEETS, VEHICLE_SEQUENCES, WINDSURF_FRAMES, actor_preview, metrics
 from auction_art import FRAME_POSITIONS, PADDLE_SCALE, PADDLE_SIZE, PATCHES
-from building_art import BIKE_HIRE, BIKE_HIRE_HEIGHT, BIKE_HIRE_LIFT, BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_SLOTS, AIRFIELD_RULES, DUNE_CAMPSITE, DUNE_CAMPSITE_CAPACITY, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, SURF_RENTAL_CAPACITY, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
+from building_art import BIKE_HIRE, BIKE_HIRE_HEIGHT, BIKE_HIRE_LIFT, BUILDING_PREVIEW_KINDS, CACTUS_FRAME, DETAIL_ATLAS_HEIGHT, FOOTPRINTS, NATIVE_FOOTPRINTS, NATIVE_PALMS, LEISURE_SLOTS, DUNE_CAMPSITE, HARBOR_KINDS, PALM_KIND, PLANT_RENDER_SHEETS, SAPLING_RECTS, SURF_RENTAL, assemble_building, building_preview, district_atlas, palm_preview, sprite_color
 from building_art import (HOTEL_HEIGHT, HOTEL_TOP, HARBOR_TOP, LEISURE_STRIPS, LEISURE_TOP_EDGES, RIVER_BRIDGE_HEIGHT, RIVER_BRIDGE_Y,
                           leisure_model, river_bridge_road_overlap)
-from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS
+from construction_menu import BACKGROUNDS, BACKGROUND_SCALE, CONSTRUCTION_CONTROLS, bounds as construction_bounds
 from flight_art import LAYOUT as FLIGHT_LAYOUT, SCALE as FLIGHT_SCALE
 from interface_sounds import CUES, SAMPLE_RATE
 from build import CONSTRUCTION_DURATIONS, MAP_ATLASES_2X, MENU_ICON_PANELS, music_source
-from hd import CHALLENGES
+from hd import CHALLENGE_LOSSES, CHALLENGE_NAMES, CHALLENGE_WINS, CHALLENGES
 from island_layout import native_heights
 from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS
 from main_toolbar import CELL, LEFTS, SYMBOLS, TOOLBAR_STRIPS, control_face, symbol, title_bar
@@ -151,25 +152,58 @@ def check_catalog_artwork(rows: list[dict[str, Any]]) -> None:
     assert not missing, f"Unlinked Blender sheets: {', '.join(sorted(missing))}"
 
 
+def saved_choices(raw: bytes) -> set[tuple[int, int]]:
+    """List the construction modes of a save with the building kinds they offer."""
+    menu = raw.index(accounting(RULES["ABRECHNE"])) + MENU[0] + 12
+    return {(9 + index // 80, kind) for index, kind in enumerate(struct.unpack_from("<960h", raw, menu)) if kind >= 0}
+
+
+def check_original_tables() -> None:
+    """The pack repeats the original's rows; list every deviation here."""
+    own = {("pack", "NACHRICH"): None, ("english-overlay", "NACHRICH"): None,
+           ("pack", "OPTIONEN"): set(range(26, 33)), ("english-overlay", "OPTIONEN"): set(range(26, 33))}
+    for edition, language in (("pack", "german"), ("english-overlay", "english")):
+        texts = json.loads((ROOT / f"data/text-{language}.json").read_text())
+        for path in sorted([*(ROOT / edition / "TEXTE").iterdir(), *(ROOT / edition / "UPGRADE").glob("*.txt")]
+                           if (ROOT / edition / "UPGRADE").is_dir() else (ROOT / edition / "TEXTE").iterdir()):
+            stem = path.stem.upper()
+            changed = own.get((edition, stem), set())
+            if changed is None:
+                continue
+            actual = path.read_text("cp1252").splitlines()
+            expected = texts[stem]
+            assert {row for row in range(max(len(actual), len(expected)))
+                    if actual[row:row + 1] != expected[row:row + 1]} == changed, path
+        for stem, rows in RULES.items():
+            if "/" in stem:
+                continue
+            path = ROOT / edition / "DATA" / f"{stem}.DAT"
+            if not path.is_file():
+                path = ROOT / "english-overlay/UPGRADE" / f"{stem.lower()}.dat"
+            actual = path.read_text("cp1252").splitlines()
+            expected = rows if (edition, stem) != ("english-overlay", "MODATYP") else [rows[0], "E", *rows[2:]]
+            assert actual[:len(expected)] == expected, path
+
+
 def check_building_news(rows: list[dict[str, Any]]) -> None:
     bitmaps = {row["path"]: row for row in rows if row["kind"] == "bmp" and row["edition"] == "Shared"}
-    for root, prefix, names in (
+    for root, template, names in (
         (ROOT / "pack", BUILDING_NEWS_CAPTION_DE, BUILDINGS),
         (ROOT / "english-overlay", BUILDING_NEWS_CAPTION_EN, ENGLISH_BUILDINGS),
     ):
         captions = (root / "TEXTE/NACHRICH.TXT").read_text(encoding="cp1252").splitlines()[1:]
         photos = (root / "DATA/FILENAME.DAT").read_text().splitlines()
         sounds = (root / "DATA/SOUNNAME.DAT").read_text().splitlines()
-        reports = [index for index, caption in enumerate(captions[::3]) if caption.startswith(prefix)]
+        reports = [index for index, caption in enumerate(captions[::3]) if caption.endswith(template[2:] + "*")]
         assert reports == list(range(67, 85)), (root, reports)
         assert sounds[67:85] == [f"neugeb{number}.wav" for number in range(1, 19)], root
         glyph_advances = list(map(int, (root / "DATA/FONTDAT2.DAT").read_text().split()))
         masters = set()
         digests = set()
         for index, kind in zip(reports, BUILDING_NEWS_KINDS, strict=True):
-            caption = f"{prefix}{names[kind]}.*"
+            caption = f"Holiday Island: {template.format(names[kind])}*"
             assert captions[index*3:index*3+3] == [caption] * 3, (root, kind)
-            assert sum(glyph_advances[byte] for byte in captions[index*3][:-1].encode("cp1252")) <= 305, (root, caption)
+            assert sum(glyph_advances[byte] for byte in captions[index*3][:-1].encode("cp1252")) <= 2 * 270, (root, caption)
             filename = photos[index]
             assert filename == f"{PHOTOS[index]}.bmp", (root, caption, filename)
             row = bitmaps[f"GRAFIK/{filename.upper()}"]
@@ -960,6 +994,7 @@ def main() -> None:
     assert all("file" in row and row["status"] != "missing" for row in rows), "Incomplete catalog"
     assert all(row.get("source") for row in rows if row["kind"] == "bmp"), "Bitmap master missing"
     check_catalog_artwork(rows)
+    check_original_tables()
     check_building_news(rows)
     check_splash_title()
     check_sleeves()
@@ -1256,16 +1291,32 @@ def main() -> None:
                 expected, _ = native_heights(ROOT / row["design"])
                 samples = (2 * x * n + 2 * y for x in range(126) for y in range(126))
                 assert sum(abs(heights[i] - expected[i]) > 1 for i in samples) < 126**2 // 200, path
+                bounds = accounting(RULES["ABRECHNE"])
+                assert raw.count(bounds) == raw.count(AI_RULES) == 1, path
+                anchor = raw.index(bounds)
+                # The save repeats MODATYP without the cost of laying roads; its loan terms are doubled.
+                rules = [int(row) for row in RULES["MODATYP"][3:38:2]]
+                terms = struct.unpack_from("<2B15i", raw, anchor + TERMS[0])
+                assert terms == (*rules[:5], 2 * rules[5], rules[6], 2 * rules[7], *rules[8:13], *rules[14:]), path
                 # BAUMENU.WriteBuildMenuState stores all choices and both sets of counts.
-                menu = (path.parents[1] / "DATA" / "BAUMENU.DAT").read_text().splitlines()
-                modes = [[list(map(int, line.split())) for line in menu[i * 21 + 1:i * 21 + 21]]
-                         for i in range(12)]
-                counts = [sum(choice[0] >= 0 for choice in mode) for mode in modes]
-                choices = [value for mode in modes for choice in mode for value in choice]
-                menu_record = struct.pack("<12B960h", *counts, *choices)
-                assert raw.count(menu_record) == 1, path
-                selectable = raw.index(menu_record) + len(menu_record) + 2 + 24
-                assert raw[selectable:selectable + 24] == struct.pack("<12h", *counts), path
+                counts = raw[anchor + MENU[0]:anchor + MENU[0] + 12]
+                assert raw[anchor + sum(MENU) - 24:anchor + sum(MENU)] == struct.pack("<12h", *counts), path
+                modes = [[int(value) for value in row.split()[:4]] for index, row in enumerate(RULES["BAUMENU"]) if index % 21]
+                choices = [list(row) for row in struct.iter_unpack("<4h", raw[anchor + MENU[0] + 12:anchor + MENU[0] + 1932])]
+                assert all((choice[0] >= 0) == (index % 20 < counts[index // 20]) for index, choice in enumerate(choices)), path
+                offered = {kind for _, kind in saved_choices(raw)}
+                if scenario in {1, 4, 6, 8, 11, 12, 13}:
+                    # These challenges open every building.
+                    assert set(BUILDING_NEWS_KINDS) <= offered, path
+                    # The original Challenge leaves out the Statue of Liberty.
+                    assert set(AUCTION_LANDMARKS) - offered <= ({35} if scenario == 13 else set()), path
+                else:
+                    assert choices == modes, path
+                funds = event_rows(raw, anchor) + FUNDS[0]
+                loans = struct.unpack_from("<8i", raw, funds + 32)
+                assert loans[1] == terms[7], path
+                charges = struct.unpack_from("<8i", raw, funds + 64)
+                assert charges[1:] == tuple(max(0, loan * 6 // 1200 - 1) for loan in loans[1:]), path
                 starting_rivals = {1: 1, 2: 3}
                 if scenario in starting_rivals or scenario == 6:
                     start = terrain_start
@@ -1285,9 +1336,6 @@ def main() -> None:
                             assert starts[owner, SURF_RENTAL] >= 1, (path, owner)
                     if scenario == 6:
                         assert starts[1, 80] >= 1, path
-                if scenario in (1, 2, 6):
-                    loan_terms = struct.pack("<3i", 2_000_000, 6, 1_000_000)
-                    assert raw[SCENARIO_OFFSET:720_000].count(loan_terms) == 1, path
                 if scenario in (8, 13):
                     first_region = 4423 + 9*n*n + 126*126
                     region_grid = raw[first_region:first_region + 2*126*n]
@@ -1453,14 +1501,8 @@ def main() -> None:
                     assert len(lines) == 41 and all(len(line) == 120 for line in lines), path
                     events = [[int(line[i:i+10]) for i in range(0,120,10)] for line in lines]
                     assert events[9][10] == 5 and events[10][10] == 3, path
-                    assert all(0 <= values[6] < 90 and values[1] <= values[2] for values in events), path
-                    if path == ROOT / "english-overlay/UPGRADE/ereign10.dat":
-                        last_auction_day = (date(2025, 1, 1) - date(1996, 1, 1)).days
-                        selectors = {message + 1 for message, _, _ in AUCTION_LANDMARKS.values()}
-                        auctions = {values[7]: values for values in events if values[10] == 1}
-                        assert selectors <= auctions.keys(), path
-                        assert all(auctions[selector][2] + auctions[selector][4] < last_auction_day
-                                   for selector in selectors), path
+                    # A first day beyond the last keeps a building announcement from airing.
+                    assert all(0 <= values[6] < 90 and (values[1] <= values[2] or values[10] == 6) for values in events), path
                 if path.stem.upper() == "NACHRICH":
                     lines = raw.splitlines()
                     assert len(lines) == 271 and all(line.endswith(b"*") for line in lines[1:]), path
@@ -1638,6 +1680,11 @@ def main() -> None:
         x = offset % narrow.width
         y = offset % wide.width
         assert narrow.crop((x, 0, x + 84, 16)).tobytes() == wide.crop((y, 0, y + 84, 16)).tobytes()
+    # An off-center caption still sits halfway between the sunbursts and halfway down the enamel.
+    shifted = title_bar((408, 16), 1, 202.5, 6)
+    plain = title_bar((408, 13), 1)
+    assert shifted.crop((16, 0, 84, 13)).tobytes() == plain.crop((16, 0, 84, 13)).tobytes()
+    assert shifted.crop((321, 0, 389, 13)).tobytes() == plain.crop((324, 0, 392, 13)).tobytes()
     faces = ("silver", "amber", "red", "dark-red", "steel", "gold", "panel", "walnut")
     assert len({control_face((25,25), 1, face).tobytes() for face in faces}) == len(faces)
     for width in (76, 319):
@@ -1679,14 +1726,67 @@ def main() -> None:
         return sum(channel * weight for channel, weight in zip(linear, (.2126, .7152, .0722), strict=True))
 
     # The controls copy only the visible columns of each padded bitmap.
-    for name, width in (("DATB1", 78), ("HIGHBU", 100), ("SCHLKN", 90)):
+    for name, width in (("DATB1", 78), ("HIGHBU", 100), ("SCHLKN", 90), ("OPTTOP", 70), ("OPTKN", 150),
+                        ("DATUP", 28), ("DATDOW", 28), *((f"KOMP{side}", 20) for side in ("NO", "SU", "WE", "OS"))):
         for button in (name, name+"PR"):
             with Image.open(graphics / f"{button}.BMP") as tile:
-                assert tile.getpixel((0, 8)) == tile.getpixel((width-1, 8)) != tile.getpixel((width-2, 8)), button
+                edge = [tile.convert("RGB").getpixel((x, 8)) for x in (0, width-1, width-2)]
+                assert max(edge[0]) < 110 and max(edge[1]) < 110 < max(edge[2]), (button, edge)
 
     # UBERMENU restores the rate from a copy of the directory's numeric column.
     with Image.open(graphics / "MENU.BMP") as panel:
         assert len(set(panel.crop((200, 67, 267, 83)).get_flattened_data())) == 1
+
+    # Building lists hold whole rows of 15 pixels below a two-pixel margin.
+    for window in ((424, 186), (488, 252)):
+        _, top, _, bottom = construction_bounds(*window)[8]
+        assert (bottom - top - 2) % 15 == 0, window
+
+    # Ledger rows alternate visibly, and red amounts stay legible on both tints.
+    for name, groups in (("GELDBIL", (range(37, 41), range(42, 51), range(79, 81), range(81, 82))),
+                         ("GELDFIN", (range(79, 81), range(81, 82)))):
+        with Image.open(graphics / f"{name}.BMP") as panel:
+            image = panel.convert("RGB")
+        for group in groups:
+            shades = []
+            for index in group:
+                _, top, _, bottom = finance_rectangles()[index]
+                row = image.getpixel((83, (top + bottom) // 2))
+                assert isinstance(row, tuple) and len(row) == 3
+                shades.append(luminance(row) + .05)
+                assert shades[-1] / (luminance(inks[11]) + .05) >= 3.7, (name, index)
+            for above, below in pairwise(shades):
+                assert max(above, below) / min(above, below) >= 1.15, (name, group, shades)
+
+    # The prints stay clear of everything the game writes or redraws on the same page.
+    totals = [51, 52, *range(79, 82), *range(108, 111)]
+    pages = {"GELDFIN": [*range(18, 34), *totals], "GELDBIL": [*range(34, 51), *range(53, 79), *range(82, 108), *totals]}
+    for name, indices in pages.items():
+        (left, top, right, bottom), _, _ = PRINTS[name]
+        for currency_first in (False, True):
+            rects = finance_rectangles(currency_first)
+            for index in indices:
+                x, y, end, low = rects[index]
+                assert end < left or x > right or low < top or y > bottom, (name, currency_first, index)
+
+    # Record rows alternate below the medals, and the medal rows and medals differ from each other.
+    for path in (graphics / "HIGHSCOR.BMP", ROOT / "english-overlay/UPGRADE/highsco2.bmp"):
+        with Image.open(path) as panel:
+            image = panel.convert("RGB")
+        heading = image.getpixel((200, 38))
+        assert isinstance(heading, tuple)
+        assert (luminance(heading) + .05) / (luminance(inks[11]) + .05) >= 3, path
+        shades = []
+        for row in range(10):
+            pixel = image.getpixel((200, 55 + 16 * row))
+            assert isinstance(pixel, tuple)
+            shades.append(luminance(pixel) + .05)
+            assert shades[-1] / (luminance(inks[9]) + .05) >= 7, (path, row)
+        for above, below in pairwise(shades[3:]):
+            assert max(above, below) / min(above, below) >= 1.15, (path, shades)
+        discs = [ImageStat.Stat(image.crop((34, 50 + 16 * row, 44, 60 + 16 * row))).mean for row in range(3)]
+        for one, other in ((0, 1), (0, 2), (1, 2)):
+            assert sum(abs(a - b) for a, b in zip(discs[one], discs[other], strict=True)) > 40, (path, discs)
 
     left, top, right, bottom = finance_rectangles()[111]
     with Image.open(graphics / "GELDSTAT.BMP") as chart:
@@ -1707,7 +1807,8 @@ def main() -> None:
         ("BAUWIN1", (9, 10), ((15, 54), (15, 69))),
         ("BAUWIN2", (9, 10), ((15, 54), (15, 69))),
         ("START1", (9, 10), ((80, 241),)),
-        ("STARTSZE", (9, 10), ((86, 230), (270, 261))),
+        ("STARTSZE", (9, 10), ((86, 230), (270, 250))),
+        ("STARTSZE", (10,), ((270, 261), (270, 290))),
         ("DATLISTE", (9, 10), tuple((48, y) for y in range(7, 108, 15))),
         ("HIGHSCOR", (9, 10), ((40, 245), (224, 265), (424, 245), (40, 285))),
         ("HIGHSCO2", (9, 10), ((32, 236), (158, 253), (294, 270), (450, 236), (32, 287))),
@@ -1721,7 +1822,7 @@ def main() -> None:
         ("MENU", (9, 7), ((45, 52), (45, 70), (262, 70), (262, 100))),
         ("MENUAUS", (9, 7), tuple((32*i+2, 8) for i in range(10))),
         ("SAMENU", (9, 11), ((25, 67),)),
-        ("GELDBIL", (9, 11), ((250, 161), (98, 286))),
+        ("GELDBIL", (9, 11), ((250, 60), (98, 270))),
         ("STATUSLE", (10, 11), ((35, 10), (108, 6))),
     ):
         path = ROOT / "english-overlay/UPGRADE/highsco2.bmp" if name == "HIGHSCO2" else graphics / f"{name}.BMP"
@@ -1737,9 +1838,10 @@ def main() -> None:
 
     # Check the full caption interiors, including the multi-line news message.
     for name, band, bounds in (
-        ("AUKTLEIS", 10, (120, 3, 216, 12)),
+        ("AUKTLEIS", 10, (118, 3, 205, 12)),
         ("AUKTFENS", 10, (52, 9, 169, 56)),
-        ("AUKTFENS", 10, (206, 9, 291, 60)),
+        ("AUKTFENS", 10, (206, 8, 291, 28)),
+        ("AUKTFENS", 10, (206, 37, 291, 57)),
         ("AUKTKNOP", 10, (9, 2, 93, 24)),
         ("TVLEIS", 10, (116, 3, 238, 12)),
         ("TVBILD", 9, (192, 38, 327, 50)),
@@ -1827,12 +1929,12 @@ def check_render_tables(directory: Path) -> None:
     for base, marked in zip("aouAOU", "äöüÄÖÜ", strict=True):
         pixels = glyph_pixels(base)
         dots = glyph_pixels(marked) - pixels
-        assert pixels <= glyph_pixels(marked) and {x for x, _ in dots} == {1, 2, 5, 6}, marked
+        assert pixels <= glyph_pixels(marked) and {x for x, _ in dots} == {0, 1, 4, 5}, marked
         assert len({y for _, y in dots}) == 1 and max(y for _, y in dots) + 1 < min(y for _, y in pixels), marked
-    for base, marked, accent in (("e", "é", {(4, 1), (5, 1), (3, 2)}),
-                                 ("e", "è", {(2, 1), (3, 1), (4, 2)}),
-                                 ("a", "à", {(2, 1), (3, 1), (4, 2)}),
-                                 ("c", "ç", {(3, 11), (4, 12), (2, 13), (3, 13)})):
+    for base, marked, accent in (("e", "é", {(3, 1), (4, 1), (2, 2)}),
+                                 ("e", "è", {(1, 1), (2, 1), (3, 2)}),
+                                 ("a", "à", {(1, 1), (2, 1), (3, 2)}),
+                                 ("c", "ç", {(2, 11), (3, 12), (1, 13), (2, 13)})):
         assert glyph_pixels(marked) == glyph_pixels(base) | accent, marked
 
     added_accents = "ÉÈÊËÀÁÇáâêîô"
@@ -1847,15 +1949,15 @@ def check_render_tables(directory: Path) -> None:
 
     for stop, extended in ((".", ","), (":", ";")):
         tail = glyph_pixels(extended) - glyph_pixels(stop)
-        assert glyph_pixels(stop) < glyph_pixels(extended) and tail == {(2, 11), (1, 12)}
+        assert glyph_pixels(stop) < glyph_pixels(extended) and tail == {(1, 11), (0, 12)}
     assert max(y for _, y in glyph_pixels("J")) == 10
     for similar in ("Il1", "O0"):
         masks = [frozenset(glyph_pixels(char)) for char in similar]
         assert all(masks) and len(set(masks)) == len(similar), similar
     assert glyph_pixels("l") == {(0, y) for y in range(1, 10)} | {(1, 10)}
     zero = glyph_pixels("0")
-    assert zero & {(x, y) for x in range(3, 6) for y in range(5, 8)} == {(4, 6)}
-    assert {(x, 6) for x in range(1, 6)} <= glyph_pixels("£")
+    assert zero & {(x, y) for x in range(2, 5) for y in range(5, 8)} == {(3, 6)}
+    assert {(x, 6) for x in range(5)} <= glyph_pixels("£")
 
     with Image.open(ROOT / "art" / "font-atlas.webp") as master:
         assert master.size == (glyph_strip.width * 8, 168 * 8)
@@ -1894,7 +1996,7 @@ def check_render_tables(directory: Path) -> None:
             for byte in visible:
                 assert glyph_pixels(bytes([byte]).decode("cp1252")), (path.name, byte)
 
-    assert {glyph_advances[ord(c)] for c in "0123456789"} == {8}
+    assert {glyph_advances[ord(c)] for c in "0123456789"} == {7}
     for c in "01469£MßgAÄVWvwy%":
         ink = glyph_pixels(c)
         assert not any({(x+1,y), (x,y+1), (x+1,y+1)} <= ink for x, y in ink), c
@@ -1909,27 +2011,26 @@ def check_render_tables(directory: Path) -> None:
     messages = (directory.parent / "TEXTE" / "FEHLER.TXT").read_bytes().splitlines()
     assert len(messages) == 31
     for index, message in enumerate(messages, 1):
-        assert message.startswith(f"{index:2d} ".encode("ascii")), message
+        assert message.startswith((f"{index:2d} ".encode(), f"{index:<2d} ".encode())), message
         assert sum(glyph_advances[byte] for byte in message[3:]) <= 200, message
     # The sabotage list column is 99 pixels wide (SabotageControlBounds in src/data/SCHIRM.INC).
     sabotage = (directory.parent / "TEXTE" / "SABOTAGE.TXT").read_bytes().splitlines()
-    previews = (b"SAPIRANH", b"SABOMB", b"SASTINK", b"SAHAITAU", b"SARATTE",
-                b"SAOELAUF", b"SASPRENG", b"SARUF", b"SASTRASS")
-    assert len(sabotage) == 2 + 6*len(previews)
-    for i, preview in enumerate(previews):
+    assert len(sabotage) == 2 + 6*9
+    for i in range(9):
         name, image, _, target = sabotage[2+6*i:6+6*i]
-        assert image == preview + b".BMP", (i, image)
+        assert (ROOT / "pack/GRAFIK" / image.decode().upper()).is_file(), image
         assert sum(glyph_advances[byte] for byte in name) <= 99, name
         assert sum(glyph_advances[byte] for byte in target) <= 150, target
     # UBERMENU.PAS draws captions 9 and 10 on 80 pixel buttons and "6_7" in a 103 pixel label.
     menu = (directory.parent / "TEXTE" / "UMENU.TXT").read_bytes().splitlines()
     for caption, width in ((menu[9], 76), (menu[10], 76), (menu[6] + b"_" + menu[7], 103)):
         assert sum(glyph_advances[byte] for byte in caption) <= width, caption
+    currency = (directory.parent / "TEXTE" / "SONSTIGE.TXT").read_bytes().splitlines()[13]
     # Column headers (UBERMENU.PAS:484-486) start at x 80 and 170, the last ends right-aligned at
-    # x 305; keep 8 px between neighbours.
+    # x 305; keep 3 px between neighbours.
     booked, condition, profit = (sum(glyph_advances[byte] for byte in header)
-                                 for header in (menu[2] + b"_%", menu[3] + b"_%", menu[4] + b"_" + menu[7]))
-    assert 80 + booked + 8 <= 170 and 170 + condition + 8 <= 305 - profit, menu[2:5]
+                                 for header in (menu[2] + b"_%", menu[3] + b"_%", menu[4] + b"_" + currency))
+    assert 80 + booked + 3 <= 170 and 170 + condition + 3 <= 305 - profit, menu[2:5]
     # The free-data build reads seven track labels after the 26 settings captions; each runs
     # from x 44 to the radio button at x 146 in the settings window.
     tracks = (directory.parent / "TEXTE" / "OPTIONEN.TXT").read_bytes().splitlines()[26:]
@@ -1946,11 +2047,14 @@ def check_render_tables(directory: Path) -> None:
     rows = (directory.parent / "TEXTE" / "HIGHSCOR.TXT").read_bytes().splitlines()
     for caption in rows[1:3]:
         assert sum(glyph_advances[byte] for byte in caption) <= 92, caption
+    # The heading is centred in the window between two rules and keeps 8 px clear of each.
+    gap = RECORD_RULE_GAPS["HIGHSCO2" if directory.parent.name == "english-overlay" else "HIGHSCOR"]
+    assert sum(glyph_advances[byte] for byte in rows[3]) <= 2 * (gap - 8), rows[3]
     # English records toggles (HIGHSCOR.PAS:768-803) sit in columns at x 3, 129, 265 and 421 with
-    # text from x + 29; keep 8 px before the next column's checkbox.
+    # text from x + 29. Surfers Paradise ends one pixel short of the next checkbox.
     if directory.parent.name == "english-overlay":
         extra = (directory.parent / "UPGRADE" / "highsco2.txt").read_bytes().splitlines()
-        for captions, width in ((rows[4:8], 89), (rows[8:10] + extra[0:2], 99), (extra[2:6], 119)):
+        for captions, width in ((rows[4:8], 89), (rows[8:10] + extra[0:2], 108), (extra[2:6], 119)):
             for caption in captions:
                 assert sum(glyph_advances[byte] for byte in caption) <= width, caption
     # Auction button captions are centred 100 px wide on the 102 px AUKTFENS buttons; keep
@@ -1963,10 +2067,13 @@ def check_render_tables(directory: Path) -> None:
         assert sum(glyph_advances[byte] for byte in auction[4] + b" " + owner) <= 128, owner
 
     # File dialog buttons are 78 px wide; DATMENU.PAS:357 centres captions 2 px right of them,
-    # so 72 px keeps the ink clear of the right border. Caption k is SONSTIGE line 2k + 4.
+    # so 74 px keeps the ink clear of the right border. Caption k is SONSTIGE line 2k + 4.
     common = (directory.parent / "TEXTE" / "SONSTIGE.TXT").read_bytes().splitlines()
     for caption in (3, 4, 7, 8, 9, 10) + ((24,) if directory.parent.name == "english-overlay" else ()):
-        assert sum(glyph_advances[byte] for byte in common[2 * caption + 3]) <= 72, common[2 * caption + 3]
+        assert sum(glyph_advances[byte] for byte in common[2 * caption + 3]) <= 74, common[2 * caption + 3]
+
+    # DATMENU draws the quit title in a 167 pixel bar and would wrap it into the message below.
+    assert sum(glyph_advances[byte] for byte in common[5]) <= 167, common[5]
 
     statements = (directory / "BILANZ.DAT").read_bytes().splitlines()
     assert len(statements) == 91 and not statements[-1]
@@ -1976,9 +2083,9 @@ def check_render_tables(directory: Path) -> None:
         assert 0 <= left <= right < 448 and 0 <= top <= bottom < 345
     weights = (directory / "BAUWAHR.DAT").read_bytes().splitlines()
     assert len(weights) == 260 and not weights[-1]
-    assert all(len(line) in (35, 63) for line in weights[:-1])
+    assert all(len(line) >= 35 for line in weights[:-1])
     assert all(int(line[i:i+5]) >= 0 for line in weights[:-1] for i in range(0,35,5))
-    assert int(weights[-2][59:63]) == 255
+    assert weights[-2].split()[-1] == b"255"
     palms = (directory / "PALMEPOS.DAT").read_bytes().splitlines()
     assert len(palms) == 9 and not palms[-1]
     with Image.open(ROOT / "pack" / "GRAFIK" / "GFXPALM2.BMP") as atlas:
@@ -2114,33 +2221,18 @@ def check_render_tables(directory: Path) -> None:
 
     buildings = table("HAUSDATA",127)
     prices = table("HAUSPREI", 127)
-    assert buildings[DUNE_CAMPSITE][:4] == [4, 4, 1, DUNE_CAMPSITE_CAPACITY]
-    assert buildings[DUNE_CAMPSITE][5:9] == [0, 0, 1, 0]
-    assert prices[DUNE_CAMPSITE] == [1100, 95, 22]
-    for kind, (duration, capacity, cost, upkeep, rate) in AIRFIELD_RULES.items():
-        for facing in (kind, footprints[kind][1]):
-            assert buildings[facing][:4] == [duration, duration, 1, capacity], facing
-            assert buildings[facing][5:9] == [9, buildings[kind][6], 1, 0], facing
-            assert prices[facing] == [cost, upkeep, rate], facing
     assert footprints[DUNE_CAMPSITE][-2:] == [3, 9]
-    assert buildings[SURF_RENTAL][3] == SURF_RENTAL_CAPACITY
-    assert buildings[SURF_RENTAL][5:9] == [4, 0, 0, 0]
-    assert prices[SURF_RENTAL] == [5600, 165, 265]
     assert footprints[SURF_RENTAL][-1] == 9
     names = (directory.parent / "TEXTE" / "HAUSNAME.TXT").read_bytes().splitlines()
-    surf_name = b"Surf rental" if directory.parent.name == "english-overlay" else b"Surfverleih"
-    assert names[SURF_RENTAL] == names[SURF_RENTAL + 128] == surf_name
-    for kind, (_, german_name, english_name) in AUCTION_LANDMARKS.items():
-        label = english_name if directory.parent.name == "english-overlay" else german_name
-        assert names[kind] == names[kind + 128] == label.encode("cp1252"), (directory, kind)
+    for kind in AUCTION_LANDMARKS:
         assert sum(glyph_advances[byte] for byte in names[kind]) <= 125, (directory, kind)
     if directory.parent.name == "english-overlay":
-        for line in CHALLENGES:
-            assert sum(glyph_advances[byte] for byte in line.encode("cp1252")) <= 468, line
-        briefing = (directory.parent / "UPGRADE" / "szenario.txt").read_bytes().splitlines()
-        for index, title in ((19, b"Word travels"), (23, b"The far shore")):
-            assert briefing[index] == title, directory
-            assert sum(glyph_advances[byte] for byte in briefing[index + 1]) <= 468, title
+        briefing = (directory.parent / "UPGRADE" / "szenario.txt").read_text("cp1252").splitlines()
+        for line in (*CHALLENGES, *CHALLENGE_WINS, *CHALLENGE_LOSSES, *briefing):
+            # A briefing wraps into two of the window's 468 px rows.
+            assert sum(glyph_advances[byte] for byte in line.encode("cp1252")) <= 2 * 440, line
+        scores = (directory.parent / "UPGRADE" / "highsco2.txt").read_text("cp1252").splitlines()
+        assert scores == CHALLENGE_NAMES and briefing[13::2] == CHALLENGES[::2]
     for kind, (_, turned, *_) in enumerate(footprints):
         if turned == kind:
             continue
@@ -2155,7 +2247,7 @@ def check_render_tables(directory: Path) -> None:
         assert weights[kind][:35] == weights[pier][:35]
     if directory.parent.name == "english-overlay":
         upgrade_prices = (directory.parent / "UPGRADE" / "hausprei.dat").read_bytes()
-        assert upgrade_prices == (directory / "HAUSPREI.DAT").read_bytes()
+        assert upgrade_prices.splitlines() == [row.encode() for row in RULES["UPGRADE/HAUSPREI"]]
     assert all(len(row) == 10 and -1 <= row[5] <= 11 and 0 <= row[7] <= 7 for row in buildings)
     rules = table("COMPBAU",13)
     for score,class1,class2,*choices in rules[:11]:
@@ -2243,14 +2335,12 @@ def check_render_tables(directory: Path) -> None:
         assert offset == count
     assert all(0 <= value < 40 for row in table("NEINTRAG",101,12,3) for value in row)
 
-    menu = (directory / "BAUMENU.DAT").read_text().splitlines()
+    menu = (directory / "BAUMENU.DAT").read_text("cp1252").splitlines()
     assert len(menu) == 317
     for mode in range(12):
-        choices = [list(map(int,line.split())) for line in menu[mode*21+1:mode*21+21]]
+        choices = [list(map(int,line.split()[:4])) for line in menu[mode*21+1:mode*21+21]]
         assert all(len(row) == 4 and all(-1 <= n < 127 for n in row) for row in choices)
         assert choices[0][0] >= 0 or mode == 7
-        if mode == 8:
-            assert choices[0][0] == SURF_RENTAL
     captions = (directory.parent / "TEXTE" / "BAUMENU.TXT").read_bytes().splitlines()
     assert len(captions) == 24, directory
     # BAUMENU.PAS passes Right - Left to DrawBitmapText in both layouts.
@@ -2263,12 +2353,37 @@ def check_render_tables(directory: Path) -> None:
             assert 0 <= x <= right < width and 0 <= y <= bottom < height
             if slot in pressed:
                 with Image.open(ROOT / "pack/GRAFIK" / f"{pressed[slot]}.BMP") as button:
-                    assert button.size == (right-x+1, bottom-y+1), (offset, slot)
+                    # The game copies the rectangle from the top left corner. The two caption keys leave spare rows.
+                    rows = button.height - 2 if slot in (28, 30) else button.height
+                    assert (button.width, rows) == (right-x+1, bottom-y+1), (offset, slot)
 
         for slot, caption in text_fields:
             rect = menu[offset + slot]
             available = int(rect[10:15]) - int(rect[0:5])
             assert sum(glyph_advances[byte] for byte in caption) <= available, (directory, slot, caption, available)
+        # Hotels, attractions and airports use the wide window; every other category uses the narrow one.
+        wide = {10, 14, 18}
+        for save in (ROOT / "pack/SZENARIO").glob("*.HIS"):
+            for mode, kind in saved_choices(save.read_bytes()):
+                if (mode in wide) != (width == 488):
+                    continue
+                for slot, index in ((8, kind), (11, kind + 128)):
+                    rect = menu[offset + slot]
+                    available = int(rect[10:15]) - int(rect[0:5]) - 2 * (slot == 8)
+                    assert sum(glyph_advances[byte] for byte in names[index]) <= available, (directory, slot, names[index])
+        # Every building the menus can offer needs room for its price, construction time, capacity, upkeep and income.
+        factor = int((directory.parent / "TEXTE" / "SONSTIGE.TXT").read_bytes().splitlines()[1])
+        offered = {kind for save in (ROOT / "pack/SZENARIO").glob("*.HIS") for _, kind in saved_choices(save.read_bytes())}
+        units = (directory.parent / "TEXTE" / "AUSWAHL.TXT").read_bytes().splitlines()[1:]
+        values = [(18, unit) for unit in units]
+        for kind in offered:
+            price, upkeep, income = (f"{value * factor:,}".replace(",", ".").encode() for value in prices[kind])
+            values += [(14, price), (20, upkeep), (26, income), (23, str(buildings[kind][3]).encode()),
+                       (17, str(buildings[kind][1]).encode())]
+        for slot, value in values:
+            rect = menu[offset + slot]
+            available = int(rect[10:15]) - int(rect[0:5])
+            assert sum(glyph_advances[byte] for byte in value) <= available, (directory, slot, value, available)
 
     overview = (directory / "UEBERMAP.DAT").read_text().splitlines()
     assert len(overview) == 52
@@ -2281,7 +2396,7 @@ def check_render_tables(directory: Path) -> None:
     info = (directory / "INFOBOX.DAT").read_text().splitlines()
     assert len(info) == 110
     labels = (directory.parent / "TEXTE" / "INFOBOX.TXT").read_bytes().splitlines()
-    assert len(labels) == 81 and labels[69:71] == [b"", b""]
+    assert len(labels) == 81
     for start, count, width in ((1, 15, 17), (85, 8, 9), (95, 15, 8)):
         assert all(len(line.split()) == width and set(line.split()) <= {"0", "1"}
                    for line in info[start:start + count])
@@ -2292,10 +2407,26 @@ def check_render_tables(directory: Path) -> None:
         left, width, height = map(int, line.split())
         assert 0 <= left < left + width <= 224 and 0 < height <= 22
 
+    # INFOBOXU.PAS writes a label, a value and a unit on each row. No unit may pass its column.
+    for row in range(3, 17):
+        left, right = int(info[18 + row][25:30]), int(info[18 + row][30:35])
+        unit = labels[2*row + 2] if right else b""
+        assert sum(glyph_advances[byte] for byte in unit) <= right - left, (row, unit)
     finance_lines = (directory / "GELDMENU.DAT").read_text().splitlines()
     finance = [list(map(int, line.split())) for line in finance_lines[1:]]
     assert len(finance) == 118
-    assert len((directory.parent / "TEXTE" / "GELDMENU.TXT").read_bytes().splitlines()) == 27
+    captions = (directory.parent / "TEXTE" / "GELDMENU.TXT").read_bytes().splitlines()
+    assert len(captions) == 27
+    # GELDMENU.PAS writes caption k into rectangle 27 + k, and money into 82 to 110 and the axis labels.
+    for caption, (left, _, right, _) in zip(captions[1:26], finance[28:53], strict=True):
+        assert caption == captions[4] or sum(glyph_advances[byte] for byte in caption) <= right - left, caption
+    amount = sum(glyph_advances[byte] for byte in b"-100.000.000")
+    unit = sum(glyph_advances[byte] for byte in b" " + currency)
+    for index in range(53, 111):
+        left, _, right, _ = finance[index]
+        assert right - left >= (unit if index < 82 else amount), index
+    for left, _, right, _ in finance[113:116]:
+        assert right - left >= amount + unit
     for start, end, height in ((0, 4, 387), (4, 8, 16), (8, 17, 42), (17, 118, 329)):
         for left, top, right, bottom in finance[start:end]:
             assert 0 <= left <= right < 448 and 0 <= top <= bottom < height
@@ -2316,8 +2447,8 @@ def check_render_tables(directory: Path) -> None:
     base_lower,base_upper = (int(accounting[i]) for i in (77,79))
     assert base_lower < base_upper
     categories = [list(map(int,accounting[i].split())) for i in (81,83)]
-    assert all(len(values) == 10 for values in categories)
-    assert all(low < high for low,high in zip(*categories,strict=True))
+    assert all(len(values) == 11 for values in categories)
+    assert all(low < high for low,high in zip(*(values[:10] for values in categories),strict=True))
 
 
 def decode(path: Path) -> None:

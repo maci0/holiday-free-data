@@ -1,86 +1,86 @@
-Geldfaktor
-1
-Text 1
-Holiday Island
-Text 2
-Holiday Island verlassen?
-Text 3
-Sitzung beenden?
-Text 4
+Waehrungsfaktor
+10
+_TXTSpielname_
+HOLIDAY ISLAND
+_TXTExitmenuueberschrift_
+HOLIDAY ISLAND VERLASSEN?
+_TXTExitlabel_
+Hiermit verlassen Sie Ihre Insel-Sitzung !
+_TXTok_
 OK
-Text 5
+_TXTAbbruch_
 Abbruch
-Text 6
+_TXTWaehrung_
 DM
-Text 7
-Dateimenü
-Text 8
+_TXTDateimenueueberschrift_
+DATEIMENÜ
+_TXTLaden_
 Laden
-Text 9
+_TXTSichern_
 Speichern
-Text 10
-Neu
-Text 11
-Beenden
-Text 12
-Inselkarte
-Text 13
-Optionen
-Text 14
-Schließen
-Text 15
-Finanzen
-Text 16
+_TXTNeuesSpiel_
 Neues Spiel
-Text 17
-Bauen
-Text 18
-Drehen
-Text 19
-Finanzen
-Text 20
-Nachrichten
-Text 21
-Hilfe
-Text 22
-Betriebsliste
-Text 23
-Katastrophenschutz
-Text 24
-Kosten pro Monat
-Hinweise
-Datei
+_TXTQuit_
+Beenden
+_TXTSabotagemenuueberschrift_
+SABOTAGE
+_TXTSabotieren_
+Sabotieren
+_TXTSchliessen_
+Schließen
+_TXTGeldmenueueberschrift_
+FINANZEN
+_TXTMiete_
+Miete
+_TXTRenovieren_
+Renovieren
+_TXTBestechen_
+Bestechen
+_TXTVerkaufen_
+Verkaufen
+_TXTIBin_
+in
+_TXTIBTagen_
+Tagen
+_TXTGebaeudeuebersicht_
+Gebäudeübersicht
+_TXTKatastrophenschutz_
+Schutz vor Katastrophen:
+_TXTKatastrophenschutzkosten_
+Kosten im Monat:
+     ___ButtontoTextHilfetexte____
+Dateimenü
 Pause
-Einstellungen
+Optionen
 Nachrichten
 Finanzen
-Inselübersicht
-Gelände anheben
-Gelände absenken
+Übersichtskarte
+Land anheben
+Land absenken
 Abreißen
-Ferienhäuser
+Häuser
 Hotels
-Gastronomie
-Läden
-Sport
-Freizeit
-Grünanlagen
-Wege bauen
-Verleih
-Flugplätze
+Gaststätten
+Einkaufsmöglichkeiten
+Sportanlagen
+Attraktionen
+Parks & Palmen
+Straßen & Brücken
+Fahrzeugverleihe
+Flughäfen
 Häfen
 Versorgung
 Sabotage
-Information
-Öffnen Hafen
-Öffnen Bericht
-Öffnen Bauamt
-Öffnen Menü
-Öffnen Liste
-Schließen Karte
-Schließen Kasse
-Schließen Hafen
-Barmittel
-Nettovermögen
-Übernachtungsgäste
-Inselbewertung
+Infomodus
+___Buttonhilfe____
+Besitzer
+Gebäudearten
+Lagequalität
+Natur
+Auslastung
+Schreibtisch
+Bilanz
+Guthaben
+Gesamtvermögen
+Urlauber
+Ruf

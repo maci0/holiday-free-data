@@ -1,16 +1,16 @@
-Werbung
-Kaiwerbung
-Reiseblatt
-Plakate
-Funkmeldung
-Inselpost
-Hafenfest
-Reisemesse
-Buchtmagazin
-Wartung
-Ohne Termin
-Bei Stillstand
-Jede Saison
-Jedes Halbjahr
-Jedes Jahr
-Sofort
+WerbungToText:array[0..7] of string[20]=
+keine
+sehr wenig
+wenig
+m‰ﬂig
+ausreichend
+viel
+sehr viel
+maximal
+RenovierungToText:array[0..5] of string[20]=
+keine
+j‰hrlich
+alle 2 Jahre
+alle 3 Jahre
+alle 4 Jahre
+alle 5 Jahre

@@ -13,13 +13,31 @@ from english import SPEECH_ALIASES
 
 ROOT = Path(__file__).resolve().parents[1]
 HD_EXECUTABLE = "HOLIDAYPLUS.EXE"
+# The original game never shipped these six in German; titles stay English, the rest is our translation.
 CHALLENGES = [
-    "Landzunge", "Bilde bis Ende 2015 eine einzige Landfläche mit mind. 42 Feldern.",
-    "Dünencamp", "Beherberge zur Januarbilanz 2011 mindestens 5.000 Zeltgäste.",
-    "Molencafé", "Bleibe bis 2021 zahlungsfähig.",
-    "Weltruhm", "Laste vor 2026 neun ersteigerte Wahrzeichen zu je mind. 80 % aus.",
-    "Gezeiten", "Bleibe bis 2001 zahlungsfähig.",
-    "Fernes Ufer", "Gewinne vor 2026 auf jeder Insel über 50 % der Übernachtungsgäste.",
+    "North Indies", "Verbinden Sie die Inseln Mali, Tosh, Sly und Robbie zu einer großen Insel.",
+    "Campers Dream", "Locken Sie 5000 Camper nach Holiday Island. Sie haben 15 Jahre Zeit.",
+    "B & B Only", "Zeigen Sie ohne Hotels, wie weit Sie in 25 Jahren kommen.",
+    "PR Wonder", "Sie besitzen alle Weltwunder. Sie haben 30 Jahre Zeit, sie zu bauen und zu mindestens 80 % auszulasten.",
+    "Hurry Up", "Kurzes Spiel: Alle Gebäude sind verfügbar. Verdienen Sie in 5 Jahren so viel Geld wie möglich.",
+    "Challenge", "Nur für Profis: Holen Sie sich in 30 Jahren auf jeder der fünf Inseln den größten Teil der Urlauber.",
+]
+CHALLENGE_NAMES = ["North Indies", "Campers Dream", "B&B Only", "PR Wonder", "Hurry Up", "Challenge"]
+CHALLENGE_WINS = [
+    "Sie haben die Inseln Mali, Tosh, Sly und Robbie erfolgreich vereint.",
+    "Die Camper sind von Ihrer Insel begeistert und Ihr Geldbeutel von den Campern.",
+    "Auch ohne riesige Hotels kann Tourismus ein einträgliches Geschäft sein.",
+    "Eine bekannte Marketing-Zeitschrift kürt Sie zum PR- und Marketing-Ass des Jahres.",
+    "Und damit ist das Spiel zu Ende.",
+    "Sie haben das schwierigste Szenarium von allen gemeistert!",
+]
+CHALLENGE_LOSSES = [
+    "Die Einwohner von Mali, Tosh, Sly und Robbie holen sich beim Besuch der Nachbarn noch immer nasse Füße.",
+    "Das Campinggeschäft hat die Erwartungen nicht erfüllt.",
+    "Sie sind leider Pleite gegangen.",
+    "Leider kamen nicht genug Besucher zu Ihren weltberühmten Attraktionen.",
+    "Sie sind leider Pleite gegangen.",
+    "Trösten Sie sich: Das war das schwierigste Szenarium, das uns eingefallen ist.",
 ]
 
 
@@ -83,17 +101,17 @@ def install(game: Path, executable: str, *, rgb: bool) -> None:
         if path.stem == "SZENARIO":
             rows.extend(CHALLENGES)
         elif path.stem == "SONSTIGE":
-            hints = rows.index("Hinweise")
-            rows[hints:hints] = ["Text 25", "Löschen"]
+            hints = next(i for i, row in enumerate(rows) if row.strip().startswith("___"))
+            rows[hints:hints] = ["_TXTLoeschen_", "Löschen"]
         elif path.stem == "SCHLUSS":
-            rows[21:21] = [f"{name}: Saison geschlossen." for name in CHALLENGES[::2]]
-            rows[13:13] = [f"{name}: Ziel erfüllt." for name in CHALLENGES[::2]]
+            rows[21:21] = CHALLENGE_LOSSES
+            rows[13:13] = CHALLENGE_WINS
         if path.stem in {"SZENARIO", "SONSTIGE", "SCHLUSS"}:
             english = game / "UPGRADE" / path.name.lower()
             if len(rows) != len(english.read_bytes().splitlines()):
                 raise ValueError(f"Language table length mismatch in {path.name}")
         (german / path.name).write_text("\n".join(rows) + "\n", encoding="cp1252", newline="\r\n")
-    (german / "highsco2.txt").write_text("\n".join(CHALLENGES[::2]) + "\n", encoding="cp1252", newline="\r\n")
+    (german / "highsco2.txt").write_text("\n".join(CHALLENGE_NAMES) + "\n", encoding="cp1252", newline="\r\n")
 
     # The effects mixer still needs 8-bit samples.
     def voice(row: dict[str, str]) -> None:

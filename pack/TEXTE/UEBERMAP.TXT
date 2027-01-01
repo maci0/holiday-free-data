@@ -1,2 +1,2 @@
-Karte
-Inselübersicht
+UEText : array [TTextDing] of String[25] =
+ÜBERSICHTSKARTE

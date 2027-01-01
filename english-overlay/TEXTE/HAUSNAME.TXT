@@ -1,256 +1,256 @@
-Dune campsite
-Bay cabin
-Reef bungalow
-Ice cream kiosk
-Grill stall
-Pavilion café
+Camping Site
+Jolly Hut
+Cottage
+Ice-Cream
+Hot Dogs
+Cocktail Bar
 Soccer
 Tennis
-Old park
-Pool
-Bike hire
-River bridge
-Dune palm
-Harbor bungalow
-Harbor bungalow
-Garden villa
-Garden villa
+Small Park
+Swimming Pool
+Rent-A-Bike
+Bridge
+Palm Tree
+Bungalow
+Bungalow
+Villa
+Villa
 Mansion
-Holiday villa
-Dune café
-Fish bar
-Souvenir stall
-Bakery
-Heli tours
-Beach chairs
-Bay terrace
-4x4 rental
-Luxury car rental
-Recycling depot
-Moai statues
+Villa Holiday
+Palm Bar
+Shark Bar
+Newspapers
+Shop
+Heliport
+Beach Chair
+W-Burger
+Rent-A-Jeep
+King's Cars
+Garbage dump
+Easter Island
 Stonehenge
 Construction site
-Power station
+Power plant
 Sewage plant
-Lifeguard
-Statue of Liberty
+Bay Watch
+Miss Liberty
 Tourists
 Leaning Tower
-Deco Grand Hotel
-King's Hotel
-Island runway
-Island runway
-Coastal airfield
-Coastal airfield
-Hangar airfield
-Hangar airfield
-Regional airport
-Regional airport
-Island airport hub
-Island airport hub
-Overseas airport
-Overseas airport
-Sea bridge
-Terrace hotel
-Budget inn
+The Fritz
+Holiday King
+Banana
+Banana
+Coconut
+Coconut
+Blue Baron
+Blue Baron
+Saint Fluid
+Saint Fluid
+Hethrowup
+Hethrowup
+KFJ
+KFJ
+Ocean Bridge
+The Hellton
+Cheaphotel
 Paradise Hotel
-Queen's Resort
+Queens Hotel
 Jeweller
-Beach court
-Produce stand
-Eiffel Tower
-Glasshouse bistro
-Grand Restaurant
-Market hall
-Resort pool
-Mini golf
+Volleyball
+Stand
+La tour Eiffel
+Funtaurant
+Toughanies
+Supermarket
+Lido
+Crazy golf
 Marine Club
 Jungle Club
-Shopping centre
-Island zoo
-Water park
-Champagne bar
+Big Store
+Zoo
+Water Park
+Champ.-Bar
 Arcade
 Casino
 Disco
 Theatre
-Flowerbed
-Fountain court
-Palm grove
-Flower park
-Pond garden
-Island runway
-Island runway
-Hangar airfield
-Hangar airfield
-Island airport hub
-Island airport hub
-Lookout deck
-Ferry pier
-Ferry pier
-Ferry pier
-Ferry pier
-Boat landing
-Boat landing
-Boat landing
-Boat landing
-Small harbor
-Small harbor
-Small harbor
-Small harbor
-Ferry terminal
-Ferry terminal
-Ferry terminal
-Ferry terminal
-Grand port
-Grand port
-Grand port
-Grand port
+Parkita
+Dolly Park
+Relapark
+Quadrapark
+Englapark
+Banana
+Banana
+Blue Baron
+Blue Baron
+Hethrowup
+Hethrowup
+Symrik Park
+Poorport
+Poorport
+Poorport
+Poorport
+LSP
+LSP
+LSP
+LSP
+Aquator
+Aquator
+Aquator
+Aquator
+Shipperman's
+Shipperman's
+Shipperman's
+Shipperman's
+Bigport
+Bigport
+Bigport
+Bigport
 Sphinx
-Surf rental
+Rent-A-Board
 Big Ben
-Tennis stadium
-Island Tennis Open
-Beach arena
-Beach arena
-Beach arena
-Beach arena
-Surf Championship
-Surf Championship
-Surf Championship
-Surf Championship
-Fashion catwalk
-Fashion catwalk
-Island pageant
-Island pageant
-Maya Pyramid
-Brandenburg Gate
-***
-Dune campsite
-Bay cabin
-Reef bungalow
-Ice cream kiosk
-Grill stall
-Pavilion café
-Soccer pitch
-Tennis court
-Pondside park
-Swimming pool
-Bicycle rental
-River bridge
-Dune palm
-Harbor bungalow
-Harbor bungalow
-Garden villa
-Garden villa
+Tennisstadion
+Tennis-WM
+Strand Arena
+Strand Arena
+Strand Arena
+Strand Arena
+Surf-WM
+Surf-WM
+Surf-WM
+Surf-WM
+Catwalk
+Catwalk
+Miss-HI-Contest
+Miss-HI-Contest
+Pyramid
+Brandenb. Gate
+*****************************************************************************
+Camping Site
+Jolly Good Hut
+Cottage
+Ice-Cream Stand
+Hot Dog Stand
+Cocktail Bar
+Soccer Field
+Tennis Court
+Small Park with Pond
+Swimming Pool
+Rent-A-Bike
+Bridge
+Palm Tree
+Bungalow
+Bungalow
+Villa
+Villa
 Mansion
-Holiday villa
-Dune café
-Fish bar
-Souvenir stall
-Bakery
-Helicopter tours
-Beach chairs
-Bay terrace
-4x4 rental
-Luxury car rental
-Recycling depot
-Moai statues
+Villa Holiday Island
+Palm Tree Bar
+Shark Bar
+Newspaper Stand
+Small Shop
+Helicopter Flights
+Beach Chair
+Water Burger
+Rent-A-Jeep
+King's Cars & Sedans
+Garbage dump
+Easter Island Statues
 Stonehenge
-Construction site
-Power station
-Sewage plant
-Lifeguard tower
-Statue of Liberty
+Construction Site
+Power Plant
+Sewage Plant
+Bay Watch Tower
+The Statue of Liberty
 Tourists
-Leaning Tower
-Deco Grand Hotel
-King's Hotel
-Island runway
-Island runway
-Coastal airfield
-Coastal airfield
-Hangar airfield
-Hangar airfield
-Regional airport
-Regional airport
-Island airport hub
-Island airport hub
-Overseas airport
-Overseas airport
-Sea bridge
-Terrace hotel
-Budget inn
-Paradise Hotel
-Queen's Resort
-Island jeweller
-Beach court
-Produce stand
-Eiffel Tower
-Glasshouse bistro
-Grand Restaurant
-Market hall
-Resort pool
-Island mini golf
+The Leaning Tower of Pisa
+The Fritz
+The Holiday King
+Banana Airport
+Banana Airport
+Coconut Airport
+Coconut Airport
+Blue Baron Airport
+Blue Baron Airport
+Saint Fluid Airport
+Saint Fluid Airport
+Hethrowup Airport
+Hethrowup Airport
+Krazy For Jumbos Airport
+Krazy For Jumbos Airport
+Ocean Bridge
+The Hellton Hotel
+Cheaphotel
+The Paradise Hotel
+The Queens Hotel
+Jeweller
+Beach Volleyball
+Stand
+La tour Eiffel
+Funtaurant
+Toughanies
+Supermarket
+Lido
+Crazy golf
 Marine Club
 Jungle Club
-Shopping centre
-Island zoo
-Water park
-Champagne bar
-Video arcade
-Roulette casino
-Neon disco
-Island theatre
-Flowerbed
-Fountain court
-Palm grove
-Flower park
-Pond garden
-Island runway
-Island runway
-Hangar airfield
-Hangar airfield
-Island airport hub
-Island airport hub
-Lookout deck
-Ferry pier
-Ferry pier
-Ferry pier
-Ferry pier
-Boat landing
-Boat landing
-Boat landing
-Boat landing
-Small harbor
-Small harbor
-Small harbor
-Small harbor
-Ferry terminal
-Ferry terminal
-Ferry terminal
-Ferry terminal
-Grand port
-Grand port
-Grand port
-Grand port
-Sphinx
-Surf rental
+Big Store
+Zoo
+Water Park
+Champagne-Bar
+Arcade
+Casino
+Disco
+Theatre
+Parkita
+Dolly Park
+Relapark
+Quadrapark
+Englapark
+Banana
+Banana
+Blue Baron
+Blue Baron
+Hethrowup
+Hethrowup
+Symrik Park
+Poorport
+Poorport
+Poorport
+Poorport
+Little Shipping Port
+Little Shipping Port
+Little Shipping Port
+Little Shipping Port
+Aquator
+Aquator
+Aquator
+Aquator
+Shipperman's Friend
+Shipperman's Friend
+Shipperman's Friend
+Shipperman's Friend
+Bigport
+Bigport
+Bigport
+Bigport
+The Sphinx
+Rent-A-Board
 Big Ben
-Tennis stadium
-Island Tennis Open
-Beach arena
-Beach arena
-Beach arena
-Beach arena
-Surf Championship
-Surf Championship
-Surf Championship
-Surf Championship
-Fashion catwalk
-Fashion catwalk
-Island pageant
-Island pageant
-Maya Pyramid
-Brandenburg Gate
-***
+Tennisstadion
+Tennis-Championship
+Strand Arena
+Strand Arena
+Strand Arena
+Strand Arena
+Surf-Championship
+Surf-Championship
+Surf-Championship
+Surf-Championship
+Catwalk
+Catwalk
+Miss-HI-Contest
+Miss-HI-Contest
+Old Maya pyramid
+The Brandenburg Gate
+*****************************************************************************

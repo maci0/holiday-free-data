@@ -1,31 +1,31 @@
- 1 Gebäude blockiert den Platz.
- 2 Straße blockiert den Platz.
- 3 Tiefste Stufe erreicht.
- 4 Höchste Stufe erreicht.
- 5 Zu nah am Südostrand.
- 6 Zu nah am Nordostrand.
- 7 Zu nah am Nordwestrand.
- 8 Zu nah am Südwestrand.
- 9 Kasse reicht nicht.
-10 Gelände ist zu steil.
-11 Bau auf Wasser gesperrt.
-12 Gelände ist zu uneben.
-13 Wasser ist zu tief.
-14 Nicht genug Geld.
-15 Brücke blockiert den Platz.
-16 Fluss blockiert den Platz.
-17 Nur auf Sand baubar.
-18 Nur auf Gras baubar.
-19 Bau nur am Ufer möglich.
-20 Ebener Bauplatz nötig.
-21 Hier ist kein Bau möglich.
-22 Außerhalb der Karte.
-23 Das Land gehört Ihnen nicht.
-24 Aktion hier nicht möglich.
-25 Das Land gehört Ihnen schon.
-26 Sabotage hier nicht möglich.
-27 Hier steht bereits eine Palme.
-28 Etwas bewegt sich im Weg.
-29 Das Publikum protestiert.
-30 blockiert.
-31 Hier ist keine Brücke möglich.
+1  Gebäude im Weg!
+2  Straße im Weg!
+3  Ist hier schon ganz schön tief!
+4  Geht leider nicht höher!
+5  Zu nah am Kartenrand im SO!
+6  Zu nah am Kartenrand im NO!
+7  Zu nah am Kartenrand im NW!
+8  Zu nah am Kartenrand im SW!
+9  Nicht genügend Geld!
+10 Gelände zu steil!
+11 Wasser nicht bebaubar!
+12 Gelände zu uneben!
+13 Wasser zu tief!
+14 Sie haben nicht genug Geld!
+15 Brücke im Weg!
+16 Fluß im Weg!
+17 Nur auf Sand baubar!
+18 Nur auf Gras baubar!
+19 Bau nur am Ufer möglich!
+20 Gelände muß zum Bau eben sein!
+21 Kann hier nicht bauen!
+22 Ausserhalb der Karte!
+23 Gehört Ihnen nicht!
+24 Geht nicht!
+25 Gehört Ihnen!
+26 Sabotage hier nicht möglich!
+27 Hier ist schon eine Palme!
+28 Hier bewegt sich etwas!
+29 Die Zuschauer protestieren!
+30 im Weg!
+31 Brückenbau hier nicht möglich!

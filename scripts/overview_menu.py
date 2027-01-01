@@ -69,6 +69,9 @@ def map_menu_bitmap(size: tuple[int,int], pressed_atlas: bool, scale: int = 1) -
         draw.rectangle(scaled_bounds((1, 1, right-1, 2), scale), fill="#9a876a")
         draw.rectangle(scaled_bounds((1, 13, right-1, 14), scale), fill="#e9d9b7")
         draw.rectangle(scaled_bounds((0, 16, right, 16), scale), fill="#fff2d5")
+        # The horizontal rail ends under the vertical one, 16 pixels from the edge.
+        for x, direction in ((0, "left"), (right-31, "right")):
+            image.paste(navigation_icon(direction, (16, 16), False, scale), (x*scale, 0))
         draw.rectangle(scaled_bounds((left-4, top-2, left+278, top+33), scale), fill="#bbab8b",
                        outline="#887454", width=scale)
         draw.rectangle(scaled_bounds((left-3, top+32, left+277, top+32), scale), fill="#e7d8b8")

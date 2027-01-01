@@ -9,19 +9,6 @@ from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 LEFTS = (0, 25, 50, 88, 113, 138, 176, 201, 226, 264, 289, 314,
          339, 364, 389, 414, 439, 464, 489, 514, 539, 577, 615)
 
-GERMAN_HINTS = (
-    "Datei", "Pause", "Einstellungen", "Nachrichten", "Finanzen", "Inselübersicht",
-    "Gelände anheben", "Gelände absenken", "Abreißen", "Ferienhäuser", "Hotels",
-    "Gastronomie", "Läden", "Sport", "Freizeit", "Grünanlagen", "Wege bauen",
-    "Verleih", "Flugplätze", "Häfen", "Versorgung", "Sabotage", "Information",
-)
-ENGLISH_HINTS = (
-    "File", "Pause", "Settings", "News", "Finances", "Island overview",
-    "Raise terrain", "Lower terrain", "Demolish", "Holiday homes", "Hotels",
-    "Dining", "Shops", "Sports", "Leisure", "Landscaping", "Build paths",
-    "Rentals", "Airfields", "Harbors", "Utilities", "Sabotage", "Information",
-)
-
 SHEET = Path(__file__).resolve().parents[1] / "art/menu-icons.svg"
 CELL = 768
 SYMBOLS = tuple(group.attrib["id"] for group in ElementTree.parse(SHEET).getroot().findall("{*}g"))
@@ -254,14 +241,32 @@ def title_enamel() -> Image.Image:
         return plate.convert("RGB")
 
 
-def title_bar(size: tuple[int, int], scale: int) -> Image.Image:
+TITLE_MOULDING = {0: (), 1: ("#24122c",), 2: ("#c89a58", "#24122c"), 3: ("#24122c", "#c89a58", "#24122c"),
+                  4: ("#24122c", "#c89a58", "#8a6438", "#24122c")}
+
+
+def title_bar(size: tuple[int, int], scale: int, center: float | None = None,
+              middle: int | None = None) -> Image.Image:
+    """Enamel caption strip. `center` and `middle` give the middle column and row of the game's caption.
+
+    The sunbursts mirror each other around the caption, and a moulding fills the rows
+    below the face so that the caption sits exactly halfway down it.
+    """
+    if middle is not None and (face := 2 * middle + 1) < size[1]:
+        bar = Image.new("RGB", (size[0] * scale, size[1] * scale))
+        bar.paste(title_bar((size[0], face), scale, center))
+        for row, color in enumerate(TITLE_MOULDING[size[1] - face], face):
+            bar.paste(color, (0, row * scale, bar.width, (row + 1) * scale))
+        return bar
     plate = title_enamel()
     w, h = (side * scale for side in size)
     # Leave the 16 px window controls and the caption clear of the raised ends.
     if size[0] < 264:
         return plate.resize((w, h), Image.Resampling.LANCZOS, box=(2304, 0, 5888, 512))
-    pad, end = 16 * scale, 68 * scale
-    xs = (0, pad, pad + end, w - pad - end, w - pad, w)
+    end = 68 * scale
+    twice = w if center is None else round(2 * center * scale)
+    pad = max(16 * scale, twice - w + 2 * scale)
+    xs = (0, pad, pad + end, twice - pad - end, twice - pad, w)
     cuts = (0, 128, 2304, 5888, 8064, 8192)
     strip = Image.new("RGB", (w, h))
     for i, x in enumerate(xs[:-1]):

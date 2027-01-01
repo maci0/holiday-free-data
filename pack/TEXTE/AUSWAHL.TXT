@@ -1,4 +1,4 @@
-Bauzeit
+Zeiteinheiten=
 Tag
 Tage
 Woche

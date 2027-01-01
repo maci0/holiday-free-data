@@ -42,9 +42,22 @@ NEWS_MEDIA: dict[str, list[str]] = {
 BUILDING_NEWS_KINDS = (17, 18, 38, 39, 55, 56, 66, 67, 68, 62, 69, 70, 44, 46, 48, 50, 100, 104)
 
 
+# Bulletins open with the place they come from; everything else happens on the island.
+DATELINES = {
+    "Osterinseln": "Easter Island", "England": "England", "Paris": "Paris", "New York": "New York", "Pisa": "Pisa",
+    "Ägypten": "Egypt", "Mexiko": "Mexico", "Berlin": "Berlin", "London": "London",
+}
+DATELINE_REPORTS = {
+    0: "Osterinseln", **dict.fromkeys((9, 10, 11), "England"), **dict.fromkeys((12, 13, 14), "Paris"),
+    **dict.fromkeys((15, 16, 17), "New York"), **dict.fromkeys((18, 19, 20), "Pisa"),
+    **dict.fromkeys((50, 51, 52), "Ägypten"), **dict.fromkeys((53, 54, 55), "Mexiko"),
+    **dict.fromkeys((56, 57, 58), "Berlin"), **dict.fromkeys((59, 60, 61), "London"),
+}
+
+
 # Auction settlement pairs each announcement with a construction kind.
 AUCTION_LANDMARKS = {
-    29: (0, "Moai-Statuen", "Moai statues"),
+    29: (0, "Osterinselstatuen", "the Easter Island statues"),
     30: (9, "Stonehenge", "Stonehenge"),
     60: (12, "Eiffelturm", "Eiffel Tower"),
     35: (15, "Freiheitsstatue", "Statue of Liberty"),
@@ -56,8 +69,8 @@ AUCTION_LANDMARKS = {
 }
 
 
-BUILDING_NEWS_CAPTION_DE = "Neu im Baumenü: "
-BUILDING_NEWS_CAPTION_EN = "New in the build menu: "
+BUILDING_NEWS_CAPTION_DE = "{} jetzt im Baumenü."
+BUILDING_NEWS_CAPTION_EN = "{} now in the build menu."
 
 
 NEWS_REPORTS: dict[int, tuple[tuple[str, str, str], tuple[str, str, str]]] = {
@@ -209,7 +222,7 @@ NEWS_REPORTS: dict[int, tuple[tuple[str, str, str], tuple[str, str, str]]] = {
 
 
 def headlines(english: bool, building_names: list[str]) -> list[str]:
-    title = "Island Dispatch" if english else "Inselrundschau"
+    title = "NEWS" if english else "Nachrichten"
     messages = [""] * 270
     for index, german_name, english_name in AUCTION_LANDMARKS.values():
         name = english_name if english else german_name
@@ -217,14 +230,14 @@ def headlines(english: bool, building_names: list[str]) -> list[str]:
             (f"{name} is coming up for auction.", f"Auction now open for {name}.",
              f"&1 placed the winning bid for {name}.")
             if english else
-            (f"Versteigerung angekündigt: {name}.", f"Die Auktion beginnt. Angebot: {name}.",
+            (f"Auktion angekündigt. Angebot: {name}.", f"Die Auktion beginnt. Angebot: {name}.",
              f"&1 erhält den Zuschlag für {name}.")
         )
         if english and index == 0:
-            notices = ("The Moai statues are coming up for auction.", *notices[1:])
+            notices = ("The Easter Island statues are coming up for auction.", *notices[1:])
         messages[index * 3:index * 3 + 9] = [f"{notice}*" for notice in notices for _ in range(3)]
     incidents = {
-        3: ("Warnung vor Piranhas in der Lagune.", "Piranhas reported in the lagoon."),
+        3: ("Piranhas in einem Hotelpool gesichtet.", "Piranhas sighted in a hotel pool."),
         4: ("Haie vor dem Badestrand gesichtet.", "Sharks sighted off the bathing beach."),
         5: ("Öl ist in die Bucht gelangt.", "Oil has spilled into the bay."),
         6: ("Auf der Insel wurde ein Erdbeben gemeldet.", "An earthquake has struck the island."),
@@ -270,10 +283,11 @@ def headlines(english: bool, building_names: list[str]) -> list[str]:
             winner = f"&1 wins {english_name}." if english else f"&1 ersteigert {german_name}."
             notices = tuple(f"{winner} {notice.split('. ', 1)[1]}" for notice in notices)
         messages[index * 3:index * 3 + 3] = [f"{notice}*" for notice in notices]
-    prefix = BUILDING_NEWS_CAPTION_EN if english else BUILDING_NEWS_CAPTION_DE
+    template = BUILDING_NEWS_CAPTION_EN if english else BUILDING_NEWS_CAPTION_DE
     for index, kind in enumerate(BUILDING_NEWS_KINDS, 67):
-        name = building_names[kind]
-        announcement = f"{prefix}{name}."
-        messages[index * 3:index * 3 + 3] = [f"{announcement}*"] * 3
+        messages[index * 3:index * 3 + 3] = [f"{template.format(building_names[kind])}*"] * 3
     assert all(messages)
+    for row, message in enumerate(messages):
+        place = DATELINE_REPORTS.get(row // 3, "Holiday Island")
+        messages[row] = f"{DATELINES.get(place, place) if english else place}: {message}"
     return [title, *messages]

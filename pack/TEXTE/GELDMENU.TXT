@@ -1,27 +1,27 @@
-Finanzen
-Werbung
-Werbekosten pro Monat
-Automatische Wartung
+BText : array [TTextDing] of String[25] =
+Werbung:
+Werbekosten im Monat:
+Automatische Renovierung:
 Versicherung
-Aufnehmen
-Tilgen
-Vorperiode
-Laufende Periode
+Geld leihen
+Kredit tilgen
+vergangenes Jahr
+laufendes Jahr
 Einnahmen
-Ferienh‰user
-Hotels
-Gastronomie
-Andere Betriebe
+H‰user:
+Hotels:
+Gastst‰tten:
+sonst. Geb‰ude:
 Ausgaben
-Ferienh‰user
-Hotels
-Gastronomie
-Andere Betriebe
-Neubauten
-Werbung
-Zinsen
-Sonstiges
-Periodensumme
-Saldo
-Kredit
+H‰user:
+Hotels:
+Gastst‰tten:
+sonst. Geb‰ude:
+Neue Geb‰ude:
+Werbung:
+Zinsen:
+Sonstiges:
+Gesamtbilanz:
+Guthaben:
+Schulden:
 Schlieﬂen

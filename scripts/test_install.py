@@ -14,45 +14,51 @@ from original_text import import_language, rows
 
 
 class InstallTest(unittest.TestCase):
-    def test_original_text_keeps_free_data_and_validates_layout(self) -> None:
+    def test_import_replaces_bulletins_and_recordings(self) -> None:
         with TemporaryDirectory() as temp:
             game = Path(temp) / "game"
-            original = Path(temp) / "retail"
+            original = Path(temp) / "original"
             shutil.copytree(ROOT / "pack/TEXTE", game / "TEXTE")
-            shutil.copytree(ROOT / "pack/TEXTE", original / "TexTe")
-            (game / "DATA").mkdir()
-            for name in ("FONTDAT1.DAT", "FONTDAT2.DAT"):
-                shutil.copyfile(ROOT / "pack/DATA" / name, game / "DATA" / name)
+            (original / "TexTe").mkdir(parents=True)
+            free = ROOT / "pack/SPRADEU1"
+            (game / "SPRADEU1").mkdir()
+            for name in ("zum1.wav", "zum2.wav"):
+                shutil.copyfile(free / name, game / "SPRADEU1" / name)
+            news = [b"Nachrichten", *[f"Insel: Meldung {row}.*".encode() for row in range(270)]]
+            table = original / "TexTe/Nachrich.txt"
 
-            def table(name: str) -> Path:
-                return original / "TexTe" / (name + ".TXT")
+            def write(content: list[bytes]) -> None:
+                table.write_bytes(b"\r\n".join(content) + b"\r\n")
 
-            def write(name: str, content: list[bytes]) -> None:
-                table(name).write_bytes(b"\r\n".join(content) + b"\r\n")
-
-            common = rows(table("SONSTIGE"))
-            common[1] = b"20"
-            common[2:50:2] = [b"_TXTslot_"] * 24
-            common[50] = b"___Hints___"
-            write("SONSTIGE", common)
-            names = rows(table("NAMEN"))
-            names[2] = "Jörg".encode("cp1252")
-            write("NAMEN", names)
-            errors = rows(table("FEHLER"))
-            errors[0] = b" 1 " + b"Long message " * 4
-            write("FEHLER", errors)
-            news = rows(table("NACHRICH"))
-            news[1] = b"Different bulletin*"
-            write("NACHRICH", news)
-
+            # The original table pads some rows after the asterisk and ends with a blank row.
+            write([news[0], news[1] + b"  ", *news[2:], b""])
             import_language(game, original, english=False, bilingual=False)
-            for name, index in (("SONSTIGE", 1), ("FEHLER", 0), ("NACHRICH", 1)):
-                self.assertEqual(rows(game / "TEXTE" / (name + ".TXT"))[index],
-                                 rows(ROOT / "pack/TEXTE" / (name + ".TXT"))[index])
-            self.assertEqual(rows(game / "TEXTE/NAMEN.TXT"), names)
+            self.assertEqual(rows(game / "TEXTE/NACHRICH.TXT"), news)
+            self.assertEqual((game / "SPRADEU1/zum1.wav").read_bytes(), (free / "zum1.wav").read_bytes())
 
-            write("FEHLER", errors[:-1])
-            with self.assertRaisesRegex(ValueError, "expected at least 31 text rows"):
+            (original / "Spradeu1").mkdir()
+            shutil.copyfile(free / "zum3.wav", original / "Spradeu1/ZUM1.WAV")
+            import_language(game, original, english=False, bilingual=False)
+            self.assertEqual((game / "SPRADEU1/zum1.wav").read_bytes(), (free / "zum3.wav").read_bytes())
+            self.assertEqual((game / "SPRADEU1/zum2.wav").read_bytes(), (free / "zum2.wav").read_bytes())
+            for path in (ROOT / "pack/TEXTE").glob("*.TXT"):
+                if path.name != "NACHRICH.TXT":
+                    self.assertEqual((game / "TEXTE" / path.name).read_bytes(), path.read_bytes())
+
+            (original / "Spradeu1/ZUM2.WAV").write_bytes(b"")
+            import_language(game, original, english=False, bilingual=False)
+            self.assertEqual((game / "SPRADEU1/zum2.wav").read_bytes(), (free / "zum2.wav").read_bytes())
+
+            (original / "Spradeu1/ZUM2.WAV").write_bytes(b"not a recording")
+            write([b"Other", *news[1:]])
+            with self.assertRaisesRegex(ValueError, "not a complete WAV recording"):
+                import_language(game, original, english=False, bilingual=False)
+            self.assertEqual(rows(game / "TEXTE/NACHRICH.TXT"), news)
+            write(news[:-1])
+            with self.assertRaisesRegex(ValueError, "expected 271 text rows"):
+                import_language(game, original, english=False, bilingual=False)
+            write([*news[:-1], b"No delimiter"])
+            with self.assertRaisesRegex(ValueError, "missing news template delimiter"):
                 import_language(game, original, english=False, bilingual=False)
 
     def test_bilingual_bitmap_profiles(self) -> None:
