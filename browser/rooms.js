@@ -29,6 +29,31 @@ export function openPostcard(art) {
 }
 
 export function setupLetters() {
+  const stack = create("span", { className: "draw-stack", aria: { hidden: true } });
+  const draw = create("button", { type: "button", className: "draw-card", aria: { haspopup: "dialog" } },
+    stack, say("Draw a postcard"));
+  let remaining = [];
+  let last;
+  function shuffle() {
+    remaining = [...paintings];
+    for (let i = remaining.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+    }
+    if (remaining.at(-1) === last) remaining.reverse();
+  }
+  function deal() {
+    if (!remaining.length) shuffle();
+    stack.replaceChildren(...remaining.slice(-3).map((card) => picture(card.views[0].thumb, 64, 48)));
+  }
+  deal();
+  draw.addEventListener("click", () => {
+    last = remaining.pop();
+    openPostcard(last.address.postcard);
+    deal();
+  });
+  document.querySelector(".front-actions").append(draw);
+
   const view = document.querySelector(".front-view");
   const tag = byId("front-tag");
   const rest = tag.textContent;
@@ -183,7 +208,7 @@ export function setupLandmarks() {
 
 // ---------------------------------------------------------------- building catalogue
 
-export function setupBuildings() {
+export function setupBuildings(build) {
   // Rentals and utilities have three entries each and share a row.
   const order = [...new Set(stock.buildings.map(({ dept }) => dept))].filter((dept) => dept !== "Utilities");
   order.splice(order.indexOf("Rentals") + 1, 0, "Utilities");
@@ -312,6 +337,7 @@ export function setupBuildings() {
         create("dl", {}, ...facts.map(([name, value]) => create("div", {}, create("dt", { textContent: name }), create("dd", { textContent: value }, ...(name === say("Ground") ? [footprint(building.tiles)] : []))))),
         building.news && create("p", { className: "small", textContent: say("Joins the menu when the news announces it.") }),
         building.dept === "Events" && create("p", { className: "small", textContent: say("Comes to the island with a sponsored event.") }),
+        create("button", { type: "button", className: "button", textContent: say("Build it on your island"), onclick: () => build(building.id) }),
       ),
     );
     if (!chosen) return;

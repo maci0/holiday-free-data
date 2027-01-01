@@ -39,6 +39,9 @@ for (const button of document.querySelectorAll(".tongue button")) {
       localStorage.setItem("holiday-language", button.lang);
     } catch {} // The address carries the choice too.
     const room = document.querySelector(".rooms [aria-current]");
-    location.replace(`?language=${button.lang}${room ? room.hash : ""}`);
+    const { top, bottom } = document.getElementById("island").getBoundingClientRect();
+    const place = top < innerHeight / 2 && bottom > innerHeight / 2 ? "#island" : room?.hash || "";
+    const island = new URLSearchParams(location.search).get("island");
+    location.replace(`?language=${button.lang}${island === null ? "" : `&island=${encodeURIComponent(island)}`}${place}`);
   };
 }

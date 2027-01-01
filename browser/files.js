@@ -121,6 +121,7 @@ export function setupFind(go) {
   const things = [
     ...rooms,
     ...landmarks.map(({ id, name, picture: file }) => ({ title: name, kind: say("Landmark"), image: `browser/shop/landmarks/${file}.webp`, run: () => go(`?landmark=${id}`) })),
+    { title: say("Your island"), more: say("Build a resort of your own. Roads bring cars, harbors bring ships and airfields bring planes."), kind: say("Room"), image: "browser/shop/buildings/0-s.webp", run: () => byId("island").scrollIntoView() },
     ...stock.buildings.map(({ id, name, de, dept }) => ({ title: german ? de : name, more: `${german ? name : de} ${say(dept)}`, kind: say("Building"), image: `browser/shop/buildings/${id}-s.webp`, run: () => go(`?building=${id}`) })),
     ...Object.entries(filmNames).map(([name, title]) => ({ title, more: filmFiles[name], kind: say("Film"), run: () => go(`?asset=${filmFiles[name]}&bank=FILMHI`) })),
     ...records.map(({ title, style, file }, number) => ({ title, more: `${style} ${file}`, kind: say("Music"), image: recordTracks[number].art, run: () => playTrack(recordTracks[number], recordTracks) })),
@@ -155,8 +156,8 @@ export function setupFind(go) {
     option.run();
   }
 
-  const rank = ({ name, text }, query, words) => {
-    if (name === query) return 0;
+  const rank = ({ name, text, kind }, query, words) => {
+    if (name === query || (kind === say("Room") && name.includes(query))) return 0;
     if (name.startsWith(query)) return 1;
     if (words.every((word) => name.split(/[\s-]+/).some((part) => part.startsWith(word)))) return 2;
     if (name.includes(query)) return 3;

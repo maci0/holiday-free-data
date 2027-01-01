@@ -1,12 +1,14 @@
 import { openAsset } from "./details.js";
 import { findFiles, setupFiles, setupFind } from "./files.js";
+import { setupIsland } from "./island.js";
 import { say } from "./language.js";
 import { openPostcard, openShot, setupBuildings, setupCounter, setupEffects, setupFilms, setupJukebox, setupLandmarks, setupLetters, setupMusic, setupNews, setupPhotos, setupTour } from "./rooms.js";
 import { arrive, byId, closeDialogs, depart, plainClick, reduced, whenNear } from "./site.js";
 
 setupLetters();
 const openLandmark = setupLandmarks();
-const openBuilding = setupBuildings();
+const island = setupIsland();
+const openBuilding = setupBuildings(island.build);
 const showFilm = setupFilms();
 const openTour = setupTour();
 setupMusic();
@@ -29,6 +31,7 @@ async function route(search, hash) {
   if (params.has("story")) return news.open(params.get("story"));
   if (params.has("shot")) return openShot(params.get("shot"));
   if (params.has("building")) return openBuilding(params.get("building"));
+  if (params.has("island")) return island.open(params.get("island"));
   if (["asset", "films", "font"].some((name) => params.has(name))) return openAsset(params, hash);
   return true;
 }
@@ -43,7 +46,7 @@ async function go(search, hash) {
     return;
   }
   if (found) {
-    if (new URLSearchParams(search).has("building")) depart();
+    if (["building", "island"].some((name) => new URLSearchParams(search).has(name))) depart();
     return;
   }
   depart();
