@@ -1,0 +1,2711 @@
+{
+ "abbbonly": {
+  "beds": [
+   {
+    "file": "abbbonly/bed.flac",
+    "start": 0,
+    "end": 12,
+    "gain_db": 19.9
+   }
+  ],
+  "events": [
+   {
+    "file": "abbbonly/engine.flac",
+    "at": 0,
+    "gain_db": -13.6
+   },
+   {
+    "file": "abbbonly/walker.flac",
+    "at": 3.84,
+    "gain_db": -18.1,
+    "pan": -0.52
+   },
+   {
+    "file": "abbbonly/brake.flac",
+    "at": 7.48,
+    "gain_db": -2.0
+   },
+   {
+    "file": "abbbonly/idle.flac",
+    "at": 8.25,
+    "gain_db": -18.8,
+    "pan": -0.18
+   },
+   {
+    "file": "abbbonly/settle.flac",
+    "at": 8.297,
+    "gain_db": -15.9
+   },
+   {
+    "file": "abbbonly/wave.flac",
+    "at": 9.74,
+    "gain_db": -17.0,
+    "pan": 0.24
+   }
+  ]
+ },
+ "abcamper": {
+  "beds": [
+   {
+    "file": "abcamper/bed.flac",
+    "start": 0,
+    "end": 14,
+    "gain_db": 20.9
+   }
+  ],
+  "events": [
+   {
+    "file": "abcamper/lift.flac",
+    "at": 1.11,
+    "gain_db": -11.4,
+    "pan": 0.22
+   },
+   {
+    "file": "abcamper/wave.flac",
+    "at": 2.25,
+    "gain_db": -15.7,
+    "pan": 0.3
+   },
+   {
+    "file": "abcamper/lower.flac",
+    "at": 4.06,
+    "gain_db": -10.3,
+    "pan": 0.23
+   },
+   {
+    "file": "abcamper/laugh.flac",
+    "at": 4.96,
+    "gain_db": -1.9
+   },
+   {
+    "file": "abcamper/wash.flac",
+    "at": 8.24,
+    "gain_db": -18.4,
+    "pan": -0.09
+   }
+  ]
+ },
+ "abchalle": {
+  "beds": [
+   {
+    "file": "abchalle/bed.flac",
+    "start": 0,
+    "end": 14,
+    "gain_db": -12.2
+   }
+  ],
+  "events": [
+   {
+    "file": "abchalle/rise.flac",
+    "at": 1.95,
+    "gain_db": -10.9,
+    "pan": -0.39
+   },
+   {
+    "file": "abchalle/chair.flac",
+    "at": 2,
+    "gain_db": -10.0,
+    "pan": -0.4
+   },
+   {
+    "file": "abchalle/flag-down.flac",
+    "at": 4.9,
+    "gain_db": 0.9
+   },
+   {
+    "file": "abchalle/release.flac",
+    "at": 5.32,
+    "gain_db": -12.9,
+    "pan": -0.2
+   },
+   {
+    "file": "abchalle/applause.flac",
+    "at": 6.61,
+    "gain_db": -10.0,
+    "pan": 0.12
+   },
+   {
+    "file": "abchalle/lift-cap.flac",
+    "at": 9.6,
+    "gain_db": -12.6,
+    "pan": -0.34
+   },
+   {
+    "file": "abchalle/toss.flac",
+    "at": 10.29,
+    "gain_db": -9.6,
+    "pan": -0.26
+   },
+   {
+    "file": "abchalle/catch.flac",
+    "at": 10.934,
+    "gain_db": -13.9,
+    "pan": -0.26
+   },
+   {
+    "file": "abchalle/gull.flac",
+    "at": 12.88,
+    "gain_db": -16.8,
+    "pan": 0.47
+   }
+  ]
+ },
+ "abende": {
+  "beds": [
+   {
+    "file": "abende/bed-1.flac",
+    "start": 0,
+    "end": 6,
+    "gain_db": -10.4
+   },
+   {
+    "file": "abende/bed-2.flac",
+    "start": 6,
+    "end": 13.09,
+    "gain_db": -10.0
+   },
+   {
+    "file": "abende/bed-3.flac",
+    "start": 13.09,
+    "end": 17,
+    "gain_db": -10.3
+   }
+  ],
+  "events": [
+   {
+    "file": "abende/throttle.flac",
+    "at": 0.15,
+    "gain_db": -7.9
+   },
+   {
+    "file": "abende/fuselage.flac",
+    "at": 1.19,
+    "gain_db": -13.3,
+    "pan": 0.21
+   },
+   {
+    "file": "abende/liftoff.flac",
+    "at": 5.98,
+    "gain_db": -10.6,
+    "pan": 0.1
+   },
+   {
+    "file": "abende/bank.flac",
+    "at": 7.94,
+    "gain_db": 1.0
+   },
+   {
+    "file": "abende/sleeve.flac",
+    "at": 9.945,
+    "gain_db": -8.9,
+    "pan": 0.27
+   },
+   {
+    "file": "abende/recede.flac",
+    "at": 13.21,
+    "gain_db": -5.1,
+    "pan": -0.17
+   }
+  ]
+ },
+ "abfries": {
+  "beds": [
+   {
+    "file": "abcamper/bed.flac",
+    "start": 0,
+    "end": 14,
+    "gain_db": 20.5
+   }
+  ],
+  "events": [
+   {
+    "file": "abfries/call.flac",
+    "at": 0.71,
+    "gain_db": -1.6,
+    "pan": -0.02
+   },
+   {
+    "file": "abfries/offer.flac",
+    "at": 2.82,
+    "gain_db": -14.6,
+    "pan": 0.24
+   },
+   {
+    "file": "abfries/leaves.flac",
+    "at": 4.18,
+    "gain_db": -12.5,
+    "pan": 0.16
+   },
+   {
+    "file": "abfries/bell0.flac",
+    "at": 4.45,
+    "gain_db": -14.0,
+    "pan": -0.08
+   },
+   {
+    "file": "abfries/bell1.flac",
+    "at": 4.974,
+    "gain_db": -15.9,
+    "pan": -0.08
+   },
+   {
+    "file": "abfries/sniff.flac",
+    "at": 5.06,
+    "gain_db": -13.3,
+    "pan": 0.06
+   },
+   {
+    "file": "abfries/bell2.flac",
+    "at": 5.498,
+    "gain_db": -15.5,
+    "pan": -0.08
+   },
+   {
+    "file": "abfries/bite.flac",
+    "at": 6.08,
+    "gain_db": -9.5,
+    "pan": 0.09
+   },
+   {
+    "file": "abfries/chew0.flac",
+    "at": 6.75,
+    "gain_db": -11.1,
+    "pan": 0.08
+   },
+   {
+    "file": "abfries/chew1.flac",
+    "at": 7.599,
+    "gain_db": -11.7,
+    "pan": 0.08
+   },
+   {
+    "file": "abfries/pet0.flac",
+    "at": 8.23,
+    "gain_db": -15.5,
+    "pan": 0.1
+   },
+   {
+    "file": "abfries/chew2.flac",
+    "at": 8.448,
+    "gain_db": -15.0,
+    "pan": 0.08
+   },
+   {
+    "file": "abfries/plant.flac",
+    "at": 8.745,
+    "gain_db": -15.3,
+    "pan": -0.28
+   },
+   {
+    "file": "abfries/chew3.flac",
+    "at": 9.297,
+    "gain_db": -16.0,
+    "pan": 0.08
+   },
+   {
+    "file": "abfries/pet1.flac",
+    "at": 9.394,
+    "gain_db": -16.2,
+    "pan": 0.1
+   },
+   {
+    "file": "abfries/chew4.flac",
+    "at": 10.146,
+    "gain_db": -8.5,
+    "pan": 0.08
+   },
+   {
+    "file": "abfries/pet2.flac",
+    "at": 10.558,
+    "gain_db": -15.9,
+    "pan": 0.1
+   },
+   {
+    "file": "abfries/chew5.flac",
+    "at": 10.995,
+    "gain_db": -12.3,
+    "pan": 0.08
+   },
+   {
+    "file": "abfries/pet3.flac",
+    "at": 11.722,
+    "gain_db": -15.2,
+    "pan": 0.1
+   },
+   {
+    "file": "abfries/bell3.flac",
+    "at": 11.78,
+    "gain_db": -12.1,
+    "pan": -0.08
+   },
+   {
+    "file": "abfries/bell1.flac",
+    "at": 12.304,
+    "gain_db": -14.9,
+    "pan": -0.08
+   },
+   {
+    "file": "abfries/bell2.flac",
+    "at": 12.828,
+    "gain_db": -14.5,
+    "pan": -0.08
+   },
+   {
+    "file": "abfries/pet4.flac",
+    "at": 12.886,
+    "gain_db": -15.5,
+    "pan": 0.1
+   }
+  ]
+ },
+ "abgeld": {
+  "beds": [
+   {
+    "file": "abgeld/bed.flac",
+    "start": 0,
+    "end": 16,
+    "gain_db": -8.7
+   }
+  ],
+  "events": [
+   {
+    "file": "abgeld/step-1.flac",
+    "at": 1.8,
+    "gain_db": -2.9,
+    "pan": 0.46
+   },
+   {
+    "file": "abgeld/step-2.flac",
+    "at": 2.42,
+    "gain_db": -2.2,
+    "pan": 0.41
+   },
+   {
+    "file": "abgeld/step-3.flac",
+    "at": 3.07,
+    "gain_db": -7.6,
+    "pan": 0.36
+   },
+   {
+    "file": "abgeld/step-4.flac",
+    "at": 3.75,
+    "gain_db": -5.6,
+    "pan": 0.31
+   },
+   {
+    "file": "abgeld/step-5.flac",
+    "at": 4.4,
+    "gain_db": -5.5,
+    "pan": 0.26
+   },
+   {
+    "file": "abgeld/step-6.flac",
+    "at": 5.02,
+    "gain_db": -4.9,
+    "pan": 0.2
+   },
+   {
+    "file": "abgeld/step-7.flac",
+    "at": 5.56,
+    "gain_db": -5.7,
+    "pan": 0.15
+   },
+   {
+    "file": "abgeld/step-8.flac",
+    "at": 6.05,
+    "gain_db": -3.1,
+    "pan": 0.1
+   },
+   {
+    "file": "abgeld/step-9.flac",
+    "at": 6.4,
+    "gain_db": -3.8,
+    "pan": 0.05
+   },
+   {
+    "file": "abgeld/load.flac",
+    "at": 6.4,
+    "gain_db": -15.6,
+    "pan": 0.12
+   },
+   {
+    "file": "abgeld/release.flac",
+    "at": 8.608,
+    "gain_db": -6.7,
+    "pan": 0.12
+   },
+   {
+    "file": "abgeld/coin-dive.flac",
+    "at": 10.944,
+    "gain_db": 1.0
+   },
+   {
+    "file": "abgeld/crawl-left.flac",
+    "at": 12.8,
+    "gain_db": -6.9,
+    "pan": -0.08
+   },
+   {
+    "file": "abgeld/crawl-right.flac",
+    "at": 13.76,
+    "gain_db": -10.0,
+    "pan": 0.06
+   },
+   {
+    "file": "abgeld/crawl-away.flac",
+    "at": 14.72,
+    "gain_db": -13.0,
+    "pan": -0.05
+   }
+  ]
+ },
+ "abhurry": {
+  "beds": [
+   {
+    "file": "abhurry/bed.flac",
+    "start": 0,
+    "end": 10,
+    "gain_db": -12.6
+   }
+  ],
+  "events": [
+   {
+    "file": "abhurry/square.flac",
+    "at": 0.32,
+    "gain_db": -16.4,
+    "pan": 0.3
+   },
+   {
+    "file": "abhurry/tap.flac",
+    "at": 0.62,
+    "gain_db": -15.2,
+    "pan": 0.31
+   },
+   {
+    "file": "abhurry/settle.flac",
+    "at": 0.92,
+    "gain_db": -13.4,
+    "pan": 0.33
+   },
+   {
+    "file": "abhurry/indicate.flac",
+    "at": 2.84,
+    "gain_db": -14.5,
+    "pan": 0.1
+   },
+   {
+    "file": "abhurry/slide-page.flac",
+    "at": 4.62,
+    "gain_db": -13.1,
+    "pan": 0.28
+   },
+   {
+    "file": "abhurry/reach.flac",
+    "at": 5.45,
+    "gain_db": -14.6,
+    "pan": 0.14
+   },
+   {
+    "file": "abhurry/record.flac",
+    "at": 8.4,
+    "gain_db": 1.8,
+    "pan": -0.09
+   },
+   {
+    "file": "abhurry/rap.flac",
+    "at": 9.36,
+    "gain_db": -12.0,
+    "pan": 0.36
+   },
+   {
+    "file": "abhurry/rap-again.flac",
+    "at": 9.62,
+    "gain_db": -13.1,
+    "pan": 0.35
+   }
+  ]
+ },
+ "ableute": {
+  "beds": [
+   {
+    "file": "ableute/bed.flac",
+    "start": 0,
+    "end": 16,
+    "gain_db": 2.5
+   }
+  ],
+  "events": [
+   {
+    "file": "ableute/curl0.flac",
+    "at": 1.55,
+    "gain_db": -17.5,
+    "pan": -0.19
+   },
+   {
+    "file": "ableute/sip.flac",
+    "at": 1.62,
+    "gain_db": -18.5,
+    "pan": 0.17
+   },
+   {
+    "file": "ableute/curl1.flac",
+    "at": 3.1,
+    "gain_db": -18.6,
+    "pan": -0.19
+   },
+   {
+    "file": "ableute/flyby.flac",
+    "at": 3.36,
+    "gain_db": -1.8
+   },
+   {
+    "file": "ableute/wave.flac",
+    "at": 5.51,
+    "gain_db": -17.0,
+    "pan": 0.3
+   },
+   {
+    "file": "ableute/flex.flac",
+    "at": 6.93,
+    "gain_db": -13.5,
+    "pan": -0.19
+   },
+   {
+    "file": "ableute/puff.flac",
+    "at": 11.84,
+    "gain_db": -15.3,
+    "pan": -0.12
+   },
+   {
+    "file": "ableute/curl2.flac",
+    "at": 13.95,
+    "gain_db": -17.5,
+    "pan": -0.19
+   },
+   {
+    "file": "ableute/again.flac",
+    "at": 14.07,
+    "gain_db": -19.9,
+    "pan": 0.17
+   },
+   {
+    "file": "ableute/curl3.flac",
+    "at": 15.5,
+    "gain_db": -18.6,
+    "pan": -0.19
+   }
+  ]
+ },
+ "abluxus": {
+  "beds": [
+   {
+    "file": "abluxus/bed.flac",
+    "start": 0,
+    "end": 16,
+    "gain_db": 21.4
+   }
+  ],
+  "events": [
+   {
+    "file": "abluxus/drive.flac",
+    "at": 0,
+    "gain_db": -11.4
+   },
+   {
+    "file": "abluxus/escort.flac",
+    "at": 2.15,
+    "gain_db": -17.7,
+    "pan": -0.29
+   },
+   {
+    "file": "abluxus/silk.flac",
+    "at": 5.58,
+    "gain_db": -13.3,
+    "pan": 0.1
+   },
+   {
+    "file": "abluxus/greeting.flac",
+    "at": 6.17,
+    "gain_db": -3.4
+   },
+   {
+    "file": "abluxus/road.flac",
+    "at": 12.96,
+    "gain_db": -13.0,
+    "pan": 0.08
+   }
+  ]
+ },
+ "aboeko": {
+  "beds": [
+   {
+    "file": "aboeko/bed.flac",
+    "start": 0,
+    "end": 12.64,
+    "gain_db": 3.9
+   }
+  ],
+  "events": [
+   {
+    "file": "aboeko/start.flac",
+    "at": 1.54,
+    "gain_db": -8.9,
+    "pan": 0.44
+   },
+   {
+    "file": "aboeko/in.flac",
+    "at": 2.17,
+    "gain_db": -9.1,
+    "pan": 0.28
+   },
+   {
+    "file": "aboeko/right.flac",
+    "at": 3.49,
+    "gain_db": -5.7,
+    "pan": 0.42
+   },
+   {
+    "file": "aboeko/left.flac",
+    "at": 3.64,
+    "gain_db": -13.3,
+    "pan": -0.38
+   },
+   {
+    "file": "aboeko/hand.flac",
+    "at": 4.61,
+    "gain_db": -22.9,
+    "pan": 0.12
+   },
+   {
+    "file": "aboeko/land.flac",
+    "at": 4.93,
+    "gain_db": -10.8,
+    "pan": 0.03
+   },
+   {
+    "file": "aboeko/claw0.flac",
+    "at": 6.29,
+    "gain_db": -13.7,
+    "pan": 0.27
+   },
+   {
+    "file": "aboeko/claw1.flac",
+    "at": 7.03,
+    "gain_db": -11.7,
+    "pan": -0.27
+   },
+   {
+    "file": "aboeko/claw2.flac",
+    "at": 7.77,
+    "gain_db": -7.5,
+    "pan": 0.27
+   },
+   {
+    "file": "aboeko/claw3.flac",
+    "at": 8.51,
+    "gain_db": -9.5,
+    "pan": -0.27
+   },
+   {
+    "file": "aboeko/claw4.flac",
+    "at": 9.25,
+    "gain_db": -8.0,
+    "pan": 0.27
+   },
+   {
+    "file": "aboeko/claw0.flac",
+    "at": 9.99,
+    "gain_db": -11.7,
+    "pan": -0.27
+   },
+   {
+    "file": "aboeko/away.flac",
+    "at": 10.34,
+    "gain_db": -6.7,
+    "pan": -0.29
+   },
+   {
+    "file": "aboeko/claw1.flac",
+    "at": 10.73,
+    "gain_db": -12.7,
+    "pan": 0.27
+   },
+   {
+    "file": "aboeko/retreat.flac",
+    "at": 11.58,
+    "gain_db": -9.5,
+    "pan": 0.27
+   }
+  ]
+ },
+ "abpleite": {
+  "beds": [
+   {
+    "file": "abpleite/bed.flac",
+    "start": 0,
+    "end": 14,
+    "gain_db": 1.1
+   }
+  ],
+  "events": [
+   {
+    "file": "abpleite/scratch0.flac",
+    "at": 1.72,
+    "gain_db": -19.0,
+    "pan": -0.16
+   },
+   {
+    "file": "abpleite/scratch1.flac",
+    "at": 2.09,
+    "gain_db": -17.9,
+    "pan": -0.16
+   },
+   {
+    "file": "abpleite/scratch2.flac",
+    "at": 2.46,
+    "gain_db": -19.0,
+    "pan": -0.16
+   },
+   {
+    "file": "abpleite/scratch3.flac",
+    "at": 2.83,
+    "gain_db": -19.6,
+    "pan": -0.16
+   },
+   {
+    "file": "abpleite/scratch4.flac",
+    "at": 3.2,
+    "gain_db": -19.3,
+    "pan": -0.16
+   },
+   {
+    "file": "abpleite/sigh.flac",
+    "at": 3.58,
+    "gain_db": -20.9
+   },
+   {
+    "file": "abpleite/pat0.flac",
+    "at": 4.737,
+    "gain_db": -12.9,
+    "pan": 0.14
+   },
+   {
+    "file": "abpleite/pat1.flac",
+    "at": 5.263,
+    "gain_db": -11.8,
+    "pan": 0.14
+   },
+   {
+    "file": "abpleite/pat2.flac",
+    "at": 5.789,
+    "gain_db": -11.8,
+    "pan": 0.14
+   },
+   {
+    "file": "abpleite/bead0.flac",
+    "at": 7.91,
+    "gain_db": -22.7,
+    "pan": -0.08
+   },
+   {
+    "file": "abpleite/bead1.flac",
+    "at": 8.218,
+    "gain_db": -20.9,
+    "pan": -0.14
+   },
+   {
+    "file": "abpleite/bead2.flac",
+    "at": 8.526,
+    "gain_db": -21.7,
+    "pan": -0.2
+   },
+   {
+    "file": "abpleite/swell.flac",
+    "at": 9.46,
+    "gain_db": -19.6,
+    "pan": -0.22
+   },
+   {
+    "file": "abpleite/burst.flac",
+    "at": 12.929,
+    "gain_db": -1.8,
+    "pan": -0.04
+   }
+  ]
+ },
+ "abprwund": {
+  "beds": [
+   {
+    "file": "abprwund/bed.flac",
+    "start": 0,
+    "end": 23,
+    "gain_db": 6.3
+   }
+  ],
+  "events": [
+   {
+    "file": "abprwund/arrive.flac",
+    "at": 0.92,
+    "gain_db": -9.1,
+    "pan": 0.19
+   },
+   {
+    "file": "abprwund/steps.flac",
+    "at": 1.15,
+    "gain_db": -18.4,
+    "pan": -0.29
+   },
+   {
+    "file": "abprwund/wonder.flac",
+    "at": 3.57,
+    "gain_db": -20.0,
+    "pan": 0.22
+   },
+   {
+    "file": "abprwund/awe.flac",
+    "at": 3.84,
+    "gain_db": -16.7,
+    "pan": -0.13
+   },
+   {
+    "file": "abprwund/present.flac",
+    "at": 4.61,
+    "gain_db": -20.4,
+    "pan": -0.26
+   },
+   {
+    "file": "abprwund/lower.flac",
+    "at": 8.48,
+    "gain_db": -20.5,
+    "pan": -0.24
+   },
+   {
+    "file": "abprwund/applause.flac",
+    "at": 11.09,
+    "gain_db": -10.1
+   },
+   {
+    "file": "abprwund/hands.flac",
+    "at": 11.48,
+    "gain_db": -10.7,
+    "pan": 0.23
+   },
+   {
+    "file": "abprwund/breakers.flac",
+    "at": 16,
+    "gain_db": -13.1,
+    "pan": -0.15
+   }
+  ]
+ },
+ "abrente": {
+  "beds": [
+   {
+    "file": "abrente/bed.flac",
+    "start": 0,
+    "end": 18,
+    "gain_db": 0.5
+   }
+  ],
+  "events": [
+   {
+    "file": "abrente/rock0.flac",
+    "at": 0.51,
+    "gain_db": -28.4,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/rock1.flac",
+    "at": 2.042,
+    "gain_db": -29.0,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/rock2.flac",
+    "at": 3.575,
+    "gain_db": -28.6,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/rock3.flac",
+    "at": 5.107,
+    "gain_db": -28.2,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/page.flac",
+    "at": 5.17,
+    "gain_db": -9.6
+   },
+   {
+    "file": "abrente/rock4.flac",
+    "at": 6.64,
+    "gain_db": -28.4,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/rock5.flac",
+    "at": 8.172,
+    "gain_db": -29.0,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/rock6.flac",
+    "at": 9.705,
+    "gain_db": -28.6,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/lower.flac",
+    "at": 9.89,
+    "gain_db": -21.0,
+    "pan": 0.1
+   },
+   {
+    "file": "abrente/rock7.flac",
+    "at": 11.237,
+    "gain_db": -28.2,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/lap.flac",
+    "at": 11.39,
+    "gain_db": -19.2
+   },
+   {
+    "file": "abrente/lift.flac",
+    "at": 11.82,
+    "gain_db": -25.3,
+    "pan": 0.08
+   },
+   {
+    "file": "abrente/strap.flac",
+    "at": 12.32,
+    "gain_db": -10.3
+   },
+   {
+    "file": "abrente/rock8.flac",
+    "at": 12.77,
+    "gain_db": -31.4,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/focus.flac",
+    "at": 13.51,
+    "gain_db": -11.4
+   },
+   {
+    "file": "abrente/rock9.flac",
+    "at": 14.303,
+    "gain_db": -32.0,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/rock10.flac",
+    "at": 15.835,
+    "gain_db": -31.7,
+    "pan": -0.05
+   },
+   {
+    "file": "abrente/rock11.flac",
+    "at": 17.367,
+    "gain_db": -31.2,
+    "pan": -0.05
+   }
+  ]
+ },
+ "absurfer": {
+  "beds": [
+   {
+    "file": "absurfer/bed.flac",
+    "start": 0,
+    "end": 10,
+    "gain_db": -1.9
+   }
+  ],
+  "events": [
+   {
+    "file": "absurfer/skim.flac",
+    "at": 0,
+    "gain_db": -18.5,
+    "pan": 0.16
+   },
+   {
+    "file": "absurfer/plane.flac",
+    "at": 0.24,
+    "gain_db": -24.5,
+    "pan": -0.2
+   },
+   {
+    "file": "absurfer/spray.flac",
+    "at": 1.17,
+    "gain_db": -1.7
+   },
+   {
+    "file": "absurfer/rig.flac",
+    "at": 2.68,
+    "gain_db": -17.0,
+    "pan": 0.19
+   },
+   {
+    "file": "absurfer/cross.flac",
+    "at": 4.16,
+    "gain_db": -20.1,
+    "pan": -0.19
+   },
+   {
+    "file": "absurfer/far.flac",
+    "at": 6.26,
+    "gain_db": -25.0,
+    "pan": 0.1
+   }
+  ]
+ },
+ "haitauch": {
+  "beds": [
+   {
+    "file": "haitauch/bed.flac",
+    "start": 0,
+    "end": 8,
+    "gain_db": -6.1
+   }
+  ],
+  "events": [
+   {
+    "file": "abgeld/step-1.flac",
+    "at": 0.401,
+    "gain_db": -0.4,
+    "pan": 0.32
+   },
+   {
+    "file": "abgeld/step-2.flac",
+    "at": 0.79,
+    "gain_db": 0.4,
+    "pan": 0.29
+   },
+   {
+    "file": "abgeld/step-3.flac",
+    "at": 1.159,
+    "gain_db": -4.9,
+    "pan": 0.26
+   },
+   {
+    "file": "abgeld/step-4.flac",
+    "at": 1.512,
+    "gain_db": -2.9,
+    "pan": 0.23
+   },
+   {
+    "file": "abgeld/step-5.flac",
+    "at": 1.849,
+    "gain_db": -2.6,
+    "pan": 0.2
+   },
+   {
+    "file": "abgeld/step-6.flac",
+    "at": 2.173,
+    "gain_db": -1.9,
+    "pan": 0.17
+   },
+   {
+    "file": "abende/sleeve.flac",
+    "at": 2.48,
+    "gain_db": -7.7
+   },
+   {
+    "file": "abgeld/step-7.flac",
+    "at": 2.485,
+    "gain_db": -2.6,
+    "pan": 0.15
+   },
+   {
+    "file": "abgeld/step-8.flac",
+    "at": 2.787,
+    "gain_db": 0.0,
+    "pan": 0.12
+   },
+   {
+    "file": "abgeld/step-9.flac",
+    "at": 3.079,
+    "gain_db": -0.6,
+    "pan": 0.09
+   },
+   {
+    "file": "abgeld/step-1.flac",
+    "at": 3.363,
+    "gain_db": -1.5,
+    "pan": 0.06
+   },
+   {
+    "file": "abgeld/step-2.flac",
+    "at": 3.638,
+    "gain_db": -0.7,
+    "pan": 0.03
+   },
+   {
+    "file": "haitauch/last-stride.flac",
+    "at": 3.8,
+    "gain_db": -6.1
+   },
+   {
+    "file": "haitauch/dive.flac",
+    "at": 4.432,
+    "gain_db": 3.5
+   },
+   {
+    "file": "haitauch/spray.flac",
+    "at": 4.62,
+    "gain_db": -7.4
+   },
+   {
+    "file": "haitauch/fin-wake.flac",
+    "at": 5.15,
+    "gain_db": -2.2,
+    "pan": 0.1
+   }
+  ]
+ },
+ "miss": {
+  "beds": [
+   {
+    "file": "miss/bed.flac",
+    "start": 0,
+    "end": 6,
+    "gain_db": -12.0
+   }
+  ],
+  "events": [
+   {
+    "file": "miss/ovation.flac",
+    "at": 0.72,
+    "gain_db": -13.6
+   },
+   {
+    "file": "miss/dress.flac",
+    "at": 0.84,
+    "gain_db": -16.7
+   },
+   {
+    "file": "miss/flash-1.flac",
+    "at": 1.62,
+    "gain_db": -12.5,
+    "pan": -0.41
+   },
+   {
+    "file": "miss/flash-2.flac",
+    "at": 2.58,
+    "gain_db": -12.5,
+    "pan": 0.41
+   },
+   {
+    "file": "miss/kiss.flac",
+    "at": 3.66,
+    "gain_db": 1.0
+   },
+   {
+    "file": "miss/flash-1.flac",
+    "at": 3.96,
+    "gain_db": -12.5,
+    "pan": -0.41
+   },
+   {
+    "file": "miss/flash-2.flac",
+    "at": 4.86,
+    "gain_db": -12.5,
+    "pan": 0.41
+   }
+  ]
+ },
+ "oel": {
+  "beds": [
+   {
+    "file": "oel/bed.flac",
+    "start": 0,
+    "end": 18,
+    "gain_db": -12.7
+   }
+  ],
+  "events": [
+   {
+    "file": "oel/shorebird.flac",
+    "at": 0.9,
+    "gain_db": -16.9,
+    "pan": 0.48
+   },
+   {
+    "file": "oel/heft.flac",
+    "at": 3.55,
+    "gain_db": -12.6,
+    "pan": 0.25
+   },
+   {
+    "file": "oel/soap-box.flac",
+    "at": 3.9,
+    "gain_db": 1.5
+   },
+   {
+    "file": "oel/latches.flac",
+    "at": 3.96,
+    "gain_db": -10.4,
+    "pan": 0.11
+   },
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 9.446,
+    "gain_db": -13.7,
+    "pan": 0.39
+   },
+   {
+    "file": "oel/shoe-2.flac",
+    "at": 9.824,
+    "gain_db": -14.2,
+    "pan": 0.33
+   },
+   {
+    "file": "oel/shoe-3.flac",
+    "at": 10.203,
+    "gain_db": -14.1,
+    "pan": 0.27
+   },
+   {
+    "file": "oel/shoe-4.flac",
+    "at": 10.582,
+    "gain_db": -14.2,
+    "pan": 0.21
+   },
+   {
+    "file": "oel/shoe-5.flac",
+    "at": 10.961,
+    "gain_db": -14.4,
+    "pan": 0.16
+   },
+   {
+    "file": "oel/shoe-6.flac",
+    "at": 11.34,
+    "gain_db": -14.8,
+    "pan": 0.1
+   },
+   {
+    "file": "oel/shoe-7.flac",
+    "at": 11.719,
+    "gain_db": -15.3,
+    "pan": 0.04
+   },
+   {
+    "file": "oel/swing.flac",
+    "at": 11.88,
+    "gain_db": -15.8
+   },
+   {
+    "file": "oel/shoe-8.flac",
+    "at": 12.098,
+    "gain_db": -15.2,
+    "pan": -0.02
+   },
+   {
+    "file": "oel/shoe-9.flac",
+    "at": 12.477,
+    "gain_db": -15.3,
+    "pan": -0.08
+   },
+   {
+    "file": "oel/shoe-10.flac",
+    "at": 12.856,
+    "gain_db": -14.8,
+    "pan": -0.14
+   },
+   {
+    "file": "oel/shoe-11.flac",
+    "at": 13.234,
+    "gain_db": -14.4,
+    "pan": -0.2
+   },
+   {
+    "file": "oel/shoe-12.flac",
+    "at": 13.613,
+    "gain_db": -14.5,
+    "pan": -0.25
+   },
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 13.992,
+    "gain_db": -14.0,
+    "pan": -0.31
+   },
+   {
+    "file": "oel/shoe-2.flac",
+    "at": 14.371,
+    "gain_db": -14.0,
+    "pan": -0.37
+   },
+   {
+    "file": "oel/shoe-3.flac",
+    "at": 14.75,
+    "gain_db": -13.4,
+    "pan": -0.43
+   },
+   {
+    "file": "oel/halt.flac",
+    "at": 14.75,
+    "gain_db": -9.7,
+    "pan": -0.35
+   }
+  ]
+ },
+ "piranhas": {
+  "beds": [
+   {
+    "file": "piranhas/bed-1.flac",
+    "start": 0,
+    "end": 5.462,
+    "gain_db": -11.7
+   },
+   {
+    "file": "piranhas/bed-2.flac",
+    "start": 5.462,
+    "end": 7.169,
+    "gain_db": -12.2
+   },
+   {
+    "file": "piranhas/bed-3.flac",
+    "start": 7.169,
+    "end": 10,
+    "gain_db": -11.8
+   }
+  ],
+  "events": [
+   {
+    "file": "abgeld/step-1.flac",
+    "at": 1.29,
+    "gain_db": -5.1,
+    "pan": 0.45
+   },
+   {
+    "file": "abgeld/step-2.flac",
+    "at": 1.88,
+    "gain_db": -4.6,
+    "pan": 0.36
+   },
+   {
+    "file": "abgeld/step-3.flac",
+    "at": 2.47,
+    "gain_db": -10.2,
+    "pan": 0.27
+   },
+   {
+    "file": "abgeld/step-4.flac",
+    "at": 3.06,
+    "gain_db": -8.4,
+    "pan": 0.18
+   },
+   {
+    "file": "abgeld/step-5.flac",
+    "at": 3.65,
+    "gain_db": -8.4,
+    "pan": 0.09
+   },
+   {
+    "file": "piranhas/bail.flac",
+    "at": 3.78,
+    "gain_db": -12.1,
+    "pan": 0.26
+   },
+   {
+    "file": "piranhas/pour.flac",
+    "at": 4.4,
+    "gain_db": -9.2,
+    "pan": 0.12
+   },
+   {
+    "file": "piranhas/fish-plops.flac",
+    "at": 4.82,
+    "gain_db": -9.2,
+    "pan": 0.12
+   },
+   {
+    "file": "piranhas/startle.flac",
+    "at": 7.17,
+    "gain_db": -16.6
+   },
+   {
+    "file": "piranhas/vinyl-slap.flac",
+    "at": 7.8,
+    "gain_db": -10.5
+   },
+   {
+    "file": "piranhas/capsize.flac",
+    "at": 8.15,
+    "gain_db": 0.9
+   },
+   {
+    "file": "piranhas/grip.flac",
+    "at": 8.96,
+    "gain_db": -15.6
+   }
+  ]
+ },
+ "pleite": {
+  "beds": [
+   {
+    "file": "pleite/bed.flac",
+    "start": 0,
+    "end": 6.44,
+    "gain_db": -2.2
+   }
+  ],
+  "events": [
+   {
+    "file": "pleite/lift.flac",
+    "at": 0.775,
+    "gain_db": -19.0,
+    "pan": -0.14
+   },
+   {
+    "file": "pleite/shake.flac",
+    "at": 1.771,
+    "gain_db": -1.7,
+    "pan": -0.05
+   },
+   {
+    "file": "pleite/drop.flac",
+    "at": 3.37,
+    "gain_db": -22.3,
+    "pan": -0.16
+   },
+   {
+    "file": "pleite/shrug.flac",
+    "at": 3.94,
+    "gain_db": -19.2,
+    "pan": 0.17
+   },
+   {
+    "file": "pleite/sigh.flac",
+    "at": 5.41,
+    "gain_db": -20.1
+   }
+  ]
+ },
+ "ratten": {
+  "beds": [
+   {
+    "file": "ratten/bed.flac",
+    "start": 0,
+    "end": 12,
+    "gain_db": -15.1
+   }
+  ],
+  "events": [
+   {
+    "file": "ratten/open.flac",
+    "at": 0.72,
+    "gain_db": -19.0
+   },
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 1.812,
+    "gain_db": -17.7,
+    "pan": 0.03
+   },
+   {
+    "file": "oel/shoe-2.flac",
+    "at": 2.404,
+    "gain_db": -17.9,
+    "pan": 0.06
+   },
+   {
+    "file": "oel/shoe-3.flac",
+    "at": 2.996,
+    "gain_db": -17.4,
+    "pan": 0.09
+   },
+   {
+    "file": "oel/shoe-4.flac",
+    "at": 3.589,
+    "gain_db": -17.1,
+    "pan": 0.12
+   },
+   {
+    "file": "oel/shoe-5.flac",
+    "at": 4.181,
+    "gain_db": -17.0,
+    "pan": 0.15
+   },
+   {
+    "file": "oel/shoe-6.flac",
+    "at": 4.773,
+    "gain_db": -17.0,
+    "pan": 0.18
+   },
+   {
+    "file": "ratten/jacket.flac",
+    "at": 4.92,
+    "gain_db": -15.5,
+    "pan": 0.16
+   },
+   {
+    "file": "oel/shoe-7.flac",
+    "at": 5.365,
+    "gain_db": -17.2,
+    "pan": 0.2
+   },
+   {
+    "file": "oel/shoe-8.flac",
+    "at": 5.958,
+    "gain_db": -16.8,
+    "pan": 0.23
+   },
+   {
+    "file": "oel/shoe-9.flac",
+    "at": 6.55,
+    "gain_db": -17.0,
+    "pan": 0.26
+   },
+   {
+    "file": "ratten/scamper.flac",
+    "at": 6.95,
+    "gain_db": 0.9
+   },
+   {
+    "file": "ratten/second.flac",
+    "at": 7.5,
+    "gain_db": -15.6,
+    "pan": -0.14
+   },
+   {
+    "file": "ratten/squeal.flac",
+    "at": 7.76,
+    "gain_db": -12.4,
+    "pan": -0.11
+   },
+   {
+    "file": "ratten/start.flac",
+    "at": 7.83,
+    "gain_db": -12.8,
+    "pan": 0.28
+   },
+   {
+    "file": "ratten/third.flac",
+    "at": 8,
+    "gain_db": -14.0,
+    "pan": 0.33
+   },
+   {
+    "file": "oel/shoe-10.flac",
+    "at": 8.26,
+    "gain_db": -16.7,
+    "pan": 0.29
+   },
+   {
+    "file": "oel/shoe-11.flac",
+    "at": 8.44,
+    "gain_db": -16.4,
+    "pan": 0.32
+   },
+   {
+    "file": "ratten/fourth.flac",
+    "at": 8.55,
+    "gain_db": -16.7,
+    "pan": -0.2
+   },
+   {
+    "file": "ratten/close.flac",
+    "at": 8.76,
+    "gain_db": -19.6
+   },
+   {
+    "file": "oel/shoe-12.flac",
+    "at": 9.18,
+    "gain_db": -16.6,
+    "pan": 0.35
+   },
+   {
+    "file": "ratten/last.flac",
+    "at": 9.32,
+    "gain_db": -16.2,
+    "pan": 0.1
+   },
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 9.4,
+    "gain_db": -16.3,
+    "pan": 0.38
+   },
+   {
+    "file": "ratten/sniff.flac",
+    "at": 10,
+    "gain_db": -14.0,
+    "pan": 0.05
+   }
+  ]
+ },
+ "saufbier": {
+  "beds": [
+   {
+    "file": "saufbier/bed.flac",
+    "start": 0,
+    "end": 10,
+    "gain_db": 14.8
+   }
+  ],
+  "events": [
+   {
+    "file": "saufbier/lift.flac",
+    "at": 0.83,
+    "gain_db": -18.9,
+    "pan": -0.23
+   },
+   {
+    "file": "saufbier/toast.flac",
+    "at": 1.28,
+    "gain_db": -1.5
+   },
+   {
+    "file": "saufbier/body.flac",
+    "at": 1.28,
+    "gain_db": -15.0
+   },
+   {
+    "file": "saufbier/slosh.flac",
+    "at": 1.53,
+    "gain_db": -20.6,
+    "pan": -0.12
+   },
+   {
+    "file": "saufbier/sleeve.flac",
+    "at": 3.04,
+    "gain_db": -21.3,
+    "pan": -0.22
+   },
+   {
+    "file": "saufbier/gulp0.flac",
+    "at": 4.45,
+    "gain_db": -17.6,
+    "pan": -0.19
+   },
+   {
+    "file": "saufbier/gulp1.flac",
+    "at": 4.9,
+    "gain_db": -18.5,
+    "pan": -0.19
+   },
+   {
+    "file": "saufbier/sip.flac",
+    "at": 5.13,
+    "gain_db": -21.9,
+    "pan": 0.34
+   },
+   {
+    "file": "saufbier/gulp2.flac",
+    "at": 5.37,
+    "gain_db": -17.1,
+    "pan": -0.19
+   },
+   {
+    "file": "saufbier/gulp3.flac",
+    "at": 5.83,
+    "gain_db": -19.4,
+    "pan": -0.19
+   },
+   {
+    "file": "saufbier/gulp4.flac",
+    "at": 6.28,
+    "gain_db": -19.1,
+    "pan": -0.19
+   },
+   {
+    "file": "saufbier/lower.flac",
+    "at": 6.95,
+    "gain_db": -19.7,
+    "pan": -0.24
+   },
+   {
+    "file": "saufbier/land.flac",
+    "at": 7.97,
+    "gain_db": -16.5,
+    "pan": -0.18
+   },
+   {
+    "file": "saufbier/east.flac",
+    "at": 8.09,
+    "gain_db": -17.7,
+    "pan": 0.28
+   },
+   {
+    "file": "saufbier/west.flac",
+    "at": 8.45,
+    "gain_db": -14.3,
+    "pan": -0.21
+   }
+  ]
+ },
+ "spreng": {
+  "beds": [
+   {
+    "file": "spreng/bed.flac",
+    "start": 0,
+    "end": 14,
+    "gain_db": -9.5
+   }
+  ],
+  "events": [
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 0.227,
+    "gain_db": -10.9,
+    "pan": -0.45
+   },
+   {
+    "file": "oel/shoe-2.flac",
+    "at": 0.866,
+    "gain_db": -11.4,
+    "pan": -0.4
+   },
+   {
+    "file": "oel/shoe-3.flac",
+    "at": 1.506,
+    "gain_db": -11.2,
+    "pan": -0.36
+   },
+   {
+    "file": "oel/shoe-4.flac",
+    "at": 2.145,
+    "gain_db": -11.2,
+    "pan": -0.31
+   },
+   {
+    "file": "oel/shoe-5.flac",
+    "at": 2.784,
+    "gain_db": -11.4,
+    "pan": -0.26
+   },
+   {
+    "file": "oel/shoe-6.flac",
+    "at": 3.424,
+    "gain_db": -11.8,
+    "pan": -0.21
+   },
+   {
+    "file": "oel/shoe-7.flac",
+    "at": 4.063,
+    "gain_db": -12.2,
+    "pan": -0.17
+   },
+   {
+    "file": "oel/shoe-8.flac",
+    "at": 4.702,
+    "gain_db": -12.2,
+    "pan": -0.12
+   },
+   {
+    "file": "oel/shoe-9.flac",
+    "at": 5.341,
+    "gain_db": -12.8,
+    "pan": -0.07
+   },
+   {
+    "file": "oel/shoe-10.flac",
+    "at": 5.981,
+    "gain_db": -12.7,
+    "pan": -0.02
+   },
+   {
+    "file": "oel/shoe-11.flac",
+    "at": 6.62,
+    "gain_db": -12.6,
+    "pan": 0.02
+   },
+   {
+    "file": "miss/dress.flac",
+    "at": 6.62,
+    "gain_db": -12.1
+   },
+   {
+    "file": "oel/shoe-12.flac",
+    "at": 6.89,
+    "gain_db": -12.7,
+    "pan": 0.07
+   },
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 7.12,
+    "gain_db": -12.3,
+    "pan": 0.12
+   },
+   {
+    "file": "spreng/crouch.flac",
+    "at": 7.42,
+    "gain_db": -10.9
+   },
+   {
+    "file": "spreng/case-down.flac",
+    "at": 8.61,
+    "gain_db": 0.9
+   },
+   {
+    "file": "spreng/buckles.flac",
+    "at": 8.68,
+    "gain_db": -15.3
+   },
+   {
+    "file": "spreng/pat.flac",
+    "at": 9.1,
+    "gain_db": -12.4
+   },
+   {
+    "file": "spreng/second-pat.flac",
+    "at": 9.34,
+    "gain_db": -14.4
+   },
+   {
+    "file": "abhurry/reach.flac",
+    "at": 9.55,
+    "gain_db": -12.4
+   },
+   {
+    "file": "oel/shoe-2.flac",
+    "at": 10.566,
+    "gain_db": -12.3,
+    "pan": 0.17
+   },
+   {
+    "file": "oel/shoe-3.flac",
+    "at": 11.111,
+    "gain_db": -11.8,
+    "pan": 0.21
+   },
+   {
+    "file": "oel/shoe-4.flac",
+    "at": 11.657,
+    "gain_db": -11.4,
+    "pan": 0.26
+   },
+   {
+    "file": "oel/shoe-5.flac",
+    "at": 12.203,
+    "gain_db": -11.2,
+    "pan": 0.31
+   },
+   {
+    "file": "oel/shoe-6.flac",
+    "at": 12.749,
+    "gain_db": -11.2,
+    "pan": 0.36
+   },
+   {
+    "file": "oel/shoe-7.flac",
+    "at": 13.294,
+    "gain_db": -11.3,
+    "pan": 0.4
+   },
+   {
+    "file": "oel/shoe-8.flac",
+    "at": 13.84,
+    "gain_db": -10.9,
+    "pan": 0.45
+   }
+  ]
+ },
+ "stink": {
+  "beds": [
+   {
+    "file": "stink/bed.flac",
+    "start": 0,
+    "end": 10,
+    "gain_db": -12.2
+   }
+  ],
+  "events": [
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 1.403,
+    "gain_db": -14.4,
+    "pan": 0.15
+   },
+   {
+    "file": "oel/shoe-2.flac",
+    "at": 1.919,
+    "gain_db": -14.8,
+    "pan": 0.12
+   },
+   {
+    "file": "oel/shoe-3.flac",
+    "at": 2.435,
+    "gain_db": -14.5,
+    "pan": 0.1
+   },
+   {
+    "file": "oel/shoe-4.flac",
+    "at": 2.951,
+    "gain_db": -14.5,
+    "pan": 0.07
+   },
+   {
+    "file": "oel/shoe-5.flac",
+    "at": 3.468,
+    "gain_db": -14.6,
+    "pan": 0.04
+   },
+   {
+    "file": "oel/shoe-6.flac",
+    "at": 3.984,
+    "gain_db": -14.9,
+    "pan": 0.02
+   },
+   {
+    "file": "stink/reach.flac",
+    "at": 4.1,
+    "gain_db": -11.8
+   },
+   {
+    "file": "stink/handle.flac",
+    "at": 4.25,
+    "gain_db": -13.8
+   },
+   {
+    "file": "oel/shoe-7.flac",
+    "at": 4.5,
+    "gain_db": -15.2,
+    "pan": -0.01
+   },
+   {
+    "file": "stink/hinge.flac",
+    "at": 4.5,
+    "gain_db": -11.1
+   },
+   {
+    "file": "stink/fumes.flac",
+    "at": 5.35,
+    "gain_db": 1.2
+   },
+   {
+    "file": "stink/recoil.flac",
+    "at": 5.85,
+    "gain_db": -12.9
+   },
+   {
+    "file": "abchalle/rise.flac",
+    "at": 6.25,
+    "gain_db": -14.2
+   },
+   {
+    "file": "stink/stop.flac",
+    "at": 6.35,
+    "gain_db": -15.2
+   },
+   {
+    "file": "oel/shoe-8.flac",
+    "at": 6.401,
+    "gain_db": -14.8,
+    "pan": -0.04
+   },
+   {
+    "file": "oel/shoe-9.flac",
+    "at": 6.761,
+    "gain_db": -15.0,
+    "pan": -0.06
+   },
+   {
+    "file": "abhurry/reach.flac",
+    "at": 7.1,
+    "gain_db": -12.6
+   },
+   {
+    "file": "oel/shoe-10.flac",
+    "at": 7.256,
+    "gain_db": -14.7,
+    "pan": -0.09
+   },
+   {
+    "file": "oel/shoe-11.flac",
+    "at": 7.456,
+    "gain_db": -14.4,
+    "pan": -0.12
+   },
+   {
+    "file": "oel/shoe-12.flac",
+    "at": 7.656,
+    "gain_db": -14.6,
+    "pan": -0.14
+   },
+   {
+    "file": "oel/shoe-1.flac",
+    "at": 7.856,
+    "gain_db": -14.3,
+    "pan": -0.17
+   },
+   {
+    "file": "oel/shoe-2.flac",
+    "at": 8.221,
+    "gain_db": -14.5,
+    "pan": -0.2
+   },
+   {
+    "file": "oel/shoe-3.flac",
+    "at": 8.581,
+    "gain_db": -14.0,
+    "pan": -0.22
+   },
+   {
+    "file": "oel/shoe-4.flac",
+    "at": 8.941,
+    "gain_db": -13.7,
+    "pan": -0.25
+   }
+  ]
+ },
+ "sunflow-en": {
+  "beds": [
+   {
+    "file": "sunflow-en/bed-1.flac",
+    "start": 0,
+    "end": 9,
+    "gain_db": -5.0
+   },
+   {
+    "file": "sunflow-en/bed-2.flac",
+    "start": 9,
+    "end": 14.8,
+    "gain_db": -4.5
+   },
+   {
+    "file": "sunflow-en/bed-3.flac",
+    "start": 14.8,
+    "end": 20.6,
+    "gain_db": -4.6
+   },
+   {
+    "file": "sunflow-en/bed-4.flac",
+    "start": 20.6,
+    "end": 34.6,
+    "gain_db": -5.7
+   }
+  ],
+  "events": [
+   {
+    "file": "sunflow-en/limb.flac",
+    "at": 8.71,
+    "gain_db": -10.3,
+    "pan": -0.24
+   },
+   {
+    "file": "sunflow-en/totality.flac",
+    "at": 14.58,
+    "gain_db": -9.6,
+    "pan": -0.2
+   },
+   {
+    "file": "sunflow-en/diamond-ring.flac",
+    "at": 19.44,
+    "gain_db": 1.7
+   },
+   {
+    "file": "sunflow-en/light.flac",
+    "at": 19.67,
+    "gain_db": -5.3,
+    "pan": 0.22
+   },
+   {
+    "file": "sunflow-en/earth.flac",
+    "at": 20.72,
+    "gain_db": -9.2,
+    "pan": 0.17
+   },
+   {
+    "file": "sunflow-en/title.flac",
+    "at": 29.1,
+    "gain_db": -9.9,
+    "pan": -0.09
+   }
+  ]
+ },
+ "sunflow": {
+  "beds": [
+   {
+    "file": "sunflow/bed.flac",
+    "start": 0,
+    "end": 23,
+    "gain_db": -9.4
+   }
+  ],
+  "events": [
+   {
+    "file": "sunflow/far-call.flac",
+    "at": 1.4,
+    "gain_db": -14.0,
+    "pan": 0.47
+   },
+   {
+    "file": "sunflow/wash.flac",
+    "at": 3.9,
+    "gain_db": -10.2,
+    "pan": 0.32
+   },
+   {
+    "file": "sunflow/first-wave.flac",
+    "at": 4.7,
+    "gain_db": -11.0,
+    "pan": 0.24
+   },
+   {
+    "file": "sunflow/wing-1.flac",
+    "at": 5.11,
+    "gain_db": -3.9,
+    "pan": -0.36
+   },
+   {
+    "file": "sunflow/wing-2.flac",
+    "at": 5.461,
+    "gain_db": -6.5,
+    "pan": -0.32
+   },
+   {
+    "file": "sunflow/wing-3.flac",
+    "at": 5.812,
+    "gain_db": -9.2,
+    "pan": -0.28
+   },
+   {
+    "file": "sunflow/wing-4.flac",
+    "at": 6.163,
+    "gain_db": -9.1,
+    "pan": -0.25
+   },
+   {
+    "file": "sunflow/first-cry.flac",
+    "at": 6.45,
+    "gain_db": -5.2,
+    "pan": -0.18
+   },
+   {
+    "file": "sunflow/wing-1.flac",
+    "at": 6.514,
+    "gain_db": -4.5,
+    "pan": -0.21
+   },
+   {
+    "file": "sunflow/wing-2.flac",
+    "at": 6.864,
+    "gain_db": -7.2,
+    "pan": -0.17
+   },
+   {
+    "file": "sunflow/reply.flac",
+    "at": 6.98,
+    "gain_db": -7.4,
+    "pan": -0.1
+   },
+   {
+    "file": "sunflow/wing-3.flac",
+    "at": 7.215,
+    "gain_db": -9.9,
+    "pan": -0.13
+   },
+   {
+    "file": "sunflow/wing-1.flac",
+    "at": 9.321,
+    "gain_db": -5.0,
+    "pan": 0.1
+   },
+   {
+    "file": "sunflow/last-cry.flac",
+    "at": 9.65,
+    "gain_db": -4.8,
+    "pan": 0.08
+   },
+   {
+    "file": "sunflow/wing-2.flac",
+    "at": 9.671,
+    "gain_db": -7.3,
+    "pan": 0.13
+   },
+   {
+    "file": "sunflow/wing-3.flac",
+    "at": 10.022,
+    "gain_db": -9.7,
+    "pan": 0.17
+   },
+   {
+    "file": "sunflow/wing-4.flac",
+    "at": 10.373,
+    "gain_db": -9.3,
+    "pan": 0.21
+   },
+   {
+    "file": "sunflow/wing-1.flac",
+    "at": 10.724,
+    "gain_db": -4.4,
+    "pan": 0.25
+   },
+   {
+    "file": "sunflow/headland.flac",
+    "at": 13.62,
+    "gain_db": -7.8,
+    "pan": 0.04
+   },
+   {
+    "file": "sunflow/sun-glint.flac",
+    "at": 17.5,
+    "gain_db": -12.1,
+    "pan": 0.13
+   }
+  ]
+ },
+ "surfwm": {
+  "beds": [
+   {
+    "file": "surfwm/bed.flac",
+    "start": 0,
+    "end": 8,
+    "gain_db": -1.9
+   }
+  ],
+  "events": [
+   {
+    "file": "surfwm/pack.flac",
+    "at": 0,
+    "gain_db": -21.9,
+    "pan": -0.22
+   },
+   {
+    "file": "surfwm/rig.flac",
+    "at": 2.45,
+    "gain_db": -21.8,
+    "pan": 0.25
+   },
+   {
+    "file": "surfwm/cut.flac",
+    "at": 3.91,
+    "gain_db": -1.0,
+    "pan": 0.06
+   },
+   {
+    "file": "surfwm/second.flac",
+    "at": 5.32,
+    "gain_db": -19.4,
+    "pan": -0.22
+   },
+   {
+    "file": "surfwm/trail.flac",
+    "at": 6.58,
+    "gain_db": -19.9,
+    "pan": -0.42
+   }
+  ]
+ },
+ "tennis": {
+  "beds": [
+   {
+    "file": "tennis/bed.flac",
+    "start": 0,
+    "end": 12,
+    "gain_db": 14.5
+   }
+  ],
+  "events": [
+   {
+    "file": "tennis/bounce0.flac",
+    "at": 1.245,
+    "gain_db": -17.0,
+    "pan": 0.03
+   },
+   {
+    "file": "tennis/skid0.flac",
+    "at": 1.432,
+    "gain_db": -24.0,
+    "pan": 0.05
+   },
+   {
+    "file": "tennis/hit1.flac",
+    "at": 1.812,
+    "gain_db": -12.0,
+    "pan": 0.04
+   },
+   {
+    "file": "tennis/bounce1.flac",
+    "at": 3.082,
+    "gain_db": -16.1,
+    "pan": 0.19
+   },
+   {
+    "file": "tennis/skid1.flac",
+    "at": 3.28,
+    "gain_db": -23.4,
+    "pan": 0.25
+   },
+   {
+    "file": "tennis/breath0.flac",
+    "at": 3.585,
+    "gain_db": -21.4,
+    "pan": 0.22
+   },
+   {
+    "file": "tennis/hit2.flac",
+    "at": 3.66,
+    "gain_db": -2.6,
+    "pan": 0.08
+   },
+   {
+    "file": "tennis/bounce2.flac",
+    "at": 4.987,
+    "gain_db": -17.2,
+    "pan": -0.24
+   },
+   {
+    "file": "tennis/skid2.flac",
+    "at": 5.212,
+    "gain_db": -20.4,
+    "pan": -0.31
+   },
+   {
+    "file": "tennis/hit3.flac",
+    "at": 5.592,
+    "gain_db": -11.2,
+    "pan": -0.32
+   },
+   {
+    "file": "tennis/bounce3.flac",
+    "at": 6.829,
+    "gain_db": -17.0,
+    "pan": -0.07
+   },
+   {
+    "file": "tennis/skid0.flac",
+    "at": 7.012,
+    "gain_db": -24.1,
+    "pan": -0.04
+   },
+   {
+    "file": "tennis/breath1.flac",
+    "at": 7.317,
+    "gain_db": -23.4,
+    "pan": -0.1
+   },
+   {
+    "file": "tennis/hit4.flac",
+    "at": 7.392,
+    "gain_db": -14.3,
+    "pan": -0.03
+   },
+   {
+    "file": "tennis/bounce4.flac",
+    "at": 8.686,
+    "gain_db": -16.8,
+    "pan": 0.05
+   },
+   {
+    "file": "tennis/skid4.flac",
+    "at": 8.896,
+    "gain_db": -24.1,
+    "pan": 0.09
+   },
+   {
+    "file": "tennis/hit5.flac",
+    "at": 9.276,
+    "gain_db": -14.1,
+    "pan": 0.02
+   },
+   {
+    "file": "tennis/bounce5.flac",
+    "at": 10.579,
+    "gain_db": -16.5,
+    "pan": -0.15
+   },
+   {
+    "file": "tennis/skid5.flac",
+    "at": 10.792,
+    "gain_db": -21.2,
+    "pan": -0.15
+   },
+   {
+    "file": "tennis/breath2.flac",
+    "at": 11.097,
+    "gain_db": -22.9,
+    "pan": -0.21
+   },
+   {
+    "file": "tennis/hit6.flac",
+    "at": 11.172,
+    "gain_db": -14.0,
+    "pan": -0.1
+   }
+  ]
+ },
+ "titel": {
+  "beds": [
+   {
+    "file": "titel/bed-1.flac",
+    "start": 0,
+    "end": 5.75,
+    "gain_db": -7.2
+   },
+   {
+    "file": "titel/bed-2.flac",
+    "start": 5.75,
+    "end": 11,
+    "gain_db": -6.7
+   },
+   {
+    "file": "titel/bed-3.flac",
+    "start": 11,
+    "end": 16.5,
+    "gain_db": -7.2
+   },
+   {
+    "file": "titel/bed-4.flac",
+    "start": 16.5,
+    "end": 24,
+    "gain_db": -6.8
+   },
+   {
+    "file": "titel/bed-5.flac",
+    "start": 24,
+    "end": 28.5,
+    "gain_db": -7.1
+   },
+   {
+    "file": "titel/bed-6.flac",
+    "start": 28.5,
+    "end": 41,
+    "gain_db": -7.2
+   }
+  ],
+  "events": [
+   {
+    "file": "titel/approach.flac",
+    "at": 0,
+    "gain_db": -8.3,
+    "pan": 0.26
+   },
+   {
+    "file": "titel/pass.flac",
+    "at": 4.66,
+    "gain_db": 0.9
+   },
+   {
+    "file": "titel/cloud.flac",
+    "at": 11.58,
+    "gain_db": -4.7
+   },
+   {
+    "file": "titel/raise.flac",
+    "at": 17.25,
+    "gain_db": -7.2,
+    "pan": 0.14
+   },
+   {
+    "file": "titel/focus.flac",
+    "at": 18.62,
+    "gain_db": -8.7,
+    "pan": 0.11
+   },
+   {
+    "file": "titel/focus-stop.flac",
+    "at": 18.74,
+    "gain_db": -8.7,
+    "pan": 0.08
+   },
+   {
+    "file": "titel/bank.flac",
+    "at": 24.55,
+    "gain_db": -4.7
+   },
+   {
+    "file": "titel/flare.flac",
+    "at": 28.5,
+    "gain_db": -6.9
+   },
+   {
+    "file": "titel/touch.flac",
+    "at": 30.66,
+    "gain_db": -4.7
+   },
+   {
+    "file": "titel/skip.flac",
+    "at": 31.08,
+    "gain_db": -5.6
+   },
+   {
+    "file": "titel/tail-wheel.flac",
+    "at": 32.58,
+    "gain_db": -9.5
+   },
+   {
+    "file": "titel/stop.flac",
+    "at": 33,
+    "gain_db": -7.5
+   },
+   {
+    "file": "titel/sand-1.flac",
+    "at": 33.312,
+    "gain_db": -11.0,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/sand-2.flac",
+    "at": 33.938,
+    "gain_db": -11.3,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/sand-3.flac",
+    "at": 34.562,
+    "gain_db": -11.3,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/title.flac",
+    "at": 34.65,
+    "gain_db": -9.5
+   },
+   {
+    "file": "titel/sand-4.flac",
+    "at": 35.188,
+    "gain_db": -11.1,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/compression.flac",
+    "at": 35.6,
+    "gain_db": -10.5
+   },
+   {
+    "file": "titel/sand-1.flac",
+    "at": 35.812,
+    "gain_db": -11.0,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/sand-2.flac",
+    "at": 36.438,
+    "gain_db": -11.3,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/call.flac",
+    "at": 36.78,
+    "gain_db": -8.5,
+    "pan": 0.23
+   },
+   {
+    "file": "titel/sand-3.flac",
+    "at": 37.062,
+    "gain_db": -8.3,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/sand-4.flac",
+    "at": 37.688,
+    "gain_db": -8.1,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/answer.flac",
+    "at": 37.7,
+    "gain_db": -10.6,
+    "pan": 0.34
+   },
+   {
+    "file": "titel/sand-1.flac",
+    "at": 38.312,
+    "gain_db": -8.0,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/sand-2.flac",
+    "at": 38.954,
+    "gain_db": -8.3,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/far-gull.flac",
+    "at": 39,
+    "gain_db": -11.8,
+    "pan": 0.49
+   },
+   {
+    "file": "titel/sand-3.flac",
+    "at": 39.735,
+    "gain_db": -8.3,
+    "pan": 0.09
+   },
+   {
+    "file": "titel/sand-4.flac",
+    "at": 40.89,
+    "gain_db": -8.1,
+    "pan": 0.09
+   }
+  ]
+ },
+ "tuschel": {
+  "beds": [
+   {
+    "file": "tuschel/bed.flac",
+    "start": 0,
+    "end": 18,
+    "gain_db": -7.2
+   }
+  ],
+  "events": [
+   {
+    "file": "tuschel/sleeve.flac",
+    "at": 1.75,
+    "gain_db": -8.8,
+    "pan": -0.2
+   },
+   {
+    "file": "tuschel/secret.flac",
+    "at": 2.8,
+    "gain_db": 7.0,
+    "pan": -0.09
+   },
+   {
+    "file": "tuschel/mutter.flac",
+    "at": 3.45,
+    "gain_db": -9.0,
+    "pan": -0.15
+   },
+   {
+    "file": "tuschel/hush.flac",
+    "at": 5.19,
+    "gain_db": -7.4,
+    "pan": -0.17
+   },
+   {
+    "file": "tuschel/notes.flac",
+    "at": 7.2,
+    "gain_db": -6.9,
+    "pan": 0.22
+   },
+   {
+    "file": "tuschel/page.flac",
+    "at": 9.36,
+    "gain_db": -8.3,
+    "pan": 0.25
+   },
+   {
+    "file": "abhurry/reach.flac",
+    "at": 10.5,
+    "gain_db": -8.2,
+    "pan": -0.16
+   },
+   {
+    "file": "tuschel/aside.flac",
+    "at": 11,
+    "gain_db": -4.2,
+    "pan": -0.18
+   },
+   {
+    "file": "tuschel/more-notes.flac",
+    "at": 11.52,
+    "gain_db": -7.0,
+    "pan": 0.23
+   },
+   {
+    "file": "tuschel/freeze.flac",
+    "at": 14.45,
+    "gain_db": -10.0,
+    "pan": 0.21
+   }
+  ]
+ }
+}

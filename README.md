@@ -4,7 +4,7 @@
 
 A free set of art and sound for [Holiday Island](https://github.com/maci0/holidaydecomp), the 1996 resort game. These replacement asset drafts cover the German and English editions with new artwork, compositions, sound effects, speech, news bulletins and island layouts. Building names, menus, messages, challenge goals, prices and rules [match the original game](#original-names-text-and-rules).
 
-**[Browse the set](https://maci0.github.io/holiday-free-data/browser/)** to see the paintings and buildings and hear the music, or **[play the game](https://github.com/maci0/holidaydecomp/releases/latest)**: the launcher for Windows and Linux can download this pack and install the game with it.
+**[Browse the set](https://maci0.github.io/holiday-free-data/browser/)** to see the paintings and buildings and hear the music in the [jukebox](https://maci0.github.io/holiday-free-data/browser/#jukebox), or **[play the game](https://github.com/maci0/holidaydecomp/releases/latest)**: the launcher for Windows and Linux can download this pack and install the game with it. **EN** and **DE** at the top of the site switch the whole page between English and [German](https://maci0.github.io/holiday-free-data/browser/?language=de).
 
 See the [remaster roadmap](ROADMAP.md) for work that needs game code and the [side-by-side review](COMPARISON.md) for differences from the original editions. You can rebuild the private comparison gallery from your own discs.
 
@@ -165,7 +165,7 @@ The [Pages build](scripts/build_pages.py) serves previews on the site and links 
 - `terrain/` contains original island shapes with height grids and landing points. The browser previews these on the corresponding map and scenario rows.
 - `hd/` contains lossless RGB images at the game’s sprite and panel dimensions.
 - `hd2/` contains the 2× RGB map sheets. Open a [map entry](https://maci0.github.io/holiday-free-data/browser/?asset=GFXGROUN.BMP) and choose **Download 2× map PNG** for its color and mask rectangles.
-- `art/` contains high-resolution artwork and lossless sound-effect masters. [`art/film-audio/`](art/film-audio/README.md) holds the film recordings and their credits.
+- `art/` contains high-resolution artwork and lossless sound-effect masters. [`art/film-audio/`](art/film-audio/README.md) holds the sounds of the films, their cue sheets and the instrument credits.
 - `speech/` contains lossless dialogue masters and their scripts for both languages.
 - `catalog.json` records status, method, source and preview paths, and native file hashes.
 
@@ -266,16 +266,15 @@ A missing or malformed bulletin table or a damaged recording stops the install. 
 
 Use Python 3.11 or newer, Pillow 12 or newer, the DejaVu Sans and Serif fonts, and FFmpeg with Cinepak and VP9 support. With those dependencies installed, run `python scripts/build.py`. It reads the checked-in format inventories and source code and regenerates the pack, overlay, terrain designs, previews, and catalog. The build preserves the checked-in native saves, which were serialized by the corresponding source builds. Asset generation needs no copy of the game.
 
-After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
+After a change to a [score](scripts/soundtrack.py), run `python scripts/build.py --soundfont FluidR3_GM_GS.sf2` with FluidSynth installed to record it again. Unchanged scores keep their recordings. The [jukebox](SOUND-REVIEW.md#jukebox) needs new ones too, from [`scripts/jukebox.py`](scripts/jukebox.py). `python scripts/score_art.py` draws the [sleeves](SOUND-REVIEW.md#sleeves) with rsvg-convert and the URW Gothic font.
 
-The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots or all 56 (43 in the game and 13 in the tour) from the [shot list](scripts/cinema_shots.py). It needs Blender 5.3 with Cycles and Pillow available to Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer.
+The [cinema renderer](scripts/render_cinema.py) rebuilds individual shots from the [shot list](scripts/cinema_shots.py) of 43 game takes and 13 tour takes. It needs Blender 5.3 with Cycles, and Pillow in both the system’s and Blender’s Python. The ordinary pack build reads the checked-in [motion masters](art/cinema/) and requires no renderer. The [film guide](FILMS.md) covers the scenes, test frames, checks and measured render times.
 
 ```sh
 python3 scripts/render_cinema.py pilot eclipse
-python3 scripts/render_cinema.py --device OPTIX --samples 6
 ```
 
-The first command renders two takes on the CPU. The second renders the full set on a compatible GPU. CPU and GPU noise patterns can differ. Then run [`film_grade.py`](scripts/film_grade.py) once on each new shot, which raises its white point and midtones to the level of the disc films, and `python3 scripts/build.py` to encode the game and browser editions.
+The five space shots need the official Blender build on the CPU. Four tour shots [do not load at present](ROADMAP.md#film-scenes-waiting-for-their-final-render). The checked-in masters predate the new scenes and were brightened with [`film_grade.py`](scripts/film_grade.py). The new scenes set their own exposure, so leave that step out for them. Run `python3 scripts/build.py` afterwards to encode the game and browser editions.
 
 To regenerate the island animations, transport, icons, buildings, terrain, controls, [palms](art/palm-renders.webp), [landmarks](art/landmark-renders.webp), [sports grounds and gardens](art/sports-facilities.webp) and [lodgings, piers and construction sites](art/resort-renders.webp) from their 3D models, run these commands before building the pack. They require Blender 4.2 or newer and ImageMagick.
 
@@ -316,16 +315,15 @@ HD installs use mono 24,000 Hz signed 16-bit PCM.
 
 ## Wildlife recordings
 
-The build uses five edited mono FLAC masters in `art/`. Each clip is trimmed, filtered, faded and levelled at 48 kHz before conversion to both game rates.
+Two of the 39 effects are edited field recordings. Each is trimmed, filtered, faded and levelled at 48 kHz before conversion to both game rates.
 
 | Master | Recording | Contributor | Source dedication |
 | --- | --- | --- | --- |
 | `duck8b.flac` | [Ducks snatching](https://commons.wikimedia.org/wiki/File:Ducks_snatching.ogg) | Bert76 | CC0 |
-| `elefant.flac` | [Elephant trumpeting](https://commons.wikimedia.org/wiki/File:Elephant_voice_-_trumpeting.ogg) | Info-farmer | CC0 |
-| `loewe8b.flac` | [Lion in captivity](https://commons.wikimedia.org/wiki/File:Lion_raring-sound1TamilNadu178.ogg) | Info-farmer | Public domain |
 | `moew2.flac` | [Herring gull](https://commons.wikimedia.org/wiki/File:Gull_1.ogg) | avphillips | Public domain |
-| `waal.flac` | [Humpback whale song](https://commons.wikimedia.org/wiki/File:Humpbackwhale2.ogg) | Spyrogumas | CC0 |
+
+The crane winch is synthesized. The other 36 effects, the sounds of the films and 359 of the 551 speech files were generated from written descriptions, then cut, layered and levelled for the game.
 
 ## License
 
-New content and repository code are dedicated under [CC0 1.0 Universal](LICENSE). The game's name identifies the compatibility target.
+New content and repository code are dedicated under [CC0 1.0 Universal](LICENSE). The jukebox recordings on the [`jukebox` branch](https://github.com/maci0/holiday-free-data/tree/jukebox#instruments) are not, because their instruments belong to the makers of the soundfonts. The game's name identifies the compatibility target.

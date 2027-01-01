@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 SITE_FILES = {".nojekyll", "LICENSE", "catalog.json", "index.html"}
 SITE_DIRS = {"art", "browser", "english-overlay", "hd", "hd2", "pack", "screenshots", "speech", "terrain"}
 NATIVE_DIRS = {"english-overlay", "pack"}
+# Materials and sounds of the film scenes, which only the build reads.
+SCENE_DIRS = (Path("art/film-assets"), Path("art/film-audio"))
 APP = Path("browser/site.js")
 REMOTE_DECLARATION = "const remoteAssets = {};"
 HTML_LINK = re.compile(r"""(?P<attr>\b(?:href|src)=)(?P<quote>["'])(?P<url>.*?)(?P=quote)""")
@@ -32,6 +34,7 @@ def tracked_files() -> dict[Path, int]:
         path = Path(os.fsdecode(name))
         if path.as_posix() not in SITE_FILES and (
             path.parts[0] not in SITE_DIRS or path.suffix == ".py" or any(part.startswith(".") for part in path.parts)
+            or any(path.is_relative_to(folder) for folder in SCENE_DIRS)
         ):
             continue
         source = ROOT / path

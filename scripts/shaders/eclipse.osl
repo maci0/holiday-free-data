@@ -1,0 +1,234 @@
+/* The sun through a solar telescope, and its corona when the moon covers it.
+   At is a position on the sky in solar radii from the disc's centre: x to the right, z up.
+   Alpha = 1 shows the chromosphere in the red line of hydrogen in false colour, 0 white light. */
+
+#define SPOTS 12
+#define RIBBONS 5
+#define FLAMES 9
+
+float ridge(float x) { return 1 - fabs(2 * x - 1); }
+
+/* Magnetic potential on the unit sphere: spot groups plus a wandering network. */
+float potential(point p, point spot[SPOTS], float charge[SPOTS], float age)
+{
+    float sum = 0.030 * (float)noise("perlin", p * 9, age * 0.05) + 0.012 * (float)noise("perlin", p * 24, age * 0.08);
+    for (int i = 0; i < SPOTS; i++)
+        sum += charge[i] * log(distance(p, spot[i]) + 0.004);
+    return sum;
+}
+
+vector along(point p, normal n, point spot[SPOTS], float charge[SPOTS], float age)
+{
+    vector t = normalize(cross(n, vector(0.02, 0.03, 1))), s = cross(n, t);
+    float e = 0.006, here = potential(p, spot, charge, age);
+    vector g = t * (potential(p + e * t, spot, charge, age) - here) + s * (potential(p + e * s, spot, charge, age) - here);
+    return g / max(length(g), 1e-7);
+}
+
+/* Jagged outline of the moon in units of its radius; real peaks reach 0.004. */
+float lunar_limb(float turn)
+{
+    point p = point(cos(turn), sin(turn), 0.3);
+    return 1 + 0.0016 * (float)noise("perlin", p * 14) + 0.0012 * (float)noise("perlin", p * 47)
+        + 0.0007 * (float)noise("perlin", p * 150);
+}
+
+/* Glowing gas held above the limb: threads that follow an arch, a hedge or a surge. */
+float prominence(float turn, float high, float age)
+{
+    /* Centre in degrees, half width in degrees, height in solar radii, kind. */
+    float flame[36] = {
+        62, 7.5, .130, 1, 101, 3.4, .060, 0, 133, 5.0, .085, 0, 163, 2.2, .050, 2, 196, 6.0, .105, 1,
+        238, 3.0, .055, 0, 291, 4.2, .070, 0, 334, 2.4, .090, 2, 21, 3.6, .050, 0};
+    float sum = 0;
+    for (int i = 0; i < FLAMES; i++) {
+        float x = mod(turn - flame[4 * i] + 540, 360) - 180;
+        float wide = flame[4 * i + 1], tall = flame[4 * i + 2], kind = flame[4 * i + 3];
+        if (fabs(x) > 1.5 * wide || high > 1.6 * tall)
+            continue;
+        float u = x / wide, v = high / tall;
+        point q = point(u * 1.6 + 13 * i, v * 1.6, age * 0.055);
+        vector bend = vector((float)noise("perlin", q), (float)noise("perlin", q + vector(31, 7, 0)), 0);
+        u += 0.30 * bend[0] + 0.07 * (float)noise("perlin", q * 4);
+        v += 0.24 * bend[1] + 0.06 * (float)noise("perlin", q * 4 + vector(5, 9, 0));
+        float body, thread;
+        if (kind == 1) {
+            float arch = sqrt(u * u + v * v * 0.95), side = atan2(v, u);
+            body = smoothstep(0.40, 0.76, arch) * (1 - smoothstep(0.80, 1.12, arch)) * (0.55 + 0.75 * (float)noise("uperlin", side * 2.2 + 7 * i, age * 0.05))
+                + 0.22 * (1 - smoothstep(0.0, 0.75, arch));
+            thread = noise("uperlin", point(arch * 23 + 3 * i, side * 2.4, age * 0.09));
+        } else if (kind == 2) {
+            float lean = u - 0.55 * v * v;
+            body = exp(-lean * lean * 9 / (0.35 + v)) * (1 - smoothstep(0.5, 1.1, v));
+            thread = noise("uperlin", point(lean * 17 + 5 * i, v * 2.2 - age * 0.10, age * 0.06));
+        } else {
+            float top = 0.72 + 0.55 * (float)noise("perlin", u * 3.1 + 11 * i, age * 0.05);
+            body = (1 - smoothstep(0.55 * top, top, v)) * (1 - smoothstep(0.65, 1.05, fabs(u)));
+            thread = noise("uperlin", point(u * 15 + 1.5 * v + 5 * i, v * 1.7, age * 0.07));
+        }
+        float fine = noise("uperlin", point(u * 41 + 4 * v, v * 5, age * 0.1));
+        sum += max(body, 0) * (0.30 + 0.95 * smoothstep(0.22, 0.88, 0.60 * thread + 0.40 * fine));
+    }
+    return sum;
+}
+
+/* Hydrogen-alpha brightness of the disc, about 0 to 1.3, at unit vector n in the sun's own frame. */
+float chromosphere(normal n, float facing, float age, int fine)
+{
+    /* Two belts, 14 to 24 degrees either side of the equator. The leading spot of a pair lies to the right and nearer
+       the equator. wide is the radius of the bright patch round each and lit its brightness; old regions are faint. */
+    point spot[SPOTS] = {
+        point(-.2810, -.9193, .2756), point(-.4280, -.8399, .3338), point(-.0959, -.9120, .3987), point(.5703, -.7850, .2419),
+        point(.4794, -.8304, .2840), point(.2337, -.9372, -.2588), point(.0662, -.9460, -.3173), point(-.1130, -.9203, -.3746),
+        point(-.6522, -.6994, -.2924), point(-.7243, -.6078, -.3256), point(.7357, -.5748, -.3584), point(.8585, -.3822, .3420)};
+    float charge[SPOTS] = {.055, -.048, .018, .028, -.022, .06, -.05, -.018, .034, -.03, -.012, .02};
+    float wide[SPOTS] = {.085, .11, .07, .045, .052, .1, .135, .075, .05, .066, .04, .07};
+    float lit[SPOTS] = {1, .95, .72, .9, .75, 1, .9, .70, .9, .8, .7, .7};
+    point p = point(n);
+    /* Average noise along the field to draw out fibrils: nine steps of about two thousand kilometres. */
+    float streak = 0, total = 0;
+    int steps = fine ? 4 : 1;
+    for (int side = -1; side <= 1; side += 2) {
+        point at = p;
+        for (int i = 0; i < steps; i++) {
+            float w = 1 - 0.18 * i;
+            streak += w * (0.62 * (float)noise("uperlin", at * 175, age * 0.55) + 0.38 * (float)noise("uperlin", at * 370, age * 0.8));
+            total += w;
+            at = point(normalize(vector(at + side * 0.0036 * along(at, n, spot, charge, age))));
+        }
+    }
+    streak = smoothstep(0.30, 0.70, streak / total);
+    /* The network outlines supergranules thirty thousand kilometres across. */
+    vector warp = 0.020 * (vector)noise("perlin", p * 17, age * 0.05) + 0.007 * (vector)noise("perlin", p * 60, age * 0.12);
+    float cell = noise("uperlin", (p + warp) * 34, age * 0.07), tone = noise("uperlin", p * 5.5 + vector(3, 1, 8));
+    float net = pow(ridge(cell), 3);
+    float level = 0.38 + 0.21 * (streak - 0.5) + 0.15 * net * (0.6 + 0.8 * streak) + 0.24 * (tone - 0.5);
+    /* Bright patches: drawn out along the belt, uneven in outline, whole in the middle and frayed at the edge. */
+    vector drift = 0.030 * (vector)noise("perlin", p * 9 + vector(2, 5, 1)) + 0.016 * (vector)noise("perlin", p * 24);
+    float near = 0;
+    for (int i = 0; i < SPOTS; i++) {
+        float size = 0.35 * sqrt(fabs(charge[i])), away = distance(p, spot[i]);
+        vector d = p + drift - spot[i];
+        float up = d[2] + 0.22 * d[0] * sign(spot[i][2]), over = length(vector(d[0], d[1], 0));
+        near = max(near, lit[i] * exp(-(over * over / 2.0 + up * up * 1.5) / (wide[i] * wide[i])));
+        /* Penumbra and umbra of the larger spots. */
+        float dark = away * (1 + 0.16 * (float)noise("perlin", p * 90 + vector(0, i, 0))) / (0.17 * size);
+        level *= 1 - 0.55 * (1 - smoothstep(0.75, 1.15, dark)) * (0.75 + 0.5 * streak) - 0.35 * (1 - smoothstep(0.3, 0.6, dark));
+    }
+    float mottle = 0.60 * (float)noise("uperlin", (p + warp) * 40, age * 0.1) + 0.40 * (float)noise("uperlin", (p + warp) * 95, age * 0.2);
+    float plage = smoothstep(0, 0.50, near - 1.25 * (1 - mottle) + 0.22) * (0.45 + 0.55 * near);
+    level += 0.47 * plage * (0.80 + 0.60 * (streak - 0.5));
+    /* Filaments: cool ribbons seen against the disc, given as great-circle runs. */
+    float run[30] = {-.55, .12, -.22, .27, .0105, .6, .02, .60, .36, .66, .0085, .5, .38, -.02, .62, -.16, .0075, .3,
+        -.30, -.52, -.02, -.60, .0100, .7, -.72, .36, -.60, .58, .0080, .4};
+    for (int i = 0; i < RIBBONS; i++) {
+        float ax = run[6 * i], az = run[6 * i + 1], bx = run[6 * i + 2], bz = run[6 * i + 3];
+        float dx = bx - ax, dz = bz - az, size = dx * dx + dz * dz;
+        float t = ((n[0] - ax) * dx + (n[2] - az) * dz) / size;
+        if (t < -0.1 || t > 1.1)
+            continue;
+        float off = ((n[0] - ax) * dz - (n[2] - az) * dx) / sqrt(size);
+        off += run[6 * i + 5] * (0.055 * sin(t * 4 + i) + 0.030 * sin(t * 9.3 + 2.4 * i))
+            + 0.014 * (float)noise("perlin", p * 19) + 0.007 * (float)noise("perlin", p * 52) + 0.004 * (float)noise("perlin", p * 130);
+        float wide = run[6 * i + 4] * (0.35 + 1.3 * (float)noise("uperlin", t * 6 + 3 * i, 2.5) * (0.6 + 0.8 * (float)noise("uperlin", p * 70))) * smoothstep(-0.08, 0.1, t) * (1 - smoothstep(0.9, 1.08, t));
+        float gap = smoothstep(0.26, 0.50, (float)noise("uperlin", t * 6 + 21 * i, 7.5));
+        level *= 1 - 0.60 * gap * (1 - smoothstep(0.30 * wide, 1.6 * wide + 1e-4, fabs(off))) * (0.7 + 0.45 * (1 - streak));
+    }
+    return level * (0.52 + 0.48 * pow(facing, 0.55));
+}
+
+/* False colour of the telescope's film: deep red through orange to pale gold. The steps are chosen for the picture
+   they give after the shared grade, which turns a plain bright orange pink. The quiet disc lies near x = 0.42. */
+color develop(float x)
+{
+    /* The first and last entries only pad the spline. */
+    color film[11] = {
+        color(0), color(0), color(.070, .0120, .0018), color(.215, .052, .006), color(.385, .128, .008),
+        color(.52, .235, .013), color(.70, .42, .032), color(1.02, .74, .10), color(1.55, 1.18, .30),
+        color(2.3, 1.8, .75), color(2.3, 1.8, .75) };
+    return spline("linear", clamp(x / 1.08, 0, 1), film);
+}
+
+shader eclipse(
+    point At = point(0),
+    string Corona = "",
+    float Age = 0,
+    float Spin = 0,
+    float Alpha = 1,
+    float Disc_Gain = 1,
+    float Corona_Gain = 0,
+    point Moon = point(9, 0, 0),
+    float Moon_Size = 1.02,
+    float Earthshine = 0,
+    float Flare = 0,
+    output color Color = 0)
+{
+    int seen = raytype("camera");
+    float x = At[0], z = At[2], r = sqrt(x * x + z * z), turn = degrees(atan2(z, x));
+    color light = 0;
+    float mx = x - Moon[0], mz = z - Moon[2], away = sqrt(mx * mx + mz * mz) / Moon_Size;
+    float edge = lunar_limb(atan2(mz, mx)), blur = 0.0011;
+    float open = smoothstep(edge - blur, edge + blur, away);
+
+    if (open > 0) {
+        /* Grass of spicules, about seven thousand kilometres tall. */
+        float grass = 0.0075 * (0.45 + 1.1 * (float)noise("uperlin", point(turn * 2.6, r * 40, Age * 0.7)) * (float)noise("uperlin", turn * 0.7, Age * 0.2));
+        if (Alpha > 0) {
+            float level = 0;
+            if (r < 1) {
+                float y = -sqrt(1 - r * r), a = radians(Spin);
+                normal n = normal(x * cos(a) - y * sin(a), x * sin(a) + y * cos(a), z);
+                level = chromosphere(n, -y, Age, seen);
+                level += 0.10 * pow(r, 40);
+            }
+            float skirt = (r - 1) / grass;
+            if (r >= 1)
+                level = 0.46 * exp(-pow(max(skirt, 0), 1.6));
+            level += 0.62 * prominence(turn, r - 1, Age) * smoothstep(0.9995, 1.0015, r);
+            light += Alpha * develop(Disc_Gain * max(level, 0));
+            /* Scattered light inside the telescope. */
+            light += Alpha * Disc_Gain * color(.010, .0026, .0005) * exp(-max(r - 1, 0) * 5);
+        }
+        if (Alpha < 1) {
+            float white = 0;
+            if (r < 1.0006) {
+                float mu = sqrt(max(0, 1 - r * r));
+                white = 1 - 0.60 * (1 - mu) - 0.10 * (1 - mu) * (1 - mu);
+            }
+            light += (1 - Alpha) * Disc_Gain * white * color(1, .93, .80);
+            float skirt = max((r - 1) / grass, 0);
+            float glow = exp(-pow(skirt * 0.8, 1.6)) * smoothstep(0.999, 1.001, r)
+                + 0.75 * prominence(turn, r - 1, Age) * smoothstep(1.0, 1.002, r);
+            light += (1 - Alpha) * color(1, .17, .16) * glow * 1.15 * smoothstep(0, 0.2, Corona_Gain);
+            if (Corona_Gain > 0 && r > 0.98) {
+                float s = max(r, 1);
+                float fall = (2.565 * pow(s, -17) + 1.425 * pow(s, -7) + 0.0532 * pow(s, -2.5)) / 4.04;
+                float u = 0.5 + 0.5 * x / 4.5, v = 0.5 - 0.5 * z / 4.5;
+                /* Many threads overlap on the line of sight, so the finest ones only tint a softer glow. */
+                float map = 0.45 * (float)texture(Corona, u, v, "wrap", "clamp", "interp", "bicubic")
+                    + 0.55 * (float)texture(Corona, u, v, "wrap", "clamp", "blur", 0.007);
+                float shape = 0.34 + 2.0 * map;
+                /* A composite of many exposures holds the outer streamers that one frame would lose. */
+                light += (1 - Alpha) * Corona_Gain * 1.25 * pow(fall, 0.72) * mix(1, shape * shape * 0.95, smoothstep(1.0, 1.08, s) * 0.92)
+                    * mix(color(1, .955, .90), color(.86, .93, 1), smoothstep(1.2, 3, s));
+            }
+        }
+        light *= open;
+    }
+    if (open < 1 && Earthshine > 0) {
+        /* The night side of the moon, lit by the Earth. */
+        float mu = sqrt(max(0, 1 - away * away));
+        vector m = vector(mx, mz, mu) / Moon_Size;
+        float seas = smoothstep(0.40, 0.60, 0.7 * (float)noise("uperlin", point(m) * 2.3 + vector(4, 1, 2)) + 0.3 * (float)noise("uperlin", point(m) * 8));
+        float rough = (float)noise("uperlin", point(m) * 22) * 0.5 + (float)noise("uperlin", point(m) * 60) * 0.5;
+        light += (1 - open) * Earthshine * (0.55 + 0.45 * mu) * mix(0.5, 1, seas) * (0.75 + 0.5 * rough) * color(.80, .90, 1);
+    }
+    /* The last or first bead of sunlight overwhelms the film and spreads round itself: the diamond ring. */
+    float shift = sqrt(Moon[0] * Moon[0] + Moon[2] * Moon[2]), bare = shift + 1 - Moon_Size;
+    if (Flare > 0 && bare > -0.0008) {
+        float bx = x + Moon[0] / shift, bz = z + Moon[2] / shift, off = sqrt(bx * bx + bz * bz);
+        float size = smoothstep(-0.0008, 0.009, bare), core = off / (0.030 + 0.055 * size);
+        light += Flare * size * color(1, .955, .87) * (9 * exp(-core * core) + 0.85 / pow(1 + pow(off / 0.085, 2), 1.25));
+    }
+    Color = light;
+}

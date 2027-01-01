@@ -22,7 +22,19 @@
   <link rel="preload" href="fonts/BarlowCondensed-Bold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/BarlowCondensed-SemiBold.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/HolidaySans.woff2" as="font" type="font/woff2" crossorigin>
+  <script>
+    {
+      let saved;
+      try {
+        saved = localStorage.getItem("holiday-language");
+      } catch {} // Storage can be off.
+      const language = new URLSearchParams(location.search).get("language") || saved || navigator.language;
+      if (language.startsWith("de")) document.documentElement.lang = "de";
+    }
+  </script>
   <link rel="stylesheet" href="style.css">
+  <link rel="modulepreload" href="language.js">
+  <link rel="modulepreload" href="german.js">
   <link rel="modulepreload" href="site.js">
   <link rel="modulepreload" href="shelves.js">
   <link rel="modulepreload" href="shop/stock.js">
@@ -58,7 +70,11 @@
         <div id="find-results" class="find-results" role="listbox" aria-label="Search results" hidden></div>
       </form>
     </search>
-    <a class="play-link" href="https://github.com/maci0/holidaydecomp/releases/latest">Play the game</a>
+    <fieldset class="choices tongue" aria-label="Language">
+      <button type="button" lang="en" translate="no" aria-label="English" aria-pressed="true"><span class="long">English</span><span class="short">EN</span></button>
+      <button type="button" lang="de" translate="no" aria-label="Deutsch" aria-pressed="false"><span class="long">Deutsch</span><span class="short">DE</span></button>
+    </fieldset>
+    <a class="play-link" href="https://github.com/maci0/holidaydecomp/releases/latest"><span class="long">Play the game</span><span class="short" data-say="Play|the game">Play</span></a>
   </header>
 
   <main id="top">
@@ -111,7 +127,7 @@
         <li><a href="#landmarks"><strong>Landmarks</strong><span>9 models, 27 paintings</span></a></li>
         <li><a href="#buildings"><strong>Buildings</strong><span>76 in the catalogue</span></a></li>
         <li><a href="#films"><strong>Films</strong><span>29, up to 41 seconds</span></a></li>
-        <li><a href="#music"><strong>Music</strong><span>10 scores, 44 minutes</span></a></li>
+        <li><a href="#music"><strong>Music</strong><span>10 scores and a jukebox</span></a></li>
         <li><a href="#sounds"><strong>Sounds</strong><span>39 effects</span></a></li>
         <li><a href="#news"><strong>News</strong><span>551 spoken lines</span></a></li>
         <li><a href="#scenery"><strong>Scenery</strong><span>palms, vehicles, icons, a font</span></a></li>
@@ -167,12 +183,37 @@
         </div>
       </header>
       <ol id="sleeves" class="sleeves"></ol>
+      <section id="jukebox" class="jukebox" aria-labelledby="jukebox-title">
+        <div class="jukebox-tower">
+          <div class="jukebox-window" aria-hidden="true">
+            <div class="disc"><img id="jukebox-label" alt="" width="640" height="640" loading="lazy" decoding="async"></div>
+          </div>
+          <div class="jukebox-plate">
+            <strong id="jukebox-now"></strong>
+            <span id="jukebox-status" role="status"></span>
+            <button type="button" id="jukebox-play" class="button main"></button>
+            <p id="jukebox-about" class="jukebox-about"></p>
+          </div>
+          <div class="jukebox-sea" aria-hidden="true"></div>
+        </div>
+        <header>
+          <h3 id="jukebox-title">Jukebox</h3>
+          <p>Every score in 17 sounds, from an 8-bit console to a modern sample set. Change the sound while a record plays and the tune carries on from the same note.</p>
+        </header>
+        <div class="jukebox-panel">
+          <h4 id="jukebox-records-title">Records</h4>
+          <ol id="jukebox-records" class="strips" aria-labelledby="jukebox-records-title"></ol>
+          <h4 id="jukebox-sounds-title" data-say="Sounds|of the jukebox">Sounds</h4>
+          <ol id="jukebox-sounds" class="keys-row" aria-labelledby="jukebox-sounds-title"></ol>
+          <p class="small">The instruments belong to their makers, so these recordings are not part of the CC0 set. The scores and their MIDI files are.</p>
+        </div>
+      </section>
     </section>
 
     <section id="sounds" class="room sounds" aria-labelledby="sounds-title">
       <header>
         <h2 id="sounds-title">Sound effects</h2>
-        <p>All 39, drawn as their own waveforms. Press one to hear it as the game plays it. Five are <a href="https://github.com/maci0/holiday-free-data#wildlife-recordings">wildlife recordings</a>.</p>
+        <p>All 39, drawn as their own waveforms. Press one to hear it as the game plays it. Two are <a href="https://github.com/maci0/holiday-free-data#wildlife-recordings">wildlife recordings</a>.</p>
       </header>
       <div id="effects" class="effects"></div>
     </section>

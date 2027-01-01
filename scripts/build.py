@@ -26,9 +26,8 @@ from content import CAPTIONS, RULES, TABLES
 from control_art import CONTROL_PANELS, LEGACY_PANEL_DESCRIPTIONS, PANEL_SCALE, SABOTAGE_ART, SCROLL_ARROWS, SCROLL_ART, SCROLL_THUMBS, STANDARD_CONTROL_ART, control, control_panel, sabotage_art, scrollbar_art
 from construction_menu import BACKGROUNDS, CONSTRUCTION_CONTROLS, construction_background, build_menu_bitmap, construction_button
 import english
-from music import RATE as MUSIC_RATE, render as record
+from music import render as record
 from island_layout import design
-from island_sounds import FIELD_RECORDINGS, ISLAND_DURATIONS, island_sound, surf_noise
 from main_toolbar import TOOLBAR_STRIPS, application_icon, symbol, map_strip, symbol_gallery, toolbar
 from news_ui import NEWS_ART, monitor
 from settings_art import SETTINGS_ART, settings_art
@@ -40,17 +39,15 @@ from overview_menu import OVERVIEW_ART, height_toggle, map_menu_bitmap, map_wind
 from cinema_frames import artwork_timeline, cinema_frames
 from cinema_titles import title_card, tv_rim
 from cinema_shots import INSERTS, shots as cinema_shots
-from film_intro_score import intro_audio
 from film_timing import duration as film_duration, frame_rate as film_frame_rate
 from film_sound import SCENES as FILM_SOUND_SCENES, soundtrack as film_soundtrack
 from soundtrack import score
 from finance_menu import FINANCE_ART, FINANCE_PANELS, FINANCE_SCALE, finance_menu_bitmap, finance_panel
 from flight_art import flight_sheet_hd2, flight_sheets
 from info_box import INFO_BOX_ART, info_box_bitmap
-from interface_sounds import CUES, SAMPLE_RATE, finish_effect, render_cue
+from sound_effects import EFFECT_SECONDS, WILDLIFE_GAIN
 from terrain_art import ground_atlas, terrain_atlas_2x
 from terrain_preview import TERRAIN_ATLASES, TERRAIN_MASTER, terrain_master, terrain_preview
-from transport_sounds import TRANSPORT_DURATIONS, transport_sound
 from landscape_art import LANDSCAPE_ATLAS_HEIGHT
 from district_art import DISTRICT_SHEETS
 
@@ -428,124 +425,6 @@ def write_icon(path: Path, artwork: Image.Image) -> None:
     path.write_bytes(directory + frames)
 
 
-def surf_audio(key: int) -> bytes:
-    rng = random.Random(key)
-    signal: list[float] = []
-    for index, (swell, wash, foam) in enumerate(surf_noise(rng, 3 * SAMPLE_RATE)):
-        t = index / SAMPLE_RATE
-        rise = math.exp(-((t - .66) / .44) ** 2)
-        breakers = (math.exp(-((t - .91) / .21) ** 2)
-                    + .60 * math.exp(-((t - 1.30) / .19) ** 2)
-                    + .29 * math.exp(-((t - 1.89) / .27) ** 2))
-        retreat = math.exp(-((t - 1.69) / .93) ** 2)
-        value = (.48 + 2.2 * rise + .8 * retreat) * swell
-        value += (.10 + .63 * breakers + .38 * retreat) * (wash - swell)
-        value += (.24 * breakers + .13 * retreat) * (foam - wash)
-        signal.append(value * min(1., t / .19, (3 - t - 1 / SAMPLE_RATE) / .46))
-    return finish_effect(signal, -25.5)
-
-
-CONSTRUCTION_DURATIONS = {
-    "hammer": 1.367, "saege": 1.667, "abris18b": 2.113, "kreisse": 1.5,
-    "pressl": 1.623, "kranku": 1.604, "crashku1": 1.234,
-}
-
-# Onset, resonance, decay and level of each impact.
-CONSTRUCTION_IMPACTS = {
-    "hammer": ((.067, 198, .044, .86), (.346, 233, .027, .62),
-               (.585, 171, .054, 1.), (1.032, 203, .039, .77)),
-    "abris18b": ((.09, 82, .094, .76), (.31, 65, .126, 1.), (.425, 112, .048, .37),
-                 (.69, 74, .104, .79), (.98, 115, .046, .45), (1.18, 91, .075, .55),
-                 (1.29, 132, .036, .33), (1.52, 107, .092, .39)),
-    "crashku1": ((.043, 710, .013, .81), (.072, 482, .020, .56), (.122, 1050, .008, .49),
-                (.209, 186, .092, 1.), (.30, 550, .019, .40), (.48, 148, .118, .68),
-                (.561, 363, .021, .34), (.735, 192, .097, .45)),
-}
-
-
-def construction_audio(name: str, key: int) -> bytes:
-    rate = SAMPLE_RATE
-    duration = CONSTRUCTION_DURATIONS[name]
-    rng = random.Random(key)
-    signal: list[float] = []
-    low = mid = high = phase = 0.
-    impacts = CONSTRUCTION_IMPACTS.get(name, ())
-    sharp_contact = name in ("hammer", "crashku1")
-    length = round(duration * rate)
-    for index in range(length):
-        t = index / rate
-        noise = rng.uniform(-1, 1)
-        low += .018 * (noise - low)
-        mid += .095 * (noise - mid)
-        high += .30 * (noise - high)
-        body = mid - low
-        grit = high - mid
-        if name == "saege":
-            stroke, age = divmod(t, .46)
-            travel = math.sin(math.pi * age / .46)
-            pressure = .72 if int(stroke) % 2 else 1.
-            teeth = .76 + .24 * math.sin(TAU * (33 * t - .74 * math.cos(TAU * age / .46)))
-            drag = .83 * body + (.13 + .15 * travel) * grit + .40 * low
-            value = pressure * travel ** 1.5 * teeth * drag
-        elif name == "kreisse":
-            speed = min(1., t / .3, (duration - t) / .45)
-            load = math.exp(-((t - .55) / .17) ** 2) + .77 * math.exp(-((t - .94) / .19) ** 2)
-            phase += TAU * (92 + 264 * speed - 49 * load) / rate
-            motor = .066 * math.sin(phase) + .035 * math.sin(2 * phase) + .016 * math.sin(5 * phase)
-            cut = (1.04 * body + .67 * grit) * (.72 + .28 * math.sin(7 * phase)) + .78 * low
-            value = math.tanh(speed * (motor + (.23 + 1.55 * load) * cut) / .77)
-        elif name == "pressl":
-            value = 0.
-            for onset, strokes, period, pressure in ((.079, 7, .053, .87), (.543, 9, .044, 1.),
-                                                      (1.106, 7, .056, .76)):
-                age = t - onset
-                if 0. <= age < strokes * period:
-                    stroke, age = divmod(age, period)
-                    pitch = 268 + 22 * math.sin(2.9 * stroke)
-                    piston = .54 * math.sin(TAU * (pitch * age - 1470 * age ** 2))
-                    piston += .28 * math.sin(TAU * 2.37 * pitch * age)
-                    exhaust = (.58 * body + .28 * grit) * math.exp(-age / .020)
-                    value = pressure * min(1., age / .0015, (period - age) / .005) * (
-                        piston * math.exp(-age / .017) + exhaust + .38 * low
-                    )
-                    break
-        elif name == "kranku":
-            load = min(1., t / .24, (duration - t) / .36)
-            phase += TAU * (46 + 21 * load + 3 * math.sin(TAU * .79 * t)) / rate
-            age = ((10 * t - .32 * math.sin(TAU * .89 * t)) % 1.) / 10
-            gear = .17 * math.sin(phase) + .10 * math.sin(phase * 2) + .94 * low + .15 * body
-            pawl = (.66 * grit + .18 * math.sin(TAU * 942 * age)) * math.exp(-age / .012)
-            value = load * (gear + min(1., age / .0018) * pawl)
-        else:
-            value = 0.
-            for start, pitch, decay, level in impacts:
-                age = t - start
-                if not 0. <= age < .98:
-                    continue
-                ring = TAU * pitch * age
-                gain = level * min(1., age / .0018, (.98 - age) / .08)
-                if name == "hammer":
-                    knock = (.27 * math.sin(ring) + .12 * math.sin(ring * 2.77)) * math.exp(-age / .023)
-                    knock += .96 * body + 1.13 * low
-                    contact = 1.36 * grit + .26 * (noise - high) + .15 * math.sin(ring * 6.13)
-                    impact = contact * math.exp(-age / .009)
-                elif name == "crashku1":
-                    vibration = (.17 * math.sin(ring) + .072 * math.sin(ring * 2.61)) * math.exp(-age / .018)
-                    rattle = .67 + .33 * math.sin(TAU * (43 + pitch / 9) * age)
-                    knock = vibration + rattle * (1.31 * body + .62 * low + .57 * grit)
-                    impact = (1.23 * grit + .20 * (noise - high)) * math.exp(-age / .008)
-                else:
-                    knock = .49 * math.sin(ring / (1. + 2.4 * age)) + .13 * math.sin(ring * 2.25)
-                    scatter = .65 + .35 * math.sin(TAU * (29 + pitch / 8) * age)
-                    impact = (1.30 * low + .57 * body + .24 * grit) * scatter * math.exp(-age / (2.3 * decay))
-                value += gain * (knock * math.exp(-age / decay) + impact)
-            if sharp_contact:
-                value = math.tanh(value / .26)
-        signal.append(value * min(1., t / .008, (length - 1 - index) / (.075 * rate)))
-    rms_db = -24.3 if sharp_contact else (-25. if impacts else -23.)
-    return finish_effect(signal, rms_db)
-
-
 def ffmpeg(*arguments: str, input_data: bytes | None = None) -> None:
     subprocess.run(["ffmpeg", "-nostdin", "-hide_banner", "-loglevel", "error", "-y", *arguments],
                    input=input_data, check=True)
@@ -640,19 +519,13 @@ def movie(
             "-framerate", str(fps), "-i", "pipe:0",
         ]
         sound = Path(temp) / "scene.wav"
-        if intro:
-            pcm = intro_audio(name, english=english)
-            assert len(pcm) == 4 * round(MUSIC_RATE * duration), name
-            with wave.open(str(sound), "wb") as writer:
-                writer.setparams((2, 2, MUSIC_RATE, 0, "NONE", "not compressed"))
-                writer.writeframes(pcm)
-        elif name in FILM_SOUND_SCENES:
-            film_soundtrack(name, key, sound)
+        if intro or name in FILM_SOUND_SCENES:
+            film_soundtrack(name, key, sound, english=english and name == "sunflow")
         native_audio, web_audio = (), ()
         if sound.is_file():
             arguments.extend(("-i", str(sound)))
             native_audio = NATIVE_FILM_AUDIO
-            web_audio = BROWSER_FILM_AUDIO + ("-ac", "1")
+            web_audio = BROWSER_FILM_AUDIO
         native = Path(temp) / path.name if native_audio else path
         arguments.extend((*video, *native_audio, str(native), *web, *web_audio, str(preview.with_suffix(".webm"))))
         poster_frame = round((title_start + title_fade + .5) * fps) if intro else frame_count // 2
@@ -1072,41 +945,14 @@ def build(entry: Entry, soundfont: Path | None = None) -> dict[str, object]:
             row["source"] = master.relative_to(ROOT).as_posix()
             row["method"] = "Original bulletin, converted from lossless speech master"
         else:
+            assert name in EFFECT_SECONDS, name
             master = ART / f"{name}.flac"
-            samples = None
-            if name in FIELD_RECORDINGS:
-                row["method"] = "Wildlife field recording from a 48 kHz lossless master"
-            elif name in CUES:
-                samples = render_cue(name, key)
-                row["method"] = ("Original bicycle bell from a 48 kHz lossless master" if name == "chikli8b" else
-                                 "Original interface cue from a 48 kHz lossless master")
-            elif name in TRANSPORT_DURATIONS:
-                samples = transport_sound(name, key)
-                row["method"] = "Original transport sound from a 48 kHz lossless master"
-            elif name == "brandung":
-                samples = surf_audio(key)
-                row["method"] = "Original harbor ambience from a 48 kHz lossless master"
-            elif name in ISLAND_DURATIONS:
-                samples = island_sound(name, key)
-                row["method"] = "Original wildlife or venue effect from a 48 kHz lossless master"
-            else:
-                assert name in CONSTRUCTION_DURATIONS, name
-                samples = construction_audio(name, key)
-                row["method"] = "Original construction sound from a 48 kHz lossless master"
-            if samples is None:
-                pcm_input = ("-i", str(master))
-            else:
-                pcm_input = ("-f", "s16le", "-ar", str(SAMPLE_RATE), "-ac", "1", "-i", "pipe:0")
-                if relative.parts[0] == "SOUND":
-                    ffmpeg(*pcm_input, str(master), input_data=samples)
+            row["method"] = ("Wildlife field recording" if name in WILDLIFE_GAIN else "Sound effect") + " from a 48 kHz lossless master"
             # Float conversion keeps silence centered when quantizing to unsigned PCM.
-            audio_filter = (f"aformat=sample_fmts=fltp,aresample={rate}:osf=u8:"
-                            "dither_method=triangular:dither_scale=0.5")
-            if name in FIELD_RECORDINGS:
-                gain_db = {"moew2": -2, "elefant": -5}.get(name, -4)
-                audio_filter = f"volume={gain_db}dB,{audio_filter}"
-            ffmpeg(*pcm_input, "-af", audio_filter,
-                   "-c:a", "pcm_u8", str(path), input_data=samples)
+            audio_filter = f"aformat=sample_fmts=fltp,aresample={rate}:osf=u8:dither_method=triangular:dither_scale=0.5"
+            if name in WILDLIFE_GAIN:
+                audio_filter = f"volume={WILDLIFE_GAIN[name]}dB,{audio_filter}"
+            ffmpeg("-i", str(master), "-af", audio_filter, "-c:a", "pcm_u8", str(path))
             row["source"] = master.relative_to(ROOT).as_posix()
     elif kind == "mid":
         song = score(name)

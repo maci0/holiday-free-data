@@ -359,14 +359,14 @@ def press() -> list[dict[str, object]]:
 
     rows = json.loads((ROOT / "catalog.json").read_text())
     sources = {Path(row["path"]).stem.lower(): row["source"] for row in rows if row["kind"] == "bmp" and row.get("source")}
-    lines = json.loads((ROOT / "speech/English.json").read_text(encoding="utf-8"))
-    texts = {Path(line["path"]).stem.upper(): line["text"] for line in lines if line["voice"] == 1}
+    english, german = ({Path(line["path"]).stem.upper(): line["text"] for line in json.loads((ROOT / f"speech/{edition}.json").read_text(encoding="utf-8"))
+                        if line["voice"] == 1} for edition in ("English", "German"))
     seen, items = set(), []
     for slot, (photo, speech) in enumerate(zip(PHOTOS, SPEECH, strict=True)):
         if speech == "-" or (photo, speech) in seen:
             continue
         seen.add((photo, speech))
-        item: dict[str, object] = {"slot": slot, "photo": photo, "art": sources[photo], "speech": speech.upper(), "text": texts[speech.upper()]}
+        item: dict[str, object] = {"slot": slot, "photo": photo, "art": sources[photo], "speech": speech.upper(), "text": english[speech.upper()], "de": german[speech.upper()]}
         if slot in VIDEOS:
             item["film"] = VIDEOS[slot]
         items.append(item)

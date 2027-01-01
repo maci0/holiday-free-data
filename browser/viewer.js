@@ -1,3 +1,4 @@
+import { say } from "./language.js";
 import { byId, choices, create, leave, url, visit } from "./site.js";
 
 // The picture viewer: postcards, paintings, screenshots and sheets.
@@ -25,11 +26,11 @@ function show(next, view = 0) {
   const item = items[index];
   byId("viewer-title").textContent = item.title;
   byId("viewer-note").textContent = item.note || "";
-  byId("viewer-count").textContent = items.length > 1 ? `${index + 1} of ${items.length}` : "";
+  byId("viewer-count").textContent = items.length > 1 ? say("{at} of {all}", { at: index + 1, all: items.length }) : "";
   byId("viewer-back").hidden = byId("viewer-on").hidden = items.length < 2;
   byId("viewer-views").replaceChildren(
     ...(item.views.length > 1
-      ? [choices(item.views.map(({ label }, number) => [number, label]), view, (number) => display(number), "Versions")]
+      ? [choices(item.views.map(({ label }, number) => [number, label]), view, (number) => display(number), say("Versions"))]
       : []),
   );
   if (item.address) visit(item.address);
@@ -40,7 +41,7 @@ async function display(view) {
   const item = items[index];
   const { src, thumb, width, height, label, pixels } = item.views[view];
   const mine = ++request;
-  const links = [...(item.links || []), ["Open the file", src]];
+  const links = [...(item.links || []), [say("Open the file"), src]];
   byId("viewer-links").replaceChildren(
     ...links.map(([text, target]) =>
       create("a", { href: address(target), textContent: text, ...(target.startsWith("?") ? {} : { target: "_blank", rel: "noopener" }) }),
@@ -49,7 +50,7 @@ async function display(view) {
   const facts = [item.note, label, width && `${width} × ${height}`].filter(Boolean);
   byId("viewer-note").textContent = facts.join(" · ");
   const size = { width, height, alt: item.alt || item.title };
-  const status = create("p", { className: "viewer-status", textContent: "Loading the full picture…", role: "status" });
+  const status = create("p", { className: "viewer-status", textContent: say("Loading the full picture…"), role: "status" });
   const early = thumb && create("img", { ...size, src: url(thumb), className: "early" });
   stage.replaceChildren(...(early ? [early] : []), status);
   frame(width, height, pixels);
@@ -62,7 +63,7 @@ async function display(view) {
     stage.replaceChildren(image);
     place();
   } catch {
-    if (mine === request) status.textContent = "This picture did not load. Try “Open the file” below.";
+    if (mine === request) status.textContent = say("This picture did not load. Try “Open the file” below.");
   }
 }
 
@@ -84,7 +85,7 @@ function place() {
   if (full) stage.tabIndex = 0;
   else stage.removeAttribute("tabindex");
   zoom.hidden = fitted === 1 && !natural.pixels;
-  zoom.textContent = full ? "Fit the window" : fitted === 1 ? "Double size" : "Actual pixels";
+  zoom.textContent = full ? say("Fit the window") : fitted === 1 ? say("Double size") : say("Actual pixels");
   if (full) stage.scrollTo((stage.scrollWidth - stage.clientWidth) / 2, (stage.scrollHeight - stage.clientHeight) / 2);
 }
 zoom.onclick = () => {
