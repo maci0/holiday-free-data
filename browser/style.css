@@ -157,8 +157,37 @@ button:disabled { cursor: default; opacity: 0.4; }
 }
 .front-lead { max-width: 17em; font: 800 clamp(2.25rem, 1.5rem + 2.5vw, 3.75rem) / 0.94 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
 .front-copy { display: grid; gap: 14px; }
-.front-actions { display: flex; flex-wrap: wrap; gap: 12px; }
-.front-actions .button { min-height: 54px; padding-inline: 28px; font-size: 1.625rem; }
+.front-actions { display: flex; flex-wrap: wrap; gap: 12px; max-width: none; }
+.front-actions .button { min-height: 54px; padding-inline: 18px; font-size: 1.5rem; }
+.draw-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 54px;
+  padding: 0 8px 0 14px;
+  border: 0;
+  background: transparent;
+  font: 700 1.375rem/1 var(--display);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.draw-stack { display: grid; width: 54px; }
+.draw-stack img {
+  grid-area: 1 / 1;
+  width: 100%;
+  padding: 3px;
+  background: var(--foam);
+  box-shadow: 1px 2px 4px #05202b55;
+  transform-origin: bottom center;
+  rotate: -14deg;
+}
+.draw-stack img:nth-child(2) { rotate: -3deg; }
+.draw-stack img:last-child { rotate: 9deg; }
+@media (prefers-reduced-motion: no-preference) {
+  .draw-stack img { transition: rotate 220ms ease-out, translate 220ms ease-out; }
+  .draw-card:is(:hover, :focus-visible) img:first-child { rotate: -24deg; }
+  .draw-card:is(:hover, :focus-visible) img:last-child { rotate: 16deg; translate: 0 -6px; }
+}
 
 /* ------------------------------------------------------------------ directory */
 

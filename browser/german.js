@@ -36,6 +36,7 @@ export default {
   "A complete free set of art and sound for the 1996 resort game.": "Grafik und Klang für das Ferieninselspiel von 1996, vollständig und frei.",
   "New paintings, 3D models, films, music and speech in English and German. All 1,190 files are here to see, hear and keep, free under": "Neue Gemälde, 3D-Modelle, Filme, Musik und Sprachaufnahmen auf Deutsch und Englisch. Alle 1.190 Dateien können Sie hier ansehen, anhören und behalten, frei unter",
   "Look around": "Umsehen",
+  "Draw a postcard": "Postkarte ziehen",
   "The launcher for Windows and Linux can download this set and install the game with it.": "Der Launcher für Windows und Linux lädt diese Sammlung und installiert das Spiel damit.",
   "What the set holds": "Was die Sammlung enthält",
   "9 models, 27 paintings": "9 Modelle, 27 Gemälde",
