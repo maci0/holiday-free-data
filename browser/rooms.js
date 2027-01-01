@@ -208,7 +208,7 @@ export function setupLandmarks() {
 
 // ---------------------------------------------------------------- building catalogue
 
-export function setupBuildings() {
+export function setupBuildings(build) {
   // Rentals and utilities have three entries each and share a row.
   const order = [...new Set(stock.buildings.map(({ dept }) => dept))].filter((dept) => dept !== "Utilities");
   order.splice(order.indexOf("Rentals") + 1, 0, "Utilities");
@@ -337,6 +337,7 @@ export function setupBuildings() {
         create("dl", {}, ...facts.map(([name, value]) => create("div", {}, create("dt", { textContent: name }), create("dd", { textContent: value }, ...(name === say("Ground") ? [footprint(building.tiles)] : []))))),
         building.news && create("p", { className: "small", textContent: say("Joins the menu when the news announces it.") }),
         building.dept === "Events" && create("p", { className: "small", textContent: say("Comes to the island with a sponsored event.") }),
+        create("button", { type: "button", className: "button", textContent: say("Build it on your island"), onclick: () => build(building.id) }),
       ),
     );
     if (!chosen) return;

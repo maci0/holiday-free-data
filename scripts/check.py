@@ -1020,7 +1020,7 @@ def check_browser_language(rows: list[dict[str, Any]]) -> None:
     texts = {text for text in page.texts if text != "Holiday Island" and re.search("[a-z]{2}", text)}
     for script in scripts.values():
         texts.update(json.loads(text) for text in re.findall(rf"\bsay\(\s*({literal})", script))
-        texts.update(json.loads(text) for pair in re.findall(rf"\bsay\([^\"]*\? ({literal}) : ({literal})", script) for text in pair)
+        texts.update(json.loads(text) for pair in re.findall(rf"\bsay\([^\"\n]*\? ({literal}) : ({literal})", script) for text in pair)
     # The names on the shelves. A soundfont keeps its own name.
     before, _, rest = scripts["shelves.js"].partition("export const sounds = [")
     sounds, _, after = rest.partition("];")

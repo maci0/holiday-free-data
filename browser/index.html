@@ -155,6 +155,43 @@
           <div id="shelf" class="shelf"></div>
         </div>
       </div>
+      <section id="island" class="island" aria-labelledby="island-title">
+        <header>
+          <h3 id="island-title">Your island</h3>
+          <p>Build a resort of your own. Roads bring cars, harbors bring ships and airfields bring planes.</p>
+        </header>
+        <dl class="island-facts">
+          <div><dt>Value</dt><dd id="island-value"></dd></div>
+          <div><dt>Upkeep</dt><dd id="island-upkeep"></dd></div>
+          <div><dt>Capacity</dt><dd id="island-places"></dd></div>
+        </dl>
+        <div id="island-stage" class="island-stage">
+          <canvas id="island-map" tabindex="0" aria-label="Map of your island. Arrow keys choose a tile, Enter builds or moves, Escape puts back." aria-describedby="island-status"></canvas>
+        </div>
+        <div class="island-tray">
+          <div class="island-bar">
+            <select id="island-jump" aria-label="Department"></select>
+            <div class="rail-buttons">
+              <button type="button" id="island-back" aria-label="Earlier buildings">←</button>
+              <button type="button" id="island-on" aria-label="Later buildings">→</button>
+            </div>
+            <p id="island-status" role="status"></p>
+            <div class="choices">
+              <button type="button" id="island-road">Road</button>
+              <button type="button" id="island-clear">Clear away</button>
+              <button type="button" id="island-undo">Undo</button>
+              <button type="button" id="island-mute" aria-pressed="false">Mute</button>
+            </div>
+          </div>
+          <div id="island-strip" class="island-strip"></div>
+        </div>
+        <div class="island-foot">
+          <button type="button" id="island-fill" class="button">Fill it for me</button>
+          <button type="button" id="island-save" class="button">Save as a picture</button>
+          <button type="button" id="island-empty" class="button">Start empty</button>
+          <a id="island-permalink" href="?island=">Link to this island</a>
+        </div>
+      </section>
     </section>
 
     <section id="films" class="room films" aria-labelledby="films-title">

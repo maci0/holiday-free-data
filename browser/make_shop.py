@@ -5,12 +5,13 @@ uv run --no-project --with pillow --with shapely --with fonttools --with brotli 
 """
 
 import json
+import random
 import subprocess
 import sys
 from array import array
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageOps
 
 ROOT = Path(__file__).resolve().parents[1]
 SHOP = ROOT / "browser/shop"
@@ -26,6 +27,23 @@ LETTERS = (
     ("D", "lagoon-landing", .70, .42, 1.0),
 )
 FIRST_WORD = 7
+# The ground of the island to build on, seen from above: g grass, s sand and . water. A harbor's last column stands in the water on the right.
+ISLAND = (
+    "..............",
+    "....sssss.....",
+    "..sssggggss...",
+    "..sgggggggss..",
+    ".ssggggggggs..",
+    ".sgggggggggs..",
+    ".sgggggggggs..",
+    ".sgggggggggs..",
+    ".ssggggggggs..",
+    "..sggggggggs..",
+    "..ssgggggggs..",
+    "...ssssggsss..",
+    ".....sssss....",
+    "..............",
+)
 BOARD = (1600, 780)
 
 
@@ -337,6 +355,99 @@ def buildings() -> None:
             webp(sprite, f"buildings/{kind}@{scale}x.webp", lossless=True)
 
 
+def island_places() -> dict[int, list[int]]:
+    """Left and top of each 2x sprite, in pixels from the top corner of its first tile, then its columns and rows of tiles."""
+    from building_art import LANDMARK_ORIGIN, footprints, palm_positions, sprite_positions
+
+    definitions, positions = footprints(), sprite_positions(ROOT / "art")
+    places = {}
+    for kind in (int(str(row["id"])) for row in building_rows()):
+        _, _, first, columns, _, span, _, _ = definitions[kind]
+        frames = palm_positions()[:1] if kind == 12 else positions[first:first + span]
+        # A sheet that is solid wherever a frame's mask is read shows how far the opaque pixels reach.
+        name = "GFXPALM2" if kind == 12 else SHEETS[definitions[kind][-1]]
+        with Image.open(ROOT / f"hd2/GRAFIK/{name}.png") as image:
+            sheet = image.convert("RGB")
+        lefts, tops = [], []
+        for index, frame in enumerate(frames):
+            row, column = divmod(index, 1 if kind == 12 else columns)
+            height, width, _, _, mask_x, mask_y, lift, shift_x, *_ = frame
+            mask = sheet.crop((mask_x * 2, mask_y * 2, (mask_x + width) * 2, (mask_y + height) * 2)).convert("L")
+            box = mask.point([255 - value for value in range(256)]).getbbox()
+            if box:
+                lefts.append(((column - row) * 32 + shift_x) * 2 + box[0])
+                tops.append(((column + row) * 16 - lift) * 2 + box[1])
+        # The page measures from the tile's top corner, 64 pixels right of its left one.
+        places[kind] = [min(lefts) - 64, min(tops), *definitions[kind][3:5]]
+    for kind in LANDMARKS:
+        places[kind] = [-192, (definitions[kind][3] * 16 - LANDMARK_ORIGIN) * 2, *definitions[kind][3:5]]
+    return places
+
+
+def island() -> None:
+    """The ground of the island to build on, and its roads, from the game's 2x terrain."""
+    from terrain_art import GROUND_SLOTS, RECTANGLES, ROAD_SLOTS, frames
+
+    with Image.open(ROOT / "hd2/GRAFIK/GFXGROUN.png") as image:
+        sheet = image.convert("RGB")
+
+    def tile(slot: int) -> Image.Image:
+        height, x, y, width, mask_x, mask_y = (2 * value for value in RECTANGLES[slot])
+        face = sheet.crop((x, y, x + width, y + height)).convert("RGBA")
+        face.putalpha(ImageOps.invert(sheet.crop((mask_x, mask_y, mask_x + width, mask_y + height)).convert("L")))
+        return face
+
+    size = len(ISLAND)
+    board = (size * 128, size * 64)
+    chance = random.Random(1996)
+    rough = Image.new("L", (board[0] // 14, board[1] // 9))
+    rough.putdata([chance.randrange(256) for _ in range(rough.width * rough.height)])
+    noise = rough.resize(board, Image.Resampling.BICUBIC)
+    fine = Image.new("L", (board[0] // 4, board[1] // 4))
+    fine.putdata([chance.randrange(256) for _ in range(fine.width * fine.height)])
+    tufts = fine.resize(board, Image.Resampling.BICUBIC)
+
+    def shore(kinds: str, reach: int, grain: Image.Image, amount: float) -> Image.Image:
+        """The tiles of these kinds, grown by some pixels, with an uneven edge."""
+        plan = Image.new("L", board)
+        pen = ImageDraw.Draw(plan)
+        for row, line in enumerate(ISLAND):
+            for column, kind in enumerate(line):
+                if kind in kinds:
+                    x, y = (column - row + size) * 64, (column + row) * 32
+                    pen.polygon(((x, y), (x + 64, y + 32), (x, y + 64), (x - 64, y + 32)), 255)
+        soft = plan.filter(ImageFilter.GaussianBlur(26))
+        ragged = Image.blend(soft, grain, amount)
+        level = 128 - reach * 2
+        return ragged.point([max(0, min(255, (value - level) * 40)) for value in range(256)])
+
+    ground = Image.new("RGBA", board)
+    for color, reach, amount in (((255, 255, 255, 46), 57, .04), ((255, 255, 255, 82), 47, .06), ((255, 255, 255, 255), 38, .1), ((205, 164, 104, 255), 32, .1)):
+        layer = Image.new("RGBA", board, color)
+        layer.putalpha(shore("gs", reach, noise, amount).point([value * color[3] // 255 for value in range(256)]))
+        ground.alpha_composite(layer)
+    counts = {(terrain, slope): count for terrain, slope, count, _ in frames()}
+    for terrain, kinds, reach, grain, amount in ((0, "gs", 26, noise, .1), (1, "g", 14, tufts, .22)):
+        layer = Image.new("RGBA", board)
+        for row in range(size):
+            for column in range(size):
+                face = tile(GROUND_SLOTS[terrain, 16, chance.randrange(counts[terrain, 16])])
+                layer.alpha_composite(face, ((column - row + size - 1) * 64, (column + row) * 32))
+        cover = shore(kinds, reach, grain, amount)
+        if terrain:
+            shade = Image.new("RGBA", board, (92, 110, 38, 255))
+            shade.putalpha(ImageChops.offset(cover, 0, 3))
+            ground.alpha_composite(shade)
+        layer.putalpha(ImageChops.multiply(cover, layer.getchannel("A")))
+        ground.alpha_composite(layer)
+    webp(ground, "island/ground.webp", 86, alpha_quality=90)
+    roads = Image.new("RGBA", (11 * 128, 2 * 64))
+    for road in range(11):
+        for row, terrain in enumerate((1, 0)):
+            roads.alpha_composite(tile(ROAD_SLOTS[terrain, road]), (road * 128, row * 64))
+    webp(roads, "island/roads.webp", lossless=True)
+
+
 def landmarks() -> None:
     pictures = ("oster", "stone", "eifel", "frei", "schief", "sphinx", "pyrami", "branden", "bigben")
     for index, (kind, picture) in enumerate(zip(LANDMARKS, pictures, strict=True)):
@@ -482,7 +593,7 @@ def stock() -> None:
         durations[f"{path.parts[-3]}/{path.stem.lower()}"] = round(float(seconds), 1)
     data = {"postcards": postcards(), "buildings": building_rows(), "press": press(), "films": durations,
             "megabytes": {path.stem: round(path.stat().st_size / 1e6) for path in sorted((ROOT / "art/cinema").glob("*.webm"))},
-            "effects": effects()}
+            "effects": effects(), "ground": ISLAND, "places": island_places()}
     SHOP.mkdir(exist_ok=True)
     lines = [f"  {key}: {json.dumps(value, ensure_ascii=False)}," for key, value in data.items()]
     text = "// Written by make_shop.py from the pack's own tables.\nexport default {\n" + "\n".join(lines) + "\n};\n"
@@ -513,7 +624,7 @@ img {{ clip-path: url(#letters-clip) }}
         image.convert("RGB").save(SHOP / "card.jpg", quality=88, optimize=True, progressive=True)
 
 
-PARTS = {"stock": stock, "letters": letters, "buildings": buildings, "landmarks": landmarks, "cards": cards, "news": news,
+PARTS = {"stock": stock, "letters": letters, "buildings": buildings, "landmarks": landmarks, "island": island, "cards": cards, "news": news,
          "sleeves": sleeves, "films": films, "shots": shots, "counter": counter, "card": card}
 
 if __name__ == "__main__":
